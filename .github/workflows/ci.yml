@@ -21,3 +21,42 @@ jobs:
       # runs fails here and not when someone tries to reproduce the numbers.
       - name: study, quick run
         run: python3 sim/polar/study.py --quick
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib ninja-build
+          pip install numpy matplotlib
+
+      # Register arithmetic, I2C waveform and update schedules on the PC.
+      - name: firmware core, PC tests
+        run: make -C firmware/si5351-quicktest/test check
+
+      # The analysis against synthetic captures, with schedules from the firmware's own code,
+      # then the whole test program once against the synthetic Si5351.
+      - name: analysis tests
+        run: python3 tools/test_qt_analysis.py
+      - name: test program, demo run
+        run: python3 tools/osw_quicktest.py --demo --quick --out demo-report
+
+      - name: pico-sdk 2.3.1
+        run: |
+          git clone --depth 1 --branch 2.3.1 https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+          git -C "$RUNNER_TEMP/pico-sdk" submodule update --init --depth 1 lib/tinyusb
+      - name: build for the Pico 2
+        run: |
+          cmake -S firmware/si5351-quicktest -B build -G Ninja -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk"
+          cmake --build build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: si5351-quicktest-uf2
+          path: build/osw_si5351_quicktest.uf2
+      - uses: actions/upload-artifact@v7
+        with:
+          name: quicktest-demo-report
+          path: demo-report

@@ -1,0 +1,159 @@
+# Si5351 quick test
+
+Can an Si5351 follow the phase updates of the polar transmitter? This firmware for the Raspberry Pi Pico 2 and a
+PC program answer that in one evening, with an Si5351 module, a breadboard and a few resistors. The Pico measures
+everything itself: no oscilloscope or spectrum analyser is needed.
+
+> **Status (3 December 2026):** written and tested on the PC: register arithmetic, I²C waveform, schedules, and the
+> analysis with synthetic captures. **It has not run on hardware yet.** Expect a first round of fixes.
+
+## What it answers
+
+1. **I²C clock:** up to which clock does the Si5351 take update writes without errors? The datasheet allows
+   400 kHz. The transmitter needs about 1 MHz for 16 000 updates per second.
+2. **Update behaviour:** does the Si5351 apply a multi-byte update all at once, or byte by byte? How long after the
+   last byte does CLK0 change, and how fast does it settle?
+3. **Phase accuracy:** does CLK0 follow the commanded phase of a two-tone signal? Which IMD3 does the measured phase
+   give, compared with the simulation? At 16 kS/s the simulation gives −42.5 dBc (standard) and −50.0 dBc
+   (null-synchronous with projection), see [docs/02](../../docs/02-polar-simulation.md).
+
+## How it works
+
+- **Deterministic I²C:** the PIO plays a precomputed I²C waveform with 5 steps per bit. Every update therefore
+  starts on a known clock cycle, as it will in the transmitter. Set-up and read-back use the I²C1 hardware block at
+  100 kHz.
+- **The Pico as a phase meter:** a second PIO state machine samples CLK0 (and SCL) at 150 MS/s. Both state machines
+  start in the same clock cycle, so every sample has a known place in the schedule.
+- **Analysis on the PC:** the program demodulates the 1-bit samples into the phase of CLK0. Its window is 750
+  samples (5 µs), exactly 71 periods of 14.2 MHz, so the sampling pattern cancels. It then compares the phase with
+  the commanded one, fits delay, settling and crystal offset, and computes the IMD of the measured phase in the
+  same way as the simulation.
+- **Byte order test:** two steps of equal size, one inside an interval of the integer part P1 and one across a P1
+  boundary. If the Si5351 applies each byte as it arrives, the step across the boundary overshoots by 1–2 kHz
+  for one byte time. The fit then sees an update about 20 µs early. If it applies the update all at once, both steps
+  give the same delay.
+
+## Parts
+
+| Part | Qty | Price (Dec. 2026, approx.) | Note |
+|---|---|---|---|
+| Raspberry Pi Pico 2 (RP2350) with pin headers | 1 | 5–7 € | a Pico 2 W works as well; solder the headers if they are not fitted |
+| Si5351A module, 25 or 27 MHz crystal | 1, better 2 | 2–6 € (no-name), ≈ 11 € (Adafruit 2045) | two different modules show the spread; see notes |
+| Breadboard and jumper wires (male–male) | 1 set | 5–8 € | |
+| Resistors 2.2 kΩ (2), 4.7 kΩ (2), 100 Ω (1) | | < 1 € | or an assortment, ≈ 5 € |
+| Micro-USB cable that carries data | 1 | ≈ 3 € | charge-only cables do not work |
+| *Optional:* receiver for 14.2 MHz | | | only to listen; the test does not need it |
+
+Without the receiver, about 15–25 €.
+
+## Wiring
+
+| Pico 2 pin | Signal | Module pin | Extra parts |
+|---|---|---|---|
+| 36 (3V3 OUT) | 3.3 V | VIN or 3V3 | |
+| 38 (GND) | ground | GND | |
+| 4 (GP2) | SDA | SDA | 2.2 kΩ from SDA to 3.3 V |
+| 5 (GP3) | SCL | SCL | 2.2 kΩ from SCL to 3.3 V |
+| 6 (GP4) | CLK0 input | CLK0 | 100 Ω in series; at GP4, 4.7 kΩ to 3.3 V and 4.7 kΩ to GND |
+
+- Power the module from the Pico's 3.3 V, not from 5 V.
+- Keep the wires short, especially SDA, SCL and CLK0 (under 10 cm).
+- The two 4.7 kΩ resistors hold GP4 at half the supply. Modules with a capacitor in series with the output
+  (AC-coupled) need this. For DC-coupled modules it does no harm.
+- The 2.2 kΩ pull-ups make 1 MHz possible. Pull-ups already on the module (often 10 kΩ) may stay.
+
+## Firmware onto the Pico
+
+1. Download `osw_si5351_quicktest.uf2`: on GitHub open *Actions* → the latest *tests* run → *Artifacts* →
+   `si5351-quicktest-uf2` (a zip file). Or build it yourself, see below.
+2. Hold the BOOTSEL button on the Pico, plug in the USB cable, release the button. A drive called `RP2350` appears.
+3. Copy the `.uf2` file onto that drive. The Pico restarts with the quick-test firmware.
+
+## Running the test
+
+From the repository root:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install numpy matplotlib pyserial
+.venv/bin/python tools/osw_quicktest.py
+```
+
+The program finds the Pico by itself and runs every test. This takes a few minutes. It then writes a report to
+`measurements/quicktest-<date>-<time>/`: `report.md` with figures, `results.json`, and the raw captures in
+`raw.npz`. `--quick` runs a shorter plan (about a minute), and `--port /dev/ttyACM0` chooses the port.
+
+- **Linux:** your user needs access to the serial port. On Fedora run `sudo usermod -aG dialout $USER`, then log
+  out and in again.
+- **Without hardware:** `--demo` runs the whole program against a synthetic Si5351, so you can see what the
+  report looks like. Demo reports are marked as such and are not measurements.
+
+**Sharing the results:** commit the measurement folder, or send it. The raw captures allow a new analysis later.
+
+## Single commands
+
+Any serial terminal works; the baud rate does not matter on USB. Example:
+`.venv/bin/python -m serial.tools.miniterm /dev/ttyACM0`. Every command ends with `OK` or `ERR <reason>`; results
+are JSON lines.
+
+| Command | What it does |
+|---|---|
+| `help` | list of commands |
+| `info` | firmware version, system clock, pins |
+| `scan` | I²C addresses found; the Si5351 answers at 96 (0x60) |
+| `init xtal=25000000 f=14200000 target=pll` | set up the Si5351: CLK0 at 14.2 MHz. `target=pll` varies the PLL, `target=ms` the output divider |
+| `status` | status register of the Si5351 (SYS_INIT, loss of lock) |
+| `freq` | measures CLK0 with the Pico over 10 ms |
+| `i2ctest speed=1000000 n=200` | random update writes at this clock, each read back |
+| `run pattern=twotone rate=16000 timing=nullsync` | plays the two-tone phase pattern without end |
+| `stop` | ends `run` |
+| `carrier` | plain carrier again |
+| `stream …`, `steps …` | capture one period (binary output, used by the PC program) |
+| `reg r=0 n=1`, `regw r=3 v=254` | read or write Si5351 registers |
+
+**Listening to it:** after `run`, tune a receiver to 14.200 MHz USB and place a short wire from CLK0 near its
+antenna input. Do not connect CLK0 to the receiver or to an antenna directly. You hear the phase part of the
+two-tone signal without the envelope. It sounds rough and is a few kHz wide; that is expected. The PA supply will
+add the envelope in the transmitter.
+
+## Building
+
+Needs [pico-sdk](https://github.com/raspberrypi/pico-sdk) 2.3.1 and `arm-none-eabi-gcc`:
+
+```sh
+cmake -S firmware/si5351-quicktest -B build -DPICO_SDK_PATH=/path/to/pico-sdk
+cmake --build build                  # -> build/osw_si5351_quicktest.uf2
+```
+
+Tests on the PC (also run by the CI):
+
+```sh
+make -C firmware/si5351-quicktest/test check     # register arithmetic, I²C waveform, schedules
+.venv/bin/python tools/test_qt_analysis.py       # analysis with synthetic captures
+```
+
+## Notes
+
+- **1 MHz is outside the datasheet.** Many radios run the Si5351 like this; the test shows how far your module
+  goes.
+- **Modules differ.** Some carry an MS5351M, a compatible chip from another maker, and some a 27 MHz crystal. The
+  test detects the crystal by itself. Please note the marking on the chip together with the report.
+- **The Adafruit board** has a voltage regulator and level shifters on SDA and SCL. They may limit the I²C clock.
+  That is worth knowing, and a no-name module may get further.
+- **Byte order:** the transmitter firmware can model updates that are applied byte by byte, so this result changes
+  the firmware, not the decision for polar.
+
+## Files
+
+```
+src/main.c           commands over USB
+src/hw.c             Pico 2: pins, I²C1, PIO waveform and sampler, DMA
+src/si5351_regs.c    frequency plans and register values (AN619)
+src/i2c_wave.c       I²C transfers as a PIO waveform
+src/sched.c          update schedules: closed phase loop, null-synchronous timing
+src/cmdcfg.c         command arguments and JSON output
+test/                PC tests of the parts above, sched_dump for the analysis tests
+../../tools/         osw_quicktest.py (test plan and report), qt_analysis.py, test_qt_analysis.py
+```
+
+Licence: [MIT](../../LICENSE).

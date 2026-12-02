@@ -1,6 +1,6 @@
 # OpenShortWave – Architektur v1 (Arbeitsstand)
 
-> Stand: 2. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
+> Stand: 3. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
 > **Ändert die dortige Empfehlung:** Die Lizenzen werden **freizügig**.
 > **Sendeprinzip entschieden (2. 12. 2026): Polar**, Grundlage [02-polar-simulation.md](02-polar-simulation.md).
 > Kap. 3–5 beschreiben teilweise noch den linearen Entwurf; die Polar-Fassung der Baugruppen folgt.
@@ -25,6 +25,7 @@
 | Doku-Sprache | öffentlich **Englisch** (README, Forschungsbericht, Diagramme), Arbeitsdokumente **Deutsch** (`docs/de/`) | 2. 12. 2026 |
 | Repo | **OpenShortWave**, [github.com/TechnikWeber/OpenShortWave](https://github.com/TechnikWeber/OpenShortWave) | 2. 12. 2026 |
 | Folgebänder, Display, Akku, Bauform | Vorschläge aus §13 angenommen: 40 m und 10 m als nächste Bänder, TFT, Akku als späteres Modul (Hauptplatine akkutauglich), Bauform nach Kap. 8 | pauschale Zustimmung am 2. 12. 2026 |
+| Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**; eine zweite Platinenrunde v0.2 ist eingeplant | 3. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
 
 ---
 
@@ -357,10 +358,10 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
 
 | Phase | Inhalt |
 |---|---|
-| **1** | Empfänger-Prototyp: Pico 2, Si5351-Modul, 74AC74, 74CBT3253, OPV und Codec-Modul. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Dazu der Si5351-Schnelltest: Update-Rate, I²C-Takt, Zwischenzustände (größtes Polar-Risiko) |
-| **2a** | Sender (Polar): Schalt-Endstufe 3 × BS170 (Klasse E), Hüllkurvenwandler und Hybrid-Option auf einer Testplatine. Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
+| **1** | Si5351-Schnelltest (ein Abend, Pico 2, Si5351-Modul, Steckbrett): I²C-Takt, Übernahme mehrbytiger Updates (auf einmal oder byteweise), Verzögerung und Einschwingen, Phasengenauigkeit und IMD der gemessenen Phase (größtes Polar-Risiko). Firmware und Auswertung sind fertig ([firmware/si5351-quicktest](../../firmware/si5351-quicktest/)) |
+| **2a** | Entwicklungsplatine v0.1: Empfänger (74AC74, 74CBT3253, OPV, Codec), Polar-Sender (Schalt-Endstufe 3 × BS170, Hüllkurvenwandler) und Hybrid-Option, mit Trennstellen und Messpunkten. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
 | **2b** | parallel dazu: PA25 entwerfen, simulieren, erster Aufbau |
-| **3** | Platinen v0.1: Hauptplatine, Bandmodul 20 m, Bedienteil |
+| **3** | Platinen v0.2: Hauptplatine, Bandmodul 20 m, Bedienteil |
 | **4** | Firmware: SSB, CW und Digital über USB, Bedienung, Selbsttest und Kalibrierung |
 | **5** | v1.0, Testbauer, Gehäuse, Akku-Modul, PA25 v1.0 |
 | danach | AM/FM (v1.1/v1.2), weitere Bandmodule, ggf. Kernmodul (SOM), ggf. digitale Vorverzerrung |
@@ -377,6 +378,7 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
 6. ~~Bauform~~ → angenommen (§1). **Bauform:** einverstanden mit Kap. 8 (Hauptplatine mit Pico-2-Sockel, Bandmodul, Bedienteil; Kernmodul später)?
 7. ~~Repo~~ → angelegt (§1). **Repo-Grundgerüst:** README, Lizenzdateien, Ordnerstruktur und Git jetzt anlegen? Name „OpenShortWave“ beibehalten?
 8. ~~Sendeprinzip~~ → entschieden: Polar mit Hybrid-Option (§1).
-9. **Gleich eine Entwicklungsplatine** statt Steckbrett-Prototyp und Sender-Testplatine? Vorschlag: ja, als
-   testbare Entwicklungsplatine v0.1 (Trennstellen zwischen den Baugruppen, Messpunkte, Hybrid-Option), vorher
-   ein Abend Si5351-Schnelltest mit Pico 2 und Si5351-Modul; eine zweite Platinenrunde v0.2 fest einplanen.
+9. ~~Entwicklungsplatine~~ → entschieden (§1, 3. 12. 2026). **Gleich eine Entwicklungsplatine** statt
+   Steckbrett-Prototyp und Sender-Testplatine? Vorschlag: ja, als testbare Entwicklungsplatine v0.1 (Trennstellen
+   zwischen den Baugruppen, Messpunkte, Hybrid-Option), vorher ein Abend Si5351-Schnelltest mit Pico 2 und
+   Si5351-Modul; eine zweite Platinenrunde v0.2 fest einplanen.

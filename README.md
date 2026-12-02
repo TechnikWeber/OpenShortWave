@@ -12,6 +12,7 @@
   <a href="#research-results-as-of-2-december-2026"><b>Research results</b></a> &nbsp;·&nbsp;
   <a href="docs/02-polar-simulation.md"><b>Full report</b></a> &nbsp;·&nbsp;
   <a href="sim/polar/"><b>Simulation</b></a> &nbsp;·&nbsp;
+  <a href="firmware/si5351-quicktest/"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a>
 </p>
 
@@ -31,8 +32,9 @@ its own receiver. Most of the quality is in the firmware.
 
 > **Status: research — no hardware exists yet.** The transmitter principle was chosen by simulation on
 > 2 December 2026. Every simulation result below comes out of [`sim/polar/`](sim/polar/) and can be re-run; the PA
-> data in it are assumptions until the first board measures them. The next step is the first board — see
-> [the roadmap](#roadmap).
+> data in it are assumptions until the first board measures them. The next step is an evening on the bench: the
+> [Si5351 quick test](firmware/si5351-quicktest/) checks the biggest risk of the polar transmitter with a Pico 2, an
+> Si5351 module and a few resistors. Then follows the development board v0.1 — see [the roadmap](#roadmap).
 
 ---
 
@@ -200,8 +202,10 @@ longer. If the Si5351 disappoints on the bench, the hybrid path is switched on b
 ```
 docs/            research report (English); docs/de/: German working documents
 sim/polar/       polar transmitter simulation: model, validation, study, results
+firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
+tools/           PC programs: quick-test runner and analysis
+measurements/    reports of bench measurements
 hardware/        KiCad files, from the first board on — CERN-OHL-P-2.0
-firmware/        RP2350 firmware, from the first prototype on — MIT
 ```
 
 ## Running the simulation
@@ -223,10 +227,14 @@ repository.
 - [x] Architecture v1 and decision log
 - [x] Polar simulation: model, validation, scenarios, real voice
 - [x] Transmitter principle decided: polar with the hybrid option
-- [ ] Si5351 quick test: update rate, I²C clock, intermediate states of multi-byte updates
+- [x] Si5351 quick test: firmware, analysis and report written and tested on the PC
+      ([firmware/si5351-quicktest](firmware/si5351-quicktest/))
+- [ ] Si5351 quick test on the bench: I²C clock, update behaviour, phase accuracy
+- [ ] Development board v0.1: receiver, polar transmitter and the hybrid option on one testable board, with
+      separable sections and test points (decided 3 December 2026 instead of a breadboard prototype)
 - [ ] Receiver: DSP skeleton, SSB reception, choice of codec
 - [ ] Transmitter: class E PA and envelope modulator, PA measurements, self-calibration
-- [ ] Boards v0.1: main board, 20 m band module, front panel
+- [ ] Boards v0.2: main board, 20 m band module, front panel
 - [ ] Firmware: SSB, CW and digital modes over USB, self-test and calibration
 - [ ] v1.0: test builders, case, battery module, 25 W PA module
 - [ ] Later: AM and FM, more band modules, a core module others can build on

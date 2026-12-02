@@ -9,3 +9,12 @@ __pycache__/
 *.mp3
 *.flac
 *.ogg
+
+# Firmware builds and PC test binaries
+build/
+firmware/*/build/
+firmware/si5351-quicktest/test/test_core
+firmware/si5351-quicktest/test/sched_dump
+
+# Demo reports of the quick test are not measurements
+measurements/demo-*/
