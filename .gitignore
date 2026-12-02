@@ -1,0 +1,11 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Voice recordings are personal data and stay out of the repository
+*.m4a
+*.wav
+*.mp3
+*.flac
+*.ogg

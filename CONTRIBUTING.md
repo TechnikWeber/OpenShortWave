@@ -1,0 +1,38 @@
+# Contributing to OpenShortWave
+
+OpenShortWave is in the research phase. Comments on the architecture and the simulation are worth more right now
+than code. Open an issue.
+
+## Numbers
+
+Every IMD, spur or current figure in the documentation comes out of `sim/` and can be re-derived by running it.
+Please keep it that way: if you add a claim, add the calculation, and say which script produced it.
+
+Where a figure comes from a datasheet, a measurement or a publication rather than a calculation, cite the document
+and its version. A number without a source cannot be rechecked.
+
+## Licences by directory
+
+| Directory | Licence |
+|---|---|
+| `hardware/` | CERN-OHL-P-2.0 |
+| `firmware/`, `sim/` and other code | MIT |
+| `docs/`, figures, README text | CC BY 4.0 |
+
+All three are permissive, so code from MIT-licensed projects can be used. Do not copy GPL code, and nothing from
+projects under a no-derivatives licence such as CC BY-ND.
+
+## Language
+
+Public documents, code, comments and figures are in English. The working documents of the core team are in German
+under `docs/de/`; what they settle ends up in the English documents.
+
+## Voice recordings
+
+Recordings used for simulations are personal data. They stay outside the repository, and `.gitignore` keeps the
+common audio formats out.
+
+## Style
+
+Python 3 with numpy and matplotlib in `sim/`, four spaces. Charts follow the style set at the top of
+`sim/polar/study.py`: one palette in a fixed order, recessive grid, a legend for two or more series, no dual axes.

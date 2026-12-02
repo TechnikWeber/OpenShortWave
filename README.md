@@ -1,0 +1,253 @@
+# OpenShortWave — an open 20 m SSB transceiver
+
+<p>
+  <img alt="Status: research" src="https://img.shields.io/badge/status-research-orange">
+  <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/ci.yml?branch=main&label=tests"></a>
+  <img alt="Platform: RP2350 (Pico 2)" src="https://img.shields.io/badge/platform-RP2350%20%28Pico%202%29-blue">
+  <img alt="Band: 20 m" src="https://img.shields.io/badge/band-20%20m-blue">
+  <a href="#license"><img alt="License: CERN-OHL-P / MIT / CC BY" src="https://img.shields.io/badge/license-CERN--OHL--P%20%2F%20MIT%20%2F%20CC%20BY-green"></a>
+</p>
+
+<p>
+  <a href="#research-results-as-of-2-december-2026"><b>Research results</b></a> &nbsp;·&nbsp;
+  <a href="docs/02-polar-simulation.md"><b>Full report</b></a> &nbsp;·&nbsp;
+  <a href="sim/polar/"><b>Simulation</b></a> &nbsp;·&nbsp;
+  <a href="#roadmap"><b>Roadmap</b></a>
+</p>
+
+**A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts,
+aiming for under 50 €.**
+
+OpenShortWave is a 5 W SSB transceiver for the 20 m band, built around a Raspberry Pi Pico 2 (RP2350), an Si5351
+synthesizer and parts that stay available for years: 74-series logic, standard op-amps, a 24-bit audio codec, BS170
+MOSFETs. There is no single-chip transceiver in it. It works on its own with a display, a knob and a speaker, and
+from a computer over USB (audio and CAT). A 25 W amplifier module is developed alongside, and further bands come as
+plug-in band modules.
+
+The transmitter is a **polar** transmitter: the firmware splits the SSB signal into an envelope and a phase, a
+switching PA produces the phase and its supply voltage follows the envelope. That is efficient and needs few parts,
+but it only gets clean with careful timing and a self-calibration, so the radio measures its own transmitter through
+its own receiver. Most of the quality is in the firmware.
+
+> **Status: research — no hardware exists yet.** The transmitter principle was chosen by simulation on
+> 2 December 2026. Every number below comes out of [`sim/polar/`](sim/polar/) and can be re-run; the PA data in it
+> are assumptions until the first board measures them. The next step is the first board — see
+> [the roadmap](#roadmap).
+
+---
+
+## Why this exists
+
+The uSDX, the (tr)uSDX and the QRP Labs QMX showed that a small polar SSB transceiver works, and that it can be
+cheap. They are not open in the way that lets others build on them: the QMX firmware is closed and encrypted, and
+the (tr)uSDX files are under CC BY-ND, which allows no derivatives. Many projects also lean on single chips that
+come and go.
+
+OpenShortWave wants to be the one people can fork:
+
+- **Open under permissive licences** — CERN-OHL-P for the hardware, MIT for the firmware, CC BY for the documents.
+  Build it, change it, sell it.
+- **Discrete and long-lived parts** — no part that is the only source of a function, and the RP2350 has a
+  production commitment until at least 2045.
+- **Self-testing and self-calibrating** — the radio measures its own transmitter through its receiver, so a builder
+  does not need a lab to get a clean signal.
+- **Easy to build** — SMD parts assembled by JLCPCB; a few through-hole parts and toroids by hand.
+- **Numbers before solder** — every design decision is backed by a calculation that anyone can re-run.
+
+## Design in one page
+
+**Receiver:** antenna → T/R relay → band module (band-pass) → Tayloe quadrature sampling detector (74CBT3253, LO from
+the Si5351 through a 74AC74) → low-noise op-amps → 24-bit codec → DSP on the RP2350.
+
+**Transmitter (polar):** the RP2350 splits the SSB signal into envelope and phase.
+- **Phase:** Si5351 frequency updates over I²C, timed by the PIO → gate driver → class E PA with 3 × BS170.
+- **Envelope:** center-aligned PWM at 384 kHz → synchronous buck → LC low-pass of order 4 → PA supply.
+- **Option on the same board ("hybrid"):** codec DAC → QSE → limiter as the phase source instead of the Si5351,
+  selected by a multiplexer. Fitted if the Si5351 turns out worse in reality than in the simulation.
+- **Output:** low-pass in the band module → SWR bridge → T/R relay → antenna.
+
+**Self-test and calibration:** a resistive tap from the antenna output feeds the receiver. The radio measures delay,
+AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corrects them in firmware.
+
+| Topic | Decision |
+|---|---|
+| Band | 20 m first; band modules for 40 m and 10 m next |
+| Modes | SSB; CW and FT8/digital over USB; AM and FM on the roadmap |
+| Transmitter | polar: class E PA, envelope by a synchronous buck, phase from the Si5351; hybrid phase path as an assembly option |
+| Power | 5 W in the radio; a 25 W PA module developed alongside |
+| Control | standalone (TFT, encoder, speaker, microphone) and over USB (audio + CAT) |
+| Supply | 9–16 V; battery module (18650/21700) later, the main board is designed for it |
+| Build | SMD assembled by JLCPCB; through-hole parts and toroids by hand |
+| Licences | CERN-OHL-P-2.0 (hardware), MIT (firmware, tools), CC BY 4.0 (documents) |
+
+The working documents behind these decisions are in German:
+[research and concept](docs/de/00-recherche-und-konzept.md) and [architecture and decision log](docs/de/01-architektur.md).
+
+## Research results (as of 2 December 2026)
+
+The question: how clean can a polar SSB transmitter built from these parts be, which error limits it, and can open
+firmware beat the known limit of the QMX class (≈ −34 dBc IMD3)? A complex-baseband simulation models the Si5351
+phase path, the PWM envelope path and a switching PA with AM-AM, AM-PM and drive feedthrough. It is checked against
+limiting cases and a closed-form result. The full report with all tables is
+[docs/02-polar-simulation.md](docs/02-polar-simulation.md).
+
+### Six transmitters compared
+
+All scenarios contain the realistic PA (AM-PM 20°, feedthrough −40 dB, AM-AM 10 %), the PWM envelope and a delay
+calibration. dBc are relative to one of the two tones; adjacent-channel power is the worse side, relative to the
+wanted channel.
+
+| | Scenario | Two-tone IMD3 | Speech-like noise: adjacent channel | Real voice: adjacent channel |
+|---|---|---|---|---|
+| S1 | Si5351 12 kS/s, PA uncalibrated | −29.6 dBc | −31.7 dB | −36.7 dB |
+| S2 | Si5351 12 kS/s, calibrated (QMX class) | −34.4 dBc | −38.6 dB | −41.6 dB |
+| S3 | **OSW polar:** Si5351 16 kS/s, null-synchronous | **−43.3 dBc** | **−43.9 dB** | −42.6 dB |
+| S3b | as S3, but 8 kS/s (I²C within the datasheet) | −34.1 dBc | −31.4 dB | −38.0 dB |
+| S4 | **OSW hybrid:** QSE phase path, well calibrated | **−51.4 dBc** | **−50.7 dB** | −42.9 dB |
+| S4b | OSW hybrid, roughly calibrated | −43.9 dBc | −42.3 dB | −40.2 dB |
+
+- The model reproduces the QMX: the QMX-like scenario S2 gives −34.4 dBc, the QMX measures ≈ −34 dBc.
+- Two firmware methods of our own (S3) gain about 9 dB over the QMX class without extra hardware, but they need the
+  I²C bus faster than the datasheet allows.
+- The hybrid (S4) removes the Si5351 bottleneck and reaches −51 dBc.
+- With real, unprocessed speech all calibrated variants end up at ≈ −42 dB. The reason is below.
+
+![Two-tone spectra of four scenarios](sim/polar/results/fig6_spectra_twotone.png)
+
+![Spectra with the speech-like signal](sim/polar/results/fig7_spectra_speech.png)
+
+### Real voice: the PA feedthrough takes over
+
+![Envelope statistics and spectra with a real voice recording](sim/polar/results/fig9_voice.png)
+
+- A 6.8 s recording of unprocessed speech has a peak-to-average ratio of 16.4 dB; the noise model has 8.9 dB. Almost
+  half of the time the voice is more than 30 dB below PEP.
+- At that level the drive feedthrough of the switching PA dominates. It does not follow the envelope: −40 dB below
+  PEP is only −24 dB below the mean power of quiet speech, and a 10 % calibration error leaves ≈ −44 dB.
+- With the feedthrough removed, the ranking of the two-tone test returns: QMX class ≈ −45 dB, OSW polar ≈ −50 dB,
+  hybrid ≈ −54 dB. Keeping the feedthrough small, in hardware and in the calibration, is therefore a main task for
+  the PA. Speech compression helps too.
+
+### The bottleneck: the Si5351 phase path
+
+![IMD3 and adjacent channel over the Si5351 update rate](sim/polar/results/fig1_phase_path.png)
+
+- Between two updates the Si5351 phase runs linearly, but the true phase of an SSB signal jumps at every envelope
+  null. Every doubling of the update rate gains ≈ 12 dB.
+- One update is ≈ 47 I²C clocks: ≈ 8 kS/s at 400 kHz (the datasheet limit), 16–21 kS/s at 1 MHz.
+- **Projection** (the envelope follows the phase the Si5351 actually runs) and **null-synchronous updates** (an
+  update interval centred on every envelope null) gain 7–9 dB in the two-tone test and ≈ 2 dB with noise.
+- The QSE phase path of the hybrid reaches −78 dBc with a 96 kHz DAC: no longer a bottleneck.
+
+### What the calibration has to do
+
+![PA errors: AM-PM and feedthrough](sim/polar/results/fig4_pa.png)
+
+- AM-PM of the PA is the largest single error in the two-tone test: 20° give −39 dBc uncorrected and −58 dBc with a
+  PA model that is right to 10 %.
+- The radio therefore measures its own PA through the receiver and predistorts. Without that, polar is not clean.
+
+### Tolerances
+
+![IMD over the delay between envelope and phase](sim/polar/results/fig2_delay.png)
+
+- A delay τ between envelope and phase produces all odd orders with the same strength:
+  IMD = 20·log(2π(Δf·τ)²). −60 dBc need τ ≤ 10 µs, which the self-calibration finds easily.
+
+![Envelope path: LC low-pass order and cut-off](sim/polar/results/fig3_envelope.png)
+
+- Envelope path: an LC low-pass of order 4 at 30–40 kHz keeps both the envelope distortion and the PWM residue at
+  ±384 kHz below −75 dBc. Center-aligned PWM is a must (−80 dBc instead of −53 dBc).
+
+![Si5351 PLL bandwidth and I²C timing jitter](sim/polar/results/fig5_si5351.png)
+
+- The Si5351 PLL bandwidth is uncritical above 30 kHz. The I²C updates need a timing jitter of 0.1–0.3 µs or less,
+  so they are clocked by the PIO, not by an interrupt.
+
+![Hybrid: image rejection and carrier leak of the QSE](sim/polar/results/fig8_hybrid_iq.png)
+
+- In the hybrid the limiter turns I/Q imbalance and carrier leak into broadband distortion: ≥ 50 dB image rejection
+  and ≤ −50 dB carrier leak are needed for ≈ −55 dBc. A 192 kHz DAC rate removes a residual line at ±45 kHz.
+
+### Supply current and cost
+
+Estimate for 5 W PEP at 12 V (assumptions in the report, not a simulation):
+
+| Signal | mean output power | linear (class AB) | polar | factor |
+|---|---|---|---|---|
+| FT8 / CW (constant envelope) | 5.0 W | 0.91 A | 0.56 A | 1.6 |
+| Two-tone | 2.5 W | 0.67 A | 0.30 A | 2.3 |
+| Speech-like noise, unprocessed | 0.64 W | 0.46 A | 0.10 A | 4.7 |
+| Real voice recording, unprocessed | 0.12 W | 0.31 A | 0.04 A | 7.5 |
+
+Parts cost of the transmitter section (rough, ±30 %): linear 7–11 €, polar with Si5351 3–5 €, polar with the hybrid
+option 5–9 €. The rest of the radio costs the same in every variant; a complete 5 W radio lands at ≈ 40–60 €.
+
+### The decision
+
+**Polar, with the Si5351 as the standard phase source and the hybrid parts as an assembly option on the same
+board.** Fewer parts, no heat sink, less winding and less RF routing than a linear transmitter, and a battery lasts
+longer. If the Si5351 disappoints on the bench, the hybrid path is switched on by software without a new board.
+
+## Repository layout
+
+```
+docs/            research report (English); docs/de/: German working documents
+sim/polar/       polar transmitter simulation: model, validation, study, results
+hardware/        KiCad files, from the first board on — CERN-OHL-P-2.0
+firmware/        RP2350 firmware, from the first prototype on — MIT
+```
+
+## Running the simulation
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install numpy matplotlib
+.venv/bin/python sim/polar/test_polarsim.py              # validation, about 1 s
+.venv/bin/python sim/polar/study.py                      # all experiments, a few minutes
+.venv/bin/python sim/polar/study.py --voice talk.m4a     # plus your own voice (needs ffmpeg)
+```
+
+Figures, `results.json` and `summary.md` are written to `sim/polar/results/`. Voice recordings are not part of the
+repository.
+
+## Roadmap
+
+- [x] Research: existing projects, licences, architecture options
+- [x] Architecture v1 and decision log
+- [x] Polar simulation: model, validation, scenarios, real voice
+- [x] Transmitter principle decided: polar with the hybrid option
+- [ ] Si5351 quick test: update rate, I²C clock, intermediate states of multi-byte updates
+- [ ] Receiver: DSP skeleton, SSB reception, choice of codec
+- [ ] Transmitter: class E PA and envelope modulator, PA measurements, self-calibration
+- [ ] Boards v0.1: main board, 20 m band module, front panel
+- [ ] Firmware: SSB, CW and digital modes over USB, self-test and calibration
+- [ ] v1.0: test builders, case, battery module, 25 W PA module
+- [ ] Later: AM and FM, more band modules, a core module others can build on
+
+## Prior art
+
+- **uSDX** (PE1NNZ) — polar SSB with Si5351 phase updates at 4.8 kS/s, PWM amplitude and a class E PA, firmware under
+  MIT.
+- **(tr)uSDX** (DL2MAN, PE1NNZ) — the compact successor, under CC BY-ND: an inspiration, but nothing is taken over.
+- **QMX / QMX+** (QRP Labs) — polar with 12 kS/s phase updates, a linear amplitude modulator and self-calibration;
+  IMD3 ≈ −40 dB below PEP; closed firmware.
+- **Pi Pico Rx** (Jon Dawson) — a receiver on the RP2040, MIT: a good source for receiver DSP and PIO tricks.
+- **L. R. Kahn**, envelope elimination and restoration (1952) — the principle behind every polar transmitter.
+
+## Contributing
+
+The project is in research. Comments on the simulation and the architecture are worth more right now than code.
+Open an issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+- Hardware (`hardware/`): [CERN-OHL-P-2.0](hardware/LICENSE)
+- Firmware, simulation and tools: [MIT](LICENSE)
+- Documents, figures and this README: [CC BY 4.0](docs/LICENSE)
+
+## Disclaimer
+
+OpenShortWave is a research project: nothing has been built or measured yet, and the numbers come from a simulation
+with assumed PA data. Transmitting needs an amateur radio licence. Responsibility for lawful operation, including
+the limits for spurious emissions, remains with the operator.

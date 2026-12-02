@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: pip install numpy matplotlib
+
+      # The model against limiting cases and the closed-form delay result.
+      - name: validation
+        run: python3 sim/polar/test_polarsim.py
+
+      # Every experiment once with fewer points, so a study that no longer
+      # runs fails here and not when someone tries to reproduce the numbers.
+      - name: study, quick run
+        run: python3 sim/polar/study.py --quick
