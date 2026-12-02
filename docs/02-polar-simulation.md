@@ -11,7 +11,7 @@
   assumptions, so this is a plausibility check, not a confirmation by measurement.
 - **The bottleneck is the phase path through the Si5351.** Every doubling of the update rate gains ≈ 12 dB.
   - With I²C inside the datasheet limit only ≈ 8 kS/s are possible, which gives ≈ −34 dBc.
-  - With a 1 MHz I²C clock (outside the datasheet) 16–20 kS/s are possible.
+  - With a 1 MHz I²C clock (outside the datasheet) 16–21 kS/s are possible.
   - The Si5351 path also produces images of the update rate 20–25 kHz from the signal at ≈ −50 dBc. No filter
     can remove them.
 - **Two firmware methods of our own gain 7–9 dB without extra hardware:** the updates are placed around the
@@ -30,9 +30,9 @@
   - Si5351 PLL bandwidth uncritical from 30 kHz.
 - **Real voice changes the picture.** An unprocessed voice recording has a peak-to-average ratio of 16.4 dB
   (noise model: 8.9 dB) and spends almost half of the time more than 30 dB below PEP. There the residual drive
-  feedthrough of the PA dominates: all calibrated variants end up at ≈ −42 dB adjacent-channel power. Without
-  feedthrough the ranking returns: QMX class ≈ −45 dB, OSW polar ≈ −50 dB, hybrid ≈ −54 dB. Keeping the
-  feedthrough small, in hardware and in the calibration, becomes a main task of the PA design.
+  feedthrough of the PA dominates: the well-calibrated variants (QMX class, OSW polar, hybrid) all end up at ≈ −42 dB
+  adjacent-channel power. Without feedthrough the ranking returns: QMX class ≈ −45 dB, OSW polar ≈ −50 dB, hybrid
+  ≈ −54 dB. Keeping the feedthrough small, in hardware and in the calibration, becomes a main task of the PA design.
 - **Supply current while transmitting (estimate):** polar needs about 40 % less than linear with FT8, about a fifth
   with the speech-like noise model and less than a seventh with the real voice recording.
 - **Decision:** a polar transmitter with the Si5351 as the standard phase source and the hybrid parts (QSE, limiter,
@@ -220,7 +220,7 @@ so ≈ 47 I²C clocks:
 
 ### 4.7 Overall scenarios
 
-All scenarios contain the realistic PA (AM-PM 20°, feedthrough −40 dB, AM-AM 10 %), the PWM envelope (384 kHz,
+All scenarios contain the assumed PA (AM-PM 20°, feedthrough −40 dB, AM-AM 10 %), the PWM envelope (384 kHz,
 LC order 4 at 40 kHz) and a delay calibration.
 
 | | Scenario | IMD3 | IMD5 | IMD9–13 | IMD3, worst position | strongest line > 20 kHz away | opposite sideband | speech-like: adjacent channel | speech-like: in-channel error |
@@ -277,7 +277,7 @@ All values in dB relative to the wanted channel.
   half of the time the envelope is more than 30 dB below PEP (fig. 9 left); for the noise model it is about 1 %.
 - **That is where the drive feedthrough of the PA dominates.** It is a fixed fraction of the drive and does not follow
   the envelope. Relative to PEP it is −40 dB; relative to the mean power of quiet, unprocessed speech it is only
-  −24 dB. A model error of 10 % leaves ≈ −44 dB, which is the plateau all calibrated variants end up on.
+  −24 dB. A model error of 10 % leaves ≈ −44 dB, about the plateau on which S2, S3 and S4 end up.
 - **Check:** the same runs (every third segment) with the feedthrough removed:
 
   | Lower adjacent channel | PA of the scenarios | without feedthrough | ideal PA |

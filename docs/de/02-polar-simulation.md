@@ -359,12 +359,15 @@ Damit vergleichen wir alle drei Wege an echter Hardware und entscheiden mit Mess
 4. **Stabilität der Kalibrierung** über Temperatur, Akkuspannung und Antenne: Wie oft muss nachkalibriert werden?
 5. **Messgenauigkeit des Selbsttests:** Misst der Empfängerpfad −50 bis −60 dBc sicher? Der Koppler und die
    Dämpfung müssen dafür linear genug sein.
-6. **Echte Sprache statt Rauschen:** Eine Sprachaufnahme (z. B. deine eigene, als WAV) kann ich direkt in die
-   Simulation einspeisen.
+6. ~~Echte Sprache statt Rauschen~~ → erledigt mit einer echten Sprachaufnahme (englische Fassung §4.8). Ergebnis:
+   Unbearbeitete Sprache liegt fast die Hälfte der Zeit mehr als 30 dB unter PEP; dort begrenzt der Durchgriff der
+   Endstufe alle gut kalibrierten Varianten auf ≈ −42 dB Nachbarkanal.
 7. **Hüllkurvenwandler in der Praxis:** Sättigung und Verluste der Drosseln, Wirkungsgrad, Störungen. Die
    Schaltflanken des Buck reichen bis in den KW-Bereich und müssen sauber gefiltert werden.
 8. **Rückkopplung im Hybrid:** Wie viel Entkopplung braucht der Begrenzereingang von der Endstufe? Lässt sich
    simulieren (Ausgang verzögert auf den Begrenzereingang zurückführen) und am Board messen.
+9. **Durchgriff bei echter Sprache:** Wie groß ist er an der echten Endstufe, wie genau misst ihn die
+   Selbstkalibrierung bei 0 V Versorgung, und hilft eine verringerte Gate-Ansteuerung bei kleiner Hüllkurve?
 
 ## 7. Grenzen der Simulation
 

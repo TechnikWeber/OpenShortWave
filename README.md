@@ -30,8 +30,8 @@ but it only gets clean with careful timing and a self-calibration, so the radio 
 its own receiver. Most of the quality is in the firmware.
 
 > **Status: research — no hardware exists yet.** The transmitter principle was chosen by simulation on
-> 2 December 2026. Every number below comes out of [`sim/polar/`](sim/polar/) and can be re-run; the PA data in it
-> are assumptions until the first board measures them. The next step is the first board — see
+> 2 December 2026. Every simulation result below comes out of [`sim/polar/`](sim/polar/) and can be re-run; the PA
+> data in it are assumptions until the first board measures them. The next step is the first board — see
 > [the roadmap](#roadmap).
 
 ---
@@ -72,7 +72,7 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 | Topic | Decision |
 |---|---|
 | Band | 20 m first; band modules for 40 m and 10 m next |
-| Modes | SSB; CW and FT8/digital over USB; AM and FM on the roadmap |
+| Modes | SSB; CW and digital modes (FT8) over USB; AM and FM later, the hardware is prepared for them |
 | Transmitter | polar: class E PA, envelope by a synchronous buck, phase from the Si5351; hybrid phase path as an assembly option |
 | Power | 5 W in the radio; a 25 W PA module developed alongside |
 | Control | standalone (TFT, encoder, speaker, microphone) and over USB (audio + CAT) |
@@ -93,7 +93,7 @@ limiting cases and a closed-form result. The full report with all tables is
 
 ### Six transmitters compared
 
-All scenarios contain the realistic PA (AM-PM 20°, feedthrough −40 dB, AM-AM 10 %), the PWM envelope and a delay
+All scenarios contain the assumed PA (AM-PM 20°, feedthrough −40 dB, AM-AM 10 %), the PWM envelope and a delay
 calibration. dBc are relative to one of the two tones; adjacent-channel power is the worse side, relative to the
 wanted channel.
 
@@ -106,11 +106,14 @@ wanted channel.
 | S4 | **OSW hybrid:** QSE phase path, well calibrated | **−51.4 dBc** | **−50.7 dB** | −42.9 dB |
 | S4b | OSW hybrid, roughly calibrated | −43.9 dBc | −42.3 dB | −40.2 dB |
 
-- The model reproduces the QMX: the QMX-like scenario S2 gives −34.4 dBc, the QMX measures ≈ −34 dBc.
-- Two firmware methods of our own (S3) gain about 9 dB over the QMX class without extra hardware, but they need the
-  I²C bus faster than the datasheet allows.
+- The QMX-like scenario S2 gives −34.4 dBc; the QMX measures ≈ −34 dBc. The PA data are assumptions, so this is a
+  plausibility check, not a confirmation.
+- Null-synchronous updates (a firmware method of our own) and 16 kS/s (S3) gain about 9 dB over the QMX class
+  without extra hardware. 16 kS/s need the I²C bus at 1 MHz, above the datasheet limit; inside it (S3b, 8 kS/s) the
+  Si5351 path stays at QMX level.
 - The hybrid (S4) removes the Si5351 bottleneck and reaches −51 dBc.
-- With real, unprocessed speech all calibrated variants end up at ≈ −42 dB. The reason is below.
+- With real, unprocessed speech the well-calibrated variants S2, S3 and S4 all end up at ≈ −42 dB. The reason is
+  below.
 
 ![Two-tone spectra of four scenarios](sim/polar/results/fig6_spectra_twotone.png)
 
@@ -152,7 +155,8 @@ wanted channel.
 ![IMD over the delay between envelope and phase](sim/polar/results/fig2_delay.png)
 
 - A delay τ between envelope and phase produces all odd orders with the same strength:
-  IMD = 20·log(2π(Δf·τ)²). −60 dBc need τ ≤ 10 µs, which the self-calibration finds easily.
+  IMD = 20·log(2π(Δf·τ)²), with Δf the tone spacing (1.2 kHz). −60 dBc need τ ≤ 10 µs, which the
+  self-calibration finds easily.
 
 ![Envelope path: LC low-pass order and cut-off](sim/polar/results/fig3_envelope.png)
 
@@ -167,7 +171,8 @@ wanted channel.
 ![Hybrid: image rejection and carrier leak of the QSE](sim/polar/results/fig8_hybrid_iq.png)
 
 - In the hybrid the limiter turns I/Q imbalance and carrier leak into broadband distortion: ≥ 50 dB image rejection
-  and ≤ −50 dB carrier leak are needed for ≈ −55 dBc. A 192 kHz DAC rate removes a residual line at ±45 kHz.
+  and ≤ −50 dB carrier leak are needed for ≈ −55 dBc. With a 96 kHz DAC rate a line at ±45 kHz remains at −60 dBc;
+  at 192 kHz it drops to −77 dBc.
 
 ### Supply current and cost
 
@@ -181,7 +186,8 @@ Estimate for 5 W PEP at 12 V (assumptions in the report, not a simulation):
 | Real voice recording, unprocessed | 0.12 W | 0.31 A | 0.04 A | 7.5 |
 
 Parts cost of the transmitter section (rough, ±30 %): linear 7–11 €, polar with Si5351 3–5 €, polar with the hybrid
-option 5–9 €. The rest of the radio costs the same in every variant; a complete 5 W radio lands at ≈ 40–60 €.
+option 5–9 €. The rest of the radio costs the same in every variant. A complete standalone 5 W radio comes to
+≈ 43–58 € with the chosen variant (polar with the hybrid option) and ≈ 40–55 € without the option.
 
 ### The decision
 
