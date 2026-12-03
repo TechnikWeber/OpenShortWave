@@ -11,10 +11,17 @@ jobs:
   schematic:
     runs-on: ubuntu-latest
     container:
-      image: kicad/kicad:10.0
+      image: kicad/kicad:10.0.8
       options: --user root
     steps:
       - uses: actions/checkout@v7
+
+      # The global library tables a fresh KiCad installation creates on its first start;
+      # without them the ERC warns about every standard library.
+      - name: KiCad library tables
+        run: |
+          mkdir -p "$HOME/.config/kicad/10.0"
+          cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/"
 
       # Electrical rules check of the dev board; any error or warning fails the job.
       - name: ERC, dev board v0.1
