@@ -118,6 +118,24 @@ def test_given_coefficients_reproduce_the_two_tone():
     check("signal from given coefficients (recordings) = built-in two-tone", d < 1e-9, f"max difference {d:.1e}")
 
 
+def test_hybrid_feedback():
+    """PA output coupled back into the limiter: in phase it only adds drive, in quadrature it bends the phase
+    like an AM-PM proportional to the envelope; small-angle estimate IMD3 ~ 20 log(k) - 15 dB. Static, so an
+    exact calibration removes it."""
+    sig = tt()
+    base = ps.Phase(kind="qse", dac_rate=768e3)
+    m0 = ps.twotone_metrics(ps.simulate(sig, ph=base), sig)["imd3"]
+    mi = ps.twotone_metrics(ps.simulate(sig, ph=dc.replace(base, fb_db=-20, fb_deg=0)), sig)["imd3"]
+    r = ps.simulate(sig, ph=dc.replace(base, fb_db=-30, fb_deg=90))
+    mq = ps.twotone_metrics(r, sig)["imd3"]
+    mc = ps.twotone_metrics(ps.simulate(sig, ph=dc.replace(base, fb_db=-30, fb_deg=90),
+                                        pa=ps.PA(predist="full")), sig)["imd3"]
+    check("feedback in phase with the drive changes nothing", abs(mi - m0) < 0.5, f"{m0:.1f} -> {mi:.1f} dBc")
+    check("feedback in quadrature, -30 dB: IMD3 near -45 dBc", abs(mq + 45) < 2 and r.info["fb_converged"],
+          f"{mq:.1f} dBc")
+    check("exact calibration removes the static feedback error", mc < m0 + 1, f"{mq:.1f} -> {mc:.1f} dBc")
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

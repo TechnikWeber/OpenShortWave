@@ -1,6 +1,6 @@
 # OpenShortWave — Polar simulation: how clean can a polar SSB transmitter be?
 
-> As of 2 December 2026 · Status: **research** · Code: [sim/polar/](../sim/polar/) · Raw numbers: [summary.md](../sim/polar/results/summary.md)
+> As of 3 December 2026 · Status: **research** · Code: [sim/polar/](../sim/polar/) · Raw numbers: [summary.md](../sim/polar/results/summary.md)
 > Decision taken on this basis on 2 December 2026: **a polar transmitter**, phase from the Si5351, the hybrid phase
 > path as an assembly option on the same board. German working version: [de/02-polar-simulation.md](de/02-polar-simulation.md).
 
@@ -35,6 +35,10 @@
   ≈ −54 dB. Keeping the feedthrough small, in hardware and in the calibration, becomes a main task of the PA design.
 - **Supply current while transmitting (estimate):** polar needs about 40 % less than linear with FT8, about a fifth
   with the speech-like noise model and less than a seventh with the real voice recording.
+- **Feedback in the hybrid** (3 December 2026): PA output that couples back into the limiter input acts like an
+  AM-PM proportional to the envelope. The complete hybrid tolerates −30 dB relative to the limiter drive (≈ 1 dB
+  loss), which means ≥ 63 dB of isolation between the output and the limiter input at 5 W. The Si5351 path is ≈ 35 dB
+  less sensitive.
 - **Decision:** a polar transmitter with the Si5351 as the standard phase source and the hybrid parts (QSE, limiter,
   multiplexer) as an assembly option on the same board. Measurements decide whether the hybrid parts stay in the
   production board.
@@ -312,6 +316,42 @@ All values in dB relative to the wanted channel.
 
 An example with a 50 Wh battery, ≈ 1.5 W receive power and 20 % transmit time in SSB: linear ≈ 19 h, polar ≈ 29 h.
 
+### 4.10 Hybrid: feedback from the PA into the limiter
+
+![Feedback from the PA into the limiter input](../sim/polar/results/fig10_feedback.png)
+
+In the hybrid a small signal from the QSE drives the limiter, and behind it come ≈ 40–50 dB of gain up to the
+antenna. Output that couples back into the limiter input adds to the drive: z = r + k·y(t − d). The model solves this
+loop over the whole period as a fixed point. k is the feedback at PEP relative to the limiter drive; its phase
+includes the carrier phase of the loop.
+
+| Feedback at PEP | uncorrected | calibrated, model error 10 % | complete hybrid (S4) |
+|---|---|---|---|
+| −50 dB | −64.1 dBc | −75.8 dBc | −51.3 dBc |
+| −40 dB | −55.0 dBc | −71.5 dBc | −51.0 dBc |
+| −30 dB | −45.3 dBc | −64.1 dBc | −50.2 dBc |
+| −20 dB | −35.3 dBc | −55.0 dBc | −47.9 dBc |
+| −10 dB | −25.1 dBc | −45.0 dBc | −42.3 dBc |
+
+Two-tone IMD3 in the worst loop phase. Without feedback S4 reaches −51.4 dBc.
+
+- **In phase (0° or 180°) the feedback only changes the drive amplitude,** and the limiter removes that. **In
+  quadrature (90° or 270°) it bends the phase** in proportion to the envelope, like an AM-PM that is largest at PEP.
+  Uncorrected, IMD3 ≈ 20·log k − 15 dB.
+- **The error is static.** An envelope delay of 100 ns in the coupling path changes nothing (−35.3 dBc either way). The
+  self-calibration measures it together with the PA; with a model error of 10 % it is ≈ 20 dB smaller.
+- **The complete hybrid (S4)** loses less than 1.5 dB up to −30 dB of feedback, 3.5 dB at −20 dB and 9 dB at −10 dB.
+- **The loop phase depends on the antenna and the frequency.** A static error that changes with the load means a new
+  calibration whenever the antenna changes. Better keep the feedback at −30 dB or less in hardware:
+  - At 5 W into 50 Ω the output carries 22 V peak. With 0.5 V of drive at the limiter that is 33 dB more, so the
+    limiter input needs at least ≈ 63 dB of isolation from the output, ≈ 70 dB with the 25 W module. The drain of the
+    PA carries even higher RF voltages.
+  - Layout: the limiter far from the PA and the low-pass filter, behind ground fill or a shield; a comparator with a
+    differential input; the drive at the limiter as high as the QSE allows.
+- **The Si5351 path is ≈ 35 dB less sensitive.** Its gate driver sees a logic edge: a 3.3 V edge with ≈ 1 ns rise time
+  shifts in time as little as a sine of ≈ 30 V amplitude would (slope / ω). Feedback into the drive is not an issue
+  there.
+
 ## 5. Assessment: what does this mean for OpenShortWave?
 
 **1. Polar is feasible, and open firmware can beat the QMX class.** With the Si5351 and null-synchronous updates
@@ -405,8 +445,9 @@ software without a new board.
 6. ~~Real speech instead of noise~~ → done with a real voice recording (§4.8).
 7. **Envelope modulator in practice:** saturation and losses of the inductors, efficiency, interference. The
    switching edges of the buck reach into HF and must be filtered well.
-8. **Feedback in the hybrid:** how much isolation does the limiter input need from the PA? Can be simulated (feed the
-   output back to the limiter input with a delay) and measured on the board.
+8. ~~Feedback in the hybrid~~ → simulated (§4.10): the limiter input needs ≥ 63 dB of isolation from the output at
+   5 W. Still to measure on the board: the actual coupling and its phase. The self-calibration sees it as an AM-PM
+   that grows with the envelope.
 9. **Feedthrough with real speech:** how large is it on the real PA, how precisely can the self-calibration measure
    it at 0 V supply, and does a reduced gate drive at low envelope help? With unprocessed speech it limits every
    variant (§4.8).
@@ -419,7 +460,9 @@ software without a new board.
 - **Si5351:** modelled as an ideal part whose frequency updates take effect at once or through a PLL. Not included:
   intermediate states when an update consists of several register bytes. In reality that may be the larger error
   (see §6).
-- **Limiter:** ideal, without amplitude-dependent delay (AM-PM of the comparator).
+- **Limiter:** ideal, without amplitude-dependent delay (AM-PM of the comparator). In the feedback model (§4.10) the
+  loop is memoryless apart from an envelope delay; a loop that oscillates (feedback at or above the drive) is not
+  modelled.
 - **Noise:** no phase noise of the Si5351, no DAC noise. Both are irrelevant for IMD, but they set the noise floor far
   from the signal.
 - **Speech-like signal:** band-limited Gaussian noise. It has many deep envelope dips and is a rather unfavourable

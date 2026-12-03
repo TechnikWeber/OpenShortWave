@@ -1,6 +1,6 @@
 # Polar simulation: results
 
-Written by `sim/polar/study.py` on 2026-12-02 23:16.
+Written by `sim/polar/study.py` on 2026-12-03 09:14.
 dBc = relative to one of the two tones (dB below PEP = dBc − 6).
 
 ## Scenarios
@@ -51,6 +51,23 @@ QSE path, DAC 96 kHz: IMD3 -78.3 dBc, adjacent channel -92.5 dB
 
 PWM 384 kHz, LC order 4 at 40 kHz: center-aligned -80.5 dBc, trailing-edge -52.9 dBc (IMD3).  
 Load mismatch (Q of the LC filter × factor): ×0.5: -71.9 dBc, ×0.7: -96.0 dBc, ×1.0: -80.5 dBc, ×1.4: -77.4 dBc, ×2.0: -76.7 dBc
+
+## Hybrid: PA output coupled back into the limiter input
+
+Two-tone IMD3 in the worst loop phase; feedback at PEP relative to the limiter drive.
+
+| Feedback | uncorrected | calibrated, model error 10 % | complete hybrid (S4) |
+|---|---|---|---|
+| -50 dB | -64.1 dBc | -75.8 dBc | -51.3 dBc |
+| -40 dB | -55.0 dBc | -71.5 dBc | -51.0 dBc |
+| -30 dB | -45.3 dBc | -64.1 dBc | -50.2 dBc |
+| -25 dB | -40.3 dBc | -59.6 dBc | -49.3 dBc |
+| -20 dB | -35.3 dBc | -55.0 dBc | -47.9 dBc |
+| -15 dB | -30.3 dBc | -50.1 dBc | -45.6 dBc |
+| -10 dB | -25.1 dBc | -45.0 dBc | -42.3 dBc |
+| -6 dB | -20.7 dBc | -40.6 dBc | – |
+
+Envelope delay of the coupling path, −20 dB: 0 ns -35.3 dBc, 100 ns -35.3 dBc.
 
 ## Estimated supply current (5 W PEP, 12 V)
 

@@ -1,6 +1,6 @@
 # OpenShortWave – Polar-Simulation: Wie sauber kann ein Polar-SSB-Sender werden?
 
-> Stand: 2. Dezember 2026 · Status: **Forschung** · Code: [sim/polar/](../../sim/polar/) · Rohdaten: [summary.md](../../sim/polar/results/summary.md)
+> Stand: 3. Dezember 2026 · Status: **Forschung** · Code: [sim/polar/](../../sim/polar/) · Rohdaten: [summary.md](../../sim/polar/results/summary.md)
 > Frage aus [01-architektur.md](01-architektur.md) §1: Polar oder linear? Diese Simulation liefert die Zahlen dafür.
 > **Arbeitsfassung (Deutsch).** Öffentliche, aktuelle Fassung auf Englisch: [../02-polar-simulation.md](../02-polar-simulation.md)
 > (dort auch die Ergebnisse mit echter Sprache). Entschieden wurde am 2. 12. 2026: Polar mit Hybrid-Option.
@@ -31,6 +31,10 @@
   - PLL-Bandbreite ab 30 kHz unkritisch.
 - **Strom beim Senden (Abschätzung):** Polar braucht bei FT8 rund 40 % weniger Strom als linear, beim Sprechen nur
   etwa ein Fünftel.
+- **Rückkopplung im Hybrid** (3. 12. 2026): Was vom Ausgang in den Begrenzereingang zurückkoppelt, wirkt wie eine
+  AM-PM proportional zur Hüllkurve. Der ganze Hybrid verträgt −30 dB relativ zur Ansteuerung des Begrenzers (≈ 1 dB
+  Verlust), also ≥ 63 dB Entkopplung zwischen Ausgang und Begrenzereingang bei 5 W. Der Si5351-Weg ist ≈ 35 dB
+  unempfindlicher.
 - **Vorschlag (offen):** Ein Sender-Forschungsboard mit dem gemeinsamen Exciter (Codec + QSE) und einer Schalt-Endstufe
   mit umschaltbarer Ansteuerung, entweder vom Si5351 oder über QSE und Begrenzer. Der QSE-Ausgang bleibt für eine
   lineare Endstufe nutzbar. Entschieden wird nach Messungen.
@@ -262,6 +266,43 @@ Beim Hybrid liegen die entsprechenden Linien um ±45 kHz bei −56 dBc.
 Damit korrigiere ich meine frühere Aussage „bei SSB ähnlicher Strom“: Beim Sprechen braucht Polar etwa ein Fünftel.
 Ein Beispiel mit einem 50-Wh-Akku, ≈ 1,5 W Empfang und 20 % Sendeanteil in SSB: linear ≈ 19 h, Polar ≈ 29 h.
 
+### 4.9 Hybrid: Rückkopplung von der Endstufe in den Begrenzer
+
+![Rückkopplung von der Endstufe in den Begrenzereingang](../../sim/polar/results/fig10_feedback.png)
+
+Im Hybrid steuert ein kleines Signal aus dem QSE den Begrenzer, dahinter liegen ≈ 40–50 dB Verstärkung bis zur
+Antenne. Was vom Ausgang in den Begrenzereingang zurückkoppelt, addiert sich zur Ansteuerung: z = r + k·y(t − d). Das
+Modell löst diese Schleife über die ganze Periode als Fixpunkt. k ist die Rückkopplung bei PEP relativ zur
+Ansteuerung des Begrenzers, ihre Phase enthält die Trägerphase der Schleife.
+
+| Rückkopplung bei PEP | unkorrigiert | kalibriert, Modellfehler 10 % | ganzer Hybrid (S4) |
+|---|---|---|---|
+| −50 dB | −64,1 dBc | −75,8 dBc | −51,3 dBc |
+| −40 dB | −55,0 dBc | −71,5 dBc | −51,0 dBc |
+| −30 dB | −45,3 dBc | −64,1 dBc | −50,2 dBc |
+| −20 dB | −35,3 dBc | −55,0 dBc | −47,9 dBc |
+| −10 dB | −25,1 dBc | −45,0 dBc | −42,3 dBc |
+
+Zweiton-IMD3 in der ungünstigsten Schleifenphase. Ohne Rückkopplung erreicht S4 −51,4 dBc.
+
+- **Gleichphasig (0° oder 180°) ändert die Rückkopplung nur die Amplitude der Ansteuerung,** und die nimmt der
+  Begrenzer heraus. **In Quadratur (90° oder 270°) verbiegt sie die Phase** proportional zur Hüllkurve, wie eine AM-PM,
+  die bei PEP am größten ist. Unkorrigiert gilt IMD3 ≈ 20·log k − 15 dB.
+- **Der Fehler ist statisch.** 100 ns Hüllkurven-Verzögerung im Koppelweg ändern nichts (beide Male −35,3 dBc). Die
+  Selbstkalibrierung misst ihn zusammen mit der Endstufe; bei 10 % Modellfehler ist er ≈ 20 dB kleiner.
+- **Der ganze Hybrid (S4)** verliert bis −30 dB Rückkopplung weniger als 1,5 dB, bei −20 dB 3,5 dB und bei −10 dB 9 dB.
+- **Die Schleifenphase hängt von Antenne und Frequenz ab.** Ein statischer Fehler, der sich mit der Last ändert,
+  heißt: neu kalibrieren, sobald die Antenne wechselt. Besser die Rückkopplung in der Hardware bei −30 dB oder weniger
+  halten:
+  - Bei 5 W an 50 Ω führt der Ausgang 22 V Spitze. Mit 0,5 V Ansteuerung am Begrenzer sind das 33 dB mehr, der
+    Begrenzereingang braucht also mindestens ≈ 63 dB Entkopplung vom Ausgang, mit der 25-W-Endstufe ≈ 70 dB. Am Drain
+    der Endstufe liegen noch höhere HF-Spannungen.
+  - Layout: Begrenzer weit weg von Endstufe und Tiefpass, hinter Massefläche oder Abschirmung; ein Komparator mit
+    Differenzeingang; die Ansteuerung am Begrenzer so groß, wie der QSE hergibt.
+- **Der Si5351-Weg ist ≈ 35 dB unempfindlicher.** Sein Gattertreiber sieht eine Logikflanke: Eine 3,3-V-Flanke mit
+  ≈ 1 ns Anstiegszeit verschiebt sich zeitlich so wenig wie ein Sinus mit ≈ 30 V Amplitude (Steilheit / ω).
+  Rückkopplung in die Ansteuerung ist dort kein Thema.
+
 ## 5. Bewertung: Was heißt das für OpenShortWave?
 
 **1. Polar ist machbar, und offene Firmware kann besser werden als die QMX-Klasse.** Die Simulation ergibt mit dem
@@ -364,8 +405,9 @@ Damit vergleichen wir alle drei Wege an echter Hardware und entscheiden mit Mess
    Endstufe alle gut kalibrierten Varianten auf ≈ −42 dB Nachbarkanal.
 7. **Hüllkurvenwandler in der Praxis:** Sättigung und Verluste der Drosseln, Wirkungsgrad, Störungen. Die
    Schaltflanken des Buck reichen bis in den KW-Bereich und müssen sauber gefiltert werden.
-8. **Rückkopplung im Hybrid:** Wie viel Entkopplung braucht der Begrenzereingang von der Endstufe? Lässt sich
-   simulieren (Ausgang verzögert auf den Begrenzereingang zurückführen) und am Board messen.
+8. ~~Rückkopplung im Hybrid~~ → simuliert (§4.9): Der Begrenzereingang braucht bei 5 W ≥ 63 dB Entkopplung vom
+   Ausgang. Am Board noch zu messen: die tatsächliche Kopplung und ihre Phase. Die Selbstkalibrierung sieht sie als
+   AM-PM, die mit der Hüllkurve wächst.
 9. **Durchgriff bei echter Sprache:** Wie groß ist er an der echten Endstufe, wie genau misst ihn die
    Selbstkalibrierung bei 0 V Versorgung, und hilft eine verringerte Gate-Ansteuerung bei kleiner Hüllkurve?
 
@@ -376,7 +418,9 @@ Damit vergleichen wir alle drei Wege an echter Hardware und entscheiden mit Mess
   Gedächtniseffekte und Drift der Kalibrierung sind nicht enthalten.
 - **Si5351:** als ideales Bauteil mit sofort oder über eine PLL wirksamen Frequenz-Updates modelliert. Nicht enthalten:
   Zwischenzustände, wenn ein Update aus mehreren Registerbytes besteht. Das kann real der größere Fehler sein (siehe §6).
-- **Begrenzer:** ideal, ohne amplitudenabhängige Laufzeit (AM-PM des Komparators).
+- **Begrenzer:** ideal, ohne amplitudenabhängige Laufzeit (AM-PM des Komparators). Im Rückkopplungsmodell (§4.9) ist
+  die Schleife bis auf eine Hüllkurven-Verzögerung gedächtnislos; eine schwingende Schleife (Rückkopplung so groß wie
+  die Ansteuerung oder größer) ist nicht modelliert.
 - **Rauschen:** kein Phasenrauschen des Si5351, kein DAC-Rauschen. Beides ist für IMD unerheblich, begrenzt aber
   den Rauschteppich weit weg vom Signal.
 - **Sprachsignal:** bandbegrenztes Gaußrauschen. Es hat viele tiefe Hüllkurven-Einbrüche und ist damit eher ein

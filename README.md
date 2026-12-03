@@ -9,7 +9,7 @@
 </p>
 
 <p>
-  <a href="#research-results-as-of-2-december-2026"><b>Research results</b></a> &nbsp;·&nbsp;
+  <a href="#research-results-as-of-3-december-2026"><b>Research results</b></a> &nbsp;·&nbsp;
   <a href="docs/02-polar-simulation.md"><b>Full report</b></a> &nbsp;·&nbsp;
   <a href="sim/polar/"><b>Simulation</b></a> &nbsp;·&nbsp;
   <a href="firmware/si5351-quicktest/"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
@@ -85,7 +85,7 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 The working documents behind these decisions are in German:
 [research and concept](docs/de/00-recherche-und-konzept.md) and [architecture and decision log](docs/de/01-architektur.md).
 
-## Research results (as of 2 December 2026)
+## Research results (as of 3 December 2026)
 
 The question: how clean can a polar SSB transmitter built from these parts be, which error limits it, and can open
 firmware beat the known limit of the QMX class (≈ −34 dBc IMD3)? A complex-baseband simulation models the Si5351
@@ -175,6 +175,12 @@ wanted channel.
 - In the hybrid the limiter turns I/Q imbalance and carrier leak into broadband distortion: ≥ 50 dB image rejection
   and ≤ −50 dB carrier leak are needed for ≈ −55 dBc. With a 96 kHz DAC rate a line at ±45 kHz remains at −60 dBc;
   at 192 kHz it drops to −77 dBc.
+
+![Hybrid: feedback from the PA into the limiter input](sim/polar/results/fig10_feedback.png)
+
+- PA output that couples back into the hybrid's limiter acts like an AM-PM proportional to the envelope. The complete
+  hybrid tolerates −30 dB relative to the limiter drive (≈ 1 dB loss): at 5 W the limiter input needs ≥ 63 dB of
+  isolation from the output. The Si5351 path is ≈ 35 dB less sensitive ([report §4.10](docs/02-polar-simulation.md)).
 
 ### Supply current and cost
 

@@ -270,6 +270,41 @@ def exp_qse(n, quick):
     return out
 
 
+def exp_feedback(n, quick, scen=None):
+    """PA output coupled back into the hybrid's limiter input (docs/02 §4.10)."""
+    ks = [-40, -20, -10] if quick else [-50, -40, -30, -25, -20, -15, -10, -6]
+    degs = [0, 90, 180, 270]
+    base = ps.Phase(kind="qse", dac_rate=96e3)
+    out = {"k": ks, "deg": degs, "modes": {}}
+    for mode, label, pa in (("none", "uncorrected", ps.PA()),
+                            ("c10", "calibrated, model error 10 %", ps.PA(predist="full", cal_err=0.1))):
+        imd = {str(d): [] for d in degs}
+        acp = []
+        for k in ks:
+            for d in degs:
+                imd[str(d)].append(tt_avg(dc.replace(base, fb_db=k, fb_deg=d), pa=pa, n=n)["imd3"])
+            b = sp_avg(dc.replace(base, fb_db=k, fb_deg=90), pa=pa, seeds=(1,) if quick else (1, 2))
+            acp.append(max(b["acp_lo"], b["acp_hi"]))
+        worst = [max(imd[str(d)][i] for d in degs) for i in range(len(ks))]
+        out["modes"][mode] = {"label": label, "imd3": imd, "imd3_worst": worst, "acp_90": acp}
+    # the complete hybrid scenario S4 with feedback in the worst phase
+    label, ph4, env4, pa4 = SCENARIOS["S4"]
+    dt = (scen or {}).get("S4", {}).get("dt_err_us", 0.0) * 1e-6
+    env_c = dc.replace(env4, dt_err=dt)
+    ks4 = [-40, -20] if quick else [-50, -40, -30, -25, -20, -15, -10]
+    # worst of the two quadrature phases: one of them partly cancels the residual AM-PM of the PA
+    out["s4"] = {"k": ks4, "imd3": [max(tt_avg(dc.replace(ph4, fb_db=k, fb_deg=d), env_c, pa4, n=n)["imd3"]
+                                        for d in (90, 270)) for k in ks4]}
+    # an envelope delay in the coupling path changes nothing at HF delays
+    m0 = tt_avg(dc.replace(base, fb_db=-20, fb_deg=90), n=n)["imd3"]
+    m1 = tt_avg(dc.replace(base, fb_db=-20, fb_deg=90, fb_delay=100e-9), n=n)["imd3"]
+    out["delay_check"] = {"k": -20, "imd3_0ns": m0, "imd3_100ns": m1}
+    for mode, r in out["modes"].items():
+        print("  " + mode + ": " + "  ".join(f"{k} dB -> {v:.1f}" for k, v in zip(ks, r["imd3_worst"])))
+    print("  S4: " + "  ".join(f"{k} dB -> {v:.1f}" for k, v in zip(ks4, out["s4"]["imd3"])))
+    return out
+
+
 def exp_scenarios(n):
     out = {}
     for key, (label, ph, env, pa) in SCENARIOS.items():
@@ -552,6 +587,27 @@ def fig_qse(d):
     finish(fig, "fig8_hybrid_iq.png")
 
 
+def fig_feedback(d):
+    fig, axs = plt.subplots(1, 2, figsize=(11, 4.2))
+    for i, (mode, r) in enumerate(d["modes"].items()):
+        axs[0].plot(d["k"], r["imd3_worst"], color=C[i], marker=MK[i], label=f"Phase path only, {r['label']}")
+    axs[0].plot(d["s4"]["k"], d["s4"]["imd3"], color=C[2], marker=MK[2], label="Complete hybrid (S4)")
+    axs[0].set_title("Feedback in the worst phase")
+    axs[0].set_ylabel("IMD3 [dBc]")
+    axs[0].legend(loc="upper left")
+    r = d["modes"]["none"]
+    for i, (pair, name) in enumerate((((0, 180), "in phase"), ((90, 270), "in quadrature"))):
+        ys = [max(r["imd3"][str(p)][j] for p in pair) for j in range(len(d["k"]))]
+        axs[1].plot(d["k"], ys, color=C[i], marker=MK[i], label=f"Loop phase {pair[0]}° or {pair[1]}° ({name})")
+    axs[1].set_title("Uncorrected, by the phase of the coupling")
+    axs[1].set_ylabel("IMD3 [dBc]")
+    axs[1].legend(loc="upper left")
+    for ax in axs:
+        ax.set_xlabel("Feedback at PEP, relative to the limiter drive [dB]")
+        ax.set_ylim(-80, -10)
+    finish(fig, "fig10_feedback.png")
+
+
 def fig_spectra(d):
     keys = ["S1", "S2", "S3", "S4"]
     fig, axs = plt.subplots(2, 2, figsize=(11, 6.6), sharex=True, sharey=True)
@@ -626,6 +682,8 @@ def draw_all(res):
     fig_speech(res["scenarios"])
     if "voice" in res:
         fig_voice(res["voice"])
+    if "feedback" in res:
+        fig_feedback(res["feedback"])
 
 
 # --------------------------------------------------------------------------
@@ -675,6 +733,20 @@ def write_summary(res):
           f"trailing-edge {e['pwm_align']['trailing']:.1f} dBc (IMD3).  ",
           "Load mismatch (Q of the LC filter × factor): " +
           ", ".join(f"×{q}: {v:.1f} dBc" for q, v in e["load"].items()), ""]
+    if "feedback" in res:
+        f = res["feedback"]
+        L += ["## Hybrid: PA output coupled back into the limiter input", "",
+              "Two-tone IMD3 in the worst loop phase; feedback at PEP relative to the limiter drive.", "",
+              "| Feedback | " + " | ".join(r["label"] for r in f["modes"].values()) + " | complete hybrid (S4) |",
+              "|---|" + "---|" * (len(f["modes"]) + 1)]
+        s4 = dict(zip(f["s4"]["k"], f["s4"]["imd3"]))
+        for i, k in enumerate(f["k"]):
+            v4 = f"{s4[k]:.1f} dBc" if k in s4 else "–"
+            L.append(f"| {k} dB | " + " | ".join(f"{r['imd3_worst'][i]:.1f} dBc" for r in f["modes"].values())
+                     + f" | {v4} |")
+        dcheck = f["delay_check"]
+        L += ["", f"Envelope delay of the coupling path, −20 dB: 0 ns {dcheck['imd3_0ns']:.1f} dBc, "
+                  f"100 ns {dcheck['imd3_100ns']:.1f} dBc.", ""]
     L += ["## Estimated supply current (5 W PEP, 12 V)", "",
           "| Signal | Mean output power | Linear (class AB) | Polar | Ratio |",
           "|---|---|---|---|---|"]
@@ -694,15 +766,19 @@ def main():
     ap.add_argument("--replot", action="store_true", help="redraw figures and summary from results/results.json")
     ap.add_argument("--scenarios", action="store_true", help="recompute only the scenarios, keep the rest")
     ap.add_argument("--voice", metavar="FILE", help="also run the scenarios with a voice recording (needs ffmpeg)")
+    ap.add_argument("--feedback", action="store_true", help="recompute only the hybrid feedback study, keep the rest")
     args = ap.parse_args()
     n = 3 if args.quick else 8
     OUT.mkdir(exist_ok=True)
     t0 = time.time()
 
-    if args.replot or args.scenarios:
+    if args.replot or args.scenarios or args.feedback:
         res = json.loads((OUT / "results.json").read_text(encoding="utf-8"))
         if args.scenarios:
             res["scenarios"] = exp_scenarios(n)
+        if args.feedback:
+            res["feedback"] = exp_feedback(n, args.quick, res.get("scenarios"))
+            save(res)
         if args.voice:
             res["voice"] = exp_voice(args.voice, res["scenarios"], args.quick)
         if args.scenarios or args.voice:
@@ -716,7 +792,8 @@ def main():
                  ("pa", lambda: exp_pa(n, args.quick)),
                  ("si5351", lambda: exp_si5351(n, args.quick)),
                  ("qse", lambda: exp_qse(n, args.quick)),
-                 ("scenarios", lambda: exp_scenarios(n))]
+                 ("scenarios", lambda: exp_scenarios(n)),
+                 ("feedback", lambda: exp_feedback(n, args.quick, res.get("scenarios")))]
         if args.voice:
             steps.append(("voice", lambda: exp_voice(args.voice, res["scenarios"], args.quick)))
         for name, run in steps:

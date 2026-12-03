@@ -58,6 +58,10 @@ class Phase:
     dac_rate: float = 96e3            # qse: DAC sample rate [Hz]
     irr_db: float = 0.0               # qse: image rejection [dB]; 0 = perfect
     leak_db: float = 0.0              # qse: carrier leak rel. to the phasor [dB]; 0 = none
+    fb_db: float = -300.0             # qse: PA output coupled back into the limiter input, at PEP, rel. to the
+                                      #      limiter drive [dB]; -300 = none
+    fb_deg: float = 90.0              # qse: phase of that coupling, including the carrier phase of the loop [deg]
+    fb_delay: float = 0.0             # qse: envelope delay of the coupling path [s]
 
 
 @dc.dataclass
@@ -217,13 +221,28 @@ def pa_char(V, pa, scale=1.0):
     return g * np.exp(1j * th) + ft
 
 
-class Predistorter:
-    """Inverts the calibrated PA model (true model with impairments x (1 + cal_err))."""
+def fb_static_phase(c, k):
+    """Phase that a feedback k (complex) adds at the limiter output for a constant PA output c (array):
+    the fixed point of phi = arg(1 + k c e^{j phi})."""
+    phi = np.zeros(np.shape(c))
+    for _ in range(200):
+        phi = np.angle(1.0 + k * c * np.exp(1j * phi))
+    return phi
 
-    def __init__(self, pa):
+
+class Predistorter:
+    """Inverts the calibrated PA model (true model with impairments x (1 + cal_err)).
+
+    fb: complex feedback factor of the hybrid's limiter loop, or None. The self-calibration measures the
+    whole transmitter, so the phase the feedback adds is part of the calibrated model, with the same
+    relative error."""
+
+    def __init__(self, pa, fb=None):
         self.mode = pa.predist
         V = np.linspace(0.0, 1.3, 13001)
         c = pa_char(V, pa, 1.0 + pa.cal_err)
+        if fb is not None:
+            c = c * np.exp(1j * fb_static_phase(pa_char(V, pa), fb) * (1.0 + pa.cal_err))
         mag = np.abs(c)
         i0 = int(np.argmin(mag))
         self.V = V[i0:]
@@ -346,7 +365,48 @@ def phase_qse(x_at, dphi_at, ph, T0, N, fs):
         r = r + 10 ** (-ph.irr_db / 20) * np.exp(0.7j) * np.conj(w)
     if ph.leak_db < 0:
         r = r + 10 ** (ph.leak_db / 20) * np.exp(2.1j)
-    return r / np.maximum(np.abs(r), 1e-15), w
+    return r / np.maximum(np.abs(r), 1e-15), w, r
+
+
+def fb_factor(ph):
+    """Complex feedback factor of the hybrid's limiter loop, or None."""
+    if ph.kind != "qse" or ph.fb_db <= -200:
+        return None
+    return 10 ** (ph.fb_db / 20) * np.exp(1j * np.deg2rad(ph.fb_deg))
+
+
+def feedback_loop(r, c, ph, fs):
+    """Limiter with part of the PA output coupled back to its input.
+
+    z = r + k * y(t - d),  y = u * c(V),  u = z / |z|.  r is the QSE output (drive ~1), c the PA
+    characteristic along the signal. Solved as a fixed point over the whole period; it converges while the
+    feedback stays below the drive. At or above it the limiter follows its own output (loss of control).
+    """
+    k = fb_factor(ph)
+    N = len(r)
+    if ph.fb_delay > 0:
+        H = np.exp(-2j * np.pi * np.fft.fftfreq(N, 1.0 / fs) * ph.fb_delay)
+
+        def delayed(v):
+            return np.fft.ifft(np.fft.fft(v) * H)
+    else:
+        def delayed(v):
+            return v
+    u = r / np.maximum(np.abs(r), 1e-15)
+    alpha, err, z = 1.0, 1.0, r
+    for it in range(600):
+        z = r + k * delayed(u * c)
+        un = z / np.maximum(np.abs(z), 1e-15)
+        if alpha < 1.0:
+            un = (1.0 - alpha) * u + alpha * un
+            un = un / np.maximum(np.abs(un), 1e-15)
+        err = float(np.max(np.abs(un - u)))
+        u = un
+        if err < 1e-12:
+            break
+        if it == 60:
+            alpha = 0.5
+    return u, {"fb_iter": it + 1, "fb_converged": err < 1e-9, "fb_min_drive": float(np.min(np.abs(z)))}
 
 
 # --------------------------------------------------------------------------
@@ -469,7 +529,7 @@ def simulate(sig=None, ph=None, env=None, pa=None, fs=FS, seed=0):
     def x_at(tt):
         return interp_periodic(tt, x, fs)
 
-    pd = Predistorter(pa)
+    pd = Predistorter(pa, fb_factor(ph))
 
     def dphi_at(tt):
         return pd(np.abs(x_at(tt)))[1]
@@ -486,7 +546,7 @@ def simulate(sig=None, ph=None, env=None, pa=None, fs=FS, seed=0):
         def pred_at(tt):
             return pl_eval(tt, tau_e, Phi, T0)
     elif ph.kind == "qse":
-        u, w = phase_qse(x_at, dphi_at, ph, T0, N, fs)
+        u, w, r_in = phase_qse(x_at, dphi_at, ph, T0, N, fs)
 
         def pred_at(tt):
             return np.angle(interp_periodic(tt, w, fs))
@@ -505,6 +565,9 @@ def simulate(sig=None, ph=None, env=None, pa=None, fs=FS, seed=0):
             return pd(np.abs(x_at(tt)))[0]
 
     V = envelope_path(Acmd_at, env, T0, N, fs)
+    if fb_factor(ph) is not None:
+        u, inf = feedback_loop(r_in, pa_char(V, pa), ph, fs)
+        info.update(inf)
     y = u * pa_char(V, pa)
     return Result(t, x0, x, u, V, y, info)
 
