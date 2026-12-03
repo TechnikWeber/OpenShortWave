@@ -11,6 +11,7 @@
 
 <p>
   <a href="#research-results-as-of-3-december-2026"><b>Research results</b></a> &nbsp;·&nbsp;
+  <a href="#development-board-v01"><b>Dev board</b></a> &nbsp;·&nbsp;
   <a href="docs/02-polar-simulation.md"><b>Full report</b></a> &nbsp;·&nbsp;
   <a href="sim/polar/"><b>Simulation</b></a> &nbsp;·&nbsp;
   <a href="firmware/si5351-quicktest/"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
@@ -210,6 +211,81 @@ option 5–9 €. The rest of the radio costs the same in every variant. A compl
 **Polar, with the Si5351 as the standard phase source and the hybrid parts as an assembly option on the same
 board.** Fewer parts, no heat sink, less winding and less RF routing than a linear transmitter, and a battery lasts
 longer. If the Si5351 disappoints on the bench, the hybrid path is switched on by software without a new board.
+
+## Development board v0.1
+
+The first board carries the receiver, the polar transmitter with the hybrid as an assembly option, test points and
+cut points ([hardware](hardware/README.md)). Before routing, its class E stage and envelope filter were simulated
+with the board's component values ([sim/pa](sim/pa/README.md)). The PCB is placed and waits for routing
+([layout guide](hardware/LAYOUT.md)).
+
+### The class E stage
+
+![Drain voltage and switch current of the class E stage](sim/pa/results/fig1_drain.png)
+
+- Three BS170 in parallel switch at 14.2 MHz. The network behind them turns the square wave back into a sine and is
+  tuned so that the drain voltage is back near zero when the transistors switch on again. Voltage and current
+  hardly overlap, so the drain efficiency stays at 80–82 %.
+- At V_ENV = 12 V the stage delivers 5.9 W into 50 Ω. The price is a drain peak of 3.9 × V_ENV, 47 V; the BS170
+  is rated for 60 V.
+
+![Output power, AM-PM and efficiency against V_ENV](sim/pa/results/fig2_amam_ampm.png)
+
+- The output amplitude follows V_ENV within 0.5 dB from 0.5 to 14 V. This is what polar needs: the envelope only has
+  to set the supply.
+- AM-PM stays small down to 5 V (−4.5°) and grows below it: −14.6° at 1 V. Below 1 V the gate-drive feedthrough
+  dominates; at V_ENV = 0 the output is 44.9 dB below full power (the research results assumed −40 dB).
+- Fed into the polar model with an ideal phase path, the simulated stage gives −32.8 dBc IMD3 uncorrected and
+  −52.8 dBc with predistortion. The assumed PA gave −32.7 and −51.9 dBc, so the results above stand.
+
+### Mismatch
+
+![Drain peak and output power at SWR 2](sim/pa/results/fig4_mismatch.png)
+
+- At SWR 2 the drain peak depends on the phase of the reflection, that is on the cable length. In the worst case it
+  reaches 57.5 V at V_ENV = 12 V, 2.5 V below the rating. The firmware therefore keeps V_ENV ≤ 11 V (4.9 W into
+  50 Ω) and lowers it when the measured SWR exceeds 2.
+
+### The envelope filter
+
+![Gain and group delay of the envelope filter](sim/pa/results/fig3_envelope_filter.png)
+
+- The LC filter between the envelope buck converter and the PA has to suppress the 384 kHz PWM by more than 80 dB
+  and pass the envelope up to 20 kHz unchanged. How flat it stays depends on the load: the PA looks like 19.6 Ω,
+  and the first cut, designed for 24 Ω, lost 1.5 dB at 20 kHz.
+- Retuned for 20 Ω: within ±0.09 dB up to 20 kHz and −83.5 dB at 384 kHz. Its group delay of 10.9 µs is compensated
+  in firmware by delaying the phase path.
+
+### The PCB
+
+![Dev board v0.1 in 3D, placed, not yet routed](hardware/images/devboard-3d.png)
+
+180 × 120 mm, four layers (JLC04161H-7628), all 269 parts placed by function group, net classes and design rules
+set up. Routing comes next.
+
+![Floor plan of dev board v0.1 with the nine critical spots](hardware/images/devboard-floorplan.png)
+
+The numbers mark the spots where the layout decides whether the circuit works as simulated:
+
+1. **Limiter:** in the hybrid it drives the PA. At 5 W less than 16 mV of the output (22 V peak) may reach its
+   input, so it sits at the left edge in the frame of a shield can, 137 mm from the drain node.
+2. **Class E stage:** at turn-off up to 1.5 A move from the transistors into C805 within nanoseconds. That loop must
+   be small, and so must the drain node: each square centimetre of copper adds about 20 pF and detunes the stage.
+3. **Envelope buck:** it switches at 384 kHz with steep edges, and its 37th harmonic, 14.208 MHz, falls inside the
+   band.
+4. **Current shunt:** a Kelvin connection, so that the track resistance is not measured too.
+5. **Receiver:** the mixer and the I/Q amplifier work at microvolt levels; clocks and digital lines stay away.
+6. **Si5351 and clocks:** the longest clock runs come to 160 mm or more, and at these edge rates they are
+   transmission lines: over solid ground, without stubs, never alongside sensitive signals.
+7. **Low-pass filter:** 45 dB on the 2nd and 73 dB on the 3rd harmonic, but only if nothing couples from its input
+   past it to its output; hence the U shape.
+8. **Power input:** the 5 V regulator dissipates up to 1.3 W and needs at least 4 cm² of copper.
+9. **T/R relay and tap:** while transmitting, the receiver listens through a tap 60 dB below the antenna line for
+   the self-calibration. Coupling on the board must stay well below that.
+
+The microphone and key jacks have 1 nF capacitors right at their contacts, which short RF picked up by the cables
+to ground.
+[hardware/LAYOUT.md](hardware/LAYOUT.md) gives the layout rules for each spot.
 
 ## Repository layout
 
