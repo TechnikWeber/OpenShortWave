@@ -127,12 +127,10 @@ From now on the KiCad files are the source. The scripts refuse to overwrite file
 
 Before ordering:
 
-1. **RF at the jacks:** the microphone and key lines have no RF bypass at the jacks yet. Common practice is 1 nF C0G
-   from each line to ground, directly at the jack. Decide before routing.
-2. **Relay:** check the isolation of the G6K-2 at 14 MHz, while the receiver hangs on the measurement tap during
+1. **Relay:** check the isolation of the G6K-2 at 14 MHz, while the receiver hangs on the measurement tap during
    transmit.
-3. **Toroid footprints:** compare them with wound parts.
-4. **Review:** nobody has checked the schematic yet.
+2. **Toroid footprints:** compare them with wound parts.
+3. **Review:** nobody has checked the schematic yet.
 
 On the board:
 
@@ -145,6 +143,7 @@ On the board:
 
 Resolved:
 
+- **RF at the jacks:** 1 nF C0G from each microphone and key line to ground, directly at the jack (C1012–C1015).
 - **TLV3501:** SHDN high shuts it down. R610 holds it low, so the limiter runs from power-up.
 - **TCXO pin 1:** pin 1 is N/C, VC or an enable input, depending on the part. R306 (not fitted) pulls an enable
   input high, and R307/R308 adapt clipped-sine and CMOS outputs (notes on the Synthesizer sheet).

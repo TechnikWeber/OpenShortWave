@@ -45,13 +45,14 @@ GAP = 0.8                           # free space between courtyards [mm]
 EDGE = 0.5                          # courtyards stay this far inside the board edge [mm]
 STEP = 0.25                         # placement grid [mm]
 JACK_Y = H - 4.5                    # the 3.5 mm jacks bring their own piece of the front edge, 4.5 mm ahead
+BYPASS_Y = JACK_Y - 10.1            # RF bypass capacitors: just above a jack's courtyard, by its tip and ring pads
 
 # --------------------------------------------------------------------------- floor plan
 LIMITER_IN = ["C610", "R607", "R608", "R609", "C611", "U605", "C612", "R610", "R611"]   # inside the shield can
 LIMITER = LIMITER_IN + ["R606", "C609", "C613", "J601", "TP602", "SH601"]
-MIC = ["J1002", "U1001"] + [f"R{n}" for n in range(1004, 1013)] + [f"C{n}" for n in range(1003, 1008)]
+MIC = ["J1002", "U1001"] + [f"R{n}" for n in range(1004, 1013)] + [f"C{n}" for n in range(1003, 1008)] + ["C1012", "C1013"]
 PHONES = ["J1004"] + [f"R{n}" for n in range(1015, 1018)] + [f"C{n}" for n in range(1008, 1012)]
-KEY = ["J1003", "R1013", "R1014"]
+KEY = ["J1003", "R1013", "R1014", "C1014", "C1015"]
 CONTROLS = ["SW1001", "SW1002", "SW1003", "J1001", "R1001", "R1002", "R1003", "C1001", "C1002"]
 SHIELD = ("SH601", 13.5, 64.0, 7.2)   # shield can: reference, centre, half width of the room inside the fence
 
@@ -79,9 +80,11 @@ GROUPS = [
      {"L802": (137, 64, 0), "L801": (137, 82, 0), "Q801": (150, 62, 0), "Q802": (150, 68, 0),
       "Q803": (150, 74, 0), "U802": (167, 70, 0), "U801": (176, 62, 0), "U803": (157, 79, 0)}),
     ("MCU", "MCU", (0, 82, 62, 120), "", {"U201": (3.7, 109, 90)}),
-    ("Microphone", MIC, (62, 92, 90, 120), "", {"J1002": (70, JACK_Y, 0)}),
+    ("Microphone", MIC, (62, 92, 90, 120), "",           # RF bypass capacitors right at the tip and ring pads
+     {"J1002": (70, JACK_Y, 0), "C1012": (75, BYPASS_Y, 90), "C1013": (65, BYPASS_Y, 90)}),
     ("Phones", PHONES, (90, 92, 108, 120), "", {"J1004": (99, JACK_Y, 0)}),
-    ("Key", KEY, (108, 92, 124, 120), "", {"J1003": (116, JACK_Y, 0)}),
+    ("Key", KEY, (108, 92, 124, 120), "",
+     {"J1003": (116, JACK_Y, 0), "C1014": (121, BYPASS_Y, 90), "C1015": (111, BYPASS_Y, 90)}),
     ("Controls", CONTROLS, (124, 92, 172, 120), "",
      {"SW1001": (128, 103, 0), "SW1002": (150, 108, 0), "SW1003": (162, 108, 0)}),
 ]

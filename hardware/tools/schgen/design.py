@@ -393,7 +393,8 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector", 
         Part("Connector_Generic:Conn_01x04", "J1001", "OLED I2C", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
              {"1": "GND", "2": "+3V3", "3": "I2C_SCL", "4": "I2C_SDA"}),
     ]),
-    ("Microphone and PTT, key", "Electret with bias; gain ≈ 23 into the Pico ADC (oversampled). Ring = PTT.", [
+    ("Microphone and PTT, key", "Electret with bias; gain ≈ 23 into the Pico ADC (oversampled). Ring = PTT.\n"
+     "C1012–C1015 at the jacks short RF picked up by the cables to ground.", [
         Part("Connector_Audio:AudioJack3", "J1002", "MIC", "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal",
              {"T": "MIC_RAW", "R": "PTT_N", "S": "GND"}),
         R("R1004", "100", "+3.3VA", "MIC_VCC"), C("C1003", "10µ", "MIC_VCC", "GND", C1206), R("R1005", "2.2k", "MIC_VCC", "MIC_RAW"),
@@ -405,6 +406,8 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector", 
         Part("Connector_Audio:AudioJack3", "J1003", "KEY", "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal",
              {"T": "KEY_N", "R": "KEY2_N", "S": "GND"}),
         R("R1013", "10k", "+3V3", "KEY_N"), R("R1014", "10k", "+3V3", "KEY2_N"),
+        C("C1012", "1n C0G", "MIC_RAW", "GND"), C("C1013", "1n C0G", "PTT_N", "GND"),
+        C("C1014", "1n C0G", "KEY_N", "GND"), C("C1015", "1n C0G", "KEY2_N", "GND"),
     ]),
     ("Headphones", "PWM audio from the Pico through a 2-pole RC (16 kHz) and a buffer.", [
         *opamp("Amplifier_Operational:TLV9062xD", "U1001", "TLV9062", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",

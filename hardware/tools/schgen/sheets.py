@@ -639,6 +639,8 @@ def front(d):
     d.wire("J1002.R", (38.1, y + 2.54), (38.1, y + 22.86), (63.5, y + 22.86))
     d.label((63.5, y + 22.86), "PTT_N", (1, 0))
     d.two("R1012", 50.8, y + 19.05, top="+3V3")
+    d.two("C1012", 45.72, y + 3.81, top="MIC_RAW")      # RF bypass at the jack
+    d.two("C1013", 58.42, y + 26.67, top="PTT_N")
     d.put("C1004", 66.04, y, 90)
     d.wire("J1002.T", "C1004.1")
     d.two("R1005", 53.34, y - 3.81, top="MIC_VCC")
@@ -676,9 +678,11 @@ def front(d):
     d.wire("J1003.T", (55.88, yk - 2.54))
     d.label((55.88, yk - 2.54), "KEY_N", (1, 0))
     d.two("R1013", 45.72, yk - 6.35, top="+3V3")
-    d.wire("J1003.R", (38.1, yk), (38.1, yk + 15.24), (55.88, yk + 15.24))
-    d.label((55.88, yk + 15.24), "KEY2_N", (1, 0))
-    d.two("R1014", 48.26, yk + 11.43, top="+3V3")
+    d.wire("J1003.R", (38.1, yk), (38.1, yk + 20.32), (55.88, yk + 20.32))
+    d.label((55.88, yk + 20.32), "KEY2_N", (1, 0))
+    d.two("R1014", 45.72, yk + 16.51, top="+3V3")
+    d.two("C1014", 50.8, yk + 1.27, top="KEY_N")         # RF bypass at the jack
+    d.two("C1015", 43.18, yk + 24.13, top="KEY2_N")
 
     d.block(2, 165.1, 17.78, 130)
     y = 60.96                       # input line = + input of the flipped buffer

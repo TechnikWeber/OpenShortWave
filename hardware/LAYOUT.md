@@ -19,9 +19,9 @@ not fitted. The numbers mark the [critical spots](#the-critical-spots).*
 | Outline | 180 × 120 mm, corners r = 3 mm, four M3 holes on GND. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 265 footprints in 14 groups, no overlapping courtyards. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet |
+| Placement | 269 footprints in 14 groups, no overlapping courtyards. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `LIMITER` around the limiter |
-| Checks | DRC: no errors, schematic parity clean. 168 silkscreen warnings and 412 unconnected items, because nothing is routed yet |
+| Checks | DRC: no errors, schematic parity clean. 163 silkscreen warnings and 416 unconnected items, because nothing is routed yet |
 
 The board is larger than a final radio needs: a development board needs room for test points, probes and rework,
 and the limiter sits 137 mm away from the PA (see [spot 1](#1-limiter-input-isolation-from-the-pa)).
@@ -235,6 +235,9 @@ must stay well below that.
   and along clock and RF tracks.
 - **Digital lines** from the Pico (I²S, I²C, PWM) stay away from the receiver's RF and baseband nodes. The envelope
   PWM lines ENV_PWM_HN and ENV_PWM_L carry fast edges as well.
+- **Jack lines:** the RF bypass capacitors C1012–C1015 sit at the tip and ring pads of the microphone and key jacks.
+  Connect them to the pads with short tracks, each with its own ground via. RF from the cables then never reaches
+  the board.
 - **Test points** must stay reachable with a probe. TP801 carries the drain voltage: 47 V of RF.
 
 ## Check before ordering
@@ -243,7 +246,7 @@ must stay well below that.
 - **Toroid footprints** (`osw:L_Toroid_T37_Horizontal`, `osw:T_Toroid_FT37_Coupler`): compare the pad positions
   with wound parts.
 - **Jacks, BNC, USB:** fronts flush with the edges, as in the 3D view.
-- **Silkscreen:** fix the 168 warnings; reference designators must stay readable next to their parts.
+- **Silkscreen:** fix the 163 warnings; reference designators must stay readable next to their parts.
 - **DRC** without errors, parity clean, zones filled.
 - **Values:** the schematic is a draft that nobody has reviewed yet ([README](README.md)).
 
