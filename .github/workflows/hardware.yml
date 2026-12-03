@@ -1,0 +1,36 @@
+name: hardware
+
+on:
+  push:
+    paths: ["hardware/**", ".github/workflows/hardware.yml"]
+  pull_request:
+    paths: ["hardware/**", ".github/workflows/hardware.yml"]
+  workflow_dispatch:
+
+jobs:
+  schematic:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0
+      options: --user root
+    steps:
+      - uses: actions/checkout@v7
+
+      # Electrical rules check of the dev board; any error or warning fails the job.
+      - name: ERC, dev board v0.1
+        run: kicad-cli sch erc --severity-all --exit-code-violations -o erc.rpt hardware/osw-devboard/osw-devboard.kicad_sch
+      - name: ERC report
+        if: always()
+        run: cat erc.rpt
+
+      # The schematic as PDF, for reading without KiCad.
+      - name: schematic PDF
+        if: always()
+        run: kicad-cli sch export pdf -o osw-devboard.pdf hardware/osw-devboard/osw-devboard.kicad_sch
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: devboard-schematic
+          path: |
+            erc.rpt
+            osw-devboard.pdf

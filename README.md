@@ -3,6 +3,7 @@
 <p>
   <img alt="Status: research" src="https://img.shields.io/badge/status-research-orange">
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/ci.yml?branch=main&label=tests"></a>
+  <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/hardware.yml"><img alt="ERC" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/hardware.yml?branch=main&label=ERC"></a>
   <img alt="Platform: RP2350 (Pico 2)" src="https://img.shields.io/badge/platform-RP2350%20%28Pico%202%29-blue">
   <img alt="Band: 20 m" src="https://img.shields.io/badge/band-20%20m-blue">
   <a href="#license"><img alt="License: CERN-OHL-P / MIT / CC BY" src="https://img.shields.io/badge/license-CERN--OHL--P%20%2F%20MIT%20%2F%20CC%20BY-green"></a>
@@ -14,6 +15,7 @@
   <a href="sim/polar/"><b>Simulation</b></a> &nbsp;·&nbsp;
   <a href="firmware/si5351-quicktest/"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/OpenShortWave/flash/"><b>Web flasher</b></a> &nbsp;·&nbsp;
+  <a href="hardware/"><b>Schematic</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a>
 </p>
 
@@ -35,7 +37,10 @@ its own receiver. Most of the quality is in the firmware.
 > 2 December 2026. Every simulation result below comes out of [`sim/polar/`](sim/polar/) and can be re-run; the PA
 > data in it are assumptions until the first board measures them. The next step is an evening on the bench: the
 > [Si5351 quick test](firmware/si5351-quicktest/) checks the biggest risk of the polar transmitter with a Pico 2, an
-> Si5351 module and a few resistors. Then follows the development board v0.1 — see [the roadmap](#roadmap).
+> Si5351 module and a few resistors; the [web flasher](https://technikweber.github.io/OpenShortWave/flash/) puts its
+> firmware on the Pico from the browser. The schematic of the development board v0.1 is drafted in KiCad
+> ([hardware/](hardware/)): complete and passing the electrical rules check, with first-cut values — see
+> [the roadmap](#roadmap).
 
 ---
 
@@ -83,8 +88,8 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 | Build | SMD assembled by JLCPCB; through-hole parts and toroids by hand |
 | Licences | CERN-OHL-P-2.0 (hardware), MIT (firmware, tools), CC BY 4.0 (documents) |
 
-The working documents behind these decisions are in German:
-[research and concept](docs/de/00-recherche-und-konzept.md) and [architecture and decision log](docs/de/01-architektur.md).
+The documents behind these decisions: [research and concept](docs/00-research-and-concept.md) and
+[architecture and decision log](docs/01-architecture.md) (German working versions in [docs/de/](docs/de/)).
 
 ## Research results (as of 3 December 2026)
 
@@ -207,13 +212,13 @@ longer. If the Si5351 disappoints on the bench, the hybrid path is switched on b
 ## Repository layout
 
 ```
-docs/            research report (English); docs/de/: German working documents
+docs/            research, architecture and simulation report (English); docs/de/: German working versions
 sim/polar/       polar transmitter simulation: model, validation, study, results
 firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher (published by .github/workflows/flasher.yml)
-hardware/        KiCad files, from the first board on — CERN-OHL-P-2.0
+hardware/        KiCad 10: dev board v0.1 schematic (draft) and the project library lib/ — CERN-OHL-P-2.0
 ```
 
 ## Running the simulation
@@ -236,10 +241,13 @@ repository.
 - [x] Polar simulation: model, validation, scenarios, real voice
 - [x] Transmitter principle decided: polar with the hybrid option
 - [x] Si5351 quick test: firmware, analysis and report written and tested on the PC
-      ([firmware/si5351-quicktest](firmware/si5351-quicktest/))
+      ([firmware/si5351-quicktest](firmware/si5351-quicktest/)); release 0.1.0 with a
+      [web flasher](https://technikweber.github.io/OpenShortWave/flash/)
 - [ ] Si5351 quick test on the bench: I²C clock, update behaviour, phase accuracy
-- [ ] Development board v0.1: receiver, polar transmitter and the hybrid option on one testable board, with
-      separable sections and test points (decided 3 December 2026 instead of a breadboard prototype)
+- [x] Development board v0.1, schematic draft: receiver, polar transmitter and the hybrid option on one testable
+      board, with separable sections and test points (decided 3 December 2026 instead of a breadboard prototype);
+      ERC clean, values are first cuts ([hardware/](hardware/))
+- [ ] Development board v0.1: review, simulation of the class E stage and the envelope filter, layout, first build
 - [ ] Receiver: DSP skeleton, SSB reception, choice of codec
 - [ ] Transmitter: class E PA and envelope modulator, PA measurements, self-calibration
 - [ ] Boards v0.2: main board, 20 m band module, front panel

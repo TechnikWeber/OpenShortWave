@@ -1,0 +1,77 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {},
+      "diff_pair_dimensions": [],
+      "drc_exclusions": [],
+      "rules": {},
+      "track_widths": [],
+      "via_dimensions": []
+    }
+  },
+  "boards": [],
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "osw-devboard.kicad_pro",
+    "version": 1
+  },
+  "net_settings": {
+    "classes": [],
+    "meta": {
+      "version": 0
+    }
+  },
+  "pcbnew": {
+    "page_layout_descr_file": ""
+  },
+  "sheets": [
+    [
+      "e721a6e2-3934-4a04-9de5-11bc6cce1af8",
+      "Root"
+    ],
+    [
+      "376ef5ff-69e9-4612-a243-a03e8c014bb1",
+      "Power"
+    ],
+    [
+      "1404799a-3d83-4bb3-b925-68478d1db3d4",
+      "MCU"
+    ],
+    [
+      "077fe7fe-cb86-4b03-a7b4-6a3be70ef501",
+      "Synthesizer"
+    ],
+    [
+      "a9024871-93b4-49d7-8d8d-34642e387316",
+      "Receiver"
+    ],
+    [
+      "c8e347da-302a-4e81-8ea7-806f3bbc0502",
+      "Codec"
+    ],
+    [
+      "17142d11-a09f-4a0a-b47d-eaf540869f3b",
+      "Hybrid"
+    ],
+    [
+      "a7cae6ed-756c-4710-af83-9aa634ad4b92",
+      "Envelope"
+    ],
+    [
+      "7f44cb8e-e549-4f45-a7ea-1b080659beff",
+      "PA"
+    ],
+    [
+      "c4b4d017-1d21-41d9-9b6e-ef0f5400bb73",
+      "RF out"
+    ],
+    [
+      "6c6bc910-6bf0-4c1f-9db8-3e78b96dd74a",
+      "Front"
+    ]
+  ],
+  "text_variables": {}
+}
