@@ -18,7 +18,9 @@
 #include "si5351_regs.h"
 #include "util.h"
 
-#define FW_VERSION "0.1.0"
+#ifndef FW_VERSION
+#define FW_VERSION "0.0.0-dev"   // set by CMakeLists.txt (OSW_FW_VERSION)
+#endif
 #define CAP_WORDS (92u * 1024u)   // 368 KiB: 10.0 ms of SCL + CLK0, or 20.1 ms of CLK0 alone
 #define WAVE_WORDS (10u * 1024u)  // 40 KiB of I2C waveform (one loop)
 #define MAX_UP 512

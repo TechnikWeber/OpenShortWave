@@ -1,0 +1,121 @@
+name: web flasher and release
+
+# Builds the quick-test firmware, publishes web/ with the UF2 to GitHub Pages
+# (https://technikweber.github.io/OpenShortWave/flash/) and, for a tag
+# si5351-quicktest-vX.Y.Z, attaches the UF2 to a GitHub release. The page
+# carries its own copy of the UF2 because release assets cannot be fetched
+# from another origin (no CORS).
+
+on:
+  push:
+    tags: ["si5351-quicktest-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib ninja-build
+
+      - name: version
+        id: v
+        run: |
+          v=$(sed -n 's/.*OSW_FW_VERSION "\([^"]*\)".*/\1/p' firmware/si5351-quicktest/CMakeLists.txt)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            t=${GITHUB_REF_NAME#si5351-quicktest-v}
+            [ "$t" = "$v" ] || { echo "tag $t does not match OSW_FW_VERSION $v in CMakeLists.txt"; exit 1; }
+          else
+            v="$v-${GITHUB_SHA::7}"
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: pico-sdk 2.3.1
+        run: |
+          git clone -q --depth 1 --branch 2.3.1 https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+          git -C "$RUNNER_TEMP/pico-sdk" submodule update -q --init --depth 1 lib/tinyusb
+
+      - name: build for the Pico 2
+        run: |
+          cmake -S firmware/si5351-quicktest -B build -G Ninja -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" \
+                -DOSW_FW_VERSION="${{ steps.v.outputs.version }}"
+          cmake --build build
+
+      - name: site and release files
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          f="osw-si5351-quicktest-$V.uf2"
+          mkdir -p release site
+          cp build/osw_si5351_quicktest.uf2 "release/$f"
+          (cd release && sha256sum *.uf2 > SHA256SUMS && cat SHA256SUMS)
+          cp -r web/. site/
+          cp "release/$f" site/flash/
+          python3 - "$f" "$V" <<'PY'
+          import hashlib, json, os, sys, time
+          f, v = sys.argv[1], sys.argv[2]
+          b = open("site/flash/" + f, "rb").read()
+          json.dump({"name": "OSW Si5351 quick test", "version": v, "file": f, "size": len(b),
+                     "sha256": hashlib.sha256(b).hexdigest(), "commit": os.environ["GITHUB_SHA"][:7],
+                     "built": time.strftime("%Y-%m-%d", time.gmtime())},
+                    open("site/flash/manifest.json", "w"), indent=1)
+          PY
+          cat site/flash/manifest.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: si5351-quicktest-release
+          path: release/*
+
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}flash/
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/si5351-quicktest-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: si5351-quicktest-release, path: release }
+      - name: attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${GITHUB_REF_NAME#si5351-quicktest-v}
+          pre=""; [[ "$v" == 0.* || "$v" == *-* ]] && pre=--prerelease
+          cat > notes.md <<NOTES
+          Firmware for the Si5351 quick test (Raspberry Pi Pico 2): it measures how the Si5351 takes frequency
+          updates over I²C, which decides the phase path of the polar transmitter.
+          See [firmware/si5351-quicktest](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME/firmware/si5351-quicktest).
+
+          **Not yet tested on hardware.** Reports welcome.
+
+          - **From the browser** (Chrome, Edge): https://technikweber.github.io/OpenShortWave/flash/
+          - **By hand:** hold BOOTSEL while plugging the Pico 2 in, then copy \`osw-si5351-quicktest-$v.uf2\` onto
+            the RP2350 drive. \`SHA256SUMS\` holds the checksum.
+          NOTES
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" \
+              --title "Si5351 quick test $v" --notes-file notes.md $pre
+          gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" release/* --clobber

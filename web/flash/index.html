@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Flash the OpenShortWave Si5351 quick test</title>
+<style>
+:root{color-scheme:light dark;--edge:#8884}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;margin:0 auto;padding:2rem 1rem;max-width:44rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}
+.lede{opacity:.75;margin:0 0 2rem}
+.board{border:1px solid var(--edge);border-radius:8px;padding:1rem;margin:1rem 0}
+.board h2{font-size:1.05rem;margin:0 0 .25rem}
+.board p{margin:.25rem 0 .75rem;opacity:.8;font-size:.9rem}
+.warn{background:#fd05;border:1px solid #fa08;border-radius:6px;padding:.75rem 1rem;margin:1rem 0;font-size:.9rem}
+button,.button{font:inherit;font-size:.95rem;padding:.4rem .9rem;border-radius:6px;border:1px solid var(--edge);
+  background:#b3541e;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.quiet,.button.quiet{background:transparent;color:inherit}
+button:disabled{opacity:.45;cursor:default}
+#status{white-space:pre-wrap;font-size:.85rem;margin:.75rem 0 0;min-height:1.5em}
+#status .bad{color:#c33}#status .good{color:#2a8a2a}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:0 1rem;font-size:.9rem;margin:.25rem 0 .75rem}
+dt{opacity:.7}dd{margin:0;overflow-wrap:anywhere}
+a{color:inherit}
+code{background:var(--edge);padding:.1em .35em;border-radius:3px;font-size:.85em}
+footer{margin-top:3rem;font-size:.85rem;opacity:.7}
+</style>
+
+<h1>Flash the Si5351 quick test</h1>
+<p class=lede>Firmware for a Raspberry Pi Pico 2 that measures how a Si5351 takes frequency updates over I²C.
+Plug the Pico in over USB, follow the three steps. No toolchain, no picotool.</p>
+
+<div class=warn id=unsupported hidden>
+  <strong>This browser cannot write to the Pico.</strong> The steps below need the File System Access and Web Serial
+  APIs, which only Chromium-based browsers on a desktop implement: Chrome, Edge, Opera, Brave. Download the file
+  instead, hold BOOTSEL while you plug the Pico in, and copy the file onto the drive named <code>RP2350</code>.
+</div>
+
+<div class=warn>
+  <strong>Not yet tested on hardware.</strong> The firmware builds and its core passes the tests on the PC, but nobody
+  has run it on a Pico yet. Results are welcome as an issue on GitHub.
+</div>
+
+<div class=board>
+  <h2>Firmware</h2>
+  <dl>
+    <dt>Version</dt><dd id=version>loading …</dd>
+    <dt>File</dt><dd id=file>–</dd>
+    <dt>SHA-256</dt><dd id=sha>–</dd>
+    <dt>Built</dt><dd id=built>–</dd>
+  </dl>
+  <a class="button quiet" id=download href="#" download>Download the UF2</a>
+</div>
+
+<div class=board>
+  <h2>1 · Put the Pico into BOOTSEL mode</h2>
+  <p>A new or empty Pico: hold the <em>BOOTSEL</em> button while you plug it in. A Pico that already runs this
+  firmware can be restarted from here: pick its serial port (<code>Pico</code> or <code>OSW Si5351 quicktest</code>).
+  Close the test program first, only one program can hold the port. Either way a drive named <code>RP2350</code>
+  appears.</p>
+  <button class=quiet id=bootsel>Restart into BOOTSEL</button>
+</div>
+
+<div class=board>
+  <h2>2 · Write the firmware</h2>
+  <p>Click and pick the <code>RP2350</code> drive (on Linux under <code>/run/media/…</code>, on a Mac under
+  <code>/Volumes</code>), then allow editing. The page checks that it is a Pico 2 in BOOTSEL mode before it writes.
+  The Pico restarts by itself when the file is complete.</p>
+  <button id=flash disabled>Write to the Pico</button>
+  <button class=quiet id=save disabled title="If the browser refuses the drive itself">Save onto the drive instead</button>
+</div>
+
+<div class=board>
+  <h2>3 · Check</h2>
+  <p>Wait until the drive has gone, then pick the serial port again. The page asks the firmware for its version.</p>
+  <button class=quiet id=check>Check the firmware</button>
+  <div id=status role=status></div>
+</div>
+
+<h2>Next</h2>
+<p>Wire the Si5351 module to the Pico and run the test program on the PC:
+<a href="https://github.com/TechnikWeber/OpenShortWave/tree/main/firmware/si5351-quicktest">firmware/si5351-quicktest</a>
+has the parts, the wiring and the commands. On Linux the serial port needs membership in the <code>dialout</code>
+group, for the browser as for the test program.</p>
+
+<footer>
+  <a href="https://github.com/TechnikWeber/OpenShortWave">OpenShortWave on GitHub</a> ·
+  built from <span id=commit>the main branch</span>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const PI_VID = 0x2e8a;
+let manifest = null, image = null;
+
+function say(text, cls) {
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = text;
+  $('status').append(line);
+  line.scrollIntoView({block: 'nearest'});
+}
+
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+
+async function loadManifest() {
+  try {
+    manifest = await (await fetch('manifest.json', {cache: 'no-store'})).json();
+  } catch (e) {
+    $('version').textContent = 'no firmware published yet';
+    return;
+  }
+  $('version').textContent = manifest.version;
+  $('file').textContent = `${manifest.file} (${(manifest.size / 1024).toFixed(0)} KiB)`;
+  $('sha').textContent = manifest.sha256;
+  $('built').textContent = manifest.built;
+  $('commit').textContent = manifest.commit;
+  $('download').href = manifest.file;
+  $('download').download = manifest.file;
+  $('flash').disabled = !('showDirectoryPicker' in window);
+  $('save').disabled = !('showSaveFilePicker' in window);
+}
+
+// the UF2, checked against the manifest: SHA-256 and the UF2 block magics
+async function firmware() {
+  if (image) return image;
+  const buf = await (await fetch(manifest.file, {cache: 'no-store'})).arrayBuffer();
+  if (hex(await crypto.subtle.digest('SHA-256', buf)) !== manifest.sha256)
+    throw new Error('The download does not match its checksum. Reload the page and try again.');
+  const v = new DataView(buf);
+  if (buf.byteLength % 512 || v.getUint32(0, true) !== 0x0a324655 || v.getUint32(4, true) !== 0x9e5d5157)
+    throw new Error('The download is not a UF2 file.');
+  return image = buf;
+}
+
+async function write(handle) {
+  const buf = await firmware();
+  const w = await handle.createWritable();
+  await w.write(buf);
+  try {
+    await w.close();
+  } catch (e) {
+    // The Pico restarts as soon as it holds every block. That can cut off the browser's final rename,
+    // after the data itself has arrived. Step 3 tells whether it worked.
+  }
+  say(`Written ${(buf.byteLength / 1024).toFixed(0)} KiB. The Pico restarts with the new firmware; ` +
+      'continue with step 3 once the drive has gone.', 'good');
+}
+
+$('flash').onclick = async () => {
+  let dir;
+  try {
+    dir = await window.showDirectoryPicker({id: 'rp2350', mode: 'readwrite'});
+  } catch (e) {
+    if (e.name !== 'AbortError')
+      say(`The browser refused that folder (${e.message}). Use "Save onto the drive instead" or the download.`, 'bad');
+    return;
+  }
+  try {
+    let info;
+    try {
+      info = await (await (await dir.getFileHandle('INFO_UF2.TXT')).getFile()).text();
+    } catch (e) {
+      throw new Error('That folder has no INFO_UF2.TXT. Pick the drive named RP2350 that appears in BOOTSEL mode.');
+    }
+    if (!/RP2350/.test(info))
+      throw new Error(/RPI-RP2/.test(info)
+        ? 'That is an RP2040 (Pico 1). This firmware needs a Pico 2 (RP2350).'
+        : 'INFO_UF2.TXT does not name an RP2350: ' + info.split('\n')[0]);
+    say('Found a Pico 2 in BOOTSEL mode, writing …');
+    await write(await dir.getFileHandle(manifest.file, {create: true}));
+  } catch (e) {
+    say(e.message, 'bad');
+  }
+};
+
+$('save').onclick = async () => {
+  let handle;
+  try {
+    handle = await window.showSaveFilePicker({id: 'rp2350', suggestedName: manifest.file,
+      types: [{description: 'UF2 firmware', accept: {'application/octet-stream': ['.uf2']}}]});
+  } catch (e) {
+    if (e.name !== 'AbortError') say(e.message, 'bad');
+    return;
+  }
+  try {
+    say('Writing (without the check for a Pico 2) …');
+    await write(handle);
+  } catch (e) {
+    say(e.message, 'bad');
+  }
+};
+
+async function pickPort() {
+  return navigator.serial.requestPort({filters: [{usbVendorId: PI_VID}]});
+}
+
+$('bootsel').onclick = async () => {
+  let port;
+  try {
+    port = await pickPort();
+  } catch (e) {
+    return;   // no port picked
+  }
+  try {
+    // 1200 baud is the pico-sdk's signal to restart into BOOTSEL; the port vanishes at once
+    await port.open({baudRate: 1200});
+    await port.close();
+  } catch (e) {
+    if (/open/i.test(e.message) && !/lost|disconnect/i.test(e.message)) {
+      say('Could not open the port. Is the test program still running? Otherwise hold BOOTSEL and plug the ' +
+          'Pico in again.', 'bad');
+      return;
+    }
+  }
+  say('Restart sent. A drive named RP2350 should appear within a few seconds; then step 2.');
+};
+
+$('check').onclick = async () => {
+  let port;
+  try {
+    port = await pickPort();
+  } catch (e) {
+    return;
+  }
+  try {
+    await port.open({baudRate: 115200});
+  } catch (e) {
+    say('Could not open the port: ' + e.message, 'bad');
+    return;
+  }
+  let info = null;
+  try {
+    await port.setSignals({dataTerminalReady: true, requestToSend: true});
+    await new Promise(r => setTimeout(r, 300));
+    const w = port.writable.getWriter();
+    await w.write(new TextEncoder().encode('info\n'));
+    w.releaseLock();
+    const reader = port.readable.getReader();
+    const timer = setTimeout(() => reader.cancel(), 3000);
+    const dec = new TextDecoder();
+    let text = '';
+    try {
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        text += dec.decode(value, {stream: true});
+        const m = text.match(/\{"type":"info".*\}/);
+        if (m) { info = JSON.parse(m[0]); break; }
+      }
+    } finally {
+      clearTimeout(timer);
+      reader.releaseLock();
+    }
+  } catch (e) {
+    say('Reading failed: ' + e.message, 'bad');
+  } finally {
+    await port.close().catch(() => {});
+  }
+  if (!info) {
+    say('No answer to "info". Is it the right port, and has the Pico restarted?', 'bad');
+  } else if (manifest && info.version === manifest.version) {
+    say(`${info.fw} ${info.version} is running (system clock ${(info.sys_hz / 1e6).toFixed(0)} MHz). Done.`, 'good');
+  } else {
+    say(`${info.fw} ${info.version} is running, the page offers ${manifest ? manifest.version : '?'}.`, 'bad');
+  }
+};
+
+if (!('serial' in navigator) || !('showDirectoryPicker' in window)) {
+  $('unsupported').hidden = false;
+  if (!('serial' in navigator)) $('bootsel').disabled = $('check').disabled = true;
+}
+loadManifest();
+</script>

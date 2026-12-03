@@ -7,6 +7,8 @@ set(PICO_BOARD pico2 CACHE STRING "Board type")
 include(pico_sdk_import.cmake)
 
 project(osw_si5351_quicktest C CXX ASM)
+# The release workflow checks that a tag si5351-quicktest-vX.Y.Z matches this version.
+set(OSW_FW_VERSION "0.1.0" CACHE STRING "Firmware version reported by the info command")
 set(CMAKE_C_STANDARD 11)
 pico_sdk_init()
 
@@ -25,6 +27,9 @@ target_compile_definitions(osw_si5351_quicktest PRIVATE
     PICO_STDIO_DEFAULT_CRLF=0
     PICO_STACK_SIZE=0x1000
     USBD_PRODUCT="OSW Si5351 quicktest"
+    FW_VERSION="${OSW_FW_VERSION}"
+    # the web flasher restarts the Pico into BOOTSEL by opening the port at 1200 baud (SDK default, made explicit)
+    PICO_ENABLE_USB_RESET_VIA_BAUD_RATE=1
 )
 target_link_libraries(osw_si5351_quicktest
     pico_stdlib

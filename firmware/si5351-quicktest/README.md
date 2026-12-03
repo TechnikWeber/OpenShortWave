@@ -64,10 +64,22 @@ Without the receiver, about 15–25 €.
 
 ## Firmware onto the Pico
 
-1. Download `osw_si5351_quicktest.uf2`: on GitHub open *Actions* → the latest *tests* run → *Artifacts* →
-   `si5351-quicktest-uf2` (a zip file). Or build it yourself, see below.
+**From the browser:** the [web flasher](https://technikweber.github.io/OpenShortWave/flash/) (Chrome, Edge or
+another Chromium browser on a desktop) restarts the Pico into BOOTSEL, writes the firmware onto the drive after
+checking that it is a Pico 2, and asks the firmware for its version afterwards.
+
+**By hand:**
+
+1. Download `osw-si5351-quicktest-<version>.uf2` from the
+   [releases](https://github.com/TechnikWeber/OpenShortWave/releases) (`SHA256SUMS` holds the checksum). A build
+   of every commit is under *Actions* → the latest *tests* run → *Artifacts* → `si5351-quicktest-uf2`. Or build it
+   yourself, see below.
 2. Hold the BOOTSEL button on the Pico, plug in the USB cable, release the button. A drive called `RP2350` appears.
+   A Pico that already runs this firmware restarts into BOOTSEL when a program opens its serial port at 1200 baud.
 3. Copy the `.uf2` file onto that drive. The Pico restarts with the quick-test firmware.
+
+A release is made by pushing a tag `si5351-quicktest-vX.Y.Z` that matches `OSW_FW_VERSION` in `CMakeLists.txt`;
+the *web flasher and release* workflow builds the firmware, attaches it to the release and updates the web flasher.
 
 ## Running the test
 

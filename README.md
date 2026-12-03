@@ -13,6 +13,7 @@
   <a href="docs/02-polar-simulation.md"><b>Full report</b></a> &nbsp;·&nbsp;
   <a href="sim/polar/"><b>Simulation</b></a> &nbsp;·&nbsp;
   <a href="firmware/si5351-quicktest/"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
+  <a href="https://technikweber.github.io/OpenShortWave/flash/"><b>Web flasher</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a>
 </p>
 
@@ -211,6 +212,7 @@ sim/polar/       polar transmitter simulation: model, validation, study, results
 firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
+web/             GitHub Pages: the web flasher (published by .github/workflows/flasher.yml)
 hardware/        KiCad files, from the first board on — CERN-OHL-P-2.0
 ```
 
