@@ -456,7 +456,9 @@ software without a new board.
 
 - **PA:** a parametric model, not a device model. The numbers for AM-PM and feedthrough are reasoned assumptions.
   They have to be measured on the real PA (the radio can do that itself through its receiver). Thermal memory
-  effects and drift of the calibration are not included.
+  effects and drift of the calibration are not included. A circuit simulation of the class E stage of dev board v0.1
+  ([sim/pa](../sim/pa/README.md)) gives the same two-tone IMD3 as these assumptions, uncorrected and predistorted
+  (−32.8 and −52.8 dBc against −32.7 and −51.9 dBc).
 - **Si5351:** modelled as an ideal part whose frequency updates take effect at once or through a PLL. Not included:
   intermediate states when an update consists of several register bytes. In reality that may be the larger error
   (see §6).

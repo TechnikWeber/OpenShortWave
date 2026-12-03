@@ -78,6 +78,8 @@ class Env:
     lc_order: int = 4                 # Butterworth order of the LC low-pass; 0 = none
     lc_fc: float = 40e3               # LC cutoff [Hz]
     lc_qscale: float = 1.0            # Q of the highest-Q section x this (PA load mismatch)
+    lc_h: object = None               # optional: f -> H(f) of the real LC network (sim/pa), replaces the
+                                      #   ideal Butterworth; normalised to 1 at DC
     dt_err: float = 0.0               # residual alignment error, envelope early [s]
 
 
@@ -90,6 +92,8 @@ class PA:
     ft_db: float = -300.0             # drive feedthrough at V = 0, rel. to PEP [dB]
     ft_deg: float = 90.0              # its phase rel. to the main path [deg]
     predist: str = "none"             # "none" | "amam" | "full"
+    table: object = None              # optional (V, c): complex characteristic from a circuit simulation
+                                      #   (sim/pa), c(1) = 1; replaces the formula above
     cal_err: float = 0.0              # the calibrated model has impairments x (1 + cal_err)
 
 
@@ -215,6 +219,10 @@ def hole_punch(k, c, sig, fh=96e3):
 def pa_char(V, pa, scale=1.0):
     """Complex PA characteristic c(V): output phasor for unit drive phasor."""
     Ve = np.maximum(V, 0.0)
+    if pa.table is not None:                       # impairment = deviation from the ideal c = V
+        vt, ct = pa.table
+        c = np.interp(Ve, vt, ct.real) + 1j * np.interp(Ve, vt, ct.imag)
+        return Ve + scale * (c - Ve)
     g = Ve * (1.0 + pa.amam * scale * (1.0 - Ve))
     th = np.deg2rad(pa.ampm_deg * scale) * np.exp(-Ve / pa.ampm_v0)
     ft = 10 ** (pa.ft_db / 20) * scale * np.exp(1j * np.deg2rad(pa.ft_deg))
@@ -423,6 +431,8 @@ def lc_sections(order, qscale=1.0):
 
 
 def lc_response(f, env):
+    if env.lc_h is not None:
+        return env.lc_h(np.asarray(f, float))
     qs, odd = lc_sections(env.lc_order, env.lc_qscale)
     s = 1j * np.asarray(f) / env.lc_fc
     H = np.ones_like(s)
@@ -435,6 +445,10 @@ def lc_delay(env):
     """Low-frequency group delay of the nominal LC filter (what the firmware compensates)."""
     if env.lc_order == 0:
         return 0.0
+    if env.lc_h is not None:                       # the design's own delay, known to the firmware
+        f = np.array([1.0, 2.0])
+        ph = np.unwrap(np.angle(env.lc_h(f)))
+        return float(-(ph[1] - ph[0]) / (2 * np.pi * (f[1] - f[0])))
     qs, odd = lc_sections(env.lc_order)
     return (sum(1.0 / q for q in qs) + (1.0 if odd else 0.0)) / (2 * np.pi * env.lc_fc)
 

@@ -1,0 +1,26 @@
+{
+ "PA model of docs/02, uncorrected": {
+  "imd3": -32.7,
+  "imd5": -38.5,
+  "imd7": -42.1,
+  "imd_high": -45.5
+ },
+ "Simulated class E, uncorrected": {
+  "imd3": -32.8,
+  "imd5": -41.4,
+  "imd7": -47.1,
+  "imd_high": -51.3
+ },
+ "PA model of docs/02, predistorted (10 % model error)": {
+  "imd3": -51.9,
+  "imd5": -57.9,
+  "imd7": -61.6,
+  "imd_high": -64.9
+ },
+ "Simulated class E, predistorted (10 % model error)": {
+  "imd3": -52.8,
+  "imd5": -61.1,
+  "imd7": -66.3,
+  "imd_high": -70.0
+ }
+}
