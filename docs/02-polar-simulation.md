@@ -57,7 +57,7 @@
 - A **speech-like signal** in addition: band-limited noise 300–2700 Hz, peak = PEP. Measured is the power in the
   3 kHz adjacent channels relative to the wanted channel.
 - A **real voice recording** (§4.8).
-- Target from the research ([de/00](de/00-recherche-und-konzept.md), ch. 9): unwanted emissions at least 50 dB
+- Target from the research ([00](00-research-and-concept.md) §9): unwanted emissions at least 50 dB
   below the wanted signal.
 
 ## 2. Model

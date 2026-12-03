@@ -1,0 +1,405 @@
+# OpenShortWave – Architecture v1 (working state)
+
+> As of 3 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
+> **Changes its recommendation:** the licences become **permissive**.
+> **Transmitter principle decided (2 December 2026): polar**, based on [02-polar-simulation.md](02-polar-simulation.md).
+> Sections 3–5 still partly describe the linear design; the polar version of these blocks is the schematic of
+> development board v0.1 in [hardware/](../hardware/).
+> German working version: [de/01-architektur.md](de/01-architektur.md).
+
+---
+
+## 1. Decisions
+
+| Topic | Decision | Reason / remark |
+|---|---|---|
+| Band | **20 m** first (class A licence available) | further bands through plug-in band modules |
+| Modes v1 | **SSB** required; **CW** and **FT8/digital modes over USB** if they cost no extra effort | all of it firmware |
+| AM / FM | later (roadmap); the hardware is designed for them from the start | §7 |
+| Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier (default); the hybrid parts (QSE, limiter, selector) are an assembly option on the same board | less hardware, no heat sink, less winding, quality from software ([02](02-polar-simulation.md) §5). Measurements decide whether the hybrid parts go into the production version |
+| Operation | **standalone** (display, encoder, speaker, microphone) **and over USB** (audio + CAT) | |
+| Assembly | SMD parts assembled by the board house (JLCPCB), through-hole parts and coils by hand | winding coils is fine |
+| Power | **5 W** in the radio; a **25 W PA** as a separate module (internal or external), developed alongside from the start | §5 |
+| Supply | 9–16 V; the goal is battery operation with 18650 or 21700 cells | §6 |
+| Licences | permissive: **CERN-OHL-P-2.0** (hardware), **MIT** (firmware), **CC BY 4.0** (documentation) | MIT code from uSDX and Pi Pico Rx stays usable; **no GPL code** is taken over |
+| Audience | radio amateurs worldwide | |
+| Documentation language | public documents in **English** (README, research report, figures); German working versions in `docs/de/` | 2 December 2026; working documents translated on 3 December 2026 |
+| Repository | **OpenShortWave**, [github.com/TechnikWeber/OpenShortWave](https://github.com/TechnikWeber/OpenShortWave) | 2 December 2026 |
+| Next bands, display, battery, form factor | proposals from §13 accepted: 40 m and 10 m as the next bands, TFT, battery as a later module (main board battery-ready), form factor as in §8 | accepted as a whole on 2 December 2026 |
+| Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**; a second board round v0.2 is planned | 3 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
+
+---
+
+## 2. Overall architecture
+
+```
+RECEIVE
+  Antenna → T/R relay → band-pass ───────→ QSD ──────────→ 2 × op-amp ──→ codec ADC ──→ RP2350
+                        (band module)      (74CBT3253)     (I and Q)      (I²S)         (Pico 2)
+                                              ↑ LO_RX = Si5351 CLK0 (4·f) → divider ÷4 (0°/90°)
+
+TRANSMIT
+  RP2350 → codec DAC → 4 × op-amp (I+ I− Q+ Q−) → QSE ──────────→ small low-pass → pre-amp → driver
+                                                  (74CBT3253)    (band module)
+                                                     ↑ LO_TX = Si5351 CLK1 (4·f) → divider ÷4
+         → 2 × IRF510 push-pull AB → low-pass 5 W → SWR bridge → T/R relay → antenna
+                                     (band module)
+
+AROUND IT
+  Si5351 CLK2   test signal for self-test and calibration
+  RP2350        USB (audio, CAT, firmware update) · front panel (TFT, encoder, keys, audio, microphone)
+                accessory socket for the 25 W PA · current and temperature measurement · auto-bias
+  Supply        9–16 V: power supply, battery module (3S Li-ion) or USB-C PD power bank
+```
+
+This is the linear design from before the simulation. In the polar transmitter the Si5351 drives a switching PA
+directly, an envelope converter sets its supply, and the QSE path becomes the hybrid option (see the summary of
+[02-polar-simulation.md](02-polar-simulation.md)).
+
+---
+
+## 3. Polar and linear compared (before the simulation)
+
+> The simulation in [02-polar-simulation.md](02-polar-simulation.md) has made some points of this table more precise:
+> it quantifies each error source of the polar transmitter, and with self-calibration polar reaches −43 to −51 dBc
+> IMD3 on paper. Transmitting speech, polar needs only about a fifth of the current by a rough estimate.
+
+| | Polar | Linear |
+|---|---|---|
+| Extra hardware | amplitude modulator | QSE (second 74CBT3253), I/Q DAC, pre-amp, driver, linear PA (≈ 20 more parts, 2–3 transformers) |
+| PA efficiency | ≈ 85 % | ≈ 50 % → small heat sink |
+| Calibration | fast phase updates of the Si5351, delay alignment, predistortion | bias current (regulated automatically, no trimmer), I/Q balance (automatic) |
+| Failure modes | hard to see through (timing, AM-PM) | classic and measurable, understood by many hams |
+| Modes | each needs its own tricks | SSB, CW, AM, FM and digital all run through the same I/Q path |
+| 25 W | separate, elaborate envelope stage | just another linear stage |
+| Bands | PA tuned per band | PA broadband, only the filters in the band module depend on the band |
+
+Extra cost compared with polar using the Si5351: about 4–6 € and a small heat sink (broken down per variant in
+[02-polar-simulation.md](02-polar-simulation.md) §5).
+
+---
+
+## 4. Building blocks
+
+### 4.1 Synthesizer
+- **Si5351A-B-GT or MS5351M** (MSOP-10, 3 outputs, pin-compatible), **25 MHz TCXO**.
+- **CLK0 = 4·f_RX** → divider 74AC74 or 74LVC74A (Johnson counter) → control lines of the QSD. The logic makes the
+  phases 0/90/180/270° exact.
+- **CLK1 = 4·f_TX** → second divider → QSE.
+- **CLK2** stays free for test signals (self-test, I/Q calibration, reference level for the S-meter).
+- Advantages:
+  - Receive and transmit LO are **separate**. That allows split operation, CW offset and calibration with a
+    frequency offset.
+  - It works on all bands from 160 to 10 m (4·1.8 = 7.2 MHz to 4·29.7 = 118.8 MHz) without VCO tricks.
+- Still to check: whether the chosen logic family of the divider handles the ≈ 119 MHz input clock for 10 m.
+
+### 4.2 Receiver
+- Band-pass (band module) → single-ended Tayloe QSD (74CBT3253) → two low-noise op-amps as differential amplifiers
+  for I and Q → codec ADC.
+- No transformer at the QSD input, so nothing to wind.
+- Baseband at least ±20 kHz wide, so that FM and the spectrum display have room later.
+
+### 4.3 Codec, and what "is the Pico's ADC good enough?" meant
+The receiver converts RF down to the audio band. Then the two audio signals I and Q have to be digitised. The
+RP2350 has a **built-in ADC** for that (12 bit, 500 000 samples/s), used for example by Pi Pico Rx. It costs nothing,
+but delivers only ≈ 9 effective bits, roughly 75 dB of dynamic range in an SSB channel. With a strong station next
+to a weak one, the ADC either overloads or the weak signal drowns in noise. An external **24-bit audio converter**
+reaches ≈ 95–100 dB and costs 2–4 €.
+
+**With the linear transmitter the question is settled:** we need a **DAC** anyway, to generate I and Q for the QSE
+when transmitting. So we take a **codec with ADC and DAC** (this holds for the hybrid option of the polar
+transmitter as well, whose QSE also needs the DAC). The Pico's built-in ADC then measures microphone, voltage,
+current, SWR and temperature.
+
+Note: the Pico 2 brings out only **three** ADC inputs. Proposal: microphone, SWR forward and SWR reflected directly;
+the slow readings (voltage, current, temperature) through an analog multiplexer. Alternatively the microphone
+through a codec with a microphone input.
+
+| Codec candidate | What | Package | Remark |
+|---|---|---|---|
+| PCM1808 + PCM5102A (TI) | ADC 24 bit (≈ 99 dB) + DAC 32 bit (≈ 112 dB) | 2 × TSSOP-20 | two chips, very common, cheap |
+| PCM3060 (TI) | ADC and DAC, 24 bit | TSSOP-16 | one chip, simple, no microphone amplifier |
+| TLV320AIC3204 (TI) | ADC and DAC, flexible signal routing, microphone amplifier | QFN-32 | frugal (good for the battery), many features |
+| WM8731 (Cirrus) | ADC and DAC, microphone and line input | SSOP-28 | on the market for a very long time, easy to drive |
+
+The decision follows measurements in phase 1. Criteria: dynamic range, 96 kS/s (a DAC with 192 kS/s for a hybrid
+transmitter, see 02 §4.6), availability, power consumption, price.
+
+### 4.4 Transmitter (exciter)
+- Codec DAC (I, Q) → op-amps generate I+, I−, Q+ and Q− → **QSE** (its own 74CBT3253) → small low-pass against the
+  LO harmonics of the switching mixer (band module) → pre-amp.
+- Level at the QSE output about −10 to 0 dBm.
+- The software suppresses the opposite sideband and the carrier through I/Q calibration (amplitude, phase,
+  DC offset). Goal: at least 50 dB.
+
+### 4.5 PA 5 W
+- The chain:
+  - pre-amp: broadband feedback amplifier with a 2N3904 or similar, or an MMIC, +15 to +20 dB;
+  - driver: e.g. 2 × BD139 push-pull as in the uBITX, ≈ 0.3–0.5 W;
+  - PA: **2 × IRF510 push-pull, class AB**.
+- **Broadband:** the transformers sit on ferrite (binocular core BN-43-202, toroids FT37-43). The PA is therefore
+  independent of the band.
+- **Auto-bias instead of a trimmer:** the controller sets the gate bias by PWM with an RC filter, measures the bias
+  current through a shunt and regulates it. A temperature sensor on the heat sink compensates for warming.
+- The output transformer is dimensioned so that ≈ 5 W are reached already at battery voltage (≈ 11 V). At 13.8 V
+  there is headroom.
+- Cooling: with continuous carrier (FT8, FM) ≈ 5–6 W of dissipation → small heat sink, or the case as the
+  cooling surface.
+- On 10 m the IRF510 has less gain, so there is somewhat less power. 20 m is not affected.
+- Alternatives for phase 2: RD06HHF1 (cleaner up to 30 MHz, but hard to get and often counterfeit) or BS170 in
+  push-pull (cheaper, ≈ 2–3 W).
+
+### 4.6 T/R switching, SWR, protection, measurement path
+- **Relay** for antenna switching: robust and standard. Half duplex is enough for SSB, and for CW with semi break-in.
+- **SWR bridge** (tandem match with two small FT37-43 toroids) → forward and reflected to the Pico ADC → power display
+  and protection (power reduction at high SWR).
+- Current and temperature monitoring of the PA.
+- **Defined measurement path:** a strongly attenuated, resistive coupling from the antenna output to the receiver.
+  Self-test and transmitter calibration run through it.
+- Receiver protection while transmitting (relay and limiter diodes).
+
+### 4.7 Band module (plug-in)
+- Small band-pass (receive), small low-pass (transmitter after the QSE), 7th-order power low-pass (5 W).
+- **Small EEPROM** (e.g. 24C02, about 10 cents) with the band ID, the nominal filter curve and calibration values. The
+  firmware recognises the plugged band and compares against the nominal curve in the self-test.
+- Testable with a NanoVNA (pads or SMA footprints).
+
+### 4.8 Front panel
+- Separate board behind the front plate, connected by a ribbon cable.
+- 2.0–2.4″ IPS TFT (ST7789, 320 × 240) with spectrum and waterfall, encoder with push button, 4–6 keys through an
+  I²C port expander, audio amplifier for the speaker, jacks for microphone (electret, possibly with PTT), headphones
+  and key/paddle.
+
+### 4.9 USB
+- USB audio (UAC2, 48 kHz) and a virtual serial port (CAT, e.g. compatible with the Kenwood TS-480): FT8 with WSJT-X
+  over a single cable.
+- Firmware update by drag and drop (UF2 bootloader of the RP2350), triggered from a menu item.
+- The Pico 2 has micro-USB. There are two ways to a USB-C socket on the case: bring USB out through the test points
+  of the soldered-on Pico, or take a Pico-2-compatible board with USB-C. Still to decide.
+
+### 4.10 Power supply
+- Input 9–16 V: 3S Li-ion, 4S LiFePO4, 12 V battery, 13.8 V power supply or USB-C PD power bank with 12/15 V.
+- Reverse-polarity and overcurrent protection.
+- 5 V from a switching regulator whose switching frequency and filtering create no birdies in the bands; 3.3 V
+  from an LDO. The PA runs directly from the input voltage.
+- Optionally a **USB-C PD trigger IC**: then the radio runs from any common power bank at 15 V.
+- The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band module, accessory socket) is tight
+  for the Pico 2. Relays, keys and band control therefore go through an I²C port expander.
+
+---
+
+## 5. 25 W PA "PA25"
+
+**Basic idea:** the main radio is complete with 5 W. The 25 W PA is a self-contained amplifier with its own
+low-pass, its own relay and its own protection. The same board fits **internally** (larger case, shared heat sink)
+or **externally** (its own case).
+
+**Why not 25 W in the main radio right away?** Heat sink, ≈ 4 A of current, case size and price would stand in the
+way of the small portable radio. The 5 W stage is at the same time the ideal driver for the big PA.
+
+| Stage | Proposal (developed in phase 2b) |
+|---|---|
+| Input | 50 Ω, driven with 1–2 W. The main radio detects the PA and adjusts its power. A switchable attenuator for other radios with 5 W |
+| PA | push-pull class AB, **2 × IRF530N or 4 × IRF510** (2 per side); decided after simulation and measurement. Negative feedback for a flat frequency response and stability |
+| Output transformer | impedance 1:4 (12.5 Ω ↔ 50 Ω), binocular core BN-43-3312 or similar, or a transmission-line transformer |
+| Bias current | regulated automatically as in the main radio, temperature-compensated |
+| Low-pass | 7th order for 25 W (toroids T68-6/T80-6, capacitors ≥ 500 V); later a relay filter bank for several bands |
+| T/R | power relay with sequencing: switch first, then RF |
+| Protection | SWR (tandem match), temperature, current. **Local, in hardware**, so the PA stays safe without the control cable |
+| Cooling | SSB at 25 W PEP: ≈ 8–12 W dissipation. FT8/FM continuous carrier: ≈ 25 W dissipation → large heat sink or fan. Digital modes better at reduced power |
+| Supply | 13.8 V, up to ≈ 4 A |
+| Control | accessory socket (e.g. RJ45): PTT, band information (I²C/UART), forward and reflected power, temperature, ALC |
+
+**Power by rule of thumb (push-pull):** P ≈ (2·(U_B − U_sat))² / (2·R_DD). With R_DD = 12.5 Ω and U_sat ≈ 1.5–2 V:
+
+| Supply | Power |
+|---|---|
+| 13.8 V | ≈ 22–24 W |
+| 12.6 V (full 3S battery) | ≈ 18 W |
+| 11 V (3S battery, nominal) | ≈ 13 W |
+
+**So 25 W need 13.8 V** (power supply or 4S LiFePO4).
+
+**Internal or external?** Both work with the same board:
+- **internal** as a base station in a larger case;
+- **external** as its own box, then also usable with other QRP radios. That needs the attenuator and manual band
+  selection, later perhaps its own small controller with a frequency counter.
+
+---
+
+## 6. Battery and power supply
+
+| Option | Voltage | Energy (example) | Suitability |
+|---|---|---|---|
+| 3S Li-ion 18650 | 9–12.6 V (nominal 10.8 V) | 1P ≈ 35 Wh, 2P ≈ 70 Wh | 5 W fine; 25 W only ≈ 13–18 W |
+| **3S Li-ion 21700** | 9–12.6 V | 1P ≈ 50–54 Wh | 5 W fine; **compact compromise** |
+| 4S LiFePO4 (26650/18650 LFP) | 10–14.6 V (nominal 12.8 V) | ≈ 20–40 Wh | ideal for 13.8 V equipment and a safer chemistry, but less energy |
+| USB-C PD power bank (15 V) | 15 V | 40–100 Wh depending on the bank | no battery electronics of our own needed |
+
+**Rough running time** (3S1P 21700, ≈ 50 Wh):
+
+| Operation | Running time |
+|---|---|
+| Receive (≈ 1–1.5 W) | over 30 h |
+| SSB, mixed | ≈ 15 h |
+| FT8 | ≈ 6–8 h |
+
+**What goes with it:**
+- a BMS (protection against overcharge, deep discharge and overcurrent, cell balancing);
+- charging over USB-C PD with a 3S charger circuit;
+- only brand-name cells (Samsung, Molicel, LG, Murata) from reputable dealers, because counterfeits are common;
+- the 100 Wh limit for air travel.
+
+**Recommendation:**
+- The main board is designed from the start for 9–16 V and frugal operation.
+- The battery comes as a **separate module** (holder, BMS, USB-C charging) together with the case in phase 5. Until
+  then, external batteries or a PD power bank.
+- 25 W preferably from 4S LiFePO4 or a power supply.
+
+The polar decision changes the numbers in favour of the battery: by the estimate in
+[02-polar-simulation.md](02-polar-simulation.md), polar draws about 40 % less current with FT8 and about a fifth with
+speech.
+
+---
+
+## 7. AM and FM (roadmap)
+
+**Make the hardware fit from the start** (costs next to nothing):
+- sample rate 48/96 kS/s and a baseband of at least ±20 kHz;
+- design the PA and cooling for continuous carrier (FT8 needs that anyway);
+- band modules for 10 m (FM) and 80/40 m (AM) come later.
+
+**Firmware structure:** one shared I/Q signal chain; each mode is a module of a demodulator (receive) and a
+modulator (transmit). New modes are new modules, without touching the rest.
+
+| | Receive | Transmit |
+|---|---|---|
+| **AM** | envelope or synchronous AM (SAM, less distortion with fading) | carrier plus audio in the I channel. Carrier power at most ¼ of the peak power, so 1.25 W at 5 W |
+| **FM** | phase demodulator, squelch, de-emphasis, CTCSS detection | phase accumulation, I/Q = cos/sin with a constant envelope, pre-emphasis, CTCSS tone |
+
+**Where it makes sense:** on shortwave, FM is common practically only on 10 m (29.5–29.7 MHz, repeaters and simplex),
+AM mainly on 80 and 40 m. On 20 m neither plays a real role.
+
+**Proposal:**
+
+| Version | Content |
+|---|---|
+| v1.0 | SSB, CW, digital |
+| v1.1 | AM and FM receive |
+| v1.2 | AM and FM transmit, together with the 10 m band module |
+
+---
+
+## 8. Form factor: shield, dev-board socket or SOM?
+
+| Variant | Advantages | Disadvantages | Verdict |
+|---|---|---|---|
+| **One main board** (plus band module and front panel) | cheapest, short signal paths, few connectors, easy to order | less reusable | **v1** |
+| **Pico 2 socket** (dev board soldered on or plugged in) | controller replaceable and repairable, available everywhere (until 2040), no fine-pitch controller assembly, Pico 2 W (Wi-Fi/Bluetooth) as an option | some height; digital noise close to the RF (manageable) | **yes, part of v1** |
+| **Socket for several dev boards** (Pico, ESP32, STM32, Teensy, Arduino) | users take "their" board | firmware per platform (PIO exists only on the RP2xxx; I²S, ADC and USB audio differ everywhere), the test effort multiplies | **no** |
+| **Raspberry Pi HAT** (Linux) | lots of computing power, large displays, FT8 decoder in the radio | power consumption (bad for the battery), boot time, SD card, board availability fluctuated in 2021–23 | not for v1 |
+| **SOM / core module** (Pico, synthesizer, mixers, codec as a finished module) | others build their own radios around it (nothing like it exists on HF yet; on VHF there is e.g. the SA818), fine SMD parts only on the small module, carrier boards hobbyist-friendly, the core is testable on its own | extra connectors or a castellated edge, receiver input in the µV range across the module boundary (shielding), the interface (pins and software API) has to be maintained as stable, 2–5 € extra | **v2, once v1 works** |
+
+**Recommendation:**
+- v1 consists of the main board with a Pico 2 socket, the plug-in band module, the front-panel board, an accessory
+  socket for the PA25 and later a battery module.
+- We lay out the **core area** (Pico, synthesizer, mixers, codec) as one contiguous, shielded block with clearly
+  defined signals at its boundary. That way it becomes the core module "OSW-Core" in v2 without a redesign, if the
+  community wants it.
+
+---
+
+## 9. Self-test and calibration (adapted)
+
+Remains a core feature. With the linear transmitter it even becomes simpler, because the QSE can generate any test
+signal.
+
+| What | How |
+|---|---|
+| I/Q balance, receive | test tone from CLK2, measure the image frequency, store the corrections |
+| I/Q balance and carrier, transmit | transmit into the dummy load, offset the receive LO (thanks to separate LOs), measure the opposite sideband and the carrier, correct; goal ≥ 50 dB |
+| PA bias current | auto-bias at power-on and regularly while receiving |
+| Filters (winding errors) | sweep a weak carrier through the measurement path, compare with the nominal curve in the band module's EEPROM |
+| Harmonics | at full power set the receive LO to 2f or 3f; goal ≥ 50 dB |
+| Linearity | measure the two-tone IMD of the own PA |
+| later, optional | digital predistortion (the "PureSignal" principle), not needed for the basic function |
+
+With the polar transmitter the self-calibration also measures AM-AM, AM-PM, feedthrough and the delay between
+envelope and phase ([02-polar-simulation.md](02-polar-simulation.md) §4).
+
+---
+
+## 10. Test equipment: the existing spectrum analyser
+
+- **Which model?** Then we can judge what it can do.
+- **Protect the input:** never connect it directly to the transmitter. Put a power attenuator (e.g. 40 dB, ≥ 30 W)
+  or a coupler at the dummy load in between. Mind the maximum input level (often +20 to +30 dBm). It measures best
+  at about −20 to −30 dBm at the input.
+- **Recognise its own distortion:** if a harmonic gets smaller relative to the carrier when 10 dB of attenuation are
+  switched in, it is created in the analyser itself.
+- **Check the level:** measure a sine at 50 Ω with the oscilloscope (632 mV peak-to-peak = 0 dBm) and compare with the
+  analyser's reading.
+- **Check the frequency:** against a TCXO or GPS reference, or a known station.
+- **What we need:**
+
+  | Measurement | typical value |
+  |---|---|
+  | Harmonics | −50 to −60 dBc |
+  | Two-tone IMD | −30 to −40 dBc |
+  | Carrier and sideband suppression | ≈ −50 dB |
+
+  About 70 dB of dynamic range is enough for that. Older lab instruments usually manage it.
+
+---
+
+## 11. Cost (updated, rough estimate when buying from LCSC/JLC)
+
+| Block | Cost |
+|---|---|
+| Main board (Pico 2, synthesizer, 2 mixers, codec, op-amps, exciter, 5 W PA, T/R, SWR, supply) | 30–40 € |
+| Band module 20 m | 3–5 € |
+| Front panel (TFT, encoder, keys, audio amplifier, jacks) | 7–10 € |
+| Assembly at JLC (setup costs shared over 5–10 boards) | 3–8 € |
+| **Radio, 5 W, standalone** | **≈ 45–60 €** |
+| USB only (without front panel) | ≈ 35–50 € |
+| 25 W PA (incl. heat sink, low-pass, relay) | ≈ 25–40 € |
+| Battery module (3 × 21700 brand-name cells, BMS, charging) | ≈ 20–30 € |
+
+To be honest: with a linear transmitter and a full front panel we end up closer to 50–60 €. Below 50 € stays within
+reach with a group buy, JLC basic parts and a lean front panel (OLED instead of TFT). The chosen polar variant with
+the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simulation.md](02-polar-simulation.md) §5).
+
+---
+
+## 12. Roadmap (updated)
+
+| Phase | Content |
+|---|---|
+| **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk). Firmware and analysis are ready ([firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/)) |
+| **2a** | Development board v0.1: receiver (74AC74, 74CBT3253, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
+| **2b** | in parallel: design and simulate the PA25, first build |
+| **3** | Boards v0.2: main board, band module 20 m, front panel |
+| **4** | Firmware: SSB, CW and digital over USB, operation, self-test and calibration |
+| **5** | v1.0, test builders, case, battery module, PA25 v1.0 |
+| after that | AM/FM (v1.1/v1.2), more band modules, possibly the core module (SOM), possibly digital predistortion |
+
+---
+
+## 13. Open points
+
+1. ~~Next bands~~ → accepted (§1). **Bands after 20 m?** Proposal: 40 m (very popular) and 10 m (brings FM along).
+2. ~~Display~~ → accepted (§1). **Display:** 2″ TFT with waterfall, or OLED (cheaper, more frugal)? Proposal: TFT.
+3. ~~Battery~~ → accepted (§1). **Battery:** built into the first case, or a later module? Proposal: later; the main
+   board is designed to be battery-ready.
+4. **Spectrum analyser:** which model?
+5. ~~Documentation language~~ → decided (§1). **Documentation language:** public in English, working documents in
+   German? Proposal: yes.
+6. ~~Form factor~~ → accepted (§1). **Form factor:** agree with §8 (main board with Pico 2 socket, band module, front
+   panel; core module later)?
+7. ~~Repository~~ → created (§1). **Repository skeleton:** create README, licence files, folder structure and Git
+   now? Keep the name "OpenShortWave"?
+8. ~~Transmitter principle~~ → decided: polar with the hybrid option (§1).
+9. ~~Development board~~ → decided (§1, 3 December 2026). **A development board right away** instead of a breadboard
+   prototype and a transmitter test board? Proposal: yes, as a testable development board v0.1 (break points between
+   the blocks, test points, hybrid option), preceded by one evening of Si5351 quick test with a Pico 2 and a Si5351
+   module; plan a second board round v0.2 from the start.

@@ -4,8 +4,9 @@
 > Arbeitstitel: Projekt *OpenShortWave*, erstes Gerät z. B. *OSW-20* (20 m).
 >
 > **Überholt:** Der Lizenzvorschlag „Copyleft“ (Kap. 3) gilt nicht mehr, entschieden sind **freizügige Lizenzen**.
-> Polar oder linear (Kurzfassung Punkt 4, Kap. 6) ist **wieder offen**. Entschieden wird nach einer PC-Simulation der Polar-Kette.
-> Siehe 01-architektur.md.
+> Polar oder linear (Kurzfassung Punkt 4, Kap. 6) wurde nach einer PC-Simulation der Polar-Kette am 2. 12. 2026
+> entschieden: **Polar mit Hybrid-Option**. Siehe 01-architektur.md.
+> **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../00-research-and-concept.md](../00-research-and-concept.md)
 
 ---
 

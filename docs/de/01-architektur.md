@@ -4,7 +4,8 @@
 > **Ändert die dortige Empfehlung:** Die Lizenzen werden **freizügig**.
 > **Sendeprinzip entschieden (2. 12. 2026): Polar**, Grundlage [02-polar-simulation.md](02-polar-simulation.md).
 > Kap. 3–5 beschreiben teilweise noch den linearen Entwurf; die Polar-Fassung der Baugruppen folgt.
-> Öffentliche Fassung der Ergebnisse auf Englisch: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
+> **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../01-architecture.md](../01-architecture.md);
+> Ergebnisse: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
 
 ---
 
