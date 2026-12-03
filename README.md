@@ -3,7 +3,7 @@
 <p>
   <img alt="Status: research" src="https://img.shields.io/badge/status-research-orange">
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/ci.yml?branch=main&label=tests"></a>
-  <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/hardware.yml"><img alt="ERC" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/hardware.yml?branch=main&label=ERC"></a>
+  <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/hardware.yml"><img alt="ERC and DRC" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/hardware.yml?branch=main&label=ERC%20%2B%20DRC"></a>
   <img alt="Platform: RP2350 (Pico 2)" src="https://img.shields.io/badge/platform-RP2350%20%28Pico%202%29-blue">
   <img alt="Band: 20 m" src="https://img.shields.io/badge/band-20%20m-blue">
   <a href="#license"><img alt="License: CERN-OHL-P / MIT / CC BY" src="https://img.shields.io/badge/license-CERN--OHL--P%20%2F%20MIT%20%2F%20CC%20BY-green"></a>
@@ -16,6 +16,7 @@
   <a href="firmware/si5351-quicktest/"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/OpenShortWave/flash/"><b>Web flasher</b></a> &nbsp;·&nbsp;
   <a href="hardware/"><b>Schematic</b></a> &nbsp;·&nbsp;
+  <a href="hardware/LAYOUT.md"><b>Layout</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a>
 </p>
 
@@ -39,8 +40,9 @@ its own receiver. Most of the quality is in the firmware.
 > [Si5351 quick test](firmware/si5351-quicktest/) checks the biggest risk of the polar transmitter with a Pico 2, an
 > Si5351 module and a few resistors; the [web flasher](https://technikweber.github.io/OpenShortWave/flash/) puts its
 > firmware on the Pico from the browser. The schematic of the development board v0.1 is drafted in KiCad
-> ([hardware/](hardware/)): complete and passing the electrical rules check, with first-cut values — see
-> [the roadmap](#roadmap).
+> ([hardware/](hardware/)): complete and passing the electrical rules check, with first-cut values. Its class E
+> stage and envelope filter are simulated with their component values ([`sim/pa/`](sim/pa/)), and its PCB is placed
+> and ready for routing ([layout guide](hardware/LAYOUT.md)) — see [the roadmap](#roadmap).
 
 ---
 
@@ -214,11 +216,12 @@ longer. If the Si5351 disappoints on the bench, the hybrid path is switched on b
 ```
 docs/            research, architecture and simulation report (English); docs/de/: German working versions
 sim/polar/       polar transmitter simulation: model, validation, study, results
+sim/pa/          class E stage and envelope filter of the dev board, simulated with its component values
 firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: dev board v0.1 schematic (draft) and the project library lib/ — CERN-OHL-P-2.0
+hardware/        KiCad 10: dev board v0.1 schematic (draft), PCB (placed) and the library lib/ — CERN-OHL-P-2.0
 ```
 
 ## Running the simulation
@@ -247,7 +250,9 @@ repository.
 - [x] Development board v0.1, schematic draft: receiver, polar transmitter and the hybrid option on one testable
       board, with separable sections and test points (decided 3 December 2026 instead of a breadboard prototype);
       ERC clean, values are first cuts ([hardware/](hardware/))
-- [ ] Development board v0.1: review, simulation of the class E stage and the envelope filter, layout, first build
+- [x] Development board v0.1: class E stage and envelope filter simulated ([sim/pa](sim/pa/)), PCB prepared:
+      stack-up, rules, placement and a [layout guide](hardware/LAYOUT.md)
+- [ ] Development board v0.1: routing, review, first build
 - [ ] Receiver: DSP skeleton, SSB reception, choice of codec
 - [ ] Transmitter: class E PA and envelope modulator, PA measurements, self-calibration
 - [ ] Boards v0.2: main board, 20 m band module, front panel

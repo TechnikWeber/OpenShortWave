@@ -4,9 +4,52 @@
       "defaults": {},
       "diff_pair_dimensions": [],
       "drc_exclusions": [],
-      "rules": {},
-      "track_widths": [],
-      "via_dimensions": []
+      "rules": {
+        "max_error": 0.005,
+        "min_clearance": 0.15,
+        "min_connection": 0.0,
+        "min_copper_edge_clearance": 0.5,
+        "min_groove_width": 0.0,
+        "min_hole_clearance": 0.25,
+        "min_hole_to_hole": 0.5,
+        "min_microvia_diameter": 0.2,
+        "min_microvia_drill": 0.1,
+        "min_resolved_spokes": 2,
+        "min_silk_clearance": 0.0,
+        "min_text_height": 0.8,
+        "min_text_thickness": 0.12,
+        "min_through_hole_diameter": 0.3,
+        "min_track_width": 0.15,
+        "min_via_annular_width": 0.13,
+        "min_via_diameter": 0.5,
+        "solder_mask_to_copper_clearance": 0.0,
+        "use_height_for_length_calcs": true
+      },
+      "track_widths": [
+        0.0,
+        0.2,
+        0.25,
+        0.36,
+        0.5,
+        0.8,
+        1.0,
+        1.2,
+        1.5
+      ],
+      "via_dimensions": [
+        {
+          "diameter": 0.0,
+          "drill": 0.0
+        },
+        {
+          "diameter": 0.6,
+          "drill": 0.3
+        },
+        {
+          "diameter": 0.8,
+          "drill": 0.4
+        }
+      ]
     }
   },
   "boards": [],
@@ -19,57 +62,697 @@
     "version": 1
   },
   "net_settings": {
-    "classes": [],
+    "classes": [
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.6,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "PA_HV",
+        "pcb_color": "rgb(230, 30, 30)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.0,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.6,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "RF_PWR",
+        "pcb_color": "rgb(255, 130, 0)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.8,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.25,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "HighCurrent",
+        "pcb_color": "rgb(170, 110, 40)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.2,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.3,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Limiter",
+        "pcb_color": "rgb(210, 0, 210)",
+        "priority": 3,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.3,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "RF_SIG",
+        "pcb_color": "rgb(0, 170, 255)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.36,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.25,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Clock",
+        "pcb_color": "rgb(70, 90, 255)",
+        "priority": 5,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.25,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Analog",
+        "pcb_color": "rgb(0, 160, 60)",
+        "priority": 6,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Power",
+        "pcb_color": "rgb(200, 150, 0)",
+        "priority": 7,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      }
+    ],
     "meta": {
-      "version": 0
-    }
+      "version": 5
+    },
+    "net_colors": null,
+    "netclass_assignments": null,
+    "netclass_patterns": [
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA/DRAIN"
+      },
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA/PA_S"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/PA_OUT"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/RF out/LPF_IN"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/RF out/LPF2"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/RF out/LPF3"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/RF out/LPF_OUT"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/RF out/ANT"
+      },
+      {
+        "netclass": "HighCurrent",
+        "pattern": "+VIN"
+      },
+      {
+        "netclass": "HighCurrent",
+        "pattern": "/Power/VIN_RAW"
+      },
+      {
+        "netclass": "HighCurrent",
+        "pattern": "/Power/VIN_F"
+      },
+      {
+        "netclass": "HighCurrent",
+        "pattern": "/Power/SW_5V"
+      },
+      {
+        "netclass": "HighCurrent",
+        "pattern": "/Envelope/SW_ENV"
+      },
+      {
+        "netclass": "HighCurrent",
+        "pattern": "/Envelope/ENV1"
+      },
+      {
+        "netclass": "HighCurrent",
+        "pattern": "/Envelope/VENV_F"
+      },
+      {
+        "netclass": "HighCurrent",
+        "pattern": "/VENV"
+      },
+      {
+        "netclass": "Limiter",
+        "pattern": "/Hybrid/QSE_OUT"
+      },
+      {
+        "netclass": "Limiter",
+        "pattern": "/Hybrid/QSE_LP"
+      },
+      {
+        "netclass": "Limiter",
+        "pattern": "/Hybrid/LIM_IN"
+      },
+      {
+        "netclass": "Limiter",
+        "pattern": "/Hybrid/LIM_REF"
+      },
+      {
+        "netclass": "Limiter",
+        "pattern": "/Hybrid/LINPA_OUT"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/RX_RF"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/RF out/RX_PATH"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/RF out/TAP1"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/RF out/TAP_ATT"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/RF out/CPL_A"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/RF out/CPL_B"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/RF out/CPL_V"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Receiver/BPF1"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Receiver/BPF2"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Receiver/QSD_IN"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/CLK_RX"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/CLK_QSE"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/CLK_TX"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/CLK_MON"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Synthesizer/CLK0_RAW"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Synthesizer/CLK1_RAW"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Synthesizer/CLK2_RAW"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Synthesizer/TCXO_OUT"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Synthesizer/XA"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Synthesizer/XA_DRV"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Synthesizer/XB"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Receiver/LO_RX0"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Receiver/LO_RX1"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Receiver/LO_RX1N"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Hybrid/LO_QSE0"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Hybrid/LO_QSE1"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Hybrid/LO_QSE1N"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Hybrid/LIM_RAW"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/LIM_OUT"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/DRV_IN"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/G1"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/G2"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/G3"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/CODEC_SCKI"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/I2S_BCK"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/ENV_PWM_HN"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/ENV_PWM_L"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Envelope/GATE_H"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/Envelope/GATE_L"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/QSD_0"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/QSD_90"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/QSD_180"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/QSD_270"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/I_P"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/I_N"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/Q_P"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/Q_N"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/I_AMP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/Q_AMP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Receiver/VBIAS"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/RX_I"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/RX_Q"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Codec/VCOM"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/DAC_IP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/DAC_IN"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/DAC_QP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/DAC_QN"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Hybrid/QF_IP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Hybrid/QF_IN"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Hybrid/QF_QP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Hybrid/QF_QN"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Hybrid/QSE_IP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Hybrid/QSE_IN"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Hybrid/QSE_QP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Hybrid/QSE_QN"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/MIC_RAW"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/MIC_AC"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/MIC_AMP"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/MIC_FB"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/MIC_FBC"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/MIC_ADC"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/VMID"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/AF1"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/AF_FILT"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/AF_OUT"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/AF_AC"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/PHONES"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/VENV_SENSE"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/VIN_SENSE"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/I_PA"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/TEMP_PA"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/FWD"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/REF"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/RF out/FWD_DET"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/RF out/REF_DET"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+5VA"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+3.3VA"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+3V3"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/VSYS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/MCU/3V3_EXT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/Power/5V_LDO_IN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/Power/5V_BUCK"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/Synthesizer/TCXO_VDD"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/Front/MIC_VCC"
+      }
+    ]
   },
   "pcbnew": {
     "page_layout_descr_file": ""
   },
   "sheets": [
     [
-      "e721a6e2-3934-4a04-9de5-11bc6cce1af8",
+      "81814423-2b90-5912-beff-3aba89846d43",
       "Root"
     ],
     [
-      "376ef5ff-69e9-4612-a243-a03e8c014bb1",
+      "33b8657d-019e-56bf-8b25-14c782ae11e1",
       "Power"
     ],
     [
-      "1404799a-3d83-4bb3-b925-68478d1db3d4",
+      "d142189e-2e06-5f28-ae7c-585eef0f24d3",
       "MCU"
     ],
     [
-      "077fe7fe-cb86-4b03-a7b4-6a3be70ef501",
+      "757f113b-3655-5769-b5e7-33f076de317c",
       "Synthesizer"
     ],
     [
-      "a9024871-93b4-49d7-8d8d-34642e387316",
+      "1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f",
       "Receiver"
     ],
     [
-      "c8e347da-302a-4e81-8ea7-806f3bbc0502",
+      "797706a9-81f0-560f-89a7-c25d834a94cf",
       "Codec"
     ],
     [
-      "17142d11-a09f-4a0a-b47d-eaf540869f3b",
+      "417b200e-ed71-50bf-86cc-ec36ea2d2319",
       "Hybrid"
     ],
     [
-      "a7cae6ed-756c-4710-af83-9aa634ad4b92",
+      "27d61d14-b2c9-5887-a2d5-f34bd75d5608",
       "Envelope"
     ],
     [
-      "7f44cb8e-e549-4f45-a7ea-1b080659beff",
+      "9074ffab-fd73-55f8-b640-7d253b8e7f68",
       "PA"
     ],
     [
-      "c4b4d017-1d21-41d9-9b6e-ef0f5400bb73",
+      "7a74dbe6-ebf9-5400-b02c-13b2cf063caa",
       "RF out"
     ],
     [
-      "6c6bc910-6bf0-4c1f-9db8-3e78b96dd74a",
+      "e5272a5c-9ed5-55af-b859-6574467f62c1",
       "Front"
     ]
   ],

@@ -1,0 +1,26 @@
+(version 1)
+# Custom rules of dev board v0.1, on top of the net classes in osw-devboard.kicad_pro.
+# Written by hardware/tools/schgen/board.py and explained in hardware/LAYOUT.md.
+
+# In1 is the reference plane of every signal: no tracks on it, only the ground zone.
+(rule "In1 is the ground plane"
+	(layer "In1.Cu")
+	(constraint disallow track))
+
+# The limiter input needs >= 63 dB isolation from the PA output at 5 W, about 70 dB with a 25 W PA
+# (docs/02-polar-simulation.md, section 4.10). Drain, tank and output nets stay out of the limiter area.
+(rule "Limiter area: no PA or output nets"
+	(constraint disallow track via pad zone)
+	(condition "(A.hasNetclass('PA_HV') || A.hasNetclass('RF_PWR')) && A.intersectsArea('LIMITER')"))
+
+# The drain swings to about 47 V, 58 V into an SWR of 2: 0.6 mm (IPC-2221 B2, 31-150 V) from the net class.
+# The pins of a TO-92 are closer than that; between the pins of one transistor 0.2 mm applies.
+(rule "Class E transistors: between their own pins"
+	(constraint clearance (min 0.2mm))
+	(condition "A.memberOfFootprint('Q80?') && B.memberOfFootprint('Q80?')"))
+
+# Fine-pitch packages: their pins are closer than the net class clearances (MSOP-10 0.15 mm, TSSOP-10 0.2 mm).
+# Not for zones: the ground pour keeps its 0.3 mm.
+(rule "Fine-pitch pins of U301 and U204"
+	(constraint clearance (min 0.15mm))
+	(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')))"))

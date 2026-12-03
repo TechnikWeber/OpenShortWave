@@ -1,0 +1,703 @@
+"""Prepare the PCB of dev board v0.1 for placement and routing by hand.
+
+    python3 board.py            # refuses if the board was edited in KiCad since the last run
+    python3 board.py --force    # overwrite anyway: discards the edits
+
+What it writes into hardware/osw-devboard/:
+
+- osw-devboard.kicad_pcb: outline 180 x 120 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
+  ground zones on all copper layers, the floor plan on User.Drawings, and every footprint, linked to its symbol.
+- osw-devboard.kicad_pro: net classes and design rules (the rest of the project file stays as it is).
+- osw-devboard.kicad_dru: the custom rules (ground plane, limiter area, class E transistors, fine pitch).
+
+Parts, values, nets and symbol links come from the schematic, through a netlist that kicad-cli exports, so
+"Update PCB from Schematic" finds nothing to change. Inside each functional group the parts keep the arrangement of
+their sheet, scaled into the group's area and pushed apart until no courtyards overlap. That is a starting point for
+placing by hand, not a layout. hardware/LAYOUT.md explains the floor plan and the rules.
+"""
+import collections
+import hashlib
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import kisch as k
+import pcbnew
+
+HW = Path(__file__).resolve().parents[2]
+PRJ = HW / "osw-devboard"
+NAME = "osw-devboard"
+PCB = PRJ / f"{NAME}.kicad_pcb"
+PRO = PRJ / f"{NAME}.kicad_pro"
+DRU = PRJ / f"{NAME}.kicad_dru"
+STAMP = Path(__file__).with_name("generated.json")
+DATE = "2026-12-03"
+REV = "0.1-draft"
+
+W, H, RAD = 180.0, 120.0, 3.0       # board size and corner radius [mm]
+X0, Y0 = 58.5, 45.0                 # top-left corner of the board on the A4 page
+GAP = 0.8                           # free space between courtyards [mm]
+EDGE = 0.5                          # courtyards stay this far inside the board edge [mm]
+STEP = 0.25                         # placement grid [mm]
+JACK_Y = H - 4.5                    # the 3.5 mm jacks bring their own piece of the front edge, 4.5 mm ahead
+
+# --------------------------------------------------------------------------- floor plan
+LIMITER_IN = ["C610", "R607", "R608", "R609", "C611", "U605", "C612", "R610", "R611"]   # inside the shield can
+LIMITER = LIMITER_IN + ["R606", "C609", "C613", "J601", "TP602", "SH601"]
+MIC = ["J1002", "U1001"] + [f"R{n}" for n in range(1004, 1013)] + [f"C{n}" for n in range(1003, 1008)]
+PHONES = ["J1004"] + [f"R{n}" for n in range(1015, 1018)] + [f"C{n}" for n in range(1008, 1012)]
+KEY = ["J1003", "R1013", "R1014"]
+CONTROLS = ["SW1001", "SW1002", "SW1003", "J1001", "R1001", "R1002", "R1003", "C1001", "C1002"]
+SHIELD = ("SH601", 13.5, 64.0, 7.2)   # shield can: reference, centre, half width of the room inside the fence
+
+# (name, members: a sheet or a list of references, area (x0, y0, x1, y1) in mm from the board's top-left corner,
+#  how the sheet's arrangement is turned to fit the signal flow on the board, fixed parts {ref: (x, y, orientation)})
+# Transforms: fx/fy mirror, r90 turns left into bottom (signal flow upwards), r270 turns left into top.
+GROUPS = [
+    ("Holes", ["H1", "H2", "H3", "H4"], (0, 0, W, H), "",
+     {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H3": (4, H - 4, 0), "H4": (W - 4, H - 4, 0)}),
+    ("Power", "Power", (0, 0, 46, 36), "", {"J101": (15, 14, 270), "J102": (26, 5.8, 0)}),
+    ("Codec", "Codec", (46, 0, 72, 28), "", {}),
+    ("Receiver", "Receiver", (72, 0, 122, 34), "fx", {}),
+    # RF chain as a U: relay next to the receiver and the PA output, low-pass along the bottom and up the right,
+    # coupler along the top, antenna socket at the top left
+    ("RF out", "RF out", (122, 0, 180, 56), "fy",
+     {"J901": (134, 12.7, 0), "K901": (126, 41.5, 0), "L901": (145, 46, 0), "L902": (162, 46, 0),
+      "L903": (170.5, 29, 0), "T901": (152, 13, 0)}),
+    ("Synthesizer", "Synthesizer", (72, 36, 100, 58), "", {}),
+    ("Limiter", LIMITER, (0, 38, 26, 80), "r270", {"SH601": (SHIELD[1], SHIELD[2], 0), "J601": (7, 46, 0)}),
+    ("Hybrid", "Hybrid", (26, 38, 58, 80), "fx", {}),
+    ("Envelope", "Envelope", (95, 58, 125, 92), "", {}),
+    # series inductor next to the relay, RF choke next to the envelope, the drain node between them and the
+    # transistors, gate driver on the right
+    ("PA", "PA", (125, 56, 180, 92), "",
+     {"L802": (137, 64, 0), "L801": (137, 82, 0), "Q801": (150, 62, 0), "Q802": (150, 68, 0),
+      "Q803": (150, 74, 0), "U802": (167, 70, 0), "U801": (176, 62, 0), "U803": (157, 79, 0)}),
+    ("MCU", "MCU", (0, 82, 62, 120), "", {"U201": (3.7, 109, 90)}),
+    ("Microphone", MIC, (62, 92, 90, 120), "", {"J1002": (70, JACK_Y, 0)}),
+    ("Phones", PHONES, (90, 92, 108, 120), "", {"J1004": (99, JACK_Y, 0)}),
+    ("Key", KEY, (108, 92, 124, 120), "", {"J1003": (116, JACK_Y, 0)}),
+    ("Controls", CONTROLS, (124, 92, 172, 120), "",
+     {"SW1001": (128, 103, 0), "SW1002": (150, 108, 0), "SW1003": (162, 108, 0)}),
+]
+JACKS = ["J1002", "J1004", "J1003"]
+SOLID_GND = ["Q801", "Q802", "Q803"]        # through-hole pads whose ground connection must not use thermal spokes
+LIMITER_AREA = (0, 38, 28, 82)      # rule area: no PA or output nets in here
+
+# --------------------------------------------------------------------------- net classes
+# name: (track, clearance, via diameter, via drill, colour, nets); the nets are full names as the PCB shows them
+CLASSES = {
+    "PA_HV": (1.0, 0.6, 0.8, 0.4, "rgb(230, 30, 30)", ["/PA/DRAIN", "/PA/PA_S"]),
+    "RF_PWR": (0.8, 0.6, 0.8, 0.4, "rgb(255, 130, 0)",
+               ["/PA_OUT", "/RF out/LPF_IN", "/RF out/LPF2", "/RF out/LPF3", "/RF out/LPF_OUT", "/RF out/ANT"]),
+    "HighCurrent": (1.2, 0.25, 0.8, 0.4, "rgb(170, 110, 40)",
+                    ["+VIN", "/Power/VIN_RAW", "/Power/VIN_F", "/Power/SW_5V", "/Envelope/SW_ENV",
+                     "/Envelope/ENV1", "/Envelope/VENV_F", "/VENV"]),
+    "Limiter": (0.25, 0.3, 0.6, 0.3, "rgb(210, 0, 210)",
+                ["/Hybrid/QSE_OUT", "/Hybrid/QSE_LP", "/Hybrid/LIM_IN", "/Hybrid/LIM_REF", "/Hybrid/LINPA_OUT"]),
+    "RF_SIG": (0.36, 0.3, 0.6, 0.3, "rgb(0, 170, 255)",
+               ["/RX_RF", "/RF out/RX_PATH", "/RF out/TAP1", "/RF out/TAP_ATT", "/RF out/CPL_A", "/RF out/CPL_B",
+                "/RF out/CPL_V", "/Receiver/BPF1", "/Receiver/BPF2", "/Receiver/QSD_IN"]),
+    "Clock": (0.25, 0.25, 0.6, 0.3, "rgb(70, 90, 255)",
+              ["/CLK_RX", "/CLK_QSE", "/CLK_TX", "/CLK_MON", "/Synthesizer/CLK0_RAW", "/Synthesizer/CLK1_RAW",
+               "/Synthesizer/CLK2_RAW", "/Synthesizer/TCXO_OUT", "/Synthesizer/XA", "/Synthesizer/XA_DRV",
+               "/Synthesizer/XB", "/Receiver/LO_RX0", "/Receiver/LO_RX1", "/Receiver/LO_RX1N", "/Hybrid/LO_QSE0",
+               "/Hybrid/LO_QSE1", "/Hybrid/LO_QSE1N", "/Hybrid/LIM_RAW", "/LIM_OUT", "/PA/DRV_IN", "/PA/G1",
+               "/PA/G2", "/PA/G3", "/CODEC_SCKI", "/I2S_BCK", "/ENV_PWM_HN", "/ENV_PWM_L", "/Envelope/GATE_H",
+               "/Envelope/GATE_L"]),
+    "Analog": (0.25, 0.25, 0.6, 0.3, "rgb(0, 160, 60)",
+               ["/Receiver/QSD_0", "/Receiver/QSD_90", "/Receiver/QSD_180", "/Receiver/QSD_270", "/Receiver/I_P",
+                "/Receiver/I_N", "/Receiver/Q_P", "/Receiver/Q_N", "/Receiver/I_AMP", "/Receiver/Q_AMP",
+                "/Receiver/VBIAS", "/RX_I", "/RX_Q", "/Codec/VCOM", "/DAC_IP", "/DAC_IN", "/DAC_QP", "/DAC_QN",
+                "/Hybrid/QF_IP", "/Hybrid/QF_IN", "/Hybrid/QF_QP", "/Hybrid/QF_QN", "/Hybrid/QSE_IP",
+                "/Hybrid/QSE_IN", "/Hybrid/QSE_QP", "/Hybrid/QSE_QN", "/Front/MIC_RAW", "/Front/MIC_AC",
+                "/Front/MIC_AMP", "/Front/MIC_FB", "/Front/MIC_FBC", "/MIC_ADC", "/Front/VMID", "/Front/AF1",
+                "/Front/AF_FILT", "/Front/AF_OUT", "/Front/AF_AC", "/Front/PHONES", "/VENV_SENSE", "/VIN_SENSE",
+                "/I_PA", "/TEMP_PA", "/FWD", "/REF", "/RF out/FWD_DET", "/RF out/REF_DET"]),
+    "Power": (0.5, 0.2, 0.8, 0.4, "rgb(200, 150, 0)",
+              ["+5V", "+5VA", "+3.3VA", "+3V3", "/VSYS", "/MCU/3V3_EXT", "/Power/5V_LDO_IN", "/Power/5V_BUCK",
+               "/Synthesizer/TCXO_VDD", "/Front/MIC_VCC"]),
+}
+DEFAULT = (0.2, 0.2, 0.6, 0.3)
+TRACK_WIDTHS = [0.2, 0.25, 0.36, 0.5, 0.8, 1.0, 1.2, 1.5]
+VIAS = [(0.6, 0.3), (0.8, 0.4)]
+
+DRU_TEXT = """(version 1)
+# Custom rules of dev board v0.1, on top of the net classes in osw-devboard.kicad_pro.
+# Written by hardware/tools/schgen/board.py and explained in hardware/LAYOUT.md.
+
+# In1 is the reference plane of every signal: no tracks on it, only the ground zone.
+(rule "In1 is the ground plane"
+\t(layer "In1.Cu")
+\t(constraint disallow track))
+
+# The limiter input needs >= 63 dB isolation from the PA output at 5 W, about 70 dB with a 25 W PA
+# (docs/02-polar-simulation.md, section 4.10). Drain, tank and output nets stay out of the limiter area.
+(rule "Limiter area: no PA or output nets"
+\t(constraint disallow track via pad zone)
+\t(condition "(A.hasNetclass('PA_HV') || A.hasNetclass('RF_PWR')) && A.intersectsArea('LIMITER')"))
+
+# The drain swings to about 47 V, 58 V into an SWR of 2: 0.6 mm (IPC-2221 B2, 31-150 V) from the net class.
+# The pins of a TO-92 are closer than that; between the pins of one transistor 0.2 mm applies.
+(rule "Class E transistors: between their own pins"
+\t(constraint clearance (min 0.2mm))
+\t(condition "A.memberOfFootprint('Q80?') && B.memberOfFootprint('Q80?')"))
+
+# Fine-pitch packages: their pins are closer than the net class clearances (MSOP-10 0.15 mm, TSSOP-10 0.2 mm).
+# Not for zones: the ground pour keeps its 0.3 mm.
+(rule "Fine-pitch pins of U301 and U204"
+\t(constraint clearance (min 0.15mm))
+\t(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')))"))
+"""
+
+# JLCPCB JLC04161H-7628: 1.6 mm, 7628 prepreg; check against JLCPCB's current table before ordering
+STACKUP = [("F.Cu", 0.035), ("prepreg", 0.2104, 4.4), ("In1.Cu", 0.0152), ("core", 1.065, 4.6),
+           ("In2.Cu", 0.0152), ("prepreg", 0.2104, 4.4), ("B.Cu", 0.035)]
+
+
+def mm(x, y):
+    return pcbnew.VECTOR2I(pcbnew.FromMM(X0 + x), pcbnew.FromMM(Y0 + y))
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def guard():
+    if "--force" in sys.argv or not PCB.exists():
+        return
+    old = json.loads(STAMP.read_text()) if STAMP.exists() else {}
+    if old.get(PCB.name) != sha(PCB):
+        sys.exit(f"{PCB.name} was edited since the last run (use --force to discard the edits)")
+
+
+# --------------------------------------------------------------------------- schematic
+def netlist():
+    """Components {ref: dict} and pin nets {(ref, pin): net} of the schematic."""
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "osw.net"
+        subprocess.run(["kicad-cli", "sch", "export", "netlist", "-o", str(out), str(PRJ / f"{NAME}.kicad_sch")],
+                       check=True, capture_output=True)
+        t = k.parse(out.read_text(encoding="utf-8"))
+    comps = {}
+    for c in k.find(k.first(t, "components"), "comp"):
+        ref = str(k.first(c, "ref")[1])
+        props = {str(k.first(p, "name")[1]): (str(k.first(p, "value")[1]) if k.first(p, "value") else "")
+                 for p in k.find(c, "property")}
+        fields = {}
+        for f in k.find(k.first(c, "fields") or [], "field"):
+            fields[str(k.first(f, "name")[1])] = str(f[2]) if len(f) > 2 else ""
+        sp = k.first(c, "sheetpath")
+        comps[ref] = {
+            "value": str(k.first(c, "value")[1]),
+            "fp": str(k.first(c, "footprint")[1]),
+            "fields": fields,
+            "sheet": str(k.first(sp, "names")[1]).strip("/"),
+            "path": str(k.first(sp, "tstamps")[1]) + str(k.first(c, "tstamps")[1]),
+            "sheetname": props.get("Sheetname", ""),
+            "sheetfile": props.get("Sheetfile", ""),
+            "dnp": "dnp" in props,
+        }
+    pinnet = {}
+    for n in k.find(k.first(t, "nets"), "net"):
+        name = str(k.first(n, "name")[1])
+        for node in k.find(n, "node"):
+            pinnet[(str(k.first(node, "ref")[1]), str(k.first(node, "pin")[1]))] = name
+    return comps, pinnet
+
+
+def sheet_positions():
+    """Position and rotation of unit 1 of every symbol on its sheet: {ref: (x, y, rot, lib_id, in_bom)}."""
+    pos = {}
+    for f in PRJ.glob("*.kicad_sch"):
+        for s in k.find(k.parse(f.read_text(encoding="utf-8")), "symbol"):
+            lib = k.first(s, "lib_id")
+            if not lib:
+                continue
+            ref = [str(p[2]) for p in k.find(s, "property") if p[1] == "Reference"][0]
+            unit = k.first(s, "unit")
+            if ref.startswith("#") or (unit and int(unit[1]) != 1):
+                continue
+            at = k.first(s, "at")
+            bom = k.first(s, "in_bom")
+            pos[ref] = (float(at[1]), float(at[2]), int(float(at[3])) % 360 if len(at) > 3 else 0, str(lib[1]),
+                        not bom or bom[1] == "yes")
+    return pos
+
+
+# --------------------------------------------------------------------------- footprints
+def libpath(lib):
+    return str(HW / "lib" / "osw.pretty") if lib == "osw" else str(Path(k.FPDIR) / f"{lib}.pretty")
+
+
+def load(fpid):
+    lib, name = fpid.split(":", 1)
+    f = pcbnew.FootprintLoad(libpath(lib), name)
+    if f is None:
+        sys.exit(f"footprint not found: {fpid}")
+    f.SetFPID(pcbnew.LIB_ID(lib, name))
+    return f
+
+
+_court = {}
+
+
+def courtyard(fpid):
+    """Courtyard box of a footprint at orientation 0, relative to its anchor [mm]."""
+    if fpid not in _court:
+        f = load(fpid)
+        cy = f.GetCourtyard(pcbnew.F_CrtYd)
+        bb = cy.BBox() if cy.OutlineCount() else f.GetBoundingBox(False)
+        _court[fpid] = tuple(pcbnew.ToMM(v) for v in (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom()))
+    return _court[fpid]
+
+
+def turn(box, rot):
+    """Box turned by rot (0/90/180/270, counter-clockwise on screen) about the anchor."""
+    x0, y0, x1, y1 = box
+    return {0: (x0, y0, x1, y1), 90: (y0, -x1, y1, -x0), 180: (-x1, -y1, -x0, -y0), 270: (-y1, x0, -y0, x1)}[rot % 360]
+
+
+def pcb_rotation(ref, comp, sch):
+    """Two-pin parts lie like their symbol: the resistor, capacitor and inductor symbols stand upright at 0°,
+    their footprints lie flat; diode symbols lie flat. Everything else keeps orientation 0."""
+    if ref.startswith(("TP", "H", "J", "SW", "SH", "Y", "X")) or ref not in sch:
+        return 0
+    rot, lib = sch[ref][2], sch[ref][3]
+    if comp["npads"] != 2:
+        return 0
+    upright = rot in (90, 270) if lib.startswith("Device:D") or lib.startswith("Diode:") else rot in (0, 180)
+    return 90 if upright else 0
+
+
+# --------------------------------------------------------------------------- placement
+class Floor:
+    """Courtyard boxes already placed (grown by GAP / 2), bucketed for quick overlap tests."""
+    B = 5.0
+
+    def __init__(self):
+        self.buckets = collections.defaultdict(list)
+
+    def _keys(self, r):
+        for i in range(int(math.floor(r[0] / self.B)), int(math.floor(r[2] / self.B)) + 1):
+            for j in range(int(math.floor(r[1] / self.B)), int(math.floor(r[3] / self.B)) + 1):
+                yield i, j
+
+    def free(self, r):
+        for key in self._keys(r):
+            for q in self.buckets.get(key, ()):
+                if r[0] < q[2] - 1e-6 and q[0] < r[2] - 1e-6 and r[1] < q[3] - 1e-6 and q[1] < r[3] - 1e-6:
+                    return False
+        return True
+
+    def add(self, r):
+        for key in self._keys(r):
+            self.buckets[key].append(r)
+
+
+def grow(box, x, y, g=GAP / 2):
+    return (box[0] + x - g, box[1] + y - g, box[2] + x + g, box[3] + y + g)
+
+
+def inside(r, region):
+    return r[0] >= region[0] - 1e-6 and r[1] >= region[1] - 1e-6 and r[2] <= region[2] + 1e-6 and r[3] <= region[3] + 1e-6
+
+
+def nearest(floor, box, tx, ty, region, limit=60.0):
+    """Anchor on the grid nearest to (tx, ty) whose grown courtyard lies in region and overlaps nothing."""
+    gx, gy = round(tx / STEP) * STEP, round(ty / STEP) * STEP
+    best = None
+    for ring in range(int(limit / STEP)):
+        if best is not None and ring * STEP > best[0]:
+            break
+        if ring == 0:
+            cands = [(0, 0)]
+        else:
+            cands = [(i, -ring) for i in range(-ring, ring + 1)] + [(i, ring) for i in range(-ring, ring + 1)] + \
+                    [(-ring, j) for j in range(-ring + 1, ring)] + [(ring, j) for j in range(-ring + 1, ring)]
+        for i, j in cands:
+            d = math.hypot(i, j) * STEP
+            if best is not None and d >= best[0]:
+                continue
+            x, y = gx + i * STEP, gy + j * STEP
+            r = grow(box, x, y)
+            if inside(grow(box, x, y, 0), region) and floor.free(r):
+                best = (d, x, y)
+    return None if best is None else (best[1], best[2])
+
+
+def transform(u, v, tf):
+    for op in tf.split():
+        if op == "fx":
+            u = 1 - u
+        elif op == "fy":
+            v = 1 - v
+        elif op == "r90":
+            u, v = v, 1 - u
+        elif op == "r270":
+            u, v = 1 - v, u
+    return u, v
+
+
+def targets(refs, sch, rect, tf, inset=3.0):
+    """Sheet positions of refs mapped into rect: {ref: (x, y)} for the courtyard centre."""
+    pts = {r: sch[r][:2] for r in refs if r in sch}
+    xs, ys = [p[0] for p in pts.values()], [p[1] for p in pts.values()]
+    sx0, sx1, sy0, sy1 = min(xs), max(xs), min(ys), max(ys)
+    out = {}
+    for r, (x, y) in pts.items():
+        u = (x - sx0) / (sx1 - sx0) if sx1 > sx0 else 0.5
+        v = (y - sy0) / (sy1 - sy0) if sy1 > sy0 else 0.5
+        u, v = transform(u, v, tf)
+        out[r] = (rect[0] + inset + u * (rect[2] - rect[0] - 2 * inset),
+                  rect[1] + inset + v * (rect[3] - rect[1] - 2 * inset))
+    return out
+
+
+def plan(comps, sch):
+    """Board position (x, y, orientation) of every part, from the floor plan."""
+    members, claimed = {}, set()
+    for name, sel, *_ in GROUPS:
+        if isinstance(sel, list):
+            members[name] = list(sel)
+            claimed |= set(sel)
+    for name, sel, *_ in GROUPS:
+        if isinstance(sel, str):
+            members[name] = sorted(r for r, c in comps.items() if c["sheet"] == sel and r not in claimed)
+            claimed |= set(members[name])
+    missing = sorted(set(comps) - claimed)
+    unknown = sorted(claimed - set(comps))
+    if missing or unknown:
+        sys.exit(f"floor plan: parts without a group {missing}, unknown parts {unknown}")
+    group_of = {r: name for name, refs in members.items() for r in refs}
+
+    keepin = (EDGE, EDGE, W - EDGE, H - EDGE)
+    floor, placed, boxes = Floor(), {}, {}
+    rot = {r: pcb_rotation(r, c, sch) for r, c in comps.items()}
+
+    def box(r):
+        return turn(courtyard(comps[r]["fp"]), rot[r])
+
+    # fixed parts first; the shield can goes onto the floor after the parts inside it
+    for name, sel, rect, tf, pins in GROUPS:
+        for r, (x, y, o) in pins.items():
+            rot[r] = o
+            placed[r] = (x, y, o)
+            if r != SHIELD[0]:
+                floor.add(grow(box(r), x, y))
+    sx, sy, half = SHIELD[1], SHIELD[2], SHIELD[3]
+    room = (sx - half, sy - half, sx + half, sy + half)
+    inner = targets(LIMITER_IN, sch, room, "r270", inset=1.5)
+    for r in sorted(LIMITER_IN, key=lambda r: -area(box(r))):
+        b = box(r)
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        spot = nearest(floor, b, inner[r][0] - cx, inner[r][1] - cy, room, limit=15)
+        if spot is None:
+            sys.exit(f"no room for {r} inside the shield can")
+        placed[r] = (spot[0], spot[1], rot[r])
+        floor.add(grow(b, *spot))
+    floor.add(grow(box(SHIELD[0]), sx, sy))
+
+    for name, sel, rect, tf, pins in GROUPS:
+        refs = [r for r in members[name] if r not in placed]
+        if not refs:
+            continue
+        tg = targets(members[name], sch, rect, tf)
+        region = (max(rect[0] - 2, keepin[0]), max(rect[1] - 2, keepin[1]),
+                  min(rect[2] + 2, keepin[2]), min(rect[3] + 2, keepin[3]))
+        for r in sorted(refs, key=lambda r: -area(box(r))):
+            b = box(r)
+            cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+            tx, ty = tg.get(r, ((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2))
+            spot = nearest(floor, b, tx - cx, ty - cy, region, limit=25) or \
+                nearest(floor, b, tx - cx, ty - cy, keepin, limit=80)
+            if spot is None:
+                sys.exit(f"no room for {r} ({name})")
+            placed[r] = (spot[0], spot[1], rot[r])
+            floor.add(grow(b, *spot))
+    return placed, members, group_of
+
+
+def area(b):
+    return (b[2] - b[0]) * (b[3] - b[1])
+
+
+# --------------------------------------------------------------------------- board
+def outline(b, jacks):
+    """Edge.Cuts: rounded rectangle; the front edge leaves room for the edge pieces of the jack footprints."""
+    def seg(a, c):
+        s = pcbnew.PCB_SHAPE(b)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(mm(*a))
+        s.SetEnd(mm(*c))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(pcbnew.FromMM(0.05))
+        b.Add(s)
+
+    def arc(a, m, c):
+        s = pcbnew.PCB_SHAPE(b)
+        s.SetShape(pcbnew.SHAPE_T_ARC)
+        s.SetArcGeometry(mm(*a), mm(*m), mm(*c))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(pcbnew.FromMM(0.05))
+        b.Add(s)
+
+    q = RAD * (1 - math.sqrt(0.5))
+    seg((RAD, 0), (W - RAD, 0))
+    arc((W - RAD, 0), (W - q, q), (W, RAD))
+    seg((W, RAD), (W, H - RAD))
+    arc((W, H - RAD), (W - q, H - q), (W - RAD, H))
+    x = W - RAD
+    for jx in sorted(jacks, reverse=True):
+        seg((x, H), (jx + 6.5, H))
+        x = jx - 6.5
+    seg((x, H), (RAD, H))
+    arc((RAD, H), (q, H - q), (0, H - RAD))
+    seg((0, H - RAD), (0, RAD))
+    arc((0, RAD), (q, q), (RAD, 0))
+
+
+def drawing(b, members, placed):
+    """The floor plan on User.Drawings: one box and name per group."""
+    for name, sel, rect, tf, pins in GROUPS:
+        if name == "Holes":
+            continue
+        s = pcbnew.PCB_SHAPE(b)
+        s.SetShape(pcbnew.SHAPE_T_RECTANGLE)
+        s.SetStart(mm(rect[0] + 0.3, rect[1] + 0.3))
+        s.SetEnd(mm(rect[2] - 0.3, rect[3] - 0.3))
+        s.SetLayer(pcbnew.Dwgs_User)
+        s.SetWidth(pcbnew.FromMM(0.1))
+        b.Add(s)
+        t = pcbnew.PCB_TEXT(b)
+        t.SetText(name + ("\n>= 80 mm from PA" if name == "Limiter" else ""))
+        t.SetLayer(pcbnew.Dwgs_User)
+        t.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.2), pcbnew.FromMM(1.2)))
+        t.SetTextThickness(pcbnew.FromMM(0.15))
+        t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
+        t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_TOP)
+        t.SetPosition(mm(rect[0] + 0.8, rect[1] + 0.8))
+        b.Add(t)
+
+
+def poly(z, rect):
+    o = z.Outline()
+    o.NewOutline()
+    for x, y in ((rect[0], rect[1]), (rect[2], rect[1]), (rect[2], rect[3]), (rect[0], rect[3])):
+        o.Append(pcbnew.FromMM(X0 + x), pcbnew.FromMM(Y0 + y))
+
+
+def zones(b, gnd):
+    for layer in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+        z = pcbnew.ZONE(b)
+        z.SetLayer(layer)
+        z.SetNet(gnd)
+        z.SetZoneName(f"GND {b.GetLayerName(layer)}")
+        poly(z, (0, 0, W, H))
+        z.SetAssignedPriority(0)
+        z.SetLocalClearance(pcbnew.FromMM(0.3))
+        z.SetMinThickness(pcbnew.FromMM(0.25))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_THT_THERMAL)
+        z.SetThermalReliefGap(pcbnew.FromMM(0.5))
+        z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.5))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        b.Add(z)
+    ra = pcbnew.ZONE(b)
+    ra.SetIsRuleArea(True)
+    ra.SetLayerSet(pcbnew.LSET.AllCuMask())
+    ra.SetZoneName("LIMITER")
+    for fn in ("SetDoNotAllowZoneFills", "SetDoNotAllowVias", "SetDoNotAllowTracks", "SetDoNotAllowPads",
+               "SetDoNotAllowFootprints"):
+        getattr(ra, fn)(False)
+    poly(ra, LIMITER_AREA)
+    b.Add(ra)
+
+
+def build(comps, pinnet, placed, sch):
+    b = pcbnew.BOARD()
+    b.SetCopperLayerCount(4)
+    b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
+    b.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_MIXED)
+    tb = b.GetTitleBlock()
+    tb.SetTitle("OpenShortWave development board")
+    tb.SetRevision(REV)
+    tb.SetDate(DATE)
+    tb.SetComment(0, "Draft, not reviewed: placement is a starting point (hardware/LAYOUT.md)")
+    tb.SetComment(1, "Stack-up JLC04161H-7628, 1.6 mm, 4 layers: F.Cu, In1 = GND, In2, B.Cu")
+    tb.SetComment(2, "CERN-OHL-P-2.0")
+    ds = b.GetDesignSettings()
+    ds.SetAuxOrigin(mm(0, 0))
+    ds.SetGridOrigin(mm(0, 0))
+
+    nets = {}
+
+    def net(name):
+        if name not in nets:
+            ni = pcbnew.NETINFO_ITEM(b, name)
+            b.Add(ni)
+            nets[name] = ni
+        return nets[name]
+
+    for name in sorted(set(pinnet.values())):
+        net(name)
+    for ref in sorted(comps, key=natural):
+        c = comps[ref]
+        f = load(c["fp"])
+        b.Add(f)
+        x, y, o = placed[ref]
+        f.SetOrientationDegrees(o)
+        f.SetPosition(mm(x, y))
+        f.SetReference(ref)
+        f.SetValue(c["value"])
+        f.SetPath(pcbnew.KIID_PATH(c["path"]))
+        f.SetSheetname(c["sheetname"])
+        f.SetSheetfile(c["sheetfile"])
+        f.SetDNP(c["dnp"])
+        f.SetExcludedFromBOM(not sch[ref][4])     # some library footprints exclude themselves (the jacks)
+        f.SetField("Datasheet", c["fields"].get("Datasheet", ""))
+        for key, v in c["fields"].items():
+            if key in ("Reference", "Value", "Footprint", "Datasheet", "Description") or not key:
+                continue
+            f.SetField(key, v)
+            fld = f.GetField(key)
+            if fld is not None:
+                fld.SetVisible(False)
+        for p in f.Pads():
+            n = p.GetNumber()
+            if n and (ref, n) in pinnet:
+                p.SetNet(net(pinnet[(ref, n)]))
+                # the class E sources carry the switching current: solid to the ground zones, no thermal spokes
+                if ref in SOLID_GND and pinnet[(ref, n)] == "GND":
+                    p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+    return b, nets
+
+
+def natural(s):
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", s)]
+
+
+def stackup_text():
+    out = ['\t\t(stackup',
+           '\t\t\t(layer "F.SilkS" (type "Top Silk Screen"))',
+           '\t\t\t(layer "F.Paste" (type "Top Solder Paste"))',
+           '\t\t\t(layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))']
+    n = 0
+    for item in STACKUP:
+        if item[0].endswith(".Cu"):
+            out.append(f'\t\t\t(layer "{item[0]}" (type "copper") (thickness {item[1]}))')
+        else:
+            n += 1
+            out.append(f'\t\t\t(layer "dielectric {n}" (type "{item[0]}") (thickness {item[1]}) (material "FR4") '
+                       f'(epsilon_r {item[2]}) (loss_tangent 0.02))')
+    out += ['\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))',
+            '\t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))',
+            '\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen"))',
+            '\t\t\t(copper_finish "HAL lead-free")',
+            '\t\t\t(dielectric_constraints no)',
+            '\t\t)']
+    return "\n".join(out) + "\n"
+
+
+def write_stackup():
+    s = PCB.read_text(encoding="utf-8")
+    assert "(stackup" not in s
+    s = s.replace("\t(setup\n", "\t(setup\n" + stackup_text(), 1)
+    total = sum(item[1] for item in STACKUP) + 0.02
+    s = re.sub(r"\(thickness 1\.6\)", f"(thickness {total:.4f})", s, count=1)
+    PCB.write_text(s, encoding="utf-8")
+
+
+def write_rules(net_names, pro_text):
+    pro = json.loads(pro_text)
+    known = set(net_names)
+    patterns, classes = [], []
+    for i, (name, (tw, cl, vd, vh, col, nets)) in enumerate(CLASSES.items()):
+        bad = [n for n in nets if n not in known]
+        if bad:
+            sys.exit(f"net class {name}: no such nets {bad}")
+        classes.append(netclass(name, tw, cl, vd, vh, col, i))
+        patterns += [{"netclass": name, "pattern": n} for n in nets]
+    classes.insert(0, netclass("Default", *DEFAULT, "rgba(0, 0, 0, 0.000)", 2147483647))
+    pro["net_settings"] = {"classes": classes, "meta": {"version": 5}, "net_colors": None,
+                           "netclass_assignments": None, "netclass_patterns": patterns}
+    dsg = pro.setdefault("board", {}).setdefault("design_settings", {})
+    dsg["rules"] = {
+        "max_error": 0.005, "min_clearance": 0.15, "min_connection": 0.0, "min_copper_edge_clearance": 0.5,
+        "min_groove_width": 0.0, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.5,
+        "min_microvia_diameter": 0.2, "min_microvia_drill": 0.1, "min_resolved_spokes": 2,
+        "min_silk_clearance": 0.0, "min_text_height": 0.8, "min_text_thickness": 0.12,
+        "min_through_hole_diameter": 0.3, "min_track_width": 0.15, "min_via_annular_width": 0.13,
+        "min_via_diameter": 0.5, "solder_mask_to_copper_clearance": 0.0, "use_height_for_length_calcs": True}
+    dsg["track_widths"] = [0.0] + TRACK_WIDTHS
+    dsg["via_dimensions"] = [{"diameter": 0.0, "drill": 0.0}] + [{"diameter": d, "drill": h} for d, h in VIAS]
+    dsg.setdefault("diff_pair_dimensions", [])
+    dsg.setdefault("drc_exclusions", [])
+    PRO.write_text(json.dumps(pro, indent=2) + "\n", encoding="utf-8")
+    DRU.write_text(DRU_TEXT, encoding="utf-8")
+
+
+def netclass(name, tw, cl, vd, vh, col, prio):
+    return {"bus_width": 12, "clearance": cl, "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25,
+            "diff_pair_width": 0.2, "line_style": 0, "microvia_diameter": 0.3, "microvia_drill": 0.1,
+            "name": name, "pcb_color": col, "priority": prio, "schematic_color": "rgba(0, 0, 0, 0.000)",
+            "track_width": tw, "tuning_profile": "", "via_diameter": vd, "via_drill": vh, "wire_width": 6}
+
+
+def drc():
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "drc.json"
+        subprocess.run(["kicad-cli", "pcb", "drc", "--schematic-parity", "--severity-all", "--refill-zones",
+                        "--save-board", "--format", "json", "-o", str(out), str(PCB)], capture_output=True,
+                       env=dict(os.environ, LANG="C.UTF-8", LC_ALL="C.UTF-8", LANGUAGE="en"))
+        return json.loads(out.read_text(encoding="utf-8"))
+
+
+def main():
+    guard()
+    running = subprocess.run(["pgrep", "-a", "pcbnew|kicad|eeschema"], capture_output=True, text=True).stdout
+    if running.strip():
+        sys.exit("KiCad is running: close it first, it would overwrite the board when saving")
+    comps, pinnet = netlist()
+    for ref, c in comps.items():
+        f = load(c["fp"])
+        c["npads"] = len({p.GetNumber() for p in f.Pads() if p.GetNumber()})
+    sch = sheet_positions()
+    placed, members, group_of = plan(comps, sch)
+    b, nets = build(comps, pinnet, placed, sch)
+    outline(b, [placed[j][0] for j in JACKS])
+    drawing(b, members, placed)
+    zones(b, nets["GND"])
+    pro_text = PRO.read_text(encoding="utf-8")
+    if not pcbnew.SaveBoard(str(PCB), b, True):
+        sys.exit("saving the board failed")
+    write_stackup()
+    write_rules(list(nets), pro_text)
+    for lck in PRJ.glob("*.lck"):
+        lck.unlink()
+    report = drc()
+    old = json.loads(STAMP.read_text()) if STAMP.exists() else {}
+    old[PCB.name] = sha(PCB)
+    STAMP.write_text(json.dumps(dict(sorted(old.items())), indent=1) + "\n")
+    cnt = collections.Counter((v["severity"], v["type"]) for v in report["violations"])
+    print(f"{len(comps)} footprints, {len(nets)} nets")
+    print("DRC:", dict(sorted(cnt.items())))
+    print("unconnected:", len(report.get("unconnected_items", [])))
+    par = collections.Counter(v["type"] for v in report.get("schematic_parity", []))
+    print("parity:", dict(par))
+    shown = collections.Counter()
+    for v in report["violations"] + report.get("schematic_parity", []):
+        if shown[v["type"]] >= int(os.environ.get("SHOW", "8")):
+            continue
+        shown[v["type"]] += 1
+        print(f"  [{v['type']}] {v['description'][:80]} | " + " ; ".join(i["description"][:70] for i in v["items"]))
+    sys.stdout.flush()
+    os._exit(0)          # pcbnew can crash while Python tears down its objects
+
+
+if __name__ == "__main__":
+    main()

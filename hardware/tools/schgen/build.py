@@ -1,4 +1,5 @@
 """Sheet builder: parts with net maps -> KiCad schematic files with label stubs (and a root sheet)."""
+import re
 import copy, json
 from pathlib import Path
 import kisch as k
@@ -114,6 +115,11 @@ def text_prop(name, value, x, y, hide=False, justify="left", angle=0):
     return ["property", Q(name), Q(value), ["at", x, y, angle], eff]
 
 
+def not_bought(ref):
+    """Mounting holes and solder jumpers are part of the board: they stay off the bill of materials."""
+    return re.match(r"(H|JP)\d", ref) is not None
+
+
 class Emitter:
     def __init__(self, project, root_uuid):
         self.project, self.root_uuid = project, root_uuid
@@ -126,7 +132,8 @@ class Emitter:
         rx, ry = ref_xy or (x, y - 5)
         vx, vy = val_xy or (x, y + 5)
         e = ["symbol", ["lib_id", Q(lib_id)], ["at", x, y, r], ["unit", unit],
-             ["exclude_from_sim", "no"], ["in_bom", "no" if power else "yes"], ["on_board", "no" if power else "yes"],
+             ["exclude_from_sim", "no"], ["in_bom", "no" if power or not_bought(ref) else "yes"],
+             ["on_board", "no" if power else "yes"],
              ["dnp", "yes" if dnp else "no"], ["uuid", uid()],
              text_prop("Reference", ref, rx, ry, hide=hide_ref, angle=(360 - r) % 360 if not power else 0),
              text_prop("Value", value, vx, vy, angle=(360 - r) % 360 if not power else 0),
@@ -135,8 +142,11 @@ class Emitter:
              text_prop("Description", "", x, y, hide=True)]
         for kk, vv in (fields or {}).items():
             e.append(text_prop(kk, vv, x, y, hide=True))
-        for p in k.pins(sym, unit):
-            e.append(["pin", Q(p["number"]), ["uuid", uid()]])
+        numbers = [p["number"] for p in k.pins(sym, unit)]
+        for u in k.units(sym):          # KiCad lists the pins of every unit; written here, their uuids stay fixed
+            numbers += [p["number"] for p in k.pins(sym, u) if p["number"] not in numbers]
+        for n in numbers:
+            e.append(["pin", Q(n), ["uuid", uid()]])
         e.append(["instances", ["project", Q(self.project), ["path", Q(path), ["reference", Q(ref)], ["unit", unit]]]])
         return e
 
@@ -158,10 +168,19 @@ class Emitter:
             r = {(0, 1): 0, (0, -1): 180, (1, 0): 90, (-1, 0): 270}[(ou, ov)]
         else:
             r = {(0, -1): 0, (0, 1): 180, (1, 0): 270, (-1, 0): 90}[(ou, ov)]
-        tx = x + ou * 5.08 + (1.27 if ov else 0)
-        ty = y + ov * 5.08 + (1.27 if ou else 0)
-        return self.symbol_inst(lib_id, sym, f"#PWR{self.pwr:03d}", net, "", x, y, r, 1, path, hide_ref=True,
-                                ref_xy=(x, y), val_xy=(tx, ty), power=True)
+        tx, ty, just = {(0, -1): (x, y - 3.81, None), (0, 1): (x, y + 3.81, None),
+                        (1, 0): (x + 3.81, y, "left"), (-1, 0): (x - 3.81, y, "right")}[(ou, ov)]
+        e = self.symbol_inst(lib_id, sym, f"#PWR{self.pwr:03d}", net, "", x, y, r, 1, path, hide_ref=True,
+                             ref_xy=(x, y), val_xy=(tx, ty), power=True)
+        for f in e:
+            if isinstance(f, list) and f and f[0] == "property" and f[1] == "Value":
+                k.first(f, "at")[3] = (360 - r) % 360 if r in (90, 270) else 0
+                eff = k.first(f, "effects")
+                for j in [j for j in eff if isinstance(j, list) and j and j[0] == "justify"]:
+                    eff.remove(j)
+                if just:
+                    eff.append(["justify", {"left": "right", "right": "left"}[just] if r == 180 else just])
+        return e
 
 
 def label_elem(kind, net, x, y, out):

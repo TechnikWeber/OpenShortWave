@@ -1,0 +1,263 @@
+# Layout of dev board v0.1
+
+**Status, 3 December 2026: placed, not routed.** The board has its outline, stack-up, net classes, design rules
+and ground zones. Every footprint is linked to its symbol and placed in its functional group. The placement is a
+starting point: fine placement and routing are done by hand in KiCad. This page explains what is prepared, the
+rules behind it, and where the layout decides whether the radio works.
+
+![Floor plan with the critical spots](images/devboard-floorplan.png)
+
+*Floor plan. Dashed boxes are the functional groups (also on the layer User.Drawings in KiCad), dashed parts are
+not fitted. The numbers mark the [critical spots](#the-critical-spots).*
+
+![3D view of the placed board](images/devboard-3d.png)
+
+## What is prepared
+
+| Item | State |
+|---|---|
+| Outline | 180 × 120 mm, corners r = 3 mm, four M3 holes on GND. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
+| Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
+| Net classes and rules | 9 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
+| Placement | 265 footprints in 14 groups, no overlapping courtyards. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet |
+| Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `LIMITER` around the limiter |
+| Checks | DRC: no errors, schematic parity clean. 168 silkscreen warnings and 412 unconnected items, because nothing is routed yet |
+
+The board is larger than a final radio needs: a development board needs room for test points, probes and rework,
+and the limiter sits 137 mm away from the PA (see [spot 1](#1-limiter-input-isolation-from-the-pa)).
+
+## Working on the board
+
+From now on the KiCad files are the source:
+
+1. **Schematic changes** are made in the schematic editor. In the PCB editor, Tools → Update PCB from Schematic
+   (F8) takes them over.
+2. **Do not run `tools/schgen/board.py` again.** It prepared the board and refuses to overwrite it once it has been
+   edited. `--force` would throw the routing away.
+3. **Before every commit:** refill the zones (Edit → Fill All Zones, `B`) and run Inspect → Design Rules Checker
+   with "Test for parity between PCB and schematic".
+
+A suggested order:
+
+1. Fine placement, spot by spot ([below](#the-critical-spots)), starting with the PA, the envelope buck and the
+   RF chain.
+2. Route the power loops: class E stage, buck half bridge, current shunt.
+3. Route clocks and LO lines, then the RF chain from the PA to the antenna and to the receiver.
+4. Route the limiter, the receiver baseband and the codec lines.
+5. Route power distribution, then everything else.
+6. Add ground stitching vias, refill the zones, run the DRC, and clean up the silkscreen.
+7. Check the 3D view: jack fronts, the BNC, the USB connector of the Pico, the wire entry of the screw terminal.
+
+## Stack-up and layers
+
+| Layer | Thickness | Use |
+|---|---|---|
+| F.Cu | 35 µm | parts, RF and clock tracks, short power loops |
+| prepreg 7628 | 0.21 mm, εr 4.4 | |
+| In1.Cu | 15 µm | **solid ground, no tracks** (enforced by a rule). The reference plane of every track on F.Cu |
+| core | 1.07 mm, εr 4.6 | |
+| In2.Cu | 15 µm | power tracks and slow signals, the rest filled with ground. The reference plane of B.Cu |
+| prepreg 7628 | 0.21 mm, εr 4.4 | |
+| B.Cu | 35 µm | signals, ground fill |
+
+What follows from it:
+
+- **Fast tracks go on F.Cu**, 0.21 mm above the solid ground plane. A track on B.Cu uses In2 as its reference: under
+  a clock or RF track on B.Cu, In2 must be ground fill, not a power track.
+- **50 Ω on F.Cu is 0.36 mm wide** (net class RF_SIG). At 14 MHz a track of a few centimetres is short against the
+  wavelength. The width matters less than an unbroken ground plane under the track.
+- **High currents stay on the outer layers.** The inner copper is only 15 µm thick: a 1.2 mm track carries about
+  0.75 A there at 10 °C rise, against 2.7 A on F.Cu or B.Cu.
+- **Copper over In1 adds capacitance**, ≈ 0.19 pF per mm². That matters at the drain node of the PA (spot 2).
+- **Order with this stack-up.** At JLCPCB choose JLC04161H-7628. The widths in the net classes are computed for it.
+
+## Net classes and rules
+
+| Class | Track / clearance | Nets | Why |
+|---|---|---|---|
+| PA_HV | 1.0 / 0.6 mm | drain, series node of the class E stage | ≈ 47 V peak at 5 W, 58 V into an SWR of 2. IPC-2221 B2 asks for 0.6 mm from 31 to 150 V |
+| RF_PWR | 0.8 / 0.6 mm | PA output, low-pass, antenna | 22 V peak at 5 W, ≈ 30 V into an SWR of 2 |
+| HighCurrent | 1.2 / 0.25 mm | input, buck switch node, envelope supply | up to ≈ 1 A |
+| Limiter | 0.25 / 0.3 mm | QSE output, limiter input and reference | small signal that must stay clean |
+| RF_SIG | 0.36 / 0.3 mm | receiver input, band-pass, measurement tap, coupler | 50 Ω |
+| Clock | 0.25 / 0.25 mm | Si5351 outputs, LO lines, limiter output, gate drive, codec clocks, PWM | fast edges |
+| Analog | 0.25 / 0.25 mm | QSD, I/Q, audio, sense lines | sensitive to coupling |
+| Power | 0.5 / 0.2 mm | +5V, +5VA, +3.3VA, +3V3, VSYS | |
+| Default | 0.2 / 0.2 mm | everything else | |
+
+Vias: 0.6/0.3 mm by default, 0.8/0.4 mm for currents. Board Setup → Net Classes shows the patterns, and the Nets
+tab of the Appearance panel colours the classes.
+
+Custom rules in [`osw-devboard.kicad_dru`](osw-devboard/osw-devboard.kicad_dru) (Board Setup → Custom Rules):
+
+1. **In1 is the ground plane:** no tracks on In1.Cu.
+2. **Limiter area:** no PA_HV or RF_PWR track, via, pad or zone inside the rule area `LIMITER`.
+3. **Class E transistors:** between the pins of a TO-92, 0.2 mm instead of 0.6 mm. Their pins are closer than the
+   net class asks for.
+4. **Fine pitch:** 0.15 mm between the pins of the Si5351 (U301, MSOP-10) and of the ADS1115 (U204, TSSOP-10). The
+   ground fill keeps its 0.3 mm.
+
+## The critical spots
+
+The numbers match the floor plan. Spots 1 to 4 decide whether the transmitter works cleanly. Spots 5 to 9 decide
+how well the receiver and the self-calibration work.
+
+### 1. Limiter input: isolation from the PA
+
+In the hybrid the limiter drives the PA. Whatever couples from the output back into the limiter input bends the
+phase in step with the envelope ([report §4.10](../docs/02-polar-simulation.md)). The limiter input needs **≥ 63 dB
+of isolation from the PA output at 5 W, ≈ 70 dB with a 25 W PA.** At 5 W that means less than ≈ 16 mV peak at the
+limiter input, against 22 V at the output.
+
+What the placement already does: the limiter (U605 with its input network, in the frame of the shield can SH601)
+sits at the left edge, 137 mm from the drain node. The nearest part that carries the PA output, the relay K901, is
+106 mm from the frame. The rule area keeps drain, output and antenna nets out.
+
+What the layout has to do:
+
+- C610, R607 and the reference network R608, R609, C611 sit right at U605, inside the frame. LIM_IN and LIM_REF run
+  as a short pair: the comparator has a differential input, and what couples into both equally cancels.
+- C612 goes directly at the supply pin of U605, with its own via to ground.
+- **Keep the output away from the input.** LIM_OUT is a 3.3 V square wave at the carrier frequency. Coupling back
+  into LIM_IN works like positive feedback around a comparator with only a few millivolts of hysteresis. R611 sits
+  at the output pin, and LIM_OUT leaves the frame on the side opposite the input.
+- Ground fill on all four layers inside the frame, and a row of ground vias along the frame pads, every 2–3 mm.
+  No other net passes through the frame.
+- The shield can is not fitted (DNP), but the layout must allow it. Bring tracks into the frame on In2 or B.Cu, not
+  through the gaps of the frame pads on F.Cu, so that a fitted can sits flat and cannot touch a track.
+- The QSE (U604) and its low-pass R606, C609 belong close to the frame, so QSE_OUT stays short.
+
+### 2. Class E stage
+
+The drain swings up to 47 V at 14 MHz, and the current through the three transistors peaks at ≈ 1.5 A. Loop
+inductance shifts the tuning and causes ringing, and copper area adds capacitance.
+
+- **A small drain node:** the drains of Q801–Q803, C805, C806, L801 and TP801 close together, with equal paths from
+  the three drains. Each 10 mm² of copper over In1 adds ≈ 2 pF to the 82 pF of C805.
+- **The switching loop:** drain → C805 → ground → source → drain, as small as possible. C805 goes between the drain
+  node and the sources, with its ground end next to the source pads.
+- **Sources straight into the plane:** at least two vias per source pad, directly at the pad. The source pads are
+  connected solidly to the ground zones (no thermal spokes); a hotter soldering iron helps.
+- **The gate drive:** U802 next to the transistors. G1–G3 short and about equally long. R801–R803 at the gates.
+  C802 and C803 directly at the supply pins of U802.
+- **Clearance:** 0.6 mm around drain and series node (net class). Mount the TO-92 low, with short legs.
+- **Heat:** the stage loses ≈ 1.5 W at full power, most of it in the transistors: up to ≈ 0.5 W each. Wide copper
+  on the source pads helps; the drain copper must stay small, see above. U803 senses the temperature: place it as
+  close to the transistors as possible, its ground on the source copper.
+- **The output:** C806 → L802 → C807 → K901 short and wide. L802 sets the output power and is tuned by spreading
+  its turns ([sim/pa](../sim/pa/README.md)), so keep it reachable.
+- C804 sits at the supply end of the choke L801, with its own vias to ground.
+
+### 3. Envelope buck
+
+The half bridge switches the input voltage at 384 kHz with edges of a few nanoseconds. Its 37th harmonic,
+14.208 MHz, falls inside the 20 m band.
+
+- **The hot loop:** C703 and C702 → Q701 → Q702 → ground → back to C703. All on F.Cu, as small as possible, with
+  ground vias at the source of Q702 and at the ground end of C703.
+- **A small switch node:** SW_ENV only connects Q701, Q702, L701 and TP701. It is the strongest broadband source on
+  the board: keep it away from the receiver, the clocks and the RF chain.
+- U701 next to the two FETs, GATE_H and GATE_L short. C701 and C702 at the supply pin of U701.
+- **The filter in a line:** L701 → C704 → L702 → C705 → R703, with the input and output sides apart. C704 and C705
+  get their own ground vias. They must be C0G or film: X7R would add distortion.
+- VENV runs to the choke L801 with HighCurrent width.
+
+### 4. Current shunt
+
+R703 (0.1 Ω) measures the PA current through U702.
+
+- **Kelvin connection:** two thin sense tracks from the inner edges of the R703 pads to the inputs of U702, routed
+  side by side. They must not share copper with the current path.
+- U702 sits within a few millimetres of R703, with C706 at its supply pin.
+- The divider R704, R705 taps VENV after the shunt.
+
+### 5. Receiver
+
+- **RX_RF** from the relay K901 to the band-pass: a 0.36 mm track over In1, not parallel to clocks or the PA output.
+- **Band-pass** L401, C401, L402, C402 compact. The clamp D401 with a short way to ground.
+- **QSD:** the sampling capacitors C406–C409 directly at the switch pins of U402, arranged symmetrically.
+  C410 and C411 at the common VBIAS point.
+- **LO:** the divider U401 next to U402, LO_RX0 and LO_RX1 short (a few millimetres of length difference do not
+  matter). CLK_RX from R301 to U401.
+- **I/Q amplifier U403:** the inputs I_N and Q_N are high-impedance (470 kΩ feedback). Keep these nodes short and
+  away from clocks and digital lines. Lay out the I and Q paths alike.
+- **RX_I and RX_Q** run to the codec as a pair, away from the codec clocks.
+
+### 6. Si5351 and clocks
+
+- C301 and C302 directly at the supply pins of U301, each with its own ground via.
+- The TCXO X301 next to U301: TCXO_OUT → R307 → C304 → XA short.
+- The series resistors R301–R304 directly at the clock outputs.
+- **Clock tracks on F.Cu over In1**, with ground fill or at least three track widths of space to other tracks.
+  Never parallel to RX_RF, the I/Q lines, audio lines or the limiter input.
+- **Long runs:** LIM_OUT runs at least 160 mm and CLK_TX at least 85 mm to the drive selector U801, CLK_QSE at least
+  60 mm. At these edge rates they are transmission lines. Route them point to point without stubs, and put the test
+  points TP301–TP303 and TP602 next to their series resistors. Where a clock changes layer, put a ground via right
+  next to the signal via, so the return current can change planes as well.
+
+### 7. Low-pass filter
+
+The 7th-order filter attenuates the 2nd harmonic by 45 dB and the 3rd by 73 dB, but only if its output does not
+see its input.
+
+- In a line: C901, L901, C902, L902, C903, L903, C904. Here the line is U-shaped, so input (at K901) and output (at
+  T901) are far apart. Keep it that way: no tracks running from one end to the other alongside the filter.
+- Each shunt capacitor with its own vias to ground, directly at its pad. No shared ground track.
+- 0.8 mm tracks, 0.6 mm clearance (RF_PWR).
+
+### 8. Power input and 5 V regulator
+
+- U101 (L78M05 in TO-252) dissipates up to ≈ 1.3 W at 13.8 V. Its tab is ground: give it ≥ 4 cm² of copper on F.Cu
+  with a field of vias to In1 and B.Cu.
+- Input path J101/J102 → F101 → D101 → +VIN with HighCurrent width. D102 and C101 close to the input.
+- The buck option U102 is not fitted. Keep its loop C108 → U102 → ground small anyway, in case it gets fitted for
+  tests.
+
+### 9. T/R relay and measurement tap
+
+K901 joins the PA output, the low-pass input, the receiver path and the measurement tap. While transmitting, the
+receiver hangs on the tap, about 60 dB below the antenna line, for the self-calibration. Coupling on the board
+must stay well below that.
+
+- RX_PATH, RX_RF and TAP_ATT away from PA_OUT and LPF_IN, each as short as possible.
+- R908 (the tap, 1206) at the antenna line between T901 and J901.
+- The coupler: CPL_A and CPL_B symmetric to D902 and D903, the divider C905, C906 short.
+- D901 directly at the relay coil.
+
+## General rules
+
+- **Every ground pad gets its own via** to In1, right at the pad.
+- **Decoupling capacitors** sit at the supply pin. The supply reaches the pin through the capacitor's pad, and the
+  capacitor's ground via sits at its ground pad.
+- **Keep In1 whole.** Rows of signal vias cut slots into the ground plane, for example under connectors. Do not run
+  RF or clock tracks across such a row.
+- **Stitching:** ground vias along the board edge every 5–10 mm, along the edges of ground fill on the outer layers,
+  and along clock and RF tracks.
+- **Digital lines** from the Pico (I²S, I²C, PWM) stay away from the receiver's RF and baseband nodes. The envelope
+  PWM lines ENV_PWM_HN and ENV_PWM_L carry fast edges as well.
+- **Test points** must stay reachable with a probe. TP801 carries the drain voltage: 47 V of RF.
+
+## Check before ordering
+
+- **J102:** in the 3D view, the wire entry of the screw terminal must face the rear edge.
+- **Toroid footprints** (`osw:L_Toroid_T37_Horizontal`, `osw:T_Toroid_FT37_Coupler`): compare the pad positions
+  with wound parts.
+- **Jacks, BNC, USB:** fronts flush with the edges, as in the 3D view.
+- **Silkscreen:** fix the 168 warnings; reference designators must stay readable next to their parts.
+- **DRC** without errors, parity clean, zones filled.
+- **Values:** the schematic is a draft that nobody has reviewed yet ([README](README.md)).
+
+## Floor plan
+
+| Area | Content | Reason |
+|---|---|---|
+| Rear left | Power | next to the DC input |
+| Rear middle | Codec, receiver | short I/Q lines to the codec. The receiver input comes from the relay at the right |
+| Right, top | RF out: relay, low-pass, coupler, BNC | the antenna at the rear edge. The relay next to the PA output and the receiver |
+| Right, middle | PA | short way to the relay and the low-pass |
+| Middle | Synthesizer, envelope | clocks to the receiver, the QSE and the PA. The envelope supply next to the PA |
+| Left | Limiter, hybrid | as far from the PA as the board allows |
+| Front | MCU, microphone, phones, key, controls | USB of the Pico at the left edge, jacks and controls at the front |
+
+[`tools/schgen/board.py`](tools/schgen/board.py) wrote this preparation, and
+[`tools/schgen/floorplan.py`](tools/schgen/floorplan.py) draws the floor plan figure from the board file.

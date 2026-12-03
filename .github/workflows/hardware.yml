@@ -30,6 +30,24 @@ jobs:
         if: always()
         run: cat erc.rpt
 
+      # Design rules check of the board, with parity against the schematic. Errors and parity differences fail the
+      # job; unconnected nets are only counted while the board is not routed.
+      - name: DRC, dev board v0.1
+        if: always()
+        run: |
+          kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc.json hardware/osw-devboard/osw-devboard.kicad_pcb
+          python3 - drc.json <<'EOF'
+          import collections, json, sys
+          report = json.load(open(sys.argv[1]))
+          count = collections.Counter((v["severity"], v["type"]) for v in report["violations"])
+          for (severity, kind), n in sorted(count.items()):
+              print(f"{severity:8s} {kind:28s} {n}")
+          print(f"unconnected items: {len(report['unconnected_items'])} (not routed yet)")
+          print(f"schematic parity:  {len(report['schematic_parity'])}")
+          errors = sum(n for (severity, _), n in count.items() if severity == "error")
+          sys.exit(1 if errors or report["schematic_parity"] else 0)
+          EOF
+
       # The schematic as PDF, for reading without KiCad.
       - name: schematic PDF
         if: always()
@@ -40,4 +58,5 @@ jobs:
           name: devboard-schematic
           path: |
             erc.rpt
+            drc.json
             osw-devboard.pdf

@@ -54,8 +54,24 @@ def make_symbol_lib():
         s[1] = Q("+VIN" + s[1][len("+12V"):])
     prop(vin, "Value", "+VIN")
     prop(vin, "Description", "Power symbol: protected input supply 9–16 V")
+    tcxo = k.flat_symbol("Oscillator:ASE-xxxMHz")
+    tcxo[1] = Q("TCXO_4pin")
+    for s_ in k.find(tcxo, "symbol"):
+        s_[1] = Q("TCXO_4pin" + s_[1][len("ASE-xxxMHz"):])
+        for p_ in k.find(s_, "pin"):
+            nm = k.first(p_, "name")
+            if str(nm[1]) == "EN":
+                nm[1] = Q("VC")
+                p_[1] = "passive"
+            elif str(nm[1]) == "Vdd":
+                nm[1] = Q("VDD")
+    prop(tcxo, "Value", "TCXO_4pin")
+    prop(tcxo, "Footprint", "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm")
+    prop(tcxo, "Datasheet", "https://ecsxtal.com/store/pdf/ECS-TXO-3225.pdf")
+    prop(tcxo, "Description", "TCXO in a 4-pad 3.2 x 2.5 mm package: 1 N/C or VC, 2 GND, 3 output, 4 VDD "
+                              "(copied from Oscillator:ASE-xxxMHz)")
     doc = ["kicad_symbol_lib", ["version", 20251024], ["generator", Q("kicad_symbol_editor")],
-           ["generator_version", Q("10.0")], pico, op, vin]
+           ["generator_version", Q("10.0")], pico, op, tcxo, vin]
     LIB.mkdir(parents=True, exist_ok=True)
     (LIB / "osw.kicad_sym").write_text(k.dump(doc) + "\n", encoding="utf-8")
 
