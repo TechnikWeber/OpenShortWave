@@ -4163,6 +4163,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 340.36 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "885012008070"
+			(at 340.36 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "4b7d4b4d-6f0c-5a23-8beb-fd64fd2832e2")
 		)
@@ -4234,6 +4258,54 @@
 			)
 		)
 		(property "Description" ""
+			(at 327.66 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Micrometals"
+			(at 327.66 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "T37-6"
+			(at 327.66 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Amidon"
+			(at 327.66 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "T-37-6"
 			(at 327.66 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -5168,6 +5240,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 226.06 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "560112120004"
+			(at 226.06 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "a50f9899-7db8-5401-b418-bfe3b455eb74")
 		)
@@ -5334,6 +5430,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 259.08 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "560112120004"
+			(at 259.08 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "bfb45597-09a2-5def-b86c-e21e55924d27")
 		)
@@ -5489,6 +5609,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 223.52 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 223.52 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "885012207098"
 			(at 223.52 123.19 0)
 			(hide yes)
 			(show_name no)
@@ -5951,7 +6095,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "15µ FT37-43 6t"
+		(property "Value" "15µ FT50-61 15t"
 			(at 218.44 80.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5962,7 +6106,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Horizontal"
+		(property "Footprint" "osw:L_Toroid_FT50_Horizontal"
 			(at 220.98 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -5987,6 +6131,54 @@
 			)
 		)
 		(property "Description" ""
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Fair-Rite"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "5961000301"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Amidon"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "FT-50-61"
 			(at 220.98 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -6718,6 +6910,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 121.92 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "885012207098"
+			(at 121.92 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "da08e8fb-eb16-5d24-9a13-6d3514b0ebc0")
 		)
@@ -6873,6 +7089,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 53.34 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 53.34 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "885012207098"
 			(at 53.34 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -7132,6 +7372,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 132.08 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "885012208069"
+			(at 132.08 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "a9602a61-b033-5ced-a66e-2776f8296444")
 		)
@@ -7205,6 +7469,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 193.04 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 193.04 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "560112120004"
 			(at 193.04 102.87 0)
 			(hide yes)
 			(show_name no)

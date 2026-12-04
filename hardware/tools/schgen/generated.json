@@ -1,14 +1,14 @@
 {
- "codec.kicad_sch": "9834d1b25fc2b0accf0a5547223600794d71c96c5197e4739c9aa6787b2ae5af",
- "envelope.kicad_sch": "c180c4433267cb818d4058e6ce4e0cd7ccad94050a500e39405e34d9ceee380c",
- "front.kicad_sch": "7258819c985b12a64b39ebee1bef76174f10b26c5f751c97e56eb2a2b06fe930",
- "hybrid.kicad_sch": "0acb730c138fcc43c7f92f3b2f4e4ffa708b44ea4a94b10d756550d5cf3eecb2",
- "mcu.kicad_sch": "d4bd5f8ff7917772d5874fe7edda6cde398535b6a48e87a9e09eecdd0e9bc6b9",
- "osw-devboard.kicad_pcb": "dfd65b75a14efc60f800145eb2df7c650c4c5f3d98a7d3f9cb8ed5dde22d08cf",
+ "codec.kicad_sch": "d69c1c1aef1e14f06cb47353fdfb2e0b5622f186fa293e7421da1f62b17e033f",
+ "envelope.kicad_sch": "4c407f1253998bf990687eb8cc4b56c193e6e13be332e6c509eeb546d8661680",
+ "front.kicad_sch": "637da70d7e4e891578b3a2e82905cb6342d1c6b5c2f45a6b521a86e6ce6eb6e7",
+ "hybrid.kicad_sch": "18b27166490529eaf2067ff2b64e11fd7b6ff15470832bbee945ad5197e1601c",
+ "mcu.kicad_sch": "9da8f51604419e0d69605e2ff1066d50fae4b2984acd6ceb1f833f17db434423",
+ "osw-devboard.kicad_pcb": "4ebdf6a35c264c5abad9a640e82e4691943fe30616dd93e05002e862e389779b",
  "osw-devboard.kicad_sch": "3b77cdc13801a686909b3dee17ce7346dcb8996006aae21048cf50759eea2668",
- "pa.kicad_sch": "dcd551d88b67638ce68aef177ed7cad25ed54e79df9ec0acf1fdb22c51b12015",
- "power.kicad_sch": "9bdb32f2ce9a31604ed7492adb9d3fcde451ec634351a584db0aebdaafd7182b",
- "receiver.kicad_sch": "0cd4d6bfe0a779841f2a64637272794b9fa03378e19672966c09cd02a02005d6",
- "rfout.kicad_sch": "dc6a8a80964536d4f2005b58e6c7c0313f3ecd82382a75bd6795a33310dca901",
- "synth.kicad_sch": "ae73987057e5561660193e35ea6719f7fba43cc2b6ff3abbc1566f93685ccb83"
+ "pa.kicad_sch": "ea613760da0feaae1a74d24b19ce11df793eae0d4c2a07647b2da8e4abb12e10",
+ "power.kicad_sch": "3243064348617a69f7d847c4d1aa8a8caaeae1a564fb4505f124f216257551a2",
+ "receiver.kicad_sch": "6d7945d86f78f8601a7ff79cc3eb77de53b79ded96ba9f8698ec364788a27fa7",
+ "rfout.kicad_sch": "fbe249c5f06650513bed0e6564a3faecc3ad18917936cd1f2d342876fda89b9b",
+ "synth.kicad_sch": "33cfc0aa0598b4919e592fbcef78d3c94c75ec809541b7b48bb90c351c362cfd"
 }

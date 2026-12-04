@@ -8,28 +8,60 @@ from build import Part, Sheet
 R0805, C0805, C1206, C1210, C1812 = ("Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C_0805_2012Metric",
                                      "Capacitor_SMD:C_1206_3216Metric", "Capacitor_SMD:C_1210_3225Metric",
                                      "Capacitor_SMD:C_1812_4532Metric")
+R1206 = "Resistor_SMD:R_1206_3216Metric"
 TP_FP = "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
 T37 = "osw:L_Toroid_T37_Horizontal"
+FT50 = "osw:L_Toroid_FT50_Horizontal"
+
+# Sources for the BOM: Würth Elektronik first wherever it makes the part (order codes checked against the Würth
+# datasheets in December 2026), the part planned before as the second source. A resistor or capacitor without an
+# order code has a value Würth does not make in that size and rating: any part with the value, size and rating
+# of its Value field fits.
+WE = "Würth Elektronik"
+WE_R = {  # WRIS-RSKS thick film, anti-sulfur: 0805 and 1206, 1 %, 0.25 W (330 Ω: 5 %; 0 Ω: jumper)
+    (R0805, "0"): "560112120002", (R0805, "10"): "560112120008", (R0805, "100"): "560112120020",
+    (R0805, "330"): "560112120014", (R0805, "1k"): "560112120027", (R0805, "4.7k"): "560112120030",
+    (R0805, "10k"): "560112120004", (R0805, "22k"): "560112120032", (R0805, "47k"): "560112120034",
+    (R0805, "100k"): "560112120013", (R0805, "470k"): "560112120009", (R1206, "2.2k"): "560112132019"}
+WE_C = {  # WCAP-CSGP up to 100 V (NP0 = C0G 50 V, X7R 50 V or 25 V, X5R 16 V), WCAP-CSMH 200 V and up
+    (C0805, "15p C0G"): "885012007052", (C0805, "47p C0G"): "885012007055", (C0805, "220p C0G"): "885012007059",
+    (C0805, "1n C0G"): "885012007063", (C0805, "10n"): "885012207092", (C0805, "100n"): "885012207098",
+    (C0805, "330n"): "885012207101", (C0805, "1µ"): "885012207078", (C0805, "1µ 25V"): "885012207078",
+    (C1206, "10µ"): "885012208069", (C1206, "10µ 25V"): "885012208069", (C1206, "22µ"): "885012108018",
+    (C1206, "220p"): "885342008002", (C1206, "330p C0G 100V"): "885012008070"}
+
+
+def src(mpn=None, mfr=WE, alt=None):
+    """BOM fields: the first source, and alt = (manufacturer, part number) as the second."""
+    f = {"Manufacturer": mfr, "MPN": mpn} if mpn else {}
+    if alt:
+        f.update({"Manufacturer 2": alt[0], "MPN 2": alt[1]})
+    return f
 
 
 def R(ref, val, a, b, fp=R0805, dnp=False):
-    return Part("Device:R", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp)
+    return Part("Device:R", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp, fields=src(WE_R.get((fp, val))))
 
 
 def C(ref, val, a, b, fp=C0805, dnp=False):
-    return Part("Device:C", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp)
+    return Part("Device:C", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp, fields=src(WE_C.get((fp, val))))
 
 
-def CP(ref, val, plus, minus, fp="Capacitor_SMD:CP_Elec_8x10"):
-    return Part("Device:C_Polarized", ref, val, fp, {"1": plus, "2": minus})
+def CP(ref, val, plus, minus, fp="Capacitor_SMD:CP_Elec_8x10", fields=None):
+    return Part("Device:C_Polarized", ref, val, fp, {"1": plus, "2": minus}, fields=fields)
 
 
-def L(ref, val, a, b, fp="Inductor_SMD:L_1008_2520Metric"):
-    return Part("Device:L", ref, val, fp, {"1": a, "2": b}, rot_=90)
+def L(ref, val, a, b, fp="Inductor_SMD:L_1008_2520Metric", fields=None):
+    return Part("Device:L", ref, val, fp, {"1": a, "2": b}, rot_=90, fields=fields)
 
 
-def FB(ref, a, b):
-    return Part("Device:FerriteBead_Small", ref, "600R@100MHz", "Inductor_SMD:L_0805_2012Metric", {"1": a, "2": b}, rot_=90)
+def FB(ref, a, b, dnp=False):
+    return Part("Device:FerriteBead_Small", ref, "600R@100MHz", "Inductor_SMD:L_0805_2012Metric", {"1": a, "2": b},
+                rot_=90, dnp=dnp, fields=src("742792040"))
+
+
+T37_6 = src("T37-6", "Micrometals", ("Amidon", "T-37-6"))      # iron powder, mix 6
+TACT = src("430186043716")                                      # WS-TATV 6 x 6 mm, 4.3 mm, 160 gf
 
 
 def TP(ref, net):
@@ -54,13 +86,14 @@ def jk_divider(ref, clk, q0, q1, q1n, vcc="+3.3VA"):
 # --------------------------------------------------------------------------- power
 power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear (buck option), analog rails", [
     ("Input 9–16 V", "Barrel jack or screw terminal. Polyfuse, series Schottky against reverse polarity, TVS.", [
-        Part("Connector:Barrel_Jack_Switch", "J101", "DC 5.5/2.1", "Connector_BarrelJack:BarrelJack_Horizontal",
-             {"1": "VIN_RAW", "2": "GND", "3": None}),
-        Part("Connector:Screw_Terminal_01x02", "J102", "VIN", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
-             {"2": "VIN_RAW", "1": "GND"}),
+        Part("Connector:Barrel_Jack_Switch", "J101", "DC 5.5/2.1", "Connector_BarrelJack:BarrelJack_Wuerth_6941xx301002",
+             {"1": "VIN_RAW", "2": "GND", "3": None}, fields=src("694106301002")),
+        Part("Connector:Screw_Terminal_01x02", "J102", "VIN", "osw:TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal",
+             {"2": "VIN_RAW", "1": "GND"}, fields=src("691253510002", alt=("Phoenix Contact", "1715721"))),
         Part("Device:Polyfuse", "F101", "1.5 A hold", "Fuse:Fuse_1812_4532Metric", {"1": "VIN_RAW", "2": "VIN_F"}, rot_=90),
         Part("Diode:SS34", "D101", "SS34", "Diode_SMD:D_SMA", {"A": "VIN_F", "K": "+VIN"}),
-        Part("Device:D_TVS", "D102", "SMBJ18CA", "Diode_SMD:D_SMB", {"1": "+VIN", "2": "GND"}, rot_=90),
+        Part("Device:D_TVS", "D102", "SMBJ18CA", "Diode_SMD:D_SMB", {"1": "+VIN", "2": "GND"}, rot_=90,
+             fields=src("824521181", alt=("Littelfuse", "SMBJ18CA"))),
         CP("C101", "220µ 25V", "+VIN", "GND"),
         C("C102", "10µ 25V", "+VIN", "GND", C1206),
         C("C103", "100n", "+VIN", "GND"),
@@ -84,8 +117,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear (
         Part("Device:L", "L101", "6.8µ 2A", "Inductor_SMD:L_Bourns_SRN6045TA", {"1": "SW_5V", "2": "5V_BUCK_FB"}, rot_=90,
              dnp=True),
         C("C110", "22µ", "5V_BUCK_FB", "GND", C1206, dnp=True), C("C111", "22µ", "5V_BUCK_FB", "GND", C1206, dnp=True),
-        Part("Device:FerriteBead_Small", "FB101", "600R@100MHz", "Inductor_SMD:L_0805_2012Metric",
-             {"1": "5V_BUCK_FB", "2": "5V_BUCK"}, rot_=90, dnp=True),
+        FB("FB101", "5V_BUCK_FB", "5V_BUCK", dnp=True),
         Part("Jumper:SolderJumper_2_Open", "JP101", "buck", "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
              {"1": "5V_BUCK", "2": "+5V"}),
     ]),
@@ -119,7 +151,7 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, houseke
             "GPIO22": "PA_EN_N", "GPIO26_ADC0": "MIC_ADC", "GPIO27_ADC1": "FWD", "GPIO28_ADC2": "REF",
             "RUN": "RUN", "3V3_EN": "3V3_EN", "VBUS": None, "VSYS": "VSYS", "3V3": "+3V3", "ADC_VREF": None,
             "AGND": "GND", "GND": "GND"}),
-        Part("Switch:SW_Push", "SW201", "RESET", "Button_Switch_THT:SW_PUSH_6mm", {"1": "RUN", "2": "GND"}),
+        Part("Switch:SW_Push", "SW201", "RESET", "Button_Switch_THT:SW_PUSH_6mm", {"1": "RUN", "2": "GND"}, fields=TACT),
         TP("TP201", "SPARE_GP1"), TP("TP202", "+3V3"),
     ]),
     ("Pico 2 supply option", "The Pico 2's own buck-boost converter can disturb the receiver. Default: it runs in\n"
@@ -183,8 +215,8 @@ synth = Sheet("Synthesizer", "synth.kicad_sch", "Si5351A with 25 MHz TCXO", [
 receiver = Sheet("Receiver", "receiver.kicad_sch", "Band-pass, Tayloe QSD, I/Q amplifiers", [
     ("Band-pass 20 m and protection", "Series LC (14.35 MHz) and shunt LC; broad, the 7th-order low-pass sits before it.\n"
      "BAV99 clamps what leaks through in TX.", [
-        L("L401", "2.2µ", "RX_RF", "BPF1"), C("C401", "56p C0G", "BPF1", "BPF2"),
-        L("L402", "220n", "BPF2", "GND"), C("C402", "560p C0G", "BPF2", "GND"),
+        L("L401", "2.2µ", "RX_RF", "BPF1", fields=src("744762322A")), C("C401", "56p C0G", "BPF1", "BPF2"),
+        L("L402", "220n", "BPF2", "GND", fields=src("744762222A")), C("C402", "560p C0G", "BPF2", "GND"),
         Part("Diode:BAV99", "D401", "BAV99", "Package_TO_SOT_SMD:SOT-23", {"1": "GND", "2": "GND", "3": "BPF2"}),
         C("C403", "100n", "BPF2", "QSD_IN"), R("R411", "10k", "QSD_IN", "VBIAS"),
     ]),
@@ -267,11 +299,11 @@ hybrid = Sheet("Hybrid", "hybrid.kicad_sch", "Hybrid option: QSE phase path and 
         Part("Comparator:TLV3501AIDBV", "U605", "TLV3501", "Package_TO_SOT_SMD:SOT-23-6", {
             "+": "LIM_IN", "-": "LIM_REF", "V+": "+3.3VA", "V-": "GND", "": "LIM_RAW", "SHDN": "LIM_SHDN"}),
         C("C612", "100n", "+3.3VA", "GND"), R("R610", "10k", "LIM_SHDN", "GND"), R("R611", "33", "LIM_RAW", "LIM_OUT"),
-        Part("Mechanical:Housing_Pad", "SH601", "Shield can", "RF_Shielding:Laird_Technologies_BMI-S-202-F_16.50x16.50mm",
-             {"1": "GND"}, dnp=True),
+        Part("Mechanical:Housing_Pad", "SH601", "Shield can", "RF_Shielding:Wuerth_36103205_20x20mm",
+             {"1": "GND"}, dnp=True, fields=src("36103205 + 36003200")),
         C("C613", "100n", "QSE_LP", "LINPA_OUT", dnp=True),
-        Part("Connector:Conn_Coaxial", "J601", "SMA linear PA", "Connector_Coaxial:SMA_Amphenol_132134_Vertical",
-             {"1": "LINPA_OUT", "2": "GND"}, dnp=True),
+        Part("Connector:Conn_Coaxial", "J601", "SMA linear PA", "Connector_Coaxial:SMA_Wurth_60312002114503_Vertical",
+             {"1": "LINPA_OUT", "2": "GND"}, dnp=True, fields=src("60312002114503", alt=("Amphenol RF", "132134"))),
         TP("TP602", "LIM_OUT"),
     ]),
 ])
@@ -293,12 +325,12 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
      "C0G or film: X7R would add distortion. The last capacitor (78 nF) is C705 plus C804 at the PA's RF choke\n"
      "(sheet PA); the choke is part of the last stage.", [
         Part("Device:L", "L701", "120µ 1A", "Inductor_SMD:L_Bourns_SRR1260", {"1": "SW_ENV", "2": "ENV1"}, rot_=90,
-             fields={"MPN": "Bourns SRR1260-121M"}),
+             fields=src("744771212", alt=("Bourns", "SRR1260-121M"))),
         C("C704", "330n C0G/film", "ENV1", "GND", C1812),
         Part("Device:L", "L702", "82µ 1A", "Inductor_SMD:L_Bourns_SRR1260", {"1": "ENV1", "2": "VENV_F"}, rot_=90,
-             fields={"MPN": "Bourns SRR1260-820M"}),
+             fields=src("744771182", alt=("Bourns", "SRR1260-820M"))),
         C("C705", "68n C0G", "VENV_F", "GND", C1206),
-        R("R703", "0.1 1%", "VENV_F", "VENV", "Resistor_SMD:R_1206_3216Metric"),
+        R("R703", "0.1 1%", "VENV_F", "VENV", R1206),
         Part("Amplifier_Current:INA180A2", "U702", "INA180A2", "Package_TO_SOT_SMD:SOT-23-5", {
             "+": "VENV_F", "-": "VENV", "V+": "+3V3", "GND": "GND", "": "I_PA"}),
         C("C706", "100n", "+3V3", "GND"),
@@ -332,10 +364,11 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170, drive selector", [
         Part("Transistor_FET:BS170", "Q801", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G1", "D": "DRAIN", "S": "GND"}),
         Part("Transistor_FET:BS170", "Q802", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G2", "D": "DRAIN", "S": "GND"}),
         Part("Transistor_FET:BS170", "Q803", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G3", "D": "DRAIN", "S": "GND"}),
-        L("L801", "15µ FT37-43 6t", "VENV", "DRAIN", T37), C("C804", "10n C0G", "VENV", "GND"),
+        L("L801", "15µ FT50-61 15t", "VENV", "DRAIN", FT50, fields=src("5961000301", "Fair-Rite", ("Amidon", "FT-50-61"))),
+        C("C804", "10n C0G", "VENV", "GND"),
         C("C805", "82p C0G 200V", "DRAIN", "GND", C1206),
         C("C806", "130p C0G 200V", "DRAIN", "PA_S", C1206),
-        L("L802", "1.4µ T37-6 22t", "PA_S", "PA_OUT", T37),
+        L("L802", "1.4µ T37-6 22t", "PA_S", "PA_OUT", T37, fields=T37_6),
         C("C807", "330p C0G 100V", "PA_OUT", "GND", C1206),
         Part("Sensor_Temperature:MCP9700Ax-ETT", "U803", "MCP9700A", "Package_TO_SOT_SMD:SOT-23",
              {"V_{DD}": "+3V3", "V_{OUT}": "TEMP_PA", "GND": "GND"}),
@@ -354,15 +387,16 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, low-pass, coupler, measur
         Part("Transistor_FET:BSS138", "Q901", "BSS138", "Package_TO_SOT_SMD:SOT-23", {"G": "TR", "S": "GND", "D": "RELAY_N"}),
     ]),
     ("Low-pass 7th order", "Chebyshev 0.1 dB, fc 17 MHz: 2nd harmonic −45 dB, 3rd −73 dB. T37-6 toroids, C0G 100 V.", [
-        C("C901", "220p", "LPF_IN", "GND", C1206), L("L901", "0.67µ T37-6 15t", "LPF_IN", "LPF2", T37),
-        C("C902", "390p", "LPF2", "GND", C1206), L("L902", "0.74µ T37-6 16t", "LPF2", "LPF3", T37),
-        C("C903", "390p", "LPF3", "GND", C1206), L("L903", "0.67µ T37-6 15t", "LPF3", "LPF_OUT", T37),
+        C("C901", "220p", "LPF_IN", "GND", C1206), L("L901", "0.67µ T37-6 15t", "LPF_IN", "LPF2", T37, fields=T37_6),
+        C("C902", "390p", "LPF2", "GND", C1206), L("L902", "0.74µ T37-6 16t", "LPF2", "LPF3", T37, fields=T37_6),
+        C("C903", "390p", "LPF3", "GND", C1206), L("L903", "0.67µ T37-6 15t", "LPF3", "LPF_OUT", T37, fields=T37_6),
         C("C904", "220p", "LPF_OUT", "GND", C1206),
     ]),
     ("Coupler (Bruene) and antenna", "T901 FT37-43: the line is the 1-turn primary, 10-turn secondary. Directivity is\n"
      "calibrated in firmware with a dummy load. ≈ 2 V forward at 5 W.", [
         Part("Device:Transformer_1P_1S", "T901", "FT37-43 1:10", "osw:T_Toroid_FT37_Coupler", {
-            "AA": "LPF_OUT", "AB": "ANT", "SA": "CPL_A", "SB": "CPL_B"}),
+            "AA": "LPF_OUT", "AB": "ANT", "SA": "CPL_A", "SB": "CPL_B"},
+             fields=src("5943000201", "Fair-Rite", ("Amidon", "FT-37-43"))),
         C("C905", "10p C0G 200V", "ANT", "CPL_V", C1206), C("C906", "180p C0G", "CPL_V", "GND"),
         R("R901", "24", "CPL_A", "CPL_V"), R("R902", "24", "CPL_B", "CPL_V"),
         Part("Diode:1N5711", "D902", "1N5711WS", "Diode_SMD:D_SOD-323", {"A": "CPL_A", "K": "FWD_DET"}),
@@ -370,13 +404,13 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, low-pass, coupler, measur
         C("C907", "10n", "FWD_DET", "GND"), R("R903", "10k", "FWD_DET", "GND"), R("R904", "4.7k", "FWD_DET", "FWD"),
         C("C908", "10n", "REF_DET", "GND"), R("R905", "10k", "REF_DET", "GND"), R("R906", "4.7k", "REF_DET", "REF"),
         C("C909", "10n", "FWD", "GND"), C("C910", "10n", "REF", "GND"),
-        Part("Connector:Conn_Coaxial", "J901", "BNC antenna", "Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal",
-             {"1": "ANT", "2": "GND"}),
+        Part("Connector:Conn_Coaxial", "J901", "BNC antenna", "osw:BNC_Wurth_60711002241501_Horizontal",
+             {"1": "ANT", "2": "GND"}, fields=src("60711002241501")),
         R("R907", "100k", "ANT", "GND"),
     ]),
     ("Measurement tap", "≈ −60 dB from the antenna line (−28 dBm at the receiver at 5 W). Adjust on the bench.\n"
      "R908 dissipates ≈ 0.11 W at 5 W: 1206.", [
-        R("R908", "2.2k", "ANT", "TAP1", "Resistor_SMD:R_1206_3216Metric"), R("R909", "51", "TAP1", "GND"),
+        R("R908", "2.2k", "ANT", "TAP1", R1206), R("R909", "51", "TAP1", "GND"),
         R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "51", "TAP_ATT", "GND"),
     ]),
 ])
@@ -384,14 +418,14 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, low-pass, coupler, measur
 # --------------------------------------------------------------------------- front panel
 front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector", [
     ("Controls", "Encoder and two buttons; OLED (SSD1306, I²C) on J1001. The full front panel follows in v0.2.", [
-        Part("Device:RotaryEncoder_Switch", "SW1001", "EC11E", "Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm",
-             {"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "ENC_SW", "S2": "GND"}),
+        Part("Device:RotaryEncoder_Switch", "SW1001", "WS-ENTV", "osw:RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm",
+             {"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "ENC_SW", "S2": "GND"}, fields=src("482020514001")),
         R("R1001", "10k", "+3V3", "ENC_A"), R("R1002", "10k", "+3V3", "ENC_B"), R("R1003", "10k", "+3V3", "ENC_SW"),
         C("C1001", "10n", "ENC_A", "GND"), C("C1002", "10n", "ENC_B", "GND"),
-        Part("Switch:SW_Push", "SW1002", "BTN1", "Button_Switch_THT:SW_PUSH_6mm", {"1": "BTN1_N", "2": "GND"}),
-        Part("Switch:SW_Push", "SW1003", "BTN2", "Button_Switch_THT:SW_PUSH_6mm", {"1": "BTN2_N", "2": "GND"}),
+        Part("Switch:SW_Push", "SW1002", "BTN1", "Button_Switch_THT:SW_PUSH_6mm", {"1": "BTN1_N", "2": "GND"}, fields=TACT),
+        Part("Switch:SW_Push", "SW1003", "BTN2", "Button_Switch_THT:SW_PUSH_6mm", {"1": "BTN2_N", "2": "GND"}, fields=TACT),
         Part("Connector_Generic:Conn_01x04", "J1001", "OLED I2C", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
-             {"1": "GND", "2": "+3V3", "3": "I2C_SCL", "4": "I2C_SDA"}),
+             {"1": "GND", "2": "+3V3", "3": "I2C_SCL", "4": "I2C_SDA"}, fields=src("61300411121")),
     ]),
     ("Microphone and PTT, key", "Electret with bias; gain ≈ 23 into the Pico ADC (oversampled). Ring = PTT.\n"
      "C1012–C1015 at the jacks short RF picked up by the cables to ground.", [
@@ -415,7 +449,7 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector", 
         C("C1008", "100n", "+3.3VA", "GND"),
         R("R1015", "1k", "AUDIO_PWM", "AF1"), C("C1009", "10n", "AF1", "GND"),
         R("R1016", "1k", "AF1", "AF_FILT"), C("C1010", "10n", "AF_FILT", "GND"),
-        CP("C1011", "47µ", "AF_OUT", "AF_AC", "Capacitor_SMD:CP_Elec_5x5.4"), R("R1017", "33", "AF_AC", "PHONES"),
+        CP("C1011", "47µ 16V", "AF_OUT", "AF_AC", "Capacitor_SMD:CP_Elec_6.3x5.4", fields=src("865060343004")), R("R1017", "33", "AF_AC", "PHONES"),
         Part("Connector_Audio:AudioJack3", "J1004", "PHONES", "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal",
              {"T": "PHONES", "R": "PHONES", "S": "GND"}),
     ]),

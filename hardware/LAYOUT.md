@@ -1,6 +1,6 @@
 # Layout of dev board v0.1
 
-**Status, 3 December 2026: placed, not routed.** The board has its outline, stack-up, net classes, design rules
+**Status, 4 December 2026: placed, not routed.** The board has its outline, stack-up, net classes, design rules
 and ground zones. Every footprint is linked to its symbol and placed in its functional group. The placement is a
 starting point: fine placement and routing are done by hand in KiCad. This page explains what is prepared, the
 rules behind it, and where the layout decides whether the radio works.
@@ -12,6 +12,9 @@ not fitted. The numbers mark the [critical spots](#the-critical-spots).*
 
 ![3D view of the placed board](images/devboard-3d.png)
 
+*The 3D view still shows the connectors, the encoder and the shield can planned before the switch to Würth parts.
+The new footprints of the BNC jack, the encoder and the screw terminal have no 3D models yet.*
+
 ## What is prepared
 
 | Item | State |
@@ -21,7 +24,7 @@ not fitted. The numbers mark the [critical spots](#the-critical-spots).*
 | Net classes and rules | 9 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
 | Placement | 269 footprints in 14 groups, no overlapping courtyards. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `LIMITER` around the limiter |
-| Checks | DRC: no errors, schematic parity clean. 163 silkscreen warnings and 416 unconnected items, because nothing is routed yet |
+| Checks | DRC: no errors, schematic parity clean. 155 silkscreen warnings and 416 unconnected items, because nothing is routed yet |
 
 The board is larger than a final radio needs: a development board needs room for test points, probes and rework,
 and the limiter sits 137 mm away from the PA (see [spot 1](#1-limiter-input-isolation-from-the-pa)).
@@ -46,7 +49,8 @@ A suggested order:
 4. Route the limiter, the receiver baseband and the codec lines.
 5. Route power distribution, then everything else.
 6. Add ground stitching vias, refill the zones, run the DRC, and clean up the silkscreen.
-7. Check the 3D view: jack fronts, the BNC, the USB connector of the Pico, the wire entry of the screw terminal.
+7. Check the 3D view: jack fronts and the USB connector of the Pico. The BNC jack, the encoder and the screw
+   terminal have no 3D models yet; check them as described under [Check before ordering](#check-before-ordering).
 
 ## Stack-up and layers
 
@@ -111,7 +115,7 @@ limiter input, against 22 V at the output.
 
 What the placement already does: the limiter (U605 with its input network, in the frame of the shield can SH601)
 sits at the left edge, 137 mm from the drain node. The nearest part that carries the PA output, the relay K901, is
-106 mm from the frame. The rule area keeps drain, output and antenna nets out.
+104 mm from the frame. The rule area keeps drain, output and antenna nets out.
 
 What the layout has to do:
 
@@ -242,11 +246,14 @@ must stay well below that.
 
 ## Check before ordering
 
-- **J102:** in the 3D view, the wire entry of the screw terminal must face the rear edge.
-- **Toroid footprints** (`osw:L_Toroid_T37_Horizontal`, `osw:T_Toroid_FT37_Coupler`): compare the pad positions
-  with wound parts.
-- **Jacks, BNC, USB:** fronts flush with the edges, as in the 3D view.
-- **Silkscreen:** fix the 163 warnings; reference designators must stay readable next to their parts.
+- **J102:** the wire entry of the screw terminal must face the rear edge. Its footprint marks the entry on F.Fab.
+- **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Horizontal`, `osw:L_Toroid_FT50_Horizontal`,
+  `osw:T_Toroid_FT37_Coupler`, the Würth BNC jack, encoder and screw terminal): print them at 1:1 and put the
+  wound parts and the connectors on them.
+- **Jacks and USB:** fronts flush with the edges, as in the 3D view.
+- **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
+  it. The pads of its posts keep 0.75 mm from the edge.
+- **Silkscreen:** fix the 155 warnings; reference designators must stay readable next to their parts.
 - **DRC** without errors, parity clean, zones filled.
 - **Values:** the schematic is a draft that nobody has reviewed yet ([README](README.md)).
 

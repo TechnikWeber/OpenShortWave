@@ -225,25 +225,25 @@ with the board's component values ([sim/pa](sim/pa/README.md)). The PCB is place
 
 - Three BS170 in parallel switch at 14.2 MHz. The network behind them turns the square wave back into a sine and is
   tuned so that the drain voltage is back near zero when the transistors switch on again. Voltage and current
-  hardly overlap, so the drain efficiency stays at 80–82 %.
-- At V_ENV = 12 V the stage delivers 5.9 W into 50 Ω. The price is a drain peak of 3.9 × V_ENV, 47 V; the BS170
-  is rated for 60 V.
+  hardly overlap, so the drain efficiency stays at 82–85 %.
+- At V_ENV = 12 V the stage delivers 6.0 W into 50 Ω. The price is a drain peak of almost 4 × V_ENV, 47.5 V; the
+  BS170 is rated for 60 V.
 
 ![Output power, AM-PM and efficiency against V_ENV](sim/pa/results/fig2_amam_ampm.png)
 
 - The output amplitude follows V_ENV within 0.5 dB from 0.5 to 14 V. This is what polar needs: the envelope only has
   to set the supply.
-- AM-PM stays small down to 5 V (−4.5°) and grows below it: −14.6° at 1 V. Below 1 V the gate-drive feedthrough
-  dominates; at V_ENV = 0 the output is 44.9 dB below full power (the research results assumed −40 dB).
-- Fed into the polar model with an ideal phase path, the simulated stage gives −32.8 dBc IMD3 uncorrected and
-  −52.8 dBc with predistortion. The assumed PA gave −32.7 and −51.9 dBc, so the results above stand.
+- AM-PM stays small down to 5 V (−4.6°) and grows below it: −14.9° at 1 V. Below 1 V the gate-drive feedthrough
+  dominates; at V_ENV = 0 the output is 44.8 dB below full power (the research results assumed −40 dB).
+- Fed into the polar model with an ideal phase path, the simulated stage gives −32.6 dBc IMD3 uncorrected and
+  −52.6 dBc with predistortion. The assumed PA gave −32.7 and −51.9 dBc, so the results above stand.
 
 ### Mismatch
 
 ![Drain peak and output power at SWR 2](sim/pa/results/fig4_mismatch.png)
 
 - At SWR 2 the drain peak depends on the phase of the reflection, that is on the cable length. In the worst case it
-  reaches 57.5 V at V_ENV = 12 V, 2.5 V below the rating. The firmware therefore keeps V_ENV ≤ 11 V (4.9 W into
+  reaches 57.8 V at V_ENV = 12 V, 2.2 V below the rating. The firmware therefore keeps V_ENV ≤ 11 V (5.0 W into
   50 Ω) and lowers it when the measured SWR exceeds 2.
 
 ### The envelope filter
@@ -251,17 +251,20 @@ with the board's component values ([sim/pa](sim/pa/README.md)). The PCB is place
 ![Gain and group delay of the envelope filter](sim/pa/results/fig3_envelope_filter.png)
 
 - The LC filter between the envelope buck converter and the PA has to suppress the 384 kHz PWM by more than 80 dB
-  and pass the envelope up to 20 kHz unchanged. How flat it stays depends on the load: the PA looks like 19.6 Ω,
+  and pass the envelope up to 20 kHz unchanged. How flat it stays depends on the load: the PA looks like 19.8 Ω,
   and the first cut, designed for 24 Ω, lost 1.5 dB at 20 kHz.
-- Retuned for 20 Ω: within ±0.09 dB up to 20 kHz and −83.5 dB at 384 kHz. Its group delay of 10.9 µs is compensated
-  in firmware by delaying the phase path.
+- Retuned for 20 Ω: within −0.06/+0.16 dB up to 20 kHz and −83.5 dB at 384 kHz. Its group delay of 10.8 µs is
+  compensated in firmware by delaying the phase path.
 
 ### The PCB
 
 ![Dev board v0.1 in 3D, placed, not yet routed](hardware/images/devboard-3d.png)
 
 180 × 120 mm, four layers (JLC04161H-7628), all 269 parts placed by function group, net classes and design rules
-set up. Routing comes next.
+set up. Routing comes next. The 3D view still shows the connectors, the encoder and the shield can planned before
+the switch to Würth parts; their new footprints have no 3D models yet. The
+[BOM](hardware/osw-devboard/osw-devboard-bom.csv) names Würth Elektronik as the first source wherever they make the
+part, with a second source next to it.
 
 ![Floor plan of dev board v0.1 with the nine critical spots](hardware/images/devboard-floorplan.png)
 
@@ -329,6 +332,9 @@ repository.
 - [x] Development board v0.1: class E stage and envelope filter simulated ([sim/pa](sim/pa/)), PCB prepared:
       stack-up, rules, placement and a [layout guide](hardware/LAYOUT.md)
 - [ ] Development board v0.1: routing, review, first build
+- [ ] 3D models of the Würth BNC jack (60711002241501), encoder (482020514001) and screw terminal (691253510002):
+      download the STEP files from Würth, check their licence, add them to `hardware/lib/osw.3dshapes/` and render
+      the 3D view again
 - [ ] Receiver: DSP skeleton, SSB reception, choice of codec
 - [ ] Transmitter: class E PA and envelope modulator, PA measurements, self-calibration
 - [ ] Boards v0.2: main board, 20 m band module, front panel

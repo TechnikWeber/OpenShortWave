@@ -50,27 +50,30 @@ python3 -m venv .venv
 
 | At V_ENV = 12 V, 50 Ω | Value |
 |---|---|
-| Output power | 5.90 W |
-| Drain efficiency | 80.3 % (80–82 % from 0.5 to 14 V) |
-| Drain peak | 47.2 V (3.93 × V_ENV) |
-| 2nd / 3rd harmonic at the load | −76.7 / −117.7 dBc |
-| DC load on the envelope supply | 19.6 Ω (21.4 Ω at 2 V) |
-| Feedthrough at V_ENV = 0 | −44.9 dB below the output at 12 V |
+| Output power | 6.00 W |
+| Drain efficiency | 82.5 % (82.5–84.5 % from 0.5 to 14 V) |
+| Drain peak | 47.5 V (3.96 × V_ENV) |
+| 2nd / 3rd harmonic at the load | −76.6 / −117.8 dBc |
+| DC load on the envelope supply | 19.8 Ω (21.7 Ω at 2 V) |
+| Feedthrough at V_ENV = 0 | −44.8 dB below the output at 12 V |
+
+The RF choke L801 is an FT50-61 with 15 turns. With the FT37-43 planned first, and the core loss assumed for its
+lossy #43 material at 14 MHz, the efficiency came out 2 points lower.
 
 ![Output power, AM-PM and efficiency against V_ENV](results/fig2_amam_ampm.png)
 
 - **AM-AM:** the output amplitude follows V_ENV within 0.5 dB (0.5 to 14 V, relative to 12 V).
-- **AM-PM:** the phase moves by −0.9° at 10 V, −4.5° at 5 V, −14.6° at 1 V and −20.6° at 0.5 V. Below 1 V the
+- **AM-PM:** the phase moves by −0.9° at 10 V, −4.6° at 5 V, −14.9° at 1 V and −21.0° at 0.5 V. Below 1 V the
   gate-drive feedthrough dominates. docs/02 assumed about 20° of AM-PM and −40 dB of feedthrough.
 - **Tolerances at 12 V:**
 
   | Change | Output power | Efficiency | Drain peak |
   |---|---|---|---|
-  | none | 5.90 W | 80.3 % | 47.2 V |
-  | C805 −10 % | 6.04 W | 80.1 % | 48.9 V |
-  | C805 +10 % | 5.78 W | 80.4 % | 45.6 V |
-  | L802 −5 % | 7.09 W | 76.9 % | 42.5 V |
-  | L802 +5 % | 4.18 W | 80.5 % | 47.6 V |
+  | none | 6.00 W | 82.5 % | 47.5 V |
+  | C805 −10 % | 6.15 W | 82.4 % | 49.2 V |
+  | C805 +10 % | 5.87 W | 82.6 % | 45.9 V |
+  | L802 −5 % | 7.19 W | 78.5 % | 42.7 V |
+  | L802 +5 % | 4.22 W | 83.6 % | 47.8 V |
 
   L802 sets the power. On the bench it is tuned by spreading or compressing its turns.
 
@@ -80,28 +83,32 @@ python3 -m venv .venv
 
 At SWR 2 and V_ENV = 12 V, depending on the phase of the reflection:
 
-- the drain peak lies between 34.5 and 57.5 V (4.8 × V_ENV);
-- the output power lies between 3.5 and 8.5 W;
-- the efficiency lies between 72 and 82 %.
+- the drain peak lies between 34.6 and 57.8 V (4.8 × V_ENV);
+- the output power lies between 3.5 and 8.7 W;
+- the efficiency lies between 73 and 86 %.
 
-The BS170 is rated for 60 V. The firmware therefore keeps V_ENV ≤ 11 V (4.9 W into 50 Ω) and lowers it when the
+The BS170 is rated for 60 V. The firmware therefore keeps V_ENV ≤ 11 V (5.0 W into 50 Ω) and lowers it when the
 measured SWR exceeds 2.
 
 ### Envelope filter
 
 ![Gain and group delay of the envelope filter](results/fig3_envelope_filter.png)
 
-The first cut was designed for a 24 Ω load. With the simulated 19.6 Ω it lost 1.5 dB towards 20 kHz, and its group
-delay varied by 3.2 µs. The values were retuned for 20 Ω.
+The first cut was designed for a 24 Ω load. With the simulated 19.8 Ω it lost 1.5 dB towards 20 kHz, and its group
+delay varied by 3.0 µs. The values were retuned for 20 Ω.
 
 | | First cut | Retuned (on the board) |
 |---|---|---|
 | L701 / C704 / L702 / C705 | 150 µH / 270 nF / 100 µH / 56 nF | 120 µH / 330 nF / 82 µH / 68 nF |
-| Gain up to 20 kHz | −1.54 … 0 dB | −0.09 … +0.09 dB |
-| −3 dB frequency | 39.0 kHz | 39.6 kHz |
-| Group delay at DC, variation up to 20 kHz | 13.2 µs, 3.2 µs | 10.9 µs, 1.3 µs |
+| Gain up to 20 kHz | −1.45 … 0 dB | −0.06 … +0.16 dB |
+| −3 dB frequency | 39.0 kHz | 39.0 kHz |
+| Group delay at DC, variation up to 20 kHz | 13.1 µs, 3.0 µs | 10.8 µs, 1.4 µs |
 | Attenuation at the 384 kHz PWM frequency | −83.7 dB | −83.5 dB |
-| PWM ripple at the output | −88.0 dBc | −87.7 dBc |
+| PWM ripple at the output | −87.9 dBc | −87.6 dBc |
+
+L701 and L702 are Würth WE-PD inductors. By their datasheets their winding resistance is at most 0.18 and 0.135 Ω,
+less than the 0.27 and 0.18 Ω assumed for the Bourns parts planned first. The filter is therefore damped a little
+less: up to 20 kHz the gain rises by at most 0.16 dB instead of 0.09 dB.
 
 The firmware compensates the group delay by delaying the phase path (docs/02).
 
@@ -114,9 +121,9 @@ the class E stage. Uncorrected, and with predistortion from a calibration with 1
 | PA | IMD3 | IMD5 | IMD7 |
 |---|---|---|---|
 | PA model of docs/02, uncorrected | −32.7 | −38.5 | −42.1 |
-| Simulated class E, uncorrected | −32.8 | −41.4 | −47.1 |
+| Simulated class E, uncorrected | −32.6 | −41.2 | −46.9 |
 | PA model of docs/02, predistorted | −51.9 | −57.9 | −61.6 |
-| Simulated class E, predistorted | −52.8 | −61.1 | −66.3 |
+| Simulated class E, predistorted | −52.6 | −60.8 | −65.9 |
 
 The simulated stage is as good as the assumptions of docs/02 or slightly better. The conclusions of docs/02 stay
 as they are.
@@ -126,7 +133,8 @@ as they are.
 - The BS170 is a parametric model, not a SPICE device model. Coss(v), the switching time and the feedthrough are
   fitted or assumed. On the board the radio measures AM-AM and AM-PM itself through its receiver.
 - No thermal effects: R_DS(on) rises with temperature, which lowers power and efficiency somewhat.
-- Inductors with constant Q and no core saturation. The FT37-43 choke carries ≈ 0.6 A DC at 12 V.
+- Inductors with constant Q and no core saturation. The FT50-61 choke carries ≈ 0.6 A DC at 12 V, roughly 47 mT in
+  the core: a fifth of the saturation flux density of #61 material.
 - Layout parasitics are not included: the inductance of the drain loop and the source connections adds to the
   series inductance and shifts the tuning. hardware/LAYOUT.md describes how to keep them small.
 

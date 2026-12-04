@@ -45,9 +45,9 @@ class Stage:
     n: int = 3                # BS170 in parallel
     fet: Fet = dc.field(default_factory=Fet)
     duty: float = 0.5
-    l_rfc: float = 15e-6      # L801: FT37-43, 6 turns
-    r_rfc: float = 0.05       # its winding resistance [ohm]
-    rp_rfc: float = 1500.0    # its ferrite loss at 14 MHz as a parallel resistance [ohm]; assumption
+    l_rfc: float = 15e-6      # L801: FT50-61, 15 turns
+    r_rfc: float = 0.03       # its winding resistance, 0.5 mm wire [ohm]
+    rp_rfc: float = 30e3      # its core loss at 14 MHz as a parallel resistance [ohm]; assumption (Q ≈ 22)
     c_sh: float = 82e-12      # C805
     c_s: float = 130e-12      # C806
     l_s: float = 1.4e-6       # L802: T37-6, 22 turns
@@ -161,14 +161,14 @@ def simulate(st, vdd, cycles=60, steps=1000, keep=8, z_load=None):
 
 @dc.dataclass
 class EnvFilter:
-    """Board values after the retune for the simulated DC load of 20 ohm (winding resistances: assumptions)."""
-    l1: float = 120e-6; r1: float = 0.27      # L701: Bourns SRR1260-121M
+    """Board values after the retune for the simulated DC load of 20 ohm (winding resistances: datasheet maximum)."""
+    l1: float = 120e-6; r1: float = 0.18      # L701: Würth 744771212
     c2: float = 330e-9                         # C704
-    l3: float = 82e-6; r3: float = 0.18       # L702: SRR1260-820M
+    l3: float = 82e-6; r3: float = 0.135      # L702: Würth 744771182
     c4: float = 68e-9                          # C705
     r_sh: float = 0.1                          # R703, current shunt
     c69: float = 10e-9                         # C804 at the RF choke
-    l_rfc: float = 15e-6; r_rfc: float = 0.05  # L801
+    l_rfc: float = 15e-6; r_rfc: float = 0.03  # L801
     fsw: float = 384e3
 
 

@@ -54,7 +54,7 @@ MIC = ["J1002", "U1001"] + [f"R{n}" for n in range(1004, 1013)] + [f"C{n}" for n
 PHONES = ["J1004"] + [f"R{n}" for n in range(1015, 1018)] + [f"C{n}" for n in range(1008, 1012)]
 KEY = ["J1003", "R1013", "R1014", "C1014", "C1015"]
 CONTROLS = ["SW1001", "SW1002", "SW1003", "J1001", "R1001", "R1002", "R1003", "C1001", "C1002"]
-SHIELD = ("SH601", 13.5, 64.0, 7.2)   # shield can: reference, centre, half width of the room inside the fence
+SHIELD = ("SH601", 13.5, 64.0, 9.3)   # shield can: reference, centre, half width of the room inside the fence
 
 # (name, members: a sheet or a list of references, area (x0, y0, x1, y1) in mm from the board's top-left corner,
 #  how the sheet's arrangement is turned to fit the signal flow on the board, fixed parts {ref: (x, y, orientation)})
@@ -62,13 +62,13 @@ SHIELD = ("SH601", 13.5, 64.0, 7.2)   # shield can: reference, centre, half widt
 GROUPS = [
     ("Holes", ["H1", "H2", "H3", "H4"], (0, 0, W, H), "",
      {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H3": (4, H - 4, 0), "H4": (W - 4, H - 4, 0)}),
-    ("Power", "Power", (0, 0, 46, 36), "", {"J101": (15, 14, 270), "J102": (26, 5.8, 0)}),
+    ("Power", "Power", (0, 0, 46, 36), "", {"J101": (15, 13.5, 180), "J102": (26, 6.4, 0)}),
     ("Codec", "Codec", (46, 0, 72, 28), "", {}),
     ("Receiver", "Receiver", (72, 0, 122, 34), "fx", {}),
     # RF chain as a U: relay next to the receiver and the PA output, low-pass along the bottom and up the right,
     # coupler along the top, antenna socket at the top left
     ("RF out", "RF out", (122, 0, 180, 56), "fy",
-     {"J901": (134, 12.7, 0), "K901": (126, 41.5, 0), "L901": (145, 46, 0), "L902": (162, 46, 0),
+     {"J901": (134, 5.5, 0), "K901": (126, 41.5, 0), "L901": (145, 46, 0), "L902": (162, 46, 0),
       "L903": (170.5, 29, 0), "T901": (152, 13, 0)}),
     ("Synthesizer", "Synthesizer", (72, 36, 100, 58), "", {}),
     ("Limiter", LIMITER, (0, 38, 26, 80), "r270", {"SH601": (SHIELD[1], SHIELD[2], 0), "J601": (7, 46, 0)}),
@@ -86,7 +86,7 @@ GROUPS = [
     ("Key", KEY, (108, 92, 124, 120), "",
      {"J1003": (116, JACK_Y, 0), "C1014": (121, BYPASS_Y, 90), "C1015": (111, BYPASS_Y, 90)}),
     ("Controls", CONTROLS, (124, 92, 172, 120), "",
-     {"SW1001": (128, 103, 0), "SW1002": (150, 108, 0), "SW1003": (162, 108, 0)}),
+     {"SW1001": (135.5, 105.5, 180), "SW1002": (150, 108, 0), "SW1003": (162, 108, 0)}),
 ]
 JACKS = ["J1002", "J1004", "J1003"]
 SOLID_GND = ["Q801", "Q802", "Q803"]        # through-hole pads whose ground connection must not use thermal spokes
