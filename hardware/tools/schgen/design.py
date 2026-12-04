@@ -438,13 +438,14 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, low-pass, coupler, measur
 # Class E output network of each band: shunt C behind the relay, series C, series L, output C (sim/pa, sim/bands.py).
 # Every band: R_E = 16.6 ohm; f0 and X_L chosen so that the stage gives at least 5 W at V_ENV = 11 V across the band.
 PA_NOTE = {
-    "80": "f0 3.80 MHz, X_L 54 Ω. Tune the power by spreading the turns of L1101.",
+    "80": "f0 3.80 MHz, X_L 54 Ω. C1101 is 13 % above the nominal shunt C, for 5 W at 3.5 MHz. "
+          "Tune the power by spreading the turns of L1101.",
     "40": "f0 7.15 MHz, X_L 61 Ω. Tune the power by spreading the turns of L1111.",
     "20": "f0 14.26 MHz, X_L 80 Ω. Tune the power by spreading the turns of L1121.",
     "10": "f0 29.7 MHz, X_L 69 Ω. C1131 trims the shunt C, which the transistors dominate on 10 m.",
 }
 PA_NET = {   # band: shunt C, series C, series L (tuned value, winding), output C, note
-    "80": ("390p C0G 200V", "2.7n C0G 200V", "2.27µ T68-6 22t", "1.2n C0G 100V", PA_NOTE["80"]),
+    "80": ("470p C0G 200V", "2.7n C0G 200V", "2.27µ T68-6 22t", "1.2n C0G 100V", PA_NOTE["80"]),
     "40": ("180p C0G 200V", "1n C0G 200V", "1.36µ T68-6 17t", "680p C0G 100V", PA_NOTE["40"]),
     "20": ("68p C0G 200V", "270p C0G 200V", "0.89µ T68-6 14t", "330p C0G 100V", PA_NOTE["20"]),
     "10": ("3.3p C0G 200V", "180p C0G 200V", "0.37µ T68-6 9t", "150p C0G 100V", PA_NOTE["10"]),

@@ -1,8 +1,10 @@
 # OpenShortWave – Architektur v1 (Arbeitsstand)
 
-> Stand: 3. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
+> Stand: 4. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
 > **Ändert die dortige Empfehlung:** Die Lizenzen werden **freizügig**.
 > **Sendeprinzip entschieden (2. 12. 2026): Polar**, Grundlage [02-polar-simulation.md](02-polar-simulation.md).
+> **Bänder (4. 12. 2026): 80, 40, 20 und 10 m auf der Platine**, als Bandbank mit Relais statt steckbarer
+> Bandmodule (Kap. 4.7).
 > Kap. 3–5 beschreiben teilweise noch den linearen Entwurf; die Polar-Fassung der Baugruppen folgt.
 > **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../01-architecture.md](../01-architecture.md);
 > Ergebnisse: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
@@ -13,7 +15,7 @@
 
 | Thema | Entscheidung | Begründung / Bemerkung |
 |---|---|---|
-| Band | **20 m** zuerst (Klasse A vorhanden) | weitere Bänder über steckbare Bandmodule |
+| Bänder | **80, 40, 20 und 10 m** auf einer Platine (4. 12. 2026); die Entwicklungsplatine v0.1 wird zuerst für 20 m bestückt (Klasse A vorhanden) | feste Bandbank mit Klasse-E-Netzwerk, Tiefpass und Bandpass je Band, mit Relais umgeschaltet: keine Steckverbinder im HF-Weg und weniger Fehlerquellen als steckbare Bandmodule. 11 m nur Empfang, Senden gesperrt (Kap. 4.7) |
 | Betriebsarten v1 | **SSB** Pflicht; **CW** und **FT8/Digimodes über USB**, wenn ohne Mehraufwand | alles reine Firmware |
 | AM / FM | kommen später (Roadmap); die Hardware wird von Anfang an dafür ausgelegt | Kap. 7 |
 | Sendeprinzip | **Polar** (2. 12. 2026): Schalt-Endstufe mit Hüllkurvenwandler. Den Takt liefert der Si5351 (Standard); die Hybrid-Teile (QSE, Begrenzer, Umschalter) kommen als Bestückungsoption auf dieselbe Platine | weniger Hardware, kein Kühlkörper, weniger Wickeln, Qualität aus der Software ([02](02-polar-simulation.md) §5). Ob die Hybrid-Teile ins Seriengerät kommen, entscheiden Messungen |
@@ -25,7 +27,7 @@
 | Zielgruppe | Funkamateure weltweit | |
 | Doku-Sprache | öffentlich **Englisch** (README, Forschungsbericht, Diagramme), Arbeitsdokumente **Deutsch** (`docs/de/`) | 2. 12. 2026 |
 | Repo | **OpenShortWave**, [github.com/TechnikWeber/OpenShortWave](https://github.com/TechnikWeber/OpenShortWave) | 2. 12. 2026 |
-| Folgebänder, Display, Akku, Bauform | Vorschläge aus §13 angenommen: 40 m und 10 m als nächste Bänder, TFT, Akku als späteres Modul (Hauptplatine akkutauglich), Bauform nach Kap. 8 | pauschale Zustimmung am 2. 12. 2026 |
+| Folgebänder, Display, Akku, Bauform | Vorschläge aus §13 angenommen: 40 m und 10 m als nächste Bänder (seit 4. 12. 2026: 80, 40, 20 und 10 m auf der Platine), TFT, Akku als späteres Modul (Hauptplatine akkutauglich), Bauform nach Kap. 8 | pauschale Zustimmung am 2. 12. 2026 |
 | Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**; eine zweite Platinenrunde v0.2 ist eingeplant | 3. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
 
 ---
@@ -35,15 +37,15 @@
 ```
 EMPFANGEN
   Antenne → T/R-Relais → Bandpass ──────→ QSD ─────────→ 2 × OPV ──→ Codec-ADC ──→ RP2350
-                         (Bandmodul)      (74CBT3253)    (I und Q)    (I²S)         (Pico 2)
+                         (Bandbank)       (74CBT3253)    (I und Q)    (I²S)         (Pico 2)
                                              ↑ LO_RX = Si5351 CLK0 (4·f) → Teiler ÷4 (0°/90°)
 
 SENDEN
   RP2350 → Codec-DAC → 4 × OPV (I+ I− Q+ Q−) → QSE ─────────→ kleiner Tiefpass → Vorstufe → Treiber
-                                               (74CBT3253)   (Bandmodul)
+                                               (74CBT3253)   (Bandbank)
                                                   ↑ LO_TX = Si5351 CLK1 (4·f) → Teiler ÷4
          → 2 × IRF510 Gegentakt AB → Tiefpass 5 W → SWR-Brücke → T/R-Relais → Antenne
-                                      (Bandmodul)
+                                      (Bandbank)
 
 DRUMHERUM
   Si5351 CLK2   Testsignal für Selbsttest und Kalibrierung
@@ -68,7 +70,7 @@ DRUMHERUM
 | Fehlerbilder | schwer zu durchschauen (Timing, AM/PM) | klassisch messbar, von vielen OMs verstanden |
 | Betriebsarten | jede braucht eigene Kniffe | SSB, CW, AM, FM und Digital laufen alle über denselben I/Q-Pfad |
 | 25 W | eigene, aufwendige Hüllkurvenstufe | einfach eine weitere lineare Stufe |
-| Bänder | Endstufe bandabhängig abgestimmt | Endstufe breitbandig, nur die Filter im Bandmodul hängen vom Band ab |
+| Bänder | Endstufe bandabhängig abgestimmt | Endstufe breitbandig, nur die Filter hängen vom Band ab |
 
 Mehrkosten gegenüber Polar mit Si5351: etwa 4–6 € und ein kleiner Kühlkörper (Aufschlüsselung je Variante in
 [02-polar-simulation.md](02-polar-simulation.md) §5).
@@ -86,10 +88,11 @@ Mehrkosten gegenüber Polar mit Si5351: etwa 4–6 € und ein kleiner Kühlkör
 - Vorteile:
   - Empfangs- und Sende-LO sind **getrennt**. Das ermöglicht Split-Betrieb, CW-Ablage und Kalibrieren mit Frequenzversatz.
   - Es funktioniert auf allen Bändern von 160 bis 10 m (4·1,8 = 7,2 MHz bis 4·29,7 = 118,8 MHz) ohne VCO-Tricks.
-- Noch prüfen: ob die gewählte Logikfamilie des Teilers die ≈ 119 MHz Eingangstakt für 10 m schafft.
+- Der Teiler ist ein 74LVC74A, laut TI-Datenblatt bis 150 MHz bei 3,3 V und −40 bis 85 °C spezifiziert: Die
+  118,8 MHz für 10 m liegen darin.
 
 ### 4.2 Empfänger
-- Bandpass (Bandmodul) → einseitiger Tayloe-QSD (74CBT3253) → zwei rauscharme OPV als Differenzverstärker
+- Bandpass des Bandes (Bandbank, Kap. 4.7) → einseitiger Tayloe-QSD (74CBT3253) → zwei rauscharme OPV als Differenzverstärker
   für I und Q → Codec-ADC.
 - Kein Übertrager am QSD-Eingang, also nichts zu wickeln.
 - Basisbandbreite mindestens ±20 kHz, damit FM und die Spektrumanzeige später Platz haben.
@@ -121,7 +124,7 @@ Stromverbrauch, Preis.
 
 ### 4.4 Sender (Exciter)
 - Codec-DAC (I, Q) → OPV erzeugen I+, I−, Q+ und Q− → **QSE** (eigener 74CBT3253) → kleiner Tiefpass gegen
-  die LO-Oberwellen des Schaltmischers (Bandmodul) → Vorstufe.
+  die LO-Oberwellen des Schaltmischers (je Band) → Vorstufe.
 - Pegel am QSE-Ausgang etwa −10 bis 0 dBm.
 - Gegenseitenband und Trägerrest unterdrückt die Software über die I/Q-Kalibrierung (Amplitude, Phase,
   DC-Offset). Ziel: mindestens 50 dB.
@@ -151,11 +154,65 @@ Stromverbrauch, Preis.
   laufen Selbsttest und Sendekalibrierung.
 - Empfängerschutz während des Sendens (Relais und Begrenzerdioden).
 
-### 4.7 Bandmodul (steckbar)
-- Kleiner Bandpass (Empfang), kleiner Tiefpass (Sender nach dem QSE), Leistungs-Tiefpass 7. Ordnung (5 W).
-- **Kleines EEPROM** (z. B. 24C02, etwa 10 Cent) mit Band-Kennung, Sollkurve der Filter und Kalibrierwerten.
-  Die Firmware erkennt das gesteckte Band und vergleicht im Selbsttest mit der Sollkurve.
-- Am NanoVNA prüfbar (Pads oder SMA-Footprints).
+### 4.7 Bandbank (auf der Platine)
+
+Am 4. 12. 2026 entschieden, statt steckbarer Bandmodule: 80, 40, 20 und 10 m sitzen auf der Platine und werden mit
+Relais umgeschaltet. Es gibt keine Steckverbinder im HF-Weg und kein Modul, das schlecht sitzen kann, und jedes Band
+lässt sich auf derselben Platine testen. Die Entwicklungsplatine v0.1 wird nur für 20 m bestückt; die Teile der
+anderen Bänder sind platziert.
+
+- **Je Band:** ein Klasse-E-Netzwerk (Parallel-C, Serien-C, Serien-L auf einem T68-6, Ausgangs-C), ein
+  Tschebyscheff-Tiefpass 7. Ordnung (Ringkerne T37-6, auf 80 m T50-2) und ein Empfangs-Bandpass (zwei SMD-Spulen von
+  Würth). Jedes sitzt hinter einem eigenen Relais G6K-2: zwölf Relais plus das Sende-Empfangs-Relais K901.
+- **Ansteuerung:** TCA9555 → ULN2803A → Relais. Die Relais sind monostabil: Ohne Strom ist jedes Band aus. Das
+  Relais des Klasse-E-Netzwerks zieht nur beim Senden an. Tiefpass und Bandpass des Bandes bleiben auch beim
+  Empfang an, weil der Empfangsweg durch beide läuft.
+- **Kein heißes Schalten:** Die Relais schalten nur, solange die Endstufe aus ist (PA_EN_N high; R205 hält sie ab
+  dem Reset aus).
+- **11 m** wird über die Filter von 10 m empfangen (0,84 dB Verlust). Senden ist dort gesperrt: JP203 legt TX11_EN
+  auf Masse, und die Firmware verweigert. Wo 27 MHz erlaubt ist, oder für Versuche an einer Dummy-Load, wird JP203
+  aufgetrennt (lässt sich wieder zulöten) und 11 m in den Einstellungen freigegeben. Das 10-m-Netzwerk liefert dort
+  5,8 W.
+- **Oberwellen:** Das Klasse-E-Netzwerk liefert die 2. Oberwelle schon 25–30 dB unter dem Träger, der Tiefpass
+  dämpft sie um weitere 40–53 dB. In der Simulation liegt sie auf jedem Band 67 dB oder mehr unter dem Träger
+  (Grenzwert 50 dB, Ziel 60 dB).
+- **Selbsttest:** Die Sollkurve jedes Filters steht in der Firmware (Kap. 9), nicht mehr in einem EEPROM auf dem
+  Bandmodul.
+
+| Band | Klasse-E-Netzwerk: f0, L11x1 | Leistung bei V_ENV = 11 V | Tiefpass: Grenzfrequenz, 2. / 3. Oberwelle | Bandpass: Verlust, Empfang bei 3f |
+|---|---|---|---|---|
+| 80 m | 3,80 MHz, 22 Wdg. | 5,0–5,6 W | 4,45 MHz, ≥ 40 / ≥ 70 dB | 1,4 dB, ≥ 105 dB |
+| 40 m | 7,15 MHz, 17 Wdg. | 5,0–6,0 W | 8,1 MHz, ≥ 48 / ≥ 77 dB | 1,4 dB, ≥ 115 dB |
+| 20 m | 14,26 MHz, 14 Wdg. | 5,2–5,6 W | 17 MHz, ≥ 45 / ≥ 76 dB | 1,3 dB, ≥ 112 dB |
+| 10 m | 29,7 MHz, 9 Wdg. | 5,4–6,2 W | 33 MHz, ≥ 48 / ≥ 81 dB | 1,0 dB, ≥ 119 dB |
+
+![Ausgangsleistung und Drain-Wirkungsgrad über jedes Band](../../sim/pa/results/fig5_bands_power.png)
+
+Jedes Band hat sein eigenes Netzwerk. Die Transistoren sehen auf jedem Band dieselben 16,6 Ω, und jedes Netzwerk
+wurde so gewählt, dass die Stufe bei V_ENV = 11 V von einer Bandkante zur anderen mindestens 5 W liefert. Auf 80 m
+reichte dafür der rechnerische Parallel-C nicht: Mit 390 pF kamen bei 3,5 MHz nur 4,9 W heraus, mit 470 pF sind es
+5,0 W, und die Drain-Spitze sinkt um 4 V.
+
+Zweiton-IMD3 (ideale Phase, bezogen auf einen Ton), unkorrigiert / vorverzerrt: 80 m −44,4 / −62,9 dBc, 40 m
+−42,2 / −61,0 dBc, 20 m −32,3 / −52,1 dBc, 10 m −27,6 / −47,2 dBc. Je höher das Band, desto größer ist der Anteil
+der spannungsabhängigen Ausgangskapazität des BS170 am Netzwerk und damit die AM-PM. 10 m ist das schwächste Band:
+nach der Vorverzerrung 5 dB schlechter als die Annahme in [02-polar-simulation.md](02-polar-simulation.md), aber
+immer noch 53 dB unter PEP. Am Hüllkurvenfilter liegt das nicht (−47,7 dBc mit 20 Ω Last, −47,6 dBc mit idealem
+Butterworth); ohne die AM-PM wären es −61 dBc.
+
+![Durchlass der vier Tiefpässe mit den Oberwellen jedes Bandes](../../sim/filters/results/fig1_tx_lowpass.png)
+
+Oberwellen, die in andere Bänder fallen: die von 80 m in 40, 20 und 17 m, die von 40 m in 20, 15 und 10 m, die 2.
+von 20 m in 10 m und die von 10 m in UKW-Rundfunk, Flugfunk und 2 m. Auf der Empfangsseite fallen die Oberwellen des
+Hüllkurven-Abwärtswandlers (384 kHz) in 20, 10 und 11 m, nicht in 80 oder 40 m.
+
+![Drain-Spitze bei SWR 2 auf jedem Band](../../sim/pa/results/fig7_bands_mismatch.png)
+
+**Fehlanpassung:** Bei SWR 2 hängt die Drain-Spitze von der Phase der Reflexion ab, also von der Kabellänge. Bei
+11 V liegt der schlimmste Fall bei 59,2 V (10 m) und 59,0 V (40 m), 1 V unter dem Grenzwert des BS170. Die Firmware
+hält V_ENV deshalb bei höchstens 11 V und senkt sie, sobald das gemessene SWR 1,5 übersteigt.
+
+Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/pa/README.md).
 
 ### 4.8 Bedienteil
 - Eigene Platine hinter der Frontplatte, per Flachbandkabel angeschlossen.
@@ -176,7 +233,7 @@ Stromverbrauch, Preis.
 - 5 V aus einem Schaltregler, dessen Schaltfrequenz und Filterung keine Pfeifstellen in den Bändern erzeugen;
   3,3 V per LDO. Die Endstufe hängt direkt an der Eingangsspannung.
 - Optional ein **USB-C-PD-Trigger-IC**: Dann läuft das Gerät an jeder handelsüblichen Powerbank mit 15 V.
-- GPIO-Bedarf (Codec, Synthesizer, TFT, Drehgeber, PTT, Taste, Relais, Bias, Bandmodul, Zubehörbuchse) ist für
+- GPIO-Bedarf (Codec, Synthesizer, TFT, Drehgeber, PTT, Taste, Relais, Bias, Bandbank, Zubehörbuchse) ist für
   den Pico 2 knapp. Relais, Tasten und Bandsteuerung laufen deshalb über einen I²C-Portexpander.
 
 ---
@@ -256,7 +313,7 @@ Portabelgerät im Weg. Die 5-W-Stufe ist zugleich der ideale Treiber für die gr
 **Hardware von Anfang an tauglich machen** (kostet so gut wie nichts):
 - Abtastrate 48/96 kS/s und Basisband mindestens ±20 kHz.
 - Endstufe und Kühlung für Dauerstrich auslegen (FT8 braucht das ohnehin).
-- Bandmodule für 10 m (FM) und 80/40 m (AM) kommen später.
+- 10 m (FM) und 80/40 m (AM) sind ab der Entwicklungsplatine v0.1 auf der Platine.
 
 **Firmware-Aufbau:** Eine gemeinsame I/Q-Signalkette; jede Betriebsart ist ein Modul aus Demodulator (Empfang)
 und Modulator (Senden). Neue Betriebsarten sind neue Module, ohne Eingriff in den Rest.
@@ -275,7 +332,7 @@ AM vor allem auf 80 und 40 m. Auf 20 m spielen beide kaum eine Rolle.
 |---|---|
 | v1.0 | SSB, CW, Digital |
 | v1.1 | AM- und FM-Empfang |
-| v1.2 | AM- und FM-Senden, zusammen mit dem 10-m-Bandmodul |
+| v1.2 | AM- und FM-Senden (FM auf 10 m, AM auf 80 und 40 m) |
 
 ---
 
@@ -283,14 +340,14 @@ AM vor allem auf 80 und 40 m. Auf 20 m spielen beide kaum eine Rolle.
 
 | Variante | Vorteile | Nachteile | Urteil |
 |---|---|---|---|
-| **Eine Hauptplatine** (dazu Bandmodul und Bedienteil) | am günstigsten, kurze Signalwege, wenige Steckverbinder, einfach zu bestellen | weniger wiederverwendbar | **v1** |
+| **Eine Hauptplatine** (mit der Bandbank, dazu das Bedienteil) | am günstigsten, kurze Signalwege, wenige Steckverbinder, einfach zu bestellen | weniger wiederverwendbar | **v1** |
 | **Pico-2-Sockel** (Dev-Board aufgelötet oder gesteckt) | Controller tauschbar und reparierbar, überall erhältlich (bis 2040), keine feine Controller-Bestückung, Pico 2 W (WLAN/Bluetooth) als Option | etwas Bauhöhe; Digitalstörungen nahe an der HF (beherrschbar) | **ja, Teil von v1** |
 | **Sockel für mehrere Dev-Boards** (Pico, ESP32, STM32, Teensy, Arduino) | Nutzer nimmt „sein“ Board | Firmware je Plattform (PIO gibt es nur beim RP2xxx; I²S, ADC und USB-Audio sind überall anders), der Testaufwand vervielfacht sich | **nein** |
 | **Raspberry-Pi-HAT** (Linux) | viel Rechenleistung, große Displays, FT8-Decoder im Gerät | Stromverbrauch (schlecht für Akku), Bootzeit, SD-Karte, die Lieferbarkeit der Boards schwankte 2021–23 | nicht für v1 |
 | **SOM / Kernmodul** (Pico, Synthesizer, Mischer, Codec als fertiges Modul) | andere bauen eigene Geräte drumherum (auf KW gibt es so etwas noch nicht, auf UKW etwa den SA818), feine SMD-Teile nur auf dem kleinen Modul, Trägerplatinen bastlerfreundlich, der Kern ist unabhängig testbar | zusätzliche Steckverbinder oder Lötkante, Empfängereingang im µV-Bereich über die Modulgrenze (Schirmung), Schnittstelle (Pins und Software-API) muss stabil gepflegt werden, 2–5 € Mehrkosten | **v2, wenn v1 läuft** |
 
 **Empfehlung:**
-- v1 besteht aus der Hauptplatine mit Pico-2-Sockel, dem steckbaren Bandmodul, der Bedienteil-Platine, einer
+- v1 besteht aus der Hauptplatine mit Pico-2-Sockel und der Bandbank, der Bedienteil-Platine, einer
   Zubehörbuchse für die PA25 und später einem Akku-Modul.
 - Den **Kernbereich** (Pico, Synthesizer, Mischer, Codec) legen wir als zusammenhängenden, abgeschirmten Block mit
   klar definierten Signalen an seiner Grenze an. So wird er in v2 ohne Neuentwicklung zum Kernmodul „OSW-Core“,
@@ -307,7 +364,7 @@ Bleibt ein Kernmerkmal. Mit dem linearen Sender wird es sogar einfacher, weil de
 | I/Q-Balance beim Empfang | Testton aus CLK2, Spiegelfrequenz messen, Korrekturwerte speichern |
 | I/Q-Balance und Trägerrest beim Senden | in die Dummy-Load senden, Empfangs-LO versetzen (dank getrennter LOs), Gegenseitenband und Trägerrest messen, korrigieren; Ziel ≥ 50 dB |
 | Ruhestrom der Endstufe | Auto-Bias beim Einschalten und regelmäßig im Empfang |
-| Filter (Wickelfehler) | schwachen Träger über den Messpfad durchstimmen, mit der Sollkurve im EEPROM des Bandmoduls vergleichen |
+| Filter (Wickelfehler) | schwachen Träger über den Messpfad durchstimmen, mit der Sollkurve des Bandes in der Firmware vergleichen |
 | Oberwellen | bei voller Leistung den Empfangs-LO auf 2f bzw. 3f stellen; Ziel ≥ 50 dB |
 | Linearität | Zweiton-IMD der eigenen Endstufe messen |
 | später, optional | digitale Vorverzerrung (Prinzip „PureSignal“), für die Grundfunktion nicht nötig |
@@ -342,15 +399,16 @@ Bleibt ein Kernmerkmal. Mit dem linearen Sender wird es sogar einfacher, weil de
 | Baugruppe | Kosten |
 |---|---|
 | Hauptplatine (Pico 2, Synthesizer, 2 Mischer, Codec, OPV, Exciter, 5-W-Endstufe, T/R, SWR, Versorgung) | 30–40 € |
-| Bandmodul 20 m | 3–5 € |
+| Bandbank, alle vier Bänder (12 Relais, Treiber, Netzwerk, Tiefpass und Bandpass je Band) | ≈ 18–25 € (das G6K-2 kostet bei LCSC etwa 1–1,5 €); ein Band allein ≈ 5–7 € |
 | Bedienteil (TFT, Drehgeber, Tasten, NF-Verstärker, Buchsen) | 7–10 € |
 | Bestückung bei JLC (Rüstkosten anteilig bei 5–10 Stück) | 3–8 € |
-| **Gerät 5 W, eigenständig** | **≈ 45–60 €** |
-| Nur USB (ohne Bedienteil) | ≈ 35–50 € |
+| **Gerät 5 W, eigenständig** | **≈ 60–80 € mit vier Bändern, ≈ 45–65 € mit einem** |
+| Nur USB (ohne Bedienteil) | ≈ 50–70 € mit vier Bändern |
 | 25-W-Endstufe (inkl. Kühlkörper, Tiefpass, Relais) | ≈ 25–40 € |
 | Akku-Modul (3 × 21700 Markenzellen, BMS, Laden) | ≈ 20–30 € |
 
-Ehrlich gesagt: Mit linearem Sender und vollwertigem Bedienteil landen wir eher bei 50–60 €. Unter 50 € bleibt
+Ehrlich gesagt: Mit linearem Sender und vollwertigem Bedienteil landen wir eher bei 50–60 €. Vier Bänder auf der
+Platine kosten ≈ 15–20 € mehr als eines; ein Einband-Gerät bleibt nahe an der alten Schätzung. Unter 50 € bleibt
 erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil (OLED statt TFT).
 
 ---
@@ -362,21 +420,21 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
 | **1** | Si5351-Schnelltest (ein Abend, Pico 2, Si5351-Modul, Steckbrett): I²C-Takt, Übernahme mehrbytiger Updates (auf einmal oder byteweise), Verzögerung und Einschwingen, Phasengenauigkeit und IMD der gemessenen Phase (größtes Polar-Risiko). Firmware und Auswertung sind fertig ([firmware/si5351-quicktest](../../firmware/si5351-quicktest/)) |
 | **2a** | Entwicklungsplatine v0.1: Empfänger (74AC74, 74CBT3253, OPV, Codec), Polar-Sender (Schalt-Endstufe 3 × BS170, Hüllkurvenwandler) und Hybrid-Option, mit Trennstellen und Messpunkten. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
 | **2b** | parallel dazu: PA25 entwerfen, simulieren, erster Aufbau |
-| **3** | Platinen v0.2: Hauptplatine, Bandmodul 20 m, Bedienteil |
+| **3** | Platinen v0.2: Hauptplatine mit der Bandbank, Bedienteil |
 | **4** | Firmware: SSB, CW und Digital über USB, Bedienung, Selbsttest und Kalibrierung |
 | **5** | v1.0, Testbauer, Gehäuse, Akku-Modul, PA25 v1.0 |
-| danach | AM/FM (v1.1/v1.2), weitere Bandmodule, ggf. Kernmodul (SOM), ggf. digitale Vorverzerrung |
+| danach | AM/FM (v1.1/v1.2), ggf. Kernmodul (SOM), ggf. digitale Vorverzerrung |
 
 ---
 
 ## 13. Offene Punkte
 
-1. ~~Folgebänder~~ → angenommen (§1). **Folgebänder nach 20 m?** Vorschlag: 40 m (sehr beliebt) und 10 m (bringt FM mit).
+1. ~~Folgebänder~~ → angenommen (§1), am 4. 12. 2026 erweitert: 80, 40, 20 und 10 m auf der Platine (Kap. 4.7). **Folgebänder nach 20 m?** Vorschlag: 40 m (sehr beliebt) und 10 m (bringt FM mit).
 2. ~~Display~~ → angenommen (§1). **Display:** 2″-TFT mit Wasserfall oder OLED (billiger, sparsamer)? Vorschlag: TFT.
 3. ~~Akku~~ → angenommen (§1). **Akku:** schon im ersten Gehäuse eingebaut oder als späteres Modul? Vorschlag: später; die Hauptplatine wird akkutauglich ausgelegt.
 4. **Spektrumanalysator:** welches Modell?
 5. ~~Doku-Sprache~~ → entschieden (§1). **Doku-Sprache:** öffentlich Englisch, Arbeitsdokumente Deutsch? Vorschlag: ja.
-6. ~~Bauform~~ → angenommen (§1). **Bauform:** einverstanden mit Kap. 8 (Hauptplatine mit Pico-2-Sockel, Bandmodul, Bedienteil; Kernmodul später)?
+6. ~~Bauform~~ → angenommen (§1). **Bauform:** einverstanden mit Kap. 8 (Hauptplatine mit Pico-2-Sockel, Bandmodul, Bedienteil; Kernmodul später)? Seit 4. 12. 2026 sitzt die Bandbank auf der Hauptplatine.
 7. ~~Repo~~ → angelegt (§1). **Repo-Grundgerüst:** README, Lizenzdateien, Ordnerstruktur und Git jetzt anlegen? Name „OpenShortWave“ beibehalten?
 8. ~~Sendeprinzip~~ → entschieden: Polar mit Hybrid-Option (§1).
 9. ~~Entwicklungsplatine~~ → entschieden (§1, 3. 12. 2026). **Gleich eine Entwicklungsplatine** statt

@@ -40,9 +40,9 @@ the harmonics; [hardware/LAYOUT.md](../../hardware/LAYOUT.md) has the rules that
 | 20 m | 17 MHz | 220 pF, 390 pF | 0.67 µH, 0.74 µH (T37-6, 15 and 16 turns) | 0.22–0.26 dB | 45.3–47.3 dB | 75.8–77.6 dB | ≥ 97 dB |
 | 10 m | 33 MHz | 110 pF, 200 pF | 0.34 µH, 0.38 µH (T37-6, 11 turns each) | 0.23–0.27 dB | 48.4–53.2 dB | 81.0–85.9 dB | ≥ 106 dB |
 
-The ranges run from the lower to the upper band edge. The class E network in front of the low-pass already
-suppresses the harmonics by 25–35 dB, so the simulated stage gives the second harmonic at the antenna 70 dB or more
-below the carrier on every band ([sim/pa](../pa/README.md)). The limit for spurious emissions is 50 dB below the
+The ranges run from the lower to the upper band edge. The class E stage with its network already delivers the
+2nd harmonic 25–30 dB below the carrier, so with the low-pass the simulated stage gives it 67 dB or more below the
+carrier on every band ([sim/pa](../pa/README.md)). The limit for spurious emissions is 50 dB below the
 carrier at 5 W (ITU Radio Regulations, Appendix 3); the project aims at 60 dB.
 
 80 m uses mix 2 (T50-2): at 3.5 MHz the flux in a T37 would be too high, and mix 2 has the better Q there. The other

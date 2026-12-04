@@ -1,11 +1,11 @@
-# OpenShortWave — an open 20 m SSB transceiver
+# OpenShortWave — an open SSB transceiver for 80, 40, 20 and 10 m
 
 <p>
   <img alt="Status: research" src="https://img.shields.io/badge/status-research-orange">
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/ci.yml?branch=main&label=tests"></a>
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/hardware.yml"><img alt="ERC and DRC" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/hardware.yml?branch=main&label=ERC%20%2B%20DRC"></a>
   <img alt="Platform: RP2350 (Pico 2)" src="https://img.shields.io/badge/platform-RP2350%20%28Pico%202%29-blue">
-  <img alt="Band: 20 m" src="https://img.shields.io/badge/band-20%20m-blue">
+  <img alt="Bands: 80, 40, 20, 10 m" src="https://img.shields.io/badge/bands-80%20%7C%2040%20%7C%2020%20%7C%2010%20m-blue">
   <a href="#license"><img alt="License: CERN-OHL-P / MIT / CC BY" src="https://img.shields.io/badge/license-CERN--OHL--P%20%2F%20MIT%20%2F%20CC%20BY-green"></a>
 </p>
 
@@ -24,11 +24,11 @@
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts,
 aiming for under 50 €.**
 
-OpenShortWave is a 5 W SSB transceiver for the 20 m band, built around a Raspberry Pi Pico 2 (RP2350), an Si5351
+OpenShortWave is a 5 W SSB transceiver for 80, 40, 20 and 10 m, built around a Raspberry Pi Pico 2 (RP2350), an Si5351
 synthesizer and parts that stay available for years: 74-series logic, standard op-amps, a 24-bit audio codec, BS170
 MOSFETs. There is no single-chip transceiver in it. It works on its own with a display, a knob and a speaker, and
-from a computer over USB (audio and CAT). A 25 W amplifier module is developed alongside, and further bands come as
-plug-in band modules.
+from a computer over USB (audio and CAT). A 25 W amplifier module is developed alongside. The band filters and the
+PA networks of all four bands sit on the board and are switched by relays.
 
 The transmitter is a **polar** transmitter: the firmware splits the SSB signal into an envelope and a phase, a
 switching PA produces the phase and its supply voltage follows the envelope. That is efficient and needs few parts,
@@ -41,9 +41,10 @@ its own receiver. Most of the quality is in the firmware.
 > [Si5351 quick test](firmware/si5351-quicktest/) checks the biggest risk of the polar transmitter with a Pico 2, an
 > Si5351 module and a few resistors; the [web flasher](https://technikweber.github.io/OpenShortWave/flash/) puts its
 > firmware on the Pico from the browser. The schematic of the development board v0.1 is drafted in KiCad
-> ([hardware/](hardware/)): complete and passing the electrical rules check, with first-cut values. Its class E
-> stage and envelope filter are simulated with their component values ([`sim/pa/`](sim/pa/)), and its PCB is placed
-> and ready for routing ([layout guide](hardware/LAYOUT.md)) — see [the roadmap](#roadmap).
+> ([hardware/](hardware/)): complete for all four bands and passing the electrical rules check, with first-cut
+> values; the first boards are fitted for 20 m. Its class E stage on every band, the band filters and the envelope
+> filter are simulated with their component values ([`sim/pa/`](sim/pa/), [`sim/filters/`](sim/filters/)), and its
+> PCB is placed and ready for routing ([layout guide](hardware/LAYOUT.md)) — see [the roadmap](#roadmap).
 
 ---
 
@@ -67,22 +68,26 @@ OpenShortWave wants to be the one people can fork:
 
 ## Design in one page
 
-**Receiver:** antenna → T/R relay → band module (band-pass) → Tayloe quadrature sampling detector (74CBT3253, LO from
+**Receiver:** antenna → low-pass → T/R relay → band-pass → Tayloe quadrature sampling detector (74CBT3253, LO from
 the Si5351 through a 74AC74) → low-noise op-amps → 24-bit codec → DSP on the RP2350.
 
 **Transmitter (polar):** the RP2350 splits the SSB signal into envelope and phase.
-- **Phase:** Si5351 frequency updates over I²C, timed by the PIO → gate driver → class E PA with 3 × BS170.
+- **Phase:** Si5351 frequency updates over I²C, timed by the PIO → gate driver → class E PA with 3 × BS170 and a
+  network per band.
 - **Envelope:** center-aligned PWM at 384 kHz → synchronous buck → LC low-pass of order 4 → PA supply.
 - **Option on the same board ("hybrid"):** codec DAC → QSE → limiter as the phase source instead of the Si5351,
   selected by a multiplexer. Fitted if the Si5351 turns out worse in reality than in the simulation.
-- **Output:** low-pass in the band module → SWR bridge → T/R relay → antenna.
+- **Output:** T/R relay → low-pass → SWR bridge → antenna.
+
+**Bands:** a fixed bank on the board. Each band has a class E network, a 7th-order low-pass and a band-pass, each
+behind a relay. 11 m is received through the 10 m filters; transmitting there is locked.
 
 **Self-test and calibration:** a resistive tap from the antenna output feeds the receiver. The radio measures delay,
 AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corrects them in firmware.
 
 | Topic | Decision |
 |---|---|
-| Band | 20 m first; band modules for 40 m and 10 m next |
+| Bands | 80, 40, 20 and 10 m on one board, switched by relays; 11 m receive only. Dev board v0.1 is fitted for 20 m first |
 | Modes | SSB; CW and digital modes (FT8) over USB; AM and FM later, the hardware is prepared for them |
 | Transmitter | polar: class E PA, envelope by a synchronous buck, phase from the Si5351; hybrid phase path as an assembly option |
 | Power | 5 W in the radio; a 25 W PA module developed alongside |
@@ -214,10 +219,11 @@ longer. If the Si5351 disappoints on the bench, the hybrid path is switched on b
 
 ## Development board v0.1
 
-The first board carries the receiver, the polar transmitter with the hybrid as an assembly option, test points and
-cut points ([hardware](hardware/README.md)). Before routing, its class E stage and envelope filter were simulated
-with the board's component values ([sim/pa](sim/pa/README.md)). The PCB is placed and waits for routing
-([layout guide](hardware/LAYOUT.md)).
+The first board carries the receiver, the polar transmitter with the hybrid as an assembly option, the bank for
+80, 40, 20 and 10 m, test points and cut points ([hardware](hardware/README.md)). v0.1 is fitted for 20 m; the other
+bands follow once it works. Before routing, its class E stage on every band, the band filters and the envelope
+filter were simulated with the board's component values ([sim/pa](sim/pa/README.md),
+[sim/filters](sim/filters/README.md)). The PCB is placed and waits for routing ([layout guide](hardware/LAYOUT.md)).
 
 ### The class E stage
 
@@ -225,44 +231,73 @@ with the board's component values ([sim/pa](sim/pa/README.md)). The PCB is place
 
 - Three BS170 in parallel switch at 14.2 MHz. The network behind them turns the square wave back into a sine and is
   tuned so that the drain voltage is back near zero when the transistors switch on again. Voltage and current
-  hardly overlap, so the drain efficiency stays at 82–85 %.
-- At V_ENV = 12 V the stage delivers 6.0 W into 50 Ω. The price is a drain peak of almost 4 × V_ENV, 47.5 V; the
-  BS170 is rated for 60 V.
+  hardly overlap, so the drain efficiency stays at 84–86 % on 20 m.
+- At V_ENV = 12 V the stage delivers 6.5 W into 50 Ω. The price is a drain peak of 4.1 × V_ENV, 49.4 V; the BS170
+  is rated for 60 V.
 
 ![Output power, AM-PM and efficiency against V_ENV](sim/pa/results/fig2_amam_ampm.png)
 
 - The output amplitude follows V_ENV within 0.5 dB from 0.5 to 14 V. This is what polar needs: the envelope only has
   to set the supply.
-- AM-PM stays small down to 5 V (−4.6°) and grows below it: −14.9° at 1 V. Below 1 V the gate-drive feedthrough
-  dominates; at V_ENV = 0 the output is 44.8 dB below full power (the research results assumed −40 dB).
-- Fed into the polar model with an ideal phase path, the simulated stage gives −32.6 dBc IMD3 uncorrected and
-  −52.6 dBc with predistortion. The assumed PA gave −32.7 and −51.9 dBc, so the results above stand.
+- AM-PM stays small down to 5 V (−4.7°) and grows below it: −15.3° at 1 V. Below 1 V the gate-drive feedthrough
+  dominates; at V_ENV = 0 the output is 45.0 dB below full power (the research results assumed −40 dB).
+- Fed into the polar model with an ideal phase path, the simulated stage gives −32.3 dBc IMD3 uncorrected and
+  −52.2 dBc with predistortion. The assumed PA gave −32.7 and −51.9 dBc, so the results above stand.
+
+### Four bands
+
+![Output power and drain efficiency across each band](sim/pa/results/fig5_bands_power.png)
+
+Each band has its own class E network behind a relay. The transistors see the same 16.6 Ω on every band, and each
+network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one band edge to the other.
+
+| Band | Output power at 11 V | Drain efficiency | IMD3, uncorrected / predistorted |
+|---|---|---|---|
+| 80 m | 5.0–5.6 W | 80–83 % | −44.4 / −62.9 dBc |
+| 40 m | 5.0–6.0 W | 82–83 % | −42.2 / −61.0 dBc |
+| 20 m | 5.2–5.6 W | 83–84 % | −32.3 / −52.1 dBc |
+| 10 m | 5.4–6.2 W | 81–84 % | −27.6 / −47.2 dBc |
+
+- The lower bands are the more linear ones. The output capacitance of the BS170 changes with the drain voltage,
+  and the higher the band, the larger its share of the network. 10 m is the weakest band: 5 dB above the assumed
+  PA after predistortion, still 53 dB below PEP.
+- 11 m is received through the 10 m filters. Transmitting there is locked by a solder jumper and in the firmware;
+  both can be opened where 27 MHz is allowed, or for tests into a dummy load.
+
+![Transmission of the four low-pass filters, with the harmonics of each band](sim/filters/results/fig1_tx_lowpass.png)
+
+- **Harmonics:** each band has a 7th-order low-pass with 40–53 dB on the 2nd and 70–86 dB on the 3rd harmonic.
+  With the class E network in front of it, the simulated 2nd harmonic at the antenna lies 67 dB or more below the
+  carrier on every band. The limit is 50 dB, the project aims at 60 dB. On a real board, the coupling around a
+  filter decides more than the filter itself ([sim/filters](sim/filters/README.md)).
+- **Receive:** the low-pass and a band-pass of each band keep the Tayloe detector's responses at 3f and 5f more
+  than 105 dB down.
 
 ### Mismatch
 
-![Drain peak and output power at SWR 2](sim/pa/results/fig4_mismatch.png)
+![Drain peak into SWR 2 on each band](sim/pa/results/fig7_bands_mismatch.png)
 
-- At SWR 2 the drain peak depends on the phase of the reflection, that is on the cable length. In the worst case it
-  reaches 57.8 V at V_ENV = 12 V, 2.2 V below the rating. The firmware therefore keeps V_ENV ≤ 11 V (5.0 W into
-  50 Ω) and lowers it when the measured SWR exceeds 2.
+- At SWR 2 the drain peak depends on the phase of the reflection, that is on the cable length. At V_ENV = 11 V the
+  worst case is 59.2 V on 10 m and 59.0 V on 40 m, 1 V below the rating. The firmware therefore keeps
+  V_ENV ≤ 11 V (at least 5 W into 50 Ω on every band) and lowers it as soon as the measured SWR exceeds 1.5.
 
 ### The envelope filter
 
 ![Gain and group delay of the envelope filter](sim/pa/results/fig3_envelope_filter.png)
 
 - The LC filter between the envelope buck converter and the PA has to suppress the 384 kHz PWM by more than 80 dB
-  and pass the envelope up to 20 kHz unchanged. How flat it stays depends on the load: the PA looks like 19.8 Ω,
-  and the first cut, designed for 24 Ω, lost 1.5 dB at 20 kHz.
-- Retuned for 20 Ω: within −0.06/+0.16 dB up to 20 kHz and −83.5 dB at 384 kHz. Its group delay of 10.8 µs is
-  compensated in firmware by delaying the phase path.
+  and pass the envelope up to 20 kHz unchanged. How flat it stays depends on the load: the PA looks like 16–19 Ω,
+  depending on the band, and the first cut, designed for 24 Ω, lost 2 dB at 20 kHz.
+- Retuned for 20 Ω: within 0.5 dB up to 20 kHz on 20 m (1.4 dB on 10 m) and −83.9 dB at 384 kHz. That costs at most
+  0.5 dB of IMD3. Its group delay of 11.6 µs is compensated in firmware by delaying the phase path.
 
 ### The PCB
 
 ![Dev board v0.1 in 3D, placed, not yet routed](hardware/images/devboard-3d.png)
 
-180 × 120 mm, four layers (JLC04161H-7628), all 269 parts placed by function group, net classes and design rules
-set up. Routing comes next. The 3D view still shows the connectors, the encoder and the shield can planned before
-the switch to Würth parts; their new footprints have no 3D models yet. The
+250 × 130 mm, four layers (JLC04161H-7628), all 331 parts placed by function group, net classes and design rules
+set up. Routing comes next. The board grew by 70 mm to the right for the band bank. The 3D view shows v0.1 as it is
+fitted, with 20 m only, and without the parts whose footprints have no 3D model yet. The
 [BOM](hardware/osw-devboard/osw-devboard-bom.csv) names Würth Elektronik as the first source wherever they make the
 part, with a second source next to it.
 
@@ -271,17 +306,19 @@ part, with a second source next to it.
 The numbers mark the spots where the layout decides whether the circuit works as simulated:
 
 1. **Limiter:** in the hybrid it drives the PA. At 5 W less than 16 mV of the output (22 V peak) may reach its
-   input, so it sits at the left edge in the frame of a shield can, 137 mm from the drain node.
-2. **Class E stage:** at turn-off up to 1.5 A move from the transistors into C805 within nanoseconds. That loop must
-   be small, and so must the drain node: each square centimetre of copper adds about 20 pF and detunes the stage.
-3. **Envelope buck:** it switches at 384 kHz with steep edges, and its 37th harmonic, 14.208 MHz, falls inside the
-   band.
+   input, so it sits at the left edge in the frame of a shield can, 144 mm from the drain node.
+2. **Class E stage and band relays:** at turn-off up to 1.5 A move from the transistors into the shunt capacitance
+   within nanoseconds. That loop must be small, and so must the drain node with the four band relays: each square
+   centimetre of copper adds about 20 pF, and on 10 m the network tolerates only about 10 pF of strays in all.
+3. **Envelope buck:** it switches at 384 kHz with steep edges. Its 37th harmonic, 14.208 MHz, falls inside the
+   20 m band, and others fall into 10 and 11 m.
 4. **Current shunt:** a Kelvin connection, so that the track resistance is not measured too.
 5. **Receiver:** the mixer and the I/Q amplifier work at microvolt levels; clocks and digital lines stay away.
-6. **Si5351 and clocks:** the longest clock runs come to 160 mm or more, and at these edge rates they are
+6. **Si5351 and clocks:** the longest clock runs come to 115 mm or more, and at these edge rates they are
    transmission lines: over solid ground, without stubs, never alongside sensitive signals.
-7. **Low-pass filter:** 45 dB on the 2nd and 73 dB on the 3rd harmonic, but only if nothing couples from its input
-   past it to its output; hence the U shape.
+7. **Low-pass bank:** four filters in rows, 40–53 dB on the 2nd and 70–86 dB on the 3rd harmonic, but only if
+   nothing couples from a filter's input past it to its output. Each relay switches both, so the two sides of a
+   relay stay apart, and the return of each filter runs below the ground plane.
 8. **Power input:** the 5 V regulator dissipates up to 1.3 W and needs at least 4 cm² of copper.
 9. **T/R relay and tap:** while transmitting, the receiver listens through a tap 60 dB below the antenna line for
    the self-calibration. Coupling on the board must stay well below that.
@@ -295,7 +332,9 @@ to ground.
 ```
 docs/            research, architecture and simulation report (English); docs/de/: German working versions
 sim/polar/       polar transmitter simulation: model, validation, study, results
-sim/pa/          class E stage and envelope filter of the dev board, simulated with its component values
+sim/pa/          class E stage on every band and envelope filter of the dev board, simulated with its component values
+sim/filters/     band filters of the dev board: low-pass and band-pass of every band
+sim/bands.py     band plan and band-dependent values, shared by sim/pa and sim/filters
 firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
@@ -311,10 +350,13 @@ python3 -m venv .venv
 .venv/bin/python sim/polar/test_polarsim.py              # validation, about 1 s
 .venv/bin/python sim/polar/study.py                      # all experiments, a few minutes
 .venv/bin/python sim/polar/study.py --voice talk.m4a     # plus your own voice (needs ffmpeg)
+.venv/bin/python sim/pa/classe.py                        # dev board: class E stage on 20 m, about 4 minutes
+.venv/bin/python sim/pa/bands_pa.py                      # dev board: the stage on every band, about 20 minutes
+.venv/bin/python sim/filters/filters.py                  # dev board: band filters, about a second
 ```
 
-Figures, `results.json` and `summary.md` are written to `sim/polar/results/`. Voice recordings are not part of the
-repository.
+Figures, `results.json` and `summary.md` are written to `sim/polar/results/`, the dev board simulations write to
+their own `results/` folders. Voice recordings are not part of the repository.
 
 ## Roadmap
 
@@ -331,16 +373,19 @@ repository.
       ERC clean, values are first cuts ([hardware/](hardware/))
 - [x] Development board v0.1: class E stage and envelope filter simulated ([sim/pa](sim/pa/)), PCB prepared:
       stack-up, rules, placement and a [layout guide](hardware/LAYOUT.md)
+- [x] Development board v0.1 for 80, 40, 20 and 10 m: a relay-switched bank instead of plug-in band modules, every
+      band simulated, the board grown to 250 × 130 mm (4 December 2026); fitted for 20 m first
 - [ ] Development board v0.1: routing, review, first build
+- [ ] Fit and tune 80, 40 and 10 m once 20 m works
 - [ ] 3D models of the Würth BNC jack (60711002241501), encoder (482020514001) and screw terminal (691253510002):
       download the STEP files from Würth, check their licence, add them to `hardware/lib/osw.3dshapes/` and render
       the 3D view again
 - [ ] Receiver: DSP skeleton, SSB reception, choice of codec
 - [ ] Transmitter: class E PA and envelope modulator, PA measurements, self-calibration
-- [ ] Boards v0.2: main board, 20 m band module, front panel
+- [ ] Boards v0.2: main board with the band bank, front panel
 - [ ] Firmware: SSB, CW and digital modes over USB, self-test and calibration
 - [ ] v1.0: test builders, case, battery module, 25 W PA module
-- [ ] Later: AM and FM, more band modules, a core module others can build on
+- [ ] Later: AM and FM, a core module others can build on
 
 ## Prior art
 

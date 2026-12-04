@@ -12,22 +12,23 @@ not fitted. The numbers mark the [critical spots](#the-critical-spots).*
 
 ![3D view of the placed board](images/devboard-3d.png)
 
-*The 3D view still shows the connectors, the encoder and the shield can planned before the switch to Würth parts.
-The new footprints of the BNC jack, the encoder and the screw terminal have no 3D models yet.*
+*3D view of v0.1 as it is fitted: 20 m only, the parts of the other bands are not shown. Footprints without a 3D
+model are missing as well: the Würth BNC jack, encoder, screw terminal and shield can, the DC jack, the fuse and the
+TCXO.*
 
 ## What is prepared
 
 | Item | State |
 |---|---|
-| Outline | 180 × 120 mm, corners r = 3 mm, four M3 holes on GND. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
+| Outline | 250 × 130 mm, corners r = 3 mm, four M3 holes on GND. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 269 footprints in 14 groups, no overlapping courtyards. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet |
+| Placement | 331 footprints in 18 groups, no overlapping courtyards. The parts of 80, 40 and 10 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `LIMITER` around the limiter |
-| Checks | DRC: no errors, schematic parity clean. 155 silkscreen warnings and 416 unconnected items, because nothing is routed yet |
+| Checks | DRC: no errors, schematic parity clean. 209 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
 
 The board is larger than a final radio needs: a development board needs room for test points, probes and rework,
-and the limiter sits 137 mm away from the PA (see [spot 1](#1-limiter-input-isolation-from-the-pa)).
+and the limiter sits 144 mm away from the PA (see [spot 1](#1-limiter-input-isolation-from-the-pa)).
 
 ## Working on the board
 
@@ -79,11 +80,11 @@ What follows from it:
 
 | Class | Track / clearance | Nets | Why |
 |---|---|---|---|
-| PA_HV | 1.0 / 0.6 mm | drain, series node of the class E stage | ≈ 47 V peak at 5 W, 58 V into an SWR of 2. IPC-2221 B2 asks for 0.6 mm from 31 to 150 V |
-| RF_PWR | 0.8 / 0.6 mm | PA output, low-pass, antenna | 22 V peak at 5 W, ≈ 30 V into an SWR of 2 |
+| PA_HV | 1.0 / 0.6 mm | drain, the band networks behind their relays (PA80_D…PA10_D, series nodes PA80_S…PA10_S) | up to 51 V peak at 5 W, 59 V into an SWR of 2. IPC-2221 B2 asks for 0.6 mm from 31 to 150 V |
+| RF_PWR | 0.8 / 0.6 mm | PA output, outputs of the band networks, low-pass bank, antenna | 22 V peak at 5 W, ≈ 30 V into an SWR of 2 |
 | HighCurrent | 1.2 / 0.25 mm | input, buck switch node, envelope supply | up to ≈ 1 A |
 | Limiter | 0.25 / 0.3 mm | QSE output, limiter input and reference | small signal that must stay clean |
-| RF_SIG | 0.36 / 0.3 mm | receiver input, band-pass, measurement tap, coupler | 50 Ω |
+| RF_SIG | 0.36 / 0.3 mm | receiver input, band-pass bank, measurement tap, coupler | 50 Ω |
 | Clock | 0.25 / 0.25 mm | Si5351 outputs, LO lines, limiter output, gate drive, codec clocks, PWM | fast edges |
 | Analog | 0.25 / 0.25 mm | QSD, I/Q, audio, sense lines | sensitive to coupling |
 | Power | 0.5 / 0.2 mm | +5V, +5VA, +3.3VA, +3V3, VSYS | |
@@ -114,8 +115,8 @@ of isolation from the PA output at 5 W, ≈ 70 dB with a 25 W PA.** At 5 W that 
 limiter input, against 22 V at the output.
 
 What the placement already does: the limiter (U605 with its input network, in the frame of the shield can SH601)
-sits at the left edge, 137 mm from the drain node. The nearest part that carries the PA output, the relay K901, is
-104 mm from the frame. The rule area keeps drain, output and antenna nets out.
+sits at the left edge, 144 mm from the drain node. The nearest pad with drain or output voltage, at the choke L801,
+is 125 mm from the frame. The rule area keeps drain, output and antenna nets out.
 
 What the layout has to do:
 
@@ -131,31 +132,44 @@ What the layout has to do:
   through the gaps of the frame pads on F.Cu, so that a fitted can sits flat and cannot touch a track.
 - The QSE (U604) and its low-pass R606, C609 belong close to the frame, so QSE_OUT stays short.
 
-### 2. Class E stage
+### 2. Class E stage and the band networks
 
-The drain swings up to 47 V at 14 MHz, and the current through the three transistors peaks at ≈ 1.5 A. Loop
-inductance shifts the tuning and causes ringing, and copper area adds capacitance.
+The drain swings up to 51 V, and the current through the three transistors peaks at ≈ 1.5 A. The drain node reaches
+the networks of all four bands: each relay K11x1 connects it to the network of its band (PAx_D) and the network's
+output (PAx_O) to PA_OUT. Loop inductance shifts the tuning and causes ringing, and copper area adds capacitance,
+which matters most on 10 m.
 
-- **A small drain node:** the drains of Q801–Q803, C805, C806, L801 and TP801 close together, with equal paths from
-  the three drains. Each 10 mm² of copper over In1 adds ≈ 2 pF to the 82 pF of C805.
+- **A small drain node:** the drains of Q801–Q803, C805, TP801 and the commons of K1101–K1131. The four relays sit
+  in a 2 × 2 block right of the transistors, and all drain pads lie within 21 mm. Route DRAIN as a short star or bus
+  from the transistors to the four relays.
+- **Stray budget: 10 pF.** The simulation assumes 7 pF for the drain tracks, the relay commons, TP801 and the pad
+  of L801 ([sim/pa](../sim/pa/README.md)). On 10 m the whole shunt capacitance is 59 pF, and C1131 adds only
+  3.3 pF: up to 3 pF more strays are taken up by leaving C1131 out, beyond that the 10 m network detunes. Each
+  10 mm² of copper over In1 adds ≈ 2 pF, so keep the drain copper under ≈ 40 mm². 0.6 mm tracks carry the ≈ 0.6 A
+  of RF current; the 1.0 mm of the net class are not needed here.
+- **The choke L801** connects with a thin track (0.5 mm): its far end is cold for RF. C804 sits at its supply end,
+  with its own vias to ground.
 - **The switching loop:** drain → C805 → ground → source → drain, as small as possible. C805 goes between the drain
   node and the sources, with its ground end next to the source pads.
 - **Sources straight into the plane:** at least two vias per source pad, directly at the pad. The source pads are
   connected solidly to the ground zones (no thermal spokes); a hotter soldering iron helps.
 - **The gate drive:** U802 next to the transistors. G1–G3 short and about equally long. R801–R803 at the gates.
   C802 and C803 directly at the supply pins of U802.
-- **Clearance:** 0.6 mm around drain and series node (net class). Mount the TO-92 low, with short legs.
+- **Clearance:** 0.6 mm around the drain and the band networks (net class). Mount the TO-92 low, with short legs.
 - **Heat:** the stage loses ≈ 1.5 W at full power, most of it in the transistors: up to ≈ 0.5 W each. Wide copper
   on the source pads helps; the drain copper must stay small, see above. U803 senses the temperature: place it as
   close to the transistors as possible, its ground on the source copper.
-- **The output:** C806 → L802 → C807 → K901 short and wide. L802 sets the output power and is tuned by spreading
-  its turns ([sim/pa](../sim/pa/README.md)), so keep it reachable.
-- C804 sits at the supply end of the choke L801, with its own vias to ground.
+- **The band networks** (group PA networks): C11x1 at the relay contact, then C11x2, L11x1 and C11x3 in a short
+  line to the output contact. The 10 m network, the most sensitive one, sits closest to the relays. L11x1 sets the
+  output power of its band and is tuned by spreading its turns: keep every toroid reachable.
+- **PA_OUT** from the four relays to K901 runs as one bus with RF_PWR width, away from DRAIN: the drain carries the
+  unfiltered waveform with all its harmonics.
 
 ### 3. Envelope buck
 
 The half bridge switches the input voltage at 384 kHz with edges of a few nanoseconds. Its 37th harmonic,
-14.208 MHz, falls inside the 20 m band.
+14.208 MHz, falls inside the 20 m band, its 73rd to 77th inside 10 m and its 71st, 27.264 MHz, inside 11 m. 80 and
+40 m are free of them.
 
 - **The hot loop:** C703 and C702 → Q701 → Q702 → ground → back to C703. All on F.Cu, as small as possible, with
   ground vias at the source of Q702 and at the ground end of C703.
@@ -177,8 +191,11 @@ R703 (0.1 Ω) measures the PA current through U702.
 
 ### 5. Receiver
 
-- **RX_RF** from the relay K901 to the band-pass: a 0.36 mm track over In1, not parallel to clocks or the PA output.
-- **Band-pass** L401, C401, L402, C402 compact. The clamp D401 with a short way to ground.
+- **RX_RF** from the relay K901 to the band-pass bank, up to 77 mm: a 0.36 mm track over In1, not parallel to clocks,
+  the PA output or the low-pass bank.
+- **Band-pass bank:** four filters in their own group, each relay K13x1 switching the input and the output of its
+  filter. Each filter (L13x1, C13x1, L13x2, C13x2) compact, its input and output apart at the relay. The 10 m filter
+  also serves 11 m. BPF_OUT runs to C403 and the clamp D401, which gets a short way to ground.
 - **QSD:** the sampling capacitors C406–C409 directly at the switch pins of U402, arranged symmetrically.
   C410 and C411 at the common VBIAS point.
 - **LO:** the divider U401 next to U402, LO_RX0 and LO_RX1 short (a few millimetres of length difference do not
@@ -194,19 +211,27 @@ R703 (0.1 Ω) measures the PA current through U702.
 - The series resistors R301–R304 directly at the clock outputs.
 - **Clock tracks on F.Cu over In1**, with ground fill or at least three track widths of space to other tracks.
   Never parallel to RX_RF, the I/Q lines, audio lines or the limiter input.
-- **Long runs:** LIM_OUT runs at least 160 mm and CLK_TX at least 85 mm to the drive selector U801, CLK_QSE at least
-  60 mm. At these edge rates they are transmission lines. Route them point to point without stubs, and put the test
+- **Long runs:** LIM_OUT runs at least 115 mm to the drive selector U801, CLK_QSE at least 65 mm and CLK_TX at least
+  35 mm. At these edge rates they are transmission lines. Route them point to point without stubs, and put the test
   points TP301–TP303 and TP602 next to their series resistors. Where a clock changes layer, put a ground via right
   next to the signal via, so the return current can change planes as well.
 
-### 7. Low-pass filter
+### 7. Low-pass bank
 
-The 7th-order filter attenuates the 2nd harmonic by 45 dB and the 3rd by 73 dB, but only if its output does not
-see its input.
+Four 7th-order filters, one row per band: 10 m at the top, 80 m at the bottom next to the PA networks. They
+attenuate the 2nd harmonic by 40–53 dB and the 3rd by 70–86 dB ([sim/filters](../sim/filters/README.md)), but only if
+nothing couples from a filter's input to its output, or from one row into the next.
 
-- In a line: C901, L901, C902, L902, C903, L903, C904. Here the line is U-shaped, so input (at K901) and output (at
-  T901) are far apart. Keep it that way: no tracks running from one end to the other alongside the filter.
+- Each relay K12x1 sits at the left end of its row and switches the input and the output of its filter. The ladder
+  C12x1, L12x1, C12x2, L12x2, C12x3, L12x3, C12x4 runs to the right, and its return to the relay runs on B.Cu, under
+  the solid ground of In1: the end of a filter never sees its beginning on the same layer.
+- LPF_IN and LPF_OUT run as two buses along the column of relays, to K901 and to the coupler T901. Where one has to
+  cross the other or a return, it changes to B.Cu, at a right angle.
+- **Coupling at a relay:** its two contacts carry the filter's input and output. Keep the two sides of each relay
+  apart, with ground copper between them. Less than 0.2 pF in all: 0.5 pF would already lift the 2nd harmonic on
+  10 m to −60 dBc.
 - Each shunt capacitor with its own vias to ground, directly at its pad. No shared ground track.
+- A row of ground vias between the rows, and between the 80 m row and the PA networks.
 - 0.8 mm tracks, 0.6 mm clearance (RF_PWR).
 
 ### 8. Power input and 5 V regulator
@@ -242,18 +267,22 @@ must stay well below that.
 - **Jack lines:** the RF bypass capacitors C1012–C1015 sit at the tip and ring pads of the microphone and key jacks.
   Connect them to the pads with short tracks, each with its own ground via. RF from the cables then never reaches
   the board.
-- **Test points** must stay reachable with a probe. TP801 carries the drain voltage: 47 V of RF.
+- **Test points** must stay reachable with a probe. TP801 carries the drain voltage: up to 51 V of RF.
+- **Relay coils:** BAND80_N…BAND10_N and PAN80_N…PAN10_N from U205 are slow DC lines. Route them on In2 or B.Cu,
+  away from the RF. U205 has its flyback diodes inside, to +5V at its COM pin. The relays switch only while the PA
+  is off, so no contact ever switches RF power.
 
 ## Check before ordering
 
 - **J102:** the wire entry of the screw terminal must face the rear edge. Its footprint marks the entry on F.Fab.
-- **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Horizontal`, `osw:L_Toroid_FT50_Horizontal`,
+- **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Horizontal`, `osw:L_Toroid_T68_Horizontal`,
+  `osw:L_Toroid_FT50_Horizontal`,
   `osw:T_Toroid_FT37_Coupler`, the Würth BNC jack, encoder and screw terminal): print them at 1:1 and put the
   wound parts and the connectors on them.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
   it. The pads of its posts keep 0.75 mm from the edge.
-- **Silkscreen:** fix the 155 warnings; reference designators must stay readable next to their parts.
+- **Silkscreen:** fix the 209 warnings; reference designators must stay readable next to their parts.
 - **DRC** without errors, parity clean, zones filled.
 - **Values:** the schematic is a draft that nobody has reviewed yet ([README](README.md)).
 
@@ -262,12 +291,17 @@ must stay well below that.
 | Area | Content | Reason |
 |---|---|---|
 | Rear left | Power | next to the DC input |
-| Rear middle | Codec, receiver | short I/Q lines to the codec. The receiver input comes from the relay at the right |
-| Right, top | RF out: relay, low-pass, coupler, BNC | the antenna at the rear edge. The relay next to the PA output and the receiver |
-| Right, middle | PA | short way to the relay and the low-pass |
-| Middle | Synthesizer, envelope | clocks to the receiver, the QSE and the PA. The envelope supply next to the PA |
+| Rear middle | Codec, receiver | short I/Q lines to the codec |
+| Rear, right of the receiver | Band-pass bank, the relay driver U205 below it | between K901 and the detector. U205 drives the relays of all three banks |
+| Rear, right of the band-pass | RF out: K901, coupler, BNC | the antenna at the rear edge. K901 between the PA, the low-pass bank and the receiver |
+| Right, top | Low-pass bank, 10 m at the top, 80 m at the bottom | relays in a column next to RF out, so that LPF_IN and LPF_OUT stay short |
+| Right, bottom | PA networks, the 2 × 2 relay block at the transistors | a small drain node. The networks next to the low-pass bank, separated by a row of ground vias |
+| Middle | PA, envelope, synthesizer | the envelope supply next to the PA; clocks to the receiver, the QSE and the PA |
 | Left | Limiter, hybrid | as far from the PA as the board allows |
 | Front | MCU, microphone, phones, key, controls | USB of the Pico at the left edge, jacks and controls at the front |
+
+The board grew by 70 mm to the right for the bank, and by 10 mm in depth: the low-pass bank (about 70 mm high) and
+the four PA networks on T68 cores (about 50 mm) did not fit above each other in 120 mm.
 
 [`tools/schgen/board.py`](tools/schgen/board.py) wrote this preparation, and
 [`tools/schgen/floorplan.py`](tools/schgen/floorplan.py) draws the floor plan figure from the board file.

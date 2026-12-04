@@ -1,14 +1,17 @@
 # Hardware
 
 **Development board v0.1: schematic draft and prepared PCB of 4 December 2026.** Every section of the radio is
-drawn and the electrical rules check passes. The connections were checked against the design description. The
-class E stage and the envelope filter are simulated with their component values ([sim/pa](../sim/pa/README.md)).
-The PCB is placed but not routed yet. The values are first cuts and nobody has reviewed the schematic yet. Do not
-order anything from it.
+drawn for 80, 40, 20 and 10 m, and the electrical rules check passes. The first boards are fitted for 20 m only;
+the parts of the other bands are placed and marked DNP ([bands](#bands)). The connections were checked against the
+design description. The class E stage of every band, the band filters and the envelope filter are simulated with
+their component values ([sim/pa](../sim/pa/README.md), [sim/filters](../sim/filters/README.md)). The PCB is placed
+but not routed yet. The values are first cuts and nobody has reviewed the schematic yet. Do not order anything
+from it.
 
 <p>
   <a href="osw-devboard/osw-devboard.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
   <a href="LAYOUT.md"><b>Layout guide</b></a> &nbsp;·&nbsp;
+  <a href="#bands"><b>Bands</b></a> &nbsp;·&nbsp;
   <a href="#bill-of-materials"><b>BOM</b></a> &nbsp;·&nbsp;
   <a href="#libraries"><b>Libraries</b></a> &nbsp;·&nbsp;
   <a href="#open-points"><b>Open points</b></a>
@@ -16,8 +19,8 @@ order anything from it.
 
 ![3D view of the placed board](images/devboard-3d.png)
 
-The 3D view still shows the connectors, the encoder and the shield can planned before the switch to Würth parts.
-The new footprints of the BNC jack, the encoder and the screw terminal have no 3D models yet.
+The 3D view shows v0.1 as it is fitted, with 20 m only. Footprints without a 3D model are missing: the Würth BNC
+jack, encoder, screw terminal and shield can, the DC jack, the fuse and the TCXO.
 
 ## Open it
 
@@ -36,15 +39,18 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 | Sheet | Content |
 |---|---|
 | Power | Input 9–16 V with polyfuse, reverse-polarity diode and TVS. 5 V linear regulator, with a buck converter as an assembly option (not fitted). Analog LDOs for +5VA and +3.3VA |
-| MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage |
+| MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver ULN2803A for the band relays, 11 m transmit lock JP203 |
 | Synthesizer | Si5351A with a 25 MHz TCXO, or a crystal as the alternative |
-| Receiver | 20 m band-pass with diode clamp, Tayloe detector with a Johnson-counter divider, I/Q difference amplifiers |
+| Receiver | Diode clamp behind the band-pass bank, Tayloe detector with a Johnson-counter divider, I/Q difference amplifiers |
 | Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the hybrid option |
 | Hybrid | Hybrid option: DAC buffers, QSE with its own divider, limiter. J601 brings the QSE signal out for a linear PA (not fitted) |
 | Envelope | Envelope modulator: synchronous buck converter, 4th-order LC filter, current sense |
-| PA | Drive selector (Si5351 or limiter), 74ACT244 gate drive, class E stage with 3 × BS170, temperature sensor |
-| RF out | T/R relay, 7th-order low-pass filter, Bruene coupler, measurement tap for the self-calibration |
+| PA | Drive selector (Si5351 or limiter), 74ACT244 gate drive, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
+| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration |
 | Front | Encoder, two buttons, OLED connector, microphone with PTT, key jack, headphones |
+| PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
+| Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
+| Band-pass | Receive band-pass of each band behind its relay K13x1; the 10 m filter also covers 11 m |
 
 How to read it:
 
@@ -60,6 +66,30 @@ How to read it:
 - **Notes on each sheet** explain the choices. The [architecture](../docs/01-architecture.md) and the
   [simulation report](../docs/02-polar-simulation.md) give the reasons behind them.
 
+## Bands
+
+| Band | Relays | Fitted on v0.1 | Class E network | Low-pass cut-off |
+|---|---|---|---|---|
+| 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | no | f0 3.80 MHz, L1101 22 turns on T68-6 | 4.45 MHz, T50-2 |
+| 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | no | f0 7.15 MHz, L1111 17 turns | 8.1 MHz, T37-6 |
+| 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | **yes** | f0 14.26 MHz, L1121 14 turns | 17 MHz, T37-6 |
+| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | no | f0 29.7 MHz, L1131 9 turns | 33 MHz, T37-6 |
+| 11 m (26.965–27.405 MHz) | those of 10 m | receive only | 10 m network, transmit locked | 10 m filters |
+
+- **Switching:** the TCA9555 drives a ULN2803A, which switches monostable G6K-2 relays. BAND80…BAND10 select the
+  low-pass and the band-pass of a band, in transmit and receive. PAN80…PAN10 connect the class E network of a band
+  to the drain and are energised only while transmitting.
+- **No hot switching:** the firmware switches relays only while PA_EN_N is high, so the PA is off. R205 holds it
+  off from reset until the firmware runs. For transmit: band relays set, K901 and PAN of the band on, wait for the
+  contacts to settle (G6K-2: 3 ms), then the PA on. Back to receive in the reverse order.
+- **11 m transmit lock:** JP203 ties TX11_EN to ground, and the firmware refuses to transmit on 11 m. Where 27 MHz
+  is allowed, or for tests into a dummy load: cut JP203 (it can be soldered closed again), and enable 11 m in the
+  firmware settings as well. The 10 m network gives 5.8 W there ([sim/pa](../sim/pa/README.md)).
+- **SWR:** at SWR 2 and V_ENV = 11 V the drain peak reaches 59 V on 40 and 10 m, 1 V below the rating of the BS170.
+  The firmware keeps V_ENV ≤ 11 V and lowers it as soon as the measured SWR exceeds 1.5.
+- **Fitting another band:** its three relays, its network, low-pass and band-pass. Then tune its L11x1 to 5 W at
+  V_ENV = 11 V across the band by spreading the turns.
+
 ## Libraries
 
 What this project does:
@@ -71,8 +101,9 @@ What this project does:
     - `LT6231`, with the standard dual op-amp pinout;
     - `TCXO_4pin`, a 3.2 × 2.5 mm TCXO whose pin 1 is N/C or VC;
     - the `+VIN` power symbol.
-  - `osw.pretty` has six footprints:
-    - `L_Toroid_T37_Horizontal`, `L_Toroid_FT50_Horizontal` and `T_Toroid_FT37_Coupler` for the toroids;
+  - `osw.pretty` has seven footprints:
+    - `L_Toroid_T37_Horizontal`, `L_Toroid_T68_Horizontal`, `L_Toroid_FT50_Horizontal` and `T_Toroid_FT37_Coupler`
+      for the toroids;
     - `BNC_Wurth_60711002241501_Horizontal`, `RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm` and
       `TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal`, drawn from the Würth datasheets.
   - The project registers both in its own `sym-lib-table` and `fp-lib-table`, as `${KIPRJMOD}/../lib/...`. That
@@ -99,7 +130,7 @@ part number. The sources are fields of each symbol:
 - **Manufacturer 2, MPN 2:** a second source where the part is specific, such as the part planned before the switch
   to Würth, or the Amidon name of a core.
 - **No MPN:** any part that matches the Value field fits. For a resistor or capacitor that means a value Würth does
-  not make in that size and rating, such as C806 (130 pF C0G, 200 V). ICs, transistors, diodes and the relay carry
+  not make in that size and rating, such as C805 (6.8 pF C0G, 200 V). ICs, transistors, diodes and the relay carry
   their part name as the Value.
 
 The toroid cores are not from Würth. Würth has no counterpart for the iron-powder and #61 cores, so T901 stays an
@@ -116,10 +147,10 @@ kicad-cli sch export bom -o hardware/osw-devboard/osw-devboard-bom.csv \
 
 ## PCB
 
-Four layers, 180 × 120 mm, all parts placed in functional groups, net classes and design rules set up, not routed.
+Four layers, 250 × 130 mm, all parts placed in functional groups, net classes and design rules set up, not routed.
 The [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is
-critical: above all the isolation of the limiter input from the PA (≥ 63 dB at 5 W), the class E stage, the envelope
-buck and the clock lines.
+critical: above all the isolation of the limiter input from the PA (≥ 63 dB at 5 W), the drain node with the four
+band relays, the low-pass bank, the envelope buck and the clock lines.
 
 ## Checks
 
@@ -149,10 +180,10 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `design.py` | plain-text list of every part and connection, with the notes of each sheet |
 | `sheets.py` | where each part and wire goes on its sheet |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
-| `check.py` | compares the netlist that KiCad exports with `design.py`: 146 nets, no difference |
+| `check.py` | compares the netlist that KiCad exports with `design.py`: 199 nets, no difference |
 | `board.py` | prepared the PCB: outline, stack-up, net classes, rules, zones, placement |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
-| `footprints.py` | draws the FT50 core and the Würth BNC jack, encoder and screw terminal from their datasheets |
+| `footprints.py` | draws the FT50 and T68 cores and the Würth BNC jack, encoder and screw terminal from their datasheets |
 
 From now on the KiCad files are the source. The scripts refuse to overwrite files that were edited in KiCad.
 
@@ -160,19 +191,22 @@ From now on the KiCad files are the source. The scripts refuse to overwrite file
 
 Before ordering:
 
-1. **Relay:** check the isolation of the G6K-2 at 14 MHz, while the receiver hangs on the measurement tap during
-   transmit.
-2. **Footprints drawn from datasheets:** the toroids and the Würth BNC jack, encoder and screw terminal. Print
-   them at 1:1 and put the parts on them.
+1. **Relays:** check the isolation of the G6K-2 up to 90 MHz. K901: while the receiver hangs on the measurement
+   tap during transmit. The low-pass relays: each switches the input and the output of its filter, and less than
+   0.2 pF between the two may couple past the filter ([LAYOUT.md](LAYOUT.md), spot 7).
+2. **Footprints drawn from datasheets:** the toroids (T37, T68, FT50) and the Würth BNC jack, encoder and screw
+   terminal. Print them at 1:1 and put the parts on them.
 3. **Review:** nobody has checked the schematic yet.
 
 On the board:
 
 1. **Isolation of the limiter input:** the layout follows the rules in [LAYOUT.md](LAYOUT.md). Measure the actual
    coupling and its phase ([report §4.10](../docs/02-polar-simulation.md)).
-2. **Class E stage:** tune L802 to the output power and measure AM-AM and AM-PM through the receiver.
-3. **Buck option:** if U102 gets fitted for efficiency tests, measure its harmonics on 20 m.
-4. **Codec:** the PCM3060 runs at 96 kS/s with shared clocks. Running the DAC at 192 kS/s needs separate DAC
+2. **Class E stage:** tune L1121 to the output power and measure AM-AM and AM-PM through the receiver.
+3. **Drain strays:** before 10 m is fitted, measure the capacitance of the drain node. The 10 m network assumes
+   7 pF; up to 10 pF are taken up by leaving C1131 out.
+4. **Buck option:** if U102 gets fitted for efficiency tests, measure its harmonics on 20 and 10 m.
+5. **Codec:** the PCM3060 runs at 96 kS/s with shared clocks. Running the DAC at 192 kS/s needs separate DAC
    clocks, which means two more GPIOs (v0.2).
 
 Resolved:
@@ -186,7 +220,10 @@ Resolved:
   input high, and R307/R308 adapt clipped-sine and CMOS outputs (notes on the Synthesizer sheet).
 - **5 V supply:** a linear regulator (U101) by default, because the buck converter's harmonics cover the whole 20 m
   band. The buck (U102, JP101) stays as a not-fitted option.
-- **Class E stage and envelope filter:** simulated with their component values, 6.0 W at 82.5 % drain
-  efficiency. The envelope filter was retuned for the simulated load of 20 Ω ([sim/pa](../sim/pa/README.md)).
+- **Class E stage and envelope filter:** simulated with their component values on every band: at least 5 W at
+  V_ENV = 11 V across 80, 40, 20 and 10 m, at 80–84 % drain efficiency. The envelope filter, retuned for 20 Ω, also
+  works with the 16–19 Ω of the band networks ([sim/pa](../sim/pa/README.md)).
+- **Bands (4 December 2026):** 80, 40, 20 and 10 m on the board, in a relay-switched bank, instead of plug-in band
+  modules: no connectors in the RF path, and fewer sources of error. 11 m is received through the 10 m filters.
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.

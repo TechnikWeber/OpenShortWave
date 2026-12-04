@@ -6,6 +6,10 @@ the stage gives at least 5 W at V_ENV = 11 V across the band (sim/pa/bands_pa.py
 because the power falls faster above f0 than below. Series C and output C scale with 1/f0 from the 20 m design,
 the net series reactance stays at 38.7 ohm, and the inductors are wound on T68-6.
 
+80 m is the widest band (8 % of its frequency). With the nominal shunt C (C1101 = 390p) the stage gave only 4.9 W
+at 3.5 MHz; C1101 = 470p, 13 % more shunt C than nominal, lifts the lower band edge to 5.0 W and lowers the drain
+peak by 4 V, at a slightly lower power at the top of the band (search over E12 values, 4 December 2026).
+
 The values are the ones on the schematic (hardware/tools/schgen/design.py: sheets PA networks, Low-pass and
 Band-pass). 11 m is receive only: it uses the 10 m low-pass and band-pass; transmitting there needs the jumper
 JP203 cut and the firmware setting (hardware/README.md).
@@ -44,7 +48,7 @@ def _add(b):
     BANDS[b.name] = b
 
 
-_add(Band("80m", 3.5e6, 3.8e6, 3.80e6, 390e-12, 2.7e-9, 2.27e-6, 1.2e-9, "T68-6 22t",
+_add(Band("80m", 3.5e6, 3.8e6, 3.80e6, 470e-12, 2.7e-9, 2.27e-6, 1.2e-9, "T68-6 22t",
           (820e-12, 2.59e-6, 1500e-12, 2.82e-6, 1500e-12, 2.59e-6, 820e-12), ("T50-2 23t", "T50-2 24t"),
           (8.2e-6, 220e-12, 820e-9, 2.2e-9), ("744762382A", "744762282A")))
 _add(Band("40m", 7.0e6, 7.2e6, 7.15e6, 180e-12, 1.0e-9, 1.357e-6, 680e-12, "T68-6 17t",

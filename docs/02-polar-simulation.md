@@ -420,7 +420,8 @@ output. The variants differ only in the transmitter section:
   and on longer runs. What matters is a continuous ground plane, short return paths and distance between high and
   low levels. A 4-layer board makes this easier in every variant.
 - For several bands the class E PA has to be tuned per band. Its tank then moves into the band module, and more RF
-  crosses the connector. The linear PA is broadband.
+  crosses the connector. The linear PA is broadband. *Update 4 December 2026:* the networks of 80, 40, 20 and 10 m
+  sit on the board behind relays, so no RF crosses a connector ([01-architecture.md](01-architecture.md) §4.7).
 
 **Decision (2 December 2026): polar, with the Si5351 as the standard phase source and the hybrid parts as an
 assembly option on the same board.** Fewer parts, no heat sink, less winding and less RF routing; the quality comes
@@ -457,8 +458,9 @@ software without a new board.
 - **PA:** a parametric model, not a device model. The numbers for AM-PM and feedthrough are reasoned assumptions.
   They have to be measured on the real PA (the radio can do that itself through its receiver). Thermal memory
   effects and drift of the calibration are not included. A circuit simulation of the class E stage of dev board v0.1
-  ([sim/pa](../sim/pa/README.md)) gives the same two-tone IMD3 as these assumptions, uncorrected and predistorted
-  (−32.6 and −52.6 dBc against −32.7 and −51.9 dBc).
+  ([sim/pa](../sim/pa/README.md)) gives the same two-tone IMD3 as these assumptions on 20 m, uncorrected and
+  predistorted (−32.3 and −52.2 dBc against −32.7 and −51.9 dBc). On 80 and 40 m it is 10 dB better, on 10 m 5 dB
+  worse (−47.2 dBc predistorted), because the output capacitance of the BS170 makes up most of the 10 m network.
 - **Si5351:** modelled as an ideal part whose frequency updates take effect at once or through a PLL. Not included:
   intermediate states when an update consists of several register bytes. In reality that may be the larger error
   (see §6).

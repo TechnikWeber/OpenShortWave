@@ -373,7 +373,9 @@ am Ausgang liegen 5 W. Unterschiede gibt es nur im Senderteil:
   und auf längeren Wegen. Entscheidend sind eine durchgehende Massefläche, kurze Rückstromwege und Abstand zwischen
   großen und kleinen Pegeln. Eine 4-lagige Platine erleichtert das in jeder Variante.
 - Für mehrere Bänder muss die Klasse-E-Endstufe je Band abgestimmt werden. Ihr Schwingkreis wandert dann ins
-  Bandmodul, und mehr HF läuft über den Steckverbinder. Die lineare Endstufe ist breitbandig.
+  Bandmodul, und mehr HF läuft über den Steckverbinder. Die lineare Endstufe ist breitbandig. *Nachtrag 4. 12. 2026:*
+  Die Netzwerke für 80, 40, 20 und 10 m sitzen jetzt hinter Relais auf der Platine, es läuft also keine HF über einen
+  Steckverbinder ([01-architektur.md](01-architektur.md), Kap. 4.7).
 
 **Mein Vorschlag (noch nicht entschieden): ein Sender-Forschungsboard für Phase 2**
 - **Gemeinsamer Exciter:** Codec + QSE, wie im linearen Entwurf geplant.
@@ -415,7 +417,11 @@ Damit vergleichen wir alle drei Wege an echter Hardware und entscheiden mit Mess
 
 - **Endstufe:** parametrisches Modell, kein Bauteilmodell. Die Zahlen für AM-PM und Durchgriff sind begründete
   Annahmen. Sie müssen an der echten Endstufe gemessen werden (das Gerät kann das selbst über den Empfänger). Thermische
-  Gedächtniseffekte und Drift der Kalibrierung sind nicht enthalten.
+  Gedächtniseffekte und Drift der Kalibrierung sind nicht enthalten. Eine Schaltungssimulation der Klasse-E-Stufe der
+  Entwicklungsplatine v0.1 ([sim/pa](../../sim/pa/README.md)) ergibt auf 20 m dieselbe Zweiton-IMD3 wie diese
+  Annahmen, unkorrigiert und vorverzerrt (−32,3 und −52,2 dBc gegenüber −32,7 und −51,9 dBc). Auf 80 und 40 m ist sie
+  10 dB besser, auf 10 m 5 dB schlechter (−47,2 dBc vorverzerrt), weil dort die Ausgangskapazität des BS170 den
+  größten Teil des Netzwerks ausmacht.
 - **Si5351:** als ideales Bauteil mit sofort oder über eine PLL wirksamen Frequenz-Updates modelliert. Nicht enthalten:
   Zwischenzustände, wenn ein Update aus mehreren Registerbytes besteht. Das kann real der größere Fehler sein (siehe §6).
 - **Begrenzer:** ideal, ohne amplitudenabhängige Laufzeit (AM-PM des Komparators). Im Rückkopplungsmodell (§4.9) ist

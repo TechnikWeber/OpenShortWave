@@ -1,8 +1,10 @@
 # OpenShortWave – Architecture v1 (working state)
 
-> As of 3 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
+> As of 4 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
 > **Changes its recommendation:** the licences become **permissive**.
 > **Transmitter principle decided (2 December 2026): polar**, based on [02-polar-simulation.md](02-polar-simulation.md).
+> **Bands (4 December 2026): 80, 40, 20 and 10 m on the board**, in a relay-switched bank instead of plug-in band
+> modules (§4.7).
 > Sections 3–5 still partly describe the linear design; the polar version of these blocks is the schematic of
 > development board v0.1 in [hardware/](../hardware/).
 > German working version: [de/01-architektur.md](de/01-architektur.md).
@@ -13,7 +15,7 @@
 
 | Topic | Decision | Reason / remark |
 |---|---|---|
-| Band | **20 m** first (class A licence available) | further bands through plug-in band modules |
+| Bands | **80, 40, 20 and 10 m** on one board (4 December 2026); dev board v0.1 is fitted for 20 m first (class A licence available) | a fixed bank with a class E network, a low-pass and a band-pass per band, switched by relays: no connectors in the RF path and fewer sources of error than plug-in band modules. 11 m receive only, transmitting there is locked (§4.7) |
 | Modes v1 | **SSB** required; **CW** and **FT8/digital modes over USB** if they cost no extra effort | all of it firmware |
 | AM / FM | later (roadmap); the hardware is designed for them from the start | §7 |
 | Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier (default); the hybrid parts (QSE, limiter, selector) are an assembly option on the same board | less hardware, no heat sink, less winding, quality from software ([02](02-polar-simulation.md) §5). Measurements decide whether the hybrid parts go into the production version |
@@ -25,7 +27,7 @@
 | Audience | radio amateurs worldwide | |
 | Documentation language | public documents in **English** (README, research report, figures); German working versions in `docs/de/` | 2 December 2026; working documents translated on 3 December 2026 |
 | Repository | **OpenShortWave**, [github.com/TechnikWeber/OpenShortWave](https://github.com/TechnikWeber/OpenShortWave) | 2 December 2026 |
-| Next bands, display, battery, form factor | proposals from §13 accepted: 40 m and 10 m as the next bands, TFT, battery as a later module (main board battery-ready), form factor as in §8 | accepted as a whole on 2 December 2026 |
+| Next bands, display, battery, form factor | proposals from §13 accepted: 40 m and 10 m as the next bands (since 4 December 2026: 80, 40, 20 and 10 m on the board), TFT, battery as a later module (main board battery-ready), form factor as in §8 | accepted as a whole on 2 December 2026 |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**; a second board round v0.2 is planned | 3 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
 
 ---
@@ -35,15 +37,15 @@
 ```
 RECEIVE
   Antenna → T/R relay → band-pass ───────→ QSD ──────────→ 2 × op-amp ──→ codec ADC ──→ RP2350
-                        (band module)      (74CBT3253)     (I and Q)      (I²S)         (Pico 2)
+                        (band bank)        (74CBT3253)     (I and Q)      (I²S)         (Pico 2)
                                               ↑ LO_RX = Si5351 CLK0 (4·f) → divider ÷4 (0°/90°)
 
 TRANSMIT
   RP2350 → codec DAC → 4 × op-amp (I+ I− Q+ Q−) → QSE ──────────→ small low-pass → pre-amp → driver
-                                                  (74CBT3253)    (band module)
+                                                  (74CBT3253)    (band bank)
                                                      ↑ LO_TX = Si5351 CLK1 (4·f) → divider ÷4
          → 2 × IRF510 push-pull AB → low-pass 5 W → SWR bridge → T/R relay → antenna
-                                     (band module)
+                                     (band bank)
 
 AROUND IT
   Si5351 CLK2   test signal for self-test and calibration
@@ -72,7 +74,7 @@ directly, an envelope converter sets its supply, and the QSE path becomes the hy
 | Failure modes | hard to see through (timing, AM-PM) | classic and measurable, understood by many hams |
 | Modes | each needs its own tricks | SSB, CW, AM, FM and digital all run through the same I/Q path |
 | 25 W | separate, elaborate envelope stage | just another linear stage |
-| Bands | PA tuned per band | PA broadband, only the filters in the band module depend on the band |
+| Bands | PA tuned per band | PA broadband, only the filters depend on the band |
 
 Extra cost compared with polar using the Si5351: about 4–6 € and a small heat sink (broken down per variant in
 [02-polar-simulation.md](02-polar-simulation.md) §5).
@@ -91,10 +93,11 @@ Extra cost compared with polar using the Si5351: about 4–6 € and a small hea
   - Receive and transmit LO are **separate**. That allows split operation, CW offset and calibration with a
     frequency offset.
   - It works on all bands from 160 to 10 m (4·1.8 = 7.2 MHz to 4·29.7 = 118.8 MHz) without VCO tricks.
-- Still to check: whether the chosen logic family of the divider handles the ≈ 119 MHz input clock for 10 m.
+- The divider is a 74LVC74A, rated for 150 MHz at 3.3 V from −40 to 85 °C (TI datasheet): the 118.8 MHz for 10 m
+  are within its rating.
 
 ### 4.2 Receiver
-- Band-pass (band module) → single-ended Tayloe QSD (74CBT3253) → two low-noise op-amps as differential amplifiers
+- Band-pass of the band (relay bank, §4.7) → single-ended Tayloe QSD (74CBT3253) → two low-noise op-amps as differential amplifiers
   for I and Q → codec ADC.
 - No transformer at the QSD input, so nothing to wind.
 - Baseband at least ±20 kHz wide, so that FM and the spectrum display have room later.
@@ -127,7 +130,7 @@ transmitter, see 02 §4.6), availability, power consumption, price.
 
 ### 4.4 Transmitter (exciter)
 - Codec DAC (I, Q) → op-amps generate I+, I−, Q+ and Q− → **QSE** (its own 74CBT3253) → small low-pass against the
-  LO harmonics of the switching mixer (band module) → pre-amp.
+  LO harmonics of the switching mixer (per band) → pre-amp.
 - Level at the QSE output about −10 to 0 dBm.
 - The software suppresses the opposite sideband and the carrier through I/Q calibration (amplitude, phase,
   DC offset). Goal: at least 50 dB.
@@ -158,11 +161,61 @@ transmitter, see 02 §4.6), availability, power consumption, price.
   Self-test and transmitter calibration run through it.
 - Receiver protection while transmitting (relay and limiter diodes).
 
-### 4.7 Band module (plug-in)
-- Small band-pass (receive), small low-pass (transmitter after the QSE), 7th-order power low-pass (5 W).
-- **Small EEPROM** (e.g. 24C02, about 10 cents) with the band ID, the nominal filter curve and calibration values. The
-  firmware recognises the plugged band and compares against the nominal curve in the self-test.
-- Testable with a NanoVNA (pads or SMA footprints).
+### 4.7 Band bank (on the board)
+
+Decided on 4 December 2026 instead of plug-in band modules: 80, 40, 20 and 10 m sit on the board, switched by
+relays. There are no connectors in the RF path and no module that can sit badly, and every band can be tested on
+the same board. Dev board v0.1 is fitted for 20 m; the parts of the other bands are placed.
+
+- **Per band:** a class E network (shunt C, series C, series L on a T68-6, output C), a 7th-order Chebyshev
+  low-pass (T37-6 cores, on 80 m T50-2) and a receive band-pass (two Würth SMD inductors). Each sits behind its own
+  G6K-2 relay: twelve relays plus the T/R relay K901.
+- **Control:** TCA9555 → ULN2803A → relays. The relays are monostable: without power every band is off. The relay
+  of the class E network is energised only while transmitting; the low-pass and band-pass of the band stay on in
+  receive, because the receive path runs through both.
+- **No hot switching:** relays switch only while the PA is off (PA_EN_N high, held there by R205 from reset).
+- **11 m** is received through the 10 m filters (0.84 dB loss). Transmitting there is locked: JP203 ties TX11_EN to
+  ground, and the firmware refuses. Where 27 MHz is allowed, or for tests into a dummy load, JP203 is cut (it can
+  be soldered closed again) and 11 m enabled in the settings; the 10 m network gives 5.8 W there.
+- **Harmonics:** the class E network delivers the 2nd harmonic 25–30 dB down, and the low-pass adds 40–53 dB. In
+  the simulation it lies 67 dB or more below the carrier on every band (limit 50 dB, goal 60 dB).
+- **Self-test:** the nominal curve of each filter is stored in the firmware (§9), no longer in an EEPROM on a band
+  module.
+
+| Band | Class E network: f0, L11x1 | Output at V_ENV = 11 V | Low-pass: cut-off, 2nd / 3rd harmonic | Band-pass: loss, response at 3f |
+|---|---|---|---|---|
+| 80 m | 3.80 MHz, 22 turns | 5.0–5.6 W | 4.45 MHz, ≥ 40 / ≥ 70 dB | 1.4 dB, ≥ 105 dB |
+| 40 m | 7.15 MHz, 17 turns | 5.0–6.0 W | 8.1 MHz, ≥ 48 / ≥ 77 dB | 1.4 dB, ≥ 115 dB |
+| 20 m | 14.26 MHz, 14 turns | 5.2–5.6 W | 17 MHz, ≥ 45 / ≥ 76 dB | 1.3 dB, ≥ 112 dB |
+| 10 m | 29.7 MHz, 9 turns | 5.4–6.2 W | 33 MHz, ≥ 48 / ≥ 81 dB | 1.0 dB, ≥ 119 dB |
+
+![Output power and drain efficiency across each band](../sim/pa/results/fig5_bands_power.png)
+
+Each band has its own network. The transistors see the same 16.6 Ω on every band, and each network was chosen so
+that the stage gives at least 5 W at V_ENV = 11 V from one band edge to the other. On 80 m the nominal shunt
+capacitance was not enough: with 390 pF the stage gave only 4.9 W at 3.5 MHz, with 470 pF it gives 5.0 W, and the
+drain peak drops by 4 V.
+
+Two-tone IMD3 (ideal phase path, relative to one tone), uncorrected / predistorted: 80 m −44.4 / −62.9 dBc, 40 m
+−42.2 / −61.0 dBc, 20 m −32.3 / −52.1 dBc, 10 m −27.6 / −47.2 dBc. The higher the band, the larger the share of the
+BS170's voltage-dependent output capacitance in the network, and with it the AM-PM. 10 m is the weakest band: 5 dB
+worse than the assumption of [02-polar-simulation.md](02-polar-simulation.md) after predistortion, still 53 dB below
+PEP. The envelope filter is not the cause (−47.7 dBc with a 20 Ω load, −47.6 dBc with the ideal Butterworth);
+without the AM-PM it would be −61 dBc.
+
+![Transmission of the four low-pass filters, with the harmonics of each band](../sim/filters/results/fig1_tx_lowpass.png)
+
+Harmonics that land in other bands: those of 80 m in 40, 20 and 17 m, those of 40 m in 20, 15 and 10 m, the 2nd of
+20 m in 10 m, and those of 10 m in FM broadcast, the air band and 2 m. On the receive side the envelope buck's
+harmonics (384 kHz) fall into 20, 10 and 11 m, not into 80 or 40 m.
+
+![Drain peak into SWR 2 on each band](../sim/pa/results/fig7_bands_mismatch.png)
+
+**Mismatch:** at SWR 2 the drain peak depends on the phase of the reflection, that is on the cable length. At 11 V
+the worst case is 59.2 V (10 m) and 59.0 V (40 m), 1 V below the rating of the BS170. The firmware therefore keeps
+V_ENV ≤ 11 V and lowers it as soon as the measured SWR exceeds 1.5.
+
+Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.md).
 
 ### 4.8 Front panel
 - Separate board behind the front plate, connected by a ribbon cable.
@@ -183,7 +236,7 @@ transmitter, see 02 §4.6), availability, power consumption, price.
 - 5 V from a switching regulator whose switching frequency and filtering create no birdies in the bands; 3.3 V
   from an LDO. The PA runs directly from the input voltage.
 - Optionally a **USB-C PD trigger IC**: then the radio runs from any common power bank at 15 V.
-- The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band module, accessory socket) is tight
+- The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band bank, accessory socket) is tight
   for the Pico 2. Relays, keys and band control therefore go through an I²C port expander.
 
 ---
@@ -267,7 +320,7 @@ speech.
 **Make the hardware fit from the start** (costs next to nothing):
 - sample rate 48/96 kS/s and a baseband of at least ±20 kHz;
 - design the PA and cooling for continuous carrier (FT8 needs that anyway);
-- band modules for 10 m (FM) and 80/40 m (AM) come later.
+- 10 m (FM) and 80/40 m (AM) are on the board from dev board v0.1 on.
 
 **Firmware structure:** one shared I/Q signal chain; each mode is a module of a demodulator (receive) and a
 modulator (transmit). New modes are new modules, without touching the rest.
@@ -286,7 +339,7 @@ AM mainly on 80 and 40 m. On 20 m neither plays a real role.
 |---|---|
 | v1.0 | SSB, CW, digital |
 | v1.1 | AM and FM receive |
-| v1.2 | AM and FM transmit, together with the 10 m band module |
+| v1.2 | AM and FM transmit (FM on 10 m, AM on 80 and 40 m) |
 
 ---
 
@@ -294,14 +347,14 @@ AM mainly on 80 and 40 m. On 20 m neither plays a real role.
 
 | Variant | Advantages | Disadvantages | Verdict |
 |---|---|---|---|
-| **One main board** (plus band module and front panel) | cheapest, short signal paths, few connectors, easy to order | less reusable | **v1** |
+| **One main board** (with the band bank, plus the front panel) | cheapest, short signal paths, few connectors, easy to order | less reusable | **v1** |
 | **Pico 2 socket** (dev board soldered on or plugged in) | controller replaceable and repairable, available everywhere (until 2040), no fine-pitch controller assembly, Pico 2 W (Wi-Fi/Bluetooth) as an option | some height; digital noise close to the RF (manageable) | **yes, part of v1** |
 | **Socket for several dev boards** (Pico, ESP32, STM32, Teensy, Arduino) | users take "their" board | firmware per platform (PIO exists only on the RP2xxx; I²S, ADC and USB audio differ everywhere), the test effort multiplies | **no** |
 | **Raspberry Pi HAT** (Linux) | lots of computing power, large displays, FT8 decoder in the radio | power consumption (bad for the battery), boot time, SD card, board availability fluctuated in 2021–23 | not for v1 |
 | **SOM / core module** (Pico, synthesizer, mixers, codec as a finished module) | others build their own radios around it (nothing like it exists on HF yet; on VHF there is e.g. the SA818), fine SMD parts only on the small module, carrier boards hobbyist-friendly, the core is testable on its own | extra connectors or a castellated edge, receiver input in the µV range across the module boundary (shielding), the interface (pins and software API) has to be maintained as stable, 2–5 € extra | **v2, once v1 works** |
 
 **Recommendation:**
-- v1 consists of the main board with a Pico 2 socket, the plug-in band module, the front-panel board, an accessory
+- v1 consists of the main board with a Pico 2 socket and the band bank, the front-panel board, an accessory
   socket for the PA25 and later a battery module.
 - We lay out the **core area** (Pico, synthesizer, mixers, codec) as one contiguous, shielded block with clearly
   defined signals at its boundary. That way it becomes the core module "OSW-Core" in v2 without a redesign, if the
@@ -319,7 +372,7 @@ signal.
 | I/Q balance, receive | test tone from CLK2, measure the image frequency, store the corrections |
 | I/Q balance and carrier, transmit | transmit into the dummy load, offset the receive LO (thanks to separate LOs), measure the opposite sideband and the carrier, correct; goal ≥ 50 dB |
 | PA bias current | auto-bias at power-on and regularly while receiving |
-| Filters (winding errors) | sweep a weak carrier through the measurement path, compare with the nominal curve in the band module's EEPROM |
+| Filters (winding errors) | sweep a weak carrier through the measurement path, compare with the nominal curve of the band stored in the firmware |
 | Harmonics | at full power set the receive LO to 2f or 3f; goal ≥ 50 dB |
 | Linearity | measure the two-tone IMD of the own PA |
 | later, optional | digital predistortion (the "PureSignal" principle), not needed for the basic function |
@@ -357,15 +410,16 @@ envelope and phase ([02-polar-simulation.md](02-polar-simulation.md) §4).
 | Block | Cost |
 |---|---|
 | Main board (Pico 2, synthesizer, 2 mixers, codec, op-amps, exciter, 5 W PA, T/R, SWR, supply) | 30–40 € |
-| Band module 20 m | 3–5 € |
+| Band bank, all four bands (12 relays, driver, network, low-pass and band-pass per band) | ≈ 18–25 € (the G6K-2 costs about 1–1.5 € at LCSC); one band alone ≈ 5–7 € |
 | Front panel (TFT, encoder, keys, audio amplifier, jacks) | 7–10 € |
 | Assembly at JLC (setup costs shared over 5–10 boards) | 3–8 € |
-| **Radio, 5 W, standalone** | **≈ 45–60 €** |
-| USB only (without front panel) | ≈ 35–50 € |
+| **Radio, 5 W, standalone** | **≈ 60–80 € with four bands, ≈ 45–65 € with one** |
+| USB only (without front panel) | ≈ 50–70 € with four bands |
 | 25 W PA (incl. heat sink, low-pass, relay) | ≈ 25–40 € |
 | Battery module (3 × 21700 brand-name cells, BMS, charging) | ≈ 20–30 € |
 
-To be honest: with a linear transmitter and a full front panel we end up closer to 50–60 €. Below 50 € stays within
+To be honest: with a linear transmitter and a full front panel we end up closer to 50–60 €. Four bands on the
+board cost ≈ 15–20 € more than one; a single-band radio stays near the old estimate. Below 50 € stays within
 reach with a group buy, JLC basic parts and a lean front panel (OLED instead of TFT). The chosen polar variant with
 the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simulation.md](02-polar-simulation.md) §5).
 
@@ -378,16 +432,17 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
 | **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk). Firmware and analysis are ready ([firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/)) |
 | **2a** | Development board v0.1: receiver (74AC74, 74CBT3253, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
 | **2b** | in parallel: design and simulate the PA25, first build |
-| **3** | Boards v0.2: main board, band module 20 m, front panel |
+| **3** | Boards v0.2: main board with the band bank, front panel |
 | **4** | Firmware: SSB, CW and digital over USB, operation, self-test and calibration |
 | **5** | v1.0, test builders, case, battery module, PA25 v1.0 |
-| after that | AM/FM (v1.1/v1.2), more band modules, possibly the core module (SOM), possibly digital predistortion |
+| after that | AM/FM (v1.1/v1.2), possibly the core module (SOM), possibly digital predistortion |
 
 ---
 
 ## 13. Open points
 
-1. ~~Next bands~~ → accepted (§1). **Bands after 20 m?** Proposal: 40 m (very popular) and 10 m (brings FM along).
+1. ~~Next bands~~ → accepted (§1), extended on 4 December 2026: 80, 40, 20 and 10 m on the board (§4.7). **Bands
+   after 20 m?** Proposal: 40 m (very popular) and 10 m (brings FM along).
 2. ~~Display~~ → accepted (§1). **Display:** 2″ TFT with waterfall, or OLED (cheaper, more frugal)? Proposal: TFT.
 3. ~~Battery~~ → accepted (§1). **Battery:** built into the first case, or a later module? Proposal: later; the main
    board is designed to be battery-ready.
@@ -395,7 +450,7 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
 5. ~~Documentation language~~ → decided (§1). **Documentation language:** public in English, working documents in
    German? Proposal: yes.
 6. ~~Form factor~~ → accepted (§1). **Form factor:** agree with §8 (main board with Pico 2 socket, band module, front
-   panel; core module later)?
+   panel; core module later)? Since 4 December 2026 the band bank sits on the main board.
 7. ~~Repository~~ → created (§1). **Repository skeleton:** create README, licence files, folder structure and Git
    now? Keep the name "OpenShortWave"?
 8. ~~Transmitter principle~~ → decided: polar with the hybrid option (§1).

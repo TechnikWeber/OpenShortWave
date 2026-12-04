@@ -6,6 +6,8 @@
 > **Überholt:** Der Lizenzvorschlag „Copyleft“ (Kap. 3) gilt nicht mehr, entschieden sind **freizügige Lizenzen**.
 > Polar oder linear (Kurzfassung Punkt 4, Kap. 6) wurde nach einer PC-Simulation der Polar-Kette am 2. 12. 2026
 > entschieden: **Polar mit Hybrid-Option**. Siehe 01-architektur.md.
+> Die steckbaren Bandmodule (Kurzfassung Punkt 4, Kap. 6.4) wurden am 4. 12. 2026 durch eine Bandbank mit Relais
+> für 80, 40, 20 und 10 m auf der Platine ersetzt (01-architektur.md, Kap. 4.7).
 > **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../00-research-and-concept.md](../00-research-and-concept.md)
 
 ---

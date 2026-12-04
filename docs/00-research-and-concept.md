@@ -6,6 +6,8 @@
 > **Superseded:** the copyleft licence proposal (§3) no longer applies; **permissive licences** were decided.
 > Polar or linear (summary item 4, §6) was reopened and then decided on 2 December 2026 after a PC simulation of the
 > polar chain: **polar, with a hybrid option** ([02-polar-simulation.md](02-polar-simulation.md)).
+> The plug-in band modules (summary item 4, §6.4) were replaced on 4 December 2026 by a relay-switched bank for 80,
+> 40, 20 and 10 m on the board ([01-architecture.md](01-architecture.md) §4.7).
 > German working version: [de/00-recherche-und-konzept.md](de/00-recherche-und-konzept.md).
 
 ---
