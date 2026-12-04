@@ -10,7 +10,7 @@ filters. This simulation checks the filters with the component values of the sch
   Tayloe detector, taken as 50 Ω.
 
 ```sh
-.venv/bin/python sim/filters/filters.py      # about a second; figures and results.json go to results/
+.venv/bin/python sim/filters/filters.py      # a few seconds; figures and results.json go to results/
 ```
 
 ## Model
@@ -24,10 +24,12 @@ Two-port (ABCD) cascade of the real parts, not of ideal elements:
 | Toroid of the low-pass | Q 150 (T37-6) or 120 (T50-2), 2 pF winding capacitance | assumption |
 | SMD inductor of the band-pass | Q and self-resonance from the Würth datasheets (WE-RFI, WE-KI), minimum values | datasheets |
 
-What the model does not have: coupling on the board. A filter's stopband on a real board ends where signal finds a
-way around it, through the copper between its input and output, through a relay from one contact to the other, or
-through a shared ground return. With 70–110 dB in the simulated stopband, that coupling and not the filter decides
-the harmonics; [hardware/LAYOUT.md](../../hardware/LAYOUT.md) has the rules that keep it small.
+What the filter model alone does not have: coupling on the board. A filter's stopband on a real board ends where
+signal finds a way around it, through the copper between its input and output, through a relay from one contact to
+the other, through the field of one toroid into another, or through a shared ground return. With 70–110 dB in the
+simulated stopband, that coupling and not the filter decides the harmonics. [Coupling around the low-pass](#coupling-around-the-low-pass)
+puts two kinds of it into the model and sizes the budget; [hardware/LAYOUT.md](../../hardware/LAYOUT.md) has the
+rules that keep it small.
 
 ## Low-pass of each band (transmit)
 
@@ -47,6 +49,49 @@ carrier at 5 W (ITU Radio Regulations, Appendix 3); the project aims at 60 dB.
 
 80 m uses mix 2 (T50-2): at 3.5 MHz the flux in a T37 would be too high, and mix 2 has the better Q there. The other
 bands use mix 6 on T37 cores.
+
+## Coupling around the low-pass
+
+![Second harmonic at the antenna with a capacitance across the low-pass and with coupling between its outer toroids](results/fig3_board_coupling.png)
+
+Two ways around the low-pass, each computed with the full filter model and the harmonics at the output of the
+class E network (2nd −25 dBc, 3rd −28 dBc, conservative, [sim/pa](../pa/README.md)). The curves show the worst
+point of each band.
+
+- **Capacitance from LPF_IN straight to LPF_OUT** (left): the band relays from contact to contact, and the copper
+  between the two buses. Omron's isolation curve for the G6K (66 dB at 10 MHz, 50 dB at 56 MHz) means ≈ 0.09 pF per
+  relay. The datasheet does not say between which contacts, so the worst case is taken: all four relays of the bank
+  sit on both buses, ≈ 0.35 pF together (grey). Up to 1 pF the 2nd harmonic stays within ≈ 3 dB of the filter alone
+  (10 m: −73 → −70 dBc); at 2 pF it reaches −62 dBc on 10 m. **Budget for the layout: ≈ 1 pF in all**, of which
+  the relays take ≈ 0.35 pF. The end capacitors C12x1 and C12x4 short most of the bypass at the harmonics. With
+  them a small bypass even forms a notch that moves down in frequency as the capacitance grows (the dips); nothing
+  to count on.
+- **Mutual inductance between the two outer toroids** L12x1 and L12x3 (right). With one sign of k it forms a notch,
+  with the other the 2nd harmonic rises steadily. The sign follows the winding direction, so the worse side counts:
+  below −60 dBc on every band needs |k| < 0.015, and 80 m is the most sensitive band. Outside its core a toroid
+  acts like a single turn around it, plus a small field at the gap of its winding. The outer two toroids of a row
+  stand in one plane, 19–24 mm apart, with the middle one turned crosswise between them: that gives k of the order
+  of 10⁻⁴, so the estimate |k| < 0.001 leaves a wide margin.
+
+Only the band in use counts: the toroids of the other bands sit behind open relay contacts.
+
+### K901 while transmitting
+
+During transmit the receiver hangs on the measurement tap for the self-calibration: R908–R911 bring the antenna
+voltage 65.5 dB down into the receiver's 50 Ω. The T/R relay K901 is a second path. With ≈ 0.09 pF from its
+transmitting to its receiving pole (the same Omron curve, worst case), the PA output reaches the receiver:
+
+| | 80 m | 40 m | 20 m | 10 m |
+|---|---|---|---|---|
+| Below the tap | 19–20 dB | 13–14 dB | 7–8 dB | 1.5–2 dB |
+| Level at the receiver, tap and relay together (50 Ω antenna) | +0.8 dB | +1.5 dB | +2.9 dB | +4.4–4.9 dB |
+
+The relay takes the voltage before the low-pass, the tap the one behind it. Both follow the PA output linearly and
+stay fixed during a transmission, so the self-calibration still measures the stage: the relay only changes the
+level and phase of what the receiver sees. With a 50 Ω antenna the two arrive within 16–52° of each other and add
+up; a mismatched antenna shifts that a little. The receiver's band-pass keeps out the harmonics the relay passes
+on. The copper must not add a second path of this size ([hardware/LAYOUT.md](../../hardware/LAYOUT.md),
+spot 9).
 
 ## Receive path: low-pass and band-pass
 

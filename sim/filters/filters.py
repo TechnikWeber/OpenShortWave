@@ -9,6 +9,11 @@ toroids with Q 150 (T37-6) or 120 (T50-2) and 2 pF winding capacitance; the SMD 
 their datasheet Q (WE-RFI 20, WE-KI 40) and the winding capacitance that their minimum self-resonance implies.
 Values the datasheets do not give are assumptions and marked as such.
 
+Coupling on the board: tx_bypass() puts a capacitance straight across the low-pass (relay contact to contact, copper
+between LPF_IN and LPF_OUT), tx_coupled() a mutual inductance between its two outer toroids. Both give the harmonics
+that reach the antenna, with the harmonics at the output of the class E network taken from sim/pa. k901_leak()
+compares what the T/R relay lets through from the PA into the receiver with the measurement tap.
+
 Run:  python3 sim/filters/filters.py      (figures and results.json go to sim/filters/results/)
 """
 import json
@@ -102,6 +107,103 @@ def rx_att(b, f):
     return -db(s21(cascade(lowpass(b, w), contact(w), contact(w), bandpass(b, w))))
 
 
+# --------------------------------------------------------------------------- coupling around the low-pass
+H_NET = {2: -25.0, 3: -28.0}    # harmonics at the output of the class E network [dBc], conservative (sim/pa)
+C_RELAY = 0.09e-12              # one G6K relay, contact to contact: Omron isolation curve, 66 dB at 10 MHz
+
+
+def abcd_to_y(m):
+    a, b, c, d = m[0, 0], m[0, 1], m[1, 0], m[1, 1]
+    return np.array([[d / b, (b * c - a * d) / b], [-1 / b, a / b]])
+
+
+def s21_y(y):
+    y0 = 1 / R0
+    dy = (y[0, 0] + y0) * (y[1, 1] + y0) - y[0, 1] * y[1, 0]
+    return -2 * y[1, 0] * y0 / dy
+
+
+def tx_bypass(b, f, cb):
+    """Transmission [dB] of contact, low-pass and contact with the capacitance cb from LPF_IN straight to LPF_OUT."""
+    w = 2 * np.pi * np.atleast_1d(np.asarray(f, float))
+    yb = 1j * w * cb
+    return db(s21_y(abcd_to_y(lowpass(b, w)) + np.array([[yb, -yb], [-yb, yb]])))
+
+
+def tx_coupled(b, f, k):
+    """Transmission [dB] of contact, low-pass and contact with M = k L between the two outer toroids (nodal
+    analysis: LPF_IN, filter input, the two inner junctions, filter output, LPF_OUT)."""
+    core = b.lpf_parts[0].split()[0]
+    q = Q_TOROID[core]
+    c1, l2, c3, l4 = b.lpf[:4]
+    out = []
+    for w in 2 * np.pi * np.atleast_1d(np.asarray(f, float)):
+        y = np.zeros((6, 6), complex)
+
+        def stamp(a, c, v):
+            y[a, a] += v
+            y[c, c] += v
+            y[a, c] -= v
+            y[c, a] -= v
+        stamp(0, 1, 1 / (1j * w * L_CONTACT))
+        stamp(4, 5, 1 / (1j * w * L_CONTACT))
+        y[0, 0] += 1 / R0
+        y[5, 5] += 1 / R0
+        for node, c in ((1, c1), (2, c3), (3, c3), (4, c1)):
+            y[node, node] += 1 / z_cap(w, c, ESL_1206)
+        stamp(2, 3, 1 / z_ind(w, l4, q, C_WIND))
+        zl = 1j * w * l2 + w * l2 / q
+        yc = np.linalg.inv(np.array([[zl, 1j * w * k * l2], [1j * w * k * l2, zl]]))
+        pairs = ((1, 2), (3, 4))
+        for i, (a, c) in enumerate(pairs):
+            for j, (d, e) in enumerate(pairs):
+                y[a, d] += yc[i, j]
+                y[c, e] += yc[i, j]
+                y[a, e] -= yc[i, j]
+                y[c, d] -= yc[i, j]
+        for a, c in pairs:                          # winding capacitance of the outer toroids
+            stamp(a, c, 1j * w * C_WIND)
+        v = np.linalg.solve(y, np.eye(6)[0] / R0)
+        out.append(db(2 * v[5]))
+    return np.array(out)
+
+
+TAP = (2200.0, 51.0, 1000.0, 51.0)  # R908 antenna to TAP1, R909 TAP1 to ground, R910, R911 (sheet RF out)
+R_RX = 50.0                          # input of the receiver path, taken as 50 ohm
+
+
+def par(x, y):
+    return x * y / (x + y)
+
+
+def tap_gain():
+    """Antenna voltage to the receiver input through R908-R911."""
+    r908, r909, r910, r911 = TAP
+    z2 = par(r911, R_RX)
+    z1 = par(r909, r910 + z2)
+    return z1 / (r908 + z1) * z2 / (r910 + z2)
+
+
+def k901_leak(b, f, c=C_RELAY):
+    """K901 while transmitting: PA_OUT reaches the receiver through the relay (c from the transmitting to the
+    receiving pole), next to the measurement tap, which carries the antenna voltage behind the low-pass. Returns how
+    far the leak lies below the tap [dB] and how much it changes the level the receiver sees, with a 50 ohm antenna."""
+    r908, r909, r910, r911 = TAP
+    k_tap = tap_gain()
+    z_rx = par(R_RX, par(r911, r910 + par(r909, r908 + R0 / 2)))   # at RX_RF; the antenna line is R0/2 from there
+    w = 2 * np.pi * np.atleast_1d(np.asarray(f, float))
+    m = lowpass(b, w)
+    h = 1 / (m[0, 0] + m[0, 1] / R0)                               # antenna voltage over the PA_OUT voltage
+    y = 1j * w * c
+    r = y * z_rx / (1 + y * z_rx) / (h * k_tap)
+    return -db(r), db(1 + r)
+
+
+def worst_harmonic(b, att, h, n=5):
+    """Highest level of harmonic h at the antenna over the band [dBc]: network output plus the filter in att(f)."""
+    return H_NET[h] + max(att(h * np.linspace(b.lo, b.hi, n)))
+
+
 def main():
     import matplotlib
     matplotlib.use("Agg")
@@ -139,6 +241,20 @@ def main():
                                                  for x in (87.5, 100.0, 108.0)}
     res["bands"]["10m"]["tx_air_band_db"] = {f"{x:.0f} MHz": round(float(tx_att(b10, x * 1e6)[0]), 1)
                                              for x in (112.0, 118.8)}
+    cbs = (0.0, 0.1e-12, 0.2e-12, 4 * C_RELAY, 0.5e-12, 1e-12, 2e-12)
+    ks = (-0.05, -0.03, -0.02, -0.01, -0.005, 0.0, 0.005, 0.01, 0.02, 0.03, 0.05)    # the sign: winding direction
+    res["board_coupling"] = {
+        "assumed_network_harmonics_dBc": {f"{h}f": v for h, v in H_NET.items()},
+        "relay_contact_to_contact_pF": C_RELAY * 1e12,
+        "bypass_pF": {f"{cb * 1e12:.2f}": {b.name: [round(worst_harmonic(b, lambda f: tx_bypass(b, f, cb), h), 1)
+                                                    for h in (2, 3)] for b in BANDS.values()} for cb in cbs},
+        "outer_toroids_k": {f"{k:.3f}": {b.name: [round(worst_harmonic(b, lambda f: tx_coupled(b, f, k), h), 1)
+                                                  for h in (2, 3)] for b in BANDS.values()} for k in ks},
+        "tap_below_antenna_dB": round(-float(db(tap_gain())), 1),
+        "k901_below_tap_dB": {b.name: [round(float(x), 1) for x in k901_leak(b, (b.lo, b.hi))[0]]
+                              for b in BANDS.values()},
+        "k901_level_change_dB": {b.name: [round(float(x), 1) for x in k901_leak(b, (b.lo, b.hi))[1]]
+                                 for b in BANDS.values()}}
     (OUT / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
     for fn, title, att, name in (
@@ -167,7 +283,32 @@ def main():
         fig.tight_layout()
         fig.savefig(OUT / name, bbox_inches="tight", facecolor="white")
         plt.close(fig)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+    cb = np.linspace(0, 3e-12, 121)
+    kk = np.linspace(-0.05, 0.05, 101)
+    for i, b in enumerate(BANDS.values()):
+        lbl = b.name.replace("m", " m")
+        ax1.plot(cb * 1e12, [worst_harmonic(b, lambda f: tx_bypass(b, f, c), 2) for c in cb], color=C[i], label=lbl)
+        ax2.plot(kk, [worst_harmonic(b, lambda f: tx_coupled(b, f, k), 2) for k in kk], color=C[i], label=lbl)
+    for ax in (ax1, ax2):
+        ax.axhline(-60, color=INK2, lw=1, ls="--")
+        ax.axhline(-50, color=INK2, lw=1, ls=":")
+    ax1.text(2.97, -59, "project goal −60 dBc", color=INK2, fontsize=8, ha="right", va="bottom")
+    ax1.text(2.97, -49, "limit −50 dBc (5 W)", color=INK2, fontsize=8, ha="right", va="bottom")
+    ax1.axvspan(0, 4 * C_RELAY * 1e12, color=AXIS, alpha=0.35, lw=0)
+    ax1.text(4 * C_RELAY * 1e12 + 0.04, -103, "four relays,\ncontact to contact", color=INK2, fontsize=8)
+    ax2.axvspan(-0.001, 0.001, color=AXIS, alpha=0.8, lw=0)
+    ax2.text(0.003, -103, "standing, middle toroid between them:\n|k| < 0.001", color=INK2, fontsize=8)
+    ax1.set(title="Capacitance across the low-pass", xlabel="LPF_IN to LPF_OUT [pF]",
+            ylabel="2nd harmonic at the antenna [dBc]", xlim=(0, 3), ylim=(-105, -45))
+    ax2.set(title="Coupling between the outer toroids", xlabel="coupling factor k (its sign: winding direction)",
+            xlim=(-0.05, 0.05))
+    ax1.legend(loc="upper left", ncol=2)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig3_board_coupling.png", bbox_inches="tight", facecolor="white")
+    plt.close(fig)
     print(json.dumps(res["bands"], indent=1, ensure_ascii=False))
+    print(json.dumps(res["board_coupling"], indent=1, ensure_ascii=False))
     return res
 
 
