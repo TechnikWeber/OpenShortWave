@@ -15,7 +15,7 @@
 
 | Topic | Decision | Reason / remark |
 |---|---|---|
-| Bands | **80, 40, 20 and 10 m** on one board (4 December 2026); dev board v0.1 is fitted for 20 m first (class A licence available) | a fixed bank with a class E network, a low-pass and a band-pass per band, switched by relays: no connectors in the RF path and fewer sources of error than plug-in band modules. 11 m receive only, transmitting there is locked (§4.7) |
+| Bands | **80, 40, 20 and 10 m** on one board (4 December 2026); dev board v0.1 is fitted for 20 and 10 m first (class A licence available; 10 m is the most demanding band) | a fixed bank with a class E network, a low-pass and a band-pass per band, switched by relays: no connectors in the RF path and fewer sources of error than plug-in band modules. 11 m receive only, transmitting there is locked (§4.7) |
 | Modes v1 | **SSB** required; **CW** and **FT8/digital modes over USB** if they cost no extra effort | all of it firmware |
 | AM / FM | later (roadmap); the hardware is designed for them from the start | §7 |
 | Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier (default); the hybrid parts (QSE, limiter, selector) are an assembly option on the same board | less hardware, no heat sink, less winding, quality from software ([02](02-polar-simulation.md) §5). Measurements decide whether the hybrid parts go into the production version |
@@ -28,6 +28,9 @@
 | Documentation language | public documents in **English** (README, research report, figures); German working versions in `docs/de/` | 2 December 2026; working documents translated on 3 December 2026 |
 | Repository | **OpenShortWave**, [github.com/TechnikWeber/OpenShortWave](https://github.com/TechnikWeber/OpenShortWave) | 2 December 2026 |
 | Next bands, display, battery, form factor | proposals from §13 accepted: 40 m and 10 m as the next bands (since 4 December 2026: 80, 40, 20 and 10 m on the board), TFT, battery as a later module (main board battery-ready), form factor as in §8 | accepted as a whole on 2 December 2026 |
+| Band switching | **relays** (G6K-2), one each for the class E network, the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
+| PA cooling and protection | **no heat sink**; the firmware keeps the drain peak ≤ 54 V with a V_ENV limit per band from the measured SWR, and the average stage loss ≤ 1.5 W; U803 at the transistors as the backstop (4 December 2026) | into a matched antenna each BS170 loses ≤ 0.4 W (≈ 100 °C junction at 40 °C ambient). A long carrier into a mismatch would overheat them; SSB never reaches the limit (§4.6) |
+| Toroids and layout | **standing toroids**, both winding ends on pads under the core; board 225 × 120 mm; drain tracks 0.6 mm (4 December 2026) | the bank fits above the PA networks in 120 mm depth; narrow drain copper keeps the drain capacitance within the 10 m budget |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**; a second board round v0.2 is planned | 3 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
 
 ---
@@ -160,16 +163,28 @@ transmitter, see 02 §4.6), availability, power consumption, price.
 - **Defined measurement path:** a strongly attenuated, resistive coupling from the antenna output to the receiver.
   Self-test and transmitter calibration run through it.
 - Receiver protection while transmitting (relay and limiter diodes).
+- **Limits in the polar version** (4 December 2026, [sim/pa](../sim/pa/README.md#heat-and-the-firmware-limits)):
+  - *Voltage:* the drain peak stays ≤ 54 V, 90 % of the 60 V of the BS170. From the measured SWR the firmware
+    sets V_ENV,max = 11 V × 54 V / (simulated drain peak at 11 V, worst phase): full power up to SWR 2.0 on 80 m,
+    1.8 on 20 m, 1.4 on 10 m and 1.3 on 40 m, above SWR 3 about 1 W and a warning.
+  - *Heat:* the firmware holds the stage loss P_dc − P_out at ≤ 1.5 W on average, 0.5 W per BS170. P_dc comes from
+    the current sense U702 and VENV_SENSE, P_out from FWD − REF. It acts on long carriers (CW, FT8, AM, FM) into a
+    mismatch, never on SSB.
+  - *Backstop:* the temperature sensor U803 at the transistors. No heat sink: into a matched antenna each BS170
+    loses at most 0.4 W.
 
 ### 4.7 Band bank (on the board)
 
 Decided on 4 December 2026 instead of plug-in band modules: 80, 40, 20 and 10 m sit on the board, switched by
 relays. There are no connectors in the RF path and no module that can sit badly, and every band can be tested on
-the same board. Dev board v0.1 is fitted for 20 m; the parts of the other bands are placed.
+the same board. Dev board v0.1 is fitted for 20 and 10 m; the parts of 80 and 40 m are placed. All toroids stand on
+the board, both winding ends on pads under the core.
 
 - **Per band:** a class E network (shunt C, series C, series L on a T68-6, output C), a 7th-order Chebyshev
   low-pass (T37-6 cores, on 80 m T50-2) and a receive band-pass (two Würth SMD inductors). Each sits behind its own
-  G6K-2 relay: twelve relays plus the T/R relay K901.
+  G6K-2 relay: twelve relays plus the T/R relay K901. One relay per filter is enough: its contacts couple
+  ≈ 0.09 pF from the filter's input to its output, and the four low-pass relays together take ≈ 0.35 pF of the
+  ≈ 1 pF the filters tolerate ([sim/filters](../sim/filters/README.md#coupling-around-the-low-pass)).
 - **Control:** TCA9555 → ULN2803A → relays. The relays are monostable: without power every band is off. The relay
   of the class E network is energised only while transmitting; the low-pass and band-pass of the band stay on in
   receive, because the receive path runs through both.
@@ -209,11 +224,11 @@ Harmonics that land in other bands: those of 80 m in 40, 20 and 17 m, those of 4
 20 m in 10 m, and those of 10 m in FM broadcast, the air band and 2 m. On the receive side the envelope buck's
 harmonics (384 kHz) fall into 20, 10 and 11 m, not into 80 or 40 m.
 
-![Drain peak into SWR 2 on each band](../sim/pa/results/fig7_bands_mismatch.png)
+![Drain peak, loss per BS170 and allowed V_ENV against the SWR](../sim/pa/results/fig8_thermal.png)
 
-**Mismatch:** at SWR 2 the drain peak depends on the phase of the reflection, that is on the cable length. At 11 V
-the worst case is 59.2 V (10 m) and 59.0 V (40 m), 1 V below the rating of the BS170. The firmware therefore keeps
-V_ENV ≤ 11 V and lowers it as soon as the measured SWR exceeds 1.5.
+**Mismatch and heat:** at SWR 2 the drain peak depends on the phase of the reflection, that is on the cable length.
+At 11 V the worst case is 59.2 V (10 m) and 59.0 V (40 m), 1 V below the rating of the BS170. The firmware
+therefore limits V_ENV per band from the measured SWR, and the average loss of the stage (§4.6).
 
 Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.md).
 

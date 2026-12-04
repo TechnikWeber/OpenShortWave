@@ -42,7 +42,7 @@ its own receiver. Most of the quality is in the firmware.
 > Si5351 module and a few resistors; the [web flasher](https://technikweber.github.io/OpenShortWave/flash/) puts its
 > firmware on the Pico from the browser. The schematic of the development board v0.1 is drafted in KiCad
 > ([hardware/](hardware/)): complete for all four bands and passing the electrical rules check, with first-cut
-> values; the first boards are fitted for 20 m. Its class E stage on every band, the band filters and the envelope
+> values; the first boards are fitted for 20 and 10 m. Its class E stage on every band, the band filters and the envelope
 > filter are simulated with their component values ([`sim/pa/`](sim/pa/), [`sim/filters/`](sim/filters/)), and its
 > PCB is placed and ready for routing ([layout guide](hardware/LAYOUT.md)) — see [the roadmap](#roadmap).
 
@@ -87,7 +87,7 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 
 | Topic | Decision |
 |---|---|
-| Bands | 80, 40, 20 and 10 m on one board, switched by relays; 11 m receive only. Dev board v0.1 is fitted for 20 m first |
+| Bands | 80, 40, 20 and 10 m on one board, switched by relays; 11 m receive only. Dev board v0.1 is fitted for 20 and 10 m first |
 | Modes | SSB; CW and digital modes (FT8) over USB; AM and FM later, the hardware is prepared for them |
 | Transmitter | polar: class E PA, envelope by a synchronous buck, phase from the Si5351; hybrid phase path as an assembly option |
 | Power | 5 W in the radio; a 25 W PA module developed alongside |
@@ -220,8 +220,8 @@ longer. If the Si5351 disappoints on the bench, the hybrid path is switched on b
 ## Development board v0.1
 
 The first board carries the receiver, the polar transmitter with the hybrid as an assembly option, the bank for
-80, 40, 20 and 10 m, test points and cut points ([hardware](hardware/README.md)). v0.1 is fitted for 20 m; the other
-bands follow once it works. Before routing, its class E stage on every band, the band filters and the envelope
+80, 40, 20 and 10 m, test points and cut points ([hardware](hardware/README.md)). v0.1 is fitted for 20 and 10 m;
+80 and 40 m follow once these work. Before routing, its class E stage on every band, the band filters and the envelope
 filter were simulated with the board's component values ([sim/pa](sim/pa/README.md),
 [sim/filters](sim/filters/README.md)). The PCB is placed and waits for routing ([layout guide](hardware/LAYOUT.md)).
 
@@ -270,16 +270,31 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
   With the class E network in front of it, the simulated 2nd harmonic at the antenna lies 67 dB or more below the
   carrier on every band. The limit is 50 dB, the project aims at 60 dB. On a real board, the coupling around a
   filter decides more than the filter itself ([sim/filters](sim/filters/README.md)).
+
+![2nd harmonic at the antenna against the coupling around the low-pass](sim/filters/results/fig3_board_coupling.png)
+
+- **Coupling around the filter:** the relay contacts and the copper add a small capacitance from a filter's input
+  to its output, past the filter. Up to about 1 pF the 2nd harmonic stays within 3 dB of the filter alone; at
+  2 pF it reaches −62 dBc on 10 m. The four relays bring 0.35 pF (Omron's isolation curve), so one relay per filter
+  is enough, and the copper gets the rest of the budget.
+- **Coupling between the toroids:** the two outer toroids of a filter must couple with a factor below 0.015. Standing
+  in one plane with the middle toroid crosswise between them, they reach about 10⁻⁴.
 - **Receive:** the low-pass and a band-pass of each band keep the Tayloe detector's responses at 3f and 5f more
   than 105 dB down.
 
-### Mismatch
+### Mismatch and heat
 
-![Drain peak into SWR 2 on each band](sim/pa/results/fig7_bands_mismatch.png)
+![Drain peak, loss per BS170 and allowed V_ENV against the SWR](sim/pa/results/fig8_thermal.png)
 
 - At SWR 2 the drain peak depends on the phase of the reflection, that is on the cable length. At V_ENV = 11 V the
-  worst case is 59.2 V on 10 m and 59.0 V on 40 m, 1 V below the rating. The firmware therefore keeps
-  V_ENV ≤ 11 V (at least 5 W into 50 Ω on every band) and lowers it as soon as the measured SWR exceeds 1.5.
+  worst case is 59.2 V on 10 m and 59.0 V on 40 m, 1 V below the 60 V rating of the BS170.
+- **Voltage limit:** the firmware keeps V_ENV ≤ 11 V (at least 5 W into 50 Ω on every band) and the drain peak
+  ≤ 54 V. Full power goes into an SWR of up to 2.0 on 80 m, 1.8 on 20 m, 1.4 on 10 m and 1.3 on 40 m; above that
+  V_ENV goes down in proportion, above SWR 3 to about 1 W.
+- **No heat sink:** into a matched antenna each BS170 loses at most 0.4 W, and the junction stays near 100 °C at
+  40 °C ambient. A long carrier into a mismatch would heat them past 150 °C, so the firmware holds the measured
+  stage loss at 1.5 W on average. SSB never reaches it; CW, FT8, AM or FM into a poor antenna do
+  ([sim/pa](sim/pa/README.md#heat-and-the-firmware-limits)).
 
 ### The envelope filter
 
@@ -295,9 +310,14 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 
 ![Dev board v0.1 in 3D, placed, not yet routed](hardware/images/devboard-3d.png)
 
-250 × 130 mm, four layers (JLC04161H-7628), all 331 parts placed by function group, net classes and design rules
-set up. Routing comes next. The board grew by 70 mm to the right for the band bank. The 3D view shows v0.1 as it is
-fitted, with 20 m only, and without the parts whose footprints have no 3D model yet. The
+225 × 120 mm, four layers (JLC04161H-7628), all 331 parts placed by function group, net classes and design rules
+set up. Routing comes next. The 3D view shows v0.1 as it is fitted, with 20 and 10 m. All toroids stand on the
+board, which saves room: the band bank adds 45 mm to the width of the single-band board. With all four bands
+fitted:
+
+![Dev board v0.1 in 3D with all four bands fitted](hardware/images/devboard-3d-allbands.png)
+
+Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw-devboard/osw-devboard-bom.csv) names Würth Elektronik as the first source wherever they make the
 part, with a second source next to it.
 
@@ -306,7 +326,7 @@ part, with a second source next to it.
 The numbers mark the spots where the layout decides whether the circuit works as simulated:
 
 1. **Limiter:** in the hybrid it drives the PA. At 5 W less than 16 mV of the output (22 V peak) may reach its
-   input, so it sits at the left edge in the frame of a shield can, 144 mm from the drain node.
+   input, so it sits at the left edge in the frame of a shield can, 142 mm from the drain node.
 2. **Class E stage and band relays:** at turn-off up to 1.5 A move from the transistors into the shunt capacitance
    within nanoseconds. That loop must be small, and so must the drain node with the four band relays: each square
    centimetre of copper adds about 20 pF, and on 10 m the network tolerates only about 10 pF of strays in all.
@@ -317,11 +337,13 @@ The numbers mark the spots where the layout decides whether the circuit works as
 6. **Si5351 and clocks:** the longest clock runs come to 115 mm or more, and at these edge rates they are
    transmission lines: over solid ground, without stubs, never alongside sensitive signals.
 7. **Low-pass bank:** four filters in rows, 40–53 dB on the 2nd and 70–86 dB on the 3rd harmonic, but only if
-   nothing couples from a filter's input past it to its output. Each relay switches both, so the two sides of a
-   relay stay apart, and the return of each filter runs below the ground plane.
+   nothing couples from a filter's input past it to its output: about 1 pF in all, of which the relays take
+   0.35 pF (above). The two sides of each relay stay apart, and the return of each filter runs below the ground
+   plane.
 8. **Power input:** the 5 V regulator dissipates up to 1.3 W and needs at least 4 cm² of copper.
-9. **T/R relay and tap:** while transmitting, the receiver listens through a tap 60 dB below the antenna line for
-   the self-calibration. Coupling on the board must stay well below that.
+9. **T/R relay and tap:** while transmitting, the receiver listens through a tap 65 dB below the antenna line for
+   the self-calibration. The relay itself lets the PA output through 1.5–8 dB below the tap, depending on the band;
+   that path is linear and the calibration takes it in. The copper must not add another one.
 
 The microphone and key jacks have 1 nF capacitors right at their contacts, which short RF picked up by the cables
 to ground.
@@ -352,7 +374,8 @@ python3 -m venv .venv
 .venv/bin/python sim/polar/study.py --voice talk.m4a     # plus your own voice (needs ffmpeg)
 .venv/bin/python sim/pa/classe.py                        # dev board: class E stage on 20 m, about 4 minutes
 .venv/bin/python sim/pa/bands_pa.py                      # dev board: the stage on every band, about 20 minutes
-.venv/bin/python sim/filters/filters.py                  # dev board: band filters, about a second
+.venv/bin/python sim/pa/thermal.py                       # dev board: heat and SWR limits, about half an hour
+.venv/bin/python sim/filters/filters.py                  # dev board: band filters and coupling, a few seconds
 ```
 
 Figures, `results.json` and `summary.md` are written to `sim/polar/results/`, the dev board simulations write to
@@ -374,12 +397,11 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - [x] Development board v0.1: class E stage and envelope filter simulated ([sim/pa](sim/pa/)), PCB prepared:
       stack-up, rules, placement and a [layout guide](hardware/LAYOUT.md)
 - [x] Development board v0.1 for 80, 40, 20 and 10 m: a relay-switched bank instead of plug-in band modules, every
-      band simulated, the board grown to 250 × 130 mm (4 December 2026); fitted for 20 m first
+      band simulated (4 December 2026); fitted for 20 and 10 m first
+- [x] Standing toroids, board 225 × 120 mm, all 3D models in the repository; coupling around the filters and the
+      heat in the PA computed, firmware limits for SWR and heat, no heat sink (4 December 2026)
 - [ ] Development board v0.1: routing, review, first build
-- [ ] Fit and tune 80, 40 and 10 m once 20 m works
-- [ ] 3D models of the Würth BNC jack (60711002241501), encoder (482020514001) and screw terminal (691253510002):
-      download the STEP files from Würth, check their licence, add them to `hardware/lib/osw.3dshapes/` and render
-      the 3D view again
+- [ ] Fit and tune 80 and 40 m once 20 and 10 m work
 - [ ] Receiver: DSP skeleton, SSB reception, choice of codec
 - [ ] Transmitter: class E PA and envelope modulator, PA measurements, self-calibration
 - [ ] Boards v0.2: main board with the band bank, front panel

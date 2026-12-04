@@ -15,7 +15,7 @@
 
 | Thema | Entscheidung | Begründung / Bemerkung |
 |---|---|---|
-| Bänder | **80, 40, 20 und 10 m** auf einer Platine (4. 12. 2026); die Entwicklungsplatine v0.1 wird zuerst für 20 m bestückt (Klasse A vorhanden) | feste Bandbank mit Klasse-E-Netzwerk, Tiefpass und Bandpass je Band, mit Relais umgeschaltet: keine Steckverbinder im HF-Weg und weniger Fehlerquellen als steckbare Bandmodule. 11 m nur Empfang, Senden gesperrt (Kap. 4.7) |
+| Bänder | **80, 40, 20 und 10 m** auf einer Platine (4. 12. 2026); die Entwicklungsplatine v0.1 wird zuerst für 20 und 10 m bestückt (Klasse A vorhanden; 10 m ist das anspruchsvollste Band) | feste Bandbank mit Klasse-E-Netzwerk, Tiefpass und Bandpass je Band, mit Relais umgeschaltet: keine Steckverbinder im HF-Weg und weniger Fehlerquellen als steckbare Bandmodule. 11 m nur Empfang, Senden gesperrt (Kap. 4.7) |
 | Betriebsarten v1 | **SSB** Pflicht; **CW** und **FT8/Digimodes über USB**, wenn ohne Mehraufwand | alles reine Firmware |
 | AM / FM | kommen später (Roadmap); die Hardware wird von Anfang an dafür ausgelegt | Kap. 7 |
 | Sendeprinzip | **Polar** (2. 12. 2026): Schalt-Endstufe mit Hüllkurvenwandler. Den Takt liefert der Si5351 (Standard); die Hybrid-Teile (QSE, Begrenzer, Umschalter) kommen als Bestückungsoption auf dieselbe Platine | weniger Hardware, kein Kühlkörper, weniger Wickeln, Qualität aus der Software ([02](02-polar-simulation.md) §5). Ob die Hybrid-Teile ins Seriengerät kommen, entscheiden Messungen |
@@ -28,6 +28,9 @@
 | Doku-Sprache | öffentlich **Englisch** (README, Forschungsbericht, Diagramme), Arbeitsdokumente **Deutsch** (`docs/de/`) | 2. 12. 2026 |
 | Repo | **OpenShortWave**, [github.com/TechnikWeber/OpenShortWave](https://github.com/TechnikWeber/OpenShortWave) | 2. 12. 2026 |
 | Folgebänder, Display, Akku, Bauform | Vorschläge aus §13 angenommen: 40 m und 10 m als nächste Bänder (seit 4. 12. 2026: 80, 40, 20 und 10 m auf der Platine), TFT, Akku als späteres Modul (Hauptplatine akkutauglich), Bauform nach Kap. 8 | pauschale Zustimmung am 2. 12. 2026 |
+| Bandumschaltung | **Relais** (G6K-2), je eines für Klasse-E-Netzwerk, Tiefpass und Bandpass eines Bandes; keine Lötbrücken für Ein-Band-Aufbauten (4. 12. 2026) | ein Relais je Tiefpass reicht: ≈ 0,09 pF von Kontakt zu Kontakt, die vier Tiefpass-Relais zusammen ≈ 0,35 pF von den ≈ 1 pF, die die Filter vertragen (Kap. 4.7) |
+| Kühlung und Schutz der Endstufe | **kein Kühlkörper**; die Firmware hält die Drain-Spitze mit einer V_ENV-Grenze je Band aus dem gemessenen SWR bei höchstens 54 V und die mittlere Verlustleistung der Stufe bei höchstens 1,5 W; U803 an den Transistoren als Rückfallebene (4. 12. 2026) | an einer angepassten Antenne verliert jeder BS170 höchstens 0,4 W (≈ 100 °C Sperrschicht bei 40 °C Umgebung). Ein langer Träger in eine Fehlanpassung würde sie überhitzen; SSB erreicht die Grenze nie (Kap. 4.6) |
+| Ringkerne und Layout | **stehende Ringkerne**, beide Wicklungsenden auf Pads unter dem Kern; Platine 225 × 120 mm; Drain-Leiterbahnen 0,6 mm (4. 12. 2026) | die Bank passt in 120 mm Tiefe über die Endstufen-Netzwerke; wenig Drain-Kupfer hält die Drain-Kapazität im Budget von 10 m |
 | Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**; eine zweite Platinenrunde v0.2 ist eingeplant | 3. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
 
 ---
@@ -153,17 +156,29 @@ Stromverbrauch, Preis.
 - **Definierter Messpfad**: eine stark gedämpfte, resistive Auskopplung vom Antennenausgang zum Empfänger. Darüber
   laufen Selbsttest und Sendekalibrierung.
 - Empfängerschutz während des Sendens (Relais und Begrenzerdioden).
+- **Grenzen in der Polar-Fassung** (4. 12. 2026, [sim/pa](../../sim/pa/README.md#heat-and-the-firmware-limits)):
+  - *Spannung:* Die Drain-Spitze bleibt bei höchstens 54 V, 90 % der 60 V des BS170. Aus dem gemessenen SWR setzt
+    die Firmware V_ENV,max = 11 V × 54 V / (simulierte Drain-Spitze bei 11 V, ungünstigste Phase): volle Leistung
+    bis SWR 2,0 auf 80 m, 1,8 auf 20 m, 1,4 auf 10 m und 1,3 auf 40 m, über SWR 3 etwa 1 W und eine Warnung.
+  - *Wärme:* Die Firmware hält die Verlustleistung der Stufe P_dc − P_out im Mittel bei höchstens 1,5 W, 0,5 W je
+    BS170. P_dc kommt aus der Strommessung U702 und VENV_SENSE, P_out aus Vor- minus Rücklauf. Sie greift bei
+    langen Trägern (CW, FT8, AM, FM) in eine Fehlanpassung, nie bei SSB.
+  - *Rückfallebene:* der Temperatursensor U803 an den Transistoren. Kein Kühlkörper: An einer angepassten Antenne
+    verliert jeder BS170 höchstens 0,4 W.
 
 ### 4.7 Bandbank (auf der Platine)
 
 Am 4. 12. 2026 entschieden, statt steckbarer Bandmodule: 80, 40, 20 und 10 m sitzen auf der Platine und werden mit
 Relais umgeschaltet. Es gibt keine Steckverbinder im HF-Weg und kein Modul, das schlecht sitzen kann, und jedes Band
-lässt sich auf derselben Platine testen. Die Entwicklungsplatine v0.1 wird nur für 20 m bestückt; die Teile der
-anderen Bänder sind platziert.
+lässt sich auf derselben Platine testen. Die Entwicklungsplatine v0.1 wird für 20 und 10 m bestückt; die Teile von
+80 und 40 m sind platziert. Alle Ringkerne stehen auf der Platine, beide Wicklungsenden auf Pads unter dem Kern.
 
 - **Je Band:** ein Klasse-E-Netzwerk (Parallel-C, Serien-C, Serien-L auf einem T68-6, Ausgangs-C), ein
   Tschebyscheff-Tiefpass 7. Ordnung (Ringkerne T37-6, auf 80 m T50-2) und ein Empfangs-Bandpass (zwei SMD-Spulen von
-  Würth). Jedes sitzt hinter einem eigenen Relais G6K-2: zwölf Relais plus das Sende-Empfangs-Relais K901.
+  Würth). Jedes sitzt hinter einem eigenen Relais G6K-2: zwölf Relais plus das Sende-Empfangs-Relais K901. Ein
+  Relais je Filter reicht: Seine Kontakte koppeln ≈ 0,09 pF vom Eingang des Filters zu seinem Ausgang, und die vier
+  Tiefpass-Relais belegen zusammen ≈ 0,35 pF der ≈ 1 pF, die die Filter vertragen
+  ([sim/filters](../../sim/filters/README.md#coupling-around-the-low-pass)).
 - **Ansteuerung:** TCA9555 → ULN2803A → Relais. Die Relais sind monostabil: Ohne Strom ist jedes Band aus. Das
   Relais des Klasse-E-Netzwerks zieht nur beim Senden an. Tiefpass und Bandpass des Bandes bleiben auch beim
   Empfang an, weil der Empfangsweg durch beide läuft.
@@ -206,11 +221,12 @@ Oberwellen, die in andere Bänder fallen: die von 80 m in 40, 20 und 17 m, die v
 von 20 m in 10 m und die von 10 m in UKW-Rundfunk, Flugfunk und 2 m. Auf der Empfangsseite fallen die Oberwellen des
 Hüllkurven-Abwärtswandlers (384 kHz) in 20, 10 und 11 m, nicht in 80 oder 40 m.
 
-![Drain-Spitze bei SWR 2 auf jedem Band](../../sim/pa/results/fig7_bands_mismatch.png)
+![Drain-Spitze, Verlust je BS170 und erlaubte V_ENV über dem SWR](../../sim/pa/results/fig8_thermal.png)
 
-**Fehlanpassung:** Bei SWR 2 hängt die Drain-Spitze von der Phase der Reflexion ab, also von der Kabellänge. Bei
-11 V liegt der schlimmste Fall bei 59,2 V (10 m) und 59,0 V (40 m), 1 V unter dem Grenzwert des BS170. Die Firmware
-hält V_ENV deshalb bei höchstens 11 V und senkt sie, sobald das gemessene SWR 1,5 übersteigt.
+**Fehlanpassung und Wärme:** Bei SWR 2 hängt die Drain-Spitze von der Phase der Reflexion ab, also von der
+Kabellänge. Bei 11 V liegt der schlimmste Fall bei 59,2 V (10 m) und 59,0 V (40 m), 1 V unter dem Grenzwert des
+BS170. Die Firmware begrenzt V_ENV deshalb je Band aus dem gemessenen SWR, dazu die mittlere Verlustleistung der
+Stufe (Kap. 4.6).
 
 Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/pa/README.md).
 
