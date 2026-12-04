@@ -5,7 +5,7 @@
 
 What it writes into hardware/osw-devboard/:
 
-- osw-devboard.kicad_pcb: outline 180 x 120 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
+- osw-devboard.kicad_pcb: outline 250 x 130 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
   ground zones on all copper layers, the floor plan on User.Drawings, and every footprint, linked to its symbol.
 - osw-devboard.kicad_pro: net classes and design rules (the rest of the project file stays as it is).
 - osw-devboard.kicad_dru: the custom rules (ground plane, limiter area, class E transistors, fine pitch).
@@ -36,11 +36,11 @@ PCB = PRJ / f"{NAME}.kicad_pcb"
 PRO = PRJ / f"{NAME}.kicad_pro"
 DRU = PRJ / f"{NAME}.kicad_dru"
 STAMP = Path(__file__).with_name("generated.json")
-DATE = "2026-12-03"
+DATE = "2026-12-04"
 REV = "0.1-draft"
 
-W, H, RAD = 180.0, 120.0, 3.0       # board size and corner radius [mm]
-X0, Y0 = 58.5, 45.0                 # top-left corner of the board on the A4 page
+W, H, RAD = 250.0, 130.0, 3.0       # board size and corner radius [mm]
+X0, Y0 = 60.0, 45.0                 # top-left corner of the board on the A3 page
 GAP = 0.8                           # free space between courtyards [mm]
 EDGE = 0.5                          # courtyards stay this far inside the board edge [mm]
 STEP = 0.25                         # placement grid [mm]
@@ -55,6 +55,51 @@ PHONES = ["J1004"] + [f"R{n}" for n in range(1015, 1018)] + [f"C{n}" for n in ra
 KEY = ["J1003", "R1013", "R1014", "C1014", "C1015"]
 CONTROLS = ["SW1001", "SW1002", "SW1003", "J1001", "R1001", "R1002", "R1003", "C1001", "C1002"]
 SHIELD = ("SH601", 13.5, 64.0, 9.3)   # shield can: reference, centre, half width of the room inside the fence
+BANDS = ("80", "40", "20", "10")      # index of the band in the references: K1101 = 80 m, K1131 = 10 m
+
+
+def lowpass_bank():
+    """Low-pass bank: one row per band, 10 m along the rear edge, 80 m next to the PA networks. The relay sits at
+    the left end, by K901 and the coupler, turned so that contact 14 faces the ladder; the ladder runs to the right
+    and its far end comes back to contact 24 on B.Cu (hardware/LAYOUT.md). The 80 m row has its capacitors
+    under the larger toroids."""
+    fixed, y, xr = {}, 3.0, 180.0                      # 3 mm: clear of the mounting hole H2
+    for b in ("10", "20", "40", "80"):
+        i = BANDS.index(b)
+        big = b == "80"
+        d = 19.5 if big else 15.7                       # toroid courtyard: FT50 or T37 footprint
+        yc = y + d / 2
+        fixed[f"K12{i}1"] = (xr, yc, 180)
+        x = xr + 4.65 + GAP
+        caps, coils = [f"C12{i}{k}" for k in range(1, 5)], [f"L12{i}{k}" for k in range(1, 4)]
+        if big:
+            for k, ref in enumerate(coils):
+                fixed[ref] = (x + d / 2 + k * (d + GAP), yc, 0)
+            for k, ref in enumerate(caps):              # at the junctions, under the row
+                fixed[ref] = (x + k * (d + GAP) - (GAP / 2 if k else -2.3), yc + d / 2 + 2.3, 0)
+            y += d + 5.4
+        else:
+            for ref in (caps[0], coils[0], caps[1], coils[1], caps[2], coils[2], caps[3]):
+                w = 2.3 if ref[0] == "C" else d
+                fixed[ref] = (x + w / 2, yc, 90 if ref[0] == "C" else 0)
+                x += w + GAP
+            y += d + GAP
+    return fixed
+
+
+def pa_networks():
+    """Class E networks: the four relays as a 2 x 2 block right of the transistors, so the drain track to the
+    farthest common stays short (stray capacitance, hardware/LAYOUT.md); the T68 toroids as a 2 x 2 block right
+    of the relays, 10 m and 20 m next to the relays."""
+    fixed = {}
+    relays = {"10": (163.5, 82.0), "20": (175.0, 82.0), "40": (163.5, 93.6), "80": (175.0, 93.6)}
+    coils = {"10": (193.6, 89.6), "20": (219.0, 89.6), "40": (193.6, 115.0), "80": (219.0, 115.0)}
+    for b in BANDS:
+        i = BANDS.index(b)
+        fixed[f"K11{i}1"] = (*relays[b], 0)
+        fixed[f"L11{i}1"] = (*coils[b], 0)
+    return fixed
+
 
 # (name, members: a sheet or a list of references, area (x0, y0, x1, y1) in mm from the board's top-left corner,
 #  how the sheet's arrangement is turned to fit the signal flow on the board, fixed parts {ref: (x, y, orientation)})
@@ -65,28 +110,30 @@ GROUPS = [
     ("Power", "Power", (0, 0, 46, 36), "", {"J101": (15, 13.5, 180), "J102": (26, 6.4, 0)}),
     ("Codec", "Codec", (46, 0, 72, 28), "", {}),
     ("Receiver", "Receiver", (72, 0, 122, 34), "fx", {}),
-    # RF chain as a U: relay next to the receiver and the PA output, low-pass along the bottom and up the right,
-    # coupler along the top, antenna socket at the top left
-    ("RF out", "RF out", (122, 0, 180, 56), "fy",
-     {"J901": (134, 5.5, 0), "K901": (126, 41.5, 0), "L901": (145, 46, 0), "L902": (162, 46, 0),
-      "L903": (170.5, 29, 0), "T901": (152, 13, 0)}),
+    # receive band-pass next to the receiver input; the relay driver below it, between the three relay groups
+    ("Band-pass", "Band-pass", (122, 0, 150, 38), "", {}),
+    ("Relay driver", ["U205", "C205"], (122, 38, 150, 52), "", {}),
+    # T/R relay, coupler and antenna socket between the low-pass bank and the PA: the antenna at the rear edge
+    ("RF out", "RF out", (150, 0, 175, 72), "fy", {"J901": (162.5, 5.5, 0), "T901": (162.5, 39, 0),
+                                                 "K901": (166, 61, 0)}),
+    ("Low-pass", "Low-pass", (175, 0, W, 76), "", lowpass_bank()),
     ("Synthesizer", "Synthesizer", (72, 36, 100, 58), "", {}),
     ("Limiter", LIMITER, (0, 38, 26, 80), "r270", {"SH601": (SHIELD[1], SHIELD[2], 0), "J601": (7, 46, 0)}),
     ("Hybrid", "Hybrid", (26, 38, 58, 80), "fx", {}),
-    ("Envelope", "Envelope", (95, 58, 125, 92), "", {}),
-    # series inductor next to the relay, RF choke next to the envelope, the drain node between them and the
-    # transistors, gate driver on the right
-    ("PA", "PA", (125, 56, 180, 92), "",
-     {"L802": (137, 64, 0), "L801": (137, 82, 0), "Q801": (150, 62, 0), "Q802": (150, 68, 0),
-      "Q803": (150, 74, 0), "U802": (167, 70, 0), "U801": (176, 62, 0), "U803": (157, 79, 0)}),
-    ("MCU", "MCU", (0, 82, 62, 120), "", {"U201": (3.7, 109, 90)}),
-    ("Microphone", MIC, (62, 92, 90, 120), "",           # RF bypass capacitors right at the tip and ring pads
+    ("Envelope", "Envelope", (95, 58, 125, 98), "", {}),
+    # RF choke above the transistors, gate driver on their left; the drains face the relays of the PA networks
+    ("PA", "PA", (125, 52, 160, 102), "",
+     {"L801": (141, 64, 0), "Q801": (155, 82, 180), "Q802": (155, 88, 180), "Q803": (155, 94, 180),
+      "U802": (139, 88, 0)}),
+    ("PA networks", "PA networks", (181, 76, W, H), "fx fy", pa_networks()),
+    ("MCU", "MCU", (0, 82, 62, H), "", {"U201": (3.7, 119, 90)}),
+    ("Microphone", MIC, (62, 102, 90, H), "",           # RF bypass capacitors right at the tip and ring pads
      {"J1002": (70, JACK_Y, 0), "C1012": (75, BYPASS_Y, 90), "C1013": (65, BYPASS_Y, 90)}),
-    ("Phones", PHONES, (90, 92, 108, 120), "", {"J1004": (99, JACK_Y, 0)}),
-    ("Key", KEY, (108, 92, 124, 120), "",
+    ("Phones", PHONES, (90, 102, 108, H), "", {"J1004": (99, JACK_Y, 0)}),
+    ("Key", KEY, (108, 102, 124, H), "",
      {"J1003": (116, JACK_Y, 0), "C1014": (121, BYPASS_Y, 90), "C1015": (111, BYPASS_Y, 90)}),
-    ("Controls", CONTROLS, (124, 92, 172, 120), "",
-     {"SW1001": (135.5, 105.5, 180), "SW1002": (150, 108, 0), "SW1003": (162, 108, 0)}),
+    ("Controls", CONTROLS, (124, 102, 172, H), "",
+     {"SW1001": (135.5, 115.5, 180), "SW1002": (150, 118, 0), "SW1003": (162, 118, 0)}),
 ]
 JACKS = ["J1002", "J1004", "J1003"]
 SOLID_GND = ["Q801", "Q802", "Q803"]        # through-hole pads whose ground connection must not use thermal spokes
@@ -95,9 +142,11 @@ LIMITER_AREA = (0, 38, 28, 82)      # rule area: no PA or output nets in here
 # --------------------------------------------------------------------------- net classes
 # name: (track, clearance, via diameter, via drill, colour, nets); the nets are full names as the PCB shows them
 CLASSES = {
-    "PA_HV": (1.0, 0.6, 0.8, 0.4, "rgb(230, 30, 30)", ["/PA/DRAIN", "/PA/PA_S"]),
+    "PA_HV": (1.0, 0.6, 0.8, 0.4, "rgb(230, 30, 30)",
+              ["/DRAIN"] + [f"/PA networks/PA{b}_{n}" for b in BANDS for n in "DS"]),
     "RF_PWR": (0.8, 0.6, 0.8, 0.4, "rgb(255, 130, 0)",
-               ["/PA_OUT", "/RF out/LPF_IN", "/RF out/LPF2", "/RF out/LPF3", "/RF out/LPF_OUT", "/RF out/ANT"]),
+               ["/PA_OUT", "/LPF_IN", "/LPF_OUT", "/RF out/ANT"] + [f"/PA networks/PA{b}_O" for b in BANDS]
+               + [f"/Low-pass/LPF{b}_{n}" for b in BANDS for n in ("I", "2", "3", "O")]),
     "HighCurrent": (1.2, 0.25, 0.8, 0.4, "rgb(170, 110, 40)",
                     ["+VIN", "/Power/VIN_RAW", "/Power/VIN_F", "/Power/SW_5V", "/Envelope/SW_ENV",
                      "/Envelope/ENV1", "/Envelope/VENV_F", "/VENV"]),
@@ -105,7 +154,8 @@ CLASSES = {
                 ["/Hybrid/QSE_OUT", "/Hybrid/QSE_LP", "/Hybrid/LIM_IN", "/Hybrid/LIM_REF", "/Hybrid/LINPA_OUT"]),
     "RF_SIG": (0.36, 0.3, 0.6, 0.3, "rgb(0, 170, 255)",
                ["/RX_RF", "/RF out/RX_PATH", "/RF out/TAP1", "/RF out/TAP_ATT", "/RF out/CPL_A", "/RF out/CPL_B",
-                "/RF out/CPL_V", "/Receiver/BPF1", "/Receiver/BPF2", "/Receiver/QSD_IN"]),
+                "/RF out/CPL_V", "/BPF_OUT", "/Receiver/QSD_IN"]
+               + [f"/Band-pass/BPF{b}_{n}" for b in BANDS for n in ("I", "1", "O")]),
     "Clock": (0.25, 0.25, 0.6, 0.3, "rgb(70, 90, 255)",
               ["/CLK_RX", "/CLK_QSE", "/CLK_TX", "/CLK_MON", "/Synthesizer/CLK0_RAW", "/Synthesizer/CLK1_RAW",
                "/Synthesizer/CLK2_RAW", "/Synthesizer/TCXO_OUT", "/Synthesizer/XA", "/Synthesizer/XA_DRV",
@@ -610,6 +660,7 @@ def write_stackup():
     s = PCB.read_text(encoding="utf-8")
     assert "(stackup" not in s
     s = s.replace("\t(setup\n", "\t(setup\n" + stackup_text(), 1)
+    s = s.replace('(paper "A4")', '(paper "A3")', 1)          # the board does not fit on A4
     total = sum(item[1] for item in STACKUP) + 0.02
     s = re.sub(r"\(thickness 1\.6\)", f"(thickness {total:.4f})", s, count=1)
     PCB.write_text(s, encoding="utf-8")

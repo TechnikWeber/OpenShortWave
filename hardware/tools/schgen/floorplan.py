@@ -23,7 +23,7 @@ PCB = HW / "osw-devboard" / "osw-devboard.kicad_pcb"
 OUT = HW / "images" / "devboard-floorplan.png"
 
 # the critical spots of hardware/LAYOUT.md: number, the part the marker sits next to
-SPOTS = [(1, "SH601"), (2, "Q802"), (3, "Q702"), (4, "R703"), (5, "U402"), (6, "U301"), (7, "L902"),
+SPOTS = [(1, "SH601"), (2, "Q802"), (3, "Q702"), (4, "R703"), (5, "U402"), (6, "U301"), (7, "L1222"),
          (8, "U101"), (9, "K901")]
 ISOLATION = ("SH601", "Q802")       # the distance the figure dimensions
 
@@ -84,7 +84,7 @@ def main():
         dnp = k.first(fp, "attr") is not None and "dnp" in k.first(fp, "attr")
         parts[ref] = ([(x + cx, y + cy) for cx, cy in corners], (x, y), dnp)
 
-    fig, ax = plt.subplots(figsize=(12, 8.4), dpi=150)
+    fig, ax = plt.subplots(figsize=(14, 14 * (h + 17) / (w + 6)), dpi=150)
     ax.add_patch(Rectangle((0, 0), w, h, facecolor="#f6f8fa", edgecolor=INK, linewidth=1.2))
     for poly, _, dnp in parts.values():
         ax.add_patch(Polygon(poly, closed=True, facecolor="none" if dnp else "#dde3e9",

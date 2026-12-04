@@ -21,7 +21,7 @@ HW = Path(__file__).resolve().parents[2]
 LIB = HW / "lib"
 PRJ = HW / "osw-devboard"
 NAME = "osw-devboard"
-DATE = "2026-12-03"
+DATE = "2026-12-04"
 REV = "0.1-draft"
 STAMP = Path(__file__).with_name("generated.json")
 
@@ -117,19 +117,21 @@ def main():
 
 # root sheet: the sheets in signal order, each with its sheet pins and a label per pin
 LAYOUT = [("Power", 0, 0), ("MCU", 1, 0), ("Front", 2, 0), ("Codec", 3, 0),
-          ("Synthesizer", 0, 1), ("Receiver", 1, 1), ("Hybrid", 2, 1),
-          ("Envelope", 0, 2), ("PA", 1, 2), ("RF out", 2, 2)]
+          ("Synthesizer", 0, 1), ("Receiver", 1, 1), ("Band-pass", 2, 1), ("Hybrid", 3, 1),
+          ("Envelope", 0, 2), ("PA", 1, 2), ("PA networks", 2, 2), ("RF out", 3, 2),
+          ("Low-pass", 3, 3)]
 
 
 def write_root(root_uuid, sheet_pins):
     b.uid = DetUid(f"{NAME}.kicad_sch")
     em = b.Emitter(NAME, root_uuid)
     items = [b.note("OpenShortWave development board v0.1", 15.24, 15.24, 3.0, True),
-             b.note("Draft of 3 December 2026, not reviewed and not for ordering. Polar transmitter (Si5351 phase "
-                    "path, envelope buck, class E PA) with the hybrid option\n(codec DAC, QSE, limiter), Tayloe "
-                    "receiver and 24-bit codec around a Raspberry Pi Pico 2. Sheet pins and the labels next to "
-                    "them connect the sheets;\npower rails are global. Values are first cuts, the class E stage "
-                    "and the envelope filter are simulated (sim/pa). See hardware/README.md.", 15.24, 21.59)]
+             b.note("Draft of 4 December 2026, not reviewed and not for ordering. 80, 40, 20 and 10 m (11 m receive "
+                    "only), relay-switched; v0.1 fits 20 m. Polar transmitter (Si5351 phase path,\nenvelope buck, "
+                    "class E PA) with the hybrid option (codec DAC, QSE, limiter), Tayloe receiver and 24-bit codec "
+                    "around a Raspberry Pi Pico 2. Sheet pins and the labels\nnext to them connect the sheets; power "
+                    "rails are global. Values are first cuts; the class E stage, the envelope filter and the band "
+                    "filters are simulated (sim/pa, sim/filters).", 15.24, 21.59)]
     by_name = {s.name: s for s in SHEETS}
     colw, sw, y0 = 95.25, 45.72, 45.72
     row_y = [y0]
@@ -137,7 +139,7 @@ def write_root(root_uuid, sheet_pins):
     for s in SHEETS:
         n = len(sheet_pins[s.name])
         heights[s.name] = max((n + 1) // 2, 2) * G + 2 * G
-    for r in range(1, 3):
+    for r in range(1, 1 + max(rr for _, _, rr in LAYOUT)):
         prev = max(heights[nm] for nm, c, rr in LAYOUT if rr == r - 1)
         row_y.append(row_y[-1] + prev + 15.24)
     for nm, col, row in LAYOUT:

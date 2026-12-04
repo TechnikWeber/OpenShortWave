@@ -2,7 +2,11 @@
 
 Class E, in the time domain, from the envelope supply to the antenna load:
 
-    V_ENV -> L801 (RF choke) -> drain: 3 x BS170 || C805 -> C806 + L802 -> C807 | 7th-order low-pass -> 50 ohm
+    V_ENV -> L801 (RF choke) -> drain: 3 x BS170 || C805 || C11x1 -> C11x2 + L11x1 -> C11x3 | low-pass -> 50 ohm
+
+The network of each band (sheet PA networks) and its 7th-order low-pass come from sim/bands.py; the relay
+contacts are left out (10 nH each, part of the tuning). This script simulates the 20 m stage at the band centre;
+bands_pa.py runs every band.
 
 Each BS170 is a switch whose on-resistance follows the gate ramp, with the output capacitance
 Coss(v) = C0 / sqrt(1 + v / phi) fitted to the datasheet value at 10 V, a body diode, and the gate drive
@@ -22,7 +26,11 @@ import sys
 
 import numpy as np
 
-F0 = 14.2e6
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from bands import BANDS, C805, STRAY      # noqa: E402
+
+B20 = BANDS["20m"]
+F0 = (B20.lo + B20.hi) / 2                  # centre of the 20 m band
 OUT = pathlib.Path(__file__).resolve().with_name("results")
 
 
@@ -48,13 +56,19 @@ class Stage:
     l_rfc: float = 15e-6      # L801: FT50-61, 15 turns
     r_rfc: float = 0.03       # its winding resistance, 0.5 mm wire [ohm]
     rp_rfc: float = 30e3      # its core loss at 14 MHz as a parallel resistance [ohm]; assumption (Q ≈ 22)
-    c_sh: float = 82e-12      # C805
-    c_s: float = 130e-12      # C806
-    l_s: float = 1.4e-6       # L802: T37-6, 22 turns
-    c_p: float = 330e-12      # C807
-    lpf: tuple = (220e-12, 0.67e-6, 390e-12, 0.74e-6, 390e-12, 0.67e-6, 220e-12)  # C901 L901 C902 L902 C903 L903 C904
-    q_l: float = 150.0        # Q of the T37-6 inductors at 14 MHz; assumption
+    c_sh: float = C805 + STRAY + B20.c_shb    # C805, the strays and C1121 (20 m)
+    c_s: float = B20.c_s      # C1122
+    l_s: float = B20.l_s      # L1121: T68-6, 14 turns, spread to the tuned value
+    c_p: float = B20.c_p      # C1123
+    lpf: tuple = B20.lpf      # C1221 L1221 C1222 L1222 C1223 L1223 C1224
+    q_l: float = 150.0        # Q of the iron powder inductors (T68-6, T37-6); assumption
     r_load: float = 50.0
+
+
+def band_stage(b, f=None):
+    """The stage with the network and the low-pass of band b, driven at f (default: the band centre)."""
+    return Stage(f=f or (b.lo + b.hi) / 2, c_sh=C805 + STRAY + b.c_shb, c_s=b.c_s, l_s=b.l_s, c_p=b.c_p,
+                 lpf=b.lpf, q_l=120.0 if b.lpf_parts[0].startswith("T50-2") else 150.0)
 
 
 def _cv(c10, phi, v):
@@ -245,10 +259,10 @@ def main(quick=False):
     ph = (ph + 180) % 360 - 180
     res["ampm_deg"] = np.round(ph, 2).tolist()
 
-    # tolerance check at 12 V: +-10 % on C805, +-5 % on L802
+    # tolerance check at 12 V: +-10 % on the shunt capacitance outside the transistors, +-5 % on L1121
     tol = {}
-    for name, field, fac in (("C805 -10 %", "c_sh", 0.9), ("C805 +10 %", "c_sh", 1.1),
-                             ("L802 -5 %", "l_s", 0.95), ("L802 +5 %", "l_s", 1.05)):
+    for name, field, fac in (("Shunt C -10 %", "c_sh", 0.9), ("Shunt C +10 %", "c_sh", 1.1),
+                             ("L1121 -5 %", "l_s", 0.95), ("L1121 +5 %", "l_s", 1.05)):
         s2 = dc.replace(st, **{field: getattr(st, field) * fac})
         rr, _ = simulate(s2, [12.0], cycles=cycles, steps=steps)
         tol[name] = {"p_out": float(rr["p_out"][0]), "eff": float(rr["eff"][0]), "vd_peak": float(rr["vd_peak"][0])}

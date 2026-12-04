@@ -243,11 +243,39 @@
     "netclass_patterns": [
       {
         "netclass": "PA_HV",
-        "pattern": "/PA/DRAIN"
+        "pattern": "/DRAIN"
       },
       {
         "netclass": "PA_HV",
-        "pattern": "/PA/PA_S"
+        "pattern": "/PA networks/PA80_D"
+      },
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA networks/PA80_S"
+      },
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA networks/PA40_D"
+      },
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA networks/PA40_S"
+      },
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA networks/PA20_D"
+      },
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA networks/PA20_S"
+      },
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA networks/PA10_D"
+      },
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA networks/PA10_S"
       },
       {
         "netclass": "RF_PWR",
@@ -255,23 +283,95 @@
       },
       {
         "netclass": "RF_PWR",
-        "pattern": "/RF out/LPF_IN"
+        "pattern": "/LPF_IN"
       },
       {
         "netclass": "RF_PWR",
-        "pattern": "/RF out/LPF2"
-      },
-      {
-        "netclass": "RF_PWR",
-        "pattern": "/RF out/LPF3"
-      },
-      {
-        "netclass": "RF_PWR",
-        "pattern": "/RF out/LPF_OUT"
+        "pattern": "/LPF_OUT"
       },
       {
         "netclass": "RF_PWR",
         "pattern": "/RF out/ANT"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/PA networks/PA80_O"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/PA networks/PA40_O"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/PA networks/PA20_O"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/PA networks/PA10_O"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF80_I"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF80_2"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF80_3"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF80_O"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF40_I"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF40_2"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF40_3"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF40_O"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF20_I"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF20_2"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF20_3"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF20_O"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF10_I"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF10_2"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF10_3"
+      },
+      {
+        "netclass": "RF_PWR",
+        "pattern": "/Low-pass/LPF10_O"
       },
       {
         "netclass": "HighCurrent",
@@ -355,15 +455,59 @@
       },
       {
         "netclass": "RF_SIG",
-        "pattern": "/Receiver/BPF1"
-      },
-      {
-        "netclass": "RF_SIG",
-        "pattern": "/Receiver/BPF2"
+        "pattern": "/BPF_OUT"
       },
       {
         "netclass": "RF_SIG",
         "pattern": "/Receiver/QSD_IN"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF80_I"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF80_1"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF80_O"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF40_I"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF40_1"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF40_O"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF20_I"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF20_1"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF20_O"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF10_I"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF10_1"
+      },
+      {
+        "netclass": "RF_SIG",
+        "pattern": "/Band-pass/BPF10_O"
       },
       {
         "netclass": "Clock",
@@ -754,6 +898,18 @@
     [
       "e5272a5c-9ed5-55af-b859-6574467f62c1",
       "Front"
+    ],
+    [
+      "64a6ce9f-a45b-597e-b6c9-0b7545adf069",
+      "PA networks"
+    ],
+    [
+      "152e69b4-adbc-51fd-952f-0d2b411668be",
+      "Low-pass"
+    ],
+    [
+      "a0295eee-ba50-5b65-a72d-1c64bb5118ce",
+      "Band-pass"
     ]
   ],
   "text_variables": {}

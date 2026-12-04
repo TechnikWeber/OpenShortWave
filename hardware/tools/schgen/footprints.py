@@ -74,6 +74,22 @@ def toroid_ft50():
     f.write()
 
 
+def toroid_t68():
+    """T68 core (OD 17.5, ID 9.4 mm) lying flat; the winding ends leave on opposite sides. 34 turns of 0.5 mm wire
+    (L1101, 80 m) stay inside r = 9.3 mm, so the holes sit 1.5 mm outside the winding."""
+    f = Fp("L_Toroid_T68_Horizontal", "Toroid T68 (17.5 mm) lying flat, winding ends on opposite sides",
+           "toroid T68 inductor")
+    f.text("Reference", "REF**", 0, -12.5, "F.SilkS")
+    f.text("Value", f.name, 0, 14.0, "F.Fab")
+    f.circle(0, 0, 8.9, "F.SilkS", 0.12)
+    f.circle(0, 0, 4.6, "F.SilkS", 0.12)
+    f.circle(0, 0, 8.75, "F.Fab", 0.1)
+    f.circle(0, 0, 12.3, "F.CrtYd", 0.05)
+    f.pad("1", -10.795, 0, 1.8, 1.0)
+    f.pad("2", 10.795, 0, 1.8, 1.0)
+    f.write()
+
+
 def bnc_wurth():
     """WR-BNC 60711002241501, right angle: centre pin hole 1.30, four posts 2.00 on a 6.50 mm square, block
     9.5 x 9.5 mm centred on the pin, bayonet 22.85 mm ahead of the pin (front towards -y)."""
@@ -140,5 +156,5 @@ def terminal_wurth():
 
 
 if __name__ == "__main__":
-    for make in (toroid_ft50, bnc_wurth, encoder_wurth, terminal_wurth):
+    for make in (toroid_ft50, toroid_t68, bnc_wurth, encoder_wurth, terminal_wurth):
         make()

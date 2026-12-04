@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "Power: input protection, 5 V linear (buck option), analog rails")
-		(date "2026-12-03")
+		(date "2026-12-04")
 		(rev "0.1-draft")
 		(company "OpenShortWave dev board v0.1 · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")

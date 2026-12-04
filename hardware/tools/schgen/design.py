@@ -12,6 +12,7 @@ R1206 = "Resistor_SMD:R_1206_3216Metric"
 TP_FP = "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
 T37 = "osw:L_Toroid_T37_Horizontal"
 FT50 = "osw:L_Toroid_FT50_Horizontal"
+T68 = "osw:L_Toroid_T68_Horizontal"
 
 # Sources for the BOM: Würth Elektronik first wherever it makes the part (order codes checked against the Würth
 # datasheets in December 2026), the part planned before as the second source. A resistor or capacitor without an
@@ -28,7 +29,7 @@ WE_C = {  # WCAP-CSGP up to 100 V (NP0 = C0G 50 V, X7R 50 V or 25 V, X5R 16 V), 
     (C0805, "1n C0G"): "885012007063", (C0805, "10n"): "885012207092", (C0805, "100n"): "885012207098",
     (C0805, "330n"): "885012207101", (C0805, "1µ"): "885012207078", (C0805, "1µ 25V"): "885012207078",
     (C1206, "10µ"): "885012208069", (C1206, "10µ 25V"): "885012208069", (C1206, "22µ"): "885012108018",
-    (C1206, "220p"): "885342008002", (C1206, "330p C0G 100V"): "885012008070"}
+    (C1206, "220p C0G 100V"): "885342008002", (C1206, "330p C0G 100V"): "885012008070"}
 
 
 def src(mpn=None, mfr=WE, alt=None):
@@ -51,8 +52,8 @@ def CP(ref, val, plus, minus, fp="Capacitor_SMD:CP_Elec_8x10", fields=None):
     return Part("Device:C_Polarized", ref, val, fp, {"1": plus, "2": minus}, fields=fields)
 
 
-def L(ref, val, a, b, fp="Inductor_SMD:L_1008_2520Metric", fields=None):
-    return Part("Device:L", ref, val, fp, {"1": a, "2": b}, rot_=90, fields=fields)
+def L(ref, val, a, b, fp="Inductor_SMD:L_1008_2520Metric", fields=None, dnp=False):
+    return Part("Device:L", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp, fields=fields)
 
 
 def FB(ref, a, b, dnp=False):
@@ -61,6 +62,17 @@ def FB(ref, a, b, dnp=False):
 
 
 T37_6 = src("T37-6", "Micrometals", ("Amidon", "T-37-6"))      # iron powder, mix 6
+T50_2 = src("T50-2", "Micrometals", ("Amidon", "T-50-2"))      # iron powder, mix 2 (80 m low-pass)
+T68_6 = src("T68-6", "Micrometals", ("Amidon", "T-68-6"))      # iron powder, mix 6 (class E series inductors)
+BANDS = ("80", "40", "20", "10")                                # order of the band relays
+FITTED = ("20",)                    # bands fitted on the first boards (v0.1); the others are DNP
+PA_C805 = "6.8p C0G 200V"            # shunt capacitor shared by the class E networks of all bands (sheet PA)
+
+
+def band_relay(ref, coil, com1, no1, com2, no2, dnp=False):
+    """Band relay: contact 11-14 connects com1 to the band side no1, 21-24 connects com2 to no2."""
+    return Part("Relay:Omron_G6K-2", ref, "G6K-2F-Y 5VDC", "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y", {
+        "A1": "+5V", "A2": coil, "11": com1, "12": None, "14": no1, "21": com2, "22": None, "24": no2}, dnp=dnp)
 TACT = src("430186043716")                                      # WS-TATV 6 x 6 mm, 4.3 mm, 160 gf
 
 
@@ -174,13 +186,31 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, houseke
         Part("Interface_Expansion:TCA9555PWR", "U203", "TCA9555PWR", "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", {
             "VCC": "+3V3", "GND": "GND", "SCL": "I2C_SCL", "SDA": "I2C_SDA", "A0": "GND", "A1": "GND", "A2": "GND",
             "~{INT}": None, "P00": "QSE_EN_N", "P01": "LIM_SHDN", "P02": "BTN1_N", "P03": "BTN2_N",
-            "P04": None, "P05": None, "P06": None, "P07": None, "P10": None, "P11": None, "P12": None, "P13": None,
-            "P14": None, "P15": None, "P16": None, "P17": None}),
+            "P04": "BAND80", "P05": "BAND40", "P06": "BAND20", "P07": "BAND10", "P10": "PAN80", "P11": "PAN40",
+            "P12": "PAN20", "P13": "PAN10", "P14": "TX11_EN", "P15": None, "P16": None, "P17": None}),
         C("C203", "100n", "+3V3", "GND"),
         Part("Analog_ADC:ADS1115IDGS", "U204", "ADS1115", "Package_SO:TSSOP-10_3x3mm_P0.5mm", {
             "VDD": "+3V3", "GND": "GND", "SCL": "I2C_SCL", "SDA": "I2C_SDA", "ADDR": "GND", "ALERT/RDY": None,
             "AIN0": "I_PA", "AIN1": "VIN_SENSE", "AIN2": "TEMP_PA", "AIN3": "VENV_SENSE"}),
         C("C204", "100n", "+3V3", "GND"),
+    ]),
+    ("Band relays", "BANDxx: low-pass and band-pass relay of a band (also in receive). PANxx: its class E network,\n"
+     "only while transmitting. After reset the TCA9555 pins are inputs and the ULN2803A's input resistors hold\n"
+     "every relay off; R205 keeps the PA off until the firmware has set a band. Relays switch only while\n"
+     "PA_EN_N is high: G6K contacts must not switch RF power.", [
+        Part("Transistor_Array:ULN2803A", "U205", "ULN2803A", "Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm", {
+            "I1": "BAND80", "I2": "BAND40", "I3": "BAND20", "I4": "BAND10",
+            "I5": "PAN80", "I6": "PAN40", "I7": "PAN20", "I8": "PAN10",
+            "O1": "BAND80_N", "O2": "BAND40_N", "O3": "BAND20_N", "O4": "BAND10_N",
+            "O5": "PAN80_N", "O6": "PAN40_N", "O7": "PAN20_N", "O8": "PAN10_N", "GND": "GND", "COM": "+5V"}),
+        C("C205", "10µ", "+5V", "GND", C1206),
+    ]),
+    ("11 m transmit lock", "JP203 bridged (as delivered): TX11_EN reads low and the firmware does not transmit on\n"
+     "11 m. Cut it only where transmitting on 11 m is allowed, or for tests into a dummy load; the firmware also\n"
+     "needs its setting. Solder the jumper closed to lock again.", [
+        R("R208", "10k", "+3V3", "TX11_EN"),
+        Part("Jumper:SolderJumper_2_Bridged", "JP203", "11m TX lock", "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+             {"1": "TX11_EN", "2": "GND"}),
     ]),
 ])
 
@@ -213,12 +243,10 @@ synth = Sheet("Synthesizer", "synth.kicad_sch", "Si5351A with 25 MHz TCXO", [
 
 # --------------------------------------------------------------------------- receiver
 receiver = Sheet("Receiver", "receiver.kicad_sch", "Band-pass, Tayloe QSD, I/Q amplifiers", [
-    ("Band-pass 20 m and protection", "Series LC (14.35 MHz) and shunt LC; broad, the 7th-order low-pass sits before it.\n"
-     "BAV99 clamps what leaks through in TX.", [
-        L("L401", "2.2µ", "RX_RF", "BPF1", fields=src("744762322A")), C("C401", "56p C0G", "BPF1", "BPF2"),
-        L("L402", "220n", "BPF2", "GND", fields=src("744762222A")), C("C402", "560p C0G", "BPF2", "GND"),
-        Part("Diode:BAV99", "D401", "BAV99", "Package_TO_SOT_SMD:SOT-23", {"1": "GND", "2": "GND", "3": "BPF2"}),
-        C("C403", "100n", "BPF2", "QSD_IN"), R("R411", "10k", "QSD_IN", "VBIAS"),
+    ("Protection", "The band-pass of the band (sheet Band-pass) delivers BPF_OUT. BAV99 clamps what leaks\n"
+     "through in TX.", [
+        Part("Diode:BAV99", "D401", "BAV99", "Package_TO_SOT_SMD:SOT-23", {"1": "GND", "2": "GND", "3": "BPF_OUT"}),
+        C("C403", "100n", "BPF_OUT", "QSD_IN"), R("R411", "10k", "QSD_IN", "VBIAS"),
     ]),
     ("Divider by 4: LO 0°/90°", "Johnson counter: S1S0 runs 00, 01, 11, 10, so B1 = 0°, B2 = 90°, B4 = 180°, B3 = 270°.", [
         *jk_divider("U401", "CLK_RX", "LO_RX0", "LO_RX1", "LO_RX1N"),
@@ -356,20 +384,17 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170, drive selector", [
         C("C802", "100n", "+5V", "GND"), C("C803", "10µ", "+5V", "GND", C1206),
         R("R801", "10k", "G1", "GND"), R("R802", "10k", "G2", "GND"), R("R803", "10k", "G3", "GND"),
     ]),
-    ("Class E stage", "Designed for 5 W at 12 V, 14.2 MHz: R_E = 16.6 Ω, shunt C ≈ 124 pF incl. the FETs, the series L\n"
-     "includes the excess reactance and the L-match to 50 Ω. Simulated (sim/pa): 5.9 W and 80 % at V_ENV = 12 V.\n"
-     "The drain peaks at 3.9 × V_ENV into 50 Ω and up to 4.8 × V_ENV at SWR 2, so the firmware keeps V_ENV ≤ 11 V\n"
-     "(5 W) and lowers it when the SWR exceeds 2 (BS170: 60 V). L802 sets the power: ±5 % moves it between 4.2\n"
-     "and 7.1 W; tune by spreading the turns. C804 is the RF bypass and part of the envelope filter.", [
+    ("Class E stage", "R_E = 16.6 Ω on every band, so the envelope filter always sees the same load (≈ 20 Ω DC).\n"
+     "The output network of each band (sheet PA networks) is switched in at the DRAIN node. C805 is the shunt\n"
+     "capacitance they share: with the FETs, the open relay contacts and the tracks it is the whole shunt C of\n"
+     "10 m. The firmware keeps V_ENV ≤ 11 V and lowers it when the SWR exceeds 2 (BS170: 60 V). C804 is the RF\n"
+     "bypass and part of the envelope filter.", [
         Part("Transistor_FET:BS170", "Q801", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G1", "D": "DRAIN", "S": "GND"}),
         Part("Transistor_FET:BS170", "Q802", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G2", "D": "DRAIN", "S": "GND"}),
         Part("Transistor_FET:BS170", "Q803", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G3", "D": "DRAIN", "S": "GND"}),
         L("L801", "15µ FT50-61 15t", "VENV", "DRAIN", FT50, fields=src("5961000301", "Fair-Rite", ("Amidon", "FT-50-61"))),
         C("C804", "10n C0G", "VENV", "GND"),
-        C("C805", "82p C0G 200V", "DRAIN", "GND", C1206),
-        C("C806", "130p C0G 200V", "DRAIN", "PA_S", C1206),
-        L("L802", "1.4µ T37-6 22t", "PA_S", "PA_OUT", T37, fields=T37_6),
-        C("C807", "330p C0G 100V", "PA_OUT", "GND", C1206),
+        C("C805", PA_C805, "DRAIN", "GND", C1206),
         Part("Sensor_Temperature:MCP9700Ax-ETT", "U803", "MCP9700A", "Package_TO_SOT_SMD:SOT-23",
              {"V_{DD}": "+3V3", "V_{OUT}": "TEMP_PA", "GND": "GND"}),
         C("C808", "100n", "+3V3", "GND"), TP("TP801", "DRAIN"), TP("TP802", "G1"),
@@ -378,19 +403,13 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170, drive selector", [
 
 # --------------------------------------------------------------------------- RF out
 rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, low-pass, coupler, measurement tap", [
-    ("T/R relay", "RX: antenna → low-pass → 11-12 → 22-21 → receiver. TX: PA → 14-11 → low-pass → antenna,\n"
-     "receiver on the measurement tap (24-21) for the self-calibration.", [
+    ("T/R relay", "RX: antenna → low-pass of the band → 11-12 → 22-21 → band-pass → receiver. TX: PA network of\n"
+     "the band → 14-11 → low-pass → antenna, receiver on the measurement tap (24-21) for the self-calibration.", [
         Part("Relay:Omron_G6K-2", "K901", "G6K-2P-Y 5VDC", "Relay_THT:Relay_DPDT_Omron_G6K-2P", {
             "A1": "+5V", "A2": "RELAY_N", "11": "LPF_IN", "12": "RX_PATH", "14": "PA_OUT",
             "21": "RX_RF", "22": "RX_PATH", "24": "TAP_ATT"}),
         Part("Diode:1N4148W", "D901", "1N4148W", "Diode_SMD:D_SOD-123", {"A": "RELAY_N", "K": "+5V"}),
         Part("Transistor_FET:BSS138", "Q901", "BSS138", "Package_TO_SOT_SMD:SOT-23", {"G": "TR", "S": "GND", "D": "RELAY_N"}),
-    ]),
-    ("Low-pass 7th order", "Chebyshev 0.1 dB, fc 17 MHz: 2nd harmonic −45 dB, 3rd −73 dB. T37-6 toroids, C0G 100 V.", [
-        C("C901", "220p", "LPF_IN", "GND", C1206), L("L901", "0.67µ T37-6 15t", "LPF_IN", "LPF2", T37, fields=T37_6),
-        C("C902", "390p", "LPF2", "GND", C1206), L("L902", "0.74µ T37-6 16t", "LPF2", "LPF3", T37, fields=T37_6),
-        C("C903", "390p", "LPF3", "GND", C1206), L("L903", "0.67µ T37-6 15t", "LPF3", "LPF_OUT", T37, fields=T37_6),
-        C("C904", "220p", "LPF_OUT", "GND", C1206),
     ]),
     ("Coupler (Bruene) and antenna", "T901 FT37-43: the line is the 1-turn primary, 10-turn secondary. Directivity is\n"
      "calibrated in firmware with a dummy load. ≈ 2 V forward at 5 W.", [
@@ -414,6 +433,85 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, low-pass, coupler, measur
         R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "51", "TAP_ATT", "GND"),
     ]),
 ])
+
+# --------------------------------------------------------------------------- band filters
+# Class E output network of each band: shunt C behind the relay, series C, series L, output C (sim/pa, sim/bands.py).
+# Every band: R_E = 16.6 ohm; f0 and X_L chosen so that the stage gives at least 5 W at V_ENV = 11 V across the band.
+PA_NOTE = {
+    "80": "f0 3.80 MHz, X_L 54 Ω. Tune the power by spreading the turns of L1101.",
+    "40": "f0 7.15 MHz, X_L 61 Ω. Tune the power by spreading the turns of L1111.",
+    "20": "f0 14.26 MHz, X_L 80 Ω. Tune the power by spreading the turns of L1121.",
+    "10": "f0 29.7 MHz, X_L 69 Ω. C1131 trims the shunt C, which the transistors dominate on 10 m.",
+}
+PA_NET = {   # band: shunt C, series C, series L (tuned value, winding), output C, note
+    "80": ("390p C0G 200V", "2.7n C0G 200V", "2.27µ T68-6 22t", "1.2n C0G 100V", PA_NOTE["80"]),
+    "40": ("180p C0G 200V", "1n C0G 200V", "1.36µ T68-6 17t", "680p C0G 100V", PA_NOTE["40"]),
+    "20": ("68p C0G 200V", "270p C0G 200V", "0.89µ T68-6 14t", "330p C0G 100V", PA_NOTE["20"]),
+    "10": ("3.3p C0G 200V", "180p C0G 200V", "0.37µ T68-6 9t", "150p C0G 100V", PA_NOTE["10"]),
+}
+panet = Sheet("PA networks", "pa_net.kicad_sch", "Class E output network of each band, switched at the drain", [
+    (f"{b} m", PA_NET[b][4], [
+        band_relay(f"K11{i}1", f"PAN{b}_N", "DRAIN", f"PA{b}_D", "PA_OUT", f"PA{b}_O", dnp=b not in FITTED),
+        C(f"C11{i}1", PA_NET[b][0], f"PA{b}_D", "GND", C1206, dnp=b not in FITTED),
+        C(f"C11{i}2", PA_NET[b][1], f"PA{b}_D", f"PA{b}_S", C1206, dnp=b not in FITTED),
+        L(f"L11{i}1", PA_NET[b][2], f"PA{b}_S", f"PA{b}_O", T68, fields=T68_6, dnp=b not in FITTED),
+        C(f"C11{i}3", PA_NET[b][3], f"PA{b}_O", "GND", C1206, dnp=b not in FITTED),
+    ]) for i, b in enumerate(BANDS)])
+
+# 7th-order Chebyshev low-pass, 0.1 dB, 50 ohm (sim/filters): C1 L2 C3 L4 C3 L2 C1, C0G 100 V
+LPF = {   # band: fc [MHz], C1, (L2, core), C3, (L4, core)
+    "80": ("4.45", "820p", ("2.6µ T50-2 23t", FT50, T50_2), "1.5n", ("2.8µ T50-2 24t", FT50, T50_2)),
+    "40": ("8.1", "470p", ("1.39µ T37-6 22t", T37, T37_6), "820p", ("1.54µ T37-6 23t", T37, T37_6)),
+    "20": ("17", "220p", ("0.67µ T37-6 15t", T37, T37_6), "390p", ("0.74µ T37-6 16t", T37, T37_6)),
+    "10": ("33", "110p", ("0.34µ T37-6 11t", T37, T37_6), "200p", ("0.38µ T37-6 11t", T37, T37_6)),
+}
+LPF_ATT = {"80": "2nd harmonic ≥ 40 dB, 3rd ≥ 70 dB", "40": "2nd harmonic ≥ 48 dB, 3rd ≥ 77 dB",
+           "20": "2nd harmonic ≥ 45 dB, 3rd ≥ 76 dB", "10": "2nd harmonic ≥ 48 dB, 3rd ≥ 81 dB"}
+
+
+def _lpf(i, b):
+    fc, c1, (l2, fp2, src2), c3, (l4, fp4, src4) = LPF[b]
+    n = [f"LPF{b}_I", f"LPF{b}_2", f"LPF{b}_3", f"LPF{b}_O"]
+    x = b not in FITTED
+    return [band_relay(f"K12{i}1", f"BAND{b}_N", "LPF_IN", n[0], "LPF_OUT", n[3], dnp=x),
+            C(f"C12{i}1", f"{c1} C0G 100V", n[0], "GND", C1206, dnp=x),
+            L(f"L12{i}1", l2, n[0], n[1], fp2, fields=src2, dnp=x),
+            C(f"C12{i}2", f"{c3} C0G 100V", n[1], "GND", C1206, dnp=x),
+            L(f"L12{i}2", l4, n[1], n[2], fp4, fields=src4, dnp=x),
+            C(f"C12{i}3", f"{c3} C0G 100V", n[2], "GND", C1206, dnp=x),
+            L(f"L12{i}3", l2, n[2], n[3], fp2, fields=src2, dnp=x),
+            C(f"C12{i}4", f"{c1} C0G 100V", n[3], "GND", C1206, dnp=x)]
+
+
+lowpass = Sheet("Low-pass", "lowpass.kicad_sch", "7th-order low-pass of each band, in transmit and receive", [
+    (f"{b} m: fc {LPF[b][0]} MHz", f"Chebyshev 0.1 dB, 50 Ω (sim/filters): {LPF_ATT[b]}. Also in the receive path,\n"
+     "where it suppresses the responses of the Tayloe detector at 3f and 5f.", _lpf(i, b)) for i, b in enumerate(BANDS)])
+
+# Receive band-pass: series LC and shunt LC at the band (10 m: 26.9-29.7 MHz, 11 m included); broad, because the
+# low-pass of the band sits before it. Würth WE-RFI (µH) and WE-KI (nH) inductors, 1008.
+BPF = {   # band: series L, its order code, series C, shunt L, its order code, shunt C, resonance [MHz]
+    "80": ("8.2µ", "744762382A", "220p C0G", "820n", "744762282A", "2.2n C0G", "3.75"),
+    "40": ("4.7µ", "744762347A", "100p C0G", "470n", "744762247A", "1n C0G", "7.34"),
+    "20": ("2.2µ", "744762322A", "56p C0G", "220n", "744762222A", "560p C0G", "14.35"),
+    "10": ("1µ", "744762310A", "33p C0G", "100n", "744762210A", "330p C0G", "27.7"),
+}
+
+
+def _bpf(i, b):
+    ls, ls_pn, cs, lp, lp_pn, cp, _ = BPF[b]
+    x = b not in FITTED
+    return [band_relay(f"K13{i}1", f"BAND{b}_N", "RX_RF", f"BPF{b}_I", "BPF_OUT", f"BPF{b}_O", dnp=x),
+            L(f"L13{i}1", ls, f"BPF{b}_I", f"BPF{b}_1", fields=src(ls_pn), dnp=x),
+            C(f"C13{i}1", cs, f"BPF{b}_1", f"BPF{b}_O", dnp=x),
+            L(f"L13{i}2", lp, f"BPF{b}_O", "GND", fields=src(lp_pn), dnp=x),
+            C(f"C13{i}2", cp, f"BPF{b}_O", "GND", dnp=x)]
+
+
+bandpass = Sheet("Band-pass", "bandpass.kicad_sch", "Receive band-pass of each band", [
+    (f"{b} m" + (" and 11 m" if b == "10" else ""),
+     f"Series LC and shunt LC, both at {BPF[b][6]} MHz. Broad: the low-pass of the band sits before it."
+     + (" Covers 26.9–29.7 MHz, so 11 m (receive only) uses it too." if b == "10" else ""), _bpf(i, b))
+    for i, b in enumerate(BANDS)])
 
 # --------------------------------------------------------------------------- front panel
 front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector", [
@@ -461,4 +559,4 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector", 
     ]),
 ])
 
-SHEETS = [power, mcu, synth, receiver, codec, hybrid, envelope, pa, rfout, front]
+SHEETS = [power, mcu, synth, receiver, codec, hybrid, envelope, pa, rfout, front, panet, lowpass, bandpass]

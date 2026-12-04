@@ -228,6 +228,22 @@ def mcu(d):
     d.power((299.72, yu + 7.62), "GND")
     decouple(d, "U204.VDD", ["C204"], rise=15.24)
 
+    d.block(4, 335.28, 17.78, 75)
+    d.put("U205", 370.84, 81.28)
+    d.wire("U205.COM", (386.08, 73.66), (386.08, 58.42), (396.24, 58.42))
+    d.power((386.08, 58.42), "+5V")
+    d.two("C205", 396.24, 62.23, top="+5V")
+    d.block(5, 335.28, 152.4, 75)
+    d.two("R208", 360.68, 182.88, top="+3V3")
+    d.wire(d.end("R208", "top"), (360.68, 176.53))
+    d.power((360.68, 176.53), "+3V3")
+    d.put("JP203", 360.68, 199.39, 270)
+    d.wire(d.end("R208", "bottom"), "JP203.A")
+    d.wire((360.68, 190.5), (350.52, 190.5))
+    d.label((350.52, 190.5), "TX11_EN", (-1, 0))
+    d.wire("JP203.B", (360.68, 207.01))
+    d.power((360.68, 207.01), "GND")
+
 
 def synth(d):
     d.paper = "A4"
@@ -300,14 +316,9 @@ def codec(d):
 def receiver(d):
     d.block(0, 15.24, 17.78, 115)
     y = 50.8
-    d.put("L401", 33.02, y, 90)
-    d.wire((22.86, y), "L401.1")
-    d.label((22.86, y), "RX_RF", (-1, 0))
-    d.put("C401", 49.53, y, 90)
-    d.wire("L401.2", "C401.1")
     d.put("C403", 109.22, y, 90)
-    d.wire("C401.2", "C403.1")
-    hang(d, ["L402", "C402"], 55.88, y, dx=12.7)
+    d.wire((66.04, y), "C403.1")
+    d.label((66.04, y), "BPF_OUT", (-1, 0))
     xd = 93.98
     d.put("D401", xd, y + 5.08, 180, ref_at=(0, 2.54, None), val_at=(0, 5.08, None))
     d.wire("D401.2", (xd - 10.16, y + 5.08), (xd - 10.16, y + 12.7), (xd + 10.16, y + 12.7),
@@ -529,13 +540,8 @@ def pa(d):
     d.two("C804", 231.14, 69.85, top="VENV")
     d.put("TP801", 254.0, yb)
     d.two("C805", 281.94, yb + 3.81, top="DRAIN")
-    d.put("C806", 309.88, yb, 90)
-    d.wire((281.94, yb), "C806.1")
-    d.put("L802", 327.66, yb, 90, ref_at=(0, -5.08, None), val_at=(0, -2.54, None))
-    d.wire("C806.2", "L802.1")
-    d.two("C807", 340.36, yb + 3.81, top="PA_OUT")
-    d.wire("L802.2", (350.52, yb))
-    d.label((350.52, yb), "PA_OUT", (1, 0))
+    d.wire((281.94, yb), (299.72, yb))
+    d.label((299.72, yb), "DRAIN", (1, 0))
     d.put("U803", 215.9, 142.24)
     decouple(d, "U803.V_{DD}", ["C808"], rise=15.24)
 
@@ -552,20 +558,15 @@ def rfout(d):
     d.wire("K901.21", (83.82, 76.2), (91.44, 76.2))
     d.label((91.44, 76.2), "RX_RF", (1, 0))
 
-    d.block(1, 99.06, 17.78, 75)
     y = 88.9
-    lpf = [("L901", 99.06), ("L902", 124.46), ("L903", 149.86)]
-    for ref, x in lpf:
-        d.put(ref, x, y, 90, ref_at=(0, -5.08, None), val_at=(0, -2.54, None))
-    d.wire("K901.11", (73.66, y), "L901.1")
-    d.wire("L901.2", "L902.1")
-    d.wire("L902.2", "L903.1")
-    for c, x in (("C901", 86.36), ("C902", 111.76), ("C903", 137.16), ("C904", 162.56)):
-        d.two(c, x, y + 3.81, top=d._part(c).net["1"])
+    d.wire("K901.11", (73.66, y), (83.82, y))
+    d.label((83.82, y), "LPF_IN", (1, 0))
 
-    d.block(2, 180.34, 17.78, 130)
+    d.block(1, 140.97, 17.78, 170)
     d.put("T901", 190.5, y + 5.08)
-    d.wire("L903.2", "T901.AA")
+    xa, ya_ = d.xy("T901.AA")
+    d.wire("T901.AA", (xa - 12.7, ya_))
+    d.label((xa - 12.7, ya_), "LPF_OUT", (-1, 0))
     ya = 147.32
     d.wire("T901.AB", (175.26, y + 10.16), (175.26, ya), (299.72, ya))
     d.put("J901", 304.8, ya)
@@ -595,7 +596,7 @@ def rfout(d):
     d.two("C906", 228.6, 130.81, top="CPL_V")
     d.two("R907", 289.56, ya + 3.81, top="ANT")
 
-    d.block(3, 101.6, 152.4, 80)
+    d.block(2, 101.6, 152.4, 80)
     d.two("R908", 190.5, ya + 3.81, top="ANT")
     d.two("R909", 190.5, ya + 15.24, top="TAP1")
     d.wire("R908.2", "R909.1")
@@ -604,6 +605,69 @@ def rfout(d):
     d.two("R911", 215.9, ya + 15.24, top="TAP_ATT")
     d.wire("R910.2", "R911.1", (223.52, ya + 11.43))
     d.label((223.52, ya + 11.43), "TAP_ATT", (1, 0))
+
+
+# --------------------------------------------------------------------------- band filters
+
+
+def band_row(d, relay, x0, y0, chain, out_net, x_end):
+    """Band relay on its side (rot 270): its commons 11 and 21 face left, the band side right. The filter runs to the
+    right from normally open contact 14; its far end, out_net at x_end, comes back to contact 24 by label.
+    chain: (kind, ref, x) with kind "s" for a series part centred at x, "p" for a shunt part standing at x."""
+    d.put(relay, x0, y0, 270, ref_at=(-5.08, 19.05, "left"), val_at=(-5.08, 21.59, "left"))
+    yf = d.xy(f"{relay}.14")[1]
+    prev = f"{relay}.14"
+    for kind, ref, x in chain:
+        if kind == "s":
+            d.put(ref, x, yf, 90, ref_at=(0, -5.08, None), val_at=(0, -2.54, None))
+            d.wire(prev, f"{ref}.1")
+            prev = f"{ref}.2"
+        else:
+            top = next(n for n in d._part(ref).net.values() if n != "GND")
+            d.two(ref, x, yf + 3.81, top=top)
+    d.wire(prev, (x_end, yf))
+    d.label((x_end, yf), out_net, (1, 0))
+
+
+def band_sheet(d, chains, xs=(15.24, 152.4), ys=(17.78, 96.52), width=125):
+    """Four blocks, two by two (80 m, 40 m / 20 m, 10 m); chains(i, x0, y0) gives the band_row arguments."""
+    for i in range(4):
+        bx, by = xs[i % 2], ys[i // 2]
+        y0 = d.block(i, bx, by, width) + 20.32
+        x0 = bx + 25.4
+        band_row(d, *chains(i, x0, y0))
+
+
+def panet(d):
+    d.paper = "A4"
+
+    def chain(i, x0, y0):
+        band = ("80", "40", "20", "10")[i]
+        return (f"K11{i}1", x0, y0, [("p", f"C11{i}1", x0 + 22.86), ("s", f"C11{i}2", x0 + 38.1),
+                                     ("s", f"L11{i}1", x0 + 63.5), ("p", f"C11{i}3", x0 + 81.28)],
+                f"PA{band}_O", x0 + 93.98)
+    band_sheet(d, chain)
+
+
+def lowpass(d):
+    def chain(i, x0, y0):
+        band = ("80", "40", "20", "10")[i]
+        refs = [f"C12{i}1", f"L12{i}1", f"C12{i}2", f"L12{i}2", f"C12{i}3", f"L12{i}3", f"C12{i}4"]
+        xs = [x0 + 22.86 + j * 12.7 for j in range(7)]
+        return (f"K12{i}1", x0, y0, [("p" if j % 2 == 0 else "s", r, x) for j, (r, x) in enumerate(zip(refs, xs))],
+                f"LPF{band}_O", xs[-1] + 12.7)
+    band_sheet(d, chain, xs=(15.24, 215.9), ys=(17.78, 152.4), width=185)
+
+
+def bandpass(d):
+    d.paper = "A4"
+
+    def chain(i, x0, y0):
+        band = ("80", "40", "20", "10")[i]
+        return (f"K13{i}1", x0, y0, [("s", f"L13{i}1", x0 + 22.86), ("s", f"C13{i}1", x0 + 48.26),
+                                     ("p", f"L13{i}2", x0 + 60.96), ("p", f"C13{i}2", x0 + 73.66)],
+                f"BPF{band}_O", x0 + 86.36)
+    band_sheet(d, chain)
 
 
 # --------------------------------------------------------------------------- front
@@ -715,4 +779,5 @@ def front(d):
 
 DRAW = {"power.kicad_sch": power, "mcu.kicad_sch": mcu, "synth.kicad_sch": synth, "codec.kicad_sch": codec,
         "receiver.kicad_sch": receiver, "hybrid.kicad_sch": hybrid, "envelope.kicad_sch": envelope,
-        "pa.kicad_sch": pa, "rfout.kicad_sch": rfout, "front.kicad_sch": front}
+        "pa.kicad_sch": pa, "rfout.kicad_sch": rfout, "front.kicad_sch": front, "pa_net.kicad_sch": panet,
+        "lowpass.kicad_sch": lowpass, "bandpass.kicad_sch": bandpass}
