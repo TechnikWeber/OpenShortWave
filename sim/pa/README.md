@@ -17,6 +17,7 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `../bands.py` | band plan and the band-dependent values (class E network, low-pass, band-pass), shared with `sim/filters` |
 | `classe.py` | class E stage (time domain) and envelope filter (frequency domain) on 20 m in detail; writes `fig1`–`fig4` and `results.json` to `results/` |
 | `bands_pa.py` | the stage on every band: power, efficiency and drain peak across each band, AM-AM/AM-PM, mismatch; writes `fig5`–`fig7`, `results_bands.json` and the raw runs `bands_raw.json` |
+| `thermal.py` | loss in the transistors and drain peak into SWR 1–3 on every band: the voltage and thermal limits of the firmware; writes `fig8`, `thermal.json` and the raw runs `thermal_raw.json` |
 | `polar_check.py` | feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
 
 ## Running
@@ -29,6 +30,8 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/bands_pa.py             # all bands, about 20 minutes on 3 cores
 .venv/bin/python sim/pa/bands_pa.py --only 80m  # one band again, merged into the runs on disk
 .venv/bin/python sim/pa/bands_pa.py --plot      # figures again from results/bands_raw.json
+.venv/bin/python sim/pa/thermal.py              # heat and SWR limits, about half an hour on 3 cores
+.venv/bin/python sim/pa/thermal.py --plot       # figure again from results/thermal_raw.json
 .venv/bin/python sim/pa/polar_check.py          # after classe.py and bands_pa.py, a few minutes
 ```
 
@@ -107,7 +110,40 @@ At V_ENV = 11 V into 50 Ω, from the lower to the upper band edge:
 
 - **Mismatch:** at SWR 2 the drain peak depends on the phase of the reflection, that is on the cable length. The
   worst case at 11 V is 59.2 V on 10 m and 59.0 V on 40 m, 1 V below the 60 V rating of the BS170. The firmware
-  therefore keeps V_ENV ≤ 11 V and lowers it as soon as the measured SWR exceeds 1.5.
+  therefore lowers V_ENV per band as the measured SWR rises ([below](#heat-and-the-firmware-limits)).
+
+## Heat and the firmware limits
+
+![Drain peak, loss per BS170 and allowed V_ENV against the SWR](results/fig8_thermal.png)
+
+`thermal.py` runs the stage of every band at its lower edge, centre and upper edge with V_ENV = 11 V, into a matched
+load and into SWR 1.25, 1.5, 2 and 3 at 12 phase angles of the reflection. The loss is the mean of drain voltage
+times switch current (channel, body diode, hard switching), shared by the three BS170, with R_on = 2.2 Ω and with
+3.3 Ω for a hot junction. With R_θJA ≈ 150 K/W (TO-92 on the board; the datasheet allows 830 mW at 25 °C) that
+gives the junction temperature of a continuous carrier. The table holds the worst case over frequency and phase.
+
+| Band | Drain peak at 11 V, 50 Ω / SWR 2 | Loss per BS170 (hot), 50 Ω / SWR 2 | Full V_ENV up to SWR | Voltage limit: V_ENV at SWR 2 / 3 | Thermal limit: V_ENV at SWR 2 / 3 |
+|---|---|---|---|---|---|
+| 80 m | 45.6 / 54.0 V | 0.35 / 0.97 W | 2.0 | 11.0 / 10.3 V | 7.9 / 6.3 V |
+| 40 m | 51.3 / 59.0 V | 0.34 / 0.85 W | 1.27 | 10.1 / 9.4 V | 8.5 / 6.8 V |
+| 20 m | 46.4 / 55.2 V | 0.28 / 0.79 W | 1.82 | 10.8 / 10.0 V | 8.7 / 6.8 V |
+| 10 m | 48.3 / 59.2 V | 0.40 / 1.08 W | 1.39 | 10.0 / 9.2 V | 7.5 / 6.0 V |
+
+- **No heat sink.** Into a matched antenna each BS170 loses at most 0.40 W (10 m, hot): the junction reaches
+  ≈ 85 °C at 25 °C ambient and ≈ 100 °C at 40 °C, against 150 °C allowed. SSB speech averages far less.
+- **Voltage limit, always:** the firmware keeps the drain peak ≤ 54 V, 90 % of the 60 V rating. The drain peak
+  follows V_ENV in proportion (the runs at 8 V agree within 4 %, on the safe side), so
+  V_ENV,max = 11 V × 54 V / drain peak at 11 V, taken at the worst phase for the measured SWR. Full power goes into
+  an SWR of up to 2.0 on 80 m, 1.8 on 20 m, 1.4 on 10 m and 1.3 on 40 m; at SWR 3, V_ENV is 9.2–10.3 V. Above
+  SWR 3 the firmware goes down to ≈ 1 W and warns.
+- **Thermal limit, for long carriers:** a continuous carrier into SWR 1.5 already takes the junction to 135 °C on
+  10 m (25 °C ambient), into SWR 2 beyond 150 °C. The firmware therefore holds the stage loss P_dc − P_out at
+  ≤ 1.5 W on average, 0.5 W per BS170 (100 °C at 25 °C, 115 °C at 40 °C ambient). It measures P_dc with the current
+  sense U702 and VENV_SENSE, and P_out from FWD − REF of the coupler. The loss goes with V_ENV² (within 2 % at 8 V),
+  so the limit lowers V_ENV gradually: at SWR 2 a continuous carrier keeps 7.5–8.7 V. SSB stays below the average,
+  CW, FT8, AM and FM into a mismatch reach it.
+- **U803** (MCP9700A at the transistors, read by the ADS1115) is the backstop: it lags the junction, but it catches
+  what the computed loss misses, such as a hot case.
 
 ## Results on 20 m in detail
 
@@ -213,7 +249,8 @@ At the centre of every band (`bands_pa.py`), each with the envelope filter loade
 
 - The BS170 is a parametric model, not a SPICE device model. Coss(v), the switching time and the feedthrough are
   fitted or assumed. On the board the radio measures AM-AM and AM-PM itself through its receiver.
-- No thermal effects: R_DS(on) rises with temperature, which lowers power and efficiency somewhat.
+- Power and efficiency are computed with R_on = 2.2 Ω. A hot junction raises R_on, which lowers both somewhat;
+  `thermal.py` takes 3.3 Ω for the loss.
 - Inductors with constant Q and no core saturation. The FT50-61 choke carries ≈ 0.6 A DC at 12 V, roughly 47 mT in
   the core: a fifth of the saturation flux density of #61 material.
 - **Strays at the drain node** are assumed to be 7 pF. On 10 m that is an eighth of the whole shunt capacitance.
