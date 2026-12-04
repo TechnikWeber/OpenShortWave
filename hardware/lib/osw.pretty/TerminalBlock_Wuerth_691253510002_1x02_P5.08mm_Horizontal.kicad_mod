@@ -84,7 +84,7 @@
 	)
 	(fp_rect
 		(start -3.04 -6.35)
-		(end 8.12 6)
+		(end 8.47 6.2)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -110,4 +110,15 @@
 		(uuid "869c66b0-3a05-5fcf-b802-a87afbce89b4")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal.step"
+		(offset
+			(xyz 7.62 5.5 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 90)
+		)
+	)
 )

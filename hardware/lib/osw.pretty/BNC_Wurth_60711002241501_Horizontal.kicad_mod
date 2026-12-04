@@ -113,4 +113,15 @@
 		(uuid "436371c9-36b2-5111-9013-db8b0cff3c37")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/BNC_Wurth_60711002241501_Horizontal.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 180)
+		)
+	)
 )

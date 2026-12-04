@@ -13,7 +13,7 @@
 	(constraint disallow track via pad zone)
 	(condition "(A.hasNetclass('PA_HV') || A.hasNetclass('RF_PWR')) && A.intersectsArea('LIMITER')"))
 
-# The drain swings to about 47 V, 58 V into an SWR of 2: 0.6 mm (IPC-2221 B2, 31-150 V) from the net class.
+# The drain swings to about 51 V, 59 V into an SWR of 2: 0.6 mm (IPC-2221 B2, 31-150 V) from the net class.
 # The pins of a TO-92 are closer than that; between the pins of one transistor 0.2 mm applies.
 (rule "Class E transistors: between their own pins"
 	(constraint clearance (min 0.2mm))

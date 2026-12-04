@@ -1,0 +1,128 @@
+(footprint "T_Toroid_FT37_Coupler_Vertical"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Toroid FT37 standing: line through the core as the 1-turn primary (pads 1-2, in front of and behind the core), secondary winding (pads 3-4, under the core)")
+	(tags "toroid FT37 transformer coupler vertical")
+	(property "Reference" "REF**"
+		(at 0 -6.11 0)
+		(layer "F.SilkS")
+		(uuid "05263179-8ebb-57f4-a4be-cc86c9c09fc0")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "T_Toroid_FT37_Coupler_Vertical"
+		(at 0 6.11 0)
+		(layer "F.Fab")
+		(uuid "9ea21ee9-c600-595b-bb8b-1c850bc75ff9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -5.265 -2.09)
+		(end 5.265 2.09)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "9a3f6202-4139-5fc6-9d7b-6493bf6e7885")
+	)
+	(fp_line
+		(start 0 -3.81)
+		(end 0 3.81)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "64f78d0b-e6e9-5bba-b853-67dfc8bf0e4e")
+	)
+	(fp_rect
+		(start -5.365 -2.19)
+		(end 5.365 2.19)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "340f5e28-fa47-5802-9d9e-f623377cb501")
+	)
+	(fp_line
+		(start -2.54 2.49)
+		(end -2.54 3.09)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0e73792e-d806-50a9-bb80-ef0c2032c6f1")
+	)
+	(fp_rect
+		(start -5.515 -4.96)
+		(end 5.515 4.96)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "13a374e2-ebd7-58b0-9f76-7b5eac06fadd")
+	)
+	(pad "1" thru_hole circle
+		(at 0 -3.81)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "be12e760-f30a-5834-9bc7-3fe01842693e")
+	)
+	(pad "2" thru_hole circle
+		(at 0 3.81)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ce83b371-1870-55fb-8024-aff32c75fbd2")
+	)
+	(pad "3" thru_hole circle
+		(at -2.54 0)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "baa8dca2-3736-597c-95be-9562c20bf2bb")
+	)
+	(pad "4" thru_hole circle
+		(at 2.54 0)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "677cbe17-62ac-5538-bd30-26c3e3f8f13f")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/FT37-43_coupler_10t.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

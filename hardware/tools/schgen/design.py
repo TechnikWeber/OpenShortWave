@@ -10,9 +10,9 @@ R0805, C0805, C1206, C1210, C1812 = ("Resistor_SMD:R_0805_2012Metric", "Capacito
                                      "Capacitor_SMD:C_1812_4532Metric")
 R1206 = "Resistor_SMD:R_1206_3216Metric"
 TP_FP = "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
-T37 = "osw:L_Toroid_T37_Horizontal"
-FT50 = "osw:L_Toroid_FT50_Horizontal"
-T68 = "osw:L_Toroid_T68_Horizontal"
+T37 = "osw:L_Toroid_T37_Vertical"
+FT50 = "osw:L_Toroid_T50_Vertical"            # T50 and FT50 cores
+T68 = "osw:L_Toroid_T68_Vertical"
 
 # Sources for the BOM: Würth Elektronik first wherever it makes the part (order codes checked against the Würth
 # datasheets in December 2026), the part planned before as the second source. A resistor or capacitor without an
@@ -65,7 +65,7 @@ T37_6 = src("T37-6", "Micrometals", ("Amidon", "T-37-6"))      # iron powder, mi
 T50_2 = src("T50-2", "Micrometals", ("Amidon", "T-50-2"))      # iron powder, mix 2 (80 m low-pass)
 T68_6 = src("T68-6", "Micrometals", ("Amidon", "T-68-6"))      # iron powder, mix 6 (class E series inductors)
 BANDS = ("80", "40", "20", "10")                                # order of the band relays
-FITTED = ("20",)                    # bands fitted on the first boards (v0.1); the others are DNP
+FITTED = ("20", "10")              # bands fitted on the first boards (v0.1); the others are DNP
 PA_C805 = "6.8p C0G 200V"            # shunt capacitor shared by the class E networks of all bands (sheet PA)
 
 
@@ -387,8 +387,9 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170, drive selector", [
     ("Class E stage", "R_E = 16.6 Ω on every band, so the envelope filter always sees the same load (≈ 20 Ω DC).\n"
      "The output network of each band (sheet PA networks) is switched in at the DRAIN node. C805 is the shunt\n"
      "capacitance they share: with the FETs, the open relay contacts and the tracks it is the whole shunt C of\n"
-     "10 m. The firmware keeps V_ENV ≤ 11 V and lowers it when the SWR exceeds 2 (BS170: 60 V). C804 is the RF\n"
-     "bypass and part of the envelope filter.", [
+     "10 m. C804 is the RF bypass and part of the envelope filter. Firmware: V_ENV ≤ 11 V and the drain ≤ 54 V\n"
+     "(BS170: 60 V), so full V_ENV up to SWR 2.0 (80 m), 1.8 (20 m), 1.4 (10 m), 1.3 (40 m), lower above; stage\n"
+     "loss ≤ 1.5 W on average (sim/pa/thermal.py).", [
         Part("Transistor_FET:BS170", "Q801", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G1", "D": "DRAIN", "S": "GND"}),
         Part("Transistor_FET:BS170", "Q802", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G2", "D": "DRAIN", "S": "GND"}),
         Part("Transistor_FET:BS170", "Q803", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G3", "D": "DRAIN", "S": "GND"}),
@@ -413,7 +414,7 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, low-pass, coupler, measur
     ]),
     ("Coupler (Bruene) and antenna", "T901 FT37-43: the line is the 1-turn primary, 10-turn secondary. Directivity is\n"
      "calibrated in firmware with a dummy load. ≈ 2 V forward at 5 W.", [
-        Part("Device:Transformer_1P_1S", "T901", "FT37-43 1:10", "osw:T_Toroid_FT37_Coupler", {
+        Part("Device:Transformer_1P_1S", "T901", "FT37-43 1:10", "osw:T_Toroid_FT37_Coupler_Vertical", {
             "AA": "LPF_OUT", "AB": "ANT", "SA": "CPL_A", "SB": "CPL_B"},
              fields=src("5943000201", "Fair-Rite", ("Amidon", "FT-37-43"))),
         C("C905", "10p C0G 200V", "ANT", "CPL_V", C1206), C("C906", "180p C0G", "CPL_V", "GND"),
@@ -427,7 +428,7 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, low-pass, coupler, measur
              {"1": "ANT", "2": "GND"}, fields=src("60711002241501")),
         R("R907", "100k", "ANT", "GND"),
     ]),
-    ("Measurement tap", "≈ −60 dB from the antenna line (−28 dBm at the receiver at 5 W). Adjust on the bench.\n"
+    ("Measurement tap", "≈ −65 dB from the antenna line (−28 dBm at the receiver at 5 W). Adjust on the bench.\n"
      "R908 dissipates ≈ 0.11 W at 5 W: 1206.", [
         R("R908", "2.2k", "ANT", "TAP1", R1206), R("R909", "51", "TAP1", "GND"),
         R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "51", "TAP_ATT", "GND"),

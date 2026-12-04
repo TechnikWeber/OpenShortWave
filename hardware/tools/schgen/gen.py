@@ -76,46 +76,9 @@ def make_symbol_lib():
     (LIB / "osw.kicad_sym").write_text(k.dump(doc) + "\n", encoding="utf-8")
 
 
-def fp_text(kind, text, x, y, layer):
-    return ["property", Q(kind), Q(text), ["at", x, y, 0], ["layer", Q(layer)], ["uuid", uid()],
-            ["effects", ["font", ["size", 1, 1], ["thickness", 0.15]]]]
-
-
-def circle(r, layer, width):
-    return ["fp_circle", ["center", 0, 0], ["end", r, 0], ["stroke", ["width", width], ["type", "solid"]],
-            ["fill", "no"], ["layer", Q(layer)], ["uuid", uid()]]
-
-
-def pad(num, x, y, size=1.8, drill=1.0):
-    return ["pad", Q(num), "thru_hole", "circle", ["at", x, y], ["size", size, size], ["drill", drill],
-            ["layers", Q("*.Cu"), Q("*.Mask")], ["remove_unused_layers", "no"], ["uuid", uid()]]
-
-
-def make_footprints():
-    d = LIB / "osw.pretty"
-    d.mkdir(parents=True, exist_ok=True)
-    fps = {
-        "L_Toroid_T37_Horizontal": ("Toroid T37 (9.5 mm) lying flat, winding ends on opposite sides",
-                                    "toroid T37 inductor", 4.9, [("1", -6.35, 0), ("2", 6.35, 0)]),
-        "T_Toroid_FT37_Coupler": ("Toroid FT37 lying flat: line through the core as the 1-turn primary (1-2), "
-                                  "secondary winding (3-4)", "toroid FT37 transformer coupler", 4.9,
-                                  [("1", -7.62, 0), ("2", 7.62, 0), ("3", -2.54, 6.35), ("4", 2.54, 6.35)]),
-    }
-    for name, (descr, tags, r, pads) in fps.items():
-        doc = ["footprint", Q(name), ["version", 20260206], ["generator", Q("pcbnew")], ["generator_version", Q("10.0")],
-               ["layer", Q("F.Cu")], ["descr", Q(descr)], ["tags", Q(tags)],
-               fp_text("Reference", "REF**", 0, -r - 2.5, "F.SilkS"), fp_text("Value", name, 0, r + 4.5, "F.Fab"),
-               ["attr", "through_hole"],
-               circle(r, "F.SilkS", 0.12), circle(2.3, "F.SilkS", 0.12), circle(r, "F.Fab", 0.1),
-               circle(r + 0.6 if len(pads) == 2 else r + 3.0, "F.CrtYd", 0.05)]
-        doc[-1] = circle(max(r + 0.6, max(abs(x) + 1.5 for _, x, _ in pads), max(abs(y) + 1.5 for *_, y in pads)), "F.CrtYd", 0.05)
-        doc += [pad(n, x, y) for n, x, y in pads]
-        doc.append(["embedded_fonts", "no"])
-        (d / f"{name}.kicad_mod").write_text(k.dump(doc) + "\n", encoding="utf-8")
-
-
 make_symbol_lib()
-make_footprints()
+import footprints                       # noqa: E402  the project's own footprints and 3D models
+footprints.main()
 k.EXTRA_LIBS["osw"] = LIB / "osw.kicad_sym"
 k.FP_EXTRA["osw"] = LIB / "osw.pretty"
 

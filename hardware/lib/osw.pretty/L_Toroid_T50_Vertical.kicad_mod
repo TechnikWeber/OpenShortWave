@@ -1,0 +1,103 @@
+(footprint "L_Toroid_T50_Vertical"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Toroid T50 or FT50 (12.7 mm) standing, both winding ends at the pads under the core, pitch 6.35 mm")
+	(tags "toroid T50 FT50 inductor vertical")
+	(property "Reference" "REF**"
+		(at 0 -4.65 0)
+		(layer "F.SilkS")
+		(uuid "7544e234-b650-5258-a2f2-a1abff8396d0")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L_Toroid_T50_Vertical"
+		(at 0 4.65 0)
+		(layer "F.Fab")
+		(uuid "322c7bad-b6b0-5807-ba08-600b77a18c1e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -7.15 -3.25)
+		(end 7.15 3.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "efb85140-e231-5f25-8afa-8d269fbe6e61")
+	)
+	(fp_rect
+		(start -6.35 -2.45)
+		(end 6.35 2.45)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "7bbf60da-3001-5e72-b488-2c97f80a09db")
+	)
+	(fp_rect
+		(start -7.25 -3.35)
+		(end 7.25 3.35)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "3e1b66b5-9671-5580-9933-d85654409cd3")
+	)
+	(fp_rect
+		(start -7.4 -3.5)
+		(end 7.4 3.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "c707eef9-cd23-57fc-a186-4851cfd4bb1d")
+	)
+	(pad "1" thru_hole circle
+		(at -3.175 0)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "13a09219-8d67-5265-8101-8b1dfd1d7ab1")
+	)
+	(pad "2" thru_hole circle
+		(at 3.175 0)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "21294460-dc47-5297-ae49-fc0220045148")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/T50-2_23t.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

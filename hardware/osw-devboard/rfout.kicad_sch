@@ -2340,7 +2340,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "≈ −60 dB from the antenna line (−28 dBm at the receiver at 5 W). Adjust\non the bench. R908 dissipates ≈ 0.11 W at 5 W: 1206."
+	(text "≈ −65 dB from the antenna line (−28 dBm at the receiver at 5 W). Adjust\non the bench. R908 dissipates ≈ 0.11 W at 5 W: 1206."
 		(exclude_from_sim no)
 		(at 101.6 156.21 0)
 		(effects
@@ -4744,7 +4744,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:T_Toroid_FT37_Coupler"
+		(property "Footprint" "osw:T_Toroid_FT37_Coupler_Vertical"
 			(at 190.5 93.98 0)
 			(hide yes)
 			(show_name no)

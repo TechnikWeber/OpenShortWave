@@ -1,18 +1,28 @@
-"""Footprints that the project library gained after the first draft, drawn from the datasheet dimensions.
+"""Footprints that the project library gained after the first draft, drawn from the datasheet dimensions, and
+the 3D models of the hand-wound toroids.
 
-    python3 footprints.py       # writes the footprints below into hardware/lib/osw.pretty
+    python3 footprints.py       # writes the footprints below into hardware/lib/osw.pretty, the toroid models
+                                # (toroid3d.py) and the models of parts3d.py into hardware/lib/osw.3dshapes
 
 Every coordinate comes from the manufacturer's land pattern or hole pattern, as noted next to each footprint.
-The uuids are derived from the footprint names, so running it again changes nothing.
+The uuids are derived from the footprint names, so running it again changes nothing. The STEP models of the
+Würth parts come from Würth Elektronik (hardware/lib/osw.3dshapes/README.md); the offsets below put their pins
+into the holes.
 """
+import re
 from pathlib import Path
 
 import kisch as k
+import parts3d
+import toroid3d as t3
 from draw import det_uuid
 from kisch import Q
 
 LIB = Path(__file__).resolve().parents[2] / "lib" / "osw.pretty"
 WE_DS = "https://www.we-online.com/components/products/datasheet/{}.pdf"
+# Würth STEP models: offset [mm] and rotation [°] that put their pins into the holes of the footprints below
+WE3D = {"bnc_wurth": ((0, 0, 0), (0, 0, 180)), "encoder_wurth": ((0, 0, 6.2), (0, 0, 0)),
+        "terminal_wurth": ((7.62, 5.5, 0), (0, 0, 90))}
 
 
 class Fp:
@@ -20,7 +30,12 @@ class Fp:
         self.name, self.n = name, 0
         self.items = [["footprint", Q(name), ["version", 20260206], ["generator", Q("pcbnew")],
                        ["generator_version", Q("10.0")], ["layer", Q("F.Cu")], ["descr", Q(descr)], ["tags", Q(tags)]]]
-        self.body = []
+        self.body, self.models = [], []
+
+    def model(self, name, offset=(0, 0, 0), rotate=(0, 0, 0)):
+        """3D model from hardware/lib/osw.3dshapes, offset [mm] and rotation [°] as in the footprint editor."""
+        self.models.append(["model", Q(f"{t3.PATH3D}/{name}"), ["offset", ["xyz", *offset]],
+                            ["scale", ["xyz", 1, 1, 1]], ["rotate", ["xyz", *rotate]]])
 
     def uid(self):
         self.n += 1
@@ -54,39 +69,53 @@ class Fp:
                           ["layers", Q("*.Cu"), Q("*.Mask")], ["remove_unused_layers", "no"], self.uid()])
 
     def write(self):
-        doc = self.items[0] + [["attr", "through_hole"]] + self.body + [["embedded_fonts", "no"]]
+        doc = self.items[0] + [["attr", "through_hole"]] + self.body + [["embedded_fonts", "no"]] + self.models
         (LIB / f"{self.name}.kicad_mod").write_text(k.dump(doc) + "\n", encoding="utf-8")
 
 
-def toroid_ft50():
-    """FT50 / T50 core (OD 12.7, ID 7.1 mm) lying flat; the winding ends leave on opposite sides. 15 turns of
-    0.5 mm wire stay inside r = 6.9 mm, so the holes sit 1.35 mm outside the winding."""
-    f = Fp("L_Toroid_FT50_Horizontal", "Toroid FT50 or T50 (12.7 mm) lying flat, winding ends on opposite sides",
-           "toroid FT50 T50 inductor")
-    f.text("Reference", "REF**", 0, -9.0, "F.SilkS")
-    f.text("Value", f.name, 0, 11.0, "F.Fab")
-    f.circle(0, 0, 6.5, "F.SilkS", 0.12)
-    f.circle(0, 0, 3.45, "F.SilkS", 0.12)
-    f.circle(0, 0, 6.35, "F.Fab", 0.1)
-    f.circle(0, 0, 9.75, "F.CrtYd", 0.05)
-    f.pad("1", -8.255, 0, 1.8, 1.0)
-    f.pad("2", 8.255, 0, 1.8, 1.0)
+def toroid_vertical(core, cores, default):
+    """Toroid standing on its edge, the core in the x-z plane: both winding ends go down to the two pads under the
+    core, toroid3d.PITCH apart, and the winding leaves a gap at the bottom between them. The outline is the core
+    of cores with the largest size (Micrometals, Fair-Rite datasheets), wound with wire up to 0.8 mm."""
+    od = max(t3.CORES[c][0] for c in cores)
+    h = max(t3.CORES[c][2] for c in cores)
+    bx, by, p = od / 2 + 0.8, h / 2 + 0.8, t3.PITCH[core] / 2
+    names = " or ".join(cores)
+    f = Fp(f"L_Toroid_{core}_Vertical", f"Toroid {names} ({od:g} mm) standing, both winding ends at the pads under "
+           f"the core, pitch {2 * p:g} mm", f"toroid {' '.join(cores)} inductor vertical")
+    f.text("Reference", "REF**", 0, -by - 1.4, "F.SilkS")
+    f.text("Value", f.name, 0, by + 1.4, "F.Fab")
+    f.rect(-bx, -by, bx, by, "F.Fab", 0.1)                     # wound core, seen from above
+    f.rect(-od / 2, -h / 2, od / 2, h / 2, "F.Fab", 0.1)        # bare core
+    f.rect(-bx - 0.1, -by - 0.1, bx + 0.1, by + 0.1, "F.SilkS", 0.12)
+    f.rect(-bx - 0.25, -by - 0.25, bx + 0.25, by + 0.25, "F.CrtYd", 0.05)
+    f.pad("1", -p, 0, 1.8, 1.0)
+    f.pad("2", p, 0, 1.8, 1.0)
+    f.model(t3.model_name(default))
     f.write()
 
 
-def toroid_t68():
-    """T68 core (OD 17.5, ID 9.4 mm) lying flat; the winding ends leave on opposite sides. 34 turns of 0.5 mm wire
-    (L1101, 80 m) stay inside r = 9.3 mm, so the holes sit 1.5 mm outside the winding."""
-    f = Fp("L_Toroid_T68_Horizontal", "Toroid T68 (17.5 mm) lying flat, winding ends on opposite sides",
-           "toroid T68 inductor")
-    f.text("Reference", "REF**", 0, -12.5, "F.SilkS")
-    f.text("Value", f.name, 0, 14.0, "F.Fab")
-    f.circle(0, 0, 8.9, "F.SilkS", 0.12)
-    f.circle(0, 0, 4.6, "F.SilkS", 0.12)
-    f.circle(0, 0, 8.75, "F.Fab", 0.1)
-    f.circle(0, 0, 12.3, "F.CrtYd", 0.05)
-    f.pad("1", -10.795, 0, 1.8, 1.0)
-    f.pad("2", 10.795, 0, 1.8, 1.0)
+def coupler_vertical():
+    """FT37 standing (Bruene coupler T901): the line through the core is the 1-turn primary, a bow of insulated wire
+    from pad 1 in front of the core through the hole to pad 2 behind it; the secondary (3-4) ends at the pads under
+    the core like a toroid winding."""
+    od, _, h = t3.CORES["FT37"]
+    bx, by, py, p = od / 2 + 0.5, h / 2 + 0.5, t3.PRIMARY_Y, t3.PITCH["FT37"] / 2
+    f = Fp("T_Toroid_FT37_Coupler_Vertical", "Toroid FT37 standing: line through the core as the 1-turn primary "
+           "(pads 1-2, in front of and behind the core), secondary winding (pads 3-4, under the core)",
+           "toroid FT37 transformer coupler vertical")
+    f.text("Reference", "REF**", 0, -py - 2.3, "F.SilkS")
+    f.text("Value", f.name, 0, py + 2.3, "F.Fab")
+    f.rect(-bx, -by, bx, by, "F.Fab", 0.1)
+    f.line(0, -py, 0, py, "F.Fab", 0.1)                        # the primary
+    f.rect(-bx - 0.1, -by - 0.1, bx + 0.1, by + 0.1, "F.SilkS", 0.12)
+    f.line(-p, by + 0.4, -p, by + 1.0, "F.SilkS", 0.12)        # pad 3: start of the secondary
+    f.rect(-bx - 0.25, -py - 1.15, bx + 0.25, py + 1.15, "F.CrtYd", 0.05)
+    f.pad("1", 0, -py, 1.8, 1.0)
+    f.pad("2", 0, py, 1.8, 1.0)
+    f.pad("3", -p, 0, 1.8, 1.0)
+    f.pad("4", p, 0, 1.8, 1.0)
+    f.model(t3.model_name("FT37-43 1:10"))
     f.write()
 
 
@@ -105,6 +134,7 @@ def bnc_wurth():
     f.pad("1", 0, 0, 2.4, 1.3)
     for x, y in ((-3.25, -3.25), (3.25, -3.25), (-3.25, 3.25), (3.25, 3.25)):
         f.pad("2", x, y, 3.0, 2.0)
+    f.model("BNC_Wurth_60711002241501_Horizontal.step", offset=WE3D["bnc_wurth"][0], rotate=WE3D["bnc_wurth"][1])
     f.write()
 
 
@@ -132,6 +162,7 @@ def encoder_wurth():
     f.pad("S2", -7.0, -2.5, 1.8, 1.0)
     f.pad("MP", 0, -4.65, (3.4, 2.6), (2.6, 1.8), shape="oval")
     f.pad("MP", 0, 4.65, (3.4, 2.6), (2.6, 1.8), shape="oval")
+    f.model("RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm.step", offset=WE3D["encoder_wurth"][0], rotate=WE3D["encoder_wurth"][1])
     f.write()
 
 
@@ -149,12 +180,36 @@ def terminal_wurth():
     for x in (0, 5.08):
         f.circle(x, 0, 1.5, "F.Fab", 0.1)                     # screw heads
     f.rect(-2.65, -5.96, 7.73, 5.61, "F.SilkS", 0.12)
-    f.rect(-3.04, -6.35, 8.12, 6.0, "F.CrtYd", 0.05)
+    f.rect(-3.04, -6.35, 8.47, 6.2, "F.CrtYd", 0.05)           # with the key of the STEP model (x 8.22)
     f.pad("1", 0, 0, 3.0, 1.5, shape="rect")
     f.pad("2", 5.08, 0, 3.0, 1.5)
+    f.model("TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal.step", offset=WE3D["terminal_wurth"][0], rotate=WE3D["terminal_wurth"][1])
     f.write()
 
 
-if __name__ == "__main__":
-    for make in (toroid_ft50, toroid_t68, bnc_wurth, encoder_wurth, terminal_wurth):
+LYING = ("L_Toroid_T37_Horizontal", "L_Toroid_FT50_Horizontal", "L_Toroid_T68_Horizontal", "T_Toroid_FT37_Coupler")
+TOROIDS = ("osw:L_Toroid_T37_Vertical", "osw:L_Toroid_T50_Vertical", "osw:L_Toroid_T68_Vertical",
+           "osw:T_Toroid_FT37_Coupler_Vertical")
+
+
+def main():
+    toroid_vertical("T37", ("T37",), "0.67µ T37-6 15t")
+    toroid_vertical("T50", ("T50", "FT50"), "2.6µ T50-2 23t")
+    toroid_vertical("T68", ("T68",), "0.89µ T68-6 14t")
+    coupler_vertical()
+    for make in (bnc_wurth, encoder_wurth, terminal_wurth):
         make()
+    for name in LYING:                                  # replaced by the standing footprints
+        (LIB / f"{name}.kicad_mod").unlink(missing_ok=True)
+    k.EXTRA_LIBS["osw"] = LIB.parent / "osw.kicad_sym"
+    from design import SHEETS
+    windings = sorted({p.value for s in SHEETS for p in s.parts() if p.fp in TOROIDS})
+    for old in t3.DIR3D.glob("*.wrl"):                  # earlier toroid models (the Würth models are STEP)
+        if re.fullmatch(r"F?T\d+-\d+_(coupler_)?\d+t\.wrl", old.name):
+            old.unlink()
+    print("toroid models:", ", ".join(t3.write(v) for v in windings))
+    print("part models:", ", ".join(parts3d.write()))
+
+
+if __name__ == "__main__":
+    main()

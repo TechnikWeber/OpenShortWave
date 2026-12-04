@@ -2599,7 +2599,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "097460ac-c7f8-554f-8789-a2add6dda386")
 		(property "Reference" "C1234"
 			(at 343.535 185.42 0)
@@ -2952,7 +2952,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T37_Vertical"
 			(at 101.6 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -3142,7 +3142,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "1bab5d8a-8da4-571c-86ee-8f17e91e3621")
 		(property "Reference" "L1233"
 			(at 327.66 177.8 270)
@@ -3164,7 +3164,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T37_Vertical"
 			(at 327.66 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -3456,7 +3456,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T37_Vertical"
 			(at 276.86 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -3586,7 +3586,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_FT50_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T50_Vertical"
 			(at 127 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -3882,7 +3882,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T37_Vertical"
 			(at 127 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -4464,7 +4464,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T37_Vertical"
 			(at 327.66 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -4654,7 +4654,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "808f7a2c-79c2-5d6c-ad1b-1c3c2b510c7a")
 		(property "Reference" "C1233"
 			(at 318.135 185.42 0)
@@ -5234,7 +5234,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "a0403af0-c0cb-54e7-8d69-7d21e2245853")
 		(property "Reference" "C1232"
 			(at 292.735 185.42 0)
@@ -5318,7 +5318,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "a1a38bf7-26dd-52fd-95e3-32b2f845be19")
 		(property "Reference" "K1231"
 			(at 236.22 199.39 90)
@@ -5608,7 +5608,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T37_Vertical"
 			(at 76.2 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -5903,7 +5903,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_FT50_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T50_Vertical"
 			(at 101.6 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -6093,7 +6093,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "b38feb0b-e1ec-5bc2-a686-6c8b9368cf50")
 		(property "Reference" "L1231"
 			(at 276.86 177.8 270)
@@ -6115,7 +6115,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T37_Vertical"
 			(at 276.86 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -6415,7 +6415,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "c1259bcf-e798-57c8-a4cc-6ac5939a451f")
 		(property "Reference" "L1232"
 			(at 302.26 177.8 270)
@@ -6437,7 +6437,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T37_Vertical"
 			(at 302.26 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -6545,7 +6545,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "d25dd13f-6e48-5993-b3a4-753b7baa0894")
 		(property "Reference" "C1231"
 			(at 267.335 185.42 0)
@@ -6651,7 +6651,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_FT50_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T50_Vertical"
 			(at 76.2 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -6947,7 +6947,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T37_Vertical"
 			(at 302.26 48.26 0)
 			(hide yes)
 			(show_name no)

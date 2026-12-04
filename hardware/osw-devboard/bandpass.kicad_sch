@@ -2270,7 +2270,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "051f6ac5-5b45-510b-b1a7-0ec97e2c8379")
 		(property "Reference" "C1331"
 			(at 226.06 121.92 270)
@@ -2650,7 +2650,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "2c0f7e6d-5549-5e68-b238-e4320a3c0a8c")
 		(property "Reference" "K1331"
 			(at 172.72 143.51 90)
@@ -2752,7 +2752,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "306dd96e-949f-5aa9-a94f-ce3c2ef3a56d")
 		(property "Reference" "L1331"
 			(at 200.66 121.92 270)
@@ -3871,7 +3871,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "8b1a85dd-cbb2-59ff-b97c-11140e583d99")
 		(property "Reference" "L1332"
 			(at 240.665 129.54 0)
@@ -4630,7 +4630,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "d3576283-7dfd-56f0-afdc-e483c22f66dc")
 		(property "Reference" "C1332"
 			(at 254.635 129.54 0)

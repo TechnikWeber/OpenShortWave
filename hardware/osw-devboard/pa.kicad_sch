@@ -2639,7 +2639,7 @@
 		)
 		(uuid "686e37df-51dc-5b93-9713-08629f87e3a5")
 	)
-	(text "R_E = 16.6 Ω on every band, so the envelope filter always sees the same load (≈ 20 Ω DC). The output network of each band (sheet PA networks) is switched in at\nthe DRAIN node. C805 is the shunt capacitance they share: with the FETs, the open relay contacts and the tracks it is the whole shunt C of 10 m. The firmware\nkeeps V_ENV ≤ 11 V and lowers it when the SWR exceeds 2 (BS170: 60 V). C804 is the RF bypass and part of the envelope filter."
+	(text "R_E = 16.6 Ω on every band, so the envelope filter always sees the same load (≈ 20 Ω DC). The output network of each band (sheet PA networks) is switched in at\nthe DRAIN node. C805 is the shunt capacitance they share: with the FETs, the open relay contacts and the tracks it is the whole shunt C of 10 m. C804 is the RF\nbypass and part of the envelope filter. Firmware: V_ENV ≤ 11 V and the drain ≤ 54 V (BS170: 60 V), so full V_ENV up to SWR 2.0 (80 m), 1.8 (20 m), 1.4 (10 m),\n1.3 (40 m), lower above; stage loss ≤ 1.5 W on average (sim/pa/thermal.py)."
 		(exclude_from_sim no)
 		(at 165.1 21.59 0)
 		(effects
@@ -5618,7 +5618,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_FT50_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T50_Vertical"
 			(at 220.98 78.74 0)
 			(hide yes)
 			(show_name no)

@@ -2271,7 +2271,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "06c1f14f-b7b8-5f76-98c0-dd51e9b84ecc")
 		(property "Reference" "C1133"
 			(at 262.255 128.27 0)
@@ -2457,7 +2457,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "0b6b4e5c-129e-5d83-88e3-aba779f4e978")
 		(property "Reference" "L1131"
 			(at 241.3 120.65 270)
@@ -2479,7 +2479,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T68_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 241.3 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -3697,7 +3697,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T68_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 104.14 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -4183,7 +4183,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T68_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -4559,7 +4559,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T68_Horizontal"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 241.3 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -4751,7 +4751,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "e67718f3-1066-5aa3-b282-d3bfdcdf71fa")
 		(property "Reference" "K1131"
 			(at 172.72 142.24 90)
@@ -4853,7 +4853,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "ec7bfb50-ee6a-5d7e-949b-cbd1ceaedd76")
 		(property "Reference" "C1132"
 			(at 215.9 120.65 270)
@@ -5037,7 +5037,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "feca0aa2-5387-501f-ba08-ffaaf12d710b")
 		(property "Reference" "C1131"
 			(at 203.835 128.27 0)

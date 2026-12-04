@@ -179,4 +179,15 @@
 		(uuid "7028af49-db50-5701-96fb-9a6b79712971")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm.step"
+		(offset
+			(xyz 0 0 6.2)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

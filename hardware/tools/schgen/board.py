@@ -5,7 +5,7 @@
 
 What it writes into hardware/osw-devboard/:
 
-- osw-devboard.kicad_pcb: outline 250 x 130 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
+- osw-devboard.kicad_pcb: outline 225 x 120 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
   ground zones on all copper layers, the floor plan on User.Drawings, and every footprint, linked to its symbol.
 - osw-devboard.kicad_pro: net classes and design rules (the rest of the project file stays as it is).
 - osw-devboard.kicad_dru: the custom rules (ground plane, limiter area, class E transistors, fine pitch).
@@ -28,6 +28,7 @@ from pathlib import Path
 
 import kisch as k
 import pcbnew
+import toroid3d as t3
 
 HW = Path(__file__).resolve().parents[2]
 PRJ = HW / "osw-devboard"
@@ -36,10 +37,21 @@ PCB = PRJ / f"{NAME}.kicad_pcb"
 PRO = PRJ / f"{NAME}.kicad_pro"
 DRU = PRJ / f"{NAME}.kicad_dru"
 STAMP = Path(__file__).with_name("generated.json")
+LIB3D = HW / "lib" / "kicad-3dmodels"     # copies of the KiCad 3D models the board uses (README there)
+KICAD3D, REPO3D = "${KICAD10_3DMODEL_DIR}/", "${KIPRJMOD}/../lib/kicad-3dmodels/"
+# footprints whose model the KiCad library lacks: file in lib/osw.3dshapes, offset [mm] in the model frame (y up)
+# and rotation [°]. The Würth STEP models have their origin elsewhere than the KiCad footprints; the SMA jack
+# comes upside down.
+OWN3D = {"BarrelJack_Wuerth_6941xx301002": ("BarrelJack_Wuerth_6941xx301002.step", (0, -9.9, 5.35), (0, 0, 0)),
+         "SMA_Wurth_60312002114503_Vertical": ("SMA_Wurth_60312002114503_Vertical.step", (0, 0, 0), (180, 0, 0)),
+         "Wuerth_36103205_20x20mm": ("Wuerth_36103205_20x20mm.step", (-9.9, -9.9, 3.5), (0, 0, 0)),
+         "Fuse_1812_4532Metric": ("Fuse_1812_4532Metric.wrl", (0, 0, 0), (0, 0, 0)),
+         "Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm": ("Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl", (0, 0, 0),
+                                                       (0, 0, 0))}
 DATE = "2026-12-04"
 REV = "0.1-draft"
 
-W, H, RAD = 250.0, 130.0, 3.0       # board size and corner radius [mm]
+W, H, RAD = 225.0, 120.0, 3.0       # board size and corner radius [mm]
 X0, Y0 = 60.0, 45.0                 # top-left corner of the board on the A3 page
 GAP = 0.8                           # free space between courtyards [mm]
 EDGE = 0.5                          # courtyards stay this far inside the board edge [mm]
@@ -61,43 +73,44 @@ BANDS = ("80", "40", "20", "10")      # index of the band in the references: K11
 def lowpass_bank():
     """Low-pass bank: one row per band, 10 m along the rear edge, 80 m next to the PA networks. The relay sits at
     the left end, by K901 and the coupler, turned so that contact 14 faces the ladder; the ladder runs to the right
-    and its far end comes back to contact 24 on B.Cu (hardware/LAYOUT.md). The 80 m row has its capacitors
-    under the larger toroids."""
+    and its far end comes back to contact 24 on B.Cu (hardware/LAYOUT.md). The toroids stand: the outer two along
+    the row, the middle one crosswise, which keeps the row short. The capacitors lie by the ends of the outer
+    toroids, at the junctions they belong to: C1 and C2 above the first toroid, C3 and C4 below the last."""
     fixed, y, xr = {}, 3.0, 180.0                      # 3 mm: clear of the mounting hole H2
     for b in ("10", "20", "40", "80"):
         i = BANDS.index(b)
         big = b == "80"
-        d = 19.5 if big else 15.7                       # toroid courtyard: FT50 or T37 footprint
-        yc = y + d / 2
+        ox, oy = (7.45, 3.54) if big else (5.86, 2.72)  # courtyard half sizes of the T50 or the T37 footprint
+        dx = 3.2 if big else 2.75                       # capacitors over the toroid's pads
+        half = max(5.29, ox, oy + GAP + 2.4)            # half height of the row: relay, crosswise toroid, capacitors
+        yc = y + half
         fixed[f"K12{i}1"] = (xr, yc, 180)
-        x = xr + 4.65 + GAP
-        caps, coils = [f"C12{i}{k}" for k in range(1, 5)], [f"L12{i}{k}" for k in range(1, 4)]
-        if big:
-            for k, ref in enumerate(coils):
-                fixed[ref] = (x + d / 2 + k * (d + GAP), yc, 0)
-            for k, ref in enumerate(caps):              # at the junctions, under the row
-                fixed[ref] = (x + k * (d + GAP) - (GAP / 2 if k else -2.3), yc + d / 2 + 2.3, 0)
-            y += d + 5.4
-        else:
-            for ref in (caps[0], coils[0], caps[1], coils[1], caps[2], coils[2], caps[3]):
-                w = 2.3 if ref[0] == "C" else d
-                fixed[ref] = (x + w / 2, yc, 90 if ref[0] == "C" else 0)
-                x += w + GAP
-            y += d + GAP
+        x1 = xr + 4.7 + GAP + ox
+        x2 = x1 + ox + GAP + oy
+        x3 = x2 + oy + GAP + ox
+        fixed[f"L12{i}1"], fixed[f"L12{i}2"], fixed[f"L12{i}3"] = (x1, yc, 0), (x2, yc, 90), (x3, yc, 0)
+        cy = oy + GAP + 1.2
+        fixed[f"C12{i}1"], fixed[f"C12{i}2"] = (x1 - dx, yc - cy, 0), (x1 + dx, yc - cy, 0)
+        fixed[f"C12{i}3"], fixed[f"C12{i}4"] = (x3 - dx, yc + cy, 0), (x3 + dx, yc + cy, 0)
+        y += 2 * half + GAP
     return fixed
 
 
 def pa_networks():
     """Class E networks: the four relays as a 2 x 2 block right of the transistors, so the drain track to the
-    farthest common stays short (stray capacitance, hardware/LAYOUT.md); the T68 toroids as a 2 x 2 block right
-    of the relays, 10 m and 20 m next to the relays."""
+    farthest contact stays short (stray capacitance, hardware/LAYOUT.md). Each band's network is a short row right
+    of the block: shunt C and series C at the band side of contact 14, the standing T68 toroid, the output C; the
+    row's end comes back to contact 24 of its relay. Top to bottom 10, 20, 80, 40 m, each row next to its relay."""
     fixed = {}
-    relays = {"10": (163.5, 82.0), "20": (175.0, 82.0), "40": (163.5, 93.6), "80": (175.0, 93.6)}
-    coils = {"10": (193.6, 89.6), "20": (219.0, 89.6), "40": (193.6, 115.0), "80": (219.0, 115.0)}
+    relays = {"10": (163.5, 66.0), "20": (175.0, 66.0), "40": (163.5, 77.6), "80": (175.0, 77.6)}
+    rows = {"10": 60.25, "20": 68.1, "80": 75.95, "40": 83.8}
     for b in BANDS:
-        i = BANDS.index(b)
+        i, y = BANDS.index(b), rows[b]
         fixed[f"K11{i}1"] = (*relays[b], 0)
-        fixed[f"L11{i}1"] = (*coils[b], 0)
+        fixed[f"C11{i}1"] = (181.75, y, 90)             # shunt C
+        fixed[f"C11{i}2"] = (185.0, y, 90)              # series C
+        fixed[f"L11{i}1"] = (196.9, y, 0)               # series L
+        fixed[f"C11{i}3"] = (208.8, y, 90)              # output C
     return fixed
 
 
@@ -114,26 +127,28 @@ GROUPS = [
     ("Band-pass", "Band-pass", (122, 0, 150, 38), "", {}),
     ("Relay driver", ["U205", "C205"], (122, 38, 150, 52), "", {}),
     # T/R relay, coupler and antenna socket between the low-pass bank and the PA: the antenna at the rear edge
-    ("RF out", "RF out", (150, 0, 175, 72), "fy", {"J901": (162.5, 5.5, 0), "T901": (162.5, 39, 0),
-                                                 "K901": (166, 61, 0)}),
-    ("Low-pass", "Low-pass", (175, 0, W, 76), "", lowpass_bank()),
-    ("Synthesizer", "Synthesizer", (72, 36, 100, 58), "", {}),
+    ("RF out", "RF out", (150, 0, 175, 56), "fy", {"J901": (162.5, 5.5, 0), "T901": (162.5, 21, 0),
+                                                 "K901": (166, 43, 0)}),
+    ("Low-pass", "Low-pass", (175, 0, W, 56), "", lowpass_bank()),
+    ("Synthesizer", "Synthesizer", (72, 35, 100, 56), "", {}),
     ("Limiter", LIMITER, (0, 38, 26, 80), "r270", {"SH601": (SHIELD[1], SHIELD[2], 0), "J601": (7, 46, 0)}),
     ("Hybrid", "Hybrid", (26, 38, 58, 80), "fx", {}),
-    ("Envelope", "Envelope", (95, 58, 125, 98), "", {}),
-    # RF choke above the transistors, gate driver on their left; the drains face the relays of the PA networks
-    ("PA", "PA", (125, 52, 160, 102), "",
-     {"L801": (141, 64, 0), "Q801": (155, 82, 180), "Q802": (155, 88, 180), "Q803": (155, 94, 180),
-      "U802": (139, 88, 0)}),
-    ("PA networks", "PA networks", (181, 76, W, H), "fx fy", pa_networks()),
-    ("MCU", "MCU", (0, 82, 62, H), "", {"U201": (3.7, 119, 90)}),
-    ("Microphone", MIC, (62, 102, 90, H), "",           # RF bypass capacitors right at the tip and ring pads
+    ("Envelope", "Envelope", (90, 57, 122, 92), "", {}),
+    # standing RF choke right above the transistors, gate driver on their left (G1-G3 straight across); the drains
+    # face the relays of the PA networks. C805 lies under the column, one pad under the drains and one under the
+    # sources; the temperature sensor sits at its ground end, the drain test point at the relay block.
+    ("PA", "PA", (122, 52, 158, 92), "",
+     {"L801": (150.5, 58.5, 0), "Q801": (155, 66, 180), "Q802": (155, 72, 180), "Q803": (155, 78, 180),
+      "U802": (139, 72, 0), "C805": (153.75, 82.8, 180), "U803": (148.5, 83.5, 0), "TP801": (159.5, 86, 0)}),
+    ("PA networks", "PA networks", (158, 56, 212, 92), "", pa_networks()),
+    ("MCU", "MCU", (0, 82, 62, H), "", {"U201": (3.7, H - 11, 90)}),
+    ("Microphone", MIC, (62, H - 28, 90, H), "",        # RF bypass capacitors right at the tip and ring pads
      {"J1002": (70, JACK_Y, 0), "C1012": (75, BYPASS_Y, 90), "C1013": (65, BYPASS_Y, 90)}),
-    ("Phones", PHONES, (90, 102, 108, H), "", {"J1004": (99, JACK_Y, 0)}),
-    ("Key", KEY, (108, 102, 124, H), "",
+    ("Phones", PHONES, (90, H - 28, 108, H), "", {"J1004": (99, JACK_Y, 0)}),
+    ("Key", KEY, (108, H - 28, 124, H), "",
      {"J1003": (116, JACK_Y, 0), "C1014": (121, BYPASS_Y, 90), "C1015": (111, BYPASS_Y, 90)}),
-    ("Controls", CONTROLS, (124, 102, 172, H), "",
-     {"SW1001": (135.5, 115.5, 180), "SW1002": (150, 118, 0), "SW1003": (162, 118, 0)}),
+    ("Controls", CONTROLS, (124, H - 28, 172, H), "",
+     {"SW1001": (135.5, H - 14.5, 180), "SW1002": (150, H - 12, 0), "SW1003": (162, H - 12, 0)}),
 ]
 JACKS = ["J1002", "J1004", "J1003"]
 SOLID_GND = ["Q801", "Q802", "Q803"]        # through-hole pads whose ground connection must not use thermal spokes
@@ -142,7 +157,7 @@ LIMITER_AREA = (0, 38, 28, 82)      # rule area: no PA or output nets in here
 # --------------------------------------------------------------------------- net classes
 # name: (track, clearance, via diameter, via drill, colour, nets); the nets are full names as the PCB shows them
 CLASSES = {
-    "PA_HV": (1.0, 0.6, 0.8, 0.4, "rgb(230, 30, 30)",
+    "PA_HV": (0.6, 0.6, 0.8, 0.4, "rgb(230, 30, 30)",
               ["/DRAIN"] + [f"/PA networks/PA{b}_{n}" for b in BANDS for n in "DS"]),
     "RF_PWR": (0.8, 0.6, 0.8, 0.4, "rgb(255, 130, 0)",
                ["/PA_OUT", "/LPF_IN", "/LPF_OUT", "/RF out/ANT"] + [f"/PA networks/PA{b}_O" for b in BANDS]
@@ -195,7 +210,7 @@ DRU_TEXT = """(version 1)
 \t(constraint disallow track via pad zone)
 \t(condition "(A.hasNetclass('PA_HV') || A.hasNetclass('RF_PWR')) && A.intersectsArea('LIMITER')"))
 
-# The drain swings to about 47 V, 58 V into an SWR of 2: 0.6 mm (IPC-2221 B2, 31-150 V) from the net class.
+# The drain swings to about 51 V, 59 V into an SWR of 2: 0.6 mm (IPC-2221 B2, 31-150 V) from the net class.
 # The pins of a TO-92 are closer than that; between the pins of one transistor 0.2 mm applies.
 (rule "Class E transistors: between their own pins"
 \t(constraint clearance (min 0.2mm))
@@ -571,6 +586,28 @@ def zones(b, gnd):
     b.Add(ra)
 
 
+def set_models(f, c, missing):
+    """3D models from the repository: the toroid's own winding (toroid3d.py), a model of lib/osw.3dshapes, or the
+    copy of the KiCad model in lib/kicad-3dmodels. A shown KiCad model without a copy keeps its library path and
+    goes into missing."""
+    name = c["fp"].split(":", 1)[1]
+    ms = f.Models()
+    for i in range(len(ms)):                  # by index: iterating would change copies
+        if "Toroid" in c["fp"]:
+            ms[i].m_Filename = f"{t3.PATH3D}/{t3.model_name(c['value'])}"
+        elif name in OWN3D:
+            fn, off, rot = OWN3D[name]
+            ms[i].m_Filename = f"{t3.PATH3D}/{fn}"
+            ms[i].m_Offset = pcbnew.VECTOR3D(*off)
+            ms[i].m_Rotation = pcbnew.VECTOR3D(*rot)
+        elif ms[i].m_Filename.startswith(KICAD3D) and ms[i].m_Show:
+            rel = ms[i].m_Filename[len(KICAD3D):]
+            if (LIB3D / rel).exists():
+                ms[i].m_Filename = REPO3D + rel
+            else:
+                missing.add(rel)
+
+
 def build(comps, pinnet, placed, sch):
     b = pcbnew.BOARD()
     b.SetCopperLayerCount(4)
@@ -598,6 +635,7 @@ def build(comps, pinnet, placed, sch):
 
     for name in sorted(set(pinnet.values())):
         net(name)
+    missing = set()
     for ref in sorted(comps, key=natural):
         c = comps[ref]
         f = load(c["fp"])
@@ -611,6 +649,7 @@ def build(comps, pinnet, placed, sch):
         f.SetSheetname(c["sheetname"])
         f.SetSheetfile(c["sheetfile"])
         f.SetDNP(c["dnp"])
+        set_models(f, c, missing)
         f.SetExcludedFromBOM(not sch[ref][4])     # some library footprints exclude themselves (the jacks)
         f.SetField("Datasheet", c["fields"].get("Datasheet", ""))
         for key, v in c["fields"].items():
@@ -627,6 +666,8 @@ def build(comps, pinnet, placed, sch):
                 # the class E sources carry the switching current: solid to the ground zones, no thermal spokes
                 if ref in SOLID_GND and pinnet[(ref, n)] == "GND":
                     p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+    if missing:
+        print("3D models to copy into lib/kicad-3dmodels:", ", ".join(sorted(missing)))
     return b, nets
 
 
