@@ -9859,30 +9859,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Yageo"
-			(at 35.56 190.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-07220RL"
-			(at 35.56 190.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "ba06c62c-5bd6-550f-b046-fe11020ca0d9")
 		)
@@ -10035,30 +10011,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 129.54 193.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Yageo"
-			(at 129.54 193.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-0733RL"
 			(at 129.54 193.04 0)
 			(hide yes)
 			(show_name no)

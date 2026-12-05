@@ -4264,30 +4264,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Kemet"
-			(at 281.94 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "C1206C689D2GACTU"
-			(at 281.94 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "874a1517-1c75-5ae7-9055-53fcbdd38bae")
 		)
@@ -4835,30 +4811,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 231.14 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 231.14 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM2195C1H103JA01D"
 			(at 231.14 69.85 0)
 			(hide yes)
 			(show_name no)

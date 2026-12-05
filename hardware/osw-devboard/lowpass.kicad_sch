@@ -2519,7 +2519,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "08bc72ba-cea1-5faa-a80c-f6aeac4ff433")
-		(property "Reference" "#PWR288"
+		(property "Reference" "#PWR289"
 			(at 88.9 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -2584,7 +2584,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR288")
+					(reference "#PWR289")
 					(unit 1)
 				)
 			)
@@ -2659,30 +2659,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Murata"
-			(at 340.36 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A111JA01D"
-			(at 340.36 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "544f94b3-a1c1-5df2-a0d9-e5f1415e89ab")
 		)
@@ -2709,7 +2685,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0f6bc129-77bf-5e4d-ba69-8e8722f6137a")
-		(property "Reference" "#PWR296"
+		(property "Reference" "#PWR297"
 			(at 50.8 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -2773,7 +2749,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR296")
+					(reference "#PWR297")
 					(unit 1)
 				)
 			)
@@ -2848,30 +2824,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Murata"
-			(at 314.96 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A821JA01D"
-			(at 314.96 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "231741f7-e22c-5c11-a6d5-8057582b16f3")
 		)
@@ -2898,7 +2850,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "175b0668-7a26-5cec-b1c2-54864bf8d60f")
-		(property "Reference" "#PWR292"
+		(property "Reference" "#PWR293"
 			(at 264.16 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -2963,7 +2915,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR292")
+					(reference "#PWR293")
 					(unit 1)
 				)
 			)
@@ -3110,7 +3062,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "194fff2e-303c-5cf9-8292-2582d2e02c35")
-		(property "Reference" "#PWR298"
+		(property "Reference" "#PWR299"
 			(at 88.9 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -3175,7 +3127,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR298")
+					(reference "#PWR299")
 					(unit 1)
 				)
 			)
@@ -3322,7 +3274,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2676f4a8-6f02-5ef9-a813-f92e29117b61")
-		(property "Reference" "#PWR301"
+		(property "Reference" "#PWR302"
 			(at 251.46 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -3386,7 +3338,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR301")
+					(reference "#PWR302")
 					(unit 1)
 				)
 			)
@@ -3403,7 +3355,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2eb3cc65-c86a-5359-9044-f3ebc5d5891c")
-		(property "Reference" "#PWR291"
+		(property "Reference" "#PWR292"
 			(at 251.46 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -3467,7 +3419,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR291")
+					(reference "#PWR292")
 					(unit 1)
 				)
 			)
@@ -3802,30 +3754,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Murata"
-			(at 264.16 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A471JA01D"
-			(at 264.16 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "77f51ae9-3f6f-5a59-95fc-d2cc03832421")
 		)
@@ -3852,7 +3780,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "53a06ce1-4257-55f7-a426-487f9b8accf8")
-		(property "Reference" "#PWR293"
+		(property "Reference" "#PWR294"
 			(at 289.56 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3917,7 +3845,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR293")
+					(reference "#PWR294")
 					(unit 1)
 				)
 			)
@@ -4248,30 +4176,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Murata"
-			(at 114.3 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A152JA01D"
-			(at 114.3 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "b819a59d-39bf-5a51-8bd3-6b4141b7585a")
 		)
@@ -4424,7 +4328,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "75cc7574-eaa7-5b7f-9316-e60fac1e26b7")
-		(property "Reference" "#PWR287"
+		(property "Reference" "#PWR288"
 			(at 63.5 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -4489,7 +4393,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR287")
+					(reference "#PWR288")
 					(unit 1)
 				)
 			)
@@ -4506,7 +4410,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7825e671-e8ca-57c7-85be-c954d74966b0")
-		(property "Reference" "#PWR302"
+		(property "Reference" "#PWR303"
 			(at 264.16 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -4571,7 +4475,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR302")
+					(reference "#PWR303")
 					(unit 1)
 				)
 			)
@@ -4718,7 +4622,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7e5f0d5a-243d-5ca3-8cb9-6a280da9bb9c")
-		(property "Reference" "#PWR304"
+		(property "Reference" "#PWR305"
 			(at 314.96 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -4783,7 +4687,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR304")
+					(reference "#PWR305")
 					(unit 1)
 				)
 			)
@@ -4858,30 +4762,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Murata"
-			(at 314.96 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A201JA01D"
-			(at 314.96 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "7296762e-283d-5431-952e-8a9a5c21620f")
 		)
@@ -4908,7 +4788,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "81167a11-b441-5cc5-9f6c-a388ea23d6a8")
-		(property "Reference" "#PWR297"
+		(property "Reference" "#PWR298"
 			(at 63.5 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -4973,7 +4853,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR297")
+					(reference "#PWR298")
 					(unit 1)
 				)
 			)
@@ -4990,7 +4870,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8b6c5a95-576b-5792-b7b9-6066416b3afe")
-		(property "Reference" "#PWR299"
+		(property "Reference" "#PWR300"
 			(at 114.3 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -5055,7 +4935,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR299")
+					(reference "#PWR300")
 					(unit 1)
 				)
 			)
@@ -5072,7 +4952,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "94438c99-b35e-5b8c-a105-9935d2540872")
-		(property "Reference" "#PWR290"
+		(property "Reference" "#PWR291"
 			(at 139.7 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -5137,7 +5017,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR290")
+					(reference "#PWR291")
 					(unit 1)
 				)
 			)
@@ -5201,30 +5081,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 139.7 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 139.7 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A821JA01D"
 			(at 139.7 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -5320,30 +5176,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Murata"
-			(at 88.9 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A152JA01D"
-			(at 88.9 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "7b52f0cd-46de-5e39-bb9f-7cc4069ab2d2")
 		)
@@ -5370,7 +5202,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9ccd9a4e-8157-5b45-8d17-3b826154a289")
-		(property "Reference" "#PWR303"
+		(property "Reference" "#PWR304"
 			(at 289.56 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -5435,7 +5267,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR303")
+					(reference "#PWR304")
 					(unit 1)
 				)
 			)
@@ -5499,30 +5331,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 289.56 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 289.56 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A201JA01D"
 			(at 289.56 186.69 0)
 			(hide yes)
 			(show_name no)
@@ -5686,7 +5494,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a64786e2-8690-55eb-9ca6-6e425379d5ad")
-		(property "Reference" "#PWR300"
+		(property "Reference" "#PWR301"
 			(at 139.7 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -5751,7 +5559,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR300")
+					(reference "#PWR301")
 					(unit 1)
 				)
 			)
@@ -5815,30 +5623,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 289.56 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 289.56 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A821JA01D"
 			(at 289.56 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -6006,7 +5790,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "aad9107d-990f-5bdf-8416-10850e9ddb1f")
-		(property "Reference" "#PWR286"
+		(property "Reference" "#PWR287"
 			(at 50.8 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -6070,7 +5854,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR286")
+					(reference "#PWR287")
 					(unit 1)
 				)
 			)
@@ -6134,30 +5918,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 114.3 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 114.3 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A391JA01D"
 			(at 114.3 186.69 0)
 			(hide yes)
 			(show_name no)
@@ -6325,7 +6085,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "afee3ec7-7b39-580b-aae9-b7c106fa261b")
-		(property "Reference" "#PWR295"
+		(property "Reference" "#PWR296"
 			(at 340.36 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -6390,7 +6150,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR295")
+					(reference "#PWR296")
 					(unit 1)
 				)
 			)
@@ -6584,30 +6344,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 340.36 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 340.36 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A471JA01D"
 			(at 340.36 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -6965,30 +6701,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Murata"
-			(at 264.16 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A111JA01D"
-			(at 264.16 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "4310bc43-ae51-551a-8f11-7325de3e5dd5")
 		)
@@ -7145,7 +6857,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "dc895c12-243c-5851-93c5-e373dd0aa0cd")
-		(property "Reference" "#PWR294"
+		(property "Reference" "#PWR295"
 			(at 314.96 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -7210,7 +6922,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR294")
+					(reference "#PWR295")
 					(unit 1)
 				)
 			)
@@ -7274,30 +6986,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 88.9 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 88.9 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A391JA01D"
 			(at 88.9 186.69 0)
 			(hide yes)
 			(show_name no)
@@ -7512,30 +7200,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 63.5 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 63.5 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM3195C2A821JA01D"
 			(at 63.5 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -7831,7 +7495,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f3d03ff1-d056-517f-8988-ac5f3eac0097")
-		(property "Reference" "#PWR305"
+		(property "Reference" "#PWR306"
 			(at 340.36 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -7896,7 +7560,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR305")
+					(reference "#PWR306")
 					(unit 1)
 				)
 			)
@@ -7913,7 +7577,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "fb69a551-8bc8-5bdb-8c3b-61d684bcc7cc")
-		(property "Reference" "#PWR289"
+		(property "Reference" "#PWR290"
 			(at 114.3 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -7978,7 +7642,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR289")
+					(reference "#PWR290")
 					(unit 1)
 				)
 			)

@@ -17,9 +17,11 @@ T68 = "osw:L_Toroid_T68_Vertical"
 
 # Sources for the BOM (Manufacturer/MPN, Manufacturer 2/MPN 2): Würth Elektronik first wherever it makes the part
 # (order codes checked against the Würth datasheets in December 2026), a standard part of another maker second.
-# Every other part has a standard part as its first source. The order codes of resistors and capacitors follow the
-# code systems of Yageo (RC, RL), Murata (GRM), TDK, Samsung and Kemet; they are examples: any part with the value,
-# size and rating of its Value field fits.
+# Resistors and capacitors without a Würth part stay generic, without an MPN: the Value field and the footprint give
+# value, size and rating. Resistors: thick film, 1 %. C0G capacitors: 5 % (3.3 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V
+# where the Value field names no voltage. Every other part has a standard part as its first source. The second
+# sources of the Würth resistors and capacitors follow the code systems of Yageo (RC), Murata (GRM) and Samsung:
+# any part with the same value, size and rating fits.
 WE = "Würth Elektronik"
 WE_R = {  # WRIS-RSKS thick film, anti-sulfur: 0805 and 1206, 1 %, 0.25 W (330 Ω: 5 %; 0 Ω: jumper)
     (R0805, "0"): "560112120002", (R0805, "10"): "560112120008", (R0805, "100"): "560112120020",
@@ -34,32 +36,22 @@ WE_C = {  # WCAP-CSGP up to 100 V (NP0 = C0G 50 V, X7R 50 V or 25 V, X5R 16 V), 
     (C1206, "220p C0G 100V"): "885342008002", (C1206, "330p C0G 100V"): "885012008070"}
 
 
-MU, TDK, SAM, KEM = "Murata", "TDK", "Samsung Electro-Mechanics", "Kemet"
-STD_C = {  # standard ceramic and electrolytic capacitors: (footprint, Value field) -> (manufacturer, part number)
+MU, SAM = "Murata", "Samsung Electro-Mechanics"
+STD_C = {  # second sources of the Würth capacitors: (footprint, Value field) -> (manufacturer, part number)
     (C0805, "100n"): (MU, "GRM21BR71H104KA01L"), (C0805, "10n"): (MU, "GRM21BR71H103KA01L"),
     (C0805, "330n"): (SAM, "CL21B334KBFNNNE"), (C0805, "1µ"): (MU, "GRM21BR71E105KA99L"),
     (C0805, "1µ 25V"): (MU, "GRM21BR71E105KA99L"), (C0805, "1n C0G"): (MU, "GRM2165C1H102JA01D"),
-    (C0805, "10n C0G"): (MU, "GRM2195C1H103JA01D"), (C0805, "33n C0G"): (TDK, "C2012C0G1H333J125AA"),
     **{(C0805, f"{v} C0G"): (MU, f"GRM2165C1H{code}JA01D") for v, code in (
-        ("15p", "150"), ("33p", "330"), ("47p", "470"), ("56p", "560"), ("100p", "101"), ("180p", "181"),
-        ("220p", "221"), ("330p", "331"), ("560p", "561"), ("2.2n", "222"))},
+        ("15p", "150"), ("47p", "470"), ("220p", "221"))},
     (C1206, "10µ"): (MU, "GRM31CR71E106KA12L"), (C1206, "10µ 25V"): (MU, "GRM31CR71E106KA12L"),
-    (C1206, "22µ"): (MU, "GRM31CR61C226KE15L"), (C1206, "68n C0G"): (TDK, "C3216C0G1H683J160AA"),
-    **{(C1206, f"{v} C0G 100V"): (MU, f"GRM3195C2A{code}JA01D") for v, code in (
-        ("110p", "111"), ("150p", "151"), ("200p", "201"), ("220p", "221"), ("330p", "331"), ("390p", "391"),
-        ("470p", "471"), ("680p", "681"), ("820p", "821"), ("1.2n", "122"), ("1.5n", "152"))},
-    **{(C1206, f"{v} C0G 200V"): (KEM, f"C1206C{code}2GACTU") for v, code in (
-        ("3.3p", "339C"), ("6.8p", "689D"), ("10p", "100J"), ("68p", "680J"), ("180p", "181J"), ("270p", "271J"),
-        ("470p", "471J"), ("1n", "102J"), ("2.7n", "272J"))},
-    (C1812, "330n C0G/film"): (KEM, "C1812C334J5GACTU"),
-    ("CP", "220µ 25V"): ("Panasonic", "EEE-FK1E221P"), ("CP", "47µ 16V"): ("Panasonic", "EEE-FK1C470P"),
+    (C1206, "22µ"): (MU, "GRM31CR61C226KE15L"),
+    **{(C1206, f"{v} C0G 100V"): (MU, f"GRM3195C2A{code}JA01D") for v, code in (("220p", "221"), ("330p", "331"))},
+    ("CP", "47µ 16V"): ("Panasonic", "EEE-FK1C470P"),
 }
 
 
 def yageo(fp, val):
-    """Yageo order code of a resistor: RC series (thick film, 1 %), RL series for the 0.1 ohm current sense."""
-    if val == "0.1 1%":
-        return "RL1206FR-070R1L"
+    """Yageo order code of a resistor (RC series, thick film, 1 %; 0 ohm: jumper), the second source."""
     size = "0805" if fp == R0805 else "1206"
     if val == "0":
         return f"RC{size}JR-070RL"
@@ -77,15 +69,14 @@ def src(mpn=None, mfr=WE, alt=None):
 
 
 def two_sources(we, std):
-    """Würth first and the standard part second where Würth makes the part, else the standard part alone."""
-    if we:
-        return src(we, alt=std)
-    return src(std[1], std[0]) if std else {}
+    """Würth first and the standard part second where Würth makes the part; the others stay generic (no MPN)."""
+    return src(we, alt=std) if we else {}
 
 
 def R(ref, val, a, b, fp=R0805, dnp=False):
+    we = WE_R.get((fp, val))
     return Part("Device:R", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp,
-                fields=two_sources(WE_R.get((fp, val)), ("Yageo", yageo(fp, val))))
+                fields=two_sources(we, ("Yageo", yageo(fp, val)) if we else None))
 
 
 def C(ref, val, a, b, fp=C0805, dnp=False):
@@ -698,11 +689,16 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
     ("Display connector", "SPI TFT (ILI9341, ST7789; 2.4–4 inch modules in the pin order of the common red boards).\n"
      "CS is tied low (the only SPI device), RESET comes from R1022/C1021 (the firmware also sends a soft reset).\n"
      "Q1001 switches the backlight from +3V3F, GP1 low = on, PWM for dimming; R1024 keeps it off during reset.\n"
-     "R209–R211 (sheet MCU) at the Pico damp the edges on the long way across the board.", [
+     "R209–R211 (sheet MCU) at the Pico damp the edges on the long way across the board.\n"
+     "Pins 10–14 as on the modules with capacitive touch (FT6336 on I²C, 0x38): fit R1025/R1026 for one. CTP_RST\n"
+     "shares LCD_RST, CTP_INT stays open (polled), R1027 keeps the module's SD card off. On a module with resistive\n"
+     "touch, pin 11 (T_CS) sits on LCD_RST and stays high, so its touch controller stays off.", [
         Part("Connector_Generic:Conn_01x14", "J1005", "TFT SPI", "Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical", {
             "1": "+3V3F", "2": "GND", "3": "GND", "4": "LCD_RST", "5": "DISP_DC", "6": "DISP_MOSI", "7": "DISP_SCK",
-            "8": "LCD_LED", "9": None, "10": None, "11": None, "12": None, "13": None, "14": None},
+            "8": "LCD_LED", "9": None, "10": "CTP_SCL", "11": "LCD_RST", "12": "CTP_SDA", "13": None, "14": "SD_CS"},
              fields=src("61301411121", alt=("Samtec", "TSW-114-07-G-S"))),
+        R("R1025", "100", "I2C_SCL", "CTP_SCL", dnp=True), R("R1026", "100", "I2C_SDA", "CTP_SDA", dnp=True),
+        R("R1027", "10k", "+3V3F", "SD_CS"),
         R("R1022", "10k", "+3V3F", "LCD_RST"), C("C1021", "1µ", "LCD_RST", "GND"),
         Part("Transistor_FET:AO3401A", "Q1001", "AO3401A", "Package_TO_SOT_SMD:SOT-23",
              {"G": "LCD_BL_G", "S": "+3V3F", "D": "LCD_LED"}, fields=src("AO3401A", "Alpha & Omega")),

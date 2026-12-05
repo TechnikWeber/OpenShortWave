@@ -898,6 +898,10 @@ def front(d):
     d.two("C1021", 322.58, 99.06, top="LCD_RST")
     d.wire(d.end("R1022", "bottom"), d.end("C1021", "top"), (335.28, 95.25))
     d.label((335.28, 95.25), "LCD_RST", (1, 0))
+    # pins 10-14: capacitive touch on I2C1 (R1025/R1026 not fitted), the module's SD card held off by R1027
+    d.two("R1025", 355.6, 106.68, top="I2C_SCL")
+    d.two("R1026", 365.76, 106.68, top="I2C_SDA")
+    d.two("R1027", 375.92, 106.68, top="+3V3F")
 
     d.block(5, 304.8, 127.0, 100)
     for i, h in enumerate(("H1", "H2", "H3", "H4")):

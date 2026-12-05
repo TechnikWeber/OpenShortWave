@@ -7714,30 +7714,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Yageo"
-			(at 40.64 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-0733RL"
-			(at 40.64 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "ba1cd57a-b231-5cf6-9972-955d7ee9484a")
 		)
@@ -9270,30 +9246,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Yageo"
-			(at 40.64 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-0733RL"
-			(at 40.64 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "bec6f4c8-a787-5ad2-92eb-0c24748adfbf")
 		)
@@ -10509,30 +10461,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Yageo"
-			(at 40.64 147.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-0733RL"
-			(at 40.64 147.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "ef69d26c-3d4d-5388-a7eb-df4ab3d30e48")
 		)
@@ -11348,30 +11276,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Yageo"
-			(at 172.72 196.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-072K2L"
-			(at 172.72 196.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "f4e55eca-ed91-5e4b-84ed-5a82adc444e6")
 		)
@@ -11976,30 +11880,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 160.02 196.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Yageo"
-			(at 160.02 196.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-072K2L"
 			(at 160.02 196.85 0)
 			(hide yes)
 			(show_name no)

@@ -5984,30 +5984,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Murata"
-			(at 228.6 130.81 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM2165C1H181JA01D"
-			(at 228.6 130.81 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "cea00fa5-13de-53ca-aa49-976d76450bae")
 		)
@@ -6213,30 +6189,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 210.82 107.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Yageo"
-			(at 210.82 107.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-0724RL"
 			(at 210.82 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -7988,30 +7940,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Murata"
-			(at 210.82 232.41 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM2165C1H101JA01D"
-			(at 210.82 232.41 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "4a2c302a-f69a-50de-91f7-8f277131dc7d")
 		)
@@ -8438,30 +8366,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 190.5 162.56 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Yageo"
-			(at 190.5 162.56 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-0751RL"
 			(at 190.5 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -10612,30 +10516,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Kemet"
-			(at 218.44 143.51 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "C1206C100J2GACTU"
-			(at 218.44 143.51 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "3c089130-9bb8-5450-b2b8-ee3442d8853a")
 		)
@@ -10791,30 +10671,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 210.82 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Yageo"
-			(at 210.82 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-0724RL"
 			(at 210.82 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -11535,30 +11391,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 215.9 162.56 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Yageo"
-			(at 215.9 162.56 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "RC0805FR-0751RL"
 			(at 215.9 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -12706,30 +12538,6 @@
 			)
 		)
 		(property "Description" ""
-			(at 210.82 212.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 210.82 212.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "GRM2165C1H101JA01D"
 			(at 210.82 212.09 0)
 			(hide yes)
 			(show_name no)
