@@ -695,12 +695,13 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
      "CS is tied low (the only SPI device), RESET comes from R1022/C1021 (the firmware also sends a soft reset).\n"
      "Q1001 switches the backlight from +3V3F, GP1 low = on, PWM for dimming; R1024 keeps it off during reset.\n"
      "R209–R211 (sheet MCU) at the Pico damp the edges on the long way across the board.\n"
-     "Pins 10–14 as on the modules with capacitive touch (FT6336 on I²C, 0x38): fit R1025/R1026 for one. CTP_RST\n"
-     "shares LCD_RST, CTP_INT stays open (polled), R1027 keeps the module's SD card off. On a module with resistive\n"
-     "touch, pin 11 (T_CS) sits on LCD_RST and stays high, so its touch controller stays off.", [
+     "Pins 10–14 on modules with capacitive touch: CTP_SCL, CTP_RST, CTP_SDA, CTP_INT, SD_CS (FT6336 on I²C, 0x38:\n"
+     "fit R1025/R1026; the firmware polls it). With resistive touch: T_CLK, T_CS, T_DIN, T_DO, T_IRQ (XPT2046, see\n"
+     "Touch, resistive). JP1001 as delivered puts pin 11 on LCD_RST: the reset of a capacitive touch, or T_CS held\n"
+     "high, so a resistive touch stays off. R1027 keeps the SD card of a capacitive module off, or pulls T_IRQ up.", [
         Part("Connector_Generic:Conn_01x14", "J1005", "TFT SPI", "Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical", {
             "1": "+3V3F", "2": "GND", "3": "GND", "4": "LCD_RST", "5": "DISP_DC", "6": "DISP_MOSI", "7": "DISP_SCK",
-            "8": "LCD_LED", "9": None, "10": "CTP_SCL", "11": "LCD_RST", "12": "CTP_SDA", "13": None, "14": "SD_CS"},
+            "8": "LCD_LED", "9": None, "10": "CTP_SCL", "11": "CTP_RST", "12": "CTP_SDA", "13": "CTP_INT", "14": "SD_CS"},
              fields=src("61301411121", alt=("Samtec", "TSW-114-07-G-S"))),
         R("R1025", "100", "I2C_SCL", "CTP_SCL", dnp=True), R("R1026", "100", "I2C_SDA", "CTP_SDA", dnp=True),
         R("R1027", "10k", "+3V3F", "SD_CS"),
@@ -709,6 +710,22 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
              {"G": "LCD_BL_G", "S": "+3V3F", "D": "LCD_LED"}, fields=src("AO3401A", "Alpha & Omega")),
         R("R1023", "1k", "LCD_BL", "LCD_BL_G"), R("R1024", "4.7k", "+3V3F", "LCD_BL_G"),
         C("C1022", "10µ", "+3V3F", "GND", C1206), C("C1023", "100n", "+3V3F", "GND"),
+    ]),
+    ("Touch, resistive (option, not fitted)", "For modules with resistive touch (XPT2046 on SPI). U1003 bridges I2C1\n"
+     "(0x28) to an SPI of its own at 455 kHz, so the display SPI and the Pico pins stay as they are. To use it: fit\n"
+     "U1003, C1024, R1028, R1029 and R1030, cut JP1001 between 1 and 2 and close 2–3 (pin 11 = T_CS from CS0). The\n"
+     "firmware polls the touch; T_IRQ is not needed. Never together with R1025/R1026: the bridge would drive I2C1.\n"
+     "R1030 is the pull-up the data sheet asks for on INT.", [
+        Part("Interface_Expansion:SC18IS606PW", "U1003", "SC18IS606PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", {
+            "SDA": "I2C_SDA", "SCL": "I2C_SCL", "~{INT}": "RTP_INT", "~{RESET}": "+3V3", "A0": "GND", "A1": "GND",
+            "A2": "GND", "~{SS0}/GPIO0": "RTP_CS", "~{SS1}/GPIO1": None, "~{SS2}/GPIO2": None, "MOSI": "RTP_MOSI",
+            "SPICLK": "RTP_CLK", "MISO": "CTP_INT", "V_{DD}": "+3V3", "VREFP": "+3V3", "V_{SS}": "GND"},
+             dnp=True, fields=src("SC18IS606PWJ", "NXP Semiconductors")),
+        C("C1024", "100n", "+3V3", "GND", dnp=True),
+        R("R1030", "10k", "+3V3", "RTP_INT", dnp=True),
+        R("R1028", "100", "RTP_CLK", "CTP_SCL", dnp=True), R("R1029", "100", "RTP_MOSI", "CTP_SDA", dnp=True),
+        Part("Jumper:SolderJumper_3_Bridged12", "JP1001", "T_CS", "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm",
+             {"1": "LCD_RST", "2": "CTP_RST", "3": "RTP_CS"}),
     ]),
     ("Mechanical", "Mounting holes on GND (case ground).", [
         Part("Mechanical:MountingHole_Pad", "H1", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),

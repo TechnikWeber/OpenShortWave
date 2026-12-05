@@ -68,6 +68,7 @@ PHONES = ["J1004"] + [f"R{n}" for n in range(1015, 1018)] + [f"C{n}" for n in ra
 KEY = ["J1003", "R1013", "R1014", "C1014", "C1015"]
 CONTROLS = ["SW1001", "SW1002", "SW1003", "J1001", "R1001", "R1002", "R1003", "C1001", "C1002"]
 DISPLAY = ["J1005", "Q1001", "R1022", "R1023", "R1024", "R1025", "R1026", "R1027", "C1021", "C1022", "C1023"]
+TOUCH = ["U1003", "C1024", "R1028", "R1029", "R1030", "JP1001"]   # resistive touch option, above the header
 SPEAKER = ["U1002", "J1006"] + [f"R{n}" for n in range(1018, 1022)] + [f"C{n}" for n in range(1017, 1021)]
 FRONT_SUPPLY = ["U105", "U106", "JP102", "TP106", "TP107"] + [f"C{n}" for n in range(118, 124)]
 ACCESSORY = ["J902", "J903", "Q902", "U901", "D904", "F901"] + [f"R{n}" for n in range(912, 917)] + \
@@ -162,6 +163,11 @@ GROUPS = [
      {"SW1001": (135.5, H - 14.5, 180), "SW1002": (150, H - 12, 0), "SW1003": (162, H - 12, 0)}),
     # bottom right: display header (pin 1 on the left), front supply and loudspeaker amplifier with its terminal
     ("Display", DISPLAY, (174, 92, 217, 102), "", {"J1005": (179.0, 96.5, 90)}),
+    # the I2C-SPI bridge of the resistive touch in the free corner at the right edge, next to the header's end;
+    # JP1001 and the series resistors behind it, near its SPI pins; C1024 next to its supply pins
+    ("Touch", TOUCH, (213.5, 73, 224.5, 92), "",
+     {"R1028": (219.0, 74.5, 0), "R1029": (219.0, 77.75, 0), "JP1001": (219.0, 81.0, 0),
+      "U1003": (220.5, 86.0, 180), "C1024": (214.9, 86.0, 90), "R1030": (215.0, 90.75, 0)}),
     ("Front supply", FRONT_SUPPLY, (172, 102, 198, H), "", {}),
     ("Speaker", SPEAKER, (198, 102, 217, H), "", {"J1006": (213.0, 113.0, 180)}),
 ]

@@ -907,9 +907,24 @@ def front(d):
     d.two("R1026", 365.76, 106.68, top="I2C_SDA")
     d.two("R1027", 375.92, 106.68, top="+3V3F")
 
+    # ---------------------------------------------------------------- resistive touch: I2C-SPI bridge (not fitted)
     d.block(5, 304.8, 127.0, 100)
+    xu, yu = 337.82, 180.34                                         # pins 10-14 and I2C on labels
+    d.put("U1003", xu, yu)
+    decouple(d, "U1003.15", ["C1024"], rise=12.7, x0=345.44)        # VREFP and VDD on +3V3
+    d.wire("U1003.12", (xu - 2.54, yu - 27.94), (xu, yu - 27.94))
+    d.wire("U1003.A0", (xu - 15.24, yu + 5.08), (xu - 15.24, yu + 12.7))
+    d.wire("U1003.A1", (xu - 15.24, yu + 7.62))
+    d.wire("U1003.A2", (xu - 15.24, yu + 10.16))
+    d.power((xu - 15.24, yu + 12.7), "GND")
+    pull(d, "R1030", 307.34, yu + 8.89)                             # INT pull-up, the data sheet asks for one
+    d.two("R1028", 370.84, yu - 2.54, top="RTP_CLK")               # series resistors towards pins 10 and 12
+    d.two("R1029", 381.0, yu - 2.54, top="RTP_MOSI")
+    d.put("JP1001", 360.68, yu + 25.4, 180)                         # pin 11: LCD_RST as delivered, or CS0
+
+    d.block(6, 304.8, 220.98, 100)
     for i, h in enumerate(("H1", "H2", "H3", "H4")):
-        d.put(h, 314.96 + i * 15.24, 147.32)
+        d.put(h, 314.96 + i * 15.24, 236.22)
 
 
 DRAW = {"power.kicad_sch": power, "mcu.kicad_sch": mcu, "synth.kicad_sch": synth, "codec.kicad_sch": codec,
