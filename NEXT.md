@@ -24,10 +24,15 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
   - TX_SRC, TR and ENC_SW moved to U203 P15–P17; R206/R207 10 kΩ against its 100 kΩ pull-ups. Every Pico GPIO
     is now in use;
   - part numbers: Würth first, the standard part as Manufacturer 2/MPN 2. Every other part names a standard part,
-    except the generic resistors and capacitors without a Würth part (62 parts), which carry no MPN, and X301.
+    except the generic resistors and capacitors without a Würth part (62 parts), which carry no MPN;
+  - TCXO: X301 2.0 × 1.6 mm (Würth 830410004801 = IQD IQXT-602, second source Epson TG2016SMN 25.0000M-MCGNNM0),
+    X302 3.2 × 2.5 mm DNP on the same nets (TAITIEN TXEAADSANF-25.000000, second CTS 525L25010ITR), R309 8.2 kΩ
+    DNP from TCXO_P1 to GND (generic: Würth makes 8.2 kΩ only in 0603). X302 sits right below X301, C303 left
+    between their VDD pads, R307 right between their outputs (fixed in board.py). The TCXO output is a passive
+    pin (symbols.py), so the shared output is no ERC error.
 - New generator pieces: `symbols.py` (LM4871, TCA4307, +5VF, +3V3F in osw.kicad_sym), footprints and simple 3D
-  models of the RCA jack and the 4-pin terminal (`footprints.py`, `parts3d.py`).
-- PCB 225 × 120 mm, 383 footprints, placed, **not routed**. ERC clean, DRC without errors (314 silkscreen
+  models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO (`footprints.py`, `parts3d.py`).
+- PCB 225 × 120 mm, 385 footprints, placed, **not routed**. ERC clean, DRC without errors (317 silkscreen
   warnings, 499 unconnected items), parity clean, netlist equal to design.py (228 nets). Limiter 142 mm from the
   PA.
 - README, hardware/README.md, LAYOUT.md, docs/01 and docs/de/01 and the blog post (update of 5 December)
@@ -46,39 +51,77 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
   rule in CLAUDE.md stays): they are chosen when ordering, from LCSC for an assembly at JLCPCB, or for the first
   board from the owner's stock.
 - Touch: the display header is prepared for the modules with capacitive touch on I²C (the owner found a 2.8″ one).
+- TCXO: X301 in 2.0 × 1.6 mm with Würth 830410004801 (IQD IQXT-602) first and the Epson TG2016SMN second; the
+  3.2 × 2.5 mm footprint stays as X302 (not fitted) for TAITIEN, CTS or a later IQXT-604; R309 8.2 kΩ (not
+  fitted) at pin 1. The IQXT-604 has no part number yet. Candidates and data: Next, item 4.
+- C101 (220 µF 25 V at the input): Würth 865060453007 (WCAP-ASLL, the series of C1011, 8.0 × 10.5 mm, 550 mA
+  ripple, 5000 h at 105 °C), second source Panasonic EEE-FK1E221P. Würth's land pattern lies within
+  CP_Elec_8x10, so the footprint stays.
 - Encoder: a shaft extension, or a printed case lowered at the encoder. Fine as it is.
 - Schematic review by an expert: later, before or after the routing (the owner decides).
 
 ## Next
 
-1. **X301 first:** the owner decides its size (3.2 × 2.5 mm as now, or a smaller footprint for the Würth part),
-   see item 4. Until then the synthesizer area is best routed last.
+1. **TCXO phase noise:** IQD gives none for the IQXT-602; ask Würth for a plot. If it is clearly worse than the
+   Epson's (−142 dBc/Hz at 1 kHz, 26 MHz, typical), fit the Epson on the same footprint.
 2. **The owner routes the board** in KiCad (LAYOUT.md has the order, the nine critical spots and the notes on the
    display lines, the loudspeaker and the accessory port). Once the owner has edited the board, the KiCad files
    are the source: never run gen.py, redraw.py or board.py with `--force` again (they refuse without it). Then I
    review the routed board: DRC, parity, the critical spots, the drain copper (≤ 40 mm²), the coupling around the
    low-pass bank, the display lines.
 3. **Schematic review** by an expert, before or after the routing.
-4. **X301, the candidates (5 December):** wanted 25 MHz, clipped sine, ±0.5 ppm, 3.3 V.
-   - **Würth (IQD):** IQD belongs to the Würth Elektronik eiSos group. Its new IQXT-601 (2.5 × 2.0 mm) and
-     IQXT-602 (2.0 × 1.6 mm), November 2026, carry Würth order numbers: clipped sine, 10–55 MHz, 1.71–3.63 V,
-     ≤ 2 mA, ±0.5 ppm over −40…+85 °C. The 25 MHz part found is **Würth 830410004801**, an IQXT-602: 25.0 MHz,
-     ±1.5 ppm at 25 °C, ±0.5 ppm over temperature (its datasheet at Farnell, seen only in search excerpts). The
-     IQXT-601 has several Würth numbers (830410002001, 830410002401, 830410002501 = IQD LFTCXO100020/24/25);
-     which one is 25 MHz was not found. Check the frequency, the outline and pin 1 in the datasheet. Würth itself
-     has 3.2 × 2.5 mm crystals, but no TCXO in that size. Either part needs a new footprint before routing;
-     2.0 × 1.6 mm is hard to solder by hand.
-   - **IQD:** IQXT-220, 3.2 × 2.5 mm, clipped sine, 10–40 MHz, 3.3 V, ±0.28–1 ppm. Fits the footprint, but the
+4. **TCXO, the candidates (5 December, for reference):** wanted 25 MHz, clipped sine, ±0.5 ppm, 3.3 V.
+   - **Decided by the owner (5 December):** X301 in 2.0 × 1.6 mm (own footprint after IQD's land pattern) with
+     Würth 830410004801 (IQXT-602) first and the Epson TG2016SMN second. The present 3.2 × 2.5 mm footprint stays
+     as X302, not fitted, on the same nets, for TAITIEN, CTS or a later IQXT-604; R309 (8.2 kΩ, not fitted) from
+     TCXO_P1 to GND. Only one of X301 and X302 is fitted; C303 sits between them.
+   - **IQD and Würth:** IQD Frequency Products (UK) is the oscillator maker of the Würth Elektronik eiSos group.
+     The IQXT-601 (2.5 × 2.0 mm), -602 (2.0 × 1.6 mm) and -604 (3.2 × 2.5 mm) are IQD parts with IQD datasheets
+     and the same electrical data; Würth sells the 601 and the 602 under its own order numbers (press release of
+     9 November 2026). IQD orders by part numbers per variant, LFTCXO and six digits (the Würth numbers of the
+     601, 830410002001/2401/2501, are LFTCXO100020/24/25). IQD announced the 604 on 25 September 2026; no part
+     number for it is published and no distributor lists it, so it cannot be bought yet.
+   - **Data of the IQXT-60x** (datasheets): 10–55 MHz, ±1.5 ppm after two reflows, ±0.5 ppm over −40…+85 °C,
+     ±0.1 ppm for ±5 % supply and for ±10 % load, ±1 ppm ageing in the first year, clipped sine 0.8–1.2 Vpp into
+     10 kΩ // 10 pF, 1.71–3.63 V, ≤ 2.5 mA, 2 ms start-up, pin 1 not connected. No phase noise figures: ask
+     Würth for a plot. MSL 3 (602), MSL 1 (604).
+   - **Würth 830410004801**, the IQXT-602 at 25.0 MHz (its datasheet at Farnell, seen only in search excerpts;
+     one excerpt names LFTCXO100048). No distributor stock found yet. Land pattern: pads 0.63 × 0.83 mm,
+     1.20 mm apart across and 0.40 mm apart along (centres ±0.915/±0.615 mm); package 2.05 × 1.65 mm.
+   - **Epson TG2016SMN**, 2.0 × 1.6 mm, the same pins (1 N.C., keep open or on GND; 2 GND; 3 OUT; 4 VCC) and the
+     same gaps between the terminals (1.2 and 0.4 mm): it fits IQD's land pattern, and the IQXT-602 fits
+     Epson's (pads 0.60 × 0.75 mm at 1.65 × 1.13 mm pitch). 10–55 MHz, ±0.5 ppm over −40…+85 °C, ±1.5 ppm after
+     reflow, ±0.1 ppm for supply and load, ±0.5 ppm ageing in the first year (24–40 MHz). Typical phase noise at
+     26 MHz −120, −142, −157 and −161 dBc/Hz at 100 Hz, 1 kHz, 10 kHz and 100 kHz: the lowest of all
+     candidates, about 7 dB below TAITIEN and CTS at 1 kHz. 25 MHz at 2.8–3.63 V (suffix MCGNNM): Epson
+     X1G005441031325; LCSC C20340789 (TG2016SMN 25.0000M-MCGNNM0), Farnell X1G0054410313, DigiKey and Mouser
+     (suffixes MCGNNM0, -3, -B). Stock not checked.
+   - **IQXT-604**, 3.2 × 2.5 × 0.9 mm, pins as the 602: it would fit the present footprint (Abracon ASE, pads
+     1.3 × 1.1 mm at ±1.05/±0.825 mm; IQD recommends 0.95 × 1.15 mm at ±1.275/±0.825 mm, and the package
+     terminals lie inside our pads). Not orderable yet (above).
+   - **TAITIEN TXEAADSANF-25.000000** (LCSC C7371779, out of stock there on 5 December; DigiKey had stock):
+     3.2 × 2.5 mm, clipped sine ≥ 0.8 Vpp, 2.8–3.3 V, ≤ 1.5 mA, ±0.5 ppm over −30…+85 °C, ±2 ppm one hour after
+     reflow, ±0.2 ppm for supply and load, ±1 ppm ageing in the first year, phase noise at 19.2 MHz −115, −135
+     and −148 dBc/Hz at 100 Hz, 1 kHz and 10 kHz; pins 1 Vcon, 2 GND, 3 out, 4 VDD (TAITIEN XO-0076). By
+     TAITIEN's numbering guide (XO-0131) the fourth letter A means ±5 ppm pulling: it is a VCTCXO, and pin 1 must
+     sit at ≈ 1.5 V (control range 0.5–2.5 V, input ≥ 500 kΩ), from R306 and R309. The TCXO version without
+     Vcon (fourth letter T) was not found at ±0.5 ppm; TXETCLSANF-25.000000 is ±2 ppm.
+   - **CTS model 525,** 3.2 × 2.5 mm, clipped sine, pins 1 GND (TCXO; may stay open) or VC, 2 GND, 3 output,
+     4 VCC. 525L25010ITR = 3.3 V, 25 MHz, ±1.0 ppm over −40…+85 °C, TCXO: in stock at DigiKey (687 in the UK,
+     5 December). The ±0.5 ppm code (525L25005ITR) is in the ordering scheme but was not found in stock; the
+     25005 parts at LCSC are 1.8 V or 2.8 V types. Datasheet: ±2 ppm after two reflows, ±0.2 ppm for supply and
+     load, ±1 ppm ageing; typical phase noise at 26 MHz −113.5, −135.5 and −151 dBc/Hz at 100 Hz, 1 kHz and
+     10 kHz.
+   - **Fox (Abracon) FT3MN:** 3.2 × 2.5 mm, clipped sine, ±0.5 ppm possible (FT3MNBUM25.0: 3.3 V, −40…+85 °C),
+     pins 1 and 2 GND; phase noise at 10 MHz −121/−134/−146 dBc/Hz at 100 Hz/1 kHz/10 kHz. Not found in stock.
+   - **IQD IQXT-220:** 3.2 × 2.5 mm, clipped sine, 10–40 MHz, 3.3 V, ±0.28–1 ppm. Fits the footprint, but the
      distributors only list 40 MHz (LFTCXO075801); a 25 MHz part number was not found.
-   - **Generic: TAITIEN TXEAADSANF-25.000000** (LCSC C7371779, out of stock there on 5 December; DigiKey had
-     stock): 3.2 × 2.5 mm, clipped sine ≥ 0.8 Vpp, 2.8–3.3 V, ≤ 1.5 mA, ±0.5 ppm over −30…+85 °C, pins 1 Vcon,
-     2 GND, 3 out, 4 VDD (TAITIEN XO-0076). By TAITIEN's numbering guide (XO-0131) the fourth letter A means
-     ±5 ppm pulling: it is a VCTCXO, and pin 1 must sit at ≈ 1.5 V (control range 0.5–2.5 V, input ≥ 500 kΩ).
-     The board has only R306 (to VDD) there: that needs a second resistor from pin 1 to ground (proposal R309).
-     The TCXO version without Vcon (fourth letter T) was not found at ±0.5 ppm; TXETCLSANF-25.000000 is ±2 ppm.
-   - Also seen, all 3.2 × 2.5 mm: CTS 525L25010ITR (clipped sine, ±1 ppm in one listing), Jauch
-     O 25,0-JT33-B-K-3,3-LF (clipped sine, ±2 ppm), ECS-TXO-3225 (CMOS, ±2.5 ppm: then R307 = 680 Ω,
-     R308 = 330 Ω).
+   - **Pin 1 differs:** not connected (IQD, Epson), control voltage (TAITIEN VCTCXO, ≈ 1.5 V), GND or open (CTS,
+     Fox), enable (CMOS types such as the ECS-TXO-3225). With R306 to TCXO_VDD and R309 to GND at TCXO_P1, both
+     not fitted, the footprints take all of them: IQD, Epson, CTS and Fox neither; TAITIEN R306 = 10 kΩ and
+     R309 = 8.2 kΩ (1.49 V); enable types R306 only.
+   - Also seen, 3.2 × 2.5 mm: Jauch O 25,0-JT33-B-K-3,3-LF (clipped sine, ±2 ppm), ECS-TXO-3225 (CMOS,
+     ±2.5 ppm: then R307 = 680 Ω, R308 = 330 Ω).
 5. **Check before ordering:** the second sources of Würth capacitors that were built from the makers' codes
    (CL21B334KBFNNNE, GRM3195C2A221JA01D, GRM3195C2A331JA01D); the footprints drawn from datasheets at 1:1,
    including the RCA jack (both holes on its axis carry the signal: check the part).
@@ -94,10 +137,8 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
    - U203 has no interrupt line: poll the buttons and the encoder push;
    - touch, once a capacitive module is fitted: FT6336 at 0x38 on I2C1, polled about 30 times a second together
      with U203; ignore touches while transmitting; with the module on the bus, I2C1 may need 100 kHz.
-8. **CLAUDE.md, one proposal to the owner (ask first):** 3D models: it says they come from the container's
-   `/usr/share/kicad/3dmodels`, but the `kicad/kicad:10.0.8` image has no 3D models. They come from the host's
-   KiCad 10.0.8 (Fedora package kicad-packages3d), as hardware/lib/kicad-3dmodels/README.md now says. (The other
-   proposal, on the parts rule, is answered: the rule stays.)
+8. **CLAUDE.md:** both proposals are answered: the parts rule stays, and the 3D model sentence now says that the
+   models come from the host's KiCad 10.0.8 installation (the container image has none).
 
 ## Owner's own tasks
 

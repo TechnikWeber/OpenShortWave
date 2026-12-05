@@ -28,9 +28,9 @@ draws both images.*
 | Outline | 225 × 120 mm, corners r = 3 mm, four M3 holes on GND. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 383 footprints in 22 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
+| Placement | 385 footprints in 22 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `LIMITER` around the limiter |
-| Checks | DRC: no errors, schematic parity clean. 314 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
+| Checks | DRC: no errors, schematic parity clean. 317 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
 
 The board is larger than a final radio needs: a development board needs room for test points, probes and rework,
 and the limiter sits 142 mm away from the PA (see [spot 1](#1-limiter-input-isolation-from-the-pa)).
@@ -218,7 +218,9 @@ R703 (0.1 Ω) measures the PA current through U702.
 ### 6. Si5351 and clocks
 
 - C301 and C302 directly at the supply pins of U301, each with its own ground via.
-- The TCXO X301 next to U301: TCXO_OUT → R307 → C304 → XA short.
+- The TCXO X301 (2.0 × 1.6 mm) next to U301, its option X302 (3.2 × 2.5 mm) right below it; only one of them is
+  fitted. C303 sits between their VDD pads, R307 between their outputs (both fixed in board.py). TCXO_OUT → R307
+  → C304 → XA short; the branch to the empty footprint may be a few millimetres long.
 - The series resistors R301–R304 directly at the clock outputs.
 - **Clock tracks on F.Cu over In1**, with ground fill or at least three track widths of space to other tracks.
   Never parallel to RX_RF, the I/Q lines, audio lines or the limiter input.
@@ -332,7 +334,7 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
   it. The pads of its posts keep 0.75 mm from the edge.
-- **Silkscreen:** fix the 314 warnings; reference designators must stay readable next to their parts.
+- **Silkscreen:** fix the 317 warnings; reference designators must stay readable next to their parts.
 - **DRC** without errors, parity clean, zones filled.
 - **Values:** the schematic is a draft that nobody has reviewed yet ([README](README.md)).
 

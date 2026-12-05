@@ -12,7 +12,7 @@ add one, copy it with its folder from the KiCad 3D library of a KiCad 10.0.8 ins
 models), then run `board.py` again.
 
 Five footprints have no model in the KiCad library: the barrel jack, the SMA jack, the shield frame, the fuse and the
-TCXO. Their models are in [`../osw.3dshapes`](../osw.3dshapes/README.md).
+3.2 × 2.5 mm TCXO. Their models are in [`../osw.3dshapes`](../osw.3dshapes/README.md).
 
 Licence: the KiCad libraries licence, CC-BY-SA 4.0 with an exception for the designs that use them
 ([LICENSE.md](LICENSE.md)). The models are the work of the KiCad library contributors and stay under that licence;

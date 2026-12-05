@@ -48,7 +48,7 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 |---|---|
 | Power | Input 9–16 V with polyfuse, reverse-polarity diode and TVS. 5 V linear regulator, with a buck converter as an assembly option (not fitted). Analog LDOs for +5VA and +3.3VA. Front rails +5VF and +3V3F for the loudspeaker and the display: their own regulators (not fitted), or +5V through JP102 |
 | MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver ULN2803A for the band relays, 11 m transmit lock JP203, series resistors of the display lines |
-| Synthesizer | Si5351A with a 25 MHz TCXO, or a crystal as the alternative |
+| Synthesizer | Si5351A with a 25 MHz TCXO, X301 (2.0 × 1.6 mm) or its option X302 (3.2 × 2.5 mm), or a crystal as the alternative |
 | Receiver | Diode clamp behind the band-pass bank, Tayloe detector with a Johnson-counter divider, I/Q difference amplifiers |
 | Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the hybrid option |
 | Hybrid | Hybrid option: DAC buffers, QSE with its own divider, limiter. J601 brings the QSE signal out for a linear PA (not fitted) |
@@ -166,20 +166,23 @@ What this project does:
   - `osw.kicad_sym` has eight symbols:
     - `RaspberryPi_Pico_2`, a copy of the Pico symbol (the Pico 2 has the same pinout);
     - `LT6231`, with the standard dual op-amp pinout;
-    - `TCXO_4pin`, a 3.2 × 2.5 mm TCXO whose pin 1 is N/C or VC;
+    - `TCXO_4pin`, a four-pad TCXO whose pin 1 is N/C or VC; its output is a passive pin, because X301 and X302
+      share it;
     - `LM4871` and `TCA4307`, which KiCad's libraries do not have
       ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
     - the power symbols `+VIN`, `+5VF` and `+3V3F`.
-  - `osw.pretty` has nine footprints:
+  - `osw.pretty` has ten footprints:
     - `L_Toroid_T37_Vertical`, `L_Toroid_T50_Vertical` (T50 and FT50 cores), `L_Toroid_T68_Vertical` and
       `T_Toroid_FT37_Coupler_Vertical` for the toroids, which stand on the board;
     - `BNC_Wurth_60711002241501_Horizontal`, `RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm`,
       `TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal` and
       `TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal`, drawn from the Würth datasheets;
-    - `RCA_SameSky_RCJ-01x_Horizontal`, drawn from the Same Sky datasheet.
+    - `RCA_SameSky_RCJ-01x_Horizontal`, drawn from the Same Sky datasheet;
+    - `Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm` for X301, drawn from the IQD datasheet; the Epson TG2016SMN
+      fits it as well.
   - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models,
-    simple models of the RCA jack and the 4-pin terminal) and of the five library footprints that KiCad has no
-    model for ([README](lib/osw.3dshapes/README.md)).
+    simple models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO) and of the five library footprints
+    that KiCad has no model for ([README](lib/osw.3dshapes/README.md)).
   - `kicad-3dmodels` holds copies of the KiCad 3D models the board uses ([README](lib/kicad-3dmodels/README.md)),
     so the 3D view needs no KiCad 3D library.
   - The project registers both in its own `sym-lib-table` and `fp-lib-table`, as `${KIPRJMOD}/../lib/...`. That
@@ -208,13 +211,15 @@ part number. The fields of the symbols:
   from their makers, Same Sky jacks, Keystone test points.
 - **Manufacturer 2, MPN 2:** next to a Würth part the standard part it stands for (for example the Yageo resistor),
   elsewhere a second source where the part is specific, such as the Amidon name of a core.
-- **Generic, no MPN:** resistors and capacitors without a Würth part, 62 parts. Most are C0G capacitors, above all
-  in the band filters and PA networks; the rest are 18 resistors of eight values and the input capacitor C101.
+- **Generic, no MPN:** resistors and capacitors without a Würth part, 62 parts: 43 C0G capacitors, above all in
+  the band filters and PA networks, and 19 resistors of nine values.
   - The Value field and the footprint say what they are.
   - Resistors: thick film, 1 %.
   - C0G capacitors: 5 % (3.3 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage.
   - They are chosen when ordering, for example as LCSC parts for an assembly at JLCPCB, or taken from stock.
-- **Open:** X301, the TCXO. The part decides R307/R308 (clipped sine or CMOS output) and what pin 1 needs.
+- **TCXO:** X301 (2.0 × 1.6 mm) is Würth 830410004801 (IQD IQXT-602), second source Epson
+  TG2016SMN 25.0000M-MCGNNM0. X302 (3.2 × 2.5 mm, not fitted) takes the TAITIEN TXEAADSANF-25.000000 or the CTS
+  525L25010ITR instead. Only one of the two is fitted.
 - Mounting holes and solder jumpers are not parts.
 
 Check before ordering: a few second sources of Würth capacitors follow the makers' ordering codes but were not
@@ -268,13 +273,13 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `design.py` | plain-text list of every part and connection, with the notes of each sheet |
 | `sheets.py` | where each part and wire goes on its sheet |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
-| `symbols.py` | adds the symbols of the LM4871, the TCA4307 and the front rails to the project library |
+| `symbols.py` | adds the symbols of the LM4871, the TCA4307 and the front rails to the project library, and makes the TCXO output passive |
 | `check.py` | compares the netlist that KiCad exports with `design.py`: 228 nets, no difference |
 | `board.py` | prepared the PCB: outline, stack-up, net classes, rules, zones, placement |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
-| `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals and the RCA jack from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
+| `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
-| `parts3d.py` | 3D models of the fuse and the TCXO, which the KiCad library has none for, and of the RCA jack and the 4-pin terminal |
+| `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, and of the RCA jack and the 4-pin terminal |
 | `render3d.py` | the two 3D images: as fitted, and with all bands fitted |
 
 From now on the KiCad files are the source. The scripts refuse to overwrite files that were edited in KiCad.
@@ -294,12 +299,9 @@ Before ordering:
    RCA jack has two holes on its axis; the datasheet does not say clearly which one is the centre contact, so both
    carry the signal: check that on the first part.
 3. **Review:** nobody has checked the schematic yet. An expert will look at it, before or after the routing.
-4. **X301:** choose the TCXO before routing the synthesizer.
-   - Würth makes TCXOs through IQD, but only in 2.5 × 2.0 mm and smaller (IQXT-601, IQXT-602); the footprint is
-     3.2 × 2.5 mm.
-   - The TAITIEN TXEAADSANF-25.000000 fits it (±0.5 ppm, clipped sine). Its pin 1, however, is a control input
-     (0.5–2.5 V) that must not float.
-   - The part decides R307/R308 and pin 1.
+4. **TCXO phase noise:** IQD gives no phase noise for the IQXT-602; ask Würth for a plot. The Epson TG2016SMN,
+   the second source on the same footprint, is documented at −142 dBc/Hz at 1 kHz (26 MHz, typical); if the
+   IQD part is clearly worse, fit the Epson.
 
 On the board:
 
@@ -324,8 +326,13 @@ Resolved:
   material is lossy at 14 MHz and nears saturation at the 0.6 A DC of the PA.
 - **RF at the jacks:** 1 nF C0G from each microphone and key line to ground, directly at the jack (C1012–C1015).
 - **TLV3501:** SHDN high shuts it down. R610 holds it low, so the limiter runs from power-up.
-- **TCXO pin 1:** pin 1 is N/C, VC or an enable input, depending on the part. R306 (not fitted) pulls an enable
-  input high, and R307/R308 adapt clipped-sine and CMOS outputs (notes on the Synthesizer sheet).
+- **TCXO, two footprints:** X301 (2.0 × 1.6 mm) and X302 (3.2 × 2.5 mm) share their nets; only one is fitted.
+  The few millimetres of track to the empty footprint do no harm at 25 MHz: the wavelength on the board is about
+  6 m, and the extra pad adds well under 1 pF to the 10 pF load the TCXO is specified for.
+- **TCXO pin 1:** pin 1 is N/C, VC or an enable input, depending on the part. R306 (to VDD) and R309 (to GND),
+  both not fitted, hold the control input of a VCTCXO such as the TAITIEN at 1.5 V (10 kΩ and 8.2 kΩ); R306
+  alone pulls an enable input high. R307/R308 adapt clipped-sine and CMOS outputs (notes on the Synthesizer
+  sheet).
 - **5 V supply:** a linear regulator (U101) by default, because the buck converter's harmonics cover the whole 20 m
   band. The buck (U102, JP101) stays as a not-fitted option.
 - **Class E stage and envelope filter:** simulated with their component values on every band: at least 5 W at

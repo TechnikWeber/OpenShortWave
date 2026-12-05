@@ -36,6 +36,7 @@
 | Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin header for SPI TFTs (ILI9341, ST7789), a class AB loudspeaker amplifier, an internal electret as an option. Prepared for capacitive touch on I²C | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
 | Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 (§4.11) |
 | Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock; the TCXO X301 is still open |
+| TCXO | **X301, 2.0 × 1.6 mm: Würth 830410004801 (IQD IQXT-602)**, second source Epson TG2016SMN; **X302, 3.2 × 2.5 mm**, a not-fitted option for TAITIEN or CTS, with R306/R309 at pin 1 (5 December 2026) | Würth's TCXOs come from IQD, at 25 MHz only in 2.0 × 1.6 mm; the Epson has the same pins and the lowest documented phase noise of the candidates |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**; a second board round v0.2 is planned | 3 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
 
 ---
@@ -508,10 +509,9 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
    the blocks, test points, hybrid option), preceded by one evening of Si5351 quick test with a Pico 2 and a Si5351
    module; plan a second board round v0.2 from the start.
 10. **Schematic review:** an expert reviews the schematic of v0.1, before the routing or once it is done.
-11. **TCXO X301:** which part? Its output, clipped sine or CMOS, decides R307 and R308, its pin 1 whether R306 is
-    needed. Würth makes TCXOs through IQD, but only in 2.5 × 2.0 mm and smaller (IQXT-601, IQXT-602); the footprint
-    is 3.2 × 2.5 mm. The TAITIEN TXEAADSANF-25.000000 fits it (±0.5 ppm, clipped sine), but its pin 1 is a control
-    input (0.5–2.5 V) that must not float. To be decided before the synthesizer is routed.
+11. ~~TCXO X301~~ → decided (5 December 2026): X301 in 2.0 × 1.6 mm with Würth 830410004801 (IQD IQXT-602),
+    second source Epson TG2016SMN; X302 in 3.2 × 2.5 mm as the not-fitted option (TAITIEN, CTS), R306/R309 at
+    pin 1.
 12. ~~Touch~~ → prepared (5 December 2026): the capacitive modules on I2C1, no pin of the Pico (§4.8).
 13. **Encoder shaft:** a shaft extension or a case lowered at the encoder. The shaft ends 26.6 mm above the board,
     the T68 toroids stand ≈ 18 mm high.

@@ -310,7 +310,7 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 
 ![Dev board v0.1 in 3D, placed, not yet routed](hardware/images/devboard-3d.png)
 
-225 × 120 mm, four layers (JLC04161H-7628), all 383 parts placed by function group, net classes and design rules
+225 × 120 mm, four layers (JLC04161H-7628), all 385 parts placed by function group, net classes and design rules
 set up. Routing comes next. The 3D view shows v0.1 as it is fitted, with 20 and 10 m. All toroids stand on the
 board, which saves room: the band bank adds 45 mm to the width of the single-band board. With all four bands
 fitted:

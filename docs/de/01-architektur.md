@@ -36,6 +36,7 @@
 | Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Stiftleiste für SPI-TFTs (ILI9341, ST7789), ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret als Option. Vorbereitet für kapazitiven Touch über I²C | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
 | Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 gedacht (Kap. 4.11) |
 | Teilenummern | **Würth zuerst** (5. 12. 2026): Würth Elektronik, wo Würth das Teil herstellt, das Standardteil daneben. Widerstände und Kondensatoren ohne Würth-Teil bleiben generisch (Wert, Bauform, Spannung); alle anderen Teile nennen ein Standardteil | die generischen Passiven werden beim Bestellen gewählt, von LCSC für eine Bestückung bei JLCPCB oder aus dem Sortiment; der TCXO X301 ist noch offen |
+| TCXO | **X301, 2,0 × 1,6 mm: Würth 830410004801 (IQD IQXT-602)**, zweite Quelle Epson TG2016SMN; **X302, 3,2 × 2,5 mm**, eine unbestückte Option für TAITIEN oder CTS, mit R306/R309 an Pin 1 (5. 12. 2026) | Würths TCXOs kommen von IQD, mit 25 MHz nur in 2,0 × 1,6 mm; der Epson hat dieselben Pins und das niedrigste dokumentierte Phasenrauschen der Kandidaten |
 | Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**; eine zweite Platinenrunde v0.2 ist eingeplant | 3. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
 
 ---
@@ -497,11 +498,9 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
    zwischen den Baugruppen, Messpunkte, Hybrid-Option), vorher ein Abend Si5351-Schnelltest mit Pico 2 und
    Si5351-Modul; eine zweite Platinenrunde v0.2 fest einplanen.
 10. **Schaltplan-Review:** Ein Experte prüft den Schaltplan von v0.1, vor dem Routing oder wenn es steht.
-11. **TCXO X301:** welches Teil? Sein Ausgang, Clipped Sine oder CMOS, bestimmt R307 und R308, sein Pin 1, ob
-    R306 nötig ist. Würth hat TCXOs über IQD, aber nur in 2,5 × 2,0 mm und kleiner (IQXT-601, IQXT-602); der
-    Footprint ist 3,2 × 2,5 mm. Der TAITIEN TXEAADSANF-25.000000 passt darauf (±0,5 ppm, Clipped Sine), aber sein
-    Pin 1 ist ein Steuereingang (0,5–2,5 V), der nicht offen bleiben darf. Zu entscheiden, bevor der Synthesizer
-    geroutet wird.
+11. ~~TCXO X301~~ → entschieden (5. 12. 2026): X301 in 2,0 × 1,6 mm mit Würth 830410004801 (IQD IQXT-602),
+    zweite Quelle Epson TG2016SMN; X302 in 3,2 × 2,5 mm als unbestückte Option (TAITIEN, CTS), R306/R309 an
+    Pin 1.
 12. ~~Touch~~ → vorbereitet (5. 12. 2026): die kapazitiven Module an I2C1, kein Pin des Pico (Kap. 4.8).
 13. **Drehgeber-Achse:** Achsverlängerung oder ein am Drehgeber abgesenktes Gehäuse. Die Achse endet 26,6 mm über
     der Platine, die T68-Ringkerne stehen ≈ 18 mm hoch.

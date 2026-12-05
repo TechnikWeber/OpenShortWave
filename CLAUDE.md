@@ -42,9 +42,10 @@ the next tasks.
   `check.py` (netlist against design.py) set `HOME=/tmp/home` in the container and copy
   `/usr/share/kicad/template/*-lib-table` to `$HOME/.config/kicad/10.0/` first.
 - Every 3D model the board uses is in the repository: copies of the KiCad models in `hardware/lib/kicad-3dmodels`
-  (KiCad 10.0.8, the container's `/usr/share/kicad/3dmodels`), the own and Würth models in
-  `hardware/lib/osw.3dshapes`. No download and no `KICAD10_3DMODEL_DIR` are needed. If `board.py` prints
-  "3D models to copy", copy those files with their folders into `kicad-3dmodels` and run it again.
+  (from the KiCad 10.0.8 3D library), the own and Würth models in `hardware/lib/osw.3dshapes`. No download and no
+  `KICAD10_3DMODEL_DIR` are needed. If `board.py` prints "3D models to copy", copy those files with their folders
+  from the host's KiCad 10.0.8 installation (`/usr/share/kicad/3dmodels`, on Fedora the package kicad-packages3d;
+  the `kicad/kicad` container image has no 3D models) into `kicad-3dmodels` and run it again.
 - 3D images: `python3 render3d.py` in the container (with `HOME=/tmp/home`) writes `hardware/images/devboard-3d.png`
   (as fitted; KiCad leaves DNP parts out) and `devboard-3d-allbands.png` (a temporary copy without DNP marks).
 - Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py` (matplotlib, no container).
