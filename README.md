@@ -310,7 +310,7 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 
 ![Dev board v0.1 in 3D, placed, not yet routed](hardware/images/devboard-3d.png)
 
-225 × 120 mm, four layers (JLC04161H-7628), all 385 parts placed by function group, net classes and design rules
+225 × 120 mm, four layers (JLC04161H-7628), all 391 parts placed by function group, net classes and design rules
 set up. Routing comes next. The 3D view shows v0.1 as it is fitted, with 20 and 10 m. All toroids stand on the
 board, which saves room: the band bank adds 45 mm to the width of the single-band board. With all four bands
 fitted:
@@ -327,13 +327,18 @@ Since 5 December the board also has what the radio needs to work on its own and 
 
 - a 14-pin header for the common SPI TFT displays (ILI9341, ST7789). The display sits on a plate above the board,
   the top of the case, and the encoder and the buttons reach through it; there is no front panel board. The header
-  also takes the modules with capacitive touch: their touch controller talks I²C, on the bus that is already
-  there, so it needs no pin of the Pico;
+  also takes the modules with touch, and neither kind needs a pin of the Pico: the capacitive ones talk I²C, on
+  the bus that is already there, and the cheaper resistive ones get an SPI of their own from an I²C-SPI bridge,
+  which is not fitted on the first board;
 - a class AB loudspeaker amplifier (≈ 0.6 W), switched off by plugging in headphones, and a place for an internal
   electret microphone;
 - an accessory port at the rear edge for an external PA: an RCA jack that keys it (contact to ground, as most
   amplifiers expect), and a terminal with I²C behind a protecting buffer and 5 V for band data. Other amplifiers
   can use the keying; the band data is our own and suits the planned 25 W module.
+
+The first board leaves out what its first tests do not need: 80 and 40 m, the display and loudspeaker supply, the
+touch, the internal microphone and a few options more. [Build options](hardware/BUILD-OPTIONS.md) says, for each
+use case, which parts to fit and which solder jumper to close or open.
 
 ![Floor plan of dev board v0.1 with the nine critical spots](hardware/images/devboard-floorplan.png)
 
@@ -418,7 +423,8 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - [x] Standing toroids, board 225 × 120 mm, all 3D models in the repository; coupling around the filters and the
       heat in the PA computed, firmware limits for SWR and heat, no heat sink (4 December 2026)
 - [x] Development board v0.1: display header, loudspeaker amplifier, front supply option and an accessory port
-      for an external PA, part numbers (5 December 2026); the display header prepared for capacitive touch
+      for an external PA, part numbers (5 December 2026); the display header prepared for capacitive and
+      resistive touch, a table of the build options
 - [ ] Development board v0.1: routing, review, first build
 - [ ] Fit and tune 80 and 40 m once 20 and 10 m work
 - [ ] Receiver: DSP skeleton, SSB reception, choice of codec

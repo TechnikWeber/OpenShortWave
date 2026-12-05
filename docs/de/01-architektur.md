@@ -33,7 +33,7 @@
 | Bandumschaltung | **Relais** (G6K-2), je eines für Klasse-E-Netzwerk, Tiefpass und Bandpass eines Bandes; keine Lötbrücken für Ein-Band-Aufbauten (4. 12. 2026) | ein Relais je Tiefpass reicht: ≈ 0,09 pF von Kontakt zu Kontakt, die vier Tiefpass-Relais zusammen ≈ 0,35 pF von den ≈ 1 pF, die die Filter vertragen (Kap. 4.7) |
 | Kühlung und Schutz der Endstufe | **kein Kühlkörper**; die Firmware hält die Drain-Spitze mit einer V_ENV-Grenze je Band aus dem gemessenen SWR bei höchstens 54 V und die mittlere Verlustleistung der Stufe bei höchstens 1,5 W; U803 an den Transistoren als Rückfallebene (4. 12. 2026) | an einer angepassten Antenne verliert jeder BS170 höchstens 0,4 W (≈ 100 °C Sperrschicht bei 40 °C Umgebung). Ein langer Träger in eine Fehlanpassung würde sie überhitzen; SSB erreicht die Grenze nie (Kap. 4.6) |
 | Ringkerne und Layout | **stehende Ringkerne**, beide Wicklungsenden auf Pads unter dem Kern; Platine 225 × 120 mm; Drain-Leiterbahnen 0,6 mm (4. 12. 2026) | die Bank passt in 120 mm Tiefe über die Endstufen-Netzwerke; wenig Drain-Kupfer hält die Drain-Kapazität im Budget von 10 m |
-| Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Stiftleiste für SPI-TFTs (ILI9341, ST7789), ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret als Option. Vorbereitet für kapazitiven Touch über I²C | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
+| Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Stiftleiste für SPI-TFTs (ILI9341, ST7789), ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret als Option. Vorbereitet für kapazitiven Touch über I²C und für resistiven Touch über eine I²C-SPI-Brücke | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
 | Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 gedacht (Kap. 4.11) |
 | Teilenummern | **Würth zuerst** (5. 12. 2026): Würth Elektronik, wo Würth das Teil herstellt, das Standardteil daneben. Widerstände und Kondensatoren ohne Würth-Teil bleiben generisch (Wert, Bauform, Spannung); alle anderen Teile nennen ein Standardteil | die generischen Passiven werden beim Bestellen gewählt, von LCSC für eine Bestückung bei JLCPCB oder aus dem Sortiment; der TCXO X301 ist noch offen |
 | TCXO | **X301, 2,0 × 1,6 mm: Würth 830410004801 (IQD IQXT-602)**, zweite Quelle Epson TG2016SMN; **X302, 3,2 × 2,5 mm**, eine unbestückte Option für TAITIEN oder CTS, mit R306/R309 an Pin 1 (5. 12. 2026) | Würths TCXOs kommen von IQD, mit 25 MHz nur in 2,0 × 1,6 mm; der Epson hat dieselben Pins und das niedrigste dokumentierte Phasenrauschen der Kandidaten |
@@ -245,7 +245,11 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
   Alternative. Touch, vorbereitet: Die Module mit kapazitivem Touch (FT6336) haben ihren Touch-Controller am I²C,
   auf den Pins 10–14 derselben Stiftleiste. J1005 nimmt sie an I2C1 auf, über zwei Widerstände, die nur mit so
   einem Modul bestückt werden; die Firmware fragt den Controller ab. Kein Pin des Pico wird gebraucht. Resistiver
-  Touch (XPT2046 am SPI) hätte MISO, zwei Chip-Selects und eine Interrupt-Leitung gebraucht, und keine ist frei.
+  Touch (XPT2046 am SPI), die günstigeren und verbreiteteren Module: Eine I²C-SPI-Brücke (NXP SC18IS606, an I2C1
+  unter 0x28, auf der ersten Platine unbestückt) erzeugt einen eigenen SPI für den Touch-Controller, und eine
+  dreipolige Lötbrücke legt dessen Chip-Select auf Pin 11. Der Display-SPI und die Pins des Pico bleiben, wie sie
+  sind; auch diesen Touch fragt die Firmware ab. Was für welches Modul bestückt wird:
+  [Bestückungsoptionen](../../hardware/BUILD-OPTIONS.md#display-and-touch) (englisch).
 - Drehgeber mit Taster und zwei Taster; die Taster und der Drehgeber-Taster hängen am I²C-Portexpander.
 - Lautsprecherverstärker LM4871, Klasse AB mit Brückenausgang, ≈ 0,6 W an 8 Ω: Ein Klasse-D-Verstärker würde seine
   Schaltflanken direkt neben den Empfänger setzen. Ein eingesteckter Kopfhörer schaltet ihn über den Schaltkontakt
@@ -501,6 +505,7 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
 11. ~~TCXO X301~~ → entschieden (5. 12. 2026): X301 in 2,0 × 1,6 mm mit Würth 830410004801 (IQD IQXT-602),
     zweite Quelle Epson TG2016SMN; X302 in 3,2 × 2,5 mm als unbestückte Option (TAITIEN, CTS), R306/R309 an
     Pin 1.
-12. ~~Touch~~ → vorbereitet (5. 12. 2026): die kapazitiven Module an I2C1, kein Pin des Pico (Kap. 4.8).
+12. ~~Touch~~ → vorbereitet (5. 12. 2026): die kapazitiven Module an I2C1, die resistiven über eine
+    I²C-SPI-Brücke, kein Pin des Pico (Kap. 4.8).
 13. **Drehgeber-Achse:** Achsverlängerung oder ein am Drehgeber abgesenktes Gehäuse. Die Achse endet 26,6 mm über
     der Platine, die T68-Ringkerne stehen ≈ 18 mm hoch.

@@ -12,8 +12,14 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
   - display header J1005 (1 × 14, pin order of the red SPI TFT modules; SPI0 on GP18/GP19, D/C GP5, backlight
     GP1 through Q1001; R209–R211 33 Ω at the Pico). Pins 10–14 are prepared for the modules with capacitive touch
     (FT6336 on I²C at 0x38): CTP_SCL/CTP_SDA to I2C1 through R1025/R1026 (100 Ω, not fitted), CTP_RST on LCD_RST,
-    CTP_INT open (polled), SD_CS held high by R1027. No GPIO needed; modules without touch or with resistive touch
-    still work as displays;
+    CTP_INT open (polled), SD_CS held high by R1027. For resistive touch (XPT2046 on SPI): the I²C-SPI bridge
+    U1003 (NXP SC18IS606PW, TSSOP-16, at 0x28 on I2C1, SPI at 455 kHz) with C1024, R1028/R1029 (100 Ω to pins 10
+    and 12) and R1030 (INT pull-up), all not fitted, and the 3-pad solder jumper JP1001 (as delivered 1–2: pin 11
+    on LCD_RST; 2–3: T_CS from CS0). MISO of U1003 on pin 13, T_IRQ (pin 14) unused, the touch is polled. No GPIO
+    needed, no second port expander. Never R1025/R1026 together with R1028/R1029;
+  - build options: [hardware/BUILD-OPTIONS.md](hardware/BUILD-OPTIONS.md) says per use case what to fit and which
+    solder jumper to set (first build, supply, front supply, display and touch, reference, bands, audio, RF
+    options, never together, a sensible order);
   - loudspeaker amplifier U1002 (LM4871, class AB, BTL, ≈ 0.6 W into 8 Ω), fed through the break contact of the
     headphone jack J1004; terminal J1006 DNP;
   - internal electret MK1001 on the break contact of the microphone jack J1002 (SJ1-3524N), DNP;
@@ -32,11 +38,11 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
     is a passive pin (symbols.py), so the shared output is no ERC error.
 - New generator pieces: `symbols.py` (LM4871, TCA4307, +5VF, +3V3F in osw.kicad_sym), footprints and simple 3D
   models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO (`footprints.py`, `parts3d.py`).
-- PCB 225 × 120 mm, 385 footprints, placed, **not routed**. ERC clean, DRC without errors (317 silkscreen
-  warnings, 499 unconnected items), parity clean, netlist equal to design.py (228 nets). Limiter 142 mm from the
+- PCB 225 × 120 mm, 391 footprints, placed, **not routed**. ERC clean, DRC without errors (317 silkscreen
+  warnings, 499 unconnected items), parity clean, netlist equal to design.py (234 nets). Limiter 142 mm from the
   PA.
-- README, hardware/README.md, LAYOUT.md, docs/01 and docs/de/01 and the blog post (update of 5 December)
-  describe this state.
+- README, hardware/README.md, BUILD-OPTIONS.md, LAYOUT.md, docs/01 and docs/de/01 and the blog post (update of
+  5 December) describe this state.
 
 ## Decided by the owner on 5 December
 
@@ -51,6 +57,9 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
   rule in CLAUDE.md stays): they are chosen when ordering, from LCSC for an assembly at JLCPCB, or for the first
   board from the owner's stock.
 - Touch: the display header is prepared for the modules with capacitive touch on I²C (the owner found a 2.8″ one).
+  Then also for resistive touch: the capacitive modules are hard to get and some want 5 V, the resistive ones
+  are generic. The owner chose the I²C-SPI bridge (not fitted) over a second port expander, and asked for a table
+  of the build options in the repo, explained briefly in the blog.
 - TCXO: X301 in 2.0 × 1.6 mm with Würth 830410004801 (IQD IQXT-602) first and the Epson TG2016SMN second; the
   3.2 × 2.5 mm footprint stays as X302 (not fitted) for TAITIEN, CTS or a later IQXT-604; R309 8.2 kΩ (not
   fitted) at pin 1. The IQXT-604 has no part number yet. Candidates and data: Next, item 4.
@@ -136,7 +145,12 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
    - accessory port: our own I²C format for band data and the PA status (to be defined with the PA25);
    - U203 has no interrupt line: poll the buttons and the encoder push;
    - touch, once a capacitive module is fitted: FT6336 at 0x38 on I2C1, polled about 30 times a second together
-     with U203; ignore touches while transmitting; with the module on the bus, I2C1 may need 100 kHz.
+     with U203; ignore touches while transmitting; with the module on the bus, I2C1 may need 100 kHz;
+   - resistive touch: XPT2046 behind U1003 at 0x28. Set its SPI to 455 kHz, mode 0, CS0; read X, Y and the
+     pressure (Z1, Z2) in one transfer each and detect a press from the pressure, since T_IRQ is not connected.
+     U1003 does not acknowledge its address while it is busy, so poll it by retrying (its INT is not connected
+     either). Calibrate X/Y once and store it in flash. Which kind is fitted: the address that answers (0x38 or
+     0x28).
 8. **CLAUDE.md:** both proposals are answered: the parts rule stays, and the 3D model sentence now says that the
    models come from the host's KiCad 10.0.8 installation (the container image has none).
 

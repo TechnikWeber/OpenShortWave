@@ -28,7 +28,7 @@ draws both images.*
 | Outline | 225 × 120 mm, corners r = 3 mm, four M3 holes on GND. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 385 footprints in 22 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
+| Placement | 391 footprints in 23 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `LIMITER` around the limiter |
 | Checks | DRC: no errors, schematic parity clean. 317 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
 
@@ -294,6 +294,11 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   which is the nearest point of the bus. R1025/R1026 sit next to J1005. Without them, the track from the bus to
   their pads is a stub of a few centimetres, which I²C does not mind. Default width; keep the lines with the display
   lines, away from the RF parts.
+- **Resistive touch:** the I²C-SPI bridge U1003 (not fitted) sits with C1024, R1028–R1030 and JP1001 at the right
+  edge, next to the end of J1005 (group Touch). It takes I2C_SCL and I2C_SDA from the same bus. R1028 (RTP_CLK) and
+  R1029 (RTP_MOSI) feed pins 10 and 12 of J1005, the same pins as R1025/R1026. Only one of the two pairs is fitted,
+  so the track to the other pair is a stub, which neither I²C nor an SPI at 455 kHz minds. JP1001 joins pin 11 to
+  LCD_RST or to the chip select RTP_CS. C1024 right at VDD and VREFP of U1003. Default width.
 - **Loudspeaker amplifier:** C1019 and C1020 at the VDD pin of U1002, C1018 at BYPASS. SPK_O1 and SPK_O2 side by
   side to J1006 (they carry opposite currents), 0.5 mm. SPK_IN comes from the break contact of J1004 as an analog
   line, away from the envelope buck and the PA.
@@ -351,7 +356,7 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 | Middle | PA, envelope, synthesizer | the envelope supply next to the PA; clocks to the receiver, the QSE and the PA |
 | Left | Limiter, hybrid | as far from the PA as the board allows |
 | Front | MCU, microphone, phones, key, controls | USB of the Pico at the left edge, jacks and controls at the front |
-| Front right | Display header, front supply, loudspeaker amplifier | under the display on the plate, far from the receiver |
+| Front right | Display header with the touch bridge at its end, front supply, loudspeaker amplifier | under the display on the plate, far from the receiver |
 
 With the toroids standing, the low-pass bank (about 53 mm high) and the four PA networks (about 32 mm) fit above
 each other in 120 mm: the bank adds 45 mm to the width of the single-band board (180 × 120 mm).

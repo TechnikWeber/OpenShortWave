@@ -1,18 +1,20 @@
 # Hardware
 
-**Development board v0.1: schematic draft and prepared PCB of 5 December 2026.** Every section of the radio is
-drawn for 80, 40, 20 and 10 m, and the electrical rules check passes. Since 5 December the board also carries a
-display header, a loudspeaker amplifier, a supply option for both and an accessory port for an external PA
-([front and accessory port](#front-and-accessory-port)). The first boards are fitted for 20 and
-10 m; the parts of 80 and 40 m are placed and marked DNP ([bands](#bands)). The connections were checked against the
-design description. The class E stage of every band, the band filters and the envelope filter are simulated with
-their component values ([sim/pa](../sim/pa/README.md), [sim/filters](../sim/filters/README.md)). The PCB is placed
-but not routed yet. The values are first cuts and nobody has reviewed the schematic yet. Do not order anything
-from it.
+**Development board v0.1: schematic draft and prepared PCB of 5 December 2026.** Every section of the radio is drawn
+for 80, 40, 20 and 10 m, and the electrical rules check passes. Since 5 December the board also carries a display
+header with touch for capacitive or resistive modules, a loudspeaker amplifier, a supply option for both and an
+accessory port for an external PA ([front and accessory port](#front-and-accessory-port)). The first boards are fitted
+for 20 and 10 m; the parts of 80 and 40 m are placed and marked DNP ([bands](#bands)).
+[Build options](BUILD-OPTIONS.md) says which parts to fit and which solder jumper to set for each use case. The
+connections were checked against the design description. The class E stage of every band, the band filters and the
+envelope filter are simulated with their component values ([sim/pa](../sim/pa/README.md),
+[sim/filters](../sim/filters/README.md)). The PCB is placed but not routed yet. The values are first cuts and nobody
+has reviewed the schematic yet. Do not order anything from it.
 
 <p>
   <a href="osw-devboard/osw-devboard.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
   <a href="LAYOUT.md"><b>Layout guide</b></a> &nbsp;·&nbsp;
+  <a href="BUILD-OPTIONS.md"><b>Build options</b></a> &nbsp;·&nbsp;
   <a href="#bands"><b>Bands</b></a> &nbsp;·&nbsp;
   <a href="#front-and-accessory-port"><b>Front and accessory port</b></a> &nbsp;·&nbsp;
   <a href="#bill-of-materials"><b>BOM</b></a> &nbsp;·&nbsp;
@@ -55,7 +57,7 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 | Envelope | Envelope modulator: synchronous buck converter, 4th-order LC filter, current sense |
 | PA | Drive selector (Si5351 or limiter), 74ACT244 gate drive, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
 | RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: keying on an RCA jack, I²C behind a TCA4307 and +5 V on a 4-pin terminal |
-| Front | Encoder, two buttons, OLED connector, display header for SPI TFTs (prepared for capacitive touch), microphone with PTT and an internal electret option, key jack, headphones, loudspeaker amplifier |
+| Front | Encoder, two buttons, OLED connector, display header for SPI TFTs with touch (capacitive on I²C, resistive through the I²C-SPI bridge U1003, not fitted), microphone with PTT and an internal electret option, key jack, headphones, loudspeaker amplifier |
 | PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
 | Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
 | Band-pass | Receive band-pass of each band behind its relay K13x1; the 10 m filter also covers 11 m |
@@ -72,6 +74,7 @@ How to read it:
   - `+5VF` and `+3V3F`: front rails for the loudspeaker amplifier and the display.
 - **Names ending in `_N`** are active low.
 - **Parts that are not fitted** are marked DNP. The BOM lists them in rows of their own, marked DNP.
+  [Build options](BUILD-OPTIONS.md) says when to fit them.
 - **Notes on each sheet** explain the choices. The [architecture](../docs/01-architecture.md) and the
   [simulation report](../docs/02-polar-simulation.md) give the reasons behind them.
 
@@ -114,14 +117,21 @@ Added on 5 December 2026, before the routing:
   8 backlight, 9 MISO (not connected), 10–14 touch (next item). SPI0 on GP18/GP19, D/C on GP5, the backlight on
   GP1 through the P-MOSFET Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the
   ≈ 150 mm to the header; if the display clock shows up in the receiver, raise them to ≈ 100 Ω.
-- **Touch, prepared:** pins 10–14 follow the modules with capacitive touch (for example 2.8″, touch controller
-  FT6336 on I²C at 0x38). 10 CTP_SCL and 12 CTP_SDA reach I2C1 through R1025/R1026 (100 Ω, fitted only with such
-  a module), 11 CTP_RST shares LCD_RST, 13 CTP_INT stays open (the firmware polls the touch controller, as it
-  polls U203), and R1027 holds 14 SD_CS high, so the module's SD card stays off. No GPIO is needed.
-  - Modules without touch fit in every size.
-  - On a module with resistive touch (XPT2046 on SPI), pin 11 is T_CS: it sits on LCD_RST, stays high, and that
-    touch stays off. Resistive touch would have needed MISO, two chip selects and an interrupt line, and neither
-    the Pico nor U203 has one left.
+- **Touch, for both kinds of module:** pins 10–14 carry the touch, and the two kinds use them differently
+  ([table](BUILD-OPTIONS.md#display-and-touch)):
+  - **Capacitive** (for example 2.8″, touch controller FT6336 on I²C at 0x38): 10 CTP_SCL and 12 CTP_SDA reach I2C1
+    through R1025/R1026 (100 Ω, fitted only with such a module), 11 CTP_RST shares LCD_RST, 13 CTP_INT stays open
+    (the firmware polls the touch controller, as it polls U203), and R1027 holds 14 SD_CS high, so the module's SD
+    card stays off.
+  - **Resistive** (XPT2046 on SPI, the cheaper and more common modules): the I²C-to-SPI bridge U1003 (NXP
+    SC18IS606, at 0x28 on I2C1) makes an SPI of its own at 455 kHz. 10 T_CLK comes through R1028, 12 T_DIN through
+    R1029, 13 T_DO goes to its MISO, and 11 T_CS comes from its chip select CS0 through the solder jumper JP1001:
+    cut 1–2, close 2–3. The firmware polls the touch, so 14 T_IRQ is not needed; R1027 pulls it up. R1030 is the
+    pull-up the data sheet asks for on INT. U1003, C1024 and R1028–R1030 are not fitted on the first board.
+  - Neither kind needs a GPIO: the display SPI and the Pico pins stay as they are. Never fit R1025/R1026 together
+    with R1028/R1029: the SPI of the bridge would drive I2C1.
+  - Modules without touch fit in every size. On a resistive module with JP1001 as it comes (1–2), T_CS sits on
+    LCD_RST and stays high, so the touch stays off.
   - Before buying a module, check its pins 10–14 and that it runs on 3.3 V at pin 1.
 - **Pins:** to make room for the display, TX_SRC, TR and the encoder push moved from the Pico to P15–P17 of the
   port expander U203. R206 and R207 (10 kΩ) hold TX_SRC and TR low against its internal 100 kΩ pull-ups until the
@@ -137,7 +147,8 @@ Added on 5 December 2026, before the routing:
   and U106 (AP7361C) makes +3V3F for the display. The solder jumper JP102 (open) can feed +5VF from +5V instead.
   On the first board U105 and U106 are not fitted and JP102 is open: the front rails stay dead, and the radio is
   first tested without the display and the loudspeaker. For them, fit U106 and close JP102; if U101 then runs too
-  hot, fit U105 and open JP102 again. Never fit U105 and close JP102 together.
+  hot, fit U105 and open JP102 again. Never fit U105 and close JP102 together
+  ([build options](BUILD-OPTIONS.md#front-supply)).
   - **Heat with JP102 closed, at 13.8 V:** U101 carries the front on top of its own ≈ 1.3 W.
     - ≈ 2.0 W with the display dimmed at room volume.
     - ≈ 2.8 W with a bright display and loud speech: the limit for its copper.
@@ -274,7 +285,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `sheets.py` | where each part and wire goes on its sheet |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
 | `symbols.py` | adds the symbols of the LM4871, the TCA4307 and the front rails to the project library, and makes the TCXO output passive |
-| `check.py` | compares the netlist that KiCad exports with `design.py`: 228 nets, no difference |
+| `check.py` | compares the netlist that KiCad exports with `design.py`: 234 nets, no difference |
 | `board.py` | prepared the PCB: outline, stack-up, net classes, rules, zones, placement |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
 | `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
@@ -349,7 +360,7 @@ Resolved:
   ([Bands](#bands)).
 - **Front and accessory port (5 December 2026):** display header, loudspeaker amplifier, internal electret option,
   front supply and the accessory port for an external PA ([above](#front-and-accessory-port)). Touch is prepared
-  for the modules with capacitive touch on I²C.
+  for capacitive modules on I²C and, through the I²C-SPI bridge U1003, for resistive ones.
 - **Generic passives (5 December 2026):** resistors and capacitors without a Würth part carry no MPN; they are
   chosen when ordering ([BOM](#bill-of-materials)).
 
