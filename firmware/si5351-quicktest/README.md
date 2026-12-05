@@ -37,7 +37,7 @@ everything itself: no oscilloscope or spectrum analyser is needed.
 
 | Part | Qty | Price (Dec. 2026, approx.) | Note |
 |---|---|---|---|
-| Raspberry Pi Pico 2 (RP2350) with pin headers | 1 | 5–7 € | a Pico 2 W works as well; solder the headers if they are not fitted |
+| Raspberry Pi Pico 2 (RP2350) with pin headers | 1 | 5–8 € | a Pico 2 W works for this test, but the dev board takes the Pico 2 without W (its GPIO23 switches the Pico's converter): buy that one, e.g. the Pico 2 H (SC1632) with the headers fitted |
 | Si5351A module, 25 or 27 MHz crystal | 1, better 2 | 2–6 € (no-name), ≈ 11 € (Adafruit 2045) | two different modules show the spread; see notes |
 | Breadboard and jumper wires (male–male) | 1 set | 5–8 € | |
 | Resistors 2.2 kΩ (2), 4.7 kΩ (2), 100 Ω (1) | | < 1 € | or an assortment, ≈ 5 € |

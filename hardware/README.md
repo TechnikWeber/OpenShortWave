@@ -333,6 +333,10 @@ On the board:
 7. **Display:** listen for the SPI clock in the receiver, on every band; if it shows up, raise R209–R211.
 8. **Front supply:** for the display and the loudspeaker fit U106 and close JP102. If the loudspeaker and the
    backlight make U101 too hot (its case above ≈ 100 °C), fit U105 and open JP102.
+9. **Envelope stage:** first without the PA (PA_EN_N high), with a load resistor of 18–22 Ω (≥ 10 W) from VENV
+   (TP702) to GND, about the DC load of the class E stage (≈ 18 Ω at 12 V on 20 m, [sim/pa](../sim/pa/README.md)):
+   the step response and its overshoot, the ripple at 384 kHz, the delay from the PWM at GP14 to V_ENV, and the
+   efficiency. Then with the PA: two-tone IMD3 and IMD5 through the receiver.
 
 Resolved:
 

@@ -187,13 +187,16 @@ Next: the owner's Si5351 quick test on the breadboard, then fine placement and r
 
 ## Owner's own tasks
 
-- Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2, Si5351
-  module, a few resistors, one evening. First, before the routing.
+- Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2 without W
+  (e.g. Pico 2 H, SC1632), Si5351 module, a few resistors, one evening. First, before the routing.
 - Fine placement and routing (above).
 - TCXO phase-noise plot from Würth (Next, item 1).
 - Footprints at 1:1 and the second sources (Next, item 5).
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1.
 - Encoder shaft extension or a lowered case.
+- Envelope stage measurement ([hardware/README.md](hardware/README.md), On the board, item 9): check in the lab
+  which oscilloscope is there (bandwidth, channels, FFT) and whether there is a load resistor of 18–22 Ω (≥ 10 W)
+  or an electronic load. Then we settle the method and the test firmware.
 
 ## Firmware limits decided on 4 December
 
