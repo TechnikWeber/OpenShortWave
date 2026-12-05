@@ -265,6 +265,10 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
 ### 4.9 USB
 - USB-Audio (UAC2, 48 kHz) und eine virtuelle serielle Schnittstelle (CAT, z. B. Kenwood-TS-480-kompatibel):
   FT8 mit WSJT-X über ein einziges Kabel.
+- Auch der Fernbetrieb läuft über USB: Ein kleiner Rechner am Gerät, etwa ein Raspberry Pi, bringt Audio und CAT
+  ins Netz. Ein Pico 2 W brächte WLAN ins Gerät, aber sein 2,4-GHz-Sender säße neben dem Empfänger. Er bleibt ein
+  Experiment: Das Dev-Board v0.1 hält Kupfer von seiner Antenne fern
+  ([Layout-Regeln](../../hardware/LAYOUT.md#general-rules), englisch).
 - Firmware-Update per Drag & Drop (UF2-Bootloader des RP2350), auslösbar über einen Menüpunkt.
 - Der Pico 2 hat Micro-USB. Für eine USB-C-Buchse am Gehäuse gibt es zwei Wege: USB über die Testpunkte des
   aufgelöteten Pico nach außen führen, oder ein Pico-2-kompatibles Board mit USB-C nehmen. Noch zu entscheiden.

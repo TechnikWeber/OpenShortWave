@@ -55,7 +55,7 @@ Next: the owner's Si5351 quick test on the breadboard, then fine placement and r
   Next, item 7.
 - New generator pieces: `symbols.py` (LM4871, TCA4307, +5VF, +3V3F in osw.kicad_sym), footprints and simple 3D
   models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO (`footprints.py`, `parts3d.py`).
-- PCB 225 × 120 mm, 393 footprints, placed, **not routed**. ERC clean, DRC without errors (321 silkscreen
+- PCB 225 × 120 mm, 393 footprints, placed, **not routed**. ERC clean, DRC without errors (324 silkscreen
   warnings, 499 unconnected items), parity clean, netlist equal to design.py (234 nets). Limiter 142 mm from the
   PA. The placer put D701 next to C705/R703 and R804 next to U801; fine placement is the owner's.
 - README, hardware/README.md, BUILD-OPTIONS.md, LAYOUT.md, docs/01 and docs/de/01 and the blog post (update of
@@ -86,6 +86,10 @@ Next: the owner's Si5351 quick test on the breadboard, then fine placement and r
 - Encoder: a shaft extension, or a printed case lowered at the encoder. Fine as it is.
 - Schematic review by an expert: later, before or after the routing (the owner decides).
 - Review findings 1–3 (envelope stage at power-up, clamp D701, R804): all approved and built in (evening).
+- Pico 2 without W stays the standard. Remote operation goes over USB (audio + CAT) and a computer at the radio,
+  e.g. a Raspberry Pi. A Pico 2 W stays an experiment: the rule area `PICO_W_ANTENNA` (board.py) keeps copper and
+  parts out beyond its antenna end, the Pico footprint keeps copper out under the antenna. C204, U203 and R1012
+  moved out of that area (evening).
 - Order of work: first the Si5351 quick test on the breadboard (it needs no board), then fine placement and
   routing. The quick test may change R201/R202 or the weighting of polar against hybrid, hardly the layout.
 

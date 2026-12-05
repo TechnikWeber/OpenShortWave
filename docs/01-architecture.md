@@ -266,6 +266,10 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 ### 4.9 USB
 - USB audio (UAC2, 48 kHz) and a virtual serial port (CAT, e.g. compatible with the Kenwood TS-480): FT8 with WSJT-X
   over a single cable.
+- Remote operation goes over USB as well: a small computer at the radio, a Raspberry Pi for example, carries audio
+  and CAT to the network. A Pico 2 W would bring WLAN into the radio, but its 2.4 GHz transmitter would sit next to
+  the receiver. It stays an experiment: dev board v0.1 keeps copper away from its antenna
+  ([layout rules](../hardware/LAYOUT.md#general-rules)).
 - Firmware update by drag and drop (UF2 bootloader of the RP2350), triggered from a menu item.
 - The Pico 2 has micro-USB. There are two ways to a USB-C socket on the case: bring USB out through the test points
   of the soldered-on Pico, or take a Pico-2-compatible board with USB-C. Still to decide.
