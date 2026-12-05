@@ -226,6 +226,9 @@ R703 (0.1 Ω) measures the PA current through U702.
   fitted. C303 sits between their VDD pads, R307 between their outputs (both fixed in board.py). TCXO_OUT → R307
   → C304 → XA short; the branch to the empty footprint may be a few millimetres long.
 - The series resistors R301–R304 directly at the clock outputs.
+- **Si5351 bus:** SI_SDA and SI_SCL (GP2/GP3, timed by the PIO at up to ≈ 1 MHz) run ≈ 100 mm from the Pico to
+  U301. Route them side by side and as directly as possible over In1, away from the receiver and the clock outputs;
+  the pull-ups R201/R202 stay at the Pico. The Si5351 quick test may change their value, not their place.
 - **Clock tracks on F.Cu over In1**, with ground fill or at least three track widths of space to other tracks.
   Never parallel to RX_RF, the I/Q lines, audio lines or the limiter input.
 - **Long runs:** LIM_OUT runs at least 115 mm to the drive selector U801, CLK_QSE at least 65 mm and CLK_TX at least
@@ -290,7 +293,7 @@ receiver's 50 Ω. Coupling on the board must stay well below that.
 
 Added on 5 December 2026 (README, [front and accessory port](README.md#front-and-accessory-port)).
 
-- **Display lines:** DISP_SCK, DISP_MOSI and DISP_DC run ≈ 150 mm from R209–R211 at the Pico to J1005. Route them
+- **Display lines:** DISP_SCK, DISP_MOSI and DISP_DC run ≈ 175 mm from R209–R211 at the Pico to J1005. Route them
   together over the unbroken ground plane, away from the receiver, the band-pass bank and the clock lines; the
   33 Ω resistors stay at the Pico pins, where they terminate the source. DISP_SCK runs at several tens of MHz and
   is in the Clock class.
@@ -339,7 +342,9 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   beyond it. The entry of the loudspeaker terminal J1006 faces the front edge.
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Vertical`, `osw:L_Toroid_T50_Vertical`,
   `osw:L_Toroid_T68_Vertical`, `osw:T_Toroid_FT37_Coupler_Vertical`, the Würth BNC jack, encoder and screw
-  terminal): print them at 1:1 and put the wound parts and the connectors on them.
+  terminals, the RCA jack J902 and the 2.0 × 1.6 mm TCXO X301): print them at 1:1 and put the wound parts and the
+  connectors on them. Both holes on the axis of the RCA jack carry the signal, because its datasheet does not say
+  clearly which one is the centre contact: check that on the first part.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
   it. The pads of its posts keep 0.75 mm from the edge.
