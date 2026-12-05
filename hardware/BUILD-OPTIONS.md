@@ -70,6 +70,11 @@ microphone, key and the accessory port. Every extension below starts from it.
 - The buck converter switches at 1.1 MHz with spread spectrum, and its harmonics cover the whole 20 m band. It is
   there for efficiency tests; with it fitted, measure its harmonics on 20 and 10 m.
 - Fit the LDO for the Pico only if the Pico's converter still shows up in the receiver in PWM mode.
+- A Pico 2 W fits the same socket, as an experiment: WLAN in the radio, next to the receiver. Remote operation goes
+  over USB and a computer at the radio ([architecture](../docs/01-architecture.md#49-usb)). On the W, GPIO23
+  switches the radio chip, not the converter: the firmware sets the converter's mode through the radio chip
+  (WL_GPIO1). The board keeps copper away from its antenna ([layout](LAYOUT.md#general-rules)). Test: listen on
+  every band with WLAN on and off.
 
 ### Front supply
 

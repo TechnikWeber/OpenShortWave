@@ -6,7 +6,8 @@
 What it writes into hardware/osw-devboard/:
 
 - osw-devboard.kicad_pcb: outline 225 x 120 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
-  ground zones on all copper layers, the floor plan on User.Drawings, and every footprint, linked to its symbol.
+  ground zones on all copper layers, two rule areas (limiter, Pico W antenna), the floor plan on User.Drawings, and
+  every footprint, linked to its symbol.
 - osw-devboard.kicad_pro: net classes and design rules (the rest of the project file stays as it is).
 - osw-devboard.kicad_dru: the custom rules (ground plane, limiter area, class E transistors, fine pitch).
 
@@ -174,6 +175,10 @@ GROUPS = [
 JACKS = ["J1002", "J1004", "J1003"]
 SOLID_GND = ["Q801", "Q802", "Q803"]        # through-hole pads whose ground connection must not use thermal spokes
 LIMITER_AREA = (0, 38, 28, 82)      # rule area: no PA or output nets in here
+# Rule area beyond the antenna end of the Pico, as wide as the module, up to the microphone group: no copper and no
+# parts, so that a Pico 2 W can be tried. Its datasheet wants the antenna at the board edge with nothing near it; the
+# Pico footprint keeps copper out under the antenna (9 x 14 mm), and its courtyard ends at x = 53.83.
+ANTENNA_AREA = (53.83, 89.61, 62, 110.61)
 
 # --------------------------------------------------------------------------- net classes
 # name: (track, clearance, via diameter, via drill, colour, nets); the nets are full names as the PCB shows them
@@ -493,6 +498,7 @@ def plan(comps, sch):
         placed[r] = (spot[0], spot[1], rot[r])
         floor.add(grow(b, *spot))
     floor.add(grow(box(SHIELD[0]), sx, sy))
+    floor.add(ANTENNA_AREA)
 
     for name, sel, rect, tf, pins in GROUPS:
         refs = [r for r in members[name] if r not in placed]
@@ -598,14 +604,21 @@ def zones(b, gnd):
         z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.5))
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
         b.Add(z)
+    rule_area(b, "LIMITER", LIMITER_AREA, False)          # the custom rules say what may not enter it
+    rule_area(b, "PICO_W_ANTENNA", ANTENNA_AREA, True)
+
+
+def rule_area(b, name, rect, keepout):
+    """Rule area on every copper layer. keepout: no tracks, vias, pads or zone fill inside; footprints stay allowed,
+    because the courtyard of the Pico touches the antenna area."""
     ra = pcbnew.ZONE(b)
     ra.SetIsRuleArea(True)
     ra.SetLayerSet(pcbnew.LSET.AllCuMask())
-    ra.SetZoneName("LIMITER")
-    for fn in ("SetDoNotAllowZoneFills", "SetDoNotAllowVias", "SetDoNotAllowTracks", "SetDoNotAllowPads",
-               "SetDoNotAllowFootprints"):
-        getattr(ra, fn)(False)
-    poly(ra, LIMITER_AREA)
+    ra.SetZoneName(name)
+    for fn in ("SetDoNotAllowZoneFills", "SetDoNotAllowVias", "SetDoNotAllowTracks", "SetDoNotAllowPads"):
+        getattr(ra, fn)(keepout)
+    ra.SetDoNotAllowFootprints(False)
+    poly(ra, rect)
     b.Add(ra)
 
 
