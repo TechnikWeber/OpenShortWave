@@ -1,0 +1,227 @@
+(footprint "RCA_SameSky_RCJ-01x_Horizontal"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Same Sky RCJ-01x RCA (Cinch) jack, right angle, THT, front towards -y, socket over the board edge, https://www.sameskydevices.com/product/resource/rcj-01.pdf")
+	(tags "RCA Cinch phono jack right angle Same Sky RCJ-01")
+	(property "Reference" "REF**"
+		(at 0 3.4 0)
+		(layer "F.SilkS")
+		(uuid "6a5ec89a-8caf-5758-b2b2-df8163ff99b1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "RCA_SameSky_RCJ-01x_Horizontal"
+		(at 0 -14.6 0)
+		(layer "F.Fab")
+		(uuid "d0eb08be-5207-5def-8f77-98d9065a94df")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -5.5 -5.25)
+		(end 5.5 1.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "0914222b-6ae9-530d-8f28-a289e0c271fc")
+	)
+	(fp_rect
+		(start -4.15 -13.25)
+		(end 4.15 -5.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "69597424-0c19-5ff8-af50-9915c105fc05")
+	)
+	(fp_line
+		(start -5.65 -5.4)
+		(end -2.1 -5.4)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "d1571bf1-b80e-5b6f-87c2-9d00abe59e34")
+	)
+	(fp_line
+		(start 2.1 -5.4)
+		(end 5.65 -5.4)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "2005ab04-4c6c-5fce-830a-e5cf01330989")
+	)
+	(fp_line
+		(start -5.65 -5.4)
+		(end -5.65 -2.2)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "211c0f83-00b0-5edd-8441-555f54d61906")
+	)
+	(fp_line
+		(start 5.65 -5.4)
+		(end 5.65 -2.2)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "30e3d707-a0a3-5bef-961c-dd421fd97aed")
+	)
+	(fp_line
+		(start -3 1.4)
+		(end 3 1.4)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "b381c09c-0c52-54e7-8142-d93658f98a96")
+	)
+	(fp_line
+		(start -6.95 2.05)
+		(end 6.95 2.05)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "d8eca123-39e6-5aca-8ca3-1c2a010fe78a")
+	)
+	(fp_line
+		(start 6.95 2.05)
+		(end 6.95 -6.45)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "b2ad5780-c6d8-5269-a1c2-dd42ba1425b4")
+	)
+	(fp_line
+		(start 6.95 -6.45)
+		(end 4.4 -6.45)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "3446361c-11f2-51e5-9719-6fe51dfaf8dc")
+	)
+	(fp_line
+		(start 4.4 -6.45)
+		(end 4.4 -13.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "2c8de0a3-ac84-53b3-8ae9-24f47adc3c33")
+	)
+	(fp_line
+		(start 4.4 -13.5)
+		(end -4.4 -13.5)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "6db1884e-4777-515e-ac3f-e5f7ae07ddf6")
+	)
+	(fp_line
+		(start -4.4 -13.5)
+		(end -4.4 -6.45)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "477b5a3c-ebfa-56e8-8165-bfad44b92ddc")
+	)
+	(fp_line
+		(start -4.4 -6.45)
+		(end -6.95 -6.45)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "1a7bfcc2-0546-578e-97a2-3d5447ae031b")
+	)
+	(fp_line
+		(start -6.95 -6.45)
+		(end -6.95 2.05)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "82eb7960-a7d9-51ca-9944-7d4d43ea3460")
+	)
+	(pad "1" thru_hole rect
+		(at 0 -4.5)
+		(size 3.6 3.6)
+		(drill 2.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "6a716f35-49d5-5769-90b4-1b899add3adc")
+	)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 2.6 2.6)
+		(drill 1.7)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "f0b0c0ae-e43b-5d3d-a47a-33468ccf259a")
+	)
+	(pad "2" thru_hole circle
+		(at -5 0)
+		(size 3.6 3.6)
+		(drill 2.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "21789578-73e6-5e4c-99a7-f735cc0940fc")
+	)
+	(pad "2" thru_hole circle
+		(at 5 0)
+		(size 3.6 3.6)
+		(drill 2.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "091e3fa1-5513-5c6e-89c9-35e1d047cffe")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/RCA_SameSky_RCJ-01x_Horizontal.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

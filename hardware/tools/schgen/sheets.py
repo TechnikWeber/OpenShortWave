@@ -177,6 +177,33 @@ def power(d):
     d.wire("#FLG04.1", (50.8, yc))
     d.label((63.5, yc), "VSYS", (1, 0))
 
+    # ---------------------------------------------------------------- front supply (option)
+    d.block(4, x0, 152.4, 150)
+    yf = 187.96
+    d.put("U105", 266.7, yf)
+    d.wire((236.22, yf), "U105.IN")
+    d.power((236.22, yf), "+VIN")
+    d.two("C118", 246.38, yf + 3.81, top="+VIN")
+    d.wire("U105.OUT", (330.2, yf))
+    hang(d, ["C119", "C120"], 284.48, yf, dx=12.7)
+    d.put("TP106", 314.96, yf)
+    d.power((330.2, yf), "+5VF")
+    yj = 208.28
+    d.put("JP102", 266.7, yj)
+    d.wire((243.84, yj), "JP102.A")
+    d.power((243.84, yj), "+5V")
+    d.wire("JP102.B", (289.56, yj))
+    d.power((289.56, yj), "+5VF")
+    yl = 231.14
+    d.put("U106", 266.7, yl)
+    d.wire((236.22, yl), "U106.VI")
+    d.power((236.22, yl), "+5VF")
+    d.two("C121", 246.38, yl + 3.81, top="+5VF")
+    d.wire("U106.VO", (330.2, yl))
+    hang(d, ["C122", "C123"], 284.48, yl, dx=12.7)
+    d.put("TP107", 314.96, yl)
+    d.power((330.2, yl), "+3V3F")
+
 
 def mcu(d):
     X, Y = 116.84, 106.68
@@ -193,7 +220,8 @@ def mcu(d):
     d.power((60.96, 63.5), "GND")
     d.wire("U201.AGND", (142.24, 129.54), (142.24, 132.08))
     d.power((142.24, 132.08), "GND")
-    tp_label(d, "TP201", 40.64, 144.78)
+    for i, r in enumerate(("R209", "R210", "R211")):     # source termination of the display lines
+        d.two(r, 40.64, 132.08 + i * 7.62, top=d._part(r).net["1"], vertical=False)
 
     d.block(1, 15.24, 162.56, 125)
     yo = 193.04
@@ -606,6 +634,46 @@ def rfout(d):
     d.wire("R910.2", "R911.1", (223.52, ya + 11.43))
     d.label((223.52, ya + 11.43), "TAP_ATT", (1, 0))
 
+    # ---------------------------------------------------------------- accessory port
+    d.block(3, 15.24, 182.88, 280)
+    yk = 213.36                                     # keying: TR -> Q902 -> RCA
+    d.put("Q902", 45.72, yk + 12.7)
+    d.wire("Q902.G", (33.02, yk + 12.7))
+    d.label((33.02, yk + 12.7), "TR", (-1, 0))
+    d.put("J902", 76.2, yk)
+    d.wire("Q902.D", (48.26, yk), "J902.1")
+    d.two("C911", 58.42, yk + 3.81, top="TX_OUT")
+    d.put("U901", 127.0, yk + 7.62, ref_at=(-10.16, 12.7, "right"), val_at=(-10.16, 15.24, "right"))  # I2C buffer
+    decouple(d, "U901.VCC", ["C912"], rise=10.16, x0=144.78)
+    d.wire("U901.READY", (157.48, yk + 10.16))
+    d.two("R912", 157.48, yk + 6.35, top="+3V3")
+    ys, yc = 208.28, 228.6                          # SDA and SCL towards the terminal
+    for net_b, rp, rs, cap, net, yy in (("ACC_SDA_B", "R913", "R915", "C913", "ACC_SDA", ys),
+                                        ("ACC_SCL_B", "R914", "R916", "C914", "ACC_SCL", yc)):
+        d.label((175.26, yy), net_b, (-1, 0))
+        d.two(rp, 180.34, yy - 3.81, top="+3V3")
+        d.put(rs, 193.04, yy, 90)
+        d.wire((175.26, yy), d.end(rs, "left"))
+        d.wire(d.end(rs, "right"), (226.06, yy))
+        d.two(cap, 210.82, yy + 3.81, top=net)
+        d.label((226.06, yy), net, (1, 0))
+    yf = 243.84
+    d.two("F901", 193.04, yf, top="+5V", vertical=False)
+    d.wire((180.34, yf), d.end("F901", "left"))
+    d.power((180.34, yf), "+5V")
+    d.wire(d.end("F901", "right"), (226.06, yf))
+    d.two("C915", 210.82, yf + 3.81, top="ACC_5V")
+    d.label((226.06, yf), "ACC_5V", (1, 0))
+    d.put("D904", 256.54, 218.44, 90)               # on its side: GND straight down
+    (x1, y1), (x2, y2), (x3, y3) = d.xy("D904.1"), d.xy("D904.2"), d.xy("D904.3")
+    d.wire("D904.1", (x1, y1 + 5.08), (x1 - 7.62, y1 + 5.08))
+    d.label((x1 - 7.62, y1 + 5.08), "ACC_SDA", (-1, 0))
+    d.wire("D904.3", (x3, y3 + 5.08), (x3 + 7.62, y3 + 5.08))
+    d.label((x3 + 7.62, y3 + 5.08), "ACC_SCL", (1, 0))
+    d.wire("D904.2", (x2, y2 + 2.54))
+    d.power((x2, y2 + 2.54), "GND")
+    d.put("J903", 304.8, 218.44, mirror="x")         # pin 1 (GND) at the bottom
+
 
 # --------------------------------------------------------------------------- band filters
 
@@ -697,10 +765,10 @@ def front(d):
 
     d.block(1, 15.24, 127.0, 130)
     y = 160.02
-    d.put("J1002", 25.4, y + 2.54, mirror="x")
-    d.wire("J1002.S", (33.02, y + 5.08), (33.02, y + 7.62))
-    d.power((33.02, y + 7.62), "GND")
-    d.wire("J1002.R", (38.1, y + 2.54), (38.1, y + 22.86), (63.5, y + 22.86))
+    d.put("J1002", 25.4, y + 5.08, mirror="x")         # TN (internal electret) above the tip
+    d.wire("J1002.S", (33.02, y + 7.62), (33.02, y + 10.16))
+    d.power((33.02, y + 10.16), "GND")
+    d.wire("J1002.R", (38.1, y + 5.08), (38.1, y + 22.86), (63.5, y + 22.86))
     d.label((63.5, y + 22.86), "PTT_N", (1, 0))
     d.two("R1012", 50.8, y + 19.05, top="+3V3")
     d.two("C1012", 45.72, y + 3.81, top="MIC_RAW")      # RF bypass at the jack
@@ -747,6 +815,11 @@ def front(d):
     d.two("R1014", 45.72, yk + 16.51, top="+3V3")
     d.two("C1014", 50.8, yk + 1.27, top="KEY_N")         # RF bypass at the jack
     d.two("C1015", 43.18, yk + 24.13, top="KEY2_N")
+    d.put("MK1001", 106.68, 208.28)                    # internal electret, not fitted
+    d.wire("MK1001.2", (106.68, 200.66), (99.06, 200.66))
+    d.label((99.06, 200.66), "MIC_INT", (-1, 0))
+    d.two("C1016", 124.46, 207.01, top="MIC_INT")
+    d.wire((106.68, 200.66), (124.46, 200.66), d.end("C1016", "top"))
 
     d.block(2, 165.1, 17.78, 130)
     y = 60.96                       # input line = + input of the flipped buffer
@@ -764,17 +837,71 @@ def front(d):
     d.wire((238.76, yo), "C1011.1")
     d.put("R1017", 269.24, yo, 90)
     d.wire("C1011.2", "R1017.1")
-    d.put("J1004", 292.1, yo + 2.54, 180)
+    d.put("J1004", 292.1, yo + 5.08, 180)              # TN (to the loudspeaker) above the tip
     d.wire("R1017.2", "J1004.T")
-    d.wire("J1004.R", (284.48, yo + 2.54), (284.48, yo))
-    d.wire("J1004.S", (281.94, yo + 5.08), (281.94, yo + 7.62))
-    d.power((281.94, yo + 7.62), "GND")
+    d.wire("J1004.R", (284.48, yo + 5.08), (284.48, yo))
+    d.wire("J1004.S", (281.94, yo + 7.62), (281.94, yo + 10.16))
+    d.power((281.94, yo + 10.16), "GND")
     d.put("U1001", 241.3, 96.52, unit=3)
     decouple(d, "U1001.V+", ["C1008"])
 
-    d.block(3, 165.1, 127.0, 100)
+    # ---------------------------------------------------------------- loudspeaker amplifier
+    d.block(3, 165.1, 127.0, 130)
+    X, Y = 241.3, 177.8             # U1002: - input and VO1 on the row Y - 2.54, + and VO2 on Y, SHUTDOWN, BYPASS below
+    yi = Y - 2.54
+    d.put("U1002", X, Y, ref_at=(-3.81, 12.7, "right"), val_at=(-3.81, 15.24, "right"))
+    d.label((172.72, yi), "SPK_IN", (-1, 0))
+    d.two("R1018", 177.8, yi + 3.81, top="SPK_IN")
+    d.put("C1017", 190.5, yi, 90)
+    d.put("R1019", 208.28, yi, 90)
+    d.wire((172.72, yi), "C1017.1")
+    d.wire("C1017.2", "R1019.1")
+    d.wire("R1019.2", "U1002.4")
+    yf = 160.02                     # feedback R1020 over the top, from VO1 back to the - input
+    d.put("R1020", 228.6, yf, 90)
+    d.wire((215.9, yi), (215.9, yf), "R1020.1")
+    d.wire("R1020.2", (259.08, yf), (259.08, yi))
+    d.put("J1006", 271.78, yi)
+    d.wire("U1002.5", "J1006.1")
+    d.wire("U1002.8", "J1006.2")
+    d.wire("U1002.2", (256.54, Y + 2.54), (256.54, Y + 5.08), (266.7, Y + 5.08))
+    d.two("C1018", 261.62, Y + 8.89, top="SPK_BYP")
+    d.label((266.7, Y + 5.08), "SPK_BYP", (1, 0))
+    d.wire("U1002.1", (218.44, Y + 2.54))
+    d.two("R1021", 218.44, Y + 6.35, top="SPK_SD")
+    hang(d, ["C1019", "C1020"], 193.04, 147.32, dx=12.7)      # decoupling of VDD (+5VF)
+    d.wire((185.42, 147.32), d.end("C1020", "top"))
+    d.power((185.42, 147.32), "+5VF")
+
+    # ---------------------------------------------------------------- display connector
+    d.block(4, 304.8, 17.78, 100)
+    d.put("J1005", 391.16, 71.12)
+    yr = 50.8                       # +3V3F line along the top
+    hang(d, ["C1022", "C1023"], 312.42, yr, dx=12.7)
+    d.two("R1024", 337.82, yr + 3.81, top="+3V3F")
+    d.wire((312.42, yr), (378.46, yr), (378.46, 55.88), "J1005.1")
+    d.power((312.42, yr), "+3V3F")
+    yg = 68.58                      # backlight switch
+    d.put("Q1001", 345.44, yg, mirror="x")
+    d.wire("Q1001.S", (347.98, yr))
+    d.put("R1023", 322.58, yg, 90)
+    d.wire((312.42, yg), "R1023.1")
+    d.label((312.42, yg), "LCD_BL", (-1, 0))
+    d.wire("R1023.2", (330.2, yg))
+    d.wire((330.2, yg), "Q1001.G")
+    d.label((330.2, yg), "LCD_BL_G", (0, -1))
+    d.wire(d.end("R1024", "bottom"), (337.82, yg))
+    d.wire("Q1001.D", "J1005.8")
+    d.wire("J1005.4", (373.38, 63.5))                 # clear of the GND symbols of pins 2 and 3
+    d.label((373.38, 63.5), "LCD_RST", (-1, 0))
+    d.two("R1022", 322.58, 87.63, top="+3V3F")      # reset
+    d.two("C1021", 322.58, 99.06, top="LCD_RST")
+    d.wire(d.end("R1022", "bottom"), d.end("C1021", "top"), (335.28, 95.25))
+    d.label((335.28, 95.25), "LCD_RST", (1, 0))
+
+    d.block(5, 304.8, 127.0, 100)
     for i, h in enumerate(("H1", "H2", "H3", "H4")):
-        d.put(h, 175.26 + i * 15.24, 147.32)
+        d.put(h, 314.96 + i * 15.24, 147.32)
 
 
 DRAW = {"power.kicad_sch": power, "mcu.kicad_sch": mcu, "synth.kicad_sch": synth, "codec.kicad_sch": codec,

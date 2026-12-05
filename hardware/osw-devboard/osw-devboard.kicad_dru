@@ -19,8 +19,8 @@
 	(constraint clearance (min 0.2mm))
 	(condition "A.memberOfFootprint('Q80?') && B.memberOfFootprint('Q80?')"))
 
-# Fine-pitch packages: their pins are closer than the net class clearances (MSOP-10 0.15 mm, TSSOP-10 0.2 mm).
-# Not for zones: the ground pour keeps its 0.3 mm.
-(rule "Fine-pitch pins of U301 and U204"
+# Fine-pitch packages: their pins are closer than the net class clearances (MSOP-10 0.15 mm, TSSOP-10 0.2 mm,
+# VSSOP-8 0.15 mm). Not for zones: the ground pour keeps its 0.3 mm.
+(rule "Fine-pitch pins of U301, U204 and U901"
 	(constraint clearance (min 0.15mm))
-	(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')))"))
+	(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')) || (A.intersectsCourtyard('U901') && B.intersectsCourtyard('U901')))"))

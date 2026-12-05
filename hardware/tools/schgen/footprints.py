@@ -187,6 +187,60 @@ def terminal_wurth():
     f.write()
 
 
+def terminal_wurth4():
+    """WR-TBL series 2535 with 4 pins (691253510004), drawn like the 2-pin part: pins at 5.08 mm, holes 1.5, body
+    4 x 5.08 = 20.32 mm wide (datasheet: A = (pins - 1) x pitch, B = pins x pitch), the cable entry 5.85 mm ahead of
+    the pins (towards -y), the back 5.5 mm behind them. Model from parts3d.py."""
+    f = Fp("TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal",
+           "Wurth WR-TBL series 2535 terminal block, 4 pins, pitch 5.08 mm, horizontal cable entry towards -y, rising "
+           "cage clamp (M3 screw), drill 1.5 mm, " + WE_DS.format("691253510004"),
+           "terminal block Wurth WR-TBL 2535 horizontal")
+    x1 = 3 * 5.08 + 2.54
+    f.text("Reference", "REF**", 7.62, 7.0, "F.SilkS")
+    f.text("Value", f.name, 7.62, 8.4, "F.Fab")
+    f.rect(-2.54, -5.85, x1, 5.5, "F.Fab", 0.1)
+    f.line(-2.54, -3.3, x1, -3.3, "F.Fab", 0.1)               # cable entry openings in front of this line
+    for i in range(4):
+        f.circle(i * 5.08, 0, 1.5, "F.Fab", 0.1)                # screw heads
+    f.rect(-2.65, -5.96, x1 + 0.11, 5.61, "F.SilkS", 0.12)
+    f.rect(-3.04, -6.35, x1 + 0.5, 6.2, "F.CrtYd", 0.05)
+    f.pad("1", 0, 0, 3.0, 1.5, shape="rect")
+    for i in range(1, 4):
+        f.pad(str(i + 1), i * 5.08, 0, 3.0, 1.5)
+    f.model(parts3d.TBL4)
+    f.write()
+
+
+def rca_jack():
+    """Same Sky RCJ-01x (RCJ-011 black), RCA jack, right angle (datasheet rcj-01, recommended PCB layout, top view):
+    two shell legs (holes 2.6) 10.0 mm apart, between them a 1.7 mm hole, and 4.5 mm towards the socket a 2.6 mm
+    hole for the centre contact. Pads 1 = centre contact (both middle holes), 2 = shell. Body 11.0 wide, 6.5 deep,
+    12.0 high, its front 5.25 mm ahead of the leg row; the socket (8.3 mm, axis 6.6 mm above the board) reaches
+    8.0 mm further, over the board edge (front towards -y)."""
+    f = Fp("RCA_SameSky_RCJ-01x_Horizontal",
+           "Same Sky RCJ-01x RCA (Cinch) jack, right angle, THT, front towards -y, socket over the board edge, "
+           "https://www.sameskydevices.com/product/resource/rcj-01.pdf", "RCA Cinch phono jack right angle Same Sky RCJ-01")
+    f.text("Reference", "REF**", 0, 3.4, "F.SilkS")
+    f.text("Value", f.name, 0, -14.6, "F.Fab")
+    f.rect(-5.5, -5.25, 5.5, 1.25, "F.Fab", 0.1)                # body
+    f.rect(-4.15, -13.25, 4.15, -5.25, "F.Fab", 0.1)            # socket, over the board edge
+    for x0, x1 in ((-5.65, -2.1), (2.1, 5.65)):                 # silk around the body, clear of the pads
+        f.line(x0, -5.4, x1, -5.4, "F.SilkS", 0.12)
+    for x in (-5.65, 5.65):
+        f.line(x, -5.4, x, -2.2, "F.SilkS", 0.12)
+    f.line(-3.0, 1.4, 3.0, 1.4, "F.SilkS", 0.12)
+    crt = [(-6.95, 2.05), (6.95, 2.05), (6.95, -6.45), (4.4, -6.45), (4.4, -13.5), (-4.4, -13.5), (-4.4, -6.45),
+           (-6.95, -6.45)]
+    for (xa, ya), (xb, yb) in zip(crt, crt[1:] + crt[:1]):
+        f.line(xa, ya, xb, yb, "F.CrtYd", 0.05)
+    f.pad("1", 0, -4.5, 3.6, 2.6, shape="rect")
+    f.pad("1", 0, 0, 2.6, 1.7)
+    f.pad("2", -5.0, 0, 3.6, 2.6)
+    f.pad("2", 5.0, 0, 3.6, 2.6)
+    f.model(parts3d.RCA)
+    f.write()
+
+
 LYING = ("L_Toroid_T37_Horizontal", "L_Toroid_FT50_Horizontal", "L_Toroid_T68_Horizontal", "T_Toroid_FT37_Coupler")
 TOROIDS = ("osw:L_Toroid_T37_Vertical", "osw:L_Toroid_T50_Vertical", "osw:L_Toroid_T68_Vertical",
            "osw:T_Toroid_FT37_Coupler_Vertical")
@@ -197,7 +251,7 @@ def main():
     toroid_vertical("T50", ("T50", "FT50"), "2.6µ T50-2 23t")
     toroid_vertical("T68", ("T68",), "0.89µ T68-6 14t")
     coupler_vertical()
-    for make in (bnc_wurth, encoder_wurth, terminal_wurth):
+    for make in (bnc_wurth, encoder_wurth, terminal_wurth, terminal_wurth4, rca_jack):
         make()
     for name in LYING:                                  # replaced by the standing footprints
         (LIB / f"{name}.kicad_mod").unlink(missing_ok=True)

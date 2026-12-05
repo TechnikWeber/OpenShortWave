@@ -48,7 +48,7 @@ OWN3D = {"BarrelJack_Wuerth_6941xx301002": ("BarrelJack_Wuerth_6941xx301002.step
          "Fuse_1812_4532Metric": ("Fuse_1812_4532Metric.wrl", (0, 0, 0), (0, 0, 0)),
          "Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm": ("Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl", (0, 0, 0),
                                                        (0, 0, 0))}
-DATE = "2026-12-04"
+DATE = "2026-12-05"
 REV = "0.1-draft"
 
 W, H, RAD = 225.0, 120.0, 3.0       # board size and corner radius [mm]
@@ -62,10 +62,16 @@ BYPASS_Y = JACK_Y - 10.1            # RF bypass capacitors: just above a jack's 
 # --------------------------------------------------------------------------- floor plan
 LIMITER_IN = ["C610", "R607", "R608", "R609", "C611", "U605", "C612", "R610", "R611"]   # inside the shield can
 LIMITER = LIMITER_IN + ["R606", "C609", "C613", "J601", "TP602", "SH601"]
-MIC = ["J1002", "U1001"] + [f"R{n}" for n in range(1004, 1013)] + [f"C{n}" for n in range(1003, 1008)] + ["C1012", "C1013"]
+MIC = ["J1002", "U1001"] + [f"R{n}" for n in range(1004, 1013)] + [f"C{n}" for n in range(1003, 1008)] + \
+    ["C1012", "C1013", "MK1001", "C1016"]
 PHONES = ["J1004"] + [f"R{n}" for n in range(1015, 1018)] + [f"C{n}" for n in range(1008, 1012)]
 KEY = ["J1003", "R1013", "R1014", "C1014", "C1015"]
 CONTROLS = ["SW1001", "SW1002", "SW1003", "J1001", "R1001", "R1002", "R1003", "C1001", "C1002"]
+DISPLAY = ["J1005", "Q1001", "R1022", "R1023", "R1024", "C1021", "C1022", "C1023"]
+SPEAKER = ["U1002", "J1006"] + [f"R{n}" for n in range(1018, 1022)] + [f"C{n}" for n in range(1017, 1021)]
+FRONT_SUPPLY = ["U105", "U106", "JP102", "TP106", "TP107"] + [f"C{n}" for n in range(118, 124)]
+ACCESSORY = ["J902", "J903", "Q902", "U901", "D904", "F901"] + [f"R{n}" for n in range(912, 917)] + \
+    [f"C{n}" for n in range(911, 916)]
 SHIELD = ("SH601", 13.5, 64.0, 9.3)   # shield can: reference, centre, half width of the room inside the fence
 BANDS = ("80", "40", "20", "10")      # index of the band in the references: K1101 = 80 m, K1131 = 10 m
 
@@ -121,7 +127,9 @@ GROUPS = [
     ("Holes", ["H1", "H2", "H3", "H4"], (0, 0, W, H), "",
      {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H3": (4, H - 4, 0), "H4": (W - 4, H - 4, 0)}),
     ("Power", "Power", (0, 0, 46, 36), "", {"J101": (15, 13.5, 180), "J102": (26, 6.4, 0)}),
-    ("Codec", "Codec", (46, 0, 72, 28), "", {}),
+    # accessory port at the rear edge: terminal (I2C, +5 V) and RCA (keying); the codec sits below it
+    ("Accessory", ACCESSORY, (46, 12, 72, 20), "fx", {"J903": (50.0, 6.35, 0), "J902": (76.2, 7.0, 0)}),
+    ("Codec", "Codec", (46, 20, 72, 38), "", {}),
     ("Receiver", "Receiver", (72, 0, 122, 34), "fx", {}),
     # receive band-pass next to the receiver input; the relay driver below it, between the three relay groups
     ("Band-pass", "Band-pass", (122, 0, 150, 38), "", {}),
@@ -149,6 +157,10 @@ GROUPS = [
      {"J1003": (116, JACK_Y, 0), "C1014": (121, BYPASS_Y, 90), "C1015": (111, BYPASS_Y, 90)}),
     ("Controls", CONTROLS, (124, H - 28, 172, H), "",
      {"SW1001": (135.5, H - 14.5, 180), "SW1002": (150, H - 12, 0), "SW1003": (162, H - 12, 0)}),
+    # bottom right: display header (pin 1 on the left), front supply and loudspeaker amplifier with its terminal
+    ("Display", DISPLAY, (174, 92, 217, 102), "", {"J1005": (179.0, 96.5, 90)}),
+    ("Front supply", FRONT_SUPPLY, (172, 102, 198, H), "", {}),
+    ("Speaker", SPEAKER, (198, 102, 217, H), "", {"J1006": (213.0, 113.0, 180)}),
 ]
 JACKS = ["J1002", "J1004", "J1003"]
 SOLID_GND = ["Q801", "Q802", "Q803"]        # through-hole pads whose ground connection must not use thermal spokes
@@ -177,7 +189,7 @@ CLASSES = {
                "/Synthesizer/XB", "/Receiver/LO_RX0", "/Receiver/LO_RX1", "/Receiver/LO_RX1N", "/Hybrid/LO_QSE0",
                "/Hybrid/LO_QSE1", "/Hybrid/LO_QSE1N", "/Hybrid/LIM_RAW", "/LIM_OUT", "/PA/DRV_IN", "/PA/G1",
                "/PA/G2", "/PA/G3", "/CODEC_SCKI", "/I2S_BCK", "/ENV_PWM_HN", "/ENV_PWM_L", "/Envelope/GATE_H",
-               "/Envelope/GATE_L"]),
+               "/Envelope/GATE_L", "/MCU/LCD_SCK", "/DISP_SCK"]),
     "Analog": (0.25, 0.25, 0.6, 0.3, "rgb(0, 160, 60)",
                ["/Receiver/QSD_0", "/Receiver/QSD_90", "/Receiver/QSD_180", "/Receiver/QSD_270", "/Receiver/I_P",
                 "/Receiver/I_N", "/Receiver/Q_P", "/Receiver/Q_N", "/Receiver/I_AMP", "/Receiver/Q_AMP",
@@ -185,11 +197,13 @@ CLASSES = {
                 "/Hybrid/QF_IP", "/Hybrid/QF_IN", "/Hybrid/QF_QP", "/Hybrid/QF_QN", "/Hybrid/QSE_IP",
                 "/Hybrid/QSE_IN", "/Hybrid/QSE_QP", "/Hybrid/QSE_QN", "/Front/MIC_RAW", "/Front/MIC_AC",
                 "/Front/MIC_AMP", "/Front/MIC_FB", "/Front/MIC_FBC", "/MIC_ADC", "/Front/VMID", "/Front/AF1",
+                "/Front/MIC_INT", "/Front/SPK_IN", "/Front/SPK_AC", "/Front/SPK_N", "/Front/SPK_BYP",
                 "/Front/AF_FILT", "/Front/AF_OUT", "/Front/AF_AC", "/Front/PHONES", "/VENV_SENSE", "/VIN_SENSE",
                 "/I_PA", "/TEMP_PA", "/FWD", "/REF", "/RF out/FWD_DET", "/RF out/REF_DET"]),
     "Power": (0.5, 0.2, 0.8, 0.4, "rgb(200, 150, 0)",
               ["+5V", "+5VA", "+3.3VA", "+3V3", "/VSYS", "/MCU/3V3_EXT", "/Power/5V_LDO_IN", "/Power/5V_BUCK",
-               "/Synthesizer/TCXO_VDD", "/Front/MIC_VCC"]),
+               "/Synthesizer/TCXO_VDD", "/Front/MIC_VCC", "+5VF", "+3V3F", "/Front/SPK_O1", "/Front/SPK_O2",
+               "/Front/LCD_LED", "/RF out/ACC_5V"]),
 }
 DEFAULT = (0.2, 0.2, 0.6, 0.3)
 TRACK_WIDTHS = [0.2, 0.25, 0.36, 0.5, 0.8, 1.0, 1.2, 1.5]
@@ -216,11 +230,11 @@ DRU_TEXT = """(version 1)
 \t(constraint clearance (min 0.2mm))
 \t(condition "A.memberOfFootprint('Q80?') && B.memberOfFootprint('Q80?')"))
 
-# Fine-pitch packages: their pins are closer than the net class clearances (MSOP-10 0.15 mm, TSSOP-10 0.2 mm).
-# Not for zones: the ground pour keeps its 0.3 mm.
-(rule "Fine-pitch pins of U301 and U204"
+# Fine-pitch packages: their pins are closer than the net class clearances (MSOP-10 0.15 mm, TSSOP-10 0.2 mm,
+# VSSOP-8 0.15 mm). Not for zones: the ground pour keeps its 0.3 mm.
+(rule "Fine-pitch pins of U301, U204 and U901"
 \t(constraint clearance (min 0.15mm))
-\t(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')))"))
+\t(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')) || (A.intersectsCourtyard('U901') && B.intersectsCourtyard('U901')))"))
 """
 
 # JLCPCB JLC04161H-7628: 1.6 mm, 7628 prepreg; check against JLCPCB's current table before ordering

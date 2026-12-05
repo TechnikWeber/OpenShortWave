@@ -21,7 +21,7 @@ HW = Path(__file__).resolve().parents[2]
 LIB = HW / "lib"
 PRJ = HW / "osw-devboard"
 NAME = "osw-devboard"
-DATE = "2026-12-04"
+DATE = "2026-12-05"
 REV = "0.1-draft"
 STAMP = Path(__file__).with_name("generated.json")
 

@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "Band-pass, Tayloe QSD, I/Q amplifiers")
-		(date "2026-12-04")
+		(date "2026-12-05")
 		(rev "0.1-draft")
 		(company "OpenShortWave dev board v0.1 · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
@@ -3855,7 +3855,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "00a07ca8-954a-54ec-99c2-be5a65ea4b69")
-		(property "Reference" "#PWR078"
+		(property "Reference" "#PWR092"
 			(at 127 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -3919,7 +3919,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR078")
+					(reference "#PWR092")
 					(unit 1)
 				)
 			)
@@ -4005,6 +4005,30 @@
 			)
 		)
 		(property "MPN" "885012208069"
+			(at 327.66 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Murata"
+			(at 327.66 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "GRM31CR71E106KA12L"
 			(at 327.66 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -4122,6 +4146,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Yageo"
+			(at 269.24 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-074K7L"
+			(at 269.24 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "e196bf39-5105-5650-858d-2c7c2f12d5de")
 		)
@@ -4148,7 +4196,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "17b69de5-8fb0-5830-a984-cf812de690a0")
-		(property "Reference" "#PWR082"
+		(property "Reference" "#PWR096"
 			(at 86.36 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -4212,7 +4260,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR082")
+					(reference "#PWR096")
 					(unit 1)
 				)
 			)
@@ -4285,6 +4333,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "TDK"
+			(at 187.96 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "C2012C0G1H333J125AA"
+			(at 187.96 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "383a01b2-dc8b-5cff-9447-bfd01e5fae81")
 		)
@@ -4311,7 +4383,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "250d0ce4-83fd-54ac-98bc-4e0987968045")
-		(property "Reference" "#PWR090"
+		(property "Reference" "#PWR104"
 			(at 199.39 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -4375,7 +4447,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR090")
+					(reference "#PWR104")
 					(unit 1)
 				)
 			)
@@ -4439,6 +4511,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 86.36 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 86.36 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "SN74LVC74ADR"
 			(at 86.36 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -4592,6 +4688,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Yageo"
+			(at 276.86 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-074K7L"
+			(at 276.86 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "592e672a-1a13-57a8-bfc7-fed22a959551")
 		)
@@ -4677,6 +4797,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "Keystone Electronics"
+			(at 314.96 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "5002"
+			(at 314.96 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "8249046f-d72e-5eac-b1da-6155aa24fc5b")
 		)
@@ -4700,7 +4844,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "31d98b22-96d2-5eae-8973-91a8e901d4ac")
-		(property "Reference" "#PWR079"
+		(property "Reference" "#PWR093"
 			(at 355.6 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -4764,7 +4908,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR079")
+					(reference "#PWR093")
 					(unit 1)
 				)
 			)
@@ -4863,6 +5007,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Murata"
+			(at 363.22 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "GRM21BR71H104KA01L"
+			(at 363.22 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "00643daf-5fe0-5a6d-96d5-5cdc77a6e9a9")
 		)
@@ -4889,7 +5057,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "34af56b7-a8e0-5a25-a595-5b8256a808aa")
-		(property "Reference" "#PWR093"
+		(property "Reference" "#PWR107"
 			(at 219.71 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -4954,7 +5122,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR093")
+					(reference "#PWR107")
 					(unit 1)
 				)
 			)
@@ -4971,7 +5139,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "35877aa5-d11b-5284-a1a6-aec09cb9296d")
-		(property "Reference" "#PWR088"
+		(property "Reference" "#PWR102"
 			(at 139.7 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -5036,7 +5204,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR088")
+					(reference "#PWR102")
 					(unit 1)
 				)
 			)
@@ -5098,6 +5266,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 299.72 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Analog Devices"
+			(at 299.72 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "LT6231CS8#PBF"
 			(at 299.72 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -5235,6 +5427,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Yageo"
+			(at 199.39 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-0710KL"
+			(at 199.39 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "9914d313-e076-598f-963f-0853a2b0e650")
 		)
@@ -5343,6 +5559,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Yageo"
+			(at 199.39 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-0710KL"
+			(at 199.39 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "4cbc4608-89db-5273-ac42-01a763af9b49")
 		)
@@ -5369,7 +5609,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "45c0a1e4-ceda-5683-bfa7-04d422825ddc")
-		(property "Reference" "#PWR095"
+		(property "Reference" "#PWR109"
 			(at 363.22 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -5434,7 +5674,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR095")
+					(reference "#PWR109")
 					(unit 1)
 				)
 			)
@@ -5451,7 +5691,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4630e975-1426-52d1-87f5-c1109477aa3c")
-		(property "Reference" "#PWR087"
+		(property "Reference" "#PWR101"
 			(at 152.4 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -5516,7 +5756,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR087")
+					(reference "#PWR101")
 					(unit 1)
 				)
 			)
@@ -5602,6 +5842,30 @@
 			)
 		)
 		(property "MPN" "560112120030"
+			(at 269.24 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Yageo"
+			(at 269.24 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-074K7L"
 			(at 269.24 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -5721,6 +5985,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Murata"
+			(at 134.62 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "GRM21BR71H104KA01L"
+			(at 134.62 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "5cfc73c4-8b41-51b8-b7cf-f5e98b7211d6")
 		)
@@ -5827,6 +6115,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Yageo"
+			(at 299.72 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-07470KL"
+			(at 299.72 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "a48b096f-3480-598c-ba03-a84c5204d1e3")
 		)
@@ -5900,6 +6212,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 152.4 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 152.4 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "SN74CBT3253DR"
 			(at 152.4 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -6059,6 +6395,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Yageo"
+			(at 299.72 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-07470KL"
+			(at 299.72 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "09bf8b2f-3b7f-54d9-9926-a2253cb036bf")
 		)
@@ -6085,7 +6445,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "5c81ed5b-75eb-536b-988d-6457f11ac17b")
-		(property "Reference" "#PWR089"
+		(property "Reference" "#PWR103"
 			(at 160.02 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -6150,7 +6510,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR089")
+					(reference "#PWR103")
 					(unit 1)
 				)
 			)
@@ -6238,6 +6598,30 @@
 			)
 		)
 		(property "MPN" "885012207098"
+			(at 160.02 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Murata"
+			(at 160.02 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "GRM21BR71H104KA01L"
 			(at 160.02 34.29 0)
 			(hide yes)
 			(show_name no)
@@ -6355,6 +6739,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Murata"
+			(at 299.72 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "GRM2165C1H150JA01D"
+			(at 299.72 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "c61731e0-4847-5043-8e3e-54ecbefbef0e")
 		)
@@ -6461,6 +6869,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Murata"
+			(at 299.72 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "GRM2165C1H150JA01D"
+			(at 299.72 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "a672cbb4-c11e-5c86-8d56-db5319f15b19")
 		)
@@ -6487,7 +6919,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6213eac3-da25-58b2-ae4d-60cb7c0c6ede")
-		(property "Reference" "#PWR081"
+		(property "Reference" "#PWR095"
 			(at 55.88 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -6551,7 +6983,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR081")
+					(reference "#PWR095")
 					(unit 1)
 				)
 			)
@@ -6650,6 +7082,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Yageo"
+			(at 284.48 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-07470KL"
+			(at 284.48 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "96a8a0e5-bda8-53a3-8e6e-109b1e89540d")
 		)
@@ -6723,6 +7179,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 127 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 127 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "SN74LVC74ADR"
 			(at 127 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -6876,6 +7356,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Yageo"
+			(at 276.86 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-074K7L"
+			(at 276.86 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "18caee10-24ad-59ab-9725-f8995b4dfb77")
 		)
@@ -6958,6 +7462,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "TDK"
+			(at 187.96 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "C2012C0G1H333J125AA"
+			(at 187.96 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "007e423e-fa45-598f-8a56-624add0fdbf7")
 		)
@@ -6984,7 +7512,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "74d156a7-5142-5c8c-a90a-7b840bd8be05")
-		(property "Reference" "#PWR085"
+		(property "Reference" "#PWR099"
 			(at 134.62 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -7049,7 +7577,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR085")
+					(reference "#PWR099")
 					(unit 1)
 				)
 			)
@@ -7066,7 +7594,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "75bdae09-fab6-5e10-9ed9-33e82fbd44f0")
-		(property "Reference" "#PWR091"
+		(property "Reference" "#PWR105"
 			(at 199.39 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -7131,7 +7659,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR091")
+					(reference "#PWR105")
 					(unit 1)
 				)
 			)
@@ -7230,6 +7758,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Yageo"
+			(at 284.48 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-07470KL"
+			(at 284.48 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "85465ea6-c33c-570d-9fdd-9495ccc85f18")
 		)
@@ -7303,6 +7855,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 358.14 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Analog Devices"
+			(at 358.14 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "LT6231CS8#PBF"
 			(at 358.14 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -7403,6 +7979,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 187.96 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "TDK"
+			(at 187.96 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "C2012C0G1H333J125AA"
 			(at 187.96 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -7522,6 +8122,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Murata"
+			(at 219.71 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "GRM21BR71H104KA01L"
+			(at 219.71 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "62ba5392-932a-5007-b0a6-8915f14694c7")
 		)
@@ -7630,6 +8254,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Murata"
+			(at 209.55 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "GRM31CR71E106KA12L"
+			(at 209.55 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "10a987ca-fa34-55c3-a6d0-142f354506e0")
 		)
@@ -7701,6 +8349,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 299.72 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Analog Devices"
+			(at 299.72 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "LT6231CS8#PBF"
 			(at 299.72 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -7814,6 +8486,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 55.88 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "SN74LVC74ADR"
+			(at 55.88 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "95bfd16d-48ec-52cf-83d7-fc2141994ab4")
 		)
@@ -7876,7 +8572,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9a816ae5-fccc-5cb1-8226-138d2d1d30d0")
-		(property "Reference" "#PWR092"
+		(property "Reference" "#PWR106"
 			(at 209.55 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -7941,7 +8637,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR092")
+					(reference "#PWR106")
 					(unit 1)
 				)
 			)
@@ -7958,7 +8654,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a1db9c22-0745-5bef-9f79-1ec1ddfdfa48")
-		(property "Reference" "#PWR094"
+		(property "Reference" "#PWR108"
 			(at 355.6 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -8023,7 +8719,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR094")
+					(reference "#PWR108")
 					(unit 1)
 				)
 			)
@@ -8096,6 +8792,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "Nexperia"
+			(at 93.98 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "BAV99,215"
+			(at 93.98 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "1db85bfe-e8f5-5c59-a869-736cf2f6d316")
 		)
@@ -8125,7 +8845,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "bad4286f-3c94-504b-bf0e-d4d533789360")
-		(property "Reference" "#PWR084"
+		(property "Reference" "#PWR098"
 			(at 127 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -8190,7 +8910,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR084")
+					(reference "#PWR098")
 					(unit 1)
 				)
 			)
@@ -8289,6 +9009,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Yageo"
+			(at 121.92 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "RC0805FR-0710KL"
+			(at 121.92 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "b16dd312-de2a-5036-ae04-faff985b09b5")
 		)
@@ -8315,7 +9059,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c8a18801-b4bf-501f-8a67-d8d2a2a8970d")
-		(property "Reference" "#PWR076"
+		(property "Reference" "#PWR090"
 			(at 93.98 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -8380,7 +9124,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR076")
+					(reference "#PWR090")
 					(unit 1)
 				)
 			)
@@ -8453,6 +9197,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "TDK"
+			(at 187.96 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "C2012C0G1H333J125AA"
+			(at 187.96 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "287b033f-9026-5793-9810-e8025dd54494")
 		)
@@ -8479,7 +9247,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cf7f74a9-630f-5fce-8fad-5df682095657")
-		(property "Reference" "#PWR080"
+		(property "Reference" "#PWR094"
 			(at 55.88 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -8543,7 +9311,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR080")
+					(reference "#PWR094")
 					(unit 1)
 				)
 			)
@@ -8640,6 +9408,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Murata"
+			(at 327.66 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "GRM31CR71E106KA12L"
+			(at 327.66 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "2fb3e6ea-9713-57c8-b2c9-a450c036375b")
 		)
@@ -8714,6 +9506,30 @@
 			)
 		)
 		(property "Description" ""
+			(at 314.96 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Keystone Electronics"
+			(at 314.96 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "5002"
 			(at 314.96 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -8828,6 +9644,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Murata"
+			(at 109.22 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "GRM21BR71H104KA01L"
+			(at 109.22 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "505961a4-379b-5821-b6b0-3c0ed3c644a9")
 		)
@@ -8854,7 +9694,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ebca908e-ecea-5a2f-9290-fe21e91b0965")
-		(property "Reference" "#PWR077"
+		(property "Reference" "#PWR091"
 			(at 152.4 30.48 0)
 			(hide yes)
 			(show_name no)
@@ -8918,7 +9758,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR077")
+					(reference "#PWR091")
 					(unit 1)
 				)
 			)
@@ -8935,7 +9775,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f3540ca2-49bf-5820-b79b-16a6e5c1cf7c")
-		(property "Reference" "#PWR086"
+		(property "Reference" "#PWR100"
 			(at 139.7 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -9001,7 +9841,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR086")
+					(reference "#PWR100")
 					(unit 1)
 				)
 			)
@@ -9018,7 +9858,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f8534121-6965-51da-9fb4-c372c7a9ee90")
-		(property "Reference" "#PWR083"
+		(property "Reference" "#PWR097"
 			(at 86.36 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -9082,7 +9922,7 @@
 		(instances
 			(project "osw-devboard"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/1471c6cd-c0a3-5599-a9a9-a31ac4b2ec1f"
-					(reference "#PWR083")
+					(reference "#PWR097")
 					(unit 1)
 				)
 			)

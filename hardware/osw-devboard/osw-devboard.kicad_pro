@@ -626,6 +626,14 @@
         "pattern": "/Envelope/GATE_L"
       },
       {
+        "netclass": "Clock",
+        "pattern": "/MCU/LCD_SCK"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/DISP_SCK"
+      },
+      {
         "netclass": "Analog",
         "pattern": "/Receiver/QSD_0"
       },
@@ -763,6 +771,26 @@
       },
       {
         "netclass": "Analog",
+        "pattern": "/Front/MIC_INT"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/SPK_IN"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/SPK_AC"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/SPK_N"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "/Front/SPK_BYP"
+      },
+      {
+        "netclass": "Analog",
         "pattern": "/Front/AF_FILT"
       },
       {
@@ -848,6 +876,30 @@
       {
         "netclass": "Power",
         "pattern": "/Front/MIC_VCC"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+5VF"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+3V3F"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/Front/SPK_O1"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/Front/SPK_O2"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/Front/LCD_LED"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/RF out/ACC_5V"
       }
     ]
   },

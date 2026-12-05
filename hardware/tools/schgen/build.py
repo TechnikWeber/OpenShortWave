@@ -6,7 +6,7 @@ import kisch as k
 from kisch import Q, uid, G
 
 POWER = {"GND": "power:GND", "+5V": "power:+5V", "+5VA": "power:+5VA", "+3V3": "power:+3V3",
-         "+3.3VA": "power:+3.3VA", "+VIN": "osw:+VIN"}
+         "+3.3VA": "power:+3.3VA", "+VIN": "osw:+VIN", "+5VF": "osw:+5VF", "+3V3F": "osw:+3V3F"}
 CHAR = 1.0            # estimated label character width [mm]
 STUB = 2 * G
 

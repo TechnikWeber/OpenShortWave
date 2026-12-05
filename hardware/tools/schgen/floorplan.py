@@ -116,10 +116,10 @@ def main():
         ax.add_patch(Circle((x, y), 2.6, facecolor=ACCENT, edgecolor="white", linewidth=1.2, zorder=5))
         ax.text(x, y, str(n), fontsize=9, color="white", ha="center", va="center", fontweight="bold", zorder=6)
 
-    ax.text(0, h + 4, "Front edge: microphone, phones and key jacks, encoder, buttons, OLED header", fontsize=8.5,
-            color=MUTED, va="top")
-    ax.text(0, -2.5, "Rear edge: DC input, antenna (BNC)     ·     left edge: USB of the Pico 2", fontsize=8.5,
-            color=MUTED, va="bottom")
+    ax.text(0, h + 4, "Front edge: microphone, phones and key jacks, encoder, buttons, OLED header     ·     "
+            "bottom right: display header, loudspeaker terminal (not fitted)", fontsize=8.5, color=MUTED, va="top")
+    ax.text(0, -2.5, "Rear edge: DC input, accessory port (terminal, RCA), antenna (BNC)     ·     "
+            "left edge: USB of the Pico 2", fontsize=8.5, color=MUTED, va="bottom")
     ax.set_xlim(-3, w + 3)
     ax.set_ylim(h + 9, -8)
     ax.set_aspect("equal")

@@ -1,0 +1,124 @@
+"""Symbols of the project library (hardware/lib/osw.kicad_sym) that were added after the first draft.
+
+    python3 symbols.py      # adds or replaces them in osw.kicad_sym (run in the KiCad container)
+
+gen.py made the first symbols of the library (Pico 2, LT6231, TCXO, +VIN). These came with the front extensions
+of 5 December 2026; the KiCad library has neither part nor the two rails.
+
+- LM4871: TI 3 W class AB audio amplifier with bridged outputs, shutdown input active high: 1 SHUTDOWN, 2 BYPASS,
+  3 +IN, 4 -IN, 5 VO1, 6 VDD, 7 GND, 8 VO2 (TI datasheet SNAS002F, figure 1).
+- TCA4307: TI hot-swap I2C buffer with stuck-bus recovery: 1 EN, 2 SCLOUT, 3 SCLIN, 4 GND, 5 READY, 6 SDAIN,
+  7 SDAOUT, 8 VCC (TI datasheet SCPS270B, figure 4-1). IN side on the left, the card (OUT) side on the right.
+
+Both are boxes made from the eight-pin symbol of Memory_EEPROM:24LC02 (box8).
+- +5VF, +3V3F: power symbols of the front rails (display and loudspeaker), copied from power:+5V and power:+3V3.
+"""
+import copy
+from pathlib import Path
+
+import kisch as k
+from kisch import Q
+
+LIB = Path(__file__).resolve().parents[2] / "lib" / "osw.kicad_sym"
+
+
+def prop(sym, name, value):
+    for p in k.find(sym, "property"):
+        if p[1] == name:
+            p[2] = Q(value)
+            return
+    raise KeyError(name)
+
+
+def rename(sym, new):
+    old = str(sym[1])
+    sym[1] = Q(new)
+    for s in k.find(sym, "symbol"):
+        s[1] = Q(new + s[1][len(old):])
+
+
+def box8(name, pins, footprint, datasheet, description, keywords, fp_filter):
+    """Eight-pin box built on the symbol of Memory_EEPROM:24LC02, widened for long pin names. pins maps the pin
+    positions of the 24LC02 (1-3 left from the top, 5-7 right from the top, 8 top, 4 bottom) to (number, name,
+    electrical type)."""
+    s = copy.deepcopy(k.flat_symbol("Memory_EEPROM:24LC02"))
+    rename(s, name)
+    for sub in k.find(s, "symbol"):
+        for p in k.find(sub, "pin"):
+            n, nm, typ = pins[str(k.first(p, "number")[1])]
+            k.first(p, "number")[1] = Q(n)
+            k.first(p, "name")[1] = Q(nm)
+            p[1] = typ
+            at = k.first(p, "at")
+            if abs(float(at[1])) > 1:
+                at[1] = 12.7 if float(at[1]) > 0 else -12.7
+            else:
+                at[2] = 10.16 if float(at[2]) > 0 else -10.16
+        for r in k.find(sub, "rectangle"):
+            k.first(r, "start")[1:3] = [-10.16, 7.62]
+            k.first(r, "end")[1:3] = [10.16, -7.62]
+    for p in k.find(s, "property"):
+        if p[1] in ("Reference", "Value"):
+            k.first(p, "at")[1:3] = [-10.16, 8.89] if p[1] == "Reference" else [2.54, 8.89]
+    prop(s, "Value", name)
+    prop(s, "Footprint", footprint)
+    prop(s, "Datasheet", datasheet)
+    prop(s, "Description", description)
+    for kw in k.find(s, "property"):
+        if kw[1] == "ki_keywords":
+            kw[2] = Q(keywords)
+        elif kw[1] == "ki_fp_filters":
+            kw[2] = Q(fp_filter)
+    return s
+
+
+def lm4871():
+    """Inputs left (- on top, + below it, SHUTDOWN), outputs right (VO1, VO2, BYPASS), VDD top, GND bottom."""
+    return box8("LM4871", {
+        "1": ("4", "-", "input"), "2": ("3", "+", "input"), "3": ("1", "SHUTDOWN", "input"),
+        "5": ("5", "VO1", "output"), "6": ("8", "VO2", "output"), "7": ("2", "BYPASS", "passive"),
+        "8": ("6", "VDD", "power_in"), "4": ("7", "GND", "power_in")},
+        "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "https://www.ti.com/lit/ds/symlink/lm4871.pdf",
+        "3 W class AB audio amplifier, bridged outputs (BTL), SHUTDOWN active high, SOIC-8",
+        "audio amplifier BTL class AB", "SOIC*3.9x4.9mm*P1.27mm*")
+
+
+def tca4307():
+    """IN side left, OUT side right."""
+    return box8("TCA4307", {
+        "1": ("6", "SDAIN", "bidirectional"), "2": ("3", "SCLIN", "bidirectional"), "3": ("1", "EN", "input"),
+        "5": ("7", "SDAOUT", "bidirectional"), "6": ("2", "SCLOUT", "bidirectional"),
+        "7": ("5", "READY", "open_collector"), "8": ("8", "VCC", "power_in"), "4": ("4", "GND", "power_in")},
+        "Package_SO:VSSOP-8_3x3mm_P0.65mm", "https://www.ti.com/lit/ds/symlink/tca4307.pdf",
+        "Hot-swappable I2C buffer with stuck-bus recovery, VSSOP-8 (DGK)", "I2C buffer hot swap bus recovery",
+        "VSSOP*3x3mm*P0.65mm*")
+
+
+def rail(base, name, text):
+    """Power symbol `name` copied from power:`base`; KiCad names the net after the value."""
+    s = copy.deepcopy(k.flat_symbol(f"power:{base}"))
+    rename(s, name)
+    for sub in k.find(s, "symbol"):
+        for p in k.find(sub, "pin"):
+            k.first(p, "name")[1] = Q(name)
+    prop(s, "Value", name)
+    prop(s, "Description", f"Power symbol: {text}")
+    return s
+
+
+def extra_symbols():
+    return [lm4871(), tca4307(), rail("+5V", "+5VF", "front 5 V (display, loudspeaker amplifier)"),
+            rail("+3V3", "+3V3F", "front 3.3 V (display)")]
+
+
+def main():
+    doc = k.parse(LIB.read_text(encoding="utf-8"))
+    for sym in extra_symbols():
+        doc = [x for x in doc if not (isinstance(x, list) and x[:2] == ["symbol", sym[1]])]
+        doc.append(sym)
+    LIB.write_text(k.dump(doc) + "\n", encoding="utf-8")
+    print("symbols:", ", ".join(str(s[1]) for s in extra_symbols()))
+
+
+if __name__ == "__main__":
+    main()
