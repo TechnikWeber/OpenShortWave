@@ -55,7 +55,7 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 | Envelope | Envelope modulator: synchronous buck converter, 4th-order LC filter, current sense |
 | PA | Drive selector (Si5351 or limiter), 74ACT244 gate drive, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
 | RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: keying on an RCA jack, I²C behind a TCA4307 and +5 V on a 4-pin terminal |
-| Front | Encoder, two buttons, OLED connector, display header for SPI TFTs, microphone with PTT and an internal electret option, key jack, headphones, loudspeaker amplifier |
+| Front | Encoder, two buttons, OLED connector, display header for SPI TFTs (prepared for capacitive touch), microphone with PTT and an internal electret option, key jack, headphones, loudspeaker amplifier |
 | PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
 | Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
 | Band-pass | Receive band-pass of each band behind its relay K13x1; the 10 m filter also covers 11 m |
@@ -111,9 +111,18 @@ Added on 5 December 2026, before the routing:
   the front edge.
 - **Display header J1005:** 1 × 14 pins in the order of the common red SPI TFT boards (ILI9341 or ST7789,
   2.4–4″): 1 VCC (+3V3F), 2 GND, 3 CS (tied to GND), 4 RESET (from R1022/C1021), 5 D/C, 6 MOSI, 7 SCK,
-  8 backlight, 9–14 MISO and touch, not connected. SPI0 on GP18/GP19, D/C on GP5, the backlight on GP1 through the
-  P-MOSFET Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the ≈ 150 mm to the
-  header; if the display clock shows up in the receiver, raise them to ≈ 100 Ω. No touch for now.
+  8 backlight, 9 MISO (not connected), 10–14 touch (next item). SPI0 on GP18/GP19, D/C on GP5, the backlight on
+  GP1 through the P-MOSFET Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the
+  ≈ 150 mm to the header; if the display clock shows up in the receiver, raise them to ≈ 100 Ω.
+- **Touch, prepared:** pins 10–14 follow the modules with capacitive touch (for example 2.8″, touch controller
+  FT6336 on I²C at 0x38). 10 CTP_SCL and 12 CTP_SDA reach I2C1 through R1025/R1026 (100 Ω, fitted only with such
+  a module), 11 CTP_RST shares LCD_RST, 13 CTP_INT stays open (the firmware polls the touch controller, as it
+  polls U203), and R1027 holds 14 SD_CS high, so the module's SD card stays off. No GPIO is needed.
+  - Modules without touch fit in every size.
+  - On a module with resistive touch (XPT2046 on SPI), pin 11 is T_CS: it sits on LCD_RST, stays high, and that
+    touch stays off. Resistive touch would have needed MISO, two chip selects and an interrupt line, and neither
+    the Pico nor U203 has one left.
+  - Before buying a module, check its pins 10–14 and that it runs on 3.3 V at pin 1.
 - **Pins:** to make room for the display, TX_SRC, TR and the encoder push moved from the Pico to P15–P17 of the
   port expander U203. R206 and R207 (10 kΩ) hold TX_SRC and TR low against its internal 100 kΩ pull-ups until the
   firmware runs, so neither the T/R relay nor an external PA switches at power-up. The Pico has no GPIO left for
@@ -129,6 +138,13 @@ Added on 5 December 2026, before the routing:
   On the first board U105 and U106 are not fitted and JP102 is open: the front rails stay dead, and the radio is
   first tested without the display and the loudspeaker. For them, fit U106 and close JP102; if U101 then runs too
   hot, fit U105 and open JP102 again. Never fit U105 and close JP102 together.
+  - **Heat with JP102 closed, at 13.8 V:** U101 carries the front on top of its own ≈ 1.3 W.
+    - ≈ 2.0 W with the display dimmed at room volume.
+    - ≈ 2.8 W with a bright display and loud speech: the limit for its copper.
+    - ≈ 4.6 W with a steady tone or loud noise at full volume. This trips its thermal protection, +5V drops, and
+      the whole radio restarts.
+  - **With U105:** it makes the same heat, but in its own package. U101 stays at 1.3 W, and if U105 gets too
+    hot, only the display and the loudspeaker go dark.
 - **Accessory port at the rear edge:**
   - **RCA jack J902, keying:** Q902 (BSS138) pulls it to ground while TR is high, open drain, up to 50 V and
     0.2 A; C911 keeps RF off the line. The firmware keys the PA before it drives it and drops the key after.
@@ -184,20 +200,26 @@ When you add a part:
 ## Bill of materials
 
 [`osw-devboard/osw-devboard-bom.csv`](osw-devboard/osw-devboard-bom.csv) lists every part, grouped by value and
-part number. Every part carries its part number in the fields of its symbol:
+part number. The fields of the symbols:
 
-- **Manufacturer, MPN:** the first source. Würth Elektronik wherever they make the part: resistors, ceramic and
-  electrolytic capacitors, inductors and ferrite beads, connectors, switches, the shield can and the TVS diodes.
-  Every other part names a standard part: Yageo resistors, Murata, TDK, Samsung or Kemet capacitors, the ICs,
-  transistors, diodes and relays from their makers, Same Sky jacks, Keystone test points.
+- **Manufacturer, MPN:** the first source. Würth Elektronik wherever they make the part: resistors and ceramic
+  capacitors of the common values, electrolytic capacitors, inductors and ferrite beads, connectors, switches, the
+  shield can and the TVS diodes. Every other part names a standard part: the ICs, transistors, diodes and relays
+  from their makers, Same Sky jacks, Keystone test points.
 - **Manufacturer 2, MPN 2:** next to a Würth part the standard part it stands for (for example the Yageo resistor),
   elsewhere a second source where the part is specific, such as the Amidon name of a core.
-- **No MPN:** only X301, the TCXO. The part chosen decides R307/R308 (clipped sine or CMOS output), so it stays
-  open. Mounting holes and solder jumpers are not parts.
+- **Generic, no MPN:** resistors and capacitors without a Würth part, 62 parts. Most are C0G capacitors, above all
+  in the band filters and PA networks; the rest are 18 resistors of eight values and the input capacitor C101.
+  - The Value field and the footprint say what they are.
+  - Resistors: thick film, 1 %.
+  - C0G capacitors: 5 % (3.3 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage.
+  - They are chosen when ordering, for example as LCSC parts for an assembly at JLCPCB, or taken from stock.
+- **Open:** X301, the TCXO. The part decides R307/R308 (clipped sine or CMOS output) and what pin 1 needs.
+- Mounting holes and solder jumpers are not parts.
 
-Check before ordering: a few capacitor numbers follow the makers' ordering codes but were not looked up one by one,
-above all C1812C334J5GACTU, the Kemet 200 V C0G codes (C1206C…2GACTU), CL21B334KBFNNNE and the E24 values of the
-Murata GRM3195C2A series. Make sure each one exists before ordering.
+Check before ordering: a few second sources of Würth capacitors follow the makers' ordering codes but were not
+looked up one by one: CL21B334KBFNNNE, GRM3195C2A221JA01D and GRM3195C2A331JA01D. Make sure they exist before
+ordering by them.
 
 The toroid cores are not from Würth. Würth has no counterpart for the iron-powder and #61 cores, so T901 stays an
 FT37-43 as well: all cores come from Micrometals/Amidon and Fair-Rite, the sources the winding data refer to.
@@ -247,7 +269,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `sheets.py` | where each part and wire goes on its sheet |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
 | `symbols.py` | adds the symbols of the LM4871, the TCA4307 and the front rails to the project library |
-| `check.py` | compares the netlist that KiCad exports with `design.py`: 225 nets, no difference |
+| `check.py` | compares the netlist that KiCad exports with `design.py`: 228 nets, no difference |
 | `board.py` | prepared the PCB: outline, stack-up, net classes, rules, zones, placement |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
 | `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals and the RCA jack from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
@@ -272,7 +294,12 @@ Before ordering:
    RCA jack has two holes on its axis; the datasheet does not say clearly which one is the centre contact, so both
    carry the signal: check that on the first part.
 3. **Review:** nobody has checked the schematic yet. An expert will look at it, before or after the routing.
-4. **X301:** choose the TCXO; the part decides R307/R308.
+4. **X301:** choose the TCXO before routing the synthesizer.
+   - Würth makes TCXOs through IQD, but only in 2.5 × 2.0 mm and smaller (IQXT-601, IQXT-602); the footprint is
+     3.2 × 2.5 mm.
+   - The TAITIEN TXEAADSANF-25.000000 fits it (±0.5 ppm, clipped sine). Its pin 1, however, is a control input
+     (0.5–2.5 V) that must not float.
+   - The part decides R307/R308 and pin 1.
 
 On the board:
 
@@ -288,7 +315,7 @@ On the board:
    clocks, which means two more GPIOs (v0.2).
 7. **Display:** listen for the SPI clock in the receiver, on every band; if it shows up, raise R209–R211.
 8. **Front supply:** for the display and the loudspeaker fit U106 and close JP102. If the loudspeaker and the
-   backlight make U101 too hot, fit U105 and open JP102.
+   backlight make U101 too hot (its case above ≈ 100 °C), fit U105 and open JP102.
 
 Resolved:
 
@@ -314,7 +341,9 @@ Resolved:
 - **Heat and SWR:** no heat sink. The firmware limits the drain peak per band and the average loss of the stage
   ([Bands](#bands)).
 - **Front and accessory port (5 December 2026):** display header, loudspeaker amplifier, internal electret option,
-  front supply and the accessory port for an external PA ([above](#front-and-accessory-port)). Touch is left out for
-  now.
+  front supply and the accessory port for an external PA ([above](#front-and-accessory-port)). Touch is prepared
+  for the modules with capacitive touch on I²C.
+- **Generic passives (5 December 2026):** resistors and capacitors without a Würth part carry no MPN; they are
+  chosen when ordering ([BOM](#bill-of-materials)).
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.

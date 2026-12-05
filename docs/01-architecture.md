@@ -33,9 +33,9 @@
 | Band switching | **relays** (G6K-2), one each for the class E network, the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
 | PA cooling and protection | **no heat sink**; the firmware keeps the drain peak ≤ 54 V with a V_ENV limit per band from the measured SWR, and the average stage loss ≤ 1.5 W; U803 at the transistors as the backstop (4 December 2026) | into a matched antenna each BS170 loses ≤ 0.4 W (≈ 100 °C junction at 40 °C ambient). A long carrier into a mismatch would overheat them; SSB never reaches the limit (§4.6) |
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core; board 225 × 120 mm; drain tracks 0.6 mm (4 December 2026) | the bank fits above the PA networks in 120 mm depth; narrow drain copper keeps the drain capacitance within the 10 m budget |
-| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin header for SPI TFTs (ILI9341, ST7789), a class AB loudspeaker amplifier, an internal electret as an option. Touch later | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
+| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin header for SPI TFTs (ILI9341, ST7789), a class AB loudspeaker amplifier, an internal electret as an option. Prepared for capacitive touch on I²C | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
 | Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 (§4.11) |
-| Part numbers | **every part carries a part number** (5 December 2026): Würth Elektronik first wherever they make the part, the standard part next to it; every other part names a standard part | the BOM can be ordered as it stands; only the TCXO X301 is still open |
+| Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock; the TCXO X301 is still open |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**; a second board round v0.2 is planned | 3 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
 
 ---
@@ -243,7 +243,10 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   is lowered at the encoder. The jacks stay in the front edge of the main board.
 - Display: SPI TFT, 2.4–4″ (ILI9341 or ST7789, 320 × 240) with spectrum and waterfall, connected by a short cable
   to a 14-pin header in the pin order of the common red modules. The OLED header stays as the simple alternative.
-  Touch later: it needs two or three more lines from the Pico, and none is left.
+  Touch, prepared: the modules with capacitive touch (FT6336) put their touch controller on I²C, on pins 10–14
+  of the same header. J1005 takes them on I2C1, through two resistors that are fitted only with such a module; the
+  firmware polls the controller. No pin of the Pico is needed. Resistive touch (XPT2046 on SPI) would have needed
+  MISO, two chip selects and an interrupt line, and none is left.
 - Encoder with push button and two buttons; the buttons and the push sit on the I²C port expander.
 - Loudspeaker amplifier LM4871, class AB with bridged outputs, ≈ 0.6 W into 8 Ω: a class D amplifier would put its
   switching edges next to the receiver. Plugging in headphones turns it off through the switching contact of the
@@ -505,8 +508,10 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
    the blocks, test points, hybrid option), preceded by one evening of Si5351 quick test with a Pico 2 and a Si5351
    module; plan a second board round v0.2 from the start.
 10. **Schematic review:** an expert reviews the schematic of v0.1, before the routing or once it is done.
-11. **TCXO X301:** which part? Its output, clipped sine or CMOS, decides R307 and R308.
-12. **Touch:** left out for now (5 December 2026). It needs two or three more lines from the Pico; a second port
-    expander could free them.
+11. **TCXO X301:** which part? Its output, clipped sine or CMOS, decides R307 and R308, its pin 1 whether R306 is
+    needed. Würth makes TCXOs through IQD, but only in 2.5 × 2.0 mm and smaller (IQXT-601, IQXT-602); the footprint
+    is 3.2 × 2.5 mm. The TAITIEN TXEAADSANF-25.000000 fits it (±0.5 ppm, clipped sine), but its pin 1 is a control
+    input (0.5–2.5 V) that must not float. To be decided before the synthesizer is routed.
+12. ~~Touch~~ → prepared (5 December 2026): the capacitive modules on I2C1, no pin of the Pico (§4.8).
 13. **Encoder shaft:** a shaft extension or a case lowered at the encoder. The shaft ends 26.6 mm above the board,
     the T68 toroids stand ≈ 18 mm high.

@@ -28,9 +28,9 @@ draws both images.*
 | Outline | 225 × 120 mm, corners r = 3 mm, four M3 holes on GND. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 380 footprints in 22 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
+| Placement | 383 footprints in 22 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `LIMITER` around the limiter |
-| Checks | DRC: no errors, schematic parity clean. 320 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
+| Checks | DRC: no errors, schematic parity clean. 314 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
 
 The board is larger than a final radio needs: a development board needs room for test points, probes and rework,
 and the limiter sits 142 mm away from the PA (see [spot 1](#1-limiter-input-isolation-from-the-pa)).
@@ -260,7 +260,7 @@ nothing couples from a filter's input to its output, or from one row into the ne
 - U105, the front 5 V regulator (not fitted on the first board), feeds the loudspeaker amplifier and the display.
   At 13.8 V it dissipates ≈ 1.5 W with loud speech and the backlight on, ≈ 3 W with a steady tone at full volume.
   Its tab is ground as well: at least the 4 cm² of U101, with vias. With JP102 closed instead, U101 takes this
-  load on top of its own.
+  load on top of its own: ≈ 2.8 W with loud speech, the limit for 4 cm² (README, front supply).
 
 ### 9. T/R relay and measurement tap
 
@@ -288,6 +288,10 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   together over the unbroken ground plane, away from the receiver, the band-pass bank and the clock lines; the
   33 Ω resistors stay at the Pico pins, where they terminate the source. DISP_SCK runs at several tens of MHz and
   is in the Clock class.
+- **Touch lines:** CTP_SCL and CTP_SDA (J1005 pins 10 and 12) come from I2C1, best from the OLED header J1001,
+  which is the nearest point of the bus. R1025/R1026 sit next to J1005. Without them, the track from the bus to
+  their pads is a stub of a few centimetres, which I²C does not mind. Default width; keep the lines with the display
+  lines, away from the RF parts.
 - **Loudspeaker amplifier:** C1019 and C1020 at the VDD pin of U1002, C1018 at BYPASS. SPK_O1 and SPK_O2 side by
   side to J1006 (they carry opposite currents), 0.5 mm. SPK_IN comes from the break contact of J1004 as an analog
   line, away from the envelope buck and the PA.
@@ -328,7 +332,7 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
   it. The pads of its posts keep 0.75 mm from the edge.
-- **Silkscreen:** fix the 320 warnings; reference designators must stay readable next to their parts.
+- **Silkscreen:** fix the 314 warnings; reference designators must stay readable next to their parts.
 - **DRC** without errors, parity clean, zones filled.
 - **Values:** the schematic is a draft that nobody has reviewed yet ([README](README.md)).
 
