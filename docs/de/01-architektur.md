@@ -1,10 +1,12 @@
 # OpenShortWave – Architektur v1 (Arbeitsstand)
 
-> Stand: 4. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
+> Stand: 5. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
 > **Ändert die dortige Empfehlung:** Die Lizenzen werden **freizügig**.
 > **Sendeprinzip entschieden (2. 12. 2026): Polar**, Grundlage [02-polar-simulation.md](02-polar-simulation.md).
 > **Bänder (4. 12. 2026): 80, 40, 20 und 10 m auf der Platine**, als Bandbank mit Relais statt steckbarer
 > Bandmodule (Kap. 4.7).
+> **Bedienung und Zubehörbuchse (5. 12. 2026):** keine Bedienteil-Platine; Display-Anschluss, Lautsprecherverstärker
+> und eine Zubehörbuchse für eine externe Endstufe auf der Hauptplatine (Kap. 4.8, 4.11).
 > Kap. 3–5 beschreiben teilweise noch den linearen Entwurf; die Polar-Fassung der Baugruppen folgt.
 > **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../01-architecture.md](../01-architecture.md);
 > Ergebnisse: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
@@ -31,6 +33,9 @@
 | Bandumschaltung | **Relais** (G6K-2), je eines für Klasse-E-Netzwerk, Tiefpass und Bandpass eines Bandes; keine Lötbrücken für Ein-Band-Aufbauten (4. 12. 2026) | ein Relais je Tiefpass reicht: ≈ 0,09 pF von Kontakt zu Kontakt, die vier Tiefpass-Relais zusammen ≈ 0,35 pF von den ≈ 1 pF, die die Filter vertragen (Kap. 4.7) |
 | Kühlung und Schutz der Endstufe | **kein Kühlkörper**; die Firmware hält die Drain-Spitze mit einer V_ENV-Grenze je Band aus dem gemessenen SWR bei höchstens 54 V und die mittlere Verlustleistung der Stufe bei höchstens 1,5 W; U803 an den Transistoren als Rückfallebene (4. 12. 2026) | an einer angepassten Antenne verliert jeder BS170 höchstens 0,4 W (≈ 100 °C Sperrschicht bei 40 °C Umgebung). Ein langer Träger in eine Fehlanpassung würde sie überhitzen; SSB erreicht die Grenze nie (Kap. 4.6) |
 | Ringkerne und Layout | **stehende Ringkerne**, beide Wicklungsenden auf Pads unter dem Kern; Platine 225 × 120 mm; Drain-Leiterbahnen 0,6 mm (4. 12. 2026) | die Bank passt in 120 mm Tiefe über die Endstufen-Netzwerke; wenig Drain-Kupfer hält die Drain-Kapazität im Budget von 10 m |
+| Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Stiftleiste für SPI-TFTs (ILI9341, ST7789), ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret als Option. Touch später | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
+| Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 gedacht (Kap. 4.11) |
+| Teilenummern | **jedes Bauteil hat eine Teilenummer** (5. 12. 2026): Würth Elektronik zuerst, wo Würth das Teil herstellt, das Standardteil daneben; alle anderen Teile nennen ein Standardteil | die Stückliste ist so bestellbar; nur der TCXO X301 ist noch offen |
 | Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**; eine zweite Platinenrunde v0.2 ist eingeplant | 3. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
 
 ---
@@ -231,10 +236,18 @@ Stufe (Kap. 4.6).
 Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/pa/README.md).
 
 ### 4.8 Bedienteil
-- Eigene Platine hinter der Frontplatte, per Flachbandkabel angeschlossen.
-- 2,0–2,4″-IPS-TFT (ST7789, 320 × 240) mit Spektrum und Wasserfall, Drehgeber mit Taster, 4–6 Tasten über einen
-  I²C-Portexpander, NF-Verstärker für den Lautsprecher, Buchsen für Mikrofon (Elektret, ggf. mit PTT),
-  Kopfhörer und Morsetaste/Paddle.
+- **Keine Bedienteil-Platine** (5. 12. 2026). Eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das
+  Display. Drehgeber und die beiden Taster ragen hindurch, mit einer Achsverlängerung und gedruckten Kappen, oder
+  das Gehäuse ist am Drehgeber abgesenkt. Die Buchsen bleiben an der Vorderkante der Hauptplatine.
+- Display: SPI-TFT, 2,4–4″ (ILI9341 oder ST7789, 320 × 240) mit Spektrum und Wasserfall, über ein kurzes Kabel an
+  einer 14-poligen Stiftleiste in der Pinfolge der verbreiteten roten Module. Der OLED-Anschluss bleibt als einfache
+  Alternative. Touch später: Er braucht zwei bis drei weitere Leitungen vom Pico, und keine ist mehr frei.
+- Drehgeber mit Taster und zwei Taster; die Taster und der Drehgeber-Taster hängen am I²C-Portexpander.
+- Lautsprecherverstärker LM4871, Klasse AB mit Brückenausgang, ≈ 0,6 W an 8 Ω: Ein Klasse-D-Verstärker würde seine
+  Schaltflanken direkt neben den Empfänger setzen. Ein eingesteckter Kopfhörer schaltet ihn über den Schaltkontakt
+  der Buchse ab.
+- Buchsen für Mikrofon (Elektret, mit PTT), Kopfhörer und Morsetaste/Paddle. Ein internes Elektret am Schaltkontakt
+  der Mikrofonbuchse als Option: Es ist aktiv, solange kein Mikrofon steckt.
 
 ### 4.9 USB
 - USB-Audio (UAC2, 48 kHz) und eine virtuelle serielle Schnittstelle (CAT, z. B. Kenwood-TS-480-kompatibel):
@@ -250,7 +263,29 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
   3,3 V per LDO. Die Endstufe hängt direkt an der Eingangsspannung.
 - Optional ein **USB-C-PD-Trigger-IC**: Dann läuft das Gerät an jeder handelsüblichen Powerbank mit 15 V.
 - GPIO-Bedarf (Codec, Synthesizer, TFT, Drehgeber, PTT, Taste, Relais, Bias, Bandbank, Zubehörbuchse) ist für
-  den Pico 2 knapp. Relais, Tasten und Bandsteuerung laufen deshalb über einen I²C-Portexpander.
+  den Pico 2 knapp. Relais, Tasten und Bandsteuerung laufen deshalb über einen I²C-Portexpander. Auf der
+  Entwicklungsplatine v0.1 ist jeder GPIO des Pico belegt; die T/R-Leitung, der Umschalter der Ansteuerung und der
+  Drehgeber-Taster sitzen am Portexpander.
+- Front-Schienen (5. 12. 2026): +5VF für den Lautsprecherverstärker und +3V3F für das Display, aus einem zweiten
+  Linearregler und einem LDO, damit Lautsprecher und Hintergrundbeleuchtung nicht den 5-V-Regler des Geräts
+  aufheizen. Auf der Entwicklungsplatine sind beide eine Bestückungsoption, und eine Lötbrücke kann +5VF
+  stattdessen aus +5 V speisen.
+
+### 4.11 Zubehörbuchse
+An der Rückkante, neben dem Gleichspannungseingang (5. 12. 2026):
+- **Tasten, Cinch-Buchse:** Ein MOSFET zieht sie beim Senden nach Masse, Open Drain, bis 50 V und 0,2 A. Die
+  Firmware tastet die Endstufe zuerst, steuert sie erst an, wenn ihr Relais umgeschaltet hat, und nimmt die
+  Tastung erst nach der Ansteuerung zurück.
+- **Banddaten, 4-polige Klemme:** GND, SDA, SCL, +5 V. Ein TCA4307 trennt das Kabel vom I²C-Bus des Geräts: Ein
+  Kurzschluss oder ein hängender Baustein am Kabel kann das Gerät nicht blockieren, und der Puffer befreit einen
+  hängenden Bus. TVS-Dioden und Serienwiderstände schützen die Leitungen, eine Polyfuse die +5 V (höchstens 50 mA
+  entnehmen).
+- **Andere Endstufen:** Die meisten Endstufen erwarten zum Tasten einen Kontakt nach Masse, und die Cinch-Buchse ist
+  dafür der übliche Stecker. Ältere Röhrenendstufen können auf dieser Leitung eine hohe oder negative Spannung oder
+  einen großen Strom führen; sie brauchen ein Relais dazwischen. Die Banddaten sind unser eigenes Format: Endstufen
+  anderer Hersteller schalten ihre Filter per HF-Erkennung oder von Hand, oder sie erwarten die BCD-Leitungen von
+  Yaesu, die Bandspannung von Icom oder die seriellen Daten von Elecraft. Ein Adapter an der I²C-Klemme kann sie
+  erzeugen.
 
 ---
 
@@ -274,7 +309,7 @@ Portabelgerät im Weg. Die 5-W-Stufe ist zugleich der ideale Treiber für die gr
 | Schutz | SWR (Tandem-Match), Temperatur, Strom. **Lokal in Hardware**, damit die Endstufe auch ohne Steuerkabel sicher ist |
 | Kühlung | SSB mit 25 W PEP: ≈ 8–12 W Verlust. FT8/FM-Dauerstrich: ≈ 25 W Verlust → großer Kühlkörper oder Lüfter. Digimodes besser mit reduzierter Leistung |
 | Versorgung | 13,8 V, bis ≈ 4 A |
-| Steuerung | Zubehörbuchse (z. B. RJ45): PTT, Bandinformation (I²C/UART), Vor- und Rücklauf, Temperatur, ALC |
+| Steuerung | die Zubehörbuchse des Geräts (Kap. 4.11, 5. 12. 2026): Tastung über die Cinch-Buchse; die Bandinformation, und von der Endstufe zurück Vor- und Rücklauf und Temperatur, über I²C an der Klemme. Eine analoge ALC-Leitung gibt es nicht: Die Endstufe meldet über I²C, und das Gerät stellt seine Ansteuerung ein |
 
 **Leistung nach Faustformel (Gegentakt):** P ≈ (2·(U_B − U_sat))² / (2·R_DD). Mit R_DD = 12,5 Ω und U_sat ≈ 1,5–2 V ergibt das:
 
@@ -363,8 +398,9 @@ AM vor allem auf 80 und 40 m. Auf 20 m spielen beide kaum eine Rolle.
 | **SOM / Kernmodul** (Pico, Synthesizer, Mischer, Codec als fertiges Modul) | andere bauen eigene Geräte drumherum (auf KW gibt es so etwas noch nicht, auf UKW etwa den SA818), feine SMD-Teile nur auf dem kleinen Modul, Trägerplatinen bastlerfreundlich, der Kern ist unabhängig testbar | zusätzliche Steckverbinder oder Lötkante, Empfängereingang im µV-Bereich über die Modulgrenze (Schirmung), Schnittstelle (Pins und Software-API) muss stabil gepflegt werden, 2–5 € Mehrkosten | **v2, wenn v1 läuft** |
 
 **Empfehlung:**
-- v1 besteht aus der Hauptplatine mit Pico-2-Sockel und der Bandbank, der Bedienteil-Platine, einer
-  Zubehörbuchse für die PA25 und später einem Akku-Modul.
+- v1 besteht aus der Hauptplatine mit Pico-2-Sockel, der Bandbank, dem Display-Anschluss und dem
+  Lautsprecherverstärker, einer Zubehörbuchse für die PA25 und später einem Akku-Modul. Seit 5. 12. 2026 gibt es
+  keine Bedienteil-Platine mehr: Das Display sitzt im Gehäusedeckel (Kap. 4.8).
 - Den **Kernbereich** (Pico, Synthesizer, Mischer, Codec) legen wir als zusammenhängenden, abgeschirmten Block mit
   klar definierten Signalen an seiner Grenze an. So wird er in v2 ohne Neuentwicklung zum Kernmodul „OSW-Core“,
   falls die Community das will.
@@ -457,3 +493,9 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
    Steckbrett-Prototyp und Sender-Testplatine? Vorschlag: ja, als testbare Entwicklungsplatine v0.1 (Trennstellen
    zwischen den Baugruppen, Messpunkte, Hybrid-Option), vorher ein Abend Si5351-Schnelltest mit Pico 2 und
    Si5351-Modul; eine zweite Platinenrunde v0.2 fest einplanen.
+10. **Schaltplan-Review:** Ein Experte prüft den Schaltplan von v0.1, vor dem Routing oder wenn es steht.
+11. **TCXO X301:** welches Teil? Sein Ausgang, Clipped Sine oder CMOS, bestimmt R307 und R308.
+12. **Touch:** vorerst weggelassen (5. 12. 2026). Er braucht zwei bis drei weitere Leitungen vom Pico; ein zweiter
+    Portexpander könnte sie freimachen.
+13. **Drehgeber-Achse:** Achsverlängerung oder ein am Drehgeber abgesenktes Gehäuse. Die Achse endet 26,6 mm über
+    der Platine, die T68-Ringkerne stehen ≈ 18 mm hoch.

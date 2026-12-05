@@ -1,10 +1,12 @@
 # OpenShortWave – Architecture v1 (working state)
 
-> As of 4 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
+> As of 5 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
 > **Changes its recommendation:** the licences become **permissive**.
 > **Transmitter principle decided (2 December 2026): polar**, based on [02-polar-simulation.md](02-polar-simulation.md).
 > **Bands (4 December 2026): 80, 40, 20 and 10 m on the board**, in a relay-switched bank instead of plug-in band
 > modules (§4.7).
+> **Front and accessory port (5 December 2026):** no front panel board; display header, loudspeaker amplifier and
+> an accessory port for an external PA on the main board (§4.8, §4.11).
 > Sections 3–5 still partly describe the linear design; the polar version of these blocks is the schematic of
 > development board v0.1 in [hardware/](../hardware/).
 > German working version: [de/01-architektur.md](de/01-architektur.md).
@@ -31,6 +33,9 @@
 | Band switching | **relays** (G6K-2), one each for the class E network, the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
 | PA cooling and protection | **no heat sink**; the firmware keeps the drain peak ≤ 54 V with a V_ENV limit per band from the measured SWR, and the average stage loss ≤ 1.5 W; U803 at the transistors as the backstop (4 December 2026) | into a matched antenna each BS170 loses ≤ 0.4 W (≈ 100 °C junction at 40 °C ambient). A long carrier into a mismatch would overheat them; SSB never reaches the limit (§4.6) |
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core; board 225 × 120 mm; drain tracks 0.6 mm (4 December 2026) | the bank fits above the PA networks in 120 mm depth; narrow drain copper keeps the drain capacitance within the 10 m budget |
+| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin header for SPI TFTs (ILI9341, ST7789), a class AB loudspeaker amplifier, an internal electret as an option. Touch later | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
+| Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 (§4.11) |
+| Part numbers | **every part carries a part number** (5 December 2026): Würth Elektronik first wherever they make the part, the standard part next to it; every other part names a standard part | the BOM can be ordered as it stands; only the TCXO X301 is still open |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**; a second board round v0.2 is planned | 3 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
 
 ---
@@ -233,10 +238,18 @@ therefore limits V_ENV per band from the measured SWR, and the average loss of t
 Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.md).
 
 ### 4.8 Front panel
-- Separate board behind the front plate, connected by a ribbon cable.
-- 2.0–2.4″ IPS TFT (ST7789, 320 × 240) with spectrum and waterfall, encoder with push button, 4–6 keys through an
-  I²C port expander, audio amplifier for the speaker, jacks for microphone (electret, possibly with PTT), headphones
-  and key/paddle.
+- **No front panel board** (5 December 2026). A plate above the main board, the top of the case, carries the
+  display. The encoder and the two buttons reach through it, with a shaft extension and printed caps, or the case
+  is lowered at the encoder. The jacks stay in the front edge of the main board.
+- Display: SPI TFT, 2.4–4″ (ILI9341 or ST7789, 320 × 240) with spectrum and waterfall, connected by a short cable
+  to a 14-pin header in the pin order of the common red modules. The OLED header stays as the simple alternative.
+  Touch later: it needs two or three more lines from the Pico, and none is left.
+- Encoder with push button and two buttons; the buttons and the push sit on the I²C port expander.
+- Loudspeaker amplifier LM4871, class AB with bridged outputs, ≈ 0.6 W into 8 Ω: a class D amplifier would put its
+  switching edges next to the receiver. Plugging in headphones turns it off through the switching contact of the
+  jack.
+- Jacks for microphone (electret, with PTT), headphones and key/paddle. An internal electret on the switching
+  contact of the microphone jack, as an option: in use while no microphone is plugged in.
 
 ### 4.9 USB
 - USB audio (UAC2, 48 kHz) and a virtual serial port (CAT, e.g. compatible with the Kenwood TS-480): FT8 with WSJT-X
@@ -252,7 +265,24 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   from an LDO. The PA runs directly from the input voltage.
 - Optionally a **USB-C PD trigger IC**: then the radio runs from any common power bank at 15 V.
 - The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band bank, accessory socket) is tight
-  for the Pico 2. Relays, keys and band control therefore go through an I²C port expander.
+  for the Pico 2. Relays, keys and band control therefore go through an I²C port expander. On dev board v0.1 every
+  GPIO of the Pico is in use; the T/R line, the drive selector and the encoder push sit on the port expander.
+- Front rails (5 December 2026): +5VF for the loudspeaker amplifier and +3V3F for the display, from a second
+  linear regulator and an LDO, so the loudspeaker and the backlight do not heat the 5 V regulator of the radio. On
+  the dev board both are assembly options, and a solder jumper can feed +5VF from +5 V instead.
+
+### 4.11 Accessory port
+At the rear edge, next to the DC input (5 December 2026):
+- **Keying, RCA jack:** a MOSFET pulls it to ground while transmitting, open drain, up to 50 V and 0.2 A. The
+  firmware keys the amplifier first, drives it only after its relay has switched, and drops the key after the drive.
+- **Band data, 4-pin terminal:** GND, SDA, SCL, +5 V. A TCA4307 separates the cable from the I²C bus of the radio:
+  a short or a stuck device on the cable cannot block the radio, and the buffer frees a stuck bus. TVS diodes and
+  series resistors protect the lines, a polyfuse the +5 V (draw at most 50 mA).
+- **Other amplifiers:** most amplifiers expect a contact to ground for keying, and the RCA jack is the usual
+  connector for it. Older tube amplifiers can carry a high voltage, a negative voltage or a large current on that
+  line; they need a relay in between. The band data is our own: amplifiers from other makers switch their filters
+  by RF sensing or by hand, or expect Yaesu's BCD lines, Icom's band voltage or Elecraft's serial data. An adapter
+  on the I²C terminal can make those.
 
 ---
 
@@ -276,7 +306,7 @@ way of the small portable radio. The 5 W stage is at the same time the ideal dri
 | Protection | SWR (tandem match), temperature, current. **Local, in hardware**, so the PA stays safe without the control cable |
 | Cooling | SSB at 25 W PEP: ≈ 8–12 W dissipation. FT8/FM continuous carrier: ≈ 25 W dissipation → large heat sink or fan. Digital modes better at reduced power |
 | Supply | 13.8 V, up to ≈ 4 A |
-| Control | accessory socket (e.g. RJ45): PTT, band information (I²C/UART), forward and reflected power, temperature, ALC |
+| Control | the accessory port of the radio (§4.11, 5 December 2026): keying on the RCA jack; the band information, and back from the PA its forward and reflected power and temperature, over I²C on the terminal. There is no analog ALC line: the PA reports over I²C, and the radio sets its drive |
 
 **Power by rule of thumb (push-pull):** P ≈ (2·(U_B − U_sat))² / (2·R_DD). With R_DD = 12.5 Ω and U_sat ≈ 1.5–2 V:
 
@@ -369,8 +399,9 @@ AM mainly on 80 and 40 m. On 20 m neither plays a real role.
 | **SOM / core module** (Pico, synthesizer, mixers, codec as a finished module) | others build their own radios around it (nothing like it exists on HF yet; on VHF there is e.g. the SA818), fine SMD parts only on the small module, carrier boards hobbyist-friendly, the core is testable on its own | extra connectors or a castellated edge, receiver input in the µV range across the module boundary (shielding), the interface (pins and software API) has to be maintained as stable, 2–5 € extra | **v2, once v1 works** |
 
 **Recommendation:**
-- v1 consists of the main board with a Pico 2 socket and the band bank, the front-panel board, an accessory
-  socket for the PA25 and later a battery module.
+- v1 consists of the main board with a Pico 2 socket, the band bank, the display header and the loudspeaker
+  amplifier, an accessory port for the PA25, and later a battery module. Since 5 December 2026 there is no front
+  panel board: the display sits on the top of the case (§4.8).
 - We lay out the **core area** (Pico, synthesizer, mixers, codec) as one contiguous, shielded block with clearly
   defined signals at its boundary. That way it becomes the core module "OSW-Core" in v2 without a redesign, if the
   community wants it.
@@ -473,3 +504,9 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
    prototype and a transmitter test board? Proposal: yes, as a testable development board v0.1 (break points between
    the blocks, test points, hybrid option), preceded by one evening of Si5351 quick test with a Pico 2 and a Si5351
    module; plan a second board round v0.2 from the start.
+10. **Schematic review:** an expert reviews the schematic of v0.1, before the routing or once it is done.
+11. **TCXO X301:** which part? Its output, clipped sine or CMOS, decides R307 and R308.
+12. **Touch:** left out for now (5 December 2026). It needs two or three more lines from the Pico; a second port
+    expander could free them.
+13. **Encoder shaft:** a shaft extension or a case lowered at the encoder. The shaft ends 26.6 mm above the board,
+    the T68 toroids stand ≈ 18 mm high.

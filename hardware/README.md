@@ -1,7 +1,9 @@
 # Hardware
 
-**Development board v0.1: schematic draft and prepared PCB of 4 December 2026.** Every section of the radio is
-drawn for 80, 40, 20 and 10 m, and the electrical rules check passes. The first boards are fitted for 20 and
+**Development board v0.1: schematic draft and prepared PCB of 5 December 2026.** Every section of the radio is
+drawn for 80, 40, 20 and 10 m, and the electrical rules check passes. Since 5 December the board also carries a
+display header, a loudspeaker amplifier, a supply option for both and an accessory port for an external PA
+([front and accessory port](#front-and-accessory-port)). The first boards are fitted for 20 and
 10 m; the parts of 80 and 40 m are placed and marked DNP ([bands](#bands)). The connections were checked against the
 design description. The class E stage of every band, the band filters and the envelope filter are simulated with
 their component values ([sim/pa](../sim/pa/README.md), [sim/filters](../sim/filters/README.md)). The PCB is placed
@@ -12,6 +14,7 @@ from it.
   <a href="osw-devboard/osw-devboard.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
   <a href="LAYOUT.md"><b>Layout guide</b></a> &nbsp;·&nbsp;
   <a href="#bands"><b>Bands</b></a> &nbsp;·&nbsp;
+  <a href="#front-and-accessory-port"><b>Front and accessory port</b></a> &nbsp;·&nbsp;
   <a href="#bill-of-materials"><b>BOM</b></a> &nbsp;·&nbsp;
   <a href="#libraries"><b>Libraries</b></a> &nbsp;·&nbsp;
   <a href="#open-points"><b>Open points</b></a>
@@ -43,16 +46,16 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 
 | Sheet | Content |
 |---|---|
-| Power | Input 9–16 V with polyfuse, reverse-polarity diode and TVS. 5 V linear regulator, with a buck converter as an assembly option (not fitted). Analog LDOs for +5VA and +3.3VA |
-| MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver ULN2803A for the band relays, 11 m transmit lock JP203 |
+| Power | Input 9–16 V with polyfuse, reverse-polarity diode and TVS. 5 V linear regulator, with a buck converter as an assembly option (not fitted). Analog LDOs for +5VA and +3.3VA. Front rails +5VF and +3V3F for the loudspeaker and the display: their own regulators (not fitted), or +5V through JP102 |
+| MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver ULN2803A for the band relays, 11 m transmit lock JP203, series resistors of the display lines |
 | Synthesizer | Si5351A with a 25 MHz TCXO, or a crystal as the alternative |
 | Receiver | Diode clamp behind the band-pass bank, Tayloe detector with a Johnson-counter divider, I/Q difference amplifiers |
 | Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the hybrid option |
 | Hybrid | Hybrid option: DAC buffers, QSE with its own divider, limiter. J601 brings the QSE signal out for a linear PA (not fitted) |
 | Envelope | Envelope modulator: synchronous buck converter, 4th-order LC filter, current sense |
 | PA | Drive selector (Si5351 or limiter), 74ACT244 gate drive, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
-| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration |
-| Front | Encoder, two buttons, OLED connector, microphone with PTT, key jack, headphones |
+| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: keying on an RCA jack, I²C behind a TCA4307 and +5 V on a 4-pin terminal |
+| Front | Encoder, two buttons, OLED connector, display header for SPI TFTs, microphone with PTT and an internal electret option, key jack, headphones, loudspeaker amplifier |
 | PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
 | Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
 | Band-pass | Receive band-pass of each band behind its relay K13x1; the 10 m filter also covers 11 m |
@@ -65,7 +68,8 @@ How to read it:
   - `+VIN`: protected input;
   - `+5V`: linear regulator (or the buck option);
   - `+5VA` and `+3.3VA`: analog LDOs;
-  - `+3V3`: the Pico's own regulator.
+  - `+3V3`: the Pico's own regulator;
+  - `+5VF` and `+3V3F`: front rails for the loudspeaker amplifier and the display.
 - **Names ending in `_N`** are active low.
 - **Parts that are not fitted** are marked DNP. The BOM lists them in rows of their own, marked DNP.
 - **Notes on each sheet** explain the choices. The [architecture](../docs/01-architecture.md) and the
@@ -98,24 +102,68 @@ How to read it:
 - **Fitting another band:** its three relays, its network, low-pass and band-pass. Then tune its L11x1 to 5 W at
   V_ENV = 11 V across the band by spreading the turns.
 
+## Front and accessory port
+
+Added on 5 December 2026, before the routing:
+
+- **No front panel board.** A plate above the main board, the top of the case, carries the display; the encoder
+  and the two buttons reach through it (a shaft extension, or the case lowered at the encoder). The jacks stay at
+  the front edge.
+- **Display header J1005:** 1 × 14 pins in the order of the common red SPI TFT boards (ILI9341 or ST7789,
+  2.4–4″): 1 VCC (+3V3F), 2 GND, 3 CS (tied to GND), 4 RESET (from R1022/C1021), 5 D/C, 6 MOSI, 7 SCK,
+  8 backlight, 9–14 MISO and touch, not connected. SPI0 on GP18/GP19, D/C on GP5, the backlight on GP1 through the
+  P-MOSFET Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the ≈ 150 mm to the
+  header; if the display clock shows up in the receiver, raise them to ≈ 100 Ω. No touch for now.
+- **Pins:** to make room for the display, TX_SRC, TR and the encoder push moved from the Pico to P15–P17 of the
+  port expander U203. R206 and R207 (10 kΩ) hold TX_SRC and TR low against its internal 100 kΩ pull-ups until the
+  firmware runs, so neither the T/R relay nor an external PA switches at power-up. The Pico has no GPIO left for
+  the interrupt output of U203: the firmware polls it.
+- **Loudspeaker:** LM4871 (U1002), class AB with bridged outputs, gain 2, ≈ 0.6 W into 8 Ω from +5VF; a class D
+  amplifier would put its switching edges next to the receiver. Without a plug in the headphone jack J1004 its
+  break contact feeds the amplifier. The terminal J1006 is not fitted on the first board. Both terminals carry
+  audio: neither speaker wire may touch ground.
+- **Internal microphone:** an electret MK1001 on the break contact of the microphone jack J1002, used while no
+  microphone is plugged in. Not fitted.
+- **Front supply:** U105 (L78M05 from +VIN) makes +5VF, so the loudspeaker and the backlight do not heat U101,
+  and U106 (AP7361C) makes +3V3F for the display. The solder jumper JP102 (open) can feed +5VF from +5V instead.
+  On the first board U105 and U106 are not fitted and JP102 is open: the front rails stay dead, and the radio is
+  first tested without the display and the loudspeaker. For them, fit U106 and close JP102; if U101 then runs too
+  hot, fit U105 and open JP102 again. Never fit U105 and close JP102 together.
+- **Accessory port at the rear edge:**
+  - **RCA jack J902, keying:** Q902 (BSS138) pulls it to ground while TR is high, open drain, up to 50 V and
+    0.2 A; C911 keeps RF off the line. The firmware keys the PA before it drives it and drops the key after.
+  - **Terminal J903:** 1 GND, 2 SDA, 3 SCL, 4 +5 V. The TCA4307 (U901) separates the cable from the internal I²C
+    bus: a shorted or stuck cable cannot block the radio, and the buffer frees a stuck bus with clock pulses.
+    R915/R916 (100 Ω) and the TVS array D904 protect the lines, the polyfuse F901 (0.1 A hold) feeds +5 V. Draw
+    at most 50 mA there: U101 already runs warm.
+  - **Other PAs:** the keying on the RCA jack, a contact to ground, is what most amplifiers expect. An old tube
+    amplifier with a high keying voltage or current needs a relay in between. The band data on I²C is our own:
+    other amplifiers switch their filters by RF sensing or by hand, or need an adapter for Yaesu BCD, Icom band
+    voltage or Elecraft's serial data.
+
 ## Libraries
 
 What this project does:
 
 - **KiCad's standard libraries come first.** Almost every part uses a symbol and footprint that ship with KiCad.
 - **The project library [`lib/`](lib/) holds the rest:**
-  - `osw.kicad_sym` has four symbols:
+  - `osw.kicad_sym` has eight symbols:
     - `RaspberryPi_Pico_2`, a copy of the Pico symbol (the Pico 2 has the same pinout);
     - `LT6231`, with the standard dual op-amp pinout;
     - `TCXO_4pin`, a 3.2 × 2.5 mm TCXO whose pin 1 is N/C or VC;
-    - the `+VIN` power symbol.
-  - `osw.pretty` has seven footprints:
+    - `LM4871` and `TCA4307`, which KiCad's libraries do not have
+      ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
+    - the power symbols `+VIN`, `+5VF` and `+3V3F`.
+  - `osw.pretty` has nine footprints:
     - `L_Toroid_T37_Vertical`, `L_Toroid_T50_Vertical` (T50 and FT50 cores), `L_Toroid_T68_Vertical` and
       `T_Toroid_FT37_Coupler_Vertical` for the toroids, which stand on the board;
-    - `BNC_Wurth_60711002241501_Horizontal`, `RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm` and
-      `TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal`, drawn from the Würth datasheets.
-  - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models) and
-    of the five library footprints that KiCad has no model for ([README](lib/osw.3dshapes/README.md)).
+    - `BNC_Wurth_60711002241501_Horizontal`, `RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm`,
+      `TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal` and
+      `TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal`, drawn from the Würth datasheets;
+    - `RCA_SameSky_RCJ-01x_Horizontal`, drawn from the Same Sky datasheet.
+  - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models,
+    simple models of the RCA jack and the 4-pin terminal) and of the five library footprints that KiCad has no
+    model for ([README](lib/osw.3dshapes/README.md)).
   - `kicad-3dmodels` holds copies of the KiCad 3D models the board uses ([README](lib/kicad-3dmodels/README.md)),
     so the 3D view needs no KiCad 3D library.
   - The project registers both in its own `sym-lib-table` and `fp-lib-table`, as `${KIPRJMOD}/../lib/...`. That
@@ -136,15 +184,20 @@ When you add a part:
 ## Bill of materials
 
 [`osw-devboard/osw-devboard-bom.csv`](osw-devboard/osw-devboard-bom.csv) lists every part, grouped by value and
-part number. The sources are fields of each symbol:
+part number. Every part carries its part number in the fields of its symbol:
 
 - **Manufacturer, MPN:** the first source. Würth Elektronik wherever they make the part: resistors, ceramic and
-  electrolytic capacitors, inductors and ferrite beads, connectors, switches, the shield can and the TVS diode.
-- **Manufacturer 2, MPN 2:** a second source where the part is specific, such as the part planned before the switch
-  to Würth, or the Amidon name of a core.
-- **No MPN:** any part that matches the Value field fits. For a resistor or capacitor that means a value Würth does
-  not make in that size and rating, such as C805 (6.8 pF C0G, 200 V). ICs, transistors, diodes and the relay carry
-  their part name as the Value.
+  electrolytic capacitors, inductors and ferrite beads, connectors, switches, the shield can and the TVS diodes.
+  Every other part names a standard part: Yageo resistors, Murata, TDK, Samsung or Kemet capacitors, the ICs,
+  transistors, diodes and relays from their makers, Same Sky jacks, Keystone test points.
+- **Manufacturer 2, MPN 2:** next to a Würth part the standard part it stands for (for example the Yageo resistor),
+  elsewhere a second source where the part is specific, such as the Amidon name of a core.
+- **No MPN:** only X301, the TCXO. The part chosen decides R307/R308 (clipped sine or CMOS output), so it stays
+  open. Mounting holes and solder jumpers are not parts.
+
+Check before ordering: a few capacitor numbers follow the makers' ordering codes but were not looked up one by one,
+above all C1812C334J5GACTU, the Kemet 200 V C0G codes (C1206C…2GACTU), CL21B334KBFNNNE and the E24 values of the
+Murata GRM3195C2A series. Make sure each one exists before ordering.
 
 The toroid cores are not from Würth. Würth has no counterpart for the iron-powder and #61 cores, so T901 stays an
 FT37-43 as well: all cores come from Micrometals/Amidon and Fair-Rite, the sources the winding data refer to.
@@ -193,12 +246,13 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `design.py` | plain-text list of every part and connection, with the notes of each sheet |
 | `sheets.py` | where each part and wire goes on its sheet |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
-| `check.py` | compares the netlist that KiCad exports with `design.py`: 199 nets, no difference |
+| `symbols.py` | adds the symbols of the LM4871, the TCA4307 and the front rails to the project library |
+| `check.py` | compares the netlist that KiCad exports with `design.py`: 225 nets, no difference |
 | `board.py` | prepared the PCB: outline, stack-up, net classes, rules, zones, placement |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
-| `footprints.py` | draws the standing toroid footprints and the Würth BNC jack, encoder and screw terminal from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
+| `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals and the RCA jack from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
-| `parts3d.py` | 3D models of the fuse and the TCXO, which the KiCad library has none for |
+| `parts3d.py` | 3D models of the fuse and the TCXO, which the KiCad library has none for, and of the RCA jack and the 4-pin terminal |
 | `render3d.py` | the two 3D images: as fitted, and with all bands fitted |
 
 From now on the KiCad files are the source. The scripts refuse to overwrite files that were edited in KiCad.
@@ -213,9 +267,12 @@ Before ordering:
    ([sim/filters](../sim/filters/README.md#coupling-around-the-low-pass), [LAYOUT.md](LAYOUT.md) spot 7). K901 lets
    the PA output reach the receiver 7–8 dB (20 m) to 1.5–2 dB (10 m) below the measurement tap; that is linear, and
    the calibration takes it in ([sim/filters](../sim/filters/README.md#k901-while-transmitting), spot 9).
-2. **Footprints drawn from datasheets:** the standing toroids (T37, T50/FT50, T68, the FT37 coupler) and the
-   Würth BNC jack, encoder and screw terminal. Print them at 1:1 and put the parts on them.
-3. **Review:** nobody has checked the schematic yet.
+2. **Footprints drawn from datasheets:** the standing toroids (T37, T50/FT50, T68, the FT37 coupler), the Würth
+   BNC jack, encoder and both screw terminals, and the RCA jack. Print them at 1:1 and put the parts on them. The
+   RCA jack has two holes on its axis; the datasheet does not say clearly which one is the centre contact, so both
+   carry the signal: check that on the first part.
+3. **Review:** nobody has checked the schematic yet. An expert will look at it, before or after the routing.
+4. **X301:** choose the TCXO; the part decides R307/R308.
 
 On the board:
 
@@ -229,6 +286,9 @@ On the board:
 5. **Buck option:** if U102 gets fitted for efficiency tests, measure its harmonics on 20 and 10 m.
 6. **Codec:** the PCM3060 runs at 96 kS/s with shared clocks. Running the DAC at 192 kS/s needs separate DAC
    clocks, which means two more GPIOs (v0.2).
+7. **Display:** listen for the SPI clock in the receiver, on every band; if it shows up, raise R209–R211.
+8. **Front supply:** for the display and the loudspeaker fit U106 and close JP102. If the loudspeaker and the
+   backlight make U101 too hot, fit U105 and open JP102.
 
 Resolved:
 
@@ -253,5 +313,8 @@ Resolved:
   item 1).
 - **Heat and SWR:** no heat sink. The firmware limits the drain peak per band and the average loss of the stage
   ([Bands](#bands)).
+- **Front and accessory port (5 December 2026):** display header, loudspeaker amplifier, internal electret option,
+  front supply and the accessory port for an external PA ([above](#front-and-accessory-port)). Touch is left out for
+  now.
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.

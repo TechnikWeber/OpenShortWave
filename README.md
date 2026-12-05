@@ -310,7 +310,7 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 
 ![Dev board v0.1 in 3D, placed, not yet routed](hardware/images/devboard-3d.png)
 
-225 × 120 mm, four layers (JLC04161H-7628), all 331 parts placed by function group, net classes and design rules
+225 × 120 mm, four layers (JLC04161H-7628), all 380 parts placed by function group, net classes and design rules
 set up. Routing comes next. The 3D view shows v0.1 as it is fitted, with 20 and 10 m. All toroids stand on the
 board, which saves room: the band bank adds 45 mm to the width of the single-band board. With all four bands
 fitted:
@@ -319,11 +319,25 @@ fitted:
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw-devboard/osw-devboard-bom.csv) names Würth Elektronik as the first source wherever they make the
-part, with a second source next to it.
+part, with the standard part next to it; every other part carries the part number of a standard part.
+
+Since 5 December the board also has what the radio needs to work on its own and with a bigger amplifier
+([details](hardware/README.md#front-and-accessory-port)):
+
+- a 14-pin header for the common SPI TFT displays (ILI9341, ST7789). The display sits on a plate above the board,
+  the top of the case, and the encoder and the buttons reach through it; there is no front panel board;
+- a class AB loudspeaker amplifier (≈ 0.6 W), switched off by plugging in headphones, and a place for an internal
+  electret microphone;
+- an accessory port at the rear edge for an external PA: an RCA jack that keys it (contact to ground, as most
+  amplifiers expect), and a terminal with I²C behind a protecting buffer and 5 V for band data. Other amplifiers
+  can use the keying; the band data is our own and suits the planned 25 W module.
 
 ![Floor plan of dev board v0.1 with the nine critical spots](hardware/images/devboard-floorplan.png)
 
-The numbers mark the spots where the layout decides whether the circuit works as simulated:
+The dashed boxes are the function groups, dashed outlines parts that are not fitted. The accessory port sits at
+the rear edge next to the DC input, the display header, the loudspeaker amplifier and its supply at the bottom
+right, far from the receiver. The numbers mark the spots where the layout decides whether the circuit works as
+simulated:
 
 1. **Limiter:** in the hybrid it drives the PA. At 5 W less than 16 mV of the output (22 V peak) may reach its
    input, so it sits at the left edge in the frame of a shield can, 142 mm from the drain node.
@@ -400,6 +414,8 @@ their own `results/` folders. Voice recordings are not part of the repository.
       band simulated (4 December 2026); fitted for 20 and 10 m first
 - [x] Standing toroids, board 225 × 120 mm, all 3D models in the repository; coupling around the filters and the
       heat in the PA computed, firmware limits for SWR and heat, no heat sink (4 December 2026)
+- [x] Development board v0.1: display header, loudspeaker amplifier, front supply option and an accessory port
+      for an external PA, part numbers for every part (5 December 2026)
 - [ ] Development board v0.1: routing, review, first build
 - [ ] Fit and tune 80 and 40 m once 20 and 10 m work
 - [ ] Receiver: DSP skeleton, SSB reception, choice of codec
