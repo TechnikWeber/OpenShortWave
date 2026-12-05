@@ -4,19 +4,22 @@ toroid3d.py).
     python3 footprints.py       # writes them together with the footprints and the toroid models
 
 - Fuse_1812_4532Metric.wrl: the polyfuse F101, body 4.5 x 3.2 x 1.0 mm with tinned ends.
-- Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl: the TCXO X301, ceramic base 3.2 x 2.5 mm with a metal lid,
+- Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl: the TCXO option X302, ceramic base 3.2 x 2.5 mm with a metal lid,
   1.0 mm high.
+- Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl: the TCXO X301, ceramic base 2.05 x 1.65 mm with a metal lid,
+  0.75 mm high.
 - TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal.wrl: the 4-pin WR-TBL J903, green body 20.32 x 11.35 mm,
   10.5 mm high, with the screw heads on top and the cable entries in front.
 - RCA_SameSky_RCJ-01x_Horizontal.wrl: the RCA jack J902, black body 11 x 6.5 x 12 mm, tinned socket 8.3 mm.
 
 Typical sizes of the packages, not of one part number. board.py gives the first two footprints their models; the
-other two are named in their footprints (footprints.py).
+others are named in their footprints (footprints.py).
 """
 import toroid3d as t3
 
 FUSE = "Fuse_1812_4532Metric.wrl"
 OSC = "Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl"
+OSC2016 = "Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl"
 TBL4 = "TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal.wrl"
 RCA = "RCA_SameSky_RCJ-01x_Horizontal.wrl"
 TIN = (0.80, 0.80, 0.78)
@@ -49,6 +52,17 @@ def oscillator():
     pads = t3.merge([box(sx * 1.05 - 0.45, sx * 1.05 + 0.45, sy * 0.825 - 0.35, sy * 0.825 + 0.35, 0.0, 0.03)
                      for sx in (-1, 1) for sy in (-1, 1)])
     return ["#VRML V2.0 utf8\n", "# TCXO 3.2 x 2.5 mm (hardware/tools/schgen/parts3d.py)\n",
+            t3.shape(*box(-ln / 2, ln / 2, -w / 2, w / 2, 0.03, base), CERAMIC, spec=0.1, shine=0.2),
+            t3.shape(*box(-ln / 2 + rim, ln / 2 - rim, -w / 2 + rim, w / 2 - rim, base, h), LID, spec=0.6, shine=0.6),
+            t3.shape(*pads, TIN, spec=0.5, shine=0.5)]
+
+
+def oscillator2016():
+    """IQD IQXT-602: terminals 0.43 x 0.63 mm in the corners, 1.20 and 0.40 mm apart."""
+    ln, w, base, h, rim = 2.05, 1.65, 0.3, 0.75, 0.12
+    pads = t3.merge([box(sx * 0.815 - 0.215, sx * 0.815 + 0.215, sy * 0.515 - 0.315, sy * 0.515 + 0.315, 0.0, 0.03)
+                     for sx in (-1, 1) for sy in (-1, 1)])
+    return ["#VRML V2.0 utf8\n", "# TCXO 2.0 x 1.6 mm (hardware/tools/schgen/parts3d.py)\n",
             t3.shape(*box(-ln / 2, ln / 2, -w / 2, w / 2, 0.03, base), CERAMIC, spec=0.1, shine=0.2),
             t3.shape(*box(-ln / 2 + rim, ln / 2 - rim, -w / 2 + rim, w / 2 - rim, base, h), LID, spec=0.6, shine=0.6),
             t3.shape(*pads, TIN, spec=0.5, shine=0.5)]
@@ -88,9 +102,10 @@ def rca():
 
 def write():
     t3.DIR3D.mkdir(parents=True, exist_ok=True)
-    for name, parts in ((FUSE, fuse()), (OSC, oscillator()), (TBL4, terminal4()), (RCA, rca())):
+    models = ((FUSE, fuse()), (OSC, oscillator()), (OSC2016, oscillator2016()), (TBL4, terminal4()), (RCA, rca()))
+    for name, parts in models:
         (t3.DIR3D / name).write_text("".join(parts), encoding="utf-8")
-    return [FUSE, OSC, TBL4, RCA]
+    return [name for name, _ in models]
 
 
 if __name__ == "__main__":

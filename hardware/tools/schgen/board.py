@@ -138,7 +138,10 @@ GROUPS = [
     ("RF out", "RF out", (150, 0, 175, 56), "fy", {"J901": (162.5, 5.5, 0), "T901": (162.5, 21, 0),
                                                  "K901": (166, 43, 0)}),
     ("Low-pass", "Low-pass", (175, 0, W, 56), "", lowpass_bank()),
-    ("Synthesizer", "Synthesizer", (72, 35, 100, 56), "", {}),
+    # the TCXO X301 (2.0 x 1.6 mm) right above its option X302 (3.2 x 2.5 mm), only one of them fitted: C303 on the
+    # left between their VDD pads, R307 on the right between their outputs
+    ("Synthesizer", "Synthesizer", (72, 35, 100, 56), "",
+     {"X301": (78.5, 41.5, 0), "X302": (78.5, 46.0, 0), "C303": (73.75, 43.75, 180), "R307": (83.25, 43.75, 0)}),
     ("Limiter", LIMITER, (0, 38, 26, 80), "r270", {"SH601": (SHIELD[1], SHIELD[2], 0), "J601": (7, 46, 0)}),
     ("Hybrid", "Hybrid", (26, 38, 58, 80), "fx", {}),
     ("Envelope", "Envelope", (90, 57, 122, 92), "", {}),

@@ -12,6 +12,8 @@ of 5 December 2026; the KiCad library has neither part nor the two rails.
 
 Both are boxes made from the eight-pin symbol of Memory_EEPROM:24LC02 (box8).
 - +5VF, +3V3F: power symbols of the front rails (display and loudspeaker), copied from power:+5V and power:+3V3.
+- TCXO_4pin (made by gen.py): its OUT pin becomes passive. X301 and its option X302 share TCXO_OUT and only one of
+  them is fitted; two output pins on one net would be an ERC error.
 """
 import copy
 from pathlib import Path
@@ -111,11 +113,24 @@ def extra_symbols():
             rail("+3V3", "+3V3F", "front 3.3 V (display)")]
 
 
+def tcxo_out_passive(doc):
+    """OUT of TCXO_4pin as a passive pin (see above)."""
+    for sym in doc:
+        if isinstance(sym, list) and sym[:2] == ["symbol", Q("TCXO_4pin")]:
+            for sub in k.find(sym, "symbol"):
+                for p in k.find(sub, "pin"):
+                    if str(k.first(p, "name")[1]) == "OUT":
+                        p[1] = "passive"
+                        return
+    raise KeyError("TCXO_4pin OUT")
+
+
 def main():
     doc = k.parse(LIB.read_text(encoding="utf-8"))
     for sym in extra_symbols():
         doc = [x for x in doc if not (isinstance(x, list) and x[:2] == ["symbol", sym[1]])]
         doc.append(sym)
+    tcxo_out_passive(doc)
     LIB.write_text(k.dump(doc) + "\n", encoding="utf-8")
     print("symbols:", ", ".join(str(s[1]) for s in extra_symbols()))
 

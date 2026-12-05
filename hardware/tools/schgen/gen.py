@@ -63,6 +63,8 @@ def make_symbol_lib():
             if str(nm[1]) == "EN":
                 nm[1] = Q("VC")
                 p_[1] = "passive"
+            elif str(nm[1]) == "OUT":          # X301 and its option X302 share the output (symbols.py)
+                p_[1] = "passive"
             elif str(nm[1]) == "Vdd":
                 nm[1] = Q("VDD")
     prop(tcxo, "Value", "TCXO_4pin")

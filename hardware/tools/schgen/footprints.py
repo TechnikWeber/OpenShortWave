@@ -31,6 +31,7 @@ class Fp:
         self.items = [["footprint", Q(name), ["version", 20260206], ["generator", Q("pcbnew")],
                        ["generator_version", Q("10.0")], ["layer", Q("F.Cu")], ["descr", Q(descr)], ["tags", Q(tags)]]]
         self.body, self.models = [], []
+        self.attr = "through_hole"
 
     def model(self, name, offset=(0, 0, 0), rotate=(0, 0, 0)):
         """3D model from hardware/lib/osw.3dshapes, offset [mm] and rotation [°] as in the footprint editor."""
@@ -68,8 +69,14 @@ class Fp:
         self.body.append(["pad", Q(num), "thru_hole", shape, ["at", x, y], ["size", sx, sy], dr,
                           ["layers", Q("*.Cu"), Q("*.Mask")], ["remove_unused_layers", "no"], self.uid()])
 
+    def smd(self, num, x, y, w, h, ratio=0.25):
+        """Surface-mount pad, rounded rectangle w x h [mm]."""
+        self.attr = "smd"
+        self.body.append(["pad", Q(num), "smd", "roundrect", ["at", x, y], ["size", w, h],
+                          ["layers", Q("F.Cu"), Q("F.Mask"), Q("F.Paste")], ["roundrect_rratio", ratio], self.uid()])
+
     def write(self):
-        doc = self.items[0] + [["attr", "through_hole"]] + self.body + [["embedded_fonts", "no"]] + self.models
+        doc = self.items[0] + [["attr", self.attr]] + self.body + [["embedded_fonts", "no"]] + self.models
         (LIB / f"{self.name}.kicad_mod").write_text(k.dump(doc) + "\n", encoding="utf-8")
 
 
@@ -241,6 +248,30 @@ def rca_jack():
     f.write()
 
 
+def tcxo_2016():
+    """IQD IQXT-602, TCXO 2.0 x 1.6 mm (datasheet model revision 4, recommended land pattern): pads 0.63 x 0.83 mm,
+    1.20 mm apart across and 0.40 mm apart along, so their centres sit at +-0.915 / +-0.615 mm. Package
+    2.05 x 1.65 mm. Pads 1 NC, 2 GND, 3 output, 4 +Vs, pad 1 bottom left (top view). The Epson TG2016SMN has the
+    same pins and the same gaps between its terminals (1.2 and 0.4 mm) and sits on these pads as well. Silk and
+    courtyard like the KiCad oscillator footprints (silk 0.2 mm clear of the pads, an L at pin 1)."""
+    f = Fp("Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm",
+           "IQD IQXT-602 TCXO, clipped sine, 2.0x1.6mm package, SMD, land pattern from the IQD datasheet; the Epson "
+           "TG2016SMN fits as well, https://portal.iqdfrequencyproducts.com/products/details/iqxt-602.pdf",
+           "TCXO oscillator IQD IQXT-602 Epson TG2016SMN 2016")
+    f.text("Reference", "REF**", 0, -2.3, "F.SilkS")
+    f.text("Value", f.name, 0, 2.3, "F.Fab")
+    a, b, c = 1.025, 0.825, 0.41                                 # package half sizes, pin 1 chamfer
+    for xa, ya, xb, yb in ((-a, -b, a, -b), (a, -b, a, b), (a, b, -a + c, b), (-a + c, b, -a, b - c), (-a, b - c, -a, -b)):
+        f.line(xa, ya, xb, yb, "F.Fab", 0.1)
+    f.line(-1.49, -1.29, -1.49, 1.29, "F.SilkS", 0.12)          # L at the pin 1 corner
+    f.line(-1.49, 1.29, 1.49, 1.29, "F.SilkS", 0.12)
+    f.rect(-1.65, -1.45, 1.65, 1.45, "F.CrtYd", 0.05)
+    for num, x, y in (("1", -0.915, 0.615), ("2", 0.915, 0.615), ("3", 0.915, -0.615), ("4", -0.915, -0.615)):
+        f.smd(num, x, y, 0.63, 0.83)
+    f.model(parts3d.OSC2016)
+    f.write()
+
+
 LYING = ("L_Toroid_T37_Horizontal", "L_Toroid_FT50_Horizontal", "L_Toroid_T68_Horizontal", "T_Toroid_FT37_Coupler")
 TOROIDS = ("osw:L_Toroid_T37_Vertical", "osw:L_Toroid_T50_Vertical", "osw:L_Toroid_T68_Vertical",
            "osw:T_Toroid_FT37_Coupler_Vertical")
@@ -251,7 +282,7 @@ def main():
     toroid_vertical("T50", ("T50", "FT50"), "2.6µ T50-2 23t")
     toroid_vertical("T68", ("T68",), "0.89µ T68-6 14t")
     coupler_vertical()
-    for make in (bnc_wurth, encoder_wurth, terminal_wurth, terminal_wurth4, rca_jack):
+    for make in (bnc_wurth, encoder_wurth, terminal_wurth, terminal_wurth4, rca_jack, tcxo_2016):
         make()
     for name in LYING:                                  # replaced by the standing footprints
         (LIB / f"{name}.kicad_mod").unlink(missing_ok=True)

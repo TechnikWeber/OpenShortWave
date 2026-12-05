@@ -1,0 +1,152 @@
+(footprint "Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "IQD IQXT-602 TCXO, clipped sine, 2.0x1.6mm package, SMD, land pattern from the IQD datasheet; the Epson TG2016SMN fits as well, https://portal.iqdfrequencyproducts.com/products/details/iqxt-602.pdf")
+	(tags "TCXO oscillator IQD IQXT-602 Epson TG2016SMN 2016")
+	(property "Reference" "REF**"
+		(at 0 -2.3 0)
+		(layer "F.SilkS")
+		(uuid "fcab1695-a1f1-514f-985c-7bec6de76796")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm"
+		(at 0 2.3 0)
+		(layer "F.Fab")
+		(uuid "2247813a-ee86-59dd-8be0-ddd733194e80")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -1.025 -0.825)
+		(end 1.025 -0.825)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "2a00ba5d-f20b-5333-9b40-d347a399866f")
+	)
+	(fp_line
+		(start 1.025 -0.825)
+		(end 1.025 0.825)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "8d5be540-71d2-5734-8cd0-326e2695aeaa")
+	)
+	(fp_line
+		(start 1.025 0.825)
+		(end -0.615 0.825)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "b36f0eb9-7ac5-511f-9f19-e2e51f5e115b")
+	)
+	(fp_line
+		(start -0.615 0.825)
+		(end -1.025 0.415)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c3bb57e6-d31e-5341-932f-5c9e1137cbf2")
+	)
+	(fp_line
+		(start -1.025 0.415)
+		(end -1.025 -0.825)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "0f7afac1-d988-5ddc-863e-1ee28a8d3218")
+	)
+	(fp_line
+		(start -1.49 -1.29)
+		(end -1.49 1.29)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "47877f6b-a4d7-5f5d-9c5a-74788939e207")
+	)
+	(fp_line
+		(start -1.49 1.29)
+		(end 1.49 1.29)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "b36ebff4-39db-5931-9847-a11e683f4e62")
+	)
+	(fp_rect
+		(start -1.65 -1.45)
+		(end 1.65 1.45)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "899fae0d-c401-525b-932b-0bef04008e50")
+	)
+	(pad "1" smd roundrect
+		(at -0.915 0.615)
+		(size 0.63 0.83)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "976c4320-366c-586b-8b4f-e0ff927f7d4f")
+	)
+	(pad "2" smd roundrect
+		(at 0.915 0.615)
+		(size 0.63 0.83)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "1c767c77-85db-54af-ae7c-bbf1a97688ba")
+	)
+	(pad "3" smd roundrect
+		(at 0.915 -0.615)
+		(size 0.63 0.83)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "7017d9a4-b8de-583e-ab53-ce6317687b1e")
+	)
+	(pad "4" smd roundrect
+		(at -0.915 -0.615)
+		(size 0.63 0.83)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "886df972-77fb-5393-a803-133cb0354297")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
