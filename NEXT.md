@@ -27,9 +27,9 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
     except the generic resistors and capacitors without a Würth part (62 parts), which carry no MPN;
   - TCXO: X301 2.0 × 1.6 mm (Würth 830410004801 = IQD IQXT-602, second source Epson TG2016SMN 25.0000M-MCGNNM0),
     X302 3.2 × 2.5 mm DNP on the same nets (TAITIEN TXEAADSANF-25.000000, second CTS 525L25010ITR), R309 8.2 kΩ
-    DNP from TCXO_P1 to GND (generic: Würth makes 8.2 kΩ only in 0603). X302 sits right below X301, C303 left
-    between their VDD pads, R307 right between their outputs (fixed in board.py). The TCXO output is a passive
-    pin (symbols.py), so the shared output is no ERC error.
+    DNP from TCXO_P1 to GND (generic: no Würth 8.2 kΩ in 0805 found, only 0603 and 0402). X302 sits right below
+    X301, C303 left between their VDD pads, R307 right between their outputs (fixed in board.py). The TCXO output
+    is a passive pin (symbols.py), so the shared output is no ERC error.
 - New generator pieces: `symbols.py` (LM4871, TCA4307, +5VF, +3V3F in osw.kicad_sym), footprints and simple 3D
   models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO (`footprints.py`, `parts3d.py`).
 - PCB 225 × 120 mm, 385 footprints, placed, **not routed**. ERC clean, DRC without errors (317 silkscreen
