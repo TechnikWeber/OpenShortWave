@@ -81,7 +81,7 @@ to be simulated, because the output filter of the PA removes the harmonics.
 |---|---|---|
 | **Si5351 phase path** | For each update the firmware sets the frequency so that the phase reaches the target at the next update instant. Between updates the phase runs linearly. Optional: PLL low-pass, timing jitter, frequency resolution. | 12 kS/s, 0.5 Hz resolution |
 | **QSE phase path** | Codec DAC outputs cos φ and sin φ, interpolation filter as in the PCM5102A, QSE with image and carrier errors, ideal limiter | DAC 96 kHz |
-| **Envelope path** | PWM with noise shaping (RP2350, 150 MHz clock), synchronous buck, LC low-pass (Butterworth), delay compensation by the firmware | 384 kHz (391 steps), LC order 4, 40 kHz |
+| **Envelope path** | PWM with noise shaping (RP2350, 150 MHz clock), synchronous buck, LC low-pass (Butterworth), delay compensation by the firmware | 384 kHz (≈ 195 steps, center-aligned), LC order 4, 40 kHz |
 | **PA** | y = u · (g(V)·e^{jθ(V)} + feedthrough). AM-AM slightly curved, AM-PM mainly at low voltage (non-linear drain capacitance), feedthrough of the gate drive via C_rss | AM-PM 20°, feedthrough −40 dB, AM-AM 10 % |
 | **Predistortion** | The firmware inverts a calibrated PA model. Its error is given as a percentage. | 10 % ("well calibrated") |
 | **Delay calibration** | In the scenarios the simulation searches the best delay, as the self-calibration through the receiver would | |
@@ -173,7 +173,9 @@ so ≈ 47 I²C clocks:
   - LC order 4 at 30–40 kHz lies in between: −75 to −80 dBc.
 - **Center-aligned PWM is a must.** Trailing-edge PWM reaches only −53 dBc, center-aligned −80 dBc. The RP2350 can do
   it ("phase-correct" mode).
-- At 384 kHz the RP2350 PWM has 391 steps. First-order noise shaping is enough.
+- At 384 kHz the RP2350 PWM has ≈ 195 steps: center-aligned, its counter counts up and down (phase-correct mode),
+  which halves the 391 steps of trailing-edge PWM. First-order noise shaping is enough: −80.5 dBc, as with 391
+  steps (−80.7 dBc).
 - If a bad SWR changes the PA load, the Q of the LC filter shifts. For a factor of 0.5 to 2 the result stays at
   −72 dBc or better. That is uncritical.
 
@@ -230,8 +232,8 @@ LC order 4 at 40 kHz) and a delay calibration.
 | | Scenario | IMD3 | IMD5 | IMD9–13 | IMD3, worst position | strongest line > 20 kHz away | opposite sideband | speech-like: adjacent channel | speech-like: in-channel error |
 |---|---|---|---|---|---|---|---|---|---|
 | S1 | Si5351 12 kS/s, PA uncalibrated | −29.6 | −33.6 | −35.2 | −28.0 | −49.1 | < −90 | −31.7 | −25.9 |
-| S2 | Si5351 12 kS/s, calibrated (QMX class) | −34.4 | −35.8 | −36.8 | −30.3 | −49.5 | < −90 | −38.6 | −35.5 |
-| S3 | **OSW polar:** Si5351 16 kS/s, null-synchronous | **−43.3** | −45.4 | −47.7 | −43.2 | −49.4 | < −90 | **−43.9** | −40.2 |
+| S2 | Si5351 12 kS/s, calibrated (QMX class) | −34.4 | −35.8 | −36.8 | −30.3 | −49.5 | < −90 | −38.7 | −35.7 |
+| S3 | **OSW polar:** Si5351 16 kS/s, null-synchronous | **−43.3** | −45.4 | −47.7 | −43.2 | −49.4 | −90 | **−43.9** | −40.2 |
 | S3b | as S3, but 8 kS/s (I²C within the datasheet) | −34.1 | −36.3 | −39.1 | −34.1 | −51.2 | < −90 | −31.4 | −29.7 |
 | S4 | **OSW hybrid:** QSE phase path, well calibrated (I/Q 50 dB, PA model 10 %) | **−51.4** | −57.2 | −63.3 | −51.1 | −56.1 | −56.0 | **−50.7** | −45.9 |
 | S4b | OSW hybrid, roughly calibrated (I/Q 40 dB, PA model 25 %) | −43.9 | −50.1 | −57.3 | −43.7 | −56.1 | −46.0 | −42.3 | −37.6 |
@@ -459,7 +461,7 @@ software without a new board.
   They have to be measured on the real PA (the radio can do that itself through its receiver). Thermal memory
   effects and drift of the calibration are not included. A circuit simulation of the class E stage of dev board v0.1
   ([sim/pa](../sim/pa/README.md)) gives the same two-tone IMD3 as these assumptions on 20 m, uncorrected and
-  predistorted (−32.3 and −52.2 dBc against −32.7 and −51.9 dBc). On 80 and 40 m it is 10 dB better, on 10 m 5 dB
+  predistorted (−32.4 and −52.2 dBc against −32.7 and −52.0 dBc). On 80 and 40 m it is 10 dB better, on 10 m 5 dB
   worse (−47.2 dBc predistorted), because the output capacitance of the BS170 makes up most of the 10 m network.
 - **Si5351:** modelled as an ideal part whose frequency updates take effect at once or through a PLL. Not included:
   intermediate states when an update consists of several register bytes. In reality that may be the larger error

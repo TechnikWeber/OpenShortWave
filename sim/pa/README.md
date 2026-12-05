@@ -225,15 +225,15 @@ error:
 | PA | IMD3 | IMD5 | IMD7 |
 |---|---|---|---|
 | PA model of docs/02, uncorrected | −32.7 | −38.5 | −42.1 |
-| Simulated class E, 20 m (`classe.py`), uncorrected | −32.3 | −40.9 | −46.6 |
-| PA model of docs/02, predistorted | −51.9 | −57.9 | −61.6 |
+| Simulated class E, 20 m (`classe.py`), uncorrected | −32.4 | −40.9 | −46.6 |
+| PA model of docs/02, predistorted | −52.0 | −57.9 | −61.6 |
 | Simulated class E, 20 m (`classe.py`), predistorted | −52.2 | −60.0 | −64.9 |
 
 At the centre of every band (`bands_pa.py`), each with the envelope filter loaded by its own stage:
 
 | Band | DC load at 12 V | IMD3 / IMD5 / IMD7, uncorrected | IMD3 / IMD5 / IMD7, predistorted |
 |---|---|---|---|
-| 80 m (3.65 MHz) | 18.0 Ω | −44.4 / −51.8 / −56.5 | −62.9 / −68.7 / −71.7 |
+| 80 m (3.65 MHz) | 18.0 Ω | −44.4 / −51.8 / −56.6 | −62.9 / −68.7 / −71.8 |
 | 40 m (7.1 MHz) | 18.0 Ω | −42.2 / −49.9 / −54.6 | −61.0 / −67.4 / −70.8 |
 | 20 m (14.175 MHz) | 18.5 Ω | −32.3 / −40.9 / −46.5 | −52.1 / −60.0 / −64.9 |
 | 10 m (28.85 MHz) | 16.4 Ω | −27.6 / −37.3 / −43.6 | −47.2 / −55.4 / −60.1 |

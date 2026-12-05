@@ -1,16 +1,16 @@
 # Polar simulation: results
 
-Written by `sim/polar/study.py` on 2026-12-03 09:14.
+Written by `sim/polar/study.py` on 2026-12-05 19:40.
 dBc = relative to one of the two tones (dB below PEP = dBc − 6).
 
 ## Scenarios
 
 | | Scenario | IMD3 | IMD5 | IMD7 | IMD9–13 | IMD3, worst position | Opposite sideband | Strongest line outside the channel | Lines > 20 kHz away | Speech-like: adjacent channel lower / upper | Speech-like: in-channel error |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| S1 | Si5351 12 kS/s, PA uncalibrated | -29.6 | -33.6 | -34.8 | -35.2 | -28.0 | -120.1 | -29.6 | -49.1 | -34.8 / -31.7 | -25.9 |
-| S2 | Si5351 12 kS/s, calibrated (QMX class) | -34.4 | -35.8 | -37.1 | -36.8 | -30.3 | -113.9 | -34.3 | -49.5 | -39.3 / -38.6 | -35.5 |
-| S3 | OSW polar: Si5351 16 kS/s, null-synchronous | -43.3 | -45.4 | -46.6 | -47.7 | -43.2 | -90.1 | -43.3 | -49.4 | -46.2 / -43.9 | -40.2 |
-| S3b | as S3, but 8 kS/s (I²C within 400 kHz) | -34.1 | -36.3 | -38.0 | -39.1 | -34.1 | -96.5 | -34.1 | -51.2 | -32.8 / -31.4 | -29.7 |
+| S1 | Si5351 12 kS/s, PA uncalibrated | -29.6 | -33.6 | -34.8 | -35.2 | -28.0 | -113.1 | -29.6 | -49.1 | -34.8 / -31.7 | -25.9 |
+| S2 | Si5351 12 kS/s, calibrated (QMX class) | -34.4 | -35.8 | -37.2 | -36.8 | -30.3 | -106.2 | -34.3 | -49.5 | -39.3 / -38.7 | -35.7 |
+| S3 | OSW polar: Si5351 16 kS/s, null-synchronous | -43.3 | -45.4 | -46.6 | -47.7 | -43.2 | -89.6 | -43.3 | -49.4 | -46.2 / -43.9 | -40.2 |
+| S3b | as S3, but 8 kS/s (I²C within 400 kHz) | -34.1 | -36.3 | -38.0 | -39.1 | -34.1 | -96.8 | -34.1 | -51.2 | -32.8 / -31.4 | -29.7 |
 | S4 | OSW hybrid: QSE phase path, well calibrated | -51.4 | -57.2 | -60.5 | -63.3 | -51.1 | -56.0 | -51.4 | -56.1 | -52.2 / -50.7 | -45.9 |
 | S4b | OSW hybrid, roughly calibrated | -43.9 | -50.1 | -53.8 | -57.3 | -43.7 | -46.0 | -43.9 | -56.1 | -42.7 / -42.3 | -37.6 |
 
@@ -50,7 +50,7 @@ QSE path, DAC 96 kHz: IMD3 -78.3 dBc, adjacent channel -92.5 dB
 ## Envelope path
 
 PWM 384 kHz, LC order 4 at 40 kHz: center-aligned -80.5 dBc, trailing-edge -52.9 dBc (IMD3).  
-Load mismatch (Q of the LC filter × factor): ×0.5: -71.9 dBc, ×0.7: -96.0 dBc, ×1.0: -80.5 dBc, ×1.4: -77.4 dBc, ×2.0: -76.7 dBc
+Load mismatch (Q of the LC filter × factor): ×0.5: -71.9 dBc, ×0.7: -95.6 dBc, ×1.0: -80.5 dBc, ×1.4: -77.5 dBc, ×2.0: -76.7 dBc
 
 ## Hybrid: PA output coupled back into the limiter input
 

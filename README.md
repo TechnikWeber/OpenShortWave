@@ -116,7 +116,7 @@ wanted channel.
 | | Scenario | Two-tone IMD3 | Speech-like noise: adjacent channel | Real voice: adjacent channel |
 |---|---|---|---|---|
 | S1 | Si5351 12 kS/s, PA uncalibrated | −29.6 dBc | −31.7 dB | −36.7 dB |
-| S2 | Si5351 12 kS/s, calibrated (QMX class) | −34.4 dBc | −38.6 dB | −41.6 dB |
+| S2 | Si5351 12 kS/s, calibrated (QMX class) | −34.4 dBc | −38.7 dB | −41.6 dB |
 | S3 | **OSW polar:** Si5351 16 kS/s, null-synchronous | **−43.3 dBc** | **−43.9 dB** | −42.6 dB |
 | S3b | as S3, but 8 kS/s (I²C within the datasheet) | −34.1 dBc | −31.4 dB | −38.0 dB |
 | S4 | **OSW hybrid:** QSE phase path, well calibrated | **−51.4 dBc** | **−50.7 dB** | −42.9 dB |
@@ -241,8 +241,8 @@ filter were simulated with the board's component values ([sim/pa](sim/pa/README.
   to set the supply.
 - AM-PM stays small down to 5 V (−4.7°) and grows below it: −15.3° at 1 V. Below 1 V the gate-drive feedthrough
   dominates; at V_ENV = 0 the output is 45.0 dB below full power (the research results assumed −40 dB).
-- Fed into the polar model with an ideal phase path, the simulated stage gives −32.3 dBc IMD3 uncorrected and
-  −52.2 dBc with predistortion. The assumed PA gave −32.7 and −51.9 dBc, so the results above stand.
+- Fed into the polar model with an ideal phase path, the simulated stage gives −32.4 dBc IMD3 uncorrected and
+  −52.2 dBc with predistortion. The assumed PA gave −32.7 and −52.0 dBc, so the results above stand.
 
 ### Four bands
 

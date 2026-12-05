@@ -71,7 +71,8 @@ class Env:
     rate: float = 96e3                # DSP rate of the envelope command [Hz]
     mod: str = "ideal"                # "ideal" | "dac" | "pwm"
     fpwm: float = 384e3               # pwm: switching frequency [Hz]
-    fclk: float = 150e6               # pwm: counter clock [Hz] -> fclk/fpwm duty steps
+    fclk: float = 150e6               # pwm: counter clock [Hz] -> fclk/fpwm duty steps, half of that
+                                      #   center-aligned (the RP2350's phase-correct mode counts up and down)
     shaping: int = 1                  # pwm: noise-shaping order of the duty quantiser (0..2)
     pwm_align: str = "center"         # pwm: "center" | "trailing"
     headroom: float = 1.05            # pwm: buck input voltage / supply at PEP
@@ -507,7 +508,8 @@ def envelope_path(Acmd_at, env, T0, N, fs):
             ae = Acmd_at(te + D + lat + env.dt_err)
             a = np.interp(tp, np.append(te, T0), np.append(ae, ae[0]))
         duty = np.clip(a / env.headroom, 0.0, 1.0)
-        dq = quantize(duty, int(round(env.fclk / env.fpwm)), env.shaping)
+        steps = env.fclk / env.fpwm / (2 if env.pwm_align == "center" else 1)
+        dq = quantize(duty, int(round(steps)), env.shaping)
         v = pwm_wave(dq, K, env.pwm_align) * env.headroom
     else:
         raise ValueError(env.mod)

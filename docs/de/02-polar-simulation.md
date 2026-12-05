@@ -75,7 +75,7 @@ simuliert werden, weil das Ausgangsfilter der Endstufe die Oberwellen entfernt.
 |---|---|---|
 | **Si5351-Phasenpfad** | Pro Update setzt die Firmware die Frequenz so, dass die Phase zum nächsten Update-Zeitpunkt den Sollwert erreicht. Zwischen den Updates läuft die Phase linear. Optional: PLL-Tiefpass, Zeitjitter, Frequenzauflösung. | 12 kS/s, 0,5 Hz Auflösung |
 | **QSE-Phasenpfad** | Codec-DAC gibt cos φ und sin φ aus, Interpolationsfilter wie beim PCM5102A, QSE mit Spiegel- und Trägerfehler, idealer Begrenzer | DAC 96 kHz |
-| **Hüllkurvenpfad** | PWM mit Rauschformung (RP2350, 150 MHz Takt), Synchron-Buck, LC-Tiefpass (Butterworth), Laufzeitausgleich durch die Firmware | 384 kHz (391 Stufen), LC 4. Ordnung, 40 kHz |
+| **Hüllkurvenpfad** | PWM mit Rauschformung (RP2350, 150 MHz Takt), Synchron-Buck, LC-Tiefpass (Butterworth), Laufzeitausgleich durch die Firmware | 384 kHz (≈ 195 Stufen, mittenzentriert), LC 4. Ordnung, 40 kHz |
 | **Endstufe** | y = u · (g(V)·e^{jθ(V)} + Durchgriff). AM-AM leicht gekrümmt, AM-PM vor allem bei kleiner Spannung (nichtlineare Drain-Kapazität), Durchgriff der Gate-Ansteuerung über C_rss | AM-PM 20°, Durchgriff −40 dB, AM-AM 10 % |
 | **Vorverzerrung** | Die Firmware invertiert ein kalibriertes Endstufenmodell. Dessen Fehler wird als Prozentsatz vorgegeben. | 10 % („gut kalibriert“) |
 | **Laufzeit-Kalibrierung** | In den Szenarien sucht die Simulation den besten Zeitversatz, so wie es die Selbstkalibrierung über den Empfänger tun würde | |
@@ -167,7 +167,9 @@ Registernummer, also ≈ 47 I²C-Takte:
   - LC 4. Ordnung bei 30–40 kHz liegt dazwischen: −75 bis −80 dBc.
 - **Mittenzentrierte PWM ist Pflicht.** Flankengesteuert erreicht sie nur −53 dBc, mittenzentriert −80 dBc. Der RP2350
   kann das („phase-correct“).
-- Bei 384 kHz hat die RP2350-PWM 391 Stufen. Rauschformung 1. Ordnung reicht.
+- Bei 384 kHz hat die RP2350-PWM ≈ 195 Stufen: Mittenzentriert zählt ihr Zähler hoch und wieder herunter
+  („phase-correct“), das halbiert die 391 Stufen der flankengesteuerten PWM. Rauschformung 1. Ordnung reicht:
+  −80,5 dBc wie mit 391 Stufen (−80,7 dBc).
 - Ändert ein schlechtes SWR die Last der Endstufe, verschiebt sich die Güte des LC-Filters. Bei Faktor 0,5 bis 2
   bleibt es bei −72 dBc oder besser. Das ist unkritisch.
 
@@ -224,8 +226,8 @@ Alle Szenarien enthalten die realistische Endstufe (AM-PM 20°, Durchgriff −40
 | | Szenario | IMD3 | IMD5 | IMD9–13 | IMD3, ungünstigste Lage | stärkste Linie > 20 kHz | Gegenseitenband | Sprache: Nachbarkanal | Sprache: Fehler im Kanal |
 |---|---|---|---|---|---|---|---|---|---|
 | S1 | Si5351 12 kS/s, Endstufe unkalibriert | −29,6 | −33,6 | −35,2 | −28,0 | −49,1 | < −90 | −31,7 | −25,9 |
-| S2 | Si5351 12 kS/s, kalibriert (Klasse QMX) | −34,4 | −35,8 | −36,8 | −30,3 | −49,5 | < −90 | −38,6 | −35,5 |
-| S3 | **OSW-Polar:** Si5351 16 kS/s, nullstellen-synchron | **−43,3** | −45,4 | −47,7 | −43,2 | −49,4 | < −90 | **−43,9** | −40,2 |
+| S2 | Si5351 12 kS/s, kalibriert (Klasse QMX) | −34,4 | −35,8 | −36,8 | −30,3 | −49,5 | < −90 | −38,7 | −35,7 |
+| S3 | **OSW-Polar:** Si5351 16 kS/s, nullstellen-synchron | **−43,3** | −45,4 | −47,7 | −43,2 | −49,4 | −90 | **−43,9** | −40,2 |
 | S3b | wie S3, aber 8 kS/s (I²C im Datenblatt-Limit) | −34,1 | −36,3 | −39,1 | −34,1 | −51,2 | < −90 | −31,4 | −29,7 |
 | S4 | **OSW-Hybrid:** QSE-Phasenpfad, gut kalibriert (I/Q 50 dB, Endstufe 10 %) | **−51,4** | −57,2 | −63,3 | −51,1 | −56,1 | −56,0 | **−50,7** | −45,9 |
 | S4b | OSW-Hybrid, grob kalibriert (I/Q 40 dB, Endstufe 25 %) | −43,9 | −50,1 | −57,3 | −43,7 | −56,1 | −46,0 | −42,3 | −37,6 |
@@ -419,7 +421,7 @@ Damit vergleichen wir alle drei Wege an echter Hardware und entscheiden mit Mess
   Annahmen. Sie müssen an der echten Endstufe gemessen werden (das Gerät kann das selbst über den Empfänger). Thermische
   Gedächtniseffekte und Drift der Kalibrierung sind nicht enthalten. Eine Schaltungssimulation der Klasse-E-Stufe der
   Entwicklungsplatine v0.1 ([sim/pa](../../sim/pa/README.md)) ergibt auf 20 m dieselbe Zweiton-IMD3 wie diese
-  Annahmen, unkorrigiert und vorverzerrt (−32,3 und −52,2 dBc gegenüber −32,7 und −51,9 dBc). Auf 80 und 40 m ist sie
+  Annahmen, unkorrigiert und vorverzerrt (−32,4 und −52,2 dBc gegenüber −32,7 und −52,0 dBc). Auf 80 und 40 m ist sie
   10 dB besser, auf 10 m 5 dB schlechter (−47,2 dBc vorverzerrt), weil dort die Ausgangskapazität des BS170 den
   größten Teil des Netzwerks ausmacht.
 - **Si5351:** als ideales Bauteil mit sofort oder über eine PLL wirksamen Frequenz-Updates modelliert. Nicht enthalten:

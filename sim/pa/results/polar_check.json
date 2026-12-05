@@ -6,16 +6,16 @@
   "imd_high": -45.5
  },
  "Simulated class E, uncorrected": {
-  "imd3": -32.3,
+  "imd3": -32.4,
   "imd5": -40.9,
   "imd7": -46.6,
   "imd_high": -50.8
  },
  "PA model of docs/02, predistorted (10 % model error)": {
-  "imd3": -51.9,
+  "imd3": -52.0,
   "imd5": -57.9,
   "imd7": -61.6,
-  "imd_high": -64.9
+  "imd_high": -65.0
  },
  "Simulated class E, predistorted (10 % model error)": {
   "imd3": -52.2,
@@ -30,13 +30,13 @@
    "uncorrected": {
     "imd3": -44.4,
     "imd5": -51.8,
-    "imd7": -56.5,
-    "imd_high": -60.0
+    "imd7": -56.6,
+    "imd_high": -59.9
    },
    "predistorted (10 % model error)": {
     "imd3": -62.9,
     "imd5": -68.7,
-    "imd7": -71.7,
+    "imd7": -71.8,
     "imd_high": -73.6
    }
   },
