@@ -66,8 +66,11 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
    - PA keying: TR (U203 P16) first, drive only after the external PA has switched, key off after the drive;
    - accessory port: our own I²C format for band data and the PA status (to be defined with the PA25);
    - U203 has no interrupt line: poll the buttons and the encoder push.
-7. **CLAUDE.md, parts rule:** it still says that generic passives stay without an MPN. Since 5 December every part
-   carries one. Proposal to the owner: update the rule (ask first).
+7. **CLAUDE.md, two proposals to the owner (ask first):**
+   - parts rule: it still says that generic passives stay without an MPN; since 5 December every part carries one;
+   - 3D models: it says they come from the container's `/usr/share/kicad/3dmodels`, but the `kicad/kicad:10.0.8`
+     image has no 3D models. They come from the host's KiCad 10.0.8 (Fedora package kicad-packages3d), as
+     hardware/lib/kicad-3dmodels/README.md now says.
 
 ## Owner's own tasks
 
