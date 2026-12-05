@@ -611,7 +611,7 @@
       },
       {
         "netclass": "Clock",
-        "pattern": "/ENV_PWM_HN"
+        "pattern": "/ENV_PWM_H"
       },
       {
         "netclass": "Clock",

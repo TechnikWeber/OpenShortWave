@@ -3980,7 +3980,7 @@
 		)
 		(uuid "41a10e53-539f-5e75-877f-a7becc01f5c8")
 	)
-	(text "GP2/GP3: Si5351 bus, timed by the PIO (as in the quick test). GP6/GP7: I²C1 for the slow parts. GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned,\nH inverted for the P-FET. GP18/GP19: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP20: audio PWM."
+	(text "GP2/GP3: Si5351 bus, timed by the PIO (as in the quick test). GP6/GP7: I²C1 for the slow parts. GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned,\nhigh = FET on (U701 inverts H). GP18/GP19: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP20: audio PWM."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects
@@ -6322,7 +6322,7 @@
 		)
 		(uuid "cfe465f2-e403-5a30-a6f5-89e8adffaa34")
 	)
-	(hierarchical_label "ENV_PWM_HN"
+	(hierarchical_label "ENV_PWM_H"
 		(shape bidirectional)
 		(at 91.44 127 180)
 		(effects

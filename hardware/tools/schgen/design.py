@@ -221,13 +221,13 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear (
 PICO = "osw:RaspberryPi_Pico_2"
 mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, housekeeping ADC", [
     ("Pico 2", "GP2/GP3: Si5351 bus, timed by the PIO (as in the quick test). GP6/GP7: I²C1 for the slow parts.\n"
-     "GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned, H inverted for the P-FET.\n"
+     "GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned, high = FET on (U701 inverts H).\n"
      "GP18/GP19: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP20: audio PWM.", [
         Part(PICO, "U201", "Pico 2", "Module:RaspberryPi_Pico_Common_THT", {
             "GPIO0": "KEY2_N", "GPIO1": "LCD_BL", "GPIO2": "SI_SDA", "GPIO3": "SI_SCL", "GPIO4": "CLK_MON",
             "GPIO5": "LCD_DC", "GPIO6": "I2C_SDA", "GPIO7": "I2C_SCL", "GPIO8": "PTT_N", "GPIO9": "KEY_N",
             "GPIO10": "I2S_BCK", "GPIO11": "I2S_LRCK", "GPIO12": "I2S_DIN", "GPIO13": "I2S_DOUT",
-            "GPIO14": "ENV_PWM_HN", "GPIO15": "ENV_PWM_L", "GPIO16": "ENC_A", "GPIO17": "ENC_B",
+            "GPIO14": "ENV_PWM_H", "GPIO15": "ENV_PWM_L", "GPIO16": "ENC_A", "GPIO17": "ENC_B",
             "GPIO18": "LCD_SCK", "GPIO19": "LCD_MOSI", "GPIO20": "AUDIO_PWM", "GPIO21": "CODEC_SCKI",
             "GPIO22": "PA_EN_N", "GPIO26_ADC0": "MIC_ADC", "GPIO27_ADC1": "FWD", "GPIO28_ADC2": "REF",
             "RUN": "RUN", "3V3_EN": "3V3_EN", "VBUS": None, "VSYS": "VSYS", "3V3": "+3V3", "ADC_VREF": None,
@@ -420,13 +420,14 @@ hybrid = Sheet("Hybrid", "hybrid.kicad_sch", "Hybrid option: QSE phase path and 
 
 # --------------------------------------------------------------------------- envelope
 envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchronous buck 384 kHz, LC order 4", [
-    ("Half bridge", "Center-aligned PWM from the Pico with dead time; P-FET on when ENV_PWM_HN is low.\n"
-     "Pull resistors keep both FETs off while the Pico boots.", [
-        Part("Driver_FET:TC4427xOA", "U701", "TC4427", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", {
-            "V_{DD}": "+VIN", "GND": "GND", "IN_A": "ENV_PWM_HN", "IN_B": "ENV_PWM_L", "OUT_A": "GATE_H",
-            "OUT_B": "GATE_L"}, fields=src("TC4427COA", "Microchip")),
+    ("Half bridge", "Center-aligned PWM from the Pico with dead time. U701 inverts channel A: ENV_PWM_H high turns\n"
+     "the P-FET on, ENV_PWM_L high the N-FET. R701/R702 hold both inputs low, so both FETs stay off without 3.3 V,\n"
+     "in reset and while the Pico boots. 4.7k also beats the input leakage of RP2350 erratum E9 (≤ 120 µA: < 0.6 V).", [
+        Part("Driver_FET:TC4428xOA", "U701", "TC4428", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", {
+            "V_{DD}": "+VIN", "GND": "GND", "IN_A": "ENV_PWM_H", "IN_B": "ENV_PWM_L", "~{OUT_A}": "GATE_H",
+            "OUT_B": "GATE_L"}, fields=src("TC4428COA", "Microchip")),
         C("C701", "1µ 25V", "+VIN", "GND"), C("C702", "100n", "+VIN", "GND"),
-        R("R701", "100k", "+3V3", "ENV_PWM_HN"), R("R702", "100k", "ENV_PWM_L", "GND"),
+        R("R701", "4.7k", "ENV_PWM_H", "GND"), R("R702", "4.7k", "ENV_PWM_L", "GND"),
         Part("Transistor_FET:IRLML9301", "Q701", "IRLML9301", "Package_TO_SOT_SMD:SOT-23", {"G": "GATE_H", "S": "+VIN", "D": "SW_ENV"},
              fields=src("IRLML9301TRPBF", "Infineon")),
         Part("Transistor_FET:IRLML0030", "Q702", "IRLML0030", "Package_TO_SOT_SMD:SOT-23", {"G": "GATE_L", "S": "GND", "D": "SW_ENV"},
@@ -435,13 +436,15 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
     ]),
     ("LC low-pass, Butterworth order 4, 40 kHz", "Tuned for the DC load of 20 Ω that the class E stage presents (sim/pa).\n"
      "C0G or film: X7R would add distortion. The last capacitor (78 nF) is C705 plus C804 at the PA's RF choke\n"
-     "(sheet PA); the choke is part of the last stage.", [
+     "(sheet PA); the choke is part of the last stage. D701 clamps VENV_F to +VIN if the load drops away while\n"
+     "transmitting (reset, flashing): the filter would ring up to ≈ 29 V (U702: 26 V max.), with D701 to ≈ 14 V.", [
         Part("Device:L", "L701", "120µ 1A", "Inductor_SMD:L_Bourns_SRR1260", {"1": "SW_ENV", "2": "ENV1"}, rot_=90,
              fields=src("744771212", alt=("Bourns", "SRR1260-121M"))),
-        C("C704", "330n C0G/film", "ENV1", "GND", C1812),
+        C("C704", "330n C0G/film 50V", "ENV1", "GND", C1812),
         Part("Device:L", "L702", "82µ 1A", "Inductor_SMD:L_Bourns_SRR1260", {"1": "ENV1", "2": "VENV_F"}, rot_=90,
              fields=src("744771182", alt=("Bourns", "SRR1260-820M"))),
-        C("C705", "68n C0G", "VENV_F", "GND", C1206),
+        C("C705", "68n C0G 50V", "VENV_F", "GND", C1206),
+        Part("Diode:SS34", "D701", "SS34", "Diode_SMD:D_SMA", {"A": "VENV_F", "K": "+VIN"}, fields=SS34),
         R("R703", "0.1 1%", "VENV_F", "VENV", R1206),
         Part("Amplifier_Current:INA180A2", "U702", "INA180A2", "Package_TO_SOT_SMD:SOT-23-5", {
             "+": "VENV_F", "-": "VENV", "V+": "+3V3", "GND": "GND", "": "I_PA"}, fields=src("INA180A2IDBVR", TI)),
@@ -454,7 +457,8 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
 # --------------------------------------------------------------------------- PA
 pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170, drive selector", [
     ("Drive", "U801 selects the phase source: Si5351 CLK2 (TX_SRC low, default) or the hybrid limiter.\n"
-     "Six buffers of the 74ACT244 drive the three gates; PA_EN_N high disables them.", [
+     "Six buffers of the 74ACT244 drive the three gates; PA_EN_N high disables them. R804 holds DRV_IN low while\n"
+     "the Si5351 output is off (high impedance), so the buffer inputs never float.", [
         Part("74xGxx:74LVC1G3157", "U801", "74LVC1G3157", "Package_TO_SOT_SMD:SOT-23-6",
              {"3": "CLK_TX", "1": "LIM_OUT", "4": "DRV_IN", "6": "TX_SRC"}, unit=1, fields=SW3157),
         Part("74xGxx:74LVC1G3157", "U801", "74LVC1G3157", "Package_TO_SOT_SMD:SOT-23-6",
@@ -468,6 +472,7 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170, drive selector", [
              fields=src("SN74ACT244DWR", TI)),
         C("C802", "100n", "+5V", "GND"), C("C803", "10µ", "+5V", "GND", C1206),
         R("R801", "10k", "G1", "GND"), R("R802", "10k", "G2", "GND"), R("R803", "10k", "G3", "GND"),
+        R("R804", "10k", "DRV_IN", "GND"),
     ]),
     ("Class E stage", "R_E = 16.6 Ω on every band, so the envelope filter always sees the same load (≈ 20 Ω DC).\n"
      "The output network of each band (sheet PA networks) is switched in at the DRAIN node. C805 is the shunt\n"
@@ -482,7 +487,7 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170, drive selector", [
         Part("Transistor_FET:BS170", "Q803", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G3", "D": "DRAIN", "S": "GND"},
              fields=BS170),
         L("L801", "15µ FT50-61 15t", "VENV", "DRAIN", FT50, fields=src("5961000301", "Fair-Rite", ("Amidon", "FT-50-61"))),
-        C("C804", "10n C0G", "VENV", "GND"),
+        C("C804", "10n C0G 50V", "VENV", "GND"),
         C("C805", PA_C805, "DRAIN", "GND", C1206),
         Part("Sensor_Temperature:MCP9700Ax-ETT", "U803", "MCP9700A", "Package_TO_SOT_SMD:SOT-23",
              {"V_{DD}": "+3V3", "V_{OUT}": "TEMP_PA", "GND": "GND"}, fields=src("MCP9700AT-E/TT", "Microchip")),

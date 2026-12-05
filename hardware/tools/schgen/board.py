@@ -197,7 +197,7 @@ CLASSES = {
                "/Synthesizer/CLK2_RAW", "/Synthesizer/TCXO_OUT", "/Synthesizer/XA", "/Synthesizer/XA_DRV",
                "/Synthesizer/XB", "/Receiver/LO_RX0", "/Receiver/LO_RX1", "/Receiver/LO_RX1N", "/Hybrid/LO_QSE0",
                "/Hybrid/LO_QSE1", "/Hybrid/LO_QSE1N", "/Hybrid/LIM_RAW", "/LIM_OUT", "/PA/DRV_IN", "/PA/G1",
-               "/PA/G2", "/PA/G3", "/CODEC_SCKI", "/I2S_BCK", "/ENV_PWM_HN", "/ENV_PWM_L", "/Envelope/GATE_H",
+               "/PA/G2", "/PA/G3", "/CODEC_SCKI", "/I2S_BCK", "/ENV_PWM_H", "/ENV_PWM_L", "/Envelope/GATE_H",
                "/Envelope/GATE_L", "/MCU/LCD_SCK", "/DISP_SCK"]),
     "Analog": (0.25, 0.25, 0.6, 0.3, "rgb(0, 160, 60)",
                ["/Receiver/QSD_0", "/Receiver/QSD_90", "/Receiver/QSD_180", "/Receiver/QSD_270", "/Receiver/I_P",

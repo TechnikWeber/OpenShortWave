@@ -490,15 +490,15 @@ def envelope(d):
     yr = 43.18                      # +VIN rail of the half bridge
     d.put("U701", 71.12, y + 2.54)
     d.wire("U701.IN_A", (35.56, y))
-    d.label((35.56, y), "ENV_PWM_HN", (-1, 0))
-    d.two("R701", 48.26, y - 3.81, top="+3V3")
-    d.wire("U701.IN_B", (35.56, y + 5.08))
-    d.label((35.56, y + 5.08), "ENV_PWM_L", (-1, 0))
-    d.two("R702", 50.8, y + 8.89, top="ENV_PWM_L")
+    d.label((35.56, y), "ENV_PWM_H", (-1, 0))
+    d.two("R701", 43.18, y + 3.81, top="ENV_PWM_H")                # pull-downs: both FETs off until the PWM runs
+    d.wire((35.56, y + 15.24), (50.8, y + 15.24), (50.8, y + 5.08), "U701.IN_B")
+    d.label((35.56, y + 15.24), "ENV_PWM_L", (-1, 0))
+    d.two("R702", 53.34, y + 8.89, top="ENV_PWM_L")
     d.put("Q701", 101.6, y - 5.08, mirror="x")
     d.put("Q702", 101.6, y + 10.16)
     d.wire("Q701.D", "Q702.D")
-    d.wire("U701.OUT_A", (88.9, y), (88.9, y - 5.08), "Q701.G")
+    d.wire("U701.7", (88.9, y), (88.9, y - 5.08), "Q701.G")
     d.wire("U701.OUT_B", (91.44, y + 5.08), (91.44, y + 10.16), "Q702.G")
     hang(d, ["C701", "C702"], 78.74, yr, dx=12.7)
     hang(d, ["C703"], 111.76, yr)
@@ -511,10 +511,11 @@ def envelope(d):
     d.wire((104.14, ys), "TP701.1", "L701.1")
     d.put("L702", 147.32, ys, 90)
     d.wire("L701.2", "L702.1")
-    d.two("C704", 134.62, ys + 3.81, top="ENV1")
+    d.two("C704", 134.62, ys + 3.81, top="ENV1", ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
     d.put("R703", 170.18, ys, 90)
     d.wire("L702.2", "R703.1")
     d.two("C705", 156.21, ys + 3.81, top="VENV_F")
+    d.put("D701", 161.29, ys - 3.81, 270, ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
     # current sense: Kelvin taps at the shunt ends, amplifier above the line
     xu, yu = 190.5, 53.34
     d.put("U702", xu, yu)
@@ -546,6 +547,7 @@ def pa(d):
         yy = d.xy(f"U802.{pin}")[1]
         d.wire(f"U802.{pin}", (93.98, yy))
     d.wire((93.98, 68.58), (93.98, 83.82))
+    d.two("R804", 81.28, 69.85, top="DRV_IN")                       # buffer inputs low while CLK2 is off
     d.wire("U802.1OE", (96.52, 91.44), (96.52, 93.98), "U802.2OE")
     d.wire((96.52, 91.44), (88.9, 91.44))
     d.label((88.9, 91.44), "PA_EN_N", (-1, 0))
