@@ -178,6 +178,11 @@ transmitter, see 02 §4.6), availability, power consumption, price.
     mismatch, never on SSB.
   - *Backstop:* the temperature sensor U803 at the transistors. No heat sink: into a matched antenna each BS170
     loses at most 0.4 W.
+  - *Power-up and faults* (review of 5 December 2026): without power, in reset and while the Pico boots, both FETs
+    of the envelope half bridge stay off (inverting driver TC4428, 4.7 kΩ to ground on both inputs). If the load
+    drops away while transmitting (reset, watchdog, flashing), the envelope filter would ring up to ≈ 29 V; a
+    Schottky diode clamps V_ENV to the input voltage, to ≈ 14 V. Transmit on: relays, 5 ms, PA_EN_N low, then the
+    envelope; off in the reverse order.
 
 ### 4.7 Band bank (on the board)
 

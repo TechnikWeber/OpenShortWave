@@ -1,6 +1,7 @@
 # Next session
 
-Handover of 5 December 2026. Everything is committed to `main` and pushed; work continues on `main`.
+Handover of 5 December 2026, evening. Everything is committed to `main` and pushed; work continues on `main`.
+Next: the owner's Si5351 quick test on the breadboard, then fine placement and routing in KiCad.
 
 ## State
 
@@ -36,11 +37,27 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
     DNP from TCXO_P1 to GND (generic: no Würth 8.2 kΩ in 0805 found, only 0603 and 0402). X302 sits right below
     X301, C303 left between their VDD pads, R307 right between their outputs (fixed in board.py). The TCXO output
     is a passive pin (symbols.py), so the shared output is no ERC error.
+- Review of everything critical for operation (5 December, evening; all three findings approved by the owner and
+  built in, hardware/README.md "Resolved"):
+  1. U701 TC4427 → **TC4428** (channel A inverts, same pins), R701/R702 → **4.7 kΩ to GND**, net ENV_PWM_HN →
+     **ENV_PWM_H** (GP14 high = P-FET on). Before, R701 pulled the P-FET input up against the RP2350's reset
+     pull-down (1.1–1.5 V, between the thresholds; +3V3 also comes after +VIN): the P-FET could switch on at
+     power-up and in BOOTSEL, and V_ENV would ring up to ≈ 29 V unloaded (U702 INA180: 26 V max.). 4.7 kΩ also
+     cover RP2350 erratum E9 (input leakage ≤ 120 µA, Raspberry Pi recommends ≤ 8.2 kΩ).
+  2. **D701** (SS34, VENV_F → +VIN): clamps the filter when the load drops away while transmitting (reset,
+     watchdog, flashing): ≈ 14 V instead of ≈ 29 V (own Euler model of the filter, winding resistances
+     estimated). C704, C705, C804 now **50 V** in their values.
+  3. **R804** 10 kΩ DRV_IN → GND: the 74ACT244 inputs never float while CLK2 is off.
+  Checked and fine: every IC pin against its net (TLV3501, INA180 and TC4428 against their datasheets), the
+  74ACT244 with two buffers per gate, the Johnson counters (0/90/180/270°), K901 in RX and TX, the band and PA
+  network relays, the reset states (TR, TX_SRC low, relays off, QSE off, PA_EN_N ≈ 2.8 V = off), the I²C
+  addresses, the diode orientations and the levels between the supply domains. Firmware rules from the review:
+  Next, item 7.
 - New generator pieces: `symbols.py` (LM4871, TCA4307, +5VF, +3V3F in osw.kicad_sym), footprints and simple 3D
   models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO (`footprints.py`, `parts3d.py`).
-- PCB 225 × 120 mm, 391 footprints, placed, **not routed**. ERC clean, DRC without errors (317 silkscreen
+- PCB 225 × 120 mm, 393 footprints, placed, **not routed**. ERC clean, DRC without errors (321 silkscreen
   warnings, 499 unconnected items), parity clean, netlist equal to design.py (234 nets). Limiter 142 mm from the
-  PA.
+  PA. The placer put D701 next to C705/R703 and R804 next to U801; fine placement is the owner's.
 - README, hardware/README.md, BUILD-OPTIONS.md, LAYOUT.md, docs/01 and docs/de/01 and the blog post (update of
   5 December) describe this state.
 
@@ -68,16 +85,20 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
   CP_Elec_8x10, so the footprint stays.
 - Encoder: a shaft extension, or a printed case lowered at the encoder. Fine as it is.
 - Schematic review by an expert: later, before or after the routing (the owner decides).
+- Review findings 1–3 (envelope stage at power-up, clamp D701, R804): all approved and built in (evening).
+- Order of work: first the Si5351 quick test on the breadboard (it needs no board), then fine placement and
+  routing. The quick test may change R201/R202 or the weighting of polar against hybrid, hardly the layout.
 
 ## Next
 
 1. **TCXO phase noise:** IQD gives none for the IQXT-602; ask Würth for a plot. If it is clearly worse than the
    Epson's (−142 dBc/Hz at 1 kHz, 26 MHz, typical), fit the Epson on the same footprint.
-2. **The owner routes the board** in KiCad (LAYOUT.md has the order, the nine critical spots and the notes on the
-   display lines, the loudspeaker and the accessory port). Once the owner has edited the board, the KiCad files
-   are the source: never run gen.py, redraw.py or board.py with `--force` again (they refuse without it). Then I
+2. **The owner places and routes the board** in KiCad (LAYOUT.md has the order, the nine critical spots and the
+   notes on the display lines, the loudspeaker and the accessory port). The generated files of this handover are
+   the last ones: once the owner has edited the board, the KiCad files are the source, and gen.py, redraw.py or
+   board.py never run with `--force` again (they refuse without it). Keep the tracks GP2/GP3 → Si5351 short. Then I
    review the routed board: DRC, parity, the critical spots, the drain copper (≤ 40 mm²), the coupling around the
-   low-pass bank, the display lines.
+   low-pass bank, the display lines, D701 (short way from C705 to C703).
 3. **Schematic review** by an expert, before or after the routing.
 4. **TCXO, the candidates (5 December, for reference):** wanted 25 MHz, clipped sine, ±0.5 ppm, 3.3 V.
    - **Decided by the owner (5 December):** X301 in 2.0 × 1.6 mm (own footprint after IQD's land pattern) with
@@ -138,6 +159,16 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
    first build.
 7. **Firmware** (requirements, nothing implemented yet):
    - limits E3a and E3b (below) with the self-calibration;
+   - transmit order (review of 5 December): on: relays, wait ≥ 5 ms, PA_EN_N low, then the envelope up; off:
+     envelope to 0, PA_EN_N high, then the relays. Never flash or reset while transmitting: the drive would stop
+     at full envelope and L801 drive its current into the drain (not simulated; the BS170 already see 59 V at
+     SWR 2, rated 60 V);
+   - envelope PWM: GP14 high = P-FET on (U701 inverts channel A), GP15 high = N-FET on; center-aligned with dead
+     time, never both high;
+   - USB only (no 13.8 V): the Pico runs, but the Si5351, the codec, the relays and the PA have no supply. Read
+     VIN_SENSE first and only then touch the Si5351 bus and I²S;
+   - CLK_MON on GP4 is a PWM A pin, and the PWM counter needs a B pin: count it with the PIO (up to ≈ 50 MHz,
+     enough for 10 m);
    - display over SPI0 (ILI9341/ST7789, soft reset), backlight PWM on GP1 (low = on);
    - loudspeaker: the audio PWM (GP20) reaches it through the break contact of the headphone jack; cap the
      volume if U101 or U105 runs too hot;
@@ -156,10 +187,11 @@ Handover of 5 December 2026. Everything is committed to `main` and pushed; work 
 
 ## Owner's own tasks
 
-- Si5351 quick test on the bench ([firmware/si5351-quicktest](firmware/si5351-quicktest/)), once there is
-  hardware.
-- X301: choose the size and the part (Next, item 4).
-- Routing (above).
+- Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2, Si5351
+  module, a few resistors, one evening. First, before the routing.
+- Fine placement and routing (above).
+- TCXO phase-noise plot from Würth (Next, item 1).
+- Footprints at 1:1 and the second sources (Next, item 5).
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1.
 - Encoder shaft extension or a lowered case.
 

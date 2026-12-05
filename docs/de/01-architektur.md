@@ -171,6 +171,11 @@ Stromverbrauch, Preis.
     langen Trägern (CW, FT8, AM, FM) in eine Fehlanpassung, nie bei SSB.
   - *Rückfallebene:* der Temperatursensor U803 an den Transistoren. Kein Kühlkörper: An einer angepassten Antenne
     verliert jeder BS170 höchstens 0,4 W.
+  - *Einschalten und Fehler* (Review vom 5. 12. 2026): Ohne Strom, im Reset und während der Pico bootet, sind beide
+    FETs der Hüllkurven-Halbbrücke aus (invertierender Treiber TC4428, an beiden Eingängen 4,7 kΩ nach Masse).
+    Fällt beim Senden die Last weg (Reset, Watchdog, Flashen), würde das Hüllkurvenfilter bis ≈ 29 V
+    überschwingen; eine Schottky-Diode begrenzt V_ENV auf die Eingangsspannung, auf ≈ 14 V. Senden ein: Relais,
+    5 ms, PA_EN_N low, dann die Hüllkurve; aus in umgekehrter Reihenfolge.
 
 ### 4.7 Bandbank (auf der Platine)
 

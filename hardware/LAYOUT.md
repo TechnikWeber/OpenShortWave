@@ -28,9 +28,9 @@ draws both images.*
 | Outline | 225 × 120 mm, corners r = 3 mm, four M3 holes on GND. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 391 footprints in 23 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
+| Placement | 393 footprints in 23 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `LIMITER` around the limiter |
-| Checks | DRC: no errors, schematic parity clean. 317 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
+| Checks | DRC: no errors, schematic parity clean. 321 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
 
 The board is larger than a final radio needs: a development board needs room for test points, probes and rework,
 and the limiter sits 142 mm away from the PA (see [spot 1](#1-limiter-input-isolation-from-the-pa)).
@@ -186,9 +186,13 @@ The half bridge switches the input voltage at 384 kHz with edges of a few nanose
   ground vias at the source of Q702 and at the ground end of C703.
 - **A small switch node:** SW_ENV only connects Q701, Q702, L701 and TP701. It is the strongest broadband source on
   the board: keep it away from the receiver, the clocks and the RF chain.
-- U701 next to the two FETs, GATE_H and GATE_L short. C701 and C702 at the supply pin of U701.
+- U701 next to the two FETs, GATE_H and GATE_L short. C701 and C702 at the supply pin of U701, the pull-downs R701
+  and R702 at its inputs.
 - **The filter in a line:** L701 → C704 → L702 → C705 → R703, with the input and output sides apart. C704 and C705
   get their own ground vias. They must be C0G or film: X7R would add distortion.
+- **The clamp diode D701** next to C705, from VENV_F to +VIN by the shortest way to C703. If the load drops away
+  while transmitting, it carries the current of L702 (up to ≈ 1 A) for a few microseconds; give it HighCurrent
+  width.
 - VENV runs to the choke L801 with HighCurrent width.
 
 ### 4. Current shunt
@@ -317,7 +321,7 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Stitching:** ground vias along the board edge every 5–10 mm, along the edges of ground fill on the outer layers,
   and along clock and RF tracks.
 - **Digital lines** from the Pico (I²S, I²C, PWM) stay away from the receiver's RF and baseband nodes. The envelope
-  PWM lines ENV_PWM_HN and ENV_PWM_L carry fast edges as well.
+  PWM lines ENV_PWM_H and ENV_PWM_L carry fast edges as well.
 - **Jack lines:** the RF bypass capacitors C1012–C1015 sit at the tip and ring pads of the microphone and key jacks.
   Connect them to the pads with short tracks, each with its own ground via. RF from the cables then never reaches
   the board.
@@ -339,9 +343,10 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
   it. The pads of its posts keep 0.75 mm from the edge.
-- **Silkscreen:** fix the 317 warnings; reference designators must stay readable next to their parts.
+- **Silkscreen:** fix the 321 warnings; reference designators must stay readable next to their parts.
 - **DRC** without errors, parity clean, zones filled.
-- **Values:** the schematic is a draft that nobody has reviewed yet ([README](README.md)).
+- **Values:** the points critical for operation were reviewed on 5 December 2026; an expert still checks the
+  schematic ([README](README.md), Open points).
 
 ## Floor plan
 

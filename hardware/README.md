@@ -93,7 +93,9 @@ How to read it:
   to the drain and are energised only while transmitting.
 - **No hot switching:** the firmware switches relays only while PA_EN_N is high, so the PA is off. R205 holds it
   off from reset until the firmware runs. For transmit: band relays set, K901 and PAN of the band on, wait for the
-  contacts to settle (G6K-2: 3 ms), then the PA on. Back to receive in the reverse order.
+  contacts to settle (G6K-2: 3 ms, so 5 ms), then the PA on (PA_EN_N low), and only then the envelope up. Back to
+  receive in the reverse order: envelope to 0, PA_EN_N high, then the relays. Do not flash or reset the Pico while
+  transmitting: the drive would stop at full envelope, and the choke L801 then drives its current into the drain.
 - **11 m transmit lock:** JP203 ties TX11_EN to ground, and the firmware refuses to transmit on 11 m. Where 27 MHz
   is allowed, or for tests into a dummy load: cut JP203 (it can be soldered closed again), and enable 11 m in the
   firmware settings as well. The 10 m network gives 5.8 W there ([sim/pa](../sim/pa/README.md)).
@@ -309,7 +311,9 @@ Before ordering:
    BNC jack, encoder and both screw terminals, and the RCA jack. Print them at 1:1 and put the parts on them. The
    RCA jack has two holes on its axis; the datasheet does not say clearly which one is the centre contact, so both
    carry the signal: check that on the first part.
-3. **Review:** nobody has checked the schematic yet. An expert will look at it, before or after the routing.
+3. **Expert review:** a review of everything critical for operation (5 December 2026: every pin against its net,
+   the states at power-up, the envelope stage) found two faults in the envelope stage, both fixed (Resolved,
+   below). An expert still checks the schematic, before or after the routing.
 4. **TCXO phase noise:** IQD gives no phase noise for the IQXT-602; ask Würth for a plot. The Epson TG2016SMN,
    the second source on the same footprint, is documented at −142 dBc/Hz at 1 kHz (26 MHz, typical); if the
    IQD part is clearly worse, fit the Epson.
@@ -363,5 +367,15 @@ Resolved:
   for capacitive modules on I²C and, through the I²C-SPI bridge U1003, for resistive ones.
 - **Generic passives (5 December 2026):** resistors and capacitors without a Würth part carry no MPN; they are
   chosen when ordering ([BOM](#bill-of-materials)).
+- **Envelope stage at power-up (review of 5 December 2026):** U701 is a TC4428, whose channel A inverts:
+  ENV_PWM_H high turns the P-FET on. R701 and R702 (4.7 kΩ) hold both inputs low, so both FETs stay off without
+  power, in reset and while the Pico boots. Before, R701 pulled the P-FET input up to +3V3 against the pull-down
+  that the RP2350 switches on at reset: 1.1–1.5 V, between the input thresholds, and +3V3 comes up after +VIN. The
+  P-FET could switch on, and V_ENV would ring up to ≈ 29 V without a load, above the 26 V that U702 tolerates.
+  4.7 kΩ also cover the input leakage of RP2350 erratum E9 (up to 120 µA: below 0.6 V).
+- **Load lost while transmitting (review of 5 December 2026):** a reset, the watchdog or flashing switches the
+  driver and the half bridge off at once. The current in L702 then charges the filter up to ≈ 29 V. D701 (SS34)
+  clamps VENV_F to +VIN, to ≈ 14 V; while the stage runs it never conducts (V_ENV ≤ 11 V). C704, C705 and C804 are
+  rated 50 V. R804 holds DRV_IN low while the Si5351 output is off.
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.
