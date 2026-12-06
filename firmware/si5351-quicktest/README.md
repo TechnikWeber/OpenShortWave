@@ -52,12 +52,23 @@ Without the receiver, about 15–25 €.
 |---|---|---|---|
 | 36 (3V3 OUT) | 3.3 V | VIN or 3V3 | |
 | 38 (GND) | ground | GND | |
+| 3 or 8 (GND) | ground, a second wire | GND | right beside the CLK0 wire |
 | 4 (GP2) | SDA | SDA | 2.2 kΩ from SDA to 3.3 V |
 | 5 (GP3) | SCL | SCL | 2.2 kΩ from SCL to 3.3 V |
-| 6 (GP4) | CLK0 input | CLK0 | 100 Ω in series; at GP4, 4.7 kΩ to 3.3 V and 4.7 kΩ to GND |
+| 6 (GP4) | CLK0 input | CLK0 | 100 Ω in series, right at the CLK0 pin of the module; at GP4, 4.7 kΩ to 3.3 V and 4.7 kΩ to GND |
 
 - Power the module from the Pico's 3.3 V, not from 5 V.
+- **Ordinary wires are enough**, no coax: jumper wires with pins, or solid wire of 0.5–0.6 mm. At 14.2 MHz a wire
+  of 10 cm is a two-hundredth of the wavelength, and the Pico only needs clean logic levels. Bare stranded ends
+  make loose contacts in a breadboard.
 - Keep the wires short, especially SDA, SCL and CLK0 (under 10 cm).
+- **The return counts as much as the signal.** The second ground wire (Pico pin 3 or 8, next to GP2–GP4) runs right
+  beside CLK0, so the loop of signal and return stays small. The two wires may be twisted together.
+- **Keep CLK0 apart from SDA and SCL;** do not bundle the three. CLK0 runs during the I²C test, and its edges
+  coupling into SCL cause errors that are not the Si5351's (see [Notes](#notes) if 1 MHz fails).
+- **The 100 Ω resistor sits at the module.** The wire (≈ 100 nH) and the input of GP4 (≈ 10 pF) ring near 150 MHz
+  at every edge of CLK0. Their impedance is ≈ 100 Ω, so the resistor damps the ringing, and the slower edge on the
+  wire couples less into SDA and SCL.
 - The two 4.7 kΩ resistors hold GP4 at half the supply. Modules with a capacitor in series with the output
   (AC-coupled) need this. For DC-coupled modules it does no harm.
 - The 2.2 kΩ pull-ups make 1 MHz possible. Pull-ups already on the module (often 10 kΩ) may stay.
@@ -148,6 +159,11 @@ make -C firmware/si5351-quicktest/test check     # register arithmetic, I²C wav
 
 - **1 MHz is outside the datasheet.** Many radios run the Si5351 like this; the test shows how far your module
   goes.
+- **If 1 MHz fails, check the wiring first.** Without 1 MHz the program runs the phase tests at 400 kHz and
+  7000 updates per second, and the whole report gets worse. In a serial terminal:
+  `init xtal=25000000 f=14200000 target=pll` (`xtal=27000000` for a 27 MHz crystal), pull the CLK0 wire, then
+  `i2ctest speed=1000000 n=200`. If the errors are gone, crosstalk from CLK0 caused them, not the Si5351: shorten
+  the wires and move CLK0 further away from SDA and SCL.
 - **Modules differ.** Some carry an MS5351M, a compatible chip from another maker, and some a 27 MHz crystal. The
   test detects the crystal by itself. Please note the marking on the chip together with the report.
 - **The Adafruit board** has a voltage regulator and level shifters on SDA and SCL. They may limit the I²C clock.

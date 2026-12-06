@@ -268,7 +268,9 @@ class Run:
         self.rate = 16000 if self.speed >= 1e6 else (7000 if self.speed >= 400e3 else 1600)
         if self.speed < 1e6:
             self.res["errors"].append(f"1 MHz I2C failed; streams run at {self.speed / 1e3:.0f} kHz, "
-                                      f"{self.rate} updates/s")
+                                      f"{self.rate} updates/s. Check the wiring first: CLK0 apart from SDA and "
+                                      "SCL, a second GND wire beside CLK0 (firmware/si5351-quicktest/README.md, "
+                                      "Notes)")
 
     def steps(self, target):
         out = {}
