@@ -82,7 +82,8 @@ Only the band in use counts: the toroids of the other bands sit behind open rela
 ### K901 while transmitting
 
 During transmit the receiver hangs on the measurement tap for the self-calibration: R908–R911 bring the antenna
-voltage 79.3 dB down into the receiver's 50 Ω (R911 = 5.6 Ω; 65.5 dB with the 51 Ω of the first draft). The T/R
+voltage 85.2 dB down into the receiver's 50 Ω (R911 = 2.7 Ω; 65.5 dB with the 51 Ω of the first draft, 79.3 dB with
+5.6 Ω). The T/R
 relay K901 is a second path. With ≈ 0.09 pF from its
 transmitting to its receiving pole (the same Omron curve, worst case), the PA output reaches the receiver:
 
@@ -107,17 +108,19 @@ the detector taken as 50 Ω) at 5 W, with the relay's leak. The codec's full sca
 amplifier 100 times.
 
 With R911 = 51 Ω, the first draft (review of 6 December 2026), the tap brought −29.7 dBm and with the relay up to
-−24.3 dBm on 10 m: 9–13 dB above full scale, so the calibration at full power would have clipped. R911 = 5.6 Ω lowers
-the tap by 13.8 dB, and because R911 also sets the impedance at RX_RF, the relay's leak by the same amount:
+−24.3 dBm on 10 m: 9–13 dB above full scale, so the calibration at full power would have clipped. R911 = 5.6 Ω
+lowered the tap by 13.8 dB, and because R911 also sets the impedance at RX_RF, the relay's leak by the same amount,
+but on 10 m that left only 0.8–1.2 dB below full scale. The owner chose R911 = 2.7 Ω the same day, 5.9 dB lower
+again:
 
-| R911 = 5.6 Ω, 5 W | 80 m | 40 m | 20 m | 10 m |
+| R911 = 2.7 Ω, 5 W | 80 m | 40 m | 20 m | 10 m |
 |---|---|---|---|---|
-| Level at the detector, tap and relay | −43.0 dBm | −42.5…−42.7 dBm | −41.0…−41.1 dBm | −38.4…−38.8 dBm |
-| Below full scale | 5.4–5.5 dB | 4.9–5.1 dB | 3.4–3.5 dB | 0.8–1.2 dB |
+| Level at the detector, tap and relay | −48.8…−49.0 dBm | −48.4…−48.6 dBm | −46.9…−47.0 dBm | −44.3…−44.7 dBm |
+| Below full scale | 11.2–11.4 dB | 10.8–11.0 dB | 9.3–9.4 dB | 6.7–7.1 dB |
 
-On 10 m that is tight: the relay's capacitance and the real input impedance of the detector move it by a few dB.
-R911 = 2.7 Ω would leave 6.7 dB or more on every band (an open decision); 3.3 Ω would leave 5.0 dB on 10 m. The
-signal-to-noise ratio limits neither: the noise floor of the receiver in 2.4 kHz lies near −120 dBm.
+The relay's capacitance and the real input impedance of the detector can move these levels by a few dB; 6.7 dB leave
+room for that. The signal-to-noise ratio limits neither: the noise floor of the receiver in 2.4 kHz lies near
+−120 dBm, about 70 dB below.
 
 ## Receive path: low-pass and band-pass
 

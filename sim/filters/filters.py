@@ -169,7 +169,7 @@ def tx_coupled(b, f, k):
     return np.array(out)
 
 
-TAP = (2200.0, 51.0, 1000.0, 5.6)   # R908 antenna to TAP1, R909 TAP1 to ground, R910, R911 (sheet RF out)
+TAP = (2200.0, 51.0, 1000.0, 2.7)   # R908 antenna to TAP1, R909 TAP1 to ground, R910, R911 (sheet RF out)
 R_RX = 50.0                          # input of the receiver path, taken as 50 ohm
 P_CAL = 5.0                          # transmit power during the self-calibration [W]
 # Codec full scale referred to the detector input, one tone into 50 ohm: the PCM3060 ADC takes 0.6 x 5 V peak to
