@@ -12,7 +12,8 @@ Values the datasheets do not give are assumptions and marked as such.
 Coupling on the board: tx_bypass() puts a capacitance straight across the low-pass (relay contact to contact, copper
 between LPF_IN and LPF_OUT), tx_coupled() a mutual inductance between its two outer toroids. Both give the harmonics
 that reach the antenna, with the harmonics at the output of the class E network taken from sim/pa. k901_leak()
-compares what the T/R relay lets through from the PA into the receiver with the measurement tap.
+compares what the T/R relay lets through from the PA into the receiver with the measurement tap, cal_level() gives
+the level the Tayloe detector sees during the self-calibration at 5 W, against the codec's full scale.
 
 Run:  python3 sim/filters/filters.py      (figures and results.json go to sim/filters/results/)
 """
@@ -168,8 +169,13 @@ def tx_coupled(b, f, k):
     return np.array(out)
 
 
-TAP = (2200.0, 51.0, 1000.0, 51.0)  # R908 antenna to TAP1, R909 TAP1 to ground, R910, R911 (sheet RF out)
+TAP = (2200.0, 51.0, 1000.0, 5.6)   # R908 antenna to TAP1, R909 TAP1 to ground, R910, R911 (sheet RF out)
 R_RX = 50.0                          # input of the receiver path, taken as 50 ohm
+P_CAL = 5.0                          # transmit power during the self-calibration [W]
+# Codec full scale referred to the detector input, one tone into 50 ohm: the PCM3060 ADC takes 0.6 x 5 V peak to
+# peak (1.5 V peak); the detector gives 2 x 0.90 x 2 = 3.6 times the input amplitude as I or Q (open-circuit
+# voltage of a 50 ohm source, 0 minus 180 degrees), the difference amplifier 100 times: 1.5 V / 360 = 4.17 mV.
+QSD_FULL_SCALE_DBM = -37.6
 
 
 def par(x, y):
@@ -197,6 +203,28 @@ def k901_leak(b, f, c=C_RELAY):
     y = 1j * w * c
     r = y * z_rx / (1 + y * z_rx) / (h * k_tap)
     return -db(r), db(1 + r)
+
+
+def cal_level(b, f, c=C_RELAY):
+    """Level at the Tayloe detector during the self-calibration at P_CAL [dBm]: the tap as a source into the real
+    receive chain (K901 contact, band-pass with its relay contacts, detector as 50 ohm), with the K901 leak. Returns
+    the level with and without the leak."""
+    r908, r909, r910, r911 = TAP
+    w = 2 * np.pi * np.atleast_1d(np.asarray(f, float))
+    v_ant = np.sqrt(2 * R0 * P_CAL)
+    v1, z1 = v_ant * r909 / (r908 + R0 / 2 + r909), par(r909, r908 + R0 / 2)       # at TAP1
+    v2, z2 = v1 * r911 / (z1 + r910 + r911), par(r911, r910 + z1)                 # at TAP_ATT
+    m = cascade(contact(w), bandpass(b, w))
+    a, bb, cc, d = m[0, 0], m[0, 1], m[1, 0], m[1, 1]
+    y_in = (cc + d / R0) / (a + bb / R0)
+    lp = lowpass(b, w)
+    v_pa = v_ant * (lp[0, 0] + lp[0, 1] / R0)
+    yc = 1j * w * c
+    out = []
+    for leak in (yc, 0 * yc):
+        v = (v2 / z2 + leak * v_pa) / (1 / z2 + leak + y_in) / (a + bb / R0)
+        out.append(10 * np.log10(np.abs(v) ** 2 / (2 * R0) / 1e-3))
+    return out
 
 
 def worst_harmonic(b, att, h, n=5):
@@ -255,6 +283,13 @@ def main():
                               for b in BANDS.values()},
         "k901_level_change_dB": {b.name: [round(float(x), 1) for x in k901_leak(b, (b.lo, b.hi))[1]]
                                  for b in BANDS.values()}}
+    res["calibration_level"] = {
+        "power_W": P_CAL, "qsd_full_scale_dBm": QSD_FULL_SCALE_DBM,
+        "at_qsd_dBm": {b.name: [round(float(x), 1) for x in cal_level(b, (b.lo, b.hi))[0]] for b in BANDS.values()},
+        "tap_alone_dBm": {b.name: [round(float(x), 1) for x in cal_level(b, (b.lo, b.hi))[1]]
+                          for b in BANDS.values()},
+        "headroom_dB": {b.name: [round(QSD_FULL_SCALE_DBM - float(x), 1) for x in cal_level(b, (b.lo, b.hi))[0]]
+                        for b in BANDS.values()}}
     (OUT / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
     for fn, title, att, name in (

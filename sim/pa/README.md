@@ -119,8 +119,9 @@ At V_ENV = 11 V into 50 Ω, from the lower to the upper band edge:
 `thermal.py` runs the stage of every band at its lower edge, centre and upper edge with V_ENV = 11 V, into a matched
 load and into SWR 1.25, 1.5, 2 and 3 at 12 phase angles of the reflection. The loss is the mean of drain voltage
 times switch current (channel, body diode, hard switching), shared by the three BS170, with R_on = 2.2 Ω and with
-3.3 Ω for a hot junction. With R_θJA ≈ 150 K/W (TO-92 on the board; the datasheet allows 830 mW at 25 °C) that
-gives the junction temperature of a continuous carrier. The table holds the worst case over frequency and phase.
+3.3 Ω for a hot junction. With R_θJA ≈ 150 K/W (TO-92 on the board; onsemi's datasheet allows 830 mW at 25 °C)
+that gives the junction temperature of a continuous carrier. BS170 from makers that rate it at 350 mW (≈ 357 K/W)
+would run far hotter: the limits hold for the onsemi part or one with the same rating. The table holds the worst case over frequency and phase.
 
 | Band | Drain peak at 11 V, 50 Ω / SWR 2 | Loss per BS170 (hot), 50 Ω / SWR 2 | Full V_ENV up to SWR | Voltage limit: V_ENV at SWR 2 / 3 | Thermal limit: V_ENV at SWR 2 / 3 |
 |---|---|---|---|---|---|

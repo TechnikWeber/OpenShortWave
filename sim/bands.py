@@ -40,7 +40,7 @@ class Band:
 C805 = 6.8e-12              # common shunt capacitor at the drain (sheet PA)
 STRAY = 7e-12               # drain track, the four relay commons, TP801 and the choke pad; assumption
 COSS_EFF = 42e-12           # what the three BS170 add over the swing, from the 20 m design (124 pF - 82 pF)
-AL_T68_6 = 4.7e-9           # Micrometals T68-6: 47 nH per 100 turns squared
+AL_T68_6 = 4.7e-9           # Micrometals T68-6: 47 µH per 100 turns, i.e. 4.7 nH per turn squared
 BANDS = {}                  # filled in below, in the order of the relays (80, 40, 20, 10 m)
 
 

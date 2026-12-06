@@ -44,7 +44,11 @@ rules that keep it small.
 
 The ranges run from the lower to the upper band edge. The class E stage with its network already delivers the
 2nd harmonic 25–30 dB below the carrier, so with the low-pass the simulated stage gives it 67 dB or more below the
-carrier on every band ([sim/pa](../pa/README.md)). The limit for spurious emissions is 50 dB below the
+carrier on every band ([sim/pa](../pa/README.md)). The 2nd-harmonic figures include the assumed parasitics (ESL
+of the capacitors, winding capacitance of the toroids), which add 0.5 dB on 80 m and up to 4 dB on 10 m: the same
+filters without them give 40.0–46.3, 47.1–49.2, 43.5–45.4 and 44.8–49.2 dB (80, 40, 20, 10 m), still ≥ 65 dB below
+the carrier with the network. The inductances are the design values; with whole turns and the nominal A_L the
+toroids come out between −4.5 % (10 m, L4) and +6.8 % (10 m, L2), which spreading or compressing the turns trims. The limit for spurious emissions is 50 dB below the
 carrier at 5 W (ITU Radio Regulations, Appendix 3); the project aims at 60 dB.
 
 80 m uses mix 2 (T50-2): at 3.5 MHz the flux in a T37 would be too high, and mix 2 has the better Q there. The other
@@ -78,7 +82,8 @@ Only the band in use counts: the toroids of the other bands sit behind open rela
 ### K901 while transmitting
 
 During transmit the receiver hangs on the measurement tap for the self-calibration: R908–R911 bring the antenna
-voltage 65.5 dB down into the receiver's 50 Ω. The T/R relay K901 is a second path. With ≈ 0.09 pF from its
+voltage 79.3 dB down into the receiver's 50 Ω (R911 = 5.6 Ω; 65.5 dB with the 51 Ω of the first draft). The T/R
+relay K901 is a second path. With ≈ 0.09 pF from its
 transmitting to its receiving pole (the same Omron curve, worst case), the PA output reaches the receiver:
 
 | | 80 m | 40 m | 20 m | 10 m |
@@ -92,6 +97,27 @@ level and phase of what the receiver sees. With a 50 Ω antenna the two arrive w
 up; a mismatched antenna shifts that a little. The receiver's band-pass keeps out the harmonics the relay passes
 on. The copper must not add a second path of this size ([hardware/LAYOUT.md](../../hardware/LAYOUT.md),
 spot 9).
+
+### Level during the self-calibration
+
+`cal_level()` follows the tap as a source into the real receive chain (K901, the band-pass with its relay contacts,
+the detector taken as 50 Ω) at 5 W, with the relay's leak. The codec's full scale, referred to the detector input, is
+≈ −37.6 dBm for one tone: the PCM3060 ADC takes 1.5 V peak, the detector gives 3.6 times the input amplitude as I or Q
+(two capacitors 180° apart, each at 0.90 times the open-circuit voltage of a 50 Ω source), and the difference
+amplifier 100 times.
+
+With R911 = 51 Ω, the first draft (review of 6 December 2026), the tap brought −29.7 dBm and with the relay up to
+−24.3 dBm on 10 m: 9–13 dB above full scale, so the calibration at full power would have clipped. R911 = 5.6 Ω lowers
+the tap by 13.8 dB, and because R911 also sets the impedance at RX_RF, the relay's leak by the same amount:
+
+| R911 = 5.6 Ω, 5 W | 80 m | 40 m | 20 m | 10 m |
+|---|---|---|---|---|
+| Level at the detector, tap and relay | −43.0 dBm | −42.5…−42.7 dBm | −41.0…−41.1 dBm | −38.4…−38.8 dBm |
+| Below full scale | 5.4–5.5 dB | 4.9–5.1 dB | 3.4–3.5 dB | 0.8–1.2 dB |
+
+On 10 m that is tight: the relay's capacitance and the real input impedance of the detector move it by a few dB.
+R911 = 2.7 Ω would leave 6.7 dB or more on every band (an open decision); 3.3 Ω would leave 5.0 dB on 10 m. The
+signal-to-noise ratio limits neither: the noise floor of the receiver in 2.4 kHz lies near −120 dBm.
 
 ## Receive path: low-pass and band-pass
 
