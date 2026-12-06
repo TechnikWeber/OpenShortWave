@@ -3,7 +3,8 @@
 **Status, 5 December 2026: placed, not routed.** The board has its outline, stack-up, net classes, design rules
 and ground zones. Every footprint is linked to its symbol and placed in its functional group. The placement is a
 starting point: fine placement and routing are done by hand in KiCad. This page explains what is prepared, the
-rules behind it, and where the layout decides whether the radio works.
+rules behind it, and where the layout decides whether the radio works. New to routing? Start with the
+[quick guide](#quick-guide-track-by-track).
 
 ![Floor plan with the critical spots](images/devboard-floorplan.png)
 
@@ -20,6 +21,182 @@ not fitted. The numbers mark the [critical spots](#the-critical-spots).*
 Every 3D model is in the repository ([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
 [lib/osw.3dshapes](lib/osw.3dshapes/README.md)), and [`tools/schgen/render3d.py`](tools/schgen/render3d.py)
 draws both images.*
+
+## Quick guide: track by track
+
+*For beginners: every track from where to where, how wide, on which layer, and what matters. The list runs from very
+critical to uncritical, which is also a good order for routing: critical tracks get the shortest way. The reasons
+are in the [critical spots](#the-critical-spots) below.*
+
+### Working in KiCad
+
+- **Layers:** F.Cu is the top with the parts, B.Cu the bottom. In1.Cu is the solid ground plane: never a track
+  there, a rule prevents it. In2.Cu takes power and slow signals. A via connects the layers.
+- **Route a track:** press `X`, click the start pad, click the way, click the target pad. `/` switches the posture,
+  `Esc` cancels. The thin lines (ratsnest) show what is still open.
+- **The width comes by itself:** leave the track width dropdown in the top toolbar at "use netclass width". Every
+  track then gets the width and clearance of its net class, and the classes are set up ([table](#net-classes-and-rules)).
+  Only two tracks differ, items 1 and 6. For them, `W` and `Shift+W` step through the predefined widths while
+  routing (0.2, 0.25, 0.36, 0.5, 0.8, 1.0, 1.2, 1.5 mm), or select the finished track and change it with `E`.
+- **Change layers:** before routing, `PgUp` for F.Cu or `PgDn` for B.Cu. While routing, `V` places a via and
+  switches the layer.
+- **Router mode:** Route → Interactive Router Settings → "Walk Around". New tracks then go around the finished ones;
+  "Shove" would push tracks that are already routed, critical ones included.
+- **Follow a net:** hover over a pad and press `` ` `` (backtick) to highlight the whole net; `~` or `Esc` clears it.
+- **Read a length:** View → Panels → Net Inspector, column Track Length.
+- **Ground vias:** `Ctrl+Shift+X` places a free via; set its net to GND with `E`. For a row, select the via, press
+  `Ctrl+T` (Array) and enter count and pitch.
+- **Two tracks as a pair:** route them one after the other with `X`, the second right next to the first. The
+  differential pair router (`6`) only takes nets whose names end in P/N or +/−, so none of the pairs here.
+- **In between:** `B` refills the ground zones, Inspect → Design Rules Checker checks the rules.
+
+**What "50 Ω" means here:** a track has 50 Ω on this board when it runs 0.36 mm wide on F.Cu over the ground plane
+In1 (net class RF_SIG). There is nothing to compute: the net class sets the width, and the order needs the stack-up
+JLC04161H-7628. At 3.5–30 MHz the tracks are far shorter than the wavelength (on 10 m about 6 m on the board), so an
+unbroken ground under a track matters more than its exact width. The power tracks (RF_PWR, 0.8 mm) are wider for
+current and voltage, about 30 Ω; at these lengths that does no harm.
+
+### Step 0: move these parts together first
+
+The placement from board.py is a draft, and in these groups parts sit too far apart. Move them together with `M`
+before routing:
+
+- **Envelope buck:** Q701, Q702, C703, C702 and U701 into one tight block (in the generated placement Q702 sits
+  24 mm from C703). The filter L701 → C704 → L702 → C705 → R703 in a line, D701 next to C705.
+- **Current sense:** U702 within a few millimetres of R703 (generated: 25 mm).
+- **PA:** C805 near the middle of the three transistors (generated: at the lower end, 17 mm from Q801). U802 with
+  C802 and C803, the pull-downs R801–R803 and the temperature sensor U803 close to Q801–Q803.
+- **Receiver:** the divider U401 next to the QSD U402 (generated: 19 mm).
+- **RF out:** D901 at the coil of K901; D902 and D903 symmetric to the coupler T901.
+- **Hybrid:** the QSE U604 with R606 and C609 close to the frame SH601.
+
+### Tier 1, very critical: whether the transmitter works cleanly
+
+1. **PA drain (DRAIN):** from the drains of the three BS170 Q801–Q803 to C805, TP801, the choke L801 and the commons
+   of the four relays K1101–K1131.
+   - How: 0.6 mm wide, 0.6 mm clearance (PA_HV, automatic), on F.Cu as a short star or bus. Only 0.5 mm to the choke
+     L801.
+   - Watch: up to 51 V of RF. Every piece of copper is a capacitor that detunes the 10 m network: at most ≈ 55 mm
+     of track in all, no areas, no detours.
+   - KiCad: the length in the Net Inspector, net DRAIN. For the 0.5 mm to L801, step on with `W` while routing.
+2. **PA switching loop:** drain → C805 → ground → sources of Q801–Q803.
+   - How: as small as possible, the ground end of C805 next to the source pads.
+   - Watch: every source pad gets at least two vias right at the pad, down into the ground plane.
+3. **Gate drive (G1, G2, G3):** from the driver U802 to the gates of Q801–Q803.
+   - How: 0.25 mm (Clock), on F.Cu, short and about equally long. R801–R803 right at the gates, C802 and C803 right
+     at the supply pins of U802.
+   - KiCad: compare the three lengths in the Net Inspector.
+4. **Hot loop of the envelope buck:** C703 and C702 → Q701 → Q702 → ground → back to C703, and the switch node
+   SW_ENV to L701 and TP701.
+   - How: 1.2 mm (HighCurrent, automatic), all on F.Cu, as small as possible. Ground vias at the source of Q702 and
+     at the ground end of C703. GATE_H and GATE_L from U701 short.
+   - Watch: SW_ENV is the strongest noise source on the board, with edges of a few nanoseconds and harmonics up into
+     20 and 10 m. Keep it small and away from the receiver, the clocks and the RF chain.
+5. **Envelope filter and clamp diode:** L701 → C704 → L702 → C705 → R703, then VENV to the choke L801; D701 from
+   VENV_F to +VIN.
+   - How: 1.2 mm (HighCurrent). Input and output of the filter apart, C704 and C705 with their own ground vias. D701
+     by the shortest way to C703.
+   - Watch: VENV carries up to ≈ 1 A and stays on an outer layer; the inner copper is too thin.
+6. **Current sense at R703 (Kelvin):** two sense tracks from R703 to the inputs of U702.
+   - How: 0.25 mm, side by side, each starting at the inner edge of its R703 pad.
+   - Watch: the sense tracks belong to the nets VENV_F and VENV and would get 1.2 mm by themselves, so choose the
+     width by hand. They must not share copper with the current path.
+   - KiCad: step to 0.25 mm with `W` while routing.
+7. **Limiter input (LIM_IN, LIM_REF):** inside the frame of the shield can SH601, around the comparator U605.
+   - How: 0.25 mm, 0.3 mm clearance (Limiter). LIM_IN and LIM_REF as a short pair. C610, R607, R608, R609 and C611
+     right at U605, C612 at its supply pin with its own via.
+   - Watch: LIM_OUT leaves the frame on the opposite side, R611 sits at the output pin. No other net passes through
+     the frame. Tracks enter the frame on In2 or B.Cu, not through the gaps of the frame pads on F.Cu. A ground via
+     along the frame pads every 2–3 mm.
+   - KiCad: the rule area `LIMITER` keeps the PA nets out, and the DRC reports violations. The via row with
+     `Ctrl+T`.
+
+### Tier 2, critical: clocks and the RF chain
+
+8. **Clocks from the Si5351:** CLK_RX (R301 → divider U401), CLK_QSE (R302 → divider U603), CLK_TX (R303 → selector
+   U801 → driver U802), and LIM_OUT from the limiter to U801 (at least 115 mm).
+   - How: 0.25 mm (Clock), on F.Cu over In1, point to point without stubs. R301–R304 right at the outputs of U301.
+     Three track widths (0.75 mm) to other tracks, or ground fill between.
+   - Watch: never parallel to RX_RF, the I/Q lines, audio or the limiter input. The DRC only checks 0.25 mm; keep
+     the 0.75 mm yourself. Where a clock changes layer, a ground via goes right next to the signal via. The test
+     points TP301–TP303 and TP602 next to the series resistors.
+9. **Transmit path to the antenna:** PA_OUT from the four relays K1101–K1131 as one bus to K901, then LPF_IN →
+   low-pass bank → LPF_OUT → coupler T901 → BNC jack J901.
+   - How: 0.8 mm, 0.6 mm clearance (RF_PWR, automatic), on F.Cu.
+   - Watch: PA_OUT away from the drain node, which carries all the harmonics.
+10. **Low-pass bank:** per band a relay K12x1 at the left and the ladder C12x1 → L12x1 → C12x2 → L12x2 → C12x3 →
+    L12x3 → C12x4 to the right.
+    - How: 0.8 mm (RF_PWR). The return from the end of the filter to the relay runs on B.Cu, under the ground plane.
+      LPF_IN and LPF_OUT run as two buses along the column of relays; where one has to cross the other, it changes
+      to B.Cu at a right angle.
+    - Watch: the start and the end of a filter must not see each other: at most ≈ 1 pF from LPF_IN to LPF_OUT, or
+      the harmonics get past the filter. Keep the two sides of each relay apart, with ground copper between. Every
+      shunt capacitor gets its own vias, and a row of ground vias runs between the rows.
+11. **Receiver input RX_RF (50 Ω):** from K901 to the band-pass bank (up to 77 mm), then BPF_OUT to C403 and D401.
+    - How: 0.36 mm on F.Cu over In1, which is 50 Ω (RF_SIG, automatic). If possible without a layer change.
+    - Watch: not parallel to clocks, PA_OUT or the low-pass bank, and not across rows of signal vias that slot the
+      ground plane. D401 gets a short way to ground. In the band-pass bank each filter compact, its input and output
+      apart at the relay.
+12. **Measurement tap and coupler:** RX_PATH and TAP_ATT at K901, the tap R908 at the antenna line, CPL_A and CPL_B
+    at the coupler T901.
+    - How: 0.36 mm (RF_SIG). R908 right at the antenna line between T901 and J901. CPL_A and CPL_B symmetric to D902
+      and D903, C905 and C906 short. D901 right at the coil of K901.
+    - Watch: the tap lies ≈ 85 dB below the antenna line. Whatever couples from PA_OUT or LPF_IN into these tracks
+      falsifies the self-calibration: keep them away from those, each as short as possible.
+
+### Tier 3, medium: receiver details and fast digital lines
+
+13. **QSD and I/Q:** LO_RX0 and LO_RX1 from the divider U401 to the QSD U402, the I/Q signals through U403 as RX_I and
+    RX_Q to the codec U501.
+    - How: 0.25 mm (Clock and Analog, automatic). C406–C409 right at the switch pins of U402, arranged
+      symmetrically. Lay out the I and Q paths alike, RX_I and RX_Q as a pair.
+    - Watch: I_N and Q_N at U403 are high-impedance: short, and away from clocks and digital lines.
+14. **Si5351 bus (SI_SDA, SI_SCL):** from the Pico (GP2, GP3) ≈ 100 mm to U301.
+    - How: 0.2 mm, side by side and as directly as possible over In1. R201 and R202 stay at the Pico; a +3.3VA track
+      runs to them (0.5 mm, automatic).
+    - Watch: the bus is clocked at up to ≈ 1 MHz: away from the receiver and the clock outputs.
+15. **I²S to the codec:** BCK (GP10), LRCK (GP11), DIN (GP12), DOUT (GP13) and SCKI (GP21) between the Pico and U501.
+    - How: short, point to point, nothing else on them.
+    - Watch: the codec is the master and drives BCK, LRCK and DOUT itself; any extra load degrades it.
+16. **Display:** DISP_SCK, DISP_MOSI and DISP_DC ≈ 175 mm from R209–R211 at the Pico to J1005.
+    - How: together over the unbroken ground plane. The 33 Ω resistors stay at the Pico pins.
+    - Watch: DISP_SCK runs at several tens of MHz: away from the receiver, the band-pass bank and the clocks.
+17. **Envelope PWM:** ENV_PWM_H and ENV_PWM_L from the Pico to U701.
+    - How: 0.25 mm (Clock). R701 and R702 at the inputs of U701.
+    - Watch: fast edges, away from the receiver.
+
+### Tier 4, important but forgiving: power
+
+18. **Input:** J101/J102 → F101 → D101 → +VIN.
+    - How: 1.2 mm (HighCurrent, automatic). D102 and C101 close to the input.
+19. **Copper for U101:** the tab of the 5 V regulator is ground and needs ≥ 6 cm² of ground copper.
+    - How: on F.Cu around the tab, as much as there is room for (≈ 1–1.5 cm²). The rest goes on B.Cu right below: a
+      ground area of ≥ 5 cm² (about 22 × 23 mm) that no track crosses. A field of vias in and around the tab pad
+      joins the two.
+    - KiCad: the ground zone on B.Cu is already there; just route no track through it. The via field with `Ctrl+T`.
+20. **Power tracks:** +5V, +5VA, +3.3VA, +3V3, VSYS, +5VF, +3V3F, ACC_5V.
+    - How: 0.5 mm (Power, automatic). They may run on In2, the power layer. The supply reaches every IC pin through
+      the pad of its decoupling capacitor, whose ground via sits at its ground pad.
+    - Watch: under a clock or RF track on B.Cu, In2 must be ground, not a power track.
+
+### Tier 5, uncritical
+
+21. **Relay coils:** BAND80_N…BAND10_N and PAN80_N…PAN10_N from the driver U205 to the relays.
+    - How: 0.2 mm, on In2 or B.Cu. Slow DC lines; they only need to stay away from the RF.
+22. **Slow digital lines:** buttons, encoder, I²C to the OLED, the touch controller and the accessory port, the TR
+    line.
+    - How: 0.2 mm, any route, but not across the RF areas.
+    - Watch: beyond the end of the Pico opposite the USB lies the rule area `PICO_W_ANTENNA`: route GP14–GP17 there
+      to the sides.
+23. **Jacks:** the RF bypass capacitors C1012–C1015 with short tracks to the tip and ring pads of the microphone and
+    key jacks, each with its own ground via. D904 right at J903. C911 and D905 at the RCA jack J902, the anode of
+    D905 with its own ground via.
+
+### Finally
+
+24. **Stitch and check:** ground vias along the board edge every 5–10 mm, along the clock and RF tracks and at the
+    edges of the ground fill. Then `B` (fill zones) and Inspect → Design Rules Checker with "Test for parity between
+    PCB and schematic": no errors. Last, clean up the silkscreen warnings.
 
 ## What is prepared
 

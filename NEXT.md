@@ -183,8 +183,9 @@ is the owner's.
 
 1. **Done (6 December):** the owner decided C704, J902 and the source of the codec clock; all three are built in
    (above).
-2. **The owner places and routes the board** in KiCad (LAYOUT.md has the order, the nine critical spots and the
-   notes on the display lines, the loudspeaker and the accessory port). The schematic changes of the review are in
+2. **The owner places and routes the board** in KiCad (LAYOUT.md has a quick guide track by track since 6 December, with the parts to move together
+   first, then the order, the nine critical spots and the notes on the display lines, the loudspeaker and the
+   accessory port). The schematic changes of the review are in
    (R911, D102, C704, D905). From now on the KiCad files are the source: once the owner has edited the board, gen.py, redraw.py or board.py never run with `--force` again
    (they refuse without it). Keep the tracks GP2/GP3 → Si5351 short. Then I
    review the routed board: DRC, parity, the critical spots, the drain copper (≤ 40 mm²), the coupling around the
