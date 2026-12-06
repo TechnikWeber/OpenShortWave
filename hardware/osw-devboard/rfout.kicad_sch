@@ -3731,7 +3731,7 @@
 		)
 		(uuid "0b1fa20d-44fe-59f6-9d23-e2f8b06e6629")
 	)
-	(text "≈ −65 dB from the antenna line (−28 dBm at the receiver at 5 W). Adjust\non the bench. R908 dissipates ≈ 0.11 W at 5 W: 1206."
+	(text "≈ −79 dB from the antenna line (−42 dBm at the receiver at 5 W; full\nscale ≈ −38 dBm). R911 also sets the impedance at RX_RF, so it scales\nthe K901 leak alike. Adjust on the bench. R908 dissipates ≈ 0.11 W at 5\nW: 1206."
 		(exclude_from_sim no)
 		(at 101.6 156.21 0)
 		(effects
@@ -11355,7 +11355,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "51"
+		(property "Value" "5.6"
 			(at 218.44 163.83 0)
 			(show_name no)
 			(do_not_autoplace no)

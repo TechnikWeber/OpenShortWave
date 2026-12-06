@@ -151,12 +151,13 @@ Added on 5 December 2026, before the routing:
   first tested without the display and the loudspeaker. For them, fit U106 and close JP102; if U101 then runs too
   hot, fit U105 and open JP102 again. Never fit U105 and close JP102 together
   ([build options](BUILD-OPTIONS.md#front-supply)).
-  - **Heat with JP102 closed, at 13.8 V:** U101 carries the front on top of its own ≈ 1.3 W.
+  - **Heat with JP102 closed, at 13.8 V:** U101 carries the front on top of its own ≈ 1.3 W while receiving; while
+    transmitting its own share rises to ≈ 2.0 W (20 m) and ≈ 2.3 W (10 m) ([LAYOUT.md](LAYOUT.md) spot 8).
     - ≈ 2.0 W with the display dimmed at room volume.
     - ≈ 2.8 W with a bright display and loud speech: the limit for its copper.
     - ≈ 4.6 W with a steady tone or loud noise at full volume. This trips its thermal protection, +5V drops, and
       the whole radio restarts.
-  - **With U105:** it makes the same heat, but in its own package. U101 stays at 1.3 W, and if U105 gets too
+  - **With U105:** it makes the same heat, but in its own package. U101 keeps its own share, and if U105 gets too
     hot, only the display and the loudspeaker go dark.
 - **Accessory port at the rear edge:**
   - **RCA jack J902, keying:** Q902 (BSS138) pulls it to ground while TR is high, open drain, up to 50 V and
@@ -225,7 +226,7 @@ part number. The fields of the symbols:
 - **Manufacturer 2, MPN 2:** next to a Würth part the standard part it stands for (for example the Yageo resistor),
   elsewhere a second source where the part is specific, such as the Amidon name of a core.
 - **Generic, no MPN:** resistors and capacitors without a Würth part, 62 parts: 43 C0G capacitors, above all in
-  the band filters and PA networks, and 19 resistors of nine values.
+  the band filters and PA networks, and 19 resistors of ten values.
   - The Value field and the footprint say what they are.
   - Resistors: thick film, 1 %.
   - C0G capacitors: 5 % (3.3 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage.
@@ -317,6 +318,18 @@ Before ordering:
 4. **TCXO phase noise:** IQD gives no phase noise for the IQXT-602; ask Würth for a plot. The Epson TG2016SMN,
    the second source on the same footprint, is documented at −142 dBc/Hz at 1 kHz (26 MHz, typical); if the
    IQD part is clearly worse, fit the Epson.
+5. **Calibration level, R911** (review of 6 December 2026): with 5.6 Ω the detector sees −43 to −38 dBm at 5 W,
+   0.8 dB (10 m) to 5.5 dB (80 m) below the codec's full scale
+   ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)). 2.7 Ω would leave ≥ 6.7 dB on every
+   band. Decide before ordering, set it on the bench.
+6. **Parts and margins to confirm** (review of 6 December 2026):
+   - C704 (330 nF, C0G or film, 50 V, 1812): find a part that exists. X7R would lose capacitance with the
+     envelope voltage and move the filter with it.
+   - Q801–Q803: the thermal limits assume onsemi's BS170 (830 mW at 25 °C, ≈ 150 K/W). A BS170 rated 350 mW
+     (≈ 357 K/W) would run far hotter; buy onsemi or a part with the same rating.
+   - D102 (SMBJ18CA) clamps a surge above the 22 V absolute maximum of the TC4428 (U701), which sits on +VIN.
+   - The keying output Q902 (BSS138, 50 V) has no clamp of its own: an external PA whose keying relay has no
+     flyback diode could exceed it.
 
 On the board:
 
@@ -381,5 +394,11 @@ Resolved:
   driver and the half bridge off at once. The current in L702 then charges the filter up to ≈ 29 V. D701 (SS34)
   clamps VENV_F to +VIN, to ≈ 14 V; while the stage runs it never conducts (V_ENV ≤ 11 V). C704, C705 and C804 are
   rated 50 V. R804 holds DRV_IN low while the Si5351 output is off.
+- **Calibration level (review of 6 December 2026):** with R911 = 51 Ω the tap brought −29.7 dBm to the detector at
+  5 W, and up to −24.3 dBm on 10 m with K901: 9–13 dB above the codec's full scale. R911 = 5.6 Ω puts the tap 79 dB
+  below the antenna line and lowers the K901 leak by the same 13.8 dB (Open points, item 5).
+- **Si5351 bus with USB alone (review of 6 December 2026):** R201/R202 pulled SI_SDA and SI_SCL up to +3V3, which
+  the Pico makes from USB, while U301 sits on +3.3VA, which needs the 13.8 V. With only USB plugged in, the
+  pull-ups fed the unpowered Si5351 through its input diodes. They now pull up to +3.3VA.
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.

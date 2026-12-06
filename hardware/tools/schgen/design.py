@@ -250,8 +250,9 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, houseke
     ]),
     ("Pull-ups and safe defaults", "PA driver and QSE disabled until the firmware runs; mux on the Si5351. TX_SRC and TR\n"
      "come from U203 (P15, P16): R206 and R207 hold them low against its internal 100 kΩ pull-ups until the\n"
-     "firmware has set the outputs, so the T/R relay and the external PA stay off at power-up.", [
-        R("R201", "2.2k", "+3V3", "SI_SDA"), R("R202", "2.2k", "+3V3", "SI_SCL"),
+     "firmware has set the outputs, so the T/R relay and the external PA stay off at power-up. R201/R202 pull up to\n"
+     "+3.3VA, the supply of U301: with USB alone they feed nothing into the unpowered Si5351.", [
+        R("R201", "2.2k", "+3.3VA", "SI_SDA"), R("R202", "2.2k", "+3.3VA", "SI_SCL"),
         R("R203", "4.7k", "+3V3", "I2C_SDA"), R("R204", "4.7k", "+3V3", "I2C_SCL"),
         R("R205", "10k", "+3V3", "PA_EN_N"), R("R206", "10k", "TX_SRC", "GND"), R("R207", "10k", "TR", "GND"),
     ]),
@@ -525,10 +526,11 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
              {"1": "ANT", "2": "GND"}, fields=src("60711002241501")),
         R("R907", "100k", "ANT", "GND"),
     ]),
-    ("Measurement tap", "≈ −65 dB from the antenna line (−28 dBm at the receiver at 5 W). Adjust on the bench.\n"
+    ("Measurement tap", "≈ −79 dB from the antenna line (−42 dBm at the receiver at 5 W; full scale ≈ −38 dBm).\n"
+     "R911 also sets the impedance at RX_RF, so it scales the K901 leak alike. Adjust on the bench.\n"
      "R908 dissipates ≈ 0.11 W at 5 W: 1206.", [
         R("R908", "2.2k", "ANT", "TAP1", R1206), R("R909", "51", "TAP1", "GND"),
-        R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "51", "TAP_ATT", "GND"),
+        R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "5.6", "TAP_ATT", "GND"),
     ]),
     ("Accessory port: external PA", "J902 (RCA) keys a PA: Q902 pulls it to GND while TR is high, open drain, ≤ 50 V and\n"
      "≤ 0.2 A (a tube PA with a high keying voltage needs a relay in between). The firmware keys before it drives the\n"

@@ -228,7 +228,9 @@ R703 (0.1 Ω) measures the PA current through U702.
 - The series resistors R301–R304 directly at the clock outputs.
 - **Si5351 bus:** SI_SDA and SI_SCL (GP2/GP3, timed by the PIO at up to ≈ 1 MHz) run ≈ 100 mm from the Pico to
   U301. Route them side by side and as directly as possible over In1, away from the receiver and the clock outputs;
-  the pull-ups R201/R202 stay at the Pico. The Si5351 quick test may change their value, not their place.
+  the pull-ups R201/R202 stay at the Pico. The Si5351 quick test may change their value, not their place. Since 6
+  December 2026 they pull up to +3.3VA, the supply of the Si5351, so a thin +3.3VA track runs to them; next to U301
+  they would work as well at ≈ 1 MHz.
 - **Clock tracks on F.Cu over In1**, with ground fill or at least three track widths of space to other tracks.
   Never parallel to RX_RF, the I/Q lines, audio lines or the limiter input.
 - **Long runs:** LIM_OUT runs at least 115 mm to the drive selector U801, CLK_QSE at least 65 mm and CLK_TX at least
@@ -261,21 +263,26 @@ nothing couples from a filter's input to its output, or from one row into the ne
 
 ### 8. Power input and 5 V regulator
 
-- U101 (L78M05 in TO-252) dissipates up to ≈ 1.3 W at 13.8 V. Its tab is ground: give it ≥ 4 cm² of copper on F.Cu
-  with a field of vias to In1 and B.Cu.
+- U101 (L78M05 in TO-252) dissipates ≈ 1.3 W at 13.8 V while receiving. Transmitting adds two relays and the PA
+  driver U802 (≈ 35 mA on 20 m, ≈ 73 mA on 10 m): ≈ 2.0 W on 20 m, up to ≈ 2.3 W on 10 m (review of 6 December
+  2026). Its tab is ground: give it ≥ 4 cm² of copper on F.Cu with a field of vias to In1 and B.Cu, more where there
+  is room.
 - Input path J101/J102 → F101 → D101 → +VIN with HighCurrent width. D102 and C101 close to the input.
 - The buck option U102 is not fitted. Keep its loop C108 → U102 → ground small anyway, in case it gets fitted for
   tests.
 - U105, the front 5 V regulator (not fitted on the first board), feeds the loudspeaker amplifier and the display.
   At 13.8 V it dissipates ≈ 1.5 W with loud speech and the backlight on, ≈ 3 W with a steady tone at full volume.
   Its tab is ground as well: at least the 4 cm² of U101, with vias. With JP102 closed instead, U101 takes this
-  load on top of its own: ≈ 2.8 W with loud speech, the limit for 4 cm² (README, front supply).
+  load on top of its own: ≈ 2.8 W with loud speech, the limit for 4 cm² (README, front supply). While
+  transmitting on 10 m with the front on JP102, a bright display brings U101 to that limit even with the
+  loudspeaker muted.
 
 ### 9. T/R relay and measurement tap
 
 K901 joins the PA output, the low-pass input, the receiver path and the measurement tap. While transmitting, the
-receiver hangs on the tap for the self-calibration: R908–R911 put it ≈ 65 dB below the antenna line, into the
-receiver's 50 Ω. Coupling on the board must stay well below that.
+receiver hangs on the tap for the self-calibration: R908–R911 put it ≈ 79 dB below the antenna line, into the
+receiver's 50 Ω (R911 = 5.6 Ω since the review of 6 December 2026). Coupling on the board must stay well below
+that.
 
 - **K901 itself** is the first path: with ≈ 0.09 pF from the transmitting pole to the receiving pole (Omron's
   isolation curve, worst case) the PA output reaches the receiver 7–8 dB below the tap on 20 m and only 1.5–2 dB
