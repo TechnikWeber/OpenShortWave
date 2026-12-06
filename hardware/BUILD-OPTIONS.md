@@ -91,12 +91,13 @@ either from +5V through JP102 or from its own regulator U105.
 With JP102 closed, U101 carries the front on top of its own ≈ 1.3 W (at 13.8 V, receiving):
 
 - ≈ 2.0 W with the display dimmed, at room volume.
-- ≈ 2.8 W with a bright display and loud speech: the limit for its copper.
+- ≈ 2.8 W with a bright display and loud speech: the limit for 4 cm² of copper. The layout gives U101 at least
+  6 cm².
 - ≈ 4.6 W with a steady tone at full volume. That trips its thermal protection, +5V drops, and the radio
   restarts.
 
 While transmitting, U101's own share rises to ≈ 2.0 W (20 m) and ≈ 2.3 W (10 m): two more relays and the PA driver.
-On 10 m a bright display then brings it to the limit even with the loudspeaker muted.
+On 10 m a bright display then brings it to ≈ 2.8 W even with the loudspeaker muted.
 
 If the case of U101 gets hotter than ≈ 100 °C, fit U105 and open JP102 again. U105 makes the same heat, but in its
 own package: if it gets too hot, only the display and the loudspeaker go dark.

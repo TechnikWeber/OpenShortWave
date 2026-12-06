@@ -28,9 +28,9 @@ draws both images.*
 | Outline | 225 × 120 mm, corners r = 3 mm, four M3 holes on GND. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 393 footprints in 23 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
+| Placement | 394 footprints in 23 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `LIMITER` around the limiter, rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | DRC: no errors, schematic parity clean. 324 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
+| Checks | DRC: no errors, schematic parity clean. 329 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
 
 The board is larger than a final radio needs: a development board needs room for test points, probes and rework,
 and the limiter sits 142 mm away from the PA (see [spot 1](#1-limiter-input-isolation-from-the-pa)).
@@ -189,7 +189,7 @@ The half bridge switches the input voltage at 384 kHz with edges of a few nanose
 - U701 next to the two FETs, GATE_H and GATE_L short. C701 and C702 at the supply pin of U701, the pull-downs R701
   and R702 at its inputs.
 - **The filter in a line:** L701 → C704 → L702 → C705 → R703, with the input and output sides apart. C704 and C705
-  get their own ground vias. They must be C0G or film: X7R would add distortion.
+  get their own ground vias. They must be C0G (C704 in 2220): X7R would add distortion.
 - **The clamp diode D701** next to C705, from VENV_F to +VIN by the shortest way to C703. If the load drops away
   while transmitting, it carries the current of L702 (up to ≈ 1 A) for a few microseconds; give it HighCurrent
   width.
@@ -218,6 +218,8 @@ R703 (0.1 Ω) measures the PA current through U702.
 - **I/Q amplifier U403:** the inputs I_N and Q_N are high-impedance (470 kΩ feedback). Keep these nodes short and
   away from clocks and digital lines. Lay out the I and Q paths alike.
 - **RX_I and RX_Q** run to the codec as a pair, away from the codec clocks.
+- **I²S:** the ADC of the PCM3060 is the master and drives BCK, LRCK and DOUT: short tracks to the Pico with nothing
+  else on them (TI: heavy loads on them degrade the codec in master mode). SCKI from GPIO21 short as well.
 
 ### 6. Si5351 and clocks
 
@@ -265,24 +267,28 @@ nothing couples from a filter's input to its output, or from one row into the ne
 
 - U101 (L78M05 in TO-252) dissipates ≈ 1.3 W at 13.8 V while receiving. Transmitting adds two relays and the PA
   driver U802 (≈ 35 mA on 20 m, ≈ 73 mA on 10 m): ≈ 2.0 W on 20 m, up to ≈ 2.3 W on 10 m (review of 6 December
-  2026). Its tab is ground: give it ≥ 4 cm² of copper on F.Cu with a field of vias to In1 and B.Cu, more where there
-  is room.
+  2026). Its tab is ground: give it **≥ 6 cm² of ground copper** (decided by the owner on 6 December 2026). On F.Cu
+  the neighbours (J102, F101, D101, C102 and the places of the buck option) leave only about 1–1.5 cm² around the
+  tab. Put the rest on B.Cu right below U101: an unbroken ground area of ≥ 5 cm² that no track crosses, joined to
+  the tab by a field of vias in and around its pad, which also reach In1 and In2. Moving the buck option (U102,
+  L101, C108–C111) a few millimetres away gives F.Cu more.
 - Input path J101/J102 → F101 → D101 → +VIN with HighCurrent width. D102 and C101 close to the input.
 - The buck option U102 is not fitted. Keep its loop C108 → U102 → ground small anyway, in case it gets fitted for
   tests.
 - U105, the front 5 V regulator (not fitted on the first board), feeds the loudspeaker amplifier and the display.
   At 13.8 V it dissipates ≈ 1.5 W with loud speech and the backlight on, ≈ 3 W with a steady tone at full volume.
-  Its tab is ground as well: at least the 4 cm² of U101, with vias. With JP102 closed instead, U101 takes this
-  load on top of its own: ≈ 2.8 W with loud speech, the limit for 4 cm² (README, front supply). While
-  transmitting on 10 m with the front on JP102, a bright display brings U101 to that limit even with the
+  Its tab is ground as well: at least 4 cm², with vias. With JP102 closed instead, U101 takes this load on top of
+  its own: ≈ 2.8 W with loud speech, the limit for 4 cm² (README, front supply), which the 6 cm² raise a little.
+  While transmitting on 10 m with the front on JP102, a bright display brings U101 to ≈ 2.8 W even with the
   loudspeaker muted.
 
 ### 9. T/R relay and measurement tap
 
 K901 joins the PA output, the low-pass input, the receiver path and the measurement tap. While transmitting, the
-receiver hangs on the tap for the self-calibration: R908–R911 put it ≈ 79 dB below the antenna line, into the
-receiver's 50 Ω (R911 = 5.6 Ω since the review of 6 December 2026). Coupling on the board must stay well below
-that.
+receiver hangs on the tap for the self-calibration: R908–R911 put it ≈ 85 dB below the antenna line, into the
+receiver's 50 Ω (R911 = 2.7 Ω since the review of 6 December 2026). Coupling on the board must stay well below
+that. A coupling into RX_RF scales with R911 like the tap; one into the receiver behind the band-pass does not, and
+weighs 6 dB more against the tap than with 5.6 Ω.
 
 - **K901 itself** is the first path: with ≈ 0.09 pF from the transmitting pole to the receiving pole (Omron's
   isolation curve, worst case) the PA output reaches the receiver 7–8 dB below the tap on 20 m and only 1.5–2 dB
@@ -317,7 +323,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   side to J1006 (they carry opposite currents), 0.5 mm. SPK_IN comes from the break contact of J1004 as an analog
   line, away from the envelope buck and the PA.
 - **Accessory port:** the TVS array D904 right at J903, R915/R916 between it and U901, U901 close to the port.
-  C911 at the RCA jack, Q902 next to it. ACC_5V 0.5 mm from F901. The TR line from U203 is slow and may take any
+  C911 and the TVS D905 at the RCA jack (the cathode of D905 by the signal holes, its anode with its own ground
+  via), Q902 next to them. ACC_5V 0.5 mm from F901. The TR line from U203 is slow and may take any
   route.
 - **Front supply:** C118 at the input of U105, C119/C120 at its output, U106 with C121–C123 next to it.
 
@@ -360,7 +367,7 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
   it. The pads of its posts keep 0.75 mm from the edge.
-- **Silkscreen:** fix the 324 warnings; reference designators must stay readable next to their parts.
+- **Silkscreen:** fix the 329 warnings; reference designators must stay readable next to their parts.
 - **DRC** without errors, parity clean, zones filled.
 - **Values:** the points critical for operation were reviewed on 5 December 2026; an expert still checks the
   schematic ([README](README.md), Open points).

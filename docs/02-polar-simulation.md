@@ -258,6 +258,10 @@ signal. In the hybrid the corresponding lines lie around ±45 kHz at −56 dBc.
 - **S4:** the hybrid falls off fastest outside the channel (fig. 7). It is the only one with an opposite sideband,
   because it runs through the QSE.
 - **S4b:** roughly calibrated, the hybrid loses 8 dB and ends up at the level of S3.
+- **The board's codec rate:** the PCM3060 on the dev board runs at 93.75 kS/s instead of 96 (docs/01 §4.3). A check
+  on 6 December 2026 with a 20 ms signal period (93.75 kHz does not fit the 10 ms of the two-tone into whole
+  samples): S4 −51.0 instead of −51.4 dBc, S4b −43.7 instead of −43.9 dBc; the QSE path alone −84.0 instead of
+  −78.3 dBc, its adjacent channel −92.9 instead of −92.4 dB. Practically no difference for the hybrid.
 
 ### 4.8 Real voice
 

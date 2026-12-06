@@ -38,7 +38,7 @@ its own receiver. Most of the quality is in the firmware.
 > **Status: designed and simulated — nothing has been built or measured yet.** The transmitter principle was chosen
 > by simulation on 2 December 2026. Every curve below is computed and can be re-run: in [`sim/polar/`](sim/polar/)
 > with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the component values of the
-> development board. The schematic of dev board v0.1 is complete for all four bands (ERC clean), its 393 parts are
+> development board. The schematic of dev board v0.1 is complete for all four bands (ERC clean), its 394 parts are
 > placed (DRC without errors) and wait for routing ([layout guide](hardware/LAYOUT.md)); the first boards are fitted
 > for 20 and 10 m. The next step is an evening on the bench: the
 > [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter with
@@ -105,7 +105,7 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 | Transmitter | polar: class E PA, envelope by a synchronous buck, phase from the Si5351; hybrid phase path as an assembly option |
 | Power | 5 W in the radio; a 25 W PA module developed alongside |
 | Control | standalone (TFT, encoder, speaker, microphone) and over USB (audio + CAT); remote operation over USB and a computer at the radio |
-| Supply | 9–16 V; battery module (18650/21700) later, the main board is designed for it |
+| Supply | 9–16 V; a battery module (4S LiFePO4) later, the main board is designed for it |
 | Build | SMD assembled by JLCPCB; through-hole parts and toroids by hand |
 | Cost | parts ≈ 60–80 € with four bands, ≈ 45–65 € with one ([estimate](docs/01-architecture.md#11-cost-updated-rough-estimate-when-buying-from-lcscjlc)) |
 | Licences | CERN-OHL-P-2.0 (hardware), MIT (firmware, tools), CC BY 4.0 (documents) |
@@ -428,7 +428,7 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 
 ### The PCB
 
-225 × 120 mm, four layers (JLC04161H-7628), all 393 parts placed by function group, net classes and design rules
+225 × 120 mm, four layers (JLC04161H-7628), all 394 parts placed by function group, net classes and design rules
 set up; ERC clean, DRC without errors. Routing comes next. The 3D view at the top shows v0.1 as it is fitted, with
 20 and 10 m. All toroids stand on the board, which saves room: the band bank adds 45 mm to the width of the
 single-band board. With every part fitted, including those marked DNP:
@@ -463,11 +463,14 @@ transmitting ([open points](hardware/README.md#open-points)). Remote operation g
 radio; the board takes the Pico 2 without W, and an area behind the Pico stays free of copper for trying a Pico 2 W.
 
 A second review on 6 December went over the whole repository. The measurement tap was 9–13 dB too strong for the
-codec at 5 W; it now lies 79 dB below the antenna line ([level plan](sim/filters/README.md#level-during-the-self-calibration)).
+codec at 5 W; it now lies 85 dB below the antenna line, at least 6.7 dB below the codec's full scale on every band
+([level plan](sim/filters/README.md#level-during-the-self-calibration)).
 The pull-ups of the Si5351 bus moved to the Si5351's own supply, so USB alone feeds nothing into it, and the
-documents got corrected numbers for the 5 V regulator while transmitting and for battery operation. Still open: the
-codec clock, the noise figure of the receiver on 10 m and a few protection margins
-([open points](hardware/README.md#open-points)).
+documents got corrected numbers for the 5 V regulator while transmitting and for battery operation. The owner
+decided the open points the same evening: R911 = 2.7 Ω, the codec at 93.75 kS/s from a 24 MHz clock out of the USB
+PLL, a 16 V TVS at the input, at least 6 cm² of copper for the 5 V regulator, 4S LiFePO4 as the battery, C704 in a
+2220 package and a TVS at the keying output. Still open: the noise figure of the receiver on 10 m, which the first
+board will show ([open points](hardware/README.md#open-points)).
 
 The first board leaves out what its first tests do not need: 80 and 40 m, the display and loudspeaker supply, the
 touch, the internal microphone and a few options more. [Build options](hardware/BUILD-OPTIONS.md) says, for each
@@ -496,8 +499,8 @@ simulated:
    0.35 pF (above). The two sides of each relay stay apart, and the return of each filter runs below the ground
    plane.
 8. **Power input:** the 5 V regulator dissipates ≈ 1.3 W while receiving and up to ≈ 2.3 W while transmitting on
-   10 m, and needs at least 4 cm² of copper.
-9. **T/R relay and tap:** while transmitting, the receiver listens through a tap 79 dB below the antenna line for
+   10 m, and needs at least 6 cm² of ground copper, partly on the bottom layer.
+9. **T/R relay and tap:** while transmitting, the receiver listens through a tap 85 dB below the antenna line for
    the self-calibration. The relay itself lets the PA output through, 1.5–2 dB (10 m) to 19–20 dB (80 m) below the
    tap; that path is linear and the calibration takes it in. The copper must not add another one.
 

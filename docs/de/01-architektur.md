@@ -27,7 +27,7 @@
 | Bedienung | **eigenständig** (Display, Drehgeber, Lautsprecher, Mikrofon) **und über USB** (Audio + CAT) | |
 | Aufbau | SMD bestücken lassen (JLCPCB), bedrahtete Teile und Spulen selbst | Spulen wickeln ist ok |
 | Leistung | **5 W** im Gerät; **25-W-Endstufe** als eigenes Modul (intern oder extern), die von Anfang an mitentwickelt wird | Kap. 5 |
-| Versorgung | 9–16 V; Ziel ist Akkubetrieb mit 18650 oder 21700; die vollen 5 W brauchen ≈ 12,5 V am Eingang | Kap. 6 |
+| Versorgung | 9–16 V; Ziel ist Akkubetrieb, empfohlen 4S LiFePO4 (6. 12. 2026); die vollen 5 W brauchen ≈ 12,5 V am Eingang | Kap. 6 |
 | Lizenzen | freizügig: **CERN-OHL-P-2.0** (Hardware), **MIT** (Firmware), **CC BY 4.0** (Doku) | MIT-Code aus uSDX und Pi Pico Rx bleibt nutzbar; **keinen GPL-Code** übernehmen |
 | Zielgruppe | Funkamateure weltweit | |
 | Doku-Sprache | öffentlich **Englisch** (README, Forschungsbericht, Diagramme), Arbeitsdokumente **Deutsch** (`docs/de/`) | 2. 12. 2026 |
@@ -150,7 +150,7 @@ Kriterien: Dynamik, 96 kS/s (für einen Hybrid-Sender DAC mit 192 kS/s, siehe 02
 Stromverbrauch, Preis. **Auf der Entwicklungsplatine v0.1: der PCM3060**, ADC und DAC in einem Chip am I²C; Mikrofon,
 Vor- und Rücklauf gehen an die drei ADC-Eingänge des Pico, die langsamen Messwerte an einen ADS1115.
 
-**Codec-Takt** (Review vom 6. 12. 2026, offen): Den Systemtakt SCKI des PCM3060 liefert GPIO21, ein Taktausgang des
+**Codec-Takt** (Review vom 6. 12. 2026): Den Systemtakt SCKI des PCM3060 liefert GPIO21, ein Taktausgang des
 RP2350. Bei 150 MHz kann er 256 × 96 kHz = 24,576 MHz nur mit einem gebrochenen Teiler machen (150/24,576 = 6,10),
 dessen Periode zwischen zwei Werten springt: Jitter im ADC. Eine Frequenz der 48-kHz-Familie wie 147,456 MHz kann
 die PLL des RP2350 aus ihrem 12-MHz-Quarz nicht erzeugen. Die Möglichkeiten:
@@ -160,8 +160,18 @@ die PLL des RP2350 aus ihrem 12-MHz-Quarz nicht erzeugen. Die Möglichkeiten:
 | A | 150 MHz | ÷ 7 = 21,43 MHz | 83,7 kS/s | sonst ändert sich nichts |
 | B | 144 MHz (12 MHz × 120 / 10) | ÷ 6 = 24,0 MHz | 93,75 kS/s | Hüllkurven-PWM ≈ 188 Stufen bei ≈ 383 kHz statt 195 bei 384 kHz; ihre 37. Oberwelle wandert von 14,208 auf ≈ 14,17 MHz; Simulation der Hüllkurve neu prüfen |
 | C | 150 MHz | ÷ 6 = 25,0 MHz | 97,66 kS/s | 1,7 % über den 96 kHz, für die der ADC spezifiziert ist |
+| B′ | 150 MHz | USB-PLL 48 MHz ÷ 2 = 24,0 MHz | 93,75 kS/s | sonst ändert sich nichts; der PCM3060 als I²S-Master, oder die PIO macht BCK als 150 MHz ÷ 25 |
 
-Empfohlen: B, ein ganzzahliger Takt innerhalb des Datenblatts; die Entscheidung trifft der Eigentümer.
+Am 6. 12. 2026 entschieden: **B′** (zuerst B, am selben Abend B′). Ganzzahlige 24 MHz innerhalb des Datenblatts,
+93,75 kS/s bei 256 fs, aus der USB-PLL, die ohnehin mit 48 MHz läuft. Der PCM3060 braucht SCKI, BCK und LRCK aus einer
+Frequenzquelle, aber keinen Phasenbezug zwischen ihnen (Datenblatt, „Synchronization with digital audio system“), und
+beide PLLs des RP2350 laufen aus seinem 12-MHz-Quarz. Der Systemtakt bleibt bei 150 MHz und die Hüllkurven-PWM bei
+195 Stufen. Der ADC des PCM3060 ist I²S-Master und treibt BCK (64 fs = 6 MHz) und LRCK, der DAC läuft als Slave an
+denselben Leitungen, wie im Hardware-Modus des Codecs; der Pico liest sie nur. Der Preis: Die Rahmen des Codecs und
+die Hüllkurven-PWM kommen aus zwei PLLs, gleich in der Frequenz, aber mit einer Phase, die nach jedem Start neu ist.
+Der Hybrid braucht diese Phase (10 µs Versatz zwischen Hüllkurve und Phase ergeben schon IMD bei −60 dBc, 02 Kap.
+4.2), deshalb misst die Firmware sie einmal nach dem Start. Die USB-PLL muss laufen, solange der Codec läuft. Bei
+93,75 kS/s ist der Hybrid praktisch so gut wie bei 96 kS/s (02 Kap. 4.7).
 
 ### 4.4 Sender (Exciter)
 - **Polar, der Standard** ([02-polar-simulation.md](02-polar-simulation.md) Kap. 5): Si5351 CLK2 erzeugt den
@@ -190,10 +200,10 @@ Empfohlen: B, ein ganzzahliger Takt innerhalb des Datenblatts; die Entscheidung 
   den Pico-ADC → Leistungsanzeige und Schutz (Leistungsrücknahme bei hohem SWR).
 - Strom- und Temperaturüberwachung der Endstufe.
 - **Definierter Messpfad**: eine stark gedämpfte, resistive Auskopplung vom Antennenausgang zum Empfänger
-  (R908–R911). Darüber laufen Selbsttest und Sendekalibrierung. Seit dem Review vom 6. 12. 2026 liegt er ≈ 79 dB
-  unter der Antennenleitung (R911 = 5,6 Ω statt 51 Ω): Bei 5 W sieht der Detektor −43 bis −38 dBm, 0,8–5,5 dB unter
-  der Vollaussteuerung des Codecs, wo 51 Ω 9–13 dB darüber lagen. Auf 10 m ist das knapp; 2,7 Ω ließen auf jedem
-  Band ≥ 6,7 dB (offen; [sim/filters](../../sim/filters/README.md#level-during-the-self-calibration)).
+  (R908–R911). Darüber laufen Selbsttest und Sendekalibrierung. Seit dem Review vom 6. 12. 2026 liegt er ≈ 85 dB
+  unter der Antennenleitung (R911 = 2,7 Ω statt 51 Ω): Bei 5 W sieht der Detektor −49 bis −44 dBm, 6,7 dB (10 m) bis
+  11,4 dB (80 m) unter der Vollaussteuerung des Codecs, wo 51 Ω 9–13 dB darüber lagen
+  ([sim/filters](../../sim/filters/README.md#level-during-the-self-calibration)).
 - Empfängerschutz während des Sendens (Relais und Begrenzerdioden).
 - **Grenzen in der Polar-Fassung** (4. 12. 2026, [sim/pa](../../sim/pa/README.md#heat-and-the-firmware-limits)):
   - *Spannung:* Die Drain-Spitze bleibt bei höchstens 54 V, 90 % der 60 V des BS170. Aus dem gemessenen SWR setzt
@@ -314,7 +324,8 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
   Regler (+5VA, +3.3VA), der Pico macht +3V3 für die Logik. Der Hüllkurvenwandler macht die Versorgung der Endstufe
   aus der Eingangsspannung.
 - U101 setzt an 13,8 V beim Empfang ≈ 1,3 W um und beim Senden auf 10 m bis ≈ 2,3 W: zwei Relais mehr und der
-  Treiber der Endstufe (Review vom 6. 12. 2026; [hardware/LAYOUT.md](../../hardware/LAYOUT.md), Stelle 8).
+  Treiber der Endstufe (Review vom 6. 12. 2026). Seine Kühlfahne bekommt ≥ 6 cm² Massekupfer, zum Teil auf der
+  Unterseite ([hardware/LAYOUT.md](../../hardware/LAYOUT.md), Stelle 8).
 - Optional ein **USB-C-PD-Trigger-IC**: Dann läuft das Gerät an jeder handelsüblichen Powerbank mit 15 V.
 - GPIO-Bedarf (Codec, Synthesizer, TFT, Drehgeber, PTT, Taste, Relais, Bias, Bandbank, Zubehörbuchse) ist für
   den Pico 2 knapp. Relais, Tasten und Bandsteuerung laufen deshalb über einen I²C-Portexpander. Auf der
@@ -327,7 +338,8 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
 
 ### 4.11 Zubehörbuchse
 An der Rückkante, neben dem Gleichspannungseingang (5. 12. 2026):
-- **Tasten, Cinch-Buchse:** Ein MOSFET zieht sie beim Senden nach Masse, Open Drain, bis 50 V und 0,2 A. Die
+- **Tasten, Cinch-Buchse:** Ein MOSFET zieht sie beim Senden nach Masse, Open Drain, bis 24 V und 0,2 A. Eine
+  TVS-Diode an der Buchse fängt die Spannungsspitze einer Relaisspule ohne Freilaufdiode und ESD vom Kabel ab. Die
   Firmware tastet die Endstufe zuerst, steuert sie erst an, wenn ihr Relais umgeschaltet hat, und nimmt die
   Tastung erst nach der Ansteuerung zurück.
 - **Banddaten, 4-polige Klemme:** GND, SDA, SCL, +5 V. Ein TCA4307 trennt das Kabel vom I²C-Bus des Geräts: Ein
@@ -387,8 +399,8 @@ Portabelgerät im Weg. Die 5-W-Stufe ist zugleich der ideale Treiber für die gr
 | Option | Spannung | Energie (Beispiel) | Eignung |
 |---|---|---|---|
 | 3S Li-Ion 18650 | 9–12,6 V (nominal 10,8 V) | 1P ≈ 35 Wh, 2P ≈ 70 Wh | ≈ 3,7–3,9 W bei den nominalen 10,8–11,1 V, 5 W nur fast voll; 25 W nur ≈ 13–18 W |
-| **3S Li-Ion 21700** | 9–12,6 V | 1P ≈ 50–54 Wh | wie 18650: ≈ 3,7–3,9 W bei Nennspannung; **kompakter Kompromiss** |
-| 4S LiFePO4 (26650/18650-LFP) | 10–14,6 V (nominal 12,8 V) | ≈ 20–40 Wh | ideal für 13,8-V-Technik und sicherere Chemie, volle 5 W auf dem Plateau von ≈ 13 V, aber weniger Energie |
+| 3S Li-Ion 21700 | 9–12,6 V | 1P ≈ 50–54 Wh | wie 18650: ≈ 3,7–3,9 W bei Nennspannung; kompakt, die meiste Energie pro Gewicht |
+| **4S LiFePO4** (18650-, 26650- oder 32700-LFP) | 10–14,6 V (nominal 12,8 V) | ≈ 20 Wh (18650) bis ≈ 75 Wh (32700) | **empfohlen:** volle 5 W auf dem Plateau von ≈ 13 V, für 13,8-V-Technik gemacht, sicherere Chemie; schwerer bei gleicher Energie |
 | USB-C-PD-Powerbank (15 V) | 15 V | je nach Bank 40–100 Wh | keine eigene Akkuelektronik nötig |
 
 Die vollen 5 W gibt die Endstufe ab ≈ 12,5 V Eingangsspannung: Der Hüllkurvenwandler braucht etwas Abstand über den
@@ -409,12 +421,16 @@ bei 12 V.
 
 **Dazu gehört:**
 - ein BMS (Schutz vor Überladung, Tiefentladung und Überstrom, Zellausgleich);
-- Laden über USB-C-PD mit einer 3S-Ladeschaltung;
-- nur Markenzellen (Samsung, Molicel, LG, Murata) von seriösen Händlern, denn Fälschungen sind häufig;
+- Laden über USB-C-PD mit einer Ladeschaltung für die Chemie (4S LiFePO4: 14,4–14,6 V Ladeschluss);
+- nur Markenzellen von seriösen Händlern (bei Li-Ion z. B. Samsung, Molicel, LG, Murata), denn Fälschungen sind
+  häufig;
 - die Flugreise-Grenze von 100 Wh.
 
 **Empfehlung:**
 - Die Hauptplatine wird von Anfang an für 9–16 V und sparsamen Betrieb ausgelegt.
+- **4S LiFePO4** ist der empfohlene Akku (am 6. 12. 2026 entschieden): Sein Plateau von ≈ 13 V gibt die
+  vollen 5 W, bis er fast leer ist. Ein 3S-Li-Ion-Pack hat mehr Energie pro Gewicht, gibt bei Nennspannung aber nur
+  ≈ 3,7–3,9 W.
 - Der Akku kommt als **eigenes Modul** (Halter, BMS, USB-C-Laden) zusammen mit dem Gehäuse in Phase 5. Bis dahin
   laufen externe Akkus oder eine PD-Powerbank.
 - 25 W eher an 4S LiFePO4 oder am Netzteil.
@@ -520,7 +536,7 @@ den Abgriff mit (Kap. 4.6), mit seinem LO an der anderen PLL des Si5351 (Kap. 4.
 | **Gerät 5 W, eigenständig** | **≈ 60–80 € mit vier Bändern, ≈ 45–65 € mit einem** |
 | Nur USB (ohne Bedienteil) | ≈ 50–70 € mit vier Bändern |
 | 25-W-Endstufe (inkl. Kühlkörper, Tiefpass, Relais) | ≈ 25–40 € |
-| Akku-Modul (3 × 21700 Markenzellen, BMS, Laden) | ≈ 20–30 € |
+| Akku-Modul (4S LiFePO4, BMS, Laden) | ≈ 25–40 € |
 
 Ehrlich gesagt: Mit linearem Sender und vollwertigem Bedienteil landen wir eher bei 50–60 €. Vier Bänder auf der
 Platine kosten ≈ 15–20 € mehr als eines; ein Einband-Gerät bleibt nahe an der alten Schätzung. Unter 50 € bleibt

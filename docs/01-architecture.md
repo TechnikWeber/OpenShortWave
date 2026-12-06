@@ -26,7 +26,7 @@
 | Operation | **standalone** (display, encoder, speaker, microphone) **and over USB** (audio + CAT) | |
 | Assembly | SMD parts assembled by the board house (JLCPCB), through-hole parts and coils by hand | winding coils is fine |
 | Power | **5 W** in the radio; a **25 W PA** as a separate module (internal or external), developed alongside from the start | §5 |
-| Supply | 9–16 V; the goal is battery operation with 18650 or 21700 cells; the full 5 W need ≈ 12.5 V at the input | §6 |
+| Supply | 9–16 V; the goal is battery operation, recommended 4S LiFePO4 (6 December 2026); the full 5 W need ≈ 12.5 V at the input | §6 |
 | Licences | permissive: **CERN-OHL-P-2.0** (hardware), **MIT** (firmware), **CC BY 4.0** (documentation) | MIT code from uSDX and Pi Pico Rx stays usable; **no GPL code** is taken over |
 | Audience | radio amateurs worldwide | |
 | Documentation language | public documents in **English** (README, research report, figures); German working versions in `docs/de/` | 2 December 2026; working documents translated on 3 December 2026 |
@@ -151,7 +151,7 @@ Criteria: dynamic range, 96 kS/s (a DAC with 192 kS/s for a hybrid transmitter, 
 consumption, price. **On development board v0.1: the PCM3060**, ADC and DAC in one chip on I²C; the microphone,
 forward and reflected power go to the three ADC inputs of the Pico, the slow readings to an ADS1115.
 
-**Codec clock** (review of 6 December 2026, open): the system clock SCKI of the PCM3060 comes from GPIO21, a clock
+**Codec clock** (review of 6 December 2026): the system clock SCKI of the PCM3060 comes from GPIO21, a clock
 output of the RP2350. At 150 MHz it can make 256 × 96 kHz = 24.576 MHz only with a fractional divider (150/24.576 =
 6.10), whose period alternates between two values: jitter in the ADC. The PLL of the RP2350 cannot reach a
 48 kHz-family frequency such as 147.456 MHz from its 12 MHz crystal. The options:
@@ -161,8 +161,18 @@ output of the RP2350. At 150 MHz it can make 256 × 96 kHz = 24.576 MHz only wit
 | A | 150 MHz | ÷ 7 = 21.43 MHz | 83.7 kS/s | nothing else changes |
 | B | 144 MHz (12 MHz × 120 / 10) | ÷ 6 = 24.0 MHz | 93.75 kS/s | envelope PWM ≈ 188 steps at ≈ 383 kHz instead of 195 at 384 kHz; its 37th harmonic moves from 14.208 to ≈ 14.17 MHz; check the envelope simulation again |
 | C | 150 MHz | ÷ 6 = 25.0 MHz | 97.66 kS/s | 1.7 % above the 96 kHz the ADC is specified for |
+| B′ | 150 MHz | USB PLL 48 MHz ÷ 2 = 24.0 MHz | 93.75 kS/s | nothing else changes; the PCM3060 as I²S master, or the PIO makes BCK as 150 MHz ÷ 25 |
 
-Recommended: B, an integer clock within the datasheet; the owner decides.
+Decided on 6 December 2026: **B′** (first B, the same evening B′). An integer 24 MHz within the datasheet,
+93.75 kS/s at 256 fs, from the USB PLL, which runs at 48 MHz anyway. The PCM3060 needs SCKI, BCK and LRCK from one
+frequency source, but no phase relation between them (datasheet, "Synchronization with digital audio system"), and
+both PLLs of the RP2350 run from its 12 MHz crystal. The system clock stays at 150 MHz and the envelope PWM at 195
+steps. The ADC of the PCM3060 is the I²S master and drives BCK (64 fs = 6 MHz) and LRCK, the DAC runs as slave on the
+same lines, as in the codec's own hardware mode; the Pico only reads them. The price: the codec's frames and the
+envelope PWM come from two PLLs, equal in frequency but in a phase that is new after every start. The hybrid needs
+that phase (10 µs between envelope and phase already give IMD at −60 dBc, 02 §4.2), so the firmware measures it
+once after the start. The USB PLL must run whenever the codec does. At 93.75 kS/s the hybrid is practically as good
+as at 96 kS/s (02 §4.7).
 
 ### 4.4 Transmitter (exciter)
 - **Polar, the default** ([02-polar-simulation.md](02-polar-simulation.md) §5): Si5351 CLK2 makes the carrier and
@@ -191,9 +201,9 @@ Recommended: B, an integer clock within the datasheet; the owner decides.
 - Current and temperature monitoring of the PA.
 - **Defined measurement path:** a strongly attenuated, resistive coupling from the antenna output to the receiver
   (R908–R911). Self-test and transmitter calibration run through it. Since the review of 6 December 2026 it lies
-  ≈ 79 dB below the antenna line (R911 = 5.6 Ω instead of 51 Ω): at 5 W the detector sees −43 to −38 dBm, 0.8–5.5 dB
-  below the codec's full scale, where 51 Ω gave 9–13 dB above it. On 10 m that is tight; 2.7 Ω would leave
-  ≥ 6.7 dB on every band (open; [sim/filters](../sim/filters/README.md#level-during-the-self-calibration)).
+  ≈ 85 dB below the antenna line (R911 = 2.7 Ω instead of 51 Ω): at 5 W the detector sees −49 to −44 dBm, 6.7 dB
+  (10 m) to 11.4 dB (80 m) below the codec's full scale, where 51 Ω gave 9–13 dB above it
+  ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)).
 - Receiver protection while transmitting (relay and limiter diodes).
 - **Limits in the polar version** (4 December 2026, [sim/pa](../sim/pa/README.md#heat-and-the-firmware-limits)):
   - *Voltage:* the drain peak stays ≤ 54 V, 90 % of the 60 V of the BS170. From the measured SWR the firmware
@@ -307,7 +317,8 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   an assembly option for efficiency tests. The receiver, the codec and the synthesizer have their own regulators
   (+5VA, +3.3VA), the Pico makes +3V3 for the logic. The envelope converter makes the PA's supply from the input.
 - U101 dissipates ≈ 1.3 W at 13.8 V while receiving and up to ≈ 2.3 W while transmitting on 10 m: two more relays
-  and the PA driver (review of 6 December 2026; [hardware/LAYOUT.md](../hardware/LAYOUT.md) spot 8).
+  and the PA driver (review of 6 December 2026). Its tab gets ≥ 6 cm² of ground copper, partly on the bottom layer
+  ([hardware/LAYOUT.md](../hardware/LAYOUT.md) spot 8).
 - Optionally a **USB-C PD trigger IC**: then the radio runs from any common power bank at 15 V.
 - The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band bank, accessory socket) is tight
   for the Pico 2. Relays, keys and band control therefore go through an I²C port expander. On dev board v0.1 every
@@ -318,8 +329,9 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 
 ### 4.11 Accessory port
 At the rear edge, next to the DC input (5 December 2026):
-- **Keying, RCA jack:** a MOSFET pulls it to ground while transmitting, open drain, up to 50 V and 0.2 A. The
-  firmware keys the amplifier first, drives it only after its relay has switched, and drops the key after the drive.
+- **Keying, RCA jack:** a MOSFET pulls it to ground while transmitting, open drain, up to 24 V and 0.2 A. A TVS
+  diode at the jack catches the spike of a relay coil without a flyback diode and ESD from the cable. The firmware
+  keys the amplifier first, drives it only after its relay has switched, and drops the key after the drive.
 - **Band data, 4-pin terminal:** GND, SDA, SCL, +5 V. A TCA4307 separates the cable from the I²C bus of the radio:
   a short or a stuck device on the cable cannot block the radio, and the buffer frees a stuck bus. TVS diodes and
   series resistors protect the lines, a polyfuse the +5 V (draw at most 50 mA).
@@ -375,8 +387,8 @@ way of the small portable radio. The 5 W stage is at the same time the ideal dri
 | Option | Voltage | Energy (example) | Suitability |
 |---|---|---|---|
 | 3S Li-ion 18650 | 9–12.6 V (nominal 10.8 V) | 1P ≈ 35 Wh, 2P ≈ 70 Wh | ≈ 3.7–3.9 W at the nominal 10.8–11.1 V, 5 W only when nearly full; 25 W only ≈ 13–18 W |
-| **3S Li-ion 21700** | 9–12.6 V | 1P ≈ 50–54 Wh | as 18650: ≈ 3.7–3.9 W at the nominal voltage; **compact compromise** |
-| 4S LiFePO4 (26650/18650 LFP) | 10–14.6 V (nominal 12.8 V) | ≈ 20–40 Wh | ideal for 13.8 V equipment and a safer chemistry, full 5 W over its plateau of ≈ 13 V, but less energy |
+| 3S Li-ion 21700 | 9–12.6 V | 1P ≈ 50–54 Wh | as 18650: ≈ 3.7–3.9 W at the nominal voltage; compact, the most energy per weight |
+| **4S LiFePO4** (18650, 26650 or 32700 LFP) | 10–14.6 V (nominal 12.8 V) | ≈ 20 Wh (18650) to ≈ 75 Wh (32700) | **recommended:** full 5 W over its plateau of ≈ 13 V, made for 13.8 V equipment, a safer chemistry; heavier for the same energy |
 | USB-C PD power bank (15 V) | 15 V | 40–100 Wh depending on the bank | no battery electronics of our own needed |
 
 The PA gets the full 5 W from an input of ≈ 12.5 V up: the envelope converter needs some headroom above the 11 V of
@@ -396,12 +408,16 @@ display dimmed at room volume. The transmit currents are those of [02-polar-simu
 
 **What goes with it:**
 - a BMS (protection against overcharge, deep discharge and overcurrent, cell balancing);
-- charging over USB-C PD with a 3S charger circuit;
-- only brand-name cells (Samsung, Molicel, LG, Murata) from reputable dealers, because counterfeits are common;
+- charging over USB-C PD with a charger for the chemistry (4S LiFePO4: 14.4–14.6 V at the end of charge);
+- only brand-name cells from reputable dealers (for Li-ion e.g. Samsung, Molicel, LG, Murata), because counterfeits
+  are common;
 - the 100 Wh limit for air travel.
 
 **Recommendation:**
 - The main board is designed from the start for 9–16 V and frugal operation.
+- **4S LiFePO4** is the recommended battery (decided on 6 December 2026): its plateau of ≈ 13 V gives the
+  full 5 W until it is nearly empty. A 3S Li-ion pack carries more energy per weight, but gives only ≈ 3.7–3.9 W at
+  its nominal voltage.
 - The battery comes as a **separate module** (holder, BMS, USB-C charging) together with the case in phase 5. Until
   then, external batteries or a PD power bank.
 - 25 W preferably from 4S LiFePO4 or a power supply.
@@ -514,7 +530,7 @@ envelope and phase ([02-polar-simulation.md](02-polar-simulation.md) §4).
 | **Radio, 5 W, standalone** | **≈ 60–80 € with four bands, ≈ 45–65 € with one** |
 | USB only (without front panel) | ≈ 50–70 € with four bands |
 | 25 W PA (incl. heat sink, low-pass, relay) | ≈ 25–40 € |
-| Battery module (3 × 21700 brand-name cells, BMS, charging) | ≈ 20–30 € |
+| Battery module (4S LiFePO4, BMS, charging) | ≈ 25–40 € |
 
 To be honest: with a linear transmitter and a full front panel we end up closer to 50–60 €. Four bands on the
 board cost ≈ 15–20 € more than one; a single-band radio stays near the old estimate. Below 50 € stays within

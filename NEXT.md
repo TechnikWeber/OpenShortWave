@@ -1,8 +1,8 @@
 # Next session
 
-Handover of 6 December 2026. Everything is committed to `main` and pushed; work continues on `main`.
-Next: the owner decides the open points of the review of 6 December (below), then the Si5351 quick test on the
-breadboard, then fine placement and routing in KiCad.
+Handover of 6 December 2026, evening; work continues on `main`.
+Next: the Si5351 quick test on the breadboard and the footprints at 1:1, then fine placement and routing in KiCad.
+Nothing in the schematic is open before the routing; every decision of the review is built in.
 
 ## State
 
@@ -17,27 +17,27 @@ breadboard, then fine placement and routing in KiCad.
        10 m with the K901 leak; the codec's full scale is ≈ −37.6 dBm. R911 → **5.6 Ω**: the tap 79.3 dB below the
        antenna line, the leak 13.8 dB lower as well (R911 sets the impedance at RX_RF). `cal_level()` in
        sim/filters/filters.py, `calibration_level` in its results.json, a new section in sim/filters/README.md.
-       Headroom 5.4 (80 m), 4.9 (40 m), 3.4 (20 m) and only 0.8 dB (10 m): open decision 1.
+       Headroom 5.4 (80 m), 4.9 (40 m), 3.4 (20 m) and only 0.8 dB (10 m); the owner then chose 2.7 Ω (below).
     2. Receiver noise figure ≈ 18–20 dB (the 4.7 kΩ inputs of the difference amplifiers dominate): Next, item 7.
     3. U101 while transmitting ≈ 2.0 W (20 m) and ≈ 2.3 W (10 m), receiving ≈ 1.3 W: LAYOUT.md spot 8,
-       hardware/README.md (front supply), BUILD-OPTIONS.md, README spot 8, docs/01 §4.10; copper: open decision 3.
+       hardware/README.md (front supply), BUILD-OPTIONS.md, README spot 8, docs/01 §4.10; copper: ≥ 6 cm² (below).
     4. Battery: receiving takes ≈ 0.2 A (≈ 2.4 W at 12 V), not 1–1.5 W. docs/01 §6 and docs/02 §4.9 (EN, DE)
        corrected: 50 Wh give ≈ 21 h receive, ≈ 19 h SSB, ≈ 8–9 h FT8; the docs/02 example linear ≈ 14 h, polar
        ≈ 19 h (was 19 and 29 h). A 3S pack at its nominal 10.8–11.1 V gives only ≈ 3.7–3.9 W at the weakest band
-       edge; the full 5 W need ≈ 12.5 V at the input (open decision 4).
+       edge; the full 5 W need ≈ 12.5 V at the input (4S LiFePO4 now recommended, below).
     5. GitHub description now names the four bands and the state.
     6. docs/01 and docs/de/01 refreshed: block diagram of the polar design, synthesizer with the CLK assignment of
        the board and the frequency plan, PCM3060 (TSSOP-28) and the codec clock, transmitter and PA as built,
        Bruene coupler, the 5 V linear regulator, battery numbers, self-test, 74LVC74A in the roadmap.
-    7. Codec clock: options A/B/C in docs/01 §4.3; open decision 2. My first example in the review (147.456 MHz
-       system clock) was wrong: the RP2350's PLL cannot make it from 12 MHz.
+    7. Codec clock: options A/B/C in docs/01 §4.3; the owner chose B, then B′ (below). My first example in the review
+       (147.456 MHz system clock) was wrong: the RP2350's PLL cannot make it from 12 MHz.
     8. R201/R202 → **+3.3VA** (with USB alone they fed the unpowered Si5351 through its input diodes). The I2C1
-       pull-ups stay on +3V3: Next, item 5.
+       pull-ups stay on +3V3: the PCM3060 takes that (below).
     9. Si5351 on 10 m: MultiSynth 6 (integer) for the receive LO above 112.5 MHz, tuning on the PLL; firmware only
        (docs/01 §4.1, Next item 8).
     10. Small things: the A_L comment in sim/bands.py, the parasitics behind the low-pass figures and the whole
-        turns (sim/filters/README.md), the BS170 rating (sim/pa/README.md), C704, D102 against the TC4428 and the
-        keying output (hardware/README.md, Open points 6; open decisions 5 and 6).
+        turns (sim/filters/README.md), the BS170 rating (sim/pa/README.md), C704 and the keying output
+        (decided, below), D102 against the TC4428 (decided, below).
   - **Blog** rebuilt as one post of 6 December told by date, same title and link (45 figures), with the review as
     its own section.
   - **README** rebuilt in the style of the owner's other repos: link row with the schematic PDF, the BOM and the
@@ -65,7 +65,7 @@ breadboard, then fine placement and routing in KiCad.
   - internal electret MK1001 on the break contact of the microphone jack J1002 (SJ1-3524N), DNP;
   - front rails +5VF and +3V3F: U105 (L78M05) and U106 (AP7361C) DNP, JP102 open. On the first board the display
     and the loudspeaker are therefore dead; for them fit U106 and close JP102 (or fit U105 instead of JP102);
-  - accessory port at the rear edge: RCA jack J902 (keying, BSS138 open drain, ≤ 50 V / 0.2 A) and the 4-pin
+  - accessory port at the rear edge: RCA jack J902 (keying, BSS138 open drain, TVS D905, ≤ 24 V / 0.2 A) and the 4-pin
     WR-TBL J903 (GND, SDA, SCL, +5 V) behind the TCA4307 U901, TVS D904, polyfuse F901 (≤ 50 mA);
   - TX_SRC, TR and ENC_SW moved to U203 P15–P17; R206/R207 10 kΩ against its 100 kΩ pull-ups. Every Pico GPIO
     is now in use;
@@ -94,34 +94,58 @@ breadboard, then fine placement and routing in KiCad.
   Next, item 8.
 - New generator pieces: `symbols.py` (LM4871, TCA4307, +5VF, +3V3F in osw.kicad_sym), footprints and simple 3D
   models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO (`footprints.py`, `parts3d.py`).
-- PCB 225 × 120 mm, 393 footprints, placed, **not routed**. ERC clean, DRC without errors (324 silkscreen
+- PCB 225 × 120 mm, 394 footprints, placed, **not routed**. ERC clean, DRC without errors (329 silkscreen
   warnings, 499 unconnected items), parity clean, netlist equal to design.py (234 nets). Limiter 142 mm from the
   PA. The placer put D701 next to C705/R703 and R804 next to U801; fine placement is the owner's.
 - README, hardware/README.md, BUILD-OPTIONS.md, LAYOUT.md, docs/01 and docs/de/01 and the blog post (6 December)
   describe this state.
 
-## Open decisions from the review of 6 December
+## Before the routing
 
-Proposals; nothing of this is built in yet.
+Nothing in the schematic is open. Before the routing: the Si5351 quick test on the breadboard and the footprints at
+1:1 (owner's tasks below), and whether the expert review comes before or after the routing.
 
-1. **R911 = 2.7 Ω instead of 5.6 Ω** (recommended): on 10 m 5.6 Ω leave only 0.8–1.2 dB below full scale, and the
-   relay's capacitance and the detector's real input impedance move that by a few dB. 2.7 Ω: −44.3 to −49.0 dBm at
-   the detector, ≥ 6.7 dB headroom on every band, still ≈ 70 dB above the noise in 2.4 kHz (3.3 Ω: 5.0 dB on 10 m).
-   The alternative from the review, less I/Q gain on 10 m while transmitting, would need a gain switch.
-2. **Codec clock** (docs/01 §4.3): A 150 MHz ÷ 7 = 21.43 MHz, 83.7 kS/s, nothing else changes; **B 144 MHz ÷ 6 =
-   24 MHz, 93.75 kS/s (recommended)**, envelope PWM ≈ 188 steps at ≈ 383 kHz, rerun the envelope check and update
-   the 195 steps in the docs; C 150 MHz ÷ 6 = 25 MHz, 97.66 kS/s, 1.7 % above the ADC's 96 kHz. No hardware change
-   in any of them.
-3. **U101 copper:** ≥ 6 cm² instead of ≥ 4 cm² where there is room (recommended). Transmitting takes it to
-   2.0–2.3 W; with the front on JP102 and a bright display it reaches the 2.8 W limit of 4 cm² on 10 m.
-4. **Battery recommendation in docs/01 §6:** 4S LiFePO4 (≈ 13 V plateau, full 5 W) instead of 3S Li-ion 21700
-   (≈ 3.7–3.9 W at its nominal voltage) as the highlighted choice. Ideas for less receive current, for v0.2:
-   latching relays, a switching pre-regulator ahead of the linear ones.
-5. **D102:** an SMBJ16(C)A instead of the SMBJ18CA (the Würth part of the same series to be looked up), so that a
-   wrong supply is held nearer the 22 V absolute maximum of the TC4428 until the polyfuse trips. The input range up
-   to 16 V stays at its standoff voltage.
-6. **Keying output J902:** a TVS (standoff ≈ 30 V, clamping below the 50 V of the BSS138) at the jack, or leave it
-   to the external PA, whose keying relay must then have a flyback diode.
+## Decided by the owner on 6 December
+
+From the review of 6 December; built in the same evening.
+
+1. **R911 = 2.7 Ω** (instead of 5.6 Ω): the tap 85.2 dB below the antenna line, −49.0 to −44.3 dBm at the detector at
+   5 W, 6.7 dB (10 m) to 11.4 dB (80 m) below the codec's full scale, still ≈ 70 dB above the noise in 2.4 kHz.
+   Recorded in sim/filters/README.md (level plan), hardware/README.md (Resolved) and the note on the RF out sheet.
+   The alternative from the review, less I/Q gain on 10 m while transmitting, would have needed a gain switch.
+2. **Codec clock B:** SCKI 24 MHz, the PCM3060 at 256 fs = 93.75 kS/s (the ADC is specified to 96 kHz); where the
+   24 MHz come from: item 8. A 150 MHz ÷ 7 (83.7 kS/s) and C 25 MHz (97.66 kS/s, out of specification) are off the
+   table.
+3. **U101 copper ≥ 6 cm²:** F.Cu leaves about 1–1.5 cm² around the tab with the present placement, the rest goes on
+   B.Cu below U101 as an unbroken ground area joined by vias (LAYOUT.md spot 8, the note on the power sheet).
+4. **Battery:** 4S LiFePO4 is the recommended pack (docs/01 §6, EN and DE): full 5 W over its ≈ 13 V plateau. Ideas
+   for less receive current, for v0.2: latching relays, a switching pre-regulator ahead of the linear ones.
+5. **D102 = SMBJ16A**, Würth 824520161 (second source Littelfuse SMBJ16A): conducts from 17.8–19.7 V instead of
+   20.0–22.1 V, below the 22 V of U701 (TC4428) and the ±20 V gate limit of Q701. Unidirectional: D101 already blocks
+   a reversed supply, and a bidirectional 16 V part from Würth in SMB was not found.
+6. **C704 in 2220** (Capacitor_SMD:C_2220_5750Metric, "330n C0G 50V", generic): 330 nF C0G 50 V is not to be had
+   in 1812; the owner found KEMET C2220C334J5GACTU at Mouser (no Würth C0G of this size found). Its 3D model is in
+   kicad-3dmodels, the unused 1812 model is gone. The owner's note: a rather special part for a generic one, kept
+   because the alternatives only have drawbacks (several C0G in parallel, a large film capacitor, X7R).
+7. **D905 at J902:** SMAJ24A, Würth 824500241 (second source Littelfuse SMAJ24A), from TX_OUT to GND right under the
+   RCA jack (fixed in board.py: cathode pad under the centre pin, anode towards the left ground pin). It conducts
+   from 26.7–29.5 V and clamps at ≤ 38.9 V even at 10.3 A, below the 50 V of Q902. The keying output takes up to
+   24 V and 0.2 A; the advice that the external PA's relay should have a flyback diode stays.
+8. **Codec clock B′** (instead of the 144 MHz of B): SCKI 24 MHz from the USB PLL ÷ 2 on GPIO21 (GPOUT0). The system
+   clock stays at 150 MHz and the envelope PWM at 195 steps; the ADC of the PCM3060 is the I²S master (256 fs), the
+   DAC runs as slave on the same BCK and LRCK. The price: the codec's frames and the PWM are locked in frequency but
+   in a phase that is new after every start, which the firmware measures for the hybrid (Next item 8). Checked
+   with the simulation: at 93.75 kS/s the hybrid is practically as good as at 96 kS/s (S4 −51.0 instead of −51.4 dBc, S4b
+   −43.7 instead of −43.9 dBc; docs/02 §4.7).
+
+Settled without a change: the BS170 (Mouser 512-BS170 is onsemi's part, 830 mW); the I2C1 pull-ups with USB alone
+(the control inputs of the PCM3060 are rated to 6.5 V whatever its supply; hardware/README.md, Resolved).
+Regenerated twice without `--force` (first D102 and R911, then C704, D905 and the codec note): ERC clean, DRC
+without errors (329 silkscreen warnings, 499 unconnected items), parity clean, netlist equal to design.py (234 nets),
+PDF, BOM and both 3D images new. The larger C704 no longer fits its old place with the placer's 0.8 mm, so the
+placer put it right of L701 (its ENV1 pad now closer to L701); with D905 under the jack, 29 small parts moved in
+all (envelope stage, R916 next to F901, a few receiver parts near the jack). No fixed part moved; fine placement
+is the owner's.
 
 ## Decided by the owner on 5 December
 
@@ -157,11 +181,11 @@ Proposals; nothing of this is built in yet.
 
 ## Next
 
-1. **The owner decides** the open points of the review (above).
+1. **Done (6 December):** the owner decided C704, J902 and the source of the codec clock; all three are built in
+   (above).
 2. **The owner places and routes the board** in KiCad (LAYOUT.md has the order, the nine critical spots and the
-   notes on the display lines, the loudspeaker and the accessory port). If schematic changes from the review are
-   approved before the routing (R911, D102, J902), I generate the files once more. After that the KiCad files are
-   the source: once the owner has edited the board, gen.py, redraw.py or board.py never run with `--force` again
+   notes on the display lines, the loudspeaker and the accessory port). The schematic changes of the review are in
+   (R911, D102, C704, D905). From now on the KiCad files are the source: once the owner has edited the board, gen.py, redraw.py or board.py never run with `--force` again
    (they refuse without it). Keep the tracks GP2/GP3 → Si5351 short. Then I
    review the routed board: DRC, parity, the critical spots, the drain copper (≤ 40 mm²), the coupling around the
    low-pass bank, the display lines, D701 (short way from C705 to C703).
@@ -222,13 +246,8 @@ Proposals; nothing of this is built in yet.
      ±2.5 ppm: then R307 = 680 Ω, R308 = 330 Ω).
 5. **Check before ordering:** the second sources of Würth capacitors that were built from the makers' codes
    (CL21B334KBFNNNE, GRM3195C2A221JA01D, GRM3195C2A331JA01D); the footprints drawn from datasheets at 1:1,
-   including the RCA jack (both holes on its axis carry the signal: check the part). From the review of 6 December:
-   - C704 (330 nF, C0G or film, 50 V, 1812): find a part that exists; X7R would move the envelope filter with the
-     voltage;
-   - Q801–Q803 from onsemi (830 mW, ≈ 150 K/W), or a BS170 with the same rating; some makers rate 350 mW;
-   - USB alone: R203/R204 (I2C1) stay on +3V3 and reach the PCM3060 on +3.3VA. If its control inputs are not 5 V
-     tolerant (datasheet), ≈ 0.5 mA per line flows into the unpowered +3.3VA; then check on the first board that
-     I2C1 (TCA9555, ADS1115 with VIN_SENSE) still works with USB alone.
+   including the RCA jack (both holes on its axis carry the signal: check the part). Buy the BS170 from onsemi
+   (Mouser 512-BS170): the thermal limits assume its 830 mW; some makers rate 350 mW.
 6. **Winding guide** for all toroids (wire, turns, mounting with neutral-cure silicone), promised before the
    first build. Whole turns with the nominal A_L land between −4.5 % and +6.8 % of the design values (the 10 m
    low-pass: 11 turns for both 0.34 and 0.38 µH): give the turns per coil and how far spreading or compressing them
@@ -244,10 +263,14 @@ Proposals; nothing of this is built in yet.
      MultiSynth on every band, on 10 m MultiSynth 6 at a PLL of 672–712.8 MHz, tuned through PLL A; CLK2 (polar
      carrier) and CLK1 (QSE in the hybrid) on PLL B. A band change sets the MultiSynth and resets the PLL: mute the
      receiver for that moment;
-   - codec clock as decided (open decision 2); with B the system clock is 144 MHz, the PWM ≈ 188 steps, and the
-     PIO timing of the Si5351 bus and the 16 kS/s follow from 144 MHz;
-   - self-calibration at 5 W: watch the ADC level (with R911 = 5.6 Ω only 0.8–1.2 dB below full scale on 10 m)
-     and lower the drive if it clips;
+   - codec clock (B′, decided): GPOUT0 on GPIO21 from the USB PLL ÷ 2 = 24 MHz, started before the codec leaves
+     reset; the system clock stays at 150 MHz. ADC as I²S master at 256 fs (register 72, M/S1 = 100), DAC as slave
+     (register 67, default); the PIO reads BCK and LRCK, writes DIN and reads DOUT. For the hybrid, measure once
+     after every start where the LRCK frames lie against the envelope PWM (the PIO can stamp an LRCK edge against
+     the PWM counter), or run the delay calibration again. USB audio at 48 kHz needs a fixed resampler
+     93.75 → 48 kHz (64/125);
+   - self-calibration at 5 W: the ADC sees the tap 6.7 dB (10 m) to 11.4 dB (80 m) below full scale with
+     R911 = 2.7 Ω; still watch the level and lower the drive if it clips;
    - transmit order (review of 5 December): on: relays, wait ≥ 5 ms, PA_EN_N low, then the envelope up; off:
      envelope to 0, PA_EN_N high, then the relays. Never flash or reset while transmitting: the drive would stop
      at full envelope and L801 drive its current into the drain (not simulated; the BS170 already see 59 V at
@@ -255,7 +278,9 @@ Proposals; nothing of this is built in yet.
    - envelope PWM: GP14 high = P-FET on (U701 inverts channel A), GP15 high = N-FET on; center-aligned with dead
      time, never both high;
    - USB only (no 13.8 V): the Pico runs, but the Si5351, the codec, the relays and the PA have no supply. Read
-     VIN_SENSE first and only then touch the Si5351 bus and I²S;
+     VIN_SENSE first and only then touch the Si5351 bus and I²S. With the ADC as master the Pico only reads BCK and
+     LRCK; never make them outputs while the codec has no supply (limited to VDD + 0.3 V). I2C1 and SCKI are fine,
+     the PCM3060's control and clock inputs take 6.5 V;
    - CLK_MON on GP4 is a PWM A pin, and the PWM counter needs a B pin: count it with the PIO (up to ≈ 50 MHz,
      enough for 10 m);
    - display over SPI0 (ILI9341/ST7789, soft reset), backlight PWM on GP1 (low = on);
@@ -274,7 +299,6 @@ Proposals; nothing of this is built in yet.
 
 ## Owner's own tasks
 
-- Decide the open points of the review of 6 December (above).
 - Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2 without W
   (e.g. Pico 2 H, SC1632), Si5351 module, a few resistors, one evening. First, before the routing.
 - Fine placement and routing (above).

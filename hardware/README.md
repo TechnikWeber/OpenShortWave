@@ -154,14 +154,16 @@ Added on 5 December 2026, before the routing:
   - **Heat with JP102 closed, at 13.8 V:** U101 carries the front on top of its own ≈ 1.3 W while receiving; while
     transmitting its own share rises to ≈ 2.0 W (20 m) and ≈ 2.3 W (10 m) ([LAYOUT.md](LAYOUT.md) spot 8).
     - ≈ 2.0 W with the display dimmed at room volume.
-    - ≈ 2.8 W with a bright display and loud speech: the limit for its copper.
+    - ≈ 2.8 W with a bright display and loud speech: the limit for 4 cm² of copper. The layout gives U101 at
+      least 6 cm² ([LAYOUT.md](LAYOUT.md) spot 8).
     - ≈ 4.6 W with a steady tone or loud noise at full volume. This trips its thermal protection, +5V drops, and
       the whole radio restarts.
   - **With U105:** it makes the same heat, but in its own package. U101 keeps its own share, and if U105 gets too
     hot, only the display and the loudspeaker go dark.
 - **Accessory port at the rear edge:**
-  - **RCA jack J902, keying:** Q902 (BSS138) pulls it to ground while TR is high, open drain, up to 50 V and
-    0.2 A; C911 keeps RF off the line. The firmware keys the PA before it drives it and drops the key after.
+  - **RCA jack J902, keying:** Q902 (BSS138) pulls it to ground while TR is high, open drain, up to 24 V and
+    0.2 A; C911 keeps RF off the line. The TVS D905 (SMAJ24A) at the jack catches the spike of a relay coil without
+    a flyback diode and ESD from the cable. The firmware keys the PA before it drives it and drops the key after.
   - **Terminal J903:** 1 GND, 2 SDA, 3 SCL, 4 +5 V. The TCA4307 (U901) separates the cable from the internal I²C
     bus: a shorted or stuck cable cannot block the radio, and the buffer frees a stuck bus with clock pulses.
     R915/R916 (100 Ω) and the TVS array D904 protect the lines, the polyfuse F901 (0.1 A hold) feeds +5 V. Draw
@@ -318,19 +320,6 @@ Before ordering:
 4. **TCXO phase noise:** IQD gives no phase noise for the IQXT-602; ask Würth for a plot. The Epson TG2016SMN,
    the second source on the same footprint, is documented at −142 dBc/Hz at 1 kHz (26 MHz, typical); if the
    IQD part is clearly worse, fit the Epson.
-5. **Calibration level, R911** (review of 6 December 2026): with 5.6 Ω the detector sees −43 to −38 dBm at 5 W,
-   0.8 dB (10 m) to 5.5 dB (80 m) below the codec's full scale
-   ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)). 2.7 Ω would leave ≥ 6.7 dB on every
-   band. Decide before ordering, set it on the bench.
-6. **Parts and margins to confirm** (review of 6 December 2026):
-   - C704 (330 nF, C0G or film, 50 V, 1812): find a part that exists. X7R would lose capacitance with the
-     envelope voltage and move the filter with it.
-   - Q801–Q803: the thermal limits assume onsemi's BS170 (830 mW at 25 °C, ≈ 150 K/W). A BS170 rated 350 mW
-     (≈ 357 K/W) would run far hotter; buy onsemi or a part with the same rating.
-   - D102 (SMBJ18CA) clamps a surge above the 22 V absolute maximum of the TC4428 (U701), which sits on +VIN.
-   - The keying output Q902 (BSS138, 50 V) has no clamp of its own: an external PA whose keying relay has no
-     flyback diode could exceed it.
-
 On the board:
 
 1. **Isolation of the limiter input:** the layout follows the rules in [LAYOUT.md](LAYOUT.md). Measure the actual
@@ -341,8 +330,9 @@ On the board:
 4. **Heat:** a long carrier into a dummy load and into SWR 2; compare the temperature at U803 with the computed
    loss ([sim/pa](../sim/pa/README.md#heat-and-the-firmware-limits)).
 5. **Buck option:** if U102 gets fitted for efficiency tests, measure its harmonics on 20 and 10 m.
-6. **Codec:** the PCM3060 runs at 96 kS/s with shared clocks. Running the DAC at 192 kS/s needs separate DAC
-   clocks, which means two more GPIOs (v0.2).
+6. **Codec:** the PCM3060 runs at 93.75 kS/s (SCKI 24 MHz from the USB PLL, 256 fs), its ADC as I²S master and
+   the DAC on the same clocks. Running the DAC at twice
+   that needs separate DAC clocks, which means two more GPIOs (v0.2).
 7. **Display:** listen for the SPI clock in the receiver, on every band; if it shows up, raise R209–R211.
 8. **Front supply:** for the display and the loudspeaker fit U106 and close JP102. If the loudspeaker and the
    backlight make U101 too hot (its case above ≈ 100 °C), fit U105 and open JP102.
@@ -395,10 +385,35 @@ Resolved:
   clamps VENV_F to +VIN, to ≈ 14 V; while the stage runs it never conducts (V_ENV ≤ 11 V). C704, C705 and C804 are
   rated 50 V. R804 holds DRV_IN low while the Si5351 output is off.
 - **Calibration level (review of 6 December 2026):** with R911 = 51 Ω the tap brought −29.7 dBm to the detector at
-  5 W, and up to −24.3 dBm on 10 m with K901: 9–13 dB above the codec's full scale. R911 = 5.6 Ω puts the tap 79 dB
-  below the antenna line and lowers the K901 leak by the same 13.8 dB (Open points, item 5).
+  5 W, and up to −24.3 dBm on 10 m with K901: 9–13 dB above the codec's full scale. R911 = 2.7 Ω, chosen by the owner,
+  puts the tap 85 dB below the antenna line and lowers the K901 leak by the same 19.7 dB: −49 to −44 dBm at the
+  detector, 6.7 dB (10 m) to 11.4 dB (80 m) below full scale
+  ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)). 5.6 Ω, the first fix, left only
+  0.8–1.2 dB on 10 m.
+- **D102 (review of 6 December 2026):** SMBJ16A (Würth 824520161) instead of the SMBJ18CA. The SMBJ18CA conducts
+  1 mA only at 20.0–22.1 V, so a slow overvoltage could pass the 22 V absolute maximum of the TC4428 (U701) and the
+  ±20 V gate limit of Q701, both on +VIN. The SMBJ16A conducts from 17.8–19.7 V and still stands off the 16 V of the
+  input range. Unidirectional, because D101 already blocks a reversed supply; a bidirectional 16 V part from Würth
+  in SMB was not found. Against a wrong supply it conducts until F101 trips, and it may fail short doing so.
+- **BS170 (6 December 2026):** the thermal limits assume onsemi's BS170 (830 mW at 25 °C, ≈ 150 K/W); other makers
+  rate it 350 mW (≈ 357 K/W). Mouser 512-BS170 is onsemi's part (formerly Fairchild).
+- **I2C1 with USB alone (6 December 2026):** R203/R204 stay on +3V3. The control inputs of the PCM3060 (MC/SCL,
+  MD/SDA, and RST, MS, SCKI, DIN) are rated −0.3 to 6.5 V whatever VDD is (TI datasheet, absolute maximum
+  ratings), so they have no diode to its supply and feed nothing into the unpowered +3.3VA. BCK, LRCK and DOUT are
+  limited to VDD + 0.3 V: the Pico must not drive BCK or LRCK while the codec has no supply; with the ADC as I²S
+  master (codec clock, below) it only reads them.
 - **Si5351 bus with USB alone (review of 6 December 2026):** R201/R202 pulled SI_SDA and SI_SCL up to +3V3, which
   the Pico makes from USB, while U301 sits on +3.3VA, which needs the 13.8 V. With only USB plugged in, the
   pull-ups fed the unpowered Si5351 through its input diodes. They now pull up to +3.3VA.
+- **C704 (6 December 2026):** 330 nF C0G 50 V comes in 2220, not in 1812 (for example KEMET C2220C334J5GACTU at
+  Mouser), so C704 has the 2220 footprint. It stays generic, without an MPN, like the other capacitors without a
+  Würth part. X7R would lose capacitance with the envelope voltage and move the filter with it.
+- **Keying output (6 December 2026):** the TVS D905, SMAJ24A (Würth 824500241, second source Littelfuse SMAJ24A),
+  from TX_OUT to GND right at J902. It conducts from 26.7–29.5 V and clamps at ≤ 38.9 V even at its full 10.3 A,
+  below the 50 V of Q902: the spike of an external relay without a flyback diode, or ESD on the cable, no longer
+  reaches the BSS138. The keying output takes up to 24 V and 0.2 A.
+- **Codec clock (6 December 2026):** SCKI 24 MHz from GPIO21 (GPOUT0), the USB PLL ÷ 2, so the system clock stays
+  at 150 MHz and the envelope PWM at 195 steps. The ADC of the PCM3060 is the I²S master, the DAC runs as slave on
+  the same BCK and LRCK ([docs/01 §4.3](../docs/01-architecture.md)).
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.

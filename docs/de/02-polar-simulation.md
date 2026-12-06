@@ -252,6 +252,10 @@ Beim Hybrid liegen die entsprechenden Linien um ±45 kHz bei −56 dBc.
 - **S4:** Der Hybrid fällt außerhalb des Kanals am schnellsten ab (Abb. 7). Er bekommt aber als einziger ein
   Gegenseitenband, weil er über den QSE läuft.
 - **S4b:** Grob kalibriert verliert der Hybrid 8 dB und landet auf dem Niveau von S3.
+- **Die Abtastrate der Platine:** Der PCM3060 der Entwicklungsplatine läuft mit 93,75 statt 96 kS/s (01 Kap. 4.3).
+  Eine Prüfung vom 6. 12. 2026 mit 20 ms Signalperiode (93,75 kHz passen nicht in ganzen Abtastwerten in die 10 ms
+  des Zweitons): S4 −51,0 statt −51,4 dBc, S4b −43,7 statt −43,9 dBc; der QSE-Pfad allein −84,0 statt −78,3 dBc,
+  sein Nachbarkanal −92,9 statt −92,4 dB. Für den Hybrid praktisch kein Unterschied.
 
 ### 4.8 Stromaufnahme (Abschätzung, keine Simulation)
 
