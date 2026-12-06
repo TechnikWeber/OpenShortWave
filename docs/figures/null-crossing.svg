@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 336" role="img"
+     aria-label="Enlarged: 80 microseconds before and after an envelope null. Bottom: the phase. The ideal phase jumps by 180 degrees; the Si5351 runs this jump as a ramp over one update interval of 62.5 microseconds. Standard: the ramp falls at random relative to the null. Null-synchronous: the ramp is centred on the null. Top: the error, the distance between the transmitted and the ideal signal. With the null-synchronous ramp and the projection it is about half as large and lies where the envelope is smallest.">
+  <rect width="580" height="336" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#555">
+    <line x1="10.0" y1="12.0" x2="32.0" y2="12.0" stroke="#8a8a85" stroke-width="2"/>
+    <text x="38.0" y="16.0">ideal / envelope</text>
+    <line x1="165.4" y1="12.0" x2="187.4" y2="12.0" stroke="#333" stroke-width="2"/>
+    <circle cx="176.4" cy="12.0" r="4.0" fill="#333" stroke="#fff" stroke-width="1.5"/>
+    <text x="193.4" y="16.0">standard</text>
+    <line x1="265.0" y1="12.0" x2="287.0" y2="12.0" stroke="#b3541e" stroke-width="2"/>
+    <path d="M276.0 6.6L281.4 12.0L276.0 17.4L270.6 12.0Z" fill="#b3541e" stroke="#fff" stroke-width="1.5"/>
+    <text x="293.0" y="16.0">null-synchronous + projection</text>
+    <text x="10.0" y="44.0" font-weight="600" fill="#333">Amplitude (1 = peak): error as a line, envelope as an area</text>
+    <text x="10.0" y="184.0" font-weight="600" fill="#333">Phase in degrees</text>
+    <line x1="52.0" y1="144.0" x2="560.0" y2="144.0" stroke="#e8e5e0"/>
+    <text x="45.0" y="148.0" text-anchor="end">0</text>
+    <line x1="52.0" y1="114.0" x2="560.0" y2="114.0" stroke="#e8e5e0"/>
+    <text x="45.0" y="118.0" text-anchor="end">0.1</text>
+    <line x1="52.0" y1="84.0" x2="560.0" y2="84.0" stroke="#e8e5e0"/>
+    <text x="45.0" y="88.0" text-anchor="end">0.2</text>
+    <line x1="52.0" y1="54.0" x2="560.0" y2="54.0" stroke="#e8e5e0"/>
+    <text x="45.0" y="58.0" text-anchor="end">0.3</text>
+    <line x1="52.0" y1="284.0" x2="560.0" y2="284.0" stroke="#e8e5e0"/>
+    <text x="45.0" y="288.0" text-anchor="end">0°</text>
+    <line x1="52.0" y1="239.0" x2="560.0" y2="239.0" stroke="#e8e5e0"/>
+    <text x="45.0" y="243.0" text-anchor="end">90°</text>
+    <line x1="52.0" y1="194.0" x2="560.0" y2="194.0" stroke="#e8e5e0"/>
+    <text x="45.0" y="198.0" text-anchor="end">180°</text>
+    <path d="M52.0 54.9L206.6 108.7L306.3 143.9L508.2 72.6L560.0 54.9L560.0 144.0L52.0 144.0Z" fill="#f6e6da"/>
+    <path d="M52.0 54.9L206.6 108.7L306.3 143.9L508.2 72.6L560.0 54.9" fill="none" stroke="#8a8a85" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M52.0 144.0L257.1 143.8L270.4 141.2L283.5 140.6L296.8 141.9L306.0 144.0L326.3 131.7L343.1 123.5L358.1 118.3L372.0 115.4L385.4 114.5L398.4 115.6L411.4 118.8L424.4 124.0L438.1 131.6L452.7 142.2L455.2 144.0L560.0 144.0" fill="none" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M52.0 144.0L206.9 143.9L220.3 137.5L233.0 133.5L245.4 131.6L258.4 131.6L272.7 133.7L290.8 138.7L306.3 143.9L331.1 135.8L346.6 132.4L360.0 131.4L372.7 132.3L385.1 135.2L398.1 140.3L405.7 144.0L560.0 144.0" fill="none" stroke="#b3541e" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M52.0 284.0L306.0 284.0L306.0 194.0L560.0 194.0" fill="none" stroke="#8a8a85" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M52.0 284.0L256.8 283.8L455.2 194.0L560.0 194.0" fill="none" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M52.0 284.0L207.3 283.8L405.7 194.0L560.0 194.0" fill="none" stroke="#b3541e" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="58.0" cy="284.0" r="3.6" fill="#333" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="256.4" cy="284.0" r="3.6" fill="#333" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="454.8" cy="194.0" r="3.6" fill="#333" stroke="#fff" stroke-width="1.5"/>
+    <path d="M206.8 279.1L211.6 284.0L206.8 288.9L201.9 284.0Z" fill="#b3541e" stroke="#fff" stroke-width="1.5"/>
+    <path d="M405.2 189.1L410.1 194.0L405.2 198.9L400.4 194.0Z" fill="#b3541e" stroke="#fff" stroke-width="1.5"/>
+    <line x1="52.0" y1="144.0" x2="560.0" y2="144.0" stroke="#b8b5ae"/>
+    <line x1="52.0" y1="144.0" x2="52.0" y2="148.0" stroke="#b8b5ae"/>
+    <line x1="115.5" y1="144.0" x2="115.5" y2="148.0" stroke="#b8b5ae"/>
+    <line x1="179.0" y1="144.0" x2="179.0" y2="148.0" stroke="#b8b5ae"/>
+    <line x1="242.5" y1="144.0" x2="242.5" y2="148.0" stroke="#b8b5ae"/>
+    <line x1="306.0" y1="144.0" x2="306.0" y2="148.0" stroke="#b8b5ae"/>
+    <line x1="369.5" y1="144.0" x2="369.5" y2="148.0" stroke="#b8b5ae"/>
+    <line x1="433.0" y1="144.0" x2="433.0" y2="148.0" stroke="#b8b5ae"/>
+    <line x1="496.5" y1="144.0" x2="496.5" y2="148.0" stroke="#b8b5ae"/>
+    <line x1="560.0" y1="144.0" x2="560.0" y2="148.0" stroke="#b8b5ae"/>
+    <line x1="52.0" y1="284.0" x2="560.0" y2="284.0" stroke="#b8b5ae"/>
+    <line x1="52.0" y1="284.0" x2="52.0" y2="288.0" stroke="#b8b5ae"/>
+    <text x="52.0" y="301.0" text-anchor="middle">−80</text>
+    <line x1="115.5" y1="284.0" x2="115.5" y2="288.0" stroke="#b8b5ae"/>
+    <text x="115.5" y="301.0" text-anchor="middle">−60</text>
+    <line x1="179.0" y1="284.0" x2="179.0" y2="288.0" stroke="#b8b5ae"/>
+    <text x="179.0" y="301.0" text-anchor="middle">−40</text>
+    <line x1="242.5" y1="284.0" x2="242.5" y2="288.0" stroke="#b8b5ae"/>
+    <text x="242.5" y="301.0" text-anchor="middle">−20</text>
+    <line x1="306.0" y1="284.0" x2="306.0" y2="288.0" stroke="#b8b5ae"/>
+    <text x="306.0" y="301.0" text-anchor="middle">0</text>
+    <line x1="369.5" y1="284.0" x2="369.5" y2="288.0" stroke="#b8b5ae"/>
+    <text x="369.5" y="301.0" text-anchor="middle">20</text>
+    <line x1="433.0" y1="284.0" x2="433.0" y2="288.0" stroke="#b8b5ae"/>
+    <text x="433.0" y="301.0" text-anchor="middle">40</text>
+    <line x1="496.5" y1="284.0" x2="496.5" y2="288.0" stroke="#b8b5ae"/>
+    <text x="496.5" y="301.0" text-anchor="middle">60</text>
+    <line x1="560.0" y1="284.0" x2="560.0" y2="288.0" stroke="#b8b5ae"/>
+    <text x="560.0" y="301.0" text-anchor="middle">80</text>
+    <text x="306.0" y="320.0" text-anchor="middle">Time from the null in µs</text>
+    <line x1="206.8" y1="182.0" x2="405.2" y2="182.0" stroke="#b3541e"/>
+    <line x1="206.8" y1="179.0" x2="206.8" y2="185.0" stroke="#b3541e"/>
+    <line x1="405.2" y1="179.0" x2="405.2" y2="185.0" stroke="#b3541e"/>
+    <text x="306.0" y="177.0" text-anchor="middle" font-size="11" fill="#b3541e">one interval, 62.5 µs</text>
+  </g>
+</svg>

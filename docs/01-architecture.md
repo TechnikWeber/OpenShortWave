@@ -1,14 +1,16 @@
 # OpenShortWave – Architecture v1 (working state)
 
-> As of 5 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
+> As of 6 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
 > **Changes its recommendation:** the licences become **permissive**.
 > **Transmitter principle decided (2 December 2026): polar**, based on [02-polar-simulation.md](02-polar-simulation.md).
 > **Bands (4 December 2026): 80, 40, 20 and 10 m on the board**, in a relay-switched bank instead of plug-in band
 > modules (§4.7).
 > **Front and accessory port (5 December 2026):** no front panel board; display header, loudspeaker amplifier and
 > an accessory port for an external PA on the main board (§4.8, §4.11).
-> Sections 3–5 still partly describe the linear design; the polar version of these blocks is the schematic of
-> development board v0.1 in [hardware/](../hardware/).
+> **Review (6 December 2026):** the measurement tap 14 dB lower (§4.6), the Si5351 frequency plan for 10 m (§4.1),
+> the codec clock (§4.3, open), the 5 V regulator while transmitting (§4.10), the battery numbers (§6).
+> Sections 2 and 4 describe the blocks as on development board v0.1 ([hardware/](../hardware/)); section 3 is the
+> comparison from before the simulation.
 > German working version: [de/01-architektur.md](de/01-architektur.md).
 
 ---
@@ -24,7 +26,7 @@
 | Operation | **standalone** (display, encoder, speaker, microphone) **and over USB** (audio + CAT) | |
 | Assembly | SMD parts assembled by the board house (JLCPCB), through-hole parts and coils by hand | winding coils is fine |
 | Power | **5 W** in the radio; a **25 W PA** as a separate module (internal or external), developed alongside from the start | §5 |
-| Supply | 9–16 V; the goal is battery operation with 18650 or 21700 cells | §6 |
+| Supply | 9–16 V; the goal is battery operation with 18650 or 21700 cells; the full 5 W need ≈ 12.5 V at the input | §6 |
 | Licences | permissive: **CERN-OHL-P-2.0** (hardware), **MIT** (firmware), **CC BY 4.0** (documentation) | MIT code from uSDX and Pi Pico Rx stays usable; **no GPL code** is taken over |
 | Audience | radio amateurs worldwide | |
 | Documentation language | public documents in **English** (README, research report, figures); German working versions in `docs/de/` | 2 December 2026; working documents translated on 3 December 2026 |
@@ -35,7 +37,7 @@
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core; board 225 × 120 mm; drain tracks 0.6 mm (4 December 2026) | the bank fits above the PA networks in 120 mm depth; narrow drain copper keeps the drain capacitance within the 10 m budget |
 | Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin header for SPI TFTs (ILI9341, ST7789), a class AB loudspeaker amplifier, an internal electret as an option. Prepared for capacitive touch on I²C and for resistive touch through an I²C-SPI bridge | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
 | Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 (§4.11) |
-| Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock; the TCXO X301 is still open |
+| Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock |
 | TCXO | **X301, 2.0 × 1.6 mm: Würth 830410004801 (IQD IQXT-602)**, second source Epson TG2016SMN; **X302, 3.2 × 2.5 mm**, a not-fitted option for TAITIEN or CTS, with R306/R309 at pin 1 (5 December 2026) | Würth's TCXOs come from IQD, at 25 MHz only in 2.0 × 1.6 mm; the Epson has the same pins and the lowest documented phase noise of the candidates |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**; a second board round v0.2 is planned | 3 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
 
@@ -45,27 +47,28 @@
 
 ```
 RECEIVE
-  Antenna → T/R relay → band-pass ───────→ QSD ──────────→ 2 × op-amp ──→ codec ADC ──→ RP2350
-                        (band bank)        (74CBT3253)     (I and Q)      (I²S)         (Pico 2)
-                                              ↑ LO_RX = Si5351 CLK0 (4·f) → divider ÷4 (0°/90°)
+  Antenna → coupler → low-pass ──→ T/R relay → band-pass ──→ QSD ─────────→ 2 × op-amp ──→ codec ADC ──→ RP2350
+                      (band bank)  (K901)      (band bank)   (74CBT3253)     (I and Q)      (PCM3060)     (Pico 2)
+                                                                ↑ Si5351 CLK0 (4·f) → 74LVC74A ÷4 (0/90/180/270°)
 
-TRANSMIT
-  RP2350 → codec DAC → 4 × op-amp (I+ I− Q+ Q−) → QSE ──────────→ small low-pass → pre-amp → driver
-                                                  (74CBT3253)    (band bank)
-                                                     ↑ LO_TX = Si5351 CLK1 (4·f) → divider ÷4
-         → 2 × IRF510 push-pull AB → low-pass 5 W → SWR bridge → T/R relay → antenna
-                                     (band bank)
+TRANSMIT, POLAR (the default)
+  RP2350 ── phase over I²C (PIO, ≈ 1 MHz, 16 kS/s) ──→ Si5351 CLK2 (f) → 74ACT244 → class E PA, 3 × BS170
+         ── PWM 384 kHz → TC4428 → half bridge → LC filter ──→ V_ENV, the supply of the PA
+  PA → class E network of the band → T/R relay → low-pass → coupler → antenna
+
+TRANSMIT, HYBRID (assembly option)
+  codec DAC (I, Q) → QSE (74CBT3253, Si5351 CLK1 = 4·f) → limiter TLV3501 → selector U801 → the same PA
 
 AROUND IT
-  Si5351 CLK2   test signal for self-test and calibration
-  RP2350        USB (audio, CAT, firmware update) · front panel (TFT, encoder, keys, audio, microphone)
-                accessory socket for the 25 W PA · current and temperature measurement · auto-bias
-  Supply        9–16 V: power supply, battery module (3S Li-ion) or USB-C PD power bank
+  Tap R908–R911  while transmitting the receiver measures the own transmitter: the self-calibration (§9)
+  RP2350         USB (audio, CAT, firmware update) · display header, encoder, buttons, loudspeaker, microphone
+                 accessory port for an external PA · PA current, input voltage, temperature, V_ENV (ADS1115)
+  Supply         9–16 V: power supply, battery or USB-C PD power bank
 ```
 
-This is the linear design from before the simulation. In the polar transmitter the Si5351 drives a switching PA
-directly, an envelope converter sets its supply, and the QSE path becomes the hybrid option (see the summary of
-[02-polar-simulation.md](02-polar-simulation.md)).
+This is the design of development board v0.1. Before the simulation the transmitter was linear: codec DAC, QSE,
+pre-amp, driver and a class AB PA with 2 × IRF510. Section 3 compares the two, and
+[02-polar-simulation.md](02-polar-simulation.md) explains why polar won.
 
 ---
 
@@ -93,17 +96,27 @@ Extra cost compared with polar using the Si5351: about 4–6 € and a small hea
 ## 4. Building blocks
 
 ### 4.1 Synthesizer
-- **Si5351A-B-GT or MS5351M** (MSOP-10, 3 outputs, pin-compatible), **25 MHz TCXO**.
-- **CLK0 = 4·f_RX** → divider 74AC74 or 74LVC74A (Johnson counter) → control lines of the QSD. The logic makes the
-  phases 0/90/180/270° exact.
-- **CLK1 = 4·f_TX** → second divider → QSE.
-- **CLK2** stays free for test signals (self-test, I/Q calibration, reference level for the S-meter).
+- **Si5351A-B-GT** (MSOP-10, 3 outputs; the MS5351M is pin-compatible), **25 MHz TCXO** (X301).
+- **CLK0 = 4·f_RX** → 74LVC74A (Johnson counter, ÷4) → control lines of the QSD. The logic makes the phases
+  0/90/180/270° exact.
+- **CLK1 = 4·f_TX** → a second 74LVC74A → QSE: only for the hybrid option.
+- **CLK2 = f_TX:** the carrier of the polar transmitter. The RP2350 writes its phase over I²C 16 000 times a second
+  ([02-polar-simulation.md](02-polar-simulation.md) §4); a branch through 470 Ω (CLK_MON) lets the Pico count it.
 - Advantages:
   - Receive and transmit LO are **separate**. That allows split operation, CW offset and calibration with a
     frequency offset.
   - It works on all bands from 160 to 10 m (4·1.8 = 7.2 MHz to 4·29.7 = 118.8 MHz) without VCO tricks.
 - The divider is a 74LVC74A, rated for 150 MHz at 3.3 V from −40 to 85 °C (TI datasheet): the 118.8 MHz for 10 m
   are within its rating.
+- **Frequency plan** (review of 6 December 2026): the MultiSynth dividers of the Si5351 work fractionally only up
+  to 112.5 MHz (divider ≥ 8 at a PLL of at most 900 MHz); above that only the even integer dividers 4 and 6 are
+  allowed. The receive LO for 10 m (4 × 28.125–29.7 MHz = 112.5–118.8 MHz) therefore runs with MultiSynth 6 at a
+  PLL of 675–712.8 MHz, and the tuning moves the PLL, through its fractional feedback divider (steps of ≈ 1 Hz on
+  10 m). The firmware does this on every band: an even integer MultiSynth for CLK0, which also gives the lowest
+  jitter, and the tuning on PLL A. CLK2, and CLK1 in the hybrid, run from PLL B. Tuning the receiver then never
+  moves the transmitter, and the phase updates of the transmitter never move the receiver, which the
+  self-calibration needs as well. A band change sets a new MultiSynth and resets the PLL; the receiver is muted for
+  that moment. Nothing changes on the board.
 
 ### 4.2 Receiver
 - Band-pass of the band (relay bank, §4.7) → single-ended Tayloe QSD (74CBT3253) → two low-noise op-amps as differential amplifiers
@@ -130,44 +143,57 @@ through a codec with a microphone input.
 | Codec candidate | What | Package | Remark |
 |---|---|---|---|
 | PCM1808 + PCM5102A (TI) | ADC 24 bit (≈ 99 dB) + DAC 32 bit (≈ 112 dB) | 2 × TSSOP-20 | two chips, very common, cheap |
-| PCM3060 (TI) | ADC and DAC, 24 bit | TSSOP-16 | one chip, simple, no microphone amplifier |
+| PCM3060 (TI) | ADC and DAC, 24 bit | TSSOP-28 | one chip, simple, no microphone amplifier |
 | TLV320AIC3204 (TI) | ADC and DAC, flexible signal routing, microphone amplifier | QFN-32 | frugal (good for the battery), many features |
 | WM8731 (Cirrus) | ADC and DAC, microphone and line input | SSOP-28 | on the market for a very long time, easy to drive |
 
-The decision follows measurements in phase 1. Criteria: dynamic range, 96 kS/s (a DAC with 192 kS/s for a hybrid
-transmitter, see 02 §4.6), availability, power consumption, price.
+Criteria: dynamic range, 96 kS/s (a DAC with 192 kS/s for a hybrid transmitter, see 02 §4.6), availability, power
+consumption, price. **On development board v0.1: the PCM3060**, ADC and DAC in one chip on I²C; the microphone,
+forward and reflected power go to the three ADC inputs of the Pico, the slow readings to an ADS1115.
+
+**Codec clock** (review of 6 December 2026, open): the system clock SCKI of the PCM3060 comes from GPIO21, a clock
+output of the RP2350. At 150 MHz it can make 256 × 96 kHz = 24.576 MHz only with a fractional divider (150/24.576 =
+6.10), whose period alternates between two values: jitter in the ADC. The PLL of the RP2350 cannot reach a
+48 kHz-family frequency such as 147.456 MHz from its 12 MHz crystal. The options:
+
+| | System clock | SCKI | Sample rate | Consequence |
+|---|---|---|---|---|
+| A | 150 MHz | ÷ 7 = 21.43 MHz | 83.7 kS/s | nothing else changes |
+| B | 144 MHz (12 MHz × 120 / 10) | ÷ 6 = 24.0 MHz | 93.75 kS/s | envelope PWM ≈ 188 steps at ≈ 383 kHz instead of 195 at 384 kHz; its 37th harmonic moves from 14.208 to ≈ 14.17 MHz; check the envelope simulation again |
+| C | 150 MHz | ÷ 6 = 25.0 MHz | 97.66 kS/s | 1.7 % above the 96 kHz the ADC is specified for |
+
+Recommended: B, an integer clock within the datasheet; the owner decides.
 
 ### 4.4 Transmitter (exciter)
-- Codec DAC (I, Q) → op-amps generate I+, I−, Q+ and Q− → **QSE** (its own 74CBT3253) → small low-pass against the
-  LO harmonics of the switching mixer (per band) → pre-amp.
-- Level at the QSE output about −10 to 0 dBm.
-- The software suppresses the opposite sideband and the carrier through I/Q calibration (amplitude, phase,
-  DC offset). Goal: at least 50 dB.
+- **Polar, the default** ([02-polar-simulation.md](02-polar-simulation.md) §5): Si5351 CLK2 makes the carrier and
+  carries the phase; the RP2350 updates it over I²C 16 000 times a second, timed by the PIO, with updates centred
+  on the nulls of the envelope and a projection (02 §4). The envelope comes from a centre-aligned PWM at 384 kHz
+  (≈ 195 steps at 150 MHz) → TC4428 → half bridge → 4th-order LC filter → V_ENV, the supply of the PA
+  ([sim/pa](../sim/pa/README.md)).
+- **Hybrid, the assembly option:** codec DAC (I, Q) → op-amp buffers → QSE (its own 74CBT3253 at CLK1) → limiter
+  TLV3501 → selector U801 → the same PA, with V_ENV as in polar. The limiter input needs ≥ 63 dB of isolation from
+  the PA at 5 W (02 §4.10).
+- The self-calibration measures AM-AM, AM-PM, drive feedthrough and the delay between envelope and phase through
+  the receiver (§9), and the firmware predistorts.
 
 ### 4.5 PA 5 W
-- The chain:
-  - pre-amp: broadband feedback amplifier with a 2N3904 or similar, or an MMIC, +15 to +20 dB;
-  - driver: e.g. 2 × BD139 push-pull as in the uBITX, ≈ 0.3–0.5 W;
-  - PA: **2 × IRF510 push-pull, class AB**.
-- **Broadband:** the transformers sit on ferrite (binocular core BN-43-202, toroids FT37-43). The PA is therefore
-  independent of the band.
-- **Auto-bias instead of a trimmer:** the controller sets the gate bias by PWM with an RC filter, measures the bias
-  current through a shunt and regulates it. A temperature sensor on the heat sink compensates for warming.
-- The output transformer is dimensioned so that ≈ 5 W are reached already at battery voltage (≈ 11 V). At 13.8 V
-  there is headroom.
-- Cooling: with continuous carrier (FT8, FM) ≈ 5–6 W of dissipation → small heat sink, or the case as the
-  cooling surface.
-- On 10 m the IRF510 has less gain, so there is somewhat less power. 20 m is not affected.
-- Alternatives for phase 2: RD06HHF1 (cleaner up to 30 MHz, but hard to get and often counterfeit) or BS170 in
-  push-pull (cheaper, ≈ 2–3 W).
+- **Class E with 3 × BS170** (TO-92) in parallel, driven by a 74ACT244 with two buffers per gate. Each band has
+  its own class E network behind a relay (§4.7): ≥ 5 W from band edge to band edge at V_ENV = 11 V.
+- **No heat sink:** into a matched antenna each BS170 loses at most ≈ 0.4 W. The firmware keeps the drain peak at
+  ≤ 54 V (60 V rated) and the stage loss at ≤ 1.5 W on average (§4.6).
+- Before the simulation this was a linear chain: pre-amp, 2 × BD139 driver and 2 × IRF510 in push-pull class AB
+  with a heat sink and auto-bias (§3). The PA25 (§5) stays linear.
 
 ### 4.6 T/R switching, SWR, protection, measurement path
 - **Relay** for antenna switching: robust and standard. Half duplex is enough for SSB, and for CW with semi break-in.
-- **SWR bridge** (tandem match with two small FT37-43 toroids) → forward and reflected to the Pico ADC → power display
-  and protection (power reduction at high SWR).
+- **SWR measurement:** a Bruene coupler (T901 on an FT37-43, capacitive divider, two diodes) → forward and
+  reflected to the Pico ADC → power display and protection (power reduction at high SWR).
 - Current and temperature monitoring of the PA.
-- **Defined measurement path:** a strongly attenuated, resistive coupling from the antenna output to the receiver.
-  Self-test and transmitter calibration run through it.
+- **Defined measurement path:** a strongly attenuated, resistive coupling from the antenna output to the receiver
+  (R908–R911). Self-test and transmitter calibration run through it. Since the review of 6 December 2026 it lies
+  ≈ 79 dB below the antenna line (R911 = 5.6 Ω instead of 51 Ω): at 5 W the detector sees −43 to −38 dBm, 0.8–5.5 dB
+  below the codec's full scale, where 51 Ω gave 9–13 dB above it. On 10 m that is tight; 2.7 Ω would leave
+  ≥ 6.7 dB on every band (open; [sim/filters](../sim/filters/README.md#level-during-the-self-calibration)).
 - Receiver protection while transmitting (relay and limiter diodes).
 - **Limits in the polar version** (4 December 2026, [sim/pa](../sim/pa/README.md#heat-and-the-firmware-limits)):
   - *Voltage:* the drain peak stays ≤ 54 V, 90 % of the 60 V of the BS170. From the measured SWR the firmware
@@ -277,8 +303,11 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 ### 4.10 Power supply
 - Input 9–16 V: 3S Li-ion, 4S LiFePO4, 12 V battery, 13.8 V power supply or USB-C PD power bank with 12/15 V.
 - Reverse-polarity and overcurrent protection.
-- 5 V from a switching regulator whose switching frequency and filtering create no birdies in the bands; 3.3 V
-  from an LDO. The PA runs directly from the input voltage.
+- 5 V from a linear regulator (U101, L78M05): a buck converter's harmonics would cover the bands. The buck U102 is
+  an assembly option for efficiency tests. The receiver, the codec and the synthesizer have their own regulators
+  (+5VA, +3.3VA), the Pico makes +3V3 for the logic. The envelope converter makes the PA's supply from the input.
+- U101 dissipates ≈ 1.3 W at 13.8 V while receiving and up to ≈ 2.3 W while transmitting on 10 m: two more relays
+  and the PA driver (review of 6 December 2026; [hardware/LAYOUT.md](../hardware/LAYOUT.md) spot 8).
 - Optionally a **USB-C PD trigger IC**: then the radio runs from any common power bank at 15 V.
 - The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band bank, accessory socket) is tight
   for the Pico 2. Relays, keys and band control therefore go through an I²C port expander. On dev board v0.1 every
@@ -345,18 +374,25 @@ way of the small portable radio. The 5 W stage is at the same time the ideal dri
 
 | Option | Voltage | Energy (example) | Suitability |
 |---|---|---|---|
-| 3S Li-ion 18650 | 9–12.6 V (nominal 10.8 V) | 1P ≈ 35 Wh, 2P ≈ 70 Wh | 5 W fine; 25 W only ≈ 13–18 W |
-| **3S Li-ion 21700** | 9–12.6 V | 1P ≈ 50–54 Wh | 5 W fine; **compact compromise** |
-| 4S LiFePO4 (26650/18650 LFP) | 10–14.6 V (nominal 12.8 V) | ≈ 20–40 Wh | ideal for 13.8 V equipment and a safer chemistry, but less energy |
+| 3S Li-ion 18650 | 9–12.6 V (nominal 10.8 V) | 1P ≈ 35 Wh, 2P ≈ 70 Wh | ≈ 3.7–3.9 W at the nominal 10.8–11.1 V, 5 W only when nearly full; 25 W only ≈ 13–18 W |
+| **3S Li-ion 21700** | 9–12.6 V | 1P ≈ 50–54 Wh | as 18650: ≈ 3.7–3.9 W at the nominal voltage; **compact compromise** |
+| 4S LiFePO4 (26650/18650 LFP) | 10–14.6 V (nominal 12.8 V) | ≈ 20–40 Wh | ideal for 13.8 V equipment and a safer chemistry, full 5 W over its plateau of ≈ 13 V, but less energy |
 | USB-C PD power bank (15 V) | 15 V | 40–100 Wh depending on the bank | no battery electronics of our own needed |
 
-**Rough running time** (3S1P 21700, ≈ 50 Wh):
+The PA gets the full 5 W from an input of ≈ 12.5 V up: the envelope converter needs some headroom above the 11 V of
+V_ENV. Below that the power falls with the square of the voltage, ≈ 3.7–3.9 W at the weakest band edge at 10.8–11.1 V.
+
+**Rough running time** with ≈ 50 Wh (corrected on 6 December 2026). The receiver draws ≈ 0.2 A at any input voltage,
+because its regulators are linear: ≈ 2.4 W at 12 V without the display and the loudspeaker, ≈ 0.28 A with the
+display dimmed at room volume. The transmit currents are those of [02-polar-simulation.md](02-polar-simulation.md)
+§4.9 at 12 V.
 
 | Operation | Running time |
 |---|---|
-| Receive (≈ 1–1.5 W) | over 30 h |
-| SSB, mixed | ≈ 15 h |
-| FT8 | ≈ 6–8 h |
+| Receive, without the display and the loudspeaker (≈ 2.4 W) | ≈ 21 h |
+| Receive with the display dimmed and the loudspeaker at room volume (≈ 3.4 W) | ≈ 15 h |
+| SSB, 20 % transmit time (polar) | ≈ 19 h |
+| FT8, 50 % transmit time at 5 W | ≈ 8–9 h |
 
 **What goes with it:**
 - a BMS (protection against overcharge, deep discharge and overcurrent, cell balancing);
@@ -426,14 +462,14 @@ AM mainly on 80 and 40 m. On 20 m neither plays a real role.
 
 ## 9. Self-test and calibration (adapted)
 
-Remains a core feature. With the linear transmitter it even becomes simpler, because the QSE can generate any test
-signal.
+Remains a core feature. In the polar transmitter the transmitter itself is the test signal: while transmitting, the
+receiver listens through the tap (§4.6), with its own LO on the other PLL of the Si5351 (§4.1).
 
 | What | How |
 |---|---|
-| I/Q balance, receive | test tone from CLK2, measure the image frequency, store the corrections |
+| I/Q balance, receive | test tone from the own transmitter at low power through the tap, with the receive LO offset; measure the image frequency, store the corrections |
 | I/Q balance and carrier, transmit | transmit into the dummy load, offset the receive LO (thanks to separate LOs), measure the opposite sideband and the carrier, correct; goal ≥ 50 dB |
-| PA bias current | auto-bias at power-on and regularly while receiving |
+| PA bias current | only in the linear PA25 (§5): auto-bias at power-on and regularly while receiving |
 | Filters (winding errors) | sweep a weak carrier through the measurement path, compare with the nominal curve of the band stored in the firmware |
 | Harmonics | at full power set the receive LO to 2f or 3f; goal ≥ 50 dB |
 | Linearity | measure the two-tone IMD of the own PA |
@@ -492,7 +528,7 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
 | Phase | Content |
 |---|---|
 | **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk). Firmware and analysis are ready ([firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/)) |
-| **2a** | Development board v0.1: receiver (74AC74, 74CBT3253, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
+| **2a** | Development board v0.1: receiver (74LVC74A, 74CBT3253, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
 | **2b** | in parallel: design and simulate the PA25, first build |
 | **3** | Boards v0.2: main board with the band bank, front panel |
 | **4** | Firmware: SSB, CW and digital over USB, operation, self-test and calibration |

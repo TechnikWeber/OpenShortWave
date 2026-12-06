@@ -1,13 +1,16 @@
 # OpenShortWave – Architektur v1 (Arbeitsstand)
 
-> Stand: 5. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
+> Stand: 6. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
 > **Ändert die dortige Empfehlung:** Die Lizenzen werden **freizügig**.
 > **Sendeprinzip entschieden (2. 12. 2026): Polar**, Grundlage [02-polar-simulation.md](02-polar-simulation.md).
 > **Bänder (4. 12. 2026): 80, 40, 20 und 10 m auf der Platine**, als Bandbank mit Relais statt steckbarer
 > Bandmodule (Kap. 4.7).
 > **Bedienung und Zubehörbuchse (5. 12. 2026):** keine Bedienteil-Platine; Display-Anschluss, Lautsprecherverstärker
 > und eine Zubehörbuchse für eine externe Endstufe auf der Hauptplatine (Kap. 4.8, 4.11).
-> Kap. 3–5 beschreiben teilweise noch den linearen Entwurf; die Polar-Fassung der Baugruppen folgt.
+> **Review (6. 12. 2026):** Messabgriff 14 dB tiefer (Kap. 4.6), Frequenzplan des Si5351 für 10 m (Kap. 4.1),
+> Codec-Takt (Kap. 4.3, offen), 5-V-Regler beim Senden (Kap. 4.10), Akkuzahlen (Kap. 6). Kap. 2 und 4 beschreiben
+> die Baugruppen wie auf der Entwicklungsplatine v0.1 ([hardware/](../../hardware/)); Kap. 3 ist der Vergleich von
+> vor der Simulation.
 > **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../01-architecture.md](../01-architecture.md);
 > Ergebnisse: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
 
@@ -24,7 +27,7 @@
 | Bedienung | **eigenständig** (Display, Drehgeber, Lautsprecher, Mikrofon) **und über USB** (Audio + CAT) | |
 | Aufbau | SMD bestücken lassen (JLCPCB), bedrahtete Teile und Spulen selbst | Spulen wickeln ist ok |
 | Leistung | **5 W** im Gerät; **25-W-Endstufe** als eigenes Modul (intern oder extern), die von Anfang an mitentwickelt wird | Kap. 5 |
-| Versorgung | 9–16 V; Ziel ist Akkubetrieb mit 18650 oder 21700 | Kap. 6 |
+| Versorgung | 9–16 V; Ziel ist Akkubetrieb mit 18650 oder 21700; die vollen 5 W brauchen ≈ 12,5 V am Eingang | Kap. 6 |
 | Lizenzen | freizügig: **CERN-OHL-P-2.0** (Hardware), **MIT** (Firmware), **CC BY 4.0** (Doku) | MIT-Code aus uSDX und Pi Pico Rx bleibt nutzbar; **keinen GPL-Code** übernehmen |
 | Zielgruppe | Funkamateure weltweit | |
 | Doku-Sprache | öffentlich **Englisch** (README, Forschungsbericht, Diagramme), Arbeitsdokumente **Deutsch** (`docs/de/`) | 2. 12. 2026 |
@@ -35,7 +38,7 @@
 | Ringkerne und Layout | **stehende Ringkerne**, beide Wicklungsenden auf Pads unter dem Kern; Platine 225 × 120 mm; Drain-Leiterbahnen 0,6 mm (4. 12. 2026) | die Bank passt in 120 mm Tiefe über die Endstufen-Netzwerke; wenig Drain-Kupfer hält die Drain-Kapazität im Budget von 10 m |
 | Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Stiftleiste für SPI-TFTs (ILI9341, ST7789), ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret als Option. Vorbereitet für kapazitiven Touch über I²C und für resistiven Touch über eine I²C-SPI-Brücke | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
 | Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 gedacht (Kap. 4.11) |
-| Teilenummern | **Würth zuerst** (5. 12. 2026): Würth Elektronik, wo Würth das Teil herstellt, das Standardteil daneben. Widerstände und Kondensatoren ohne Würth-Teil bleiben generisch (Wert, Bauform, Spannung); alle anderen Teile nennen ein Standardteil | die generischen Passiven werden beim Bestellen gewählt, von LCSC für eine Bestückung bei JLCPCB oder aus dem Sortiment; der TCXO X301 ist noch offen |
+| Teilenummern | **Würth zuerst** (5. 12. 2026): Würth Elektronik, wo Würth das Teil herstellt, das Standardteil daneben. Widerstände und Kondensatoren ohne Würth-Teil bleiben generisch (Wert, Bauform, Spannung); alle anderen Teile nennen ein Standardteil | die generischen Passiven werden beim Bestellen gewählt, von LCSC für eine Bestückung bei JLCPCB oder aus dem Sortiment |
 | TCXO | **X301, 2,0 × 1,6 mm: Würth 830410004801 (IQD IQXT-602)**, zweite Quelle Epson TG2016SMN; **X302, 3,2 × 2,5 mm**, eine unbestückte Option für TAITIEN oder CTS, mit R306/R309 an Pin 1 (5. 12. 2026) | Würths TCXOs kommen von IQD, mit 25 MHz nur in 2,0 × 1,6 mm; der Epson hat dieselben Pins und das niedrigste dokumentierte Phasenrauschen der Kandidaten |
 | Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**; eine zweite Platinenrunde v0.2 ist eingeplant | 3. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
 
@@ -45,23 +48,28 @@
 
 ```
 EMPFANGEN
-  Antenne → T/R-Relais → Bandpass ──────→ QSD ─────────→ 2 × OPV ──→ Codec-ADC ──→ RP2350
-                         (Bandbank)       (74CBT3253)    (I und Q)    (I²S)         (Pico 2)
-                                             ↑ LO_RX = Si5351 CLK0 (4·f) → Teiler ÷4 (0°/90°)
+  Antenne → Koppler → Tiefpass ──→ T/R-Relais → Bandpass ──→ QSD ─────────→ 2 × OPV ──→ Codec-ADC ──→ RP2350
+                      (Bandbank)   (K901)       (Bandbank)   (74CBT3253)    (I und Q)    (PCM3060)     (Pico 2)
+                                                                ↑ Si5351 CLK0 (4·f) → 74LVC74A ÷4 (0/90/180/270°)
 
-SENDEN
-  RP2350 → Codec-DAC → 4 × OPV (I+ I− Q+ Q−) → QSE ─────────→ kleiner Tiefpass → Vorstufe → Treiber
-                                               (74CBT3253)   (Bandbank)
-                                                  ↑ LO_TX = Si5351 CLK1 (4·f) → Teiler ÷4
-         → 2 × IRF510 Gegentakt AB → Tiefpass 5 W → SWR-Brücke → T/R-Relais → Antenne
-                                      (Bandbank)
+SENDEN, POLAR (Standard)
+  RP2350 ── Phase per I²C (PIO, ≈ 1 MHz, 16 kS/s) ──→ Si5351 CLK2 (f) → 74ACT244 → Klasse-E-Endstufe, 3 × BS170
+         ── PWM 384 kHz → TC4428 → Halbbrücke → LC-Filter ──→ V_ENV, die Versorgung der Endstufe
+  Endstufe → Klasse-E-Netzwerk des Bandes → T/R-Relais → Tiefpass → Koppler → Antenne
+
+SENDEN, HYBRID (Bestückungsoption)
+  Codec-DAC (I, Q) → QSE (74CBT3253, Si5351 CLK1 = 4·f) → Begrenzer TLV3501 → Umschalter U801 → dieselbe Endstufe
 
 DRUMHERUM
-  Si5351 CLK2   Testsignal für Selbsttest und Kalibrierung
-  RP2350        USB (Audio, CAT, Firmware-Update) · Bedienteil (TFT, Drehgeber, Tasten, NF, Mikrofon)
-                Zubehörbuchse für die 25-W-Endstufe · Strom- und Temperaturmessung · Auto-Bias
-  Versorgung    9–16 V: Netzteil, Akku-Modul (3S Li-Ion) oder USB-C-PD-Powerbank
+  Abgriff R908–R911  beim Senden misst der Empfänger den eigenen Sender: die Selbstkalibrierung (Kap. 9)
+  RP2350             USB (Audio, CAT, Firmware-Update) · Display-Anschluss, Drehgeber, Tasten, Lautsprecher, Mikrofon
+                     Zubehörbuchse für eine externe Endstufe · PA-Strom, Eingangsspannung, Temperatur, V_ENV (ADS1115)
+  Versorgung         9–16 V: Netzteil, Akku oder USB-C-PD-Powerbank
 ```
+
+So ist die Entwicklungsplatine v0.1 aufgebaut. Vor der Simulation war der Sender linear: Codec-DAC, QSE, Vorstufe,
+Treiber und eine Klasse-AB-Endstufe mit 2 × IRF510. Kap. 3 vergleicht beide, und
+[02-polar-simulation.md](02-polar-simulation.md) erklärt, warum Polar gewonnen hat.
 
 ---
 
@@ -89,16 +97,26 @@ Mehrkosten gegenüber Polar mit Si5351: etwa 4–6 € und ein kleiner Kühlkör
 ## 4. Baugruppen
 
 ### 4.1 Synthesizer
-- **Si5351A-B-GT oder MS5351M** (MSOP-10, 3 Ausgänge, pinkompatibel), **25-MHz-TCXO**.
-- **CLK0 = 4·f_RX** → Teiler 74AC74 oder 74LVC74A (Johnson-Zähler) → Steuerleitungen des QSD. Die Phasen
-  0/90/180/270° stimmen durch die Logik exakt.
-- **CLK1 = 4·f_TX** → zweiter Teiler → QSE.
-- **CLK2** bleibt frei für Testsignale (Selbsttest, I/Q-Kalibrierung, Referenzpegel fürs S-Meter).
+- **Si5351A-B-GT** (MSOP-10, 3 Ausgänge; der MS5351M ist pinkompatibel), **25-MHz-TCXO** (X301).
+- **CLK0 = 4·f_RX** → 74LVC74A (Johnson-Zähler, ÷4) → Steuerleitungen des QSD. Die Phasen 0/90/180/270° stimmen
+  durch die Logik exakt.
+- **CLK1 = 4·f_TX** → zweiter 74LVC74A → QSE: nur für die Hybrid-Option.
+- **CLK2 = f_TX:** der Träger des Polar-Senders. Der RP2350 schreibt seine Phase 16 000-mal pro Sekunde per I²C
+  ([02-polar-simulation.md](02-polar-simulation.md) Kap. 4); ein Abzweig über 470 Ω (CLK_MON) lässt den Pico ihn zählen.
 - Vorteile:
   - Empfangs- und Sende-LO sind **getrennt**. Das ermöglicht Split-Betrieb, CW-Ablage und Kalibrieren mit Frequenzversatz.
   - Es funktioniert auf allen Bändern von 160 bis 10 m (4·1,8 = 7,2 MHz bis 4·29,7 = 118,8 MHz) ohne VCO-Tricks.
 - Der Teiler ist ein 74LVC74A, laut TI-Datenblatt bis 150 MHz bei 3,3 V und −40 bis 85 °C spezifiziert: Die
   118,8 MHz für 10 m liegen darin.
+- **Frequenzplan** (Review vom 6. 12. 2026): Die MultiSynth-Teiler des Si5351 teilen nur bis 112,5 MHz gebrochen
+  (Teiler ≥ 8 bei höchstens 900 MHz PLL); darüber sind nur die geraden ganzzahligen Teiler 4 und 6 erlaubt. Der
+  Empfangs-LO für 10 m (4 × 28,125–29,7 MHz = 112,5–118,8 MHz) läuft deshalb mit MultiSynth 6 bei 675–712,8 MHz
+  PLL, und abgestimmt wird über die PLL, mit ihrem gebrochenen Rückkopplungsteiler (Schritte von ≈ 1 Hz auf 10 m).
+  Die Firmware macht das auf allen Bändern so: ein gerader ganzzahliger MultiSynth für CLK0, der zugleich den
+  geringsten Jitter hat, und die Abstimmung über PLL A. CLK2, im Hybrid auch CLK1, laufen an PLL B. Dann verstellt
+  das Abstimmen des Empfängers nie den Sender, und die Phasenupdates des Senders verstellen nie den Empfänger; das
+  braucht auch die Selbstkalibrierung. Beim Bandwechsel bekommt der MultiSynth einen neuen Teiler und die PLL einen
+  Reset; der Empfänger ist in dem Moment stumm. An der Platine ändert sich nichts.
 
 ### 4.2 Empfänger
 - Bandpass des Bandes (Bandbank, Kap. 4.7) → einseitiger Tayloe-QSD (74CBT3253) → zwei rauscharme OPV als Differenzverstärker
@@ -124,43 +142,58 @@ Mikrofon über einen Codec mit Mikrofoneingang.
 | Codec-Kandidat | Was | Bauform | Bemerkung |
 |---|---|---|---|
 | PCM1808 + PCM5102A (TI) | ADC 24 bit (≈ 99 dB) + DAC 32 bit (≈ 112 dB) | 2 × TSSOP-20 | zwei Chips, sehr verbreitet, billig |
-| PCM3060 (TI) | ADC und DAC, 24 bit | TSSOP-16 | ein Chip, einfach, ohne Mikrofonverstärker |
+| PCM3060 (TI) | ADC und DAC, 24 bit | TSSOP-28 | ein Chip, einfach, ohne Mikrofonverstärker |
 | TLV320AIC3204 (TI) | ADC und DAC, flexible Signalwege, Mikrofonverstärker | QFN-32 | sparsam (gut für den Akku), viele Funktionen |
 | WM8731 (Cirrus) | ADC und DAC, Mikrofon- und Line-Eingang | SSOP-28 | sehr lange am Markt, einfach anzusteuern |
 
-Die Entscheidung fällt nach Messungen in Phase 1. Kriterien: Dynamik, 96 kS/s (für einen Hybrid-Sender DAC mit 192 kS/s, siehe 02 §4.6), Verfügbarkeit,
-Stromverbrauch, Preis.
+Kriterien: Dynamik, 96 kS/s (für einen Hybrid-Sender DAC mit 192 kS/s, siehe 02 §4.6), Verfügbarkeit,
+Stromverbrauch, Preis. **Auf der Entwicklungsplatine v0.1: der PCM3060**, ADC und DAC in einem Chip am I²C; Mikrofon,
+Vor- und Rücklauf gehen an die drei ADC-Eingänge des Pico, die langsamen Messwerte an einen ADS1115.
+
+**Codec-Takt** (Review vom 6. 12. 2026, offen): Den Systemtakt SCKI des PCM3060 liefert GPIO21, ein Taktausgang des
+RP2350. Bei 150 MHz kann er 256 × 96 kHz = 24,576 MHz nur mit einem gebrochenen Teiler machen (150/24,576 = 6,10),
+dessen Periode zwischen zwei Werten springt: Jitter im ADC. Eine Frequenz der 48-kHz-Familie wie 147,456 MHz kann
+die PLL des RP2350 aus ihrem 12-MHz-Quarz nicht erzeugen. Die Möglichkeiten:
+
+| | Systemtakt | SCKI | Abtastrate | Folge |
+|---|---|---|---|---|
+| A | 150 MHz | ÷ 7 = 21,43 MHz | 83,7 kS/s | sonst ändert sich nichts |
+| B | 144 MHz (12 MHz × 120 / 10) | ÷ 6 = 24,0 MHz | 93,75 kS/s | Hüllkurven-PWM ≈ 188 Stufen bei ≈ 383 kHz statt 195 bei 384 kHz; ihre 37. Oberwelle wandert von 14,208 auf ≈ 14,17 MHz; Simulation der Hüllkurve neu prüfen |
+| C | 150 MHz | ÷ 6 = 25,0 MHz | 97,66 kS/s | 1,7 % über den 96 kHz, für die der ADC spezifiziert ist |
+
+Empfohlen: B, ein ganzzahliger Takt innerhalb des Datenblatts; die Entscheidung trifft der Eigentümer.
 
 ### 4.4 Sender (Exciter)
-- Codec-DAC (I, Q) → OPV erzeugen I+, I−, Q+ und Q− → **QSE** (eigener 74CBT3253) → kleiner Tiefpass gegen
-  die LO-Oberwellen des Schaltmischers (je Band) → Vorstufe.
-- Pegel am QSE-Ausgang etwa −10 bis 0 dBm.
-- Gegenseitenband und Trägerrest unterdrückt die Software über die I/Q-Kalibrierung (Amplitude, Phase,
-  DC-Offset). Ziel: mindestens 50 dB.
+- **Polar, der Standard** ([02-polar-simulation.md](02-polar-simulation.md) Kap. 5): Si5351 CLK2 erzeugt den
+  Träger und trägt die Phase; der RP2350 schreibt sie 16 000-mal pro Sekunde per I²C, getaktet von der PIO, mit
+  Updates mittig auf den Nullstellen der Hüllkurve und einer Projektion (02 Kap. 4). Die Hüllkurve kommt aus einer
+  mittig ausgerichteten PWM mit 384 kHz (≈ 195 Stufen bei 150 MHz) → TC4428 → Halbbrücke → LC-Filter 4. Ordnung →
+  V_ENV, die Versorgung der Endstufe ([sim/pa](../../sim/pa/README.md)).
+- **Hybrid, die Bestückungsoption:** Codec-DAC (I, Q) → OPV-Puffer → QSE (eigener 74CBT3253 an CLK1) → Begrenzer
+  TLV3501 → Umschalter U801 → dieselbe Endstufe, mit V_ENV wie bei Polar. Der Begrenzereingang braucht bei 5 W
+  ≥ 63 dB Entkopplung von der Endstufe (02 Kap. 4.9).
+- Die Selbstkalibrierung misst AM-AM, AM-PM, Durchgriff und den Zeitversatz zwischen Hüllkurve und Phase über den
+  Empfänger (Kap. 9), und die Firmware verzerrt vor.
 
 ### 4.5 Endstufe 5 W
-- Die Kette:
-  - Vorstufe: Breitband-Gegenkopplungsverstärker mit 2N3904 o. ä. oder ein MMIC, +15 bis +20 dB.
-  - Treiber: z. B. 2 × BD139 im Gegentakt wie beim uBITX, ≈ 0,3–0,5 W.
-  - Endstufe: **2 × IRF510 im Gegentakt, Klasse AB**.
-- **Breitbandig:** Die Übertrager sitzen auf Ferrit (Doppellochkern BN-43-202, Ringkerne FT37-43). Die Endstufe ist
-  damit bandunabhängig.
-- **Auto-Bias statt Trimmer:** Der Controller stellt die Gate-Vorspannung per PWM mit RC-Filter ein, misst den
-  Ruhestrom über einen Shunt und regelt nach. Ein Temperaturfühler am Kühlkörper gleicht die Erwärmung aus.
-- Der Ausgangsübertrager wird so dimensioniert, dass ≈ 5 W schon bei Akkuspannung (≈ 11 V) erreicht werden.
-  An 13,8 V bleibt Reserve.
-- Kühlung: bei Dauerstrich (FT8, FM) ≈ 5–6 W Verlust → kleiner Kühlkörper oder das Gehäuse als Kühlfläche.
-- Auf 10 m verstärkt der IRF510 weniger, dort gibt es etwas weniger Leistung. 20 m betrifft das nicht.
-- Alternativen für Phase 2: RD06HHF1 (sauberer bis 30 MHz, aber schwer zu beschaffen und oft gefälscht) oder
-  BS170 im Gegentakt (billiger, ≈ 2–3 W).
+- **Klasse E mit 3 × BS170** (TO-92) parallel, angesteuert von einem 74ACT244 mit zwei Puffern pro Gate. Jedes Band
+  hat sein eigenes Klasse-E-Netzwerk hinter einem Relais (Kap. 4.7): ≥ 5 W von Bandrand zu Bandrand bei
+  V_ENV = 11 V.
+- **Kein Kühlkörper:** An einer angepassten Antenne verliert jeder BS170 höchstens ≈ 0,4 W. Die Firmware hält die
+  Drain-Spitze bei ≤ 54 V (60 V Nennwert) und den Verlust der Stufe im Mittel bei ≤ 1,5 W (Kap. 4.6).
+- Vor der Simulation stand hier eine lineare Kette: Vorstufe, Treiber mit 2 × BD139 und 2 × IRF510 im Gegentakt,
+  Klasse AB, mit Kühlkörper und Auto-Bias (Kap. 3). Die PA25 (Kap. 5) bleibt linear.
 
 ### 4.6 T/R-Umschaltung, SWR, Schutz, Messpfad
 - **Relais** für die Antennenumschaltung: robust und Standard. Halbduplex reicht für SSB, CW mit Semi-BK.
-- **SWR-Brücke** (Tandem-Match mit zwei kleinen Ringkernen FT37-43) → Vor- und Rücklauf an den Pico-ADC →
-  Leistungsanzeige und Schutz (Leistungsrücknahme bei hohem SWR).
+- **SWR-Messung:** ein Bruene-Koppler (T901 auf FT37-43, kapazitiver Teiler, zwei Dioden) → Vor- und Rücklauf an
+  den Pico-ADC → Leistungsanzeige und Schutz (Leistungsrücknahme bei hohem SWR).
 - Strom- und Temperaturüberwachung der Endstufe.
-- **Definierter Messpfad**: eine stark gedämpfte, resistive Auskopplung vom Antennenausgang zum Empfänger. Darüber
-  laufen Selbsttest und Sendekalibrierung.
+- **Definierter Messpfad**: eine stark gedämpfte, resistive Auskopplung vom Antennenausgang zum Empfänger
+  (R908–R911). Darüber laufen Selbsttest und Sendekalibrierung. Seit dem Review vom 6. 12. 2026 liegt er ≈ 79 dB
+  unter der Antennenleitung (R911 = 5,6 Ω statt 51 Ω): Bei 5 W sieht der Detektor −43 bis −38 dBm, 0,8–5,5 dB unter
+  der Vollaussteuerung des Codecs, wo 51 Ω 9–13 dB darüber lagen. Auf 10 m ist das knapp; 2,7 Ω ließen auf jedem
+  Band ≥ 6,7 dB (offen; [sim/filters](../../sim/filters/README.md#level-during-the-self-calibration)).
 - Empfängerschutz während des Sendens (Relais und Begrenzerdioden).
 - **Grenzen in der Polar-Fassung** (4. 12. 2026, [sim/pa](../../sim/pa/README.md#heat-and-the-firmware-limits)):
   - *Spannung:* Die Drain-Spitze bleibt bei höchstens 54 V, 90 % der 60 V des BS170. Aus dem gemessenen SWR setzt
@@ -276,8 +309,12 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
 ### 4.10 Stromversorgung
 - Eingang 9–16 V: 3S Li-Ion, 4S LiFePO4, 12-V-Akku, 13,8-V-Netzteil oder USB-C-PD-Powerbank mit 12/15 V.
 - Verpol- und Überstromschutz.
-- 5 V aus einem Schaltregler, dessen Schaltfrequenz und Filterung keine Pfeifstellen in den Bändern erzeugen;
-  3,3 V per LDO. Die Endstufe hängt direkt an der Eingangsspannung.
+- 5 V aus einem Linearregler (U101, L78M05): Die Oberwellen eines Schaltreglers lägen in den Bändern. Der
+  Schaltregler U102 ist eine Bestückungsoption für Wirkungsgrad-Tests. Empfänger, Codec und Synthesizer haben eigene
+  Regler (+5VA, +3.3VA), der Pico macht +3V3 für die Logik. Der Hüllkurvenwandler macht die Versorgung der Endstufe
+  aus der Eingangsspannung.
+- U101 setzt an 13,8 V beim Empfang ≈ 1,3 W um und beim Senden auf 10 m bis ≈ 2,3 W: zwei Relais mehr und der
+  Treiber der Endstufe (Review vom 6. 12. 2026; [hardware/LAYOUT.md](../../hardware/LAYOUT.md), Stelle 8).
 - Optional ein **USB-C-PD-Trigger-IC**: Dann läuft das Gerät an jeder handelsüblichen Powerbank mit 15 V.
 - GPIO-Bedarf (Codec, Synthesizer, TFT, Drehgeber, PTT, Taste, Relais, Bias, Bandbank, Zubehörbuchse) ist für
   den Pico 2 knapp. Relais, Tasten und Bandsteuerung laufen deshalb über einen I²C-Portexpander. Auf der
@@ -349,18 +386,26 @@ Portabelgerät im Weg. Die 5-W-Stufe ist zugleich der ideale Treiber für die gr
 
 | Option | Spannung | Energie (Beispiel) | Eignung |
 |---|---|---|---|
-| 3S Li-Ion 18650 | 9–12,6 V (nominal 10,8 V) | 1P ≈ 35 Wh, 2P ≈ 70 Wh | 5 W gut; 25 W nur ≈ 13–18 W |
-| **3S Li-Ion 21700** | 9–12,6 V | 1P ≈ 50–54 Wh | 5 W gut; **kompakter Kompromiss** |
-| 4S LiFePO4 (26650/18650-LFP) | 10–14,6 V (nominal 12,8 V) | ≈ 20–40 Wh | ideal für 13,8-V-Technik und sicherere Chemie, aber weniger Energie |
+| 3S Li-Ion 18650 | 9–12,6 V (nominal 10,8 V) | 1P ≈ 35 Wh, 2P ≈ 70 Wh | ≈ 3,7–3,9 W bei den nominalen 10,8–11,1 V, 5 W nur fast voll; 25 W nur ≈ 13–18 W |
+| **3S Li-Ion 21700** | 9–12,6 V | 1P ≈ 50–54 Wh | wie 18650: ≈ 3,7–3,9 W bei Nennspannung; **kompakter Kompromiss** |
+| 4S LiFePO4 (26650/18650-LFP) | 10–14,6 V (nominal 12,8 V) | ≈ 20–40 Wh | ideal für 13,8-V-Technik und sicherere Chemie, volle 5 W auf dem Plateau von ≈ 13 V, aber weniger Energie |
 | USB-C-PD-Powerbank (15 V) | 15 V | je nach Bank 40–100 Wh | keine eigene Akkuelektronik nötig |
 
-**Laufzeit grob geschätzt** (3S1P 21700, ≈ 50 Wh):
+Die vollen 5 W gibt die Endstufe ab ≈ 12,5 V Eingangsspannung: Der Hüllkurvenwandler braucht etwas Abstand über den
+11 V von V_ENV. Darunter fällt die Leistung mit dem Quadrat der Spannung, auf ≈ 3,7–3,9 W am schwächsten Bandrand bei
+10,8–11,1 V.
+
+**Laufzeit grob geschätzt** mit ≈ 50 Wh (am 6. 12. 2026 korrigiert). Der Empfänger zieht bei jeder Eingangsspannung
+≈ 0,2 A, weil seine Regler linear sind: ≈ 2,4 W bei 12 V ohne Display und Lautsprecher, ≈ 0,28 A mit gedimmtem
+Display und Zimmerlautstärke. Die Sendeströme sind die aus [02-polar-simulation.md](02-polar-simulation.md) Kap. 4.8
+bei 12 V.
 
 | Betrieb | Laufzeit |
 |---|---|
-| Empfang (≈ 1–1,5 W) | über 30 h |
-| SSB gemischt | ≈ 15 h |
-| FT8 | ≈ 6–8 h |
+| Empfang ohne Display und Lautsprecher (≈ 2,4 W) | ≈ 21 h |
+| Empfang mit gedimmtem Display und Lautsprecher in Zimmerlautstärke (≈ 3,4 W) | ≈ 15 h |
+| SSB, 20 % Sendeanteil (Polar) | ≈ 19 h |
+| FT8, 50 % Sendeanteil bei 5 W | ≈ 8–9 h |
 
 **Dazu gehört:**
 - ein BMS (Schutz vor Überladung, Tiefentladung und Überstrom, Zellausgleich);
@@ -426,13 +471,14 @@ AM vor allem auf 80 und 40 m. Auf 20 m spielen beide kaum eine Rolle.
 
 ## 9. Selbsttest und Kalibrierung (angepasst)
 
-Bleibt ein Kernmerkmal. Mit dem linearen Sender wird es sogar einfacher, weil der QSE beliebige Testsignale erzeugen kann.
+Bleibt ein Kernmerkmal. Beim Polar-Sender ist der Sender selbst das Testsignal: Beim Senden hört der Empfänger über
+den Abgriff mit (Kap. 4.6), mit seinem LO an der anderen PLL des Si5351 (Kap. 4.1).
 
 | Was | Wie |
 |---|---|
-| I/Q-Balance beim Empfang | Testton aus CLK2, Spiegelfrequenz messen, Korrekturwerte speichern |
+| I/Q-Balance beim Empfang | Testton vom eigenen Sender mit kleiner Leistung über den Abgriff, Empfangs-LO versetzt; Spiegelfrequenz messen, Korrekturwerte speichern |
 | I/Q-Balance und Trägerrest beim Senden | in die Dummy-Load senden, Empfangs-LO versetzen (dank getrennter LOs), Gegenseitenband und Trägerrest messen, korrigieren; Ziel ≥ 50 dB |
-| Ruhestrom der Endstufe | Auto-Bias beim Einschalten und regelmäßig im Empfang |
+| Ruhestrom der Endstufe | nur in der linearen PA25 (Kap. 5): Auto-Bias beim Einschalten und regelmäßig im Empfang |
 | Filter (Wickelfehler) | schwachen Träger über den Messpfad durchstimmen, mit der Sollkurve des Bandes in der Firmware vergleichen |
 | Oberwellen | bei voller Leistung den Empfangs-LO auf 2f bzw. 3f stellen; Ziel ≥ 50 dB |
 | Linearität | Zweiton-IMD der eigenen Endstufe messen |
@@ -487,7 +533,7 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
 | Phase | Inhalt |
 |---|---|
 | **1** | Si5351-Schnelltest (ein Abend, Pico 2, Si5351-Modul, Steckbrett): I²C-Takt, Übernahme mehrbytiger Updates (auf einmal oder byteweise), Verzögerung und Einschwingen, Phasengenauigkeit und IMD der gemessenen Phase (größtes Polar-Risiko). Firmware und Auswertung sind fertig ([firmware/si5351-quicktest](../../firmware/si5351-quicktest/)) |
-| **2a** | Entwicklungsplatine v0.1: Empfänger (74AC74, 74CBT3253, OPV, Codec), Polar-Sender (Schalt-Endstufe 3 × BS170, Hüllkurvenwandler) und Hybrid-Option, mit Trennstellen und Messpunkten. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
+| **2a** | Entwicklungsplatine v0.1: Empfänger (74LVC74A, 74CBT3253, OPV, Codec), Polar-Sender (Schalt-Endstufe 3 × BS170, Hüllkurvenwandler) und Hybrid-Option, mit Trennstellen und Messpunkten. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
 | **2b** | parallel dazu: PA25 entwerfen, simulieren, erster Aufbau |
 | **3** | Platinen v0.2: Hauptplatine mit der Bandbank, Bedienteil |
 | **4** | Firmware: SSB, CW und Digital über USB, Bedienung, Selbsttest und Kalibrierung |

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 362" role="img"
+     aria-label="Block diagram of the receiver. Top, the chain: antenna, low-pass of the band, band-pass of the band, Tayloe detector, two op-amps for I and Q, 24-bit codec, Pico 2. Below, the Tayloe detector enlarged: an analog switch 74CBT3253 connects the input in turn to four 33 nF capacitors for 0, 90, 180 and 270 degrees. The Si5351 delivers four times the receive frequency, and a divide-by-four (74LVC74A) steps the switch. Two differential amplifiers make the signal I from 0 and 180 degrees and Q from 90 and 270 degrees; both go to the codec.">
+  <rect width="580" height="362" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#555">
+    <line x1="24.0" y1="63.0" x2="24.0" y2="63.0" stroke="#333" stroke-width="1.6"/>
+    <line x1="24.0" y1="63.0" x2="24.0" y2="33.0" stroke="#333" stroke-width="1.6"/>
+    <path d="M15.0 33.0L33.0 33.0L24.0 47.0Z" fill="none" stroke="#333" stroke-width="1.6"/>
+    <text x="24.0" y="81.0" text-anchor="middle" font-size="11">Antenna</text>
+    <path d="M24.0 63.0L52.0 63.0" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M52.0 63.0L44.0 67.0L44.0 59.0Z" fill="#333"/>
+    <rect x="52.0" y="40.0" width="72.0" height="46.0" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="88.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333">Low-pass</text>
+    <text x="88.0" y="75.0" text-anchor="middle" font-size="11.5">of the band</text>
+    <rect x="140.0" y="40.0" width="72.0" height="46.0" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="176.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333">Band-pass</text>
+    <text x="176.0" y="75.0" text-anchor="middle" font-size="11.5">of the band</text>
+    <path d="M124.0 63.0L140.0 63.0" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M140.0 63.0L132.0 67.0L132.0 59.0Z" fill="#333"/>
+    <rect x="228.0" y="40.0" width="72.0" height="46.0" rx="5" fill="#fff" stroke="#b3541e" stroke-width="1.4"/>
+    <text x="264.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333">Tayloe</text>
+    <text x="264.0" y="75.0" text-anchor="middle" font-size="11.5">detector</text>
+    <path d="M212.0 63.0L228.0 63.0" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M228.0 63.0L220.0 67.0L220.0 59.0Z" fill="#333"/>
+    <rect x="316.0" y="40.0" width="72.0" height="46.0" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="352.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333">2 × op-amp</text>
+    <text x="352.0" y="75.0" text-anchor="middle" font-size="11.5">I and Q</text>
+    <path d="M300.0 63.0L316.0 63.0" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M316.0 63.0L308.0 67.0L308.0 59.0Z" fill="#333"/>
+    <rect x="404.0" y="40.0" width="72.0" height="46.0" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="440.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333">Codec</text>
+    <text x="440.0" y="75.0" text-anchor="middle" font-size="11.5">24-bit</text>
+    <path d="M388.0 63.0L404.0 63.0" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M404.0 63.0L396.0 67.0L396.0 59.0Z" fill="#333"/>
+    <rect x="492.0" y="40.0" width="72.0" height="46.0" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="528.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#333">Pico 2</text>
+    <text x="528.0" y="75.0" text-anchor="middle" font-size="11.5">software</text>
+    <path d="M476.0 63.0L492.0 63.0" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M492.0 63.0L484.0 67.0L484.0 59.0Z" fill="#333"/>
+    <path d="M228.0 86.0L20.0 108.0M300.0 86.0L560.0 108.0" fill="none" stroke="#b3541e" stroke-width="1" stroke-dasharray="3 3"/>
+    <rect x="20.0" y="108.0" width="540.0" height="244.0" rx="6" fill="none" stroke="#b3541e" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="30.0" y="126.0" text-anchor="start" font-size="12" fill="#333" font-weight="600">Tayloe detector, enlarged</text>
+    <text x="200.0" y="149.0" text-anchor="middle" font-size="11">Analog switch 74CBT3253</text>
+    <rect x="160" y="156" width="80" height="116" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="40.0" y="206.0" text-anchor="start" font-size="11">from the band-pass</text>
+    <line x1="30.0" y1="214.0" x2="180.0" y2="214.0" stroke="#333" stroke-width="1.6"/>
+    <circle cx="180.0" cy="214.0" r="3" fill="#333"/>
+    <line x1="180.0" y1="214.0" x2="226.0" y2="170.0" stroke="#b3541e" stroke-width="2"/>
+    <circle cx="228.0" cy="170.0" r="2.6" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <line x1="230.6" y1="170.0" x2="380.0" y2="170.0" stroke="#333" stroke-width="1.6"/>
+    <text x="246.0" y="166.0" text-anchor="start" font-size="11">0°</text>
+    <circle cx="292" cy="170.0" r="2.2" fill="#333"/>
+    <path d="M292 170.0V177.0M284 177.0H300M284 181.0H300M292 181.0V186.0M285 186.0H299M287.5 189.0H296.5M290 192.0H294" fill="none" stroke="#333" stroke-width="1.4"/>
+    <circle cx="228.0" cy="198.0" r="2.6" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <line x1="230.6" y1="198.0" x2="380.0" y2="198.0" stroke="#333" stroke-width="1.6"/>
+    <text x="246.0" y="194.0" text-anchor="start" font-size="11">180°</text>
+    <circle cx="292" cy="198.0" r="2.2" fill="#333"/>
+    <path d="M292 198.0V205.0M284 205.0H300M284 209.0H300M292 209.0V214.0M285 214.0H299M287.5 217.0H296.5M290 220.0H294" fill="none" stroke="#333" stroke-width="1.4"/>
+    <circle cx="228.0" cy="226.0" r="2.6" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <line x1="230.6" y1="226.0" x2="380.0" y2="226.0" stroke="#333" stroke-width="1.6"/>
+    <text x="246.0" y="222.0" text-anchor="start" font-size="11">90°</text>
+    <circle cx="292" cy="226.0" r="2.2" fill="#333"/>
+    <path d="M292 226.0V233.0M284 233.0H300M284 237.0H300M292 237.0V242.0M285 242.0H299M287.5 245.0H296.5M290 248.0H294" fill="none" stroke="#333" stroke-width="1.4"/>
+    <circle cx="228.0" cy="254.0" r="2.6" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <line x1="230.6" y1="254.0" x2="380.0" y2="254.0" stroke="#333" stroke-width="1.6"/>
+    <text x="246.0" y="250.0" text-anchor="start" font-size="11">270°</text>
+    <circle cx="292" cy="254.0" r="2.2" fill="#333"/>
+    <path d="M292 254.0V261.0M284 261.0H300M284 265.0H300M292 265.0V270.0M285 270.0H299M287.5 273.0H296.5M290 276.0H294" fill="none" stroke="#333" stroke-width="1.4"/>
+    <text x="292.0" y="296.0" text-anchor="middle" font-size="11">4 × 33 nF</text>
+    <path d="M380.0 158.0L380.0 210.0L428.0 184.0Z" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="388.0" y="174.0" text-anchor="start" font-size="12">−</text>
+    <text x="388.0" y="202.0" text-anchor="start" font-size="12">+</text>
+    <path d="M428.0 184.0L470.0 184.0" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M470.0 184.0L462.0 188.0L462.0 180.0Z" fill="#333"/>
+    <text x="478.0" y="189.0" text-anchor="start" font-size="13" fill="#333" font-weight="600">I</text>
+    <path d="M380.0 214.0L380.0 266.0L428.0 240.0Z" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="388.0" y="230.0" text-anchor="start" font-size="12">−</text>
+    <text x="388.0" y="258.0" text-anchor="start" font-size="12">+</text>
+    <path d="M428.0 240.0L470.0 240.0" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M470.0 240.0L462.0 244.0L462.0 236.0Z" fill="#333"/>
+    <text x="478.0" y="245.0" text-anchor="start" font-size="13" fill="#333" font-weight="600">Q</text>
+    <text x="404.0" y="296.0" text-anchor="middle" font-size="11">2 × differential amplifier</text>
+    <text x="404.0" y="310.0" text-anchor="middle" font-size="11">LT6231, gain 100</text>
+    <text x="478.0" y="216.0" text-anchor="start" font-size="11">to the codec</text>
+    <rect x="30.0" y="302.0" width="110.0" height="40.0" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="85.0" y="319.0" text-anchor="middle" font-size="12" font-weight="600" fill="#333">Si5351</text>
+    <text x="85.0" y="334.0" text-anchor="middle" font-size="11">4 × the frequency</text>
+    <rect x="160.0" y="302.0" width="80.0" height="40.0" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="200.0" y="319.0" text-anchor="middle" font-size="12" font-weight="600" fill="#333">÷ 4</text>
+    <text x="200.0" y="334.0" text-anchor="middle" font-size="11">74LVC74A</text>
+    <path d="M140.0 322.0L160.0 322.0" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M160.0 322.0L152.0 326.0L152.0 318.0Z" fill="#333"/>
+    <path d="M200.0 302.0L200.0 272.0" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M200.0 272.0L204.0 280.0L196.0 280.0Z" fill="#333"/>
+    <text x="194.0" y="290.0" text-anchor="end" font-size="11">steps the switch</text>
+  </g>
+</svg>

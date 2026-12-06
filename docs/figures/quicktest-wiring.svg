@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 312" role="img"
+     aria-label="Wiring of the quick test: on the left the Raspberry Pi Pico 2, on the right the Si5351 module. 3.3 V and ground from the Pico to the module. SDA to GP2 and SCL to GP3, each with 2.2 kΩ to 3.3 V. The output CLK0 goes through 100 Ω to GP4; GP4 has 4.7 kΩ to 3.3 V and 4.7 kΩ to ground.">
+  <rect width="580" height="312" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#555">
+    <rect x="10" y="22" width="130" height="270" rx="6" fill="#fff" stroke="#333" stroke-width="1.6"/>
+    <text x="75.0" y="44.0" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Pico 2</text>
+    <rect x="440" y="22" width="130" height="270" rx="6" fill="#fff" stroke="#333" stroke-width="1.6"/>
+    <text x="505.0" y="44.0" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Si5351 module</text>
+    <text x="132.0" y="74.0" text-anchor="end">3V3 (36)</text>
+    <text x="448.0" y="74.0">VIN</text>
+    <circle cx="140" cy="70" r="3" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <circle cx="440" cy="70" r="3" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="132.0" y="134.0" text-anchor="end">GP2 (4)</text>
+    <text x="448.0" y="134.0">SDA</text>
+    <circle cx="140" cy="130" r="3" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <circle cx="440" cy="130" r="3" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="132.0" y="166.0" text-anchor="end">GP3 (5)</text>
+    <text x="448.0" y="166.0">SCL</text>
+    <circle cx="140" cy="162" r="3" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <circle cx="440" cy="162" r="3" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="132.0" y="236.0" text-anchor="end">GP4 (6)</text>
+    <text x="448.0" y="236.0">CLK0</text>
+    <circle cx="140" cy="232" r="3" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <circle cx="440" cy="232" r="3" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="132.0" y="276.0" text-anchor="end">GND (38)</text>
+    <text x="448.0" y="276.0">GND</text>
+    <circle cx="140" cy="272" r="3" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <circle cx="440" cy="272" r="3" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <line x1="143.0" y1="70.0" x2="437.0" y2="70.0" stroke="#333" stroke-width="1.6"/>
+    <line x1="143.0" y1="272.0" x2="437.0" y2="272.0" stroke="#333" stroke-width="1.6"/>
+    <text x="250.0" y="64.0" text-anchor="middle" font-size="11">3.3 V</text>
+    <text x="290.0" y="266.0" text-anchor="middle" font-size="11">ground</text>
+    <line x1="143.0" y1="130.0" x2="437.0" y2="130.0" stroke="#333" stroke-width="1.6"/>
+    <line x1="143.0" y1="162.0" x2="437.0" y2="162.0" stroke="#333" stroke-width="1.6"/>
+    <circle cx="330" cy="70" r="2.8" fill="#333"/>
+    <line x1="330.0" y1="70.0" x2="330.0" y2="130.0" stroke="#333" stroke-width="1.6"/>
+    <rect x="325.0" y="87.0" width="10" height="26" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="339.0" y="104.0" font-size="11">2.2 k</text>
+    <circle cx="330" cy="130" r="2.8" fill="#333"/>
+    <circle cx="380" cy="70" r="2.8" fill="#333"/>
+    <line x1="380.0" y1="70.0" x2="380.0" y2="162.0" stroke="#333" stroke-width="1.6"/>
+    <rect x="375.0" y="87.0" width="10" height="26" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="389.0" y="104.0" font-size="11">2.2 k</text>
+    <circle cx="380" cy="162" r="2.8" fill="#333"/>
+    <text x="205.0" y="124.0" text-anchor="middle" font-size="11">SDA</text>
+    <text x="205.0" y="156.0" text-anchor="middle" font-size="11">SCL</text>
+    <line x1="143.0" y1="232.0" x2="437.0" y2="232.0" stroke="#b3541e" stroke-width="1.8"/>
+    <rect x="287.0" y="227.0" width="26" height="10" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="300.0" y="223.0" text-anchor="middle" font-size="11">100 Ω</text>
+    <circle cx="200" cy="232" r="2.8" fill="#b3541e"/>
+    <line x1="200.0" y1="232.0" x2="200.0" y2="196.0" stroke="#333" stroke-width="1.6"/>
+    <rect x="195.0" y="197.0" width="10" height="26" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="191.0" y="214.0" text-anchor="end" font-size="11">4.7 k</text>
+    <line x1="191.0" y1="196.0" x2="209.0" y2="196.0" stroke="#333" stroke-width="1.6"/>
+    <text x="200.0" y="191.0" text-anchor="middle" font-size="11"></text>
+    <text x="212.0" y="200.0" font-size="11">3.3 V</text>
+    <line x1="200.0" y1="232.0" x2="200.0" y2="272.0" stroke="#333" stroke-width="1.6"/>
+    <rect x="195.0" y="239.0" width="10" height="26" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="191.0" y="256.0" text-anchor="end" font-size="11">4.7 k</text>
+    <circle cx="200" cy="272" r="2.8" fill="#333"/>
+    <text x="368.0" y="226.0" text-anchor="middle" font-size="11" fill="#b3541e">CLK0, 14.2 MHz</text>
+  </g>
+</svg>

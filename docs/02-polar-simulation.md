@@ -316,7 +316,9 @@ All values in dB relative to the wanted channel.
 | Speech-like noise, unprocessed (≈ 9 dB peak-to-average) | 0.64 W | 0.46 A | 0.10 A | 4.7 |
 | Real voice recording, unprocessed (16.4 dB peak-to-average) | 0.12 W | 0.31 A | 0.04 A | 7.5 |
 
-An example with a 50 Wh battery, ≈ 1.5 W receive power and 20 % transmit time in SSB: linear ≈ 19 h, polar ≈ 29 h.
+An example with a 50 Wh battery, ≈ 2.4 W receive power (≈ 0.2 A at 12 V, without the display and the loudspeaker)
+and 20 % transmit time in SSB: linear ≈ 14 h, polar ≈ 19 h. (Corrected on 6 December 2026: the first estimate
+assumed 1.5 W for receiving and gave 19 and 29 h.)
 
 ### 4.10 Hybrid: feedback from the PA into the limiter
 

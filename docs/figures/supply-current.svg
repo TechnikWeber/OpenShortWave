@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 262" role="img"
+     aria-label="Bar chart of the supply current while transmitting 5 W PEP at 12 V: FT8 or CW linear 0.91 A, polar 0.56 A; two-tone 0.67 and 0.30 A; noise model 0.46 and 0.10 A; real voice 0.31 and 0.04 A.">
+  <rect width="580" height="262" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#555">
+    <rect x="10.0" y="6.0" width="14" height="11" rx="2" fill="#8a8a85"/>
+    <text x="30.0" y="16.0">linear (class AB)</text>
+    <rect x="171.3" y="6.0" width="14" height="11" rx="2" fill="#b3541e"/>
+    <text x="191.3" y="16.0">polar</text>
+    <line x1="150.0" y1="36.0" x2="150.0" y2="224.0" stroke="#e8e5e0"/>
+    <line x1="245.0" y1="36.0" x2="245.0" y2="224.0" stroke="#e8e5e0"/>
+    <line x1="340.0" y1="36.0" x2="340.0" y2="224.0" stroke="#e8e5e0"/>
+    <line x1="435.0" y1="36.0" x2="435.0" y2="224.0" stroke="#e8e5e0"/>
+    <line x1="530.0" y1="36.0" x2="530.0" y2="224.0" stroke="#e8e5e0"/>
+    <text x="10.0" y="64.0">FT8 / CW (constant)</text>
+    <path d="M150.0 44.5H491.9Q494.9 44.5 494.9 47.5V55.5Q494.9 58.5 491.9 58.5H150.0Z" fill="#8a8a85"/>
+    <text x="499.9" y="55.5" font-size="11">0.91 A</text>
+    <path d="M150.0 61.5H360.6Q363.6 61.5 363.6 64.5V72.5Q363.6 75.5 360.6 75.5H150.0Z" fill="#b3541e"/>
+    <text x="368.6" y="72.5" font-size="11">0.56 A</text>
+    <text x="10.0" y="110.0">Two-tone</text>
+    <path d="M150.0 90.5H401.1Q404.1 90.5 404.1 93.5V101.5Q404.1 104.5 401.1 104.5H150.0Z" fill="#8a8a85"/>
+    <text x="409.1" y="101.5" font-size="11">0.67 A</text>
+    <path d="M150.0 107.5H259.3Q262.3 107.5 262.3 110.5V118.5Q262.3 121.5 259.3 121.5H150.0Z" fill="#b3541e"/>
+    <text x="267.3" y="118.5" font-size="11">0.30 A</text>
+    <text x="10.0" y="156.0">Speech-like noise</text>
+    <path d="M150.0 136.5H320.7Q323.7 136.5 323.7 139.5V147.5Q323.7 150.5 320.7 150.5H150.0Z" fill="#8a8a85"/>
+    <text x="328.7" y="147.5" font-size="11">0.46 A</text>
+    <path d="M150.0 153.5H184.1Q187.1 153.5 187.1 156.5V164.5Q187.1 167.5 184.1 167.5H150.0Z" fill="#b3541e"/>
+    <text x="192.1" y="164.5" font-size="11">0.10 A</text>
+    <text x="10.0" y="202.0">Real voice</text>
+    <path d="M150.0 182.5H264.7Q267.7 182.5 267.7 185.5V193.5Q267.7 196.5 264.7 196.5H150.0Z" fill="#8a8a85"/>
+    <text x="272.7" y="193.5" font-size="11">0.31 A</text>
+    <path d="M150.0 199.5H162.7Q165.7 199.5 165.7 202.5V210.5Q165.7 213.5 162.7 213.5H150.0Z" fill="#b3541e"/>
+    <text x="170.7" y="210.5" font-size="11">0.04 A</text>
+    <line x1="150.0" y1="224.0" x2="530.0" y2="224.0" stroke="#b8b5ae"/>
+    <line x1="150.0" y1="224.0" x2="150.0" y2="228.0" stroke="#b8b5ae"/>
+    <text x="150.0" y="241.0" text-anchor="middle">0</text>
+    <line x1="245.0" y1="224.0" x2="245.0" y2="228.0" stroke="#b8b5ae"/>
+    <text x="245.0" y="241.0" text-anchor="middle">0.25</text>
+    <line x1="340.0" y1="224.0" x2="340.0" y2="228.0" stroke="#b8b5ae"/>
+    <text x="340.0" y="241.0" text-anchor="middle">0.50</text>
+    <line x1="435.0" y1="224.0" x2="435.0" y2="228.0" stroke="#b8b5ae"/>
+    <text x="435.0" y="241.0" text-anchor="middle">0.75</text>
+    <line x1="530.0" y1="224.0" x2="530.0" y2="228.0" stroke="#b8b5ae"/>
+    <text x="530.0" y="241.0" text-anchor="middle">1</text>
+    <text x="340.0" y="260.0" text-anchor="middle">Current in A at 12 V</text>
+  </g>
+</svg>

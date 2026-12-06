@@ -1,7 +1,8 @@
 # Next session
 
-Handover of 5 December 2026, evening. Everything is committed to `main` and pushed; work continues on `main`.
-Next: the owner's Si5351 quick test on the breadboard, then fine placement and routing in KiCad.
+Handover of 6 December 2026. Everything is committed to `main` and pushed; work continues on `main`.
+Next: the owner decides the open points of the review of 6 December (below), then the Si5351 quick test on the
+breadboard, then fine placement and routing in KiCad.
 
 ## State
 
@@ -9,6 +10,44 @@ Next: the owner's Si5351 quick test on the breadboard, then fine placement and r
   7th-order low-pass and a band-pass, each behind a G6K-2 (twelve relays plus K901), driven by a ULN2803A at the
   TCA9555. 11 m is received through the 10 m filters; transmitting there is locked by JP203 and the firmware.
 - v0.1 is fitted for 20 m and 10 m (`FITTED` in design.py); 80 m and 40 m are placed and marked DNP.
+- New on 6 December:
+  - **Critical review of the whole repository** (calculations, concept, gaps, blog): ten findings, all approved by
+    the owner. Done:
+    1. Calibration level: with R911 = 51 Ω the tap brought −29.7 dBm to the detector at 5 W, up to −24.3 dBm on
+       10 m with the K901 leak; the codec's full scale is ≈ −37.6 dBm. R911 → **5.6 Ω**: the tap 79.3 dB below the
+       antenna line, the leak 13.8 dB lower as well (R911 sets the impedance at RX_RF). `cal_level()` in
+       sim/filters/filters.py, `calibration_level` in its results.json, a new section in sim/filters/README.md.
+       Headroom 5.4 (80 m), 4.9 (40 m), 3.4 (20 m) and only 0.8 dB (10 m): open decision 1.
+    2. Receiver noise figure ≈ 18–20 dB (the 4.7 kΩ inputs of the difference amplifiers dominate): Next, item 7.
+    3. U101 while transmitting ≈ 2.0 W (20 m) and ≈ 2.3 W (10 m), receiving ≈ 1.3 W: LAYOUT.md spot 8,
+       hardware/README.md (front supply), BUILD-OPTIONS.md, README spot 8, docs/01 §4.10; copper: open decision 3.
+    4. Battery: receiving takes ≈ 0.2 A (≈ 2.4 W at 12 V), not 1–1.5 W. docs/01 §6 and docs/02 §4.9 (EN, DE)
+       corrected: 50 Wh give ≈ 21 h receive, ≈ 19 h SSB, ≈ 8–9 h FT8; the docs/02 example linear ≈ 14 h, polar
+       ≈ 19 h (was 19 and 29 h). A 3S pack at its nominal 10.8–11.1 V gives only ≈ 3.7–3.9 W at the weakest band
+       edge; the full 5 W need ≈ 12.5 V at the input (open decision 4).
+    5. GitHub description now names the four bands and the state.
+    6. docs/01 and docs/de/01 refreshed: block diagram of the polar design, synthesizer with the CLK assignment of
+       the board and the frequency plan, PCM3060 (TSSOP-28) and the codec clock, transmitter and PA as built,
+       Bruene coupler, the 5 V linear regulator, battery numbers, self-test, 74LVC74A in the roadmap.
+    7. Codec clock: options A/B/C in docs/01 §4.3; open decision 2. My first example in the review (147.456 MHz
+       system clock) was wrong: the RP2350's PLL cannot make it from 12 MHz.
+    8. R201/R202 → **+3.3VA** (with USB alone they fed the unpowered Si5351 through its input diodes). The I2C1
+       pull-ups stay on +3V3: Next, item 5.
+    9. Si5351 on 10 m: MultiSynth 6 (integer) for the receive LO above 112.5 MHz, tuning on the PLL; firmware only
+       (docs/01 §4.1, Next item 8).
+    10. Small things: the A_L comment in sim/bands.py, the parasitics behind the low-pass figures and the whole
+        turns (sim/filters/README.md), the BS170 rating (sim/pa/README.md), C704, D102 against the TC4428 and the
+        keying output (hardware/README.md, Open points 6; open decisions 5 and 6).
+  - **Blog** rebuilt as one post of 6 December told by date, same title and link (45 figures), with the review as
+    its own section.
+  - **README** rebuilt in the style of the owner's other repos: link row with the schematic PDF, the BOM and the
+    blog post; ordered by approach (why, design, research, quick test, dev board); every figure of the repo in it;
+    the blog's diagrams in English in docs/figures/.
+  - **Files regenerated** (footprints.py, redraw.py, board.py; without `--force`, the KiCad files still matched
+    generated.json): only R201/R202 and R911 changed. ERC clean, DRC without errors (324 silkscreen warnings, 499
+    unconnected items), parity clean, netlist equal to design.py (234 nets), PDF and BOM exported. The owner had
+    opened the project in KiCad 10; KiCad's additions to osw-devboard.kicad_pro (defaults, version 3) are
+    committed with it.
 - New on 5 December (hardware/README.md, "Front and accessory port"):
   - display header J1005 (1 × 14, pin order of the red SPI TFT modules; SPI0 on GP18/GP19, D/C GP5, backlight
     GP1 through Q1001; R209–R211 33 Ω at the Pico). Pins 10–14 are prepared for the modules with capacitive touch
@@ -52,14 +91,37 @@ Next: the owner's Si5351 quick test on the breadboard, then fine placement and r
   74ACT244 with two buffers per gate, the Johnson counters (0/90/180/270°), K901 in RX and TX, the band and PA
   network relays, the reset states (TR, TX_SRC low, relays off, QSE off, PA_EN_N ≈ 2.8 V = off), the I²C
   addresses, the diode orientations and the levels between the supply domains. Firmware rules from the review:
-  Next, item 7.
+  Next, item 8.
 - New generator pieces: `symbols.py` (LM4871, TCA4307, +5VF, +3V3F in osw.kicad_sym), footprints and simple 3D
   models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO (`footprints.py`, `parts3d.py`).
 - PCB 225 × 120 mm, 393 footprints, placed, **not routed**. ERC clean, DRC without errors (324 silkscreen
   warnings, 499 unconnected items), parity clean, netlist equal to design.py (234 nets). Limiter 142 mm from the
   PA. The placer put D701 next to C705/R703 and R804 next to U801; fine placement is the owner's.
-- README, hardware/README.md, BUILD-OPTIONS.md, LAYOUT.md, docs/01 and docs/de/01 and the blog post (update of
-  5 December) describe this state.
+- README, hardware/README.md, BUILD-OPTIONS.md, LAYOUT.md, docs/01 and docs/de/01 and the blog post (6 December)
+  describe this state.
+
+## Open decisions from the review of 6 December
+
+Proposals; nothing of this is built in yet.
+
+1. **R911 = 2.7 Ω instead of 5.6 Ω** (recommended): on 10 m 5.6 Ω leave only 0.8–1.2 dB below full scale, and the
+   relay's capacitance and the detector's real input impedance move that by a few dB. 2.7 Ω: −44.3 to −49.0 dBm at
+   the detector, ≥ 6.7 dB headroom on every band, still ≈ 70 dB above the noise in 2.4 kHz (3.3 Ω: 5.0 dB on 10 m).
+   The alternative from the review, less I/Q gain on 10 m while transmitting, would need a gain switch.
+2. **Codec clock** (docs/01 §4.3): A 150 MHz ÷ 7 = 21.43 MHz, 83.7 kS/s, nothing else changes; **B 144 MHz ÷ 6 =
+   24 MHz, 93.75 kS/s (recommended)**, envelope PWM ≈ 188 steps at ≈ 383 kHz, rerun the envelope check and update
+   the 195 steps in the docs; C 150 MHz ÷ 6 = 25 MHz, 97.66 kS/s, 1.7 % above the ADC's 96 kHz. No hardware change
+   in any of them.
+3. **U101 copper:** ≥ 6 cm² instead of ≥ 4 cm² where there is room (recommended). Transmitting takes it to
+   2.0–2.3 W; with the front on JP102 and a bright display it reaches the 2.8 W limit of 4 cm² on 10 m.
+4. **Battery recommendation in docs/01 §6:** 4S LiFePO4 (≈ 13 V plateau, full 5 W) instead of 3S Li-ion 21700
+   (≈ 3.7–3.9 W at its nominal voltage) as the highlighted choice. Ideas for less receive current, for v0.2:
+   latching relays, a switching pre-regulator ahead of the linear ones.
+5. **D102:** an SMBJ16(C)A instead of the SMBJ18CA (the Würth part of the same series to be looked up), so that a
+   wrong supply is held nearer the 22 V absolute maximum of the TC4428 until the polyfuse trips. The input range up
+   to 16 V stays at its standoff voltage.
+6. **Keying output J902:** a TVS (standoff ≈ 30 V, clamping below the 50 V of the BSS138) at the jack, or leave it
+   to the external PA, whose keying relay must then have a flyback diode.
 
 ## Decided by the owner on 5 December
 
@@ -95,16 +157,18 @@ Next: the owner's Si5351 quick test on the breadboard, then fine placement and r
 
 ## Next
 
-1. **TCXO phase noise:** IQD gives none for the IQXT-602; ask Würth for a plot. If it is clearly worse than the
-   Epson's (−142 dBc/Hz at 1 kHz, 26 MHz, typical), fit the Epson on the same footprint.
+1. **The owner decides** the open points of the review (above).
 2. **The owner places and routes the board** in KiCad (LAYOUT.md has the order, the nine critical spots and the
-   notes on the display lines, the loudspeaker and the accessory port). The generated files of this handover are
-   the last ones: once the owner has edited the board, the KiCad files are the source, and gen.py, redraw.py or
-   board.py never run with `--force` again (they refuse without it). Keep the tracks GP2/GP3 → Si5351 short. Then I
+   notes on the display lines, the loudspeaker and the accessory port). If schematic changes from the review are
+   approved before the routing (R911, D102, J902), I generate the files once more. After that the KiCad files are
+   the source: once the owner has edited the board, gen.py, redraw.py or board.py never run with `--force` again
+   (they refuse without it). Keep the tracks GP2/GP3 → Si5351 short. Then I
    review the routed board: DRC, parity, the critical spots, the drain copper (≤ 40 mm²), the coupling around the
    low-pass bank, the display lines, D701 (short way from C705 to C703).
 3. **Schematic review** by an expert, before or after the routing.
-4. **TCXO, the candidates (5 December, for reference):** wanted 25 MHz, clipped sine, ±0.5 ppm, 3.3 V.
+4. **TCXO phase noise:** IQD gives none for the IQXT-602; ask Würth for a plot. If it is clearly worse than the
+   Epson's (−142 dBc/Hz at 1 kHz, 26 MHz, typical), fit the Epson on the same footprint. **The candidates
+   (5 December, for reference):** wanted 25 MHz, clipped sine, ±0.5 ppm, 3.3 V.
    - **Decided by the owner (5 December):** X301 in 2.0 × 1.6 mm (own footprint after IQD's land pattern) with
      Würth 830410004801 (IQXT-602) first and the Epson TG2016SMN second. The present 3.2 × 2.5 mm footprint stays
      as X302, not fitted, on the same nets, for TAITIEN, CTS or a later IQXT-604; R309 (8.2 kΩ, not fitted) from
@@ -158,11 +222,32 @@ Next: the owner's Si5351 quick test on the breadboard, then fine placement and r
      ±2.5 ppm: then R307 = 680 Ω, R308 = 330 Ω).
 5. **Check before ordering:** the second sources of Würth capacitors that were built from the makers' codes
    (CL21B334KBFNNNE, GRM3195C2A221JA01D, GRM3195C2A331JA01D); the footprints drawn from datasheets at 1:1,
-   including the RCA jack (both holes on its axis carry the signal: check the part).
+   including the RCA jack (both holes on its axis carry the signal: check the part). From the review of 6 December:
+   - C704 (330 nF, C0G or film, 50 V, 1812): find a part that exists; X7R would move the envelope filter with the
+     voltage;
+   - Q801–Q803 from onsemi (830 mW, ≈ 150 K/W), or a BS170 with the same rating; some makers rate 350 mW;
+   - USB alone: R203/R204 (I2C1) stay on +3V3 and reach the PCM3060 on +3.3VA. If its control inputs are not 5 V
+     tolerant (datasheet), ≈ 0.5 mA per line flows into the unpowered +3.3VA; then check on the first board that
+     I2C1 (TCA9555, ADS1115 with VIN_SENSE) still works with USB alone.
 6. **Winding guide** for all toroids (wire, turns, mounting with neutral-cure silicone), promised before the
-   first build.
-7. **Firmware** (requirements, nothing implemented yet):
+   first build. Whole turns with the nominal A_L land between −4.5 % and +6.8 % of the design values (the 10 m
+   low-pass: 11 turns for both 0.34 and 0.38 µH): give the turns per coil and how far spreading or compressing them
+   trims the inductance.
+7. **Receiver noise figure:** ≈ 18 dB for detector and amplifier, ≈ 20 dB with filters and relays (MDS ≈ −120 dBm
+   in 2.4 kHz). Enough on 80–20 m, where the band noise lies higher; on 10 m at a quiet site it costs sensitivity
+   (galactic noise ≈ 19 dB, quiet rural ≈ 12 dB above kTB). Measure it on the first board, then decide: an
+   instrumentation-amplifier input as planned in docs/00 (≈ 1 nV/√Hz at the capacitors would give ≈ 1.4 dB), or a
+   preamplifier for 10 m.
+8. **Firmware** (requirements, nothing implemented yet):
    - limits E3a and E3b (below) with the self-calibration;
+   - Si5351 frequency plan (review of 6 December, docs/01 §4.1): CLK0 (receive LO, 4·f) with an even integer
+     MultiSynth on every band, on 10 m MultiSynth 6 at a PLL of 672–712.8 MHz, tuned through PLL A; CLK2 (polar
+     carrier) and CLK1 (QSE in the hybrid) on PLL B. A band change sets the MultiSynth and resets the PLL: mute the
+     receiver for that moment;
+   - codec clock as decided (open decision 2); with B the system clock is 144 MHz, the PWM ≈ 188 steps, and the
+     PIO timing of the Si5351 bus and the 16 kS/s follow from 144 MHz;
+   - self-calibration at 5 W: watch the ADC level (with R911 = 5.6 Ω only 0.8–1.2 dB below full scale on 10 m)
+     and lower the drive if it clips;
    - transmit order (review of 5 December): on: relays, wait ≥ 5 ms, PA_EN_N low, then the envelope up; off:
      envelope to 0, PA_EN_N high, then the relays. Never flash or reset while transmitting: the drive would stop
      at full envelope and L801 drive its current into the drain (not simulated; the BS170 already see 59 V at
@@ -186,15 +271,14 @@ Next: the owner's Si5351 quick test on the breadboard, then fine placement and r
      U1003 does not acknowledge its address while it is busy, so poll it by retrying (its INT is not connected
      either). Calibrate X/Y once and store it in flash. Which kind is fitted: the address that answers (0x38 or
      0x28).
-8. **CLAUDE.md:** both proposals are answered: the parts rule stays, and the 3D model sentence now says that the
-   models come from the host's KiCad 10.0.8 installation (the container image has none).
 
 ## Owner's own tasks
 
+- Decide the open points of the review of 6 December (above).
 - Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2 without W
   (e.g. Pico 2 H, SC1632), Si5351 module, a few resistors, one evening. First, before the routing.
 - Fine placement and routing (above).
-- TCXO phase-noise plot from Würth (Next, item 1).
+- TCXO phase-noise plot from Würth (Next, item 4).
 - Footprints at 1:1 and the second sources (Next, item 5).
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1.
 - Encoder shaft extension or a lowered case.
@@ -213,12 +297,18 @@ Next: the owner's Si5351 quick test on the breadboard, then fine placement and r
 ## Answered earlier
 
 - **13.8 V supply:** the board takes 9–16 V, and 13.8 V is the best input. The envelope buck makes V_ENV from the
-  input, so the full 11 V need about 12 V or more at the input. At 13.8 V the 5 V regulator dissipates up to
-  1.3 W (LAYOUT.md spot 8). More power: no; the firmware caps V_ENV at 11 V. More power is the job of the PA25.
+  input, so the full 11 V need about 12.5 V at the input. At 13.8 V the 5 V regulator dissipates ≈ 1.3 W
+  receiving and up to ≈ 2.3 W transmitting (LAYOUT.md spot 8). More power: no; the firmware caps V_ENV at 11 V. More power is the job of the PA25.
 - **U101 with JP102 closed (5 December):** U101 is linear; at 13.8 V every 0.1 A on +5V costs ≈ 0.9 W. With the
   front on JP102 it carries ≈ 2.0 W (display dimmed, room volume), ≈ 2.8 W (bright display, loud speech; the limit
   for 4 cm² of copper) or ≈ 4.6 W (steady tone or noise at full volume: thermal shutdown, the radio restarts).
   U105 makes the same heat in its own package, and an overheated U105 only darkens the front.
+- **Where the 74AC74 came from (6 December):** from the research of 2 December. The classic Tayloe receivers
+  (Softrock, QRP Labs) divide by four with a 74AC74 or 74ACT74 at 5 V, so docs/de/01 named "74AC74 or 74LVC74A".
+  The schematic of 3 December took the 74LVC74A, which TI specifies up to 150 MHz at 3.3 V: enough for the
+  118.8 MHz of 10 m. The README and the roadmap in docs/01 kept the old name until 6 December.
+- **CLAUDE.md (5 December):** the parts rule stays, and the 3D model sentence says that the models come from the
+  host's KiCad 10.0.8 installation (the container image has none).
 - **Other PAs on the accessory port (5 December):** the keying (contact to ground on an RCA jack) suits most
   amplifiers; older tube amplifiers with a high or negative keying voltage or a large relay current need a relay
   in between. The band data on I²C is our own format: other amplifiers use RF sensing, a manual band switch, or

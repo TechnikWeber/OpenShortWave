@@ -266,7 +266,9 @@ Beim Hybrid liegen die entsprechenden Linien um ±45 kHz bei −56 dBc.
 | Sprache, unkomprimiert (≈ 9 dB Spitzen-zu-Mittelwert) | 0,64 W | 0,46 A | 0,10 A | 4,7 |
 
 Damit korrigiere ich meine frühere Aussage „bei SSB ähnlicher Strom“: Beim Sprechen braucht Polar etwa ein Fünftel.
-Ein Beispiel mit einem 50-Wh-Akku, ≈ 1,5 W Empfang und 20 % Sendeanteil in SSB: linear ≈ 19 h, Polar ≈ 29 h.
+Ein Beispiel mit einem 50-Wh-Akku, ≈ 2,4 W Empfang (≈ 0,2 A bei 12 V, ohne Display und Lautsprecher) und 20 %
+Sendeanteil in SSB: linear ≈ 14 h, Polar ≈ 19 h. (Am 6. Dezember 2026 korrigiert: Die erste Schätzung ging von
+1,5 W Empfang aus und kam auf 19 und 29 h.)
 
 ### 4.9 Hybrid: Rückkopplung von der Endstufe in den Begrenzer
 
