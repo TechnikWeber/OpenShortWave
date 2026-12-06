@@ -25,7 +25,7 @@
 | Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier (default); the hybrid parts (QSE, limiter, selector) are an assembly option on the same board | less hardware, no heat sink, less winding, quality from software ([02](02-polar-simulation.md) §5). Measurements decide whether the hybrid parts go into the production version |
 | Operation | **standalone** (display, encoder, speaker, microphone) **and over USB** (audio + CAT) | |
 | Assembly | SMD parts assembled by the board house (JLCPCB), through-hole parts and coils by hand | winding coils is fine |
-| Power | **5 W** in the radio; a **25 W PA** as a separate module (internal or external), developed alongside from the start | §5 |
+| Power | **5 W** in the radio; a **25 W PA** as a separate module, developed alongside from the start: in the outline of the radio, stacked under it or in its own case (6 December 2026); 100 W set aside | §5 |
 | Supply | 9–16 V; the goal is battery operation, recommended 4S LiFePO4 (6 December 2026); the full 5 W need ≈ 12.5 V at the input | §6 |
 | Licences | permissive: **CERN-OHL-P-2.0** (hardware), **MIT** (firmware), **CC BY 4.0** (documentation) | MIT code from uSDX and Pi Pico Rx stays usable; **no GPL code** is taken over |
 | Audience | radio amateurs worldwide | |
@@ -346,11 +346,35 @@ At the rear edge, next to the DC input (5 December 2026):
 ## 5. 25 W PA "PA25"
 
 **Basic idea:** the main radio is complete with 5 W. The 25 W PA is a self-contained amplifier with its own
-low-pass, its own relay and its own protection. The same board fits **internally** (larger case, shared heat sink)
-or **externally** (its own case).
+low-pass, its own relay and its own protection. The same board sits **under the radio** (stacked, see below) or goes
+into **its own case**.
 
 **Why not 25 W in the main radio right away?** Heat sink, ≈ 4 A of current, case size and price would stand in the
 way of the small portable radio. The 5 W stage is at the same time the ideal driver for the big PA.
+
+**Stacked under the radio (decided on 6 December 2026).** The PA25 board gets the outline of the radio board,
+225 × 120 mm, with the four mounting holes in the same places. It sits under the radio on standoffs of ≈ 25–30 mm,
+which makes the case ≈ 30–35 mm taller, or it goes into its own case. Elecraft built the K2/100 this way: its
+100 W module KPA100 replaced the top cover of the QRP K2.
+
+- **Jacks** at the rear edge, under those of the radio. The RF input sits under the BNC jack J901, and a BNC cable of
+  10–15 cm joins the two; the antenna jack sits beside it. Receiving, the PA's relay passes the antenna through to
+  the radio. Without the PA the antenna goes to J901 as before.
+- **Control** over the accessory port (§4.11): keying on J902, I²C and 5 V on J903. Nothing changes on the dev
+  board.
+- **Supply:** the PA board is the power entry, with its own jack and fuse, and feeds the radio through J102. F101 in
+  the radio holds 1.5 A; the PA needs ≈ 4 A.
+- **Heat:** the heat sink sits on the rear panel or the case floor, so the heat does not rise into the radio board.
+- **Coupling:** the output stage, the low-pass and the antenna jack go under the right rear of the radio, under J901
+  and its low-pass bank, ≈ 15 cm from the limiter SH601. At 25 W the limiter needs ≈ 70 dB of isolation from the
+  output ([02-polar-simulation.md](02-polar-simulation.md) §4.10). The solid ground plane In1 of the radio lies
+  between, and the PA board gets closed ground copper or a metal sheet on its top. Elecraft later offered a shield
+  kit for the KPA100 against coupling into the K2's RF board at high SWR.
+
+**100 W was considered and set aside** (6 December 2026) as too complex: 15–20 A at 13.8 V; a load line of ≈ 3 Ω
+drain to drain instead of 12.5 Ω, which needs an output transformer with very little leakage and is hard on 10 m;
+few suitable transistors; a heat sink with fan for up to ≈ 100 W of loss; ≈ 76 dB of isolation for the limiter;
+roughly 100–150 € instead of 25–40 €.
 
 | Stage | Proposal (developed in phase 2b) |
 |---|---|
@@ -375,8 +399,8 @@ way of the small portable radio. The 5 W stage is at the same time the ideal dri
 
 **So 25 W need 13.8 V** (power supply or 4S LiFePO4).
 
-**Internal or external?** Both work with the same board:
-- **internal** as a base station in a larger case;
+**Under the radio or external?** Both work with the same board:
+- **under the radio**, stacked as above, as a base station;
 - **external** as its own box, then also usable with other QRP radios. That needs the attenuator and manual band
   selection, later perhaps its own small controller with a frequency counter.
 

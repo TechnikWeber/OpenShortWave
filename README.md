@@ -27,8 +27,9 @@
 OpenShortWave is a 5 W SSB transceiver for 80, 40, 20 and 10 m, built around a Raspberry Pi Pico 2 (RP2350), an Si5351
 synthesizer and parts that stay available for years: 74-series logic, standard op-amps, a 24-bit audio codec, BS170
 MOSFETs. There is no single-chip transceiver in it. It works on its own with a display, a knob and a speaker, and
-from a computer over USB (audio and CAT). A 25 W amplifier module is developed alongside. The band filters and the
-PA networks of all four bands sit on the board and are switched by relays.
+from a computer over USB (audio and CAT). A 25 W amplifier module is developed alongside, in the outline of the radio:
+it stacks under the radio or goes into its own case. The band filters and the PA networks of all four bands sit on
+the board and are switched by relays.
 
 The transmitter is a **polar** transmitter: the firmware splits the SSB signal into an envelope and a phase, a
 switching PA produces the phase and its supply voltage follows the envelope. That is efficient and needs few parts,
@@ -103,7 +104,7 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 | Bands | 80, 40, 20 and 10 m on one board, switched by relays; 11 m receive only. Dev board v0.1 is fitted for 20 and 10 m first |
 | Modes | SSB; CW and digital modes (FT8) over USB; AM and FM later, the hardware is prepared for them |
 | Transmitter | polar: class E PA, envelope by a synchronous buck, phase from the Si5351; hybrid phase path as an assembly option |
-| Power | 5 W in the radio; a 25 W PA module developed alongside |
+| Power | 5 W in the radio; a 25 W PA module developed alongside, stackable under the radio |
 | Control | standalone (TFT, encoder, speaker, microphone) and over USB (audio + CAT); remote operation over USB and a computer at the radio |
 | Supply | 9–16 V; a battery module (4S LiFePO4) later, the main board is designed for it |
 | Build | SMD assembled by JLCPCB; through-hole parts and toroids by hand |

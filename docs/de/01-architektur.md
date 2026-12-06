@@ -26,7 +26,7 @@
 | Sendeprinzip | **Polar** (2. 12. 2026): Schalt-Endstufe mit Hüllkurvenwandler. Den Takt liefert der Si5351 (Standard); die Hybrid-Teile (QSE, Begrenzer, Umschalter) kommen als Bestückungsoption auf dieselbe Platine | weniger Hardware, kein Kühlkörper, weniger Wickeln, Qualität aus der Software ([02](02-polar-simulation.md) §5). Ob die Hybrid-Teile ins Seriengerät kommen, entscheiden Messungen |
 | Bedienung | **eigenständig** (Display, Drehgeber, Lautsprecher, Mikrofon) **und über USB** (Audio + CAT) | |
 | Aufbau | SMD bestücken lassen (JLCPCB), bedrahtete Teile und Spulen selbst | Spulen wickeln ist ok |
-| Leistung | **5 W** im Gerät; **25-W-Endstufe** als eigenes Modul (intern oder extern), die von Anfang an mitentwickelt wird | Kap. 5 |
+| Leistung | **5 W** im Gerät; **25-W-Endstufe** als eigenes Modul, die von Anfang an mitentwickelt wird: im Format des Geräts, unter das Gerät gestapelt oder im eigenen Gehäuse (6. 12. 2026); 100 W verworfen | Kap. 5 |
 | Versorgung | 9–16 V; Ziel ist Akkubetrieb, empfohlen 4S LiFePO4 (6. 12. 2026); die vollen 5 W brauchen ≈ 12,5 V am Eingang | Kap. 6 |
 | Lizenzen | freizügig: **CERN-OHL-P-2.0** (Hardware), **MIT** (Firmware), **CC BY 4.0** (Doku) | MIT-Code aus uSDX und Pi Pico Rx bleibt nutzbar; **keinen GPL-Code** übernehmen |
 | Zielgruppe | Funkamateure weltweit | |
@@ -358,11 +358,37 @@ An der Rückkante, neben dem Gleichspannungseingang (5. 12. 2026):
 ## 5. 25-W-Endstufe „PA25“
 
 **Grundidee:** Das Hauptgerät ist mit 5 W komplett. Die 25-W-Endstufe ist ein eigenständiger Verstärker mit
-eigenem Tiefpass, eigenem Relais und eigenem Schutz. Dieselbe Platine passt **intern** (größeres Gehäuse,
-gemeinsamer Kühlkörper) oder **extern** (eigenes Gehäuse).
+eigenem Tiefpass, eigenem Relais und eigenem Schutz. Dieselbe Platine sitzt **unter dem Gerät** (gestapelt, siehe
+unten) oder kommt in ein **eigenes Gehäuse**.
 
 **Warum nicht gleich 25 W im Hauptgerät?** Kühlkörper, ≈ 4 A Strom, Gehäusegröße und Preis stünden dem kleinen
 Portabelgerät im Weg. Die 5-W-Stufe ist zugleich der ideale Treiber für die große Endstufe.
+
+**Unter das Gerät gestapelt (entschieden am 6. 12. 2026).** Die Platine der PA25 bekommt das Format der
+Geräteplatine, 225 × 120 mm, mit den vier Befestigungslöchern an denselben Stellen. Sie sitzt auf ≈ 25–30 mm hohen
+Abstandsbolzen unter dem Gerät, das Gehäuse wird dadurch ≈ 30–35 mm höher; oder sie kommt in ein eigenes Gehäuse.
+Elecraft hat den K2/100 so gebaut: Sein 100-W-Modul KPA100 ersetzte den Deckel des QRP-K2.
+
+- **Buchsen** an der Rückkante, unter denen des Geräts. Der HF-Eingang sitzt unter der BNC-Buchse J901, ein
+  BNC-Kabel von 10–15 cm verbindet beide; die Antennenbuchse sitzt daneben. Beim Empfang schaltet das Relais der
+  Endstufe die Antenne zum Gerät durch. Ohne Endstufe kommt die Antenne wie bisher an J901.
+- **Steuerung** über die Zubehörbuchse (Kap. 4.11): Tastung an J902, I²C und 5 V an J903. Am Dev-Board ändert sich
+  nichts.
+- **Versorgung:** Die Platine der Endstufe ist der Stromeingang, mit eigener Buchse und Sicherung, und versorgt das
+  Gerät über J102. F101 im Gerät hält 1,5 A, die Endstufe braucht ≈ 4 A.
+- **Wärme:** Der Kühlkörper sitzt an der Rückwand oder am Gehäuseboden, damit die Wärme nicht in die Geräteplatine
+  steigt.
+- **Kopplung:** Endstufe, Tiefpass und Antennenbuchse kommen unter die rechte hintere Ecke des Geräts, unter J901
+  und seine Tiefpassbank, ≈ 15 cm vom Begrenzer SH601. Bei 25 W braucht der Begrenzer ≈ 70 dB Entkopplung vom
+  Ausgang ([02-polar-simulation.md](02-polar-simulation.md) Kap. 4.9). Dazwischen liegt die durchgehende
+  Massefläche In1 des Geräts, und die Platine der Endstufe bekommt oben geschlossenes Massekupfer oder ein Blech.
+  Für das KPA100 brachte Elecraft später ein Abschirm-Kit gegen die Einkopplung in die HF-Platine des K2 bei hohem
+  SWR heraus.
+
+**100 W wurden erwogen und verworfen** (6. 12. 2026), weil zu aufwendig: 15–20 A bei 13,8 V; ein Lastwiderstand von
+≈ 3 Ω Drain zu Drain statt 12,5 Ω, der einen Ausgangsübertrager mit sehr kleiner Streuinduktivität braucht und auf
+10 m schwierig ist; wenige passende Transistoren; ein Kühlkörper mit Lüfter für bis zu ≈ 100 W Verlust; ≈ 76 dB
+Entkopplung für den Begrenzer; grob 100–150 € statt 25–40 €.
 
 | Stufe | Vorschlag (wird in Phase 2b entwickelt) |
 |---|---|
@@ -387,8 +413,8 @@ Portabelgerät im Weg. Die 5-W-Stufe ist zugleich der ideale Treiber für die gr
 
 **25 W brauchen also 13,8 V** (Netzteil oder 4S LiFePO4).
 
-**Intern oder extern?** Beides geht mit derselben Platine:
-- **intern** als Basisstation in einem größeren Gehäuse;
+**Unter dem Gerät oder extern?** Beides geht mit derselben Platine:
+- **unter dem Gerät**, gestapelt wie oben, als Basisstation;
 - **extern** als eigenes Kästchen, dann auch an anderen QRP-Geräten nutzbar. Dafür braucht es das Dämpfungsglied
   und eine manuelle Bandwahl, später eventuell einen eigenen kleinen Controller mit Frequenzzähler.
 

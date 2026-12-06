@@ -137,6 +137,18 @@ From the review of 6 December; built in the same evening.
    in a phase that is new after every start, which the firmware measures for the hybrid (Next item 8). Checked
    with the simulation: at 93.75 kS/s the hybrid is practically as good as at 96 kS/s (S4 −51.0 instead of −51.4 dBc, S4b
    −43.7 instead of −43.9 dBc; docs/02 §4.7).
+9. **PA25: 25 W, stacked under the radio** (decided in the evening, after the owner asked whether a PA could sit
+   under the radio): the PA25 board gets the outline of the dev board (225 × 120 mm, mounting holes H1–H4) and sits
+   under the radio on standoffs of ≈ 25–30 mm, or goes into its own case. RF over a short BNC cable from J901 to the
+   PA's input jack below it; control over the accessory port (J902, J903); the PA board is the power entry and feeds
+   the radio through J102 (F101 holds 1.5 A); the heat sink at the rear; the PA's output stage and low-pass under
+   the right rear, ≈ 15 cm from the limiter SH601 (≈ 70 dB isolation at 25 W). Precedent: Elecraft's KPA100 for the
+   K2. **100 W set aside** as too complex (15–20 A, ≈ 3 Ω load line, fan, ≈ 76 dB for the limiter, roughly
+   100–150 € instead of 25–40 €). Nothing changes on v0.1. Recorded in docs/01 §5 (EN and DE), the README and the
+   blog. Proposed the same evening and **still open**, for the PA25 design in phase 2b: drive it with the full 5 W
+   through its input attenuator (the gate drive feedthrough of the class E stage is fixed, so 1–2 W from the radio
+   would raise it by 4–7 dB relative to the signal); a sample output of its coupler, so the self-calibration can
+   later include the PA; a stacking header (TR, I²C, 5 V, GND) next to J902/J903 on v0.2.
 
 Settled without a change: the BS170 (Mouser 512-BS170 is onsemi's part, 830 mW); the I2C1 pull-ups with USB alone
 (the control inputs of the PCM3060 are rated to 6.5 V whatever its supply; hardware/README.md, Resolved).
@@ -183,11 +195,11 @@ is the owner's.
 
 1. **Done (6 December):** the owner decided C704, J902 and the source of the codec clock; all three are built in
    (above).
-2. **The owner places and routes the board** in KiCad (LAYOUT.md has a quick guide track by track since 6 December, with the parts to move together
-   first, then the order, the nine critical spots and the notes on the display lines, the loudspeaker and the
-   accessory port). The schematic changes of the review are in
-   (R911, D102, C704, D905). From now on the KiCad files are the source: once the owner has edited the board, gen.py, redraw.py or board.py never run with `--force` again
-   (they refuse without it). Keep the tracks GP2/GP3 → Si5351 short. Then I
+2. **The owner places and routes the board** in KiCad (LAYOUT.md has a quick guide track by track since 6 December, with
+   the parts to move together first, then the order, the nine critical spots and the notes on the display lines, the
+   loudspeaker and the accessory port). The schematic changes of the review are in (R911, D102, C704, D905). From now on
+   the KiCad files are the source: once the owner has edited the board, gen.py, redraw.py or board.py never run with
+   `--force` again (they refuse without it). Keep the tracks GP2/GP3 → Si5351 short. Then I
    review the routed board: DRC, parity, the critical spots, the drain copper (≤ 40 mm²), the coupling around the
    low-pass bank, the display lines, D701 (short way from C705 to C703).
 3. **Schematic review** by an expert, before or after the routing.
