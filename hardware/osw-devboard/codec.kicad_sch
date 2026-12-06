@@ -1356,7 +1356,7 @@
 		)
 		(uuid "2d16197a-8e13-511b-a765-7fcb95d79dff")
 	)
-	(text "I²C control (MODE to DGND), address 0x46. ADC and DAC share SCKI, BCK and LRCK (96 kS/s); a 192 kS/s DAC needs separate DAC clocks (two more GPIOs, v0.2). DAC outputs\ndifferential: I± and Q±."
+	(text "I²C control (MODE to DGND), 0x46. SCKI 24 MHz from GPIO21 (GPOUT0: USB PLL ÷ 2). The ADC is master and drives BCK (6 MHz) and LRCK (93.75 kS/s), the DAC runs as slave on\nthe same lines: keep BCK, LRCK and DOUT short and lightly loaded. A DAC at twice the rate needs separate DAC clocks (two more GPIOs, v0.2). DAC outputs differential: I± and\nQ±."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects

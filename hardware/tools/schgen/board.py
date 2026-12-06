@@ -72,7 +72,7 @@ DISPLAY = ["J1005", "Q1001", "R1022", "R1023", "R1024", "R1025", "R1026", "R1027
 TOUCH = ["U1003", "C1024", "R1028", "R1029", "R1030", "JP1001"]   # resistive touch option, above the header
 SPEAKER = ["U1002", "J1006"] + [f"R{n}" for n in range(1018, 1022)] + [f"C{n}" for n in range(1017, 1021)]
 FRONT_SUPPLY = ["U105", "U106", "JP102", "TP106", "TP107"] + [f"C{n}" for n in range(118, 124)]
-ACCESSORY = ["J902", "J903", "Q902", "U901", "D904", "F901"] + [f"R{n}" for n in range(912, 917)] + \
+ACCESSORY = ["J902", "J903", "Q902", "U901", "D904", "D905", "F901"] + [f"R{n}" for n in range(912, 917)] + \
     [f"C{n}" for n in range(911, 916)]
 SHIELD = ("SH601", 13.5, 64.0, 9.3)   # shield can: reference, centre, half width of the room inside the fence
 BANDS = ("80", "40", "20", "10")      # index of the band in the references: K1101 = 80 m, K1131 = 10 m
@@ -129,8 +129,10 @@ GROUPS = [
     ("Holes", ["H1", "H2", "H3", "H4"], (0, 0, W, H), "",
      {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H3": (4, H - 4, 0), "H4": (W - 4, H - 4, 0)}),
     ("Power", "Power", (0, 0, 46, 36), "", {"J101": (15, 13.5, 180), "J102": (26, 6.4, 0)}),
-    # accessory port at the rear edge: terminal (I2C, +5 V) and RCA (keying); the codec sits below it
-    ("Accessory", ACCESSORY, (46, 12, 72, 20), "fx", {"J903": (50.0, 6.35, 0), "J902": (76.2, 7.0, 0)}),
+    # accessory port at the rear edge: terminal (I2C, +5 V) and RCA (keying); the codec sits below it. The TVS D905
+    # right under the RCA jack: cathode pad under its centre pin, anode pad towards its left ground pin
+    ("Accessory", ACCESSORY, (46, 12, 72, 20), "fx",
+     {"J903": (50.0, 6.35, 0), "J902": (76.2, 7.0, 0), "D905": (74.2, 11.6, 180)}),
     ("Codec", "Codec", (46, 20, 72, 38), "", {}),
     ("Receiver", "Receiver", (72, 0, 122, 34), "fx", {}),
     # receive band-pass next to the receiver input; the relay driver below it, between the three relay groups

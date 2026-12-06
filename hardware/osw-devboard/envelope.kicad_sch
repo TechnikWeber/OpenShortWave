@@ -2249,7 +2249,7 @@
 		)
 		(uuid "078f3e6e-502b-5ce1-9f08-b60cf00c2818")
 	)
-	(text "Tuned for the DC load of 20 Ω that the class E stage presents (sim/pa). C0G or film: X7R would add distortion. The last capacitor (78\nnF) is C705 plus C804 at the PA's RF choke (sheet PA); the choke is part of the last stage. D701 clamps VENV_F to +VIN if the load drops\naway while transmitting (reset, flashing): the filter would ring up to ≈ 29 V (U702: 26 V max.), with D701 to ≈ 14 V."
+	(text "Tuned for the DC load of 20 Ω that the class E stage presents (sim/pa). C0G: X7R would add distortion (C704, 330 nF C0G 50 V, comes in\n2220). The last capacitor (78 nF) is C705 plus C804 at the PA's RF choke (sheet PA); the choke is part of the last stage. D701 clamps\nVENV_F to +VIN if the load drops away while transmitting (reset, flashing): the filter would ring up to ≈ 29 V (U702: 26 V max.), with\nD701 to ≈ 14 V."
 		(exclude_from_sim no)
 		(at 116.84 21.59 0)
 		(effects
@@ -4892,7 +4892,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "330n C0G/film 50V"
+		(property "Value" "330n C0G 50V"
 			(at 132.08 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4903,7 +4903,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1812_4532Metric"
+		(property "Footprint" "Capacitor_SMD:C_2220_5750Metric"
 			(at 134.62 74.93 0)
 			(hide yes)
 			(show_name no)

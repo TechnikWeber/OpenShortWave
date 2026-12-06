@@ -646,9 +646,10 @@ def rfout(d):
     d.put("Q902", 45.72, yk + 12.7)
     d.wire("Q902.G", (33.02, yk + 12.7))
     d.label((33.02, yk + 12.7), "TR", (-1, 0))
-    d.put("J902", 76.2, yk)
+    d.put("J902", 87.63, yk)
     d.wire("Q902.D", (48.26, yk), "J902.1")
     d.two("C911", 58.42, yk + 3.81, top="TX_OUT")
+    d.put("D905", 71.12, yk + 3.81, 270)            # TVS at the jack: cathode on TX_OUT
     d.put("U901", 127.0, yk + 7.62, ref_at=(-10.16, 12.7, "right"), val_at=(-10.16, 15.24, "right"))  # I2C buffer
     decouple(d, "U901.VCC", ["C912"], rise=10.16, x0=144.78)
     d.wire("U901.READY", (157.48, yk + 10.16))

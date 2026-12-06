@@ -6,9 +6,9 @@ Rails: +VIN (protected input), +5V (linear, buck option), +5VA and +3.3VA (analo
 """
 from build import Part, Sheet
 
-R0805, C0805, C1206, C1210, C1812 = ("Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C_0805_2012Metric",
+R0805, C0805, C1206, C1210, C2220 = ("Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C_0805_2012Metric",
                                      "Capacitor_SMD:C_1206_3216Metric", "Capacitor_SMD:C_1210_3225Metric",
-                                     "Capacitor_SMD:C_1812_4532Metric")
+                                     "Capacitor_SMD:C_2220_5750Metric")
 R1206 = "Resistor_SMD:R_1206_3216Metric"
 TP_FP = "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
 T37 = "osw:L_Toroid_T37_Vertical"
@@ -158,8 +158,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear (
         Part("Device:Polyfuse", "F101", "1.5 A hold", "Fuse:Fuse_1812_4532Metric", {"1": "VIN_RAW", "2": "VIN_F"}, rot_=90,
              fields=src("MF-MSMF150/24X-2", "Bourns")),
         Part("Diode:SS34", "D101", "SS34", "Diode_SMD:D_SMA", {"A": "VIN_F", "K": "+VIN"}, fields=SS34),
-        Part("Device:D_TVS", "D102", "SMBJ18CA", "Diode_SMD:D_SMB", {"1": "+VIN", "2": "GND"}, rot_=90,
-             fields=src("824521181", alt=("Littelfuse", "SMBJ18CA"))),
+        Part("Device:D_Zener", "D102", "SMBJ16A", "Diode_SMD:D_SMB", {"K": "+VIN", "A": "GND"}, rot_=90,
+             fields=src("824520161", alt=("Littelfuse", "SMBJ16A"))),
         CP("C101", "220µ 25V", "+VIN", "GND", we="865060453007"),
         C("C102", "10µ 25V", "+VIN", "GND", C1206),
         C("C103", "100n", "+VIN", "GND"),
@@ -168,8 +168,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear (
         R("R101", "100k", "+VIN", "VIN_SENSE"), R("R102", "10k", "VIN_SENSE", "GND"), C("C104", "100n", "VIN_SENSE", "GND"),
         TP("TP101", "+VIN"), TP("TP102", "GND"),
     ]),
-    ("5 V digital: linear regulator", "Linear, because a switching regulator's harmonics land on 20 m. U101 dissipates up to\n"
-     "≈ 1.3 W at 13.8 V: its tab needs ≥ 4 cm² of copper with vias to the inner layers.", [
+    ("5 V digital: linear regulator", "Linear, because a switching regulator's harmonics land on 20 m. U101 dissipates ≈ 1.3 W\n"
+     "at 13.8 V, up to ≈ 2.3 W while transmitting: ≥ 6 cm² of ground copper at its tab, with vias.", [
         Part("Regulator_Linear:L7805", "U101", "L78M05CDT", "Package_TO_SOT_SMD:TO-252-3_TabPin2",
              {"IN": "+VIN", "GND": "GND", "OUT": "+5V"}, fields=L78M05),
         C("C105", "330n", "+VIN", "GND"), C("C106", "10µ", "+5V", "GND", C1206), C("C107", "100n", "+5V", "GND"),
@@ -360,8 +360,10 @@ receiver = Sheet("Receiver", "receiver.kicad_sch", "Band-pass, Tayloe QSD, I/Q a
 
 # --------------------------------------------------------------------------- codec
 codec = Sheet("Codec", "codec.kicad_sch", "PCM3060: 24-bit ADC (RX I/Q) and DAC (hybrid I/Q)", [
-    ("PCM3060", "I²C control (MODE to DGND), address 0x46. ADC and DAC share SCKI, BCK and LRCK (96 kS/s);\n"
-     "a 192 kS/s DAC needs separate DAC clocks (two more GPIOs, v0.2). DAC outputs differential: I± and Q±.", [
+    ("PCM3060", "I²C control (MODE to DGND), 0x46. SCKI 24 MHz from GPIO21 (GPOUT0: USB PLL ÷ 2). The ADC is master and\n"
+     "drives BCK (6 MHz) and LRCK (93.75 kS/s), the DAC runs as slave on the same lines: keep BCK, LRCK and DOUT short\n"
+     "and lightly loaded. A DAC at twice the rate needs separate DAC clocks (two more GPIOs, v0.2). DAC outputs\n"
+     "differential: I± and Q±.", [
         Part("Audio:PCM3060", "U501", "PCM3060", "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm", {
             "V_{CC}": "+5VA", "V_{DD}": "+3.3VA", "AGND1": "GND", "AGND2": "GND", "DGND": "GND", "SGND": "GND",
             "V_{COM}": "VCOM", "V_{IN}L": "RX_I", "V_{IN}R": "RX_Q",
@@ -436,12 +438,13 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
         C("C703", "10µ 25V", "+VIN", "GND", C1206), TP("TP701", "SW_ENV"),
     ]),
     ("LC low-pass, Butterworth order 4, 40 kHz", "Tuned for the DC load of 20 Ω that the class E stage presents (sim/pa).\n"
-     "C0G or film: X7R would add distortion. The last capacitor (78 nF) is C705 plus C804 at the PA's RF choke\n"
-     "(sheet PA); the choke is part of the last stage. D701 clamps VENV_F to +VIN if the load drops away while\n"
-     "transmitting (reset, flashing): the filter would ring up to ≈ 29 V (U702: 26 V max.), with D701 to ≈ 14 V.", [
+     "C0G: X7R would add distortion (C704, 330 nF C0G 50 V, comes in 2220). The last capacitor (78 nF) is C705 plus\n"
+     "C804 at the PA's RF choke (sheet PA); the choke is part of the last stage. D701 clamps VENV_F to +VIN if the\n"
+     "load drops away while transmitting (reset, flashing): the filter would ring up to ≈ 29 V (U702: 26 V max.),\n"
+     "with D701 to ≈ 14 V.", [
         Part("Device:L", "L701", "120µ 1A", "Inductor_SMD:L_Bourns_SRR1260", {"1": "SW_ENV", "2": "ENV1"}, rot_=90,
              fields=src("744771212", alt=("Bourns", "SRR1260-121M"))),
-        C("C704", "330n C0G/film 50V", "ENV1", "GND", C1812),
+        C("C704", "330n C0G 50V", "ENV1", "GND", C2220),
         Part("Device:L", "L702", "82µ 1A", "Inductor_SMD:L_Bourns_SRR1260", {"1": "ENV1", "2": "VENV_F"}, rot_=90,
              fields=src("744771182", alt=("Bourns", "SRR1260-820M"))),
         C("C705", "68n C0G 50V", "VENV_F", "GND", C1206),
@@ -526,19 +529,22 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
              {"1": "ANT", "2": "GND"}, fields=src("60711002241501")),
         R("R907", "100k", "ANT", "GND"),
     ]),
-    ("Measurement tap", "≈ −79 dB from the antenna line (−42 dBm at the receiver at 5 W; full scale ≈ −38 dBm).\n"
+    ("Measurement tap", "≈ −85 dB from the antenna line (5 W: −49 to −44 dBm at the detector, full scale ≈ −38 dBm).\n"
      "R911 also sets the impedance at RX_RF, so it scales the K901 leak alike. Adjust on the bench.\n"
      "R908 dissipates ≈ 0.11 W at 5 W: 1206.", [
         R("R908", "2.2k", "ANT", "TAP1", R1206), R("R909", "51", "TAP1", "GND"),
-        R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "5.6", "TAP_ATT", "GND"),
+        R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "2.7", "TAP_ATT", "GND"),
     ]),
-    ("Accessory port: external PA", "J902 (RCA) keys a PA: Q902 pulls it to GND while TR is high, open drain, ≤ 50 V and\n"
-     "≤ 0.2 A (a tube PA with a high keying voltage needs a relay in between). The firmware keys before it drives the\n"
-     "PA and drops the key after. J903: I²C behind U901, which isolates a shorted or stuck cable from the internal bus\n"
+    ("Accessory port: external PA", "J902 (RCA) keys a PA: Q902 pulls it to GND while TR is high, open drain, ≤ 24 V and\n"
+     "≤ 0.2 A (a tube PA with a high keying voltage needs a relay in between). D905 at the jack clamps the spike of a\n"
+     "relay coil without a flyback diode and ESD from the cable. The firmware keys before it drives the PA and drops\n"
+     "the key after. J903: I²C behind U901, which isolates a shorted or stuck cable from the internal bus\n"
      "and frees it with clock pulses, and +5 V through F901 (draw ≤ 50 mA: U101 already runs warm).", [
         Part("Transistor_FET:BSS138", "Q902", "BSS138", "Package_TO_SOT_SMD:SOT-23", {"G": "TR", "S": "GND", "D": "TX_OUT"},
              fields=BSS138),
         C("C911", "1n C0G", "TX_OUT", "GND"),
+        Part("Device:D_Zener", "D905", "SMAJ24A", "Diode_SMD:D_SMA", {"K": "TX_OUT", "A": "GND"}, rot_=90,
+             fields=src("824500241", alt=("Littelfuse", "SMAJ24A"))),
         Part("Connector:Conn_Coaxial", "J902", "RCA TX out", "osw:RCA_SameSky_RCJ-01x_Horizontal",
              {"1": "TX_OUT", "2": "GND"}, fields=src("RCJ-011", "Same Sky")),
         Part("osw:TCA4307", "U901", "TCA4307", "Package_SO:VSSOP-8_3x3mm_P0.65mm", {
