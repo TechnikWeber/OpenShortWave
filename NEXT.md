@@ -39,7 +39,8 @@ ordering the parts: ordering notes in hardware/README.md (Bill of materials).
   - Docs: README (paragraph of 7 December, 402 parts), hardware/README.md (sheets, switching and coil voltage,
     ordering notes, Open points, Resolved), LAYOUT.md, docs/01 and docs/de/01 (header note, §4.1, §4.2, §4.7).
     The blog post (repository TechnikWeber/TechnikWeber.github.io, not on this machine: clone it, read its
-    CLAUDE.md first) got a section "7. Dezember: Bestellen" and a link in its jump line (blog commit 2ba4c62).
+    CLAUDE.md first) got an "Update vom 07.12.2026" at the end and the update line under its introduction (blog
+    commit 3f87c46). The owner: new content always as such an update; the post told by date was a one-off.
 - New on 6 December:
   - **Critical review of the whole repository** (calculations, concept, gaps, blog): ten findings, all approved by
     the owner. Done:
