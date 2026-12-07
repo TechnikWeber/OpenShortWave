@@ -205,9 +205,9 @@ before routing:
 | Outline | 225 × 120 mm, corners r = 3 mm, four M3 holes on GND. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 394 footprints in 23 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
+| Placement | 402 footprints in 23 groups, no overlapping courtyards. The parts of 80 and 40 m are placed and marked DNP. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `LIMITER` around the limiter, rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | DRC: no errors, schematic parity clean. 329 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
+| Checks | DRC: no errors, schematic parity clean. 348 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
 
 The board is larger than a final radio needs: a development board needs room for test points, probes and rework,
 and the limiter sits 142 mm away from the PA (see [spot 1](#1-limiter-input-isolation-from-the-pa)).
@@ -528,8 +528,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Toroids** stand on the board, both winding ends on the pads under the core. A dab of neutral-cure silicone holds
   each core; silicone that cures with acetic acid attacks the copper.
 - **Relay coils:** BAND80_N…BAND10_N and PAN80_N…PAN10_N from U205 are slow DC lines. Route them on In2 or B.Cu,
-  away from the RF. U205 has its flyback diodes inside, to +5V at its COM pin. The relays switch only while the PA
-  is off, so no contact ever switches RF power.
+  away from the RF. U205 has its flyback diodes inside, to +5V at its COM pin; its pull-downs R212–R219 lie beside
+  its inputs. The relays switch only while the PA is off, so no contact ever switches RF power.
 
 ## Check before ordering
 

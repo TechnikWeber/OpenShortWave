@@ -49,7 +49,7 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 | Sheet | Content |
 |---|---|
 | Power | Input 9–16 V with polyfuse, reverse-polarity diode and TVS. 5 V linear regulator, with a buck converter as an assembly option (not fitted). Analog LDOs for +5VA and +3.3VA. Front rails +5VF and +3V3F for the loudspeaker and the display: their own regulators (not fitted), or +5V through JP102 |
-| MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver ULN2803A for the band relays, 11 m transmit lock JP203, series resistors of the display lines |
+| MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver TBD62083A for the band relays, with pull-downs at its inputs, 11 m transmit lock JP203, series resistors of the display lines |
 | Synthesizer | Si5351A with a 25 MHz TCXO, X301 (2.0 × 1.6 mm) or its option X302 (3.2 × 2.5 mm), or a crystal as the alternative |
 | Receiver | Diode clamp behind the band-pass bank, Tayloe detector with a Johnson-counter divider, I/Q difference amplifiers |
 | Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the hybrid option |
@@ -88,9 +88,16 @@ How to read it:
 | 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | **yes** | f0 29.7 MHz, L1131 9 turns | 33 MHz, T37-6 |
 | 11 m (26.965–27.405 MHz) | those of 10 m | receive only | 10 m network, transmit locked | 10 m filters |
 
-- **Switching:** the TCA9555 drives a ULN2803A, which switches monostable G6K-2 relays. BAND80…BAND10 select the
-  low-pass and the band-pass of a band, in transmit and receive. PAN80…PAN10 connect the class E network of a band
-  to the drain and are energised only while transmitting.
+- **Switching:** the TCA9555 drives a TBD62083A (U205, eight DMOS low-side switches), which switches monostable
+  G6K-2 relays. BAND80…BAND10 select the low-pass and the band-pass of a band, in transmit and receive. PAN80…PAN10
+  connect the class E network of a band to the drain and are energised only while transmitting. R212–R219
+  (10 kΩ) hold the inputs of U205 at 0.3 V while the TCA9555 pins are still inputs with their 100 kΩ pull-ups
+  (reset, BOOTSEL, before the firmware runs): every relay stays off.
+- **Coil voltage:** the G6K-2 with a 5 V coil needs 4.0 V to operate at 23 °C, a little more with a warm coil.
+  The DMOS driver drops about 0.2 V at the 42 mA of a BAND output (two coils; Toshiba gives the on-resistance only
+  for 5 V at the input, 2 Ω typical and 3.25 Ω at most), so the coils get ≈ 4.6 V or more from the 4.8–5.2 V of
+  U101. A Darlington ULN2803A drops 0.8–1 V: ≈ 4.2 V typical, 3.8 V at worst. Measure it on
+  the first board (Open points).
 - **No hot switching:** the firmware switches relays only while PA_EN_N is high, so the PA is off. R205 holds it
   off from reset until the firmware runs. For transmit: band relays set, K901 and PAN of the band on, wait for the
   contacts to settle (G6K-2: 3 ms, so 5 ms), then the PA on (PA_EN_N low), and only then the envelope up. Back to
@@ -179,13 +186,13 @@ What this project does:
 
 - **KiCad's standard libraries come first.** Almost every part uses a symbol and footprint that ship with KiCad.
 - **The project library [`lib/`](lib/) holds the rest:**
-  - `osw.kicad_sym` has eight symbols:
+  - `osw.kicad_sym` has nine symbols:
     - `RaspberryPi_Pico_2`, a copy of the Pico symbol (the Pico 2 has the same pinout);
     - `LT6231`, with the standard dual op-amp pinout;
     - `TCXO_4pin`, a four-pad TCXO whose pin 1 is N/C or VC; its output is a passive pin, because X301 and X302
       share it;
-    - `LM4871` and `TCA4307`, which KiCad's libraries do not have
-      ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
+    - `LM4871`, `TCA4307` and `TBD62083A`, which KiCad's libraries do not have; the TBD62083A is a copy of the
+      ULN2803A, whose pins it shares ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
     - the power symbols `+VIN`, `+5VF` and `+3V3F`.
   - `osw.pretty` has ten footprints:
     - `L_Toroid_T37_Vertical`, `L_Toroid_T50_Vertical` (T50 and FT50 cores), `L_Toroid_T68_Vertical` and
@@ -242,6 +249,32 @@ Check before ordering: a few second sources of Würth capacitors follow the make
 looked up one by one: CL21B334KBFNNNE, GRM3195C2A221JA01D and GRM3195C2A331JA01D. Make sure they exist before
 ordering by them.
 
+**Ordering notes (7 December 2026),** from checking the part numbers while ordering the first parts. Stock changes
+daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see the stock of every line.
+
+- **U205 TBD62083AFWG,EL** (Toshiba) instead of the ULN2803ADWR: TI discontinued the ULN2803A in SOIC-18 without a
+  last-time buy (PDN 20220914000). Its successor ULN2803CDWR needs a SOIC-20 footprint and keeps the Darlington
+  drop; the TBD62083AFWG has the pins and the package of the ULN2803A ([coil voltage](#bands)).
+- **U402, U604 SN74CBT3253CDR** instead of the SN74CBT3253DR, which TI lists as obsolete: the same pins, 3 Ω
+  instead of 5 Ω on-resistance, and 14 instead of 10 pF on the A port (switch off, typical). The 4 pF more at
+  QSD_IN cost 0.02 dB at 29.7 MHz, the top of the 10 m band-pass (sim/filters model, detector as 50 Ω); 20 m and
+  below see no difference.
+- **U301 Si5351A-B-GTR,** exactly this part, from an authorised distributor (LCSC, DigiKey, Mouser), two or three.
+  The Si5351A-B-GT in tubes is discontinued, the -GM is QFN, other suffixes come programmed. The MS5351M clone has
+  the same pins and stands in only if no Si5351 can be had. Si5351 modules for the quick test may carry it as
+  well: check the marking.
+- **X301:** no distributor lists Würth 830410004801 yet. Ask Würth for samples, or fit the second source, the Epson
+  TG2016SMN 25.0000M-MCGNNM0 (LCSC C20340789), on the same footprint.
+- **Relays:** G6K-2F-Y DC5 (six for 20 and 10 m) and G6K-2P-Y DC5 (K901), factory lead times up to 32 weeks: order
+  them first.
+- **U701 TC4428COA:** active, but little stock and long factory lead times: buy two.
+- **Q801–Q803:** onsemi's plain BS170 (Mouser 512-BS170). onsemi discontinued BS170G and the variants -D27Z, -D74Z
+  and -D75Z (PD26576XI).
+- **Suffixes that matter:** 1N5711WS-7-F (without -F discontinued), LM4871MX/NOPB or LM4871M/NOPB (the types without
+  /NOPB are discontinued), SJ1-3523N (the SJ-3523N is discontinued).
+- **J902 RCJ-011:** Same Sky moves its production (PCN-0450661R-01, June 2026). The new drawing (rev. 1.06) has the
+  hole pattern of our footprint, with pins 4.0 instead of 4.2 mm long.
+
 The toroid cores are not from Würth. Würth has no counterpart for the iron-powder and #61 cores, so T901 stays an
 FT37-43 as well: all cores come from Micrometals/Amidon and Fair-Rite, the sources the winding data refer to.
 
@@ -289,7 +322,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `design.py` | plain-text list of every part and connection, with the notes of each sheet |
 | `sheets.py` | where each part and wire goes on its sheet |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
-| `symbols.py` | adds the symbols of the LM4871, the TCA4307 and the front rails to the project library, and makes the TCXO output passive |
+| `symbols.py` | adds the symbols of the LM4871, the TCA4307, the TBD62083A and the front rails to the project library, and makes the TCXO output passive |
 | `check.py` | compares the netlist that KiCad exports with `design.py`: 234 nets, no difference |
 | `board.py` | prepared the PCB: outline, stack-up, net classes, rules, zones, placement |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
@@ -340,6 +373,8 @@ On the board:
    (TP702) to GND, about the DC load of the class E stage (≈ 18 Ω at 12 V on 20 m, [sim/pa](../sim/pa/README.md)):
    the step response and its overshoot, the ripple at 384 kHz, the delay from the PWM at GP14 to V_ENV, and the
    efficiency. Then with the PA: two-tone IMD3 and IMD5 through the receiver.
+10. **Relay coils:** with a band selected, measure the voltage across an energised coil (A1 to A2): the G6K-2 needs
+    4.0 V to operate, and with the TBD62083A ≈ 4.6 V or more are expected ([Bands](#bands)).
 
 Resolved:
 
@@ -415,5 +450,14 @@ Resolved:
 - **Codec clock (6 December 2026):** SCKI 24 MHz from GPIO21 (GPOUT0), the USB PLL ÷ 2, so the system clock stays
   at 150 MHz and the envelope PWM at 195 steps. The ADC of the PCM3060 is the I²S master, the DAC runs as slave on
   the same BCK and LRCK ([docs/01 §4.3](../docs/01-architecture.md)).
+- **Relay driver (7 December 2026):** U205 is a Toshiba TBD62083A instead of the ULN2803A, which TI discontinued
+  in SOIC-18. It has the same pins and package, and as a DMOS driver it drops ≈ 0.2 V instead of 0.8–1 V, so the
+  relay coils get ≈ 4.6 V or more instead of ≈ 4.2 V (3.8 V at worst) against the 4.0 V the G6K-2 needs to
+  operate. Its inputs are off only below 0.6 V, and they draw no more than 0.1 mA at 2.5 V (≥ 25 kΩ): with the
+  100 kΩ pull-ups of the TCA9555 alone they would sit at 0.66 V or higher at power-up. R212–R219 (10 kΩ to GND)
+  hold them at 0.3 V; the ULN2803A's own input resistors used to do that. A high output of the TCA9555 drives
+  0.33 mA into each.
+- **SN74CBT3253C (7 December 2026):** U402 and U604 are the C version, TI's replacement for the discontinued
+  SN74CBT3253, with the same pins (Bill of materials, ordering notes).
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.

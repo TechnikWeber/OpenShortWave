@@ -137,7 +137,11 @@ GROUPS = [
     ("Receiver", "Receiver", (72, 0, 122, 34), "fx", {}),
     # receive band-pass next to the receiver input; the relay driver below it, between the three relay groups
     ("Band-pass", "Band-pass", (122, 0, 150, 38), "", {}),
-    ("Relay driver", ["U205", "C205"], (122, 38, 150, 52), "", {}),
+    # U205's pull-downs lying in two columns beside its inputs (pins 1-8 face left), the signal pad towards U205:
+    # R212-R215 (BAND) next to it, R216-R219 (PAN) beyond them
+    ("Relay driver", ["U205", "C205"] + [f"R{n}" for n in range(212, 220)], (122, 38, 150, 52), "",
+     {"U205": (136.0, 45.0, 0), **{f"R{212 + i}": (127.25 - 4.25 * (i // 4), 41.0 + 2.75 * (i % 4), 180)
+                                   for i in range(8)}}),
     # T/R relay, coupler and antenna socket between the low-pass bank and the PA: the antenna at the rear edge
     ("RF out", "RF out", (150, 0, 175, 56), "fy", {"J901": (162.5, 5.5, 0), "T901": (162.5, 21, 0),
                                                  "K901": (166, 43, 0)}),

@@ -261,6 +261,8 @@ def mcu(d):
     d.wire("U205.COM", (386.08, 73.66), (386.08, 58.42), (396.24, 58.42))
     d.power((386.08, 58.42), "+5V")
     d.two("C205", 396.24, 62.23, top="+5V")
+    for i in range(8):          # pull-downs at the inputs of U205: BAND80-BAND10 in the first row, PAN80-PAN10 below
+        pull(d, f"R{212 + i}", 345.44 + (i % 4) * 12.7, 116.84 + (i // 4) * 20.32)
     d.block(5, 335.28, 152.4, 75)
     d.two("R208", 360.68, 182.88, top="+3V3")
     d.wire(d.end("R208", "top"), (360.68, 176.53))

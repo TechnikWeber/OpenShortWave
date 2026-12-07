@@ -117,7 +117,7 @@ SS34 = src("SS34-E3/61T", "Vishay")
 L78M05 = src("L78M05CDT-TR", ST)
 AP2112 = src("AP2112K-3.3TRG1", DIODES)
 TLV9062 = src("TLV9062IDR", TI)
-CBT3253 = src("SN74CBT3253DR", TI)
+CBT3253 = src("SN74CBT3253CDR", TI)     # TI discontinued the SN74CBT3253DR; the C version has the same pins
 BSS138 = src("BSS138", ONSEMI)
 BS170 = src("BS170", ONSEMI)
 SW3157 = src("SN74LVC1G3157DBVR", TI)
@@ -270,16 +270,20 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, houseke
         C("C204", "100n", "+3V3", "GND"),
     ]),
     ("Band relays", "BANDxx: low-pass and band-pass relay of a band (also in receive). PANxx: its class E network,\n"
-     "only while transmitting. After reset the TCA9555 pins are inputs and the ULN2803A's input resistors hold\n"
-     "every relay off; R205 keeps the PA off until the firmware has set a band. Relays switch only while\n"
-     "PA_EN_N is high: G6K contacts must not switch RF power.", [
-        Part("Transistor_Array:ULN2803A", "U205", "ULN2803A", "Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm", {
+     "only while transmitting. After reset the TCA9555 pins are inputs with 100 kΩ pull-ups: R212–R219 hold the\n"
+     "inputs of U205 at 0.3 V (off below 0.6 V), so every relay stays off; R205 keeps the PA off until the firmware\n"
+     "has set a band. Relays switch only while PA_EN_N is high: G6K contacts must not switch RF power.\n"
+     "U205 is a DMOS driver: ≈ 0.2 V drop, so the coils get ≈ 4.6 V or more (the G6K needs 4.0 V to operate);\n"
+     "a Darlington ULN2803A would lose 0.8–1 V.", [
+        Part("osw:TBD62083A", "U205", "TBD62083A", "Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm", {
             "I1": "BAND80", "I2": "BAND40", "I3": "BAND20", "I4": "BAND10",
             "I5": "PAN80", "I6": "PAN40", "I7": "PAN20", "I8": "PAN10",
             "O1": "BAND80_N", "O2": "BAND40_N", "O3": "BAND20_N", "O4": "BAND10_N",
             "O5": "PAN80_N", "O6": "PAN40_N", "O7": "PAN20_N", "O8": "PAN10_N", "GND": "GND", "COM": "+5V"},
-             fields=src("ULN2803ADWR", TI)),
+             fields=src("TBD62083AFWG,EL", "Toshiba")),
         C("C205", "10µ", "+5V", "GND", C1206),
+        *[R(f"R{212 + i}", "10k", net, "GND") for i, net in enumerate(
+            ("BAND80", "BAND40", "BAND20", "BAND10", "PAN80", "PAN40", "PAN20", "PAN10"))],
     ]),
     ("11 m transmit lock", "JP203 bridged (as delivered): TX11_EN reads low and the firmware does not transmit on\n"
      "11 m. Cut it only where transmitting on 11 m is allowed, or for tests into a dummy load; the firmware also\n"
@@ -335,7 +339,7 @@ receiver = Sheet("Receiver", "receiver.kicad_sch", "Band-pass, Tayloe QSD, I/Q a
         C("C404", "100n", "+3.3VA", "GND"),
     ]),
     ("Tayloe QSD", "Sampling capacitors C0G 33 nF (baseband ≈ ±24 kHz). Second switch unused.", [
-        Part("Analog_Switch:SN74CBT3253", "U402", "SN74CBT3253", "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm", {
+        Part("Analog_Switch:SN74CBT3253", "U402", "SN74CBT3253C", "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm", {
             "VCC": "+5VA", "GND": "GND", "1~{OE}": "GND", "2~{OE}": "+5VA", "S0": "LO_RX0", "S1": "LO_RX1",
             "1A": "QSD_IN", "1B1": "QSD_0", "1B2": "QSD_90", "1B3": "QSD_270", "1B4": "QSD_180",
             "2A": None, "2B1": None, "2B2": None, "2B3": None, "2B4": None}, fields=CBT3253),
@@ -395,7 +399,7 @@ hybrid = Sheet("Hybrid", "hybrid.kicad_sch", "Hybrid option: QSE phase path and 
     ("QSE with its own LO", "B1 = I+, B2 = Q+, B4 = I−, B3 = Q− (same Gray order as the receiver).", [
         *jk_divider("U603", "CLK_QSE", "LO_QSE0", "LO_QSE1", "LO_QSE1N"),
         C("C607", "100n", "+3.3VA", "GND"),
-        Part("Analog_Switch:SN74CBT3253", "U604", "SN74CBT3253", "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm", {
+        Part("Analog_Switch:SN74CBT3253", "U604", "SN74CBT3253C", "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm", {
             "VCC": "+5VA", "GND": "GND", "1~{OE}": "QSE_EN_N", "2~{OE}": "+5VA", "S0": "LO_QSE0", "S1": "LO_QSE1",
             "1A": "QSE_OUT", "1B1": "QSE_IP", "1B2": "QSE_QP", "1B3": "QSE_QN", "1B4": "QSE_IN",
             "2A": None, "2B1": None, "2B2": None, "2B3": None, "2B4": None}, fields=CBT3253),

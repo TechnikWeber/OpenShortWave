@@ -11,6 +11,10 @@ of 5 December 2026; the KiCad library has neither part nor the two rails.
   7 SDAOUT, 8 VCC (TI datasheet SCPS270B, figure 4-1). IN side on the left, the card (OUT) side on the right.
 
 Both are boxes made from the eight-pin symbol of Memory_EEPROM:24LC02 (box8).
+- TBD62083A (7 December 2026): Toshiba's eight DMOS sink drivers with clamp diodes, the relay driver U205. TI
+  discontinued the ULN2803A in SOIC-18 (PDN 20220914000); the TBD62083AFWG has its pins and package: 1-8 I1-I8,
+  9 GND, 10 COMMON, 11-18 O8-O1 (Toshiba datasheet, pin explanations). Copied from Transistor_Array:ULN2803A,
+  pins and drawing unchanged (COMMON keeps the name COM).
 - +5VF, +3V3F: power symbols of the front rails (display and loudspeaker), copied from power:+5V and power:+3V3.
 - TCXO_4pin (made by gen.py): its OUT pin becomes passive. X301 and its option X302 share TCXO_OUT and only one of
   them is fitted; two output pins on one net would be an ERC error.
@@ -96,6 +100,20 @@ def tca4307():
         "VSSOP*3x3mm*P0.65mm*")
 
 
+def tbd62083a():
+    """The ULN2803A symbol under the new name, with Toshiba's datasheet and description."""
+    s = copy.deepcopy(k.flat_symbol("Transistor_Array:ULN2803A"))
+    rename(s, "TBD62083A")
+    prop(s, "Value", "TBD62083A")
+    prop(s, "Datasheet", "https://toshiba.semicon-storage.com/info/docget.jsp?did=29893&prodName=TBD62083AFWG")
+    prop(s, "Description", "8-channel DMOS sink driver with clamp diodes, 50 V 0.5 A, inputs from 2.5 V, "
+                           "pins as ULN2803A, SOP18/DIP18")
+    for kw in k.find(s, "property"):
+        if kw[1] == "ki_keywords":
+            kw[2] = Q("DMOS transistor array sink driver relay")
+    return s
+
+
 def rail(base, name, text):
     """Power symbol `name` copied from power:`base`; KiCad names the net after the value."""
     s = copy.deepcopy(k.flat_symbol(f"power:{base}"))
@@ -109,7 +127,7 @@ def rail(base, name, text):
 
 
 def extra_symbols():
-    return [lm4871(), tca4307(), rail("+5V", "+5VF", "front 5 V (display, loudspeaker amplifier)"),
+    return [lm4871(), tca4307(), tbd62083a(), rail("+5V", "+5VF", "front 5 V (display, loudspeaker amplifier)"),
             rail("+3V3", "+3V3F", "front 3.3 V (display)")]
 
 
