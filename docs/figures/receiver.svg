@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 362" role="img"
-     aria-label="Block diagram of the receiver. Top, the chain: antenna, low-pass of the band, band-pass of the band, Tayloe detector, two op-amps for I and Q, 24-bit codec, Pico 2. Below, the Tayloe detector enlarged: an analog switch 74CBT3253 connects the input in turn to four 33 nF capacitors for 0, 90, 180 and 270 degrees. The Si5351 delivers four times the receive frequency, and a divide-by-four (74LVC74A) steps the switch. Two differential amplifiers make the signal I from 0 and 180 degrees and Q from 90 and 270 degrees; both go to the codec.">
+     aria-label="Block diagram of the receiver. Top, the chain: antenna, low-pass of the band, band-pass of the band, Tayloe detector, two op-amps for I and Q, 24-bit codec, Pico 2. Below, the Tayloe detector enlarged: an analog switch 74CBT3253C connects the input in turn to four 33 nF capacitors for 0, 90, 180 and 270 degrees. The Si5351 delivers four times the receive frequency, and a divide-by-four (74LVC74A) steps the switch. Two differential amplifiers make the signal I from 0 and 180 degrees and Q from 90 and 270 degrees; both go to the codec.">
   <rect width="580" height="362" fill="#fff"/>
   <g font-family="system-ui, sans-serif" font-size="12" fill="#555">
     <line x1="24.0" y1="63.0" x2="24.0" y2="63.0" stroke="#333" stroke-width="1.6"/>
@@ -39,7 +39,7 @@
     <path d="M228.0 86.0L20.0 108.0M300.0 86.0L560.0 108.0" fill="none" stroke="#b3541e" stroke-width="1" stroke-dasharray="3 3"/>
     <rect x="20.0" y="108.0" width="540.0" height="244.0" rx="6" fill="none" stroke="#b3541e" stroke-width="1.2" stroke-dasharray="5 4"/>
     <text x="30.0" y="126.0" text-anchor="start" font-size="12" fill="#333" font-weight="600">Tayloe detector, enlarged</text>
-    <text x="200.0" y="149.0" text-anchor="middle" font-size="11">Analog switch 74CBT3253</text>
+    <text x="200.0" y="149.0" text-anchor="middle" font-size="11">Analog switch 74CBT3253C</text>
     <rect x="160" y="156" width="80" height="116" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
     <text x="40.0" y="206.0" text-anchor="start" font-size="11">from the band-pass</text>
     <line x1="30.0" y1="214.0" x2="180.0" y2="214.0" stroke="#333" stroke-width="1.6"/>

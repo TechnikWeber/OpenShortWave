@@ -1,6 +1,6 @@
 # OpenShortWave – Architecture v1 (working state)
 
-> As of 6 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
+> As of 7 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
 > **Changes its recommendation:** the licences become **permissive**.
 > **Transmitter principle decided (2 December 2026): polar**, based on [02-polar-simulation.md](02-polar-simulation.md).
 > **Bands (4 December 2026): 80, 40, 20 and 10 m on the board**, in a relay-switched bank instead of plug-in band
@@ -9,6 +9,9 @@
 > an accessory port for an external PA on the main board (§4.8, §4.11).
 > **Review (6 December 2026):** the measurement tap 14 dB lower (§4.6), the Si5351 frequency plan for 10 m (§4.1),
 > the codec clock (§4.3, open), the 5 V regulator while transmitting (§4.10), the battery numbers (§6).
+> **Parts check (7 December 2026):** the relay driver is a TBD62083A instead of the discontinued ULN2803A (§4.7),
+> the QSD and the QSE take the SN74CBT3253C (§4.2), the Si5351A-B-GTR stays (§4.1); ordering notes in
+> [hardware/README.md](../hardware/README.md#bill-of-materials).
 > Sections 2 and 4 describe the blocks as on development board v0.1 ([hardware/](../hardware/)); section 3 is the
 > comparison from before the simulation.
 > German working version: [de/01-architektur.md](de/01-architektur.md).
@@ -48,7 +51,7 @@
 ```
 RECEIVE
   Antenna → coupler → low-pass ──→ T/R relay → band-pass ──→ QSD ─────────→ 2 × op-amp ──→ codec ADC ──→ RP2350
-                      (band bank)  (K901)      (band bank)   (74CBT3253)     (I and Q)      (PCM3060)     (Pico 2)
+                      (band bank)  (K901)      (band bank)   (74CBT3253C)    (I and Q)      (PCM3060)     (Pico 2)
                                                                 ↑ Si5351 CLK0 (4·f) → 74LVC74A ÷4 (0/90/180/270°)
 
 TRANSMIT, POLAR (the default)
@@ -57,7 +60,7 @@ TRANSMIT, POLAR (the default)
   PA → class E network of the band → T/R relay → low-pass → coupler → antenna
 
 TRANSMIT, HYBRID (assembly option)
-  codec DAC (I, Q) → QSE (74CBT3253, Si5351 CLK1 = 4·f) → limiter TLV3501 → selector U801 → the same PA
+  codec DAC (I, Q) → QSE (74CBT3253C, Si5351 CLK1 = 4·f) → limiter TLV3501 → selector U801 → the same PA
 
 AROUND IT
   Tap R908–R911  while transmitting the receiver measures the own transmitter: the self-calibration (§9)
@@ -96,7 +99,9 @@ Extra cost compared with polar using the Si5351: about 4–6 € and a small hea
 ## 4. Building blocks
 
 ### 4.1 Synthesizer
-- **Si5351A-B-GT** (MSOP-10, 3 outputs; the MS5351M is pin-compatible), **25 MHz TCXO** (X301).
+- **Si5351A-B-GTR** (MSOP-10, 3 outputs), **25 MHz TCXO** (X301). Order exactly this part, from an authorised
+  distributor: the Si5351A-B-GT in tubes is discontinued, other suffixes are QFN or come programmed. The MS5351M
+  clone has the same pins and only stands in if no Si5351 can be had (7 December 2026).
 - **CLK0 = 4·f_RX** → 74LVC74A (Johnson counter, ÷4) → control lines of the QSD. The logic makes the phases
   0/90/180/270° exact.
 - **CLK1 = 4·f_TX** → a second 74LVC74A → QSE: only for the hybrid option.
@@ -119,9 +124,12 @@ Extra cost compared with polar using the Si5351: about 4–6 € and a small hea
   that moment. Nothing changes on the board.
 
 ### 4.2 Receiver
-- Band-pass of the band (relay bank, §4.7) → single-ended Tayloe QSD (74CBT3253) → two low-noise op-amps as differential amplifiers
+- Band-pass of the band (relay bank, §4.7) → single-ended Tayloe QSD (74CBT3253C) → two low-noise op-amps as differential amplifiers
   for I and Q → codec ADC.
 - No transformer at the QSD input, so nothing to wind.
+- The switch is the SN74CBT3253C (7 December 2026), TI's pin-for-pin replacement for the discontinued SN74CBT3253.
+  Its common port has 14 instead of 10 pF: with the band-pass of 10 m that costs 0.02 dB at 29.7 MHz, and nothing
+  on the lower bands (sim/filters model, detector as 50 Ω).
 - Baseband at least ±20 kHz wide, so that FM and the spectrum display have room later.
 
 ### 4.3 Codec, and what "is the Pico's ADC good enough?" meant
@@ -180,7 +188,7 @@ as at 96 kS/s (02 §4.7).
   on the nulls of the envelope and a projection (02 §4). The envelope comes from a centre-aligned PWM at 384 kHz
   (≈ 195 steps at 150 MHz) → TC4428 → half bridge → 4th-order LC filter → V_ENV, the supply of the PA
   ([sim/pa](../sim/pa/README.md)).
-- **Hybrid, the assembly option:** codec DAC (I, Q) → op-amp buffers → QSE (its own 74CBT3253 at CLK1) → limiter
+- **Hybrid, the assembly option:** codec DAC (I, Q) → op-amp buffers → QSE (its own 74CBT3253C at CLK1) → limiter
   TLV3501 → selector U801 → the same PA, with V_ENV as in polar. The limiter input needs ≥ 63 dB of isolation from
   the PA at 5 W (02 §4.10).
 - The self-calibration measures AM-AM, AM-PM, drive feedthrough and the delay between envelope and phase through
@@ -232,9 +240,14 @@ the board, both winding ends on pads under the core.
   G6K-2 relay: twelve relays plus the T/R relay K901. One relay per filter is enough: its contacts couple
   ≈ 0.09 pF from the filter's input to its output, and the four low-pass relays together take ≈ 0.35 pF of the
   ≈ 1 pF the filters tolerate ([sim/filters](../sim/filters/README.md#coupling-around-the-low-pass)).
-- **Control:** TCA9555 → ULN2803A → relays. The relays are monostable: without power every band is off. The relay
+- **Control:** TCA9555 → TBD62083A → relays. The relays are monostable: without power every band is off. The relay
   of the class E network is energised only while transmitting; the low-pass and band-pass of the band stay on in
   receive, because the receive path runs through both.
+- **Relay driver (7 December 2026):** TI discontinued the ULN2803A in SOIC-18; the Toshiba TBD62083A has its pins
+  and package. As a DMOS driver it drops ≈ 0.2 V instead of 0.8–1 V, so the 5 V coils get ≈ 4.6 V or more; the
+  G6K-2 needs 4.0 V to operate, a little more with a warm coil, and the Darlington left ≈ 4.2 V, at worst 3.8 V.
+  Its inputs need a pull-down: R212–R219 (10 kΩ) hold them at 0.3 V against the 100 kΩ pull-ups of the TCA9555
+  at power-up.
 - **No hot switching:** relays switch only while the PA is off (PA_EN_N high, held there by R205 from reset).
 - **11 m** is received through the 10 m filters (0.84 dB loss). Transmitting there is locked: JP203 ties TX11_EN to
   ground, and the firmware refuses. Where 27 MHz is allowed, or for tests into a dummy load, JP203 is cut (it can
@@ -568,7 +581,7 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
 | Phase | Content |
 |---|---|
 | **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk). Firmware and analysis are ready ([firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/)) |
-| **2a** | Development board v0.1: receiver (74LVC74A, 74CBT3253, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
+| **2a** | Development board v0.1: receiver (74LVC74A, 74CBT3253C, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
 | **2b** | in parallel: design and simulate the PA25, first build |
 | **3** | Boards v0.2: main board with the band bank, front panel |
 | **4** | Firmware: SSB, CW and digital over USB, operation, self-test and calibration |

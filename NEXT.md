@@ -1,15 +1,45 @@
 # Next session
 
-Handover of 6 December 2026, evening; work continues on `main`.
+Handover of 7 December 2026; work continues on `main`.
 Next: the Si5351 quick test on the breadboard and the footprints at 1:1, then fine placement and routing in KiCad.
-Nothing in the schematic is open before the routing; every decision of the review is built in.
+Nothing in the schematic is open before the routing; every decision of the review is built in. The owner is
+ordering the parts: ordering notes in hardware/README.md (Bill of materials).
 
 ## State
 
 - Dev board v0.1 is drafted for 80, 40, 20 and 10 m with an on-board relay bank: per band a class E network, a
-  7th-order low-pass and a band-pass, each behind a G6K-2 (twelve relays plus K901), driven by a ULN2803A at the
-  TCA9555. 11 m is received through the 10 m filters; transmitting there is locked by JP203 and the firmware.
+  7th-order low-pass and a band-pass, each behind a G6K-2 (twelve relays plus K901), driven by a TBD62083A at the
+  TCA9555 (since 7 December). 11 m is received through the 10 m filters; transmitting there is locked by JP203 and the firmware.
 - v0.1 is fitted for 20 m and 10 m (`FITTED` in design.py); 80 m and 40 m are placed and marked DNP.
+- New on 7 December (while the owner ordered the parts; all three proposals approved and built in):
+  1. **U205 → TBD62083AFWG,EL** (Toshiba): TI discontinued the ULN2803ADWR (PDN 20220914000, no last-time buy);
+     its successor ULN2803CDWR is SOIC-20 and keeps the Darlington drop. The TBD62083A has the pins and the
+     SOIC-18W package of the ULN2803A; own symbol `TBD62083A` in osw.kicad_sym (a copy of the ULN2803A, made by
+     symbols.py). It drops ≈ 0.2 V instead of 0.8–1 V: the G6K-2 coils get ≈ 4.6 V or more instead of ≈ 4.2 V
+     (3.8 V at worst) against their 4.0 V must-operate voltage. **R212–R219** (10 kΩ, Würth 560112120004) from
+     its inputs to GND: with only the 100 kΩ pull-ups of the TCA9555 the inputs would sit at ≥ 0.66 V at
+     power-up, above the 0.6 V below which the TBD62083A is off; now 0.3 V. Measure the coil voltage on the first
+     board (hardware/README.md, On the board, item 10).
+  2. **U402, U604 → SN74CBT3253CDR** (value SN74CBT3253C; symbol and footprint unchanged): TI lists the
+     SN74CBT3253DR as obsolete. 3 instead of 5 Ω, 14 instead of 10 pF at the A port. The owner asked whether the
+     capacitance needs handling: in the sim/filters model with an extra shunt C at the detector (50 Ω) the 10 m
+     band-pass loses 0.02 dB more at 29.7 MHz (0.08 dB even with the 22 pF of the switch on), nothing on 20 m and
+     below; the QSE output (R606/C609) is uncritical. Nothing to compensate. Computed with a scratch script,
+     filters.py unchanged.
+  3. **Ordering notes** in hardware/README.md (Bill of materials): the Si5351A-B-GTR stays, exactly this part (two
+     or three from LCSC, DigiKey or Mouser; the MS5351M only as an emergency fallback); X301 as Epson TG2016SMN
+     until Würth sends samples; the relays first (up to 32 weeks); TC4428COA little stock; the plain onsemi
+     BS170; the suffixes of 1N5711WS-7-F, LM4871 /NOPB and SJ1-3523N; the PCN of the RCJ-011 checked against the
+     footprint. The other lines: upload the CSV to a distributor's BOM tool.
+  - Files regenerated without `--force` (the KiCad files still matched generated.json): symbols.py, redraw.py
+    --lint, board.py. U205 and R212–R219 are fixed in board.py (the resistors in two columns beside its inputs);
+    C802 moved 1.5 mm into the room U205 left, nothing else moved. ERC clean, DRC without errors (348 silkscreen
+    warnings, 499 unconnected items), parity clean, netlist equal to design.py (234 nets), 402 footprints. PDF,
+    BOM, floor plan and both 3D images new.
+  - Docs: README (paragraph of 7 December, 402 parts), hardware/README.md (sheets, switching and coil voltage,
+    ordering notes, Open points, Resolved), LAYOUT.md, docs/01 and docs/de/01 (header note, §4.1, §4.2, §4.7).
+    The blog post (repository TechnikWeber/TechnikWeber.github.io, not on this machine: clone it, read its
+    CLAUDE.md first) got a section "7. Dezember: Bestellen" and a link in its jump line (blog commit 2ba4c62).
 - New on 6 December:
   - **Critical review of the whole repository** (calculations, concept, gaps, blog): ten findings, all approved by
     the owner. Done:
@@ -257,7 +287,8 @@ is the owner's.
      R309 = 8.2 kΩ (1.49 V); enable types R306 only.
    - Also seen, 3.2 × 2.5 mm: Jauch O 25,0-JT33-B-K-3,3-LF (clipped sine, ±2 ppm), ECS-TXO-3225 (CMOS,
      ±2.5 ppm: then R307 = 680 Ω, R308 = 330 Ω).
-5. **Check before ordering:** the second sources of Würth capacitors that were built from the makers' codes
+5. **Check before ordering:** the ordering notes of 7 December (hardware/README.md, Bill of materials); the second
+   sources of Würth capacitors that were built from the makers' codes
    (CL21B334KBFNNNE, GRM3195C2A221JA01D, GRM3195C2A331JA01D); the footprints drawn from datasheets at 1:1,
    including the RCA jack (both holes on its axis carry the signal: check the part). Buy the BS170 from onsemi
    (Mouser 512-BS170): the thermal limits assume its 830 mW; some makers rate 350 mW.
@@ -312,6 +343,8 @@ is the owner's.
 
 ## Owner's own tasks
 
+- Ordering (7 December): the relays first; ask Würth for samples of 830410004801, the Epson TG2016SMN fits
+  meanwhile.
 - Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2 without W
   (e.g. Pico 2 H, SC1632), Si5351 module, a few resistors, one evening. First, before the routing.
 - Fine placement and routing (above).

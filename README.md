@@ -39,7 +39,7 @@ its own receiver. Most of the quality is in the firmware.
 > **Status: designed and simulated — nothing has been built or measured yet.** The transmitter principle was chosen
 > by simulation on 2 December 2026. Every curve below is computed and can be re-run: in [`sim/polar/`](sim/polar/)
 > with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the component values of the
-> development board. The schematic of dev board v0.1 is complete for all four bands (ERC clean), its 394 parts are
+> development board. The schematic of dev board v0.1 is complete for all four bands (ERC clean), its 402 parts are
 > placed (DRC without errors) and wait for routing ([layout guide](hardware/LAYOUT.md)); the first boards are fitted
 > for 20 and 10 m. The next step is an evening on the bench: the
 > [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter with
@@ -69,7 +69,7 @@ OpenShortWave wants to be the one people can fork:
 
 ## Design in one page
 
-**Receiver:** antenna → low-pass → T/R relay → band-pass → Tayloe quadrature sampling detector (74CBT3253, LO from
+**Receiver:** antenna → low-pass → T/R relay → band-pass → Tayloe quadrature sampling detector (74CBT3253C, LO from
 the Si5351 through a 74LVC74A) → low-noise op-amps → 24-bit codec → DSP on the RP2350.
 
 ![Receiver: the chain, and the Tayloe detector enlarged](docs/figures/receiver.svg)
@@ -429,7 +429,7 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 
 ### The PCB
 
-225 × 120 mm, four layers (JLC04161H-7628), all 394 parts placed by function group, net classes and design rules
+225 × 120 mm, four layers (JLC04161H-7628), all 402 parts placed by function group, net classes and design rules
 set up; ERC clean, DRC without errors. Routing comes next. The 3D view at the top shows v0.1 as it is fitted, with
 20 and 10 m. All toroids stand on the board, which saves room: the band bank adds 45 mm to the width of the
 single-band board. With every part fitted, including those marked DNP:
@@ -472,6 +472,14 @@ decided the open points the same evening: R911 = 2.7 Ω, the codec at 93.75 kS/s
 PLL, a 16 V TVS at the input, at least 6 cm² of copper for the 5 V regulator, 4S LiFePO4 as the battery, C704 in a
 2220 package and a TVS at the keying output. Still open: the noise figure of the receiver on 10 m, which the first
 board will show ([open points](hardware/README.md#open-points)).
+
+Ordering the parts on 7 December turned up two that are no longer made. TI discontinued the relay driver ULN2803A
+in its 18-pin package; U205 is now a Toshiba TBD62083A on the same footprint. As a DMOS driver it drops ≈ 0.2 V
+instead of the Darlington's 0.8–1 V, so the relay coils get ≈ 4.6 V or more, where the ULN2803A left ≈ 4.2 V and
+at worst 3.8 V against the 4.0 V the relays need to pull in. Eight 10 kΩ resistors hold its inputs off at power-up.
+The Tayloe detector and the QSE take the SN74CBT3253C, TI's pin-for-pin replacement of the SN74CBT3253; its
+4 pF more at the detector input cost 0.02 dB on 10 m. The Si5351A-B-GTR stays as it is; the
+[ordering notes](hardware/README.md#bill-of-materials) list what to watch for the other parts.
 
 The first board leaves out what its first tests do not need: 80 and 40 m, the display and loudspeaker supply, the
 touch, the internal microphone and a few options more. [Build options](hardware/BUILD-OPTIONS.md) says, for each

@@ -1,6 +1,6 @@
 # OpenShortWave – Architektur v1 (Arbeitsstand)
 
-> Stand: 6. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
+> Stand: 7. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
 > **Ändert die dortige Empfehlung:** Die Lizenzen werden **freizügig**.
 > **Sendeprinzip entschieden (2. 12. 2026): Polar**, Grundlage [02-polar-simulation.md](02-polar-simulation.md).
 > **Bänder (4. 12. 2026): 80, 40, 20 und 10 m auf der Platine**, als Bandbank mit Relais statt steckbarer
@@ -11,6 +11,9 @@
 > Codec-Takt (Kap. 4.3, offen), 5-V-Regler beim Senden (Kap. 4.10), Akkuzahlen (Kap. 6). Kap. 2 und 4 beschreiben
 > die Baugruppen wie auf der Entwicklungsplatine v0.1 ([hardware/](../../hardware/)); Kap. 3 ist der Vergleich von
 > vor der Simulation.
+> **Bauteilprüfung (7. 12. 2026):** Relaistreiber TBD62083A statt des abgekündigten ULN2803A (Kap. 4.7), QSD und
+> QSE mit dem SN74CBT3253C (Kap. 4.2), der Si5351A-B-GTR bleibt (Kap. 4.1); Bestellhinweise in
+> [hardware/README.md](../../hardware/README.md#bill-of-materials).
 > **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../01-architecture.md](../01-architecture.md);
 > Ergebnisse: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
 
@@ -49,7 +52,7 @@
 ```
 EMPFANGEN
   Antenne → Koppler → Tiefpass ──→ T/R-Relais → Bandpass ──→ QSD ─────────→ 2 × OPV ──→ Codec-ADC ──→ RP2350
-                      (Bandbank)   (K901)       (Bandbank)   (74CBT3253)    (I und Q)    (PCM3060)     (Pico 2)
+                      (Bandbank)   (K901)       (Bandbank)   (74CBT3253C)   (I und Q)    (PCM3060)     (Pico 2)
                                                                 ↑ Si5351 CLK0 (4·f) → 74LVC74A ÷4 (0/90/180/270°)
 
 SENDEN, POLAR (Standard)
@@ -58,7 +61,7 @@ SENDEN, POLAR (Standard)
   Endstufe → Klasse-E-Netzwerk des Bandes → T/R-Relais → Tiefpass → Koppler → Antenne
 
 SENDEN, HYBRID (Bestückungsoption)
-  Codec-DAC (I, Q) → QSE (74CBT3253, Si5351 CLK1 = 4·f) → Begrenzer TLV3501 → Umschalter U801 → dieselbe Endstufe
+  Codec-DAC (I, Q) → QSE (74CBT3253C, Si5351 CLK1 = 4·f) → Begrenzer TLV3501 → Umschalter U801 → dieselbe Endstufe
 
 DRUMHERUM
   Abgriff R908–R911  beim Senden misst der Empfänger den eigenen Sender: die Selbstkalibrierung (Kap. 9)
@@ -97,7 +100,10 @@ Mehrkosten gegenüber Polar mit Si5351: etwa 4–6 € und ein kleiner Kühlkör
 ## 4. Baugruppen
 
 ### 4.1 Synthesizer
-- **Si5351A-B-GT** (MSOP-10, 3 Ausgänge; der MS5351M ist pinkompatibel), **25-MHz-TCXO** (X301).
+- **Si5351A-B-GTR** (MSOP-10, 3 Ausgänge), **25-MHz-TCXO** (X301). Genau diesen Typ bestellen, bei einem
+  autorisierten Händler: Der Si5351A-B-GT in Stangen ist abgekündigt, andere Endungen sind QFN oder kommen
+  vorprogrammiert. Der Nachbau MS5351M hat dieselben Pins und springt nur ein, wenn kein Si5351 zu bekommen ist
+  (7. 12. 2026).
 - **CLK0 = 4·f_RX** → 74LVC74A (Johnson-Zähler, ÷4) → Steuerleitungen des QSD. Die Phasen 0/90/180/270° stimmen
   durch die Logik exakt.
 - **CLK1 = 4·f_TX** → zweiter 74LVC74A → QSE: nur für die Hybrid-Option.
@@ -119,9 +125,12 @@ Mehrkosten gegenüber Polar mit Si5351: etwa 4–6 € und ein kleiner Kühlkör
   Reset; der Empfänger ist in dem Moment stumm. An der Platine ändert sich nichts.
 
 ### 4.2 Empfänger
-- Bandpass des Bandes (Bandbank, Kap. 4.7) → einseitiger Tayloe-QSD (74CBT3253) → zwei rauscharme OPV als Differenzverstärker
+- Bandpass des Bandes (Bandbank, Kap. 4.7) → einseitiger Tayloe-QSD (74CBT3253C) → zwei rauscharme OPV als Differenzverstärker
   für I und Q → Codec-ADC.
 - Kein Übertrager am QSD-Eingang, also nichts zu wickeln.
+- Der Schalter ist der SN74CBT3253C (7. 12. 2026), TIs pingleicher Ersatz für den abgekündigten SN74CBT3253. Sein
+  gemeinsamer Anschluss hat 14 statt 10 pF: Mit dem Bandpass für 10 m kostet das 0,02 dB bei 29,7 MHz, auf den
+  tieferen Bändern nichts (Modell aus sim/filters, Detektor als 50 Ω).
 - Basisbandbreite mindestens ±20 kHz, damit FM und die Spektrumanzeige später Platz haben.
 
 ### 4.3 Codec, und was mit „reicht der ADC des Pico?“ gemeint war
@@ -179,7 +188,7 @@ Der Hybrid braucht diese Phase (10 µs Versatz zwischen Hüllkurve und Phase erg
   Updates mittig auf den Nullstellen der Hüllkurve und einer Projektion (02 Kap. 4). Die Hüllkurve kommt aus einer
   mittig ausgerichteten PWM mit 384 kHz (≈ 195 Stufen bei 150 MHz) → TC4428 → Halbbrücke → LC-Filter 4. Ordnung →
   V_ENV, die Versorgung der Endstufe ([sim/pa](../../sim/pa/README.md)).
-- **Hybrid, die Bestückungsoption:** Codec-DAC (I, Q) → OPV-Puffer → QSE (eigener 74CBT3253 an CLK1) → Begrenzer
+- **Hybrid, die Bestückungsoption:** Codec-DAC (I, Q) → OPV-Puffer → QSE (eigener 74CBT3253C an CLK1) → Begrenzer
   TLV3501 → Umschalter U801 → dieselbe Endstufe, mit V_ENV wie bei Polar. Der Begrenzereingang braucht bei 5 W
   ≥ 63 dB Entkopplung von der Endstufe (02 Kap. 4.9).
 - Die Selbstkalibrierung misst AM-AM, AM-PM, Durchgriff und den Zeitversatz zwischen Hüllkurve und Phase über den
@@ -233,9 +242,14 @@ lässt sich auf derselben Platine testen. Die Entwicklungsplatine v0.1 wird für
   Relais je Filter reicht: Seine Kontakte koppeln ≈ 0,09 pF vom Eingang des Filters zu seinem Ausgang, und die vier
   Tiefpass-Relais belegen zusammen ≈ 0,35 pF der ≈ 1 pF, die die Filter vertragen
   ([sim/filters](../../sim/filters/README.md#coupling-around-the-low-pass)).
-- **Ansteuerung:** TCA9555 → ULN2803A → Relais. Die Relais sind monostabil: Ohne Strom ist jedes Band aus. Das
+- **Ansteuerung:** TCA9555 → TBD62083A → Relais. Die Relais sind monostabil: Ohne Strom ist jedes Band aus. Das
   Relais des Klasse-E-Netzwerks zieht nur beim Senden an. Tiefpass und Bandpass des Bandes bleiben auch beim
   Empfang an, weil der Empfangsweg durch beide läuft.
+- **Relaistreiber (7. 12. 2026):** TI hat den ULN2803A im SOIC-18 abgekündigt; der TBD62083A von Toshiba hat
+  dieselben Pins und dasselbe Gehäuse. Als DMOS-Treiber verliert er ≈ 0,2 V statt 0,8–1 V, die 5-V-Spulen bekommen
+  also ≈ 4,6 V oder mehr. Das G6K-2 braucht 4,0 V zum Anziehen, mit warmer Spule etwas mehr, und der Darlington
+  ließ ≈ 4,2 V übrig, im ungünstigsten Fall 3,8 V. Seine Eingänge brauchen Pull-downs: R212–R219 (10 kΩ) halten
+  sie beim Einschalten gegen die 100-kΩ-Pull-ups des TCA9555 auf 0,3 V.
 - **Kein heißes Schalten:** Die Relais schalten nur, solange die Endstufe aus ist (PA_EN_N high; R205 hält sie ab
   dem Reset aus).
 - **11 m** wird über die Filter von 10 m empfangen (0,84 dB Verlust). Senden ist dort gesperrt: JP203 legt TX11_EN
@@ -575,7 +589,7 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
 | Phase | Inhalt |
 |---|---|
 | **1** | Si5351-Schnelltest (ein Abend, Pico 2, Si5351-Modul, Steckbrett): I²C-Takt, Übernahme mehrbytiger Updates (auf einmal oder byteweise), Verzögerung und Einschwingen, Phasengenauigkeit und IMD der gemessenen Phase (größtes Polar-Risiko). Firmware und Auswertung sind fertig ([firmware/si5351-quicktest](../../firmware/si5351-quicktest/)) |
-| **2a** | Entwicklungsplatine v0.1: Empfänger (74LVC74A, 74CBT3253, OPV, Codec), Polar-Sender (Schalt-Endstufe 3 × BS170, Hüllkurvenwandler) und Hybrid-Option, mit Trennstellen und Messpunkten. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
+| **2a** | Entwicklungsplatine v0.1: Empfänger (74LVC74A, 74CBT3253C, OPV, Codec), Polar-Sender (Schalt-Endstufe 3 × BS170, Hüllkurvenwandler) und Hybrid-Option, mit Trennstellen und Messpunkten. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
 | **2b** | parallel dazu: PA25 entwerfen, simulieren, erster Aufbau |
 | **3** | Platinen v0.2: Hauptplatine mit der Bandbank, Bedienteil |
 | **4** | Firmware: SSB, CW und Digital über USB, Bedienung, Selbsttest und Kalibrierung |
