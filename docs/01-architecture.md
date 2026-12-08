@@ -14,7 +14,8 @@
 > [hardware/README.md](../hardware/README.md#bill-of-materials).
 > **TCXO and first build (8 December 2026):** X302 takes Würth's IQXT-604, C304 is 100 nF (§1); the first board
 > leaves out the hybrid, the display and loudspeaker circuits and the accessory port (§4.4, §4.8, §4.11).
-> **Antenna tuner (8 December 2026):** an automatic tuner as a third module of the stack, concept in §5.2 and §5.3.
+> **Antenna tuner (8 December 2026):** an automatic tuner as a third module of the stack, concept in §5.2 and §5.3,
+> computed in [sim/tuner](../sim/tuner/README.md): binary steps, bistable relays, supplied from the accessory port.
 > Sections 2 and 4 describe the blocks as on development board v0.1 ([hardware/](../hardware/)); section 3 is the
 > comparison from before the simulation.
 > German working version: [de/01-architektur.md](de/01-architektur.md).
@@ -32,7 +33,7 @@
 | Operation | **standalone** (display, encoder, speaker, microphone) **and over USB** (audio + CAT) | |
 | Assembly | SMD parts assembled by the board house (JLCPCB), through-hole parts and coils by hand | winding coils is fine |
 | Power | **5 W** in the radio; a **25 W PA** as a separate module, developed alongside from the start: in the outline of the radio, stacked under it or in its own case (6 December 2026); 100 W set aside | §5.1 |
-| Antenna tuner | an **automatic tuner** as a module under the radio or under the PA25 (concept, 8 December 2026): L network with bistable relays for 25 W, tuned by the radio | §5.2 |
+| Antenna tuner | an **automatic tuner** as a module under the radio or under the PA25 (concept, 8 December 2026): L network in binary steps with bistable relays for 25 W, tuned by the radio, supplied from the accessory port | §5.2 |
 | Supply | 9–16 V; the goal is battery operation, recommended 4S LiFePO4 (6 December 2026); the full 5 W need ≈ 12.5 V at the input | §6 |
 | Licences | permissive: **CERN-OHL-P-2.0** (hardware), **MIT** (firmware), **CC BY 4.0** (documentation) | MIT code from uSDX and Pi Pico Rx stays usable; **no GPL code** is taken over |
 | Audience | radio amateurs worldwide | |
@@ -354,13 +355,15 @@ At the rear edge, next to the DC input (5 December 2026; not fitted on the first
   keys the amplifier first, drives it only after its relay has switched, and drops the key after the drive.
 - **Band data, 4-pin terminal:** GND, SDA, SCL, +5 V. A TCA4307 separates the cable from the I²C bus of the radio:
   a short or a stuck device on the cable cannot block the radio, and the buffer frees a stuck bus. TVS diodes and
-  series resistors protect the lines, a polyfuse the +5 V (draw at most 50 mA).
+  series resistors protect the lines, a polyfuse the +5 V: at most 50 mA for good, because U101 already runs warm;
+  F901 holds 70 mA at 50 °C, enough for the relay pulses of the tuner (§5.2).
 - **Other amplifiers:** most amplifiers expect a contact to ground for keying, and the RCA jack is the usual
   connector for it. Older tube amplifiers can carry a high voltage, a negative voltage or a large current on that
   line; they need a relay in between. The band data is our own: amplifiers from other makers switch their filters
   by RF sensing or by hand, or expect Yaesu's BCD lines, Icom's band voltage or Elecraft's serial data. An adapter
   on the I²C terminal can make those.
-- **Antenna tuner:** the tuner of §5.2 takes I²C and +5 V from the same terminal, behind a PA25 passed on by it.
+- **Antenna tuner:** the tuner of §5.2 takes I²C and +5 V from the same terminal: 20–40 mA in relay pulses while it
+  tunes, nothing in between. Behind a PA25, the PA25 passes I²C on and feeds the tuner's 5 V itself.
 
 ---
 
@@ -388,7 +391,7 @@ which makes the case ≈ 30–35 mm taller, or it goes into its own case. Elecra
   10–15 cm joins the two; the antenna jack sits ≈ 25 mm to its right, as on the tuner (§5.3). Receiving, the PA's
   relay passes the antenna through to the radio. Without the PA the antenna goes to J901 as before.
 - **Control** over the accessory port (§4.11): keying on J902, I²C and 5 V on J903; a second terminal passes I²C
-  and 5 V on to the tuner (§5.3). Nothing changes on the dev board.
+  on to the tuner and feeds its 5 V from the PA25's own supply (§5.3). Nothing changes on the dev board.
 - **Supply:** the PA board is the power entry, with its own jack and fuse, and feeds the radio through J102. F101 in
   the radio holds 1.5 A; the PA needs ≈ 4 A.
 - **Heat:** the heat sink sits on the rear panel or the case floor, so the heat does not rise into the radio board.
@@ -433,33 +436,36 @@ roughly 100–150 € instead of 25–40 €.
 
 ### 5.2 Antenna tuner
 
-**Concept of 8 December 2026,** after the question whether a tuner like N7DDC's ATU-100 makes sense at 5 W.
+**Concept of 8 December 2026,** after the question whether a tuner like N7DDC's ATU-100 makes sense at 5 W;
+computed the same day in [sim/tuner](../sim/tuner/README.md).
 
 **Worth it at 5 W?** Yes, with this PA in particular. The firmware takes the power back as the SWR rises, so that the
 drain peak stays ≤ 54 V (§4.6): full power only up to SWR 2.0 on 80 m, 1.8 on 20 m, 1.4 on 10 m and 1.3 on 40 m,
 about 1 W above SWR 3, and long carriers into a mismatch also meet the heat limit. A tuner gives the stage 50 Ω on
-every band and wins back up to 7 dB above SWR 3, as much as the PA25 adds. Portable antennas (end-fed and random
-wires, verticals with short radials, a doublet on ladder line) are rarely 50 Ω on all four bands, and tuners for QRP
-are common, such as N7DDC's ATU-10 and the Elecraft T1. What a tuner at the radio cannot do: it matches the line, not
-the antenna, so the loss of a coax at high SWR stays; a wire fed right at the tuner has no such loss.
+every band: at SWR 2 that is 2–3 dB more power into the antenna, at SWR 3 4–5 dB, above it more than 6 dB, for
+0.1 dB of loss into a matched antenna. Portable antennas (end-fed and random wires, verticals with short radials, a
+doublet on ladder line) are rarely 50 Ω on all four bands, and tuners for QRP are common, such as N7DDC's ATU-10 and
+the Elecraft T1. What a tuner at the radio cannot do: it matches the line, not the antenna, so the loss of a coax at
+high SWR stays (10 m of RG-58 at SWR 10: 1–2 dB more); a wire fed right at the tuner has no such loss.
 
-**Model:** the ATU-100 (open source, 100 W) is an L network of seven coils and seven capacitors in binary steps,
-≈ 8.5 µH and ≈ 1.85 nF in all, each switched by a relay, and one more relay that puts the capacitors at the input or
-at the output. Its QRP version, the ATU-10, has bistable relays that draw current only while switching.
+**Model:** the ATU-100 (open source, 100 W) is an L network of seven coils and seven capacitors, ≈ 8.5 µH and
+≈ 1.87 nF in all, each switched by a relay, and one more relay that puts the capacitors at the input or at the
+output. Its values step by about 2.2 instead of 2, which leaves gaps: loads that need a value inside a gap stay above
+SWR 1.3. Its QRP version, the ATU-10, has bistable relays that draw current only while switching.
 
-| Part | Proposal |
+| Part | Concept (computed in [sim/tuner](../sim/tuner/README.md); network, relays and supply decided on 8 December 2026) |
 |---|---|
-| Network | L network as in the ATU-100: seven coils (toroids) and seven capacitors in binary steps, a relay for the side of the capacitors; with every relay released the tuner passes straight through. With the ATU-100's values it matches resistive loads of roughly 10–750 Ω at the bottom of 80 m and 3 Ω–2.9 kΩ on 40 m; end-fed wires on 80 m (≈ 2–4 kΩ) need about twice the inductance. The values get computed like the band filters, in [sim/](../sim/) |
-| Rating | **25 W**, so that the same tuner works under the PA25: 25 W into 2.5 kΩ are 250 V rms (350 V peak) at the capacitors and across open contacts, 25 W into 10 Ω ≈ 1.6 A in the series branch. Capacitors C0G ≥ 1 kV, relays to match |
-| Relays | **bistable with two coils**, as in the ATU-10: they hold their state without current, make no heat in the stack, and the tuner draws almost nothing from a battery. Two TCA9555 and four TBD62083A drive the 30 coils, as on the radio |
-| Tuning | **by the radio**; the tuner has no processor and no bridge of its own. The radio measures with its own coupler (§4.6), which then sees the tuner's input; a PA25 in the stack stays in bypass, its relay in the receive position. The radio tunes at ≈ 1 W, takes the envelope to zero between two steps so that the relays do not switch under RF, and stores the setting per band and frequency range. It knows its frequency, so the tuner needs no counter |
-| Control and supply | I²C and +5 V from the accessory port (§4.11); a PA25 passes them on (§5.3) |
+| Network | L network in **binary steps**: nine coils of 0.035–8.96 µH (17.9 µH in all, toroids) and nine capacitors of 5–1280 pF (2.56 nF), a relay for the side of the capacitors, 19 relays; with every relay reset the tuner passes straight through. Inside SWR 10 it brings 100 % of the loads to SWR ≤ 1.3 on 80 and 40 m, 99.7 % on 20 m and 94.5 % on 10 m (the ATU-100's values: 97, 98, 97 and 88 %), and end-fed wires of 2–4 kΩ on every band; the ATU-100's 8.5 µH stop at ≈ 930 Ω on 80 m |
+| Rating | **25 W**, so that the same tuner works under the PA25. Inside SWR 10 at 25 W: up to 2.4 A through a relay and 177 V peak across an open contact; an end-fed wire of 2.5 kΩ puts 341 V peak on the capacitors and the open contacts, 4 kΩ 428 V. Loss at most 0.8 dB, 4 W at 25 W. Capacitors C0G 1 kV. At 5 W everything is 0.45 times as much |
+| Relays | **bistable**, as in the ATU-10: they hold their state without current, make no heat in the stack, and the tuner draws almost nothing from a battery. Chosen: TE Axicom IM42CGR, 4.5 V coil on the 5 V rail, high-dielectric version (1500 V rms across open contacts, ≤ 1 pF, 2 A per contact), both contacts in parallel. It has one coil, so each relay gets two push-pull outputs (74LVC244A at 5 V) behind TCA9555 port expanders. The fallback with two coils is the Panasonic TQ2-L2 on TBD62083A drivers, as in the radio: twice the coil current, 1 A switching current, 750 V rms |
+| Tuning | **by the radio**; the tuner has no processor and no bridge of its own. The radio measures with its own coupler (§4.6), which then sees the tuner's input; a PA25 in the stack stays in bypass, its relay in the receive position. The radio tunes at ≈ 1 W, takes the envelope to zero while relays switch, so that they never switch under RF, and stores the setting per band and frequency range. It knows its frequency, so the tuner needs no counter. A coarse grid and a local search take ≈ 90 steps and ≈ 190 relay pulses of 10 ms, ≈ 3 s; a stored setting is back in 0.19 s |
+| Control and supply | I²C and +5 V from the accessory port (§4.11). **J903 is enough:** one coil at a time draws 20–40 mA for 10 ms, at most 30 mA on average over a tune, against the 70 mA F901 holds at 50 °C; U101 dissipates 0.2–0.35 W more for those seconds and nothing in between. Monostable relays would need up to 0.53 A for as long as a setting holds. The port expanders run at 3.3 V from a small LDO, like the accessory bus. Under a PA25 the PA25 feeds the tuner's 5 V from its own supply (§5.3) |
 | Coupling | as with the PA25 (§5.1): network and antenna jack under the right rear, closed ground copper on top of the board. At a high-impedance load the output carries more voltage than the 50 Ω line: 5 W into 2.5 kΩ are ≈ 110 V rms, 17 dB above the 15.8 V at 50 Ω |
 
-**Open:** the relay, and whether the 50 mA of J903 suffice (the relays one after the other from a reservoir
-capacitor), otherwise +5 V from the PA25 or a supply input of its own; the values of the coils and capacitors; the
-I²C addresses on the accessory bus, together with the PA25; use with other radios, which would need a bridge and a
-small controller of its own, as for the PA25 in its own case.
+**Open:** the cores of the large coils for 25 W; trimming the small coils and capacitors, which keep the steps free of
+gaps only within ≈ ±17 nH and ±2.5 pF; the I²C addresses on the accessory bus, together with the PA25; the search in the
+firmware (in 4–7 % of the loads the simple search stops above SWR 1.3); use with other radios, which would need a bridge
+and a small controller of its own, as for the PA25 in its own case.
 
 ### 5.3 Jacks at the rear of the stack
 
@@ -470,8 +476,8 @@ alone under the radio. Both modules place their jacks by one rule, so that one s
 |---|---|---|---|
 | RF input | – | 162.5 mm, under J901 | 162.5 mm, under J901 |
 | RF output, antenna | J901, 162.5 mm | ≈ 187.5 mm | ≈ 187.5 mm |
-| Control | J903 (I²C, +5 V) 50 mm, J902 (keying) 76.2 mm | under J903 and J902, and a terminal that passes I²C and +5 V on | under J903 |
-| Supply | J101 15 mm, J102 26 mm | power entry with its own jack and fuse, feeds the radio through J102 | none: +5 V from the I²C terminal |
+| Control | J903 (I²C, +5 V) 50 mm, J902 (keying) 76.2 mm | under J903 and J902, and a terminal that passes I²C on and supplies +5 V | under J903 |
+| Supply | J101 15 mm, J102 26 mm | power entry with its own jack and fuse, feeds the radio through J102 | none: +5 V from the I²C terminal; under a PA25 from the PA25 |
 
 - **Radio + PA25 or radio + tuner:** a BNC cable from J901 straight down to the input of the module. **Radio + PA25 +
   tuner:** another one from the output of the PA25 one level down and 25 mm to the left, to the input of the tuner.

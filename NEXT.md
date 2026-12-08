@@ -66,6 +66,20 @@ of materials).
     the references to the PA25 say §5.1); README (intro, accessory port, roadmap); blog: "Ein Tuner darunter" in the
     Update vom 08.12.2026, its jump line and a sentence in "Stand und nächste Schritte" (blog commit c33b649).
     Nothing changes on v0.1.
+  - **Antenna tuner, computed** (the owner: does J903 suffice to power the tuner, the PA25 needs its own supply
+    anyway; calculations for everything, with figures and tables, in the README and the blog). New
+    [sim/tuner](sim/tuner/README.md), `tuner.py`, ≈ 3 min. Results: the ATU-100's values step by ≈ 2.2 instead of 2
+    and leave holes; **binary steps** (9 coils 0.035–8.96 µH, 9 capacitors 5–1280 pF, 19 relays) cover 100/100/99.7/
+    94.5 % of the SWR-10 disk (80/40/20/10 m) against 97/98/97/88 %, and end-fed wires of 2–4 kΩ on every band. At
+    25 W: up to 2.4 A per relay (both contacts in parallel), 177 V peak inside SWR 10, 341 V at 2.5 kΩ, loss
+    ≤ 0.8 dB. Benefit: +2–3 dB at SWR 2, +4–5 dB at SWR 3, > 6 dB above (from sim/pa/results/thermal_raw.json).
+    **J903 suffices:** one coil at a time, 20–40 mA for 10 ms, ≤ 30 mA averaged over a ≈ 3 s tune, F901 holds
+    70 mA at 50 °C; monostable relays would need 0.53 A. **Approved by the owner on 8 December:** binary steps;
+    the TE IM42CGR (one coil, 4.5 V on 5 V, two push-pull outputs per relay, both contacts in parallel), the
+    Panasonic TQ2-L2 on TBD62083A as the fallback; the PA25 feeds the tuner's 5 V; a CLAUDE.md line for sim/tuner.
+    The earlier "two coils as in the ATU-10" was wrong, the IM has one coil. Docs: docs/01 §4.11, §5.1, §5.2,
+    §5.3 (EN and DE), README (decision table, section "Antenna tuner (concept)", layout, run, roadmap); blog: section
+    "Nachgerechnet" in the Update vom 08.12.2026 with three diagrams.
   - **Blog:** "Stand und nächste Schritte" is the last section of the post since 8 December (the owner's wish, rule
     in the blog's CLAUDE.md; blog commits c9d5a08, f9966e0): new updates go above it, and it is brought up to date
     with each one. A repo link sits under the introduction.
@@ -428,12 +442,12 @@ is the owner's.
      U1003 does not acknowledge its address while it is busy, so poll it by retrying (its INT is not connected
      either). Calibrate X/Y once and store it in flash. Which kind is fitted: the address that answers (0x38 or
      0x28).
-9. **Antenna tuner** (docs/01 §5.2 and §5.3, concept of 8 December 2026), after the PA25: choose the relay (≈ 2 A,
-   several hundred volts across open contacts, bistable with two coils) and check whether the 50 mA of J903 suffice;
-   compute the coil and capacitor values and the matching range (end-fed wires on 80 m, 2–4 kΩ, need ≈ 14–20 µH, the
-   ATU-100 has 8.5 µH); settle the I²C addresses on the accessory bus with the PA25; the tuning in the firmware (≈ 1 W, the
-   envelope at zero while the relays switch, settings per band and frequency range). Design the PA25 with the jack
-   rule of §5.3.
+9. **Antenna tuner** (docs/01 §5.2 and §5.3, computed in sim/tuner on 8 December 2026), after the PA25: binary steps and
+   the IM42CGR are decided; open are the cores of the large coils for 25 W (up to 4 W of loss into SWR 10) and how to
+   trim the small parts (±17 nH, ±2.5 pF); the I²C addresses on the accessory bus with the PA25; the search in the
+   firmware (the sketch in tuner.py misses 4–7 % of the loads; ≈ 1 W, the envelope at zero while the relays switch,
+   settings per band and frequency range). Design the PA25 with the jack rule of §5.3 and a 5 V output for the tuner;
+   the IM42CGR keeps its set voltage with only 0.03 V to spare in the worst case, so that output must not sag.
 
 ## Owner's own tasks
 

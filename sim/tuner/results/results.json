@@ -1,0 +1,1022 @@
+{
+ "assumptions": {
+  "q_coil": 120.0,
+  "winding_pF": 2.0,
+  "open_contact_pF": 1.0,
+  "closed_contact_nH": 10.0,
+  "closed_contact_ohm": 0.1,
+  "capacitor_esl_nH": 1.5,
+  "capacitor_q": 1000.0,
+  "stray_pF": 5.0,
+  "swr_target": 1.3,
+  "coverage_region_swr": 10.0,
+  "pulse_ms": 10.0,
+  "settle_ms": 5.0,
+  "measure_ms": 3.0
+ },
+ "variants": {
+  "ATU-100 values (7 L, 7 C)": {
+   "coils_uH": [
+    0.05,
+    0.1,
+    0.22,
+    0.45,
+    1.0,
+    2.2,
+    4.5
+   ],
+   "caps_pF": [
+    10.0,
+    22.0,
+    47.0,
+    100.0,
+    220.0,
+    470.0,
+    1000.0
+   ],
+   "total_uH": 8.52,
+   "total_pF": 1869.0
+  },
+  "ATU-100 and a 9 µH coil (8 L, 7 C)": {
+   "coils_uH": [
+    0.05,
+    0.1,
+    0.22,
+    0.45,
+    1.0,
+    2.2,
+    4.5,
+    9.0
+   ],
+   "caps_pF": [
+    10.0,
+    22.0,
+    47.0,
+    100.0,
+    220.0,
+    470.0,
+    1000.0
+   ],
+   "total_uH": 17.52,
+   "total_pF": 1869.0
+  },
+  "binary steps (9 L, 9 C)": {
+   "coils_uH": [
+    0.035,
+    0.07,
+    0.14,
+    0.28,
+    0.56,
+    1.12,
+    2.24,
+    4.48,
+    8.96
+   ],
+   "caps_pF": [
+    5.0,
+    10.0,
+    20.0,
+    40.0,
+    80.0,
+    160.0,
+    320.0,
+    640.0,
+    1280.0
+   ],
+   "total_uH": 17.89,
+   "total_pF": 2555.0
+  }
+ },
+ "bands": {
+  "80m": {
+   "f_MHz": 3.65,
+   "coverage": {
+    "ATU-100 values (7 L, 7 C)": {
+     "share_of_swr10_disk": 0.97,
+     "resistive_range_ohm": [
+      6.3,
+      933.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       6.3,
+       933.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 2.53,
+      "3000 ohm": 3.58,
+      "4000 ohm": 4.54
+     }
+    },
+    "ATU-100 and a 9 µH coil (8 L, 7 C)": {
+     "share_of_swr10_disk": 0.972,
+     "resistive_range_ohm": [
+      6.2,
+      4441.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       6.2,
+       4441.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.01,
+      "3000 ohm": 1.09,
+      "4000 ohm": 1.18
+     }
+    },
+    "binary steps (9 L, 9 C)": {
+     "share_of_swr10_disk": 1.0,
+     "resistive_range_ohm": [
+      3.1,
+      4898.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       3.1,
+       4898.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.0,
+      "3000 ohm": 1.01,
+      "4000 ohm": 1.09
+     }
+    }
+   },
+   "stress_25W_swr10_worst": {
+    "i_series_A": 2.09,
+    "v_cap_peak_V": 155,
+    "v_open_coil_relay_peak_V": 163,
+    "v_side_relay_open_peak_V": 168,
+    "i_cap_relay_A": 2.16,
+    "i_side_relay_A": 2.4,
+    "loss_db_max": 0.8,
+    "loss_W_max": 4.2
+   },
+   "resistive_25W": {
+    "5 ohm": {
+     "loss_db": 0.7,
+     "i_series_A": 2.06,
+     "v_relay_max_peak_V": 50,
+     "v_cap_peak_V": 50,
+     "v_open_coil_peak_V": 38,
+     "v_side_open_peak_V": 47
+    },
+    "12.5 ohm": {
+     "loss_db": 0.29,
+     "i_series_A": 1.37,
+     "v_relay_max_peak_V": 50,
+     "v_cap_peak_V": 50,
+     "v_open_coil_peak_V": 25,
+     "v_side_open_peak_V": 43
+    },
+    "25 ohm": {
+     "loss_db": 0.13,
+     "i_series_A": 0.99,
+     "v_relay_max_peak_V": 50,
+     "v_cap_peak_V": 50,
+     "v_open_coil_peak_V": 18,
+     "v_side_open_peak_V": 35
+    },
+    "100 ohm": {
+     "loss_db": 0.08,
+     "i_series_A": 0.71,
+     "v_relay_max_peak_V": 70,
+     "v_cap_peak_V": 70,
+     "v_open_coil_peak_V": 26,
+     "v_side_open_peak_V": 50
+    },
+    "250 ohm": {
+     "loss_db": 0.11,
+     "i_series_A": 0.7,
+     "v_relay_max_peak_V": 110,
+     "v_cap_peak_V": 110,
+     "v_open_coil_peak_V": 51,
+     "v_side_open_peak_V": 99
+    },
+    "500 ohm": {
+     "loss_db": 0.15,
+     "i_series_A": 0.7,
+     "v_relay_max_peak_V": 155,
+     "v_cap_peak_V": 155,
+     "v_open_coil_peak_V": 103,
+     "v_side_open_peak_V": 148
+    },
+    "1000 ohm": {
+     "loss_db": 0.24,
+     "i_series_A": 0.71,
+     "v_relay_max_peak_V": 218,
+     "v_cap_peak_V": 218,
+     "v_open_coil_peak_V": 209,
+     "v_side_open_peak_V": 213
+    },
+    "2500 ohm": {
+     "loss_db": 0.32,
+     "i_series_A": 0.7,
+     "v_relay_max_peak_V": 341,
+     "v_cap_peak_V": 341,
+     "v_open_coil_peak_V": 206,
+     "v_side_open_peak_V": 338
+    },
+    "4000 ohm": {
+     "loss_db": 0.4,
+     "i_series_A": 0.74,
+     "v_relay_max_peak_V": 427,
+     "v_cap_peak_V": 427,
+     "v_open_coil_peak_V": 217,
+     "v_side_open_peak_V": 425
+    }
+   },
+   "pa": {
+    "swr": [
+     1.0,
+     1.25,
+     1.5,
+     2.0,
+     3.0
+    ],
+    "ssb_W": [
+     5.02,
+     4.27,
+     3.71,
+     2.93,
+     1.82
+    ],
+    "carrier_W": [
+     4.65,
+     4.0,
+     3.5,
+     2.62,
+     1.57
+    ],
+    "matched_W": 5.02,
+    "with_tuner_swr": [
+     1.0,
+     1.25,
+     1.5,
+     2.0,
+     3.0,
+     4.0,
+     6.0,
+     10.0
+    ],
+    "with_tuner_W": [
+     4.95,
+     4.94,
+     4.9,
+     4.87,
+     4.78,
+     4.7,
+     4.58,
+     4.28
+    ]
+   },
+   "tuning": {
+    "loads": 200,
+    "steps_median": 92,
+    "steps_95": 126,
+    "pulses_median": 187,
+    "pulses_95": 265,
+    "time_s_median": 2.6,
+    "time_s_95": 3.65,
+    "reached_target": 0.955,
+    "swr_median": 1.08
+   }
+  },
+  "40m": {
+   "f_MHz": 7.1,
+   "coverage": {
+    "ATU-100 values (7 L, 7 C)": {
+     "share_of_swr10_disk": 0.983,
+     "resistive_range_ohm": [
+      1.8,
+      912.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       1.8,
+       912.0
+      ],
+      [
+       977.2,
+       4266.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.16,
+      "3000 ohm": 1.06,
+      "4000 ohm": 1.22
+     }
+    },
+    "ATU-100 and a 9 µH coil (8 L, 7 C)": {
+     "share_of_swr10_disk": 0.984,
+     "resistive_range_ohm": [
+      1.9,
+      912.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       1.9,
+       912.0
+      ],
+      [
+       977.2,
+       4266.0
+      ],
+      [
+       4758.8,
+       10000.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.16,
+      "3000 ohm": 1.06,
+      "4000 ohm": 1.22
+     }
+    },
+    "binary steps (9 L, 9 C)": {
+     "share_of_swr10_disk": 1.0,
+     "resistive_range_ohm": [
+      1.0,
+      10000.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       1.0,
+       10000.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.02,
+      "3000 ohm": 1.07,
+      "4000 ohm": 1.1
+     }
+    }
+   },
+   "stress_25W_swr10_worst": {
+    "i_series_A": 2.07,
+    "v_cap_peak_V": 155,
+    "v_open_coil_relay_peak_V": 161,
+    "v_side_relay_open_peak_V": 168,
+    "i_cap_relay_A": 2.24,
+    "i_side_relay_A": 2.39,
+    "loss_db_max": 0.8,
+    "loss_W_max": 4.2
+   },
+   "resistive_25W": {
+    "5 ohm": {
+     "loss_db": 0.76,
+     "i_series_A": 2.05,
+     "v_relay_max_peak_V": 50,
+     "v_cap_peak_V": 50,
+     "v_open_coil_peak_V": 36,
+     "v_side_open_peak_V": 47
+    },
+    "12.5 ohm": {
+     "loss_db": 0.31,
+     "i_series_A": 1.36,
+     "v_relay_max_peak_V": 49,
+     "v_cap_peak_V": 49,
+     "v_open_coil_peak_V": 24,
+     "v_side_open_peak_V": 42
+    },
+    "25 ohm": {
+     "loss_db": 0.13,
+     "i_series_A": 0.99,
+     "v_relay_max_peak_V": 50,
+     "v_cap_peak_V": 50,
+     "v_open_coil_peak_V": 17,
+     "v_side_open_peak_V": 36
+    },
+    "100 ohm": {
+     "loss_db": 0.08,
+     "i_series_A": 0.7,
+     "v_relay_max_peak_V": 70,
+     "v_cap_peak_V": 70,
+     "v_open_coil_peak_V": 25,
+     "v_side_open_peak_V": 50
+    },
+    "250 ohm": {
+     "loss_db": 0.12,
+     "i_series_A": 0.71,
+     "v_relay_max_peak_V": 110,
+     "v_cap_peak_V": 110,
+     "v_open_coil_peak_V": 50,
+     "v_side_open_peak_V": 99
+    },
+    "500 ohm": {
+     "loss_db": 0.16,
+     "i_series_A": 0.7,
+     "v_relay_max_peak_V": 155,
+     "v_cap_peak_V": 155,
+     "v_open_coil_peak_V": 101,
+     "v_side_open_peak_V": 147
+    },
+    "1000 ohm": {
+     "loss_db": 0.25,
+     "i_series_A": 0.72,
+     "v_relay_max_peak_V": 217,
+     "v_cap_peak_V": 217,
+     "v_open_coil_peak_V": 208,
+     "v_side_open_peak_V": 212
+    },
+    "2500 ohm": {
+     "loss_db": 0.34,
+     "i_series_A": 0.71,
+     "v_relay_max_peak_V": 340,
+     "v_cap_peak_V": 340,
+     "v_open_coil_peak_V": 207,
+     "v_side_open_peak_V": 338
+    },
+    "4000 ohm": {
+     "loss_db": 0.45,
+     "i_series_A": 0.71,
+     "v_relay_max_peak_V": 428,
+     "v_cap_peak_V": 425,
+     "v_open_coil_peak_V": 424,
+     "v_side_open_peak_V": 428
+    }
+   },
+   "pa": {
+    "swr": [
+     1.0,
+     1.25,
+     1.5,
+     2.0,
+     3.0
+    ],
+    "ssb_W": [
+     5.02,
+     4.24,
+     3.39,
+     2.37,
+     1.43
+    ],
+    "carrier_W": [
+     4.7,
+     4.01,
+     3.23,
+     2.28,
+     1.39
+    ],
+    "matched_W": 5.02,
+    "with_tuner_swr": [
+     1.0,
+     1.25,
+     1.5,
+     2.0,
+     3.0,
+     4.0,
+     6.0,
+     10.0
+    ],
+    "with_tuner_W": [
+     4.94,
+     4.92,
+     4.9,
+     4.87,
+     4.78,
+     4.67,
+     4.58,
+     4.22
+    ]
+   },
+   "tuning": {
+    "loads": 200,
+    "steps_median": 92,
+    "steps_95": 128,
+    "pulses_median": 189,
+    "pulses_95": 284,
+    "time_s_median": 2.64,
+    "time_s_95": 3.88,
+    "reached_target": 0.965,
+    "swr_median": 1.08
+   }
+  },
+  "20m": {
+   "f_MHz": 14.175,
+   "coverage": {
+    "ATU-100 values (7 L, 7 C)": {
+     "share_of_swr10_disk": 0.968,
+     "resistive_range_ohm": [
+      10.9,
+      720.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       1.0,
+       2.0
+      ],
+      [
+       2.6,
+       10.0
+      ],
+      [
+       10.9,
+       720.0
+      ],
+      [
+       1090.2,
+       3255.0
+      ],
+      [
+       4954.5,
+       7807.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.2,
+      "3000 ohm": 1.22,
+      "4000 ohm": 1.53
+     }
+    },
+    "ATU-100 and a 9 µH coil (8 L, 7 C)": {
+     "share_of_swr10_disk": 0.968,
+     "resistive_range_ohm": [
+      3.0,
+      724.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       3.0,
+       724.0
+      ],
+      [
+       1090.2,
+       3236.0
+      ],
+      [
+       4897.8,
+       7630.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.2,
+      "3000 ohm": 1.22,
+      "4000 ohm": 1.53
+     }
+    },
+    "binary steps (9 L, 9 C)": {
+     "share_of_swr10_disk": 0.997,
+     "resistive_range_ohm": [
+      1.0,
+      10000.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       1.0,
+       10000.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.04,
+      "3000 ohm": 1.18,
+      "4000 ohm": 1.07
+     }
+    }
+   },
+   "stress_25W_swr10_worst": {
+    "i_series_A": 2.07,
+    "v_cap_peak_V": 155,
+    "v_open_coil_relay_peak_V": 160,
+    "v_side_relay_open_peak_V": 171,
+    "i_cap_relay_A": 2.13,
+    "i_side_relay_A": 2.38,
+    "loss_db_max": 0.8,
+    "loss_W_max": 4.2
+   },
+   "resistive_25W": {
+    "5 ohm": {
+     "loss_db": 0.66,
+     "i_series_A": 2.07,
+     "v_relay_max_peak_V": 49,
+     "v_cap_peak_V": 49,
+     "v_open_coil_peak_V": 18,
+     "v_side_open_peak_V": 46
+    },
+    "12.5 ohm": {
+     "loss_db": 0.3,
+     "i_series_A": 1.37,
+     "v_relay_max_peak_V": 49,
+     "v_cap_peak_V": 49,
+     "v_open_coil_peak_V": 24,
+     "v_side_open_peak_V": 42
+    },
+    "25 ohm": {
+     "loss_db": 0.16,
+     "i_series_A": 0.98,
+     "v_relay_max_peak_V": 50,
+     "v_cap_peak_V": 50,
+     "v_open_coil_peak_V": 17,
+     "v_side_open_peak_V": 35
+    },
+    "100 ohm": {
+     "loss_db": 0.08,
+     "i_series_A": 0.7,
+     "v_relay_max_peak_V": 70,
+     "v_cap_peak_V": 70,
+     "v_open_coil_peak_V": 25,
+     "v_side_open_peak_V": 51
+    },
+    "250 ohm": {
+     "loss_db": 0.13,
+     "i_series_A": 0.72,
+     "v_relay_max_peak_V": 110,
+     "v_cap_peak_V": 110,
+     "v_open_coil_peak_V": 51,
+     "v_side_open_peak_V": 100
+    },
+    "500 ohm": {
+     "loss_db": 0.15,
+     "i_series_A": 0.68,
+     "v_relay_max_peak_V": 155,
+     "v_cap_peak_V": 155,
+     "v_open_coil_peak_V": 99,
+     "v_side_open_peak_V": 148
+    },
+    "1000 ohm": {
+     "loss_db": 0.22,
+     "i_series_A": 0.74,
+     "v_relay_max_peak_V": 218,
+     "v_cap_peak_V": 218,
+     "v_open_coil_peak_V": 108,
+     "v_side_open_peak_V": 213
+    },
+    "2500 ohm": {
+     "loss_db": 0.32,
+     "i_series_A": 0.71,
+     "v_relay_max_peak_V": 341,
+     "v_cap_peak_V": 341,
+     "v_open_coil_peak_V": 211,
+     "v_side_open_peak_V": 340
+    },
+    "4000 ohm": {
+     "loss_db": 0.39,
+     "i_series_A": 0.73,
+     "v_relay_max_peak_V": 428,
+     "v_cap_peak_V": 428,
+     "v_open_coil_peak_V": 217,
+     "v_side_open_peak_V": 425
+    }
+   },
+   "pa": {
+    "swr": [
+     1.0,
+     1.25,
+     1.5,
+     2.0,
+     3.0
+    ],
+    "ssb_W": [
+     5.17,
+     4.36,
+     3.75,
+     2.81,
+     1.68
+    ],
+    "carrier_W": [
+     4.81,
+     4.11,
+     3.57,
+     2.7,
+     1.63
+    ],
+    "matched_W": 5.17,
+    "with_tuner_swr": [
+     1.0,
+     1.25,
+     1.5,
+     2.0,
+     3.0,
+     4.0,
+     6.0,
+     10.0
+    ],
+    "with_tuner_W": [
+     5.08,
+     5.05,
+     5.04,
+     4.99,
+     4.9,
+     4.82,
+     4.63,
+     4.44
+    ]
+   },
+   "tuning": {
+    "loads": 200,
+    "steps_median": 94,
+    "steps_95": 127,
+    "pulses_median": 193,
+    "pulses_95": 274,
+    "time_s_median": 2.67,
+    "time_s_95": 3.77,
+    "reached_target": 0.935,
+    "swr_median": 1.08
+   }
+  },
+  "10m": {
+   "f_MHz": 28.85,
+   "coverage": {
+    "ATU-100 values (7 L, 7 C)": {
+     "share_of_swr10_disk": 0.88,
+     "resistive_range_ohm": [
+      9.4,
+      716.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       1.8,
+       4.0
+      ],
+      [
+       6.1,
+       9.0
+      ],
+      [
+       9.4,
+       716.0
+      ],
+      [
+       1053.2,
+       1895.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.36,
+      "3000 ohm": 1.95,
+      "4000 ohm": 2.49
+     }
+    },
+    "ATU-100 and a 9 µH coil (8 L, 7 C)": {
+     "share_of_swr10_disk": 0.874,
+     "resistive_range_ohm": [
+      8.8,
+      720.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       2.5,
+       6.0
+      ],
+      [
+       8.8,
+       720.0
+      ],
+      [
+       1059.3,
+       1916.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.35,
+      "3000 ohm": 1.94,
+      "4000 ohm": 2.49
+     }
+    },
+    "binary steps (9 L, 9 C)": {
+     "share_of_swr10_disk": 0.945,
+     "resistive_range_ohm": [
+      3.4,
+      4704.0
+     ],
+     "resistive_segments_ohm": [
+      [
+       3.4,
+       4704.0
+      ]
+     ],
+     "best_swr_end_fed": {
+      "2000 ohm": 1.01,
+      "3000 ohm": 1.16,
+      "4000 ohm": 1.12
+     }
+    }
+   },
+   "stress_25W_swr10_worst": {
+    "i_series_A": 2.06,
+    "v_cap_peak_V": 155,
+    "v_open_coil_relay_peak_V": 156,
+    "v_side_relay_open_peak_V": 177,
+    "i_cap_relay_A": 2.14,
+    "i_side_relay_A": 2.37,
+    "loss_db_max": 0.76,
+    "loss_W_max": 4.0
+   },
+   "resistive_25W": {
+    "5 ohm": {
+     "loss_db": 0.76,
+     "i_series_A": 2.05,
+     "v_relay_max_peak_V": 50,
+     "v_cap_peak_V": 50,
+     "v_open_coil_peak_V": 0,
+     "v_side_open_peak_V": 47
+    },
+    "12.5 ohm": {
+     "loss_db": 0.31,
+     "i_series_A": 1.36,
+     "v_relay_max_peak_V": 48,
+     "v_cap_peak_V": 48,
+     "v_open_coil_peak_V": 12,
+     "v_side_open_peak_V": 40
+    },
+    "25 ohm": {
+     "loss_db": 0.16,
+     "i_series_A": 0.98,
+     "v_relay_max_peak_V": 52,
+     "v_cap_peak_V": 52,
+     "v_open_coil_peak_V": 18,
+     "v_side_open_peak_V": 38
+    },
+    "100 ohm": {
+     "loss_db": 0.1,
+     "i_series_A": 0.71,
+     "v_relay_max_peak_V": 70,
+     "v_cap_peak_V": 70,
+     "v_open_coil_peak_V": 26,
+     "v_side_open_peak_V": 52
+    },
+    "250 ohm": {
+     "loss_db": 0.13,
+     "i_series_A": 0.72,
+     "v_relay_max_peak_V": 110,
+     "v_cap_peak_V": 110,
+     "v_open_coil_peak_V": 53,
+     "v_side_open_peak_V": 104
+    },
+    "500 ohm": {
+     "loss_db": 0.16,
+     "i_series_A": 0.69,
+     "v_relay_max_peak_V": 155,
+     "v_cap_peak_V": 155,
+     "v_open_coil_peak_V": 105,
+     "v_side_open_peak_V": 147
+    },
+    "1000 ohm": {
+     "loss_db": 0.24,
+     "i_series_A": 0.77,
+     "v_relay_max_peak_V": 218,
+     "v_cap_peak_V": 217,
+     "v_open_coil_peak_V": 117,
+     "v_side_open_peak_V": 218
+    },
+    "2500 ohm": {
+     "loss_db": 0.37,
+     "i_series_A": 0.78,
+     "v_relay_max_peak_V": 341,
+     "v_cap_peak_V": 339,
+     "v_open_coil_peak_V": 252,
+     "v_side_open_peak_V": 341
+    },
+    "4000 ohm": {
+     "loss_db": 0.42,
+     "i_series_A": 0.75,
+     "v_relay_max_peak_V": 427,
+     "v_cap_peak_V": 426,
+     "v_open_coil_peak_V": 242,
+     "v_side_open_peak_V": 427
+    }
+   },
+   "pa": {
+    "swr": [
+     1.0,
+     1.25,
+     1.5,
+     2.0,
+     3.0
+    ],
+    "ssb_W": [
+     5.36,
+     4.52,
+     3.75,
+     2.56,
+     1.51
+    ],
+    "carrier_W": [
+     4.95,
+     4.24,
+     3.55,
+     2.45,
+     1.46
+    ],
+    "matched_W": 5.36,
+    "with_tuner_swr": [
+     1.0,
+     1.25,
+     1.5,
+     2.0,
+     3.0,
+     4.0,
+     6.0,
+     10.0
+    ],
+    "with_tuner_W": [
+     5.26,
+     5.24,
+     5.21,
+     5.16,
+     5.07,
+     4.99,
+     4.82,
+     4.5
+    ]
+   },
+   "tuning": {
+    "loads": 200,
+    "steps_median": 93,
+    "steps_95": 109,
+    "pulses_median": 192,
+    "pulses_95": 226,
+    "time_s_median": 2.67,
+    "time_s_95": 3.11,
+    "reached_target": 0.93,
+    "swr_median": 1.09
+   }
+  }
+ },
+ "supply": {
+  "TE IM43, 5 V coil, one coil": {
+   "drive": "two push-pull outputs, 74LVC244A at 5 V",
+   "pulse_mA": 18.3,
+   "peak_mA": 20.3,
+   "charge_mC_per_tune_95": 48.0,
+   "avg_mA_while_tuning": 15.4,
+   "u101_extra_W_during_pulse": 0.18,
+   "coil_V_typical": 4.58,
+   "coil_V_worst": 3.81,
+   "set_V_23C": 3.75,
+   "set_V_40C": 4.0,
+   "margin_worst_V": -0.2
+  },
+  "TE IM42, 4.5 V coil on 5 V, one coil": {
+   "drive": "two push-pull outputs, 74LVC244A at 5 V",
+   "pulse_mA": 22.1,
+   "peak_mA": 24.1,
+   "charge_mC_per_tune_95": 58.0,
+   "avg_mA_while_tuning": 18.1,
+   "u101_extra_W_during_pulse": 0.21,
+   "coil_V_typical": 4.49,
+   "coil_V_worst": 3.64,
+   "set_V_23C": 3.38,
+   "set_V_40C": 3.61,
+   "margin_worst_V": 0.03
+  },
+  "Panasonic TQ2-L2-5V, two coils": {
+   "drive": "one channel of a TBD62083A",
+   "pulse_mA": 38.1,
+   "peak_mA": 40.1,
+   "charge_mC_per_tune_95": 99.8,
+   "avg_mA_while_tuning": 29.8,
+   "u101_extra_W_during_pulse": 0.35,
+   "coil_V_typical": 4.76,
+   "coil_V_worst": 4.14,
+   "set_V_23C": 3.75,
+   "set_V_40C": 4.0,
+   "margin_worst_V": 0.13
+  },
+  "monostable, all relays held": {
+   "relays": 19,
+   "peak_mA": 532.0,
+   "u101_extra_W": 4.68
+  },
+  "F901 hold [A] by ambient [°C]": {
+   "23": 0.1,
+   "40": 0.08,
+   "50": 0.07,
+   "60": 0.06,
+   "70": 0.05
+  },
+  "pulses_95": 262,
+  "tune_s_95": 3.59,
+  "recall_all_relays_ms": 190.0
+ },
+ "coax_rg58_10m": {
+  "80m": {
+   "matched_db": 0.28,
+   "extra_db_swr3": 0.17,
+   "extra_db_swr5": 0.4,
+   "extra_db_swr10": 0.95
+  },
+  "40m": {
+   "matched_db": 0.39,
+   "extra_db_swr3": 0.23,
+   "extra_db_swr5": 0.53,
+   "extra_db_swr10": 1.24
+  },
+  "20m": {
+   "matched_db": 0.55,
+   "extra_db_swr3": 0.31,
+   "extra_db_swr5": 0.71,
+   "extra_db_swr10": 1.62
+  },
+  "10m": {
+   "matched_db": 0.78,
+   "extra_db_swr3": 0.42,
+   "extra_db_swr5": 0.94,
+   "extra_db_swr10": 2.07
+  }
+ }
+}

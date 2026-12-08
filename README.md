@@ -44,11 +44,12 @@ its own receiver. Most of the quality is in the firmware.
 > **Status: designed and simulated — nothing has been built or measured yet.** The transmitter principle was chosen
 > by simulation on 2 December 2026. Every curve below is computed and can be re-run: in [`sim/polar/`](sim/polar/)
 > with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the component values of the
-> development board. The schematic of dev board v0.1 is complete for all four bands (ERC clean), its 402 parts are
-> placed (DRC without errors) and wait for routing ([layout guide](hardware/LAYOUT.md)); the first boards are fitted
-> for 20 and 10 m, with what the first tests need ([the PCB](#the-pcb)). The next step is an evening on the bench:
-> the [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter
-> with a Pico 2, an Si5351 module and a few resistors — see [the roadmap](#roadmap).
+> development board, the antenna tuner in [`sim/tuner/`](sim/tuner/). The schematic of dev board v0.1 is complete
+> for all four bands (ERC clean), its 402 parts are placed (DRC without errors) and wait for routing
+> ([layout guide](hardware/LAYOUT.md)); the first boards are fitted for 20 and 10 m, with what the first tests need
+> ([the PCB](#the-pcb)). The next step is an evening on the bench: the
+> [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter with a
+> Pico 2, an Si5351 module and a few resistors — see [the roadmap](#roadmap).
 
 ---
 
@@ -108,6 +109,7 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 | Modes | SSB; CW and digital modes (FT8) over USB; AM and FM later, the hardware is prepared for them |
 | Transmitter | polar: class E PA, envelope by a synchronous buck, phase from the Si5351; hybrid phase path as an assembly option |
 | Power | 5 W in the radio; a 25 W PA module developed alongside, stackable under the radio |
+| Antenna tuner | a third module under the radio (concept): L network in binary steps with bistable relays, tuned by the radio, supplied from the accessory port ([computed](#antenna-tuner-concept)) |
 | Control | standalone (TFT, encoder, speaker, microphone) and over USB (audio + CAT); remote operation over USB and a computer at the radio |
 | Supply | 9–16 V; a battery module (4S LiFePO4) later, the main board is designed for it |
 | Build | SMD assembled by JLCPCB; through-hole parts and toroids by hand |
@@ -526,6 +528,32 @@ The microphone and key jacks have 1 nF capacitors right at their contacts, which
 to ground.
 [hardware/LAYOUT.md](hardware/LAYOUT.md) gives the layout rules for each spot.
 
+## Antenna tuner (concept)
+
+An automatic tuner is planned as a third module of the stack, under the radio or under the 25 W PA
+([docs/01 §5.2](docs/01-architecture.md#52-antenna-tuner)): an L network of nine coils and nine capacitors in binary
+steps, each switched by a bistable relay, tuned by the radio at about 1 W through its own coupler and supplied from
+the accessory port. Computed in [sim/tuner](sim/tuner/), not built.
+
+![Power into the antenna against the SWR, with and without the tuner](sim/tuner/results/fig2_power_vs_swr.png)
+
+- **Worth it at 5 W:** without a tuner the firmware takes the power back as the SWR rises (drain peak ≤ 54 V), to
+  about 1 W above SWR 3. With the tuner the stage sees 50 Ω: 2–3 dB more power into the antenna at SWR 2, 4–5 dB at
+  SWR 3 and more than 6 dB above, for 0.1 dB of loss into a matched antenna.
+
+![Loads matched to SWR 1.3 on the Smith chart, ATU-100 values against binary steps](sim/tuner/results/fig1_coverage.png)
+
+- **Values:** N7DDC's ATU-100 steps its coils and capacitors by about 2.2 instead of 2. The gaps leave holes (the
+  light streaks), and its 8.5 µH stop at ≈ 930 Ω on 80 m. Binary steps (0.035–8.96 µH, 5–1280 pF, 19 relays) match
+  every load inside SWR 10 on 80 and 40 m, 99.7 % on 20 m and 94.5 % on 10 m, and end-fed wires of 2–4 kΩ on every
+  band.
+- **25 W:** under the PA25 the relays carry up to 2.4 A (both contacts of each relay in parallel) and see up to
+  177 V peak inside SWR 10, 341 V with an end-fed wire of 2.5 kΩ; the network loses at most 0.8 dB.
+- **Supply from the accessory port:** bistable relays switched one at a time draw 20–40 mA for 10 ms each, at most
+  30 mA averaged over a tune of about 3 s, and nothing in between. The polyfuse F901 holds 70 mA at 50 °C, and U101
+  dissipates 0.2–0.35 W more for those seconds: J903 is enough. Monostable relays would need 0.53 A. Under a PA25 the
+  PA25 feeds the tuner from its own supply.
+
 ## Repository layout
 
 ```
@@ -534,7 +562,8 @@ docs/            research, architecture and simulation report (English); docs/de
 sim/polar/       polar transmitter simulation: model, validation, study, results
 sim/pa/          class E stage on every band and envelope filter of the dev board, simulated with its component values
 sim/filters/     band filters of the dev board: low-pass and band-pass of every band
-sim/bands.py     band plan and band-dependent values, shared by sim/pa and sim/filters
+sim/tuner/       antenna tuner concept: values, loss, stress at 25 W, the tuning run, supply from the accessory port
+sim/bands.py     band plan and band-dependent values, shared by sim/pa, sim/filters and sim/tuner
 firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
@@ -555,6 +584,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/polar_check.py                   # dev board: the simulated stages in the polar model
 .venv/bin/python sim/pa/thermal.py                       # dev board: heat and SWR limits, about half an hour
 .venv/bin/python sim/filters/filters.py                  # dev board: band filters and coupling, a few seconds
+.venv/bin/python sim/tuner/tuner.py                      # antenna tuner concept, about three minutes
 ```
 
 Figures, `results.json` and `summary.md` are written to `sim/polar/results/`, the dev board simulations write to
@@ -586,6 +616,8 @@ their own `results/` folders. Voice recordings are not part of the repository.
       corrected to ≈ 195 steps; remote operation over USB, the Pico 2 W as an experiment (5 December 2026)
 - [x] Review of the whole repository: calibration level, Si5351 bus pull-ups, the 5 V regulator while transmitting,
       battery numbers, the Si5351 frequency plan for 10 m (6 December 2026)
+- [x] Antenna tuner as a third module of the stack: concept, values in binary steps, stress at 25 W and the supply
+      from the accessory port computed ([sim/tuner](sim/tuner/), 8 December 2026)
 - [ ] Development board v0.1: routing, expert review, first build
 - [ ] Envelope stage on the bench: into an 18–22 Ω load first, then the two-tone test with the PA
 - [ ] Fit and tune 80 and 40 m once 20 and 10 m work
