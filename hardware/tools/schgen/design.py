@@ -297,7 +297,8 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, houseke
 # --------------------------------------------------------------------------- synthesizer
 synth = Sheet("Synthesizer", "synth.kicad_sch", "Si5351A with 25 MHz TCXO", [
     ("Si5351A", "CLK0 = 4·f RX LO, CLK1 = 4·f QSE LO (hybrid), CLK2 = f TX carrier (polar phase path).\n"
-     "The TCXO drives XA through C304; Y301 is the crystal alternative (DNP).", [
+     "The TCXO drives XA through C304 (100 nF, XB open: Figure 14 of the Si5351 datasheet); Y301 is the crystal\n"
+     "alternative (DNP).", [
         Part("Oscillator:Si5351A-B-GT", "U301", "Si5351A-B-GT", "Package_SO:MSOP-10_3x3mm_P0.5mm", {
             "VDD": "+3.3VA", "VDDO": "+3.3VA", "GND": "GND", "XA": "XA", "XB": "XB", "SCL": "SI_SCL", "SDA": "SI_SDA",
             "CLK0": "CLK0_RAW", "CLK1": "CLK1_RAW", "CLK2": "CLK2_RAW"}, fields=src("Si5351A-B-GTR", "Skyworks")),
@@ -306,8 +307,9 @@ synth = Sheet("Synthesizer", "synth.kicad_sch", "Si5351A with 25 MHz TCXO", [
         R("R303", "22", "CLK2_RAW", "CLK_TX"), R("R304", "470", "CLK2_RAW", "CLK_MON"),
         TP("TP301", "CLK_RX"), TP("TP302", "CLK_QSE"), TP("TP303", "CLK_TX"),
     ]),
-    ("Reference", "Fit X301 or X302. X301, 2.0 × 1.6 mm: Würth 830410004801 (IQD IQXT-602) or Epson TG2016SMN; pin 1 N/C.\n"
-     "X302, 3.2 × 2.5 mm: TAITIEN TXEAADSANF (VCTCXO: R306 = 10 kΩ, R309 = 8.2 kΩ set pin 1 to 1.5 V) or CTS 525.\n"
+    ("Reference", "Fit X301 or X302. X301, 2.0 × 1.6 mm: Würth 830410004801 (IQD IQXT-602) or Epson TG2016SMN.\n"
+     "X302, 3.2 × 2.5 mm: Würth 830410011101 (IQD IQXT-604) or CTS 525L25010ITR. Pin 1 of these stays open.\n"
+     "TAITIEN TXEAADSANF in X302 (VCTCXO): R306 = 10 kΩ, R309 = 8.2 kΩ set pin 1 to 1.5 V.\n"
      "Clipped-sine type (≈ 1 Vpp): R307 = 0 Ω, R308 not fitted. CMOS type: R307 = 680 Ω and R308 = 330 Ω give\n"
      "≈ 1.1 Vpp at XA. R306 only for a TCXO whose pin 1 is an enable input without pull-up. Y301: crystal option.", [
         Part("osw:TCXO_4pin", "X301", "TCXO 25MHz", "osw:Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm",
@@ -315,12 +317,12 @@ synth = Sheet("Synthesizer", "synth.kicad_sch", "Si5351A with 25 MHz TCXO", [
              fields=src("830410004801", alt=("Seiko Epson", "TG2016SMN 25.0000M-MCGNNM0"))),
         Part("osw:TCXO_4pin", "X302", "TCXO 25MHz", "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm",
              {"VC": "TCXO_P1", "GND": "GND", "OUT": "TCXO_OUT", "VDD": "TCXO_VDD"}, dnp=True,
-             fields=src("TXEAADSANF-25.000000", "TAITIEN", alt=("CTS", "525L25010ITR"))),
+             fields=src("830410011101", alt=("CTS", "525L25010ITR"))),
         R("R305", "10", "+3.3VA", "TCXO_VDD"), C("C303", "100n", "TCXO_VDD", "GND"),
         Part("power:PWR_FLAG", "#FLG06", "PWR_FLAG", "", {"1": "TCXO_VDD"}),
         R("R306", "10k", "TCXO_VDD", "TCXO_P1", dnp=True), R("R309", "8.2k", "TCXO_P1", "GND", dnp=True),
         R("R307", "0", "TCXO_OUT", "XA_DRV"), R("R308", "330", "XA_DRV", "GND", dnp=True),
-        C("C304", "10n", "XA_DRV", "XA"),
+        C("C304", "100n", "XA_DRV", "XA"),
         Part("Device:Crystal_GND24", "Y301", "25MHz", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
              {"1": "XA", "3": "XB", "G": "GND"}, dnp=True, fields=src("ABM8N-25.0000MHZ-8-D2Y-T3", "Abracon")),
     ]),

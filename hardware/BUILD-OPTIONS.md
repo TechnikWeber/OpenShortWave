@@ -146,13 +146,14 @@ Fit one oscillator only. X301 and X302 share their nets.
 | Use case | Fit | Leave out | Output |
 |---|---|---|---|
 | X301, 2.0 × 1.6 mm (first build): Würth 830410004801 (IQD IQXT-602) or Epson TG2016SMN 25.0000M-MCGNNM0 | X301 | X302, Y301, R306, R308, R309 | R307 = 0 Ω |
-| X302, 3.2 × 2.5 mm: TAITIEN TXEAADSANF-25.000000, a VCTCXO | X302; R306 = 10 kΩ and R309 = 8.2 kΩ, which hold its control input (pin 1) at 1.5 V | X301, Y301, R308 | R307 = 0 Ω |
-| X302: CTS 525L25010ITR, whose pin 1 may float | X302 | X301, Y301, R306, R308, R309 | R307 = 0 Ω |
+| X302, 3.2 × 2.5 mm: Würth 830410011101 (IQD IQXT-604) or CTS 525L25010ITR (±1 ppm); pin 1 stays open | X302 | X301, Y301, R306, R308, R309 | R307 = 0 Ω |
+| X302: TAITIEN TXEAADSANF-25.000000, a VCTCXO | X302; R306 = 10 kΩ and R309 = 8.2 kΩ, which hold its control input (pin 1) at 1.5 V | X301, Y301, R308 | R307 = 0 Ω |
 | Another TCXO with a CMOS output | X301 or X302 | the other one, Y301 | R307 = 680 Ω, R308 = 330 Ω: ≈ 1.1 Vpp at XA |
 | A TCXO whose pin 1 is an enable input without a pull-up | R306 | R309 | – |
 | A crystal instead of a TCXO | Y301 | X301, X302, C304 | – |
 
-- The four TCXOs named here have a clipped-sine output (≈ 1 Vpp): R307 = 0 Ω, and R308 stays out.
+- The five TCXOs named here have a clipped-sine output (≈ 1 Vpp): R307 = 0 Ω, and R308 stays out. C304
+  (100 nF) couples the TCXO to XA, as in Figure 14 of the Si5351 datasheet.
 - With the crystal, C304 stays out, so the tracks of the TCXO do not load XA, and the firmware sets the load
   capacitance of the Si5351 to the crystal's.
 

@@ -19,8 +19,9 @@ firmware/si5351-quicktest/test/sched_dump
 # Demo reports of the quick test are not measurements
 measurements/demo-*/
 
-# KiCad: backups, lock files, caches and per-user view settings
+# KiCad: backups, local history, lock files, caches and per-user view settings
 *-backups/
+.history/
 *.lck
 fp-info-cache
 *.kicad_prl

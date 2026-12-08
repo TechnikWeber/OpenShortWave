@@ -201,7 +201,8 @@ What this project does:
       `TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal` and
       `TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal`, drawn from the Würth datasheets;
     - `RCA_SameSky_RCJ-01x_Horizontal`, drawn from the Same Sky datasheet;
-    - `Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm` for X301, drawn from the IQD datasheet; the Epson TG2016SMN
+    - `Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm` for X301, drawn from the
+      [IQD datasheet](datasheets/830410004801_IQXT-602.pdf); the Epson TG2016SMN
       fits it as well.
   - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models,
     simple models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO) and of the five library footprints
@@ -241,8 +242,10 @@ part number. The fields of the symbols:
   - C0G capacitors: 5 % (3.3 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage.
   - They are chosen when ordering, for example as LCSC parts for an assembly at JLCPCB, or taken from stock.
 - **TCXO:** X301 (2.0 × 1.6 mm) is Würth 830410004801 (IQD IQXT-602), second source Epson
-  TG2016SMN 25.0000M-MCGNNM0. X302 (3.2 × 2.5 mm, not fitted) takes the TAITIEN TXEAADSANF-25.000000 or the CTS
-  525L25010ITR instead. Only one of the two is fitted.
+  TG2016SMN 25.0000M-MCGNNM0. X302 (3.2 × 2.5 mm, not fitted) is Würth 830410011101 (IQD IQXT-604), second source
+  CTS 525L25010ITR; the TAITIEN TXEAADSANF-25.000000, a VCTCXO, fits it with R306/R309
+  ([build options](BUILD-OPTIONS.md#reference-oscillator)). Only one of the two is fitted. IQD's datasheets of the
+  Würth parts are in [datasheets/](datasheets/).
 - Mounting holes and solder jumpers are not parts.
 
 Check before ordering: a few second sources of Würth capacitors follow the makers' ordering codes but were not
@@ -263,8 +266,9 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
   The Si5351A-B-GT in tubes is discontinued, the -GM is QFN, other suffixes come programmed. The MS5351M clone has
   the same pins and stands in only if no Si5351 can be had. Si5351 modules for the quick test may carry it as
   well: check the marking.
-- **X301:** no distributor lists Würth 830410004801 yet. Ask Würth for samples, or fit the second source, the Epson
-  TG2016SMN 25.0000M-MCGNNM0 (LCSC C20340789), on the same footprint.
+- **X301, X302:** samples of Würth 830410004801 (10) and 830410011101 (5) requested from Würth on 8 December 2026.
+  Both still wait for stock; for now they come only through IQD, at Würth from 2027. Until then fit the second
+  source of X301, the Epson TG2016SMN 25.0000M-MCGNNM0 (LCSC C20340789), on the same footprint.
 - **Relays:** G6K-2F-Y DC5 (six for 20 and 10 m) and G6K-2P-Y DC5 (K901), factory lead times up to 32 weeks: order
   them first.
 - **U701 TC4428COA:** active, but little stock and long factory lead times: buy two.
@@ -350,8 +354,11 @@ Before ordering:
 3. **Expert review:** a review of everything critical for operation (5 December 2026: every pin against its net,
    the states at power-up, the envelope stage) found two faults in the envelope stage, both fixed (Resolved,
    below). An expert still checks the schematic, before or after the routing.
-4. **TCXO phase noise:** IQD gives no phase noise for the IQXT-602; ask Würth for a plot. The Epson TG2016SMN,
-   the second source on the same footprint, is documented at −142 dBc/Hz at 1 kHz (26 MHz, typical); if the
+4. **TCXO phase noise:** IQD gives maximum values only: −111, −135 and −145 dBc/Hz at 100 Hz, 1 kHz and 10 kHz
+   ([datasheets](datasheets/)). The Epson TG2016SMN, the second source on the same footprint, is documented at
+   −120, −142 and −157 dBc/Hz, typical values at 26 MHz. Typical values or a measured plot at 25 MHz and 3.3 V are
+   requested from Würth (8 December 2026). Even at the maximum the TCXO's share in the LO on 10 m is ≈ −134 dBc/Hz
+   at 1 kHz: within the PLL bandwidth its noise reaches the output frequency f raised by 20·log(f/25 MHz). If the
    IQD part is clearly worse, fit the Epson.
 On the board:
 
@@ -390,6 +397,10 @@ Resolved:
   both not fitted, hold the control input of a VCTCXO such as the TAITIEN at 1.5 V (10 kΩ and 8.2 kΩ); R306
   alone pulls an enable input high. R307/R308 adapt clipped-sine and CMOS outputs (notes on the Synthesizer
   sheet).
+- **C304 = 100 nF** (8 December 2026): the TCXO drives XA through 100 nF, as in Figure 14 of the Si5351 datasheet
+  (1 Vpp at 25 or 27 MHz through 0.1 µF, XB floating) and as Würth advised. At 25 MHz the 10 nF before would have
+  done as well (0.64 Ω against 0.06 Ω); 100 nF is the value of the reference circuit and sits in the 100n line of
+  the BOM.
 - **5 V supply:** a linear regulator (U101) by default, because the buck converter's harmonics cover the whole 20 m
   band. The buck (U102, JP101) stays as a not-fitted option.
 - **Class E stage and envelope filter:** simulated with their component values on every band: at least 5 W at
