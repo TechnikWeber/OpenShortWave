@@ -1,0 +1,88 @@
+# Procurement of the first board
+
+Which parts of dev board v0.1 are on hand or on their way. The first build is fitted for 20 and 10 m: the column
+"First build" counts the fitted parts in the [BOM](osw-devboard/osw-devboard-bom.csv), "–" marks a part that the
+first build leaves out. Update a line when parts are ordered or arrive. Notes per part:
+[ordering notes](README.md#bill-of-materials).
+
+## Samples from Würth Elektronik
+
+Requested in December 2026.
+
+| Würth number | Part | On the board | First build | Samples | Status |
+|---|---|---|---|---|---|
+| 865060453007 | WCAP-ASLL 220 µF 25 V | C101 | 1 | 2 | requested |
+| 865060343004 | WCAP-ASLL 47 µF 16 V | C1011 | 1 | 2 | requested |
+| 82400102 | WE-TVS ESD array, SOT-23-6 | D904 | 1 | 2 | requested |
+| 742792040 | WE-CBF ferrite bead 600 Ω at 100 MHz, 0805 | FB102 (FB101 not fitted) | 1 | 4 | requested |
+| 744771212 | WE-PD 120 µH 1 A, 12 × 12 mm | L701 | 1 | 2 | requested |
+| 744771182 | WE-PD 82 µH 1 A, 12 × 12 mm | L702 | 1 | 2 | requested |
+| 744762322A | WE-RFI 2.2 µH, 1008 | L1321 (20 m band-pass) | 1 | 2 | requested |
+| 744762222A | WE-KI 220 nH, 1008 | L1322 (20 m band-pass) | 1 | 2 | requested |
+| 744762310A | WE-RFI 1 µH, 1008 | L1331 (10 m band-pass) | 1 | 1 | requested |
+| 744762210A | WE-KI 100 nH, 1008 | L1332 (10 m band-pass) | 1 | 2 | requested |
+| 744762382A | WE-RFI 8.2 µH, 1008 | L1301 (80 m band-pass) | – | 2 | requested |
+| 744762282A | WE-KI 820 nH, 1008 | L1302 (80 m band-pass) | – | 2 | requested |
+| 744762347A | WE-RFI 4.7 µH, 1008 | L1311 (40 m band-pass) | – | 2 | requested |
+| 744762247A | WE-KI 470 nH, 1008 | L1312 (40 m band-pass) | – | 2 | requested |
+| 830410004801 | TCXO 25 MHz, 2.0 × 1.6 mm (IQD IQXT-602) | X301 | 1 | 2 | waits for stock |
+| 830410011101 | TCXO 25 MHz, 3.2 × 2.5 mm (IQD IQXT-604) | X302 (option) | – | 2 | waits for stock |
+| 36103205 + 36003200 | WE-SHC shield frame and cover, 20 × 20 mm | SH601 (option) | – | 2 + 2 | requested |
+| 60711002241501 | WR-BNC jack | J901 | 1 | 2 | requested |
+| 694106301002 | WR-DC jack 5.5/2.1 mm | J101 | 1 | 2 | requested |
+| 691253510002 | WR-TBL terminal, 2 pins | J102 (J1006 not fitted) | 1 | 2 | requested |
+| 691253510004 | WR-TBL terminal, 4 pins | J903 | 1 | 2 | requested |
+| 60312002114503 | WR-SMA jack | J601 (option) | – | 2 | requested |
+| 430186043716 | WS-TATV tactile switch 6 × 6 mm | SW201, SW1002, SW1003 | 3 | 6 | requested |
+| 482020514001 | WS-ENTV encoder with switch | SW1001 | 1 | 2 | requested |
+
+## Not procured yet
+
+### Check these first
+
+| Part | On the board | First build | Why |
+|---|---|---|---|
+| G6K-2F-Y DC5 (Aratas, formerly Omron), surface mount | K1121, K1131, K1221, K1231, K1321, K1331 | 6 | factory lead times up to 32 weeks; Reichelt lists them (8 December 2026) |
+| G6K-2P-Y DC5 (Aratas, formerly Omron), through-hole | K901 | 1 | the through-hole version fits only K901 |
+| Skyworks Si5351A-B-GTR | U301 | 1 | scarce; exactly this part, two or three from an authorised distributor |
+| TCXO | X301 or X302 | 1 | the IQD samples wait for stock, and the Epson TG2016SMN 25.0000M-MCGNNM0 (X301) is scarce too: Mouser expects 1000 at the end of December 2026. On X302 the CTS 525L25010ITR fits (±1 ppm) |
+| Microchip TC4428COA | U701 | 1 | little stock: buy two |
+| Toroids: Micrometals T68-6 and T37-6, Fair-Rite 5961000301 (FT50-61) and 5943000201 (FT37-43) | L1121, L1131; L1221–L1223, L1231–L1233; L801; T901 | 2, 6, 1, 1 | from specialist dealers |
+| KEMET C2220C334J5GACTU | C704 | 1 | 330 nF C0G 50 V in 2220, a special part |
+| C0G capacitors 100 V and 200 V, 1206, generic | C805, C905, C1121, C1122, C1131–C1133, C1222, C1223, C1231–C1234 | 13 | choose them by the voltage in the Value field |
+
+For every other line: upload the BOM to the BOM tool of a distributor (Mouser, DigiKey), which shows the stock of
+each line.
+
+### Würth parts not sampled yet
+
+Fitted on the first build; the not-fitted options are in the BOM.
+
+| Würth number | Part | First build |
+|---|---|---|
+| 885012207098 | 100 nF, 0805 | 40 |
+| 885012208069 | 10 µF 25 V, 1206 | 20 |
+| 885012207092 | 10 nF, 0805 | 9 |
+| 885012207078 | 1 µF 25 V, 0805 | 7 |
+| 885012207101 | 330 nF, 0805 | 3 |
+| 885012007063 | 1 nF C0G, 0805 | 5 |
+| 885012007059 | 220 pF C0G, 0805 | 4 |
+| 885012007052 | 15 pF C0G, 0805 | 2 |
+| 885012007055 | 47 pF C0G, 0805 | 1 |
+| 885342008002 | 220 pF C0G 100 V, 1206 | 2 |
+| 885012008070 | 330 pF C0G 100 V, 1206 | 1 |
+| 824520161 | TVS SMBJ16A, SMB (D102) | 1 |
+| 824500241 | TVS SMAJ24A, SMA (D905) | 1 |
+| 61300411121 | pin header 1 × 4, 2.54 mm (J1001) | 1 |
+| 61301411121 | pin header 1 × 14, 2.54 mm (J1005) | 1 |
+| 560112120004 | 10 kΩ, 0805 | 46 |
+| 560112120030 | 4.7 kΩ, 0805 | 13 |
+| 560112120027 | 1 kΩ, 0805 | 6 |
+| 560112120009 | 470 kΩ, 0805 | 4 |
+| 560112120013 | 100 kΩ, 0805 | 3 |
+| 560112120032 | 22 kΩ, 0805 | 3 |
+| 560112120020 | 100 Ω, 0805 | 3 |
+| 560112120034 | 47 kΩ, 0805 | 1 |
+| 560112120008 | 10 Ω, 0805 | 1 |
+| 560112120002 | 0 Ω, 0805 | 1 |
+| 560112132019 | 2.2 kΩ, 1206 | 1 |

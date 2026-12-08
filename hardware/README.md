@@ -227,7 +227,8 @@ When you add a part:
 ## Bill of materials
 
 [`osw-devboard/osw-devboard-bom.csv`](osw-devboard/osw-devboard-bom.csv) lists every part, grouped by value and
-part number. The fields of the symbols:
+part number. What is already on hand or on its way for the first board: [PROCUREMENT.md](PROCUREMENT.md). The
+fields of the symbols:
 
 - **Manufacturer, MPN:** the first source. Würth Elektronik wherever they make the part: resistors and ceramic
   capacitors of the common values, electrolytic capacitors, inductors and ferrite beads, connectors, switches, the
@@ -266,11 +267,13 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
   The Si5351A-B-GT in tubes is discontinued, the -GM is QFN, other suffixes come programmed. The MS5351M clone has
   the same pins and stands in only if no Si5351 can be had. Si5351 modules for the quick test may carry it as
   well: check the marking.
-- **X301, X302:** samples of Würth 830410004801 (10) and 830410011101 (5) requested from Würth on 8 December 2026.
-  Both still wait for stock; for now they come only through IQD, at Würth from 2027. Until then fit the second
-  source of X301, the Epson TG2016SMN 25.0000M-MCGNNM0 (LCSC C20340789), on the same footprint.
-- **Relays:** G6K-2F-Y DC5 (six for 20 and 10 m) and G6K-2P-Y DC5 (K901), factory lead times up to 32 weeks: order
-  them first.
+- **X301, X302:** two samples each of Würth 830410004801 and 830410011101 requested from Würth on 8 December
+  2026. Both still wait for stock; for now they come only through IQD, at Würth from 2027. The second source of
+  X301, the Epson TG2016SMN 25.0000M-MCGNNM0 (LCSC C20340789), is scarce as well: Mouser expects 1000 at the end of
+  December 2026. Until then X302 takes the CTS 525L25010ITR.
+- **Relays:** G6K-2F-Y DC5 (six for 20 and 10 m, surface mount) and G6K-2P-Y DC5 (K901, through-hole), factory
+  lead times up to 32 weeks: order them first. Omron's component business has been Aratas since July 2026, and
+  distributors list the same part numbers under Aratas.
 - **U701 TC4428COA:** active, but little stock and long factory lead times: buy two.
 - **Q801–Q803:** onsemi's plain BS170 (Mouser 512-BS170). onsemi discontinued BS170G and the variants -D27Z, -D74Z
   and -D75Z (PD26576XI).

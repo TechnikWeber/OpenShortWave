@@ -25,9 +25,16 @@ ordering the parts: ordering notes in hardware/README.md (Bill of materials).
   3. **C304 → 100 nF** (Würth 885012207098, in the 100n line of the BOM): Figure 14 of the Si5351 datasheet
      (rev. 1.3, p. 23) drives XA with 1 Vpp at 25/27 MHz through 0.1 µF, XB floating; Würth advised the same.
      The 0 Ω series resistor Würth suggested is R307.
-  4. **Samples requested** by the owner (8 December): 10 × 830410004801 and 5 × 830410011101. Both wait for stock;
-     for now they come only through IQD, at Würth from 2027. Typical phase-noise values or a measured plot at
-     25 MHz and 3.3 V requested as well.
+  4. **Samples requested** by the owner (8 December): two each of 830410004801 and 830410011101. Both wait for
+     stock; for now they come only through IQD, at Würth from 2027. Typical phase-noise values or a measured plot
+     at 25 MHz and 3.3 V requested as well.
+  - **Procurement list** [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) (the owner's wish, 8 December): the
+    Würth samples of December with the need of the first build (they cover it), the critical parts not bought yet,
+    and the Würth parts not sampled yet (180 fitted parts, mostly resistors and capacitors). New from the owner:
+    the Epson TG2016SMN 25.0000M-MCGNNM0 is scarce too (Mouser expects 1000 at the end of December), so X302
+    takes the CTS meanwhile; Reichelt lists the G6K relays. Aratas is Omron's component business since July
+    2026 (the same G6K part numbers). The IQXT-601 (830410002401, in stock) would fit X302 in an emergency:
+    its L-shaped corner terminals (about x 0.73–1.28, y 0.33–1.03 mm) lie within the pads.
   - The owner's KiCad session of 7 December was a trial and is discarded: the files are back at the GitHub state,
     KiCad's local history `.history/` is deleted and now in .gitignore.
   - Files regenerated without `--force` (redraw.py --lint, board.py): only the fields of C304 and X302 changed, no
@@ -389,8 +396,9 @@ is the owner's.
 
 ## Owner's own tasks
 
-- Ordering (7 December): the relays first. Würth samples of 830410004801 (10) and 830410011101 (5) requested on
-  8 December; until they come, the Epson TG2016SMN fits X301.
+- Ordering (7 December): the relays first. Two Würth samples each of 830410004801 and 830410011101 requested on
+  8 December; the Epson TG2016SMN is scarce until the end of December, the CTS 525L25010ITR fits X302. Keep
+  [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) up to date.
 - Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2 without W
   (e.g. Pico 2 H, SC1632), Si5351 module, a few resistors, one evening. First, before the routing.
 - Fine placement and routing (above).
