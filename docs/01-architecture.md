@@ -1,6 +1,6 @@
 # OpenShortWave – Architecture v1 (working state)
 
-> As of 7 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
+> As of 8 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
 > **Changes its recommendation:** the licences become **permissive**.
 > **Transmitter principle decided (2 December 2026): polar**, based on [02-polar-simulation.md](02-polar-simulation.md).
 > **Bands (4 December 2026): 80, 40, 20 and 10 m on the board**, in a relay-switched bank instead of plug-in band
@@ -12,6 +12,7 @@
 > **Parts check (7 December 2026):** the relay driver is a TBD62083A instead of the discontinued ULN2803A (§4.7),
 > the QSD and the QSE take the SN74CBT3253C (§4.2), the Si5351A-B-GTR stays (§4.1); ordering notes in
 > [hardware/README.md](../hardware/README.md#bill-of-materials).
+> **TCXO (8 December 2026):** X302 takes Würth's IQXT-604, C304 is 100 nF (§1).
 > Sections 2 and 4 describe the blocks as on development board v0.1 ([hardware/](../hardware/)); section 3 is the
 > comparison from before the simulation.
 > German working version: [de/01-architektur.md](de/01-architektur.md).
@@ -41,7 +42,7 @@
 | Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin header for SPI TFTs (ILI9341, ST7789), a class AB loudspeaker amplifier, an internal electret as an option. Prepared for capacitive touch on I²C and for resistive touch through an I²C-SPI bridge | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
 | Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 (§4.11) |
 | Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock |
-| TCXO | **X301, 2.0 × 1.6 mm: Würth 830410004801 (IQD IQXT-602)**, second source Epson TG2016SMN; **X302, 3.2 × 2.5 mm**, a not-fitted option for TAITIEN or CTS, with R306/R309 at pin 1 (5 December 2026) | Würth's TCXOs come from IQD, at 25 MHz only in 2.0 × 1.6 mm; the Epson has the same pins and the lowest documented phase noise of the candidates |
+| TCXO | **X301, 2.0 × 1.6 mm: Würth 830410004801 (IQD IQXT-602)**, second source Epson TG2016SMN (5 December 2026); **X302, 3.2 × 2.5 mm**, not fitted: **Würth 830410011101 (IQD IQXT-604)**, second source CTS 525L25010ITR, or a TAITIEN VCTCXO with R306/R309 at pin 1 (8 December 2026) | Würth's TCXOs come from IQD and have the same data in 2.0 × 1.6, 2.5 × 2.0 and 3.2 × 2.5 mm ([datasheets](../hardware/datasheets/)); with the IQXT-604 both footprints take a Würth part, for a comparison. The Epson has the same pins and the lowest documented phase noise; IQD gives maximum values only |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**; a second board round v0.2 is planned | 3 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
 
 ---
@@ -611,8 +612,9 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
    module; plan a second board round v0.2 from the start.
 10. **Schematic review:** an expert reviews the schematic of v0.1, before the routing or once it is done.
 11. ~~TCXO X301~~ → decided (5 December 2026): X301 in 2.0 × 1.6 mm with Würth 830410004801 (IQD IQXT-602),
-    second source Epson TG2016SMN; X302 in 3.2 × 2.5 mm as the not-fitted option (TAITIEN, CTS), R306/R309 at
-    pin 1.
+    second source Epson TG2016SMN; X302 in 3.2 × 2.5 mm as the not-fitted option, R306/R309 at pin 1. Since
+    8 December 2026 X302 is Würth 830410011101 (IQD IQXT-604), second source CTS, and C304 is 100 nF (Si5351
+    datasheet, Figure 14). Samples of both Würth parts and typical phase-noise values are requested from Würth.
 12. ~~Touch~~ → prepared (5 December 2026): the capacitive modules on I2C1, the resistive ones through an I²C-SPI
     bridge, no pin of the Pico (§4.8).
 13. **Encoder shaft:** a shaft extension or a case lowered at the encoder. The shaft ends 26.6 mm above the board,

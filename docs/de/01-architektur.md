@@ -1,6 +1,6 @@
 # OpenShortWave – Architektur v1 (Arbeitsstand)
 
-> Stand: 7. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
+> Stand: 8. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
 > **Ändert die dortige Empfehlung:** Die Lizenzen werden **freizügig**.
 > **Sendeprinzip entschieden (2. 12. 2026): Polar**, Grundlage [02-polar-simulation.md](02-polar-simulation.md).
 > **Bänder (4. 12. 2026): 80, 40, 20 und 10 m auf der Platine**, als Bandbank mit Relais statt steckbarer
@@ -14,6 +14,7 @@
 > **Bauteilprüfung (7. 12. 2026):** Relaistreiber TBD62083A statt des abgekündigten ULN2803A (Kap. 4.7), QSD und
 > QSE mit dem SN74CBT3253C (Kap. 4.2), der Si5351A-B-GTR bleibt (Kap. 4.1); Bestellhinweise in
 > [hardware/README.md](../../hardware/README.md#bill-of-materials).
+> **TCXO (8. 12. 2026):** X302 bekommt Würths IQXT-604, C304 hat 100 nF (Kap. 1).
 > **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../01-architecture.md](../01-architecture.md);
 > Ergebnisse: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
 
@@ -42,7 +43,7 @@
 | Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Stiftleiste für SPI-TFTs (ILI9341, ST7789), ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret als Option. Vorbereitet für kapazitiven Touch über I²C und für resistiven Touch über eine I²C-SPI-Brücke | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
 | Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 gedacht (Kap. 4.11) |
 | Teilenummern | **Würth zuerst** (5. 12. 2026): Würth Elektronik, wo Würth das Teil herstellt, das Standardteil daneben. Widerstände und Kondensatoren ohne Würth-Teil bleiben generisch (Wert, Bauform, Spannung); alle anderen Teile nennen ein Standardteil | die generischen Passiven werden beim Bestellen gewählt, von LCSC für eine Bestückung bei JLCPCB oder aus dem Sortiment |
-| TCXO | **X301, 2,0 × 1,6 mm: Würth 830410004801 (IQD IQXT-602)**, zweite Quelle Epson TG2016SMN; **X302, 3,2 × 2,5 mm**, eine unbestückte Option für TAITIEN oder CTS, mit R306/R309 an Pin 1 (5. 12. 2026) | Würths TCXOs kommen von IQD, mit 25 MHz nur in 2,0 × 1,6 mm; der Epson hat dieselben Pins und das niedrigste dokumentierte Phasenrauschen der Kandidaten |
+| TCXO | **X301, 2,0 × 1,6 mm: Würth 830410004801 (IQD IQXT-602)**, zweite Quelle Epson TG2016SMN (5. 12. 2026); **X302, 3,2 × 2,5 mm**, unbestückt: **Würth 830410011101 (IQD IQXT-604)**, zweite Quelle CTS 525L25010ITR, oder ein TAITIEN-VCTCXO mit R306/R309 an Pin 1 (8. 12. 2026) | Würths TCXOs kommen von IQD und haben in 2,0 × 1,6, 2,5 × 2,0 und 3,2 × 2,5 mm dieselben Daten ([Datenblätter](../../hardware/datasheets/)); mit dem IQXT-604 tragen beide Footprints ein Würth-Teil, zum Vergleich. Der Epson hat dieselben Pins und das niedrigste dokumentierte Phasenrauschen; IQD nennt nur Maximalwerte |
 | Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**; eine zweite Platinenrunde v0.2 ist eingeplant | 3. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
 
 ---
@@ -614,8 +615,10 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
    Si5351-Modul; eine zweite Platinenrunde v0.2 fest einplanen.
 10. **Schaltplan-Review:** Ein Experte prüft den Schaltplan von v0.1, vor dem Routing oder wenn es steht.
 11. ~~TCXO X301~~ → entschieden (5. 12. 2026): X301 in 2,0 × 1,6 mm mit Würth 830410004801 (IQD IQXT-602),
-    zweite Quelle Epson TG2016SMN; X302 in 3,2 × 2,5 mm als unbestückte Option (TAITIEN, CTS), R306/R309 an
-    Pin 1.
+    zweite Quelle Epson TG2016SMN; X302 in 3,2 × 2,5 mm als unbestückte Option, R306/R309 an Pin 1. Seit
+    8. 12. 2026 ist X302 Würth 830410011101 (IQD IQXT-604), zweite Quelle CTS, und C304 hat 100 nF
+    (Si5351-Datenblatt, Figure 14). Muster beider Würth-Teile und typische Werte fürs Phasenrauschen sind bei
+    Würth angefragt.
 12. ~~Touch~~ → vorbereitet (5. 12. 2026): die kapazitiven Module an I2C1, die resistiven über eine
     I²C-SPI-Brücke, kein Pin des Pico (Kap. 4.8).
 13. **Drehgeber-Achse:** Achsverlängerung oder ein am Drehgeber abgesenktes Gehäuse. Die Achse endet 26,6 mm über

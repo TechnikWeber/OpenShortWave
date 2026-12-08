@@ -1,6 +1,6 @@
 # Next session
 
-Handover of 7 December 2026; work continues on `main`.
+Handover of 8 December 2026; work continues on `main`.
 Next: the Si5351 quick test on the breadboard and the footprints at 1:1, then fine placement and routing in KiCad.
 Nothing in the schematic is open before the routing; every decision of the review is built in. The owner is
 ordering the parts: ordering notes in hardware/README.md (Bill of materials).
@@ -11,6 +11,33 @@ ordering the parts: ordering notes in hardware/README.md (Bill of materials).
   7th-order low-pass and a band-pass, each behind a G6K-2 (twelve relays plus K901), driven by a TBD62083A at the
   TCA9555 (since 7 December). 11 m is received through the 10 m filters; transmitting there is locked by JP203 and the firmware.
 - v0.1 is fitted for 20 m and 10 m (`FITTED` in design.py); 80 m and 40 m are placed and marked DNP.
+- New on 8 December (Würth sent IQD's datasheets of its three 25 MHz TCXOs; all eight proposals approved and built
+  in):
+  1. **Datasheets** in [hardware/datasheets/](hardware/datasheets/), with a README; the makers had not published
+     them yet. © IQD, so the README's licence section has a line that they are not covered by the repository's
+     licences. 830410002401 (IQXT-601, 2.5 × 2.0 mm, from stock, not used: no footprint), 830410004801 (IQXT-602,
+     X301) and 830410011101 (IQXT-604, X302). The same data in all three: 2 mA max. (not ≤ 2.5 mA), phase noise
+     as maximum values (Next, item 4), MSL 3, 3 and 1.
+  2. **X302 → Würth 830410011101** (IQD IQXT-604, LFTCXO100111), second source CTS 525L25010ITR (±1.0 ppm, pin 1
+     may float). The TAITIEN VCTCXO stays a build option with R306/R309 (BUILD-OPTIONS.md). The footprint stays:
+     the terminals of the 604 (0.60 × 0.80 mm at ±1.20/±0.75 mm) lie within its pads (1.3 × 1.1 mm at
+     ±1.05/±0.825 mm). The X301 footprint was drawn from the same revision of the 602 datasheet (model revision 4).
+  3. **C304 → 100 nF** (Würth 885012207098, in the 100n line of the BOM): Figure 14 of the Si5351 datasheet
+     (rev. 1.3, p. 23) drives XA with 1 Vpp at 25/27 MHz through 0.1 µF, XB floating; Würth advised the same.
+     The 0 Ω series resistor Würth suggested is R307.
+  4. **Samples requested** by the owner (8 December): 10 × 830410004801 and 5 × 830410011101. Both wait for stock;
+     for now they come only through IQD, at Würth from 2027. Typical phase-noise values or a measured plot at
+     25 MHz and 3.3 V requested as well.
+  - The owner's KiCad session of 7 December was a trial and is discarded: the files are back at the GitHub state,
+    KiCad's local history `.history/` is deleted and now in .gitignore.
+  - Files regenerated without `--force` (redraw.py --lint, board.py): only the fields of C304 and X302 changed, no
+    footprint moved. ERC clean, DRC without errors (348 silkscreen warnings, 499 unconnected items), parity clean,
+    netlist equal to design.py (234 nets), 402 footprints. PDF and BOM new; the 3D images and the floor plan are
+    unchanged.
+  - Docs: README (TCXO sentence, licence line), hardware/README.md (BOM, ordering notes, Open point 4, Resolved:
+    C304), BUILD-OPTIONS.md (Reference oscillator), docs/01 and docs/de/01 (header note, §1, item 11). The blog
+    post got an "Update vom 08.12.2026" at the end and the update line under its introduction (blog commit
+    e6b050e).
 - New on 7 December (while the owner ordered the parts; all three proposals approved and built in):
   1. **U205 → TBD62083AFWG,EL** (Toshiba): TI discontinued the ULN2803ADWR (PDN 20220914000, no last-time buy);
      its successor ULN2803CDWR is SOIC-20 and keeps the Darlington drop. The TBD62083A has the pins and the
@@ -208,7 +235,8 @@ is the owner's.
   of the build options in the repo, explained briefly in the blog.
 - TCXO: X301 in 2.0 × 1.6 mm with Würth 830410004801 (IQD IQXT-602) first and the Epson TG2016SMN second; the
   3.2 × 2.5 mm footprint stays as X302 (not fitted) for TAITIEN, CTS or a later IQXT-604; R309 8.2 kΩ (not
-  fitted) at pin 1. The IQXT-604 has no part number yet. Candidates and data: Next, item 4.
+  fitted) at pin 1. The IQXT-604 has no part number yet (8 December: it has, Würth 830410011101, now X302).
+  Candidates and data: Next, item 4.
 - C101 (220 µF 25 V at the input): Würth 865060453007 (WCAP-ASLL, the series of C1011, 8.0 × 10.5 mm, 550 mA
   ripple, 5000 h at 105 °C), second source Panasonic EEE-FK1E221P. Würth's land pattern lies within
   CP_Elec_8x10, so the footprint stays.
@@ -234,25 +262,42 @@ is the owner's.
    review the routed board: DRC, parity, the critical spots, the drain copper (≤ 40 mm²), the coupling around the
    low-pass bank, the display lines, D701 (short way from C705 to C703).
 3. **Schematic review** by an expert, before or after the routing.
-4. **TCXO phase noise:** IQD gives none for the IQXT-602; ask Würth for a plot. If it is clearly worse than the
-   Epson's (−142 dBc/Hz at 1 kHz, 26 MHz, typical), fit the Epson on the same footprint. **The candidates
+4. **TCXO phase noise:** IQD gives maximum values only (−135 dBc/Hz at 1 kHz); typical values or a measured plot
+   at 25 MHz and 3.3 V are requested from Würth (8 December). If the part is clearly worse than the Epson's
+   (−142 dBc/Hz at 1 kHz, 26 MHz, typical), fit the Epson on the same footprint. **The candidates
    (5 December, for reference):** wanted 25 MHz, clipped sine, ±0.5 ppm, 3.3 V.
+   - **Compared on 8 December** (the owner asked whether the IQD part loses against the others), from the
+     datasheets. Stability over temperature ±0.5 ppm like the Epson and the TAITIEN, the CTS ±1.0 ppm. After
+     reflow ±1.5 ppm like the Epson (TAITIEN, CTS ±2 ppm). Supply and load ±0.1 ppm like the Epson (TAITIEN, CTS
+     ±0.2 ppm). Ageing ±1 ppm in the first year like TAITIEN and CTS, the Epson ±0.5 ppm (on 10 m 29 against
+     14 Hz, taken out by the calibration). Pin 1 N/C, no extra parts (the TAITIEN needs R306/R309). Phase noise
+     at 25 MHz (the others scaled by 20·log): IQD at most −111/−135/−145 dBc/Hz at 100 Hz/1 kHz/10 kHz; typical
+     values CTS −114/−136/−151, TAITIEN −113/−133/−146, Epson −120/−142/−157. IQD's limit lies within 3 dB of the
+     typical values of CTS and TAITIEN at 100 Hz and 1 kHz (at 10 kHz the CTS is typically 6 dB lower); only the
+     Epson is clearly better, by 7 dB at 1 kHz and 12 dB at 10 kHz. IQD's typical values
+     are not known, hence the request. The Si5351 datasheet gives no phase noise, only jitter: whether a few dB at
+     the TCXO matter against the Si5351's own noise, only a measurement shows. The one clear drawback today: no
+     stock yet.
    - **Decided by the owner (5 December):** X301 in 2.0 × 1.6 mm (own footprint after IQD's land pattern) with
      Würth 830410004801 (IQXT-602) first and the Epson TG2016SMN second. The present 3.2 × 2.5 mm footprint stays
      as X302, not fitted, on the same nets, for TAITIEN, CTS or a later IQXT-604; R309 (8.2 kΩ, not fitted) from
-     TCXO_P1 to GND. Only one of X301 and X302 is fitted; C303 sits between them.
+     TCXO_P1 to GND. Only one of X301 and X302 is fitted; C303 sits between them. Since 8 December X302 is Würth
+     830410011101 (IQXT-604), second source CTS 525L25010ITR.
    - **IQD and Würth:** IQD Frequency Products (UK) is the oscillator maker of the Würth Elektronik eiSos group.
      The IQXT-601 (2.5 × 2.0 mm), -602 (2.0 × 1.6 mm) and -604 (3.2 × 2.5 mm) are IQD parts with IQD datasheets
      and the same electrical data; Würth sells the 601 and the 602 under its own order numbers (press release of
      9 November 2026). IQD orders by part numbers per variant, LFTCXO and six digits (the Würth numbers of the
-     601, 830410002001/2401/2501, are LFTCXO100020/24/25). IQD announced the 604 on 25 September 2026; no part
-     number for it is published and no distributor lists it, so it cannot be bought yet.
+     601, 830410002001/2401/2501, are LFTCXO100020/24/25). IQD announced the 604 on 25 September 2026; on
+     8 December Würth sent its datasheet as 830410011101 (LFTCXO100111). The 602 and the 604 wait for stock, for
+     now only through IQD, at Würth from 2027; the 601 (830410002401) is in stock.
    - **Data of the IQXT-60x** (datasheets): 10–55 MHz, ±1.5 ppm after two reflows, ±0.5 ppm over −40…+85 °C,
      ±0.1 ppm for ±5 % supply and for ±10 % load, ±1 ppm ageing in the first year, clipped sine 0.8–1.2 Vpp into
-     10 kΩ // 10 pF, 1.71–3.63 V, ≤ 2.5 mA, 2 ms start-up, pin 1 not connected. No phase noise figures: ask
-     Würth for a plot. MSL 3 (602), MSL 1 (604).
-   - **Würth 830410004801**, the IQXT-602 at 25.0 MHz (its datasheet at Farnell, seen only in search excerpts;
-     one excerpt names LFTCXO100048). No distributor stock found yet. Land pattern: pads 0.63 × 0.83 mm,
+     10 kΩ // 10 pF, 1.71–3.63 V, 2 mA max., 2 ms start-up, pin 1 not connected. Phase noise as maximum values:
+     −45, −80, −111, −135 and −145 dBc/Hz at 1 Hz, 10 Hz, 100 Hz, 1 kHz and 10 kHz, −152 and −154 dBc/Hz at
+     100 kHz and 1 MHz (the 604: −153 and −153). MSL 3 (601, 602), MSL 1 (604). The datasheets are in
+     hardware/datasheets/.
+   - **Würth 830410004801**, the IQXT-602 at 25.0 MHz (LFTCXO100048). No distributor stock yet: samples
+     requested (8 December). Land pattern: pads 0.63 × 0.83 mm,
      1.20 mm apart across and 0.40 mm apart along (centres ±0.915/±0.615 mm); package 2.05 × 1.65 mm.
    - **Epson TG2016SMN**, 2.0 × 1.6 mm, the same pins (1 N.C., keep open or on GND; 2 GND; 3 OUT; 4 VCC) and the
      same gaps between the terminals (1.2 and 0.4 mm): it fits IQD's land pattern, and the IQXT-602 fits
@@ -262,9 +307,9 @@ is the owner's.
      candidates, about 7 dB below TAITIEN and CTS at 1 kHz. 25 MHz at 2.8–3.63 V (suffix MCGNNM): Epson
      X1G005441031325; LCSC C20340789 (TG2016SMN 25.0000M-MCGNNM0), Farnell X1G0054410313, DigiKey and Mouser
      (suffixes MCGNNM0, -3, -B). Stock not checked.
-   - **IQXT-604**, 3.2 × 2.5 × 0.9 mm, pins as the 602: it would fit the present footprint (Abracon ASE, pads
-     1.3 × 1.1 mm at ±1.05/±0.825 mm; IQD recommends 0.95 × 1.15 mm at ±1.275/±0.825 mm, and the package
-     terminals lie inside our pads). Not orderable yet (above).
+   - **IQXT-604** = Würth 830410011101, 3.2 × 2.5 × 0.9 mm, pins as the 602, on X302 since 8 December. Its
+     terminals (0.60 × 0.80 mm at ±1.20/±0.75 mm) lie inside our pads (Abracon ASE, 1.3 × 1.1 mm at
+     ±1.05/±0.825 mm; IQD recommends 0.95 × 1.15 mm at ±1.275/±0.825 mm). Samples requested (above).
    - **TAITIEN TXEAADSANF-25.000000** (LCSC C7371779, out of stock there on 5 December; DigiKey had stock):
      3.2 × 2.5 mm, clipped sine ≥ 0.8 Vpp, 2.8–3.3 V, ≤ 1.5 mA, ±0.5 ppm over −30…+85 °C, ±2 ppm one hour after
      reflow, ±0.2 ppm for supply and load, ±1 ppm ageing in the first year, phase noise at 19.2 MHz −115, −135
@@ -344,12 +389,12 @@ is the owner's.
 
 ## Owner's own tasks
 
-- Ordering (7 December): the relays first; ask Würth for samples of 830410004801, the Epson TG2016SMN fits
-  meanwhile.
+- Ordering (7 December): the relays first. Würth samples of 830410004801 (10) and 830410011101 (5) requested on
+  8 December; until they come, the Epson TG2016SMN fits X301.
 - Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2 without W
   (e.g. Pico 2 H, SC1632), Si5351 module, a few resistors, one evening. First, before the routing.
 - Fine placement and routing (above).
-- TCXO phase-noise plot from Würth (Next, item 4).
+- TCXO phase noise: typical values or a plot from Würth, requested on 8 December (Next, item 4).
 - Footprints at 1:1 and the second sources (Next, item 5).
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1.
 - Encoder shaft extension or a lowered case.

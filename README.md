@@ -455,7 +455,8 @@ Since 5 December the board also has what the radio needs to work on its own and 
   amplifiers expect), and a terminal with I²C behind a protecting buffer and 5 V for band data. Other amplifiers
   can use the keying; the band data is our own and suits the planned 25 W module;
 - a 25 MHz TCXO (IQD IQXT-602, Würth 830410004801, ±0.5 ppm) for the Si5351, with the Epson TG2016SMN as second
-  source on the same pads and an unfitted 3.2 × 2.5 mm footprint for a voltage-controlled one.
+  source on the same pads, and an unfitted 3.2 × 2.5 mm footprint for the larger IQXT-604 (Würth 830410011101), a
+  CTS or a voltage-controlled one.
 
 A review before the routing checked every IC pin against its net, the states at power-up and the envelope stage, and
 found two faults there, both fixed: the envelope half bridge is now off at power-up (inverting driver TC4428, both
@@ -607,6 +608,8 @@ code. Open an issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - Hardware (`hardware/`): [CERN-OHL-P-2.0](hardware/LICENSE)
 - Firmware, simulation and tools: [MIT](LICENSE)
 - Documents, figures and this README: [CC BY 4.0](docs/LICENSE)
+- Datasheets in [`hardware/datasheets/`](hardware/datasheets/): © their makers, included for reference and not
+  covered by these licences
 
 ## Disclaimer
 
