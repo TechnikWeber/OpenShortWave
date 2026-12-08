@@ -16,6 +16,7 @@
 > [hardware/README.md](../../hardware/README.md#bill-of-materials).
 > **TCXO und erster Aufbau (8. 12. 2026):** X302 bekommt Würths IQXT-604, C304 hat 100 nF (Kap. 1); die erste
 > Platine lässt den Hybrid, die Display- und Lautsprecherbeschaltung und die Zubehörbuchse weg (Kap. 4.4, 4.8, 4.11).
+> **Antennentuner (8. 12. 2026):** ein automatischer Tuner als drittes Modul des Stapels, Konzept in Kap. 5.2 und 5.3.
 > **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../01-architecture.md](../01-architecture.md);
 > Ergebnisse: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
 
@@ -31,7 +32,8 @@
 | Sendeprinzip | **Polar** (2. 12. 2026): Schalt-Endstufe mit Hüllkurvenwandler. Den Takt liefert der Si5351 (Standard); die Hybrid-Teile (QSE, Begrenzer, Umschalter) kommen als Bestückungsoption auf dieselbe Platine | weniger Hardware, kein Kühlkörper, weniger Wickeln, Qualität aus der Software ([02](02-polar-simulation.md) §5). Ob die Hybrid-Teile ins Seriengerät kommen, entscheiden Messungen |
 | Bedienung | **eigenständig** (Display, Drehgeber, Lautsprecher, Mikrofon) **und über USB** (Audio + CAT) | |
 | Aufbau | SMD bestücken lassen (JLCPCB), bedrahtete Teile und Spulen selbst | Spulen wickeln ist ok |
-| Leistung | **5 W** im Gerät; **25-W-Endstufe** als eigenes Modul, die von Anfang an mitentwickelt wird: im Format des Geräts, unter das Gerät gestapelt oder im eigenen Gehäuse (6. 12. 2026); 100 W verworfen | Kap. 5 |
+| Leistung | **5 W** im Gerät; **25-W-Endstufe** als eigenes Modul, die von Anfang an mitentwickelt wird: im Format des Geräts, unter das Gerät gestapelt oder im eigenen Gehäuse (6. 12. 2026); 100 W verworfen | Kap. 5.1 |
+| Antennentuner | ein **automatischer Tuner** als Modul unter dem Gerät oder unter der PA25 (Konzept, 8. 12. 2026): L-Glied mit bistabilen Relais für 25 W, abgestimmt vom Gerät | Kap. 5.2 |
 | Versorgung | 9–16 V; Ziel ist Akkubetrieb, empfohlen 4S LiFePO4 (6. 12. 2026); die vollen 5 W brauchen ≈ 12,5 V am Eingang | Kap. 6 |
 | Lizenzen | freizügig: **CERN-OHL-P-2.0** (Hardware), **MIT** (Firmware), **CC BY 4.0** (Doku) | MIT-Code aus uSDX und Pi Pico Rx bleibt nutzbar; **keinen GPL-Code** übernehmen |
 | Zielgruppe | Funkamateure weltweit | |
@@ -42,7 +44,7 @@
 | Kühlung und Schutz der Endstufe | **kein Kühlkörper**; die Firmware hält die Drain-Spitze mit einer V_ENV-Grenze je Band aus dem gemessenen SWR bei höchstens 54 V und die mittlere Verlustleistung der Stufe bei höchstens 1,5 W; U803 an den Transistoren als Rückfallebene (4. 12. 2026) | an einer angepassten Antenne verliert jeder BS170 höchstens 0,4 W (≈ 100 °C Sperrschicht bei 40 °C Umgebung). Ein langer Träger in eine Fehlanpassung würde sie überhitzen; SSB erreicht die Grenze nie (Kap. 4.6) |
 | Ringkerne und Layout | **stehende Ringkerne**, beide Wicklungsenden auf Pads unter dem Kern; Platine 225 × 120 mm; Drain-Leiterbahnen 0,6 mm (4. 12. 2026) | die Bank passt in 120 mm Tiefe über die Endstufen-Netzwerke; wenig Drain-Kupfer hält die Drain-Kapazität im Budget von 10 m |
 | Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Stiftleiste für SPI-TFTs (ILI9341, ST7789), ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret als Option. Vorbereitet für kapazitiven Touch über I²C und für resistiven Touch über eine I²C-SPI-Brücke | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
-| Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 gedacht (Kap. 4.11) |
+| Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 und den Antennentuner gedacht (Kap. 4.11, 5) |
 | Teilenummern | **Würth zuerst** (5. 12. 2026): Würth Elektronik, wo Würth das Teil herstellt, das Standardteil daneben. Widerstände und Kondensatoren ohne Würth-Teil bleiben generisch (Wert, Bauform, Spannung); alle anderen Teile nennen ein Standardteil | die generischen Passiven werden beim Bestellen gewählt, von LCSC für eine Bestückung bei JLCPCB oder aus dem Sortiment |
 | TCXO | **X301, 2,0 × 1,6 mm: Würth 830410004801 (IQD IQXT-602)**, zweite Quelle Epson TG2016SMN (5. 12. 2026); **X302, 3,2 × 2,5 mm**, unbestückt: **Würth 830410011101 (IQD IQXT-604)**, zweite Quelle CTS 525L25010ITR, oder ein TAITIEN-VCTCXO mit R306/R309 an Pin 1 (8. 12. 2026) | Würths TCXOs kommen von IQD und haben in 2,0 × 1,6, 2,5 × 2,0 und 3,2 × 2,5 mm dieselben Daten ([Datenblätter](../../hardware/datasheets/)); mit dem IQXT-604 tragen beide Footprints ein Würth-Teil, zum Vergleich. Der Epson hat dieselben Pins und das niedrigste dokumentierte Phasenrauschen; IQD nennt nur Maximalwerte |
 | Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**; eine zweite Platinenrunde v0.2 ist eingeplant | 3. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
@@ -204,7 +206,7 @@ Der Hybrid braucht diese Phase (10 µs Versatz zwischen Hüllkurve und Phase erg
 - **Kein Kühlkörper:** An einer angepassten Antenne verliert jeder BS170 höchstens ≈ 0,4 W. Die Firmware hält die
   Drain-Spitze bei ≤ 54 V (60 V Nennwert) und den Verlust der Stufe im Mittel bei ≤ 1,5 W (Kap. 4.6).
 - Vor der Simulation stand hier eine lineare Kette: Vorstufe, Treiber mit 2 × BD139 und 2 × IRF510 im Gegentakt,
-  Klasse AB, mit Kühlkörper und Auto-Bias (Kap. 3). Die PA25 (Kap. 5) bleibt linear.
+  Klasse AB, mit Kühlkörper und Auto-Bias (Kap. 3). Die PA25 (Kap. 5.1) bleibt linear.
 
 ### 4.6 T/R-Umschaltung, SWR, Schutz, Messpfad
 - **Relais** für die Antennenumschaltung: robust und Standard. Halbduplex reicht für SSB, CW mit Semi-BK.
@@ -371,10 +373,18 @@ An der Rückkante, neben dem Gleichspannungseingang (5. 12. 2026; auf der ersten
   anderer Hersteller schalten ihre Filter per HF-Erkennung oder von Hand, oder sie erwarten die BCD-Leitungen von
   Yaesu, die Bandspannung von Icom oder die seriellen Daten von Elecraft. Ein Adapter an der I²C-Klemme kann sie
   erzeugen.
+- **Antennentuner:** Der Tuner aus Kap. 5.2 nimmt I²C und +5 V von derselben Klemme, hinter einer PA25 von ihr
+  durchgereicht.
 
 ---
 
-## 5. 25-W-Endstufe „PA25“
+## 5. Unter dem Gerät: PA25 und Antennentuner
+
+Das Gerät ist mit 5 W komplett. Zwei Module im selben Format erweitern es: die 25-W-Endstufe „PA25“ (Kap. 5.1) und
+ein automatischer Antennentuner (Kap. 5.2, Konzept vom 8. 12. 2026). Beide kommen gestapelt unter das Gerät, die PA25
+über den Tuner, oder in eigene Gehäuse; Kap. 5.3 legt ihre Buchsen fest.
+
+### 5.1 25-W-Endstufe „PA25“
 
 **Grundidee:** Das Hauptgerät ist mit 5 W komplett. Die 25-W-Endstufe ist ein eigenständiger Verstärker mit
 eigenem Tiefpass, eigenem Relais und eigenem Schutz. Dieselbe Platine sitzt **unter dem Gerät** (gestapelt, siehe
@@ -389,10 +399,11 @@ Abstandsbolzen unter dem Gerät, das Gehäuse wird dadurch ≈ 30–35 mm höher
 Elecraft hat den K2/100 so gebaut: Sein 100-W-Modul KPA100 ersetzte den Deckel des QRP-K2.
 
 - **Buchsen** an der Rückkante, unter denen des Geräts. Der HF-Eingang sitzt unter der BNC-Buchse J901, ein
-  BNC-Kabel von 10–15 cm verbindet beide; die Antennenbuchse sitzt daneben. Beim Empfang schaltet das Relais der
-  Endstufe die Antenne zum Gerät durch. Ohne Endstufe kommt die Antenne wie bisher an J901.
-- **Steuerung** über die Zubehörbuchse (Kap. 4.11): Tastung an J902, I²C und 5 V an J903. Am Dev-Board ändert sich
-  nichts.
+  BNC-Kabel von 10–15 cm verbindet beide; die Antennenbuchse sitzt ≈ 25 mm rechts daneben, wie beim Tuner
+  (Kap. 5.3). Beim Empfang schaltet das Relais der Endstufe die Antenne zum Gerät durch. Ohne Endstufe kommt die
+  Antenne wie bisher an J901.
+- **Steuerung** über die Zubehörbuchse (Kap. 4.11): Tastung an J902, I²C und 5 V an J903; eine zweite Klemme reicht
+  I²C und 5 V an den Tuner weiter (Kap. 5.3). Am Dev-Board ändert sich nichts.
 - **Versorgung:** Die Platine der Endstufe ist der Stromeingang, mit eigener Buchse und Sicherung, und versorgt das
   Gerät über J102. F101 im Gerät hält 1,5 A, die Endstufe braucht ≈ 4 A.
 - **Wärme:** Der Kühlkörper sitzt an der Rückwand oder am Gehäuseboden, damit die Wärme nicht in die Geräteplatine
@@ -436,6 +447,58 @@ Entkopplung für den Begrenzer; grob 100–150 € statt 25–40 €.
 - **unter dem Gerät**, gestapelt wie oben, als Basisstation;
 - **extern** als eigenes Kästchen, dann auch an anderen QRP-Geräten nutzbar. Dafür braucht es das Dämpfungsglied
   und eine manuelle Bandwahl, später eventuell einen eigenen kleinen Controller mit Frequenzzähler.
+
+### 5.2 Antennentuner
+
+**Konzept vom 8. 12. 2026,** nach der Frage, ob ein Tuner wie der ATU-100 von N7DDC bei 5 W Sinn ergibt.
+
+**Lohnt er bei 5 W?** Ja, gerade bei dieser Endstufe. Die Firmware nimmt die Leistung zurück, sobald das SWR steigt,
+damit die Drainspitze ≤ 54 V bleibt (Kap. 4.6): volle Leistung nur bis SWR 2,0 auf 80 m, 1,8 auf 20 m, 1,4 auf 10 m
+und 1,3 auf 40 m, über SWR 3 etwa 1 W, und lange Träger in eine Fehlanpassung stoßen zudem an die Wärmegrenze. Ein
+Tuner gibt der Stufe auf jedem Band 50 Ω und holt über SWR 3 bis zu 7 dB zurück, so viel, wie die PA25 dazulegt.
+Portable Antennen (endgespeiste Drähte und Langdrähte, Vertikale mit kurzen Radials, ein Dipol an Hühnerleiter)
+haben selten auf allen vier Bändern 50 Ω, und Tuner für QRP sind verbreitet, etwa der ATU-10 von N7DDC und der
+Elecraft T1. Was ein Tuner am Gerät nicht kann: Er passt die Leitung an, nicht die Antenne; die Verluste eines Koax
+bei hohem SWR bleiben. Ein Draht, der direkt am Tuner hängt, hat diese Verluste nicht.
+
+**Vorbild:** Der ATU-100 (Open Source, 100 W) ist ein L-Glied aus sieben Spulen und sieben Kondensatoren in binären
+Stufen, zusammen ≈ 8,5 µH und ≈ 1,85 nF, jede über ein Relais geschaltet, und einem weiteren Relais, das die
+Kondensatoren an den Ein- oder den Ausgang legt. Seine QRP-Version ATU-10 hat bistabile Relais, die nur beim
+Umschalten Strom ziehen.
+
+| Teil | Vorschlag |
+|---|---|
+| Netzwerk | L-Glied wie beim ATU-100: sieben Spulen (Ringkerne) und sieben Kondensatoren in binären Stufen, ein Relais für die Seite der Kondensatoren; sind alle Relais abgefallen, geht der Tuner auf Durchgang. Mit den Werten des ATU-100 passt es ohmsche Lasten von grob 10–750 Ω am unteren Ende von 80 m an und 3 Ω–2,9 kΩ auf 40 m; endgespeiste Drähte auf 80 m (≈ 2–4 kΩ) brauchen etwa die doppelte Induktivität. Die Werte rechnen wir wie die Bandfilter in [sim/](../../sim/) |
+| Leistung | **25 W**, damit derselbe Tuner unter der PA25 arbeitet: 25 W an 2,5 kΩ sind 250 V eff. (350 V Spitze) an den Kondensatoren und über offenen Kontakten, 25 W an 10 Ω ≈ 1,6 A im Längszweig. Kondensatoren C0G ≥ 1 kV, Relais passend dazu |
+| Relais | **bistabil mit zwei Spulen** wie im ATU-10: Sie halten ihre Stellung ohne Strom, machen im Stapel keine Wärme, und am Akku zieht der Tuner fast nichts. Zwei TCA9555 und vier TBD62083A treiben die 30 Spulen, wie im Gerät |
+| Abstimmen | **durch das Gerät**; der Tuner hat keinen eigenen Prozessor und keine eigene Brücke. Das Gerät misst mit seinem eigenen Koppler (Kap. 4.6), der dann den Eingang des Tuners sieht; eine PA25 im Stapel bleibt auf Durchgang, ihr Relais in Empfangsstellung. Das Gerät stimmt mit ≈ 1 W ab, fährt zwischen zwei Schritten die Hüllkurve auf null, damit die Relais nicht unter HF schalten, und merkt sich die Einstellung je Band und Frequenzbereich. Es kennt seine Frequenz, der Tuner braucht keinen Zähler |
+| Steuerung und Versorgung | I²C und +5 V von der Zubehörbuchse (Kap. 4.11); eine PA25 reicht sie durch (Kap. 5.3) |
+| Kopplung | wie bei der PA25 (Kap. 5.1): Netzwerk und Antennenbuchse unter der rechten hinteren Ecke, oben geschlossenes Massekupfer. An einer hochohmigen Last führt der Ausgang mehr Spannung als die 50-Ω-Leitung: 5 W an 2,5 kΩ sind ≈ 110 V eff., 17 dB über den 15,8 V an 50 Ω |
+
+**Offen:** das Relais, und ob die 50 mA von J903 reichen (die Relais nacheinander aus einem Pufferkondensator), sonst
++5 V von der PA25 oder ein eigener Versorgungseingang; die Werte der Spulen und Kondensatoren; die I²C-Adressen am
+Zubehörbus, zusammen mit der PA25; der Betrieb an anderen Geräten, der eine eigene Brücke und einen kleinen
+Controller bräuchte, wie bei der PA25 im eigenen Gehäuse.
+
+### 5.3 Buchsen an der Rückseite des Stapels
+
+**Vorschlag vom 8. 12. 2026.** Von oben: Gerät, PA25, Tuner, in der Reihenfolge des HF-Wegs; jedes Modul geht auch
+allein unter das Gerät. Beide Module setzen ihre Buchsen nach derselben Regel, damit ein kurzes BNC-Kabel für jede
+Verbindung passt:
+
+| x vom linken Platinenrand, von oben gesehen | Gerät | PA25 | Tuner |
+|---|---|---|---|
+| HF-Eingang | – | 162,5 mm, unter J901 | 162,5 mm, unter J901 |
+| HF-Ausgang, Antenne | J901, 162,5 mm | ≈ 187,5 mm | ≈ 187,5 mm |
+| Steuerung | J903 (I²C, +5 V) 50 mm, J902 (Tastung) 76,2 mm | unter J903 und J902, dazu eine Klemme, die I²C und +5 V weiterreicht | unter J903 |
+| Versorgung | J101 15 mm, J102 26 mm | Stromeingang mit eigener Buchse und Sicherung, versorgt das Gerät über J102 | keine: +5 V von der I²C-Klemme |
+
+- **Gerät + PA25 oder Gerät + Tuner:** ein BNC-Kabel von J901 senkrecht nach unten zum Eingang des Moduls. **Gerät +
+  PA25 + Tuner:** ein zweites vom Ausgang der PA25 eine Etage tiefer und 25 mm nach links zum Eingang des Tuners.
+  Ein Kabel von ≈ 15 cm reicht für beides.
+- Die Antenne kommt an den Ausgang des untersten Moduls (ohne Module an J901).
+- Eine Stapel-Steckleiste (TR, I²C, 5 V, GND neben J902/J903), für v0.2 vorgeschlagen, würde die Steuerkabel
+  ersetzen; die PA25 reichte sie an den Tuner weiter.
 
 ---
 
@@ -539,7 +602,7 @@ den Abgriff mit (Kap. 4.6), mit seinem LO an der anderen PLL des Si5351 (Kap. 4.
 |---|---|
 | I/Q-Balance beim Empfang | Testton vom eigenen Sender mit kleiner Leistung über den Abgriff, Empfangs-LO versetzt; Spiegelfrequenz messen, Korrekturwerte speichern |
 | I/Q-Balance und Trägerrest beim Senden | in die Dummy-Load senden, Empfangs-LO versetzen (dank getrennter LOs), Gegenseitenband und Trägerrest messen, korrigieren; Ziel ≥ 50 dB |
-| Ruhestrom der Endstufe | nur in der linearen PA25 (Kap. 5): Auto-Bias beim Einschalten und regelmäßig im Empfang |
+| Ruhestrom der Endstufe | nur in der linearen PA25 (Kap. 5.1): Auto-Bias beim Einschalten und regelmäßig im Empfang |
 | Filter (Wickelfehler) | schwachen Träger über den Messpfad durchstimmen, mit der Sollkurve des Bandes in der Firmware vergleichen |
 | Oberwellen | bei voller Leistung den Empfangs-LO auf 2f bzw. 3f stellen; Ziel ≥ 50 dB |
 | Linearität | Zweiton-IMD der eigenen Endstufe messen |
@@ -595,10 +658,10 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
 |---|---|
 | **1** | Si5351-Schnelltest (ein Abend, Pico 2, Si5351-Modul, Steckbrett): I²C-Takt, Übernahme mehrbytiger Updates (auf einmal oder byteweise), Verzögerung und Einschwingen, Phasengenauigkeit und IMD der gemessenen Phase (größtes Polar-Risiko). Firmware und Auswertung sind fertig ([firmware/si5351-quicktest](../../firmware/si5351-quicktest/)) |
 | **2a** | Entwicklungsplatine v0.1: Empfänger (74LVC74A, 74CBT3253C, OPV, Codec), Polar-Sender (Schalt-Endstufe 3 × BS170, Hüllkurvenwandler) und Hybrid-Option, mit Trennstellen und Messpunkten. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
-| **2b** | parallel dazu: PA25 entwerfen, simulieren, erster Aufbau |
+| **2b** | parallel dazu: PA25 entwerfen (Buchsen wie in Kap. 5.3), simulieren, erster Aufbau |
 | **3** | Platinen v0.2: Hauptplatine mit der Bandbank, Bedienteil |
 | **4** | Firmware: SSB, CW und Digital über USB, Bedienung, Selbsttest und Kalibrierung |
-| **5** | v1.0, Testbauer, Gehäuse, Akku-Modul, PA25 v1.0 |
+| **5** | v1.0, Testbauer, Gehäuse, Akku-Modul, PA25 v1.0, Antennentuner (Kap. 5.2) |
 | danach | AM/FM (v1.1/v1.2), ggf. Kernmodul (SOM), ggf. digitale Vorverzerrung |
 
 ---

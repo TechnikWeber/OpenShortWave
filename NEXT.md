@@ -54,6 +54,21 @@ of materials).
     wish). Docs: BUILD-OPTIONS.md (first build, front supply, display, audio, RF options, order), PROCUREMENT.md
     (columns First build and Full board), README, hardware/README.md, LAYOUT.md, docs/01 and docs/de/01. The
     blog's "Update vom 08.12.2026" got a paragraph and the new image of the first build (blog commit 354505c).
+  - **Antenna tuner, concept** (the owner asked whether a tuner like N7DDC's ATU-100 makes sense at 5 W and wanted a
+    rough concept in the repo and the blog; the details are my proposals): yes, with this PA in particular, since
+    the firmware gives full power only up to SWR 1.3–2.0 and ≈ 1 W above SWR 3; a tuner wins back up to 7 dB. A
+    third module in the outline of the radio, at the bottom of the stack (radio, PA25, tuner; each module also alone
+    under the radio). L network as in the ATU-100 (7 coils, 7 capacitors, a side relay), rated 25 W, bistable
+    two-coil relays (2 × TCA9555, 4 × TBD62083A); tuned by the radio at ≈ 1 W with its own coupler, a PA25 in bypass
+    meanwhile, the envelope at zero while the relays switch; no processor and no bridge in the tuner; I²C and +5 V
+    from J903, passed on by the PA25. Jack rule for both modules: RF input under J901 (162.5 mm from the left edge),
+    output ≈ 25 mm to its right, control under J903. docs/01 §5 is now 5.1 PA25, 5.2 tuner, 5.3 jacks (EN and DE;
+    the references to the PA25 say §5.1); README (intro, accessory port, roadmap); blog: "Ein Tuner darunter" in the
+    Update vom 08.12.2026, its jump line and a sentence in "Stand und nächste Schritte" (blog commit c33b649).
+    Nothing changes on v0.1.
+  - **Blog:** "Stand und nächste Schritte" is the last section of the post since 8 December (the owner's wish, rule
+    in the blog's CLAUDE.md; blog commits c9d5a08, f9966e0): new updates go above it, and it is brought up to date
+    with each one. A repo link sits under the introduction.
   - The owner's KiCad session of 7 December was a trial and is discarded: the files are back at the GitHub state,
     KiCad's local history `.history/` is deleted and now in .gitignore.
   - Files regenerated without `--force` (redraw.py --lint, board.py): only the fields of C304 and X302 changed, no
@@ -413,6 +428,12 @@ is the owner's.
      U1003 does not acknowledge its address while it is busy, so poll it by retrying (its INT is not connected
      either). Calibrate X/Y once and store it in flash. Which kind is fitted: the address that answers (0x38 or
      0x28).
+9. **Antenna tuner** (docs/01 §5.2 and §5.3, concept of 8 December 2026), after the PA25: choose the relay (≈ 2 A,
+   several hundred volts across open contacts, bistable with two coils) and check whether the 50 mA of J903 suffice;
+   compute the coil and capacitor values and the matching range (end-fed wires on 80 m, 2–4 kΩ, need ≈ 14–20 µH, the
+   ATU-100 has 8.5 µH); settle the I²C addresses on the accessory bus with the PA25; the tuning in the firmware (≈ 1 W, the
+   envelope at zero while the relays switch, settings per band and frequency range). Design the PA25 with the jack
+   rule of §5.3.
 
 ## Owner's own tasks
 

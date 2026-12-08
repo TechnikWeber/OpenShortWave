@@ -14,6 +14,7 @@
 > [hardware/README.md](../hardware/README.md#bill-of-materials).
 > **TCXO and first build (8 December 2026):** X302 takes Würth's IQXT-604, C304 is 100 nF (§1); the first board
 > leaves out the hybrid, the display and loudspeaker circuits and the accessory port (§4.4, §4.8, §4.11).
+> **Antenna tuner (8 December 2026):** an automatic tuner as a third module of the stack, concept in §5.2 and §5.3.
 > Sections 2 and 4 describe the blocks as on development board v0.1 ([hardware/](../hardware/)); section 3 is the
 > comparison from before the simulation.
 > German working version: [de/01-architektur.md](de/01-architektur.md).
@@ -30,7 +31,8 @@
 | Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier (default); the hybrid parts (QSE, limiter, selector) are an assembly option on the same board | less hardware, no heat sink, less winding, quality from software ([02](02-polar-simulation.md) §5). Measurements decide whether the hybrid parts go into the production version |
 | Operation | **standalone** (display, encoder, speaker, microphone) **and over USB** (audio + CAT) | |
 | Assembly | SMD parts assembled by the board house (JLCPCB), through-hole parts and coils by hand | winding coils is fine |
-| Power | **5 W** in the radio; a **25 W PA** as a separate module, developed alongside from the start: in the outline of the radio, stacked under it or in its own case (6 December 2026); 100 W set aside | §5 |
+| Power | **5 W** in the radio; a **25 W PA** as a separate module, developed alongside from the start: in the outline of the radio, stacked under it or in its own case (6 December 2026); 100 W set aside | §5.1 |
+| Antenna tuner | an **automatic tuner** as a module under the radio or under the PA25 (concept, 8 December 2026): L network with bistable relays for 25 W, tuned by the radio | §5.2 |
 | Supply | 9–16 V; the goal is battery operation, recommended 4S LiFePO4 (6 December 2026); the full 5 W need ≈ 12.5 V at the input | §6 |
 | Licences | permissive: **CERN-OHL-P-2.0** (hardware), **MIT** (firmware), **CC BY 4.0** (documentation) | MIT code from uSDX and Pi Pico Rx stays usable; **no GPL code** is taken over |
 | Audience | radio amateurs worldwide | |
@@ -41,7 +43,7 @@
 | PA cooling and protection | **no heat sink**; the firmware keeps the drain peak ≤ 54 V with a V_ENV limit per band from the measured SWR, and the average stage loss ≤ 1.5 W; U803 at the transistors as the backstop (4 December 2026) | into a matched antenna each BS170 loses ≤ 0.4 W (≈ 100 °C junction at 40 °C ambient). A long carrier into a mismatch would overheat them; SSB never reaches the limit (§4.6) |
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core; board 225 × 120 mm; drain tracks 0.6 mm (4 December 2026) | the bank fits above the PA networks in 120 mm depth; narrow drain copper keeps the drain capacitance within the 10 m budget |
 | Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin header for SPI TFTs (ILI9341, ST7789), a class AB loudspeaker amplifier, an internal electret as an option. Prepared for capacitive touch on I²C and for resistive touch through an I²C-SPI bridge | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
-| Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 (§4.11) |
+| Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 and the antenna tuner (§4.11, §5) |
 | Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock |
 | TCXO | **X301, 2.0 × 1.6 mm: Würth 830410004801 (IQD IQXT-602)**, second source Epson TG2016SMN (5 December 2026); **X302, 3.2 × 2.5 mm**, not fitted: **Würth 830410011101 (IQD IQXT-604)**, second source CTS 525L25010ITR, or a TAITIEN VCTCXO with R306/R309 at pin 1 (8 December 2026) | Würth's TCXOs come from IQD and have the same data in 2.0 × 1.6, 2.5 × 2.0 and 3.2 × 2.5 mm ([datasheets](../hardware/datasheets/)); with the IQXT-604 both footprints take a Würth part, for a comparison. The Epson has the same pins and the lowest documented phase noise; IQD gives maximum values only |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**; a second board round v0.2 is planned | 3 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
@@ -203,7 +205,7 @@ as at 96 kS/s (02 §4.7).
 - **No heat sink:** into a matched antenna each BS170 loses at most ≈ 0.4 W. The firmware keeps the drain peak at
   ≤ 54 V (60 V rated) and the stage loss at ≤ 1.5 W on average (§4.6).
 - Before the simulation this was a linear chain: pre-amp, 2 × BD139 driver and 2 × IRF510 in push-pull class AB
-  with a heat sink and auto-bias (§3). The PA25 (§5) stays linear.
+  with a heat sink and auto-bias (§3). The PA25 (§5.1) stays linear.
 
 ### 4.6 T/R switching, SWR, protection, measurement path
 - **Relay** for antenna switching: robust and standard. Half duplex is enough for SSB, and for CW with semi break-in.
@@ -358,10 +360,17 @@ At the rear edge, next to the DC input (5 December 2026; not fitted on the first
   line; they need a relay in between. The band data is our own: amplifiers from other makers switch their filters
   by RF sensing or by hand, or expect Yaesu's BCD lines, Icom's band voltage or Elecraft's serial data. An adapter
   on the I²C terminal can make those.
+- **Antenna tuner:** the tuner of §5.2 takes I²C and +5 V from the same terminal, behind a PA25 passed on by it.
 
 ---
 
-## 5. 25 W PA "PA25"
+## 5. Under the radio: PA25 and antenna tuner
+
+The radio is complete with 5 W. Two modules in its outline extend it: the 25 W PA "PA25" (§5.1) and an automatic
+antenna tuner (§5.2, concept of 8 December 2026). Both stack under the radio, the PA25 above the tuner, or go into
+their own cases; §5.3 places their jacks.
+
+### 5.1 25 W PA "PA25"
 
 **Basic idea:** the main radio is complete with 5 W. The 25 W PA is a self-contained amplifier with its own
 low-pass, its own relay and its own protection. The same board sits **under the radio** (stacked, see below) or goes
@@ -376,10 +385,10 @@ which makes the case ≈ 30–35 mm taller, or it goes into its own case. Elecra
 100 W module KPA100 replaced the top cover of the QRP K2.
 
 - **Jacks** at the rear edge, under those of the radio. The RF input sits under the BNC jack J901, and a BNC cable of
-  10–15 cm joins the two; the antenna jack sits beside it. Receiving, the PA's relay passes the antenna through to
-  the radio. Without the PA the antenna goes to J901 as before.
-- **Control** over the accessory port (§4.11): keying on J902, I²C and 5 V on J903. Nothing changes on the dev
-  board.
+  10–15 cm joins the two; the antenna jack sits ≈ 25 mm to its right, as on the tuner (§5.3). Receiving, the PA's
+  relay passes the antenna through to the radio. Without the PA the antenna goes to J901 as before.
+- **Control** over the accessory port (§4.11): keying on J902, I²C and 5 V on J903; a second terminal passes I²C
+  and 5 V on to the tuner (§5.3). Nothing changes on the dev board.
 - **Supply:** the PA board is the power entry, with its own jack and fuse, and feeds the radio through J102. F101 in
   the radio holds 1.5 A; the PA needs ≈ 4 A.
 - **Heat:** the heat sink sits on the rear panel or the case floor, so the heat does not rise into the radio board.
@@ -421,6 +430,55 @@ roughly 100–150 € instead of 25–40 €.
 - **under the radio**, stacked as above, as a base station;
 - **external** as its own box, then also usable with other QRP radios. That needs the attenuator and manual band
   selection, later perhaps its own small controller with a frequency counter.
+
+### 5.2 Antenna tuner
+
+**Concept of 8 December 2026,** after the question whether a tuner like N7DDC's ATU-100 makes sense at 5 W.
+
+**Worth it at 5 W?** Yes, with this PA in particular. The firmware takes the power back as the SWR rises, so that the
+drain peak stays ≤ 54 V (§4.6): full power only up to SWR 2.0 on 80 m, 1.8 on 20 m, 1.4 on 10 m and 1.3 on 40 m,
+about 1 W above SWR 3, and long carriers into a mismatch also meet the heat limit. A tuner gives the stage 50 Ω on
+every band and wins back up to 7 dB above SWR 3, as much as the PA25 adds. Portable antennas (end-fed and random
+wires, verticals with short radials, a doublet on ladder line) are rarely 50 Ω on all four bands, and tuners for QRP
+are common, such as N7DDC's ATU-10 and the Elecraft T1. What a tuner at the radio cannot do: it matches the line, not
+the antenna, so the loss of a coax at high SWR stays; a wire fed right at the tuner has no such loss.
+
+**Model:** the ATU-100 (open source, 100 W) is an L network of seven coils and seven capacitors in binary steps,
+≈ 8.5 µH and ≈ 1.85 nF in all, each switched by a relay, and one more relay that puts the capacitors at the input or
+at the output. Its QRP version, the ATU-10, has bistable relays that draw current only while switching.
+
+| Part | Proposal |
+|---|---|
+| Network | L network as in the ATU-100: seven coils (toroids) and seven capacitors in binary steps, a relay for the side of the capacitors; with every relay released the tuner passes straight through. With the ATU-100's values it matches resistive loads of roughly 10–750 Ω at the bottom of 80 m and 3 Ω–2.9 kΩ on 40 m; end-fed wires on 80 m (≈ 2–4 kΩ) need about twice the inductance. The values get computed like the band filters, in [sim/](../sim/) |
+| Rating | **25 W**, so that the same tuner works under the PA25: 25 W into 2.5 kΩ are 250 V rms (350 V peak) at the capacitors and across open contacts, 25 W into 10 Ω ≈ 1.6 A in the series branch. Capacitors C0G ≥ 1 kV, relays to match |
+| Relays | **bistable with two coils**, as in the ATU-10: they hold their state without current, make no heat in the stack, and the tuner draws almost nothing from a battery. Two TCA9555 and four TBD62083A drive the 30 coils, as on the radio |
+| Tuning | **by the radio**; the tuner has no processor and no bridge of its own. The radio measures with its own coupler (§4.6), which then sees the tuner's input; a PA25 in the stack stays in bypass, its relay in the receive position. The radio tunes at ≈ 1 W, takes the envelope to zero between two steps so that the relays do not switch under RF, and stores the setting per band and frequency range. It knows its frequency, so the tuner needs no counter |
+| Control and supply | I²C and +5 V from the accessory port (§4.11); a PA25 passes them on (§5.3) |
+| Coupling | as with the PA25 (§5.1): network and antenna jack under the right rear, closed ground copper on top of the board. At a high-impedance load the output carries more voltage than the 50 Ω line: 5 W into 2.5 kΩ are ≈ 110 V rms, 17 dB above the 15.8 V at 50 Ω |
+
+**Open:** the relay, and whether the 50 mA of J903 suffice (the relays one after the other from a reservoir
+capacitor), otherwise +5 V from the PA25 or a supply input of its own; the values of the coils and capacitors; the
+I²C addresses on the accessory bus, together with the PA25; use with other radios, which would need a bridge and a
+small controller of its own, as for the PA25 in its own case.
+
+### 5.3 Jacks at the rear of the stack
+
+**Proposal of 8 December 2026.** From the top: radio, PA25, tuner, in the order of the RF path; each module also goes
+alone under the radio. Both modules place their jacks by one rule, so that one short BNC cable fits every link:
+
+| x from the left board edge, seen from above | Radio | PA25 | Tuner |
+|---|---|---|---|
+| RF input | – | 162.5 mm, under J901 | 162.5 mm, under J901 |
+| RF output, antenna | J901, 162.5 mm | ≈ 187.5 mm | ≈ 187.5 mm |
+| Control | J903 (I²C, +5 V) 50 mm, J902 (keying) 76.2 mm | under J903 and J902, and a terminal that passes I²C and +5 V on | under J903 |
+| Supply | J101 15 mm, J102 26 mm | power entry with its own jack and fuse, feeds the radio through J102 | none: +5 V from the I²C terminal |
+
+- **Radio + PA25 or radio + tuner:** a BNC cable from J901 straight down to the input of the module. **Radio + PA25 +
+  tuner:** another one from the output of the PA25 one level down and 25 mm to the left, to the input of the tuner.
+  A cable of ≈ 15 cm does both.
+- The antenna goes to the output of the lowest module (without modules to J901).
+- A stacking header (TR, I²C, 5 V, GND next to J902/J903), proposed for v0.2, would replace the control cables; the
+  PA25 would pass it on to the tuner.
 
 ---
 
@@ -527,7 +585,7 @@ receiver listens through the tap (§4.6), with its own LO on the other PLL of th
 |---|---|
 | I/Q balance, receive | test tone from the own transmitter at low power through the tap, with the receive LO offset; measure the image frequency, store the corrections |
 | I/Q balance and carrier, transmit | transmit into the dummy load, offset the receive LO (thanks to separate LOs), measure the opposite sideband and the carrier, correct; goal ≥ 50 dB |
-| PA bias current | only in the linear PA25 (§5): auto-bias at power-on and regularly while receiving |
+| PA bias current | only in the linear PA25 (§5.1): auto-bias at power-on and regularly while receiving |
 | Filters (winding errors) | sweep a weak carrier through the measurement path, compare with the nominal curve of the band stored in the firmware |
 | Harmonics | at full power set the receive LO to 2f or 3f; goal ≥ 50 dB |
 | Linearity | measure the two-tone IMD of the own PA |
@@ -587,10 +645,10 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
 |---|---|
 | **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk). Firmware and analysis are ready ([firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/)) |
 | **2a** | Development board v0.1: receiver (74LVC74A, 74CBT3253C, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
-| **2b** | in parallel: design and simulate the PA25, first build |
+| **2b** | in parallel: design and simulate the PA25 (jacks as in §5.3), first build |
 | **3** | Boards v0.2: main board with the band bank, front panel |
 | **4** | Firmware: SSB, CW and digital over USB, operation, self-test and calibration |
-| **5** | v1.0, test builders, case, battery module, PA25 v1.0 |
+| **5** | v1.0, test builders, case, battery module, PA25 v1.0, antenna tuner (§5.2) |
 | after that | AM/FM (v1.1/v1.2), possibly the core module (SOM), possibly digital predistortion |
 
 ---

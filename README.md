@@ -33,8 +33,8 @@ OpenShortWave is a 5 W SSB transceiver for 80, 40, 20 and 10 m, built around a R
 synthesizer and parts that stay available for years: 74-series logic, standard op-amps, a 24-bit audio codec, BS170
 MOSFETs. There is no single-chip transceiver in it. It works on its own with a display, a knob and a speaker, and
 from a computer over USB (audio and CAT). A 25 W amplifier module is developed alongside, in the outline of the radio:
-it stacks under the radio or goes into its own case. The band filters and the PA networks of all four bands sit on
-the board and are switched by relays.
+it stacks under the radio or goes into its own case, and so will an automatic antenna tuner. The band filters and the
+PA networks of all four bands sit on the board and are switched by relays.
 
 The transmitter is a **polar** transmitter: the firmware splits the SSB signal into an envelope and a phase, a
 switching PA produces the phase and its supply voltage follows the envelope. That is efficient and needs few parts,
@@ -460,7 +460,7 @@ Since 5 December the board also has what the radio needs to work on its own and 
   electret microphone;
 - an accessory port at the rear edge for an external PA: an RCA jack that keys it (contact to ground, as most
   amplifiers expect), and a terminal with I²C behind a protecting buffer and 5 V for band data. Other amplifiers
-  can use the keying; the band data is our own and suits the planned 25 W module;
+  can use the keying; the band data is our own and suits the planned 25 W module and antenna tuner;
 - a 25 MHz TCXO (IQD IQXT-602, Würth 830410004801, ±0.5 ppm) for the Si5351, with the Epson TG2016SMN as second
   source on the same pads, and an unfitted 3.2 × 2.5 mm footprint for the larger IQXT-604 (Würth 830410011101), a
   CTS or a voltage-controlled one.
@@ -593,7 +593,7 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - [ ] Transmitter: PA measurements, self-calibration
 - [ ] Boards v0.2: main board with the band bank, front panel
 - [ ] Firmware: SSB, CW and digital modes over USB, self-test and calibration
-- [ ] v1.0: test builders, case, battery module, 25 W PA module
+- [ ] v1.0: test builders, case, battery module, 25 W PA module, antenna tuner
 - [ ] Later: AM and FM, a core module others can build on
 
 ## Prior art
