@@ -2,16 +2,16 @@
  "bandpass.kicad_sch": "aa9e0a0aafa223e98ea58c06b723b3eb4020f71cb77606e3ad047389cb8ed8c6",
  "codec.kicad_sch": "812c31f0fef47d41663f5d1213f8225a4ea475a8f5265b3772b03d1f1294f8e5",
  "envelope.kicad_sch": "0e113558c08f16d8a38250dcb68915901ef39e07a983ebbc260959d2dafe5e52",
- "front.kicad_sch": "25eacfe0f2a8068a177a143ef0fee15c226c8d1430ba92f56ba0e4872a223cbf",
- "hybrid.kicad_sch": "829bb05697f11e87e5b0560300544dee8595320b9238711035074285584c9ce0",
+ "front.kicad_sch": "7017913223e444d66d55e4cb517e2c686063f64b395f3b7bc074164e6317d363",
+ "hybrid.kicad_sch": "183b7b9a6432081f4b72480120dc1896bd0ad43b59da03d548c5a1cb88a06e31",
  "lowpass.kicad_sch": "7de025d817400b08e44ce8d95a04c88ca98f23fab4bf223ad84a79178921b135",
- "mcu.kicad_sch": "14f7fb6ec9d8236eca7c40ccc51ee4007dd2d3a29ecd7cd33185e7a84ea95778",
- "osw-devboard.kicad_pcb": "8c238f247737c87e9ab77b72ac9570672b8aec0fbd52c3615a505fdcba4c35eb",
+ "mcu.kicad_sch": "a7cdb1deba583f46065a5d79ac780e6dc9a98bc393051b4c67dbea39f5ce1e6c",
+ "osw-devboard.kicad_pcb": "416fa08e954b9b47b43dc04361434140dfe03b0584bec5bf2124be35334e20cc",
  "osw-devboard.kicad_sch": "00d8ffce5d12f35e6df11121b045941fd3bb6002d3f90fcfdc75473e0d750939",
  "pa.kicad_sch": "0cc0a187890fcd984dd1f7f021868f8702a674b116b87b2d3828a31ccba23d45",
  "pa_net.kicad_sch": "4d4a2f65dde6845beacb1ffaecedc9671c9b18ad1de7f89c9413c695ee90af2c",
- "power.kicad_sch": "f983046b0f31c35366ce379ba532052f1b3302d50b0da3b0e6c7b63164b28508",
+ "power.kicad_sch": "7077a70cdc20ed4055f86020f84c31e2c2206714dd6ed03bdfb71d4972ad4d85",
  "receiver.kicad_sch": "daffdd9199bacd1641960719b4eb0b8260a2cc748ac0456f700c0678d2906494",
- "rfout.kicad_sch": "79df9158c34cc05ac255b3c9f8f8d92d8508c26e4b37b384f0207f2fbd03c5b4",
- "synth.kicad_sch": "3eff2b616a7826f4f32ee63e76a3bb362317aeb1fb0dc9694ea0f209ef237bec"
+ "rfout.kicad_sch": "2624e2ac20131cf99d4bf91f1b39c9534afffe948e0c65e8e6488f1d8dc49d68",
+ "synth.kicad_sch": "dc0750e01d267dba314d840b377b763887c629a69bca7d42c4c50a4865f2f5e3"
 }

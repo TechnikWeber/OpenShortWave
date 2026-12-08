@@ -4032,7 +4032,7 @@
 		)
 		(uuid "2730038c-73f4-5c14-a8e5-6e55549d649a")
 	)
-	(text "Front supply, option (regulators not fitted)"
+	(text "Front supply, option (not fitted)"
 		(exclude_from_sim no)
 		(at 228.6 152.4 0)
 		(effects
@@ -4056,7 +4056,7 @@
 		)
 		(uuid "63879a6f-050c-5606-a30e-90f2f620e171")
 	)
-	(text "+5VF feeds the loudspeaker amplifier, +3V3F the display. U105 is a second linear 5 V regulator, so the loudspeaker and the backlight do\nnot heat U101. Or close JP102 instead: +5VF then comes from +5V (with the buck converter: from the buck). Never both. U106 (≈ 0.2 W) for\nthe display."
+	(text "+5VF feeds the loudspeaker amplifier, +3V3F the display. U105 is a second linear 5 V regulator, so the loudspeaker and the backlight do\nnot heat U101. Or close JP102 instead: +5VF then comes from +5V (with the buck converter: from the buck). Never both. U106 (≈ 0.2 W) for\nthe display. Fit the capacitors and the test point of a rail together with its source: C118 with U105, C119–C121 and TP106 with U105 or\nJP102, C122, C123 and TP107 with U106."
 		(exclude_from_sim no)
 		(at 228.6 156.21 0)
 		(effects
@@ -6982,7 +6982,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "36546028-d464-57db-95f9-e405e2baa5d8")
 		(property "Reference" "C119"
 			(at 287.655 190.5 0)
@@ -7573,7 +7573,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "3ce369e7-1be2-50fe-8e5e-18ad550a2e07")
 		(property "Reference" "C123"
 			(at 300.355 233.68 0)
@@ -7893,7 +7893,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "42ed549b-78e5-56fc-a717-48f5d2e47ee6")
 		(property "Reference" "C120"
 			(at 300.355 190.5 0)
@@ -9453,7 +9453,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "6939a983-c7df-5269-85dd-cc3f5b06feaf")
 		(property "Reference" "TP106"
 			(at 316.865 184.785 0)
@@ -9640,7 +9640,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "6b100ed6-74a1-5696-9317-225929c7504e")
 		(property "Reference" "C121"
 			(at 249.555 233.68 0)
@@ -12656,7 +12656,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "a8b08f82-a047-5dbc-9db3-dd22a827b8f6")
 		(property "Reference" "C118"
 			(at 249.555 190.5 0)
@@ -14525,7 +14525,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "d3fc76d4-0590-5d77-ac55-730d03adf3de")
 		(property "Reference" "C122"
 			(at 287.655 233.68 0)
@@ -14903,7 +14903,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "dd90c3ac-5552-54db-8855-d65506372720")
 		(property "Reference" "TP107"
 			(at 316.865 227.965 0)

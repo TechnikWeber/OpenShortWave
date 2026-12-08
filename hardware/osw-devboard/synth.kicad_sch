@@ -1550,7 +1550,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "CLK0 = 4·f RX LO, CLK1 = 4·f QSE LO (hybrid), CLK2 = f TX carrier (polar phase path). The TCXO drives XA through C304 (100 nF,\nXB open: Figure 14 of the Si5351 datasheet); Y301 is the crystal alternative (DNP)."
+	(text "CLK0 = 4·f RX LO, CLK1 = 4·f QSE LO (hybrid), CLK2 = f TX carrier (polar phase path). The TCXO drives XA through C304 (100 nF,\nXB open: Figure 14 of the Si5351 datasheet); Y301 is the crystal alternative (DNP). R302 and TP302 come with the hybrid (not\nfitted on the first boards)."
 		(exclude_from_sim no)
 		(at 139.7 21.59 0)
 		(effects
@@ -2845,7 +2845,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "221500ee-f5b2-55a2-94ca-7539be53379c")
 		(property "Reference" "TP302"
 			(at 235.585 83.185 0)
@@ -3379,7 +3379,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "445dcb52-69b0-5011-ade2-b39a97b59c7d")
 		(property "Reference" "R302"
 			(at 220.98 83.82 270)

@@ -12,7 +12,8 @@
 > **Parts check (7 December 2026):** the relay driver is a TBD62083A instead of the discontinued ULN2803A (§4.7),
 > the QSD and the QSE take the SN74CBT3253C (§4.2), the Si5351A-B-GTR stays (§4.1); ordering notes in
 > [hardware/README.md](../hardware/README.md#bill-of-materials).
-> **TCXO (8 December 2026):** X302 takes Würth's IQXT-604, C304 is 100 nF (§1).
+> **TCXO and first build (8 December 2026):** X302 takes Würth's IQXT-604, C304 is 100 nF (§1); the first board
+> leaves out the hybrid, the display and loudspeaker circuits and the accessory port (§4.4, §4.8, §4.11).
 > Sections 2 and 4 describe the blocks as on development board v0.1 ([hardware/](../hardware/)); section 3 is the
 > comparison from before the simulation.
 > German working version: [de/01-architektur.md](de/01-architektur.md).
@@ -191,7 +192,8 @@ as at 96 kS/s (02 §4.7).
   ([sim/pa](../sim/pa/README.md)).
 - **Hybrid, the assembly option:** codec DAC (I, Q) → op-amp buffers → QSE (its own 74CBT3253C at CLK1) → limiter
   TLV3501 → selector U801 → the same PA, with V_ENV as in polar. The limiter input needs ≥ 63 dB of isolation from
-  the PA at 5 W (02 §4.10).
+  the PA at 5 W (02 §4.10). Not fitted on the first board (8 December 2026): it follows if the Si5351 cannot carry
+  the phase well enough.
 - The self-calibration measures AM-AM, AM-PM, drive feedthrough and the delay between envelope and phase through
   the receiver (§9), and the firmware predistorts.
 
@@ -312,6 +314,8 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   jack.
 - Jacks for microphone (electret, with PTT), headphones and key/paddle. An internal electret on the switching
   contact of the microphone jack, as an option: in use while no microphone is plugged in.
+- The first board (8 December 2026) leaves the display, the loudspeaker amplifier and their supply out: it runs
+  with headphones and the OLED ([build options](../hardware/BUILD-OPTIONS.md#first-build)).
 
 ### 4.9 USB
 - USB audio (UAC2, 48 kHz) and a virtual serial port (CAT, e.g. compatible with the Kenwood TS-480): FT8 with WSJT-X
@@ -342,7 +346,7 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   the dev board both are assembly options, and a solder jumper can feed +5VF from +5 V instead.
 
 ### 4.11 Accessory port
-At the rear edge, next to the DC input (5 December 2026):
+At the rear edge, next to the DC input (5 December 2026; not fitted on the first board):
 - **Keying, RCA jack:** a MOSFET pulls it to ground while transmitting, open drain, up to 24 V and 0.2 A. A TVS
   diode at the jack catches the spike of a relay coil without a flyback diode and ESD from the cable. The firmware
   keys the amplifier first, drives it only after its relay has switched, and drops the key after the drive.

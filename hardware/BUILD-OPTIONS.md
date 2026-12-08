@@ -1,7 +1,8 @@
 # Build options
 
-Dev board v0.1 carries more than its first build needs: two more bands, a second footprint for the reference
-oscillator, supply options, a loudspeaker and touch for the display. This page says, for each use case, which parts
+Dev board v0.1 carries more than its first build needs: two more bands, the hybrid transmitter path, a second
+footprint for the reference oscillator, supply options, a display with touch, a loudspeaker and an accessory port for
+an external PA. This page says, for each use case, which parts
 to fit or leave out and which solder jumper to close or open. The sheets of the
 [schematic](osw-devboard/osw-devboard.pdf) carry the same notes, and the [BOM](osw-devboard/osw-devboard-bom.csv)
 marks every part that the first build leaves out as DNP.
@@ -27,18 +28,18 @@ comes:
 |---|---|
 | 5 V supply | Linear regulator U101. The buck converter U102 is not fitted, JP101 open |
 | Pico supply | The Pico's own converter, which the firmware runs in PWM mode. U202 not fitted, JP201 and JP202 open |
-| Front rails | U105 and U106 not fitted, JP102 open: +5VF and +3V3F are off, so there is no TFT display and no loudspeaker |
-| Display | An OLED (SSD1306, I²C) on J1001, which runs from +3V3. Nothing on J1005 |
+| Front rails | U105, U106 and the capacitors and test points of both rails not fitted, JP102 open: +5VF and +3V3F are off, so there is no TFT display and no loudspeaker |
+| Display | An OLED (SSD1306, I²C) on J1001, which runs from +3V3. The [display parts](#display-and-touch) are not fitted, nothing on J1005 |
 | Touch | Nothing fitted, JP1001 bridged 1–2 |
-| Audio | Headphones on J1004 work from the start: their buffer runs from +3.3VA. The loudspeaker terminal J1006 and the internal electret MK1001 are not fitted |
+| Audio | Headphones on J1004 work from the start: their buffer runs from +3.3VA. The loudspeaker amplifier U1002 with its parts, the terminal J1006 and the internal electret MK1001 are not fitted |
 | Reference | TCXO X301 (2.0 × 1.6 mm) |
 | Bands | 20 m and 10 m. 80 m and 40 m are not fitted |
 | 11 m | JP203 bridged: receive only |
-| Hybrid | Fitted. Its linear PA output J601 and the shield can SH601 are not |
-| Accessory port | Fitted, nothing to set |
+| Hybrid | Not fitted: the whole sheet, and R302 and TP302 at the Si5351. The PA takes its phase from Si5351 CLK2 (TX_SRC low) |
+| Accessory port | Not fitted |
 
 The first board receives and transmits on 20 and 10 m, with headphones, the OLED, the encoder and the buttons,
-microphone, key and the accessory port. Every extension below starts from it.
+microphone and key: 248 of the 392 parts in the BOM. Every extension below starts from it.
 
 ## Solder jumpers
 
@@ -79,14 +80,15 @@ microphone, key and the accessory port. Every extension below starts from it.
 ### Front supply
 
 The TFT display runs from +3V3F, the loudspeaker amplifier from +5VF. U106 makes +3V3F from +5VF. +5VF comes
-either from +5V through JP102 or from its own regulator U105.
+either from +5V through JP102 or from its own regulator U105. The capacitors and test points of a rail come with
+its source: C118 with U105; C119–C121 and TP106 with U105 or JP102; C122, C123 and TP107 with U106.
 
 | Use case | Fit | Leave out | Jumpers |
 |---|---|---|---|
-| No display, no loudspeaker (first build) | – | U105, U106 | JP102 open |
-| Display and loudspeaker, +5VF from +5V | U106 | U105 | JP102 closed |
-| Loudspeaker only, +5VF from +5V | – | U105, U106 | JP102 closed |
-| +5VF from its own regulator, when U101 runs too hot | U105, and U106 for the display | – | JP102 open |
+| No display, no loudspeaker (first build) | – | U105, U106, C118–C123, TP106, TP107 | JP102 open |
+| Display and loudspeaker, +5VF from +5V | U106, C119–C123, TP106, TP107 | U105, C118 | JP102 closed |
+| Loudspeaker only, +5VF from +5V | C119–C121, TP106 | U105, U106, C118, C122, C123, TP107 | JP102 closed |
+| +5VF from its own regulator, when U101 runs too hot | U105, C118–C121, TP106; for the display also U106, C122, C123, TP107 | – | JP102 open |
 
 With JP102 closed, U101 carries the front on top of its own ≈ 1.3 W (at 13.8 V, receiving):
 
@@ -105,15 +107,16 @@ own package: if it gets too hot, only the display and the loudspeaker go dark.
 ### Display and touch
 
 J1005 takes the common red SPI TFT modules with a 14-pin header (ILI9341 or ST7789, 2.4–4″). Pins 1–9 are the
-display, pins 10–14 the touch. Every TFT needs the front supply: U106, and JP102 closed or U105 fitted. On the first
-build no TFT is fitted, and nothing in this table.
+display, pins 10–14 the touch. Every TFT needs the [front supply](#front-supply) (U106, and JP102 closed or U105
+fitted, with their capacitors) and the display parts: J1005, Q1001, R1022–R1024, R1027, C1021–C1023, and R209–R211
+at the Pico. On the first build none of them is fitted, and nothing in this table.
 
 | Module on J1005 | Fit | Leave out | JP1001 |
 |---|---|---|---|
-| TFT without touch, any size | front supply | R1025, R1026, R1028, R1029, U1003 | 1–2 |
-| TFT with touch, touch not used | front supply | R1025, R1026, R1028, R1029, U1003 | 1–2 |
-| TFT with resistive touch (XPT2046) | front supply, U1003, C1024, R1028, R1029, R1030 | R1025, R1026 | cut 1–2, close 2–3 |
-| TFT with capacitive touch (FT6336) | front supply, R1025, R1026 | R1028, R1029, U1003 | 1–2 |
+| TFT without touch, any size | front supply, display parts | R1025, R1026, R1028, R1029, U1003 | 1–2 |
+| TFT with touch, touch not used | front supply, display parts | R1025, R1026, R1028, R1029, U1003 | 1–2 |
+| TFT with resistive touch (XPT2046) | front supply, display parts, U1003, C1024, R1028, R1029, R1030 | R1025, R1026 | cut 1–2, close 2–3 |
+| TFT with capacitive touch (FT6336) | front supply, display parts, R1025, R1026 | R1028, R1029, U1003 | 1–2 |
 
 Pins 10–14 of the two kinds of module:
 
@@ -123,7 +126,7 @@ Pins 10–14 of the two kinds of module:
 | 11 | CTP_RST | T_CS | JP1001: LCD_RST (1–2), or the chip select CS0 of U1003 (2–3) |
 | 12 | CTP_SDA | T_DIN | R1026 to I2C_SDA, or R1029 to MOSI of U1003 |
 | 13 | CTP_INT | T_DO | MISO of U1003. Unused with a capacitive module: the firmware polls its controller |
-| 14 | SD_CS | T_IRQ | R1027 (fitted) pulls it to +3V3F: it keeps the SD card of a capacitive module off. T_IRQ is not needed |
+| 14 | SD_CS | T_IRQ | R1027 (one of the display parts) pulls it to +3V3F: it keeps the SD card of a capacitive module off. T_IRQ is not needed |
 
 How it works:
 
@@ -175,14 +178,16 @@ Fit one oscillator only. X301 and X302 share their nets.
 | Use case | Fit | Needs |
 |---|---|---|
 | Headphones (first build) | – | nothing: J1004 works from the start |
-| Loudspeaker, 8 Ω | J1006 | +5VF ([front supply](#front-supply)). Both wires carry audio, neither may touch ground. A plug in J1004 turns the loudspeaker off |
+| Loudspeaker, 8 Ω | U1002, R1018–R1021, C1017–C1020, J1006 | +5VF ([front supply](#front-supply)). Both wires carry audio, neither may touch ground. A plug in J1004 turns the loudspeaker off |
 | Internal electret microphone | MK1001, C1016 | nothing. It is in use while no microphone is plugged into J1002 |
 
 ### RF options
 
 | Use case | Fit or set | Notes |
 |---|---|---|
-| Linear PA on the hybrid path | J601 (SMA), C613 | the QSE signal after its low-pass, for an external linear PA |
+| Hybrid transmitter | the sheet Hybrid: U601–U605, R601–R611, C601–C612, TP601, TP602; and R302, TP302 at the Si5351 | when the Si5351 cannot carry the phase well enough (Si5351 quick test, first board), or to compare both paths. The firmware selects the limiter with TX_SRC high |
+| Linear PA on the hybrid path | J601 (SMA), C613, with the hybrid | the QSE signal after its low-pass, for an external linear PA |
+| External PA on the accessory port | keying: J902, Q902, C911, D905; I²C and +5 V: J903, U901, R912–R916, C912–C915, D904, F901 | keying up to 24 V and 0.2 A; draw at most 50 mA from J903 |
 | Shield can over the limiter | SH601 (Würth 36103205 + 36003200) | when the limiter input has less than 63 dB of isolation from the PA output ([LAYOUT.md](LAYOUT.md#1-limiter-input-isolation-from-the-pa)) |
 | Transmitting on 11 m | cut JP203, and enable 11 m in the firmware settings | only where 27 MHz is allowed, or into a dummy load. The 10 m network gives 5.8 W there |
 
@@ -199,10 +204,15 @@ Fit one oscillator only. X301 and X302 share their nets.
 ## A sensible order
 
 1. **First build:** receive and transmit on 20 and 10 m, with headphones and the OLED.
-2. **Display:** fit U106, close JP102, plug in a TFT. Listen for its SPI clock in the receiver on every band; if it
-   shows up, raise R209–R211 at the Pico to ≈ 100 Ω.
-3. **Loudspeaker:** fit J1006. Watch U101: above ≈ 100 °C fit U105 and open JP102 again.
+2. **Display:** fit U106 with C119–C123, TP106 and TP107, the display parts and R209–R211, close JP102, plug in a
+   TFT. Listen for its SPI clock in the receiver on every band; if it shows up, raise R209–R211 at the Pico to
+   ≈ 100 Ω.
+3. **Loudspeaker:** fit the amplifier U1002 with its parts and J1006. Watch U101: above ≈ 100 °C fit U105 and open
+   JP102 again.
 4. **Touch:** resistive or capacitive, as in [Display and touch](#display-and-touch).
 5. **40 and 80 m:** once 20 and 10 m work.
-6. **As needed:** the internal electret, the linear PA output, the shield can, the buck converter, the LDO for the
+6. **Hybrid:** if the Si5351 quick test or the first board shows that the Si5351 cannot carry the phase well
+   enough, or to compare both transmitters.
+7. **External PA:** the accessory port, once there is a PA to drive.
+8. **As needed:** the internal electret, the linear PA output, the shield can, the buck converter, the LDO for the
    Pico, a crystal, 11 m.

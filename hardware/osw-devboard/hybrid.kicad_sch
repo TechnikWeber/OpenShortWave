@@ -2846,7 +2846,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Keep the limiter input far from the PA: ≥ 63 dB isolation from the output at 5 W (docs/02 §4.10). SHDN high shuts the comparator down;\nR610 holds it low against the expander's internal 100k pull-up, so the limiter runs from power-up. J601 (DNP) brings the QSE signal out\nfor a linear PA."
+	(text "Keep the limiter input far from the PA: ≥ 63 dB isolation from the output at 5 W (docs/02 §4.10). SHDN high shuts the comparator down;\nR610 holds it low against the expander's internal 100k pull-up, so the limiter runs from power-up. J601 brings the QSE signal out for a\nlinear PA."
 		(exclude_from_sim no)
 		(at 15.24 163.83 0)
 		(effects
@@ -2857,7 +2857,7 @@
 		)
 		(uuid "3ebd75e3-1a6b-54b2-915a-f0bdcf466408")
 	)
-	(text "Low-pass and limiter"
+	(text "Low-pass and limiter (not fitted)"
 		(exclude_from_sim no)
 		(at 15.24 160.02 0)
 		(effects
@@ -2869,7 +2869,7 @@
 		)
 		(uuid "550bdb06-4f82-54c2-a784-bb513c436fc9")
 	)
-	(text "PCM3060 wants ≥ 10 kΩ and ≤ 50 pF: 10 k + 220 p (72 kHz), then unity buffers."
+	(text "PCM3060 wants ≥ 10 kΩ and ≤ 50 pF: 10 k + 220 p (72 kHz), then unity buffers. The first boards leave this sheet out, and R302\nand TP302 (sheet Synthesizer): the PA takes its phase from CLK2 (TX_SRC low). Fit all of them for the hybrid transmitter."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects
@@ -2880,7 +2880,7 @@
 		)
 		(uuid "581192ec-8295-5c3f-8725-1c22faa68fb5")
 	)
-	(text "QSE with its own LO"
+	(text "QSE with its own LO (not fitted)"
 		(exclude_from_sim no)
 		(at 165.1 17.78 0)
 		(effects
@@ -2903,7 +2903,7 @@
 		)
 		(uuid "8e96ba28-ff69-5eb0-b63e-da055f265fb1")
 	)
-	(text "DAC filter and buffers"
+	(text "DAC filter and buffers (not fitted)"
 		(exclude_from_sim no)
 		(at 15.24 17.78 0)
 		(effects
@@ -4644,7 +4644,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "03e428dd-a54d-5120-a21c-0666df9697d1")
 		(property "Reference" "R608"
 			(at 88.9 200.66 0)
@@ -4776,7 +4776,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "06af81e2-dd95-547e-996a-159d50efc247")
 		(property "Reference" "R605"
 			(at 190.5 68.58 0)
@@ -4908,7 +4908,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "07ae6a7c-adc0-5435-b821-bff0baffaf40")
 		(property "Reference" "R603"
 			(at 71.12 101.6 270)
@@ -5282,7 +5282,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "0fd7b4a1-d96d-54ff-b137-9d2d7e37a738")
 		(property "Reference" "U601"
 			(at 101.6 83.82 0)
@@ -5489,7 +5489,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "13469180-e9bb-539d-9226-4cf48a22aad8")
 		(property "Reference" "U601"
 			(at 101.6 58.42 0)
@@ -5695,7 +5695,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "17ff406b-ea46-56d7-9e08-d97ea58423fc")
 		(property "Reference" "R601"
 			(at 71.12 50.8 270)
@@ -5825,7 +5825,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "182b2a5e-44b6-5840-807c-62dff24ac8a2")
 		(property "Reference" "C607"
 			(at 277.495 96.52 0)
@@ -6038,7 +6038,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "1d2db6fd-f6e0-5003-a2d2-bb68ee1d4da4")
 		(property "Reference" "TP602"
 			(at 141.605 189.865 0)
@@ -6225,7 +6225,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "2e63e065-edde-5459-913a-ed1cb7993e9f")
 		(property "Reference" "U605"
 			(at 115.57 196.85 0)
@@ -6345,7 +6345,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "348d5380-2c9f-5288-8508-f7d781fd32d7")
 		(property "Reference" "C605"
 			(at 145.415 50.8 0)
@@ -6559,7 +6559,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "3a549b4f-0cc4-5613-973a-40bcf35f45d5")
 		(property "Reference" "U601"
 			(at 135.89 62.23 0)
@@ -6768,7 +6768,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "3c2514ea-7337-537a-83f9-74e301582963")
 		(property "Reference" "U602"
 			(at 101.6 109.22 0)
@@ -7137,7 +7137,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "3f275265-9b8b-5deb-9083-7f0ba889275b")
 		(property "Reference" "C602"
 			(at 84.455 81.28 0)
@@ -7433,7 +7433,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "427a654e-f7d3-5f6d-9929-7e1fa89cdcf8")
 		(property "Reference" "C604"
 			(at 84.455 132.08 0)
@@ -7565,7 +7565,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "474530e1-4bd6-5ad3-8a5b-7e3778318566")
 		(property "Reference" "C609"
 			(at 48.895 193.04 0)
@@ -7697,7 +7697,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "477e6866-12e4-5d64-8147-d5d4071cff58")
 		(property "Reference" "U603"
 			(at 273.05 110.49 0)
@@ -8192,7 +8192,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "624784a8-0f0e-5b19-aaf2-3401726b7d93")
 		(property "Reference" "U603"
 			(at 204.47 100.33 0)
@@ -8336,7 +8336,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "6e35217b-1e4c-53b7-ba68-eda4ccac4a8d")
 		(property "Reference" "C608"
 			(at 231.775 38.1 0)
@@ -8550,7 +8550,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "7fd93146-f4d5-5ff2-8b9d-09c5bc3e6724")
 		(property "Reference" "C610"
 			(at 63.5 187.325 270)
@@ -8925,7 +8925,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "868a716c-0772-5781-9664-781186ff1640")
 		(property "Reference" "TP601"
 			(at 201.295 53.975 0)
@@ -9113,7 +9113,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "8986a3c9-c8ad-505b-881c-0f968a5e5652")
 		(property "Reference" "R610"
 			(at 116.84 210.82 0)
@@ -9245,7 +9245,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "8bd786f2-c098-52ad-bc7d-199c851bbcbf")
 		(property "Reference" "R602"
 			(at 71.12 76.2 270)
@@ -9537,7 +9537,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "a0409080-5ddf-5c1a-b5d0-5e9340e61b37")
 		(property "Reference" "C606"
 			(at 145.415 101.6 0)
@@ -9669,7 +9669,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "a11ba598-b256-5aec-ae27-921c2ef3c229")
 		(property "Reference" "C601"
 			(at 84.455 55.88 0)
@@ -9801,7 +9801,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "a396b638-03b0-5520-8f01-e2c845fd3e79")
 		(property "Reference" "R606"
 			(at 35.56 187.96 270)
@@ -9964,7 +9964,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "a9375159-6b63-5667-a9c1-f4312c4660b6")
 		(property "Reference" "R611"
 			(at 129.54 190.5 270)
@@ -10046,7 +10046,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "ac6b7f09-6bea-5b77-9b9c-b9b9a194ae26")
 		(property "Reference" "C603"
 			(at 84.455 106.68 0)
@@ -10178,7 +10178,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "b087b23a-20bb-5d56-b101-7694affb5e5c")
 		(property "Reference" "U603"
 			(at 234.95 100.33 0)
@@ -10403,7 +10403,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "b8c7be7f-3ecc-55bd-a415-b38a6070ff2a")
 		(property "Reference" "U604"
 			(at 232.41 46.99 0)
@@ -10554,7 +10554,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "c1d2355e-16bb-56b1-83d9-3035b00994dd")
 		(property "Reference" "U602"
 			(at 101.6 134.62 0)
@@ -10678,7 +10678,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "c758133b-6bc5-5575-b08b-b86809900336")
 		(property "Reference" "R604"
 			(at 71.12 127 270)
@@ -10808,7 +10808,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "c993f0f5-43da-5a80-a499-7af1c34200ee")
 		(property "Reference" "R609"
 			(at 83.82 208.28 0)
@@ -10940,7 +10940,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "ca540017-3c06-578a-abcf-4e35aecbc300")
 		(property "Reference" "C611"
 			(at 94.615 208.28 0)
@@ -11450,7 +11450,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "eab77b08-e322-539d-aa4c-5c536d845e9f")
 		(property "Reference" "U602"
 			(at 135.89 113.03 0)
@@ -11658,7 +11658,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "ee33267f-930e-5ebe-a036-853843685cec")
 		(property "Reference" "C612"
 			(at 122.555 180.34 0)
@@ -11922,7 +11922,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "f5204a42-8cab-5514-bb65-d64327f54d27")
 		(property "Reference" "R607"
 			(at 76.2 193.04 0)

@@ -4933,7 +4933,7 @@
 		)
 		(uuid "46e25362-1b46-5955-897c-84069f369156")
 	)
-	(text "Loudspeaker amplifier"
+	(text "Loudspeaker amplifier (not fitted)"
 		(exclude_from_sim no)
 		(at 165.1 127 0)
 		(effects
@@ -4957,7 +4957,7 @@
 		)
 		(uuid "6ddaa445-e005-510e-89ea-333c31b280dc")
 	)
-	(text "Display connector"
+	(text "Display connector (not fitted)"
 		(exclude_from_sim no)
 		(at 304.8 17.78 0)
 		(effects
@@ -5002,7 +5002,7 @@
 		)
 		(uuid "ab3af914-e0ba-5941-9214-0e2162cc846d")
 	)
-	(text "SPI TFT (ILI9341, ST7789; 2.4–4 inch modules in the pin order of the common red boards).\nCS is tied low (the only SPI device), RESET comes from R1022/C1021 (the firmware also\nsends a soft reset). Q1001 switches the backlight from +3V3F, GP1 low = on, PWM for\ndimming; R1024 keeps it off during reset. R209–R211 (sheet MCU) at the Pico damp the edges\non the long way across the board. Pins 10–14 on modules with capacitive touch: CTP_SCL,\nCTP_RST, CTP_SDA, CTP_INT, SD_CS (FT6336 on I²C, 0x38: fit R1025/R1026; the firmware polls\nit). With resistive touch: T_CLK, T_CS, T_DIN, T_DO, T_IRQ (XPT2046, see Touch,\nresistive). JP1001 as delivered puts pin 11 on LCD_RST: the reset of a capacitive touch,\nor T_CS held high, so a resistive touch stays off. R1027 keeps the SD card of a capacitive\nmodule off, or pulls T_IRQ up."
+	(text "SPI TFT (ILI9341, ST7789; 2.4–4 inch modules in the pin order of the common red boards).\nCS is tied low (the only SPI device), RESET comes from R1022/C1021 (the firmware also\nsends a soft reset). Q1001 switches the backlight from +3V3F, GP1 low = on, PWM for\ndimming; R1024 keeps it off during reset. R209–R211 (sheet MCU) at the Pico damp the edges\non the long way across the board. Pins 10–14 on modules with capacitive touch: CTP_SCL,\nCTP_RST, CTP_SDA, CTP_INT, SD_CS (FT6336 on I²C, 0x38: fit R1025/R1026; the firmware polls\nit). With resistive touch: T_CLK, T_CS, T_DIN, T_DO, T_IRQ (XPT2046, see Touch,\nresistive). JP1001 as delivered puts pin 11 on LCD_RST: the reset of a capacitive touch,\nor T_CS held high, so a resistive touch stays off. R1027 keeps the SD card of a capacitive\nmodule off, or pulls T_IRQ up. The first boards have no TFT: this group, R209–R211 and the\nfront supply stay empty (OLED on J1001)."
 		(exclude_from_sim no)
 		(at 304.8 21.59 0)
 		(effects
@@ -5013,7 +5013,7 @@
 		)
 		(uuid "c669ea2e-4103-580e-a7aa-fa218ad9a164")
 	)
-	(text "LM4871, class AB with bridged outputs (no switching edges near the receiver), from +5VF. Gain 2 × R1020/R1019 = 2: ≈\n0.6 W into 8 Ω at full volume. R1018 holds the input quiet while headphones are plugged in. J1006 (not fitted): both\nterminals carry audio, neither may touch ground."
+	(text "LM4871, class AB with bridged outputs (no switching edges near the receiver), from +5VF. Gain 2 × R1020/R1019 = 2: ≈\n0.6 W into 8 Ω at full volume. R1018 holds the input quiet while headphones are plugged in. J1006: both terminals\ncarry audio, neither may touch ground."
 		(exclude_from_sim no)
 		(at 165.1 130.81 0)
 		(effects
@@ -8850,7 +8850,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "07df34f0-1fa5-5635-be0b-25e0f360a4de")
 		(property "Reference" "R1027"
 			(at 378.46 105.41 0)
@@ -11339,7 +11339,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "2b5b142c-b936-5203-a84b-6821fce46346")
 		(property "Reference" "R1023"
 			(at 322.58 66.04 270)
@@ -11469,7 +11469,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "2bc778d5-eee1-5e2c-9c0a-589a8e867f47")
 		(property "Reference" "R1020"
 			(at 228.6 157.48 270)
@@ -11680,7 +11680,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "2ec22a97-2727-542f-afc2-3e2fc3d08eaf")
 		(property "Reference" "R1021"
 			(at 220.98 182.88 0)
@@ -11894,7 +11894,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "30917d4a-df14-5d52-9426-0389e0610ddc")
 		(property "Reference" "C1020"
 			(at 208.915 149.86 0)
@@ -12716,7 +12716,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "3a08b0ec-4852-5d99-9bc1-7a625a21449a")
 		(property "Reference" "R1019"
 			(at 208.28 172.72 270)
@@ -15203,7 +15203,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "7205c729-41ec-5a71-b9ec-3cafe5408322")
 		(property "Reference" "J1005"
 			(at 393.7 71.12 0)
@@ -16500,7 +16500,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "8cf555f7-3147-533f-84d3-a6e5e8f21fec")
 		(property "Reference" "C1018"
 			(at 264.795 185.42 0)
@@ -16764,7 +16764,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "90334198-a73a-5293-a356-f260490cce5e")
 		(property "Reference" "U1002"
 			(at 237.49 190.5 0)
@@ -17152,7 +17152,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "9375ff17-caca-5cfd-a871-e9447555aba2")
 		(property "Reference" "C1022"
 			(at 315.595 53.34 0)
@@ -17907,7 +17907,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "9f60ddfa-7757-5a1b-84a0-b9009f81b90d")
 		(property "Reference" "Q1001"
 			(at 351.155 67.31 0)
@@ -18100,7 +18100,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "a3758c8a-f445-50a7-ae7e-2a20c327a700")
 		(property "Reference" "R1024"
 			(at 340.36 53.34 0)
@@ -19917,7 +19917,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "c80a1e31-2f2d-56da-b20f-b7f73ec5c06e")
 		(property "Reference" "C1023"
 			(at 328.295 53.34 0)
@@ -20130,7 +20130,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "cbc1d39e-d13d-5136-b977-5c36aac91699")
 		(property "Reference" "C1017"
 			(at 190.5 172.085 270)
@@ -20614,7 +20614,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "d7060b2a-6b48-541a-83a2-c97ee5870d95")
 		(property "Reference" "C1021"
 			(at 325.755 97.79 0)
@@ -21338,7 +21338,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "e75ceb18-3a57-5e26-80b2-bdeff02e7937")
 		(property "Reference" "R1018"
 			(at 180.34 177.8 0)
@@ -21683,7 +21683,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "eb3ce296-6898-559e-a150-ca3e79589e49")
 		(property "Reference" "R1022"
 			(at 325.12 86.36 0)
@@ -22603,7 +22603,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "fc42d696-589c-5acc-87c0-58bc13e9ced5")
 		(property "Reference" "C1019"
 			(at 196.215 149.86 0)

@@ -14,7 +14,8 @@
 > **Bauteilprüfung (7. 12. 2026):** Relaistreiber TBD62083A statt des abgekündigten ULN2803A (Kap. 4.7), QSD und
 > QSE mit dem SN74CBT3253C (Kap. 4.2), der Si5351A-B-GTR bleibt (Kap. 4.1); Bestellhinweise in
 > [hardware/README.md](../../hardware/README.md#bill-of-materials).
-> **TCXO (8. 12. 2026):** X302 bekommt Würths IQXT-604, C304 hat 100 nF (Kap. 1).
+> **TCXO und erster Aufbau (8. 12. 2026):** X302 bekommt Würths IQXT-604, C304 hat 100 nF (Kap. 1); die erste
+> Platine lässt den Hybrid, die Display- und Lautsprecherbeschaltung und die Zubehörbuchse weg (Kap. 4.4, 4.8, 4.11).
 > **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../01-architecture.md](../01-architecture.md);
 > Ergebnisse: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
 
@@ -191,7 +192,8 @@ Der Hybrid braucht diese Phase (10 µs Versatz zwischen Hüllkurve und Phase erg
   V_ENV, die Versorgung der Endstufe ([sim/pa](../../sim/pa/README.md)).
 - **Hybrid, die Bestückungsoption:** Codec-DAC (I, Q) → OPV-Puffer → QSE (eigener 74CBT3253C an CLK1) → Begrenzer
   TLV3501 → Umschalter U801 → dieselbe Endstufe, mit V_ENV wie bei Polar. Der Begrenzereingang braucht bei 5 W
-  ≥ 63 dB Entkopplung von der Endstufe (02 Kap. 4.9).
+  ≥ 63 dB Entkopplung von der Endstufe (02 Kap. 4.9). Auf der ersten Platine unbestückt (8. 12. 2026): Er kommt
+  dazu, wenn der Si5351 die Phase nicht gut genug trägt.
 - Die Selbstkalibrierung misst AM-AM, AM-PM, Durchgriff und den Zeitversatz zwischen Hüllkurve und Phase über den
   Empfänger (Kap. 9), und die Firmware verzerrt vor.
 
@@ -319,6 +321,8 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
   der Buchse ab.
 - Buchsen für Mikrofon (Elektret, mit PTT), Kopfhörer und Morsetaste/Paddle. Ein internes Elektret am Schaltkontakt
   der Mikrofonbuchse als Option: Es ist aktiv, solange kein Mikrofon steckt.
+- Die erste Platine (8. 12. 2026) lässt Display, Lautsprecherverstärker und ihre Versorgung weg: Sie läuft mit
+  Kopfhörer und OLED ([Bestückungsoptionen](../../hardware/BUILD-OPTIONS.md#first-build), englisch).
 
 ### 4.9 USB
 - USB-Audio (UAC2, 48 kHz) und eine virtuelle serielle Schnittstelle (CAT, z. B. Kenwood-TS-480-kompatibel):
@@ -352,7 +356,7 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
   stattdessen aus +5 V speisen.
 
 ### 4.11 Zubehörbuchse
-An der Rückkante, neben dem Gleichspannungseingang (5. 12. 2026):
+An der Rückkante, neben dem Gleichspannungseingang (5. 12. 2026; auf der ersten Platine unbestückt):
 - **Tasten, Cinch-Buchse:** Ein MOSFET zieht sie beim Senden nach Masse, Open Drain, bis 24 V und 0,2 A. Eine
   TVS-Diode an der Buchse fängt die Spannungsspitze einer Relaisspule ohne Freilaufdiode und ESD vom Kabel ab. Die
   Firmware tastet die Endstufe zuerst, steuert sie erst an, wenn ihr Relais umgeschaltet hat, und nimmt die

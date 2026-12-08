@@ -3,14 +3,17 @@
 Handover of 8 December 2026; work continues on `main`.
 Next: the Si5351 quick test on the breadboard and the footprints at 1:1, then fine placement and routing in KiCad.
 Nothing in the schematic is open before the routing; every decision of the review is built in. The owner is
-ordering the parts: ordering notes in hardware/README.md (Bill of materials).
+ordering the parts, for the full board at once: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill
+of materials).
 
 ## State
 
 - Dev board v0.1 is drafted for 80, 40, 20 and 10 m with an on-board relay bank: per band a class E network, a
   7th-order low-pass and a band-pass, each behind a G6K-2 (twelve relays plus K901), driven by a TBD62083A at the
   TCA9555 (since 7 December). 11 m is received through the 10 m filters; transmitting there is locked by JP203 and the firmware.
-- v0.1 is fitted for 20 m and 10 m (`FITTED` in design.py); 80 m and 40 m are placed and marked DNP.
+- v0.1 is fitted for 20 m and 10 m (`FITTED` in design.py); 80 m and 40 m are placed and marked DNP. Since
+  8 December the first build also leaves out the hybrid, the display and the loudspeaker amplifier with the front
+  supply, and the accessory port (`not_fitted()` and `dnp=True` in design.py): 248 of the 392 parts in the BOM.
 - New on 8 December (Würth sent IQD's datasheets of its three 25 MHz TCXOs; all eight proposals approved and built
   in):
   1. **Datasheets** in [hardware/datasheets/](hardware/datasheets/), with a README; the makers had not published
@@ -29,12 +32,28 @@ ordering the parts: ordering notes in hardware/README.md (Bill of materials).
      stock; for now they come only through IQD, at Würth from 2027. Typical phase-noise values or a measured plot
      at 25 MHz and 3.3 V requested as well.
   - **Procurement list** [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) (the owner's wish, 8 December): the
-    Würth samples of December with the need of the first build (they cover it), the critical parts not bought yet,
-    and the Würth parts not sampled yet (180 fitted parts, mostly resistors and capacitors). New from the owner:
+    Würth samples of December with the need of the first build and of the full board (they cover both), the
+    critical parts not bought yet, and the Würth parts not sampled yet (mostly resistors and capacitors). The owner
+    orders everything for the full board at once, so the list counts both. New from the owner:
     the Epson TG2016SMN 25.0000M-MCGNNM0 is scarce too (Mouser expects 1000 at the end of December), so X302
     takes the CTS meanwhile; Reichelt lists the G6K relays. Aratas is Omron's component business since July
     2026 (the same G6K part numbers). The IQXT-601 (830410002401, in stock) would fit X302 in an emergency:
     its L-shaped corner terminals (about x 0.73–1.28, y 0.33–1.03 mm) lie within the pads.
+  - **First build reduced** (the owner noticed the accessory port; all five proposals approved, 8 December): 78
+    more parts DNP, the first tests do not need them. 1. Accessory port: J902, Q902, C911, D905, J903, U901,
+    R912–R916, C912–C915, D904, F901 (the nets reach only the two jacks; ACC_READY only R912). 2. Loudspeaker
+    amplifier U1002, R1018–R1021, C1017–C1020 (+5VF is off anyway). 3. Display parts J1005, Q1001, R1022–R1024,
+    R1027, C1021–C1023 and R209–R211 (+3V3F is off; without R209–R211 the long display lines hang off the Pico).
+    4. Front rail capacitors and test points C118–C123, TP106, TP107. 5. The hybrid sheet (U601–U605, R601–R611,
+    C601–C612, TP601, TP602) and R302, TP302: the PA takes CLK2 (TX_SRC low, R206); R804 holds DRV_IN low, the
+    open input of U801 is a switch terminal. Fit the hybrid if the Si5351 quick test or the first board shows that
+    the Si5351 cannot carry the phase well enough (BUILD-OPTIONS.md, order item 6). Group titles say "(not fitted)",
+    the notes say what comes with what. Regenerated with `--force` (the KiCad files were untouched): no footprint
+    moved, 144 DNP in all, ERC clean, DRC without errors, parity clean, check.py 0 mismatches; 3D images and floor
+    plan new. The README shows the fully fitted board at the top and the first build in "The PCB" (the owner's
+    wish). Docs: BUILD-OPTIONS.md (first build, front supply, display, audio, RF options, order), PROCUREMENT.md
+    (columns First build and Full board), README, hardware/README.md, LAYOUT.md, docs/01 and docs/de/01. The
+    blog's "Update vom 08.12.2026" got a paragraph and the new image of the first build (blog commit 354505c).
   - The owner's KiCad session of 7 December was a trial and is discarded: the files are back at the GitHub state,
     KiCad's local history `.history/` is deleted and now in .gitignore.
   - Files regenerated without `--force` (redraw.py --lint, board.py): only the fields of C304 and X302 changed, no
@@ -256,6 +275,7 @@ is the owner's.
   moved out of that area (evening).
 - Order of work: first the Si5351 quick test on the breadboard (it needs no board), then fine placement and
   routing. The quick test may change R201/R202 or the weighting of polar against hybrid, hardly the layout.
+  Since 8 December it also decides whether the first board gets the hybrid, which it leaves out for now.
 
 ## Next
 
@@ -396,9 +416,9 @@ is the owner's.
 
 ## Owner's own tasks
 
-- Ordering (7 December): the relays first. Two Würth samples each of 830410004801 and 830410011101 requested on
-  8 December; the Epson TG2016SMN is scarce until the end of December, the CTS 525L25010ITR fits X302. Keep
-  [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) up to date.
+- Ordering (7 December): the relays first, everything for the full board (12 + 1 relays). Two Würth samples each
+  of 830410004801 and 830410011101 requested on 8 December; the Epson TG2016SMN is scarce until the end of
+  December, the CTS 525L25010ITR fits X302. Keep [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) up to date.
 - Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2 without W
   (e.g. Pico 2 H, SC1632), Si5351 module, a few resistors, one evening. First, before the routing.
 - Fine placement and routing (above).

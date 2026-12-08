@@ -4,7 +4,9 @@
 for 80, 40, 20 and 10 m, and the electrical rules check passes. Since 5 December the board also carries a display
 header with touch for capacitive or resistive modules, a loudspeaker amplifier, a supply option for both and an
 accessory port for an external PA ([front and accessory port](#front-and-accessory-port)). The first boards are fitted
-for 20 and 10 m; the parts of 80 and 40 m are placed and marked DNP ([bands](#bands)).
+for 20 and 10 m; the parts of 80 and 40 m are placed and marked DNP ([bands](#bands)), and so are the parts the first
+tests do not need: the hybrid path, the display and the loudspeaker amplifier with their supply, and the accessory
+port.
 [Build options](BUILD-OPTIONS.md) says which parts to fit and which solder jumper to set for each use case. The
 connections were checked against the design description. The class E stage of every band, the band filters and the
 envelope filter are simulated with their component values ([sim/pa](../sim/pa/README.md),
@@ -22,12 +24,12 @@ has reviewed the schematic yet. Do not order anything from it.
   <a href="#open-points"><b>Open points</b></a>
 </p>
 
-![3D view of the placed board](images/devboard-3d.png)
+![3D view of the placed board as fitted for the first tests](images/devboard-3d.png)
 
-The 3D view shows v0.1 as it is fitted, with 20 and 10 m; KiCad leaves out the parts marked DNP. With all four
-bands fitted:
+The 3D view shows v0.1 as it is fitted for the first tests: 20 and 10 m, headphones and an OLED; KiCad leaves out
+the parts marked DNP. With every part fitted:
 
-![3D view with all four bands fitted](images/devboard-3d-allbands.png)
+![3D view with every part fitted](images/devboard-3d-allbands.png)
 
 All toroids stand on the board. Every 3D model is in the repository, so the 3D viewer shows the whole board from a
 fresh clone ([Libraries](#libraries)).
@@ -49,15 +51,15 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 | Sheet | Content |
 |---|---|
 | Power | Input 9–16 V with polyfuse, reverse-polarity diode and TVS. 5 V linear regulator, with a buck converter as an assembly option (not fitted). Analog LDOs for +5VA and +3.3VA. Front rails +5VF and +3V3F for the loudspeaker and the display: their own regulators (not fitted), or +5V through JP102 |
-| MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver TBD62083A for the band relays, with pull-downs at its inputs, 11 m transmit lock JP203, series resistors of the display lines |
+| MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver TBD62083A for the band relays, with pull-downs at its inputs, 11 m transmit lock JP203, series resistors of the display lines (not fitted on the first board) |
 | Synthesizer | Si5351A with a 25 MHz TCXO, X301 (2.0 × 1.6 mm) or its option X302 (3.2 × 2.5 mm), or a crystal as the alternative |
 | Receiver | Diode clamp behind the band-pass bank, Tayloe detector with a Johnson-counter divider, I/Q difference amplifiers |
 | Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the hybrid option |
-| Hybrid | Hybrid option: DAC buffers, QSE with its own divider, limiter. J601 brings the QSE signal out for a linear PA (not fitted) |
+| Hybrid | Hybrid option, not fitted on the first board: DAC buffers, QSE with its own divider, limiter. J601 brings the QSE signal out for a linear PA |
 | Envelope | Envelope modulator: synchronous buck converter, 4th-order LC filter, current sense |
 | PA | Drive selector (Si5351 or limiter), 74ACT244 gate drive, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
-| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: keying on an RCA jack, I²C behind a TCA4307 and +5 V on a 4-pin terminal |
-| Front | Encoder, two buttons, OLED connector, display header for SPI TFTs with touch (capacitive on I²C, resistive through the I²C-SPI bridge U1003, not fitted), microphone with PTT and an internal electret option, key jack, headphones, loudspeaker amplifier |
+| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA (not fitted on the first board): keying on an RCA jack, I²C behind a TCA4307 and +5 V on a 4-pin terminal |
+| Front | Encoder, two buttons, OLED connector, microphone with PTT and an internal electret option, key jack, headphones. Not fitted on the first board: the display header for SPI TFTs with touch (capacitive on I²C, resistive through the I²C-SPI bridge U1003) and the loudspeaker amplifier |
 | PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
 | Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
 | Band-pass | Receive band-pass of each band behind its relay K13x1; the 10 m filter also covers 11 m |
@@ -116,7 +118,8 @@ How to read it:
 
 ## Front and accessory port
 
-Added on 5 December 2026, before the routing:
+Added on 5 December 2026, before the routing. The first board fits none of the display, loudspeaker and
+accessory-port parts below: it runs with headphones and an OLED ([build options](BUILD-OPTIONS.md#first-build)).
 
 - **No front panel board.** A plate above the main board, the top of the case, carries the display; the encoder
   and the two buttons reach through it (a shaft extension, or the case lowered at the encoder). The jacks stay at
@@ -148,14 +151,15 @@ Added on 5 December 2026, before the routing:
   the interrupt output of U203: the firmware polls it.
 - **Loudspeaker:** LM4871 (U1002), class AB with bridged outputs, gain 2, ≈ 0.6 W into 8 Ω from +5VF; a class D
   amplifier would put its switching edges next to the receiver. Without a plug in the headphone jack J1004 its
-  break contact feeds the amplifier. The terminal J1006 is not fitted on the first board. Both terminals carry
+  break contact feeds the amplifier. The amplifier and the terminal J1006 are not fitted on the first board. Both terminals carry
   audio: neither speaker wire may touch ground.
 - **Internal microphone:** an electret MK1001 on the break contact of the microphone jack J1002, used while no
   microphone is plugged in. Not fitted.
 - **Front supply:** U105 (L78M05 from +VIN) makes +5VF, so the loudspeaker and the backlight do not heat U101,
   and U106 (AP7361C) makes +3V3F for the display. The solder jumper JP102 (open) can feed +5VF from +5V instead.
-  On the first board U105 and U106 are not fitted and JP102 is open: the front rails stay dead, and the radio is
-  first tested without the display and the loudspeaker. For them, fit U106 and close JP102; if U101 then runs too
+  On the first board the front supply is not fitted (U105, U106, their capacitors and test points) and JP102 is
+  open: the front rails stay dead, and the radio is first tested without the display and the loudspeaker. For them,
+  fit U106 with the capacitors and close JP102; if U101 then runs too
   hot, fit U105 and open JP102 again. Never fit U105 and close JP102 together
   ([build options](BUILD-OPTIONS.md#front-supply)).
   - **Heat with JP102 closed, at 13.8 V:** U101 carries the front on top of its own ≈ 1.3 W while receiving; while
@@ -167,7 +171,7 @@ Added on 5 December 2026, before the routing:
       the whole radio restarts.
   - **With U105:** it makes the same heat, but in its own package. U101 keeps its own share, and if U105 gets too
     hot, only the display and the loudspeaker go dark.
-- **Accessory port at the rear edge:**
+- **Accessory port at the rear edge** (not fitted on the first board):
   - **RCA jack J902, keying:** Q902 (BSS138) pulls it to ground while TR is high, open drain, up to 24 V and
     0.2 A; C911 keeps RF off the line. The TVS D905 (SMAJ24A) at the jack catches the spike of a relay coil without
     a flyback diode and ESD from the cable. The firmware keys the PA before it drives it and drops the key after.
@@ -271,7 +275,7 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
   2026. Both still wait for stock; for now they come only through IQD, at Würth from 2027. The second source of
   X301, the Epson TG2016SMN 25.0000M-MCGNNM0 (LCSC C20340789), is scarce as well: Mouser expects 1000 at the end of
   December 2026. Until then X302 takes the CTS 525L25010ITR.
-- **Relays:** G6K-2F-Y DC5 (six for 20 and 10 m, surface mount) and G6K-2P-Y DC5 (K901, through-hole), factory
+- **Relays:** G6K-2F-Y DC5 (six for 20 and 10 m, twelve for all bands, surface mount) and G6K-2P-Y DC5 (K901, through-hole), factory
   lead times up to 32 weeks: order them first. Omron's component business has been Aratas since July 2026, and
   distributors list the same part numbers under Aratas.
 - **U701 TC4428COA:** active, but little stock and long factory lead times: buy two.
@@ -336,7 +340,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
 | `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, and of the RCA jack and the 4-pin terminal |
-| `render3d.py` | the two 3D images: as fitted, and with all bands fitted |
+| `render3d.py` | the two 3D images: as fitted for the first tests, and with every part fitted |
 
 From now on the KiCad files are the source. The scripts refuse to overwrite files that were edited in KiCad.
 
@@ -365,8 +369,8 @@ Before ordering:
    IQD part is clearly worse, fit the Epson.
 On the board:
 
-1. **Isolation of the limiter input:** the layout follows the rules in [LAYOUT.md](LAYOUT.md). Measure the actual
-   coupling and its phase ([report §4.10](../docs/02-polar-simulation.md)).
+1. **Isolation of the limiter input,** once the hybrid is fitted: the layout follows the rules in
+   [LAYOUT.md](LAYOUT.md). Measure the actual coupling and its phase ([report §4.10](../docs/02-polar-simulation.md)).
 2. **Class E stage:** tune L1121 and L1131 to the output power and measure AM-AM and AM-PM through the receiver.
 3. **Drain strays:** measure the capacitance of the drain node. The 10 m network assumes 7 pF; up to 10 pF are
    taken up by leaving C1131 out.
@@ -376,9 +380,11 @@ On the board:
 6. **Codec:** the PCM3060 runs at 93.75 kS/s (SCKI 24 MHz from the USB PLL, 256 fs), its ADC as I²S master and
    the DAC on the same clocks. Running the DAC at twice
    that needs separate DAC clocks, which means two more GPIOs (v0.2).
-7. **Display:** listen for the SPI clock in the receiver, on every band; if it shows up, raise R209–R211.
-8. **Front supply:** for the display and the loudspeaker fit U106 and close JP102. If the loudspeaker and the
-   backlight make U101 too hot (its case above ≈ 100 °C), fit U105 and open JP102.
+7. **Display,** once fitted: listen for the SPI clock in the receiver, on every band; if it shows up, raise
+   R209–R211.
+8. **Front supply:** for the display and the loudspeaker fit U106 with the capacitors of both rails and close
+   JP102 ([build options](BUILD-OPTIONS.md#front-supply)). If the loudspeaker and the backlight make U101 too hot
+   (its case above ≈ 100 °C), fit U105 and open JP102.
 9. **Envelope stage:** first without the PA (PA_EN_N high), with a load resistor of 18–22 Ω (≥ 10 W) from VENV
    (TP702) to GND, about the DC load of the class E stage (≈ 18 Ω at 12 V on 20 m, [sim/pa](../sim/pa/README.md)):
    the step response and its overshoot, the ripple at 384 kHz, the delay from the PWM at GP14 to V_ENV, and the

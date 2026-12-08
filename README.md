@@ -22,6 +22,11 @@
   <a href="https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/"><b>Blog post (German)</b></a>
 </p>
 
+![Dev board v0.1 in 3D with every part fitted](hardware/images/devboard-3d-allbands.png)
+
+*Dev board v0.1 with every part fitted: all four bands, the hybrid transmitter path, display and loudspeaker
+circuits, the accessory port and every option, placed and not yet routed.*
+
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
 OpenShortWave is a 5 W SSB transceiver for 80, 40, 20 and 10 m, built around a Raspberry Pi Pico 2 (RP2350), an Si5351
@@ -41,11 +46,9 @@ its own receiver. Most of the quality is in the firmware.
 > with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the component values of the
 > development board. The schematic of dev board v0.1 is complete for all four bands (ERC clean), its 402 parts are
 > placed (DRC without errors) and wait for routing ([layout guide](hardware/LAYOUT.md)); the first boards are fitted
-> for 20 and 10 m. The next step is an evening on the bench: the
-> [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter with
-> a Pico 2, an Si5351 module and a few resistors — see [the roadmap](#roadmap).
-
-![Dev board v0.1 in 3D, placed, not yet routed, fitted for 20 and 10 m](hardware/images/devboard-3d.png)
+> for 20 and 10 m, with what the first tests need ([the PCB](#the-pcb)). The next step is an evening on the bench:
+> the [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter
+> with a Pico 2, an Si5351 module and a few resistors — see [the roadmap](#roadmap).
 
 ---
 
@@ -320,8 +323,9 @@ intermediate steps into account. The test is written and tested on the PC, but h
 ## Development board v0.1
 
 The first board carries the receiver, the polar transmitter with the hybrid as an assembly option, the bank for
-80, 40, 20 and 10 m, test points and cut points ([hardware](hardware/README.md)). v0.1 is fitted for 20 and 10 m;
-80 and 40 m follow once these work. Before routing, its class E stage on every band, the band filters and the envelope
+80, 40, 20 and 10 m, test points and cut points ([hardware](hardware/README.md)). v0.1 is fitted for 20 and 10 m
+and without the hybrid at first; 80 and 40 m follow once these work, the hybrid if the Si5351 cannot carry the phase
+well enough. Before routing, its class E stage on every band, the band filters and the envelope
 filter were simulated with the board's component values ([sim/pa](sim/pa/README.md),
 [sim/filters](sim/filters/README.md)).
 
@@ -430,11 +434,14 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 ### The PCB
 
 225 × 120 mm, four layers (JLC04161H-7628), all 402 parts placed by function group, net classes and design rules
-set up; ERC clean, DRC without errors. Routing comes next. The 3D view at the top shows v0.1 as it is fitted, with
-20 and 10 m. All toroids stand on the board, which saves room: the band bank adds 45 mm to the width of the
-single-band board. With every part fitted, including those marked DNP:
+set up; ERC clean, DRC without errors. Routing comes next. The 3D view at the top shows v0.1 with every part
+fitted, including those marked DNP. All toroids stand on the board, which saves room: the band bank adds 45 mm to
+the width of the single-band board. The first boards get only what their first tests need:
 
-![Dev board v0.1 in 3D with every part fitted, all four bands included](hardware/images/devboard-3d-allbands.png)
+![Dev board v0.1 in 3D as fitted for the first tests](hardware/images/devboard-3d.png)
+
+*The first board: receiver and polar transmitter for 20 and 10 m, with headphones, an OLED, the encoder and the
+buttons; 248 of the 392 parts in the BOM.*
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw-devboard/osw-devboard-bom.csv) names Würth Elektronik as the first source wherever they make the
@@ -482,9 +489,10 @@ The Tayloe detector and the QSE take the SN74CBT3253C, TI's pin-for-pin replacem
 4 pF more at the detector input cost 0.02 dB on 10 m. The Si5351A-B-GTR stays as it is; the
 [ordering notes](hardware/README.md#bill-of-materials) list what to watch for the other parts.
 
-The first board leaves out what its first tests do not need: 80 and 40 m, the display and loudspeaker supply, the
-touch, the internal microphone and a few options more. [Build options](hardware/BUILD-OPTIONS.md) says, for each
-use case, which parts to fit and which solder jumper to close or open.
+The first board leaves out what its first tests do not need: 80 and 40 m, the hybrid path, the display and the
+loudspeaker amplifier with their supply, the accessory port, the touch, the internal microphone and a few options
+more (8 December 2026: 248 of the 392 parts in the BOM are fitted). [Build options](hardware/BUILD-OPTIONS.md)
+says, for each use case, which parts to fit and which solder jumper to close or open.
 
 ![Floor plan of dev board v0.1 with the nine critical spots](hardware/images/devboard-floorplan.png)
 

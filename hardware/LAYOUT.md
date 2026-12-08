@@ -11,14 +11,15 @@ rules behind it, and where the layout decides whether the radio works. New to ro
 *Floor plan. Dashed boxes are the functional groups (also on the layer User.Drawings in KiCad), dashed parts are
 not fitted. The numbers mark the [critical spots](#the-critical-spots).*
 
-![3D view of the placed board](images/devboard-3d.png)
+![3D view of the placed board as fitted for the first tests](images/devboard-3d.png)
 
-*3D view of v0.1 as it is fitted: 20 m and 10 m. KiCad leaves out the parts marked DNP, here those of 80 and 40 m.*
+*3D view of v0.1 as it is fitted for the first tests: 20 m and 10 m. KiCad leaves out the parts marked DNP: those
+of 80 and 40 m, the hybrid path, the display, the loudspeaker amplifier and the accessory port.*
 
-![3D view with all four bands fitted](images/devboard-3d-allbands.png)
+![3D view with every part fitted](images/devboard-3d-allbands.png)
 
-*The same board with all four bands fitted: thirteen relays, eight band networks and filters on standing toroids.
-Every 3D model is in the repository ([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
+*The same board with every part fitted: thirteen relays, eight band networks and filters on standing toroids, and
+every option. Every 3D model is in the repository ([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
 [lib/osw.3dshapes](lib/osw.3dshapes/README.md)), and [`tools/schgen/render3d.py`](tools/schgen/render3d.py)
 draws both images.*
 

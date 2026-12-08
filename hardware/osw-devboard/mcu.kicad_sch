@@ -4131,7 +4131,7 @@
 		)
 		(uuid "41a10e53-539f-5e75-877f-a7becc01f5c8")
 	)
-	(text "GP2/GP3: Si5351 bus, timed by the PIO (as in the quick test). GP6/GP7: I²C1 for the slow parts. GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned,\nhigh = FET on (U701 inverts H). GP18/GP19: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP20: audio PWM."
+	(text "GP2/GP3: Si5351 bus, timed by the PIO (as in the quick test). GP6/GP7: I²C1 for the slow parts. GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned,\nhigh = FET on (U701 inverts H). GP18/GP19: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP20: audio PWM. R209–R211 come with the display (not\nfitted on the first boards)."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects
@@ -8383,7 +8383,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "3fe5a755-ab85-541c-b42f-e0881532f36e")
 		(property "Reference" "R209"
 			(at 40.64 129.54 270)
@@ -10394,7 +10394,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "91ebbcae-46d4-5264-a917-2a62b982b6e5")
 		(property "Reference" "R210"
 			(at 40.64 137.16 270)
@@ -11934,7 +11934,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "bc00fb0e-892b-5fec-8100-245206ddf989")
 		(property "Reference" "R211"
 			(at 40.64 144.78 270)
