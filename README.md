@@ -20,8 +20,12 @@
   <a href="hardware/osw-devboard/osw-devboard-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
   <a href="hardware/LAYOUT.md"><b>Layout</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a> &nbsp;·&nbsp;
-  <a href="https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/"><b>Blog post (German)</b></a>
+  <a href="https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/"><b>Blog post (German)</b></a> &nbsp;·&nbsp;
+  <a href="#prior-art"><b>Prior art</b></a> &nbsp;·&nbsp;
+  <a href="https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/"><b>Hackaday article</b></a>
 </p>
+
+<br>
 
 > **Featured on Hackaday:** [An SSB Transceiver Using Polar Modulation](https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/) by Jenny List,
 > 8 December 2026: "perhaps one to watch".
