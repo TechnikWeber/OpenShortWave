@@ -928,7 +928,7 @@ def front(d):
     d.put("JP1001", 360.68, yu + 25.4, 180)                         # pin 11: LCD_RST as delivered, or CS0
 
     d.block(6, 304.8, 220.98, 100)
-    for i, h in enumerate(("H1", "H2", "H3", "H4")):
+    for i, h in enumerate(("H1", "H2", "H3", "H4", "H5", "H6")):
         d.put(h, 314.96 + i * 15.24, 236.22)
 
 

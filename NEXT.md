@@ -80,6 +80,20 @@ of materials).
     The earlier "two coils as in the ATU-10" was wrong, the IM has one coil. Docs: docs/01 §4.11, §5.1, §5.2,
     §5.3 (EN and DE), README (decision table, section "Antenna tuner (concept)", layout, run, roadmap); blog: section
     "Nachgerechnet" in the Update vom 08.12.2026 with three diagrams.
+  - **Mounting holes H5 and H6** (the owner: a hole in the middle like the corner holes, at the same place on the
+    radio and all modules, so the board does not bend when the encoder or a button is pressed and the stack stands
+    on standoffs; then the sixth hole approved): H5 at x 112.5 mm, y 50 mm, in the free field between the
+    synthesizer and the relay driver, 9 mm from every courtyard (the exact centre, 112.5/60, holds L702); H6 at
+    x 135.5 mm, y 116 mm, in front of the encoder, 0.55 mm from the courtyard of SW1001. Both M3 on GND, no part
+    moved. New [sim/mech/plate.py](sim/mech/README.md) (Kirchhoff plate, FR4 1.6 mm, ACM elements, banded Cholesky
+    in numpy, about 20 s; checked against the Navier series within 0.1 %, mesh-independent within 1 %): 10 N on the
+    encoder bend the board by 1.2–3.0 mm on the corner holes (clamped over the standoff face to pinned), 0.52–1.0 mm
+    with H5, 0.007–0.04 mm with H5 and H6; 5 N on a button 0.4–1.3, 0.23–0.52 and 0.015–0.11 mm. The standoffs go
+    down as columns to the floor of the case. Regenerated without `--force`: ERC clean, DRC without errors (350
+    silkscreen warnings, two more: the labels of SW1001 and H6 on each other's pads; 499 unconnected items), parity
+    clean, check.py 0 mismatches, 404 footprints; on the front sheet only the two holes, their GND symbols and wires
+    are new, the other sheets renumber their #PWR symbols. PDF, floor plan and 3D images new, the BOM unchanged.
+    Docs: docs/01 §4.8, §5.1, §5.3 (EN and DE), hardware/LAYOUT.md, README, CLAUDE.md; blog update.
   - **Blog:** "Stand und nächste Schritte" is the last section of the post since 8 December (the owner's wish, rule
     in the blog's CLAUDE.md; blog commits c9d5a08, f9966e0): new updates go above it, and it is brought up to date
     with each one. A repo link sits under the introduction.
@@ -251,7 +265,7 @@ From the review of 6 December; built in the same evening.
    with the simulation: at 93.75 kS/s the hybrid is practically as good as at 96 kS/s (S4 −51.0 instead of −51.4 dBc, S4b
    −43.7 instead of −43.9 dBc; docs/02 §4.7).
 9. **PA25: 25 W, stacked under the radio** (decided in the evening, after the owner asked whether a PA could sit
-   under the radio): the PA25 board gets the outline of the dev board (225 × 120 mm, mounting holes H1–H4) and sits
+   under the radio): the PA25 board gets the outline of the dev board (225 × 120 mm, mounting holes H1–H6) and sits
    under the radio on standoffs of ≈ 25–30 mm, or goes into its own case. RF over a short BNC cable from J901 to the
    PA's input jack below it; control over the accessory port (J902, J903); the PA board is the power entry and feeds
    the radio through J102 (F101 holds 1.5 A); the heat sink at the rear; the PA's output stage and low-pass under

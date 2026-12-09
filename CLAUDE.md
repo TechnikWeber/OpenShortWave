@@ -65,5 +65,7 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
 - `sim/pa/classe.py` (20 m in detail) and `sim/filters/filters.py` (band filters and the coupling around them).
 - `sim/tuner/tuner.py`: the antenna tuner (values, loss and stress at 25 W, the tuning run, the supply from J903);
   about three minutes. It reads `sim/pa/results/thermal_raw.json`, so rerun it after `thermal.py`.
+- `sim/mech/plate.py`: the bending of the board at the encoder and the buttons on its mounting holes; about 20 s.
+  It reads the holes and the controls from the `.kicad_pcb`, so rerun it after moving them.
 - The CI runs `sim/polar/test_polarsim.py`, `sim/polar/study.py --quick`, `sim/pa/classe.py --quick` and
   `sim/pa/polar_check.py`.

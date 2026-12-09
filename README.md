@@ -44,8 +44,9 @@ its own receiver. Most of the quality is in the firmware.
 > **Status: designed and simulated — nothing has been built or measured yet.** The transmitter principle was chosen
 > by simulation on 2 December 2026. Every curve below is computed and can be re-run: in [`sim/polar/`](sim/polar/)
 > with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the component values of the
-> development board, the antenna tuner in [`sim/tuner/`](sim/tuner/). The schematic of dev board v0.1 is complete
-> for all four bands (ERC clean), its 402 parts are placed (DRC without errors) and wait for routing
+> development board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
+> [`sim/mech/`](sim/mech/). The schematic of dev board v0.1 is complete for all four bands (ERC clean), its 404
+> parts are placed (DRC without errors) and wait for routing
 > ([layout guide](hardware/LAYOUT.md)); the first boards are fitted for 20 and 10 m, with what the first tests need
 > ([the PCB](#the-pcb)). The next step is an evening on the bench: the
 > [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter with a
@@ -435,8 +436,11 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 
 ### The PCB
 
-225 × 120 mm, four layers (JLC04161H-7628), all 402 parts placed by function group, net classes and design rules
-set up; ERC clean, DRC without errors. Routing comes next. The 3D view at the top shows v0.1 with every part
+225 × 120 mm, four layers (JLC04161H-7628), all 404 parts placed by function group, net classes and design rules
+set up; ERC clean, DRC without errors. Routing comes next. Six M3 holes, four in the corners, one in the middle and
+one in front of the encoder, sit at the same places on the PA25 and the tuner: the stack stands on standoffs, and the
+two extra ones keep the board from bending when the encoder or a button is pressed (10 N on the encoder: 0.007–0.04
+instead of 1.2–3.0 mm, [sim/mech](sim/mech/)). The 3D view at the top shows v0.1 with every part
 fitted, including those marked DNP. All toroids stand on the board, which saves room: the band bank adds 45 mm to
 the width of the single-band board. The first boards get only what their first tests need:
 
@@ -563,6 +567,7 @@ sim/polar/       polar transmitter simulation: model, validation, study, results
 sim/pa/          class E stage on every band and envelope filter of the dev board, simulated with its component values
 sim/filters/     band filters of the dev board: low-pass and band-pass of every band
 sim/tuner/       antenna tuner concept: values, loss, stress at 25 W, the tuning run, supply from the accessory port
+sim/mech/        bending of the board at the controls, on standoffs at its mounting holes
 sim/bands.py     band plan and band-dependent values, shared by sim/pa, sim/filters and sim/tuner
 firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
 tools/           PC programs: quick-test runner and analysis
@@ -585,6 +590,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/thermal.py                       # dev board: heat and SWR limits, about half an hour
 .venv/bin/python sim/filters/filters.py                  # dev board: band filters and coupling, a few seconds
 .venv/bin/python sim/tuner/tuner.py                      # antenna tuner concept, about three minutes
+.venv/bin/python sim/mech/plate.py                       # bending of the board at the controls, about 20 s
 ```
 
 Figures, `results.json` and `summary.md` are written to `sim/polar/results/`, the dev board simulations write to

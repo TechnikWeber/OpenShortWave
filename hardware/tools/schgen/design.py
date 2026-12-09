@@ -761,11 +761,14 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
         Part("Jumper:SolderJumper_3_Bridged12", "JP1001", "T_CS", "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm",
              {"1": "LCD_RST", "2": "CTP_RST", "3": "RTP_CS"}),
     ]),
-    ("Mechanical", "Mounting holes on GND (case ground).", [
+    ("Mechanical", "Mounting holes on GND (case ground); H5 in the middle and H6 in front of the encoder, as on the "
+                   "PA25 and the tuner.", [
         Part("Mechanical:MountingHole_Pad", "H1", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H2", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H3", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H4", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
+        Part("Mechanical:MountingHole_Pad", "H5", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
+        Part("Mechanical:MountingHole_Pad", "H6", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
     ]),
 ])
 

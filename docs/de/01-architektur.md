@@ -308,7 +308,9 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
 ### 4.8 Bedienteil
 - **Keine Bedienteil-Platine** (5. 12. 2026). Eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das
   Display. Drehgeber und die beiden Taster ragen hindurch, mit einer Achsverlängerung und gedruckten Kappen, oder
-  das Gehäuse ist am Drehgeber abgesenkt. Die Buchsen bleiben an der Vorderkante der Hauptplatine.
+  das Gehäuse ist am Drehgeber abgesenkt. Die Buchsen bleiben an der Vorderkante der Hauptplatine. Abstandsbolzen
+  an H5 in der Mitte und an H6 vor dem Drehgeber (Kap. 5.3) stützen die Platine, damit sie sich beim Drücken nicht
+  durchbiegt.
 - Display: SPI-TFT, 2,4–4″ (ILI9341 oder ST7789, 320 × 240) mit Spektrum und Wasserfall, über ein kurzes Kabel an
   einer 14-poligen Stiftleiste in der Pinfolge der verbreiteten roten Module. Der OLED-Anschluss bleibt als einfache
   Alternative. Touch, vorbereitet: Die Module mit kapazitivem Touch (FT6336) haben ihren Touch-Controller am I²C,
@@ -398,9 +400,9 @@ unten) oder kommt in ein **eigenes Gehäuse**.
 Portabelgerät im Weg. Die 5-W-Stufe ist zugleich der ideale Treiber für die große Endstufe.
 
 **Unter das Gerät gestapelt (entschieden am 6. 12. 2026).** Die Platine der PA25 bekommt das Format der
-Geräteplatine, 225 × 120 mm, mit den vier Befestigungslöchern an denselben Stellen. Sie sitzt auf ≈ 25–30 mm hohen
-Abstandsbolzen unter dem Gerät, das Gehäuse wird dadurch ≈ 30–35 mm höher; oder sie kommt in ein eigenes Gehäuse.
-Elecraft hat den K2/100 so gebaut: Sein 100-W-Modul KPA100 ersetzte den Deckel des QRP-K2.
+Geräteplatine, 225 × 120 mm, mit den sechs Befestigungslöchern an denselben Stellen (Kap. 5.3). Sie sitzt auf
+≈ 25–30 mm hohen Abstandsbolzen unter dem Gerät, das Gehäuse wird dadurch ≈ 30–35 mm höher; oder sie kommt in ein
+eigenes Gehäuse. Elecraft hat den K2/100 so gebaut: Sein 100-W-Modul KPA100 ersetzte den Deckel des QRP-K2.
 
 - **Buchsen** an der Rückkante, unter denen des Geräts. Der HF-Eingang sitzt unter der BNC-Buchse J901, ein
   BNC-Kabel von 10–15 cm verbindet beide; die Antennenbuchse sitzt ≈ 25 mm rechts daneben, wie beim Tuner
@@ -507,6 +509,13 @@ Verbindung passt:
 - Die Antenne kommt an den Ausgang des untersten Moduls (ohne Module an J901).
 - Eine Stapel-Steckleiste (TR, I²C, 5 V, GND neben J902/J903), für v0.2 vorgeschlagen, würde die Steuerkabel
   ersetzen; die PA25 reichte sie an den Tuner weiter.
+- **Befestigungslöcher:** Jede Platine des Stapels hat dieselben sechs M3-Löcher auf GND (8. 12. 2026): H1–H4 in den
+  Ecken, 4 mm von beiden Kanten, H5 bei x = 112,5 mm, 50 mm von der hinteren Kante, und H6 bei x = 135,5 mm, 4 mm
+  von der vorderen Kante, vor dem Drehgeber. Die Abstandsbolzen an allen sechs gehen als Säulen bis zum
+  Gehäuseboden. H5 und H6 tragen die Geräteplatine, wenn man auf den Drehgeber oder einen Taster drückt: 10 N auf den
+  Drehgeber biegen sie auf den Ecklöchern allein um 1,2–3,0 mm durch (Schrauben fest bis lose), mit H5 um
+  0,52–1,0 mm, mit H5 und H6 um 0,007–0,04 mm ([sim/mech](../../sim/mech/README.md)). Die Module halten die Stelle
+  jedes Lochs für den Bolzen frei.
 
 ---
 

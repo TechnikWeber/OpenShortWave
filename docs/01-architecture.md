@@ -301,7 +301,8 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 ### 4.8 Front panel
 - **No front panel board** (5 December 2026). A plate above the main board, the top of the case, carries the
   display. The encoder and the two buttons reach through it, with a shaft extension and printed caps, or the case
-  is lowered at the encoder. The jacks stay in the front edge of the main board.
+  is lowered at the encoder. The jacks stay in the front edge of the main board. Standoffs at H5 in the middle and H6
+  in front of the encoder (§5.3) keep the board from bending when they are pressed.
 - Display: SPI TFT, 2.4–4″ (ILI9341 or ST7789, 320 × 240) with spectrum and waterfall, connected by a short cable
   to a 14-pin header in the pin order of the common red modules. The OLED header stays as the simple alternative.
   Touch, prepared: the modules with capacitive touch (FT6336) put their touch controller on I²C, on pins 10–14
@@ -383,9 +384,9 @@ into **its own case**.
 way of the small portable radio. The 5 W stage is at the same time the ideal driver for the big PA.
 
 **Stacked under the radio (decided on 6 December 2026).** The PA25 board gets the outline of the radio board,
-225 × 120 mm, with the four mounting holes in the same places. It sits under the radio on standoffs of ≈ 25–30 mm,
-which makes the case ≈ 30–35 mm taller, or it goes into its own case. Elecraft built the K2/100 this way: its
-100 W module KPA100 replaced the top cover of the QRP K2.
+225 × 120 mm, with the six mounting holes in the same places (§5.3). It sits under the radio on standoffs of
+≈ 25–30 mm, which makes the case ≈ 30–35 mm taller, or it goes into its own case. Elecraft built the K2/100 this way:
+its 100 W module KPA100 replaced the top cover of the QRP K2.
 
 - **Jacks** at the rear edge, under those of the radio. The RF input sits under the BNC jack J901, and a BNC cable of
   10–15 cm joins the two; the antenna jack sits ≈ 25 mm to its right, as on the tuner (§5.3). Receiving, the PA's
@@ -485,6 +486,12 @@ alone under the radio. Both modules place their jacks by one rule, so that one s
 - The antenna goes to the output of the lowest module (without modules to J901).
 - A stacking header (TR, I²C, 5 V, GND next to J902/J903), proposed for v0.2, would replace the control cables; the
   PA25 would pass it on to the tuner.
+- **Mounting holes:** every board of the stack has the same six M3 holes on GND (8 December 2026): H1–H4 in the
+  corners, 4 mm from both edges, H5 at x = 112.5 mm, 50 mm from the rear edge, and H6 at x = 135.5 mm, 4 mm from
+  the front edge, in front of the encoder. The standoffs at all six go down as columns to the floor of the case. H5
+  and H6 carry the radio board when the encoder or a button is pressed: 10 N on the encoder bend it by 1.2–3.0 mm on
+  the corner holes alone (screws tight to loose), by 0.52–1.0 mm with H5 and by 0.007–0.04 mm with H5 and H6
+  ([sim/mech](../sim/mech/README.md)). The modules keep the place of every hole free for the standoff.
 
 ---
 

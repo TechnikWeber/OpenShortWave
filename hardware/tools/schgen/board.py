@@ -126,8 +126,14 @@ def pa_networks():
 #  how the sheet's arrangement is turned to fit the signal flow on the board, fixed parts {ref: (x, y, orientation)})
 # Transforms: fx/fy mirror, r90 turns left into bottom (signal flow upwards), r270 turns left into top.
 GROUPS = [
-    ("Holes", ["H1", "H2", "H3", "H4"], (0, 0, W, H), "",
-     {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H3": (4, H - 4, 0), "H4": (W - 4, H - 4, 0)}),
+    # H5 in the middle and H6 in front of the encoder carry the board when the encoder or a button is pressed
+    # (sim/mech); the PA25 and the tuner have the same six holes, so the stack stands on standoffs at all of them
+    # (docs/01 §5.3). H5 sits in the free field between the synthesizer and the relay driver, 9 mm from every
+    # courtyard: the clocks pass it on either side. H6 is 4 mm from the front edge like the corner holes, 0.55 mm
+    # from the courtyard of SW1001
+    ("Holes", ["H1", "H2", "H3", "H4", "H5", "H6"], (0, 0, W, H), "",
+     {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H3": (4, H - 4, 0), "H4": (W - 4, H - 4, 0), "H5": (W / 2, 50.0, 0),
+      "H6": (135.5, H - 4, 0)}),
     ("Power", "Power", (0, 0, 46, 36), "", {"J101": (15, 13.5, 180), "J102": (26, 6.4, 0)}),
     # accessory port at the rear edge: terminal (I2C, +5 V) and RCA (keying); the codec sits below it. The TVS D905
     # right under the RCA jack: cathode pad under its centre pin, anode pad towards its left ground pin
