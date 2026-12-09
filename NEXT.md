@@ -1,6 +1,7 @@
 # Next session
 
-Handover of 8 December 2026; work continues on `main`.
+Handover of 9 December 2026; work continues on `main`. **The KiCad files are the source now** (the owner placed
+the reference designators by hand on 9 December): no generator runs with `--force` any more (CLAUDE.md).
 Next: the Si5351 quick test on the breadboard and the footprints at 1:1, then fine placement and routing in KiCad.
 Nothing in the schematic is open before the routing; every decision of the review is built in. The owner is
 ordering the parts, for the full board at once: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill
@@ -94,6 +95,11 @@ of materials).
     clean, check.py 0 mismatches, 404 footprints; on the front sheet only the two holes, their GND symbols and wires
     are new, the other sheets renumber their #PWR symbols. PDF, floor plan and 3D images new, the BOM unchanged.
     Docs: docs/01 §4.8, §5.1, §5.3 (EN and DE), hardware/LAYOUT.md, README, CLAUDE.md; blog update.
+  - **First edit in KiCad** (9 December): the owner placed the reference designators by hand and set them to
+    0.8 mm high, 0.15 mm stroke (the board's minimum; JLCPCB recommends ≥ 1 mm and ≥ 0.153 mm, smaller prints but
+    may get hard to read). No footprint moved, parity clean; silkscreen warnings from 350 to 43 (21 overlaps, 2 on
+    copper, 20 at the edge), to be cleaned up during routing. CLAUDE.md: the KiCad files are the source, no
+    `--force`. A short git guide for the owner lies on his desktop (commit, push, pull, working from another PC).
   - **Hackaday** (9 December): Jenny List wrote about the project on 8 December ("An SSB Transceiver Using Polar
     Modulation", "perhaps one to watch"); badge and quote at the top of the README. Readers pointed to further prior
     art; the README's Prior art now lists Kahn, Meinzer's HELAPS, Vasić et al., the Polar Explorer and G0UPL's paper,

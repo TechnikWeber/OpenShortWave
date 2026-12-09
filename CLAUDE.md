@@ -28,14 +28,18 @@ the next tasks.
   placement, 3D model paths), `footprints.py` (own footprints in `hardware/lib/osw.pretty`, and the 3D models of
   `toroid3d.py` and `parts3d.py` in `hardware/lib/osw.3dshapes`), `render3d.py` (the two 3D images),
   `floorplan.py` (floor plan figure).
-- Nothing has been routed or edited in KiCad yet, so the files are regenerated with `--force`. Once the owner
-  edits or routes in KiCad, the KiCad files become the source and `--force` must not be used any more.
+- **Since 9 December 2026 the KiCad files are the source:** the owner places and routes in KiCad. Never run gen.py,
+  redraw.py or board.py with `--force` again: they would overwrite his work (without it they refuse, because the
+  files no longer match `generated.json`). Changes to the schematic or the PCB are made in KiCad, by the owner or
+  with his approval by a script that edits the KiCad files in place and moves nothing else. `design.py` stays as
+  the reference for `check.py`; keep it equal to the schematic. `render3d.py` and `floorplan.py` only read the board
+  and may run.
 - KiCad 10 runs in a container (podman; with docker use `-u $(id -u):$(id -g)` instead of `--userns=keep-id`,
   and drop `:Z`):
 
   ```sh
   podman run --rm --userns=keep-id -v "$PWD":/work:Z -w /work/hardware/tools/schgen docker.io/kicad/kicad:10.0.8 \
-    sh -c 'python3 footprints.py && python3 redraw.py --lint --force && python3 board.py --force'
+    sh -c 'python3 footprints.py && python3 redraw.py --lint && python3 board.py'   # history: refuses since 9 Dec.
   ```
 
   For `kicad-cli` (ERC, DRC with `--schematic-parity`, PDF and BOM export as in hardware/README.md) and for
