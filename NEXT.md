@@ -94,6 +94,11 @@ of materials).
     clean, check.py 0 mismatches, 404 footprints; on the front sheet only the two holes, their GND symbols and wires
     are new, the other sheets renumber their #PWR symbols. PDF, floor plan and 3D images new, the BOM unchanged.
     Docs: docs/01 §4.8, §5.1, §5.3 (EN and DE), hardware/LAYOUT.md, README, CLAUDE.md; blog update.
+  - **Hackaday** (9 December): Jenny List wrote about the project on 8 December ("An SSB Transceiver Using Polar
+    Modulation", "perhaps one to watch"); badge and quote at the top of the README. Readers pointed to further prior
+    art; the README's Prior art now lists Kahn, Meinzer's HELAPS, Vasić et al., the Polar Explorer and G0UPL's paper,
+    and recommends the QMX to anyone who wants a working polar rig today. Reply drafts for the comments were given to
+    the owner (licence misunderstanding: hardware CERN-OHL-P, code MIT, documents CC BY).
   - **Blog:** "Stand und nächste Schritte" is the last section of the post since 8 December (the owner's wish, rule
     in the blog's CLAUDE.md; blog commits c9d5a08, f9966e0): new updates go above it, and it is brought up to date
     with each one. A repo link sits under the introduction.

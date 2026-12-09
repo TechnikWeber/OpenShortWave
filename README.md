@@ -7,6 +7,7 @@
   <img alt="Platform: RP2350 (Pico 2)" src="https://img.shields.io/badge/platform-RP2350%20%28Pico%202%29-blue">
   <img alt="Bands: 80, 40, 20, 10 m" src="https://img.shields.io/badge/bands-80%20%7C%2040%20%7C%2020%20%7C%2010%20m-blue">
   <a href="#license"><img alt="License: CERN-OHL-P / MIT / CC BY" src="https://img.shields.io/badge/license-CERN--OHL--P%20%2F%20MIT%20%2F%20CC%20BY-green"></a>
+  <a href="https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/"><img alt="Featured on Hackaday" src="https://img.shields.io/badge/featured%20on-Hackaday-black"></a>
 </p>
 
 <p>
@@ -21,6 +22,9 @@
   <a href="#roadmap"><b>Roadmap</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/"><b>Blog post (German)</b></a>
 </p>
+
+> **Featured on Hackaday:** [An SSB Transceiver Using Polar Modulation](https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/) by Jenny List,
+> 8 December 2026: "perhaps one to watch".
 
 ![Dev board v0.1 in 3D with every part fitted](hardware/images/devboard-3d-allbands.png)
 
@@ -642,7 +646,22 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - **QMX / QMX+** (QRP Labs) — polar with 12 kS/s phase updates, a linear amplitude modulator and self-calibration;
   IMD3 ≈ −40 dB below PEP; closed firmware.
 - **Pi Pico Rx** (Jon Dawson) — a receiver on the RP2040, MIT: a good source for receiver DSP and PIO tricks.
-- **L. R. Kahn**, envelope elimination and restoration (1952) — the principle behind every polar transmitter.
+- **L. R. Kahn**, "Single-Sideband Transmission by Envelope Elimination and Restoration", Proc. IRE, July 1952 —
+  the principle behind every polar transmitter.
+- **K. Meinzer** (DJ4ZC), HELAPS, "High Efficiency Linear Amplification by Parametric Synthesis" — the EER technique
+  of the linear transponder of AO-7 ([AMSAT-DL](https://amsat-dl.org/en/helaps/),
+  [paper](https://amsat-dl.org/wp-content/uploads/2024/08/Meinzer_Linear_Transponder_For_Amateur_Radio_Satellites.pdf)).
+- **M. Vasić et al.**, "High Efficiency Power Amplifier Based on Envelope Elimination and Restoration Technique",
+  Universidad Politécnica de Madrid (CEI), 2010 — EER with a fast envelope converter.
+- **"The Polar Explorer"**, QEX, March/April 2017 — a polar transmitter for amateur radio.
+- **H. Summers** (G0UPL), "Bringing SSB to QMX", FDIM 2025 ([paper](https://qrp-labs.com/images/qmx/fdim/G0UPL.pdf))
+  — fast Si5351 phase updates, the linear amplitude modulator and the self-calibration that this project builds on.
+
+**If you want a polar SSB transceiver that works today, get a [QMX](https://qrp-labs.com/qmx.html).** Hans Summers
+proved the principle in a radio you can buy. OpenShortWave is for those who want to change everything, down to the
+firmware and the PCB; nothing of it is built yet.
+
+Thanks to the readers of the [Hackaday article]({H}) who pointed to Meinzer, Vasić and the Polar Explorer.
 
 ## Contributing
 
