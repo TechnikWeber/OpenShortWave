@@ -1,7 +1,7 @@
 # Build options
 
-OSW v0.2 is built with every part fitted. This page lists what is left to choose: two fallbacks, the internal
-microphone, the solder jumpers, and the display modules that fit. The development board v0.1 had many more options
+OSW v0.2 is built with every part fitted. This page lists what is left to choose: two fallbacks, the solder
+jumpers, and the display modules that fit. The development board v0.1 had many more options
 (two bands to add, the hybrid transmitter, a second TCXO footprint, supply options, capacitive touch); its version
 of this page is in the tag `devboard-v0.1`.
 
@@ -25,11 +25,11 @@ has it.
 | Pico supply | the Pico's own converter, which the firmware runs in PWM mode; U202, C201 and C202 not fitted, JP201 and JP202 open |
 | Front rails | the synchronized buck U107 makes +5VF, U106 makes +3V3F; the linear fallback U105 with C118 is not fitted |
 | Display | a 4″ SPI TFT module with resistive touch (ST7796S, MSP4021) in the socket J1005 |
-| Audio | headphones on J1004 and the loudspeaker amplifier U1002, both fed by the codec DAC; the internal electret MK1001 and C1016 are not fitted |
+| Audio | headphones on J1004 and the loudspeaker amplifier U1002, both fed by the codec DAC; the internal electret MK1001 with C1016, in use while no microphone is plugged into J1002 |
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
 | Accessory port | keying on J902, I²C and +5 V on J903 |
 
-326 of the 333 parts in the [BOM](osw/osw-bom.csv) are fitted; the other seven are marked DNP.
+328 of the 333 parts in the [BOM](osw/osw-bom.csv) are fitted; the other five are marked DNP.
 
 ## Solder jumpers
 
@@ -50,14 +50,12 @@ has it.
 |---|---|---|---|
 | Linear front supply, if the buck shows up in the receiver | U105, C118 | U107, L102 | – |
 | Pico on the LDO U202, its own converter off | U202, C201, C202 | – | JP201 and JP202 closed |
-| Internal electret microphone | MK1001, C1016 | – | – |
 | 10 m, when the drain node measures up to 10 pF instead of the 7 pF assumed | – | C1131 (3.3 pF) | – |
 | Transmitting on 11 m | – | – | JP203 cut, and 11 m enabled in the firmware settings |
 
 - **Linear front supply:** U105 (L78M05) turns ≈ 9 V times the front current into heat, in its own package, so
   U101 stays as cool as with the buck. Take U107 and L102 off: never both on +5VF.
 - **LDO for the Pico:** fit it only if the Pico's converter still shows up in the receiver in PWM mode.
-- **Internal electret:** it is in use while no microphone is plugged into J1002.
 - **11 m:** the 10 m network gives 5.8 W there. Only where 27 MHz is allowed, or into a dummy load.
 - **Pico 2 W:** it fits the same socket, as an experiment: WLAN in the radio, next to the receiver. Remote
   operation goes over USB and a computer at the radio ([architecture](../docs/01-architecture.md#49-usb)). On the

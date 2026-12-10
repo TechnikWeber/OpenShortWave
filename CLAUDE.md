@@ -27,7 +27,8 @@ the next tasks.
   `design.py` (parts, nets, sheet notes), `sheets.py` (drawing), `board.py` (outline, rules, net classes,
   placement, 3D model paths), `footprints.py` (own footprints in `hardware/lib/osw.pretty`, and the 3D models of
   `toroid3d.py` and `parts3d.py` in `hardware/lib/osw.3dshapes`), `render3d.py` (the two 3D images),
-  `floorplan.py` (floor plan figure).
+  `floorplan.py` (floor plan figure), `layoutcheck.py` (the critical ways against their targets, the distance from
+  the front buck to the receiver, the heights under the display).
 - **The scripts are the source again** (the owner's decision of 10 December 2026, which reverses that of
   9 December): changes to the schematic or the PCB go into `design.py`, `sheets.py` and `board.py`, and the files
   are regenerated. Designators the owner places in KiCad stay: before it rebuilds the board, `board.py` takes them
@@ -70,6 +71,8 @@ the next tasks.
   writes `hardware/images/osw-3d.png` (as fitted; KiCad leaves DNP parts out) and `osw-3d-allbands.png`
   (a temporary copy without DNP marks).
 - Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py` (matplotlib, no container).
+- Layout check: `python3 layoutcheck.py` like `board.py` (container or KiCad's Python on Windows), after every
+  placement change; the workflow hardware.yml runs it as well. `--strict` once the board is routed, there too.
 
 ## Two machines: Windows and Linux
 

@@ -31,11 +31,19 @@
    116.0
   ],
   "H5": [
-   112.5,
-   50.0
+   106.04,
+   61.1
   ],
   "H6": [
    135.5,
+   116.0
+  ],
+  "H7": [
+   4.0,
+   61.1
+  ],
+  "H8": [
+   106.04,
    116.0
   ]
  },
@@ -66,6 +74,24 @@
    "force_N": 5.0,
    "area_mm": 6.0,
    "name": "button SW1003"
+  },
+  "H7": {
+   "at": [
+    4.0,
+    61.1
+   ],
+   "force_N": 5.0,
+   "area_mm": 5.5,
+   "name": "touch over H7"
+  },
+  "H8": {
+   "at": [
+    106.04,
+    116.0
+   ],
+   "force_N": 5.0,
+   "area_mm": 5.5,
+   "name": "touch over H8"
   }
  },
  "cases": {
@@ -78,7 +104,7 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 3.0157,
+     "pinned": 3.0158,
      "clamped": 1.1934
     },
     "SW1002": {
@@ -88,10 +114,18 @@
     "SW1003": {
      "pinned": 1.0971,
      "clamped": 0.3929
+    },
+    "H7": {
+     "pinned": 0.3862,
+     "clamped": 0.175
+    },
+    "H8": {
+     "pinned": 1.8375,
+     "clamped": 0.8091
     }
    }
   },
-  "with H5 in the middle": {
+  "with H5 under the display": {
    "holes": [
     "H1",
     "H2",
@@ -101,16 +135,24 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 1.0065,
-     "clamped": 0.5201
+     "pinned": 0.8086,
+     "clamped": 0.4154
     },
     "SW1002": {
-     "pinned": 0.5204,
-     "clamped": 0.2682
+     "pinned": 0.4461,
+     "clamped": 0.2334
     },
     "SW1003": {
-     "pinned": 0.4692,
-     "clamped": 0.2307
+     "pinned": 0.4177,
+     "clamped": 0.2105
+    },
+    "H7": {
+     "pinned": 0.3771,
+     "clamped": 0.1735
+    },
+    "H8": {
+     "pinned": 0.5952,
+     "clamped": 0.3227
     }
    }
   },
@@ -125,16 +167,57 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 0.0387,
-     "clamped": 0.0072
+     "pinned": 0.0373,
+     "clamped": 0.0071
     },
     "SW1002": {
-     "pinned": 0.054,
-     "clamped": 0.0151
+     "pinned": 0.0553,
+     "clamped": 0.0152
     },
     "SW1003": {
-     "pinned": 0.1093,
-     "clamped": 0.0443
+     "pinned": 0.1109,
+     "clamped": 0.0445
+    },
+    "H7": {
+     "pinned": 0.3728,
+     "clamped": 0.173
+    },
+    "H8": {
+     "pinned": 0.1775,
+     "clamped": 0.0843
+    }
+   }
+  },
+  "with H7 under the display as well: the stack": {
+   "holes": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7"
+   ],
+   "deflection_mm": {
+    "SW1001": {
+     "pinned": 0.0373,
+     "clamped": 0.0071
+    },
+    "SW1002": {
+     "pinned": 0.0553,
+     "clamped": 0.0152
+    },
+    "SW1003": {
+     "pinned": 0.1109,
+     "clamped": 0.0445
+    },
+    "H7": {
+     "pinned": 0.0,
+     "clamped": 0.0
+    },
+    "H8": {
+     "pinned": 0.1774,
+     "clamped": 0.084
     }
    }
   }

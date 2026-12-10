@@ -1,24 +1,25 @@
 # Layout of OSW v0.2
 
-**Status, 10 December 2026: placed provisionally, not routed.** The board has its outline, stack-up, net classes,
-design rules and ground zones, and every footprint is linked to its symbol. The placement still follows the floor
-plan of v0.1, with the front supply where the limiter was; the floor plan for the 4″ display comes next, and this
-page follows it. Fine placement and routing are done by hand in KiCad. This page explains what is prepared, the
+**Status, 10 December 2026: placed in the floor plan for the 4″ display, not routed.** The board has its outline,
+stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in
+the floor plan the owner approved on 10 December 2026: the display over the front left, the Pico behind it, the
+receiver at the rear edge, as far from the front buck as the board allows ([floor plan](#floor-plan)). Fine
+placement and routing are done by hand in KiCad. This page explains what is prepared, the
 rules behind it, and where the layout decides whether the radio works. New to routing? Start with the
 [quick guide](#quick-guide-track-by-track).
 
 ![Floor plan with the critical spots](images/osw-floorplan.png)
 
-*Floor plan of v0.1. Dashed boxes are the functional groups (also on the layer User.Drawings in KiCad), dashed parts
-were not fitted. The numbers mark the critical spots; on v0.1 spot 1 was the limiter, which v0.2 no longer has
-([critical spots](#the-critical-spots)).*
+*Floor plan of v0.2. Dashed boxes are the functional groups (also on the layer User.Drawings in KiCad), dashed parts
+are not fitted. The teal frame is the 4″ display above the board (User.Comments in KiCad): the parts below it are
+7 mm high at most. The numbers mark the [critical spots](#the-critical-spots).*
 
 ![3D view with every part fitted](images/osw-3d-allbands.png)
 
-*v0.1 with every part fitted: thirteen relays, eight band networks and filters on standing toroids, and every
-option. Every 3D model is in the repository ([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
+*v0.2 with every part, the two fallbacks that are not fitted included: thirteen relays, eight band networks and
+filters on standing toroids. Every 3D model is in the repository ([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
 [lib/osw.3dshapes](lib/osw.3dshapes/README.md)), and [`tools/schgen/render3d.py`](tools/schgen/render3d.py) draws
-the images. Both figures are drawn again once v0.2 is placed.*
+the images.*
 
 ## Quick guide: track by track
 
@@ -60,13 +61,20 @@ The placement from board.py is a draft, and in these groups parts sit too far ap
 before routing:
 
 - **Envelope buck:** Q701, Q702, C703, C702 and U701 into one tight block (in the generated placement Q702 sits
-  24 mm from C703). The filter L701 → C704 → L702 → C705 → R703 in a line, D701 next to C705.
-- **Current sense:** U702 within a few millimetres of R703 (generated: 25 mm).
-- **PA:** C805 near the middle of the three transistors (generated: at the lower end, 17 mm from Q801). U802 with
-  C802 and C803, the pull-downs R801–R803 and the temperature sensor U803 close to Q801–Q803.
-- **Receiver:** the divider U401 next to the QSD U402 (generated: 19 mm).
+  19 mm from C703). The filter L701 → C704 → L702 → C705 → R703 in a line, D701 next to C705.
+- **Current sense:** U702 within a few millimetres of R703 (generated: 20 mm).
+- **PA:** C805 near the middle of the three transistors (generated: at the lower end, 17 mm from Q801), and TP801 on
+  the way of the drain track (generated: 8 mm below Q803). With both on the way, the drain node needs ≈ 53 mm of
+  straight lines from pad to pad instead of 63 mm, inside its budget of 55 mm (item 1). U802 with C802 and C803, the
+  pull-downs R801–R803 and the temperature sensor U803 close to Q801–Q803.
+- **Receiver:** the divider U401 next to the QSD U402 (generated: 18 mm).
 - **RF out:** D901 at the coil of K901; D902 and D903 symmetric to the coupler T901.
 - **Front buck:** U107 with C124/C125, C126, C127, L102 and C128/C129 as one tight block (spot 1).
+
+[`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) measures the critical ways of this list, item by item,
+against a target: straight from pad to pad as long as a net has no tracks, then its tracks. It also checks the
+distance from the front buck to the receiver mixer and the heights under the display. It runs with KiCad's Python,
+like `board.py`, and in the workflow hardware.yml on every push, without `--strict` until the board is routed.
 
 ### Tier 1, very critical: whether the transmitter works cleanly
 
@@ -112,7 +120,7 @@ before routing:
 8. **Clocks:** CLK_RX (R301 → divider U401) and CLK_TX (R303 → driver U802) from the Si5351, and CLK_5VF from the
    Pico (R220 → SYNC/MODE of U107).
    - How: 0.25 mm (Clock), on F.Cu over In1, point to point without stubs. R301, R303 and R304 right at the
-     outputs of U301, R220 right at GP20. Three track widths (0.75 mm) to other tracks, or ground fill between.
+     outputs of U301, R220 right at GP4. Three track widths (0.75 mm) to other tracks, or ground fill between.
    - Watch: never parallel to RX_RF, the I/Q lines or audio. The DRC only checks 0.25 mm; keep
      the 0.75 mm yourself. Where a clock changes layer, a ground via goes right next to the signal via. The test
      points TP301 and TP303 next to the series resistors.
@@ -128,7 +136,8 @@ before routing:
     - Watch: the start and the end of a filter must not see each other: at most ≈ 1 pF from LPF_IN to LPF_OUT, or
       the harmonics get past the filter. Keep the two sides of each relay apart, with ground copper between. Every
       shunt capacitor gets its own vias, and a row of ground vias runs between the rows.
-11. **Receiver input RX_RF (50 Ω):** from K901 to the band-pass bank (up to 77 mm), then BPF_OUT to C403 and D401.
+11. **Receiver input RX_RF (50 Ω):** from K901 to the band-pass bank (≈ 72 mm along the four relays), then BPF_OUT
+    to C403 and D401.
     - How: 0.36 mm on F.Cu over In1, which is 50 Ω (RF_SIG, automatic). If possible without a layer change.
     - Watch: not parallel to clocks, PA_OUT or the low-pass bank, and not across rows of signal vias that slot the
       ground plane. D401 gets a short way to ground. In the band-pass bank each filter compact, its input and output
@@ -147,17 +156,18 @@ before routing:
     - How: 0.25 mm (Clock and Analog, automatic). C406–C409 right at the switch pins of U402, arranged
       symmetrically. Lay out the I and Q paths alike, RX_I and RX_Q as a pair.
     - Watch: I_N and Q_N at U403 are high-impedance: short, and away from clocks and digital lines.
-14. **Si5351 bus (SI_SDA, SI_SCL):** from the Pico (GP2, GP3) ≈ 100 mm to U301.
-    - How: 0.2 mm, side by side and as directly as possible over In1. R201 and R202 stay at the Pico; a +3.3VA track
-      runs to them (0.5 mm, automatic).
+14. **Si5351 bus (SI_SDA, SI_SCL):** from the Pico (GP18, GP19) ≈ 55 mm to U301.
+    - How: 0.2 mm, side by side and as directly as possible over In1. The pull-ups R201 and R202 sit near U301,
+      where +3.3VA is at hand.
     - Watch: the bus is clocked at up to ≈ 1 MHz: away from the receiver and the clock outputs.
-15. **I²S to the codec:** BCK (GP10), LRCK (GP11), DIN (GP12), DOUT (GP13) and SCKI (GP21) between the Pico and U501.
+15. **I²S to the codec:** BCK (GP10), LRCK (GP11), DIN (GP12), DOUT (GP13) and SCKI (GP21) between the Pico and U501,
+    29–39 mm.
     - How: short, point to point, nothing else on them.
     - Watch: the codec is the master and drives BCK, LRCK and DOUT itself; any extra load degrades it.
-16. **Display:** DISP_SCK, DISP_MOSI and DISP_DC ≈ 175 mm from R209–R211 at the Pico to J1005.
+16. **Display:** DISP_SCK, DISP_MOSI and DISP_DC ≈ 30 mm from R209–R211 at the Pico to J1005.
     - How: together over the unbroken ground plane. The 33 Ω resistors stay at the Pico pins.
     - Watch: DISP_SCK runs at several tens of MHz: away from the receiver, the band-pass bank and the clocks.
-17. **Envelope PWM:** ENV_PWM_H and ENV_PWM_L from the Pico to U701.
+17. **Envelope PWM:** ENV_PWM_H and ENV_PWM_L from the Pico to U701, ≈ 42 mm.
     - How: 0.25 mm (Clock). R701 and R702 at the inputs of U701.
     - Watch: fast edges, away from the receiver.
 
@@ -185,25 +195,28 @@ before routing:
     - Watch: beyond the end of the Pico opposite the USB lies the rule area `PICO_W_ANTENNA`: route GP14–GP17 there
       to the sides.
 23. **Jacks:** the RF bypass capacitors C1012–C1015 with short tracks to the tip and ring pads of the microphone and
-    key jacks, each with its own ground via. D904 right at J903. C911 and D905 at the RCA jack J902, the anode of
+    key jacks, each with its own ground via. The internal microphone MK1001 with C1016 on the break contact of J1002
+    (Analog). D904 right at J903. C911 and D905 at the RCA jack J902, the anode of
     D905 with its own ground via.
 
 ### Finally
 
 24. **Stitch and check:** ground vias along the board edge every 5–10 mm, along the clock and RF tracks and at the
     edges of the ground fill. Then `B` (fill zones) and Inspect → Design Rules Checker with "Test for parity between
-    PCB and schematic": no errors. Last, clean up the silkscreen warnings.
+    PCB and schematic": no errors. Then `tools/schgen/layoutcheck.py --strict`: every critical way within its target.
+    Last, clean up the silkscreen warnings.
 
 ## What is prepared
 
 | Item | State |
 |---|---|
-| Outline | 225 × 120 mm, corners r = 3 mm, six M3 holes on GND (8 December 2026): H1–H4 in the corners, 4 mm from both edges; H5 in the middle at x 112.5 mm, y 50 mm, in the free field between the synthesizer and the relay driver, 9 mm from every courtyard (the clocks pass it on either side); H6 in front of the encoder at x 135.5 mm, y 116 mm, 0.55 mm from the courtyard of SW1001. H5 and H6 carry the board when the encoder or a button is pressed: 0.007–0.04 mm under the encoder instead of 1.2–3.0 mm on the corner holes alone ([sim/mech](../sim/mech/README.md)). The PA25 and the tuner get the same six holes. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
+| Outline | 225 × 120 mm, corners r = 3 mm, eight M3 holes on GND. The seven of the stack (8 December 2026, H7 since 10 December): H1–H4 in the corners, 4 mm from both edges; H5 under the rear right corner of the display at x 106 mm, y 61.1 mm (until 10 December at x 112.5 mm, y 50 mm); H6 in front of the encoder at x 135.5 mm, y 116 mm, 0.55 mm from the courtyard of SW1001; H7 under the rear left corner of the display at x 4 mm, y 61.1 mm. H5 and H6 carry the board when the encoder or a button is pressed: 0.007–0.04 mm under the encoder instead of 1.2–3.0 mm on the corner holes alone; H7 carries a press on the touch over that corner, 0.17–0.37 mm without it ([sim/mech](../sim/mech/README.md)). The PA25 and the tuner get the same seven holes. H8 (x 106 mm, y 116 mm) holds only the display, which stands on H3, H5, H7 and H8. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 8 net classes and 3 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 358 footprints in 21 groups, no overlapping courtyards, provisionally in the floor plan of v0.1. The large RF, PA and connector parts are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
+| Placement | 360 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
+| Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 57.7–119.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the tallest are L701 and L702 with 6.0 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | DRC: no errors, schematic parity clean. 45 silkscreen warnings and 499 unconnected items, because nothing is routed yet |
+| Checks | DRC: no errors, schematic parity clean. 54 silkscreen warnings and 499 unconnected items, because nothing is routed yet. `tools/schgen/layoutcheck.py`: every critical way within its target but the drain node (63 mm of straight lines against 55 mm, Step 0), the front buck 95 mm from the receiver mixer, nothing under the display higher than 7 mm |
 
 The board keeps the size of v0.1, 225 × 120 mm: room for the 4″ display above it, for test points and probes, and
 the outline and holes the PA25 and the tuner share.
@@ -222,7 +235,9 @@ Once fine placement and routing begin, the KiCad files are the source:
 2. **Do not run `tools/schgen/board.py` again.** It refuses to overwrite a board with moved footprints or tracks;
    `--force` would throw the routing away.
 3. **Before every commit:** refill the zones (Edit → Fill All Zones, `B`) and run Inspect → Design Rules Checker
-   with "Test for parity between PCB and schematic".
+   with "Test for parity between PCB and schematic". Then run `tools/schgen/layoutcheck.py` (with KiCad closed): the
+   lengths of the critical ways, the distance from the front buck to the receiver and the heights under the
+   display.
 
 A suggested order:
 
@@ -233,9 +248,9 @@ A suggested order:
 4. Route the front buck, the receiver baseband and the codec lines.
 5. Route power distribution, then everything else.
 6. Add ground stitching vias, refill the zones, run the DRC, and clean up the silkscreen.
-7. Check the 3D view: jack fronts, the USB connector of the Pico and the heights for a case (the T68 toroids stand
-   ≈ 18 mm high, the encoder shaft ends 26.6 mm above the board; the plate above the board needs a shaft extension
-   or a case lowered at the encoder).
+7. Check the 3D view: jack fronts, the USB connector of the Pico, nothing under the display higher than 7 mm, and
+   the heights for a case (the T68 toroids stand ≈ 18 mm high, the encoder shaft ends 26.6 mm above the board; the
+   plate above the board needs a shaft extension or a case lowered at the encoder).
 
 ## Stack-up and layers
 
@@ -286,7 +301,7 @@ Custom rules in [`osw.kicad_dru`](osw/osw.kicad_dru) (Board Setup → Custom Rul
 
 ## The critical spots
 
-The numbers match the floor plan (the figure above still shows v0.1, where spot 1 was the limiter). Spots 1 to 4
+The numbers match the floor plan figure. Spots 1 to 4
 decide whether the transmitter works cleanly and the front stays quiet. Spots 5 to 9 decide
 how well the receiver and the self-calibration work.
 
@@ -303,9 +318,11 @@ to a receiver that hears microvolts.
   least 4 × 3 thermal vias into it, 0.3 mm drill, tented, down into the ground plane.
 - **SW_5VF** stays small and on F.Cu; under it and under L102 the inner layers carry only ground.
 - **FB103** sits between +VIN and C124/C125, so the input ripple stays at the buck.
-- **Far from the receiver,** the band-pass bank and the clock lines, close to the display and the loudspeaker
-  amplifier it feeds.
-- **SYNC_5VF** from R220 is a 2.14 MHz square wave in the Clock class: point to point, away from the RF.
+- **Far from the receiver:** U107 sits under the display, 95 mm from the mixer U402 at the rear edge, with the codec
+  and the synthesizer between (`layoutcheck.py` asks for at least 80 mm), and close to the display and the
+  loudspeaker amplifier it feeds.
+- **SYNC_5VF** from R220 is a 2.14 MHz square wave in the Clock class: point to point, away from the RF. R220 sits at
+  GP4 in front of the Pico, U107 next to it: ≈ 20 mm.
 
 ### 2. Class E stage and the band networks
 
@@ -375,8 +392,8 @@ R703 (0.1 Ω) measures the PA current through U702.
 
 ### 5. Receiver
 
-- **RX_RF** from the relay K901 to the band-pass bank, up to 77 mm: a 0.36 mm track over In1, not parallel to clocks,
-  the PA output or the low-pass bank.
+- **RX_RF** from the relay K901 to the band-pass bank, ≈ 72 mm along the four relays: a 0.36 mm track over In1, not
+  parallel to clocks, the PA output or the low-pass bank.
 - **Band-pass bank:** four filters in their own group, each relay K13x1 switching the input and the output of its
   filter. Each filter (L13x1, C13x1, L13x2, C13x2) compact, its input and output apart at the relay. The 10 m filter
   also serves 11 m. BPF_OUT runs to C403 and the clamp D401, which gets a short way to ground.
@@ -393,20 +410,21 @@ R703 (0.1 Ω) measures the PA current through U702.
 ### 6. Si5351 and clocks
 
 - C301 and C302 directly at the supply pins of U301, each with its own ground via.
-- The TCXO X301 (3.2 × 2.5 mm) next to U301, C303 at its VDD pad and R307 at its output (both fixed in board.py).
-  TCXO_OUT → R307 → C304 → XA short.
-- The series resistors R301, R303 and R304 directly at the clock outputs.
-- **Si5351 bus:** SI_SDA and SI_SCL (GP2/GP3, timed by the PIO at up to ≈ 1 MHz) run ≈ 100 mm from the Pico to
-  U301. Route them side by side and as directly as possible over In1, away from the receiver and the clock outputs;
-  the pull-ups R201/R202 stay at the Pico. The Si5351 quick test may change their value, not their place. Since 6
-  December 2026 they pull up to +3.3VA, the supply of the Si5351, so a thin +3.3VA track runs to them; next to U301
-  they would work as well at ≈ 1 MHz.
+- The TCXO X301 (3.2 × 2.5 mm) next to U301, C303 at its VDD pad and R307 at its output. TCXO_OUT → R307 → C304 →
+  XA short.
+- The series resistors directly at the clock outputs: R301 at CLK0 towards the divider U401 (CLK_RX ≈ 19 mm), R303
+  and R304 at CLK2. board.py places them, U301 and the TCXO one by one.
+- **Si5351 bus:** SI_SDA and SI_SCL (GP18/GP19, timed by the PIO at up to ≈ 1 MHz) run ≈ 55 mm from the Pico to
+  U301. Route them side by side and as directly as possible over In1, away from the receiver and the clock outputs.
+  Since 6 December 2026 the pull-ups R201/R202 pull up to +3.3VA, the supply of the Si5351; since 10 December they
+  sit near U301, where +3.3VA is at hand. On a bus this short their place does not matter at ≈ 1 MHz; the Si5351
+  quick test may change their value.
 - **Clock tracks on F.Cu over In1**, with ground fill or at least three track widths of space to other tracks.
   Never parallel to RX_RF, the I/Q lines or audio lines.
-- **Long runs:** CLK_TX runs at least 35 mm to the driver U802. At these edge rates the clock lines are
-  transmission lines. Route them point to point without stubs, and put the test points TP301 and TP303 next to
-  their series resistors. Where a clock changes layer, put a ground via right
-  next to the signal via, so the return current can change planes as well.
+- **Long runs:** CLK_TX runs ≈ 51 mm to the driver U802, CLK_MON ≈ 62 mm to GP20 of the Pico. At these edge rates
+  the clock lines are transmission lines. Route them point to point without stubs, and put the test points TP301
+  and TP303 next to their series resistors. Where a clock changes layer, put a ground via right next to the signal
+  via, so the return current can change planes as well.
 
 ### 7. Low-pass bank
 
@@ -465,19 +483,29 @@ weighs 6 dB more against the tap than with 5.6 Ω.
 
 ## Display, loudspeaker and accessory port
 
-Added on 5 December 2026 (README, [front and accessory port](README.md#front-and-accessory-port)).
+Added on 5 December 2026 (README, [front and accessory port](README.md#front-and-accessory-port)), placed for the
+4″ display on 10 December 2026.
 
-- **Display lines:** DISP_SCK, DISP_MOSI and DISP_DC run ≈ 175 mm from R209–R211 at the Pico to J1005. Route them
-  together over the unbroken ground plane, away from the receiver, the band-pass bank and the clock lines; the
-  33 Ω resistors stay at the Pico pins, where they terminate the source. DISP_SCK runs at several tens of MHz and
-  is in the Clock class.
+- **The display:** the 4″ module MSP4021 (ST7796S, resistive touch) lies over the front left of the board on 11 mm
+  standoffs at H3, H5, H7 and H8. Its 14-pin header runs along its left short edge, 2.00 mm in, with pin 1 towards
+  the rear edge; J1005 sits there at x 3.0 mm. These places come from the module's drawing (26 April 2024): check
+  them on the first module (header, holes, the parts on its back). Its glass lies about 16.7 mm above the board,
+  the parts on its back reach down to about 8 mm: every part under the outline on User.Comments stays 7 mm high at
+  most, which `tools/schgen/layoutcheck.py` checks from the 3D models.
+- **Display lines:** DISP_SCK, DISP_MOSI and DISP_DC run ≈ 30 mm from R209–R211 at the front row of the Pico to
+  J1005. Route them together over the unbroken ground plane; the 33 Ω resistors stay at the Pico pins, where they
+  terminate the source. DISP_SCK runs at several tens of MHz and is in the Clock class.
 - **Touch:** the I²C-SPI bridge U1003 sits with C1024 and R1028–R1030 next to the end of J1005 (group Touch) and
   takes I2C_SCL and I2C_SDA from the bus. T_CLK (from R1028), T_DIN (from R1029), T_CS and T_DO run the few
   centimetres to pins 10–13 of J1005; R1027 pulls T_IRQ up at pin 14. C1024 right at VDD and VREFP of U1003.
   Default width.
 - **Loudspeaker amplifier:** C1019 and C1020 at the VDD pin of U1002, C1018 at BYPASS. SPK_O1 and SPK_O2 side by
-  side to J1006 (they carry opposite currents), 0.5 mm. SPK_IN comes from the break contact of J1004 as an analog
-  line, away from the envelope buck and the PA.
+  side to J1006 (they carry opposite currents), 0.5 mm. J1006 sits right of the display, ≈ 55 mm from U1002: run the
+  pair along the front, below the envelope buck, not through its hot loop. SPK_IN comes from the break contact of
+  J1004 as an analog line, away from the envelope buck and the PA.
+- **Internal microphone:** MK1001 sits at the front edge under the display (its capsule at x ≈ 28.5 mm, 5 mm from
+  the edge), C1016 right at it, on the break contact of J1002. The front panel needs a sound hole in front of it,
+  just above the board.
 - **Accessory port:** the TVS array D904 right at J903, R915/R916 between it and U901, U901 close to the port.
   C911 and the TVS D905 at the RCA jack (the cathode of D905 by the signal holes, its anode with its own ground
   via), Q902 next to them. ACC_5V 0.5 mm from F901. The TR line from U203 is slow and may take any
@@ -522,6 +550,9 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   connectors on them. Both holes on the axis of the RCA jack carry the signal, because its datasheet does not say
   clearly which one is the centre contact: check that on the first part.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
+- **Display:** measure the first MSP4021 against its drawing: the place of its header (2.00 mm from the short edge,
+  pin 1 towards the rear on this board), its four holes and the height of the parts on its back. The outline on
+  User.Comments and J1005 follow the drawing.
 - **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
   it. The pads of its posts keep 0.75 mm from the edge.
 - **Silkscreen:** fix the warnings; reference designators must stay readable next to their parts.
@@ -531,24 +562,28 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 
 ## Floor plan
 
-The floor plan of v0.1, which the provisional placement still follows; the floor plan for the 4″ display replaces
-it.
+The floor plan for the 4″ display, approved by the owner on 10 December 2026. The display covers the front left of
+the board; under it sit its socket, the front supply that feeds it, the audio parts and the envelope buck, all at
+most 7 mm high. The front buck keeps 95 mm from the receiver mixer.
 
 | Area | Content | Reason |
 |---|---|---|
 | Rear left | Power | next to the DC input |
-| Rear middle | Accessory port (terminal, RCA jack) at the edge, the codec below it, receiver | the cables of an external PA come in next to the DC input; short I/Q lines to the codec |
-| Rear, right of the receiver | Band-pass bank, the relay driver U205 below it | between K901 and the detector. U205 drives the relays of all three banks |
+| Rear middle | Accessory port (terminal, RCA jack) at the edge, the receiver right of it | the cables of an external PA come in next to the DC input; the receiver as far from the front buck as the board allows |
+| Rear, right of the receiver | Band-pass bank, the relay driver U205 below it | between K901 and the receiver. U205 drives the relays of all three banks |
 | Rear, right of the band-pass | RF out: K901, coupler, BNC | the antenna at the rear edge. K901 between the PA, the low-pass bank and the receiver |
 | Right, top | Low-pass bank, 10 m at the top, 80 m at the bottom | relays in a column next to RF out, so that LPF_IN and LPF_OUT stay short |
-| Right, bottom | PA networks, the 2 × 2 relay block at the transistors | a small drain node. The networks next to the low-pass bank, separated by a row of ground vias |
-| Middle | PA, envelope, synthesizer | the envelope supply next to the PA; clocks to the receiver and the PA |
-| Left | Front supply, provisionally | where the limiter of v0.1 was |
-| Front | MCU, microphone, phones, key, controls | USB of the Pico at the left edge, jacks and controls at the front |
-| Front right | Display socket with the touch bridge at its end, loudspeaker amplifier | under the display, far from the receiver |
+| Left, middle | MCU: the Pico 2 behind the display, its USB at the left edge | short ways to the display, the codec, the synthesizer and the envelope buck; the antenna end of a Pico 2 W free |
+| Middle | Codec, synthesizer, port expander in a row in front of the receiver | short I/Q lines into the codec, CLK_RX ≈ 19 mm to the divider U401, I²S 29–39 mm to the Pico |
+| Middle right | PA, the PA networks right of it, the 2 × 2 relay block at the transistors | a small drain node. The networks next to the low-pass bank, separated by a row of ground vias |
+| Front left, under the display | The display socket J1005 at the left edge with the touch bridge at its end; front supply, loudspeaker amplifier, envelope buck; the internal microphone and the microphone, phones and key jacks at the front edge | short display lines (≈ 30 mm); the front buck far from the receiver and close to what it feeds |
+| Front, right of the display | The loudspeaker terminal J1006, then the controls: encoder and two buttons | beside the display, H6 in front of the encoder |
+| Front right | free, reserved (a stack connector?) | |
 
 With the toroids standing, the low-pass bank (about 53 mm high) and the four PA networks (about 32 mm) fit above
 each other in 120 mm: the bank adds 45 mm to the width of the single-band board (180 × 120 mm).
 
 [`tools/schgen/board.py`](tools/schgen/board.py) wrote this preparation, and
 [`tools/schgen/floorplan.py`](tools/schgen/floorplan.py) draws the floor plan figure from the board file.
+[`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) checks what the DRC cannot: the critical ways against
+their targets, the distance from the front buck to the receiver mixer and the heights under the display.

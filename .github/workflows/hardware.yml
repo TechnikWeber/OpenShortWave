@@ -48,6 +48,14 @@ jobs:
           sys.exit(1 if errors or report["schematic_parity"] else 0)
           EOF
 
+      # What the DRC cannot check (hardware/LAYOUT.md): the critical ways against their targets, the distance from
+      # the front buck to the receiver mixer and the heights under the display. The distance and the heights fail
+      # the job; a way over its target only shows in the table until the board is routed, then the step gets --strict.
+      - name: layout check, OSW v0.2
+        if: always()
+        working-directory: hardware/tools/schgen
+        run: python3 layoutcheck.py
+
       # The schematic as PDF, for reading without KiCad.
       - name: schematic PDF
         if: always()

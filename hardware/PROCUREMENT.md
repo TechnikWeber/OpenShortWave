@@ -2,7 +2,7 @@
 
 Which parts of OSW v0.2 are on hand or on their way. The first parts were ordered on 8 December 2026 for the whole
 development board v0.1, DNP lines included; since 10 December 2026 the board is OSW v0.2, which fits every part. The
-column "On v0.2" counts the fitted parts of the [BOM](osw/osw-bom.csv); the seven DNP parts come on top if their
+column "On v0.2" counts the fitted parts of the [BOM](osw/osw-bom.csv); the five DNP parts come on top if their
 options are wanted ([build options](BUILD-OPTIONS.md)), "–" marks a part v0.2 no longer has. Update a line when
 parts are ordered or arrive. Notes per part: [ordering notes](README.md#bill-of-materials).
 
@@ -67,7 +67,7 @@ each line.
 | 885012207092 | 10 nF, 0805 | 7 |
 | 885012207101 | 330 nF, 0805 | 2 |
 | 885012108018 | 22 µF, 1206 (front buck) | 2 |
-| 885012007063 | 1 nF C0G, 0805 | 7 |
+| 885012007063 | 1 nF C0G, 0805 | 8 |
 | 885012007059 | 220 pF C0G, 0805 (80 m band-pass) | 1 |
 | 885012007052 | 15 pF C0G, 0805 | 2 |
 | 885342008002 | 220 pF C0G 100 V, 1206 | 2 |

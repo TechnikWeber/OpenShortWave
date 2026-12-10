@@ -48,12 +48,12 @@
 | Bandumschaltung | **Relais** (G6K-2), je eines für Klasse-E-Netzwerk, Tiefpass und Bandpass eines Bandes; keine Lötbrücken für Ein-Band-Aufbauten (4. 12. 2026) | ein Relais je Tiefpass reicht: ≈ 0,09 pF von Kontakt zu Kontakt, die vier Tiefpass-Relais zusammen ≈ 0,35 pF von den ≈ 1 pF, die die Filter vertragen (Kap. 4.7) |
 | Kühlung und Schutz der Endstufe | **kein Kühlkörper**; die Firmware hält die Drain-Spitze mit einer V_ENV-Grenze je Band aus dem gemessenen SWR bei höchstens 54 V und die mittlere Verlustleistung der Stufe bei höchstens 1,5 W; U803 an den Transistoren als Rückfallebene (4. 12. 2026) | an einer angepassten Antenne verliert jeder BS170 höchstens 0,4 W (≈ 100 °C Sperrschicht bei 40 °C Umgebung). Ein langer Träger in eine Fehlanpassung würde sie überhitzen; SSB erreicht die Grenze nie (Kap. 4.6) |
 | Ringkerne und Layout | **stehende Ringkerne**, beide Wicklungsenden auf Pads unter dem Kern; Platine 225 × 120 mm; Drain-Leiterbahnen 0,6 mm (4. 12. 2026) | die Bank passt in 120 mm Tiefe über die Endstufen-Netzwerke; wenig Drain-Kupfer hält die Drain-Kapazität im Budget von 10 m |
-| Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Stiftleiste für SPI-TFTs (ILI9341, ST7789), ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret als Option. Vorbereitet für kapazitiven Touch über I²C und für resistiven Touch über eine I²C-SPI-Brücke | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
+| Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Buchsenleiste für SPI-TFTs, ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret. Seit v0.2 (10. 12. 2026) ein 4″-Modul (ST7796S, 480 × 320) auf 11-mm-Abstandsbolzen, mit resistivem Touch über eine I²C-SPI-Brücke | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
 | Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 und den Antennentuner gedacht (Kap. 4.11, 5) |
 | Teilenummern | **Würth zuerst** (5. 12. 2026): Würth Elektronik, wo Würth das Teil herstellt, das Standardteil daneben. Widerstände und Kondensatoren ohne Würth-Teil bleiben generisch (Wert, Bauform, Spannung); alle anderen Teile nennen ein Standardteil | die generischen Passiven werden beim Bestellen gewählt, von LCSC für eine Bestückung bei JLCPCB oder aus dem Sortiment |
 | TCXO | **X301, 3,2 × 2,5 mm: Würth 830410011101 (IQD IQXT-604)**, zweite Quelle CTS 525L25010ITR (10. 12. 2026); v0.1 hatte den IQXT-602 in 2,0 × 1,6 mm und den Footprint in 3,2 × 2,5 mm als Option | Würths TCXOs kommen von IQD und haben in 2,0 × 1,6, 2,5 × 2,0 und 3,2 × 2,5 mm dieselben Daten ([Datenblätter](../../hardware/datasheets/)); IQD nennt nur Maximalwerte. 3,2 × 2,5 mm ist die verbreitetere Größe, mit mehr zweiten Quellen |
 | Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**. Seit 10. 12. 2026 ist die Platine **OSW v0.2**, die Produktplatine: alles bestückt, kein Hybrid-Pfad | 3. und 10. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
-| Audio | **der Codec-DAC** treibt Kopfhörer und Lautsprecher (10. 12. 2026), statt PWM aus GP20 | der DAC ist frei, seit der Hybrid weg ist; GP20 taktet den Front-Schaltregler (Kap. 4.8) |
+| Audio | **der Codec-DAC** treibt Kopfhörer und Lautsprecher (10. 12. 2026), statt PWM aus GP20 | der DAC ist frei, seit der Hybrid weg ist; GP4 taktet den Front-Schaltregler (Kap. 4.8) |
 | Front-Versorgung | **Synchron-Schaltregler LM63610-Q1** für +5VF, vom Pico mit 150 MHz ÷ 70 = 2,1429 MHz getaktet (10. 12. 2026); der Linearregler L78M05 bleibt als unbestückter Ersatz | seine Oberwellen fallen zwischen die Bänder; Lautsprecher und Hintergrundbeleuchtung belasten die 5 V des Geräts nicht und heizen sie nicht auf (Kap. 4.10) |
 
 ---
@@ -316,10 +316,13 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
 - **Keine Bedienteil-Platine** (5. 12. 2026). Das Display steht auf Abstandsbolzen auf der Hauptplatine; eine
   Platte darüber, der Gehäusedeckel, hat sein Fenster. Drehgeber und die beiden Taster ragen hindurch, mit einer
   Achsverlängerung und gedruckten Kappen, oder das Gehäuse ist am Drehgeber abgesenkt. Die Buchsen bleiben an der
-  Vorderkante der Hauptplatine. Abstandsbolzen an H5 in der Mitte und an H6 vor dem Drehgeber (Kap. 5.3) stützen die
-  Platine, damit sie sich beim Drücken nicht durchbiegt.
+  Vorderkante der Hauptplatine. Abstandsbolzen an H5 und H7 unter den hinteren Ecken des Displays und an H6 vor dem
+  Drehgeber (Kap. 5.3) stützen die Platine, damit sie sich nicht durchbiegt, wenn man auf die Bedienelemente oder
+  den Touch drückt.
 - Display: SPI-TFT mit Spektrum und Wasserfall, seit v0.2 ein 4″-Modul (ST7796S, 480 × 320, MSP4021), das in einer
-  14-poligen Buchsenleiste in der Pinfolge der verbreiteten roten Module steckt und auf 11-mm-Abstandsbolzen steht.
+  14-poligen Buchsenleiste in der Pinfolge der verbreiteten roten Module steckt und auf 11-mm-Abstandsbolzen an H3,
+  H5, H7 und H8 steht, über dem vorderen linken Teil der Platine; die Bauteile darunter sind höchstens 7 mm hoch
+  ([Layout-Leitfaden](../../hardware/LAYOUT.md#display-loudspeaker-and-accessory-port), englisch).
   Sein resistiver Touch (XPT2046 am SPI) bekommt von einer I²C-SPI-Brücke (NXP SC18IS606, an I2C1 unter 0x28) einen
   eigenen SPI; der Display-SPI und die Pins des Pico bleiben, wie sie sind, und die Firmware fragt den Touch ab.
   Kapazitiver Touch am I²C und der OLED-Anschluss von v0.1 sind weggefallen. Welche Module passen:
@@ -330,8 +333,9 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
   Schaltflanken direkt neben den Empfänger setzen. Ein eingesteckter Kopfhörer schaltet ihn über den Schaltkontakt
   der Buchse ab.
 - Buchsen für Mikrofon (Elektret, mit PTT), Kopfhörer und Morsetaste/Paddle. Ein internes Elektret am Schaltkontakt
-  der Mikrofonbuchse als Option: Es ist aktiv, solange kein Mikrofon steckt.
-- OSW v0.2 bestückt das alles; nur das interne Elektret bleibt eine Option
+  der Mikrofonbuchse: Es ist aktiv, solange kein Mikrofon steckt. Es sitzt an der Vorderkante unter dem Display,
+  hinter einem Schallloch in der Front des Gehäuses.
+- OSW v0.2 bestückt das alles, seit dem 10. 12. 2026 auch das interne Elektret
   ([Bestückungsoptionen](../../hardware/BUILD-OPTIONS.md#options), englisch).
 
 ### 4.9 USB
@@ -358,7 +362,7 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
 - Optional ein **USB-C-PD-Trigger-IC**: Dann läuft das Gerät an jeder handelsüblichen Powerbank mit 15 V.
 - GPIO-Bedarf (Codec, Synthesizer, TFT, Drehgeber, PTT, Taste, Relais, Bias, Bandbank, Zubehörbuchse) ist für
   den Pico 2 knapp. Relais, Tasten und Bandsteuerung laufen deshalb über einen I²C-Portexpander. Jeder GPIO des
-  Pico ist belegt; die T/R-Leitung und der Drehgeber-Taster sitzen am Portexpander, und GP20 taktet den
+  Pico ist belegt; die T/R-Leitung und der Drehgeber-Taster sitzen am Portexpander, und GP4 taktet den
   Front-Schaltregler.
 - Front-Schienen (5. 12. 2026): +5VF für den Lautsprecherverstärker und +3V3F für das Display, damit Lautsprecher
   und Hintergrundbeleuchtung nicht den 5-V-Regler des Geräts aufheizen. Seit v0.2 (10. 12. 2026) kommt +5VF aus
@@ -406,7 +410,7 @@ unten) oder kommt in ein **eigenes Gehäuse**.
 Portabelgerät im Weg. Die 5-W-Stufe ist zugleich der ideale Treiber für die große Endstufe.
 
 **Unter das Gerät gestapelt (entschieden am 6. 12. 2026).** Die Platine der PA25 bekommt das Format der
-Geräteplatine, 225 × 120 mm, mit den sechs Befestigungslöchern an denselben Stellen (Kap. 5.3). Sie sitzt auf
+Geräteplatine, 225 × 120 mm, mit den sieben Befestigungslöchern an denselben Stellen (Kap. 5.3). Sie sitzt auf
 ≈ 25–30 mm hohen Abstandsbolzen unter dem Gerät, das Gehäuse wird dadurch ≈ 30–35 mm höher; oder sie kommt in ein
 eigenes Gehäuse. Elecraft hat den K2/100 so gebaut: Sein 100-W-Modul KPA100 ersetzte den Deckel des QRP-K2.
 
@@ -516,13 +520,17 @@ Verbindung passt:
 - Die Antenne kommt an den Ausgang des untersten Moduls (ohne Module an J901).
 - Eine Stapel-Steckleiste (TR, I²C, 5 V, GND neben J902/J903), für v0.2 vorgeschlagen, würde die Steuerkabel
   ersetzen; die PA25 reichte sie an den Tuner weiter.
-- **Befestigungslöcher:** Jede Platine des Stapels hat dieselben sechs M3-Löcher auf GND (8. 12. 2026): H1–H4 in den
-  Ecken, 4 mm von beiden Kanten, H5 bei x = 112,5 mm, 50 mm von der hinteren Kante, und H6 bei x = 135,5 mm, 4 mm
-  von der vorderen Kante, vor dem Drehgeber. Die Abstandsbolzen an allen sechs gehen als Säulen bis zum
+- **Befestigungslöcher:** Jede Platine des Stapels hat dieselben sieben M3-Löcher auf GND (8. 12. 2026, H7 seit dem
+  10. 12.): H1–H4 in den Ecken, 4 mm von beiden Kanten, H5 bei x = 106 mm, 61,1 mm von der hinteren Kante, unter der
+  hinteren rechten Ecke des Displays (bis zum 10. 12. 2026 bei x = 112,5 mm, 50 mm von der hinteren Kante), H6 bei
+  x = 135,5 mm, 4 mm von der vorderen Kante, vor dem Drehgeber, und H7 bei x = 4 mm, 61,1 mm von der hinteren Kante,
+  unter der hinteren linken Ecke des Displays. Die Abstandsbolzen an allen sieben gehen als Säulen bis zum
   Gehäuseboden. H5 und H6 tragen die Geräteplatine, wenn man auf den Drehgeber oder einen Taster drückt: 10 N auf den
   Drehgeber biegen sie auf den Ecklöchern allein um 1,2–3,0 mm durch (Schrauben fest bis lose), mit H5 um
-  0,52–1,0 mm, mit H5 und H6 um 0,007–0,04 mm ([sim/mech](../../sim/mech/README.md)). Die Module halten die Stelle
-  jedes Lochs für den Bolzen frei.
+  0,42–0,81 mm, mit H5 und H6 um 0,007–0,04 mm ([sim/mech](../../sim/mech/README.md)). H7 trägt einen Druck auf den
+  Touch über der hinteren linken Ecke des Displays, der die Platine ohne H7 um 0,17–0,37 mm durchbiegt. Die
+  Geräteplatine hat ein Loch mehr, H8, das nur das Display hält; unter ihm steht nichts, und 5 N auf den Touch über
+  H8 biegen sie um 0,08–0,18 mm durch. Die Module halten die Stelle jedes Lochs für den Bolzen frei.
 
 ---
 
@@ -684,7 +692,7 @@ die Hybrid-Teile weg (10. 12. 2026); ihr 4″-Display steckt in diesen Zahlen no
 | **1** | Si5351-Schnelltest (ein Abend, Pico 2, Si5351-Modul, Steckbrett): I²C-Takt, Übernahme mehrbytiger Updates (auf einmal oder byteweise), Verzögerung und Einschwingen, Phasengenauigkeit und IMD der gemessenen Phase (größtes Polar-Risiko). Firmware und Auswertung sind fertig ([firmware/si5351-quicktest](../../firmware/si5351-quicktest/)) |
 | **2a** | Entwicklungsplatine v0.1: Empfänger (74LVC74A, 74CBT3253C, OPV, Codec), Polar-Sender (Schalt-Endstufe 3 × BS170, Hüllkurvenwandler) und Hybrid-Option, mit Trennstellen und Messpunkten. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
 | **2b** | parallel dazu: PA25 entwerfen (Buchsen wie in Kap. 5.3), simulieren, erster Aufbau |
-| **3** | OSW v0.2, die Produktplatine (Schaltplan vom 10. 12. 2026): alles bestückt, das 4″-Display auf der Platine; Grundriss, Routing, erster Aufbau |
+| **3** | OSW v0.2, die Produktplatine (Schaltplan vom 10. 12. 2026): alles bestückt, das 4″-Display auf der Platine; Grundriss (platziert am 10. 12. 2026), Routing, erster Aufbau |
 | **4** | Firmware: SSB, CW und Digital über USB, Bedienung, Selbsttest und Kalibrierung |
 | **5** | v1.0, Testbauer, Gehäuse, Akku-Modul, PA25 v1.0, Antennentuner (Kap. 5.2) |
 | danach | AM/FM (v1.1/v1.2), ggf. Kernmodul (SOM), ggf. digitale Vorverzerrung |

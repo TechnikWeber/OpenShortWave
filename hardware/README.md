@@ -7,8 +7,8 @@ touch, the loudspeaker amplifier with its own synchronized supply and the access
 v0.1 stays in the history as the tag `devboard-v0.1`; v0.2 leaves out its hybrid transmitter path and its assembly
 options ([what changed](#what-changed-from-v01)). The connections were checked against the design description. The
 class E stage of every band, the band filters and the envelope filter are simulated with their component values
-([sim/pa](../sim/pa/README.md), [sim/filters](../sim/filters/README.md)). The parts are placed provisionally: the
-floor plan is being redrawn for the 4″ display, then comes the routing. The values are first cuts and nobody has
+([sim/pa](../sim/pa/README.md), [sim/filters](../sim/filters/README.md)). The parts are placed in the floor plan
+for the 4″ display (10 December 2026); the routing comes next. The values are first cuts and nobody has
 reviewed the schematic yet. Do not order anything from it.
 
 <p>
@@ -33,16 +33,16 @@ from a fresh clone ([Libraries](#libraries)).
 v0.1 was a development board: fitted for 20 and 10 m first, with assembly options to compare. v0.2 (10 December
 2026) is the radio itself:
 
-- **Everything fitted:** all four bands, the display with resistive touch, the loudspeaker amplifier and the
-  accessory port. Not fitted are only two fallbacks, the linear front supply U105 and the 3.3 V regulator U202 for
-  the Pico, and the internal microphone MK1001 ([build options](BUILD-OPTIONS.md)).
+- **Everything fitted:** all four bands, the display with resistive touch, the loudspeaker amplifier, the internal
+  microphone and the accessory port. Not fitted are only two fallbacks, the linear front supply U105 and the 3.3 V
+  regulator U202 for the Pico ([build options](BUILD-OPTIONS.md)).
 - **No hybrid path:** the Si5351 is the phase source. The DAC buffers, the QSE, the limiter, the drive selector and
   the shield can are gone, and the DAC of the codec is free for the audio. Should the Si5351 not carry the phase
   after all, the tag `devboard-v0.1` has the hybrid.
 - **Audio from the codec DAC** instead of PWM from GP20: R1015/R1016 halve its 4 Vpp, C1009 filters it, and the
   loudspeaker amplifier gets a gain of 3.
 - **Front supply:** the synchronous buck U107 (TI LM63610-Q1) makes +5VF for the loudspeaker and the display. The
-  Pico clocks it from GP20, so that its harmonics fall between the bands; the linear U105 stays as an unfitted
+  Pico clocks it from GP4, so that its harmonics fall between the bands; the linear U105 stays as an unfitted
   fallback. The buck option of the main 5 V (U102) and the jumper JP102 are gone.
 - **Display:** a 14-pin socket for the 4″ module with resistive touch, which stands on 11 mm standoffs. Capacitive
   touch and the OLED header J1001 are gone.
@@ -74,7 +74,7 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 | Envelope | Envelope modulator: synchronous buck converter, 4th-order LC filter, current sense |
 | PA | 74ACT244 gate drive from the Si5351, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
 | RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: keying on an RCA jack, I²C behind a TCA4307 and +5 V on a 4-pin terminal |
-| Front | Encoder, two buttons, microphone with PTT and an internal electret option (not fitted), key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
+| Front | Encoder, two buttons, microphone with PTT and an internal electret, key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
 | PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
 | Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
 | Band-pass | Receive band-pass of each band behind its relay K13x1; the 10 m filter also covers 11 m |
@@ -90,8 +90,8 @@ How to read it:
   - `+3V3`: the Pico's own regulator;
   - `+5VF` and `+3V3F`: front rails for the loudspeaker amplifier and the display, from U107 and U106.
 - **Names ending in `_N`** are active low.
-- **Parts that are not fitted** are marked DNP: on v0.2 only two fallbacks and the internal microphone. The BOM
-  lists them in rows of their own, marked DNP.
+- **Parts that are not fitted** are marked DNP: on v0.2 only two fallbacks. The BOM lists them in rows of their
+  own, marked DNP.
   [Build options](BUILD-OPTIONS.md) says when to fit them.
 - **Notes on each sheet** explain the choices. The [architecture](../docs/01-architecture.md) and the
   [simulation report](../docs/02-polar-simulation.md) give the reasons behind them.
@@ -142,8 +142,8 @@ Added on 5 December 2026, fitted since v0.2.
 - **Display socket J1005:** 1 × 14 pins in the order of the common red SPI TFT boards: 1 VCC (+3V3F), 2 GND, 3 CS
   (tied to GND), 4 RESET (from R1022/C1021), 5 D/C, 6 MOSI, 7 SCK, 8 backlight, 9 MISO (not connected), 10–14 the
   touch (next item). Planned is the 4″ module with the ST7796S (480 × 320, MSP4021); the 3.5″ module with the
-  ILI9488 (MSP3520) fits the same socket. SPI0 on GP18/GP19, D/C on GP5, the backlight on GP1 through the P-MOSFET
-  Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the long way to the socket; if
+  ILI9488 (MSP3520) fits the same socket. SPI0 on GP2/GP3, D/C on GP5, the backlight on GP1 through the P-MOSFET
+  Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the ≈ 33 mm to the socket; if
   the display clock shows up in the receiver, raise them to ≈ 100 Ω. Before buying a module, check its pins 10–14
   and that it runs on 3.3 V at pin 1.
 - **Touch, resistive:** the XPT2046 on the module talks SPI on pins 10–14. The I²C-to-SPI bridge U1003 (NXP
@@ -155,7 +155,7 @@ Added on 5 December 2026, fitted since v0.2.
 - **Pins:** TR and the encoder push sit on P16 and P17 of the port expander U203, which leaves the Pico's pins to
   the display. R207 (10 kΩ) holds TR low against the internal 100 kΩ pull-up until the firmware runs, so neither
   the T/R relay nor an external PA switches at power-up. The Pico has no GPIO left for the interrupt output of
-  U203: the firmware polls it. GP20 clocks the front supply (below).
+  U203: the firmware polls it. GP4 clocks the front supply (below).
 - **Audio:** the left output of the codec DAC (VOUTL+, 4 Vpp full scale around 2.5 V) feeds the headphone buffer
   U1001. R1015/R1016 halve it to the 2 Vpp the buffer swings on 3.3 V, C1009 takes out the DAC noise above
   ≈ 32 kHz, and C1010 moves it from the codec's VCOM to VMID. Without a plug in the headphone jack J1004 its break
@@ -164,11 +164,12 @@ Added on 5 December 2026, fitted since v0.2.
   full volume, from +5VF. A class D amplifier would put its switching edges next to the receiver. Both terminals of
   J1006 carry audio: neither speaker wire may touch ground.
 - **Internal microphone:** an electret MK1001 on the break contact of the microphone jack J1002, used while no
-  microphone is plugged in. Not fitted.
+  microphone is plugged in; fitted since 10 December 2026. It sits at the front edge under the display: the front
+  panel needs a sound hole in front of it, at x ≈ 28.5 mm, just above the board.
 - **Front supply:** the synchronous buck U107 (TI LM63610-Q1, fixed 5 V, 1 A) makes +5VF from +VIN, so the
   loudspeaker and the backlight neither load the linear 5 V nor heat U101. U106 (AP7361C) makes +3V3F for the
   display from +5VF. FB103 with C124/C125 keeps the input current of the buck off +VIN.
-  - **Clocked between the bands:** the Pico drives SYNC/MODE from GP20 with 150 MHz ÷ 70 = 2.1429 MHz (the
+  - **Clocked between the bands:** the Pico drives SYNC/MODE from GP4 with 150 MHz ÷ 70 = 2.1429 MHz (the
     datasheet allows 250–2200 kHz). With the clock the buck runs in forced PWM at exactly that frequency, so its
     harmonics n × 2.1429 MHz fall between the bands: 80 m lies between 2.143 and 4.286 MHz, 40 m between 6.429 and
     8.571, 20 m between 12.857 and 15.000, 11 m between 25.714 and 27.857, and 10 m between 27.857 and
@@ -300,8 +301,9 @@ kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
 
 ## PCB
 
-Four layers, 225 × 120 mm, net classes and design rules set up, not routed. The parts are placed provisionally:
-the floor plan of v0.1, with the front supply where the limiter was. The floor plan for the 4″ display comes next.
+Four layers, 225 × 120 mm, net classes and design rules set up, not routed. The parts sit in the floor plan for the
+4″ display (10 December 2026): the display over the front left, the Pico behind it, the receiver at the rear edge,
+95 mm from the front buck.
 The [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is
 critical: above all the drain node with the four band relays, the low-pass bank, the envelope buck, the front buck
 and the clock lines.
@@ -320,9 +322,20 @@ and the clock lines.
   kicad-cli pcb drc --schematic-parity --severity-all hardware/osw/osw.kicad_pcb
   ```
 
-- The workflow [`hardware.yml`](../.github/workflows/hardware.yml) runs both on every push that touches
-  `hardware/`. ERC errors and warnings fail it, and so do DRC errors and parity differences. Unconnected nets are
-  only counted while the board is not routed. The schematic PDF comes out as an artifact.
+- **Layout check,** what the DRC cannot check: the critical ways against their targets (straight from pad to pad
+  until a net has tracks, then its tracks), the distance from the front buck to the receiver mixer, and the heights
+  under the display. In `hardware/tools/schgen`, with KiCad's Python like `board.py`; `--strict` also fails on a way
+  longer than its target, for the routed board:
+
+  ```sh
+  python3 layoutcheck.py
+  ```
+
+- The workflow [`hardware.yml`](../.github/workflows/hardware.yml) runs the ERC, the DRC and `layoutcheck.py` on
+  every push that touches `hardware/`. ERC errors and warnings fail it, and so do DRC errors, parity differences,
+  the distance from the front buck to the receiver mixer and the heights under the display. While the board is not
+  routed, unconnected nets are only counted and a way over its target only shows in the table. The schematic PDF
+  comes out as an artifact.
 
 ## How the draft was made
 
@@ -338,6 +351,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `check.py` | compares the netlist that KiCad exports with `design.py`: 205 nets, no difference |
 | `board.py` | prepares the PCB: outline, stack-up, net classes, rules, zones, placement, text sizes; keeps the designators placed in KiCad in `designators.json` |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
+| `layoutcheck.py` | checks the board against the layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display |
 | `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
 | `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, and of the RCA jack and the 4-pin terminal |

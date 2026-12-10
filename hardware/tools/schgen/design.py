@@ -190,7 +190,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear, 
     ]),
     ("Front supply: synchronized buck", "+5VF feeds the loudspeaker amplifier and, through U106, the display (+3V3F).\n"
      "U107 (LM63610, VSEL = VCC: fixed 5 V) runs from +VIN behind FB103 and C124/C125, which keep its input\n"
-     "current off +VIN. The Pico clocks it on SYNC/MODE (SYNC_5VF, GP20: 150 MHz ÷ 70 = 2.1429 MHz); with a clock\n"
+     "current off +VIN. The Pico clocks it on SYNC/MODE (SYNC_5VF, GP4: 150 MHz ÷ 70 = 2.1429 MHz); with a clock\n"
      "there it runs in forced PWM at that frequency, so its harmonics (n × 2.1429 MHz) fall between the bands: 3.5–3.8\n"
      "between 2.14 and 4.29, 7.0–7.2 between 6.43 and 8.57, 14.0–14.35 between 12.86 and 15.00, 28.0–29.7 between\n"
      "27.86 and 30.00 MHz. Without the clock (boot) it runs in auto mode: its own 2.1 MHz, fewer pulses at light\n"
@@ -219,16 +219,17 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear, 
 # --------------------------------------------------------------------------- MCU
 PICO = "osw:RaspberryPi_Pico_2"
 mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, housekeeping ADC", [
-    ("Pico 2", "GP2/GP3: Si5351 bus, timed by the PIO (as in the quick test). GP6/GP7: I²C1 for the slow parts.\n"
-     "GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned, high = FET on (U701 inverts H).\n"
-     "GP18/GP19: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP20: clock of the front\n"
-     "buck U107 (PWM, 150 MHz ÷ 70 = 2.1429 MHz). R209–R211 and R220 at the pins slow the edges on the long ways.", [
+    ("Pico 2", "GP2/GP3: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP6/GP7: I²C1 for\n"
+     "the slow parts. GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned, high = FET on (U701\n"
+     "inverts H). GP18/GP19: Si5351 bus, timed by the PIO (GP2/GP3 in the quick test); GP20 next to them: CLK_MON\n"
+     "for the PIO counter. GP4: clock of the front buck U107 (PWM, 150 MHz ÷ 70 = 2.1429 MHz). R209–R211 and R220\n"
+     "right at the pins slow the edges.", [
         Part(PICO, "U201", "Pico 2", "Module:RaspberryPi_Pico_Common_THT", {
-            "GPIO0": "KEY2_N", "GPIO1": "LCD_BL", "GPIO2": "SI_SDA", "GPIO3": "SI_SCL", "GPIO4": "CLK_MON",
+            "GPIO0": "KEY2_N", "GPIO1": "LCD_BL", "GPIO2": "LCD_SCK", "GPIO3": "LCD_MOSI", "GPIO4": "CLK_5VF",
             "GPIO5": "LCD_DC", "GPIO6": "I2C_SDA", "GPIO7": "I2C_SCL", "GPIO8": "PTT_N", "GPIO9": "KEY_N",
             "GPIO10": "I2S_BCK", "GPIO11": "I2S_LRCK", "GPIO12": "I2S_DIN", "GPIO13": "I2S_DOUT",
             "GPIO14": "ENV_PWM_H", "GPIO15": "ENV_PWM_L", "GPIO16": "ENC_A", "GPIO17": "ENC_B",
-            "GPIO18": "LCD_SCK", "GPIO19": "LCD_MOSI", "GPIO20": "CLK_5VF", "GPIO21": "CODEC_SCKI",
+            "GPIO18": "SI_SDA", "GPIO19": "SI_SCL", "GPIO20": "CLK_MON", "GPIO21": "CODEC_SCKI",
             "GPIO22": "PA_EN_N", "GPIO26_ADC0": "MIC_ADC", "GPIO27_ADC1": "FWD", "GPIO28_ADC2": "REF",
             "RUN": "RUN", "3V3_EN": "3V3_EN", "VBUS": None, "VSYS": "VSYS", "3V3": "+3V3", "ADC_VREF": None,
             "AGND": "GND", "GND": "GND"}, fields=src("SC1631", "Raspberry Pi")),
@@ -608,8 +609,8 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
         Part("Switch:SW_Push", "SW1003", "BTN2", "Button_Switch_THT:SW_PUSH_6mm", {"1": "BTN2_N", "2": "GND"}, fields=TACT),
     ]),
     ("Microphone and PTT, key", "Electret with bias; gain ≈ 23 into the Pico ADC (oversampled). Ring = PTT.\n"
-     "C1012–C1015 at the jacks short RF picked up by the cables to ground. MK1001 (not fitted): internal electret on\n"
-     "the break contact of J1002, in use while no microphone is plugged in.", [
+     "C1012–C1015 at the jacks short RF picked up by the cables to ground. MK1001: internal electret on the break\n"
+     "contact of J1002, in use while no microphone is plugged in; C1016 right at it.", [
         Part(JACK_SW, "J1002", "MIC", "Connector_Audio:Jack_3.5mm_CUI_SJ1-3524N_Horizontal",
              {"T": "MIC_RAW", "R": "PTT_N", "S": "GND", "TN": "MIC_INT"}, fields=src("SJ1-3524N", "Same Sky")),
         R("R1004", "100", "+3.3VA", "MIC_VCC"), C("C1003", "10µ", "MIC_VCC", "GND", C1206), R("R1005", "2.2k", "MIC_VCC", "MIC_RAW"),
@@ -624,8 +625,8 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
         C("C1012", "1n C0G", "MIC_RAW", "GND"), C("C1013", "1n C0G", "PTT_N", "GND"),
         C("C1014", "1n C0G", "KEY_N", "GND"), C("C1015", "1n C0G", "KEY2_N", "GND"),
         Part("Device:Microphone_Condenser", "MK1001", "electret", "Sensor_Audio:POM-2244P-C3310-2-R",
-             {"2": "MIC_INT", "1": "GND"}, dnp=True, fields=src("POM-2244P-C3310-2-R", "PUI Audio")),
-        C("C1016", "1n C0G", "MIC_INT", "GND", dnp=True),
+             {"2": "MIC_INT", "1": "GND"}, fields=src("POM-2244P-C3310-2-R", "PUI Audio")),
+        C("C1016", "1n C0G", "MIC_INT", "GND"),
     ]),
     ("Headphones", "Audio from the codec DAC (VOUTL+, 4 Vpp full scale around 2.5 V). R1015/R1016 halve it to the 2 Vpp\n"
      "the buffer swings on 3.3 V, C1009 takes out the DAC noise above 32 kHz, C1010 moves it from VCOM to VMID.\n"
@@ -655,8 +656,8 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
     ("Display connector", "SPI TFT with resistive touch, in the 14-pin order of the common red boards: 4 inch ST7796S\n"
      "(MSP4021, planned) or 3.5 inch ILI9488 (MSP3520). CS is tied low (the only device on these lines), RESET comes\n"
      "from R1022/C1021 (the firmware also sends a soft reset). Q1001 switches the backlight from +3V3F, GP1 low = on,\n"
-     "PWM for dimming; R1024 keeps it off during reset. R209–R211 (sheet MCU) at the Pico damp the edges on the long\n"
-     "way across the board. Pins 10–14: the touch controller (XPT2046) on the SPI of U1003; R1027 pulls T_IRQ up.\n"
+     "PWM for dimming; R1024 keeps it off during reset. R209–R211 (sheet MCU) at the Pico damp the edges.\n"
+     "Pins 10–14: the touch controller (XPT2046) on the SPI of U1003; R1027 pulls T_IRQ up.\n"
      "J1005 is a socket: the module plugs in with its pin header and stands on 11 mm standoffs.", [
         Part("Connector_Generic:Conn_01x14", "J1005", "TFT SPI", "Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical", {
             "1": "+3V3F", "2": "GND", "3": "GND", "4": "LCD_RST", "5": "DISP_DC", "6": "DISP_MOSI", "7": "DISP_SCK",
@@ -681,14 +682,17 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
         R("R1030", "10k", "+3V3", "RTP_INT"),
         R("R1028", "100", "RTP_CLK", "T_CLK"), R("R1029", "100", "RTP_MOSI", "T_DIN"),
     ]),
-    ("Mechanical", "Mounting holes on GND (case ground); H5 in the middle and H6 in front of the encoder, as on the "
-                   "PA25 and the tuner.", [
+    ("Mechanical", "Mounting holes on GND (case ground). H1–H7 carry the stack, as on the PA25 and the tuner: H5 and H7\n"
+                   "under the rear corners of the display, H6 in front of the encoder. The display stands on H3, H5, H7 and\n"
+                   "H8; H8 holds only the display.", [
         Part("Mechanical:MountingHole_Pad", "H1", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H2", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H3", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H4", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H5", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H6", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
+        Part("Mechanical:MountingHole_Pad", "H7", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
+        Part("Mechanical:MountingHole_Pad", "H8", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
     ]),
 ])
 

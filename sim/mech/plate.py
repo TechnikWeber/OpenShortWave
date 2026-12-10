@@ -1,5 +1,5 @@
-"""Bending of the radio board when the encoder or a button is pressed, the board on standoffs at its mounting holes
-(docs/01 §5.3).
+"""Bending of the radio board when the encoder, a button or the touch of the display is pressed, the board on
+standoffs at its mounting holes (docs/01 §5.3).
 
 The board is a Kirchhoff plate of FR4, held at the holes. Finite elements: ACM rectangles (Adini-Clough-Melosh: w,
 dw/dx and dw/dy at each corner, 12 degrees of freedom), solved by a banded Cholesky factorisation in numpy. The
@@ -37,12 +37,19 @@ LOADS = {                                 # part: force [N], half width of the a
     "SW1001": (10.0, 6.0, "encoder"),     # a firm push on the knob; the pins and lugs spread it over 12 × 12 mm
     "SW1002": (5.0, 3.0, "button SW1002"),
     "SW1003": (5.0, 3.0, "button SW1003"),
+    # a firm press on the touch right over a corner of the display: the force goes down that corner's standoff onto
+    # the board, spread over its face. The display stands on H3, H5, H7 and H8; H3, H5 and H7 are columns of the
+    # stack, H8 holds only the display.
+    "H7": (5.0, FACE / 2, "touch over H7"),
+    "H8": (5.0, FACE / 2, "touch over H8"),
 }
-CASES = {                                 # holes that carry a standoff
+CASES = {                                 # holes that carry a standoff column down to the floor of the case
     "four corner holes": ["H1", "H2", "H3", "H4"],
-    "with H5 in the middle": ["H1", "H2", "H3", "H4", "H5"],
+    "with H5 under the display": ["H1", "H2", "H3", "H4", "H5"],
     "with H5 and H6 in front of the encoder": ["H1", "H2", "H3", "H4", "H5", "H6"],
+    "with H7 under the display as well: the stack": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"],
 }
+STACK = "with H7 under the display as well: the stack"      # the seven columns of the stack norm
 
 
 # ------------------------------------------------------------------------------------------------------- the board
@@ -209,7 +216,8 @@ def check(step):
 # ----------------------------------------------------------------------------------------------------------- main
 def run(step):
     w, h, parts = board()
-    holes = {r: parts[r] for r in sorted({r for refs in CASES.values() for r in refs})}
+    refs = {r for refs in CASES.values() for r in refs} | {r for r in LOADS if r.startswith("H")}
+    holes = {r: parts[r] for r in sorted(refs, key=lambda r: int(r[1:]))}
     loads = {r: parts[r] for r in LOADS}
     xs = lines(w, [0, w] + [p[0] + d for p in holes.values() for d in (-FACE / 2, 0, FACE / 2)]
                + [p[0] for p in loads.values()], step)
@@ -242,7 +250,7 @@ def run(step):
             u = plate.solve(fixed, f)
             for col, ref in enumerate(LOADS):
                 res[case].setdefault(ref, {})[support] = round(float(u[plate.dof(*plate.node(*loads[ref])), col]), 4)
-            maps[(case, support)] = u[0::3, 0].reshape(len(xs), len(ys)).T     # the encoder pushed
+            maps[(case, support)] = [u[0::3, col].reshape(len(xs), len(ys)).T for col in range(len(LOADS))]
             print(f"  {case:40s} {support:8s} " + "  ".join(
                 f"{LOADS[r][2]} {res[case][r][support]:.3f} mm" for r in LOADS) + f"   ({time.time() - t0:.1f} s)")
     return w, h, holes, loads, xs, ys, res, maps
@@ -287,35 +295,40 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
         "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8,
         "xtick.color": INK2, "ytick.color": INK2, "legend.frameon": False, "legend.fontsize": 9,
         "legend.labelcolor": INK, "lines.linewidth": 2.0})
-    enc = "SW1001"
+    shown = ["SW1001", "H8"]
 
-    # figure 1: where the board bends when the encoder is pushed, screws tight
+    # figure 1: where the board bends on the seven columns of the stack, screws tight: encoder, touch over H8
     levels = [0.0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 1.5, 2.0]
     cmap = LinearSegmentedColormap.from_list("blue", ["#ffffff", "#cfe2f8", "#257de0", "#0b3a72"])
     norm = BoundaryNorm(levels, cmap.N, extend="both")
-    fig, axs = plt.subplots(len(CASES), 1, figsize=(8.2, 3.75 * len(CASES)), gridspec_kw={"hspace": 0.32})
-    for k, (ax, case) in enumerate(zip(axs, CASES)):
-        z = maps[(case, "clamped")]
+    fig, axs = plt.subplots(len(shown), 1, figsize=(8.2, 3.75 * len(shown)), gridspec_kw={"hspace": 0.32})
+    for k, (ax, ref) in enumerate(zip(axs, shown)):
+        z = maps[(STACK, "clamped")][list(LOADS).index(ref)]
         cs = ax.contourf(xs, ys, z, levels=levels, cmap=cmap, norm=norm, extend="both")
-        cl = ax.contour(xs, ys, z, levels=[0.05, 0.2, 0.5, 1.0], colors=INK2, linewidths=0.7)
+        cl = ax.contour(xs, ys, z, levels=[0.02, 0.05, 0.1, 0.2, 0.5, 1.0], colors=INK2, linewidths=0.7)
         for t in ax.clabel(cl, fmt=lambda v: f"{v:g} mm", fontsize=8, inline_spacing=3):
             t.set_color(INK)
             t.set_bbox({"facecolor": "white", "edgecolor": "none", "pad": 0.8, "alpha": 0.85})
         ax.add_patch(Rectangle((0, 0), w, h, fill=False, edgecolor=INK2, lw=1.0))
-        for r in CASES[case]:
-            ax.add_patch(Circle(holes[r], 3.2, facecolor=INK, edgecolor="white", lw=1.2, zorder=4))
-            left = holes[r][0] > w * 0.45
+        for r in holes:
+            column = r in CASES[STACK]
+            ax.add_patch(Circle(holes[r], 3.2, facecolor=INK if column else "white", edgecolor=INK if not column
+                                else "white", lw=1.2, zorder=4))
+            left = holes[r][0] > w - 30                    # the name beside the hole, inwards at the right edge
             ax.annotate(r, holes[r], xytext=(-8 if left else 8, 0), textcoords="offset points",
                         ha="right" if left else "left", va="center", fontsize=8.5, color=INK, zorder=5)
         for r, (force, half, name) in LOADS.items():
+            if r.startswith("H"):
+                continue
             ax.add_patch(Rectangle((loads[r][0] - half, loads[r][1] - half), 2 * half, 2 * half,
-                                   facecolor="none", edgecolor=C[1] if r == enc else INK, lw=1.8 if r == enc else 1.0,
-                                   zorder=4))
-        ax.annotate("10 N", loads[enc], xytext=(0, 26), textcoords="offset points", ha="center", va="bottom",
-                    fontsize=9, color=INK, zorder=5,
+                                   facecolor="none", edgecolor=C[1] if r == ref else INK,
+                                   lw=1.8 if r == ref else 1.0, zorder=4))
+        ax.annotate(f"{LOADS[ref][0]:g} N", loads[ref], xytext=(0, 26), textcoords="offset points", ha="center",
+                    va="bottom", fontsize=9, color=INK, zorder=5,
                     arrowprops={"arrowstyle": "-|>", "color": C[1], "lw": 1.5, "shrinkA": 0, "shrinkB": 9})
-        v = res[case][enc]["clamped"]
-        ax.set_title(f"{case[0].upper() + case[1:]}: {v:.2g} mm at the encoder", pad=6)
+        v = res[STACK][ref]["clamped"]
+        name = LOADS[ref][2]
+        ax.set_title(f"{name[0].upper() + name[1:]}, {LOADS[ref][0]:g} N: {v:.2g} mm there", pad=6)
         ax.set_xlim(-2, w + 2)
         ax.set_ylim(h + 2, -2)
         ax.set_aspect("equal")
@@ -323,32 +336,35 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
         ax.set_xticks(np.arange(0, w + 1, 25))
         ax.set_yticks(np.arange(0, h + 1, 20))
         ax.set_ylabel("y [mm]")
-        if k == len(CASES) - 1:
+        if k == len(shown) - 1:
             ax.set_xlabel("x [mm]; the rear edge at the top, the front edge with the jacks and controls at the bottom")
-    handles = [Line2D([], [], ls="", marker="o", ms=8, color=INK, mec="white", label="hole with a standoff"),
-               Line2D([], [], ls="", marker="s", ms=9, mfc="none", mec=C[1], mew=1.8,
-                      label="encoder SW1001, pushed with 10 N"),
-               Line2D([], [], ls="", marker="s", ms=6, mfc="none", mec=INK, mew=1.0, label="buttons SW1002, SW1003")]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.905), ncol=3, handletextpad=0.4,
-               columnspacing=1.6)
-    bar = fig.colorbar(cs, ax=axs, orientation="horizontal", fraction=0.025, pad=0.05, aspect=60,
+    handles = [Line2D([], [], ls="", marker="o", ms=8, color=INK, mec="white", label="column of standoffs (H1–H7)"),
+               Line2D([], [], ls="", marker="o", ms=8, mfc="white", mec=INK, label="display only (H8)"),
+               Line2D([], [], ls="", marker="s", ms=9, mfc="none", mec=C[1], mew=1.8, label="pushed"),
+               Line2D([], [], ls="", marker="s", ms=6, mfc="none", mec=INK, mew=1.0, label="encoder, buttons")]
+    axs[0].legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.1), ncol=4, handletextpad=0.4,
+                  columnspacing=1.4)
+    bar = fig.colorbar(cs, ax=axs, orientation="horizontal", fraction=0.025, pad=0.09, aspect=60,
                        ticks=levels, spacing="uniform", format=matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
-    bar.set_label("Deflection [mm], standoffs screwed tight (clamped)", color=INK)
+    bar.set_label("Deflection [mm] on the seven columns of the stack, standoffs screwed tight (clamped)", color=INK)
     bar.outline.set_edgecolor(AXIS)
     fig.savefig(OUT / "fig1_deflection_map.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
     # figure 2: deflection under each control, from clamped to pinned
-    fig, ax = plt.subplots(figsize=(9.0, 4.1))
-    short = ["four holes", "with H5", "with H5 and H6"]
+    fig, ax = plt.subplots(figsize=(9.0, 5.4))
+    short = ["four holes", "with H5", "six holes", "seven holes"]
     names = [f"{LOADS[r][2][0].upper() + LOADS[r][2][1:]} ({LOADS[r][0]:g} N)" for r in LOADS]
     for k, case in enumerate(CASES):
         for i, r in enumerate(LOADS):
-            y = i + (k - 1) * 0.25
+            y = i + (k - 1.5) * 0.2
             lo, hi = res[case][r]["clamped"], res[case][r]["pinned"]
+            if hi <= 1e-6:                                       # the load stands right on a column
+                ax.text(0.0033, y, "0: on a column", va="center", fontsize=7.5, color=C[k])
+                continue
             ax.plot([lo, hi], [y, y], color=C[k], lw=2.0, solid_capstyle="round", zorder=3)
-            ax.plot([lo], [y], "o", ms=8, color=C[k], mec="white", mew=1.5, zorder=4)
-            ax.plot([hi], [y], "o", ms=8, color="white", mec=C[k], mew=2.0, zorder=4)
+            ax.plot([lo], [y], "o", ms=7, color=C[k], mec="white", mew=1.5, zorder=4)
+            ax.plot([hi], [y], "o", ms=7, color="white", mec=C[k], mew=2.0, zorder=4)
             if i == 0:
                 ax.text(hi * 1.18, y, f"{short[k]}: {lo:#.2g}–{hi:#.2g} mm", va="center", fontsize=8.5, color=INK)
     handles = [Line2D([], [], color=C[k], lw=2.0, label=case[0].upper() + case[1:]) for k, case in enumerate(CASES)]
@@ -367,7 +383,7 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Deflection under the part [mm], log scale")
     ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=3, handlelength=1.6,
-              columnspacing=1.4)
+              columnspacing=1.4, fontsize=8.5)
     fig.savefig(OUT / "fig2_deflection_at_controls.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 

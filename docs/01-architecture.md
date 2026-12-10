@@ -47,12 +47,12 @@
 | Band switching | **relays** (G6K-2), one each for the class E network, the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
 | PA cooling and protection | **no heat sink**; the firmware keeps the drain peak ≤ 54 V with a V_ENV limit per band from the measured SWR, and the average stage loss ≤ 1.5 W; U803 at the transistors as the backstop (4 December 2026) | into a matched antenna each BS170 loses ≤ 0.4 W (≈ 100 °C junction at 40 °C ambient). A long carrier into a mismatch would overheat them; SSB never reaches the limit (§4.6) |
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core; board 225 × 120 mm; drain tracks 0.6 mm (4 December 2026) | the bank fits above the PA networks in 120 mm depth; narrow drain copper keeps the drain capacitance within the 10 m budget |
-| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, an internal electret as an option. Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) on 11 mm standoffs, with resistive touch through an I²C-SPI bridge | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
+| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, an internal electret. Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) on 11 mm standoffs, with resistive touch through an I²C-SPI bridge | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
 | Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 and the antenna tuner (§4.11, §5) |
 | Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock |
 | TCXO | **X301, 3.2 × 2.5 mm: Würth 830410011101 (IQD IQXT-604)**, second source CTS 525L25010ITR (10 December 2026); v0.1 had the 2.0 × 1.6 mm IQXT-602 and the 3.2 × 2.5 mm footprint as an option | Würth's TCXOs come from IQD and have the same data in 2.0 × 1.6, 2.5 × 2.0 and 3.2 × 2.5 mm ([datasheets](../hardware/datasheets/)); IQD gives maximum values only. 3.2 × 2.5 mm is the more common size, with more second sources |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**. Since 10 December 2026 the board is **OSW v0.2**, the product board: every part fitted, no hybrid path | 3 and 10 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
-| Audio | **the codec DAC** drives the headphones and the loudspeaker (10 December 2026), instead of PWM from GP20 | the DAC is free once the hybrid is gone; GP20 clocks the front buck (§4.8) |
+| Audio | **the codec DAC** drives the headphones and the loudspeaker (10 December 2026), instead of PWM from GP20 | the DAC is free once the hybrid is gone; GP4 clocks the front buck (§4.8) |
 | Front supply | **synchronous buck LM63610-Q1** for +5VF, clocked by the Pico at 150 MHz ÷ 70 = 2.1429 MHz (10 December 2026); the linear L78M05 stays as an unfitted fallback | its harmonics fall between the bands; the loudspeaker and the backlight neither load the 5 V of the radio nor heat it (§4.10) |
 
 ---
@@ -310,10 +310,12 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 - **No front panel board** (5 December 2026). The display stands on standoffs on the main board; a plate above
   it, the top of the case, has its window. The encoder and the two buttons reach through it, with a shaft
   extension and printed caps, or the case is lowered at the encoder. The jacks stay in the front edge of the main
-  board. Standoffs at H5 in the middle and H6 in front of the encoder (§5.3) keep the board from bending when they
-  are pressed.
+  board. Standoffs at H5 and H7 under the rear corners of the display and H6 in front of the encoder (§5.3) keep
+  the board from bending when the controls or the touch are pressed.
 - Display: SPI TFT with spectrum and waterfall, since v0.2 a 4″ module (ST7796S, 480 × 320, MSP4021) that plugs
-  into a 14-pin socket in the pin order of the common red modules and stands on 11 mm standoffs. Its resistive
+  into a 14-pin socket in the pin order of the common red modules and stands on 11 mm standoffs at H3, H5, H7 and
+  H8, over the front left of the board; the parts below it are 7 mm high at most
+  ([layout guide](../hardware/LAYOUT.md#display-loudspeaker-and-accessory-port)). Its resistive
   touch (XPT2046 on SPI) gets an SPI of its own from an I²C-SPI bridge (NXP SC18IS606, at 0x28 on I2C1); the
   display SPI and the pins of the Pico stay as they are, and the firmware polls the touch. Capacitive touch on I²C
   and the OLED header of v0.1 are gone. Which modules fit:
@@ -324,8 +326,9 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   its switching edges next to the receiver. Plugging in headphones turns it off through the switching contact of the
   jack.
 - Jacks for microphone (electret, with PTT), headphones and key/paddle. An internal electret on the switching
-  contact of the microphone jack, as an option: in use while no microphone is plugged in.
-- OSW v0.2 fits all of it; only the internal electret stays an option
+  contact of the microphone jack: in use while no microphone is plugged in. It sits at the front edge under the
+  display, behind a sound hole in the front of the case.
+- OSW v0.2 fits all of it, since 10 December 2026 the internal electret as well
   ([build options](../hardware/BUILD-OPTIONS.md#options)).
 
 ### 4.9 USB
@@ -351,7 +354,7 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 - Optionally a **USB-C PD trigger IC**: then the radio runs from any common power bank at 15 V.
 - The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band bank, accessory socket) is tight
   for the Pico 2. Relays, keys and band control therefore go through an I²C port expander. Every GPIO of the Pico
-  is in use; the T/R line and the encoder push sit on the port expander, and GP20 clocks the front buck.
+  is in use; the T/R line and the encoder push sit on the port expander, and GP4 clocks the front buck.
 - Front rails (5 December 2026): +5VF for the loudspeaker amplifier and +3V3F for the display, so the loudspeaker
   and the backlight do not heat the 5 V regulator of the radio. Since v0.2 (10 December 2026) +5VF comes from a
   synchronous buck, the LM63610-Q1, which the Pico clocks on its SYNC input at 150 MHz ÷ 70 = 2.1429 MHz: in forced
@@ -394,7 +397,7 @@ into **its own case**.
 way of the small portable radio. The 5 W stage is at the same time the ideal driver for the big PA.
 
 **Stacked under the radio (decided on 6 December 2026).** The PA25 board gets the outline of the radio board,
-225 × 120 mm, with the six mounting holes in the same places (§5.3). It sits under the radio on standoffs of
+225 × 120 mm, with the seven mounting holes in the same places (§5.3). It sits under the radio on standoffs of
 ≈ 25–30 mm, which makes the case ≈ 30–35 mm taller, or it goes into its own case. Elecraft built the K2/100 this way:
 its 100 W module KPA100 replaced the top cover of the QRP K2.
 
@@ -497,12 +500,17 @@ alone under the radio. Both modules place their jacks by one rule, so that one s
 - The antenna goes to the output of the lowest module (without modules to J901).
 - A stacking header (TR, I²C, 5 V, GND next to J902/J903), proposed for v0.2, would replace the control cables; the
   PA25 would pass it on to the tuner.
-- **Mounting holes:** every board of the stack has the same six M3 holes on GND (8 December 2026): H1–H4 in the
-  corners, 4 mm from both edges, H5 at x = 112.5 mm, 50 mm from the rear edge, and H6 at x = 135.5 mm, 4 mm from
-  the front edge, in front of the encoder. The standoffs at all six go down as columns to the floor of the case. H5
-  and H6 carry the radio board when the encoder or a button is pressed: 10 N on the encoder bend it by 1.2–3.0 mm on
-  the corner holes alone (screws tight to loose), by 0.52–1.0 mm with H5 and by 0.007–0.04 mm with H5 and H6
-  ([sim/mech](../sim/mech/README.md)). The modules keep the place of every hole free for the standoff.
+- **Mounting holes:** every board of the stack has the same seven M3 holes on GND (8 December 2026, H7 since
+  10 December): H1–H4 in the corners, 4 mm from both edges, H5 at x = 106 mm, 61.1 mm from the rear edge, under the
+  rear right corner of the display (until 10 December 2026 at x = 112.5 mm, 50 mm from the rear edge), H6 at
+  x = 135.5 mm, 4 mm from the front edge, in front of the encoder, and H7 at x = 4 mm, 61.1 mm from the rear edge,
+  under the rear left corner of the display. The standoffs at all seven go down as columns to the floor of the
+  case. H5 and H6 carry the radio board when the encoder or a button is pressed: 10 N on the encoder bend it by
+  1.2–3.0 mm on the corner holes alone (screws tight to loose), by 0.42–0.81 mm with H5 and by 0.007–0.04 mm with
+  H5 and H6 ([sim/mech](../sim/mech/README.md)). H7 carries a press on the touch over the rear left corner of the
+  display, which bends the board by 0.17–0.37 mm without it. The radio board has one more hole, H8, which holds
+  only the display; nothing stands under it, and 5 N on the touch over H8 bend the board by 0.08–0.18 mm. The
+  modules keep the place of every hole free for the standoff.
 
 ---
 
@@ -671,7 +679,7 @@ OSW v0.2 leaves the hybrid parts out (10 December 2026); its 4″ display is not
 | **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk). Firmware and analysis are ready ([firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/)) |
 | **2a** | Development board v0.1: receiver (74LVC74A, 74CBT3253C, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
 | **2b** | in parallel: design and simulate the PA25 (jacks as in §5.3), first build |
-| **3** | OSW v0.2, the product board (schematic of 10 December 2026): every part fitted, the 4″ display on the board; floor plan, routing, first build |
+| **3** | OSW v0.2, the product board (schematic of 10 December 2026): every part fitted, the 4″ display on the board; floor plan (placed on 10 December 2026), routing, first build |
 | **4** | Firmware: SSB, CW and digital over USB, operation, self-test and calibration |
 | **5** | v1.0, test builders, case, battery module, PA25 v1.0, antenna tuner (§5.2) |
 | after that | AM/FM (v1.1/v1.2), possibly the core module (SOM), possibly digital predistortion |

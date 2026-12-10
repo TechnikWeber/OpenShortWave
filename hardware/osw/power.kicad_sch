@@ -4045,7 +4045,7 @@
 		)
 		(uuid "63879a6f-050c-5606-a30e-90f2f620e171")
 	)
-	(text "+5VF feeds the loudspeaker amplifier and, through U106, the display (+3V3F). U107 (LM63610, VSEL = VCC: fixed 5 V) runs from +VIN behind\nFB103 and C124/C125, which keep its input current off +VIN. The Pico clocks it on SYNC/MODE (SYNC_5VF, GP20: 150 MHz ÷ 70 = 2.1429 MHz);\nwith a clock there it runs in forced PWM at that frequency, so its harmonics (n × 2.1429 MHz) fall between the bands: 3.5–3.8 between\n2.14 and 4.29, 7.0–7.2 between 6.43 and 8.57, 14.0–14.35 between 12.86 and 15.00, 28.0–29.7 between 27.86 and 30.00 MHz. Without the\nclock (boot) it runs in auto mode: its own 2.1 MHz, fewer pulses at light load. RT on AGND, EN on +VIN. Fallback, not fitted: the linear\nU105 with C118 instead of U107 and L102; never both."
+	(text "+5VF feeds the loudspeaker amplifier and, through U106, the display (+3V3F). U107 (LM63610, VSEL = VCC: fixed 5 V) runs from +VIN behind\nFB103 and C124/C125, which keep its input current off +VIN. The Pico clocks it on SYNC/MODE (SYNC_5VF, GP4: 150 MHz ÷ 70 = 2.1429 MHz);\nwith a clock there it runs in forced PWM at that frequency, so its harmonics (n × 2.1429 MHz) fall between the bands: 3.5–3.8 between\n2.14 and 4.29, 7.0–7.2 between 6.43 and 8.57, 14.0–14.35 between 12.86 and 15.00, 28.0–29.7 between 27.86 and 30.00 MHz. Without the\nclock (boot) it runs in auto mode: its own 2.1 MHz, fewer pulses at light load. RT on AGND, EN on +VIN. Fallback, not fitted: the linear\nU105 with C118 instead of U107 and L102; never both."
 		(exclude_from_sim no)
 		(at 228.6 95.25 0)
 		(effects

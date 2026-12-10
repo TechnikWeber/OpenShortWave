@@ -743,7 +743,7 @@ def front(d):
     d.two("R1014", 45.72, yk + 16.51, top="+3V3")
     d.two("C1014", 50.8, yk + 1.27, top="KEY_N")         # RF bypass at the jack
     d.two("C1015", 43.18, yk + 24.13, top="KEY2_N")
-    d.put("MK1001", 106.68, 208.28)                    # internal electret, not fitted
+    d.put("MK1001", 106.68, 208.28)                    # internal electret
     d.wire("MK1001.2", (106.68, 200.66), (99.06, 200.66))
     d.label((99.06, 200.66), "MIC_INT", (-1, 0))
     d.two("C1016", 124.46, 207.01, top="MIC_INT")
@@ -844,8 +844,8 @@ def front(d):
     d.two("R1029", 381.0, yu - 2.54, top="RTP_MOSI")
 
     d.block(6, 304.8, 220.98, 100)
-    for i, h in enumerate(("H1", "H2", "H3", "H4", "H5", "H6")):
-        d.put(h, 314.96 + i * 15.24, 236.22)
+    for i, h in enumerate(("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8")):  # H7, H8: the display only
+        d.put(h, 314.96 + i * 11.43, 241.3)
 
 
 DRAW = {"power.kicad_sch": power, "mcu.kicad_sch": mcu, "synth.kicad_sch": synth, "codec.kicad_sch": codec,

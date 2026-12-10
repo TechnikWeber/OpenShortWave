@@ -30,10 +30,10 @@
 > **Featured on Hackaday:** [An SSB Transceiver Using Polar Modulation](https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/) by Jenny List,
 > 8 December 2026: "perhaps one to watch".
 
-![The board in 3D with every part fitted, still in the placement of v0.1](hardware/images/osw-3d-allbands.png)
+![The board in 3D with every part fitted, in the floor plan for the 4″ display](hardware/images/osw-3d-allbands.png)
 
-*The board with every part fitted, still as dev board v0.1 placed it, with the hybrid transmitter path that v0.2
-leaves out. OSW v0.2 gets a new floor plan for its 4″ display; the image follows.*
+*OSW v0.2 with every part, placed for its 4″ display, which stands on standoffs over the front left; not routed
+yet.*
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
@@ -54,8 +54,8 @@ its own receiver. Most of the quality is in the firmware.
 > with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the component values of the
 > board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
 > [`sim/mech/`](sim/mech/). The schematic of OSW v0.2, the product board, is complete for all four bands with every part
-> fitted (ERC clean, 10 December 2026). Its parts are placed provisionally (DRC without errors) and get a new floor
-> plan for the 4″ display before the routing ([layout guide](hardware/LAYOUT.md), [the PCB](#the-pcb)). The next step is an evening on the bench: the
+> fitted (ERC clean, 10 December 2026). Its parts are placed in the floor plan for the 4″ display (DRC without
+> errors), ready for the routing ([layout guide](hardware/LAYOUT.md), [the PCB](#the-pcb)). The next step is an evening on the bench: the
 > [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter with a
 > Pico 2, an Si5351 module and a few resistors — see [the roadmap](#roadmap).
 
@@ -446,20 +446,19 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 ### The PCB
 
 225 × 120 mm, four layers (JLC04161H-7628), net classes and design rules set up; ERC clean, DRC without errors. The
-358 footprints are placed provisionally, still in the floor plan of v0.1; OSW v0.2 gets a new floor plan for its 4″
-display, then the routing. Six M3 holes, four in the corners, one in the middle and one in front of the encoder,
-sit at the same places on the PA25 and the tuner: the stack stands on standoffs, and the two extra ones keep the
-board from bending when the encoder or a button is pressed (10 N on the encoder: 0.007–0.04 instead of 1.2–3.0 mm,
-[sim/mech](sim/mech/)). The 3D view at the top shows the board with every part fitted, still in the placement of
-v0.1. All toroids stand on the board, which saves room: the band bank adds 45 mm to the width of the single-band
-board.
+360 footprints sit in the floor plan for the 4″ display (10 December 2026): the display over the front left with
+only low parts under it, the Pico right behind it, the receiver at the rear edge, 95 mm from the front buck. The
+routing comes next. Seven M3 holes, four in the corners, two under the rear corners of the display and one in
+front of the encoder, sit at the same places on the PA25 and the tuner: the stack stands on standoffs, and the
+three extra ones keep the board from bending when the encoder, a button or the touch is pressed (10 N on the
+encoder: 0.007–0.04 instead of 1.2–3.0 mm, [sim/mech](sim/mech/)). One more hole holds only the display. All
+toroids stand on the board, which saves room: the band bank adds 45 mm to the width of the single-band board.
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
 standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating) and are
-chosen when ordering; every other part carries the part number of a standard part. OSW v0.2 fits 326 of the 333
-parts in the BOM; the rest are two fallbacks and the internal microphone
-([build options](hardware/BUILD-OPTIONS.md)).
+chosen when ordering; every other part carries the part number of a standard part. OSW v0.2 fits 328 of the 333
+parts in the BOM; the rest belong to two fallbacks ([build options](hardware/BUILD-OPTIONS.md)).
 
 Since 5 December the board also has what the radio needs to work on its own and with a bigger amplifier
 ([details](hardware/README.md#front-and-accessory-port)):
@@ -469,7 +468,7 @@ Since 5 December the board also has what the radio needs to work on its own and 
   there is no front panel board. The touch needs no pin of the Pico: an I²C-SPI bridge on the bus that is already
   there gives it an SPI of its own;
 - the audio from the codec DAC, to the headphones and to a class AB loudspeaker amplifier (≈ 0.56 W), which
-  plugging in headphones switches off, and a place for an internal electret microphone;
+  plugging in headphones switches off, and an internal electret microphone, in use while none is plugged in;
 - a front supply for the loudspeaker and the display: a synchronous buck that the Pico clocks at 2.1429 MHz, so that
   its harmonics fall between the bands;
 - an accessory port at the rear edge for an external PA: an RCA jack that keys it (contact to ground, as most
@@ -502,16 +501,16 @@ The Tayloe detector takes the SN74CBT3253C, TI's pin-for-pin replacement of the 
 4 pF more at the detector input cost 0.02 dB on 10 m. The Si5351A-B-GTR stays as it is; the
 [ordering notes](hardware/README.md#bill-of-materials) list what to watch for the other parts.
 
-![Floor plan of v0.1 with the critical spots](hardware/images/osw-floorplan.png)
+![Floor plan of OSW v0.2 with the critical spots](hardware/images/osw-floorplan.png)
 
-The floor plan of v0.1, which the provisional placement still follows; v0.2 gets a new one for the 4″ display. The
-dashed boxes are the function groups, dashed outlines parts that v0.1 did not fit, and spot 1 marks the limiter of
-the hybrid path there. The numbers mark the spots where the layout decides whether the circuit works as simulated;
-on v0.2:
+The floor plan of v0.2 for the 4″ display, approved on 10 December 2026. The dashed boxes are the function groups,
+dashed outlines the two fallbacks that are not fitted, and the teal frame is the display above the board: the parts
+under it are 7 mm high at most. The numbers mark the spots where the layout decides whether the circuit works as
+simulated:
 
 1. **Front buck:** it switches the input voltage at 2.1429 MHz with steep edges, next to a receiver that hears
-   microvolts. The clock puts its harmonics between the bands; a tight hot loop, far from the receiver, keeps their
-   level down.
+   microvolts. The clock puts its harmonics between the bands; a tight hot loop, 95 mm from the receiver mixer,
+   keeps their level down.
 2. **Class E stage and band relays:** at turn-off up to 1.5 A move from the transistors into the shunt capacitance
    within nanoseconds. That loop must be small, and so must the drain node with the four band relays: each square
    centimetre of copper adds about 20 pF, and on 10 m the network tolerates only about 10 pF of strays in all.
@@ -519,7 +518,7 @@ on v0.2:
    20 m band, and others fall into 10 and 11 m.
 4. **Current shunt:** a Kelvin connection, so that the track resistance is not measured too.
 5. **Receiver:** the mixer and the I/Q amplifier work at microvolt levels; clocks and digital lines stay away.
-6. **Si5351 and clocks:** the longest clock runs come to 115 mm or more, and at these edge rates they are
+6. **Si5351 and clocks:** the longest clock runs come to 50–85 mm, and at these edge rates they are
    transmission lines: over solid ground, without stubs, never alongside sensitive signals.
 7. **Low-pass bank:** four filters in rows, 40–53 dB on the 2nd and 70–86 dB on the 3rd harmonic, but only if
    nothing couples from a filter's input past it to its output: about 1 pF in all, of which the relays take
@@ -533,7 +532,9 @@ on v0.2:
 
 The microphone and key jacks have 1 nF capacitors right at their contacts, which short RF picked up by the cables
 to ground.
-[hardware/LAYOUT.md](hardware/LAYOUT.md) gives the layout rules for each spot.
+[hardware/LAYOUT.md](hardware/LAYOUT.md) gives the layout rules for each spot, and
+[`layoutcheck.py`](hardware/tools/schgen/layoutcheck.py) checks the lengths of the critical lines against their
+targets and the heights under the display.
 
 ## Antenna tuner (concept)
 
@@ -576,7 +577,7 @@ firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of t
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: OSW v0.2 schematic, PCB (placed provisionally), BOM and the library lib/ — CERN-OHL-P-2.0
+hardware/        KiCad 10: OSW v0.2 schematic, PCB (placed, not routed), BOM and the library lib/ — CERN-OHL-P-2.0
 ```
 
 ## Running the simulation
@@ -629,7 +630,9 @@ their own `results/` folders. Voice recordings are not part of the repository.
       from the accessory port computed ([sim/tuner](sim/tuner/), 8 December 2026)
 - [x] OSW v0.2, the product board: every part fitted, no hybrid path, the audio from the codec DAC, a front buck
       clocked between the bands, the socket for a 4″ display (10 December 2026)
-- [ ] OSW v0.2: floor plan for the 4″ display, routing, expert review, first build
+- [x] OSW v0.2: floor plan for the 4″ display, placed and checked: line lengths, heights under the display, the
+      bending of the board under the touch (10 December 2026)
+- [ ] OSW v0.2: routing, expert review, first build
 - [ ] Envelope stage on the bench: into an 18–22 Ω load first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board
 - [ ] Receiver: DSP skeleton, SSB reception

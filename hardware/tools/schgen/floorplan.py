@@ -2,8 +2,8 @@
 
     .venv/bin/python hardware/tools/schgen/floorplan.py
 
-Reads osw.kicad_pcb: the board outline, the courtyard of every footprint and the floor plan on
-User.Drawings. Writes hardware/images/osw-floorplan.png. Needs matplotlib, not pcbnew.
+Reads osw.kicad_pcb: the board outline, the courtyard of every footprint, the floor plan on User.Drawings and the
+outline of the display on User.Comments. Writes hardware/images/osw-floorplan.png. Needs matplotlib, not pcbnew.
 """
 import math
 import sys
@@ -22,13 +22,15 @@ HW = Path(__file__).resolve().parents[2]
 PCB = HW / "osw" / "osw.kicad_pcb"
 OUT = HW / "images" / "osw-floorplan.png"
 
-# the critical spots of hardware/LAYOUT.md: number, the part the marker sits next to
-SPOTS = [(1, "U107"), (2, "Q802"), (3, "Q702"), (4, "R703"), (5, "U402"), (6, "U301"), (7, "L1222"),
-         (8, "U101"), (9, "K901")]
+# the critical spots of hardware/LAYOUT.md: number, the part the marker sits next to, and at which corner of its
+# courtyard ("tl" top left, "tr" top right)
+SPOTS = [(1, "U107", "tr"), (2, "Q802", "tl"), (3, "Q702", "tl"), (4, "R703", "tl"), (5, "U402", "tl"),
+         (6, "U301", "tl"), (7, "L1222", "tl"), (8, "U101", "tl"), (9, "K901", "tl")]
 ISOLATION = ("U107", "U402")        # the distance the figure dimensions: front buck to the receiver mixer
 
 INK, MUTED, GRID = "#1f2328", "#59636e", "#d0d7de"
 ACCENT = "#c2410c"
+DISPLAY = "#0f766e"
 
 
 def rot(x, y, a):
@@ -100,24 +102,35 @@ def main():
             at = k.first(e, "at")
             ax.text(float(at[1]) - ox, float(at[2]) - oy, str(e[1]), fontsize=8.5, color=INK, va="top",
                     ha="left", fontweight="bold", linespacing=1.25)
+    for e in t:                       # the display above the board
+        if isinstance(e, list) and e and layer(e) == "Cmts.User" and e[0] == "gr_rect":
+            (x0, y0), (x1, y1) = points(e)[:2]
+            ax.add_patch(Rectangle((x0 - ox, y0 - oy), x1 - x0, y1 - y0, facecolor=DISPLAY, alpha=0.06,
+                                   edgecolor="none", zorder=1))
+            ax.add_patch(Rectangle((x0 - ox, y0 - oy), x1 - x0, y1 - y0, facecolor="none", edgecolor=DISPLAY,
+                                   linewidth=2.0, linestyle=(0, (6, 3)), zorder=4))
+            ax.text(x1 - ox - 1, y0 - oy - 0.8, "4″ display above the board: parts below ≤ 7 mm", fontsize=8.5,
+                    color=DISPLAY, ha="right", va="bottom", fontweight="bold", zorder=6,
+                    bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="none", alpha=0.9))
 
     (a_poly, a_c, _), (b_poly, b_c, _) = parts[ISOLATION[0]], parts[ISOLATION[1]]
     dist = math.hypot(b_c[0] - a_c[0], b_c[1] - a_c[1])
     ax.add_patch(FancyArrowPatch(a_c, b_c, arrowstyle="<|-|>", mutation_scale=12, color=ACCENT, linewidth=1.4,
                                  shrinkA=4, shrinkB=4))
-    mx, my = (a_c[0] + b_c[0]) / 2, (a_c[1] + b_c[1]) / 2
+    mx, my = a_c[0] + 0.3 * (b_c[0] - a_c[0]), a_c[1] + 0.3 * (b_c[1] - a_c[1])     # clear of the group names
     ax.text(mx, my - 1.5, f"front buck to receiver: {dist:.0f} mm", fontsize=9, color=INK, ha="center",
             va="bottom", rotation=-math.degrees(math.atan2(b_c[1] - a_c[1], b_c[0] - a_c[0])),
             rotation_mode="anchor", bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="none"))
 
-    for n, ref in SPOTS:
+    for n, ref, corner in SPOTS:
         poly = parts[ref][0]
-        x, y = min(p[0] for p in poly), min(p[1] for p in poly)
+        x = max(p[0] for p in poly) if corner == "tr" else min(p[0] for p in poly)
+        y = min(p[1] for p in poly)
         ax.add_patch(Circle((x, y), 2.6, facecolor=ACCENT, edgecolor="white", linewidth=1.2, zorder=5))
         ax.text(x, y, str(n), fontsize=9, color="white", ha="center", va="center", fontweight="bold", zorder=6)
 
-    ax.text(0, h + 4, "Front edge: microphone, phones and key jacks, encoder, buttons     ·     "
-            "bottom right: display socket, loudspeaker terminal", fontsize=8.5, color=MUTED, va="top")
+    ax.text(0, h + 4, "Front edge: internal microphone, microphone, phones and key jacks (under the display), "
+            "encoder, buttons     ·     the display socket J1005 at the left edge", fontsize=8.5, color=MUTED, va="top")
     ax.text(0, -2.5, "Rear edge: DC input, accessory port (terminal, RCA), antenna (BNC)     ·     "
             "left edge: USB of the Pico 2", fontsize=8.5, color=MUTED, va="bottom")
     ax.set_xlim(-3, w + 3)

@@ -73,14 +73,30 @@ JACK_Y = H - 4.5                    # the 3.5 mm jacks bring their own piece of 
 BYPASS_Y = JACK_Y - 10.1            # RF bypass capacitors: just above a jack's courtyard, by its tip and ring pads
 
 # --------------------------------------------------------------------------- floor plan
+# The 4" display MSP4021 (LCM outline of 26 April 2024): module 108.04 x 61.74 mm on 11 mm standoffs, its holes
+# 102.04 x 54.90 mm apart, 3.00 and 3.42 mm in from the edges. It lies at the front left, turned so that its 14-pin
+# header runs along the left short edge, 2.00 mm in, with pin 1 towards the rear edge (in the drawing's front view
+# pin 1 is the left end of the header, 14.36 mm in). It stands on H3 (front left), H7 and H5 (rear left and right),
+# which carry the stack as well, and H8 (front right), which holds only the display. Below it only parts up to DISPLAY_MAX_H: its glass is about 16.7 mm above the board and the
+# parts on its back reach down to about 8 mm (layoutcheck.py checks the heights).
+DISPLAY_AT = (1.0, H - 4 - 58.32)             # rear left corner of the module
+DISPLAY_SIZE = (108.04, 61.74)
+DISPLAY_MAX_H = 7.0
+DISPLAY_HOLES = {"H7": (3.0, 3.42), "H5": (105.04, 3.42), "H3": (3.0, 58.32), "H8": (105.04, 58.32)}
+# The Pico 2 behind the display: pin 1 (USB end, front row) at PICO, the module 21 mm wide from y 34 to 55, its
+# courtyard 1.5 mm from that of H7.
+PICO = (3.7, 53.39)
+HOLES = ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8"]
+MCU = ["U201", "SW201", "TP202", "R209", "R210", "R211", "R220", "JP201", "JP202", "U202", "C201", "C202"]
+PORT_EXPANDER = ["U203", "C203", "U204", "C204", "R201", "R202", "R203", "R204", "R205", "R207", "R208", "JP203"]
 MIC = ["J1002", "U1001"] + [f"R{n}" for n in range(1004, 1013)] + [f"C{n}" for n in range(1003, 1008)] + \
     ["C1012", "C1013", "MK1001", "C1016"]
 PHONES = ["J1004"] + [f"R{n}" for n in range(1015, 1018)] + [f"C{n}" for n in range(1008, 1012)]
 KEY = ["J1003", "R1013", "R1014", "C1014", "C1015"]
 CONTROLS = ["SW1001", "SW1002", "SW1003", "R1001", "R1002", "R1003", "C1001", "C1002"]
 DISPLAY = ["J1005", "Q1001", "R1022", "R1023", "R1024", "R1027", "C1021", "C1022", "C1023"]
-TOUCH = ["U1003", "C1024", "R1028", "R1029", "R1030"]   # I2C-SPI bridge of the resistive touch, above the header
-SPEAKER = ["U1002", "J1006"] + [f"R{n}" for n in range(1018, 1022)] + [f"C{n}" for n in range(1017, 1021)]
+TOUCH = ["U1003", "C1024", "R1028", "R1029", "R1030"]   # I2C-SPI bridge of the resistive touch
+SPEAKER = ["U1002"] + [f"R{n}" for n in range(1018, 1022)] + [f"C{n}" for n in range(1017, 1021)]
 FRONT_SUPPLY = ["U105", "U106", "U107", "L102", "FB103", "TP106", "TP107"] + [f"C{n}" for n in range(118, 130)]
 ACCESSORY = ["J902", "J903", "Q902", "U901", "D904", "D905", "F901"] + [f"R{n}" for n in range(912, 917)] + \
     [f"C{n}" for n in range(911, 916)]
@@ -131,72 +147,105 @@ def pa_networks():
     return fixed
 
 
+def bandpass_bank():
+    """Receive band-pass bank: one row per band, 80 m at the rear edge, 10 m above the relay driver. The relay sits
+    at the left end, next to the receiver, turned so that its contacts face the row and its coil the receiver: from
+    contact 14 (BPFxx_I) the series L and C run along the lower half of the row, the shunt L and C stand at its far
+    end (BPFxx_O, at their upper pads) and the track comes back along the upper half to contact 24. The commons of
+    the four relays line up in one column: 11 (RX_RF, from the T/R relay) and 21 (BPF_OUT, to the receiver)."""
+    fixed = {}
+    for i, b in enumerate(BANDS):
+        yc = EDGE + 4.695 + 9.8 * i                    # 4.695: half the relay's courtyard across the row
+        fixed[f"K13{i}1"] = (127.8, yc, 90)
+        fixed[f"L13{i}1"] = (136.6, yc + 2.4, 0)        # series L
+        fixed[f"C13{i}1"] = (141.4, yc + 2.4, 0)        # series C
+        fixed[f"L13{i}2"] = (145.6, yc, 270)            # shunt L
+        fixed[f"C13{i}2"] = (148.6, yc, 270)            # shunt C
+    return fixed
+
+
 # (name, members: a sheet or a list of references, area (x0, y0, x1, y1) in mm from the board's top-left corner,
 #  how the sheet's arrangement is turned to fit the signal flow on the board, fixed parts {ref: (x, y, orientation)})
 # Transforms: fx/fy mirror, r90 turns left into bottom (signal flow upwards), r270 turns left into top.
 GROUPS = [
-    # H5 in the middle and H6 in front of the encoder carry the board when the encoder or a button is pressed
-    # (sim/mech); the PA25 and the tuner have the same six holes, so the stack stands on standoffs at all of them
-    # (docs/01 §5.3). H5 sits in the free field between the synthesizer and the relay driver, 9 mm from every
-    # courtyard: the clocks pass it on either side. H6 is 4 mm from the front edge like the corner holes, 0.55 mm
-    # from the courtyard of SW1001
-    ("Holes", ["H1", "H2", "H3", "H4", "H5", "H6"], (0, 0, W, H), "",
-     {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H3": (4, H - 4, 0), "H4": (W - 4, H - 4, 0), "H5": (W / 2, 50.0, 0),
-      "H6": (135.5, H - 4, 0)}),
-    ("Power", "Power", (0, 0, 46, 36), "", {"J101": (15, 13.5, 180), "J102": (26, 6.4, 0)}),
-    # accessory port at the rear edge: terminal (I2C, +5 V) and RCA (keying); the codec sits below it. The TVS D905
-    # right under the RCA jack: cathode pad under its centre pin, anode pad towards its left ground pin
+    # H1-H4 in the corners, H5 and H7 under the rear corners of the display and H6 in front of the encoder carry the
+    # board when the encoder, a button or the touch is pressed (sim/mech); the PA25 and the tuner have the same seven
+    # holes, so the stack stands on standoffs at all of them (docs/01 §5.3). H3, H5 and H7 hold the display as well,
+    # H8 only the display. H6 is 4 mm from the front edge like the corner holes, 0.55 mm from the courtyard of SW1001
+    ("Holes", HOLES, (0, 0, W, H), "",
+     {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H4": (W - 4, H - 4, 0), "H6": (135.5, H - 4, 0),
+      **{h: (DISPLAY_AT[0] + dx, DISPLAY_AT[1] + dy, 0) for h, (dx, dy) in DISPLAY_HOLES.items()}}),
+    # Pico 2 behind the display, its USB at the left edge, pins 1-20 towards the front. RESET right behind its RUN
+    # pin, under an opening of the lid like BOOTSEL on the module; R209-R211 right at GP2, GP3 and GP5, R220 one row
+    # further at GP4, turned towards SYNC/MODE of U107 (all under the display)
+    ("MCU", MCU, (0, 31, 64, 57), "",
+     {"U201": (*PICO, 90), "SW201": (30.0, 30.5, 180), "R209": (11.0, 58.6, 270), "R210": (14.0, 58.6, 270),
+      "R211": (18.94, 58.6, 270), "R220": (16.4, 62.6, 0)}),
+    ("Power", "Power", (0, 0, 46, 31), "", {"J101": (15, 13.5, 180), "J102": (26, 6.4, 0)}),
+    # accessory port at the rear edge: terminal (I2C, +5 V) and RCA (keying). The TVS D905 right under the RCA jack:
+    # cathode pad under its centre pin, anode pad towards its left ground pin
     ("Accessory", ACCESSORY, (46, 12, 72, 20), "fx",
      {"J903": (50.0, 6.35, 0), "J902": (76.2, 7.0, 0), "D905": (74.2, 11.6, 180)}),
-    ("Codec", "Codec", (46, 20, 72, 38), "", {}),
-    ("Receiver", "Receiver", (72, 0, 122, 34), "fx", {}),
-    # receive band-pass next to the receiver input; the relay driver below it, between the three relay groups
-    ("Band-pass", "Band-pass", (122, 0, 150, 38), "", {}),
-    # U205's pull-downs lying in two columns beside its inputs (pins 1-8 face left), the signal pad towards U205:
-    # R212-R215 (BAND) next to it, R216-R219 (PAN) beyond them
-    ("Relay driver", ["U205", "C205"] + [f"R{n}" for n in range(212, 220)], (122, 38, 150, 52), "",
-     {"U205": (136.0, 45.0, 0), **{f"R{212 + i}": (127.25 - 4.25 * (i // 4), 41.0 + 2.75 * (i % 4), 180)
+    # the core block in front of the receiver: codec, synthesizer, port expander. The TCXO X301 with C303 on its
+    # left by the VDD pad and R307 on its right by the output; the divider U401 of the receiver right above the
+    # Si5351, so CLK_RX stays short. R301 right at CLK0 (pin 10, top right) towards U401, R303 and R304 right at
+    # CLK2 (pin 6, bottom right): CLK_TX to the right towards the PA, CLK_MON down. The test points TP301 and TP303
+    # beside them, on the way of CLK_RX and CLK_TX
+    ("Codec", "Codec", (64, 33, 84, 57), "", {}),
+    ("Synthesizer", "Synthesizer", (84, 33, 104, 57), "",
+     {"X301": (90.25, 45.0, 0), "C303": (85.5, 45.0, 180), "R307": (95.0, 45.0, 0), "U301": (98.0, 41.25, 0),
+      "R301": (101.0, 36.5, 90), "R303": (103.5, 43.0, 0), "R304": (100.2, 46.0, 270),
+      "TP301": (104.25, 35.0, 0), "TP303": (104.0, 46.5, 0)}),
+    ("Port expander", PORT_EXPANDER, (104, 33, 122, 57), "", {}),
+    ("Receiver", "Receiver", (72, 0, 122, 33), "fx", {"U401": (100.0, 27.5, 0)}),
+    # receive band-pass in one row per band between the receiver and the T/R relay; the relay driver below it,
+    # between the three relay groups. U205's pull-downs lie in two columns beside its inputs (pins 1-8 face left),
+    # the signal pad towards U205: R212-R215 (BAND) next to it, R216-R219 (PAN) beyond them
+    ("Band-pass", "Band-pass", (122, 0, 150, 40), "", bandpass_bank()),
+    ("Relay driver", ["U205", "C205"] + [f"R{n}" for n in range(212, 220)], (122, 40, 150, 52), "",
+     {"U205": (136.0, 46.5, 0), **{f"R{212 + i}": (127.25 - 4.25 * (i // 4), 42.5 + 2.75 * (i % 4), 180)
                                    for i in range(8)}}),
     # T/R relay, coupler and antenna socket between the low-pass bank and the PA: the antenna at the rear edge
     ("RF out", "RF out", (150, 0, 175, 56), "fy", {"J901": (162.5, 5.5, 0), "T901": (162.5, 21, 0),
                                                  "K901": (166, 43, 0)}),
     ("Low-pass", "Low-pass", (175, 0, W, 56), "", lowpass_bank()),
-    # the TCXO X301 with C303 on its left by the VDD pad and R307 on its right by the output
-    ("Synthesizer", "Synthesizer", (72, 35, 100, 56), "",
-     {"X301": (78.5, 43.75, 0), "C303": (73.75, 43.75, 180), "R307": (83.25, 43.75, 0)}),
-    # provisional: the front buck in the room of the former hybrid path until the v0.2 floor plan is settled
-    ("Front supply", FRONT_SUPPLY, (2, 40, 56, 78), "", {}),
-    ("Envelope", "Envelope", (90, 57, 122, 92), "", {}),
     # standing RF choke right above the transistors, gate driver on their left (G1-G3 straight across); the drains
     # face the relays of the PA networks. C805 lies under the column, one pad under the drains and one under the
     # sources; the temperature sensor sits at its ground end, the drain test point at the relay block.
     ("PA", "PA", (122, 52, 158, 92), "",
      {"L801": (150.5, 58.5, 0), "Q801": (155, 66, 180), "Q802": (155, 72, 180), "Q803": (155, 78, 180),
       "U802": (139, 72, 0), "C805": (153.75, 82.8, 180), "U803": (148.5, 83.5, 0), "TP801": (159.5, 86, 0)}),
-    ("PA networks", "PA networks", (158, 56, 212, 92), "", pa_networks()),
-    ("MCU", "MCU", (0, 82, 62, H), "", {"U201": (3.7, H - 11, 90)}),
-    ("Microphone", MIC, (62, H - 28, 90, H), "",        # RF bypass capacitors right at the tip and ring pads
-     {"J1002": (70, JACK_Y, 0), "C1012": (75, BYPASS_Y, 90), "C1013": (65, BYPASS_Y, 90)}),
-    ("Phones", PHONES, (90, H - 28, 108, H), "", {"J1004": (99, JACK_Y, 0)}),
-    ("Key", KEY, (108, H - 28, 124, H), "",
-     {"J1003": (116, JACK_Y, 0), "C1014": (121, BYPASS_Y, 90), "C1015": (111, BYPASS_Y, 90)}),
+    ("PA networks", "PA networks", (158, 56, W, 92), "", pa_networks()),
+    # under the display, parts up to 7 mm only: the envelope modulator (it switches only while transmitting; the
+    # firmware ignores the touch then) right of the front buck, the loudspeaker amplifier and the display's own
+    # parts by its header; the jacks at the front edge
+    ("Envelope", "Envelope", (72, 60, 109, 92), "", {}),
+    ("Front supply", FRONT_SUPPLY, (16, 60, 44, 90), "", {}),
+    ("Display", DISPLAY, (6, 62, 16, 90), "",
+     {"J1005": (DISPLAY_AT[0] + 2.0, DISPLAY_AT[1] + 14.36, 0)}),
+    # the I2C-SPI bridge of the resistive touch next to the header's end (pins 10-14)
+    ("Touch", TOUCH, (6, 92, 26, 110), "", {}),
+    ("Speaker", SPEAKER, (44, 60, 72, 90), "", {}),
+    # the internal electret MK1001 at the front edge beside the microphone jack, C1016 right at it: the front panel
+    # needs a sound hole there. RF bypass capacitors right at the tip and ring pads of the jacks
+    ("Microphone", MIC, (24, H - 28, 50, H), "",
+     {"J1002": (39, JACK_Y, 0), "C1012": (44, BYPASS_Y, 90), "C1013": (34, BYPASS_Y, 90),
+      "MK1001": (27.5, H - 6, 0), "C1016": (29.5, H - 10.9, 90)}),
+    ("Phones", PHONES, (50, H - 28, 74, H), "", {"J1004": (63, JACK_Y, 0)}),
+    ("Key", KEY, (74, H - 28, 94, H), "",
+     {"J1003": (84, JACK_Y, 0), "C1014": (89, BYPASS_Y, 90), "C1015": (79, BYPASS_Y, 90)}),
+    # the loudspeaker terminal right of the display, beside the encoder
+    ("Speaker terminal", ["J1006"], (109, 96, 122, H - 2), "", {"J1006": (118.5, 108.0, 180)}),
     ("Controls", CONTROLS, (124, H - 28, 172, H), "",
      {"SW1001": (135.5, H - 14.5, 180), "SW1002": (150, H - 12, 0), "SW1003": (162, H - 12, 0)}),
-    # bottom right: display header (pin 1 on the left), front supply and loudspeaker amplifier with its terminal
-    ("Display", DISPLAY, (174, 92, 217, 102), "", {"J1005": (179.0, 96.5, 90)}),
-    # the I2C-SPI bridge of the resistive touch in the free corner at the right edge, next to the header's end;
-    # the series resistors behind it, near its SPI pins; C1024 next to its supply pins
-    ("Touch", TOUCH, (213.5, 73, 224.5, 92), "",
-     {"R1028": (219.0, 74.5, 0), "R1029": (219.0, 77.75, 0),
-      "U1003": (220.5, 86.0, 180), "C1024": (214.9, 86.0, 90), "R1030": (215.0, 90.75, 0)}),
-    ("Speaker", SPEAKER, (198, 102, 217, H), "", {"J1006": (213.0, 113.0, 180)}),
+    ("Reserve (stack connector?)", [], (172, H - 28, W, H), "", {}),
 ]
 JACKS = ["J1002", "J1004", "J1003"]
 SOLID_GND = ["Q801", "Q802", "Q803"]        # through-hole pads whose ground connection must not use thermal spokes
-# Rule area beyond the antenna end of the Pico, as wide as the module, up to the microphone group: no copper and no
-# parts, so that a Pico 2 W can be tried. Its datasheet wants the antenna at the board edge with nothing near it; the
-# Pico footprint keeps copper out under the antenna (9 x 14 mm), and its courtyard ends at x = 53.83.
-ANTENNA_AREA = (53.83, 89.61, 62, 110.61)
+# Rule area beyond the antenna end of the Pico, as wide as the module, up to the codec: no copper and no parts, so
+# that a Pico 2 W can be tried. Its datasheet wants the antenna at the board edge with nothing near it; the Pico
+# footprint keeps copper out under the antenna (9 x 14 mm).
+ANTENNA_AREA = (PICO[0] + 50.13, PICO[1] - 19.39, PICO[0] + 58.3, PICO[1] + 1.61)
 
 # --------------------------------------------------------------------------- net classes
 # name: (track, clearance, via diameter, via drill, colour, nets); the nets are full names as the PCB shows them
@@ -763,6 +812,25 @@ def drawing(b, members, placed):
         t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_TOP)
         t.SetPosition(mm(rect[0] + 0.8, rect[1] + 0.8))
         b.Add(t)
+    # the display module above the board, on User.Comments
+    x0, y0 = DISPLAY_AT
+    x1, y1 = x0 + DISPLAY_SIZE[0], y0 + DISPLAY_SIZE[1]
+    s = pcbnew.PCB_SHAPE(b)
+    s.SetShape(pcbnew.SHAPE_T_RECTANGLE)
+    s.SetStart(mm(x0, y0))
+    s.SetEnd(mm(x1, y1))
+    s.SetLayer(pcbnew.Cmts_User)
+    s.SetWidth(pcbnew.FromMM(0.2))
+    b.Add(s)
+    t = pcbnew.PCB_TEXT(b)
+    t.SetText(f"4 inch display above (MSP4021): parts below at most {DISPLAY_MAX_H:g} mm high")
+    t.SetLayer(pcbnew.Cmts_User)
+    t.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.2), pcbnew.FromMM(1.2)))
+    t.SetTextThickness(pcbnew.FromMM(0.15))
+    t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT)
+    t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_BOTTOM)
+    t.SetPosition(mm(x1 - 0.8, y0 - 0.6))
+    b.Add(t)
 
 
 def poly(z, rect):
