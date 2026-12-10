@@ -1,5 +1,5 @@
-"""3D images of dev board v0.1: as fitted (hardware/images/osw-3d.png) and with every part fitted, all four
-bands and every option (hardware/images/osw-3d-allbands.png).
+"""3D images of the board: as fitted (hardware/images/osw-3d.png) and with every part, the options that are not
+fitted included (hardware/images/osw-3d-allbands.png).
 
     python3 render3d.py         # in the KiCad container
 

@@ -1,4 +1,4 @@
-"""Draw the schematic of dev board v0.1 from design.py (parts and connections) and sheets.py (placement and wires).
+"""Draw the schematic of the board (OSW v0.2) from design.py (parts and connections) and sheets.py (placement and wires).
 
     python3 redraw.py            # refuses if a schematic file was edited since the last run
     python3 redraw.py --force    # overwrite anyway: discards edits made in KiCad
@@ -20,8 +20,8 @@ HW = Path(__file__).resolve().parents[2]
 LIB = HW / "lib"
 PRJ = HW / "osw"
 NAME = "osw"
-DATE = "2026-12-05"
-REV = "0.1-draft"
+DATE = "2026-12-10"
+REV = "0.2-draft"
 STAMP = Path(__file__).with_name("generated.json")
 
 k.EXTRA_LIBS["osw"] = LIB / "osw.kicad_sym"
@@ -113,20 +113,19 @@ def main():
 
 # root sheet: the sheets in signal order, each with its sheet pins and a label per pin
 LAYOUT = [("Power", 0, 0), ("MCU", 1, 0), ("Front", 2, 0), ("Codec", 3, 0),
-          ("Synthesizer", 0, 1), ("Receiver", 1, 1), ("Band-pass", 2, 1), ("Hybrid", 3, 1),
-          ("Envelope", 0, 2), ("PA", 1, 2), ("PA networks", 2, 2), ("RF out", 3, 2),
-          ("Low-pass", 3, 3)]
+          ("Synthesizer", 0, 1), ("Receiver", 1, 1), ("Band-pass", 2, 1), ("Low-pass", 3, 1),
+          ("Envelope", 0, 2), ("PA", 1, 2), ("PA networks", 2, 2), ("RF out", 3, 2)]
 
 
 def write_root(root_uuid, sheet_pins):
     b.uid = DetUid(f"{NAME}.kicad_sch")
     em = b.Emitter(NAME, root_uuid)
-    items = [b.note("OpenShortWave development board v0.1", 15.24, 15.24, 3.0, True),
-             b.note("Draft of 4 December 2026, not reviewed and not for ordering. 80, 40, 20 and 10 m (11 m receive "
-                    "only), relay-switched; v0.1 fits 20 m. Polar transmitter (Si5351 phase path,\nenvelope buck, "
-                    "class E PA) with the hybrid option (codec DAC, QSE, limiter), Tayloe receiver and 24-bit codec "
-                    "around a Raspberry Pi Pico 2. Sheet pins and the labels\nnext to them connect the sheets; power "
-                    "rails are global. Values are first cuts; the class E stage, the envelope filter and the band "
+    items = [b.note("OpenShortWave OSW v0.2", 15.24, 15.24, 3.0, True),
+             b.note("Product board, draft of 10 December 2026, not reviewed and not for ordering. 80, 40, 20 and 10 m "
+                    "(11 m receive only), relay-switched, all bands fitted. Polar transmitter (Si5351 phase path,\n"
+                    "envelope buck, class E PA), Tayloe receiver and 24-bit codec (its DAC drives the audio) around a "
+                    "Raspberry Pi Pico 2; 4-inch TFT with touch. Sheet pins and the labels\nnext to them connect the "
+                    "sheets; power rails are global. Values are first cuts; the class E stage, the envelope filter and the band "
                     "filters are simulated (sim/pa, sim/filters).", 15.24, 21.59)]
     by_name = {s.name: s for s in SHEETS}
     colw, sw, y0 = 95.25, 45.72, 45.72

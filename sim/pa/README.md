@@ -1,8 +1,8 @@
 # Class E PA and envelope filter
 
-Simulates the transmitter output stage of dev board v0.1 with its component values: the class E stage with
-three BS170 in the time domain, with the network and the low-pass of each band (80, 40, 20 and 10 m), and the
-envelope filter between the buck converter and the PA in the frequency domain. Then it feeds the simulated PA into
+Simulates the transmitter output stage of the board with its component values (the same on v0.1 and v0.2): the
+class E stage with three BS170 in the time domain, with the network and the low-pass of each band (80, 40, 20 and
+10 m), and the envelope filter between the buck converter and the PA in the frequency domain. Then it feeds the simulated PA into
 the polar model of [sim/polar](../polar/README.md). This checks whether the PA assumptions of
 [docs/02-polar-simulation.md](../../docs/02-polar-simulation.md) hold on every band.
 

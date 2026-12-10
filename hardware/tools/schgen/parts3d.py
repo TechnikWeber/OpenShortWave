@@ -4,10 +4,10 @@ toroid3d.py).
     python3 footprints.py       # writes them together with the footprints and the toroid models
 
 - Fuse_1812_4532Metric.wrl: the polyfuse F101, body 4.5 x 3.2 x 1.0 mm with tinned ends.
-- Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl: the TCXO option X302, ceramic base 3.2 x 2.5 mm with a metal lid,
-  1.0 mm high.
-- Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl: the TCXO X301, ceramic base 2.05 x 1.65 mm with a metal lid,
-  0.75 mm high.
+- Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl: the TCXO X301 (the option X302 on v0.1), ceramic base
+  3.2 x 2.5 mm with a metal lid, 1.0 mm high.
+- Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl: the 2.0 x 1.6 mm TCXO X301 of v0.1 (not used on v0.2), ceramic
+  base 2.05 x 1.65 mm with a metal lid, 0.75 mm high.
 - TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal.wrl: the 4-pin WR-TBL J903, green body 20.32 x 11.35 mm,
   10.5 mm high, with the screw heads on top and the cable entries in front.
 - RCA_SameSky_RCJ-01x_Horizontal.wrl: the RCA jack J902, black body 11 x 6.5 x 12 mm, tinned socket 8.3 mm.

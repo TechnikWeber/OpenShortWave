@@ -15,7 +15,7 @@
   <a href="docs/02-polar-simulation.md"><b>Full report</b></a> &nbsp;·&nbsp;
   <a href="#getting-started-the-si5351-quick-test"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/OpenShortWave/flash/"><b>Web flasher</b></a> &nbsp;·&nbsp;
-  <a href="#development-board-v01"><b>Dev board</b></a> &nbsp;·&nbsp;
+  <a href="#the-board-osw-v02"><b>The board</b></a> &nbsp;·&nbsp;
   <a href="hardware/osw/osw.pdf"><b>Schematic</b></a> &nbsp;·&nbsp;
   <a href="hardware/osw/osw-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
   <a href="hardware/LAYOUT.md"><b>Layout</b></a> &nbsp;·&nbsp;
@@ -30,10 +30,10 @@
 > **Featured on Hackaday:** [An SSB Transceiver Using Polar Modulation](https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/) by Jenny List,
 > 8 December 2026: "perhaps one to watch".
 
-![Dev board v0.1 in 3D with every part fitted](hardware/images/osw-3d-allbands.png)
+![The board in 3D with every part fitted, still in the placement of v0.1](hardware/images/osw-3d-allbands.png)
 
-*Dev board v0.1 with every part fitted: all four bands, the hybrid transmitter path, display and loudspeaker
-circuits, the accessory port and every option, placed and not yet routed.*
+*The board with every part fitted, still as dev board v0.1 placed it, with the hybrid transmitter path that v0.2
+leaves out. OSW v0.2 gets a new floor plan for its 4″ display; the image follows.*
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
@@ -52,11 +52,10 @@ its own receiver. Most of the quality is in the firmware.
 > **Status: designed and simulated — nothing has been built or measured yet.** The transmitter principle was chosen
 > by simulation on 2 December 2026. Every curve below is computed and can be re-run: in [`sim/polar/`](sim/polar/)
 > with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the component values of the
-> development board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
-> [`sim/mech/`](sim/mech/). The schematic of dev board v0.1 is complete for all four bands (ERC clean), its 404
-> parts are placed (DRC without errors) and wait for routing
-> ([layout guide](hardware/LAYOUT.md)); the first boards are fitted for 20 and 10 m, with what the first tests need
-> ([the PCB](#the-pcb)). The next step is an evening on the bench: the
+> board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
+> [`sim/mech/`](sim/mech/). The schematic of OSW v0.2, the product board, is complete for all four bands with every part
+> fitted (ERC clean, 10 December 2026). Its parts are placed provisionally (DRC without errors) and get a new floor
+> plan for the 4″ display before the routing ([layout guide](hardware/LAYOUT.md), [the PCB](#the-pcb)). The next step is an evening on the bench: the
 > [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter with a
 > Pico 2, an Si5351 module and a few resistors — see [the roadmap](#roadmap).
 
@@ -93,15 +92,15 @@ the Si5351 through a 74LVC74A) → low-noise op-amps → 24-bit codec → DSP on
 - Two differential amplifiers make I from 0° and 180°, and Q from 90° and 270°. With I and Q the software tells
   signals above and below the receive frequency apart and suppresses the unwanted sideband.
 - Two cheap logic chips, nothing to wind, low loss, and strong signals do no harm. With the source resistance the
-  capacitors also form a narrow filter, ±24 kHz around the receive frequency. Run backwards, the same circuit is the
-  QSE of the hybrid.
+  capacitors also form a narrow filter, ±24 kHz around the receive frequency. Run backwards, the same circuit is a
+  QSE, as in the hybrid transmitter of the research below.
 
 **Transmitter (polar):** the RP2350 splits the SSB signal into envelope and phase.
 - **Phase:** Si5351 frequency updates over I²C, timed by the PIO → gate driver → class E PA with 3 × BS170 and a
   network per band.
 - **Envelope:** center-aligned PWM at 384 kHz → synchronous buck → LC low-pass of order 4 → PA supply.
-- **Option on the same board ("hybrid"):** codec DAC → QSE → limiter as the phase source instead of the Si5351,
-  selected by a multiplexer. Fitted if the Si5351 turns out worse in reality than in the simulation.
+- **Hybrid** (codec DAC → QSE → limiter as the phase source): an assembly option on dev board v0.1, left out of
+  OSW v0.2; the tag `devboard-v0.1` keeps it, in case the Si5351 turns out worse in reality than in the simulation.
 - **Output:** T/R relay → low-pass → SWR bridge → antenna.
 
 ![Polar transmitter: the receiver measures the radio's own transmitter](docs/figures/polar-block-diagram.svg)
@@ -114,12 +113,12 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 
 | Topic | Decision |
 |---|---|
-| Bands | 80, 40, 20 and 10 m on one board, switched by relays; 11 m receive only. Dev board v0.1 is fitted for 20 and 10 m first |
+| Bands | 80, 40, 20 and 10 m on one board, switched by relays, all fitted; 11 m receive only |
 | Modes | SSB; CW and digital modes (FT8) over USB; AM and FM later, the hardware is prepared for them |
-| Transmitter | polar: class E PA, envelope by a synchronous buck, phase from the Si5351; hybrid phase path as an assembly option |
+| Transmitter | polar: class E PA, envelope by a synchronous buck, phase from the Si5351 |
 | Power | 5 W in the radio; a 25 W PA module developed alongside, stackable under the radio |
 | Antenna tuner | a third module under the radio (concept): L network in binary steps with bistable relays, tuned by the radio, supplied from the accessory port ([computed](#antenna-tuner-concept)) |
-| Control | standalone (TFT, encoder, speaker, microphone) and over USB (audio + CAT); remote operation over USB and a computer at the radio |
+| Control | standalone (4″ TFT with touch, encoder, speaker, microphone) and over USB (audio + CAT); remote operation over USB and a computer at the radio |
 | Supply | 9–16 V; a battery module (4S LiFePO4) later, the main board is designed for it |
 | Build | SMD assembled by JLCPCB; through-hole parts and toroids by hand |
 | Cost | parts ≈ 60–80 € with four bands, ≈ 45–65 € with one ([estimate](docs/01-architecture.md#11-cost-updated-rough-estimate-when-buying-from-lcscjlc)) |
@@ -138,7 +137,7 @@ checked against limiting cases and a closed-form result. The full report with al
 
 ### Three ways to an SSB signal
 
-![Three ways to an SSB signal; polar and hybrid are on the board](docs/figures/three-ways.svg)
+![Three ways to an SSB signal](docs/figures/three-ways.svg)
 
 - **Linear:** the Pico computes the SSB signal as I and Q, the codec DAC puts them out, a QSE mixes them up to RF,
   and every following stage may only make that signal bigger: a pre-amplifier, a driver with two BD139 and a
@@ -291,11 +290,12 @@ to ≈ 43–58 € with the chosen variant; with the four-band bank, the front p
 
 ### The decision
 
-**Polar, with the Si5351 as the standard phase source and the hybrid parts as an assembly option on the same
-board.** Fewer parts, no heat sink, less winding and less RF routing than a linear transmitter, and a battery lasts
-longer. If the Si5351 disappoints on the bench, the hybrid path is switched on by software without a new board.
-Instead of a breadboard prototype, the next step was a development board with test points and cut points
-(3 December 2026).
+**Polar, with the Si5351 as the phase source.** Fewer parts, no heat sink, less winding and less RF routing than a
+linear transmitter, and a battery lasts longer. Instead of a breadboard prototype, the next step was a development
+board with test points and cut points (3 December 2026), with the hybrid parts as an assembly option. The product
+board OSW v0.2 (10 December 2026) leaves them out: with real speech the calibrated Si5351 path ends up where the
+hybrid does (≈ −42 dB, above), and the DAC is free for the audio. If the Si5351 disappoints on the bench, the tag
+`devboard-v0.1` has the hybrid.
 
 ## Getting started: the Si5351 quick test
 
@@ -331,14 +331,15 @@ part P1 of the divider changes, it lies 2.3 kHz off in the example above. The an
 same size, one within and one across such a boundary. It would not end polar: the firmware can take the
 intermediate steps into account. The test is written and tested on the PC, but has not run on hardware yet.
 
-## Development board v0.1
+## The board (OSW v0.2)
 
-The first board carries the receiver, the polar transmitter with the hybrid as an assembly option, the bank for
-80, 40, 20 and 10 m, test points and cut points ([hardware](hardware/README.md)). v0.1 is fitted for 20 and 10 m
-and without the hybrid at first; 80 and 40 m follow once these work, the hybrid if the Si5351 cannot carry the phase
-well enough. Before routing, its class E stage on every band, the band filters and the envelope
-filter were simulated with the board's component values ([sim/pa](sim/pa/README.md),
-[sim/filters](sim/filters/README.md)).
+The board carries the receiver, the polar transmitter, the bank for 80, 40, 20 and 10 m, the display with touch,
+the loudspeaker amplifier and the accessory port, with test points ([hardware](hardware/README.md)). Since
+10 December 2026 it is OSW v0.2, the product board: every part fitted, no hybrid path, the audio from the codec DAC
+and a front supply that switches between the bands ([what changed](hardware/README.md#what-changed-from-v01)); the
+development board v0.1 before it is the tag `devboard-v0.1`. Before routing, its class E stage on every band, the
+band filters and the envelope filter were simulated with the board's component values
+([sim/pa](sim/pa/README.md), [sim/filters](sim/filters/README.md)).
 
 ### The class E stage
 
@@ -444,40 +445,38 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 
 ### The PCB
 
-225 × 120 mm, four layers (JLC04161H-7628), all 404 parts placed by function group, net classes and design rules
-set up; ERC clean, DRC without errors. Routing comes next. Six M3 holes, four in the corners, one in the middle and
-one in front of the encoder, sit at the same places on the PA25 and the tuner: the stack stands on standoffs, and the
-two extra ones keep the board from bending when the encoder or a button is pressed (10 N on the encoder: 0.007–0.04
-instead of 1.2–3.0 mm, [sim/mech](sim/mech/)). The 3D view at the top shows v0.1 with every part
-fitted, including those marked DNP. All toroids stand on the board, which saves room: the band bank adds 45 mm to
-the width of the single-band board. The first boards get only what their first tests need:
-
-![Dev board v0.1 in 3D as fitted for the first tests](hardware/images/osw-3d.png)
-
-*The first board: receiver and polar transmitter for 20 and 10 m, with headphones, an OLED, the encoder and the
-buttons; 248 of the 392 parts in the BOM.*
+225 × 120 mm, four layers (JLC04161H-7628), net classes and design rules set up; ERC clean, DRC without errors. The
+358 footprints are placed provisionally, still in the floor plan of v0.1; OSW v0.2 gets a new floor plan for its 4″
+display, then the routing. Six M3 holes, four in the corners, one in the middle and one in front of the encoder,
+sit at the same places on the PA25 and the tuner: the stack stands on standoffs, and the two extra ones keep the
+board from bending when the encoder or a button is pressed (10 N on the encoder: 0.007–0.04 instead of 1.2–3.0 mm,
+[sim/mech](sim/mech/)). The 3D view at the top shows the board with every part fitted, still in the placement of
+v0.1. All toroids stand on the board, which saves room: the band bank adds 45 mm to the width of the single-band
+board.
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
-[BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the
-part, with the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size,
-rating) and are chosen when ordering; every other part carries the part number of a standard part.
+[BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
+standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating) and are
+chosen when ordering; every other part carries the part number of a standard part. OSW v0.2 fits 326 of the 333
+parts in the BOM; the rest are two fallbacks and the internal microphone
+([build options](hardware/BUILD-OPTIONS.md)).
 
 Since 5 December the board also has what the radio needs to work on its own and with a bigger amplifier
 ([details](hardware/README.md#front-and-accessory-port)):
 
-- a 14-pin header for the common SPI TFT displays (ILI9341, ST7789). The display sits on a plate above the board,
-  the top of the case, and the encoder and the buttons reach through it; there is no front panel board. The header
-  also takes the modules with touch, and neither kind needs a pin of the Pico: the capacitive ones talk I²C, on
-  the bus that is already there, and the cheaper resistive ones get an SPI of their own from an I²C-SPI bridge,
-  which is not fitted on the first board;
-- a class AB loudspeaker amplifier (≈ 0.6 W), switched off by plugging in headphones, and a place for an internal
-  electret microphone;
+- a socket for a 4″ SPI TFT (ST7796S, 480 × 320) with resistive touch, which stands on 11 mm standoffs above the
+  board. A plate above it, the top of the case, has its window, and the encoder and the buttons reach through it;
+  there is no front panel board. The touch needs no pin of the Pico: an I²C-SPI bridge on the bus that is already
+  there gives it an SPI of its own;
+- the audio from the codec DAC, to the headphones and to a class AB loudspeaker amplifier (≈ 0.56 W), which
+  plugging in headphones switches off, and a place for an internal electret microphone;
+- a front supply for the loudspeaker and the display: a synchronous buck that the Pico clocks at 2.1429 MHz, so that
+  its harmonics fall between the bands;
 - an accessory port at the rear edge for an external PA: an RCA jack that keys it (contact to ground, as most
   amplifiers expect), and a terminal with I²C behind a protecting buffer and 5 V for band data. Other amplifiers
   can use the keying; the band data is our own and suits the planned 25 W module and antenna tuner;
-- a 25 MHz TCXO (IQD IQXT-602, Würth 830410004801, ±0.5 ppm) for the Si5351, with the Epson TG2016SMN as second
-  source on the same pads, and an unfitted 3.2 × 2.5 mm footprint for the larger IQXT-604 (Würth 830410011101), a
-  CTS or a voltage-controlled one.
+- a 25 MHz TCXO in 3.2 × 2.5 mm (IQD IQXT-604, Würth 830410011101, ±0.5 ppm) for the Si5351, with the CTS
+  525L25010ITR as second source on the same pads.
 
 A review before the routing checked every IC pin against its net, the states at power-up and the envelope stage, and
 found two faults there, both fixed: the envelope half bridge is now off at power-up (inverting driver TC4428, both
@@ -499,24 +498,20 @@ Ordering the parts on 7 December turned up two that are no longer made. TI disco
 in its 18-pin package; U205 is now a Toshiba TBD62083A on the same footprint. As a DMOS driver it drops ≈ 0.2 V
 instead of the Darlington's 0.8–1 V, so the relay coils get ≈ 4.6 V or more, where the ULN2803A left ≈ 4.2 V and
 at worst 3.8 V against the 4.0 V the relays need to pull in. Eight 10 kΩ resistors hold its inputs off at power-up.
-The Tayloe detector and the QSE take the SN74CBT3253C, TI's pin-for-pin replacement of the SN74CBT3253; its
+The Tayloe detector takes the SN74CBT3253C, TI's pin-for-pin replacement of the SN74CBT3253; its
 4 pF more at the detector input cost 0.02 dB on 10 m. The Si5351A-B-GTR stays as it is; the
 [ordering notes](hardware/README.md#bill-of-materials) list what to watch for the other parts.
 
-The first board leaves out what its first tests do not need: 80 and 40 m, the hybrid path, the display and the
-loudspeaker amplifier with their supply, the accessory port, the touch, the internal microphone and a few options
-more (8 December 2026: 248 of the 392 parts in the BOM are fitted). [Build options](hardware/BUILD-OPTIONS.md)
-says, for each use case, which parts to fit and which solder jumper to close or open.
+![Floor plan of v0.1 with the critical spots](hardware/images/osw-floorplan.png)
 
-![Floor plan of dev board v0.1 with the nine critical spots](hardware/images/osw-floorplan.png)
+The floor plan of v0.1, which the provisional placement still follows; v0.2 gets a new one for the 4″ display. The
+dashed boxes are the function groups, dashed outlines parts that v0.1 did not fit, and spot 1 marks the limiter of
+the hybrid path there. The numbers mark the spots where the layout decides whether the circuit works as simulated;
+on v0.2:
 
-The dashed boxes are the function groups, dashed outlines parts that are not fitted. The accessory port sits at
-the rear edge next to the DC input, the display header, the loudspeaker amplifier and its supply at the bottom
-right, far from the receiver. The numbers mark the spots where the layout decides whether the circuit works as
-simulated:
-
-1. **Limiter:** in the hybrid it drives the PA. At 5 W less than 16 mV of the output (22 V peak) may reach its
-   input, so it sits at the left edge in the frame of a shield can, 142 mm from the drain node.
+1. **Front buck:** it switches the input voltage at 2.1429 MHz with steep edges, next to a receiver that hears
+   microvolts. The clock puts its harmonics between the bands; a tight hot loop, far from the receiver, keeps their
+   level down.
 2. **Class E stage and band relays:** at turn-off up to 1.5 A move from the transistors into the shunt capacitance
    within nanoseconds. That loop must be small, and so must the drain node with the four band relays: each square
    centimetre of copper adds about 20 pF, and on 10 m the network tolerates only about 10 pF of strays in all.
@@ -572,8 +567,8 @@ the accessory port. Computed in [sim/tuner](sim/tuner/), not built.
 docs/            research, architecture and simulation report (English); docs/de/: German working versions;
                  docs/figures/: the diagrams of this README
 sim/polar/       polar transmitter simulation: model, validation, study, results
-sim/pa/          class E stage on every band and envelope filter of the dev board, simulated with its component values
-sim/filters/     band filters of the dev board: low-pass and band-pass of every band
+sim/pa/          class E stage on every band and envelope filter of the board, simulated with its component values
+sim/filters/     band filters of the board: low-pass and band-pass of every band
 sim/tuner/       antenna tuner concept: values, loss, stress at 25 W, the tuning run, supply from the accessory port
 sim/mech/        bending of the board at the controls, on standoffs at its mounting holes
 sim/bands.py     band plan and band-dependent values, shared by sim/pa, sim/filters and sim/tuner
@@ -581,7 +576,7 @@ firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of t
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: dev board v0.1 schematic, PCB (placed), BOM and the library lib/ — CERN-OHL-P-2.0
+hardware/        KiCad 10: OSW v0.2 schematic, PCB (placed provisionally), BOM and the library lib/ — CERN-OHL-P-2.0
 ```
 
 ## Running the simulation
@@ -592,16 +587,16 @@ python3 -m venv .venv
 .venv/bin/python sim/polar/test_polarsim.py              # validation, about 1 s
 .venv/bin/python sim/polar/study.py                      # all experiments, a few minutes
 .venv/bin/python sim/polar/study.py --voice talk.m4a     # plus your own voice (needs ffmpeg)
-.venv/bin/python sim/pa/classe.py                        # dev board: class E stage on 20 m, about 4 minutes
-.venv/bin/python sim/pa/bands_pa.py                      # dev board: the stage on every band, about 20 minutes
-.venv/bin/python sim/pa/polar_check.py                   # dev board: the simulated stages in the polar model
-.venv/bin/python sim/pa/thermal.py                       # dev board: heat and SWR limits, about half an hour
-.venv/bin/python sim/filters/filters.py                  # dev board: band filters and coupling, a few seconds
+.venv/bin/python sim/pa/classe.py                        # board:     class E stage on 20 m, about 4 minutes
+.venv/bin/python sim/pa/bands_pa.py                      # board:     the stage on every band, about 20 minutes
+.venv/bin/python sim/pa/polar_check.py                   # board:     the simulated stages in the polar model
+.venv/bin/python sim/pa/thermal.py                       # board:     heat and SWR limits, about half an hour
+.venv/bin/python sim/filters/filters.py                  # board:     band filters and coupling, a few seconds
 .venv/bin/python sim/tuner/tuner.py                      # antenna tuner concept, about three minutes
 .venv/bin/python sim/mech/plate.py                       # bending of the board at the controls, about 20 s
 ```
 
-Figures, `results.json` and `summary.md` are written to `sim/polar/results/`, the dev board simulations write to
+Figures, `results.json` and `summary.md` are written to `sim/polar/results/`, the board simulations write to
 their own `results/` folders. Voice recordings are not part of the repository.
 
 ## Roadmap
@@ -632,12 +627,13 @@ their own `results/` folders. Voice recordings are not part of the repository.
       battery numbers, the Si5351 frequency plan for 10 m (6 December 2026)
 - [x] Antenna tuner as a third module of the stack: concept, values in binary steps, stress at 25 W and the supply
       from the accessory port computed ([sim/tuner](sim/tuner/), 8 December 2026)
-- [ ] Development board v0.1: routing, expert review, first build
+- [x] OSW v0.2, the product board: every part fitted, no hybrid path, the audio from the codec DAC, a front buck
+      clocked between the bands, the socket for a 4″ display (10 December 2026)
+- [ ] OSW v0.2: floor plan for the 4″ display, routing, expert review, first build
 - [ ] Envelope stage on the bench: into an 18–22 Ω load first, then the two-tone test with the PA
-- [ ] Fit and tune 80 and 40 m once 20 and 10 m work
+- [ ] Tune all four bands on the first board
 - [ ] Receiver: DSP skeleton, SSB reception
 - [ ] Transmitter: PA measurements, self-calibration
-- [ ] Boards v0.2: main board with the band bank, front panel
 - [ ] Firmware: SSB, CW and digital modes over USB, self-test and calibration
 - [ ] v1.0: test builders, case, battery module, 25 W PA module, antenna tuner
 - [ ] Later: AM and FM, a core module others can build on

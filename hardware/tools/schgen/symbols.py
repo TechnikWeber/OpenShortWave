@@ -16,8 +16,13 @@ Both are boxes made from the eight-pin symbol of Memory_EEPROM:24LC02 (box8).
   9 GND, 10 COMMON, 11-18 O8-O1 (Toshiba datasheet, pin explanations). Copied from Transistor_Array:ULN2803A,
   pins and drawing unchanged (COMMON keeps the name COM).
 - +5VF, +3V3F: power symbols of the front rails (display and loudspeaker), copied from power:+5V and power:+3V3.
-- TCXO_4pin (made by gen.py): its OUT pin becomes passive. X301 and its option X302 share TCXO_OUT and only one of
-  them is fitted; two output pins on one net would be an ERC error.
+- TCXO_4pin (made by gen.py): its OUT pin becomes passive (it was shared by X301 and an option X302 once; two
+  output pins on one net would be an ERC error).
+- LM63610 (10 December 2026): TI LM63610-Q1 synchronous buck (1 A; the LM63615-Q1 has the same pins, 1.5 A), the
+  front supply U107. HTSSOP-16 (PWP) with exposed pad: 1, 2 SW, 3 CBOOT, 4 VCC, 5 RT, 6 VSEL, 7 SYNC/MODE,
+  8 RESET, 9 FB, 10 AGND, 11 EN, 12, 13 VIN, 14 NC, 15, 16 PGND, 17 exposed pad (TI datasheet, pin functions).
+  Inputs left, switch node and outputs right, grounds at the bottom. Pins 13, 2, 16 and the pad are hidden and
+  passive, stacked on 12, 1 and 15; NC is hidden as no_connect.
 """
 import copy
 from pathlib import Path
@@ -114,6 +119,51 @@ def tbd62083a():
     return s
 
 
+def lm63610():
+    """A box of its own, drawn with the pins and properties of Memory_EEPROM:24LC02 as templates."""
+    s = copy.deepcopy(k.flat_symbol("Memory_EEPROM:24LC02"))
+    rename(s, "LM63610")
+    sub = k.find(s, "symbol")[0]
+    tpl = copy.deepcopy(k.find(sub, "pin")[0])
+    sub[:] = [x for x in sub if not (isinstance(x, list) and x[0] == "pin")]
+    for r in k.find(sub, "rectangle"):
+        k.first(r, "start")[1:3] = [-12.7, 7.62]
+        k.first(r, "end")[1:3] = [12.7, -7.62]
+    pins = [  # number, name, type, x, y, angle, hidden
+        ("12", "VIN", "power_in", -15.24, 5.08, 0, False), ("13", "VIN", "passive", -15.24, 5.08, 0, True),
+        ("11", "EN", "input", -15.24, 2.54, 0, False), ("7", "SYNC/MODE", "input", -15.24, 0, 0, False),
+        ("5", "RT", "passive", -15.24, -2.54, 0, False), ("6", "VSEL", "input", -15.24, -5.08, 0, False),
+        ("1", "SW", "output", 15.24, 5.08, 180, False), ("2", "SW", "passive", 15.24, 5.08, 180, True),
+        ("3", "CBOOT", "passive", 15.24, 2.54, 180, False), ("4", "VCC", "power_out", 15.24, 0, 180, False),
+        ("9", "FB", "input", 15.24, -2.54, 180, False), ("8", "~{RESET}", "open_collector", 15.24, -5.08, 180, False),
+        ("10", "AGND", "power_in", -2.54, -10.16, 90, False), ("15", "PGND", "power_in", 2.54, -10.16, 90, False),
+        ("16", "PGND", "passive", 2.54, -10.16, 90, True), ("17", "EP", "passive", 2.54, -10.16, 90, True),
+        ("14", "NC", "no_connect", 0, -10.16, 90, True)]
+    for num, name, typ, x, y, angle, hidden in pins:
+        p = copy.deepcopy(tpl)
+        p[1] = typ
+        k.first(p, "at")[1:4] = [x, y, angle]
+        k.first(p, "name")[1] = Q(name)
+        k.first(p, "number")[1] = Q(num)
+        if hidden:
+            p.insert(p.index(k.first(p, "length")) + 1, ["hide", "yes"])
+        sub.append(p)
+    for p in k.find(s, "property"):
+        if p[1] in ("Reference", "Value"):
+            k.first(p, "at")[1:3] = [-12.7, 8.89] if p[1] == "Reference" else [2.54, 8.89]
+    prop(s, "Value", "LM63610")
+    prop(s, "Footprint", "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm")
+    prop(s, "Datasheet", "https://www.ti.com/product/LM63610-Q1")
+    prop(s, "Description", "Synchronous buck converter, 3.5-36 V in, 1 A, fixed 5 V with VSEL on VCC, SYNC/MODE "
+                           "takes an external clock (forced PWM), HTSSOP-16 with exposed pad (LM63615-Q1: 1.5 A)")
+    for kw in k.find(s, "property"):
+        if kw[1] == "ki_keywords":
+            kw[2] = Q("buck step-down regulator synchronous automotive")
+        elif kw[1] == "ki_fp_filters":
+            kw[2] = Q("HTSSOP*4.4x5mm*P0.65mm*")
+    return s
+
+
 def rail(base, name, text):
     """Power symbol `name` copied from power:`base`; KiCad names the net after the value."""
     s = copy.deepcopy(k.flat_symbol(f"power:{base}"))
@@ -127,7 +177,7 @@ def rail(base, name, text):
 
 
 def extra_symbols():
-    return [lm4871(), tca4307(), tbd62083a(), rail("+5V", "+5VF", "front 5 V (display, loudspeaker amplifier)"),
+    return [lm4871(), tca4307(), tbd62083a(), lm63610(), rail("+5V", "+5VF", "front 5 V (display, loudspeaker amplifier)"),
             rail("+3V3", "+3V3F", "front 3.3 V (display)")]
 
 

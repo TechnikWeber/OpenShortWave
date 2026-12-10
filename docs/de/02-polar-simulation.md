@@ -3,7 +3,9 @@
 > Stand: 3. Dezember 2026 · Status: **Forschung** · Code: [sim/polar/](../../sim/polar/) · Rohdaten: [summary.md](../../sim/polar/results/summary.md)
 > Frage aus [01-architektur.md](01-architektur.md) §1: Polar oder linear? Diese Simulation liefert die Zahlen dafür.
 > **Arbeitsfassung (Deutsch).** Öffentliche, aktuelle Fassung auf Englisch: [../02-polar-simulation.md](../02-polar-simulation.md)
-> (dort auch die Ergebnisse mit echter Sprache). Entschieden wurde am 2. 12. 2026: Polar mit Hybrid-Option.
+> (dort auch die Ergebnisse mit echter Sprache). Entschieden wurde am 2. 12. 2026: Polar mit Hybrid-Option. Seit
+> 10. 12. 2026 lässt die Produktplatine OSW v0.2 die Hybrid-Teile weg; die Entwicklungsplatine v0.1 (Tag
+> `devboard-v0.1`) behält sie.
 
 ## Kurzfassung
 

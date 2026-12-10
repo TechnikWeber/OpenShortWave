@@ -116,8 +116,9 @@ def text_prop(name, value, x, y, hide=False, justify="left", angle=0):
 
 
 def not_bought(ref):
-    """Mounting holes and solder jumpers are part of the board: they stay off the bill of materials."""
-    return re.match(r"(H|JP)\d", ref) is not None
+    """Mounting holes, solder jumpers and test points (bare pads since v0.2) are part of the board: they stay off
+    the bill of materials."""
+    return re.match(r"(H|JP|TP)\d", ref) is not None
 
 
 class Emitter:
@@ -210,7 +211,7 @@ PAPERS = [("A4", 297, 210), ("A3", 420, 297), ("A2", 594, 420), ("A1", 841, 594)
 
 def title_block(title, rev, date, comments):
     tb = ["title_block", ["title", Q(title)], ["date", Q(date)], ["rev", Q(rev)],
-          ["company", Q("OpenShortWave dev board v0.1 · CERN-OHL-P-2.0")]]
+          ["company", Q("OpenShortWave OSW · CERN-OHL-P-2.0")]]
     for i, c in enumerate(comments, 1):
         tb.append(["comment", i, Q(c)])
     return tb

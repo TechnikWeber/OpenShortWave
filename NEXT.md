@@ -1,15 +1,73 @@
 # Next session
 
-Handover of 10 December 2026; work continues on `main`. **The scripts in hardware/tools/schgen are the source
-again** (the owner's decision of 10 December reverses that of 9 December): changes are regenerated, and board.py
+Handover of 10 December 2026; work continues on `main`. **The board is OSW v0.2, the product board** (the owner's
+decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,
+the socket for a 4″ display, one TCXO footprint, test points as pads; the KiCad project is called `osw`. The tag
+`devboard-v0.1` marks the development board before these changes. **The scripts in hardware/tools/schgen are the
+source** (the owner's decision of 10 December reverses that of 9 December): changes are regenerated, and board.py
 keeps the designators the owner places in KiCad (designators.json). The KiCad files become the source once fine
-placement and routing begin (CLAUDE.md). The scripts also run on Windows now, with KiCad's own Python.
-Next: the Si5351 quick test on the breadboard and the footprints at 1:1, then fine placement and routing in KiCad.
-Nothing in the schematic is open before the routing; every decision of the review is built in. The owner is
-ordering the parts, for the full board at once: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill
-of materials).
+placement and routing begin (CLAUDE.md). The scripts also run on Windows, with KiCad's own Python.
+Next: the floor plan for the 4″ display as an image for the owner, then the placement; the Si5351 quick test on the
+breadboard and the footprints at 1:1; then fine placement and routing in KiCad. The owner orders the parts:
+hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill of materials).
 
-## State
+## OSW v0.2 (10 December 2026)
+
+The owner approved the product analysis "OSW v0.2" of 10 December, items 1–6 and 8a:
+
+1. **Name and version:** OSW, board v0.2. The project `hardware/osw-devboard` became `hardware/osw` (commit
+   13db3a4), with every reference.
+2. **Hybrid path out:** the hybrid sheet (DAC buffers, QSE, limiter), the drive selector U801, the shield can SH601,
+   J601, R302/TP302 and TX_SRC with R206 are gone. The PA takes CLK2 directly (U802 inputs on CLK_TX, R804 holds
+   it low).
+3. **Audio from the codec DAC:** VOUTL+ (4 Vpp around 2.5 V) → R1015/R1016 (halve it to 2 Vpp, around VMID through
+   C1010), C1009 (1 nF, ≈ 32 kHz) → the headphone buffer U1001 → break contact of J1004 → LM4871 at a gain of 3
+   (R1020 33 kΩ): ≈ 0.56 W into 8 Ω. GP20, the audio PWM of v0.1, now clocks the front buck.
+4. **Dev-board options out:** the buck option of the main 5 V (U102, L101, FB101, C108–C111, JP101), JP102, the OLED
+   header J1001, capacitive touch (R1025/R1026) with JP1001, X302 and Y301 with R306, R308 and R309.
+5. **Everything fitted:** `FITTED = BANDS`, `not_fitted()` is gone. DNP are only U105/C118 (linear fallback of the
+   front buck), U202/C201/C202 (the Pico LDO option, which stays as decided) and MK1001/C1016 (internal electret,
+   open below).
+6. **Test points as SMD pads** (`TestPoint:TestPoint_Pad_D1.5mm`), off the BOM like H and JP (`not_bought()` in
+   build.py).
+
+8a. **Front supply: a synchronized buck.** U107 LM63610-Q1 (orderable LM63610DQPWPRQ1, TI): VSEL = VCC (fixed 5 V),
+   RT on AGND (2.1 MHz without a clock), EN on VIN, behind FB103 with C124 (10 µF 25 V) and C125; C126 220 nF at
+   CBOOT, C127 1 µF at VCC, L102 4.7 µH Würth WE-MAPI 4030 (74438357047), C128/C129 22 µF, C119 10 µF, C120 100 nF.
+   SYNC/MODE from GP20 through R220 (1 kΩ): 150 MHz ÷ 70 = 2.1429 MHz, inside the 250–2200 kHz the datasheet allows
+   (§6.7, minimum on and off time 100 ns); the harmonics fall between the bands, on 10 m 143 kHz below the band and
+   300 kHz above it. Not 2.5 MHz as first proposed: that is above the sync range. An internal 100 kΩ holds
+   SYNC/MODE low while the Pico boots (auto mode). Fallback U105 linear (not fitted), never both.
+   - Footprint `Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm`: the PWP0016K drawing in TI's
+     datasheet has the same land pattern (copper 3.4 × 5 mm, mask opening 2.46 × 2.30 mm). The variant with
+     thermal vias has 0.2 mm drills, below the board's minimum; the routing adds at least 4 × 3 vias of 0.3 mm (TI:
+     4 × 3 of 10 mil). The KiCad library has no model for this variant: board.py gives it the model of the same
+     package without the mask suffix (`SAME_BODY`).
+
+Also decided: the TCXO only in 3.2 × 2.5 mm (X301 = Würth 830410011101, second source CTS 525L25010ITR); U202 stays
+not fitted; the board stays 225 × 120 mm; plan for the 4″ display (ST7796S, MSP4021), which plugs into the socket
+J1005 (Würth 61301411821) and stands on 11 mm standoffs.
+
+State after the regeneration: 12 sheets, ERC 0 violations, DRC without errors (45 silkscreen warnings), parity
+clean, check.py 205 nets without a mismatch; 358 footprints, 333 parts in the BOM, 326 of them fitted. The placement
+is provisional: the floor plan of v0.1 with the front supply where the limiter was. The 3D images and the floor plan
+figure still show v0.1.
+
+Open:
+
+1. **Floor plan for the 4″ display:** a proposal as an image for the owner, then the placement (board.py) and new
+   images. Mechanics from the drawing of the module (108 × 61.7 mm, holes 102.0 × 54.9 mm apart); the owner
+   measures a module once one is here.
+2. **MK1001** (internal electret) and C1016: fit them on v0.2 or leave them out? Question to the owner.
+3. **Spread spectrum while synchronized:** the LM63610-Q1 datasheet names a ±5 % spread spectrum option, but does not
+   say whether the orderable LM63610DQPWPRQ1 has it, nor whether a sync clock turns it off. Expected off while
+   synchronized; check it on the first board (hardware/README.md, Open points, On the board, item 4).
+4. **Socket height:** the socket 61301411821 and the pin header of the module set the height of the display above
+   the board, together with the 11 mm standoffs; check both against their drawings and the first module.
+5. **Firmware:** the audio through the DAC, the clock on GP20 before the loudspeaker or the display draw current, the
+   touch through U1003 (Next, item 8).
+
+## Dev board v0.1 (history up to 10 December)
 
 - Dev board v0.1 is drafted for 80, 40, 20 and 10 m with an on-board relay bank: per band a class E network, a
   7th-order low-pass and a band-pass, each behind a G6K-2 (twelve relays plus K901), driven by a TBD62083A at the
@@ -261,8 +319,9 @@ of materials).
 
 ## Before the routing
 
-Nothing in the schematic is open. Before the routing: the Si5351 quick test on the breadboard and the footprints at
-1:1 (owner's tasks below), and whether the expert review comes before or after the routing.
+Nothing in the schematic is open but the MK1001 question (OSW v0.2, Open). Before the routing: the floor plan for
+the 4″ display and the placement, the Si5351 quick test on the breadboard and the footprints at 1:1 (owner's tasks
+below), and whether the expert review comes before or after the routing.
 
 ## Decided by the owner on 6 December
 
@@ -356,9 +415,9 @@ is the owner's.
 
 1. **Done (6 December):** the owner decided C704, J902 and the source of the codec clock; all three are built in
    (above).
-2. **The owner places and routes the board** in KiCad (LAYOUT.md has a quick guide track by track since 6 December, with
-   the parts to move together first, then the order, the nine critical spots and the notes on the display lines, the
-   loudspeaker and the accessory port). The schematic changes of the review are in (R911, D102, C704, D905). Until
+2. **The owner places and routes the board** in KiCad, after the new floor plan (OSW v0.2, Open, item 1).
+   LAYOUT.md has a quick guide track by track since 6 December, with the parts to move together first, then the
+   order, the nine critical spots and the notes on the display lines, the loudspeaker and the accessory port. The schematic changes of the review are in (R911, D102, C704, D905). Until
    then the scripts are the source (designators placed in KiCad stay); once the owner starts fine placement and
    routing, the KiCad files are, and gen.py, redraw.py or board.py never run with `--force` again (they refuse
    without it). Keep the tracks GP2/GP3 → Si5351 short. Then I
@@ -366,8 +425,12 @@ is the owner's.
    low-pass bank, the display lines, D701 (short way from C705 to C703).
 3. **Schematic review** by an expert, before or after the routing.
 4. **TCXO phase noise:** IQD gives maximum values only (−135 dBc/Hz at 1 kHz); typical values or a measured plot
-   at 25 MHz and 3.3 V are requested from Würth (8 December). If the part is clearly worse than the Epson's
-   (−142 dBc/Hz at 1 kHz, 26 MHz, typical), fit the Epson on the same footprint. **The candidates
+   at 25 MHz and 3.3 V are requested from Würth (8 December). If the part is clearly worse, another 3.2 × 2.5 mm TCXO
+   fits the same pads (since v0.2 X301 is 3.2 × 2.5 mm only; the 2.0 × 1.6 mm Epson TG2016SMN no longer fits). What
+   too much noise would cost (the owner's question of 10 December): at the maximum of −135 dBc/Hz at 1 kHz the
+   reciprocal mixing dynamic range is ≈ 101 dB in 2.4 kHz, so a signal of S9+40 dB 1 kHz away adds ≈ −134 dBm,
+   below the band noise (≈ −97 dBm on 40 m, −118 to −120 dBm on a quiet 10 m band); the transmitter is not
+   affected. No great consequences. **The candidates
    (5 December, for reference):** wanted 25 MHz, clipped sine, ±0.5 ppm, 3.3 V.
    - **Compared on 8 December** (the owner asked whether the IQD part loses against the others), from the
      datasheets. Stability over temperature ±0.5 ppm like the Epson and the TAITIEN, the CTS ±1.0 ppm. After
@@ -454,14 +517,12 @@ is the owner's.
    - limits E3a and E3b (below) with the self-calibration;
    - Si5351 frequency plan (review of 6 December, docs/01 §4.1): CLK0 (receive LO, 4·f) with an even integer
      MultiSynth on every band, on 10 m MultiSynth 6 at a PLL of 672–712.8 MHz, tuned through PLL A; CLK2 (polar
-     carrier) and CLK1 (QSE in the hybrid) on PLL B. A band change sets the MultiSynth and resets the PLL: mute the
+     carrier) on PLL B (CLK1 is unused since v0.2). A band change sets the MultiSynth and resets the PLL: mute the
      receiver for that moment;
    - codec clock (B′, decided): GPOUT0 on GPIO21 from the USB PLL ÷ 2 = 24 MHz, started before the codec leaves
      reset; the system clock stays at 150 MHz. ADC as I²S master at 256 fs (register 72, M/S1 = 100), DAC as slave
-     (register 67, default); the PIO reads BCK and LRCK, writes DIN and reads DOUT. For the hybrid, measure once
-     after every start where the LRCK frames lie against the envelope PWM (the PIO can stamp an LRCK edge against
-     the PWM counter), or run the delay calibration again. USB audio at 48 kHz needs a fixed resampler
-     93.75 → 48 kHz (64/125);
+     (register 67, default); the PIO reads BCK and LRCK, writes DIN and reads DOUT. USB audio at 48 kHz needs a
+     fixed resampler 93.75 → 48 kHz (64/125);
    - self-calibration at 5 W: the ADC sees the tap 6.7 dB (10 m) to 11.4 dB (80 m) below full scale with
      R911 = 2.7 Ω; still watch the level and lower the drive if it clips;
    - transmit order (review of 5 December): on: relays, wait ≥ 5 ms, PA_EN_N low, then the envelope up; off:
@@ -476,19 +537,19 @@ is the owner's.
      the PCM3060's control and clock inputs take 6.5 V;
    - CLK_MON on GP4 is a PWM A pin, and the PWM counter needs a B pin: count it with the PIO (up to ≈ 50 MHz,
      enough for 10 m);
-   - display over SPI0 (ILI9341/ST7789, soft reset), backlight PWM on GP1 (low = on);
-   - loudspeaker: the audio PWM (GP20) reaches it through the break contact of the headphone jack; cap the
-     volume if U101 or U105 runs too hot;
+   - display over SPI0 (ST7796S on the 4″ module, ILI9488 on the 3.5″; soft reset), backlight PWM on GP1 (low = on);
+   - audio: the codec DAC (left channel, VOUTL+) feeds the headphones and, through the break contact of the
+     headphone jack, the loudspeaker; full scale gives ≈ 2 Vpp at the buffer and ≈ 0.56 W into 8 Ω;
+   - front buck: start the clock on GP20 (PWM, 150 MHz ÷ 70 = 2.1429 MHz, 50 % duty) early after boot and keep it
+     running; without it U107 runs in auto mode at its own ≈ 2.1 MHz, and its harmonics wander;
    - PA keying: TR (U203 P16) first, drive only after the external PA has switched, key off after the drive;
    - accessory port: our own I²C format for band data and the PA status (to be defined with the PA25);
    - U203 has no interrupt line: poll the buttons and the encoder push;
-   - touch, once a capacitive module is fitted: FT6336 at 0x38 on I2C1, polled about 30 times a second together
-     with U203; ignore touches while transmitting; with the module on the bus, I2C1 may need 100 kHz;
    - resistive touch: XPT2046 behind U1003 at 0x28. Set its SPI to 455 kHz, mode 0, CS0; read X, Y and the
      pressure (Z1, Z2) in one transfer each and detect a press from the pressure, since T_IRQ is not connected.
      U1003 does not acknowledge its address while it is busy, so poll it by retrying (its INT is not connected
-     either). Calibrate X/Y once and store it in flash. Which kind is fitted: the address that answers (0x38 or
-     0x28).
+     either). Calibrate X/Y once and store it in flash. Poll about 30 times a second together with U203, and
+     ignore touches while transmitting.
 9. **Antenna tuner** (docs/01 §5.2 and §5.3, computed in sim/tuner on 8 December 2026), after the PA25: binary steps and
    the IM42CGR are decided; open are the cores of the large coils for 25 W (up to 4 W of loss into SWR 10) and how to
    trim the small parts (±17 nH, ±2.5 pF); the I²C addresses on the accessory bus with the PA25; the search in the

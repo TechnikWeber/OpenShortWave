@@ -121,30 +121,8 @@ def power(d):
     d.put("TP103", 312.42, y)
     d.power((325.12, y), "+5V")
 
-    # ---------------------------------------------------------------- 5 V buck option
-    yb = 121.92
-    d.block(2, x0, 91.44, 150)
-    d.put("U102", 271.78, yb)
-    d.wire((236.22, yb - 2.54), "U102.IN")
-    d.power((236.22, yb - 2.54), "+VIN")
-    d.two("C108", 243.84, yb - 2.54 + 3.81, top="+VIN")
-    d.wire((259.08, yb - 2.54), (259.08, yb + 2.54), "U102.EN")
-    d.put("L101", 304.8, 111.76, 90)
-    d.wire("U102.SW", (284.48, yb - 2.54), (284.48, 111.76), "L101.1")
-    d.two("C109", 297.18, yb, top="BST_5V", vertical=False)
-    d.wire("U102.BST", "C109.1")
-    d.wire("C109.2", "L101.1")
-    d.put("FB101", 340.36, 111.76, 90, ref_at=(0, -5.08, None), val_at=(0, -2.54, None))
-    d.wire("L101.2", "FB101.1")
-    hang(d, ["C110", "C111"], 311.15, 111.76, dx=12.7)
-    d.wire("U102.FB", (284.48, yb + 2.54), (284.48, 134.62), (334.01, 134.62), (334.01, 111.76))
-    d.put("JP101", 360.68, 111.76)
-    d.wire("FB101.2", "JP101.A")
-    d.wire("JP101.B", (370.84, 111.76))
-    d.power((370.84, 111.76), "+5V")
-
     # ---------------------------------------------------------------- analog rails
-    d.block(3, 15.24, 93.98, 190)
+    d.block(2, 15.24, 93.98, 190)
     ya = 124.46
     d.put("U103", 58.42, ya)
     d.wire((25.4, ya), "U103.IN")
@@ -177,24 +155,41 @@ def power(d):
     d.wire("#FLG04.1", (50.8, yc))
     d.label((63.5, yc), "VSYS", (1, 0))
 
-    # ---------------------------------------------------------------- front supply (option)
-    d.block(4, x0, 152.4, 150)
-    yf = 187.96
+    # ---------------------------------------------------------------- front supply: synchronized buck
+    d.block(3, x0, 91.44, 150)
+    yv = 124.46                     # input line 5VF_IN = VIN of U107
+    ys = yv - 7.62                  # switch node and +5VF line above it
+    d.put("U107", 304.8, yv + 5.08)
+    d.put("FB103", 236.22, yv, 90, ref_at=(0, 3.81, None), val_at=(0, 6.35, None))
+    d.wire((231.14, yv), "FB103.1")
+    d.power((231.14, yv), "+VIN")
+    d.wire("FB103.2", "U107.VIN")
+    d.put("#FLG07", 243.84, yv - 2.54)
+    d.wire("#FLG07.1", (243.84, yv))
+    hang(d, ["C124", "C125"], 248.92, yv, dx=15.24)
+    d.wire((287.02, yv), (287.02, yv + 2.54), "U107.EN")
+    d.wire("U107.VSEL", (287.02, yv + 10.16), (287.02, yv + 17.78))
+    d.label((287.02, yv + 17.78), "VCC_5VF", (0, 1))
+    d.stub("U107.RT", upright=False)
+    d.put("L102", 345.44, ys, 90)
+    d.wire("U107.SW", (322.58, yv), (322.58, ys), "L102.1")
+    d.two("C126", 335.28, yv + 2.54, top="BST_5VF", vertical=False)
+    d.wire("U107.CBOOT", "C126.1")
+    d.wire("C126.2", (339.09, ys))
+    d.wire("U107.VCC", (342.9, yv + 5.08))
+    d.two("C127", 342.9, yv + 8.89, top="VCC_5VF")
+    d.wire("L102.2", (403.86, ys))
+    d.put("TP106", 354.33, ys)
+    hang(d, ["C128", "C129", "C119", "C120"], 361.95, ys, dx=10.16)
+    d.power((403.86, ys), "+5VF")
+    yf = 167.64                     # fallback: linear U105 (not fitted)
     d.put("U105", 266.7, yf)
     d.wire((236.22, yf), "U105.IN")
     d.power((236.22, yf), "+VIN")
     d.two("C118", 246.38, yf + 3.81, top="+VIN")
-    d.wire("U105.OUT", (330.2, yf))
-    hang(d, ["C119", "C120"], 284.48, yf, dx=12.7)
-    d.put("TP106", 314.96, yf)
-    d.power((330.2, yf), "+5VF")
-    yj = 208.28
-    d.put("JP102", 266.7, yj)
-    d.wire((243.84, yj), "JP102.A")
-    d.power((243.84, yj), "+5V")
-    d.wire("JP102.B", (289.56, yj))
-    d.power((289.56, yj), "+5VF")
-    yl = 231.14
+    d.wire("U105.OUT", (299.72, yf))
+    d.power((299.72, yf), "+5VF")
+    yl = 195.58
     d.put("U106", 266.7, yl)
     d.wire((236.22, yl), "U106.VI")
     d.power((236.22, yl), "+5VF")
@@ -203,7 +198,6 @@ def power(d):
     hang(d, ["C122", "C123"], 284.48, yl, dx=12.7)
     d.put("TP107", 314.96, yl)
     d.power((330.2, yl), "+3V3F")
-
 
 def mcu(d):
     X, Y = 116.84, 106.68
@@ -220,7 +214,7 @@ def mcu(d):
     d.power((60.96, 63.5), "GND")
     d.wire("U201.AGND", (142.24, 129.54), (142.24, 132.08))
     d.power((142.24, 132.08), "GND")
-    for i, r in enumerate(("R209", "R210", "R211")):     # source termination of the display lines
+    for i, r in enumerate(("R209", "R210", "R211", "R220")):     # source termination: display lines, buck clock
         d.two(r, 40.64, 132.08 + i * 7.62, top=d._part(r).net["1"], vertical=False)
 
     d.block(1, 15.24, 162.56, 125)
@@ -240,7 +234,7 @@ def mcu(d):
     d.power((129.54, yo), "+3V3")
 
     d.block(2, 152.4, 162.56, 95)
-    for i, r in enumerate(["R201", "R202", "R203", "R204", "R205", "R206", "R207"]):
+    for i, r in enumerate(["R201", "R202", "R203", "R204", "R205", "R207"]):
         pull(d, r, 160.02 + i * 12.7, 196.85)
 
     d.block(3, 228.6, 17.78, 150)
@@ -289,28 +283,17 @@ def synth(d):
     d.two("C303", 50.8, y0 + 3.81, top="TCXO_VDD")
     d.put("#FLG06", 55.88, y0 - 2.54)
     d.wire("#FLG06.1", (55.88, y0))
-    d.two("R306", 44.45, y0 + 3.81, top="TCXO_VDD", ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
-    d.wire("R306.2", (44.45, ys), "X301.VC")
-    d.two("R309", 44.45, ys + 3.81, top="TCXO_P1")      # divider for a VCTCXO in X302, under R306
-    d.put("X302", 66.04, ys + 27.94)                    # 3.2 x 2.5 mm option: labels join it to X301's nets
-    d.wire("X302.VDD", (66.04, ys + 17.78), (60.96, ys + 17.78))
-    d.label((60.96, ys + 17.78), "TCXO_VDD", (-1, 0))
     d.put("R307", 91.44, ys, 90)
     d.wire("X301.OUT", "R307.1")
     d.put("C304", 109.22, ys, 90)
     d.wire("R307.2", "C304.1")
-    d.two("R308", 99.06, ys + 3.81, top="XA_DRV")
     d.put("U301", 190.5, ys + 7.62)
     d.wire("C304.2", "U301.XA")
-    d.put("Y301", 157.48, ys + 7.62, ref_at=(-5.08, -1.27, "right"), val_at=(-5.08, 1.27, "right"))
-    d.wire("Y301.1", (153.67, ys))
-    d.wire("Y301.3", (172.72, ys + 7.62), (172.72, ys + 5.08), "U301.XB")
     d.wire("U301.VDD", (187.96, y0), (157.48, y0))
     d.wire("U301.VDDO", (193.04, y0), (187.96, y0))
     d.power((157.48, y0), "+3.3VA")
     hang(d, ["C302", "C301"], 162.56, y0, dx=10.16)
-    for i, (clk, r, tp, jog) in enumerate([("CLK0", "R301", "TP301", None), ("CLK1", "R302", "TP302", 208.28),
-                                          ("CLK2", "R303", "TP303", 205.74)]):
+    for i, clk, r, tp, jog in [(0, "CLK0", "R301", "TP301", None), (2, "CLK2", "R303", "TP303", 205.74)]:
         y = ys + 2.54 + i * 12.7
         d.put(r, 220.98, y, 90)
         if jog:
@@ -423,67 +406,6 @@ def receiver(d):
     decouple(d, "U403.V+", ["C412"])
 
 
-# --------------------------------------------------------------------------- hybrid
-def hybrid(d):
-    d.block(0, 15.24, 17.78, 140)
-    chans = [("R601", "C601", "U601", 1, "3", "2", "1"), ("R602", "C602", "U601", 2, "5", "6", "7"),
-             ("R603", "C603", "U602", 1, "3", "2", "1"), ("R604", "C604", "U602", 2, "5", "6", "7")]
-    xo = 101.6
-    for i, (r, c, u, unit, pp, pn, po) in enumerate(chans):
-        yo = 50.8 + i * 25.4
-        follower(d, u, unit, xo, yo, pn, po, label_x=xo + 17.78)
-        d.put(r, 71.12, yo + 2.54, 90)
-        d.wire(f"{r}.2", f"{u}.{pp}")
-        d.two(c, 81.28, yo + 6.35, top=d._part(c).net["1"])
-    d.put("U601", 134.62, 63.5, unit=3)
-    decouple(d, "U601.V+", ["C605"])
-    d.put("U602", 134.62, 114.3, unit=3)
-    decouple(d, "U602.V+", ["C606"])
-
-    d.block(1, 165.1, 17.78, 120)
-    d.put("U604", 220.98, 66.04)
-    d.put("TP601", 203.2, 55.88, ref_at=(-2.03, -2.03, "right"))
-    d.wire("U604.1A", "TP601.1", (193.04, 55.88))
-    d.label((193.04, 55.88), "QSE_OUT", (-1, 0))
-    d.wire("U604.1~{OE}", (180.34, 73.66))
-    d.label((180.34, 73.66), "QSE_EN_N", (-1, 0))
-    d.two("R605", 187.96, 69.85, top="+3V3")
-    decouple(d, "U604.VCC", ["C608"], rise=15.24)
-    johnson(d, "U603", "CLK_QSE", 195.58, 111.76, "LO_QSE0")
-    d.put("U603", 266.7, 111.76, unit=3)
-    decouple(d, "U603.VCC", ["C607"])
-
-    d.block(2, 15.24, 160.02, 150)
-    y = 190.5
-    d.put("R606", 35.56, y, 90)
-    d.wire((25.4, y), "R606.1")
-    d.label((25.4, y), "QSE_OUT", (-1, 0))
-    d.put("C610", 63.5, y, 90)
-    d.wire("R606.2", "C610.1")
-    d.two("C609", 45.72, y + 3.81, top="QSE_LP")
-    d.two("C613", 53.34, y - 3.81, top="LINPA_OUT", ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
-    d.put("J601", 71.12, y - 15.24)
-    d.wire(d.end("C613", "top"), (53.34, y - 15.24), "J601.1")
-    d.put("U605", 106.68, y + 2.54, ref_at=(8.89, 3.81, "left"), val_at=(8.89, 6.35, "left"))
-    d.wire("C610.2", "U605.+")
-    d.two("R607", 78.74, y + 3.81, top="LIM_IN", ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
-    d.wire(d.end("R607", "bottom"), (78.74, y + 15.24), (96.52, y + 15.24), (96.52, y + 5.08), "U605.-")
-    d.two("R608", 86.36, y + 11.43, top="+3.3VA")
-    d.power(d.xy(d.end("R608", "top")), "+3.3VA")
-    d.two("R609", 86.36, y + 19.05, top="LIM_REF", ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
-    d.two("C611", 91.44, y + 19.05, top="LIM_REF")
-    decouple(d, "U605.V+", ["C612"], x0=119.38)
-    d.wire("U605.SHDN", (106.68, y + 17.78), (121.92, y + 17.78))
-    d.label((121.92, y + 17.78), "LIM_SHDN", (1, 0))
-    d.two("R610", 114.3, y + 21.59, top="LIM_SHDN")
-    d.put("R611", 129.54, y + 2.54, 90)
-    d.wire("U605.5", "R611.1")
-    d.put("TP602", 139.7, y + 2.54)
-    d.wire("R611.2", "TP602.1", (147.32, y + 2.54))
-    d.label((147.32, y + 2.54), "LIM_OUT", (1, 0))
-    d.put("SH601", 170.18, 187.96)
-
-
 # --------------------------------------------------------------------------- envelope
 def envelope(d):
     d.block(0, 15.24, 17.78, 90)
@@ -542,20 +464,18 @@ def envelope(d):
 # --------------------------------------------------------------------------- PA
 def pa(d):
     d.block(0, 15.24, 17.78, 135)
-    d.put("U801", 55.88, 66.04, 180, unit=1)
     d.put("U802", 114.3, 81.28, ref_at=(13.97, 15.24, "left"), val_at=(13.97, 17.78, "left"))
-    d.wire("U801.4", (93.98, 66.04), (93.98, 68.58), "U802.1A0")
+    d.wire((68.58, 66.04), (93.98, 66.04), (93.98, 68.58), "U802.1A0")
+    d.label((68.58, 66.04), "CLK_TX", (-1, 0))
     for pin in ("1A1", "1A2", "2A0", "2A1", "2A2"):
         yy = d.xy(f"U802.{pin}")[1]
         d.wire(f"U802.{pin}", (93.98, yy))
     d.wire((93.98, 68.58), (93.98, 83.82))
-    d.two("R804", 81.28, 69.85, top="DRV_IN")                       # buffer inputs low while CLK2 is off
+    d.two("R804", 81.28, 69.85, top="CLK_TX")                       # buffer inputs low while CLK2 is off
     d.wire("U802.1OE", (96.52, 91.44), (96.52, 93.98), "U802.2OE")
     d.wire((96.52, 91.44), (88.9, 91.44))
     d.label((88.9, 91.44), "PA_EN_N", (-1, 0))
     decouple(d, "U802.VCC", ["C802", "C803"], rise=15.24)
-    d.put("U801", 45.72, 106.68, unit=2)
-    decouple(d, "U801.VCC", ["C801"])
 
     d.block(1, 165.1, 17.78, 175)
     yb = 86.36
@@ -770,7 +690,6 @@ def front(d):
         d.put(sw, 66.04, yy)
         d.wire(f"{sw}.2", (73.66, yy), (73.66, yy + 2.54))
         d.power((73.66, yy + 2.54), "GND")
-    d.put("J1001", 109.22, 104.14)
 
     d.block(1, 15.24, 127.0, 130)
     y = 160.02
@@ -835,13 +754,13 @@ def front(d):
     yo = y - 2.54
     d.put("R1015", 182.88, y, 90)
     d.wire((172.72, y), "R1015.1")
-    d.label((172.72, y), "AUDIO_PWM", (-1, 0))
-    d.put("R1016", 203.2, y, 90)
-    d.wire("R1015.2", "R1016.1")
+    d.label((172.72, y), "DAC_IP", (-1, 0))
+    d.put("C1010", 203.2, y, 90)
+    d.wire("R1015.2", "C1010.1")
     d.two("C1009", 190.5, y + 3.81, top="AF1")
     follower(d, "U1001", 2, 228.6, yo, "6", "7")
-    d.wire("R1016.2", "U1001.5")
-    d.two("C1010", 210.82, y + 3.81, top="AF_FILT")
+    d.wire("C1010.2", "U1001.5")
+    d.two("R1016", 210.82, y + 3.81, top="AF_FILT")
     d.put("C1011", 251.46, yo, 90)
     d.wire((238.76, yo), "C1011.1")
     d.put("R1017", 269.24, yo, 90)
@@ -907,12 +826,10 @@ def front(d):
     d.two("C1021", 322.58, 99.06, top="LCD_RST")
     d.wire(d.end("R1022", "bottom"), d.end("C1021", "top"), (335.28, 95.25))
     d.label((335.28, 95.25), "LCD_RST", (1, 0))
-    # pins 10-14: capacitive touch on I2C1 (R1025/R1026 not fitted), the module's SD card held off by R1027
-    d.two("R1025", 355.6, 106.68, top="I2C_SCL")
-    d.two("R1026", 365.76, 106.68, top="I2C_SDA")
+    # pins 10-14: resistive touch (group Touch), T_IRQ pulled up by R1027
     d.two("R1027", 375.92, 106.68, top="+3V3F")
 
-    # ---------------------------------------------------------------- resistive touch: I2C-SPI bridge (not fitted)
+    # ---------------------------------------------------------------- resistive touch: I2C-SPI bridge
     d.block(5, 304.8, 127.0, 100)
     xu, yu = 337.82, 180.34                                         # pins 10-14 and I2C on labels
     d.put("U1003", xu, yu)
@@ -925,7 +842,6 @@ def front(d):
     pull(d, "R1030", 307.34, yu + 8.89)                             # INT pull-up, the data sheet asks for one
     d.two("R1028", 370.84, yu - 2.54, top="RTP_CLK")               # series resistors towards pins 10 and 12
     d.two("R1029", 381.0, yu - 2.54, top="RTP_MOSI")
-    d.put("JP1001", 360.68, yu + 25.4, 180)                         # pin 11: LCD_RST as delivered, or CS0
 
     d.block(6, 304.8, 220.98, 100)
     for i, h in enumerate(("H1", "H2", "H3", "H4", "H5", "H6")):
@@ -933,6 +849,6 @@ def front(d):
 
 
 DRAW = {"power.kicad_sch": power, "mcu.kicad_sch": mcu, "synth.kicad_sch": synth, "codec.kicad_sch": codec,
-        "receiver.kicad_sch": receiver, "hybrid.kicad_sch": hybrid, "envelope.kicad_sch": envelope,
+        "receiver.kicad_sch": receiver, "envelope.kicad_sch": envelope,
         "pa.kicad_sch": pa, "rfout.kicad_sch": rfout, "front.kicad_sch": front, "pa_net.kicad_sch": panet,
         "lowpass.kicad_sch": lowpass, "bandpass.kicad_sch": bandpass}

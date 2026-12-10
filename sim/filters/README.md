@@ -1,4 +1,4 @@
-# Band filters of dev board v0.1
+# Band filters of the board
 
 The board covers 80, 40, 20 and 10 m with a fixed, relay-switched filter bank; 11 m is received through the 10 m
 filters. This simulation checks the filters with the component values of the schematic

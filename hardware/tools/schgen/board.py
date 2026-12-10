@@ -1,4 +1,4 @@
-"""Prepare the PCB of dev board v0.1 for placement and routing by hand.
+"""Prepare the PCB of OSW v0.2 for placement and routing by hand.
 
     python3 board.py            # keeps the designators moved in KiCad; refuses after any other edit made there
     python3 board.py --force    # overwrite anyway: discards every edit made in KiCad except the designators
@@ -6,10 +6,10 @@
 It refuses as well while KiCad has the project open. What it writes into hardware/osw/:
 
 - osw.kicad_pcb: outline 225 x 120 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
-  ground zones on all copper layers, two rule areas (limiter, Pico W antenna), the floor plan on User.Drawings, and
+  ground zones on all copper layers, a rule area (Pico W antenna), the floor plan on User.Drawings, and
   every footprint, linked to its symbol, with the owner's text sizes and the designators of designators.json.
 - osw.kicad_pro: net classes and design rules (the rest of the project file stays as it is).
-- osw.kicad_dru: the custom rules (ground plane, limiter area, class E transistors, fine pitch).
+- osw.kicad_dru: the custom rules (ground plane, class E transistors, fine pitch).
 
 Next to this script it keeps designators.json, every designator placed in KiCad relative to its footprint (taken
 over before each run, see guard()), and in generated.json the stamps that tell an edit in KiCad.
@@ -47,13 +47,14 @@ KICAD3D, REPO3D = "${KICAD10_3DMODEL_DIR}/", "${KIPRJMOD}/../lib/kicad-3dmodels/
 # and rotation [°]. The Würth STEP models have their origin elsewhere than the KiCad footprints; the SMA jack
 # comes upside down.
 OWN3D = {"BarrelJack_Wuerth_6941xx301002": ("BarrelJack_Wuerth_6941xx301002.step", (0, -9.9, 5.35), (0, 0, 0)),
-         "SMA_Wurth_60312002114503_Vertical": ("SMA_Wurth_60312002114503_Vertical.step", (0, 0, 0), (180, 0, 0)),
-         "Wuerth_36103205_20x20mm": ("Wuerth_36103205_20x20mm.step", (-9.9, -9.9, 3.5), (0, 0, 0)),
          "Fuse_1812_4532Metric": ("Fuse_1812_4532Metric.wrl", (0, 0, 0), (0, 0, 0)),
          "Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm": ("Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl", (0, 0, 0),
                                                        (0, 0, 0))}
-DATE = "2026-12-05"
-REV = "0.1-draft"
+# KiCad footprints whose model file the KiCad 3D library lacks: the model of the same body instead
+SAME_BODY = {"Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm.step":
+             "Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm.step"}
+DATE = "2026-12-10"
+REV = "0.2-draft"
 DESIGNATORS = Path(__file__).with_name("designators.json")
 LAYOUT_KEY = f"{NAME}.kicad_pcb (layout)"     # stamps in generated.json: the board without designators and fills,
 RULES_KEY = f"{NAME}.kicad_pro (rules)"       # and what write_rules() puts into the project
@@ -72,20 +73,17 @@ JACK_Y = H - 4.5                    # the 3.5 mm jacks bring their own piece of 
 BYPASS_Y = JACK_Y - 10.1            # RF bypass capacitors: just above a jack's courtyard, by its tip and ring pads
 
 # --------------------------------------------------------------------------- floor plan
-LIMITER_IN = ["C610", "R607", "R608", "R609", "C611", "U605", "C612", "R610", "R611"]   # inside the shield can
-LIMITER = LIMITER_IN + ["R606", "C609", "C613", "J601", "TP602", "SH601"]
 MIC = ["J1002", "U1001"] + [f"R{n}" for n in range(1004, 1013)] + [f"C{n}" for n in range(1003, 1008)] + \
     ["C1012", "C1013", "MK1001", "C1016"]
 PHONES = ["J1004"] + [f"R{n}" for n in range(1015, 1018)] + [f"C{n}" for n in range(1008, 1012)]
 KEY = ["J1003", "R1013", "R1014", "C1014", "C1015"]
-CONTROLS = ["SW1001", "SW1002", "SW1003", "J1001", "R1001", "R1002", "R1003", "C1001", "C1002"]
-DISPLAY = ["J1005", "Q1001", "R1022", "R1023", "R1024", "R1025", "R1026", "R1027", "C1021", "C1022", "C1023"]
-TOUCH = ["U1003", "C1024", "R1028", "R1029", "R1030", "JP1001"]   # resistive touch option, above the header
+CONTROLS = ["SW1001", "SW1002", "SW1003", "R1001", "R1002", "R1003", "C1001", "C1002"]
+DISPLAY = ["J1005", "Q1001", "R1022", "R1023", "R1024", "R1027", "C1021", "C1022", "C1023"]
+TOUCH = ["U1003", "C1024", "R1028", "R1029", "R1030"]   # I2C-SPI bridge of the resistive touch, above the header
 SPEAKER = ["U1002", "J1006"] + [f"R{n}" for n in range(1018, 1022)] + [f"C{n}" for n in range(1017, 1021)]
-FRONT_SUPPLY = ["U105", "U106", "JP102", "TP106", "TP107"] + [f"C{n}" for n in range(118, 124)]
+FRONT_SUPPLY = ["U105", "U106", "U107", "L102", "FB103", "TP106", "TP107"] + [f"C{n}" for n in range(118, 130)]
 ACCESSORY = ["J902", "J903", "Q902", "U901", "D904", "D905", "F901"] + [f"R{n}" for n in range(912, 917)] + \
     [f"C{n}" for n in range(911, 916)]
-SHIELD = ("SH601", 13.5, 64.0, 9.3)   # shield can: reference, centre, half width of the room inside the fence
 BANDS = ("80", "40", "20", "10")      # index of the band in the references: K1101 = 80 m, K1131 = 10 m
 
 
@@ -163,12 +161,11 @@ GROUPS = [
     ("RF out", "RF out", (150, 0, 175, 56), "fy", {"J901": (162.5, 5.5, 0), "T901": (162.5, 21, 0),
                                                  "K901": (166, 43, 0)}),
     ("Low-pass", "Low-pass", (175, 0, W, 56), "", lowpass_bank()),
-    # the TCXO X301 (2.0 x 1.6 mm) right above its option X302 (3.2 x 2.5 mm), only one of them fitted: C303 on the
-    # left between their VDD pads, R307 on the right between their outputs
+    # the TCXO X301 with C303 on its left by the VDD pad and R307 on its right by the output
     ("Synthesizer", "Synthesizer", (72, 35, 100, 56), "",
-     {"X301": (78.5, 41.5, 0), "X302": (78.5, 46.0, 0), "C303": (73.75, 43.75, 180), "R307": (83.25, 43.75, 0)}),
-    ("Limiter", LIMITER, (0, 38, 26, 80), "r270", {"SH601": (SHIELD[1], SHIELD[2], 0), "J601": (7, 46, 0)}),
-    ("Hybrid", "Hybrid", (26, 38, 58, 80), "fx", {}),
+     {"X301": (78.5, 43.75, 0), "C303": (73.75, 43.75, 180), "R307": (83.25, 43.75, 0)}),
+    # provisional: the front buck in the room of the former hybrid path until the v0.2 floor plan is settled
+    ("Front supply", FRONT_SUPPLY, (2, 40, 56, 78), "", {}),
     ("Envelope", "Envelope", (90, 57, 122, 92), "", {}),
     # standing RF choke right above the transistors, gate driver on their left (G1-G3 straight across); the drains
     # face the relays of the PA networks. C805 lies under the column, one pad under the drains and one under the
@@ -188,16 +185,14 @@ GROUPS = [
     # bottom right: display header (pin 1 on the left), front supply and loudspeaker amplifier with its terminal
     ("Display", DISPLAY, (174, 92, 217, 102), "", {"J1005": (179.0, 96.5, 90)}),
     # the I2C-SPI bridge of the resistive touch in the free corner at the right edge, next to the header's end;
-    # JP1001 and the series resistors behind it, near its SPI pins; C1024 next to its supply pins
+    # the series resistors behind it, near its SPI pins; C1024 next to its supply pins
     ("Touch", TOUCH, (213.5, 73, 224.5, 92), "",
-     {"R1028": (219.0, 74.5, 0), "R1029": (219.0, 77.75, 0), "JP1001": (219.0, 81.0, 0),
+     {"R1028": (219.0, 74.5, 0), "R1029": (219.0, 77.75, 0),
       "U1003": (220.5, 86.0, 180), "C1024": (214.9, 86.0, 90), "R1030": (215.0, 90.75, 0)}),
-    ("Front supply", FRONT_SUPPLY, (172, 102, 198, H), "", {}),
     ("Speaker", SPEAKER, (198, 102, 217, H), "", {"J1006": (213.0, 113.0, 180)}),
 ]
 JACKS = ["J1002", "J1004", "J1003"]
 SOLID_GND = ["Q801", "Q802", "Q803"]        # through-hole pads whose ground connection must not use thermal spokes
-LIMITER_AREA = (0, 38, 28, 82)      # rule area: no PA or output nets in here
 # Rule area beyond the antenna end of the Pico, as wide as the module, up to the microphone group: no copper and no
 # parts, so that a Pico 2 W can be tried. Its datasheet wants the antenna at the board edge with nothing near it; the
 # Pico footprint keeps copper out under the antenna (9 x 14 mm), and its courtyard ends at x = 53.83.
@@ -212,33 +207,27 @@ CLASSES = {
                ["/PA_OUT", "/LPF_IN", "/LPF_OUT", "/RF out/ANT"] + [f"/PA networks/PA{b}_O" for b in BANDS]
                + [f"/Low-pass/LPF{b}_{n}" for b in BANDS for n in ("I", "2", "3", "O")]),
     "HighCurrent": (1.2, 0.25, 0.8, 0.4, "rgb(170, 110, 40)",
-                    ["+VIN", "/Power/VIN_RAW", "/Power/VIN_F", "/Power/SW_5V", "/Envelope/SW_ENV",
+                    ["+VIN", "/Power/VIN_RAW", "/Power/VIN_F", "/Power/SW_5VF", "/Envelope/SW_ENV",
                      "/Envelope/ENV1", "/Envelope/VENV_F", "/VENV"]),
-    "Limiter": (0.25, 0.3, 0.6, 0.3, "rgb(210, 0, 210)",
-                ["/Hybrid/QSE_OUT", "/Hybrid/QSE_LP", "/Hybrid/LIM_IN", "/Hybrid/LIM_REF", "/Hybrid/LINPA_OUT"]),
     "RF_SIG": (0.36, 0.3, 0.6, 0.3, "rgb(0, 170, 255)",
                ["/RX_RF", "/RF out/RX_PATH", "/RF out/TAP1", "/RF out/TAP_ATT", "/RF out/CPL_A", "/RF out/CPL_B",
                 "/RF out/CPL_V", "/BPF_OUT", "/Receiver/QSD_IN"]
                + [f"/Band-pass/BPF{b}_{n}" for b in BANDS for n in ("I", "1", "O")]),
     "Clock": (0.25, 0.25, 0.6, 0.3, "rgb(70, 90, 255)",
-              ["/CLK_RX", "/CLK_QSE", "/CLK_TX", "/CLK_MON", "/Synthesizer/CLK0_RAW", "/Synthesizer/CLK1_RAW",
-               "/Synthesizer/CLK2_RAW", "/Synthesizer/TCXO_OUT", "/Synthesizer/XA", "/Synthesizer/XA_DRV",
-               "/Synthesizer/XB", "/Receiver/LO_RX0", "/Receiver/LO_RX1", "/Receiver/LO_RX1N", "/Hybrid/LO_QSE0",
-               "/Hybrid/LO_QSE1", "/Hybrid/LO_QSE1N", "/Hybrid/LIM_RAW", "/LIM_OUT", "/PA/DRV_IN", "/PA/G1",
-               "/PA/G2", "/PA/G3", "/CODEC_SCKI", "/I2S_BCK", "/ENV_PWM_H", "/ENV_PWM_L", "/Envelope/GATE_H",
+              ["/CLK_RX", "/CLK_TX", "/CLK_MON", "/Synthesizer/CLK0_RAW", "/Synthesizer/CLK2_RAW",
+               "/Synthesizer/TCXO_OUT", "/Synthesizer/XA", "/Synthesizer/XA_DRV", "/Receiver/LO_RX0",
+               "/Receiver/LO_RX1", "/Receiver/LO_RX1N", "/PA/G1", "/PA/G2", "/PA/G3", "/MCU/CLK_5VF", "/SYNC_5VF", "/CODEC_SCKI", "/I2S_BCK", "/ENV_PWM_H", "/ENV_PWM_L", "/Envelope/GATE_H",
                "/Envelope/GATE_L", "/MCU/LCD_SCK", "/DISP_SCK"]),
     "Analog": (0.25, 0.25, 0.6, 0.3, "rgb(0, 160, 60)",
                ["/Receiver/QSD_0", "/Receiver/QSD_90", "/Receiver/QSD_180", "/Receiver/QSD_270", "/Receiver/I_P",
                 "/Receiver/I_N", "/Receiver/Q_P", "/Receiver/Q_N", "/Receiver/I_AMP", "/Receiver/Q_AMP",
-                "/Receiver/VBIAS", "/RX_I", "/RX_Q", "/Codec/VCOM", "/DAC_IP", "/DAC_IN", "/DAC_QP", "/DAC_QN",
-                "/Hybrid/QF_IP", "/Hybrid/QF_IN", "/Hybrid/QF_QP", "/Hybrid/QF_QN", "/Hybrid/QSE_IP",
-                "/Hybrid/QSE_IN", "/Hybrid/QSE_QP", "/Hybrid/QSE_QN", "/Front/MIC_RAW", "/Front/MIC_AC",
+                "/Receiver/VBIAS", "/RX_I", "/RX_Q", "/Codec/VCOM", "/DAC_IP", "/Front/MIC_RAW", "/Front/MIC_AC",
                 "/Front/MIC_AMP", "/Front/MIC_FB", "/Front/MIC_FBC", "/MIC_ADC", "/Front/VMID", "/Front/AF1",
                 "/Front/MIC_INT", "/Front/SPK_IN", "/Front/SPK_AC", "/Front/SPK_N", "/Front/SPK_BYP",
                 "/Front/AF_FILT", "/Front/AF_OUT", "/Front/AF_AC", "/Front/PHONES", "/VENV_SENSE", "/VIN_SENSE",
                 "/I_PA", "/TEMP_PA", "/FWD", "/REF", "/RF out/FWD_DET", "/RF out/REF_DET"]),
     "Power": (0.5, 0.2, 0.8, 0.4, "rgb(200, 150, 0)",
-              ["+5V", "+5VA", "+3.3VA", "+3V3", "/VSYS", "/MCU/3V3_EXT", "/Power/5V_LDO_IN", "/Power/5V_BUCK",
+              ["+5V", "+5VA", "+3.3VA", "+3V3", "/VSYS", "/MCU/3V3_EXT", "/Power/5V_LDO_IN", "/Power/5VF_IN",
                "/Synthesizer/TCXO_VDD", "/Front/MIC_VCC", "+5VF", "+3V3F", "/Front/SPK_O1", "/Front/SPK_O2",
                "/Front/LCD_LED", "/RF out/ACC_5V"]),
 }
@@ -254,19 +243,13 @@ RULES = {
     "min_via_diameter": 0.5, "solder_mask_to_copper_clearance": 0.0, "use_height_for_length_calcs": True}
 
 DRU_TEXT = """(version 1)
-# Custom rules of dev board v0.1, on top of the net classes in osw.kicad_pro.
+# Custom rules of OSW v0.2, on top of the net classes in osw.kicad_pro.
 # Written by hardware/tools/schgen/board.py and explained in hardware/LAYOUT.md.
 
 # In1 is the reference plane of every signal: no tracks on it, only the ground zone.
 (rule "In1 is the ground plane"
 \t(layer "In1.Cu")
 \t(constraint disallow track))
-
-# The limiter input needs >= 63 dB isolation from the PA output at 5 W, about 70 dB with a 25 W PA
-# (docs/02-polar-simulation.md, section 4.10). Drain, tank and output nets stay out of the limiter area.
-(rule "Limiter area: no PA or output nets"
-\t(constraint disallow track via pad zone)
-\t(condition "(A.hasNetclass('PA_HV') || A.hasNetclass('RF_PWR')) && A.intersectsArea('LIMITER')"))
 
 # The drain swings to about 51 V, 59 V into an SWR of 2: 0.6 mm (IPC-2221 B2, 31-150 V) from the net class.
 # The pins of a TO-92 are closer than that; between the pins of one transistor 0.2 mm applies.
@@ -692,25 +675,12 @@ def plan(comps, sch):
     def box(r):
         return turn(courtyard(comps[r]["fp"]), rot[r])
 
-    # fixed parts first; the shield can goes onto the floor after the parts inside it
+    # fixed parts first
     for name, sel, rect, tf, pins in GROUPS:
         for r, (x, y, o) in pins.items():
             rot[r] = o
             placed[r] = (x, y, o)
-            if r != SHIELD[0]:
-                floor.add(grow(box(r), x, y))
-    sx, sy, half = SHIELD[1], SHIELD[2], SHIELD[3]
-    room = (sx - half, sy - half, sx + half, sy + half)
-    inner = targets(LIMITER_IN, sch, room, "r270", inset=1.5)
-    for r in sorted(LIMITER_IN, key=lambda r: -area(box(r))):
-        b = box(r)
-        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-        spot = nearest(floor, b, inner[r][0] - cx, inner[r][1] - cy, room, limit=15)
-        if spot is None:
-            sys.exit(f"no room for {r} inside the shield can")
-        placed[r] = (spot[0], spot[1], rot[r])
-        floor.add(grow(b, *spot))
-    floor.add(grow(box(SHIELD[0]), sx, sy))
+            floor.add(grow(box(r), x, y))
     floor.add(ANTENNA_AREA)
 
     for name, sel, rect, tf, pins in GROUPS:
@@ -785,7 +755,7 @@ def drawing(b, members, placed):
         s.SetWidth(pcbnew.FromMM(0.1))
         b.Add(s)
         t = pcbnew.PCB_TEXT(b)
-        t.SetText(name + ("\n>= 80 mm from PA" if name == "Limiter" else ""))
+        t.SetText(name)
         t.SetLayer(pcbnew.Dwgs_User)
         t.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.2), pcbnew.FromMM(1.2)))
         t.SetTextThickness(pcbnew.FromMM(0.15))
@@ -817,7 +787,6 @@ def zones(b, gnd):
         z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.5))
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
         b.Add(z)
-    rule_area(b, "LIMITER", LIMITER_AREA, False)          # the custom rules say what may not enter it
     rule_area(b, "PICO_W_ANTENNA", ANTENNA_AREA, True)
 
 
@@ -851,6 +820,7 @@ def set_models(f, c, missing):
             ms[i].m_Rotation = pcbnew.VECTOR3D(*rot)
         elif ms[i].m_Filename.startswith(KICAD3D) and ms[i].m_Show:
             rel = ms[i].m_Filename[len(KICAD3D):]
+            rel = SAME_BODY.get(rel, rel)
             if (LIB3D / rel).exists():
                 ms[i].m_Filename = REPO3D + rel
             else:
@@ -863,7 +833,7 @@ def build(comps, pinnet, placed, sch, table):
     b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
     b.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_MIXED)
     tb = b.GetTitleBlock()
-    tb.SetTitle("OpenShortWave development board")
+    tb.SetTitle("OpenShortWave OSW")
     tb.SetRevision(REV)
     tb.SetDate(DATE)
     tb.SetComment(0, "Draft, not reviewed: placement is a starting point (hardware/LAYOUT.md)")

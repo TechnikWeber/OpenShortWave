@@ -380,28 +380,9 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "Limiter",
-        "pcb_color": "rgb(210, 0, 210)",
-        "priority": 3,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.25,
-        "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.3,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
         "name": "RF_SIG",
         "pcb_color": "rgb(0, 170, 255)",
-        "priority": 4,
+        "priority": 3,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.36,
         "tuning_profile": "",
@@ -420,7 +401,7 @@
         "microvia_drill": 0.1,
         "name": "Clock",
         "pcb_color": "rgb(70, 90, 255)",
-        "priority": 5,
+        "priority": 4,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "tuning_profile": "",
@@ -439,7 +420,7 @@
         "microvia_drill": 0.1,
         "name": "Analog",
         "pcb_color": "rgb(0, 160, 60)",
-        "priority": 6,
+        "priority": 5,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "tuning_profile": "",
@@ -458,7 +439,7 @@
         "microvia_drill": 0.1,
         "name": "Power",
         "pcb_color": "rgb(200, 150, 0)",
-        "priority": 7,
+        "priority": 6,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.5,
         "tuning_profile": "",
@@ -619,7 +600,7 @@
       },
       {
         "netclass": "HighCurrent",
-        "pattern": "/Power/SW_5V"
+        "pattern": "/Power/SW_5VF"
       },
       {
         "netclass": "HighCurrent",
@@ -636,26 +617,6 @@
       {
         "netclass": "HighCurrent",
         "pattern": "/VENV"
-      },
-      {
-        "netclass": "Limiter",
-        "pattern": "/Hybrid/QSE_OUT"
-      },
-      {
-        "netclass": "Limiter",
-        "pattern": "/Hybrid/QSE_LP"
-      },
-      {
-        "netclass": "Limiter",
-        "pattern": "/Hybrid/LIM_IN"
-      },
-      {
-        "netclass": "Limiter",
-        "pattern": "/Hybrid/LIM_REF"
-      },
-      {
-        "netclass": "Limiter",
-        "pattern": "/Hybrid/LINPA_OUT"
       },
       {
         "netclass": "RF_SIG",
@@ -747,10 +708,6 @@
       },
       {
         "netclass": "Clock",
-        "pattern": "/CLK_QSE"
-      },
-      {
-        "netclass": "Clock",
         "pattern": "/CLK_TX"
       },
       {
@@ -760,10 +717,6 @@
       {
         "netclass": "Clock",
         "pattern": "/Synthesizer/CLK0_RAW"
-      },
-      {
-        "netclass": "Clock",
-        "pattern": "/Synthesizer/CLK1_RAW"
       },
       {
         "netclass": "Clock",
@@ -783,10 +736,6 @@
       },
       {
         "netclass": "Clock",
-        "pattern": "/Synthesizer/XB"
-      },
-      {
-        "netclass": "Clock",
         "pattern": "/Receiver/LO_RX0"
       },
       {
@@ -799,30 +748,6 @@
       },
       {
         "netclass": "Clock",
-        "pattern": "/Hybrid/LO_QSE0"
-      },
-      {
-        "netclass": "Clock",
-        "pattern": "/Hybrid/LO_QSE1"
-      },
-      {
-        "netclass": "Clock",
-        "pattern": "/Hybrid/LO_QSE1N"
-      },
-      {
-        "netclass": "Clock",
-        "pattern": "/Hybrid/LIM_RAW"
-      },
-      {
-        "netclass": "Clock",
-        "pattern": "/LIM_OUT"
-      },
-      {
-        "netclass": "Clock",
-        "pattern": "/PA/DRV_IN"
-      },
-      {
-        "netclass": "Clock",
         "pattern": "/PA/G1"
       },
       {
@@ -832,6 +757,14 @@
       {
         "netclass": "Clock",
         "pattern": "/PA/G3"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/MCU/CLK_5VF"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/SYNC_5VF"
       },
       {
         "netclass": "Clock",
@@ -924,50 +857,6 @@
       {
         "netclass": "Analog",
         "pattern": "/DAC_IP"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/DAC_IN"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/DAC_QP"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/DAC_QN"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/Hybrid/QF_IP"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/Hybrid/QF_IN"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/Hybrid/QF_QP"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/Hybrid/QF_QN"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/Hybrid/QSE_IP"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/Hybrid/QSE_IN"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/Hybrid/QSE_QP"
-      },
-      {
-        "netclass": "Analog",
-        "pattern": "/Hybrid/QSE_QN"
       },
       {
         "netclass": "Analog",
@@ -1099,7 +988,7 @@
       },
       {
         "netclass": "Power",
-        "pattern": "/Power/5V_BUCK"
+        "pattern": "/Power/5VF_IN"
       },
       {
         "netclass": "Power",
@@ -1182,10 +1071,6 @@
     [
       "797706a9-81f0-560f-89a7-c25d834a94cf",
       "Codec"
-    ],
-    [
-      "417b200e-ed71-50bf-86cc-ec36ea2d2319",
-      "Hybrid"
     ],
     [
       "27d61d14-b2c9-5887-a2d5-f34bd75d5608",

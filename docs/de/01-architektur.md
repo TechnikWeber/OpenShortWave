@@ -1,6 +1,6 @@
 # OpenShortWave – Architektur v1 (Arbeitsstand)
 
-> Stand: 8. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
+> Stand: 10. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
 > **Ändert die dortige Empfehlung:** Die Lizenzen werden **freizügig**.
 > **Sendeprinzip entschieden (2. 12. 2026): Polar**, Grundlage [02-polar-simulation.md](02-polar-simulation.md).
 > **Bänder (4. 12. 2026): 80, 40, 20 und 10 m auf der Platine**, als Bandbank mit Relais statt steckbarer
@@ -9,8 +9,7 @@
 > und eine Zubehörbuchse für eine externe Endstufe auf der Hauptplatine (Kap. 4.8, 4.11).
 > **Review (6. 12. 2026):** Messabgriff 14 dB tiefer (Kap. 4.6), Frequenzplan des Si5351 für 10 m (Kap. 4.1),
 > Codec-Takt (Kap. 4.3, offen), 5-V-Regler beim Senden (Kap. 4.10), Akkuzahlen (Kap. 6). Kap. 2 und 4 beschreiben
-> die Baugruppen wie auf der Entwicklungsplatine v0.1 ([hardware/](../../hardware/)); Kap. 3 ist der Vergleich von
-> vor der Simulation.
+> die Baugruppen wie auf OSW v0.2 ([hardware/](../../hardware/)); Kap. 3 ist der Vergleich von vor der Simulation.
 > **Bauteilprüfung (7. 12. 2026):** Relaistreiber TBD62083A statt des abgekündigten ULN2803A (Kap. 4.7), QSD und
 > QSE mit dem SN74CBT3253C (Kap. 4.2), der Si5351A-B-GTR bleibt (Kap. 4.1); Bestellhinweise in
 > [hardware/README.md](../../hardware/README.md#bill-of-materials).
@@ -19,6 +18,10 @@
 > **Antennentuner (8. 12. 2026):** ein automatischer Tuner als drittes Modul des Stapels, Konzept in Kap. 5.2 und
 > 5.3, durchgerechnet in [sim/tuner](../../sim/tuner/README.md): binäre Stufen, bistabile Relais, Versorgung aus der
 > Zubehörbuchse.
+> **OSW v0.2 (10. 12. 2026):** Die Produktplatine bestückt alles. Der Hybrid-Pfad fällt weg (der Tag
+> `devboard-v0.1` behält ihn), der Codec-DAC treibt das Audio, ein vom Pico zwischen die Bänder getakteter
+> Schaltregler versorgt die Front-Schienen, das Display ist ein 4″-Modul mit resistivem Touch in einer Buchsenleiste,
+> und X301 ist der TCXO in 3,2 × 2,5 mm (Kap. 1, 4.4, 4.8, 4.10).
 > **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../01-architecture.md](../01-architecture.md);
 > Ergebnisse: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
 
@@ -28,10 +31,10 @@
 
 | Thema | Entscheidung | Begründung / Bemerkung |
 |---|---|---|
-| Bänder | **80, 40, 20 und 10 m** auf einer Platine (4. 12. 2026); die Entwicklungsplatine v0.1 wird zuerst für 20 und 10 m bestückt (Klasse A vorhanden; 10 m ist das anspruchsvollste Band) | feste Bandbank mit Klasse-E-Netzwerk, Tiefpass und Bandpass je Band, mit Relais umgeschaltet: keine Steckverbinder im HF-Weg und weniger Fehlerquellen als steckbare Bandmodule. 11 m nur Empfang, Senden gesperrt (Kap. 4.7) |
+| Bänder | **80, 40, 20 und 10 m** auf einer Platine (4. 12. 2026), seit OSW v0.2 alle vier bestückt (10. 12. 2026) | feste Bandbank mit Klasse-E-Netzwerk, Tiefpass und Bandpass je Band, mit Relais umgeschaltet: keine Steckverbinder im HF-Weg und weniger Fehlerquellen als steckbare Bandmodule. 11 m nur Empfang, Senden gesperrt (Kap. 4.7) |
 | Betriebsarten v1 | **SSB** Pflicht; **CW** und **FT8/Digimodes über USB**, wenn ohne Mehraufwand | alles reine Firmware |
 | AM / FM | kommen später (Roadmap); die Hardware wird von Anfang an dafür ausgelegt | Kap. 7 |
-| Sendeprinzip | **Polar** (2. 12. 2026): Schalt-Endstufe mit Hüllkurvenwandler. Den Takt liefert der Si5351 (Standard); die Hybrid-Teile (QSE, Begrenzer, Umschalter) kommen als Bestückungsoption auf dieselbe Platine | weniger Hardware, kein Kühlkörper, weniger Wickeln, Qualität aus der Software ([02](02-polar-simulation.md) §5). Ob die Hybrid-Teile ins Seriengerät kommen, entscheiden Messungen |
+| Sendeprinzip | **Polar** (2. 12. 2026): Schalt-Endstufe mit Hüllkurvenwandler. Den Takt liefert der Si5351. Die Hybrid-Teile (QSE, Begrenzer, Umschalter) waren auf v0.1 eine Bestückungsoption; OSW v0.2 lässt sie weg (10. 12. 2026) | weniger Hardware, kein Kühlkörper, weniger Wickeln, Qualität aus der Software ([02](02-polar-simulation.md) §5). Trägt der Si5351 die Phase am Messplatz doch nicht, hat der Tag `devboard-v0.1` den Hybrid |
 | Bedienung | **eigenständig** (Display, Drehgeber, Lautsprecher, Mikrofon) **und über USB** (Audio + CAT) | |
 | Aufbau | SMD bestücken lassen (JLCPCB), bedrahtete Teile und Spulen selbst | Spulen wickeln ist ok |
 | Leistung | **5 W** im Gerät; **25-W-Endstufe** als eigenes Modul, die von Anfang an mitentwickelt wird: im Format des Geräts, unter das Gerät gestapelt oder im eigenen Gehäuse (6. 12. 2026); 100 W verworfen | Kap. 5.1 |
@@ -48,8 +51,10 @@
 | Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Stiftleiste für SPI-TFTs (ILI9341, ST7789), ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret als Option. Vorbereitet für kapazitiven Touch über I²C und für resistiven Touch über eine I²C-SPI-Brücke | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
 | Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 und den Antennentuner gedacht (Kap. 4.11, 5) |
 | Teilenummern | **Würth zuerst** (5. 12. 2026): Würth Elektronik, wo Würth das Teil herstellt, das Standardteil daneben. Widerstände und Kondensatoren ohne Würth-Teil bleiben generisch (Wert, Bauform, Spannung); alle anderen Teile nennen ein Standardteil | die generischen Passiven werden beim Bestellen gewählt, von LCSC für eine Bestückung bei JLCPCB oder aus dem Sortiment |
-| TCXO | **X301, 2,0 × 1,6 mm: Würth 830410004801 (IQD IQXT-602)**, zweite Quelle Epson TG2016SMN (5. 12. 2026); **X302, 3,2 × 2,5 mm**, unbestückt: **Würth 830410011101 (IQD IQXT-604)**, zweite Quelle CTS 525L25010ITR, oder ein TAITIEN-VCTCXO mit R306/R309 an Pin 1 (8. 12. 2026) | Würths TCXOs kommen von IQD und haben in 2,0 × 1,6, 2,5 × 2,0 und 3,2 × 2,5 mm dieselben Daten ([Datenblätter](../../hardware/datasheets/)); mit dem IQXT-604 tragen beide Footprints ein Würth-Teil, zum Vergleich. Der Epson hat dieselben Pins und das niedrigste dokumentierte Phasenrauschen; IQD nennt nur Maximalwerte |
-| Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**; eine zweite Platinenrunde v0.2 ist eingeplant | 3. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
+| TCXO | **X301, 3,2 × 2,5 mm: Würth 830410011101 (IQD IQXT-604)**, zweite Quelle CTS 525L25010ITR (10. 12. 2026); v0.1 hatte den IQXT-602 in 2,0 × 1,6 mm und den Footprint in 3,2 × 2,5 mm als Option | Würths TCXOs kommen von IQD und haben in 2,0 × 1,6, 2,5 × 2,0 und 3,2 × 2,5 mm dieselben Daten ([Datenblätter](../../hardware/datasheets/)); IQD nennt nur Maximalwerte. 3,2 × 2,5 mm ist die verbreitetere Größe, mit mehr zweiten Quellen |
+| Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**. Seit 10. 12. 2026 ist die Platine **OSW v0.2**, die Produktplatine: alles bestückt, kein Hybrid-Pfad | 3. und 10. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
+| Audio | **der Codec-DAC** treibt Kopfhörer und Lautsprecher (10. 12. 2026), statt PWM aus GP20 | der DAC ist frei, seit der Hybrid weg ist; GP20 taktet den Front-Schaltregler (Kap. 4.8) |
+| Front-Versorgung | **Synchron-Schaltregler LM63610-Q1** für +5VF, vom Pico mit 150 MHz ÷ 70 = 2,1429 MHz getaktet (10. 12. 2026); der Linearregler L78M05 bleibt als unbestückter Ersatz | seine Oberwellen fallen zwischen die Bänder; Lautsprecher und Hintergrundbeleuchtung belasten die 5 V des Geräts nicht und heizen sie nicht auf (Kap. 4.10) |
 
 ---
 
@@ -61,22 +66,23 @@ EMPFANGEN
                       (Bandbank)   (K901)       (Bandbank)   (74CBT3253C)   (I und Q)    (PCM3060)     (Pico 2)
                                                                 ↑ Si5351 CLK0 (4·f) → 74LVC74A ÷4 (0/90/180/270°)
 
-SENDEN, POLAR (Standard)
+SENDEN, POLAR
   RP2350 ── Phase per I²C (PIO, ≈ 1 MHz, 16 kS/s) ──→ Si5351 CLK2 (f) → 74ACT244 → Klasse-E-Endstufe, 3 × BS170
          ── PWM 384 kHz → TC4428 → Halbbrücke → LC-Filter ──→ V_ENV, die Versorgung der Endstufe
   Endstufe → Klasse-E-Netzwerk des Bandes → T/R-Relais → Tiefpass → Koppler → Antenne
 
-SENDEN, HYBRID (Bestückungsoption)
+SENDEN, HYBRID (nur v0.1, als Bestückungsoption)
   Codec-DAC (I, Q) → QSE (74CBT3253C, Si5351 CLK1 = 4·f) → Begrenzer TLV3501 → Umschalter U801 → dieselbe Endstufe
 
 DRUMHERUM
   Abgriff R908–R911  beim Senden misst der Empfänger den eigenen Sender: die Selbstkalibrierung (Kap. 9)
-  RP2350             USB (Audio, CAT, Firmware-Update) · Display-Anschluss, Drehgeber, Tasten, Lautsprecher, Mikrofon
+  RP2350             USB (Audio, CAT, Firmware-Update) · Display-Buchse, Drehgeber, Tasten, Lautsprecher, Mikrofon
                      Zubehörbuchse für eine externe Endstufe · PA-Strom, Eingangsspannung, Temperatur, V_ENV (ADS1115)
+  Front-Versorgung   LM63610-Schaltregler, vom Pico zwischen die Bänder getaktet → +5VF, +3V3F (Lautsprecher, Display)
   Versorgung         9–16 V: Netzteil, Akku oder USB-C-PD-Powerbank
 ```
 
-So ist die Entwicklungsplatine v0.1 aufgebaut. Vor der Simulation war der Sender linear: Codec-DAC, QSE, Vorstufe,
+So ist OSW v0.2 aufgebaut. Vor der Simulation war der Sender linear: Codec-DAC, QSE, Vorstufe,
 Treiber und eine Klasse-AB-Endstufe mit 2 × IRF510. Kap. 3 vergleicht beide, und
 [02-polar-simulation.md](02-polar-simulation.md) erklärt, warum Polar gewonnen hat.
 
@@ -112,7 +118,8 @@ Mehrkosten gegenüber Polar mit Si5351: etwa 4–6 € und ein kleiner Kühlkör
   (7. 12. 2026).
 - **CLK0 = 4·f_RX** → 74LVC74A (Johnson-Zähler, ÷4) → Steuerleitungen des QSD. Die Phasen 0/90/180/270° stimmen
   durch die Logik exakt.
-- **CLK1 = 4·f_TX** → zweiter 74LVC74A → QSE: nur für die Hybrid-Option.
+- **CLK1** ist seit v0.2 frei; auf v0.1 taktete er den QSE der Hybrid-Option (4·f_TX über einen zweiten
+  74LVC74A).
 - **CLK2 = f_TX:** der Träger des Polar-Senders. Der RP2350 schreibt seine Phase 16 000-mal pro Sekunde per I²C
   ([02-polar-simulation.md](02-polar-simulation.md) Kap. 4); ein Abzweig über 470 Ω (CLK_MON) lässt den Pico ihn zählen.
 - Vorteile:
@@ -125,7 +132,7 @@ Mehrkosten gegenüber Polar mit Si5351: etwa 4–6 € und ein kleiner Kühlkör
   Empfangs-LO für 10 m (4 × 28,125–29,7 MHz = 112,5–118,8 MHz) läuft deshalb mit MultiSynth 6 bei 675–712,8 MHz
   PLL, und abgestimmt wird über die PLL, mit ihrem gebrochenen Rückkopplungsteiler (Schritte von ≈ 1 Hz auf 10 m).
   Die Firmware macht das auf allen Bändern so: ein gerader ganzzahliger MultiSynth für CLK0, der zugleich den
-  geringsten Jitter hat, und die Abstimmung über PLL A. CLK2, im Hybrid auch CLK1, laufen an PLL B. Dann verstellt
+  geringsten Jitter hat, und die Abstimmung über PLL A. CLK2 läuft an PLL B. Dann verstellt
   das Abstimmen des Empfängers nie den Sender, und die Phasenupdates des Senders verstellen nie den Empfänger; das
   braucht auch die Selbstkalibrierung. Beim Bandwechsel bekommt der MultiSynth einen neuen Teiler und die PLL einen
   Reset; der Empfänger ist in dem Moment stumm. An der Platine ändert sich nichts.
@@ -162,7 +169,7 @@ Mikrofon über einen Codec mit Mikrofoneingang.
 | WM8731 (Cirrus) | ADC und DAC, Mikrofon- und Line-Eingang | SSOP-28 | sehr lange am Markt, einfach anzusteuern |
 
 Kriterien: Dynamik, 96 kS/s (für einen Hybrid-Sender DAC mit 192 kS/s, siehe 02 §4.6), Verfügbarkeit,
-Stromverbrauch, Preis. **Auf der Entwicklungsplatine v0.1: der PCM3060**, ADC und DAC in einem Chip am I²C; Mikrofon,
+Stromverbrauch, Preis. **Auf der Platine: der PCM3060**, ADC und DAC in einem Chip am I²C; Mikrofon,
 Vor- und Rücklauf gehen an die drei ADC-Eingänge des Pico, die langsamen Messwerte an einen ADS1115.
 
 **Codec-Takt** (Review vom 6. 12. 2026): Den Systemtakt SCKI des PCM3060 liefert GPIO21, ein Taktausgang des
@@ -184,20 +191,20 @@ beide PLLs des RP2350 laufen aus seinem 12-MHz-Quarz. Der Systemtakt bleibt bei 
 195 Stufen. Der ADC des PCM3060 ist I²S-Master und treibt BCK (64 fs = 6 MHz) und LRCK, der DAC läuft als Slave an
 denselben Leitungen, wie im Hardware-Modus des Codecs; der Pico liest sie nur. Der Preis: Die Rahmen des Codecs und
 die Hüllkurven-PWM kommen aus zwei PLLs, gleich in der Frequenz, aber mit einer Phase, die nach jedem Start neu ist.
-Der Hybrid braucht diese Phase (10 µs Versatz zwischen Hüllkurve und Phase ergeben schon IMD bei −60 dBc, 02 Kap.
-4.2), deshalb misst die Firmware sie einmal nach dem Start. Die USB-PLL muss laufen, solange der Codec läuft. Bei
-93,75 kS/s ist der Hybrid praktisch so gut wie bei 96 kS/s (02 Kap. 4.7).
+Der Hybrid brauchte diese Phase (10 µs Versatz zwischen Hüllkurve und Phase ergeben schon IMD bei −60 dBc, 02 Kap.
+4.2); im Polar-Sender von v0.2 kommen Hüllkurve und Phase beide aus dem Systemtakt, und der DAC trägt nur das Audio.
+Die USB-PLL muss laufen, solange der Codec läuft.
 
 ### 4.4 Sender (Exciter)
-- **Polar, der Standard** ([02-polar-simulation.md](02-polar-simulation.md) Kap. 5): Si5351 CLK2 erzeugt den
+- **Polar** ([02-polar-simulation.md](02-polar-simulation.md) Kap. 5): Si5351 CLK2 erzeugt den
   Träger und trägt die Phase; der RP2350 schreibt sie 16 000-mal pro Sekunde per I²C, getaktet von der PIO, mit
   Updates mittig auf den Nullstellen der Hüllkurve und einer Projektion (02 Kap. 4). Die Hüllkurve kommt aus einer
   mittig ausgerichteten PWM mit 384 kHz (≈ 195 Stufen bei 150 MHz) → TC4428 → Halbbrücke → LC-Filter 4. Ordnung →
   V_ENV, die Versorgung der Endstufe ([sim/pa](../../sim/pa/README.md)).
-- **Hybrid, die Bestückungsoption:** Codec-DAC (I, Q) → OPV-Puffer → QSE (eigener 74CBT3253C an CLK1) → Begrenzer
+- **Hybrid, nur auf v0.1:** Codec-DAC (I, Q) → OPV-Puffer → QSE (eigener 74CBT3253C an CLK1) → Begrenzer
   TLV3501 → Umschalter U801 → dieselbe Endstufe, mit V_ENV wie bei Polar. Der Begrenzereingang braucht bei 5 W
-  ≥ 63 dB Entkopplung von der Endstufe (02 Kap. 4.9). Auf der ersten Platine unbestückt (8. 12. 2026): Er kommt
-  dazu, wenn der Si5351 die Phase nicht gut genug trägt.
+  ≥ 63 dB Entkopplung von der Endstufe (02 Kap. 4.9). OSW v0.2 lässt ihn weg (10. 12. 2026); der Tag
+  `devboard-v0.1` behält ihn, falls der Si5351 die Phase nicht gut genug trägt.
 - Die Selbstkalibrierung misst AM-AM, AM-PM, Durchgriff und den Zeitversatz zwischen Hüllkurve und Phase über den
   Empfänger (Kap. 9), und die Firmware verzerrt vor.
 
@@ -240,8 +247,8 @@ Der Hybrid braucht diese Phase (10 µs Versatz zwischen Hüllkurve und Phase erg
 
 Am 4. 12. 2026 entschieden, statt steckbarer Bandmodule: 80, 40, 20 und 10 m sitzen auf der Platine und werden mit
 Relais umgeschaltet. Es gibt keine Steckverbinder im HF-Weg und kein Modul, das schlecht sitzen kann, und jedes Band
-lässt sich auf derselben Platine testen. Die Entwicklungsplatine v0.1 wird für 20 und 10 m bestückt; die Teile von
-80 und 40 m sind platziert. Alle Ringkerne stehen auf der Platine, beide Wicklungsenden auf Pads unter dem Kern.
+lässt sich auf derselben Platine testen. OSW v0.2 bestückt alle vier Bänder. Alle Ringkerne stehen auf der
+Platine, beide Wicklungsenden auf Pads unter dem Kern.
 
 - **Je Band:** ein Klasse-E-Netzwerk (Parallel-C, Serien-C, Serien-L auf einem T68-6, Ausgangs-C), ein
   Tschebyscheff-Tiefpass 7. Ordnung (Ringkerne T37-6, auf 80 m T50-2) und ein Empfangs-Bandpass (zwei SMD-Spulen von
@@ -306,36 +313,33 @@ Stufe (Kap. 4.6).
 Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/pa/README.md).
 
 ### 4.8 Bedienteil
-- **Keine Bedienteil-Platine** (5. 12. 2026). Eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das
-  Display. Drehgeber und die beiden Taster ragen hindurch, mit einer Achsverlängerung und gedruckten Kappen, oder
-  das Gehäuse ist am Drehgeber abgesenkt. Die Buchsen bleiben an der Vorderkante der Hauptplatine. Abstandsbolzen
-  an H5 in der Mitte und an H6 vor dem Drehgeber (Kap. 5.3) stützen die Platine, damit sie sich beim Drücken nicht
-  durchbiegt.
-- Display: SPI-TFT, 2,4–4″ (ILI9341 oder ST7789, 320 × 240) mit Spektrum und Wasserfall, über ein kurzes Kabel an
-  einer 14-poligen Stiftleiste in der Pinfolge der verbreiteten roten Module. Der OLED-Anschluss bleibt als einfache
-  Alternative. Touch, vorbereitet: Die Module mit kapazitivem Touch (FT6336) haben ihren Touch-Controller am I²C,
-  auf den Pins 10–14 derselben Stiftleiste. J1005 nimmt sie an I2C1 auf, über zwei Widerstände, die nur mit so
-  einem Modul bestückt werden; die Firmware fragt den Controller ab. Kein Pin des Pico wird gebraucht. Resistiver
-  Touch (XPT2046 am SPI), die günstigeren und verbreiteteren Module: Eine I²C-SPI-Brücke (NXP SC18IS606, an I2C1
-  unter 0x28, auf der ersten Platine unbestückt) erzeugt einen eigenen SPI für den Touch-Controller, und eine
-  dreipolige Lötbrücke legt dessen Chip-Select auf Pin 11. Der Display-SPI und die Pins des Pico bleiben, wie sie
-  sind; auch diesen Touch fragt die Firmware ab. Was für welches Modul bestückt wird:
-  [Bestückungsoptionen](../../hardware/BUILD-OPTIONS.md#display-and-touch) (englisch).
+- **Keine Bedienteil-Platine** (5. 12. 2026). Das Display steht auf Abstandsbolzen auf der Hauptplatine; eine
+  Platte darüber, der Gehäusedeckel, hat sein Fenster. Drehgeber und die beiden Taster ragen hindurch, mit einer
+  Achsverlängerung und gedruckten Kappen, oder das Gehäuse ist am Drehgeber abgesenkt. Die Buchsen bleiben an der
+  Vorderkante der Hauptplatine. Abstandsbolzen an H5 in der Mitte und an H6 vor dem Drehgeber (Kap. 5.3) stützen die
+  Platine, damit sie sich beim Drücken nicht durchbiegt.
+- Display: SPI-TFT mit Spektrum und Wasserfall, seit v0.2 ein 4″-Modul (ST7796S, 480 × 320, MSP4021), das in einer
+  14-poligen Buchsenleiste in der Pinfolge der verbreiteten roten Module steckt und auf 11-mm-Abstandsbolzen steht.
+  Sein resistiver Touch (XPT2046 am SPI) bekommt von einer I²C-SPI-Brücke (NXP SC18IS606, an I2C1 unter 0x28) einen
+  eigenen SPI; der Display-SPI und die Pins des Pico bleiben, wie sie sind, und die Firmware fragt den Touch ab.
+  Kapazitiver Touch am I²C und der OLED-Anschluss von v0.1 sind weggefallen. Welche Module passen:
+  [Bestückungsoptionen](../../hardware/BUILD-OPTIONS.md#display-modules) (englisch).
 - Drehgeber mit Taster und zwei Taster; die Taster und der Drehgeber-Taster hängen am I²C-Portexpander.
-- Lautsprecherverstärker LM4871, Klasse AB mit Brückenausgang, ≈ 0,6 W an 8 Ω: Ein Klasse-D-Verstärker würde seine
+- Audio aus dem Codec-DAC (seit v0.2; vorher PWM aus GP20) an den Kopfhörerpuffer und den Lautsprecherverstärker
+  LM4871, Klasse AB mit Brückenausgang, ≈ 0,56 W an 8 Ω bei Verstärkung 3: Ein Klasse-D-Verstärker würde seine
   Schaltflanken direkt neben den Empfänger setzen. Ein eingesteckter Kopfhörer schaltet ihn über den Schaltkontakt
   der Buchse ab.
 - Buchsen für Mikrofon (Elektret, mit PTT), Kopfhörer und Morsetaste/Paddle. Ein internes Elektret am Schaltkontakt
   der Mikrofonbuchse als Option: Es ist aktiv, solange kein Mikrofon steckt.
-- Die erste Platine (8. 12. 2026) lässt Display, Lautsprecherverstärker und ihre Versorgung weg: Sie läuft mit
-  Kopfhörer und OLED ([Bestückungsoptionen](../../hardware/BUILD-OPTIONS.md#first-build), englisch).
+- OSW v0.2 bestückt das alles; nur das interne Elektret bleibt eine Option
+  ([Bestückungsoptionen](../../hardware/BUILD-OPTIONS.md#options), englisch).
 
 ### 4.9 USB
 - USB-Audio (UAC2, 48 kHz) und eine virtuelle serielle Schnittstelle (CAT, z. B. Kenwood-TS-480-kompatibel):
   FT8 mit WSJT-X über ein einziges Kabel.
 - Auch der Fernbetrieb läuft über USB: Ein kleiner Rechner am Gerät, etwa ein Raspberry Pi, bringt Audio und CAT
   ins Netz. Ein Pico 2 W brächte WLAN ins Gerät, aber sein 2,4-GHz-Sender säße neben dem Empfänger. Er bleibt ein
-  Experiment: Das Dev-Board v0.1 hält Kupfer von seiner Antenne fern
+  Experiment: Die Platine hält Kupfer von seiner Antenne fern
   ([Layout-Regeln](../../hardware/LAYOUT.md#general-rules), englisch).
 - Firmware-Update per Drag & Drop (UF2-Bootloader des RP2350), auslösbar über einen Menüpunkt.
 - Der Pico 2 hat Micro-USB. Für eine USB-C-Buchse am Gehäuse gibt es zwei Wege: USB über die Testpunkte des
@@ -344,8 +348,8 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
 ### 4.10 Stromversorgung
 - Eingang 9–16 V: 3S Li-Ion, 4S LiFePO4, 12-V-Akku, 13,8-V-Netzteil oder USB-C-PD-Powerbank mit 12/15 V.
 - Verpol- und Überstromschutz.
-- 5 V aus einem Linearregler (U101, L78M05): Die Oberwellen eines Schaltreglers lägen in den Bändern. Der
-  Schaltregler U102 ist eine Bestückungsoption für Wirkungsgrad-Tests. Empfänger, Codec und Synthesizer haben eigene
+- 5 V aus einem Linearregler (U101, L78M05): Die Oberwellen eines frei laufenden Schaltreglers lägen in den
+  Bändern. Empfänger, Codec und Synthesizer haben eigene
   Regler (+5VA, +3.3VA), der Pico macht +3V3 für die Logik. Der Hüllkurvenwandler macht die Versorgung der Endstufe
   aus der Eingangsspannung.
 - U101 setzt an 13,8 V beim Empfang ≈ 1,3 W um und beim Senden auf 10 m bis ≈ 2,3 W: zwei Relais mehr und der
@@ -353,16 +357,18 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
   Unterseite ([hardware/LAYOUT.md](../../hardware/LAYOUT.md), Stelle 8).
 - Optional ein **USB-C-PD-Trigger-IC**: Dann läuft das Gerät an jeder handelsüblichen Powerbank mit 15 V.
 - GPIO-Bedarf (Codec, Synthesizer, TFT, Drehgeber, PTT, Taste, Relais, Bias, Bandbank, Zubehörbuchse) ist für
-  den Pico 2 knapp. Relais, Tasten und Bandsteuerung laufen deshalb über einen I²C-Portexpander. Auf der
-  Entwicklungsplatine v0.1 ist jeder GPIO des Pico belegt; die T/R-Leitung, der Umschalter der Ansteuerung und der
-  Drehgeber-Taster sitzen am Portexpander.
-- Front-Schienen (5. 12. 2026): +5VF für den Lautsprecherverstärker und +3V3F für das Display, aus einem zweiten
-  Linearregler und einem LDO, damit Lautsprecher und Hintergrundbeleuchtung nicht den 5-V-Regler des Geräts
-  aufheizen. Auf der Entwicklungsplatine sind beide eine Bestückungsoption, und eine Lötbrücke kann +5VF
-  stattdessen aus +5 V speisen.
+  den Pico 2 knapp. Relais, Tasten und Bandsteuerung laufen deshalb über einen I²C-Portexpander. Jeder GPIO des
+  Pico ist belegt; die T/R-Leitung und der Drehgeber-Taster sitzen am Portexpander, und GP20 taktet den
+  Front-Schaltregler.
+- Front-Schienen (5. 12. 2026): +5VF für den Lautsprecherverstärker und +3V3F für das Display, damit Lautsprecher
+  und Hintergrundbeleuchtung nicht den 5-V-Regler des Geräts aufheizen. Seit v0.2 (10. 12. 2026) kommt +5VF aus
+  einem Synchron-Schaltregler, dem LM63610-Q1, den der Pico an seinem SYNC-Eingang mit 150 MHz ÷ 70 = 2,1429 MHz
+  taktet: Im erzwungenen PWM-Betrieb fallen seine Oberwellen zwischen die Bänder (auf 10 m 143 kHz unter dem Band,
+  300 kHz darüber). Ein LDO macht daraus +3V3F. Ein Linearregler L78M05 an derselben Schiene bleibt als
+  unbestückter Ersatz ([hardware](../../hardware/README.md#front-and-accessory-port), englisch).
 
 ### 4.11 Zubehörbuchse
-An der Rückkante, neben dem Gleichspannungseingang (5. 12. 2026; auf der ersten Platine unbestückt):
+An der Rückkante, neben dem Gleichspannungseingang (5. 12. 2026, seit v0.2 bestückt):
 - **Tasten, Cinch-Buchse:** Ein MOSFET zieht sie beim Senden nach Masse, Open Drain, bis 24 V und 0,2 A. Eine
   TVS-Diode an der Buchse fängt die Spannungsspitze einer Relaisspule ohne Freilaufdiode und ESD vom Kabel ab. Die
   Firmware tastet die Endstufe zuerst, steuert sie erst an, wenn ihr Relais umgeschaltet hat, und nimmt die
@@ -409,15 +415,16 @@ eigenes Gehäuse. Elecraft hat den K2/100 so gebaut: Sein 100-W-Modul KPA100 ers
   (Kap. 5.3). Beim Empfang schaltet das Relais der Endstufe die Antenne zum Gerät durch. Ohne Endstufe kommt die
   Antenne wie bisher an J901.
 - **Steuerung** über die Zubehörbuchse (Kap. 4.11): Tastung an J902, I²C und 5 V an J903; eine zweite Klemme reicht
-  I²C an den Tuner weiter und versorgt seine 5 V aus der eigenen Versorgung der PA25 (Kap. 5.3). Am Dev-Board ändert
-  sich nichts.
+  I²C an den Tuner weiter und versorgt seine 5 V aus der eigenen Versorgung der PA25 (Kap. 5.3). An der Geräteplatine
+  ändert sich nichts.
 - **Versorgung:** Die Platine der Endstufe ist der Stromeingang, mit eigener Buchse und Sicherung, und versorgt das
   Gerät über J102. F101 im Gerät hält 1,5 A, die Endstufe braucht ≈ 4 A.
 - **Wärme:** Der Kühlkörper sitzt an der Rückwand oder am Gehäuseboden, damit die Wärme nicht in die Geräteplatine
   steigt.
 - **Kopplung:** Endstufe, Tiefpass und Antennenbuchse kommen unter die rechte hintere Ecke des Geräts, unter J901
-  und seine Tiefpassbank, ≈ 15 cm vom Begrenzer SH601. Bei 25 W braucht der Begrenzer ≈ 70 dB Entkopplung vom
-  Ausgang ([02-polar-simulation.md](02-polar-simulation.md) Kap. 4.9). Dazwischen liegt die durchgehende
+  und seine Tiefpassbank, ≈ 15 cm von dort, wo der Begrenzer von v0.1 saß. Bei 25 W hätte dieser Begrenzer ≈ 70 dB
+  Entkopplung vom Ausgang gebraucht ([02-polar-simulation.md](02-polar-simulation.md) Kap. 4.9); der Si5351-Pfad
+  von v0.2 ist ≈ 35 dB unempfindlicher. Dazwischen liegt die durchgehende
   Massefläche In1 des Geräts, und die Platine der Endstufe bekommt oben geschlossenes Massekupfer oder ein Blech.
   Für das KPA100 brachte Elecraft später ein Abschirm-Kit gegen die Einkopplung in die HF-Platine des K2 bei hohem
   SWR heraus.
@@ -567,7 +574,7 @@ bei 12 V.
 **Hardware von Anfang an tauglich machen** (kostet so gut wie nichts):
 - Abtastrate 48/96 kS/s und Basisband mindestens ±20 kHz.
 - Endstufe und Kühlung für Dauerstrich auslegen (FT8 braucht das ohnehin).
-- 10 m (FM) und 80/40 m (AM) sind ab der Entwicklungsplatine v0.1 auf der Platine.
+- 10 m (FM) und 80/40 m (AM) sind seit v0.1 auf der Platine.
 
 **Firmware-Aufbau:** Eine gemeinsame I/Q-Signalkette; jede Betriebsart ist ein Modul aus Demodulator (Empfang)
 und Modulator (Senden). Neue Betriebsarten sind neue Module, ohne Eingriff in den Rest.
@@ -665,7 +672,8 @@ den Abgriff mit (Kap. 4.6), mit seinem LO an der anderen PLL des Si5351 (Kap. 4.
 
 Ehrlich gesagt: Mit linearem Sender und vollwertigem Bedienteil landen wir eher bei 50–60 €. Vier Bänder auf der
 Platine kosten ≈ 15–20 € mehr als eines; ein Einband-Gerät bleibt nahe an der alten Schätzung. Unter 50 € bleibt
-erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil (OLED statt TFT).
+erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil (OLED statt TFT). OSW v0.2 lässt
+die Hybrid-Teile weg (10. 12. 2026); ihr 4″-Display steckt in diesen Zahlen noch nicht.
 
 ---
 
@@ -676,7 +684,7 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
 | **1** | Si5351-Schnelltest (ein Abend, Pico 2, Si5351-Modul, Steckbrett): I²C-Takt, Übernahme mehrbytiger Updates (auf einmal oder byteweise), Verzögerung und Einschwingen, Phasengenauigkeit und IMD der gemessenen Phase (größtes Polar-Risiko). Firmware und Auswertung sind fertig ([firmware/si5351-quicktest](../../firmware/si5351-quicktest/)) |
 | **2a** | Entwicklungsplatine v0.1: Empfänger (74LVC74A, 74CBT3253C, OPV, Codec), Polar-Sender (Schalt-Endstufe 3 × BS170, Hüllkurvenwandler) und Hybrid-Option, mit Trennstellen und Messpunkten. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
 | **2b** | parallel dazu: PA25 entwerfen (Buchsen wie in Kap. 5.3), simulieren, erster Aufbau |
-| **3** | Platinen v0.2: Hauptplatine mit der Bandbank, Bedienteil |
+| **3** | OSW v0.2, die Produktplatine (Schaltplan vom 10. 12. 2026): alles bestückt, das 4″-Display auf der Platine; Grundriss, Routing, erster Aufbau |
 | **4** | Firmware: SSB, CW und Digital über USB, Bedienung, Selbsttest und Kalibrierung |
 | **5** | v1.0, Testbauer, Gehäuse, Akku-Modul, PA25 v1.0, Antennentuner (Kap. 5.2) |
 | danach | AM/FM (v1.1/v1.2), ggf. Kernmodul (SOM), ggf. digitale Vorverzerrung |
@@ -692,18 +700,19 @@ erreichbar mit Sammelbestellung, JLC-Basisteilen und einem schlanken Bedienteil 
 5. ~~Doku-Sprache~~ → entschieden (§1). **Doku-Sprache:** öffentlich Englisch, Arbeitsdokumente Deutsch? Vorschlag: ja.
 6. ~~Bauform~~ → angenommen (§1). **Bauform:** einverstanden mit Kap. 8 (Hauptplatine mit Pico-2-Sockel, Bandmodul, Bedienteil; Kernmodul später)? Seit 4. 12. 2026 sitzt die Bandbank auf der Hauptplatine.
 7. ~~Repo~~ → angelegt (§1). **Repo-Grundgerüst:** README, Lizenzdateien, Ordnerstruktur und Git jetzt anlegen? Name „OpenShortWave“ beibehalten?
-8. ~~Sendeprinzip~~ → entschieden: Polar mit Hybrid-Option (§1).
+8. ~~Sendeprinzip~~ → entschieden: Polar mit Hybrid-Option (§1); OSW v0.2 lässt den Hybrid weg (10. 12. 2026).
 9. ~~Entwicklungsplatine~~ → entschieden (§1, 3. 12. 2026). **Gleich eine Entwicklungsplatine** statt
    Steckbrett-Prototyp und Sender-Testplatine? Vorschlag: ja, als testbare Entwicklungsplatine v0.1 (Trennstellen
    zwischen den Baugruppen, Messpunkte, Hybrid-Option), vorher ein Abend Si5351-Schnelltest mit Pico 2 und
    Si5351-Modul; eine zweite Platinenrunde v0.2 fest einplanen.
-10. **Schaltplan-Review:** Ein Experte prüft den Schaltplan von v0.1, vor dem Routing oder wenn es steht.
+10. **Schaltplan-Review:** Ein Experte prüft den Schaltplan von v0.2, vor dem Routing oder wenn es steht.
 11. ~~TCXO X301~~ → entschieden (5. 12. 2026): X301 in 2,0 × 1,6 mm mit Würth 830410004801 (IQD IQXT-602),
     zweite Quelle Epson TG2016SMN; X302 in 3,2 × 2,5 mm als unbestückte Option, R306/R309 an Pin 1. Seit
     8. 12. 2026 ist X302 Würth 830410011101 (IQD IQXT-604), zweite Quelle CTS, und C304 hat 100 nF
     (Si5351-Datenblatt, Figure 14). Muster beider Würth-Teile und typische Werte fürs Phasenrauschen sind bei
-    Würth angefragt.
+    Würth angefragt. Seit 10. 12. 2026 ist X301 allein das Teil in 3,2 × 2,5 mm: Würth 830410011101, zweite Quelle
+    CTS 525L25010ITR.
 12. ~~Touch~~ → vorbereitet (5. 12. 2026): die kapazitiven Module an I2C1, die resistiven über eine
-    I²C-SPI-Brücke, kein Pin des Pico (Kap. 4.8).
+    I²C-SPI-Brücke, kein Pin des Pico (Kap. 4.8). Seit v0.2 nur resistiv, über die Brücke.
 13. **Drehgeber-Achse:** Achsverlängerung oder ein am Drehgeber abgesenktes Gehäuse. Die Achse endet 26,6 mm über
     der Platine, die T68-Ringkerne stehen ≈ 18 mm hoch.

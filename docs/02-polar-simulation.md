@@ -2,7 +2,9 @@
 
 > As of 3 December 2026 · Status: **research** · Code: [sim/polar/](../sim/polar/) · Raw numbers: [summary.md](../sim/polar/results/summary.md)
 > Decision taken on this basis on 2 December 2026: **a polar transmitter**, phase from the Si5351, the hybrid phase
-> path as an assembly option on the same board. German working version: [de/02-polar-simulation.md](de/02-polar-simulation.md).
+> path as an assembly option on the same board. Since 10 December 2026 the product board OSW v0.2 leaves the hybrid
+> parts out; the development board v0.1 (tag `devboard-v0.1`) keeps them. German working version:
+> [de/02-polar-simulation.md](de/02-polar-simulation.md).
 
 ## Summary
 
@@ -434,7 +436,8 @@ output. The variants differ only in the transmitter section:
 **Decision (2 December 2026): polar, with the Si5351 as the standard phase source and the hybrid parts as an
 assembly option on the same board.** Fewer parts, no heat sink, less winding and less RF routing; the quality comes
 mostly from the firmware. If the Si5351 turns out worse in reality than simulated, the hybrid path is switched on by
-software without a new board.
+software without a new board. (10 December 2026: the product board OSW v0.2 leaves the hybrid parts out; should
+the Si5351 disappoint, the development board v0.1, tag `devboard-v0.1`, has them.)
 
 ## 6. Open research questions for the hardware phase
 

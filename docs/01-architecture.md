@@ -1,6 +1,6 @@
 # OpenShortWave – Architecture v1 (working state)
 
-> As of 8 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
+> As of 10 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
 > **Changes its recommendation:** the licences become **permissive**.
 > **Transmitter principle decided (2 December 2026): polar**, based on [02-polar-simulation.md](02-polar-simulation.md).
 > **Bands (4 December 2026): 80, 40, 20 and 10 m on the board**, in a relay-switched bank instead of plug-in band
@@ -16,8 +16,12 @@
 > leaves out the hybrid, the display and loudspeaker circuits and the accessory port (§4.4, §4.8, §4.11).
 > **Antenna tuner (8 December 2026):** an automatic tuner as a third module of the stack, concept in §5.2 and §5.3,
 > computed in [sim/tuner](../sim/tuner/README.md): binary steps, bistable relays, supplied from the accessory port.
-> Sections 2 and 4 describe the blocks as on development board v0.1 ([hardware/](../hardware/)); section 3 is the
-> comparison from before the simulation.
+> **OSW v0.2 (10 December 2026):** the product board fits every part. The hybrid path is left out (the tag
+> `devboard-v0.1` keeps it), the codec DAC drives the audio, a synchronous buck clocked by the Pico between the bands
+> feeds the front rails, the display is a 4″ module with resistive touch in a socket, and X301 is the 3.2 × 2.5 mm
+> TCXO (§1, §4.4, §4.8, §4.10).
+> Sections 2 and 4 describe the blocks as on OSW v0.2 ([hardware/](../hardware/)); section 3 is the comparison from
+> before the simulation.
 > German working version: [de/01-architektur.md](de/01-architektur.md).
 
 ---
@@ -26,10 +30,10 @@
 
 | Topic | Decision | Reason / remark |
 |---|---|---|
-| Bands | **80, 40, 20 and 10 m** on one board (4 December 2026); dev board v0.1 is fitted for 20 and 10 m first (class A licence available; 10 m is the most demanding band) | a fixed bank with a class E network, a low-pass and a band-pass per band, switched by relays: no connectors in the RF path and fewer sources of error than plug-in band modules. 11 m receive only, transmitting there is locked (§4.7) |
+| Bands | **80, 40, 20 and 10 m** on one board (4 December 2026), all four fitted since OSW v0.2 (10 December 2026) | a fixed bank with a class E network, a low-pass and a band-pass per band, switched by relays: no connectors in the RF path and fewer sources of error than plug-in band modules. 11 m receive only, transmitting there is locked (§4.7) |
 | Modes v1 | **SSB** required; **CW** and **FT8/digital modes over USB** if they cost no extra effort | all of it firmware |
 | AM / FM | later (roadmap); the hardware is designed for them from the start | §7 |
-| Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier (default); the hybrid parts (QSE, limiter, selector) are an assembly option on the same board | less hardware, no heat sink, less winding, quality from software ([02](02-polar-simulation.md) §5). Measurements decide whether the hybrid parts go into the production version |
+| Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier. The hybrid parts (QSE, limiter, selector) were an assembly option on v0.1; OSW v0.2 leaves them out (10 December 2026) | less hardware, no heat sink, less winding, quality from software ([02](02-polar-simulation.md) §5). Should the Si5351 not carry the phase on the bench, the tag `devboard-v0.1` keeps the hybrid |
 | Operation | **standalone** (display, encoder, speaker, microphone) **and over USB** (audio + CAT) | |
 | Assembly | SMD parts assembled by the board house (JLCPCB), through-hole parts and coils by hand | winding coils is fine |
 | Power | **5 W** in the radio; a **25 W PA** as a separate module, developed alongside from the start: in the outline of the radio, stacked under it or in its own case (6 December 2026); 100 W set aside | §5.1 |
@@ -43,11 +47,13 @@
 | Band switching | **relays** (G6K-2), one each for the class E network, the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
 | PA cooling and protection | **no heat sink**; the firmware keeps the drain peak ≤ 54 V with a V_ENV limit per band from the measured SWR, and the average stage loss ≤ 1.5 W; U803 at the transistors as the backstop (4 December 2026) | into a matched antenna each BS170 loses ≤ 0.4 W (≈ 100 °C junction at 40 °C ambient). A long carrier into a mismatch would overheat them; SSB never reaches the limit (§4.6) |
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core; board 225 × 120 mm; drain tracks 0.6 mm (4 December 2026) | the bank fits above the PA networks in 120 mm depth; narrow drain copper keeps the drain capacitance within the 10 m budget |
-| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin header for SPI TFTs (ILI9341, ST7789), a class AB loudspeaker amplifier, an internal electret as an option. Prepared for capacitive touch on I²C and for resistive touch through an I²C-SPI bridge | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
+| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, an internal electret as an option. Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) on 11 mm standoffs, with resistive touch through an I²C-SPI bridge | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
 | Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 and the antenna tuner (§4.11, §5) |
 | Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock |
-| TCXO | **X301, 2.0 × 1.6 mm: Würth 830410004801 (IQD IQXT-602)**, second source Epson TG2016SMN (5 December 2026); **X302, 3.2 × 2.5 mm**, not fitted: **Würth 830410011101 (IQD IQXT-604)**, second source CTS 525L25010ITR, or a TAITIEN VCTCXO with R306/R309 at pin 1 (8 December 2026) | Würth's TCXOs come from IQD and have the same data in 2.0 × 1.6, 2.5 × 2.0 and 3.2 × 2.5 mm ([datasheets](../hardware/datasheets/)); with the IQXT-604 both footprints take a Würth part, for a comparison. The Epson has the same pins and the lowest documented phase noise; IQD gives maximum values only |
-| Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**; a second board round v0.2 is planned | 3 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
+| TCXO | **X301, 3.2 × 2.5 mm: Würth 830410011101 (IQD IQXT-604)**, second source CTS 525L25010ITR (10 December 2026); v0.1 had the 2.0 × 1.6 mm IQXT-602 and the 3.2 × 2.5 mm footprint as an option | Würth's TCXOs come from IQD and have the same data in 2.0 × 1.6, 2.5 × 2.0 and 3.2 × 2.5 mm ([datasheets](../hardware/datasheets/)); IQD gives maximum values only. 3.2 × 2.5 mm is the more common size, with more second sources |
+| Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**. Since 10 December 2026 the board is **OSW v0.2**, the product board: every part fitted, no hybrid path | 3 and 10 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
+| Audio | **the codec DAC** drives the headphones and the loudspeaker (10 December 2026), instead of PWM from GP20 | the DAC is free once the hybrid is gone; GP20 clocks the front buck (§4.8) |
+| Front supply | **synchronous buck LM63610-Q1** for +5VF, clocked by the Pico at 150 MHz ÷ 70 = 2.1429 MHz (10 December 2026); the linear L78M05 stays as an unfitted fallback | its harmonics fall between the bands; the loudspeaker and the backlight neither load the 5 V of the radio nor heat it (§4.10) |
 
 ---
 
@@ -59,22 +65,23 @@ RECEIVE
                       (band bank)  (K901)      (band bank)   (74CBT3253C)    (I and Q)      (PCM3060)     (Pico 2)
                                                                 ↑ Si5351 CLK0 (4·f) → 74LVC74A ÷4 (0/90/180/270°)
 
-TRANSMIT, POLAR (the default)
+TRANSMIT, POLAR
   RP2350 ── phase over I²C (PIO, ≈ 1 MHz, 16 kS/s) ──→ Si5351 CLK2 (f) → 74ACT244 → class E PA, 3 × BS170
          ── PWM 384 kHz → TC4428 → half bridge → LC filter ──→ V_ENV, the supply of the PA
   PA → class E network of the band → T/R relay → low-pass → coupler → antenna
 
-TRANSMIT, HYBRID (assembly option)
+TRANSMIT, HYBRID (v0.1 only, as an assembly option)
   codec DAC (I, Q) → QSE (74CBT3253C, Si5351 CLK1 = 4·f) → limiter TLV3501 → selector U801 → the same PA
 
 AROUND IT
   Tap R908–R911  while transmitting the receiver measures the own transmitter: the self-calibration (§9)
-  RP2350         USB (audio, CAT, firmware update) · display header, encoder, buttons, loudspeaker, microphone
+  RP2350         USB (audio, CAT, firmware update) · display socket, encoder, buttons, loudspeaker, microphone
                  accessory port for an external PA · PA current, input voltage, temperature, V_ENV (ADS1115)
+  Front supply   LM63610 buck, clocked by the Pico between the bands → +5VF, +3V3F (loudspeaker, display)
   Supply         9–16 V: power supply, battery or USB-C PD power bank
 ```
 
-This is the design of development board v0.1. Before the simulation the transmitter was linear: codec DAC, QSE,
+This is the design of OSW v0.2. Before the simulation the transmitter was linear: codec DAC, QSE,
 pre-amp, driver and a class AB PA with 2 × IRF510. Section 3 compares the two, and
 [02-polar-simulation.md](02-polar-simulation.md) explains why polar won.
 
@@ -109,7 +116,8 @@ Extra cost compared with polar using the Si5351: about 4–6 € and a small hea
   clone has the same pins and only stands in if no Si5351 can be had (7 December 2026).
 - **CLK0 = 4·f_RX** → 74LVC74A (Johnson counter, ÷4) → control lines of the QSD. The logic makes the phases
   0/90/180/270° exact.
-- **CLK1 = 4·f_TX** → a second 74LVC74A → QSE: only for the hybrid option.
+- **CLK1** is not used since v0.2; on v0.1 it clocked the QSE of the hybrid option (4·f_TX through a second
+  74LVC74A).
 - **CLK2 = f_TX:** the carrier of the polar transmitter. The RP2350 writes its phase over I²C 16 000 times a second
   ([02-polar-simulation.md](02-polar-simulation.md) §4); a branch through 470 Ω (CLK_MON) lets the Pico count it.
 - Advantages:
@@ -123,7 +131,7 @@ Extra cost compared with polar using the Si5351: about 4–6 € and a small hea
   allowed. The receive LO for 10 m (4 × 28.125–29.7 MHz = 112.5–118.8 MHz) therefore runs with MultiSynth 6 at a
   PLL of 675–712.8 MHz, and the tuning moves the PLL, through its fractional feedback divider (steps of ≈ 1 Hz on
   10 m). The firmware does this on every band: an even integer MultiSynth for CLK0, which also gives the lowest
-  jitter, and the tuning on PLL A. CLK2, and CLK1 in the hybrid, run from PLL B. Tuning the receiver then never
+  jitter, and the tuning on PLL A. CLK2 runs from PLL B. Tuning the receiver then never
   moves the transmitter, and the phase updates of the transmitter never move the receiver, which the
   self-calibration needs as well. A band change sets a new MultiSynth and resets the PLL; the receiver is muted for
   that moment. Nothing changes on the board.
@@ -145,9 +153,9 @@ to a weak one, the ADC either overloads or the weak signal drowns in noise. An e
 reaches ≈ 95–100 dB and costs 2–4 €.
 
 **With the linear transmitter the question is settled:** we need a **DAC** anyway, to generate I and Q for the QSE
-when transmitting. So we take a **codec with ADC and DAC** (this holds for the hybrid option of the polar
-transmitter as well, whose QSE also needs the DAC). The Pico's built-in ADC then measures microphone, voltage,
-current, SWR and temperature.
+when transmitting. So we take a **codec with ADC and DAC** (this held for the hybrid option of the polar
+transmitter as well, whose QSE also needed the DAC; since v0.2 the DAC drives the audio). The Pico's built-in ADC
+then measures microphone, voltage, current, SWR and temperature.
 
 Note: the Pico 2 brings out only **three** ADC inputs. Proposal: microphone, SWR forward and SWR reflected directly;
 the slow readings (voltage, current, temperature) through an analog multiplexer. Alternatively the microphone
@@ -161,7 +169,7 @@ through a codec with a microphone input.
 | WM8731 (Cirrus) | ADC and DAC, microphone and line input | SSOP-28 | on the market for a very long time, easy to drive |
 
 Criteria: dynamic range, 96 kS/s (a DAC with 192 kS/s for a hybrid transmitter, see 02 §4.6), availability, power
-consumption, price. **On development board v0.1: the PCM3060**, ADC and DAC in one chip on I²C; the microphone,
+consumption, price. **On the board: the PCM3060**, ADC and DAC in one chip on I²C; the microphone,
 forward and reflected power go to the three ADC inputs of the Pico, the slow readings to an ADS1115.
 
 **Codec clock** (review of 6 December 2026): the system clock SCKI of the PCM3060 comes from GPIO21, a clock
@@ -182,21 +190,21 @@ frequency source, but no phase relation between them (datasheet, "Synchronizatio
 both PLLs of the RP2350 run from its 12 MHz crystal. The system clock stays at 150 MHz and the envelope PWM at 195
 steps. The ADC of the PCM3060 is the I²S master and drives BCK (64 fs = 6 MHz) and LRCK, the DAC runs as slave on the
 same lines, as in the codec's own hardware mode; the Pico only reads them. The price: the codec's frames and the
-envelope PWM come from two PLLs, equal in frequency but in a phase that is new after every start. The hybrid needs
-that phase (10 µs between envelope and phase already give IMD at −60 dBc, 02 §4.2), so the firmware measures it
-once after the start. The USB PLL must run whenever the codec does. At 93.75 kS/s the hybrid is practically as good
-as at 96 kS/s (02 §4.7).
+envelope PWM come from two PLLs, equal in frequency but in a phase that is new after every start. The hybrid needed
+that phase (10 µs between envelope and phase already give IMD at −60 dBc, 02 §4.2); in the polar transmitter of v0.2
+envelope and phase both come from the system clock, and the DAC carries only the audio. The USB PLL must run
+whenever the codec does.
 
 ### 4.4 Transmitter (exciter)
-- **Polar, the default** ([02-polar-simulation.md](02-polar-simulation.md) §5): Si5351 CLK2 makes the carrier and
+- **Polar** ([02-polar-simulation.md](02-polar-simulation.md) §5): Si5351 CLK2 makes the carrier and
   carries the phase; the RP2350 updates it over I²C 16 000 times a second, timed by the PIO, with updates centred
   on the nulls of the envelope and a projection (02 §4). The envelope comes from a centre-aligned PWM at 384 kHz
   (≈ 195 steps at 150 MHz) → TC4428 → half bridge → 4th-order LC filter → V_ENV, the supply of the PA
   ([sim/pa](../sim/pa/README.md)).
-- **Hybrid, the assembly option:** codec DAC (I, Q) → op-amp buffers → QSE (its own 74CBT3253C at CLK1) → limiter
+- **Hybrid, on v0.1 only:** codec DAC (I, Q) → op-amp buffers → QSE (its own 74CBT3253C at CLK1) → limiter
   TLV3501 → selector U801 → the same PA, with V_ENV as in polar. The limiter input needs ≥ 63 dB of isolation from
-  the PA at 5 W (02 §4.10). Not fitted on the first board (8 December 2026): it follows if the Si5351 cannot carry
-  the phase well enough.
+  the PA at 5 W (02 §4.10). OSW v0.2 leaves it out (10 December 2026); the tag `devboard-v0.1` keeps it, should the
+  Si5351 not carry the phase well enough.
 - The self-calibration measures AM-AM, AM-PM, drive feedthrough and the delay between envelope and phase through
   the receiver (§9), and the firmware predistorts.
 
@@ -238,7 +246,7 @@ as at 96 kS/s (02 §4.7).
 
 Decided on 4 December 2026 instead of plug-in band modules: 80, 40, 20 and 10 m sit on the board, switched by
 relays. There are no connectors in the RF path and no module that can sit badly, and every band can be tested on
-the same board. Dev board v0.1 is fitted for 20 and 10 m; the parts of 80 and 40 m are placed. All toroids stand on
+the same board. OSW v0.2 fits all four bands. All toroids stand on
 the board, both winding ends on pads under the core.
 
 - **Per band:** a class E network (shunt C, series C, series L on a T68-6, output C), a 7th-order Chebyshev
@@ -299,34 +307,33 @@ therefore limits V_ENV per band from the measured SWR, and the average loss of t
 Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.md).
 
 ### 4.8 Front panel
-- **No front panel board** (5 December 2026). A plate above the main board, the top of the case, carries the
-  display. The encoder and the two buttons reach through it, with a shaft extension and printed caps, or the case
-  is lowered at the encoder. The jacks stay in the front edge of the main board. Standoffs at H5 in the middle and H6
-  in front of the encoder (§5.3) keep the board from bending when they are pressed.
-- Display: SPI TFT, 2.4–4″ (ILI9341 or ST7789, 320 × 240) with spectrum and waterfall, connected by a short cable
-  to a 14-pin header in the pin order of the common red modules. The OLED header stays as the simple alternative.
-  Touch, prepared: the modules with capacitive touch (FT6336) put their touch controller on I²C, on pins 10–14
-  of the same header. J1005 takes them on I2C1, through two resistors that are fitted only with such a module; the
-  firmware polls the controller. No pin of the Pico is needed. Resistive touch (XPT2046 on SPI), the cheaper and
-  more common modules: an I²C-SPI bridge (NXP SC18IS606, at 0x28 on I2C1, not fitted on the first board) makes an
-  SPI of its own for the touch controller, and a three-pad solder jumper puts its chip select on pin 11. The display
-  SPI and the pins of the Pico stay as they are; the firmware polls this touch as well. Which parts to fit for which
-  module: [build options](../hardware/BUILD-OPTIONS.md#display-and-touch).
+- **No front panel board** (5 December 2026). The display stands on standoffs on the main board; a plate above
+  it, the top of the case, has its window. The encoder and the two buttons reach through it, with a shaft
+  extension and printed caps, or the case is lowered at the encoder. The jacks stay in the front edge of the main
+  board. Standoffs at H5 in the middle and H6 in front of the encoder (§5.3) keep the board from bending when they
+  are pressed.
+- Display: SPI TFT with spectrum and waterfall, since v0.2 a 4″ module (ST7796S, 480 × 320, MSP4021) that plugs
+  into a 14-pin socket in the pin order of the common red modules and stands on 11 mm standoffs. Its resistive
+  touch (XPT2046 on SPI) gets an SPI of its own from an I²C-SPI bridge (NXP SC18IS606, at 0x28 on I2C1); the
+  display SPI and the pins of the Pico stay as they are, and the firmware polls the touch. Capacitive touch on I²C
+  and the OLED header of v0.1 are gone. Which modules fit:
+  [build options](../hardware/BUILD-OPTIONS.md#display-modules).
 - Encoder with push button and two buttons; the buttons and the push sit on the I²C port expander.
-- Loudspeaker amplifier LM4871, class AB with bridged outputs, ≈ 0.6 W into 8 Ω: a class D amplifier would put its
-  switching edges next to the receiver. Plugging in headphones turns it off through the switching contact of the
+- Audio from the codec DAC (since v0.2; before, PWM from GP20) to the headphone buffer and the loudspeaker
+  amplifier LM4871, class AB with bridged outputs, ≈ 0.56 W into 8 Ω at a gain of 3: a class D amplifier would put
+  its switching edges next to the receiver. Plugging in headphones turns it off through the switching contact of the
   jack.
 - Jacks for microphone (electret, with PTT), headphones and key/paddle. An internal electret on the switching
   contact of the microphone jack, as an option: in use while no microphone is plugged in.
-- The first board (8 December 2026) leaves the display, the loudspeaker amplifier and their supply out: it runs
-  with headphones and the OLED ([build options](../hardware/BUILD-OPTIONS.md#first-build)).
+- OSW v0.2 fits all of it; only the internal electret stays an option
+  ([build options](../hardware/BUILD-OPTIONS.md#options)).
 
 ### 4.9 USB
 - USB audio (UAC2, 48 kHz) and a virtual serial port (CAT, e.g. compatible with the Kenwood TS-480): FT8 with WSJT-X
   over a single cable.
 - Remote operation goes over USB as well: a small computer at the radio, a Raspberry Pi for example, carries audio
   and CAT to the network. A Pico 2 W would bring WLAN into the radio, but its 2.4 GHz transmitter would sit next to
-  the receiver. It stays an experiment: dev board v0.1 keeps copper away from its antenna
+  the receiver. It stays an experiment: the board keeps copper away from its antenna
   ([layout rules](../hardware/LAYOUT.md#general-rules)).
 - Firmware update by drag and drop (UF2 bootloader of the RP2350), triggered from a menu item.
 - The Pico 2 has micro-USB. There are two ways to a USB-C socket on the case: bring USB out through the test points
@@ -335,22 +342,25 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 ### 4.10 Power supply
 - Input 9–16 V: 3S Li-ion, 4S LiFePO4, 12 V battery, 13.8 V power supply or USB-C PD power bank with 12/15 V.
 - Reverse-polarity and overcurrent protection.
-- 5 V from a linear regulator (U101, L78M05): a buck converter's harmonics would cover the bands. The buck U102 is
-  an assembly option for efficiency tests. The receiver, the codec and the synthesizer have their own regulators
+- 5 V from a linear regulator (U101, L78M05): the harmonics of a free-running buck converter would cover the
+  bands. The receiver, the codec and the synthesizer have their own regulators
   (+5VA, +3.3VA), the Pico makes +3V3 for the logic. The envelope converter makes the PA's supply from the input.
 - U101 dissipates ≈ 1.3 W at 13.8 V while receiving and up to ≈ 2.3 W while transmitting on 10 m: two more relays
   and the PA driver (review of 6 December 2026). Its tab gets ≥ 6 cm² of ground copper, partly on the bottom layer
   ([hardware/LAYOUT.md](../hardware/LAYOUT.md) spot 8).
 - Optionally a **USB-C PD trigger IC**: then the radio runs from any common power bank at 15 V.
 - The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band bank, accessory socket) is tight
-  for the Pico 2. Relays, keys and band control therefore go through an I²C port expander. On dev board v0.1 every
-  GPIO of the Pico is in use; the T/R line, the drive selector and the encoder push sit on the port expander.
-- Front rails (5 December 2026): +5VF for the loudspeaker amplifier and +3V3F for the display, from a second
-  linear regulator and an LDO, so the loudspeaker and the backlight do not heat the 5 V regulator of the radio. On
-  the dev board both are assembly options, and a solder jumper can feed +5VF from +5 V instead.
+  for the Pico 2. Relays, keys and band control therefore go through an I²C port expander. Every GPIO of the Pico
+  is in use; the T/R line and the encoder push sit on the port expander, and GP20 clocks the front buck.
+- Front rails (5 December 2026): +5VF for the loudspeaker amplifier and +3V3F for the display, so the loudspeaker
+  and the backlight do not heat the 5 V regulator of the radio. Since v0.2 (10 December 2026) +5VF comes from a
+  synchronous buck, the LM63610-Q1, which the Pico clocks on its SYNC input at 150 MHz ÷ 70 = 2.1429 MHz: in forced
+  PWM its harmonics fall between the bands (on 10 m 143 kHz below the band, 300 kHz above). An LDO makes +3V3F
+  from it. A linear L78M05 on the same rail stays as an unfitted fallback
+  ([hardware](../hardware/README.md#front-and-accessory-port)).
 
 ### 4.11 Accessory port
-At the rear edge, next to the DC input (5 December 2026; not fitted on the first board):
+At the rear edge, next to the DC input (5 December 2026, fitted since v0.2):
 - **Keying, RCA jack:** a MOSFET pulls it to ground while transmitting, open drain, up to 24 V and 0.2 A. A TVS
   diode at the jack catches the spike of a relay coil without a flyback diode and ESD from the cable. The firmware
   keys the amplifier first, drives it only after its relay has switched, and drops the key after the drive.
@@ -392,13 +402,14 @@ its 100 W module KPA100 replaced the top cover of the QRP K2.
   10–15 cm joins the two; the antenna jack sits ≈ 25 mm to its right, as on the tuner (§5.3). Receiving, the PA's
   relay passes the antenna through to the radio. Without the PA the antenna goes to J901 as before.
 - **Control** over the accessory port (§4.11): keying on J902, I²C and 5 V on J903; a second terminal passes I²C
-  on to the tuner and feeds its 5 V from the PA25's own supply (§5.3). Nothing changes on the dev board.
+  on to the tuner and feeds its 5 V from the PA25's own supply (§5.3). Nothing changes on the radio board.
 - **Supply:** the PA board is the power entry, with its own jack and fuse, and feeds the radio through J102. F101 in
   the radio holds 1.5 A; the PA needs ≈ 4 A.
 - **Heat:** the heat sink sits on the rear panel or the case floor, so the heat does not rise into the radio board.
 - **Coupling:** the output stage, the low-pass and the antenna jack go under the right rear of the radio, under J901
-  and its low-pass bank, ≈ 15 cm from the limiter SH601. At 25 W the limiter needs ≈ 70 dB of isolation from the
-  output ([02-polar-simulation.md](02-polar-simulation.md) §4.10). The solid ground plane In1 of the radio lies
+  and its low-pass bank, ≈ 15 cm from where the limiter of v0.1 sat. At 25 W that limiter would have needed ≈ 70 dB of
+  isolation from the output ([02-polar-simulation.md](02-polar-simulation.md) §4.10); the Si5351 path of v0.2 is
+  ≈ 35 dB less sensitive. The solid ground plane In1 of the radio lies
   between, and the PA board gets closed ground copper or a metal sheet on its top. Elecraft later offered a shield
   kit for the KPA100 against coupling into the K2's RF board at high SWR.
 
@@ -546,7 +557,7 @@ speech.
 **Make the hardware fit from the start** (costs next to nothing):
 - sample rate 48/96 kS/s and a baseband of at least ±20 kHz;
 - design the PA and cooling for continuous carrier (FT8 needs that anyway);
-- 10 m (FM) and 80/40 m (AM) are on the board from dev board v0.1 on.
+- 10 m (FM) and 80/40 m (AM) are on the board since v0.1.
 
 **Firmware structure:** one shared I/Q signal chain; each mode is a module of a demodulator (receive) and a
 modulator (transmit). New modes are new modules, without touching the rest.
@@ -649,6 +660,7 @@ To be honest: with a linear transmitter and a full front panel we end up closer 
 board cost ≈ 15–20 € more than one; a single-band radio stays near the old estimate. Below 50 € stays within
 reach with a group buy, JLC basic parts and a lean front panel (OLED instead of TFT). The chosen polar variant with
 the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simulation.md](02-polar-simulation.md) §5).
+OSW v0.2 leaves the hybrid parts out (10 December 2026); its 4″ display is not yet in these numbers.
 
 ---
 
@@ -659,7 +671,7 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
 | **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk). Firmware and analysis are ready ([firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/)) |
 | **2a** | Development board v0.1: receiver (74LVC74A, 74CBT3253C, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
 | **2b** | in parallel: design and simulate the PA25 (jacks as in §5.3), first build |
-| **3** | Boards v0.2: main board with the band bank, front panel |
+| **3** | OSW v0.2, the product board (schematic of 10 December 2026): every part fitted, the 4″ display on the board; floor plan, routing, first build |
 | **4** | Firmware: SSB, CW and digital over USB, operation, self-test and calibration |
 | **5** | v1.0, test builders, case, battery module, PA25 v1.0, antenna tuner (§5.2) |
 | after that | AM/FM (v1.1/v1.2), possibly the core module (SOM), possibly digital predistortion |
@@ -680,17 +692,20 @@ the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simula
    panel; core module later)? Since 4 December 2026 the band bank sits on the main board.
 7. ~~Repository~~ → created (§1). **Repository skeleton:** create README, licence files, folder structure and Git
    now? Keep the name "OpenShortWave"?
-8. ~~Transmitter principle~~ → decided: polar with the hybrid option (§1).
+8. ~~Transmitter principle~~ → decided: polar with the hybrid option (§1); OSW v0.2 leaves the hybrid out
+   (10 December 2026).
 9. ~~Development board~~ → decided (§1, 3 December 2026). **A development board right away** instead of a breadboard
    prototype and a transmitter test board? Proposal: yes, as a testable development board v0.1 (break points between
    the blocks, test points, hybrid option), preceded by one evening of Si5351 quick test with a Pico 2 and a Si5351
    module; plan a second board round v0.2 from the start.
-10. **Schematic review:** an expert reviews the schematic of v0.1, before the routing or once it is done.
+10. **Schematic review:** an expert reviews the schematic of v0.2, before the routing or once it is done.
 11. ~~TCXO X301~~ → decided (5 December 2026): X301 in 2.0 × 1.6 mm with Würth 830410004801 (IQD IQXT-602),
     second source Epson TG2016SMN; X302 in 3.2 × 2.5 mm as the not-fitted option, R306/R309 at pin 1. Since
     8 December 2026 X302 is Würth 830410011101 (IQD IQXT-604), second source CTS, and C304 is 100 nF (Si5351
     datasheet, Figure 14). Samples of both Würth parts and typical phase-noise values are requested from Würth.
+    Since 10 December 2026 X301 is the 3.2 × 2.5 mm part alone: Würth 830410011101, second source CTS
+    525L25010ITR.
 12. ~~Touch~~ → prepared (5 December 2026): the capacitive modules on I2C1, the resistive ones through an I²C-SPI
-    bridge, no pin of the Pico (§4.8).
+    bridge, no pin of the Pico (§4.8). Since v0.2 resistive only, through the bridge.
 13. **Encoder shaft:** a shaft extension or a case lowered at the encoder. The shaft ends 26.6 mm above the board,
     the T68 toroids stand ≈ 18 mm high.

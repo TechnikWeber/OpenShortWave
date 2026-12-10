@@ -22,7 +22,7 @@ jobs:
       - name: study, quick run
         run: python3 sim/polar/study.py --quick
 
-      # The class E stage and envelope filter of the dev board, with fewer points, and the polar check on top.
+      # The class E stage and envelope filter of the board, with fewer points, and the polar check on top.
       - name: class E stage, quick run
         run: |
           python3 sim/pa/classe.py --quick

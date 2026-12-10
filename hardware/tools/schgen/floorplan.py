@@ -1,4 +1,4 @@
-"""Draw the floor plan of dev board v0.1 with its critical spots (figure of hardware/LAYOUT.md).
+"""Draw the floor plan of the board with its critical spots (figure of hardware/LAYOUT.md).
 
     .venv/bin/python hardware/tools/schgen/floorplan.py
 
@@ -23,9 +23,9 @@ PCB = HW / "osw" / "osw.kicad_pcb"
 OUT = HW / "images" / "osw-floorplan.png"
 
 # the critical spots of hardware/LAYOUT.md: number, the part the marker sits next to
-SPOTS = [(1, "SH601"), (2, "Q802"), (3, "Q702"), (4, "R703"), (5, "U402"), (6, "U301"), (7, "L1222"),
+SPOTS = [(1, "U107"), (2, "Q802"), (3, "Q702"), (4, "R703"), (5, "U402"), (6, "U301"), (7, "L1222"),
          (8, "U101"), (9, "K901")]
-ISOLATION = ("SH601", "Q802")       # the distance the figure dimensions
+ISOLATION = ("U107", "U402")        # the distance the figure dimensions: front buck to the receiver mixer
 
 INK, MUTED, GRID = "#1f2328", "#59636e", "#d0d7de"
 ACCENT = "#c2410c"
@@ -106,7 +106,7 @@ def main():
     ax.add_patch(FancyArrowPatch(a_c, b_c, arrowstyle="<|-|>", mutation_scale=12, color=ACCENT, linewidth=1.4,
                                  shrinkA=4, shrinkB=4))
     mx, my = (a_c[0] + b_c[0]) / 2, (a_c[1] + b_c[1]) / 2
-    ax.text(mx, my - 1.5, f"limiter input to drain node: {dist:.0f} mm", fontsize=9, color=INK, ha="center",
+    ax.text(mx, my - 1.5, f"front buck to receiver: {dist:.0f} mm", fontsize=9, color=INK, ha="center",
             va="bottom", rotation=-math.degrees(math.atan2(b_c[1] - a_c[1], b_c[0] - a_c[0])),
             rotation_mode="anchor", bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="none"))
 
@@ -116,8 +116,8 @@ def main():
         ax.add_patch(Circle((x, y), 2.6, facecolor=ACCENT, edgecolor="white", linewidth=1.2, zorder=5))
         ax.text(x, y, str(n), fontsize=9, color="white", ha="center", va="center", fontweight="bold", zorder=6)
 
-    ax.text(0, h + 4, "Front edge: microphone, phones and key jacks, encoder, buttons, OLED header     ·     "
-            "bottom right: display header, loudspeaker terminal (not fitted)", fontsize=8.5, color=MUTED, va="top")
+    ax.text(0, h + 4, "Front edge: microphone, phones and key jacks, encoder, buttons     ·     "
+            "bottom right: display socket, loudspeaker terminal", fontsize=8.5, color=MUTED, va="top")
     ax.text(0, -2.5, "Rear edge: DC input, accessory port (terminal, RCA), antenna (BNC)     ·     "
             "left edge: USB of the Pico 2", fontsize=8.5, color=MUTED, va="bottom")
     ax.set_xlim(-3, w + 3)

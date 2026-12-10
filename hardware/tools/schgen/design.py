@@ -1,8 +1,9 @@
-"""OpenShortWave development board v0.1: every part and connection, sheet by sheet (first draft of 3 December 2026).
+"""OpenShortWave OSW v0.2: every part and connection, sheet by sheet (first draft of 3 December 2026; the product
+board since 10 December 2026: no hybrid path, every part fitted except a few options a measurement decides).
 
 Part(lib_id, reference, value, footprint, {pin number or pin name: net}). None marks an unconnected pin.
-Rails: +VIN (protected input), +5V (linear, buck option), +5VA and +3.3VA (analog LDOs), +3V3 (Pico regulator),
-+5VF and +3V3F (front: display and loudspeaker, from U105 and U106 or from +5V through JP102).
+Rails: +VIN (protected input), +5V (linear), +5VA and +3.3VA (analog LDOs), +3V3 (Pico regulator),
++5VF and +3V3F (front: loudspeaker and display, from the synchronized buck U107 and the LDO U106).
 """
 from build import Part, Sheet
 
@@ -10,7 +11,8 @@ R0805, C0805, C1206, C1210, C2220 = ("Resistor_SMD:R_0805_2012Metric", "Capacito
                                      "Capacitor_SMD:C_1206_3216Metric", "Capacitor_SMD:C_1210_3225Metric",
                                      "Capacitor_SMD:C_2220_5750Metric")
 R1206 = "Resistor_SMD:R_1206_3216Metric"
-TP_FP = "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm"
+HTSSOP16 = "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm"
+TP_FP = "TestPoint:TestPoint_Pad_D1.5mm"
 T37 = "osw:L_Toroid_T37_Vertical"
 FT50 = "osw:L_Toroid_T50_Vertical"            # T50 and FT50 cores
 T68 = "osw:L_Toroid_T68_Vertical"
@@ -102,7 +104,7 @@ T37_6 = src("T37-6", "Micrometals", ("Amidon", "T-37-6"))      # iron powder, mi
 T50_2 = src("T50-2", "Micrometals", ("Amidon", "T-50-2"))      # iron powder, mix 2 (80 m low-pass)
 T68_6 = src("T68-6", "Micrometals", ("Amidon", "T-68-6"))      # iron powder, mix 6 (class E series inductors)
 BANDS = ("80", "40", "20", "10")                                # order of the band relays
-FITTED = ("20", "10")              # bands fitted on the first boards (v0.1); the others are DNP
+FITTED = BANDS                     # bands fitted (OSW v0.2: all four); the others would be DNP
 PA_C805 = "6.8p C0G 200V"            # shunt capacitor shared by the class E networks of all bands (sheet PA)
 
 
@@ -120,21 +122,11 @@ TLV9062 = src("TLV9062IDR", TI)
 CBT3253 = src("SN74CBT3253CDR", TI)     # TI discontinued the SN74CBT3253DR; the C version has the same pins
 BSS138 = src("BSS138", ONSEMI)
 BS170 = src("BS170", ONSEMI)
-SW3157 = src("SN74LVC1G3157DBVR", TI)
 
 
 def TP(ref, net, dnp=False):
-    """Test point: a wire loop or a Keystone miniature test point (5000 red on rails, 5001 black on GND, 5002 white
-    on signals; 1.0 mm hole)."""
-    kind = "5001" if net == "GND" else "5000" if net.startswith("+") else "5002"
-    return Part("Connector:TestPoint", ref, net, TP_FP, {"1": net}, dnp=dnp, fields=src(kind, "Keystone Electronics"))
-
-
-def not_fitted(parts):
-    """Mark every part of a group DNP: the first boards (v0.1) leave the group out (hardware/BUILD-OPTIONS.md)."""
-    for p in parts:
-        p.dnp = True
-    return parts
+    """Test point: a bare SMD pad of 1.5 mm for a probe tip. Part of the board, so it stays off the BOM."""
+    return Part("Connector:TestPoint", ref, net, TP_FP, {"1": net}, dnp=dnp)
 
 
 def opamp(lib_id, ref, val, fp, a, b, vplus, vminus="GND", fields=None):
@@ -156,7 +148,7 @@ def jk_divider(ref, clk, q0, q1, q1n, vcc="+3.3VA"):
 
 
 # --------------------------------------------------------------------------- power
-power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear (buck option), analog and front rails", [
+power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear, analog rails, front buck", [
     ("Input 9–16 V", "Barrel jack or screw terminal. Polyfuse, series Schottky against reverse polarity, TVS.", [
         Part("Connector:Barrel_Jack_Switch", "J101", "DC 5.5/2.1", "Connector_BarrelJack:BarrelJack_Wuerth_6941xx301002",
              {"1": "VIN_RAW", "2": "GND", "3": None}, fields=src("694106301002")),
@@ -175,28 +167,15 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear (
         R("R101", "100k", "+VIN", "VIN_SENSE"), R("R102", "10k", "VIN_SENSE", "GND"), C("C104", "100n", "VIN_SENSE", "GND"),
         TP("TP101", "+VIN"), TP("TP102", "GND"),
     ]),
-    ("5 V digital: linear regulator", "Linear, because a switching regulator's harmonics land on 20 m. U101 dissipates ≈ 1.3 W\n"
-     "at 13.8 V, up to ≈ 2.3 W while transmitting: ≥ 6 cm² of ground copper at its tab, with vias.", [
+    ("5 V digital: linear regulator", "Linear: the rail of the Pico, the relays and the logic carries no switching harmonics.\n"
+     "U101 dissipates ≈ 1.3 W at 13.8 V, up to ≈ 2.3 W while transmitting: ≥ 6 cm² of ground copper at its tab, with vias.", [
         Part("Regulator_Linear:L7805", "U101", "L78M05CDT", "Package_TO_SOT_SMD:TO-252-3_TabPin2",
              {"IN": "+VIN", "GND": "GND", "OUT": "+5V"}, fields=L78M05),
         C("C105", "330n", "+VIN", "GND"), C("C106", "10µ", "+5V", "GND", C1206), C("C107", "100n", "+5V", "GND"),
         TP("TP103", "+5V"),
     ]),
-    ("5 V buck converter, option (not fitted)", "AP63205: 1.1 MHz with ±6 % frequency spread spectrum, so its harmonics\n"
-     "cover the whole 20 m band. For efficiency tests: fit U102, L101, FB101 and their capacitors, close JP101, leave out U101.", [
-        Part("Regulator_Switching:AP63205WU", "U102", "AP63205WU", "Package_TO_SOT_SMD:TSOT-23-6",
-             {"IN": "+VIN", "EN": "+VIN", "GND": "GND", "SW": "SW_5V", "BST": "BST_5V", "FB": "5V_BUCK_FB"}, dnp=True,
-             fields=src("AP63205WU-7", DIODES)),
-        C("C108", "10µ 25V", "+VIN", "GND", C1206, dnp=True), C("C109", "100n", "BST_5V", "SW_5V", dnp=True),
-        Part("Device:L", "L101", "6.8µ 2A", "Inductor_SMD:L_Bourns_SRN6045TA", {"1": "SW_5V", "2": "5V_BUCK_FB"}, rot_=90,
-             dnp=True, fields=src("SRN6045TA-6R8M", "Bourns")),
-        C("C110", "22µ", "5V_BUCK_FB", "GND", C1206, dnp=True), C("C111", "22µ", "5V_BUCK_FB", "GND", C1206, dnp=True),
-        FB("FB101", "5V_BUCK_FB", "5V_BUCK", dnp=True),
-        Part("Jumper:SolderJumper_2_Open", "JP101", "buck", "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
-             {"1": "5V_BUCK", "2": "+5V"}),
-    ]),
     ("Analog rails", "+5VA from +VIN (LDO, ≈ 40 mA: codec, mixers, op-amps); +3.3VA from +5V (LDO: Si5351,\n"
-     "dividers, codec digital, limiter). VSYS feeds the Pico 2, whose own converter makes +3V3.", [
+     "dividers, codec digital). VSYS feeds the Pico 2, whose own converter makes +3V3.", [
         Part("Regulator_Linear:L78L05_SOT89", "U103", "L78L05", "Package_TO_SOT_SMD:SOT-89-3",
              {"IN": "+VIN", "GND": "GND", "OUT": "+5VA"}, fields=src("L78L05ACUTR", ST)),
         C("C112", "330n", "+VIN", "GND"), C("C113", "10µ", "+5VA", "GND", C1206), C("C114", "100n", "+5VA", "GND"),
@@ -209,22 +188,31 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear (
         Part("power:PWR_FLAG", "#FLG04", "PWR_FLAG", "", {"1": "VSYS"}),
         TP("TP104", "+5VA"), TP("TP105", "+3.3VA"),
     ]),
-    ("Front supply, option (not fitted)", "+5VF feeds the loudspeaker amplifier, +3V3F the display. U105 is a\n"
-     "second linear 5 V regulator, so the loudspeaker and the backlight do not heat U101. Or close JP102 instead:\n"
-     "+5VF then comes from +5V (with the buck converter: from the buck). Never both. U106 (≈ 0.2 W) for the display.\n"
-     "Fit the capacitors and the test point of a rail together with its source: C118 with U105, C119–C121 and TP106\n"
-     "with U105 or JP102, C122, C123 and TP107 with U106.", [
+    ("Front supply: synchronized buck", "+5VF feeds the loudspeaker amplifier and, through U106, the display (+3V3F).\n"
+     "U107 (LM63610, VSEL = VCC: fixed 5 V) runs from +VIN behind FB103 and C124/C125, which keep its input\n"
+     "current off +VIN. The Pico clocks it on SYNC/MODE (SYNC_5VF, GP20: 150 MHz ÷ 70 = 2.1429 MHz); with a clock\n"
+     "there it runs in forced PWM at that frequency, so its harmonics (n × 2.1429 MHz) fall between the bands: 3.5–3.8\n"
+     "between 2.14 and 4.29, 7.0–7.2 between 6.43 and 8.57, 14.0–14.35 between 12.86 and 15.00, 28.0–29.7 between\n"
+     "27.86 and 30.00 MHz. Without the clock (boot) it runs in auto mode: its own 2.1 MHz, fewer pulses at light\n"
+     "load. RT on AGND, EN on +VIN. Fallback, not fitted: the linear U105 with C118 instead of U107 and L102; never both.", [
+        FB("FB103", "+VIN", "5VF_IN"),
+        C("C124", "10µ 25V", "5VF_IN", "GND", C1206), C("C125", "100n", "5VF_IN", "GND"),
+        Part("power:PWR_FLAG", "#FLG07", "PWR_FLAG", "", {"1": "5VF_IN"}),
+        Part("osw:LM63610", "U107", "LM63610", HTSSOP16, {
+            "VIN": "5VF_IN", "EN": "5VF_IN", "SW": "SW_5VF", "CBOOT": "BST_5VF", "VCC": "VCC_5VF",
+            "VSEL": "VCC_5VF", "RT": "GND", "SYNC/MODE": "SYNC_5VF", "~{RESET}": None, "FB": "+5VF",
+            "AGND": "GND", "PGND": "GND"}, fields=src("LM63610DQPWPRQ1", TI)),
+        C("C126", "220n", "BST_5VF", "SW_5VF"), C("C127", "1µ", "VCC_5VF", "GND"),
+        L("L102", "4.7µ", "SW_5VF", "+5VF", "Inductor_SMD:L_Wuerth_MAPI-4030", fields=src("74438357047")),
+        C("C128", "22µ", "+5VF", "GND", C1206), C("C129", "22µ", "+5VF", "GND", C1206),
+        C("C119", "10µ", "+5VF", "GND", C1206), C("C120", "100n", "+5VF", "GND"),
         Part("Regulator_Linear:L7805", "U105", "L78M05CDT", "Package_TO_SOT_SMD:TO-252-3_TabPin2",
              {"IN": "+VIN", "GND": "GND", "OUT": "+5VF"}, dnp=True, fields=L78M05),
-        C("C118", "330n", "+VIN", "GND", dnp=True), C("C119", "10µ", "+5VF", "GND", C1206, dnp=True),
-        C("C120", "100n", "+5VF", "GND", dnp=True),
-        Part("Jumper:SolderJumper_2_Open", "JP102", "front 5V", "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
-             {"1": "+5V", "2": "+5VF"}),
+        C("C118", "330n", "+VIN", "GND", dnp=True),
         Part("Regulator_Linear:AP7361C-33E", "U106", "AP7361C-33E", "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
-             {"VI": "+5VF", "GND": "GND", "VO": "+3V3F"}, dnp=True, fields=src("AP7361C-33E-13", DIODES)),
-        C("C121", "1µ", "+5VF", "GND", dnp=True), C("C122", "10µ", "+3V3F", "GND", C1206, dnp=True),
-        C("C123", "100n", "+3V3F", "GND", dnp=True),
-        TP("TP106", "+5VF", dnp=True), TP("TP107", "+3V3F", dnp=True),
+             {"VI": "+5VF", "GND": "GND", "VO": "+3V3F"}, fields=src("AP7361C-33E-13", DIODES)),
+        C("C121", "1µ", "+5VF", "GND"), C("C122", "10µ", "+3V3F", "GND", C1206), C("C123", "100n", "+3V3F", "GND"),
+        TP("TP106", "+5VF"), TP("TP107", "+3V3F"),
     ]),
 ])
 
@@ -233,21 +221,21 @@ PICO = "osw:RaspberryPi_Pico_2"
 mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, housekeeping ADC", [
     ("Pico 2", "GP2/GP3: Si5351 bus, timed by the PIO (as in the quick test). GP6/GP7: I²C1 for the slow parts.\n"
      "GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned, high = FET on (U701 inverts H).\n"
-     "GP18/GP19: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP20: audio PWM.\n"
-     "R209–R211 come with the display (not fitted on the first boards).", [
+     "GP18/GP19: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP20: clock of the front\n"
+     "buck U107 (PWM, 150 MHz ÷ 70 = 2.1429 MHz). R209–R211 and R220 at the pins slow the edges on the long ways.", [
         Part(PICO, "U201", "Pico 2", "Module:RaspberryPi_Pico_Common_THT", {
             "GPIO0": "KEY2_N", "GPIO1": "LCD_BL", "GPIO2": "SI_SDA", "GPIO3": "SI_SCL", "GPIO4": "CLK_MON",
             "GPIO5": "LCD_DC", "GPIO6": "I2C_SDA", "GPIO7": "I2C_SCL", "GPIO8": "PTT_N", "GPIO9": "KEY_N",
             "GPIO10": "I2S_BCK", "GPIO11": "I2S_LRCK", "GPIO12": "I2S_DIN", "GPIO13": "I2S_DOUT",
             "GPIO14": "ENV_PWM_H", "GPIO15": "ENV_PWM_L", "GPIO16": "ENC_A", "GPIO17": "ENC_B",
-            "GPIO18": "LCD_SCK", "GPIO19": "LCD_MOSI", "GPIO20": "AUDIO_PWM", "GPIO21": "CODEC_SCKI",
+            "GPIO18": "LCD_SCK", "GPIO19": "LCD_MOSI", "GPIO20": "CLK_5VF", "GPIO21": "CODEC_SCKI",
             "GPIO22": "PA_EN_N", "GPIO26_ADC0": "MIC_ADC", "GPIO27_ADC1": "FWD", "GPIO28_ADC2": "REF",
             "RUN": "RUN", "3V3_EN": "3V3_EN", "VBUS": None, "VSYS": "VSYS", "3V3": "+3V3", "ADC_VREF": None,
             "AGND": "GND", "GND": "GND"}, fields=src("SC1631", "Raspberry Pi")),
         Part("Switch:SW_Push", "SW201", "RESET", "Button_Switch_THT:SW_PUSH_6mm", {"1": "RUN", "2": "GND"}, fields=TACT),
         TP("TP202", "+3V3"),
-        R("R209", "33", "LCD_SCK", "DISP_SCK", dnp=True), R("R210", "33", "LCD_MOSI", "DISP_MOSI", dnp=True),
-        R("R211", "33", "LCD_DC", "DISP_DC", dnp=True),
+        R("R209", "33", "LCD_SCK", "DISP_SCK"), R("R210", "33", "LCD_MOSI", "DISP_MOSI"),
+        R("R211", "33", "LCD_DC", "DISP_DC"), R("R220", "1k", "CLK_5VF", "SYNC_5VF"),
     ]),
     ("Pico 2 supply option", "The Pico 2's own buck-boost converter can disturb the receiver. Default: it runs in\n"
      "fixed-frequency PWM mode (GPIO23 high, firmware). Option: fit U202 and its capacitors, close JP201 and JP202;\n"
@@ -260,20 +248,20 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, houseke
         Part("Jumper:SolderJumper_2_Open", "JP202", "3V3 ext", "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
              {"1": "3V3_EXT", "2": "+3V3"}),
     ]),
-    ("Pull-ups and safe defaults", "PA driver and QSE disabled until the firmware runs; mux on the Si5351. TX_SRC and TR\n"
-     "come from U203 (P15, P16): R206 and R207 hold them low against its internal 100 kΩ pull-ups until the\n"
-     "firmware has set the outputs, so the T/R relay and the external PA stay off at power-up. R201/R202 pull up to\n"
-     "+3.3VA, the supply of U301: with USB alone they feed nothing into the unpowered Si5351.", [
+    ("Pull-ups and safe defaults", "PA driver disabled until the firmware runs. TR comes from U203 (P16): R207 holds it\n"
+     "low against the internal 100 kΩ pull-up until the firmware has set the output, so the T/R relay and the\n"
+     "external PA stay off at power-up. R201/R202 pull up to +3.3VA, the supply of U301: with USB alone they feed\n"
+     "nothing into the unpowered Si5351.", [
         R("R201", "2.2k", "+3.3VA", "SI_SDA"), R("R202", "2.2k", "+3.3VA", "SI_SCL"),
         R("R203", "4.7k", "+3V3", "I2C_SDA"), R("R204", "4.7k", "+3V3", "I2C_SCL"),
-        R("R205", "10k", "+3V3", "PA_EN_N"), R("R206", "10k", "TX_SRC", "GND"), R("R207", "10k", "TR", "GND"),
+        R("R205", "10k", "+3V3", "PA_EN_N"), R("R207", "10k", "TR", "GND"),
     ]),
     ("Port expander (0x20) and housekeeping ADC (0x48)", "ADS1115: PA current, input voltage, PA temperature, envelope.", [
         Part("Interface_Expansion:TCA9555PWR", "U203", "TCA9555PWR", "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", {
             "VCC": "+3V3", "GND": "GND", "SCL": "I2C_SCL", "SDA": "I2C_SDA", "A0": "GND", "A1": "GND", "A2": "GND",
-            "~{INT}": None, "P00": "QSE_EN_N", "P01": "LIM_SHDN", "P02": "BTN1_N", "P03": "BTN2_N",
+            "~{INT}": None, "P00": None, "P01": None, "P02": "BTN1_N", "P03": "BTN2_N",
             "P04": "BAND80", "P05": "BAND40", "P06": "BAND20", "P07": "BAND10", "P10": "PAN80", "P11": "PAN40",
-            "P12": "PAN20", "P13": "PAN10", "P14": "TX11_EN", "P15": "TX_SRC", "P16": "TR", "P17": "ENC_SW"},
+            "P12": "PAN20", "P13": "PAN10", "P14": "TX11_EN", "P15": None, "P16": "TR", "P17": "ENC_SW"},
              fields=src("TCA9555PWR", TI)),
         C("C203", "100n", "+3V3", "GND"),
         Part("Analog_ADC:ADS1115IDGS", "U204", "ADS1115", "Package_SO:TSSOP-10_3x3mm_P0.5mm", {
@@ -308,35 +296,26 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, houseke
 
 # --------------------------------------------------------------------------- synthesizer
 synth = Sheet("Synthesizer", "synth.kicad_sch", "Si5351A with 25 MHz TCXO", [
-    ("Si5351A", "CLK0 = 4·f RX LO, CLK1 = 4·f QSE LO (hybrid), CLK2 = f TX carrier (polar phase path).\n"
-     "The TCXO drives XA through C304 (100 nF, XB open: Figure 14 of the Si5351 datasheet); Y301 is the crystal\n"
-     "alternative (DNP). R302 and TP302 come with the hybrid (not fitted on the first boards).", [
+    ("Si5351A", "CLK0 = 4·f RX LO, CLK2 = f TX carrier (polar phase path); CLK1 is not used.\n"
+     "The TCXO drives XA through C304 (100 nF, XB open: Figure 14 of the Si5351 datasheet).", [
         Part("Oscillator:Si5351A-B-GT", "U301", "Si5351A-B-GT", "Package_SO:MSOP-10_3x3mm_P0.5mm", {
-            "VDD": "+3.3VA", "VDDO": "+3.3VA", "GND": "GND", "XA": "XA", "XB": "XB", "SCL": "SI_SCL", "SDA": "SI_SDA",
-            "CLK0": "CLK0_RAW", "CLK1": "CLK1_RAW", "CLK2": "CLK2_RAW"}, fields=src("Si5351A-B-GTR", "Skyworks")),
+            "VDD": "+3.3VA", "VDDO": "+3.3VA", "GND": "GND", "XA": "XA", "XB": None, "SCL": "SI_SCL", "SDA": "SI_SDA",
+            "CLK0": "CLK0_RAW", "CLK1": None, "CLK2": "CLK2_RAW"}, fields=src("Si5351A-B-GTR", "Skyworks")),
         C("C301", "100n", "+3.3VA", "GND"), C("C302", "1µ", "+3.3VA", "GND"),
-        R("R301", "22", "CLK0_RAW", "CLK_RX"), R("R302", "22", "CLK1_RAW", "CLK_QSE", dnp=True),
+        R("R301", "22", "CLK0_RAW", "CLK_RX"),
         R("R303", "22", "CLK2_RAW", "CLK_TX"), R("R304", "470", "CLK2_RAW", "CLK_MON"),
-        TP("TP301", "CLK_RX"), TP("TP302", "CLK_QSE", dnp=True), TP("TP303", "CLK_TX"),
+        TP("TP301", "CLK_RX"), TP("TP303", "CLK_TX"),
     ]),
-    ("Reference", "Fit X301 or X302. X301, 2.0 × 1.6 mm: Würth 830410004801 (IQD IQXT-602) or Epson TG2016SMN.\n"
-     "X302, 3.2 × 2.5 mm: Würth 830410011101 (IQD IQXT-604) or CTS 525L25010ITR. Pin 1 of these stays open.\n"
-     "TAITIEN TXEAADSANF in X302 (VCTCXO): R306 = 10 kΩ, R309 = 8.2 kΩ set pin 1 to 1.5 V.\n"
-     "Clipped-sine type (≈ 1 Vpp): R307 = 0 Ω, R308 not fitted. CMOS type: R307 = 680 Ω and R308 = 330 Ω give\n"
-     "≈ 1.1 Vpp at XA. R306 only for a TCXO whose pin 1 is an enable input without pull-up. Y301: crystal option.", [
-        Part("osw:TCXO_4pin", "X301", "TCXO 25MHz", "osw:Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm",
-             {"VC": "TCXO_P1", "GND": "GND", "OUT": "TCXO_OUT", "VDD": "TCXO_VDD"},
-             fields=src("830410004801", alt=("Seiko Epson", "TG2016SMN 25.0000M-MCGNNM0"))),
-        Part("osw:TCXO_4pin", "X302", "TCXO 25MHz", "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm",
-             {"VC": "TCXO_P1", "GND": "GND", "OUT": "TCXO_OUT", "VDD": "TCXO_VDD"}, dnp=True,
+    ("Reference", "X301: 25 MHz TCXO, 3.2 × 2.5 mm, clipped sine: Würth 830410011101 (IQD IQXT-604) or CTS\n"
+     "525L25010ITR; pin 1 stays open on both. R305/C303 filter its supply. R307 (0 Ω) leaves room for a series\n"
+     "resistor, should the edge at XA need one.", [
+        Part("osw:TCXO_4pin", "X301", "TCXO 25MHz", "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm",
+             {"VC": None, "GND": "GND", "OUT": "TCXO_OUT", "VDD": "TCXO_VDD"},
              fields=src("830410011101", alt=("CTS", "525L25010ITR"))),
         R("R305", "10", "+3.3VA", "TCXO_VDD"), C("C303", "100n", "TCXO_VDD", "GND"),
         Part("power:PWR_FLAG", "#FLG06", "PWR_FLAG", "", {"1": "TCXO_VDD"}),
-        R("R306", "10k", "TCXO_VDD", "TCXO_P1", dnp=True), R("R309", "8.2k", "TCXO_P1", "GND", dnp=True),
-        R("R307", "0", "TCXO_OUT", "XA_DRV"), R("R308", "330", "XA_DRV", "GND", dnp=True),
+        R("R307", "0", "TCXO_OUT", "XA_DRV"),
         C("C304", "100n", "XA_DRV", "XA"),
-        Part("Device:Crystal_GND24", "Y301", "25MHz", "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
-             {"1": "XA", "3": "XB", "G": "GND"}, dnp=True, fields=src("ABM8N-25.0000MHZ-8-D2Y-T3", "Abracon")),
     ]),
 ])
 
@@ -377,15 +356,15 @@ receiver = Sheet("Receiver", "receiver.kicad_sch", "Band-pass, Tayloe QSD, I/Q a
 ])
 
 # --------------------------------------------------------------------------- codec
-codec = Sheet("Codec", "codec.kicad_sch", "PCM3060: 24-bit ADC (RX I/Q) and DAC (hybrid I/Q)", [
+codec = Sheet("Codec", "codec.kicad_sch", "PCM3060: 24-bit ADC (RX I/Q) and DAC (audio)", [
     ("PCM3060", "I²C control (MODE to DGND), 0x46. SCKI 24 MHz from GPIO21 (GPOUT0: USB PLL ÷ 2). The ADC is master and\n"
      "drives BCK (6 MHz) and LRCK (93.75 kS/s), the DAC runs as slave on the same lines: keep BCK, LRCK and DOUT short\n"
-     "and lightly loaded. A DAC at twice the rate needs separate DAC clocks (two more GPIOs, v0.2). DAC outputs\n"
-     "differential: I± and Q±.", [
+     "and lightly loaded. The left DAC output VOUTL+ (4 Vpp full scale around VCOM = 2.5 V) carries the audio to\n"
+     "the headphone buffer (sheet Front); the other three DAC outputs stay open.", [
         Part("Audio:PCM3060", "U501", "PCM3060", "Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm", {
             "V_{CC}": "+5VA", "V_{DD}": "+3.3VA", "AGND1": "GND", "AGND2": "GND", "DGND": "GND", "SGND": "GND",
             "V_{COM}": "VCOM", "V_{IN}L": "RX_I", "V_{IN}R": "RX_Q",
-            "V_{OUT}L+": "DAC_IP", "V_{OUT}L-": "DAC_IN", "V_{OUT}R+": "DAC_QP", "V_{OUT}R-": "DAC_QN",
+            "V_{OUT}L+": "DAC_IP", "V_{OUT}L-": None, "V_{OUT}R+": None, "V_{OUT}R-": None,
             "SCKI1": "CODEC_SCKI", "SCKI2": "CODEC_SCKI", "BCK1": "I2S_BCK", "BCK2": "I2S_BCK",
             "LRCK1": "I2S_LRCK", "LRCK2": "I2S_LRCK", "DIN": "I2S_DIN", "DOUT": "I2S_DOUT",
             "ZEROL": None, "ZEROR": None, "~{RST}": "CODEC_RST_N", "MODE": "GND", "~{MS}/AD/IFMD": "GND",
@@ -395,50 +374,6 @@ codec = Sheet("Codec", "codec.kicad_sch", "PCM3060: 24-bit ADC (RX I/Q) and DAC 
         C("C504", "10µ", "+5VA", "GND", C1206), C("C505", "100n", "+5VA", "GND"),
         C("C506", "10µ", "+3.3VA", "GND", C1206), C("C507", "100n", "+3.3VA", "GND"),
     ]),
-])
-
-# --------------------------------------------------------------------------- hybrid option
-hybrid = Sheet("Hybrid", "hybrid.kicad_sch", "Hybrid option: QSE phase path and limiter", [
-    ("DAC filter and buffers (not fitted)", "PCM3060 wants ≥ 10 kΩ and ≤ 50 pF: 10 k + 220 p (72 kHz), then unity buffers.\n"
-     "The first boards leave this sheet out, and R302 and TP302 (sheet Synthesizer): the PA takes its phase from\n"
-     "CLK2 (TX_SRC low). Fit all of them for the hybrid transmitter.", not_fitted([
-        R("R601", "10k", "DAC_IP", "QF_IP"), C("C601", "220p C0G", "QF_IP", "GND"),
-        R("R602", "10k", "DAC_IN", "QF_IN"), C("C602", "220p C0G", "QF_IN", "GND"),
-        R("R603", "10k", "DAC_QP", "QF_QP"), C("C603", "220p C0G", "QF_QP", "GND"),
-        R("R604", "10k", "DAC_QN", "QF_QN"), C("C604", "220p C0G", "QF_QN", "GND"),
-        *opamp("Amplifier_Operational:TLV9062xD", "U601", "TLV9062", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-               ("QF_IP", "QSE_IP", "QSE_IP"), ("QF_IN", "QSE_IN", "QSE_IN"), "+5VA", fields=TLV9062),
-        *opamp("Amplifier_Operational:TLV9062xD", "U602", "TLV9062", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-               ("QF_QP", "QSE_QP", "QSE_QP"), ("QF_QN", "QSE_QN", "QSE_QN"), "+5VA", fields=TLV9062),
-        C("C605", "100n", "+5VA", "GND"), C("C606", "100n", "+5VA", "GND"),
-    ])),
-    ("QSE with its own LO (not fitted)", "B1 = I+, B2 = Q+, B4 = I−, B3 = Q− (same Gray order as the receiver).", not_fitted([
-        *jk_divider("U603", "CLK_QSE", "LO_QSE0", "LO_QSE1", "LO_QSE1N"),
-        C("C607", "100n", "+3.3VA", "GND"),
-        Part("Analog_Switch:SN74CBT3253", "U604", "SN74CBT3253C", "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm", {
-            "VCC": "+5VA", "GND": "GND", "1~{OE}": "QSE_EN_N", "2~{OE}": "+5VA", "S0": "LO_QSE0", "S1": "LO_QSE1",
-            "1A": "QSE_OUT", "1B1": "QSE_IP", "1B2": "QSE_QP", "1B3": "QSE_QN", "1B4": "QSE_IN",
-            "2A": None, "2B1": None, "2B2": None, "2B3": None, "2B4": None}, fields=CBT3253),
-        C("C608", "100n", "+5VA", "GND"), R("R605", "10k", "+3V3", "QSE_EN_N"),
-        TP("TP601", "QSE_OUT"),
-    ])),
-    ("Low-pass and limiter (not fitted)", "Keep the limiter input far from the PA: ≥ 63 dB isolation from the output at 5 W\n"
-     "(docs/02 §4.10). SHDN high shuts the comparator down; R610 holds it low against the expander's internal\n"
-     "100k pull-up, so the limiter runs from power-up. J601 brings the QSE signal out for a linear PA.", not_fitted([
-        R("R606", "220", "QSE_OUT", "QSE_LP"), C("C609", "47p C0G", "QSE_LP", "GND"),
-        C("C610", "100n", "QSE_LP", "LIM_IN"), R("R607", "10k", "LIM_IN", "LIM_REF"),
-        R("R608", "10k", "+3.3VA", "LIM_REF"), R("R609", "10k", "LIM_REF", "GND"), C("C611", "100n", "LIM_REF", "GND"),
-        Part("Comparator:TLV3501AIDBV", "U605", "TLV3501", "Package_TO_SOT_SMD:SOT-23-6", {
-            "+": "LIM_IN", "-": "LIM_REF", "V+": "+3.3VA", "V-": "GND", "": "LIM_RAW", "SHDN": "LIM_SHDN"},
-             fields=src("TLV3501AIDBVR", TI)),
-        C("C612", "100n", "+3.3VA", "GND"), R("R610", "10k", "LIM_SHDN", "GND"), R("R611", "33", "LIM_RAW", "LIM_OUT"),
-        Part("Mechanical:Housing_Pad", "SH601", "Shield can", "RF_Shielding:Wuerth_36103205_20x20mm",
-             {"1": "GND"}, dnp=True, fields=src("36103205 + 36003200")),
-        C("C613", "100n", "QSE_LP", "LINPA_OUT", dnp=True),
-        Part("Connector:Conn_Coaxial", "J601", "SMA linear PA", "Connector_Coaxial:SMA_Wurth_60312002114503_Vertical",
-             {"1": "LINPA_OUT", "2": "GND"}, dnp=True, fields=src("60312002114503", alt=("Amphenol RF", "132134"))),
-        TP("TP602", "LIM_OUT"),
-    ])),
 ])
 
 # --------------------------------------------------------------------------- envelope
@@ -479,24 +414,18 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
 ])
 
 # --------------------------------------------------------------------------- PA
-pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170, drive selector", [
-    ("Drive", "U801 selects the phase source: Si5351 CLK2 (TX_SRC low, default) or the hybrid limiter.\n"
-     "Six buffers of the 74ACT244 drive the three gates; PA_EN_N high disables them. R804 holds DRV_IN low while\n"
-     "the Si5351 output is off (high impedance), so the buffer inputs never float.", [
-        Part("74xGxx:74LVC1G3157", "U801", "74LVC1G3157", "Package_TO_SOT_SMD:SOT-23-6",
-             {"3": "CLK_TX", "1": "LIM_OUT", "4": "DRV_IN", "6": "TX_SRC"}, unit=1, fields=SW3157),
-        Part("74xGxx:74LVC1G3157", "U801", "74LVC1G3157", "Package_TO_SOT_SMD:SOT-23-6",
-             {"VCC": "+3.3VA", "GND": "GND"}, unit=2, fields=SW3157),
-        C("C801", "100n", "+3.3VA", "GND"),
+pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170 and their driver", [
+    ("Drive", "Si5351 CLK2 (CLK_TX) drives six buffers of the 74ACT244, two per gate; PA_EN_N high disables them.\n"
+     "R804 holds CLK_TX low while the Si5351 output is off (high impedance), so the buffer inputs never float.", [
         Part("74xx:74AHCT244", "U802", "74ACT244", "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm", {
             "VCC": "+5V", "GND": "GND", "1OE": "PA_EN_N", "2OE": "PA_EN_N",
-            "1A0": "DRV_IN", "1A1": "DRV_IN", "1A2": "DRV_IN", "1A3": "GND",
-            "2A0": "DRV_IN", "2A1": "DRV_IN", "2A2": "DRV_IN", "2A3": "GND",
+            "1A0": "CLK_TX", "1A1": "CLK_TX", "1A2": "CLK_TX", "1A3": "GND",
+            "2A0": "CLK_TX", "2A1": "CLK_TX", "2A2": "CLK_TX", "2A3": "GND",
             "1Y0": "G1", "2Y0": "G1", "1Y1": "G2", "2Y1": "G2", "1Y2": "G3", "2Y2": "G3", "1Y3": None, "2Y3": None},
              fields=src("SN74ACT244DWR", TI)),
         C("C802", "100n", "+5V", "GND"), C("C803", "10µ", "+5V", "GND", C1206),
         R("R801", "10k", "G1", "GND"), R("R802", "10k", "G2", "GND"), R("R803", "10k", "G3", "GND"),
-        R("R804", "10k", "DRV_IN", "GND"),
+        R("R804", "10k", "CLK_TX", "GND"),
     ]),
     ("Class E stage", "R_E = 16.6 Ω on every band, so the envelope filter always sees the same load (≈ 20 Ω DC).\n"
      "The output network of each band (sheet PA networks) is switched in at the DRAIN node. C805 is the shunt\n"
@@ -555,11 +484,11 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         R("R908", "2.2k", "ANT", "TAP1", R1206), R("R909", "51", "TAP1", "GND"),
         R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "2.7", "TAP_ATT", "GND"),
     ]),
-    ("Accessory port: external PA (not fitted)", "J902 (RCA) keys a PA: Q902 pulls it to GND while TR is high, open drain, ≤ 24 V and\n"
+    ("Accessory port: external PA", "J902 (RCA) keys a PA: Q902 pulls it to GND while TR is high, open drain, ≤ 24 V and\n"
      "≤ 0.2 A (a tube PA with a high keying voltage needs a relay in between). D905 at the jack clamps the spike of a\n"
      "relay coil without a flyback diode and ESD from the cable. The firmware keys before it drives the PA and drops\n"
      "the key after. J903: I²C behind U901, which isolates a shorted or stuck cable from the internal bus\n"
-     "and frees it with clock pulses, and +5 V through F901 (draw ≤ 50 mA: U101 already runs warm).", not_fitted([
+     "and frees it with clock pulses, and +5 V through F901 (draw ≤ 50 mA: U101 already runs warm).", [
         Part("Transistor_FET:BSS138", "Q902", "BSS138", "Package_TO_SOT_SMD:SOT-23", {"G": "TR", "S": "GND", "D": "TX_OUT"},
              fields=BSS138),
         C("C911", "1n C0G", "TX_OUT", "GND"),
@@ -583,7 +512,7 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         Part("Connector:Screw_Terminal_01x04", "J903", "ACC I2C", "osw:TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal",
              {"1": "GND", "2": "ACC_SDA", "3": "ACC_SCL", "4": "ACC_5V"},
              fields=src("691253510004", alt=("Phoenix Contact", "1715747"))),
-    ])),
+    ]),
 ])
 
 # --------------------------------------------------------------------------- band filters
@@ -669,16 +598,14 @@ bandpass = Sheet("Band-pass", "bandpass.kicad_sch", "Receive band-pass of each b
 # --------------------------------------------------------------------------- front panel
 JACK_SW = "Connector_Audio:AudioJack3_SwitchT"           # tip with a break contact (TN): SJ1-3524N
 front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, loudspeaker amplifier", [
-    ("Controls", "Encoder and two buttons; OLED (SSD1306, I²C) on J1001. No front PCB: a plate above the board holds\n"
-     "the display, the encoder and the buttons reach through it (shaft extension, printed caps).", [
+    ("Controls", "Encoder and two buttons. No front PCB: the display stands on 11 mm standoffs on the board, the\n"
+     "encoder and the buttons reach through the front plate above it (shaft extension, printed caps).", [
         Part("Device:RotaryEncoder_Switch", "SW1001", "WS-ENTV", "osw:RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm",
              {"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "ENC_SW", "S2": "GND"}, fields=src("482020514001")),
         R("R1001", "10k", "+3V3", "ENC_A"), R("R1002", "10k", "+3V3", "ENC_B"), R("R1003", "10k", "+3V3", "ENC_SW"),
         C("C1001", "10n", "ENC_A", "GND"), C("C1002", "10n", "ENC_B", "GND"),
         Part("Switch:SW_Push", "SW1002", "BTN1", "Button_Switch_THT:SW_PUSH_6mm", {"1": "BTN1_N", "2": "GND"}, fields=TACT),
         Part("Switch:SW_Push", "SW1003", "BTN2", "Button_Switch_THT:SW_PUSH_6mm", {"1": "BTN2_N", "2": "GND"}, fields=TACT),
-        Part("Connector_Generic:Conn_01x04", "J1001", "OLED I2C", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
-             {"1": "GND", "2": "+3V3", "3": "I2C_SCL", "4": "I2C_SDA"}, fields=src("61300411121", alt=("Samtec", "TSW-104-07-G-S"))),
     ]),
     ("Microphone and PTT, key", "Electret with bias; gain ≈ 23 into the Pico ADC (oversampled). Ring = PTT.\n"
      "C1012–C1015 at the jacks short RF picked up by the cables to ground. MK1001 (not fitted): internal electret on\n"
@@ -700,66 +627,59 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
              {"2": "MIC_INT", "1": "GND"}, dnp=True, fields=src("POM-2244P-C3310-2-R", "PUI Audio")),
         C("C1016", "1n C0G", "MIC_INT", "GND", dnp=True),
     ]),
-    ("Headphones", "PWM audio from the Pico through a 2-pole RC (16 kHz) and a buffer. Without a plug the break\n"
-     "contact of J1004 passes the audio on to the loudspeaker amplifier (SPK_IN).", [
+    ("Headphones", "Audio from the codec DAC (VOUTL+, 4 Vpp full scale around 2.5 V). R1015/R1016 halve it to the 2 Vpp\n"
+     "the buffer swings on 3.3 V, C1009 takes out the DAC noise above 32 kHz, C1010 moves it from VCOM to VMID.\n"
+     "Without a plug the break contact of J1004 passes the audio on to the loudspeaker amplifier (SPK_IN).", [
         *opamp("Amplifier_Operational:TLV9062xD", "U1001", "TLV9062", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
                ("MIC_AC", "MIC_FB", "MIC_AMP"), ("AF_FILT", "AF_OUT", "AF_OUT"), "+3.3VA", fields=TLV9062),
         C("C1008", "100n", "+3.3VA", "GND"),
-        R("R1015", "1k", "AUDIO_PWM", "AF1"), C("C1009", "10n", "AF1", "GND"),
-        R("R1016", "1k", "AF1", "AF_FILT"), C("C1010", "10n", "AF_FILT", "GND"),
+        R("R1015", "10k", "DAC_IP", "AF1"), C("C1009", "1n C0G", "AF1", "GND"),
+        C("C1010", "1µ", "AF1", "AF_FILT"), R("R1016", "10k", "AF_FILT", "VMID"),
         CP("C1011", "47µ 16V", "AF_OUT", "AF_AC", "Capacitor_SMD:CP_Elec_6.3x5.4", we="865060343004"), R("R1017", "33", "AF_AC", "PHONES"),
         Part(JACK_SW, "J1004", "PHONES", "Connector_Audio:Jack_3.5mm_CUI_SJ1-3524N_Horizontal",
              {"T": "PHONES", "R": "PHONES", "S": "GND", "TN": "SPK_IN"}, fields=src("SJ1-3524N", "Same Sky")),
     ]),
-    ("Loudspeaker amplifier (not fitted)", "LM4871, class AB with bridged outputs (no switching edges near the receiver), from +5VF.\n"
-     "Gain 2 × R1020/R1019 = 2: ≈ 0.6 W into 8 Ω at full volume. R1018 holds the input quiet while headphones are\n"
-     "plugged in. J1006: both terminals carry audio, neither may touch ground.", not_fitted([
+    ("Loudspeaker amplifier", "LM4871, class AB with bridged outputs (no switching edges near the receiver), from +5VF.\n"
+     "Gain 2 × R1020/R1019 = 3: ≈ 0.56 W into 8 Ω at full volume (2 Vpp at SPK_IN). R1018 holds the input quiet\n"
+     "while headphones are plugged in. J1006: both terminals carry audio, neither may touch ground.", [
         R("R1018", "10k", "SPK_IN", "GND"), C("C1017", "100n", "SPK_IN", "SPK_AC"),
-        R("R1019", "22k", "SPK_AC", "SPK_N"), R("R1020", "22k", "SPK_N", "SPK_O1"),
+        R("R1019", "22k", "SPK_AC", "SPK_N"), R("R1020", "33k", "SPK_N", "SPK_O1"),
         Part("osw:LM4871", "U1002", "LM4871", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", {
             "SHUTDOWN": "SPK_SD", "BYPASS": "SPK_BYP", "+": "SPK_BYP", "-": "SPK_N", "VO1": "SPK_O1", "VDD": "+5VF",
             "GND": "GND", "VO2": "SPK_O2"}, fields=src("LM4871MX/NOPB", TI)),
         R("R1021", "10k", "SPK_SD", "GND"), C("C1018", "1µ", "SPK_BYP", "GND"),
         C("C1019", "10µ", "+5VF", "GND", C1206), C("C1020", "100n", "+5VF", "GND"),
         Part("Connector:Screw_Terminal_01x02", "J1006", "SPEAKER", "osw:TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal",
-             {"1": "SPK_O1", "2": "SPK_O2"}, dnp=True, fields=src("691253510002", alt=("Phoenix Contact", "1715721"))),
-    ])),
-    ("Display connector (not fitted)", "SPI TFT (ILI9341, ST7789; 2.4–4 inch modules in the pin order of the common red boards).\n"
-     "CS is tied low (the only SPI device), RESET comes from R1022/C1021 (the firmware also sends a soft reset).\n"
-     "Q1001 switches the backlight from +3V3F, GP1 low = on, PWM for dimming; R1024 keeps it off during reset.\n"
-     "R209–R211 (sheet MCU) at the Pico damp the edges on the long way across the board.\n"
-     "Pins 10–14 on modules with capacitive touch: CTP_SCL, CTP_RST, CTP_SDA, CTP_INT, SD_CS (FT6336 on I²C, 0x38:\n"
-     "fit R1025/R1026; the firmware polls it). With resistive touch: T_CLK, T_CS, T_DIN, T_DO, T_IRQ (XPT2046, see\n"
-     "Touch, resistive). JP1001 as delivered puts pin 11 on LCD_RST: the reset of a capacitive touch, or T_CS held\n"
-     "high, so a resistive touch stays off. R1027 keeps the SD card of a capacitive module off, or pulls T_IRQ up.\n"
-     "The first boards have no TFT: this group, R209–R211 and the front supply stay empty (OLED on J1001).", not_fitted([
-        Part("Connector_Generic:Conn_01x14", "J1005", "TFT SPI", "Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical", {
+             {"1": "SPK_O1", "2": "SPK_O2"}, fields=src("691253510002", alt=("Phoenix Contact", "1715721"))),
+    ]),
+    ("Display connector", "SPI TFT with resistive touch, in the 14-pin order of the common red boards: 4 inch ST7796S\n"
+     "(MSP4021, planned) or 3.5 inch ILI9488 (MSP3520). CS is tied low (the only device on these lines), RESET comes\n"
+     "from R1022/C1021 (the firmware also sends a soft reset). Q1001 switches the backlight from +3V3F, GP1 low = on,\n"
+     "PWM for dimming; R1024 keeps it off during reset. R209–R211 (sheet MCU) at the Pico damp the edges on the long\n"
+     "way across the board. Pins 10–14: the touch controller (XPT2046) on the SPI of U1003; R1027 pulls T_IRQ up.\n"
+     "J1005 is a socket: the module plugs in with its pin header and stands on 11 mm standoffs.", [
+        Part("Connector_Generic:Conn_01x14", "J1005", "TFT SPI", "Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical", {
             "1": "+3V3F", "2": "GND", "3": "GND", "4": "LCD_RST", "5": "DISP_DC", "6": "DISP_MOSI", "7": "DISP_SCK",
-            "8": "LCD_LED", "9": None, "10": "CTP_SCL", "11": "CTP_RST", "12": "CTP_SDA", "13": "CTP_INT", "14": "SD_CS"},
-             fields=src("61301411121", alt=("Samtec", "TSW-114-07-G-S"))),
-        R("R1025", "100", "I2C_SCL", "CTP_SCL", dnp=True), R("R1026", "100", "I2C_SDA", "CTP_SDA", dnp=True),
-        R("R1027", "10k", "+3V3F", "SD_CS"),
+            "8": "LCD_LED", "9": None, "10": "T_CLK", "11": "T_CS", "12": "T_DIN", "13": "T_DO", "14": "T_IRQ"},
+             fields=src("61301411821", alt=("Sullins", "PPTC141LFBN-RC"))),
+        R("R1027", "10k", "+3V3F", "T_IRQ"),
         R("R1022", "10k", "+3V3F", "LCD_RST"), C("C1021", "1µ", "LCD_RST", "GND"),
         Part("Transistor_FET:AO3401A", "Q1001", "AO3401A", "Package_TO_SOT_SMD:SOT-23",
              {"G": "LCD_BL_G", "S": "+3V3F", "D": "LCD_LED"}, fields=src("AO3401A", "Alpha & Omega")),
         R("R1023", "1k", "LCD_BL", "LCD_BL_G"), R("R1024", "4.7k", "+3V3F", "LCD_BL_G"),
         C("C1022", "10µ", "+3V3F", "GND", C1206), C("C1023", "100n", "+3V3F", "GND"),
-    ])),
-    ("Touch, resistive (option, not fitted)", "For modules with resistive touch (XPT2046 on SPI). U1003 bridges I2C1\n"
-     "(0x28) to an SPI of its own at 455 kHz, so the display SPI and the Pico pins stay as they are. To use it: fit\n"
-     "U1003, C1024, R1028, R1029 and R1030, cut JP1001 between 1 and 2 and close 2–3 (pin 11 = T_CS from CS0). The\n"
-     "firmware polls the touch; T_IRQ is not needed. Never together with R1025/R1026: the bridge would drive I2C1.\n"
-     "R1030 is the pull-up the data sheet asks for on INT.", [
+    ]),
+    ("Touch, resistive", "XPT2046 on the module. U1003 bridges I2C1 (0x28) to an SPI of its own at 455 kHz, so the\n"
+     "display SPI and the Pico pins stay as they are. The firmware polls the touch; T_IRQ is not needed. R1028/R1029\n"
+     "damp the edges towards the module; R1030 is the pull-up the data sheet asks for on INT.", [
         Part("Interface_Expansion:SC18IS606PW", "U1003", "SC18IS606PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", {
             "SDA": "I2C_SDA", "SCL": "I2C_SCL", "~{INT}": "RTP_INT", "~{RESET}": "+3V3", "A0": "GND", "A1": "GND",
-            "A2": "GND", "~{SS0}/GPIO0": "RTP_CS", "~{SS1}/GPIO1": None, "~{SS2}/GPIO2": None, "MOSI": "RTP_MOSI",
-            "SPICLK": "RTP_CLK", "MISO": "CTP_INT", "V_{DD}": "+3V3", "VREFP": "+3V3", "V_{SS}": "GND"},
-             dnp=True, fields=src("SC18IS606PWJ", "NXP Semiconductors")),
-        C("C1024", "100n", "+3V3", "GND", dnp=True),
-        R("R1030", "10k", "+3V3", "RTP_INT", dnp=True),
-        R("R1028", "100", "RTP_CLK", "CTP_SCL", dnp=True), R("R1029", "100", "RTP_MOSI", "CTP_SDA", dnp=True),
-        Part("Jumper:SolderJumper_3_Bridged12", "JP1001", "T_CS", "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm",
-             {"1": "LCD_RST", "2": "CTP_RST", "3": "RTP_CS"}),
+            "A2": "GND", "~{SS0}/GPIO0": "T_CS", "~{SS1}/GPIO1": None, "~{SS2}/GPIO2": None, "MOSI": "RTP_MOSI",
+            "SPICLK": "RTP_CLK", "MISO": "T_DO", "V_{DD}": "+3V3", "VREFP": "+3V3", "V_{SS}": "GND"},
+             fields=src("SC18IS606PWJ", "NXP Semiconductors")),
+        C("C1024", "100n", "+3V3", "GND"),
+        R("R1030", "10k", "+3V3", "RTP_INT"),
+        R("R1028", "100", "RTP_CLK", "T_CLK"), R("R1029", "100", "RTP_MOSI", "T_DIN"),
     ]),
     ("Mechanical", "Mounting holes on GND (case ground); H5 in the middle and H6 in front of the encoder, as on the "
                    "PA25 and the tuner.", [
@@ -772,4 +692,4 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
     ]),
 ])
 
-SHEETS = [power, mcu, synth, receiver, codec, hybrid, envelope, pa, rfout, front, panet, lowpass, bandpass]
+SHEETS = [power, mcu, synth, receiver, codec, envelope, pa, rfout, front, panet, lowpass, bandpass]

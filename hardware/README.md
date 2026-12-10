@@ -1,17 +1,15 @@
 # Hardware
 
-**Development board v0.1: schematic draft and prepared PCB of 5 December 2026.** Every section of the radio is drawn
-for 80, 40, 20 and 10 m, and the electrical rules check passes. Since 5 December the board also carries a display
-header with touch for capacitive or resistive modules, a loudspeaker amplifier, a supply option for both and an
-accessory port for an external PA ([front and accessory port](#front-and-accessory-port)). The first boards are fitted
-for 20 and 10 m; the parts of 80 and 40 m are placed and marked DNP ([bands](#bands)), and so are the parts the first
-tests do not need: the hybrid path, the display and the loudspeaker amplifier with their supply, and the accessory
-port.
-[Build options](BUILD-OPTIONS.md) says which parts to fit and which solder jumper to set for each use case. The
-connections were checked against the design description. The class E stage of every band, the band filters and the
-envelope filter are simulated with their component values ([sim/pa](../sim/pa/README.md),
-[sim/filters](../sim/filters/README.md)). The PCB is placed but not routed yet. The values are first cuts and nobody
-has reviewed the schematic yet. Do not order anything from it.
+**OSW v0.2: schematic draft and prepared PCB of 10 December 2026.** The product board of OpenShortWave: every
+section of the radio is drawn for 80, 40, 20 and 10 m, and every part is fitted: all four bands, the display with
+touch, the loudspeaker amplifier with its own synchronized supply and the accessory port
+([front and accessory port](#front-and-accessory-port)). The electrical rules check passes. The development board
+v0.1 stays in the history as the tag `devboard-v0.1`; v0.2 leaves out its hybrid transmitter path and its assembly
+options ([what changed](#what-changed-from-v01)). The connections were checked against the design description. The
+class E stage of every band, the band filters and the envelope filter are simulated with their component values
+([sim/pa](../sim/pa/README.md), [sim/filters](../sim/filters/README.md)). The parts are placed provisionally: the
+floor plan is being redrawn for the 4″ display, then comes the routing. The values are first cuts and nobody has
+reviewed the schematic yet. Do not order anything from it.
 
 <p>
   <a href="osw/osw.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
@@ -24,15 +22,33 @@ has reviewed the schematic yet. Do not order anything from it.
   <a href="#open-points"><b>Open points</b></a>
 </p>
 
-![3D view of the placed board as fitted for the first tests](images/osw-3d.png)
+![3D view of the placed board, still v0.1](images/osw-3d-allbands.png)
 
-The 3D view shows v0.1 as it is fitted for the first tests: 20 and 10 m, headphones and an OLED; KiCad leaves out
-the parts marked DNP. With every part fitted:
+The 3D view still shows v0.1 with every part fitted, its hybrid path included; it is drawn again once v0.2 is
+placed. All toroids stand on the board. Every 3D model is in the repository, so the 3D viewer shows the whole board
+from a fresh clone ([Libraries](#libraries)).
 
-![3D view with every part fitted](images/osw-3d-allbands.png)
+## What changed from v0.1
 
-All toroids stand on the board. Every 3D model is in the repository, so the 3D viewer shows the whole board from a
-fresh clone ([Libraries](#libraries)).
+v0.1 was a development board: fitted for 20 and 10 m first, with assembly options to compare. v0.2 (10 December
+2026) is the radio itself:
+
+- **Everything fitted:** all four bands, the display with resistive touch, the loudspeaker amplifier and the
+  accessory port. Not fitted are only two fallbacks, the linear front supply U105 and the 3.3 V regulator U202 for
+  the Pico, and the internal microphone MK1001 ([build options](BUILD-OPTIONS.md)).
+- **No hybrid path:** the Si5351 is the phase source. The DAC buffers, the QSE, the limiter, the drive selector and
+  the shield can are gone, and the DAC of the codec is free for the audio. Should the Si5351 not carry the phase
+  after all, the tag `devboard-v0.1` has the hybrid.
+- **Audio from the codec DAC** instead of PWM from GP20: R1015/R1016 halve its 4 Vpp, C1009 filters it, and the
+  loudspeaker amplifier gets a gain of 3.
+- **Front supply:** the synchronous buck U107 (TI LM63610-Q1) makes +5VF for the loudspeaker and the display. The
+  Pico clocks it from GP20, so that its harmonics fall between the bands; the linear U105 stays as an unfitted
+  fallback. The buck option of the main 5 V (U102) and the jumper JP102 are gone.
+- **Display:** a 14-pin socket for the 4″ module with resistive touch, which stands on 11 mm standoffs. Capacitive
+  touch and the OLED header J1001 are gone.
+- **TCXO:** one footprint, 3.2 × 2.5 mm, for the Würth 830410011101 or the CTS 525L25010ITR.
+- **Test points** are bare SMD pads instead of Keystone loops, and no longer in the BOM.
+- The KiCad project is called `osw` (`hardware/osw/osw.kicad_pro`), no longer `osw-devboard`.
 
 ## Open it
 
@@ -50,16 +66,15 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 
 | Sheet | Content |
 |---|---|
-| Power | Input 9–16 V with polyfuse, reverse-polarity diode and TVS. 5 V linear regulator, with a buck converter as an assembly option (not fitted). Analog LDOs for +5VA and +3.3VA. Front rails +5VF and +3V3F for the loudspeaker and the display: their own regulators (not fitted), or +5V through JP102 |
-| MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver TBD62083A for the band relays, with pull-downs at its inputs, 11 m transmit lock JP203, series resistors of the display lines (not fitted on the first board) |
-| Synthesizer | Si5351A with a 25 MHz TCXO, X301 (2.0 × 1.6 mm) or its option X302 (3.2 × 2.5 mm), or a crystal as the alternative |
+| Power | Input 9–16 V with polyfuse, reverse-polarity diode and TVS. 5 V linear regulator for the Pico, the relays and the logic. Analog LDOs for +5VA and +3.3VA. Front rails for the loudspeaker and the display: +5VF from the synchronous buck U107, clocked by the Pico between the bands, with the linear U105 as an unfitted fallback; +3V3F from U106 |
+| MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver TBD62083A for the band relays, with pull-downs at its inputs, 11 m transmit lock JP203, series resistors of the display lines and of the front buck clock. Option: the 3.3 V regulator U202 for the Pico (not fitted) |
+| Synthesizer | Si5351A with the 25 MHz TCXO X301 (3.2 × 2.5 mm) |
 | Receiver | Diode clamp behind the band-pass bank, Tayloe detector with a Johnson-counter divider, I/Q difference amplifiers |
-| Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the hybrid option |
-| Hybrid | Hybrid option, not fitted on the first board: DAC buffers, QSE with its own divider, limiter. J601 brings the QSE signal out for a linear PA |
+| Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the audio |
 | Envelope | Envelope modulator: synchronous buck converter, 4th-order LC filter, current sense |
-| PA | Drive selector (Si5351 or limiter), 74ACT244 gate drive, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
-| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA (not fitted on the first board): keying on an RCA jack, I²C behind a TCA4307 and +5 V on a 4-pin terminal |
-| Front | Encoder, two buttons, OLED connector, microphone with PTT and an internal electret option, key jack, headphones. Not fitted on the first board: the display header for SPI TFTs with touch (capacitive on I²C, resistive through the I²C-SPI bridge U1003) and the loudspeaker amplifier |
+| PA | 74ACT244 gate drive from the Si5351, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
+| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: keying on an RCA jack, I²C behind a TCA4307 and +5 V on a 4-pin terminal |
+| Front | Encoder, two buttons, microphone with PTT and an internal electret option (not fitted), key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
 | PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
 | Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
 | Band-pass | Receive band-pass of each band behind its relay K13x1; the 10 m filter also covers 11 m |
@@ -70,25 +85,26 @@ How to read it:
   signal.
 - **Power rails are global**:
   - `+VIN`: protected input;
-  - `+5V`: linear regulator (or the buck option);
+  - `+5V`: linear regulator U101;
   - `+5VA` and `+3.3VA`: analog LDOs;
   - `+3V3`: the Pico's own regulator;
-  - `+5VF` and `+3V3F`: front rails for the loudspeaker amplifier and the display.
+  - `+5VF` and `+3V3F`: front rails for the loudspeaker amplifier and the display, from U107 and U106.
 - **Names ending in `_N`** are active low.
-- **Parts that are not fitted** are marked DNP. The BOM lists them in rows of their own, marked DNP.
+- **Parts that are not fitted** are marked DNP: on v0.2 only two fallbacks and the internal microphone. The BOM
+  lists them in rows of their own, marked DNP.
   [Build options](BUILD-OPTIONS.md) says when to fit them.
 - **Notes on each sheet** explain the choices. The [architecture](../docs/01-architecture.md) and the
   [simulation report](../docs/02-polar-simulation.md) give the reasons behind them.
 
 ## Bands
 
-| Band | Relays | Fitted on v0.1 | Class E network | Low-pass cut-off |
-|---|---|---|---|---|
-| 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | no | f0 3.80 MHz, L1101 22 turns on T68-6 | 4.45 MHz, T50-2 |
-| 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | no | f0 7.15 MHz, L1111 17 turns | 8.1 MHz, T37-6 |
-| 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | **yes** | f0 14.26 MHz, L1121 14 turns | 17 MHz, T37-6 |
-| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | **yes** | f0 29.7 MHz, L1131 9 turns | 33 MHz, T37-6 |
-| 11 m (26.965–27.405 MHz) | those of 10 m | receive only | 10 m network, transmit locked | 10 m filters |
+| Band | Relays | Class E network | Low-pass cut-off |
+|---|---|---|---|
+| 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | f0 3.80 MHz, L1101 22 turns on T68-6 | 4.45 MHz, T50-2 |
+| 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | f0 7.15 MHz, L1111 17 turns | 8.1 MHz, T37-6 |
+| 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | f0 14.26 MHz, L1121 14 turns | 17 MHz, T37-6 |
+| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | f0 29.7 MHz, L1131 9 turns | 33 MHz, T37-6 |
+| 11 m (26.965–27.405 MHz), receive only | those of 10 m | 10 m network, transmit locked | 10 m filters |
 
 - **Switching:** the TCA9555 drives a TBD62083A (U205, eight DMOS low-side switches), which switches monostable
   G6K-2 relays. BAND80…BAND10 select the low-pass and the band-pass of a band, in transmit and receive. PAN80…PAN10
@@ -113,65 +129,55 @@ How to read it:
   goes down in proportion, above SWR 3 to ≈ 1 W. A second limit holds the measured stage loss (supply power minus
   output power) at ≤ 1.5 W on average, 0.5 W per transistor. SSB never reaches it, a long carrier into a mismatch
   does. The transistors need no heat sink ([sim/pa](../sim/pa/README.md#heat-and-the-firmware-limits)).
-- **Fitting another band:** its three relays, its network, low-pass and band-pass. Then tune its L11x1 to 5 W at
-  V_ENV = 11 V across the band by spreading the turns.
+- **Tuning:** tune the L11x1 of each band to 5 W at V_ENV = 11 V across the band by spreading the turns.
 
 ## Front and accessory port
 
-Added on 5 December 2026, before the routing. The first board fits none of the display, loudspeaker and
-accessory-port parts below: it runs with headphones and an OLED ([build options](BUILD-OPTIONS.md#first-build)).
+Added on 5 December 2026, fitted since v0.2.
 
-- **No front panel board.** A plate above the main board, the top of the case, carries the display; the encoder
-  and the two buttons reach through it (a shaft extension, or the case lowered at the encoder). The jacks stay at
-  the front edge.
-- **Display header J1005:** 1 × 14 pins in the order of the common red SPI TFT boards (ILI9341 or ST7789,
-  2.4–4″): 1 VCC (+3V3F), 2 GND, 3 CS (tied to GND), 4 RESET (from R1022/C1021), 5 D/C, 6 MOSI, 7 SCK,
-  8 backlight, 9 MISO (not connected), 10–14 touch (next item). SPI0 on GP18/GP19, D/C on GP5, the backlight on
-  GP1 through the P-MOSFET Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the
-  ≈ 150 mm to the header; if the display clock shows up in the receiver, raise them to ≈ 100 Ω.
-- **Touch, for both kinds of module:** pins 10–14 carry the touch, and the two kinds use them differently
-  ([table](BUILD-OPTIONS.md#display-and-touch)):
-  - **Capacitive** (for example 2.8″, touch controller FT6336 on I²C at 0x38): 10 CTP_SCL and 12 CTP_SDA reach I2C1
-    through R1025/R1026 (100 Ω, fitted only with such a module), 11 CTP_RST shares LCD_RST, 13 CTP_INT stays open
-    (the firmware polls the touch controller, as it polls U203), and R1027 holds 14 SD_CS high, so the module's SD
-    card stays off.
-  - **Resistive** (XPT2046 on SPI, the cheaper and more common modules): the I²C-to-SPI bridge U1003 (NXP
-    SC18IS606, at 0x28 on I2C1) makes an SPI of its own at 455 kHz. 10 T_CLK comes through R1028, 12 T_DIN through
-    R1029, 13 T_DO goes to its MISO, and 11 T_CS comes from its chip select CS0 through the solder jumper JP1001:
-    cut 1–2, close 2–3. The firmware polls the touch, so 14 T_IRQ is not needed; R1027 pulls it up. R1030 is the
-    pull-up the data sheet asks for on INT. U1003, C1024 and R1028–R1030 are not fitted on the first board.
-  - Neither kind needs a GPIO: the display SPI and the Pico pins stay as they are. Never fit R1025/R1026 together
-    with R1028/R1029: the SPI of the bridge would drive I2C1.
-  - Modules without touch fit in every size. On a resistive module with JP1001 as it comes (1–2), T_CS sits on
-    LCD_RST and stays high, so the touch stays off.
-  - Before buying a module, check its pins 10–14 and that it runs on 3.3 V at pin 1.
-- **Pins:** to make room for the display, TX_SRC, TR and the encoder push moved from the Pico to P15–P17 of the
-  port expander U203. R206 and R207 (10 kΩ) hold TX_SRC and TR low against its internal 100 kΩ pull-ups until the
-  firmware runs, so neither the T/R relay nor an external PA switches at power-up. The Pico has no GPIO left for
-  the interrupt output of U203: the firmware polls it.
-- **Loudspeaker:** LM4871 (U1002), class AB with bridged outputs, gain 2, ≈ 0.6 W into 8 Ω from +5VF; a class D
-  amplifier would put its switching edges next to the receiver. Without a plug in the headphone jack J1004 its
-  break contact feeds the amplifier. The amplifier and the terminal J1006 are not fitted on the first board. Both terminals carry
-  audio: neither speaker wire may touch ground.
+- **No front panel board.** The display module plugs into the socket J1005 and stands on 11 mm standoffs above the
+  main board. A plate above it, the top of the case, has the window for the display; the encoder and the two buttons
+  reach through it (a shaft extension, printed caps). The jacks stay at the front edge. The mechanics are planned
+  from the module's drawing and get checked on the first module.
+- **Display socket J1005:** 1 × 14 pins in the order of the common red SPI TFT boards: 1 VCC (+3V3F), 2 GND, 3 CS
+  (tied to GND), 4 RESET (from R1022/C1021), 5 D/C, 6 MOSI, 7 SCK, 8 backlight, 9 MISO (not connected), 10–14 the
+  touch (next item). Planned is the 4″ module with the ST7796S (480 × 320, MSP4021); the 3.5″ module with the
+  ILI9488 (MSP3520) fits the same socket. SPI0 on GP18/GP19, D/C on GP5, the backlight on GP1 through the P-MOSFET
+  Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the long way to the socket; if
+  the display clock shows up in the receiver, raise them to ≈ 100 Ω. Before buying a module, check its pins 10–14
+  and that it runs on 3.3 V at pin 1.
+- **Touch, resistive:** the XPT2046 on the module talks SPI on pins 10–14. The I²C-to-SPI bridge U1003 (NXP
+  SC18IS606, at 0x28 on I2C1) makes an SPI of its own at 455 kHz: 10 T_CLK comes through R1028, 12 T_DIN through
+  R1029, 13 T_DO goes to its MISO and 11 T_CS comes from its chip select SS0. The firmware polls the touch, so
+  14 T_IRQ is not needed; R1027 pulls it up. R1030 is the pull-up the data sheet asks for on INT. The display SPI
+  and the Pico pins stay as they are. Modules with capacitive touch (on I²C) are no longer provided for; modules
+  without touch work.
+- **Pins:** TR and the encoder push sit on P16 and P17 of the port expander U203, which leaves the Pico's pins to
+  the display. R207 (10 kΩ) holds TR low against the internal 100 kΩ pull-up until the firmware runs, so neither
+  the T/R relay nor an external PA switches at power-up. The Pico has no GPIO left for the interrupt output of
+  U203: the firmware polls it. GP20 clocks the front supply (below).
+- **Audio:** the left output of the codec DAC (VOUTL+, 4 Vpp full scale around 2.5 V) feeds the headphone buffer
+  U1001. R1015/R1016 halve it to the 2 Vpp the buffer swings on 3.3 V, C1009 takes out the DAC noise above
+  ≈ 32 kHz, and C1010 moves it from the codec's VCOM to VMID. Without a plug in the headphone jack J1004 its break
+  contact passes the audio on to the loudspeaker amplifier.
+- **Loudspeaker:** LM4871 (U1002), class AB with bridged outputs, gain 3 (2 × R1020/R1019): ≈ 0.56 W into 8 Ω at
+  full volume, from +5VF. A class D amplifier would put its switching edges next to the receiver. Both terminals of
+  J1006 carry audio: neither speaker wire may touch ground.
 - **Internal microphone:** an electret MK1001 on the break contact of the microphone jack J1002, used while no
   microphone is plugged in. Not fitted.
-- **Front supply:** U105 (L78M05 from +VIN) makes +5VF, so the loudspeaker and the backlight do not heat U101,
-  and U106 (AP7361C) makes +3V3F for the display. The solder jumper JP102 (open) can feed +5VF from +5V instead.
-  On the first board the front supply is not fitted (U105, U106, their capacitors and test points) and JP102 is
-  open: the front rails stay dead, and the radio is first tested without the display and the loudspeaker. For them,
-  fit U106 with the capacitors and close JP102; if U101 then runs too
-  hot, fit U105 and open JP102 again. Never fit U105 and close JP102 together
-  ([build options](BUILD-OPTIONS.md#front-supply)).
-  - **Heat with JP102 closed, at 13.8 V:** U101 carries the front on top of its own ≈ 1.3 W while receiving; while
-    transmitting its own share rises to ≈ 2.0 W (20 m) and ≈ 2.3 W (10 m) ([LAYOUT.md](LAYOUT.md) spot 8).
-    - ≈ 2.0 W with the display dimmed at room volume.
-    - ≈ 2.8 W with a bright display and loud speech: the limit for 4 cm² of copper. The layout gives U101 at
-      least 6 cm² ([LAYOUT.md](LAYOUT.md) spot 8).
-    - ≈ 4.6 W with a steady tone or loud noise at full volume. This trips its thermal protection, +5V drops, and
-      the whole radio restarts.
-  - **With U105:** it makes the same heat, but in its own package. U101 keeps its own share, and if U105 gets too
-    hot, only the display and the loudspeaker go dark.
-- **Accessory port at the rear edge** (not fitted on the first board):
+- **Front supply:** the synchronous buck U107 (TI LM63610-Q1, fixed 5 V, 1 A) makes +5VF from +VIN, so the
+  loudspeaker and the backlight neither load the linear 5 V nor heat U101. U106 (AP7361C) makes +3V3F for the
+  display from +5VF. FB103 with C124/C125 keeps the input current of the buck off +VIN.
+  - **Clocked between the bands:** the Pico drives SYNC/MODE from GP20 with 150 MHz ÷ 70 = 2.1429 MHz (the
+    datasheet allows 250–2200 kHz). With the clock the buck runs in forced PWM at exactly that frequency, so its
+    harmonics n × 2.1429 MHz fall between the bands: 80 m lies between 2.143 and 4.286 MHz, 40 m between 6.429 and
+    8.571, 20 m between 12.857 and 15.000, 11 m between 25.714 and 27.857, and 10 m between 27.857 and
+    30.000 MHz. 10 m has the least room: 143 kHz below the band and 300 kHz above it.
+  - **Without the clock,** while the Pico boots, it runs in auto mode at its own 2.1 MHz (RT on AGND), with fewer
+    pulses at light load; an internal 100 kΩ holds SYNC/MODE low.
+  - **Fallback, not fitted:** the linear U105 (L78M05) with C118 on the same rail, instead of U107 and L102; never
+    both. It turns ≈ 9 V times the front current into heat, in its own package.
+- **Accessory port at the rear edge:**
   - **RCA jack J902, keying:** Q902 (BSS138) pulls it to ground while TR is high, open drain, up to 24 V and
     0.2 A; C911 keeps RF off the line. The TVS D905 (SMAJ24A) at the jack catches the spike of a relay coil without
     a flyback diode and ESD from the cable. The firmware keys the PA before it drives it and drops the key after.
@@ -190,13 +196,12 @@ What this project does:
 
 - **KiCad's standard libraries come first.** Almost every part uses a symbol and footprint that ship with KiCad.
 - **The project library [`lib/`](lib/) holds the rest:**
-  - `osw.kicad_sym` has nine symbols:
+  - `osw.kicad_sym` has ten symbols:
     - `RaspberryPi_Pico_2`, a copy of the Pico symbol (the Pico 2 has the same pinout);
     - `LT6231`, with the standard dual op-amp pinout;
-    - `TCXO_4pin`, a four-pad TCXO whose pin 1 is N/C or VC; its output is a passive pin, because X301 and X302
-      share it;
-    - `LM4871`, `TCA4307` and `TBD62083A`, which KiCad's libraries do not have; the TBD62083A is a copy of the
-      ULN2803A, whose pins it shares ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
+    - `TCXO_4pin`, a four-pad TCXO whose pin 1 is N/C or VC;
+    - `LM4871`, `LM63610`, `TCA4307` and `TBD62083A`, which KiCad's libraries do not have; the TBD62083A is a copy
+      of the ULN2803A, whose pins it shares ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
     - the power symbols `+VIN`, `+5VF` and `+3V3F`.
   - `osw.pretty` has ten footprints:
     - `L_Toroid_T37_Vertical`, `L_Toroid_T50_Vertical` (T50 and FT50 cores), `L_Toroid_T68_Vertical` and
@@ -205,11 +210,10 @@ What this project does:
       `TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal` and
       `TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal`, drawn from the Würth datasheets;
     - `RCA_SameSky_RCJ-01x_Horizontal`, drawn from the Same Sky datasheet;
-    - `Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm` for X301, drawn from the
-      [IQD datasheet](datasheets/830410004801_IQXT-602.pdf); the Epson TG2016SMN
-      fits it as well.
+    - `Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm`, the 2.0 × 1.6 mm TCXO of v0.1, drawn from the
+      [IQD datasheet](datasheets/830410004801_IQXT-602.pdf); v0.2 does not use it.
   - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models,
-    simple models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO) and of the five library footprints
+    simple models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO) and of the three library footprints
     that KiCad has no model for ([README](lib/osw.3dshapes/README.md)).
   - `kicad-3dmodels` holds copies of the KiCad 3D models the board uses ([README](lib/kicad-3dmodels/README.md)),
     so the 3D view needs no KiCad 3D library.
@@ -235,23 +239,20 @@ part number. What is already on hand or on its way for the first board: [PROCURE
 fields of the symbols:
 
 - **Manufacturer, MPN:** the first source. Würth Elektronik wherever they make the part: resistors and ceramic
-  capacitors of the common values, electrolytic capacitors, inductors and ferrite beads, connectors, switches, the
-  shield can and the TVS diodes. Every other part names a standard part: the ICs, transistors, diodes and relays
-  from their makers, Same Sky jacks, Keystone test points.
+  capacitors of the common values, electrolytic capacitors, inductors and ferrite beads, connectors, switches and
+  the TVS diodes. Every other part names a standard part: the ICs, transistors, diodes and relays
+  from their makers, Same Sky jacks.
 - **Manufacturer 2, MPN 2:** next to a Würth part the standard part it stands for (for example the Yageo resistor),
   elsewhere a second source where the part is specific, such as the Amidon name of a core.
-- **Generic, no MPN:** resistors and capacitors without a Würth part, 62 parts: 43 C0G capacitors, above all in
-  the band filters and PA networks, and 19 resistors of ten values.
+- **Generic, no MPN:** resistors and capacitors without a Würth part, 60 parts: 44 capacitors (43 of them C0G,
+  above all in the band filters and PA networks) and 16 resistors of nine values.
   - The Value field and the footprint say what they are.
   - Resistors: thick film, 1 %.
   - C0G capacitors: 5 % (3.3 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage.
   - They are chosen when ordering, for example as LCSC parts for an assembly at JLCPCB, or taken from stock.
-- **TCXO:** X301 (2.0 × 1.6 mm) is Würth 830410004801 (IQD IQXT-602), second source Epson
-  TG2016SMN 25.0000M-MCGNNM0. X302 (3.2 × 2.5 mm, not fitted) is Würth 830410011101 (IQD IQXT-604), second source
-  CTS 525L25010ITR; the TAITIEN TXEAADSANF-25.000000, a VCTCXO, fits it with R306/R309
-  ([build options](BUILD-OPTIONS.md#reference-oscillator)). Only one of the two is fitted. IQD's datasheets of the
-  Würth parts are in [datasheets/](datasheets/).
-- Mounting holes and solder jumpers are not parts.
+- **TCXO:** X301 (3.2 × 2.5 mm) is Würth 830410011101 (IQD IQXT-604), second source CTS 525L25010ITR. IQD's
+  datasheets of the Würth parts are in [datasheets/](datasheets/).
+- Mounting holes, solder jumpers and test points (bare pads) are not parts.
 
 Check before ordering: a few second sources of Würth capacitors follow the makers' ordering codes but were not
 looked up one by one: CL21B334KBFNNNE, GRM3195C2A221JA01D and GRM3195C2A331JA01D. Make sure they exist before
@@ -271,11 +272,10 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
   The Si5351A-B-GT in tubes is discontinued, the -GM is QFN, other suffixes come programmed. The MS5351M clone has
   the same pins and stands in only if no Si5351 can be had. Si5351 modules for the quick test may carry it as
   well: check the marking.
-- **X301, X302:** two samples each of Würth 830410004801 and 830410011101 requested from Würth on 8 December
-  2026. Both still wait for stock; for now they come only through IQD, at Würth from 2027. The second source of
-  X301, the Epson TG2016SMN 25.0000M-MCGNNM0 (LCSC C20340789), is scarce as well: Mouser expects 1000 at the end of
-  December 2026. Until then X302 takes the CTS 525L25010ITR.
-- **Relays:** G6K-2F-Y DC5 (six for 20 and 10 m, twelve for all bands, surface mount) and G6K-2P-Y DC5 (K901, through-hole), factory
+- **X301:** samples of Würth 830410011101 (and of the 830410004801 of v0.1) requested from Würth on 8 December
+  2026. It still waits for stock; for now it comes only through IQD, at Würth from 2027. Until then X301 takes the
+  CTS 525L25010ITR.
+- **Relays:** G6K-2F-Y DC5 (twelve, surface mount) and G6K-2P-Y DC5 (K901, through-hole), factory
   lead times up to 32 weeks: order them first. Omron's component business has been Aratas since July 2026, and
   distributors list the same part numbers under Aratas.
 - **U701 TC4428COA:** active, but little stock and long factory lead times: buy two.
@@ -300,10 +300,11 @@ kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
 
 ## PCB
 
-Four layers, 225 × 120 mm, all parts placed in functional groups, net classes and design rules set up, not routed.
+Four layers, 225 × 120 mm, net classes and design rules set up, not routed. The parts are placed provisionally:
+the floor plan of v0.1, with the front supply where the limiter was. The floor plan for the 4″ display comes next.
 The [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is
-critical: above all the isolation of the limiter input from the PA (≥ 63 dB at 5 W), the drain node with the four
-band relays, the low-pass bank, the envelope buck and the clock lines.
+critical: above all the drain node with the four band relays, the low-pass bank, the envelope buck, the front buck
+and the clock lines.
 
 ## Checks
 
@@ -333,14 +334,14 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `design.py` | plain-text list of every part and connection, with the notes of each sheet |
 | `sheets.py` | where each part and wire goes on its sheet |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
-| `symbols.py` | adds the symbols of the LM4871, the TCA4307, the TBD62083A and the front rails to the project library, and makes the TCXO output passive |
-| `check.py` | compares the netlist that KiCad exports with `design.py`: 234 nets, no difference |
+| `symbols.py` | adds the symbols of the LM4871, the LM63610, the TCA4307, the TBD62083A and the front rails to the project library, and makes the TCXO output passive |
+| `check.py` | compares the netlist that KiCad exports with `design.py`: 205 nets, no difference |
 | `board.py` | prepares the PCB: outline, stack-up, net classes, rules, zones, placement, text sizes; keeps the designators placed in KiCad in `designators.json` |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
 | `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
 | `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, and of the RCA jack and the 4-pin terminal |
-| `render3d.py` | the two 3D images: as fitted for the first tests, and with every part fitted |
+| `render3d.py` | the two 3D images: as fitted, and with every part fitted |
 
 Until fine placement and routing begin, the scripts are the source: changes go into them, and the files are
 written again. They refuse to overwrite edits made in KiCad, except the designators: `board.py` keeps those, relative
@@ -366,35 +367,39 @@ Before ordering:
    the states at power-up, the envelope stage) found two faults in the envelope stage, both fixed (Resolved,
    below). An expert still checks the schematic, before or after the routing.
 4. **TCXO phase noise:** IQD gives maximum values only: −111, −135 and −145 dBc/Hz at 100 Hz, 1 kHz and 10 kHz
-   ([datasheets](datasheets/)). The Epson TG2016SMN, the second source on the same footprint, is documented at
-   −120, −142 and −157 dBc/Hz, typical values at 26 MHz. Typical values or a measured plot at 25 MHz and 3.3 V are
-   requested from Würth (8 December 2026). Even at the maximum the TCXO's share in the LO on 10 m is ≈ −134 dBc/Hz
-   at 1 kHz: within the PLL bandwidth its noise reaches the output frequency f raised by 20·log(f/25 MHz). If the
-   IQD part is clearly worse, fit the Epson.
+   ([datasheets](datasheets/)). Typical values or a measured plot at 25 MHz and 3.3 V are requested from Würth
+   (8 December 2026). Even at the maximum the TCXO's share in the LO on 10 m is ≈ −134 dBc/Hz at 1 kHz: within the
+   PLL bandwidth its noise reaches the output frequency f raised by 20·log(f/25 MHz). A signal of S9+40 dB 1 kHz
+   away then adds ≈ −134 dBm in 2.4 kHz, below the noise of a quiet 10 m band (≈ −120 dBm); the transmitter is not
+   affected. If the part turns out clearly worse, another 3.2 × 2.5 mm TCXO fits the same pads.
+5. **U107 pad:** the exposed pad of KiCad's footprint (copper 3.4 × 5 mm, mask opening 2.46 × 2.31 mm) follows
+   TI's land pattern of the package (PWP0016K in the datasheet: opening 2.46 × 2.30 mm). TI asks for at least
+   4 × 3 thermal vias of 10 mil under the pad; the routing adds them with the board's 0.3 mm drill, tented.
+6. **Display mechanics:** the socket J1005, the standoffs and the holes for the module are planned from the
+   module's drawing (4″, 108 × 61.7 mm, holes 102.0 × 54.9 mm apart). Measure a module before the routing.
+
 On the board:
 
-1. **Isolation of the limiter input,** once the hybrid is fitted: the layout follows the rules in
-   [LAYOUT.md](LAYOUT.md). Measure the actual coupling and its phase ([report §4.10](../docs/02-polar-simulation.md)).
-2. **Class E stage:** tune L1121 and L1131 to the output power and measure AM-AM and AM-PM through the receiver.
-3. **Drain strays:** measure the capacitance of the drain node. The 10 m network assumes 7 pF; up to 10 pF are
+1. **Class E stage:** tune L1101, L1111, L1121 and L1131 to the output power and measure AM-AM and AM-PM through
+   the receiver.
+2. **Drain strays:** measure the capacitance of the drain node. The 10 m network assumes 7 pF; up to 10 pF are
    taken up by leaving C1131 out.
-4. **Heat:** a long carrier into a dummy load and into SWR 2; compare the temperature at U803 with the computed
+3. **Heat:** a long carrier into a dummy load and into SWR 2; compare the temperature at U803 with the computed
    loss ([sim/pa](../sim/pa/README.md#heat-and-the-firmware-limits)).
-5. **Buck option:** if U102 gets fitted for efficiency tests, measure its harmonics on 20 and 10 m.
-6. **Codec:** the PCM3060 runs at 93.75 kS/s (SCKI 24 MHz from the USB PLL, 256 fs), its ADC as I²S master and
-   the DAC on the same clocks. Running the DAC at twice
-   that needs separate DAC clocks, which means two more GPIOs (v0.2).
-7. **Display,** once fitted: listen for the SPI clock in the receiver, on every band; if it shows up, raise
-   R209–R211.
-8. **Front supply:** for the display and the loudspeaker fit U106 with the capacitors of both rails and close
-   JP102 ([build options](BUILD-OPTIONS.md#front-supply)). If the loudspeaker and the backlight make U101 too hot
-   (its case above ≈ 100 °C), fit U105 and open JP102.
-9. **Envelope stage:** first without the PA (PA_EN_N high), with a load resistor of 18–22 Ω (≥ 10 W) from VENV
+4. **Front buck:** check that U107 follows the clock (2.1429 MHz at SW_5VF), and look in the receiver for its
+   harmonics next to the bands: 4.286 MHz above 80 m, 27.857 and 30.000 MHz around 10 m. The datasheet does not
+   say whether the part dithers its clock (±5 % spread spectrum) while it is synchronized; dithered, the 13th and
+   14th harmonics would sweep into 10 m. If the buck disturbs, fit U105 and C118 instead of U107 and L102.
+5. **Codec:** the PCM3060 runs at 93.75 kS/s (SCKI 24 MHz from the USB PLL, 256 fs), its ADC as I²S master and the
+   DAC, which carries the audio, on the same clocks. Check the level at the headphones (≈ 2 Vpp at full scale) and
+   the noise of the DAC there.
+6. **Display:** listen for the SPI clock in the receiver, on every band; if it shows up, raise R209–R211.
+7. **Envelope stage:** first without the PA (PA_EN_N high), with a load resistor of 18–22 Ω (≥ 10 W) from VENV
    (TP702) to GND, about the DC load of the class E stage (≈ 18 Ω at 12 V on 20 m, [sim/pa](../sim/pa/README.md)):
    the step response and its overshoot, the ripple at 384 kHz, the delay from the PWM at GP14 to V_ENV, and the
    efficiency. Then with the PA: two-tone IMD3 and IMD5 through the receiver.
-10. **Relay coils:** with a band selected, measure the voltage across an energised coil (A1 to A2): the G6K-2 needs
-    4.0 V to operate, and with the TBD62083A ≈ 4.6 V or more are expected ([Bands](#bands)).
+8. **Relay coils:** with a band selected, measure the voltage across an energised coil (A1 to A2): the G6K-2 needs
+   4.0 V to operate, and with the TBD62083A ≈ 4.6 V or more are expected ([Bands](#bands)).
 
 Resolved:
 
@@ -402,26 +407,22 @@ Resolved:
   second ([BOM](#bill-of-materials)). The RF choke L801 is an FT50-61 with 15 turns instead of an FT37-43: the #43
   material is lossy at 14 MHz and nears saturation at the 0.6 A DC of the PA.
 - **RF at the jacks:** 1 nF C0G from each microphone and key line to ground, directly at the jack (C1012–C1015).
-- **TLV3501:** SHDN high shuts it down. R610 holds it low, so the limiter runs from power-up.
-- **TCXO, two footprints:** X301 (2.0 × 1.6 mm) and X302 (3.2 × 2.5 mm) share their nets; only one is fitted.
-  The few millimetres of track to the empty footprint do no harm at 25 MHz: the wavelength on the board is about
-  6 m, and the extra pad adds well under 1 pF to the 10 pF load the TCXO is specified for.
-- **TCXO pin 1:** pin 1 is N/C, VC or an enable input, depending on the part. R306 (to VDD) and R309 (to GND),
-  both not fitted, hold the control input of a VCTCXO such as the TAITIEN at 1.5 V (10 kΩ and 8.2 kΩ); R306
-  alone pulls an enable input high. R307/R308 adapt clipped-sine and CMOS outputs (notes on the Synthesizer
-  sheet).
+- **TCXO (10 December 2026):** one footprint, 3.2 × 2.5 mm. X301 is the Würth 830410011101 (IQD IQXT-604),
+  second source CTS 525L25010ITR; pin 1 stays open on both. The 2.0 × 1.6 mm footprint of v0.1, the crystal and
+  the VCTCXO options are gone. R307 (0 Ω) leaves room for a series resistor, should the edge at XA need one.
 - **C304 = 100 nF** (8 December 2026): the TCXO drives XA through 100 nF, as in Figure 14 of the Si5351 datasheet
   (1 Vpp at 25 or 27 MHz through 0.1 µF, XB floating) and as Würth advised. At 25 MHz the 10 nF before would have
   done as well (0.64 Ω against 0.06 Ω); 100 nF is the value of the reference circuit and sits in the 100n line of
   the BOM.
-- **5 V supply:** a linear regulator (U101) by default, because the buck converter's harmonics cover the whole 20 m
-  band. The buck (U102, JP101) stays as a not-fitted option.
+- **5 V supply:** a linear regulator (U101), because the harmonics of a free-running buck converter cover the whole
+  20 m band. The front rails, which carry the loudspeaker and the backlight, get the synchronized buck U107
+  (10 December 2026), whose harmonics fall between the bands.
 - **Class E stage and envelope filter:** simulated with their component values on every band: at least 5 W at
   V_ENV = 11 V across 80, 40, 20 and 10 m, at 80–84 % drain efficiency. The envelope filter, retuned for 20 Ω, also
   works with the 16–19 Ω of the band networks ([sim/pa](../sim/pa/README.md)).
 - **Bands (4 December 2026):** 80, 40, 20 and 10 m on the board, in a relay-switched bank, instead of plug-in band
   modules: no connectors in the RF path, and fewer sources of error. 11 m is received through the 10 m filters.
-  v0.1 is fitted for 20 and 10 m: 10 m is the most demanding band and should be tested first.
+  v0.1 was fitted for 20 and 10 m first; v0.2 fits all four.
 - **Standing toroids (4 December 2026):** both winding ends on pads under the core; the board shrank from 250 × 130
   to 225 × 120 mm.
 - **One relay per filter:** its contact-to-contact coupling stays within the budget of the low-pass (Open points,
@@ -429,8 +430,8 @@ Resolved:
 - **Heat and SWR:** no heat sink. The firmware limits the drain peak per band and the average loss of the stage
   ([Bands](#bands)).
 - **Front and accessory port (5 December 2026):** display header, loudspeaker amplifier, internal electret option,
-  front supply and the accessory port for an external PA ([above](#front-and-accessory-port)). Touch is prepared
-  for capacitive modules on I²C and, through the I²C-SPI bridge U1003, for resistive ones.
+  front supply and the accessory port for an external PA ([above](#front-and-accessory-port)). Since v0.2 all of it
+  is fitted; the touch is resistive only, through the I²C-SPI bridge U1003.
 - **Generic passives (5 December 2026):** resistors and capacitors without a Würth part carry no MPN; they are
   chosen when ordering ([BOM](#bill-of-materials)).
 - **Envelope stage at power-up (review of 5 December 2026):** U701 is a TC4428, whose channel A inverts:
@@ -442,7 +443,7 @@ Resolved:
 - **Load lost while transmitting (review of 5 December 2026):** a reset, the watchdog or flashing switches the
   driver and the half bridge off at once. The current in L702 then charges the filter up to ≈ 29 V. D701 (SS34)
   clamps VENV_F to +VIN, to ≈ 14 V; while the stage runs it never conducts (V_ENV ≤ 11 V). C704, C705 and C804 are
-  rated 50 V. R804 holds DRV_IN low while the Si5351 output is off.
+  rated 50 V. R804 holds CLK_TX low while the Si5351 output is off.
 - **Calibration level (review of 6 December 2026):** with R911 = 51 Ω the tap brought −29.7 dBm to the detector at
   5 W, and up to −24.3 dBm on 10 m with K901: 9–13 dB above the codec's full scale. R911 = 2.7 Ω, chosen by the owner,
   puts the tap 85 dB below the antenna line and lowers the K901 leak by the same 19.7 dB: −49 to −44 dBm at the
@@ -483,5 +484,8 @@ Resolved:
   0.33 mA into each.
 - **SN74CBT3253C (7 December 2026):** U402 and U604 are the C version, TI's replacement for the discontinued
   SN74CBT3253, with the same pins (Bill of materials, ordering notes).
+- **OSW v0.2 (10 December 2026):** the product board, decided by the owner: every part fitted, no hybrid path, the
+  audio from the codec DAC, the synchronized front buck, the socket for the 4″ display, one TCXO footprint and test
+  points as bare pads ([what changed](#what-changed-from-v01)).
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.
