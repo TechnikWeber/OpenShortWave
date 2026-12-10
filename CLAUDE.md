@@ -71,6 +71,23 @@ the next tasks.
   (a temporary copy without DNP marks).
 - Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py` (matplotlib, no container).
 
+## Two machines: Windows and Linux
+
+The owner works on Windows and on Linux (10 December 2026), one after the other and never on both at once: git
+cannot merge two versions of the generated KiCad files (the board gets new internal ids on every run).
+
+1. **`git pull` before working, commit and push afterwards**; only then continue on the other machine.
+2. **The same KiCad on both sides, 10.0.8**, also in the container image and the CI: an update on one side can
+   change the libraries and the file format, and with them every generated file. Update all of them together.
+3. **If KiCad has only changed `osw-devboard.kicad_pro`** (on opening the project it adds its defaults), discard
+   that before pulling: `git checkout -- hardware/osw-devboard/osw-devboard.kicad_pro`. Net classes and rules
+   belong in `board.py` anyway.
+4. **A conflict in generated files:** merge only the sources (`design.py`, `sheets.py`, `board.py`,
+   `designators.json`), take either side of the KiCad files and regenerate them.
+
+Designators moved in KiCad are committed with the board; the next `board.py` run, on either machine, takes them
+into `designators.json`.
+
 ## Simulations
 
 ```sh
