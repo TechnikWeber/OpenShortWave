@@ -1,15 +1,18 @@
 """Prepare the PCB of dev board v0.1 for placement and routing by hand.
 
-    python3 board.py            # refuses if the board was edited in KiCad since the last run
-    python3 board.py --force    # overwrite anyway: discards the edits
+    python3 board.py            # keeps the designators moved in KiCad; refuses after any other edit made there
+    python3 board.py --force    # overwrite anyway: discards every edit made in KiCad except the designators
 
-What it writes into hardware/osw-devboard/:
+It refuses as well while KiCad has the project open. What it writes into hardware/osw-devboard/:
 
 - osw-devboard.kicad_pcb: outline 225 x 120 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
   ground zones on all copper layers, two rule areas (limiter, Pico W antenna), the floor plan on User.Drawings, and
-  every footprint, linked to its symbol.
+  every footprint, linked to its symbol, with the owner's text sizes and the designators of designators.json.
 - osw-devboard.kicad_pro: net classes and design rules (the rest of the project file stays as it is).
 - osw-devboard.kicad_dru: the custom rules (ground plane, limiter area, class E transistors, fine pitch).
+
+Next to this script it keeps designators.json, every designator placed in KiCad relative to its footprint (taken
+over before each run, see guard()), and in generated.json the stamps that tell an edit in KiCad.
 
 Parts, values, nets and symbol links come from the schematic, through a netlist that kicad-cli exports, so
 "Update PCB from Schematic" finds nothing to change. Inside each functional group the parts keep the arrangement of
@@ -51,6 +54,14 @@ OWN3D = {"BarrelJack_Wuerth_6941xx301002": ("BarrelJack_Wuerth_6941xx301002.step
                                                        (0, 0, 0))}
 DATE = "2026-12-05"
 REV = "0.1-draft"
+DESIGNATORS = Path(__file__).with_name("designators.json")
+LAYOUT_KEY = f"{NAME}.kicad_pcb (layout)"     # stamps in generated.json: the board without designators and fills,
+RULES_KEY = f"{NAME}.kicad_pro (rules)"       # and what write_rules() puts into the project
+# The owner's text sizes of 9 December 2026, (width, height, stroke) in mm: designators on the silkscreen at the
+# board's minimum (JLCPCB recommends >= 1 mm and >= 0.153 mm), values and the ${REFERENCE} texts on F.Fab small too
+REF_SILK = (0.5, 0.8, 0.15)
+VALUE_FAB = (0.5, 0.5, 0.1)
+REF_FAB = (0.5, 0.8, 0.15)
 
 W, H, RAD = 225.0, 120.0, 3.0       # board size and corner radius [mm]
 X0, Y0 = 60.0, 45.0                 # top-left corner of the board on the A3 page
@@ -234,6 +245,13 @@ CLASSES = {
 DEFAULT = (0.2, 0.2, 0.6, 0.3)
 TRACK_WIDTHS = [0.2, 0.25, 0.36, 0.5, 0.8, 1.0, 1.2, 1.5]
 VIAS = [(0.6, 0.3), (0.8, 0.4)]
+RULES = {
+    "max_error": 0.005, "min_clearance": 0.15, "min_connection": 0.0, "min_copper_edge_clearance": 0.5,
+    "min_groove_width": 0.0, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.5,
+    "min_microvia_diameter": 0.2, "min_microvia_drill": 0.1, "min_resolved_spokes": 2,
+    "min_silk_clearance": 0.0, "min_text_height": 0.8, "min_text_thickness": 0.12,
+    "min_through_hole_diameter": 0.3, "min_track_width": 0.15, "min_via_annular_width": 0.13,
+    "min_via_diameter": 0.5, "solder_mask_to_copper_clearance": 0.0, "use_height_for_length_calcs": True}
 
 DRU_TEXT = """(version 1)
 # Custom rules of dev board v0.1, on top of the net classes in osw-devboard.kicad_pro.
@@ -272,16 +290,199 @@ def mm(x, y):
     return pcbnew.VECTOR2I(pcbnew.FromMM(X0 + x), pcbnew.FromMM(Y0 + y))
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def digest(lines):
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
 def guard():
-    if "--force" in sys.argv or not PCB.exists():
+    """Refuse to overwrite edits made in KiCad since the last run, except the designators: capture() takes those
+    into DESIGNATORS first. With --force every other edit is discarded."""
+    if not PCB.exists():
         return
-    old = json.loads(STAMP.read_text()) if STAMP.exists() else {}
-    if old.get(PCB.name) != sha(PCB):
-        sys.exit(f"{PCB.name} was edited since the last run (use --force to discard the edits)")
+    stamps = json.loads(STAMP.read_text(encoding="utf-8")) if STAMP.exists() else {}
+    board, edits = None, []
+    if stamps.get(RULES_KEY) != digest(rules()):
+        edits.append("net classes or design rules (Board Setup)")
+    if stamps.get(PCB.name) != k.sha(PCB):
+        board = pcbnew.LoadBoard(str(PCB))
+        if stamps.get(LAYOUT_KEY) != digest(layout(board, PCB)):
+            edits.append("the board beyond its designators (footprints, tracks, zones, drawings or other texts)")
+    if LAYOUT_KEY not in stamps:
+        edits = ["generated.json has no stamps of the layout and the rules yet (board.py of before 10 December 2026)"]
+    if edits and "--force" not in sys.argv:
+        sys.exit("edited in KiCad since the last run: " + "; ".join(edits) + ". --force discards that, the "
+                 "designators moved in KiCad stay.")
+    if board is not None:
+        capture(board)
+
+
+# --------------------------------------------------------------------------- texts
+def mm6(v):
+    return round(pcbnew.ToMM(v), 6) + 0.0
+
+
+def nm(v):
+    """mm to KiCad's units, rounded: pcbnew.FromMM truncates, which loses a nanometre on the way back."""
+    return int(round(v * 1e6))
+
+
+def text_size(t, size):
+    t.SetTextSize(pcbnew.VECTOR2I(nm(size[0]), nm(size[1])))
+    t.SetTextThickness(nm(size[2]))
+
+
+def default_texts(f):
+    """The owner's text sizes on a new footprint: designator, value and the ${REFERENCE} text on F.Fab."""
+    text_size(f.Reference(), REF_SILK)
+    text_size(f.Value(), VALUE_FAB)
+    for g in f.GraphicalItems():
+        if isinstance(g, pcbnew.PCB_TEXT) and g.GetText() == "${REFERENCE}" and g.GetLayer() == pcbnew.F_Fab:
+            text_size(g, REF_FAB)
+
+
+def designator(f):
+    """The designator of footprint f as DESIGNATORS keeps it: position and angle relative to the footprint."""
+    r = f.Reference()
+    p, s = r.GetFPRelativePosition(), r.GetTextSize()
+    angle = round((r.GetTextAngleDegrees() - f.GetOrientationDegrees()) % 360, 3) % 360
+    return {"at": [mm6(p.x), mm6(p.y)], "angle": angle, "size": [mm6(s.x), mm6(s.y)], "stroke": mm6(r.GetTextThickness()),
+            "layer": pcbnew.BOARD.GetStandardLayerName(r.GetLayer()), "hidden": not r.IsVisible(),
+            "justify": [int(r.GetHorizJustify()), int(r.GetVertJustify())], "upright": r.IsKeepUpright(),
+            "mirrored": r.IsMirrored(), "bold": r.IsBold(), "italic": r.IsItalic()}
+
+
+_base = {}
+
+
+def default_designator(fpid, orientation):
+    """The designator board.py gives a new footprint at this orientation."""
+    if (fpid, orientation) not in _base:
+        f = load(fpid)
+        f.SetOrientationDegrees(orientation)
+        default_texts(f)
+        _base[(fpid, orientation)] = designator(f)
+    return _base[(fpid, orientation)]
+
+
+def set_designator(f, e):
+    """Give the designator of footprint f what DESIGNATORS keeps for it: the keys that differ from the default."""
+    r = f.Reference()
+    for key, fn in (("upright", r.SetKeepUpright), ("mirrored", r.SetMirrored), ("bold", r.SetBold),
+                    ("italic", r.SetItalic)):
+        if key in e:
+            fn(e[key])
+    if "layer" in e:
+        r.SetLayer(f.GetBoard().GetLayerID(e["layer"]))
+    if "hidden" in e:
+        r.SetVisible(not e["hidden"])
+    if "justify" in e:
+        r.SetHorizJustify(e["justify"][0])
+        r.SetVertJustify(e["justify"][1])
+    if "at" in e:
+        r.SetFPRelativePosition(pcbnew.VECTOR2I(nm(e["at"][0]), nm(e["at"][1])))
+    if "angle" in e:
+        r.SetTextAngleDegrees((f.GetOrientationDegrees() + e["angle"]) % 360)
+    if "size" in e:
+        r.SetTextSize(pcbnew.VECTOR2I(nm(e["size"][0]), nm(e["size"][1])))
+    if "stroke" in e:
+        r.SetTextThickness(nm(e["stroke"]))
+
+
+def load_designators():
+    return json.loads(DESIGNATORS.read_text(encoding="utf-8")) if DESIGNATORS.exists() else {}
+
+
+def capture(board):
+    """Take the designators of the board into DESIGNATORS: each one that differs from the default of board.py, with
+    its footprint, so that it falls back to the default when the footprint changes. A footprint on the back keeps
+    its entry (board.py flips none; the guard refuses a flipped one, --force puts it back on the front)."""
+    old, table = load_designators(), {}
+    for f in board.GetFootprints():
+        ref, fpid = f.GetReference(), f.GetFPIDAsString()
+        if f.GetLayer() != pcbnew.F_Cu:
+            if ref in old:
+                table[ref] = old[ref]
+            continue
+        base = default_designator(fpid, f.GetOrientationDegrees())
+        e = {key: v for key, v in designator(f).items() if v != base[key]}
+        if e:
+            table[ref] = {"fp": fpid, **e}
+    rows = [f" {json.dumps(r)}: {json.dumps(table[r])}" for r in sorted(table, key=natural)]
+    DESIGNATORS.write_text("{\n" + ",\n".join(rows) + "\n}\n" if rows else "{}\n", encoding="utf-8", newline="\n")
+    changed = sorted((r for r in set(table) | set(old) if table.get(r) != old.get(r)), key=natural)
+    if changed:
+        print(f"designators taken over from KiCad: {len(changed)} ({', '.join(changed[:10])}"
+              f"{', ...' if len(changed) > 10 else ''})")
+
+
+# --------------------------------------------------------------------------- stamps
+def layout(b, path):
+    """The board as lines of text without its designators and zone fills: guard() compares their hash with the last
+    run's, so that moved designators are taken over and any other edit made in KiCad stops the run."""
+    def xy(v):
+        return f"{v.x},{v.y}"
+
+    def box(item):
+        r = item.GetBoundingBox()
+        return f"{r.GetX()},{r.GetY()},{r.GetWidth()},{r.GetHeight()}"
+
+    def item(g):
+        if isinstance(g, pcbnew.PCB_TEXT):                    # board texts, footprint fields and texts
+            s = g.GetTextSize()
+            return (f"text {g.GetText()!r} {g.GetLayer()} {xy(g.GetPosition())} {g.GetTextAngleDegrees():.3f} "
+                    f"{s.x},{s.y},{g.GetTextThickness()} {int(g.IsVisible())} {int(g.IsMirrored())}")
+        if isinstance(g, pcbnew.PCB_SHAPE):
+            return (f"shape {g.GetShape()} {g.GetLayer()} {xy(g.GetStart())} {xy(g.GetEnd())} {g.GetWidth()} "
+                    f"{g.GetFillMode()} {box(g)}")
+        return f"{g.GetClass()} {g.GetLayer()} {box(g)}"
+
+    def zone(z):
+        o = z.Outline()
+        keep = "".join(str(int(getattr(z, f"GetDoNotAllow{n}")()))
+                       for n in ("Footprints", "Pads", "Tracks", "Vias", "ZoneFills"))
+        return (f"zone {z.GetZoneName()!r} {z.GetNetname()} {z.GetLayerSet().FmtHex()} {z.GetAssignedPriority()} "
+                f"{int(z.GetIsRuleArea())} {keep} {z.GetLocalClearance()} {z.GetMinThickness()} "
+                f"{z.GetPadConnection()} {z.GetThermalReliefGap()} {z.GetThermalReliefSpokeWidth()} "
+                f"{z.GetIslandRemovalMode()} " + " ".join(xy(o.CVertex(i)) for i in range(o.TotalVertices())))
+
+    text = path.read_text(encoding="utf-8")                   # paper, title block, layers, setup with stack-up
+    cut = [i for i in (text.find("\n\t(net "), text.find("\n\t(footprint ")) if i > 0]
+    out = ["head " + " ".join(text[text.find("(general"):min(cut) if cut else len(text)].split())]
+    for f in sorted(b.GetFootprints(), key=lambda f: natural(f.GetReference())):
+        out.append(f"footprint {f.GetReference()} {f.GetFPIDAsString()} {f.GetPath().AsString()} "
+                   f"{xy(f.GetPosition())} {f.GetOrientationDegrees():.3f} {f.GetLayer()} {int(f.IsLocked())} "
+                   f"{int(f.IsDNP())} {f.GetAttributes()}")
+        rows = [item(g) for g in f.GetFields() if not g.IsReference()] + [item(g) for g in f.GraphicalItems()]
+        rows += [f"pad {p.GetNumber()} {p.GetNetname()} {p.GetAttribute()} {p.GetLocalZoneConnection()} {box(p)}"
+                 for p in f.Pads()]
+        rows += [zone(z) for z in f.Zones()]
+        out += ["  " + r for r in sorted(rows)]
+    rest = [item(g) for g in b.GetDrawings()] + [zone(z) for z in b.Zones()]
+    for t in b.GetTracks():
+        t = t.Cast()
+        if isinstance(t, pcbnew.PCB_VIA):
+            rest.append(f"via {t.GetNetname()} {xy(t.GetPosition())} {t.GetDrillValue()} {box(t)}")
+        else:
+            rest.append(f"{t.GetClass()} {t.GetNetname()} {t.GetLayer()} {xy(t.GetStart())} {xy(t.GetEnd())} "
+                        f"{t.GetWidth()} {box(t)}")
+    rest += [f"group {g.GetName()!r} {len(g.GetItems())}" for g in b.Groups()]
+    return out + sorted(rest)
+
+
+def rules():
+    """What write_rules() puts into the project, and the custom rules, as lines of text. KiCad sorts the net classes
+    its own way and adds its defaults to the project file; neither counts as an edit."""
+    pro = json.loads(PRO.read_text(encoding="utf-8")) if PRO.exists() else {}
+    ns, dsg = pro.get("net_settings") or {}, (pro.get("board") or {}).get("design_settings") or {}
+    keys = sorted(netclass("", 0, 0, 0, 0, "", 0))
+    out = [f"class {json.dumps([c.get(key) for key in keys])}"
+           for c in sorted(ns.get("classes") or [], key=lambda c: str(c.get("name")))]
+    out += sorted(f"pattern {p.get('netclass')} {p.get('pattern')}" for p in ns.get("netclass_patterns") or [])
+    out.append("rules " + json.dumps([(dsg.get("rules") or {}).get(key) for key in sorted(RULES)]))
+    out.append("widths " + json.dumps(dsg.get("track_widths")))
+    out.append("vias " + json.dumps(dsg.get("via_dimensions")))
+    out.append("dru " + (k.sha(DRU) if DRU.exists() else "-"))
+    return out
 
 
 # --------------------------------------------------------------------------- schematic
@@ -289,7 +490,7 @@ def netlist():
     """Components {ref: dict} and pin nets {(ref, pin): net} of the schematic."""
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "osw.net"
-        subprocess.run(["kicad-cli", "sch", "export", "netlist", "-o", str(out), str(PRJ / f"{NAME}.kicad_sch")],
+        subprocess.run([k.KICAD_CLI, "sch", "export", "netlist", "-o", str(out), str(PRJ / f"{NAME}.kicad_sch")],
                        check=True, capture_output=True)
         t = k.parse(out.read_text(encoding="utf-8"))
     comps = {}
@@ -656,7 +857,7 @@ def set_models(f, c, missing):
                 missing.add(rel)
 
 
-def build(comps, pinnet, placed, sch):
+def build(comps, pinnet, placed, sch, table):
     b = pcbnew.BOARD()
     b.SetCopperLayerCount(4)
     b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
@@ -683,7 +884,7 @@ def build(comps, pinnet, placed, sch):
 
     for name in sorted(set(pinnet.values())):
         net(name)
-    missing = set()
+    missing, dropped = set(), []
     for ref in sorted(comps, key=natural):
         c = comps[ref]
         f = load(c["fp"])
@@ -697,6 +898,12 @@ def build(comps, pinnet, placed, sch):
         f.SetSheetname(c["sheetname"])
         f.SetSheetfile(c["sheetfile"])
         f.SetDNP(c["dnp"])
+        default_texts(f)
+        e = table.get(ref)
+        if e and e.get("fp") == c["fp"]:
+            set_designator(f, e)
+        elif e:
+            dropped.append(ref)
         set_models(f, c, missing)
         f.SetExcludedFromBOM(not sch[ref][4])     # some library footprints exclude themselves (the jacks)
         f.SetField("Datasheet", c["fields"].get("Datasheet", ""))
@@ -716,6 +923,8 @@ def build(comps, pinnet, placed, sch):
                     p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
     if missing:
         print("3D models to copy into lib/kicad-3dmodels:", ", ".join(sorted(missing)))
+    if dropped:
+        print("designators back at the default, their footprint changed:", ", ".join(dropped))
     return b, nets
 
 
@@ -752,7 +961,7 @@ def write_stackup():
     s = s.replace('(paper "A4")', '(paper "A3")', 1)          # the board does not fit on A4
     total = sum(item[1] for item in STACKUP) + 0.02
     s = re.sub(r"\(thickness 1\.6\)", f"(thickness {total:.4f})", s, count=1)
-    PCB.write_text(s, encoding="utf-8")
+    PCB.write_text(s, encoding="utf-8", newline="\n")
 
 
 def write_rules(net_names, pro_text):
@@ -769,19 +978,13 @@ def write_rules(net_names, pro_text):
     pro["net_settings"] = {"classes": classes, "meta": {"version": 5}, "net_colors": None,
                            "netclass_assignments": None, "netclass_patterns": patterns}
     dsg = pro.setdefault("board", {}).setdefault("design_settings", {})
-    dsg["rules"] = {
-        "max_error": 0.005, "min_clearance": 0.15, "min_connection": 0.0, "min_copper_edge_clearance": 0.5,
-        "min_groove_width": 0.0, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.5,
-        "min_microvia_diameter": 0.2, "min_microvia_drill": 0.1, "min_resolved_spokes": 2,
-        "min_silk_clearance": 0.0, "min_text_height": 0.8, "min_text_thickness": 0.12,
-        "min_through_hole_diameter": 0.3, "min_track_width": 0.15, "min_via_annular_width": 0.13,
-        "min_via_diameter": 0.5, "solder_mask_to_copper_clearance": 0.0, "use_height_for_length_calcs": True}
+    dsg["rules"] = dict(RULES)
     dsg["track_widths"] = [0.0] + TRACK_WIDTHS
     dsg["via_dimensions"] = [{"diameter": 0.0, "drill": 0.0}] + [{"diameter": d, "drill": h} for d, h in VIAS]
     dsg.setdefault("diff_pair_dimensions", [])
     dsg.setdefault("drc_exclusions", [])
-    PRO.write_text(json.dumps(pro, indent=2) + "\n", encoding="utf-8")
-    DRU.write_text(DRU_TEXT, encoding="utf-8")
+    PRO.write_text(json.dumps(pro, indent=2) + "\n", encoding="utf-8", newline="\n")
+    DRU.write_text(DRU_TEXT, encoding="utf-8", newline="\n")
 
 
 def netclass(name, tw, cl, vd, vh, col, prio):
@@ -794,24 +997,23 @@ def netclass(name, tw, cl, vd, vh, col, prio):
 def drc():
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "drc.json"
-        subprocess.run(["kicad-cli", "pcb", "drc", "--schematic-parity", "--severity-all", "--refill-zones",
+        subprocess.run([k.KICAD_CLI, "pcb", "drc", "--schematic-parity", "--severity-all", "--refill-zones",
                         "--save-board", "--format", "json", "-o", str(out), str(PCB)], capture_output=True,
                        env=dict(os.environ, LANG="C.UTF-8", LC_ALL="C.UTF-8", LANGUAGE="en"))
         return json.loads(out.read_text(encoding="utf-8"))
 
 
 def main():
+    k.refuse_if_open(PRJ)
     guard()
-    running = subprocess.run(["pgrep", "-a", "pcbnew|kicad|eeschema"], capture_output=True, text=True).stdout
-    if running.strip():
-        sys.exit("KiCad is running: close it first, it would overwrite the board when saving")
+    table = load_designators()
     comps, pinnet = netlist()
     for ref, c in comps.items():
         f = load(c["fp"])
         c["npads"] = len({p.GetNumber() for p in f.Pads() if p.GetNumber()})
     sch = sheet_positions()
     placed, members, group_of = plan(comps, sch)
-    b, nets = build(comps, pinnet, placed, sch)
+    b, nets = build(comps, pinnet, placed, sch, table)
     outline(b, [placed[j][0] for j in JACKS])
     drawing(b, members, placed)
     zones(b, nets["GND"])
@@ -823,11 +1025,14 @@ def main():
     for lck in PRJ.glob("*.lck"):
         lck.unlink()
     report = drc()
-    old = json.loads(STAMP.read_text()) if STAMP.exists() else {}
-    old[PCB.name] = sha(PCB)
-    STAMP.write_text(json.dumps(dict(sorted(old.items())), indent=1) + "\n")
+    stamps = json.loads(STAMP.read_text(encoding="utf-8")) if STAMP.exists() else {}
+    stamps[PCB.name] = k.sha(PCB)
+    stamps[LAYOUT_KEY] = digest(layout(pcbnew.LoadBoard(str(PCB)), PCB))
+    stamps[RULES_KEY] = digest(rules())
+    STAMP.write_text(json.dumps(dict(sorted(stamps.items())), indent=1) + "\n", encoding="utf-8", newline="\n")
     cnt = collections.Counter((v["severity"], v["type"]) for v in report["violations"])
-    print(f"{len(comps)} footprints, {len(nets)} nets")
+    print(f"{len(comps)} footprints, {len(nets)} nets, {sum(1 for r in comps if r in table)} designators from "
+          f"{DESIGNATORS.name}")
     print("DRC:", dict(sorted(cnt.items())))
     print("unconnected:", len(report.get("unconnected_items", [])))
     par = collections.Counter(v["type"] for v in report.get("schematic_parity", []))

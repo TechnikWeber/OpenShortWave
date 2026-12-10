@@ -149,7 +149,7 @@ def main():
         doc = [x for x in doc if not (isinstance(x, list) and x[:2] == ["symbol", sym[1]])]
         doc.append(sym)
     tcxo_out_passive(doc)
-    LIB.write_text(k.dump(doc) + "\n", encoding="utf-8")
+    LIB.write_text(k.dump(doc) + "\n", encoding="utf-8", newline="\n")
     print("symbols:", ", ".join(str(s[1]) for s in extra_symbols()))
 
 

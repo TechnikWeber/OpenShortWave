@@ -8,9 +8,9 @@ k.FP_EXTRA["osw"] = HW / "lib" / "osw.pretty"
 from design import SHEETS
 PRJ = HW / "osw-devboard"
 out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp()) / "osw-devboard.net"
-subprocess.run(["kicad-cli", "sch", "export", "netlist", "-o", str(out), str(PRJ / "osw-devboard.kicad_sch")],
+subprocess.run([k.KICAD_CLI, "sch", "export", "netlist", "-o", str(out), str(PRJ / "osw-devboard.kicad_sch")],
                check=True, capture_output=True)
-net = k.parse(out.read_text())
+net = k.parse(out.read_text(encoding="utf-8"))
 got = {}
 for n in k.find(k.first(net, "nets"), "net"):
     name = str(k.first(n, "name")[1])

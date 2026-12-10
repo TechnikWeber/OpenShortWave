@@ -1,7 +1,9 @@
 # Next session
 
-Handover of 9 December 2026; work continues on `main`. **The KiCad files are the source now** (the owner placed
-the reference designators by hand on 9 December): no generator runs with `--force` any more (CLAUDE.md).
+Handover of 10 December 2026; work continues on `main`. **The scripts in hardware/tools/schgen are the source
+again** (the owner's decision of 10 December reverses that of 9 December): changes are regenerated, and board.py
+keeps the designators the owner places in KiCad (designators.json). The KiCad files become the source once fine
+placement and routing begin (CLAUDE.md). The scripts also run on Windows now, with KiCad's own Python.
 Next: the Si5351 quick test on the breadboard and the footprints at 1:1, then fine placement and routing in KiCad.
 Nothing in the schematic is open before the routing; every decision of the review is built in. The owner is
 ordering the parts, for the full board at once: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill
@@ -99,7 +101,26 @@ of materials).
     0.8 mm high, 0.15 mm stroke (the board's minimum; JLCPCB recommends ≥ 1 mm and ≥ 0.153 mm, smaller prints but
     may get hard to read). No footprint moved, parity clean; silkscreen warnings from 350 to 43 (21 overlaps, 2 on
     copper, 20 at the edge), to be cleaned up during routing. CLAUDE.md: the KiCad files are the source, no
-    `--force`. A short git guide for the owner lies on his desktop (commit, push, pull, working from another PC).
+    `--force` (reversed on 10 December, next item). A short git guide for the owner lies on his desktop (commit,
+    push, pull, working from another PC).
+  - **The scripts are the source again** (10 December, the owner's decision; all four proposals approved):
+    1. CLAUDE.md, hardware/README.md and LAYOUT.md: changes go into design.py, sheets.py and board.py and are
+       regenerated; the KiCad files become the source once fine placement and routing begin.
+    2. board.py keeps the designators placed in KiCad: `designators.json` holds each one that differs from the
+       default, relative to its footprint (the 376 of 9 December; U201 and J903 also turned), and every footprint
+       gets the owner's text sizes (designators 0.8 mm high, 0.5 mm wide, 0.15 mm stroke; values 0.5 mm, 0.1 mm;
+       `${REFERENCE}` on F.Fab like the designators). Regenerated (once with `--force`, because generated.json had
+       no layout stamp yet): the board equals the one of 9 December in every footprint, text, zone and drawing
+       (compared item by item, 3434 texts), DRC as before (no errors, 43 silkscreen warnings, 499 unconnected
+       items), parity clean, check.py 0 mismatches; the schematic came out unchanged.
+    3. Before it rebuilds the board, board.py takes over designators moved in KiCad by itself. Any other edit (a
+       footprint, track, via, zone, value, net class or rule) stops it, as before: generated.json keeps stamps of
+       the layout without designators and of the rules, besides the file hashes. Tested with simulated KiCad edits.
+    4. The scripts run on Windows with the Python of KiCad 10.0.8 (CLAUDE.md). Whether KiCad has the project open
+       is told by KiCad's lock files (`~osw-devboard.kicad_pro.lck` and the like) instead of `pgrep`; that works in
+       the container too, which could not see a KiCad running on the host. kisch.py finds kicad-cli and the KiCad
+       libraries next to KiCad's Python, every script reads UTF-8 and writes LF, and the stamps ignore the CRLF of
+       a Windows checkout: redraw.py and footprints.py write the same files as under Linux.
   - **Hackaday** (9 December): Jenny List wrote about the project on 8 December ("An SSB Transceiver Using Polar
     Modulation", "perhaps one to watch"); badge and quote at the top of the README. Readers pointed to further prior
     art; the README's Prior art now lists Kahn, Meinzer's HELAPS, Vasić et al., the Polar Explorer and G0UPL's paper,
@@ -337,9 +358,10 @@ is the owner's.
    (above).
 2. **The owner places and routes the board** in KiCad (LAYOUT.md has a quick guide track by track since 6 December, with
    the parts to move together first, then the order, the nine critical spots and the notes on the display lines, the
-   loudspeaker and the accessory port). The schematic changes of the review are in (R911, D102, C704, D905). From now on
-   the KiCad files are the source: once the owner has edited the board, gen.py, redraw.py or board.py never run with
-   `--force` again (they refuse without it). Keep the tracks GP2/GP3 → Si5351 short. Then I
+   loudspeaker and the accessory port). The schematic changes of the review are in (R911, D102, C704, D905). Until
+   then the scripts are the source (designators placed in KiCad stay); once the owner starts fine placement and
+   routing, the KiCad files are, and gen.py, redraw.py or board.py never run with `--force` again (they refuse
+   without it). Keep the tracks GP2/GP3 → Si5351 short. Then I
    review the routed board: DRC, parity, the critical spots, the drain copper (≤ 40 mm²), the coupling around the
    low-pass bank, the display lines, D701 (short way from C705 to C703).
 3. **Schematic review** by an expert, before or after the routing.

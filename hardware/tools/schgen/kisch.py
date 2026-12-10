@@ -1,11 +1,50 @@
 """Small toolkit to write KiCad schematics: s-expressions, library symbols, placement with label stubs."""
-import copy, os, re, uuid
+import copy, hashlib, json, os, re, shutil, sys, uuid
 from pathlib import Path
 
-SYMDIR = Path(os.environ.get("KICAD10_SYMBOL_DIR", "/usr/share/kicad/symbols"))
-FPDIR = Path(os.environ.get("KICAD10_FOOTPRINT_DIR", "/usr/share/kicad/footprints"))
-TEMPLATEDIR = Path(os.environ.get("KICAD10_TEMPLATE_DIR", "/usr/share/kicad/template"))
+
+def _share():
+    """KiCad's shared data (symbols, footprints, templates): /usr/share/kicad on Linux and in the container; on
+    Windows the share\\kicad folder of the KiCad installation whose Python runs the script."""
+    if os.name == "nt":
+        for base in (Path(sys.executable).resolve().parents[1],
+                     Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "KiCad" / "10.0"):
+            if (base / "share" / "kicad" / "symbols").is_dir():
+                return base / "share" / "kicad"
+    return Path("/usr/share/kicad")
+
+
+SHARE = _share()
+SYMDIR = Path(os.environ.get("KICAD10_SYMBOL_DIR", SHARE / "symbols"))
+FPDIR = Path(os.environ.get("KICAD10_FOOTPRINT_DIR", SHARE / "footprints"))
+TEMPLATEDIR = Path(os.environ.get("KICAD10_TEMPLATE_DIR", SHARE / "template"))
+# kicad-cli: on the PATH (Linux, the container), else next to KiCad's Python (Windows)
+KICAD_CLI = shutil.which("kicad-cli") or next(
+    (str(p) for p in (Path(sys.executable).with_name("kicad-cli.exe"), SHARE.parents[1] / "bin" / "kicad-cli.exe")
+     if p.exists()), "kicad-cli")
 G = 2.54
+
+
+def sha(path):
+    """SHA-256 of a generated file with LF line ends, so that a checkout with CRLF (git on Windows) hashes the same."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def refuse_if_open(prj):
+    """Stop while KiCad has the project open. KiCad 10 keeps a lock file next to the project file while the project
+    is open, and next to the schematic and the board while their editors have them (~osw-devboard.kicad_pro.lck and
+    so on, removed on closing); kicad-cli and the pcbnew module write none. Unlike a look at the running processes,
+    this works on every system and in the container, which cannot see a KiCad running on the host."""
+    held = []
+    for f in sorted(Path(prj).glob("*.lck")):
+        try:
+            who = json.loads(f.read_text(encoding="utf-8"))
+            held.append(f"{f.name} ({who.get('username', '?')} on {who.get('hostname', '?')})")
+        except (OSError, ValueError, AttributeError):
+            held.append(f.name)
+    if held:
+        sys.exit("KiCad has the project open: " + ", ".join(held) + ". Close KiCad first, it would overwrite the "
+                 "files when saving. If KiCad is not running, it crashed and left the lock file: delete it.")
 
 
 class Q(str):
@@ -69,7 +108,7 @@ EXTRA_LIBS = {}   # nickname -> path, for project libraries
 def lib(nick):
     if nick not in _libs:
         p = EXTRA_LIBS.get(nick, SYMDIR / f"{nick}.kicad_sym")
-        _libs[nick] = {x[1]: x for x in find(parse(Path(p).read_text()), "symbol")}
+        _libs[nick] = {x[1]: x for x in find(parse(Path(p).read_text(encoding="utf-8")), "symbol")}
     return _libs[nick]
 
 

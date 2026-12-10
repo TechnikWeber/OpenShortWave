@@ -335,14 +335,18 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
 | `symbols.py` | adds the symbols of the LM4871, the TCA4307, the TBD62083A and the front rails to the project library, and makes the TCXO output passive |
 | `check.py` | compares the netlist that KiCad exports with `design.py`: 234 nets, no difference |
-| `board.py` | prepared the PCB: outline, stack-up, net classes, rules, zones, placement |
+| `board.py` | prepares the PCB: outline, stack-up, net classes, rules, zones, placement, text sizes; keeps the designators placed in KiCad in `designators.json` |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
 | `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
 | `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, and of the RCA jack and the 4-pin terminal |
 | `render3d.py` | the two 3D images: as fitted for the first tests, and with every part fitted |
 
-From now on the KiCad files are the source. The scripts refuse to overwrite files that were edited in KiCad.
+Until fine placement and routing begin, the scripts are the source: changes go into them, and the files are
+written again. They refuse to overwrite edits made in KiCad, except the designators: `board.py` keeps those, relative
+to their footprint. They also refuse while KiCad has the project open. They run in the KiCad container or, on
+Windows, with the Python of the KiCad installation. Once the board is placed and routed by hand, the KiCad files
+are the source.
 
 ## Open points
 

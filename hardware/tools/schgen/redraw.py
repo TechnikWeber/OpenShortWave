@@ -4,11 +4,10 @@
     python3 redraw.py --force    # overwrite anyway: discards edits made in KiCad
     python3 redraw.py --lint     # also list estimated overlaps of text, symbols and wires
 
-The project file keeps its settings (net classes, rules); only its sheet list is updated. The hashes of the
-written files go into generated.json next to this script, so that a later run notices edits made in KiCad.
-After the schematic, board.py prepares the PCB.
+It refuses as well while KiCad has the project open. The project file keeps its settings (net classes, rules);
+only its sheet list is updated. The hashes of the written files go into generated.json next to this script, so
+that a later run notices edits made in KiCad. After the schematic, board.py prepares the PCB.
 """
-import hashlib
 import json
 import subprocess
 import sys
@@ -36,15 +35,11 @@ COMMENTS = ["Draft, not reviewed: values are first cuts (hardware/README.md)",
             "Parts and connections: tools/schgen/design.py; edit in KiCad from now on"]
 
 
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def guard():
     if "--force" in sys.argv:
         return
-    old = json.loads(STAMP.read_text()) if STAMP.exists() else {}
-    edited = [f for f in PRJ.glob("*.kicad_sch") if old.get(f.name) != sha(f)]
+    old = json.loads(STAMP.read_text(encoding="utf-8")) if STAMP.exists() else {}
+    edited = [f for f in PRJ.glob("*.kicad_sch") if old.get(f.name) != k.sha(f)]
     if edited:
         sys.exit("edited in KiCad since the last run (use --force to discard): " + ", ".join(f.name for f in edited))
 
@@ -60,6 +55,7 @@ class DetUid:
 
 
 def main():
+    k.refuse_if_open(PRJ)
     guard()
     missing = sorted({p.fp for s in SHEETS for p in s.parts() if p.fp and not k.footprint_exists(p.fp)})
     if missing:
@@ -106,12 +102,12 @@ def main():
     write_root(root_uuid, sheet_pins)
     write_project(root_uuid)
     for f in sorted(PRJ.glob("*.kicad_sch")):
-        subprocess.run(["kicad-cli", "sch", "upgrade", str(f)], check=True, capture_output=True)
+        subprocess.run([k.KICAD_CLI, "sch", "upgrade", str(f)], check=True, capture_output=True)
     for lck in PRJ.glob("*.lck"):
         lck.unlink()
-    stamps = json.loads(STAMP.read_text()) if STAMP.exists() else {}      # board.py keeps the board's hash here
-    stamps.update({f.name: sha(f) for f in PRJ.glob("*.kicad_sch")})
-    STAMP.write_text(json.dumps(dict(sorted(stamps.items())), indent=1) + "\n")
+    stamps = json.loads(STAMP.read_text(encoding="utf-8")) if STAMP.exists() else {}   # and board.py the board's
+    stamps.update({f.name: k.sha(f) for f in PRJ.glob("*.kicad_sch")})
+    STAMP.write_text(json.dumps(dict(sorted(stamps.items())), indent=1) + "\n", encoding="utf-8", newline="\n")
     print("hierarchical nets:", len(hier))
 
 
@@ -177,16 +173,17 @@ def write_root(root_uuid, sheet_pins):
 
 def write_project(root_uuid):
     f = PRJ / f"{NAME}.kicad_pro"
-    pro = json.loads(f.read_text()) if f.exists() else json.loads((k.TEMPLATEDIR / "kicad.kicad_pro").read_text())
+    pro = json.loads(f.read_text(encoding="utf-8") if f.exists() else
+                     (k.TEMPLATEDIR / "kicad.kicad_pro").read_text(encoding="utf-8"))
     pro["meta"]["filename"] = f.name
     pro["sheets"] = [[root_uuid, "Root"]] + [[s.uuid, s.name] for s in SHEETS]
-    f.write_text(json.dumps(pro, indent=2) + "\n", encoding="utf-8")
+    f.write_text(json.dumps(pro, indent=2) + "\n", encoding="utf-8", newline="\n")
     (PRJ / "sym-lib-table").write_text(
         '(sym_lib_table\n\t(version 7)\n\t(lib (name "osw") (type "KiCad") (uri "${KIPRJMOD}/../lib/osw.kicad_sym") '
-        '(options "") (descr "OpenShortWave project symbols"))\n)\n', encoding="utf-8")
+        '(options "") (descr "OpenShortWave project symbols"))\n)\n', encoding="utf-8", newline="\n")
     (PRJ / "fp-lib-table").write_text(
         '(fp_lib_table\n\t(version 7)\n\t(lib (name "osw") (type "KiCad") (uri "${KIPRJMOD}/../lib/osw.pretty") '
-        '(options "") (descr "OpenShortWave project footprints"))\n)\n', encoding="utf-8")
+        '(options "") (descr "OpenShortWave project footprints"))\n)\n', encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

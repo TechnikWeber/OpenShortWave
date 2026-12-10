@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import kisch as k
 import pcbnew
 from PIL import Image
 
@@ -24,7 +25,7 @@ def render(pcb, png):
     """Top view, cropped to the board with its soft shadow (± 8 px) and scaled to WIDTH."""
     with tempfile.TemporaryDirectory() as tmp:
         raw = Path(tmp) / "raw.png"
-        subprocess.run(["kicad-cli", "pcb", "render", "--side", "top", "--quality", "high", "--floor",
+        subprocess.run([k.KICAD_CLI, "pcb", "render", "--side", "top", "--quality", "high", "--floor",
                         "--background", "transparent", "--width", "2600", "--height", "1500", "--zoom", "1.1",
                         "-o", str(raw), str(pcb)], check=True, capture_output=True)
         im = Image.open(raw)

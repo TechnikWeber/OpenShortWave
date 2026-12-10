@@ -215,12 +215,17 @@ and the limiter sits 142 mm away from the PA (see [spot 1](#1-limiter-input-isol
 
 ## Working on the board
 
-From now on the KiCad files are the source:
+Until fine placement begins, the scripts in [`tools/schgen/`](tools/schgen/) are the source: changes to parts,
+connections or the floor plan go into them, and `redraw.py` and `board.py` write the files again. Designators may
+be placed in KiCad meanwhile: `board.py` keeps them (in `tools/schgen/designators.json`, relative to their
+footprint) and refuses to run after any other edit made in KiCad. Close KiCad before running the scripts.
+
+Once fine placement and routing begin, the KiCad files are the source:
 
 1. **Schematic changes** are made in the schematic editor. In the PCB editor, Tools → Update PCB from Schematic
    (F8) takes them over.
-2. **Do not run `tools/schgen/board.py` again.** It prepared the board and refuses to overwrite it once it has been
-   edited. `--force` would throw the routing away.
+2. **Do not run `tools/schgen/board.py` again.** It refuses to overwrite a board with moved footprints or tracks;
+   `--force` would throw the routing away.
 3. **Before every commit:** refill the zones (Edit → Fill All Zones, `B`) and run Inspect → Design Rules Checker
    with "Test for parity between PCB and schematic".
 

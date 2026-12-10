@@ -258,4 +258,4 @@ def write_sch(path, uuid_, paper, items, em, tb, root_extra=None):
     if root_extra:
         doc += root_extra
     doc.append(["embedded_fonts", "no"])
-    Path(path).write_text(k.dump(doc) + "\n", encoding="utf-8")
+    Path(path).write_text(k.dump(doc) + "\n", encoding="utf-8", newline="\n")

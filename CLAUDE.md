@@ -28,19 +28,34 @@ the next tasks.
   placement, 3D model paths), `footprints.py` (own footprints in `hardware/lib/osw.pretty`, and the 3D models of
   `toroid3d.py` and `parts3d.py` in `hardware/lib/osw.3dshapes`), `render3d.py` (the two 3D images),
   `floorplan.py` (floor plan figure).
-- **Since 9 December 2026 the KiCad files are the source:** the owner places and routes in KiCad. Never run gen.py,
-  redraw.py or board.py with `--force` again: they would overwrite his work (without it they refuse, because the
-  files no longer match `generated.json`). Changes to the schematic or the PCB are made in KiCad, by the owner or
-  with his approval by a script that edits the KiCad files in place and moves nothing else. `design.py` stays as
-  the reference for `check.py`; keep it equal to the schematic. `render3d.py` and `floorplan.py` only read the board
-  and may run.
+- **The scripts are the source again** (the owner's decision of 10 December 2026, which reverses that of
+  9 December): changes to the schematic or the PCB go into `design.py`, `sheets.py` and `board.py`, and the files
+  are regenerated. Designators the owner places in KiCad stay: before it rebuilds the board, `board.py` takes them
+  into `designators.json` (relative to their footprint; an entry falls back to the default when its footprint
+  changes), and it gives every footprint the owner's text sizes (`REF_SILK`, `VALUE_FAB`, `REF_FAB`). Any other edit
+  made in KiCad (a footprint moved, tracks, zones, values, net classes or rules) makes `board.py` refuse, as any edit
+  of the schematic makes `redraw.py` refuse; then ask the owner before using `--force`, which discards such edits
+  (`board.py` keeps the designators even then). Both refuse while KiCad has the project open (its lock files
+  `~*.lck` next to the project). Once fine placement and routing begin in KiCad, the KiCad files are the source for
+  good: from then on never `--force`.
 - KiCad 10 runs in a container (podman; with docker use `-u $(id -u):$(id -g)` instead of `--userns=keep-id`,
   and drop `:Z`):
 
   ```sh
   podman run --rm --userns=keep-id -v "$PWD":/work:Z -w /work/hardware/tools/schgen docker.io/kicad/kicad:10.0.8 \
-    sh -c 'python3 footprints.py && python3 redraw.py --lint && python3 board.py'   # history: refuses since 9 Dec.
+    sh -c 'python3 footprints.py && python3 redraw.py --lint && python3 board.py'
   ```
+
+  On Windows the scripts run with the Python of the KiCad 10.0.8 installation, in `hardware\tools\schgen`;
+  `kisch.py` finds kicad-cli and the KiCad libraries next to it, and `-X utf8` keeps the console output safe:
+
+  ```powershell
+  $py = "C:\Program Files\KiCad\10.0\bin\python.exe"
+  & $py -X utf8 footprints.py; if ($?) { & $py -X utf8 redraw.py --lint }; if ($?) { & $py -X utf8 board.py }
+  ```
+
+  The files come out as under Linux (read as UTF-8, written with LF; the stamps in `generated.json` ignore the CRLF
+  of a Windows checkout).
 
   For `kicad-cli` (ERC, DRC with `--schematic-parity`, PDF and BOM export as in hardware/README.md) and for
   `check.py` (netlist against design.py) set `HOME=/tmp/home` in the container and copy
@@ -48,10 +63,12 @@ the next tasks.
 - Every 3D model the board uses is in the repository: copies of the KiCad models in `hardware/lib/kicad-3dmodels`
   (from the KiCad 10.0.8 3D library), the own and Würth models in `hardware/lib/osw.3dshapes`. No download and no
   `KICAD10_3DMODEL_DIR` are needed. If `board.py` prints "3D models to copy", copy those files with their folders
-  from the host's KiCad 10.0.8 installation (`/usr/share/kicad/3dmodels`, on Fedora the package kicad-packages3d;
-  the `kicad/kicad` container image has no 3D models) into `kicad-3dmodels` and run it again.
-- 3D images: `python3 render3d.py` in the container (with `HOME=/tmp/home`) writes `hardware/images/devboard-3d.png`
-  (as fitted; KiCad leaves DNP parts out) and `devboard-3d-allbands.png` (a temporary copy without DNP marks).
+  from the host's KiCad 10.0.8 installation (`/usr/share/kicad/3dmodels`, on Fedora the package kicad-packages3d,
+  on Windows `C:\Program Files\KiCad\10.0\share\kicad\3dmodels`; the `kicad/kicad` container image has no 3D models)
+  into `kicad-3dmodels` and run it again.
+- 3D images: `python3 render3d.py` in the container (with `HOME=/tmp/home`), or with KiCad's Python on Windows,
+  writes `hardware/images/devboard-3d.png` (as fitted; KiCad leaves DNP parts out) and `devboard-3d-allbands.png`
+  (a temporary copy without DNP marks).
 - Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py` (matplotlib, no container).
 
 ## Simulations

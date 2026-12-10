@@ -104,7 +104,7 @@ def write():
     t3.DIR3D.mkdir(parents=True, exist_ok=True)
     models = ((FUSE, fuse()), (OSC, oscillator()), (OSC2016, oscillator2016()), (TBL4, terminal4()), (RCA, rca()))
     for name, parts in models:
-        (t3.DIR3D / name).write_text("".join(parts), encoding="utf-8")
+        (t3.DIR3D / name).write_text("".join(parts), encoding="utf-8", newline="\n")
     return [name for name, _ in models]
 
 

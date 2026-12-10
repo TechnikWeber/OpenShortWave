@@ -219,5 +219,5 @@ def model(value):
 def write(value):
     DIR3D.mkdir(parents=True, exist_ok=True)
     name = model_name(value)
-    (DIR3D / name).write_text(model(value), encoding="utf-8")
+    (DIR3D / name).write_text(model(value), encoding="utf-8", newline="\n")
     return name

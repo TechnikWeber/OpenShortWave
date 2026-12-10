@@ -77,7 +77,7 @@ class Fp:
 
     def write(self):
         doc = self.items[0] + [["attr", self.attr]] + self.body + [["embedded_fonts", "no"]] + self.models
-        (LIB / f"{self.name}.kicad_mod").write_text(k.dump(doc) + "\n", encoding="utf-8")
+        (LIB / f"{self.name}.kicad_mod").write_text(k.dump(doc) + "\n", encoding="utf-8", newline="\n")
 
 
 def toroid_vertical(core, cores, default):
