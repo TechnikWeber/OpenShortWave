@@ -17,7 +17,9 @@ are not fitted. The teal frame is the 4″ display above the board (User.Comment
 ![3D view with every part fitted](images/osw-3d-allbands.png)
 
 *v0.2 with every part, the two fallbacks that are not fitted included: thirteen relays, eight band networks and
-filters on standing toroids. Every 3D model is in the repository ([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
+filters on standing toroids. The display is left out so that the parts below it show; its four standoffs stand at
+H3, H5, H7 and H8 ([with the display](images/osw-3d-display.png)). Every 3D model is in the repository
+([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
 [lib/osw.3dshapes](lib/osw.3dshapes/README.md)), and [`tools/schgen/render3d.py`](tools/schgen/render3d.py) draws
 the images.*
 
@@ -489,7 +491,9 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **The display:** the 4″ module MSP4021 (ST7796S, resistive touch) lies over the front left of the board on 11 mm
   standoffs at H3, H5, H7 and H8. Its 14-pin header runs along its left short edge, 2.00 mm in, with pin 1 towards
   the rear edge; J1005 sits there at x 3.0 mm. These places come from the module's drawing (26 April 2024): check
-  them on the first module (header, holes, the parts on its back). Its glass lies about 16.7 mm above the board,
+  them on the first module (header, holes, the parts on its back). In KiCad's 3D view the module stands on J1005
+  and the standoffs on its four holes (models of `tools/schgen/parts3d.py`, after the drawing); to see the parts
+  below it, untick the module in the properties of J1005 (3D Models). Its glass lies about 16.7 mm above the board,
   the parts on its back reach down to about 8 mm: every part under the outline on User.Comments stays 7 mm high at
   most, which `tools/schgen/layoutcheck.py` checks from the 3D models.
 - **Display lines:** DISP_SCK, DISP_MOSI and DISP_DC run ≈ 30 mm from R209–R211 at the front row of the Pico to

@@ -31,6 +31,7 @@ import tempfile
 from pathlib import Path
 
 import kisch as k
+import parts3d
 import pcbnew
 import toroid3d as t3
 
@@ -77,12 +78,19 @@ BYPASS_Y = JACK_Y - 10.1            # RF bypass capacitors: just above a jack's 
 # 102.04 x 54.90 mm apart, 3.00 and 3.42 mm in from the edges. It lies at the front left, turned so that its 14-pin
 # header runs along the left short edge, 2.00 mm in, with pin 1 towards the rear edge (in the drawing's front view
 # pin 1 is the left end of the header, 14.36 mm in). It stands on H3 (front left), H7 and H5 (rear left and right),
-# which carry the stack as well, and H8 (front right), which holds only the display. Below it only parts up to DISPLAY_MAX_H: its glass is about 16.7 mm above the board and the
-# parts on its back reach down to about 8 mm (layoutcheck.py checks the heights).
+# which carry the stack as well, and H8 (front right), which holds only the display. Below it only parts up to
+# DISPLAY_MAX_H: its glass is about 16.7 mm above the board and the parts on its back reach down to about 8 mm
+# (layoutcheck.py checks the heights).
 DISPLAY_AT = (1.0, H - 4 - 58.32)             # rear left corner of the module
 DISPLAY_SIZE = (108.04, 61.74)
 DISPLAY_MAX_H = 7.0
 DISPLAY_HOLES = {"H7": (3.0, 3.42), "H5": (105.04, 3.42), "H3": (3.0, 58.32), "H8": (105.04, 58.32)}
+# 3D models standing on a footprint besides its own (parts3d.py), offset [mm] and rotation [°]: the display module
+# on its socket J1005, lifted onto its standoffs, and those standoffs on its four holes. The model of the module has
+# its origin at pin 1 of its header, like J1005, and its holes where DISPLAY_HOLES puts the standoffs.
+MOUNTED3D = {"J1005": [(parts3d.DISPLAY, (0, 0, parts3d.STANDOFF_H), (0, 0, 0))],
+             **{h: [(parts3d.STANDOFF, (0, 0, 0), (0, 0, 0))] for h in DISPLAY_HOLES}}
+assert DISPLAY_SIZE == parts3d.LCM[:2] and sorted(DISPLAY_HOLES.values()) == sorted(parts3d.LCM_HOLES)
 # The Pico 2 behind the display: pin 1 (USB end, front row) at PICO, the module 21 mm wide from y 34 to 55, its
 # courtyard 1.5 mm from that of H7.
 PICO = (3.7, 53.39)
@@ -875,7 +883,7 @@ def rule_area(b, name, rect, keepout):
 def set_models(f, c, missing):
     """3D models from the repository: the toroid's own winding (toroid3d.py), a model of lib/osw.3dshapes, or the
     copy of the KiCad model in lib/kicad-3dmodels. A shown KiCad model without a copy keeps its library path and
-    goes into missing."""
+    goes into missing. Then the models that stand on the footprint (MOUNTED3D)."""
     name = c["fp"].split(":", 1)[1]
     ms = f.Models()
     for i in range(len(ms)):                  # by index: iterating would change copies
@@ -893,6 +901,11 @@ def set_models(f, c, missing):
                 ms[i].m_Filename = REPO3D + rel
             else:
                 missing.add(rel)
+    for fn, off, rot in MOUNTED3D.get(f.GetReference(), ()):
+        m = pcbnew.FP_3DMODEL()
+        m.m_Filename = f"{t3.PATH3D}/{fn}"
+        m.m_Offset, m.m_Rotation = pcbnew.VECTOR3D(*off), pcbnew.VECTOR3D(*rot)
+        ms.push_back(m)
 
 
 def build(comps, pinnet, placed, sch, table):

@@ -22,11 +22,13 @@ reviewed the schematic yet. Do not order anything from it.
   <a href="#open-points"><b>Open points</b></a>
 </p>
 
-![3D view of the placed board, still v0.1](images/osw-3d-allbands.png)
+![3D view of OSW v0.2 from above with every part, the display left out](images/osw-3d-allbands.png)
 
-The 3D view still shows v0.1 with every part fitted, its hybrid path included; it is drawn again once v0.2 is
-placed. All toroids stand on the board. Every 3D model is in the repository, so the 3D viewer shows the whole board
-from a fresh clone ([Libraries](#libraries)).
+OSW v0.2 with every part, the options that are not fitted included. The 4″ display is left out here so that the
+parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them:
+[osw-3d-display.png](images/osw-3d-display.png). All toroids stand on the board. Every 3D model is in the
+repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
+([Libraries](#libraries)).
 
 ## What changed from v0.1
 
@@ -214,8 +216,9 @@ What this project does:
     - `Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm`, the 2.0 × 1.6 mm TCXO of v0.1, drawn from the
       [IQD datasheet](datasheets/830410004801_IQXT-602.pdf); v0.2 does not use it.
   - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models,
-    simple models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO) and of the three library footprints
-    that KiCad has no model for ([README](lib/osw.3dshapes/README.md)).
+    simple models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO), of the three library footprints
+    that KiCad has no model for, and of the display module and its standoffs, which stand on J1005 and on the four
+    holes of the display ([README](lib/osw.3dshapes/README.md)).
   - `kicad-3dmodels` holds copies of the KiCad 3D models the board uses ([README](lib/kicad-3dmodels/README.md)),
     so the 3D view needs no KiCad 3D library.
   - The project registers both in its own `sym-lib-table` and `fp-lib-table`, as `${KIPRJMOD}/../lib/...`. That
@@ -354,8 +357,8 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `layoutcheck.py` | checks the board against the layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display |
 | `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
-| `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, and of the RCA jack and the 4-pin terminal |
-| `render3d.py` | the two 3D images: as fitted, and with every part fitted |
+| `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, of the RCA jack and the 4-pin terminal, and of the 4″ display module (after its drawing) and its M3 standoffs |
+| `render3d.py` | the three 3D images: from above as fitted and with every part fitted, both without the display, and as fitted with the display from the front left |
 
 Until fine placement and routing begin, the scripts are the source: changes go into them, and the files are
 written again. They refuse to overwrite edits made in KiCad, except the designators: `board.py` keeps those, relative

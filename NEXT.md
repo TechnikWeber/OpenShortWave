@@ -99,10 +99,21 @@ Open:
    say whether the orderable LM63610DQPWPRQ1 has it, nor whether a sync clock turns it off. Expected off while
    synchronized; check it on the first board (hardware/README.md, Open points, On the board, item 4).
 2. **The first display module:** measure it against the drawing (header, holes, the parts on its back) and check
-   the height of socket and header against the 11 mm standoffs.
+   the height of socket and header against the 11 mm standoffs; correct its 3D model with it (`LCM_*` in
+   tools/schgen/parts3d.py).
 3. **Firmware:** the audio through the DAC, the clock on GP4 before the loudspeaker or the display draw current, the
    touch through U1003, the display on GP2/GP3 and the Si5351 bus on GP18/GP19 (Next, item 8).
 4. **Front panel:** the sound hole for MK1001 at x ≈ 28.5 mm, just above the board.
+
+### The display in 3D (10 December 2026, night)
+
+At the owner's request the 3D view shows the display and its standoffs. `tools/schgen/parts3d.py` draws the
+MSP4021 after its drawing (board, LCD with touch and its active area, an M3 screw in each hole, the header down into
+J1005, the SD card slot on the back) and an M3 hex standoff of 11 mm; `board.py` stands the module on J1005, 11 mm
+up, and the standoffs on H3, H5, H7 and H8 (`MOUNTED3D`). `render3d.py` draws a third image, the board as fitted
+with the display from the front left (hardware/images/osw-3d-display.png, now at the top of the README); the two
+views from above leave the module out, so that the parts below it show, and keep the standoffs. DRC, parity and
+layoutcheck.py as before.
 
 ## Dev board v0.1 (history up to 10 December)
 

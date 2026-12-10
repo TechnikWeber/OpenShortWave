@@ -30,10 +30,10 @@
 > **Featured on Hackaday:** [An SSB Transceiver Using Polar Modulation](https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/) by Jenny List,
 > 8 December 2026: "perhaps one to watch".
 
-![The board in 3D with every part fitted, in the floor plan for the 4″ display](hardware/images/osw-3d-allbands.png)
+![The board in 3D with its 4″ display on four standoffs over the front left](hardware/images/osw-3d-display.png)
 
-*OSW v0.2 with every part, placed for its 4″ display, which stands on standoffs over the front left; not routed
-yet.*
+*OSW v0.2 as fitted, with its 4″ display on four 11 mm standoffs over the front left; placed, not routed yet. From
+above, with every part and without the display: [hardware](hardware/README.md).*
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
