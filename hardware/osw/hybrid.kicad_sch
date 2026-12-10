@@ -4759,7 +4759,7 @@
 			(uuid "4dfda19e-6daa-50e3-bc1d-0441c0067ca1")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R608")
 					(unit 1)
@@ -4891,7 +4891,7 @@
 			(uuid "9f574bcc-f0f4-50dc-8dab-1e6838317a23")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R605")
 					(unit 1)
@@ -5021,7 +5021,7 @@
 			(uuid "2baf4487-f108-5e0b-8006-737950e4b40c")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R603")
 					(unit 1)
@@ -5102,7 +5102,7 @@
 			(uuid "46d3bbaf-e210-558b-b8de-0a54d72bb2c5")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR137")
 					(unit 1)
@@ -5183,7 +5183,7 @@
 			(uuid "55cf24d6-8dff-5866-b80e-8406fb3d4d51")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR138")
 					(unit 1)
@@ -5264,7 +5264,7 @@
 			(uuid "69824263-9c99-5e50-962d-4d79c294aabb")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR135")
 					(unit 1)
@@ -5389,7 +5389,7 @@
 			(uuid "88d8df8c-4dff-5409-8a2c-8d4278bd7835")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U601")
 					(unit 2)
@@ -5471,7 +5471,7 @@
 			(uuid "6ff9faa9-58c8-5169-bae6-7269b3fe68a4")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR143")
 					(unit 1)
@@ -5596,7 +5596,7 @@
 			(uuid "36ab2344-0d8b-553c-8aaf-4ceed75c405d")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U601")
 					(unit 1)
@@ -5678,7 +5678,7 @@
 			(uuid "8720cbe1-6cf2-5500-8f0a-70b61d51ac6b")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR152")
 					(unit 1)
@@ -5808,7 +5808,7 @@
 			(uuid "1d2d633c-defd-5b46-a0b0-7b665749b5bf")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R601")
 					(unit 1)
@@ -5940,7 +5940,7 @@
 			(uuid "bf88b216-0dcd-5eb0-9178-249850ea4b01")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C607")
 					(unit 1)
@@ -6021,7 +6021,7 @@
 			(uuid "260db2db-9df5-533f-b5b3-ffdc35f44379")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR150")
 					(unit 1)
@@ -6127,7 +6127,7 @@
 			(uuid "95b19581-c921-53a3-ad6d-5aa0e102cdb9")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "TP602")
 					(unit 1)
@@ -6208,7 +6208,7 @@
 			(uuid "366491e9-93fc-5cce-958c-004862ef5a44")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR149")
 					(unit 1)
@@ -6328,7 +6328,7 @@
 			(uuid "516d7842-61c2-5fba-9dab-6c94b050c2a9")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U605")
 					(unit 1)
@@ -6460,7 +6460,7 @@
 			(uuid "44d396b6-7f4f-5cbc-ae65-233b628ff22a")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C605")
 					(unit 1)
@@ -6542,7 +6542,7 @@
 			(uuid "b18942b4-8240-5488-be06-6e2a38b00495")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR140")
 					(unit 1)
@@ -6668,7 +6668,7 @@
 			(uuid "fbd8ba9e-b9e3-5e8c-adbe-3e50f8d97cb1")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U601")
 					(unit 3)
@@ -6750,7 +6750,7 @@
 			(uuid "2cc0caa9-22f6-5f39-8816-306f86bd9ca9")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR144")
 					(unit 1)
@@ -6875,7 +6875,7 @@
 			(uuid "6ece2bd5-e085-500c-bff1-5cf85d28c53c")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U602")
 					(unit 1)
@@ -6957,7 +6957,7 @@
 			(uuid "7ae7ecad-dc14-5738-8439-f969baa12d71")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR158")
 					(unit 1)
@@ -7039,7 +7039,7 @@
 			(uuid "a057b87b-376e-546e-821d-30520405a362")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR153")
 					(unit 1)
@@ -7120,7 +7120,7 @@
 			(uuid "32c97ad9-3b27-5a9b-bd88-d30c977d894b")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR134")
 					(unit 1)
@@ -7252,7 +7252,7 @@
 			(uuid "c7fa39de-dd80-53c7-a95d-7ffe6170808c")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C602")
 					(unit 1)
@@ -7334,7 +7334,7 @@
 			(uuid "b3e54ae9-5160-5edc-9c0b-e431100686ca")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR139")
 					(unit 1)
@@ -7416,7 +7416,7 @@
 			(uuid "d4a7982b-e69a-5715-a8b2-25974a6a04bf")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR154")
 					(unit 1)
@@ -7548,7 +7548,7 @@
 			(uuid "468f2399-7ce5-542e-96ad-272eaa3b0e75")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C604")
 					(unit 1)
@@ -7680,7 +7680,7 @@
 			(uuid "29744db4-c73a-582c-b7bf-cf858c9e79a8")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C609")
 					(unit 1)
@@ -7824,7 +7824,7 @@
 			(uuid "a0094ed4-535a-5372-aa4b-69b41d78cfb2")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U603")
 					(unit 3)
@@ -7906,7 +7906,7 @@
 			(uuid "ae769fc2-8279-5dcd-a3ec-a8b938c33edb")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR155")
 					(unit 1)
@@ -8011,7 +8011,7 @@
 			(uuid "2cab37eb-5085-5596-b1fa-2a083d044667")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "SH601")
 					(unit 1)
@@ -8093,7 +8093,7 @@
 			(uuid "66b6e1a0-2974-5a9e-9fcc-616b30c0cebc")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR164")
 					(unit 1)
@@ -8175,7 +8175,7 @@
 			(uuid "0b9b8b43-bf0f-5725-8895-a7f5fcc048d9")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR145")
 					(unit 1)
@@ -8319,7 +8319,7 @@
 			(uuid "fc742ceb-0a78-5ad1-8c98-d90d895d8665")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U603")
 					(unit 1)
@@ -8451,7 +8451,7 @@
 			(uuid "0372034b-c59c-56bd-885b-1c74fc9b798a")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C608")
 					(unit 1)
@@ -8533,7 +8533,7 @@
 			(uuid "7ef1c403-a2a0-5f3b-a8c9-d9f6e7c64284")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR142")
 					(unit 1)
@@ -8663,7 +8663,7 @@
 			(uuid "b235b341-07d8-5c8a-bfee-b94e033aca7f")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C610")
 					(unit 1)
@@ -8745,7 +8745,7 @@
 			(uuid "6f288d51-e8c8-53ea-80df-45d11be122d8")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR162")
 					(unit 1)
@@ -8826,7 +8826,7 @@
 			(uuid "4161cc05-b260-5df7-8b10-08d6d9a05a40")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR133")
 					(unit 1)
@@ -8908,7 +8908,7 @@
 			(uuid "7155139b-41fc-51b9-b69b-b123c59b5e3b")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR161")
 					(unit 1)
@@ -9014,7 +9014,7 @@
 			(uuid "2fb1816a-cf70-59f8-87ec-dfebbef9ebd0")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "TP601")
 					(unit 1)
@@ -9096,7 +9096,7 @@
 			(uuid "51c862a7-1904-5fa5-9a72-bcda0dc6944a")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR159")
 					(unit 1)
@@ -9228,7 +9228,7 @@
 			(uuid "f3da8701-fad5-5c1e-a97c-d1f59d4d82bb")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R610")
 					(unit 1)
@@ -9358,7 +9358,7 @@
 			(uuid "0f2d95b5-f464-54db-a402-037f0b0165ef")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R602")
 					(unit 1)
@@ -9439,7 +9439,7 @@
 			(uuid "81531f23-13fe-54c8-a6e5-bc6cf99dcdf2")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR156")
 					(unit 1)
@@ -9520,7 +9520,7 @@
 			(uuid "66398a75-ed5b-5100-8585-93f5a453f001")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR136")
 					(unit 1)
@@ -9652,7 +9652,7 @@
 			(uuid "2f948206-0b69-5ac9-9523-0af43b5e105a")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C606")
 					(unit 1)
@@ -9784,7 +9784,7 @@
 			(uuid "6d077caa-e993-5289-8700-29b39ce01c34")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C601")
 					(unit 1)
@@ -9866,7 +9866,7 @@
 			(uuid "eec66fdb-ea6b-5d33-8220-64c959630f2a")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R606")
 					(unit 1)
@@ -9947,7 +9947,7 @@
 			(uuid "090a7565-4f7f-562a-87c8-35b6f229851d")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR147")
 					(unit 1)
@@ -10029,7 +10029,7 @@
 			(uuid "47c91ee8-bc1c-5540-adc8-45756c8741ca")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R611")
 					(unit 1)
@@ -10161,7 +10161,7 @@
 			(uuid "3a89569e-af79-56f7-b297-9ab7244e841c")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C603")
 					(unit 1)
@@ -10305,7 +10305,7 @@
 			(uuid "a28f549d-d49b-5d9b-8790-47a3ff74f636")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U603")
 					(unit 2)
@@ -10386,7 +10386,7 @@
 			(uuid "98c2b55f-e2cd-5430-9582-92798eaf3a06")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR148")
 					(unit 1)
@@ -10536,7 +10536,7 @@
 			(uuid "2207fab9-5dcb-5169-bb9f-45e22d4f2333")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U604")
 					(unit 1)
@@ -10661,7 +10661,7 @@
 			(uuid "94dfeaef-586a-5685-b5e2-8d827f042679")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U602")
 					(unit 2)
@@ -10791,7 +10791,7 @@
 			(uuid "62dfb184-5cef-50d7-af0b-0bacd6a69fbe")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R604")
 					(unit 1)
@@ -10923,7 +10923,7 @@
 			(uuid "7855eb45-4926-5ace-9a24-9cdd739e8e78")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R609")
 					(unit 1)
@@ -11055,7 +11055,7 @@
 			(uuid "ae0e45c3-c650-5048-bd84-5c0a160e8708")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C611")
 					(unit 1)
@@ -11137,7 +11137,7 @@
 			(uuid "65040175-2509-5fa0-aa87-b4f570578746")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR163")
 					(unit 1)
@@ -11219,7 +11219,7 @@
 			(uuid "346569f9-8e1d-5741-8378-d3917c3b6a61")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR160")
 					(unit 1)
@@ -11351,7 +11351,7 @@
 			(uuid "1d50c13e-52e6-5cd0-8391-5d7b79825bbd")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "J601")
 					(unit 1)
@@ -11433,7 +11433,7 @@
 			(uuid "769d113a-2a6f-58af-ba39-feb9e0f218ea")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR141")
 					(unit 1)
@@ -11559,7 +11559,7 @@
 			(uuid "a34bbb98-139e-5589-b803-8953fc9e3291")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "U602")
 					(unit 3)
@@ -11641,7 +11641,7 @@
 			(uuid "b8b07f78-e801-54b5-b757-589e6ae6fac8")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR157")
 					(unit 1)
@@ -11773,7 +11773,7 @@
 			(uuid "9fd3adb7-6968-5047-9209-eb13a12324a2")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C612")
 					(unit 1)
@@ -11905,7 +11905,7 @@
 			(uuid "73173f56-456c-533c-b2a5-4a4de7b1eb53")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "C613")
 					(unit 1)
@@ -12037,7 +12037,7 @@
 			(uuid "b9a9f520-e0c6-570d-9bb9-0cf4bc6e4bcf")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "R607")
 					(unit 1)
@@ -12119,7 +12119,7 @@
 			(uuid "d44b6aee-aeaf-587a-8fc5-25fc6710c8f5")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR151")
 					(unit 1)
@@ -12201,7 +12201,7 @@
 			(uuid "ceed656f-5476-568d-9fa0-0b6959acde76")
 		)
 		(instances
-			(project "osw-devboard"
+			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/417b200e-ed71-50bf-86cc-ec36ea2d2319"
 					(reference "#PWR146")
 					(unit 1)

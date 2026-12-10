@@ -7,7 +7,7 @@ the polar model of [sim/polar](../polar/README.md). This checks whether the PA a
 [docs/02-polar-simulation.md](../../docs/02-polar-simulation.md) hold on every band.
 
 Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
-[hardware/osw-devboard](../../hardware/osw-devboard/). The band filters themselves are checked in
+[hardware/osw](../../hardware/osw/). The band filters themselves are checked in
 [sim/filters](../filters/README.md).
 
 ## Files

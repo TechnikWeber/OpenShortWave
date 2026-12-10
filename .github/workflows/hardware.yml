@@ -25,7 +25,7 @@ jobs:
 
       # Electrical rules check of the dev board; any error or warning fails the job.
       - name: ERC, dev board v0.1
-        run: kicad-cli sch erc --severity-all --exit-code-violations -o erc.rpt hardware/osw-devboard/osw-devboard.kicad_sch
+        run: kicad-cli sch erc --severity-all --exit-code-violations -o erc.rpt hardware/osw/osw.kicad_sch
       - name: ERC report
         if: always()
         run: cat erc.rpt
@@ -35,7 +35,7 @@ jobs:
       - name: DRC, dev board v0.1
         if: always()
         run: |
-          kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc.json hardware/osw-devboard/osw-devboard.kicad_pcb
+          kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc.json hardware/osw/osw.kicad_pcb
           python3 - drc.json <<'EOF'
           import collections, json, sys
           report = json.load(open(sys.argv[1]))
@@ -51,12 +51,12 @@ jobs:
       # The schematic as PDF, for reading without KiCad.
       - name: schematic PDF
         if: always()
-        run: kicad-cli sch export pdf -o osw-devboard.pdf hardware/osw-devboard/osw-devboard.kicad_sch
+        run: kicad-cli sch export pdf -o osw.pdf hardware/osw/osw.kicad_sch
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devboard-schematic
+          name: osw-schematic
           path: |
             erc.rpt
             drc.json
-            osw-devboard.pdf
+            osw.pdf

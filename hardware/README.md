@@ -14,7 +14,7 @@ envelope filter are simulated with their component values ([sim/pa](../sim/pa/RE
 has reviewed the schematic yet. Do not order anything from it.
 
 <p>
-  <a href="osw-devboard/osw-devboard.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
+  <a href="osw/osw.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
   <a href="LAYOUT.md"><b>Layout guide</b></a> &nbsp;·&nbsp;
   <a href="BUILD-OPTIONS.md"><b>Build options</b></a> &nbsp;·&nbsp;
   <a href="#bands"><b>Bands</b></a> &nbsp;·&nbsp;
@@ -24,12 +24,12 @@ has reviewed the schematic yet. Do not order anything from it.
   <a href="#open-points"><b>Open points</b></a>
 </p>
 
-![3D view of the placed board as fitted for the first tests](images/devboard-3d.png)
+![3D view of the placed board as fitted for the first tests](images/osw-3d.png)
 
 The 3D view shows v0.1 as it is fitted for the first tests: 20 and 10 m, headphones and an OLED; KiCad leaves out
 the parts marked DNP. With every part fitted:
 
-![3D view with every part fitted](images/devboard-3d-allbands.png)
+![3D view with every part fitted](images/osw-3d-allbands.png)
 
 All toroids stand on the board. Every 3D model is in the repository, so the 3D viewer shows the whole board from a
 fresh clone ([Libraries](#libraries)).
@@ -38,12 +38,12 @@ fresh clone ([Libraries](#libraries)).
 
 1. Install KiCad 10 or newer.
 2. Clone the repository.
-3. Open `hardware/osw-devboard/osw-devboard.kicad_pro`.
+3. Open `hardware/osw/osw.kicad_pro`.
 
 No library setup is needed. Every part comes from KiCad's standard libraries or from the project library in
 [`lib/`](lib/), which the project registers itself. The 3D models are in `lib/` as well.
 
-If you don't have KiCad, read the [PDF](osw-devboard/osw-devboard.pdf). After a change, export it again with
+If you don't have KiCad, read the [PDF](osw/osw.pdf). After a change, export it again with
 File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 
 ## Sheets
@@ -230,7 +230,7 @@ When you add a part:
 
 ## Bill of materials
 
-[`osw-devboard/osw-devboard-bom.csv`](osw-devboard/osw-devboard-bom.csv) lists every part, grouped by value and
+[`osw/osw-bom.csv`](osw/osw-bom.csv) lists every part, grouped by value and
 part number. What is already on hand or on its way for the first board: [PROCUREMENT.md](PROCUREMENT.md). The
 fields of the symbols:
 
@@ -292,10 +292,10 @@ FT37-43 as well: all cores come from Micrometals/Amidon and Fair-Rite, the sourc
 Export it again after a change:
 
 ```sh
-kicad-cli sch export bom -o hardware/osw-devboard/osw-devboard-bom.csv \
+kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
   --fields 'Reference,Value,Footprint,${QUANTITY},Manufacturer,MPN,Manufacturer 2,MPN 2,${DNP}' \
   --labels 'Reference,Value,Footprint,Qty,Manufacturer,MPN,Manufacturer 2,MPN 2,DNP' \
-  --group-by 'Value,Footprint,MPN,${DNP}' --ref-range-delimiter '' hardware/osw-devboard/osw-devboard.kicad_sch
+  --group-by 'Value,Footprint,MPN,${DNP}' --ref-range-delimiter '' hardware/osw/osw.kicad_sch
 ```
 
 ## PCB
@@ -310,13 +310,13 @@ band relays, the low-pass bank, the envelope buck and the clock lines.
 - **Electrical rules check:**
 
   ```sh
-  kicad-cli sch erc --severity-all hardware/osw-devboard/osw-devboard.kicad_sch
+  kicad-cli sch erc --severity-all hardware/osw/osw.kicad_sch
   ```
 
 - **Design rules check of the board,** with parity against the schematic:
 
   ```sh
-  kicad-cli pcb drc --schematic-parity --severity-all hardware/osw-devboard/osw-devboard.kicad_pcb
+  kicad-cli pcb drc --schematic-parity --severity-all hardware/osw/osw.kicad_pcb
   ```
 
 - The workflow [`hardware.yml`](../.github/workflows/hardware.yml) runs both on every push that touches

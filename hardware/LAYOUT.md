@@ -6,17 +6,17 @@ starting point: fine placement and routing are done by hand in KiCad. This page 
 rules behind it, and where the layout decides whether the radio works. New to routing? Start with the
 [quick guide](#quick-guide-track-by-track).
 
-![Floor plan with the critical spots](images/devboard-floorplan.png)
+![Floor plan with the critical spots](images/osw-floorplan.png)
 
 *Floor plan. Dashed boxes are the functional groups (also on the layer User.Drawings in KiCad), dashed parts are
 not fitted. The numbers mark the [critical spots](#the-critical-spots).*
 
-![3D view of the placed board as fitted for the first tests](images/devboard-3d.png)
+![3D view of the placed board as fitted for the first tests](images/osw-3d.png)
 
 *3D view of v0.1 as it is fitted for the first tests: 20 m and 10 m. KiCad leaves out the parts marked DNP: those
 of 80 and 40 m, the hybrid path, the display, the loudspeaker amplifier and the accessory port.*
 
-![3D view with every part fitted](images/devboard-3d-allbands.png)
+![3D view with every part fitted](images/osw-3d-allbands.png)
 
 *The same board with every part fitted: thirteen relays, eight band networks and filters on standing toroids, and
 every option. Every 3D model is in the repository ([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
@@ -282,7 +282,7 @@ What follows from it:
 Vias: 0.6/0.3 mm by default, 0.8/0.4 mm for currents. Board Setup → Net Classes shows the patterns, and the Nets
 tab of the Appearance panel colours the classes.
 
-Custom rules in [`osw-devboard.kicad_dru`](osw-devboard/osw-devboard.kicad_dru) (Board Setup → Custom Rules):
+Custom rules in [`osw.kicad_dru`](osw/osw.kicad_dru) (Board Setup → Custom Rules):
 
 1. **In1 is the ground plane:** no tracks on In1.Cu.
 2. **Limiter area:** no PA_HV or RF_PWR track, via, pad or zone inside the rule area `LIMITER`.

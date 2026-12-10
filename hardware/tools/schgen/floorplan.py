@@ -2,8 +2,8 @@
 
     .venv/bin/python hardware/tools/schgen/floorplan.py
 
-Reads osw-devboard.kicad_pcb: the board outline, the courtyard of every footprint and the floor plan on
-User.Drawings. Writes hardware/images/devboard-floorplan.png. Needs matplotlib, not pcbnew.
+Reads osw.kicad_pcb: the board outline, the courtyard of every footprint and the floor plan on
+User.Drawings. Writes hardware/images/osw-floorplan.png. Needs matplotlib, not pcbnew.
 """
 import math
 import sys
@@ -19,8 +19,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 import kisch as k                                                   # noqa: E402
 
 HW = Path(__file__).resolve().parents[2]
-PCB = HW / "osw-devboard" / "osw-devboard.kicad_pcb"
-OUT = HW / "images" / "devboard-floorplan.png"
+PCB = HW / "osw" / "osw.kicad_pcb"
+OUT = HW / "images" / "osw-floorplan.png"
 
 # the critical spots of hardware/LAYOUT.md: number, the part the marker sits next to
 SPOTS = [(1, "SH601"), (2, "Q802"), (3, "Q702"), (4, "R703"), (5, "U402"), (6, "U301"), (7, "L1222"),

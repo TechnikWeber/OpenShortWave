@@ -1,7 +1,7 @@
 # Procurement of the first board
 
 Which parts of dev board v0.1 are on hand or on their way. They are ordered for the full board at once
-(8 December 2026): every part in the [BOM](osw-devboard/osw-devboard-bom.csv), DNP lines included. The column
+(8 December 2026): every part in the [BOM](osw/osw-bom.csv), DNP lines included. The column
 "First build" counts what the first tests fit ([build options](BUILD-OPTIONS.md#first-build)), "–" marks a part
 they leave out; "Full board" counts every part in the BOM. Update a line when parts are ordered or arrive. Notes
 per part: [ordering notes](README.md#bill-of-materials).

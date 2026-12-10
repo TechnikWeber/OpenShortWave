@@ -6,9 +6,9 @@ HW = Path(__file__).resolve().parents[2]
 k.EXTRA_LIBS["osw"] = HW / "lib" / "osw.kicad_sym"
 k.FP_EXTRA["osw"] = HW / "lib" / "osw.pretty"
 from design import SHEETS
-PRJ = HW / "osw-devboard"
-out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp()) / "osw-devboard.net"
-subprocess.run([k.KICAD_CLI, "sch", "export", "netlist", "-o", str(out), str(PRJ / "osw-devboard.kicad_sch")],
+PRJ = HW / "osw"
+out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp()) / "osw.net"
+subprocess.run([k.KICAD_CLI, "sch", "export", "netlist", "-o", str(out), str(PRJ / "osw.kicad_sch")],
                check=True, capture_output=True)
 net = k.parse(out.read_text(encoding="utf-8"))
 got = {}

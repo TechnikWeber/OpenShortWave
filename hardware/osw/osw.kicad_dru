@@ -1,5 +1,5 @@
 (version 1)
-# Custom rules of dev board v0.1, on top of the net classes in osw-devboard.kicad_pro.
+# Custom rules of dev board v0.1, on top of the net classes in osw.kicad_pro.
 # Written by hardware/tools/schgen/board.py and explained in hardware/LAYOUT.md.
 
 # In1 is the reference plane of every signal: no tracks on it, only the ground zone.

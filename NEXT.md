@@ -117,7 +117,7 @@ of materials).
        footprint, track, via, zone, value, net class or rule) stops it, as before: generated.json keeps stamps of
        the layout without designators and of the rules, besides the file hashes. Tested with simulated KiCad edits.
     4. The scripts run on Windows with the Python of KiCad 10.0.8 (CLAUDE.md). Whether KiCad has the project open
-       is told by KiCad's lock files (`~osw-devboard.kicad_pro.lck` and the like) instead of `pgrep`; that works in
+       is told by KiCad's lock files (`~osw.kicad_pro.lck` and the like) instead of `pgrep`; that works in
        the container too, which could not see a KiCad running on the host. kisch.py finds kicad-cli and the KiCad
        libraries next to KiCad's Python, every script reads UTF-8 and writes LF, and the stamps ignore the CRLF of
        a Windows checkout: redraw.py and footprints.py write the same files as under Linux.
@@ -205,7 +205,7 @@ of materials).
   - **Files regenerated** (footprints.py, redraw.py, board.py; without `--force`, the KiCad files still matched
     generated.json): only R201/R202 and R911 changed. ERC clean, DRC without errors (324 silkscreen warnings, 499
     unconnected items), parity clean, netlist equal to design.py (234 nets), PDF and BOM exported. The owner had
-    opened the project in KiCad 10; KiCad's additions to osw-devboard.kicad_pro (defaults, version 3) are
+    opened the project in KiCad 10; KiCad's additions to osw.kicad_pro (defaults, version 3) are
     committed with it.
 - New on 5 December (hardware/README.md, "Front and accessory port"):
   - display header J1005 (1 × 14, pin order of the red SPI TFT modules; SPI0 on GP18/GP19, D/C GP5, backlight

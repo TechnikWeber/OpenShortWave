@@ -3,13 +3,13 @@
     python3 board.py            # keeps the designators moved in KiCad; refuses after any other edit made there
     python3 board.py --force    # overwrite anyway: discards every edit made in KiCad except the designators
 
-It refuses as well while KiCad has the project open. What it writes into hardware/osw-devboard/:
+It refuses as well while KiCad has the project open. What it writes into hardware/osw/:
 
-- osw-devboard.kicad_pcb: outline 225 x 120 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
+- osw.kicad_pcb: outline 225 x 120 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
   ground zones on all copper layers, two rule areas (limiter, Pico W antenna), the floor plan on User.Drawings, and
   every footprint, linked to its symbol, with the owner's text sizes and the designators of designators.json.
-- osw-devboard.kicad_pro: net classes and design rules (the rest of the project file stays as it is).
-- osw-devboard.kicad_dru: the custom rules (ground plane, limiter area, class E transistors, fine pitch).
+- osw.kicad_pro: net classes and design rules (the rest of the project file stays as it is).
+- osw.kicad_dru: the custom rules (ground plane, limiter area, class E transistors, fine pitch).
 
 Next to this script it keeps designators.json, every designator placed in KiCad relative to its footprint (taken
 over before each run, see guard()), and in generated.json the stamps that tell an edit in KiCad.
@@ -35,8 +35,8 @@ import pcbnew
 import toroid3d as t3
 
 HW = Path(__file__).resolve().parents[2]
-PRJ = HW / "osw-devboard"
-NAME = "osw-devboard"
+PRJ = HW / "osw"
+NAME = "osw"
 PCB = PRJ / f"{NAME}.kicad_pcb"
 PRO = PRJ / f"{NAME}.kicad_pro"
 DRU = PRJ / f"{NAME}.kicad_dru"
@@ -254,7 +254,7 @@ RULES = {
     "min_via_diameter": 0.5, "solder_mask_to_copper_clearance": 0.0, "use_height_for_length_calcs": True}
 
 DRU_TEXT = """(version 1)
-# Custom rules of dev board v0.1, on top of the net classes in osw-devboard.kicad_pro.
+# Custom rules of dev board v0.1, on top of the net classes in osw.kicad_pro.
 # Written by hardware/tools/schgen/board.py and explained in hardware/LAYOUT.md.
 
 # In1 is the reference plane of every signal: no tracks on it, only the ground zone.

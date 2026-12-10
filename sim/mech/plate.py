@@ -24,7 +24,7 @@ import time
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PCB = ROOT / "hardware/osw-devboard/osw-devboard.kicad_pcb"
+PCB = ROOT / "hardware/osw/osw.kicad_pcb"
 OUT = pathlib.Path(__file__).resolve().parent / "results"
 
 T = 1.6                                   # board thickness [mm]

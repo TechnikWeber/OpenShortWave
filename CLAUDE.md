@@ -67,7 +67,7 @@ the next tasks.
   on Windows `C:\Program Files\KiCad\10.0\share\kicad\3dmodels`; the `kicad/kicad` container image has no 3D models)
   into `kicad-3dmodels` and run it again.
 - 3D images: `python3 render3d.py` in the container (with `HOME=/tmp/home`), or with KiCad's Python on Windows,
-  writes `hardware/images/devboard-3d.png` (as fitted; KiCad leaves DNP parts out) and `devboard-3d-allbands.png`
+  writes `hardware/images/osw-3d.png` (as fitted; KiCad leaves DNP parts out) and `osw-3d-allbands.png`
   (a temporary copy without DNP marks).
 - Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py` (matplotlib, no container).
 
@@ -79,8 +79,8 @@ cannot merge two versions of the generated KiCad files (the board gets new inter
 1. **`git pull` before working, commit and push afterwards**; only then continue on the other machine.
 2. **The same KiCad on both sides, 10.0.8**, also in the container image and the CI: an update on one side can
    change the libraries and the file format, and with them every generated file. Update all of them together.
-3. **If KiCad has only changed `osw-devboard.kicad_pro`** (on opening the project it adds its defaults), discard
-   that before pulling: `git checkout -- hardware/osw-devboard/osw-devboard.kicad_pro`. Net classes and rules
+3. **If KiCad has only changed `osw.kicad_pro`** (on opening the project it adds its defaults), discard
+   that before pulling: `git checkout -- hardware/osw/osw.kicad_pro`. Net classes and rules
    belong in `board.py` anyway.
 4. **A conflict in generated files:** merge only the sources (`design.py`, `sheets.py`, `board.py`,
    `designators.json`), take either side of the KiCad files and regenerate them.

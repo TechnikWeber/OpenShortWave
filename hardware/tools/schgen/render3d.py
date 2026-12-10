@@ -1,5 +1,5 @@
-"""3D images of dev board v0.1: as fitted (hardware/images/devboard-3d.png) and with every part fitted, all four
-bands and every option (hardware/images/devboard-3d-allbands.png).
+"""3D images of dev board v0.1: as fitted (hardware/images/osw-3d.png) and with every part fitted, all four
+bands and every option (hardware/images/osw-3d-allbands.png).
 
     python3 render3d.py         # in the KiCad container
 
@@ -16,7 +16,7 @@ import pcbnew
 from PIL import Image
 
 HW = Path(__file__).resolve().parents[2]
-PCB = HW / "osw-devboard" / "osw-devboard.kicad_pcb"
+PCB = HW / "osw" / "osw.kicad_pcb"
 IMG = HW / "images"
 WIDTH = 1600                # px of the images in the documents
 
@@ -39,16 +39,16 @@ def render(pcb, png):
 
 
 def main():
-    render(PCB, IMG / "devboard-3d.png")
+    render(PCB, IMG / "osw-3d.png")
     b = pcbnew.LoadBoard(str(PCB))
     for f in b.GetFootprints():
         f.SetDNP(False)
-    tmp = PCB.with_name("osw-devboard-allbands.kicad_pcb")
+    tmp = PCB.with_name("osw-allbands.kicad_pcb")
     try:
         pcbnew.SaveBoard(str(tmp), b)
-        render(tmp, IMG / "devboard-3d-allbands.png")
+        render(tmp, IMG / "osw-3d-allbands.png")
     finally:
-        for f in PCB.parent.glob("osw-devboard-allbands.*"):
+        for f in PCB.parent.glob("osw-allbands.*"):
             f.unlink()
 
 

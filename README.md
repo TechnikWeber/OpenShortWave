@@ -16,8 +16,8 @@
   <a href="#getting-started-the-si5351-quick-test"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/OpenShortWave/flash/"><b>Web flasher</b></a> &nbsp;·&nbsp;
   <a href="#development-board-v01"><b>Dev board</b></a> &nbsp;·&nbsp;
-  <a href="hardware/osw-devboard/osw-devboard.pdf"><b>Schematic</b></a> &nbsp;·&nbsp;
-  <a href="hardware/osw-devboard/osw-devboard-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
+  <a href="hardware/osw/osw.pdf"><b>Schematic</b></a> &nbsp;·&nbsp;
+  <a href="hardware/osw/osw-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
   <a href="hardware/LAYOUT.md"><b>Layout</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/"><b>Blog post (German)</b></a> &nbsp;·&nbsp;
@@ -30,7 +30,7 @@
 > **Featured on Hackaday:** [An SSB Transceiver Using Polar Modulation](https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/) by Jenny List,
 > 8 December 2026: "perhaps one to watch".
 
-![Dev board v0.1 in 3D with every part fitted](hardware/images/devboard-3d-allbands.png)
+![Dev board v0.1 in 3D with every part fitted](hardware/images/osw-3d-allbands.png)
 
 *Dev board v0.1 with every part fitted: all four bands, the hybrid transmitter path, display and loudspeaker
 circuits, the accessory port and every option, placed and not yet routed.*
@@ -452,13 +452,13 @@ instead of 1.2–3.0 mm, [sim/mech](sim/mech/)). The 3D view at the top shows v0
 fitted, including those marked DNP. All toroids stand on the board, which saves room: the band bank adds 45 mm to
 the width of the single-band board. The first boards get only what their first tests need:
 
-![Dev board v0.1 in 3D as fitted for the first tests](hardware/images/devboard-3d.png)
+![Dev board v0.1 in 3D as fitted for the first tests](hardware/images/osw-3d.png)
 
 *The first board: receiver and polar transmitter for 20 and 10 m, with headphones, an OLED, the encoder and the
 buttons; 248 of the 392 parts in the BOM.*
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
-[BOM](hardware/osw-devboard/osw-devboard-bom.csv) names Würth Elektronik as the first source wherever they make the
+[BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the
 part, with the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size,
 rating) and are chosen when ordering; every other part carries the part number of a standard part.
 
@@ -508,7 +508,7 @@ loudspeaker amplifier with their supply, the accessory port, the touch, the inte
 more (8 December 2026: 248 of the 392 parts in the BOM are fitted). [Build options](hardware/BUILD-OPTIONS.md)
 says, for each use case, which parts to fit and which solder jumper to close or open.
 
-![Floor plan of dev board v0.1 with the nine critical spots](hardware/images/devboard-floorplan.png)
+![Floor plan of dev board v0.1 with the nine critical spots](hardware/images/osw-floorplan.png)
 
 The dashed boxes are the function groups, dashed outlines parts that are not fitted. The accessory port sits at
 the rear edge next to the DC input, the display header, the loudspeaker amplifier and its supply at the bottom

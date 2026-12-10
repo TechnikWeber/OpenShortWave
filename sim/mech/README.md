@@ -14,7 +14,7 @@ holes, so the stack stands on columns of standoffs ([docs/01 §5.3](../../docs/0
 
 | What | Value | Note |
 |---|---|---|
-| Board | 225 × 120 × 1.6 mm, FR4, E = 20 GPa, ν = 0.14 | outline, holes and controls read from `osw-devboard.kicad_pcb` |
+| Board | 225 × 120 × 1.6 mm, FR4, E = 20 GPa, ν = 0.14 | outline, holes and controls read from `osw.kicad_pcb` |
 | Copper | left out | the planes make the real board stiffer: the numbers are on the safe side |
 | Encoder SW1001 | 10 N, spread over 12 × 12 mm | a firm push on the knob; the pins and lugs carry it into the board |
 | Buttons SW1002, SW1003 | 5 N each, over 6 × 6 mm | |

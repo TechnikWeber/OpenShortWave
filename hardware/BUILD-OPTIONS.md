@@ -4,7 +4,7 @@ Dev board v0.1 carries more than its first build needs: two more bands, the hybr
 footprint for the reference oscillator, supply options, a display with touch, a loudspeaker and an accessory port for
 an external PA. This page says, for each use case, which parts
 to fit or leave out and which solder jumper to close or open. The sheets of the
-[schematic](osw-devboard/osw-devboard.pdf) carry the same notes, and the [BOM](osw-devboard/osw-devboard-bom.csv)
+[schematic](osw/osw.pdf) carry the same notes, and the [BOM](osw/osw-bom.csv)
 marks every part that the first build leaves out as DNP.
 
 <p>

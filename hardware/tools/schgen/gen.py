@@ -10,10 +10,10 @@ from kisch import Q, uid, G
 
 HW = Path(__file__).resolve().parents[2]
 LIB = HW / "lib"
-PRJ = HW / "osw-devboard"
+PRJ = HW / "osw"
 if (PRJ.exists() or (LIB / "osw.kicad_sym").exists()) and "--force" not in sys.argv:
     sys.exit(f"{PRJ} exists and is the source now; --force would discard edits made in KiCad.")
-NAME = "osw-devboard"
+NAME = "osw"
 DATE = "2026-12-03"
 
 

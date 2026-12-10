@@ -32,7 +32,7 @@ def sha(path):
 
 def refuse_if_open(prj):
     """Stop while KiCad has the project open. KiCad 10 keeps a lock file next to the project file while the project
-    is open, and next to the schematic and the board while their editors have them (~osw-devboard.kicad_pro.lck and
+    is open, and next to the schematic and the board while their editors have them (~osw.kicad_pro.lck and
     so on, removed on closing); kicad-cli and the pcbnew module write none. Unlike a look at the running processes,
     this works on every system and in the container, which cannot see a KiCad running on the host."""
     held = []
