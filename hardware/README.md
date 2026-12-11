@@ -26,7 +26,8 @@ reviewed the schematic yet. Do not order anything from it.
 
 OSW v0.2 with every part, the options that are not fitted included. The 4″ display is left out here so that the
 parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them:
-[osw-3d-display.png](images/osw-3d-display.png). All toroids stand on the board. Every 3D model is in the
+[osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
+([Front and accessory port](#front-and-accessory-port)). All toroids stand on the board. Every 3D model is in the
 repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
 ([Libraries](#libraries)).
 
@@ -140,6 +141,11 @@ How to read it:
 ## Front and accessory port
 
 Added on 5 December 2026, fitted since v0.2.
+
+![The board straight from the front, the display glass above the tallest toroid](images/osw-3d-front.png)
+
+Straight from the front, without perspective: the lines mark the top of the display glass and of the tallest toroid
+([`render3d.py`](tools/schgen/render3d.py) takes their heights from the 3D models and checks them against the view).
 
 - **No front panel board.** The display module plugs into the elevated socket J1005 (Samtec ESW-114-23-G-S, body
   13.59 mm) and stands on four 17 mm standoffs (Würth 970170321, M3, female at both ends) above the main board. Its
@@ -372,7 +378,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack, the Samtec display socket and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
 | `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, of the RCA jack, the three terminals and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
-| `render3d.py` | the three 3D images: from above as fitted and with every part fitted, both without the display, and as fitted with the display from the front left |
+| `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, as fitted with the display from the front left, and its right part straight from the front with the heights of the display glass and the tallest toroid |
 
 Until fine placement and routing begin, the scripts are the source: changes go into them, and the files are
 written again. They refuse to overwrite edits made in KiCad, except the designators: `board.py` keeps those, relative

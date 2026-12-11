@@ -51,6 +51,16 @@ Synthesizer) elsewhere than Linux with the same scripts. 26 labels in 8 sheets m
 ERC, parity and check.py unchanged, no overlap in the lint. On the next run on Windows: the scripts should change
 no .kicad_sch file. The six KiCad models the board no longer used are gone from lib/kicad-3dmodels.
 
+Then approved as well: the front view as the fourth 3D image, `hardware/images/osw-3d-front.png`, shown in
+hardware/README.md (Front and accessory port) and linked from LAYOUT.md. `render3d.py` draws the right part of the
+board straight from the front without perspective and marks the top of the display glass and of the tallest toroid.
+It takes the scale from the board's front edge in the render (its width and thickness, 17.46 px/mm), the heights
+from the 3D models (`layoutcheck.height`: the glass 22.65 mm, L1101 18.77 mm), warns if the outline of the render
+disagrees by more than 0.2 mm, and puts the labels where the render leaves room. `--blog FILE` writes the same view
+with German labels: the blog's 08-platine-3d-von-vorn.jpg comes from it. KiCad's raytracer is not deterministic, so
+every run changes the pixels of every image a little: commit only the images whose view has changed (this time the
+new one only).
+
 ## OSW v0.2 (10 December 2026)
 
 The owner approved the product analysis "OSW v0.2" of 10 December, items 1–6 and 8a:

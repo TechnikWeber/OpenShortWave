@@ -2,23 +2,33 @@
 
 - osw-3d.png: as fitted, from above (KiCad leaves DNP parts out);
 - osw-3d-allbands.png: with every part, the options that are not fitted included, from above;
-- osw-3d-display.png: as fitted, with the 4" display on its standoffs, from the front left.
+- osw-3d-display.png: as fitted, with the 4" display on its standoffs, from the front left;
+- osw-3d-front.png: as fitted, with the display, the right part of the board straight from the front and without
+  perspective; two lines mark the top of the display glass and of the tallest toroid, under the flat front plate.
 
-    python3 render3d.py         # in the KiCad container
+    python3 render3d.py                     # in the KiCad container
+    python3 render3d.py --blog FILE.jpg     # also the front view with German labels, for the blog post
 
 The views from above leave the display module out, so that the parts below it show; its four standoffs stay. Every
 3D model the board uses is in hardware/lib (kicad-3dmodels, osw.3dshapes), so neither the KiCad 3D library nor
 KICAD10_3DMODEL_DIR is needed. Each image comes from a temporary copy of the board, without DNP marks or without the
 display, saved next to the board so that ${KIPRJMOD} stays the same.
+
+The front view takes its scale from the board's front edge in the render (the board's width and thickness), the
+heights it marks from the 3D models (layoutcheck.height), and warns if the outline of the render disagrees with
+them. Its labels go where the render leaves room.
 """
+import argparse
 import subprocess
 import tempfile
 from pathlib import Path
 
+import board as bd
 import kisch as k
+import layoutcheck as lc
 import parts3d
 import pcbnew
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 HW = Path(__file__).resolve().parents[2]
 PCB = HW / "osw" / "osw.kicad_pcb"
@@ -26,31 +36,160 @@ IMG = HW / "images"
 WIDTH = 1600                # px of the images in the documents
 TOP = ["--side", "top", "--zoom", "1.1"]
 SLANT = ["--side", "top", "--rotate", "-60,0,20", "--perspective", "--zoom", "1.0"]
+FRONT = ["--side", "front", "--zoom", "1.85"]
 VIEWS = {                   # image: (every part fitted, the display shown, camera)
     "osw-3d.png": (False, False, TOP),
     "osw-3d-allbands.png": (True, False, TOP),
     "osw-3d-display.png": (False, True, SLANT),
+    "osw-3d-front.png": (False, True, FRONT),
 }
+SHOWN = 34.0                # mm of the display in the front view, left of its right edge
+INK, RUST = (66, 66, 66), (179, 84, 30)
+FONTS = (("DejaVuSans.ttf", "DejaVuSans-Bold.ttf"), ("NotoSans-Regular.ttf", "NotoSans-Bold.ttf"),
+         ("LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf"), ("arial.ttf", "arialbd.ttf"))
+TEXT = {                    # the glass, the tallest toroid, the distance between them; decimal mark
+    "en": ("display glass {} mm", "tallest toroid {} mm", "{} mm", "."),
+    "de": ("Displayglas {} mm", "höchster Ringkern {} mm", "{} mm", ","),
+}
+
+
+def kicad_render(pcb, camera, size):
+    """The render of kicad-cli on a transparent background."""
+    with tempfile.TemporaryDirectory() as tmp:
+        raw = Path(tmp) / "raw.png"
+        subprocess.run([k.KICAD_CLI, "pcb", "render", *camera, "--quality", "high", "--floor",
+                        "--background", "transparent", "--width", str(size[0]), "--height", str(size[1]),
+                        "-o", str(raw), str(pcb)], check=True, capture_output=True)
+        with Image.open(raw) as im:
+            return im.convert("RGBA")
 
 
 def render(pcb, png, camera):
     """Cropped to the board with its soft shadow (± 8 px) and scaled to WIDTH."""
-    with tempfile.TemporaryDirectory() as tmp:
-        raw = Path(tmp) / "raw.png"
-        subprocess.run([k.KICAD_CLI, "pcb", "render", *camera, "--quality", "high", "--floor",
-                        "--background", "transparent", "--width", "2600", "--height", "1500",
-                        "-o", str(raw), str(pcb)], check=True, capture_output=True)
-        im = Image.open(raw)
-        x0, y0, x1, y1 = im.getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox()
-        if x0 == 0 or y0 == 0 or x1 == im.width or y1 == im.height:
-            print("warning: the shadow touches the frame, lower --zoom")
-        im = im.crop((max(x0 - 8, 0), max(y0 - 8, 0), min(x1 + 8, im.width), min(y1 + 8, im.height)))
-        im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
-        im.save(png)
+    im = kicad_render(pcb, camera, (2600, 1500))
+    x0, y0, x1, y1 = im.getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox()
+    if x0 == 0 or y0 == 0 or x1 == im.width or y1 == im.height:
+        print("warning: the shadow touches the frame, lower --zoom")
+    im = im.crop((max(x0 - 8, 0), max(y0 - 8, 0), min(x1 + 8, im.width), min(y1 + 8, im.height)))
+    im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
+    im.save(png)
     print(f"{png.relative_to(HW.parent)}: {im.width} x {im.height}")
 
 
+def font(size, bold=False):
+    """The first of FONTS that is installed (DejaVu Sans in the KiCad container, Arial on Windows)."""
+    for regular, heavy in FONTS:
+        try:
+            return ImageFont.truetype(heavy if bold else regular, size)
+        except OSError:
+            pass
+    return ImageFont.load_default(size)        # without umlauts
+
+
+def free(solid, c0, c1, r0, r1):
+    """The longest run of columns c0..c1 that the render leaves empty from row r0 to r1: (first, end)."""
+    best, start = (c0, c0), None
+    for c in range(c0, c1 + 1):
+        empty = c < c1 and solid.crop((c, r0, c + 1, r1)).getbbox() is None
+        if empty and start is None:
+            start = c
+        elif not empty and start is not None:
+            if c - start > best[1] - best[0]:
+                best = (start, c)
+            start = None
+    return best
+
+
+def front(b, pcb, png, blog):
+    """The right part of the board straight from the front, with the glass and the tallest toroid marked."""
+    fitted = [f for f in b.GetFootprints() if not f.IsDNP()]
+    glass = lc.height(next(f for f in fitted if f.GetReference() == "J1005"))
+    toroids = [(lc.height(f), f) for f in fitted if "Toroid" in f.GetFPIDAsString()]
+    tall, tf = max((t for t in toroids if t[0] is not None), key=lambda t: t[0])
+    edge = b.GetBoardEdgesBoundingBox()
+    bx0, bx1 = pcbnew.ToMM(edge.GetLeft()), pcbnew.ToMM(edge.GetRight())
+    thick = pcbnew.ToMM(b.GetDesignSettings().GetBoardThickness())
+
+    im = kicad_render(pcb, FRONT, (4000, 2200))
+    solid = im.getchannel("A").point(lambda a: 255 if a > 128 else 0)
+    w, h = im.size
+    # the board's front edge: the rows that are solid from one end of the board to the other
+    count = [solid.crop((0, y, w, y + 1)).histogram()[255] for y in range(h)]
+    full = max(count)
+    bottom = max(y for y in range(h) if count[y] >= 0.9 * full) + 1
+    left, _, right, _ = solid.crop((0, bottom - 3, w, bottom - 2)).getbbox()
+    px = (right - left) / (bx1 - bx0)                           # px per mm, the same across and up
+    top = bottom - thick * px                                   # row of the board's top
+    col = lambda x: round(left + (x - bx0) * px)
+    row = lambda z: round(top - z * px)
+
+    dx1 = bd.X0 + bd.DISPLAY_AT[0] + bd.DISPLAY_SIZE[0]         # right edge of the display module
+    crt = tf.GetCourtyard(pcbnew.F_CrtYd).BBox()
+    tx0, tx1 = pcbnew.ToMM(crt.GetLeft()), pcbnew.ToMM(crt.GetRight())
+    for what, want, x0, x1 in (("display glass", glass, dx1 - SHOWN, dx1),
+                               (f"toroid {tf.GetReference()}", tall, tx0, tx1)):
+        got = (top - solid.crop((col(x0), 0, col(x1), h)).getbbox()[1]) / px
+        if abs(got - want) > 0.2:
+            print(f"warning: the front view shows the {what} {got:.2f} mm high, its 3D model {want:.2f} mm")
+
+    c0 = col(dx1 - SHOWN)
+    c1 = min(im.getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox()[2] + 8, w)
+    r0 = max(min(solid.crop((c0, 0, c1, h)).getbbox()[1], row(glass + 4.5)) - round(2.5 * px), 0)
+    r1 = min(round(bottom + 2.0 * px), h)
+    s = WIDTH / (c1 - c0)                                       # image px per render px
+    size = (WIDTH, round((r1 - r0) * s))
+    base = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).crop((c0, r0, c1, r1))
+    base = base.convert("RGB").resize(size, Image.LANCZOS)
+    X = lambda c: (c - c0) * s
+    Y = lambda r: (r - r0) * s
+    yg, yt = row(glass), row(tall)
+    glass_end = c0 + solid.crop((c0, yg + 2, col(dx1 + 1), yg + 3)).getbbox()[2]
+
+    def draw(lang):
+        t_glass, t_tall, t_gap, mark = TEXT[lang]
+        num = lambda v, n: f"{v:.{n}f}".replace(".", mark)
+        texts = (t_glass.format(num(glass, 2)), t_tall.format(num(tall, 1)), t_gap.format(num(glass - tall, 1)))
+        img = base.copy()
+        d = ImageDraw.Draw(img)
+        f = font(34)
+        for y in (Y(yg), Y(yt)):                                # dashed, from the end of the glass on
+            x = X(glass_end)
+            while x < WIDTH:
+                d.line([(x, y), (min(x + 16, WIDTH), y)], fill=INK, width=3)
+                x += 26
+        # both labels at the same x, in the room above the glass and below the toroid
+        th = d.textbbox((0, 0), "Ag", font=f)[3]
+        g = free(solid, c0, c1, round(yg - (8 + th) / s), round(yg - 6 / s))
+        t = free(solid, c0, c1, round(yt + 6 / s), round(yt + (8 + th) / s))
+        x = X(max(g[0], t[0])) + 12
+        for text, (_, end) in zip(texts, (g, t)):
+            if X(end) - x < d.textlength(text, font=f) + 12:
+                print(f"warning: no room for the label '{text}' in the front view")
+        d.text((x, Y(yg) - 7), texts[0], font=f, fill=INK, anchor="ld", stroke_width=4, stroke_fill="white")
+        d.text((x, Y(yt) + 7), texts[1], font=f, fill=INK, anchor="la", stroke_width=4, stroke_fill="white")
+        # the distance, right of the tallest toroid
+        xa = X(col(tx1 + 2.0))
+        d.line([(xa, Y(yg) + 4), (xa, Y(yt) - 4)], fill=RUST, width=4)
+        for y0, sign in ((Y(yg) + 2, 1), (Y(yt) - 2, -1)):
+            d.polygon([(xa, y0), (xa - 8, y0 + sign * 14), (xa + 8, y0 + sign * 14)], fill=RUST)
+        fb = font(34, bold=True)
+        right = xa + 14 + d.textlength(texts[2], font=fb) <= WIDTH - 6
+        d.text((xa + 14 if right else xa - 14, (Y(yg) + Y(yt)) / 2), texts[2], font=fb, fill=RUST,
+               anchor="lm" if right else "rm")
+        return img
+
+    draw("en").save(png)
+    print(f"{png.relative_to(HW.parent)}: {size[0]} x {size[1]}, glass {glass:.2f} mm, "
+          f"{tf.GetReference()} {tall:.2f} mm, {px:.3f} px/mm")
+    if blog:
+        draw("de").save(blog, quality=82)
+        print(f"{blog}: the same with German labels")
+
+
 def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--blog", type=Path, metavar="FILE", help="also write the front view with German labels to FILE")
+    args = ap.parse_args()
     tmp = PCB.with_name("osw-render.kicad_pcb")
     try:
         for name, (every, display, camera) in VIEWS.items():
@@ -63,7 +202,10 @@ def main():
                     if ms[i].m_Filename.endswith("/" + parts3d.DISPLAY):
                         ms[i].m_Show = display
             pcbnew.SaveBoard(str(tmp), b)
-            render(tmp, IMG / name, camera)
+            if camera is FRONT:
+                front(b, tmp, IMG / name, args.blog)
+            else:
+                render(tmp, IMG / name, camera)
     finally:
         for f in PCB.parent.glob("osw-render.*"):
             f.unlink()

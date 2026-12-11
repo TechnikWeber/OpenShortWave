@@ -18,7 +18,8 @@ are not fitted. The teal frame is the 4″ display above the board (User.Comment
 
 *v0.2 with every part, the two fallbacks that are not fitted included: thirteen relays, eight band networks and
 filters on standing toroids. The display is left out so that the parts below it show; its four standoffs stand at
-H3, H5, H7 and H8 ([with the display](images/osw-3d-display.png)). Every 3D model is in the repository
+H3, H5, H7 and H8 ([with the display](images/osw-3d-display.png),
+[straight from the front](images/osw-3d-front.png)). Every 3D model is in the repository
 ([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
 [lib/osw.3dshapes](lib/osw.3dshapes/README.md)), and [`tools/schgen/render3d.py`](tools/schgen/render3d.py) draws
 the images.*
@@ -496,9 +497,9 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   module (header, holes, the parts on its back). In KiCad's 3D view the module stands on J1005 and the standoffs on
   its four holes (models of `tools/schgen/parts3d.py`, after the drawing); to see the parts below it, untick the
   module in the properties of J1005 (3D Models). Its glass lies 22.65 mm above the board, 3.9 mm above the T68
-  toroids, so that the front plate can be flat. The parts on its back reach down to about 14 mm; every part under
-  the outline on User.Comments still stays 7 mm high at most, as planned for the 11 mm standoffs, which
-  `tools/schgen/layoutcheck.py` checks from the 3D models.
+  toroids, so that the front plate can be flat ([from the front](images/osw-3d-front.png)). The parts on its back
+  reach down to about 14 mm; every part under the outline on User.Comments still stays 7 mm high at most, as planned
+  for the 11 mm standoffs, which `tools/schgen/layoutcheck.py` checks from the 3D models.
 - **Display lines:** DISP_SCK, DISP_MOSI and DISP_DC run ≈ 30 mm from R209–R211 at the front row of the Pico to
   J1005. Route them together over the unbroken ground plane; the 33 Ω resistors stay at the Pico pins, where they
   terminate the source. DISP_SCK runs at several tens of MHz and is in the Clock class.
