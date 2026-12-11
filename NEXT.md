@@ -45,6 +45,12 @@ again. The BOM says "DNP" again; an export from a German KiCad had written "Nich
 7 mm, although the parts on the back of the module now reach down to only ≈ 14 mm: it could go up to about 12 mm if
 a part needs it.
 
+Then approved by the owner: `draw.py` rounds the score of the automatic net labels to 1 µm, so that a tie goes to
+the first spot on every machine. Before, the last bit of a float decided it, and Windows put TCXO_VDD (sheet
+Synthesizer) elsewhere than Linux with the same scripts. 26 labels in 8 sheets moved to the other of two equal spots;
+ERC, parity and check.py unchanged, no overlap in the lint. On the next run on Windows: the scripts should change
+no .kicad_sch file. The six KiCad models the board no longer used are gone from lib/kicad-3dmodels.
+
 ## OSW v0.2 (10 December 2026)
 
 The owner approved the product analysis "OSW v0.2" of 10 December, items 1–6 and 8a:

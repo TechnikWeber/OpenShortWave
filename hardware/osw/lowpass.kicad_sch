@@ -1388,7 +1388,7 @@
 	)
 	(wire
 		(pts
-			(xy 322.58 48.26) (xy 323.85 48.26)
+			(xy 307.34 48.26) (xy 314.96 48.26)
 		)
 		(stroke
 			(width 0)
@@ -1448,7 +1448,7 @@
 	)
 	(wire
 		(pts
-			(xy 114.3 48.26) (xy 121.92 48.26)
+			(xy 105.41 48.26) (xy 106.68 48.26)
 		)
 		(stroke
 			(width 0)
@@ -1458,7 +1458,7 @@
 	)
 	(wire
 		(pts
-			(xy 248.92 182.88) (xy 261.62 182.88)
+			(xy 248.92 182.88) (xy 251.46 182.88)
 		)
 		(stroke
 			(width 0)
@@ -1558,7 +1558,7 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 48.26) (xy 322.58 48.26)
+			(xy 306.07 48.26) (xy 307.34 48.26)
 		)
 		(stroke
 			(width 0)
@@ -1568,7 +1568,7 @@
 	)
 	(wire
 		(pts
-			(xy 105.41 182.88) (xy 114.3 182.88)
+			(xy 114.3 182.88) (xy 123.19 182.88)
 		)
 		(stroke
 			(width 0)
@@ -1608,7 +1608,7 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 182.88) (xy 322.58 182.88)
+			(xy 306.07 182.88) (xy 307.34 182.88)
 		)
 		(stroke
 			(width 0)
@@ -1618,7 +1618,7 @@
 	)
 	(wire
 		(pts
-			(xy 322.58 182.88) (xy 323.85 182.88)
+			(xy 307.34 182.88) (xy 314.96 182.88)
 		)
 		(stroke
 			(width 0)
@@ -1688,7 +1688,7 @@
 	)
 	(wire
 		(pts
-			(xy 121.92 48.26) (xy 123.19 48.26)
+			(xy 106.68 48.26) (xy 114.3 48.26)
 		)
 		(stroke
 			(width 0)
@@ -1768,7 +1768,7 @@
 	)
 	(wire
 		(pts
-			(xy 114.3 182.88) (xy 121.92 182.88)
+			(xy 105.41 182.88) (xy 106.68 182.88)
 		)
 		(stroke
 			(width 0)
@@ -1918,7 +1918,7 @@
 	)
 	(wire
 		(pts
-			(xy 121.92 182.88) (xy 123.19 182.88)
+			(xy 106.68 182.88) (xy 114.3 182.88)
 		)
 		(stroke
 			(width 0)
@@ -1938,7 +1938,7 @@
 	)
 	(wire
 		(pts
-			(xy 261.62 48.26) (xy 264.16 48.26)
+			(xy 251.46 48.26) (xy 264.16 48.26)
 		)
 		(stroke
 			(width 0)
@@ -1988,7 +1988,7 @@
 	)
 	(wire
 		(pts
-			(xy 261.62 182.88) (xy 264.16 182.88)
+			(xy 251.46 182.88) (xy 264.16 182.88)
 		)
 		(stroke
 			(width 0)
@@ -2038,7 +2038,7 @@
 	)
 	(wire
 		(pts
-			(xy 306.07 48.26) (xy 314.96 48.26)
+			(xy 314.96 48.26) (xy 323.85 48.26)
 		)
 		(stroke
 			(width 0)
@@ -2048,7 +2048,7 @@
 	)
 	(wire
 		(pts
-			(xy 306.07 182.88) (xy 314.96 182.88)
+			(xy 314.96 182.88) (xy 323.85 182.88)
 		)
 		(stroke
 			(width 0)
@@ -2068,7 +2068,7 @@
 	)
 	(wire
 		(pts
-			(xy 105.41 48.26) (xy 114.3 48.26)
+			(xy 114.3 48.26) (xy 123.19 48.26)
 		)
 		(stroke
 			(width 0)
@@ -2168,7 +2168,7 @@
 	)
 	(wire
 		(pts
-			(xy 248.92 48.26) (xy 261.62 48.26)
+			(xy 248.92 48.26) (xy 251.46 48.26)
 		)
 		(stroke
 			(width 0)
@@ -2217,12 +2217,12 @@
 		(uuid "44a576b1-9b31-5586-b1fe-6950057dfef5")
 	)
 	(label "LPF40_I"
-		(at 261.62 48.26 180)
+		(at 251.46 48.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "65d0e27e-d1e6-5e02-b3a0-c190e0c4a500")
 	)
@@ -2247,12 +2247,12 @@
 		(uuid "7b96163f-3917-5ec5-9f7b-1bb2e08b57fd")
 	)
 	(label "LPF40_3"
-		(at 322.58 48.26 180)
+		(at 307.34 48.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "8a8a70eb-298f-502e-b205-8511389ba26c")
 	)
@@ -2267,12 +2267,12 @@
 		(uuid "8b631267-371d-5edb-af61-c7b9612998b8")
 	)
 	(label "LPF20_3"
-		(at 121.92 182.88 180)
+		(at 106.68 182.88 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "98a8e0bf-0ee1-5908-968a-f6df66431aa6")
 	)
@@ -2317,12 +2317,12 @@
 		(uuid "cb04512e-1ec7-5edb-9baf-0b22228470d4")
 	)
 	(label "LPF10_I"
-		(at 261.62 182.88 180)
+		(at 251.46 182.88 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "d7b06454-d95e-59e4-bcb6-d940bc0abbdd")
 	)
@@ -2347,12 +2347,12 @@
 		(uuid "e27b439b-2352-5603-a727-0c893fffd3a6")
 	)
 	(label "LPF10_3"
-		(at 322.58 182.88 180)
+		(at 307.34 182.88 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "ea5c5cce-a230-504e-be2b-6aea03835870")
 	)
@@ -2367,12 +2367,12 @@
 		(uuid "f1319639-ecb1-5849-bc24-309ca3b0c3d8")
 	)
 	(label "LPF80_3"
-		(at 121.92 48.26 180)
+		(at 106.68 48.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "f3d3ca0a-acd4-5b9f-bcf0-a9aefb7a090b")
 	)

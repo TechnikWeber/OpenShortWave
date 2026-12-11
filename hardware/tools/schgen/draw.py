@@ -461,8 +461,10 @@ class Drawing:
                                 _hit(box, _segbox(s), 0.1) for s in self.segs if s[:2] != (a, c)):
                             continue
                         centre = (box[0] + box[2]) / 2 if horiz else (box[1] + box[3]) / 2
-                        score = (0 if horiz else 1, abs(centre - (lo + hi) / 2) > length / 2, -length,
-                                 abs(centre - (lo + hi) / 2))
+                        # rounded to 1 µm, so that a tie goes to the first candidate on every machine: unrounded,
+                        # the last bit of a float decided it, and Windows put TCXO_VDD elsewhere than Linux
+                        off = round(abs(centre - (lo + hi) / 2), 3)
+                        score = (0 if horiz else 1, off > round(length / 2, 3), -round(length, 3), off)
                         if best is None or score < best[0]:
                             best = (score, pt, d, (a, c), box)
                     v += 1.27

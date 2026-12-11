@@ -1400,7 +1400,7 @@
 	)
 	(wire
 		(pts
-			(xy 59.69 48.26) (xy 63.5 48.26)
+			(xy 52.07 48.26) (xy 63.5 48.26)
 		)
 		(stroke
 			(width 0)
@@ -1480,7 +1480,7 @@
 	)
 	(wire
 		(pts
-			(xy 48.26 125.73) (xy 59.69 125.73)
+			(xy 48.26 125.73) (xy 52.07 125.73)
 		)
 		(stroke
 			(width 0)
@@ -1790,7 +1790,7 @@
 	)
 	(wire
 		(pts
-			(xy 48.26 48.26) (xy 59.69 48.26)
+			(xy 48.26 48.26) (xy 52.07 48.26)
 		)
 		(stroke
 			(width 0)
@@ -1820,7 +1820,7 @@
 	)
 	(wire
 		(pts
-			(xy 59.69 125.73) (xy 63.5 125.73)
+			(xy 52.07 125.73) (xy 63.5 125.73)
 		)
 		(stroke
 			(width 0)
@@ -1989,12 +1989,12 @@
 		(uuid "b480a4dc-6198-56f3-af6c-b670d0b4b0dc")
 	)
 	(label "PA20_D"
-		(at 59.69 125.73 180)
+		(at 52.07 125.73 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "bcb4c79c-d4c2-5125-bace-ac5668b04d7c")
 	)
@@ -2029,12 +2029,12 @@
 		(uuid "e4aef4b0-08aa-555f-aad7-a728dbffe74b")
 	)
 	(label "PA80_D"
-		(at 59.69 48.26 180)
+		(at 52.07 48.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "e6dc2464-fb55-5df7-a4d5-f65271fd7ad4")
 	)

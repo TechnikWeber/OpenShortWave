@@ -2392,7 +2392,7 @@
 	)
 	(wire
 		(pts
-			(xy 322.58 114.3) (xy 323.85 114.3)
+			(xy 316.23 114.3) (xy 323.85 114.3)
 		)
 		(stroke
 			(width 0)
@@ -2912,7 +2912,7 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 114.3) (xy 322.58 114.3)
+			(xy 314.96 114.3) (xy 316.23 114.3)
 		)
 		(stroke
 			(width 0)
@@ -2922,7 +2922,7 @@
 	)
 	(wire
 		(pts
-			(xy 284.48 111.76) (xy 290.83 111.76)
+			(xy 284.48 111.76) (xy 285.75 111.76)
 		)
 		(stroke
 			(width 0)
@@ -3052,7 +3052,7 @@
 	)
 	(wire
 		(pts
-			(xy 284.48 58.42) (xy 290.83 58.42)
+			(xy 284.48 58.42) (xy 285.75 58.42)
 		)
 		(stroke
 			(width 0)
@@ -3362,7 +3362,7 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 58.42) (xy 292.1 58.42)
+			(xy 285.75 58.42) (xy 292.1 58.42)
 		)
 		(stroke
 			(width 0)
@@ -3392,7 +3392,7 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 60.96) (xy 322.58 60.96)
+			(xy 314.96 60.96) (xy 316.23 60.96)
 		)
 		(stroke
 			(width 0)
@@ -3422,7 +3422,7 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 111.76) (xy 292.1 111.76)
+			(xy 285.75 111.76) (xy 292.1 111.76)
 		)
 		(stroke
 			(width 0)
@@ -3492,7 +3492,7 @@
 	)
 	(wire
 		(pts
-			(xy 322.58 60.96) (xy 323.85 60.96)
+			(xy 316.23 60.96) (xy 323.85 60.96)
 		)
 		(stroke
 			(width 0)
@@ -3581,12 +3581,12 @@
 		(uuid "14999786-4b75-5b33-99dc-653e82ec27f9")
 	)
 	(label "Q_AMP"
-		(at 322.58 114.3 180)
+		(at 316.23 114.3 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "1b69e093-3d00-5486-b2a1-159b14723390")
 	)
@@ -3701,22 +3701,22 @@
 		(uuid "a277eed5-7318-504e-9bc4-f8064e73069b")
 	)
 	(label "I_P"
-		(at 290.83 58.42 180)
+		(at 285.75 58.42 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "be08834b-4275-5829-a655-be4bcc1847e4")
 	)
 	(label "I_AMP"
-		(at 322.58 60.96 180)
+		(at 316.23 60.96 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "be70c97c-bb73-5461-a13b-fb4659353f2e")
 	)
@@ -3781,12 +3781,12 @@
 		(uuid "e1748d81-4306-56bb-bbaa-a0fa59f84bea")
 	)
 	(label "Q_P"
-		(at 290.83 111.76 180)
+		(at 285.75 111.76 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "e7a0f3ec-87ba-5766-acfa-b6eb49273ad1")
 	)

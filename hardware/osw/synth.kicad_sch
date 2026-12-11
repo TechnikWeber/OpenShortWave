@@ -1625,7 +1625,7 @@
 	)
 	(wire
 		(pts
-			(xy 147.32 71.12) (xy 177.8 71.12)
+			(xy 143.51 71.12) (xy 177.8 71.12)
 		)
 		(stroke
 			(width 0)
@@ -1695,7 +1695,7 @@
 	)
 	(wire
 		(pts
-			(xy 113.03 71.12) (xy 147.32 71.12)
+			(xy 113.03 71.12) (xy 143.51 71.12)
 		)
 		(stroke
 			(width 0)
@@ -1824,12 +1824,12 @@
 		(uuid "f317ea06-6416-5c93-9846-e94b9cedd909")
 	)
 	(label "XA"
-		(at 147.32 71.12 180)
+		(at 143.51 71.12 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "ff534dd3-a653-5c0c-8f4d-5e026b6b9f58")
 	)

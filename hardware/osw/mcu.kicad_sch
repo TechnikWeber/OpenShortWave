@@ -4472,7 +4472,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 60.96) (xy 73.66 60.96)
+			(xy 78.74 60.96) (xy 73.66 60.96)
 		)
 		(stroke
 			(width 0)
@@ -5492,7 +5492,7 @@
 	)
 	(wire
 		(pts
-			(xy 88.9 60.96) (xy 83.82 60.96)
+			(xy 88.9 60.96) (xy 78.74 60.96)
 		)
 		(stroke
 			(width 0)
@@ -5941,12 +5941,12 @@
 		(uuid "343dd89a-f15a-526b-b023-d17f3bd55843")
 	)
 	(label "RUN"
-		(at 83.82 60.96 180)
+		(at 78.74 60.96 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "3442e1d3-a7f1-554a-9394-1017fd165fc2")
 	)

@@ -4856,7 +4856,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 162.56) (xy 113.03 162.56)
+			(xy 102.87 162.56) (xy 113.03 162.56)
 		)
 		(stroke
 			(width 0)
@@ -5306,7 +5306,7 @@
 	)
 	(wire
 		(pts
-			(xy 203.2 175.26) (xy 204.47 175.26)
+			(xy 195.58 175.26) (xy 204.47 175.26)
 		)
 		(stroke
 			(width 0)
@@ -5926,7 +5926,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 181.61) (xy 81.28 191.77)
+			(xy 81.28 181.61) (xy 81.28 182.88)
 		)
 		(stroke
 			(width 0)
@@ -6126,7 +6126,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 191.77) (xy 81.28 193.04)
+			(xy 81.28 182.88) (xy 81.28 193.04)
 		)
 		(stroke
 			(width 0)
@@ -6296,7 +6296,7 @@
 	)
 	(wire
 		(pts
-			(xy 228.6 180.34) (xy 227.33 180.34)
+			(xy 228.6 180.34) (xy 219.71 180.34)
 		)
 		(stroke
 			(width 0)
@@ -6316,7 +6316,7 @@
 	)
 	(wire
 		(pts
-			(xy 101.6 162.56) (xy 111.76 162.56)
+			(xy 101.6 162.56) (xy 102.87 162.56)
 		)
 		(stroke
 			(width 0)
@@ -6696,7 +6696,7 @@
 	)
 	(wire
 		(pts
-			(xy 194.31 175.26) (xy 203.2 175.26)
+			(xy 194.31 175.26) (xy 195.58 175.26)
 		)
 		(stroke
 			(width 0)
@@ -6736,7 +6736,7 @@
 	)
 	(wire
 		(pts
-			(xy 227.33 180.34) (xy 218.44 180.34)
+			(xy 219.71 180.34) (xy 218.44 180.34)
 		)
 		(stroke
 			(width 0)
@@ -7075,12 +7075,12 @@
 		(uuid "16ff488e-dfe8-586e-a649-1adbb5a23d69")
 	)
 	(label "MIC_FBC"
-		(at 81.28 191.77 90)
+		(at 81.28 182.88 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify right)
 		)
 		(uuid "1da928e3-fe0f-5fdc-b5f4-d5da596dcd1c")
 	)
@@ -7235,12 +7235,12 @@
 		(uuid "89aab93c-2703-5097-a0dc-651d954de94f")
 	)
 	(label "MIC_AMP"
-		(at 111.76 162.56 180)
+		(at 102.87 162.56 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "8be582d6-d83c-57c2-a6d2-2c283f1ca459")
 	)
@@ -7255,12 +7255,12 @@
 		(uuid "983d77a8-dcf4-54ef-a972-2093b0cbe726")
 	)
 	(label "SPK_AC"
-		(at 203.2 175.26 180)
+		(at 195.58 175.26 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "9bd500db-feaa-5953-92bf-29cb94c1e1d4")
 	)
@@ -7285,12 +7285,12 @@
 		(uuid "a56022d8-c152-5f7f-ab16-05fa69ea9146")
 	)
 	(label "SPK_SD"
-		(at 227.33 180.34 180)
+		(at 219.71 180.34 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "a9b07515-665c-5a69-9760-10f06f6c8078")
 	)

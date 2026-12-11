@@ -4212,7 +4212,7 @@
 	)
 	(wire
 		(pts
-			(xy 53.34 69.85) (xy 53.34 81.28)
+			(xy 53.34 69.85) (xy 53.34 72.39)
 		)
 		(stroke
 			(width 0)
@@ -4452,7 +4452,7 @@
 	)
 	(wire
 		(pts
-			(xy 199.39 158.75) (xy 201.93 158.75)
+			(xy 193.04 158.75) (xy 201.93 158.75)
 		)
 		(stroke
 			(width 0)
@@ -5042,7 +5042,7 @@
 	)
 	(wire
 		(pts
-			(xy 190.5 158.75) (xy 199.39 158.75)
+			(xy 190.5 158.75) (xy 193.04 158.75)
 		)
 		(stroke
 			(width 0)
@@ -5132,7 +5132,7 @@
 	)
 	(wire
 		(pts
-			(xy 53.34 81.28) (xy 53.34 83.82)
+			(xy 53.34 72.39) (xy 53.34 83.82)
 		)
 		(stroke
 			(width 0)
@@ -5401,12 +5401,12 @@
 		(uuid "571c1053-d87e-5b17-8582-f1c221436dc1")
 	)
 	(label "RELAY_N"
-		(at 53.34 81.28 90)
+		(at 53.34 72.39 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify right)
 		)
 		(uuid "63d1c47a-6133-5cef-9edf-5218daaf02df")
 	)
@@ -5501,12 +5501,12 @@
 		(uuid "b8c83eea-f008-5de5-b237-e9a287d69fc7")
 	)
 	(label "TAP1"
-		(at 199.39 158.75 180)
+		(at 193.04 158.75 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "bccce3aa-bf80-5bb0-bbca-c2835262f9d2")
 	)
