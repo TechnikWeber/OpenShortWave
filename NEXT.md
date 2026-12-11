@@ -12,7 +12,35 @@ in: GP4 ↔ GP20, H7 as a seventh column of the stack, layoutcheck.py in the CI.
 above the toroids, for a flat front plate, and the three terminals became low ones (below). Next: the Si5351 quick
 test on the breadboard, the footprints at 1:1 and the first display module measured; then fine placement and routing
 in KiCad. The owner orders the parts: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill of
-materials).
+materials). The board also turns in the browser now, the display can be hidden (below); the enclosure is to be
+designed with the owner as its next object.
+
+## The 3D model in the browser (11 December 2026)
+
+The owner wanted the board to turn in the browser, on a phone as well, with each object to hide on its own: the
+board, the display, later the enclosure. Approved as five items and built:
+
+1. **The page** https://technikweber.github.io/OpenShortWave/3d/ (`web/3d`): three.js 0.187.0, the files of its npm
+   package unchanged in `web/3d/lib/three` (MIT), no CDN, so the page loads nothing from another server. A check box
+   per object of `models/models.json`, buttons for the views slanted (as osw-3d-display.png), top and front; turn,
+   zoom and move with the mouse or the fingers. German labels when the browser asks for German.
+2. **`export3d.py`** exports each object with `kicad-cli pcb export glb` from a temporary copy of the board and
+   merges its parts (18 000 for the board, one draw call each) into one mesh per colour, with 16-bit points, 8-bit
+   normals and gzip: the board 3.1 MB with 454 000 triangles, the display 11 kB. The pads are left out: they lie
+   under the parts nearly everywhere and would add half as many triangles again. kicad-cli writes the colours of
+   the models linear but those of the board's layers as seen; the script converts the latter.
+3. **README:** "3D model" in the link row, "→ Interactive 3D model" under the picture; hardware/README.md and the
+   start page of the site link it as well.
+4. **Blog:** a link under the top picture of the post.
+5. **Workflow:** flasher.yml, now "web page and release", also runs on pushes to main that change `web/`, the board,
+   `hardware/lib` or `export3d.py`. It exports the models in the KiCad container (they are not in the repository),
+   and the web flasher keeps the UF2 of the latest release, checked against its SHA256SUMS; only a tag builds the
+   firmware. A run by hand did build a development version before; now it takes the release as well.
+
+Checked in Firefox (headless, WebGL) on a desktop and a phone-sized window: all three views, the display hidden and
+shown, the German labels. Next with the owner: the enclosure, as a new object of the 3D view, parametric (build123d,
+say) from the outline and the holes in board.py. To decide first: material, front plate, how the boards stack,
+ventilation.
 
 ## The display above the toroids (11 December 2026)
 

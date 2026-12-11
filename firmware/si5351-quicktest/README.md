@@ -90,7 +90,9 @@ checking that it is a Pico 2, and asks the firmware for its version afterwards.
 3. Copy the `.uf2` file onto that drive. The Pico restarts with the quick-test firmware.
 
 A release is made by pushing a tag `si5351-quicktest-vX.Y.Z` that matches `OSW_FW_VERSION` in `CMakeLists.txt`;
-the *web flasher and release* workflow builds the firmware, attaches it to the release and updates the web flasher.
+the *web page and release* workflow builds the firmware, attaches it to the release and updates the web flasher.
+Every other run of that workflow (for the 3D view of the board, for instance) keeps the firmware of the latest
+release in the web flasher.
 
 ## Running the test
 

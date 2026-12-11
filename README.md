@@ -15,6 +15,7 @@
   <a href="docs/02-polar-simulation.md"><b>Full report</b></a> &nbsp;·&nbsp;
   <a href="#getting-started-the-si5351-quick-test"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/OpenShortWave/flash/"><b>Web flasher</b></a> &nbsp;·&nbsp;
+  <a href="https://technikweber.github.io/OpenShortWave/3d/"><b>3D model</b></a> &nbsp;·&nbsp;
   <a href="#the-board-osw-v02"><b>The board</b></a> &nbsp;·&nbsp;
   <a href="hardware/osw/osw.pdf"><b>Schematic</b></a> &nbsp;·&nbsp;
   <a href="hardware/osw/osw-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
@@ -35,6 +36,9 @@
 *OSW v0.2 as fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
 toroids for a flat front plate; placed, not routed yet. From above, with every part and without the display:
 [hardware](hardware/README.md).*
+
+**[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
+in, hide the display; on a phone as well.
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
@@ -578,7 +582,7 @@ sim/bands.py     band plan and band-dependent values, shared by sim/pa, sim/filt
 firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
-web/             GitHub Pages: the web flasher (published by .github/workflows/flasher.yml)
+web/             GitHub Pages: the web flasher and the 3D view of the board (published by .github/workflows/flasher.yml)
 hardware/        KiCad 10: OSW v0.2 schematic, PCB (placed, not routed), BOM and the library lib/ — CERN-OHL-P-2.0
 ```
 
@@ -680,6 +684,8 @@ code. Open an issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - Documents, figures and this README: [CC BY 4.0](docs/LICENSE)
 - Datasheets in [`hardware/datasheets/`](hardware/datasheets/): © their makers, included for reference and not
   covered by these licences
+- [three.js](https://threejs.org/) in [`web/3d/lib/three/`](web/3d/lib/three/), which the 3D view uses: © the
+  three.js authors, [MIT](web/3d/lib/three/LICENSE)
 
 ## Disclaimer
 

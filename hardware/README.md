@@ -29,7 +29,8 @@ parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the dis
 [osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
 ([Front and accessory port](#front-and-accessory-port)). All toroids stand on the board. Every 3D model is in the
 repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
-([Libraries](#libraries)).
+([Libraries](#libraries)). To turn in the browser, without KiCad: the
+[3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page.
 
 ## What changed from v0.1
 
@@ -379,6 +380,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
 | `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, of the RCA jack, the three terminals and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
 | `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, as fitted with the display from the front left, and its right part straight from the front with the heights of the display glass and the tallest toroid |
+| `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the board as fitted and the display module, each a GLB file of its own that the viewer shows or hides. It merges the parts of KiCad's export into one mesh per colour and compresses it, 3 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board; they are not in the repository |
 
 Until fine placement and routing begin, the scripts are the source: changes go into them, and the files are
 written again. They refuse to overwrite edits made in KiCad, except the designators: `board.py` keeps those, relative

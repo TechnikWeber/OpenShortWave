@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OpenShortWave OSW v0.2 in 3D</title>
+<meta name=description content="The board of the OpenShortWave transceiver in 3D: turn it, zoom in, hide the display.">
+<style>
+:root{color-scheme:light dark;--ink:#222;--paper:#fffd;--edge:#8885;--accent:#b3541e;
+  --bg:radial-gradient(circle at 50% 35%,#fdfdfb 0,#e4e4e0 100%)}
+@media (prefers-color-scheme:dark){:root{--ink:#eee;--paper:#222d;--bg:radial-gradient(circle at 50% 35%,#3a3b3e 0,#18191b 100%)}}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:15px/1.4 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.box{position:fixed;background:var(--paper);border:1px solid var(--edge);border-radius:8px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#panel{top:max(.6rem,env(safe-area-inset-top));left:max(.6rem,env(safe-area-inset-left));padding:.55rem .75rem;
+  max-width:calc(100% - 2.6rem)}
+h1{font-size:1.05rem;margin:0 0 .35rem}
+h1 a{color:inherit;text-decoration:none}
+.row{display:flex;flex-wrap:wrap;gap:.3rem .9rem;align-items:center;margin:.3rem 0 0}
+label{display:inline-flex;gap:.35rem;align-items:center;cursor:pointer;min-height:1.9rem}
+input[type=checkbox]{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--accent)}
+.views{display:flex;gap:.3rem}
+button{font:inherit;font-size:.9rem;padding:.3rem .75rem;min-height:2rem;border-radius:6px;cursor:pointer;
+  border:1px solid var(--edge);background:transparent;color:inherit}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+#status{left:50%;top:50%;transform:translate(-50%,-50%);padding:.75rem 1rem;max-width:min(26rem,80vw);text-align:center}
+#status:empty{display:none}
+#status.bad{color:#c33}
+#foot{right:max(.6rem,env(safe-area-inset-right));bottom:max(.6rem,env(safe-area-inset-bottom));
+  padding:.35rem .6rem;font-size:.75rem;opacity:.85;max-width:calc(100% - 2.6rem)}
+#foot a{color:inherit}
+@media (max-width:30rem){#foot .hint{display:none}}
+</style>
+
+<canvas id=view aria-label="3D view of the board"></canvas>
+
+<div id=panel class=box>
+  <h1><a href="https://github.com/TechnikWeber/OpenShortWave">OpenShortWave</a> <span id=title>OSW v0.2</span></h1>
+  <div class=row id=objects></div>
+  <div class="row views" role=group aria-label=View>
+    <button data-view=slanted aria-pressed=true>Slanted</button>
+    <button data-view=top aria-pressed=false>Top</button>
+    <button data-view=front aria-pressed=false>Front</button>
+  </div>
+</div>
+
+<div id=status class=box role=status>Loading …</div>
+
+<div id=foot class=box>
+  <span class=hint id=hint>Drag to turn, pinch or scroll to zoom, drag with two fingers or the right button to
+    move.</span>
+  <span id=source></span>
+</div>
+
+<noscript><div class=box style="left:1rem;right:1rem;top:40%;padding:1rem">The 3D view needs JavaScript.</div></noscript>
+
+<!-- three.js 0.187.0, the files of its npm package unchanged (MIT licence: lib/three/LICENSE) -->
+<script type=importmap>
+{"imports": {"three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/"}}
+</script>
+<script type=module src=viewer.js></script>

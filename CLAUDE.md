@@ -27,8 +27,9 @@ the next tasks.
   `design.py` (parts, nets, sheet notes), `sheets.py` (drawing), `board.py` (outline, rules, net classes,
   placement, 3D model paths), `footprints.py` (own footprints in `hardware/lib/osw.pretty`, and the 3D models of
   `toroid3d.py` and `parts3d.py` in `hardware/lib/osw.3dshapes`), `render3d.py` (the four 3D images),
-  `floorplan.py` (floor plan figure), `layoutcheck.py` (the critical ways against their targets, the distance from
-  the front buck to the receiver, the heights under the display).
+  `export3d.py` (the models of the 3D view on the web page), `floorplan.py` (floor plan figure), `layoutcheck.py`
+  (the critical ways against their targets, the distance from the front buck to the receiver, the heights under the
+  display).
 - **The scripts are the source again** (the owner's decision of 10 December 2026, which reverses that of
   9 December): changes to the schematic or the PCB go into `design.py`, `sheets.py` and `board.py`, and the files
   are regenerated. Designators the owner places in KiCad stay: before it rebuilds the board, `board.py` takes them
@@ -76,6 +77,13 @@ the next tasks.
   08-platine-3d-von-vorn.jpg). KiCad's raytracer is not deterministic: every run changes the pixels of every image a
   little, so commit only the images whose view has changed. The module and its standoffs are models of `parts3d.py`
   that `board.py` stands on J1005 and on H3, H5, H7 and H8 (`MOUNTED3D`).
+- 3D view on the web page (https://technikweber.github.io/OpenShortWave/3d/, `web/3d`, three.js 0.187.0 in
+  `web/3d/lib/three`, no CDN): `python3 export3d.py` like `render3d.py` writes the models to `web/3d/models`
+  (gzip-compressed GLB files, one per object, and `models.json`; not in the repository). The workflow flasher.yml
+  exports and publishes them on every push to main that changes the board, `hardware/lib` or `web/`; such runs keep
+  the firmware of the latest release in the web flasher. To look at the page locally:
+  `python3 -m http.server -d web`, then http://localhost:8000/3d/. A new object (the enclosure, say) is a new entry
+  in `OBJECTS` of `export3d.py`, in the frame of the board.
 - Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py` (matplotlib, no container).
 - Layout check: `python3 layoutcheck.py` like `board.py` (container or KiCad's Python on Windows), after every
   placement change; the workflow hardware.yml runs it as well. `--strict` once the board is routed, there too.

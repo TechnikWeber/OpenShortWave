@@ -19,6 +19,9 @@ firmware/si5351-quicktest/test/sched_dump
 # Demo reports of the quick test are not measurements
 measurements/demo-*/
 
+# The models of the 3D view on the web page: export3d.py writes them, the workflow flasher.yml publishes them
+web/3d/models/
+
 # KiCad: backups, local history, lock files, caches and per-user view settings
 *-backups/
 .history/

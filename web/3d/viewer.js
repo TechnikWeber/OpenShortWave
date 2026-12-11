@@ -1,0 +1,240 @@
+// The 3D viewer of the OpenShortWave board. models/models.json lists the objects that
+// hardware/tools/schgen/export3d.py exports from KiCad, one GLB file each (gzip compressed), all in the frame of the
+// board: x to the right, y up from its bottom, z towards its front edge, in metres. Each object has a check box.
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const query = new URLSearchParams(location.search);
+const DE = (query.get('lang') || navigator.language || '').toLowerCase().startsWith('de');
+const TEXT = DE ? {
+  views: { slanted: 'Schräg', top: 'Oben', front: 'Vorn' }, view: 'Ansicht', canvas: '3D-Ansicht der Platine',
+  hint: 'Ziehen dreht, Spreizen oder das Mausrad zoomt, zwei Finger oder die rechte Maustaste verschieben.',
+  loading: (name, pct) => `Lade ${name} … ${pct} %`, start: 'Lade …',
+  webgl: 'Dieser Browser kann keine 3D-Grafik zeigen (WebGL 2 fehlt).',
+  failed: (what, error) => `${what} ließ sich nicht laden: ${error}`,
+  source: (commit, date) => `Stand ${date}, Commit ${commit}`,
+} : {
+  views: { slanted: 'Slanted', top: 'Top', front: 'Front' }, view: 'View', canvas: '3D view of the board',
+  hint: 'Drag to turn, pinch or scroll to zoom, drag with two fingers or the right button to move.',
+  loading: (name, pct) => `Loading ${name} … ${pct} %`, start: 'Loading …',
+  webgl: 'This browser cannot show 3D graphics (no WebGL 2).',
+  failed: (what, error) => `Could not load ${what}: ${error}`,
+  source: (commit, date) => `As of ${date}, commit ${commit}`,
+};
+// directions from the centre of the objects to the camera: from the front left as the picture in the README, from
+// above with the back edge at the top, and straight onto the front edge
+const VIEWS = {
+  slanted: new THREE.Vector3(-0.30, 0.50, 0.81),
+  top: new THREE.Vector3(0, 1, 1e-4),
+  front: new THREE.Vector3(0, 0, 1),
+};
+const REPO = 'https://github.com/TechnikWeber/OpenShortWave';
+
+const $ = (id) => document.getElementById(id);
+const status = $('status');
+const say = (text, bad = false) => { status.textContent = text; status.classList.toggle('bad', bad); };
+
+document.documentElement.lang = DE ? 'de' : 'en';
+$('hint').textContent = TEXT.hint;
+$('view').setAttribute('aria-label', TEXT.canvas);
+document.querySelector('.views').setAttribute('aria-label', TEXT.view);
+for (const b of document.querySelectorAll('[data-view]')) b.textContent = TEXT.views[b.dataset.view];
+say(TEXT.start);
+
+// ------------------------------------------------------------------------------------------------------- the scene
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true });
+} catch (e) {
+  say(TEXT.webgl, true);
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.9;
+const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+sun.position.set(-0.4, 1, 0.6);
+scene.add(sun);
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.001, 10);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.12;
+controls.screenSpacePanning = true;
+
+let dirty = true;
+let tween = null;
+function resize() {
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  dirty = true;
+}
+new ResizeObserver(resize).observe(renderer.domElement);
+resize();
+
+renderer.setAnimationLoop((now) => {
+  if (tween) {
+    const t = Math.min(1, (now - tween.start) / tween.time);
+    const s = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    camera.position.lerpVectors(tween.from, tween.to, s);
+    controls.target.lerpVectors(tween.fromTarget, tween.toTarget, s);
+    if (t === 1) tween = null;
+    dirty = true;
+  }
+  if (controls.update() || dirty) {
+    renderer.render(scene, camera);
+    dirty = false;
+  }
+});
+
+// ------------------------------------------------------------------------------------------------------- the views
+const objects = [];
+
+function bounds() {
+  const box = new THREE.Box3();
+  for (const o of objects) if (o.group?.visible) box.expandByObject(o.group);
+  if (box.isEmpty()) for (const o of objects) if (o.group) box.expandByObject(o.group);
+  return box;
+}
+
+// the camera on the given side of the visible objects, just far enough away to show all of them
+function frame(direction) {
+  const box = bounds();
+  if (box.isEmpty()) return null;
+  const centre = box.getCenter(new THREE.Vector3());
+  const basis = new THREE.Matrix4().lookAt(direction, new THREE.Vector3(), camera.up);
+  const right = new THREE.Vector3(), up = new THREE.Vector3(), back = new THREE.Vector3();
+  basis.extractBasis(right, up, back);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * camera.aspect;
+  let distance = 0;
+  for (let i = 0; i < 8; i++) {
+    const corner = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y,
+                                     i & 4 ? box.max.z : box.min.z).sub(centre);
+    const depth = corner.dot(back);
+    distance = Math.max(distance, depth + Math.abs(corner.dot(right)) / tanH, depth + Math.abs(corner.dot(up)) / tanV);
+  }
+  const size = box.getSize(new THREE.Vector3()).length();
+  camera.near = size / 200;
+  camera.far = size * 20;
+  camera.updateProjectionMatrix();
+  controls.minDistance = size * 0.05;
+  controls.maxDistance = size * 5;
+  return { target: centre, position: centre.clone().addScaledVector(back, distance * 1.08) };
+}
+
+let current = 'slanted';
+function show(view, animate = true) {
+  current = view;
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view);
+  const f = frame(VIEWS[view]);
+  if (!f) return;
+  if (animate) {
+    tween = { start: performance.now(), time: 600, from: camera.position.clone(), to: f.position,
+              fromTarget: controls.target.clone(), toTarget: f.target };
+  } else {
+    camera.position.copy(f.position);
+    controls.target.copy(f.target);
+    dirty = true;
+  }
+}
+for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => show(b.dataset.view));
+controls.addEventListener('start', () => {        // the user turns the view: no button applies any more
+  tween = null;
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', false);
+});
+
+// ----------------------------------------------------------------------------------------------------- the objects
+// the file as bytes; export3d.py compresses it with gzip, which the browser undoes here unless the server already did
+async function fetchModel(url, size, progress) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const reader = response.body.getReader();
+  const chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    if (size) progress(Math.min(1, got / size));
+  }
+  let blob = new Blob(chunks);
+  const magic = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+  if (magic[0] === 0x1f && magic[1] === 0x8b) {
+    blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+  }
+  return blob.arrayBuffer();
+}
+
+const loader = new GLTFLoader();
+function load(o) {
+  o.loading ??= (async () => {
+    const name = o[DE ? 'de' : 'en'];
+    const bytes = await fetchModel(`models/${o.file}?v=${o.version}`, o.bytes,
+                                   (part) => say(TEXT.loading(name, Math.round(100 * part))));
+    const gltf = await loader.parseAsync(bytes, '');
+    o.group = gltf.scene;
+    o.group.visible = o.box.checked;
+    scene.add(o.group);
+    dirty = true;
+  })().catch((e) => {
+    say(TEXT.failed(o.file, e.message), true);
+    throw e;
+  });
+  return o.loading;
+}
+
+async function main() {
+  let list;
+  try {
+    const response = await fetch('models/models.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    list = await response.json();
+  } catch (e) {
+    say(TEXT.failed('models.json', e.message), true);
+    return;
+  }
+  const version = list.commit || list.date;
+  if (list.board) $('title').textContent = `${list.board.replace(/^OpenShortWave\s+/, '')} v${list.revision}`;
+  if (list.commit) {
+    const a = document.createElement('a');
+    a.href = `${REPO}/commit/${list.commit}`;
+    a.textContent = TEXT.source(list.commit, list.date);
+    $('source').append(document.createTextNode(' '), a);
+  }
+  for (const o of list.objects) {
+    o.version = version;
+    const label = document.createElement('label');
+    o.box = document.createElement('input');
+    o.box.type = 'checkbox';
+    o.box.checked = o.shown;
+    label.append(o.box, document.createTextNode(o[DE ? 'de' : 'en']));
+    $('objects').append(label);
+    o.box.addEventListener('change', () => {
+      if (o.group) {
+        o.group.visible = o.box.checked;
+        dirty = true;
+      } else if (o.box.checked) {
+        load(o).then(() => say('')).catch(() => {});
+      }
+    });
+    objects.push(o);
+  }
+  // the objects shown at the start, one after the other, so that the progress makes sense
+  try {
+    for (const o of objects) if (o.shown) await load(o);
+  } catch {
+    return;
+  }
+  say('');
+  show(current, false);
+}
+main();
