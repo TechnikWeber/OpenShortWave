@@ -21,8 +21,7 @@ from kisch import Q
 LIB = Path(__file__).resolve().parents[2] / "lib" / "osw.pretty"
 WE_DS = "https://www.we-online.com/components/products/datasheet/{}.pdf"
 # Würth STEP models: offset [mm] and rotation [°] that put their pins into the holes of the footprints below
-WE3D = {"bnc_wurth": ((0, 0, 0), (0, 0, 180)), "encoder_wurth": ((0, 0, 6.2), (0, 0, 0)),
-        "terminal_wurth": ((7.62, 5.5, 0), (0, 0, 90))}
+WE3D = {"bnc_wurth": ((0, 0, 0), (0, 0, 180)), "encoder_wurth": ((0, 0, 6.2), (0, 0, 0))}
 
 
 class Fp:
@@ -173,48 +172,57 @@ def encoder_wurth():
     f.write()
 
 
-def terminal_wurth():
-    """WR-TBL series 2535 (691253510002), 2 pins at 5.08 mm, holes 1.5; body 10.16 x 11.2 mm, the cable entry
-    5.85 mm ahead of the pins (towards -y), the back 5.5 mm behind them."""
-    f = Fp("TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal",
-           "Wurth WR-TBL series 2535 terminal block, 2 pins, pitch 5.08 mm, horizontal cable entry towards -y, rising "
-           "cage clamp (M3 screw), drill 1.5 mm, " + WE_DS.format("691253510002"),
-           "terminal block Wurth WR-TBL 2535 horizontal")
-    f.text("Reference", "REF**", 2.54, 7.0, "F.SilkS")
-    f.text("Value", f.name, 2.54, 8.4, "F.Fab")
-    f.rect(-2.54, -5.85, 7.62, 5.5, "F.Fab", 0.1)
-    f.line(-2.54, -3.3, 7.62, -3.3, "F.Fab", 0.1)             # cable entry openings in front of this line
-    for x in (0, 5.08):
-        f.circle(x, 0, 1.5, "F.Fab", 0.1)                     # screw heads
-    f.rect(-2.65, -5.96, 7.73, 5.61, "F.SilkS", 0.12)
-    f.rect(-3.04, -6.35, 8.47, 6.2, "F.CrtYd", 0.05)           # with the key of the STEP model (x 8.22)
-    f.pad("1", 0, 0, 3.0, 1.5, shape="rect")
-    f.pad("2", 5.08, 0, 3.0, 1.5)
-    f.model("TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal.step", offset=WE3D["terminal_wurth"][0], rotate=WE3D["terminal_wurth"][1])
+def terminal_wurth(order):
+    """WR-TBL terminal with the cable entry parallel to the board, after its Würth datasheet (parts3d.TBL): series
+    2141 (691214110002, J102 and J1006) and, as the 2141 has no 4-pin part, series 2109 (691210910004, J903). Pins
+    along +x from pin 1, the cable entry ahead of them (towards -y); holes from the recommended hole pattern, pads
+    2.4 mm at 3.50 mm pitch and 2.0 mm at 2.54 mm. Model from parts3d.py."""
+    series, pins, pitch, length, front, back, h, _, drill, head, _ = parts3d.TBL[order]
+    name = parts3d.tbl_name(order)
+    f = Fp(name, f"Wurth WR-TBL series {series} terminal block, {pins} pins, pitch {pitch:.2f} mm, horizontal cable "
+           f"entry towards -y, rising cage clamp, {h:g} mm high, drill {drill:g} mm, " + WE_DS.format(order),
+           f"terminal block Wurth WR-TBL {series} horizontal")
+    x0 = ((pins - 1) * pitch - length) / 2
+    x1 = x0 + length
+    xm, pad = (x0 + x1) / 2, 2.4 if pitch > 3 else 2.0
+    f.text("Reference", "REF**", xm, back + 1.4, "F.SilkS")
+    f.text("Value", f.name, xm, back + 2.8, "F.Fab")
+    f.rect(x0, -front, x1, back, "F.Fab", 0.1)
+    f.line(x0, -front + 1.0, x1, -front + 1.0, "F.Fab", 0.1)   # cable entry openings in front of this line
+    for i in range(pins):
+        f.circle(i * pitch, (back - front) / 2, head / 2, "F.Fab", 0.1)     # screw heads
+    f.rect(x0 - 0.11, -front - 0.11, x1 + 0.11, back + 0.11, "F.SilkS", 0.12)
+    f.rect(x0 - 0.5, -front - 0.5, x1 + 0.5, back + 0.5, "F.CrtYd", 0.05)
+    f.pad("1", 0, 0, pad, drill, shape="rect")
+    for i in range(1, pins):
+        f.pad(str(i + 1), i * pitch, 0, pad, drill)
+    f.model(name + ".wrl")
     f.write()
 
 
-def terminal_wurth4():
-    """WR-TBL series 2535 with 4 pins (691253510004), drawn like the 2-pin part: pins at 5.08 mm, holes 1.5, body
-    4 x 5.08 = 20.32 mm wide (datasheet: A = (pins - 1) x pitch, B = pins x pitch), the cable entry 5.85 mm ahead of
-    the pins (towards -y), the back 5.5 mm behind them. Model from parts3d.py."""
-    f = Fp("TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal",
-           "Wurth WR-TBL series 2535 terminal block, 4 pins, pitch 5.08 mm, horizontal cable entry towards -y, rising "
-           "cage clamp (M3 screw), drill 1.5 mm, " + WE_DS.format("691253510004"),
-           "terminal block Wurth WR-TBL 2535 horizontal")
-    x1 = 3 * 5.08 + 2.54
-    f.text("Reference", "REF**", 7.62, 7.0, "F.SilkS")
-    f.text("Value", f.name, 7.62, 8.4, "F.Fab")
-    f.rect(-2.54, -5.85, x1, 5.5, "F.Fab", 0.1)
-    f.line(-2.54, -3.3, x1, -3.3, "F.Fab", 0.1)               # cable entry openings in front of this line
-    for i in range(4):
-        f.circle(i * 5.08, 0, 1.5, "F.Fab", 0.1)                # screw heads
-    f.rect(-2.65, -5.96, x1 + 0.11, 5.61, "F.SilkS", 0.12)
-    f.rect(-3.04, -6.35, x1 + 0.5, 6.2, "F.CrtYd", 0.05)
-    f.pad("1", 0, 0, 3.0, 1.5, shape="rect")
-    for i in range(1, 4):
-        f.pad(str(i + 1), i * 5.08, 0, 3.0, 1.5)
-    f.model(parts3d.TBL4)
+def socket_esw():
+    """Samtec ESW-114-23 elevated socket strip, 1 x 14, 2.54 mm (catalog F-226 and print ESW-1XX-XX-X-X-XX-XX-MKT
+    rev. BL: body 2.41 x 36.07 mm, 13.59 mm high, tails 0.41 x 0.79 mm, 4.83 mm long; recommended PCB layout rev. B:
+    holes 1.04 mm). Pin 1 at the origin and the row towards +y like the KiCad pin sockets; pads 1.7 mm as there."""
+    w, ln = parts3d.ESW_SIZE
+    over = (ln - 14 * 2.54) / 2 + 1.27
+    y0, y1 = -over, 13 * 2.54 + over
+    f = Fp("Samtec_ESW-114-23-x-S_1x14_P2.54mm_Vertical",
+           "Samtec ESW elevated socket strip, 1x14, pitch 2.54 mm, body 13.59 mm high (lead style -23), THT, "
+           "https://suddendocs.samtec.com/catalog_english/esw_th.pdf", "connector socket strip elevated Samtec ESW 1x14")
+    f.text("Reference", "REF**", 0, y0 - 1.3, "F.SilkS")
+    f.text("Value", f.name, 0, y1 + 1.3, "F.Fab")
+    c = 0.6                                                   # pin 1 corner of the body
+    for xa, ya, xb, yb in ((-w / 2, y0 + c, -w / 2 + c, y0), (-w / 2 + c, y0, w / 2, y0), (w / 2, y0, w / 2, y1),
+                           (w / 2, y1, -w / 2, y1), (-w / 2, y1, -w / 2, y0 + c)):
+        f.line(xa, ya, xb, yb, "F.Fab", 0.1)
+    f.rect(-w / 2 - 0.11, y0 - 0.11, w / 2 + 0.11, y1 + 0.11, "F.SilkS", 0.12)
+    f.line(-w / 2 - 0.4, y0 - 0.4, -w / 2 - 0.4, y0 + 1.0, "F.SilkS", 0.12)     # pin 1
+    f.rect(-w / 2 - 0.5, y0 - 0.5, w / 2 + 0.5, y1 + 0.5, "F.CrtYd", 0.05)
+    f.pad("1", 0, 0, 1.7, 1.04, shape="rect")
+    for i in range(1, 14):
+        f.pad(str(i + 1), 0, i * 2.54, 1.7, 1.04)
+    f.model(parts3d.ESW)
     f.write()
 
 
@@ -272,7 +280,13 @@ def tcxo_2016():
     f.write()
 
 
-LYING = ("L_Toroid_T37_Horizontal", "L_Toroid_FT50_Horizontal", "L_Toroid_T68_Horizontal", "T_Toroid_FT37_Coupler")
+# footprints and models replaced: the lying toroids by the standing ones, the tall WR-TBL 2535 terminals (the 2-pin
+# one 18 mm) by the 8.5 mm ones of series 2141 and 2109 (11 December 2026), the 11 mm standoffs by the 17 mm ones
+RETIRED = ("L_Toroid_T37_Horizontal", "L_Toroid_FT50_Horizontal", "L_Toroid_T68_Horizontal", "T_Toroid_FT37_Coupler",
+           "TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal",
+           "TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal")
+RETIRED3D = ("TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal.step",
+             "TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal.wrl", "Standoff_M3_Hex5.5_L11mm.wrl")
 TOROIDS = ("osw:L_Toroid_T37_Vertical", "osw:L_Toroid_T50_Vertical", "osw:L_Toroid_T68_Vertical",
            "osw:T_Toroid_FT37_Coupler_Vertical")
 
@@ -282,10 +296,14 @@ def main():
     toroid_vertical("T50", ("T50", "FT50"), "2.6µ T50-2 23t")
     toroid_vertical("T68", ("T68",), "0.89µ T68-6 14t")
     coupler_vertical()
-    for make in (bnc_wurth, encoder_wurth, terminal_wurth, terminal_wurth4, rca_jack, tcxo_2016):
+    for make in (bnc_wurth, encoder_wurth, rca_jack, tcxo_2016, socket_esw):
         make()
-    for name in LYING:                                  # replaced by the standing footprints
+    for order in parts3d.TBL:
+        terminal_wurth(order)
+    for name in RETIRED:
         (LIB / f"{name}.kicad_mod").unlink(missing_ok=True)
+    for name in RETIRED3D:
+        (t3.DIR3D / name).unlink(missing_ok=True)
     k.EXTRA_LIBS["osw"] = LIB.parent / "osw.kicad_sym"
     from design import SHEETS
     windings = sorted({p.value for s in SHEETS for p in s.parts() if p.fp in TOROIDS})

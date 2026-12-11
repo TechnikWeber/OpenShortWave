@@ -47,7 +47,7 @@
 | Band switching | **relays** (G6K-2), one each for the class E network, the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
 | PA cooling and protection | **no heat sink**; the firmware keeps the drain peak ≤ 54 V with a V_ENV limit per band from the measured SWR, and the average stage loss ≤ 1.5 W; U803 at the transistors as the backstop (4 December 2026) | into a matched antenna each BS170 loses ≤ 0.4 W (≈ 100 °C junction at 40 °C ambient). A long carrier into a mismatch would overheat them; SSB never reaches the limit (§4.6) |
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core; board 225 × 120 mm; drain tracks 0.6 mm (4 December 2026) | the bank fits above the PA networks in 120 mm depth; narrow drain copper keeps the drain capacitance within the 10 m budget |
-| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, carries the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, an internal electret. Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) on 11 mm standoffs, with resistive touch through an I²C-SPI bridge | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
+| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, has the window for the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, an internal electret. Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) with resistive touch through an I²C-SPI bridge, since 11 December 2026 on 17 mm standoffs and an elevated socket: its glass lies above the toroids, the plate is flat | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
 | Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 and the antenna tuner (§4.11, §5) |
 | Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock |
 | TCXO | **X301, 3.2 × 2.5 mm: Würth 830410011101 (IQD IQXT-604)**, second source CTS 525L25010ITR (10 December 2026); v0.1 had the 2.0 × 1.6 mm IQXT-602 and the 3.2 × 2.5 mm footprint as an option | Würth's TCXOs come from IQD and have the same data in 2.0 × 1.6, 2.5 × 2.0 and 3.2 × 2.5 mm ([datasheets](../hardware/datasheets/)); IQD gives maximum values only. 3.2 × 2.5 mm is the more common size, with more second sources |
@@ -307,15 +307,20 @@ therefore limits V_ENV per band from the measured SWR, and the average loss of t
 Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.md).
 
 ### 4.8 Front panel
-- **No front panel board** (5 December 2026). The display stands on standoffs on the main board; a plate above
-  it, the top of the case, has its window. The encoder and the two buttons reach through it, with a shaft
-  extension and printed caps, or the case is lowered at the encoder. The jacks stay in the front edge of the main
-  board. Standoffs at H5 and H7 under the rear corners of the display and H6 in front of the encoder (§5.3) keep
-  the board from bending when the controls or the touch are pressed.
+- **No front panel board** (5 December 2026). The display stands on standoffs on the main board; a plate above it,
+  the top of the case, has its window. Since 11 December 2026 the plate is flat: the display stands so high that its
+  glass lies above the tallest toroids (below). The encoder and the two buttons sit lower and reach through the
+  plate, the encoder with a shaft extension and a knob, each button with a plunger and a cap. The jacks stay in the
+  front edge of the main board. Standoffs at H5 and H7 under the rear corners of the display and H6 in front of the
+  encoder (§5.3) keep the board from bending when the controls or the touch are pressed.
 - Display: SPI TFT with spectrum and waterfall, since v0.2 a 4″ module (ST7796S, 480 × 320, MSP4021) that plugs
-  into a 14-pin socket in the pin order of the common red modules and stands on 11 mm standoffs at H3, H5, H7 and
-  H8, over the front left of the board; the parts below it are 7 mm high at most
-  ([layout guide](../hardware/LAYOUT.md#display-loudspeaker-and-accessory-port)). Its resistive
+  into a 14-pin socket in the pin order of the common red modules and stands on standoffs at H3, H5, H7 and H8,
+  over the front left of the board; the parts below it are 7 mm high at most
+  ([layout guide](../hardware/LAYOUT.md#display-loudspeaker-and-accessory-port)). The socket is an elevated one
+  (Samtec ESW-114-23, 13.59 mm) and the standoffs are 17 mm long (Würth 970170321): the glass lies 22.65 mm above
+  the board, 3.9 mm above the T68 toroids of the low-pass bank (≈ 18.8 mm with their winding), and a 2 mm plate
+  that holds the display flush still keeps 1.9 mm from them. The terminals J102, J903 and J1006 are 8.5 mm high
+  (WR-TBL series 2141 and 2109). Its resistive
   touch (XPT2046 on SPI) gets an SPI of its own from an I²C-SPI bridge (NXP SC18IS606, at 0x28 on I2C1); the
   display SPI and the pins of the Pico stay as they are, and the firmware polls the touch. Capacitive touch on I²C
   and the OLED header of v0.1 are gone. Which modules fit:
@@ -715,5 +720,6 @@ OSW v0.2 leaves the hybrid parts out (10 December 2026); its 4″ display is not
     525L25010ITR.
 12. ~~Touch~~ → prepared (5 December 2026): the capacitive modules on I2C1, the resistive ones through an I²C-SPI
     bridge, no pin of the Pico (§4.8). Since v0.2 resistive only, through the bridge.
-13. **Encoder shaft:** a shaft extension or a case lowered at the encoder. The shaft ends 26.6 mm above the board,
-    the T68 toroids stand ≈ 18 mm high.
+13. ~~Encoder shaft~~ → decided (11 December 2026): a flat front plate over the display, whose glass lies 22.65 mm
+    above the board, above the T68 toroids (≈ 18.8 mm). The encoder gets a shaft extension with a knob (its shaft
+    ends 26.6 mm above the board), each button a plunger with a cap (§4.8).

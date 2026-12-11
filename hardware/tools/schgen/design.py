@@ -152,8 +152,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear, 
     ("Input 9–16 V", "Barrel jack or screw terminal. Polyfuse, series Schottky against reverse polarity, TVS.", [
         Part("Connector:Barrel_Jack_Switch", "J101", "DC 5.5/2.1", "Connector_BarrelJack:BarrelJack_Wuerth_6941xx301002",
              {"1": "VIN_RAW", "2": "GND", "3": None}, fields=src("694106301002")),
-        Part("Connector:Screw_Terminal_01x02", "J102", "VIN", "osw:TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal",
-             {"2": "VIN_RAW", "1": "GND"}, fields=src("691253510002", alt=("Phoenix Contact", "1715721"))),
+        Part("Connector:Screw_Terminal_01x02", "J102", "VIN", "osw:TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal",
+             {"2": "VIN_RAW", "1": "GND"}, fields=src("691214110002", alt=("Phoenix Contact", "1751248"))),
         Part("Device:Polyfuse", "F101", "1.5 A hold", "Fuse:Fuse_1812_4532Metric", {"1": "VIN_RAW", "2": "VIN_F"}, rot_=90,
              fields=src("MF-MSMF150/24X-2", "Bourns")),
         Part("Diode:SS34", "D101", "SS34", "Diode_SMD:D_SMA", {"A": "VIN_F", "K": "+VIN"}, fields=SS34),
@@ -510,9 +510,9 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         Part("Device:Polyfuse", "F901", "0.1 A hold", "Fuse:Fuse_1206_3216Metric", {"1": "+5V", "2": "ACC_5V"}, rot_=90,
              fields=src("MF-NSMF010-2", "Bourns")),
         C("C915", "100n", "ACC_5V", "GND"),
-        Part("Connector:Screw_Terminal_01x04", "J903", "ACC I2C", "osw:TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal",
+        Part("Connector:Screw_Terminal_01x04", "J903", "ACC I2C", "osw:TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal",
              {"1": "GND", "2": "ACC_SDA", "3": "ACC_SCL", "4": "ACC_5V"},
-             fields=src("691253510004", alt=("Phoenix Contact", "1715747"))),
+             fields=src("691210910004", alt=("Phoenix Contact", "1725672"))),
     ]),
 ])
 
@@ -599,8 +599,8 @@ bandpass = Sheet("Band-pass", "bandpass.kicad_sch", "Receive band-pass of each b
 # --------------------------------------------------------------------------- front panel
 JACK_SW = "Connector_Audio:AudioJack3_SwitchT"           # tip with a break contact (TN): SJ1-3524N
 front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, loudspeaker amplifier", [
-    ("Controls", "Encoder and two buttons. No front PCB: the display stands on 11 mm standoffs on the board, the\n"
-     "encoder and the buttons reach through the front plate above it (shaft extension, printed caps).", [
+    ("Controls", "Encoder and two buttons. No front PCB: the display stands on 17 mm standoffs on the board, the\n"
+     "encoder and the buttons reach through the flat front plate above it (shaft extension, plungers with caps).", [
         Part("Device:RotaryEncoder_Switch", "SW1001", "WS-ENTV", "osw:RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm",
              {"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "ENC_SW", "S2": "GND"}, fields=src("482020514001")),
         R("R1001", "10k", "+3V3", "ENC_A"), R("R1002", "10k", "+3V3", "ENC_B"), R("R1003", "10k", "+3V3", "ENC_SW"),
@@ -650,19 +650,19 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
             "GND": "GND", "VO2": "SPK_O2"}, fields=src("LM4871MX/NOPB", TI)),
         R("R1021", "10k", "SPK_SD", "GND"), C("C1018", "1µ", "SPK_BYP", "GND"),
         C("C1019", "10µ", "+5VF", "GND", C1206), C("C1020", "100n", "+5VF", "GND"),
-        Part("Connector:Screw_Terminal_01x02", "J1006", "SPEAKER", "osw:TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal",
-             {"1": "SPK_O1", "2": "SPK_O2"}, fields=src("691253510002", alt=("Phoenix Contact", "1715721"))),
+        Part("Connector:Screw_Terminal_01x02", "J1006", "SPEAKER", "osw:TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal",
+             {"1": "SPK_O1", "2": "SPK_O2"}, fields=src("691214110002", alt=("Phoenix Contact", "1751248"))),
     ]),
     ("Display connector", "SPI TFT with resistive touch, in the 14-pin order of the common red boards: 4 inch ST7796S\n"
      "(MSP4021, planned) or 3.5 inch ILI9488 (MSP3520). CS is tied low (the only device on these lines), RESET comes\n"
      "from R1022/C1021 (the firmware also sends a soft reset). Q1001 switches the backlight from +3V3F, GP1 low = on,\n"
      "PWM for dimming; R1024 keeps it off during reset. R209–R211 (sheet MCU) at the Pico damp the edges.\n"
      "Pins 10–14: the touch controller (XPT2046) on the SPI of U1003; R1027 pulls T_IRQ up.\n"
-     "J1005 is a socket: the module plugs in with its pin header and stands on 11 mm standoffs.", [
-        Part("Connector_Generic:Conn_01x14", "J1005", "TFT SPI", "Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical", {
+     "J1005: elevated socket, 13.59 mm high; the module plugs in and stands on 17 mm standoffs, above the toroids.", [
+        Part("Connector_Generic:Conn_01x14", "J1005", "TFT SPI", "osw:Samtec_ESW-114-23-x-S_1x14_P2.54mm_Vertical", {
             "1": "+3V3F", "2": "GND", "3": "GND", "4": "LCD_RST", "5": "DISP_DC", "6": "DISP_MOSI", "7": "DISP_SCK",
             "8": "LCD_LED", "9": None, "10": "T_CLK", "11": "T_CS", "12": "T_DIN", "13": "T_DO", "14": "T_IRQ"},
-             fields=src("61301411821", alt=("Sullins", "PPTC141LFBN-RC"))),
+             fields=src("ESW-114-23-G-S", "Samtec")),
         R("R1027", "10k", "+3V3F", "T_IRQ"),
         R("R1022", "10k", "+3V3F", "LCD_RST"), C("C1021", "1µ", "LCD_RST", "GND"),
         Part("Transistor_FET:AO3401A", "Q1001", "AO3401A", "Package_TO_SOT_SMD:SOT-23",

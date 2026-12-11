@@ -1,0 +1,162 @@
+(footprint "TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Wurth WR-TBL series 2109 terminal block, 4 pins, pitch 2.54 mm, horizontal cable entry towards -y, rising cage clamp, 8.5 mm high, drill 1.3 mm, https://www.we-online.com/components/products/datasheet/691210910004.pdf")
+	(tags "terminal block Wurth WR-TBL 2109 horizontal")
+	(property "Reference" "REF**"
+		(at 3.81 4.65 0)
+		(layer "F.SilkS")
+		(uuid "f030ede7-1f7d-5956-a343-b522ba4999e6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal"
+		(at 3.81 6.05 0)
+		(layer "F.Fab")
+		(uuid "db041b2e-55e1-518e-b5ea-9d6645da7100")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -1.47 -3.25)
+		(end 9.09 3.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "26220bcd-431f-59dd-b1d5-6fd14df3d358")
+	)
+	(fp_line
+		(start -1.47 -2.25)
+		(end 9.09 -2.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "bcd6c685-9377-56d6-96ff-c56a39962115")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 0.95 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "64cd423c-ad71-5772-86c8-a15f0607f2ea")
+	)
+	(fp_circle
+		(center 2.54 0)
+		(end 3.49 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "d7deb947-6b60-5c38-8eb3-8b39176af481")
+	)
+	(fp_circle
+		(center 5.08 0)
+		(end 6.03 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "fc284649-7297-5dce-bb9d-90ba628e22fd")
+	)
+	(fp_circle
+		(center 7.62 0)
+		(end 8.57 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "66807b9c-5b6d-5f82-b7e3-326f5451c917")
+	)
+	(fp_rect
+		(start -1.58 -3.36)
+		(end 9.2 3.36)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "2da73fe9-e631-5e3b-a742-438db7650a9b")
+	)
+	(fp_rect
+		(start -1.97 -3.75)
+		(end 9.59 3.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "606cdb28-fc5f-5be1-8bc7-4b327dc52ca9")
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 2 2)
+		(drill 1.3)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "aa563646-d022-5f7d-9855-c0143b26e9af")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 0)
+		(size 2 2)
+		(drill 1.3)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "962f78fb-33fe-58cc-9ae2-803d1ff4e392")
+	)
+	(pad "3" thru_hole circle
+		(at 5.08 0)
+		(size 2 2)
+		(drill 1.3)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "38d60fa4-d15e-5060-afac-ea6ddf8f4478")
+	)
+	(pad "4" thru_hole circle
+		(at 7.62 0)
+		(size 2 2)
+		(drill 1.3)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "05ed0b12-7a9a-597a-9e44-ece839001dee")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

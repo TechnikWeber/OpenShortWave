@@ -251,8 +251,9 @@ A suggested order:
 5. Route power distribution, then everything else.
 6. Add ground stitching vias, refill the zones, run the DRC, and clean up the silkscreen.
 7. Check the 3D view: jack fronts, the USB connector of the Pico, nothing under the display higher than 7 mm, and
-   the heights for a case (the T68 toroids stand ≈ 18 mm high, the encoder shaft ends 26.6 mm above the board; the
-   plate above the board needs a shaft extension or a case lowered at the encoder).
+   the heights for the flat front plate: the glass of the display lies 22.65 mm above the board, nothing else may
+   reach that high (the T68 toroids stand ≈ 18.8 mm high, the terminals 8.5 mm); only the encoder shaft does, which
+   ends 26.6 mm above the board and gets an extension.
 
 ## Stack-up and layers
 
@@ -488,14 +489,16 @@ weighs 6 dB more against the tap than with 5.6 Ω.
 Added on 5 December 2026 (README, [front and accessory port](README.md#front-and-accessory-port)), placed for the
 4″ display on 10 December 2026.
 
-- **The display:** the 4″ module MSP4021 (ST7796S, resistive touch) lies over the front left of the board on 11 mm
-  standoffs at H3, H5, H7 and H8. Its 14-pin header runs along its left short edge, 2.00 mm in, with pin 1 towards
-  the rear edge; J1005 sits there at x 3.0 mm. These places come from the module's drawing (26 April 2024): check
-  them on the first module (header, holes, the parts on its back). In KiCad's 3D view the module stands on J1005
-  and the standoffs on its four holes (models of `tools/schgen/parts3d.py`, after the drawing); to see the parts
-  below it, untick the module in the properties of J1005 (3D Models). Its glass lies about 16.7 mm above the board,
-  the parts on its back reach down to about 8 mm: every part under the outline on User.Comments stays 7 mm high at
-  most, which `tools/schgen/layoutcheck.py` checks from the 3D models.
+- **The display:** the 4″ module MSP4021 (ST7796S, resistive touch) lies over the front left of the board on 17 mm
+  standoffs at H3, H5, H7 and H8 (since 11 December 2026; before, 11 mm). Its 14-pin header runs along its left
+  short edge, 2.00 mm in, with pin 1 towards the rear edge; the elevated socket J1005 (Samtec ESW-114-23, 13.59 mm)
+  sits there at x 3.0 mm. These places come from the module's drawing (26 April 2024): check them on the first
+  module (header, holes, the parts on its back). In KiCad's 3D view the module stands on J1005 and the standoffs on
+  its four holes (models of `tools/schgen/parts3d.py`, after the drawing); to see the parts below it, untick the
+  module in the properties of J1005 (3D Models). Its glass lies 22.65 mm above the board, 3.9 mm above the T68
+  toroids, so that the front plate can be flat. The parts on its back reach down to about 14 mm; every part under
+  the outline on User.Comments still stays 7 mm high at most, as planned for the 11 mm standoffs, which
+  `tools/schgen/layoutcheck.py` checks from the 3D models.
 - **Display lines:** DISP_SCK, DISP_MOSI and DISP_DC run ≈ 30 mm from R209–R211 at the front row of the Pico to
   J1005. Route them together over the unbroken ground plane; the 33 Ω resistors stay at the Pico pins, where they
   terminate the source. DISP_SCK runs at several tens of MHz and is in the Clock class.
@@ -550,13 +553,14 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   beyond it. The entry of the loudspeaker terminal J1006 faces the front edge.
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Vertical`, `osw:L_Toroid_T50_Vertical`,
   `osw:L_Toroid_T68_Vertical`, `osw:T_Toroid_FT37_Coupler_Vertical`, the Würth BNC jack, encoder and screw
-  terminals and the RCA jack J902): print them at 1:1 and put the wound parts and the
+  terminals, the RCA jack J902 and the Samtec socket J1005): print them at 1:1 and put the wound parts and the
   connectors on them. Both holes on the axis of the RCA jack carry the signal, because its datasheet does not say
   clearly which one is the centre contact: check that on the first part.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **Display:** measure the first MSP4021 against its drawing: the place of its header (2.00 mm from the short edge,
-  pin 1 towards the rear on this board), its four holes and the height of the parts on its back. The outline on
-  User.Comments and J1005 follow the drawing.
+  pin 1 towards the rear on this board), its four holes, the height of the parts on its back and how far the pins
+  of its header reach below the plastic (5.84 mm in the drawing: 4.9 mm in the socket on the 17 mm standoffs,
+  Samtec wants 3.68 to 6.35 mm). The outline on User.Comments and J1005 follow the drawing.
 - **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
   it. The pads of its posts keep 0.75 mm from the edge.
 - **Silkscreen:** fix the warnings; reference designators must stay readable next to their parts.

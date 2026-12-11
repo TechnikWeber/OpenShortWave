@@ -1,17 +1,49 @@
 # Next session
 
-Handover of 10 December 2026; work continues on `main`. **The board is OSW v0.2, the product board** (the owner's
+Handover of 11 December 2026; work continues on `main`. **The board is OSW v0.2, the product board** (the owner's
 decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,
 the socket for a 4″ display, one TCXO footprint, test points as pads; the KiCad project is called `osw`. The tag
 `devboard-v0.1` marks the development board before these changes. **The scripts in hardware/tools/schgen are the
 source** (the owner's decision of 10 December reverses that of 9 December): changes are regenerated, and board.py
 keeps the designators the owner places in KiCad (designators.json). The KiCad files become the source once fine
-placement and routing begin (CLAUDE.md). The scripts also run on Windows, with KiCad's own Python.
-The floor plan for the 4″ display is placed (approved in the evening, below), and the three proposals that followed
-it are built in: GP4 ↔ GP20, H7 as a seventh column of the stack, layoutcheck.py in the CI. Next: the Si5351 quick
-test on the breadboard, the footprints at 1:1 and the first display module measured; then fine placement and
-routing in KiCad. The owner orders the parts: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill
-of materials).
+placement and routing begin (CLAUDE.md). The scripts also run on Windows, with KiCad's own Python. The floor plan
+for the 4″ display is placed (approved in the evening, below), and the three proposals that followed it are built
+in: GP4 ↔ GP20, H7 as a seventh column of the stack, layoutcheck.py in the CI. On 11 December the display went up
+above the toroids, for a flat front plate, and the three terminals became low ones (below). Next: the Si5351 quick
+test on the breadboard, the footprints at 1:1 and the first display module measured; then fine placement and routing
+in KiCad. The owner orders the parts: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill of
+materials).
+
+## The display above the toroids (11 December 2026)
+
+The owner wants a flat front plate; raising the case over the toroids is dropped. So the display stands higher than
+the toroids, on a longer socket and longer standoffs, and the tall green terminal J1006 next to it becomes a low
+Würth one. The encoder gets a shaft extension with a knob and the buttons a plunger with a cap each, so they may sit
+lower. The owner's answers:
+
+1. **Height:** 15 mm standoffs on an ESW-114-12 would have left 1.9 mm between the glass and the T68 toroids, too
+   little for a winding that sits a bit higher or a case top of 2 mm. A bit more room: the elevated socket Samtec
+   ESW-114-23-G-S (13.59 mm; no Würth socket is higher than 8.5 mm) and four Würth WA-SSTII 970170321 (M3, 17 mm, hex
+   5.5 mm, female at both ends). The glass lies 22.65 mm above the board, 3.9 mm above the T68 toroids (≈ 18.8 mm
+   with their winding); a 2 mm plate that holds the display flush keeps 1.9 mm. The pins of the module's header go
+   4.9 mm into the socket (Samtec: 3.68–6.35 mm), the plastic of the header ends 0.91 mm above it. The socket's
+   tails stick out 3.2 mm under the board. Samtec's catalog and print agree on 13.59 mm for lead style -23 (the
+   title of the product page says .635″, the height of lead style -33). Samtec had 38 ready to ship, DigiKey none.
+2. **J1006** (loudspeaker): Würth WR-TBL series 2141, 3.50 mm, 691214110002, second source Phoenix Contact 1751248.
+3. **J102 and J903 as well:** J102 the same part, J903 series 2109 at 2.54 mm, 691210910004 (the 2141 has no 4-pin
+   part), second source Phoenix Contact 1725672. All three are 8.5 mm high instead of up to 18 mm; the cable entries
+   of J102 and J903 stay 0.55 mm inside the rear edge.
+
+Built in: `footprints.py` draws the terminals from their datasheets (`terminal_wurth(order)`) and the socket from
+the Samtec print and its recommended layout (`socket_esw`, holes 1.04 mm); `parts3d.py` has their models and the
+17 mm standoff, zinc-plated; `design.py` and `board.py` use them. The 2535 footprints and models and the KiCad model
+PinSocket_1x14 are gone. Regenerated: ERC clean, DRC only silkscreen warnings, parity clean, check.py without a
+difference, layoutcheck.py unchanged (the drain node 63.2 mm straight, as before). The smaller J102 and J903 left
+room that the placer filled: 37 parts of the power, accessory and receiver groups moved with them. The designators
+of J102, J903, J1005 and J1006 are back at the default, because their footprints changed: the owner places them
+again. The BOM says "DNP" again; an export from a German KiCad had written "Nicht bestücken". `DISPLAY_MAX_H` stays
+7 mm, although the parts on the back of the module now reach down to only ≈ 14 mm: it could go up to about 12 mm if
+a part needs it.
 
 ## OSW v0.2 (10 December 2026)
 
@@ -49,7 +81,7 @@ The owner approved the product analysis "OSW v0.2" of 10 December, items 1–6 a
 
 Also decided: the TCXO only in 3.2 × 2.5 mm (X301 = Würth 830410011101, second source CTS 525L25010ITR); U202 stays
 not fitted; the board stays 225 × 120 mm; plan for the 4″ display (ST7796S, MSP4021), which plugs into the socket
-J1005 (Würth 61301411821) and stands on 11 mm standoffs.
+J1005 (Würth 61301411821) and stands on 11 mm standoffs (since 11 December the Samtec ESW-114-23 and 17 mm, above).
 
 ### Floor plan for the 4″ display (10 December 2026, evening)
 
@@ -99,7 +131,8 @@ Open:
    say whether the orderable LM63610DQPWPRQ1 has it, nor whether a sync clock turns it off. Expected off while
    synchronized; check it on the first board (hardware/README.md, Open points, On the board, item 4).
 2. **The first display module:** measure it against the drawing (header, holes, the parts on its back) and check
-   the height of socket and header against the 11 mm standoffs; correct its 3D model with it (`LCM_*` in
+   the height of socket and header against the 17 mm standoffs: its pins reach 5.84 mm below the plastic in the
+   drawing, 4.9 mm into the socket, and Samtec wants at least 3.68 mm. Correct its 3D model with it (`LCM_*` in
    tools/schgen/parts3d.py).
 3. **Firmware:** the audio through the DAC, the clock on GP4 before the loudspeaker or the display draw current, the
    touch through U1003, the display on GP2/GP3 and the Si5351 bus on GP18/GP19 (Next, item 8).
@@ -448,7 +481,8 @@ is the owner's.
 - C101 (220 µF 25 V at the input): Würth 865060453007 (WCAP-ASLL, the series of C1011, 8.0 × 10.5 mm, 550 mA
   ripple, 5000 h at 105 °C), second source Panasonic EEE-FK1E221P. Würth's land pattern lies within
   CP_Elec_8x10, so the footprint stays.
-- Encoder: a shaft extension, or a printed case lowered at the encoder. Fine as it is.
+- Encoder: a shaft extension, or a printed case lowered at the encoder. Fine as it is. (11 December: a shaft
+  extension with a knob under a flat front plate.)
 - Schematic review by an expert: later, before or after the routing (the owner decides).
 - Review findings 1–3 (envelope stage at power-up, clamp D701, R804): all approved and built in (evening).
 - Pico 2 without W stays the standard. Remote operation goes over USB (audio + CAT) and a computer at the radio,
@@ -622,7 +656,10 @@ is the owner's.
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1; measure the first one against its
   drawing (hardware/LAYOUT.md, Check before ordering).
 - Front panel: a sound hole for the internal microphone MK1001 at x ≈ 28.5 mm, just above the board.
-- Encoder shaft extension or a lowered case.
+- Front plate, flat (11 December): over the display, whose glass lies 22.65 mm above the board; a shaft extension
+  with a knob for the encoder, a plunger with a cap for each button.
+- Order the Samtec ESW-114-23-G-S for J1005 (Samtec had 38 ready to ship, DigiKey none) and four Würth 970170321;
+  the new Würth terminals 691214110002 (2) and 691210910004 (1) are not sampled yet (hardware/PROCUREMENT.md).
 - Envelope stage measurement ([hardware/README.md](hardware/README.md), On the board, item 9): check in the lab
   which oscilloscope is there (bandwidth, channels, FFT) and whether there is a load resistor of 18–22 Ω (≥ 10 W)
   or an electronic load. Then we settle the method and the test firmware.

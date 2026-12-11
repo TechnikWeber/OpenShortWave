@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "Controls, audio, display connector, loudspeaker amplifier")
-		(date "2026-12-10")
+		(date "2026-12-11")
 		(rev "0.2-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
@@ -4513,7 +4513,7 @@
 		)
 		(uuid "74d55124-4bcc-5787-a9dd-f60b73c21a80")
 	)
-	(text "Encoder and two buttons. No front PCB: the display stands on 11 mm standoffs on the board, the encoder and the buttons\nreach through the front plate above it (shaft extension, printed caps)."
+	(text "Encoder and two buttons. No front PCB: the display stands on 17 mm standoffs on the board, the encoder and the buttons\nreach through the flat front plate above it (shaft extension, plungers with caps)."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects
@@ -4535,7 +4535,7 @@
 		)
 		(uuid "ab3af914-e0ba-5941-9214-0e2162cc846d")
 	)
-	(text "SPI TFT with resistive touch, in the 14-pin order of the common red boards: 4 inch ST7796S\n(MSP4021, planned) or 3.5 inch ILI9488 (MSP3520). CS is tied low (the only device on these\nlines), RESET comes from R1022/C1021 (the firmware also sends a soft reset). Q1001\nswitches the backlight from +3V3F, GP1 low = on, PWM for dimming; R1024 keeps it off\nduring reset. R209–R211 (sheet MCU) at the Pico damp the edges. Pins 10–14: the touch\ncontroller (XPT2046) on the SPI of U1003; R1027 pulls T_IRQ up. J1005 is a socket: the\nmodule plugs in with its pin header and stands on 11 mm standoffs."
+	(text "SPI TFT with resistive touch, in the 14-pin order of the common red boards: 4 inch ST7796S\n(MSP4021, planned) or 3.5 inch ILI9488 (MSP3520). CS is tied low (the only device on these\nlines), RESET comes from R1022/C1021 (the firmware also sends a soft reset). Q1001\nswitches the backlight from +3V3F, GP1 low = on, PWM for dimming; R1024 keeps it off\nduring reset. R209–R211 (sheet MCU) at the Pico damp the edges. Pins 10–14: the touch\ncontroller (XPT2046) on the SPI of U1003; R1027 pulls T_IRQ up. J1005: elevated socket,\n13.59 mm high; the module plugs in and stands on 17 mm standoffs, above the toroids."
 		(exclude_from_sim no)
 		(at 304.8 21.59 0)
 		(effects
@@ -14052,7 +14052,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal"
+		(property "Footprint" "osw:TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal"
 			(at 271.78 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -14100,7 +14100,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "691253510002"
+		(property "MPN" "691214110002"
 			(at 271.78 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -14124,7 +14124,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "1715721"
+		(property "MPN 2" "1751248"
 			(at 271.78 175.26 0)
 			(hide yes)
 			(show_name no)
@@ -14643,7 +14643,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical"
+		(property "Footprint" "osw:Samtec_ESW-114-23-x-S_1x14_P2.54mm_Vertical"
 			(at 391.16 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -14679,7 +14679,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Samtec"
 			(at 391.16 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -14691,31 +14691,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "61301411821"
-			(at 391.16 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Manufacturer 2" "Sullins"
-			(at 391.16 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN 2" "PPTC141LFBN-RC"
+		(property "MPN" "ESW-114-23-G-S"
 			(at 391.16 71.12 0)
 			(hide yes)
 			(show_name no)

@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "Power: input protection, 5 V linear, analog rails, front buck")
-		(date "2026-12-10")
+		(date "2026-12-11")
 		(rev "0.2-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
@@ -12955,7 +12955,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal"
+		(property "Footprint" "osw:TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal"
 			(at 27.94 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -13003,7 +13003,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "691253510002"
+		(property "MPN" "691214110002"
 			(at 27.94 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -13027,7 +13027,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "1715721"
+		(property "MPN 2" "1751248"
 			(at 27.94 71.12 0)
 			(hide yes)
 			(show_name no)

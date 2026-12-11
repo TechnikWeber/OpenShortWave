@@ -8,20 +8,25 @@ toroid3d.py).
   3.2 x 2.5 mm with a metal lid, 1.0 mm high.
 - Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl: the 2.0 x 1.6 mm TCXO X301 of v0.1 (not used on v0.2), ceramic
   base 2.05 x 1.65 mm with a metal lid, 0.75 mm high.
-- TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal.wrl: the 4-pin WR-TBL J903, green body 20.32 x 11.35 mm,
-  10.5 mm high, with the screw heads on top and the cable entries in front.
+- TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal.wrl and
+  TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal.wrl: the low WR-TBL terminals of J102 and J1006 (series
+  2141, 2 pins at 3.50 mm, 7.05 x 7.4 mm) and of J903 (series 2109, 4 pins at 2.54 mm, 10.56 x 6.5 mm), both 8.5 mm
+  high, after their datasheets (TBL): green body, the screw heads on top and the cable entries in front.
 - RCA_SameSky_RCJ-01x_Horizontal.wrl: the RCA jack J902, black body 11 x 6.5 x 12 mm, tinned socket 8.3 mm.
 - Display_MSP4021_4.0in_ST7796S.wrl: the 4" display module MSP4021 as it stands on its socket J1005, after its LCM
   outline (LCDwiki, 26 April 2024): red board 108.04 x 61.74 x 1.6 mm, the LCD with the resistive touch on top
   (5.65 mm over all), its active area 83.52 x 55.68 mm a shade lighter than the black border, an M3 pan-head screw
   in each hole, and on the back the 14-pin header (2.5 mm plastic, pins 11.17 mm long) and the SD card slot, at
   3.0 mm the tallest part there.
-- Standoff_M3_Hex5.5_L11mm.wrl: an M3 hex standoff, 5.5 mm across flats, 11 mm long (STANDOFF_H), at each of the
-  four holes of the display.
+- PinSocket_Samtec_ESW-114-23_1x14_P2.54mm_Vertical.wrl: the elevated socket strip J1005 for the display (Samtec
+  ESW-114-23, print ESW-1XX-XX-X-X-XX-XX-MKT rev. BL): black body 36.07 x 2.41 mm, 13.59 mm high, its tails 4.83 mm
+  long.
+- Standoff_M3_Hex5.5_L17mm.wrl: an M3 hex standoff, female at both ends, 5.5 mm across flats, 17 mm long
+  (STANDOFF_H; Würth WA-SSTII 970170321, steel with a gloss zinc finish), at each of the four holes of the display.
 
-Typical sizes of the packages, not of one part number, except the display. board.py gives the first two footprints
-their models, the display to J1005 and the standoffs to H3, H5, H7 and H8 (MOUNTED3D); the others are named in their
-footprints (footprints.py).
+Typical sizes of the packages, not of one part number, except the display, the socket and the terminals, which follow
+their drawings. board.py gives the first two footprints their models, the display to J1005 and the standoffs to H3,
+H5, H7 and H8 (MOUNTED3D); the others are named in their footprints (footprints.py).
 """
 import math
 
@@ -30,11 +35,20 @@ import toroid3d as t3
 FUSE = "Fuse_1812_4532Metric.wrl"
 OSC = "Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl"
 OSC2016 = "Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl"
-TBL4 = "TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal.wrl"
 RCA = "RCA_SameSky_RCJ-01x_Horizontal.wrl"
 DISPLAY = "Display_MSP4021_4.0in_ST7796S.wrl"
-STANDOFF = "Standoff_M3_Hex5.5_L11mm.wrl"
-STANDOFF_H = 11.0       # [mm] under the display: its socket J1005 (8.5 mm) and the plastic of its header (2.5 mm)
+ESW = "PinSocket_Samtec_ESW-114-23_1x14_P2.54mm_Vertical.wrl"
+STANDOFF = "Standoff_M3_Hex5.5_L17mm.wrl"
+# [mm] under the display, Würth 970170321. The module sits on its socket J1005 when the plastic of its header (2.5 mm)
+# rests on the socket (ESW_H): 16.09 mm. The 0.91 mm left leave its pins 4.9 mm deep in the socket, inside the 3.68 to
+# 6.35 mm Samtec gives for the ESW; the glass then lies 22.65 mm above the board, 3.9 mm above the tallest toroids.
+STANDOFF_H = 17.0
+ESW_H, ESW_TAIL, ESW_SIZE = 13.59, 4.83, (2.41, 36.07)     # Samtec ESW-114-23: body height, tails, width x length
+# WR-TBL terminal blocks with the cable entry parallel to the board, after their Würth datasheets, in mm: series, pins,
+# pitch, length L of the body (centred on the pins), its depth ahead of the pins (cable entry) and behind them, height,
+# pins below the board, drill, screw head diameter, and the size of a cable entry
+TBL = {"691214110002": ("2141", 2, 3.50, 7.05, 3.40, 4.00, 8.5, 3.7, 1.3, 2.6, 2.2),
+       "691210910004": ("2109", 4, 2.54, 10.56, 3.25, 3.25, 8.5, 3.5, 1.3, 1.9, 1.5)}
 TIN = (0.80, 0.80, 0.78)
 FUSE_BODY = (0.36, 0.42, 0.30)          # olive, like most polyfuses
 CERAMIC = (0.86, 0.84, 0.78)
@@ -47,7 +61,7 @@ BACKLIGHT = (0.84, 0.84, 0.84)
 GLASS = (0.03, 0.03, 0.035)
 SCREEN = (0.08, 0.10, 0.15)
 GOLD = (0.83, 0.68, 0.30)
-BRASS = (0.72, 0.58, 0.28)
+ZINC = (0.74, 0.76, 0.80)                # gloss zinc on steel
 STEEL = (0.56, 0.57, 0.60)
 
 # The MSP4021 after its LCM outline, in mm. Frame of the module: x along its long edge from the short edge with the
@@ -116,19 +130,44 @@ def oscillator2016():
             t3.shape(*pads, TIN, spec=0.5, shine=0.5)]
 
 
-def terminal4():
-    """Pins along x at 0, 5.08, 10.16, 15.24 (footprint origin at pin 1). VRML y points up the footprint, so the
+def tbl_name(order):
+    """Name of the footprint and of the model of a WR-TBL terminal of TBL."""
+    _, pins, pitch = TBL[order][:3]
+    return f"TerminalBlock_Wuerth_{order}_1x{pins:02d}_P{pitch:.2f}mm_Horizontal"
+
+
+def terminal(order):
+    """WR-TBL terminal of TBL. Pins along x from 0 (footprint origin at pin 1). VRML y points up the footprint, so the
     cable entry (footprint -y) lies at +y here."""
-    x0, x1, h = -2.54, 17.78, 10.5
-    v, f = t3.revolve([(0.0, 0.0), (1.5, 0.0), (1.5, 0.3), (0.0, 0.3)], 0.0, 24)   # disc, axis along y
-    # screw heads on top of the body: the disc turned upright (axis vertical), 0.3 mm proud of the top face
-    heads = [([(x + i * 5.08, z + 1.0, h + 0.3 - y) for x, y, z in v], f) for i in range(4)]
-    entries = t3.merge([box(i * 5.08 - 1.6, i * 5.08 + 1.6, 5.35, 5.87, 2.0, 5.5) for i in range(4)])
-    pins = t3.merge([box(i * 5.08 - 0.5, i * 5.08 + 0.5, -0.5, 0.5, -3.5, 0.0) for i in range(4)])
-    return ["#VRML V2.0 utf8\n", "# WR-TBL 2535, 4 pins (hardware/tools/schgen/parts3d.py)\n",
-            t3.shape(*box(x0, x1, -5.5, 5.85, 0.0, h), TBL_GREEN, spec=0.1, shine=0.2),
-            t3.shape(*t3.merge(heads), METAL, spec=0.6, shine=0.5),
-            t3.shape(*entries, DARK, spec=0.1, shine=0.1), t3.shape(*pins, TIN, spec=0.5, shine=0.5)]
+    _, pins, pitch, length, front, back, h, below, _, head, entry = TBL[order]
+    x0 = ((pins - 1) * pitch - length) / 2
+    x1 = x0 + length
+    v, f = t3.revolve([(0.0, 0.0), (head / 2, 0.0), (head / 2, 0.3), (0.0, 0.3)], 0.0, 24)   # disc, axis along y
+    yc = (front - back) / 2                             # the screws sit over the middle of the body
+    # screw heads in the top of the body, flush with it (h is the height of the drawing): the disc turned upright
+    heads = [([(x + i * pitch, z + yc, h + 0.01 - y) for x, y, z in v], f) for i in range(pins)]
+    slots = t3.merge([box(i * pitch - head * 0.4, i * pitch + head * 0.4, yc - 0.15, yc + 0.15, h + 0.01, h + 0.04)
+                      for i in range(pins)])
+    entries = t3.merge([box(i * pitch - entry / 2, i * pitch + entry / 2, front, front + 0.05, 1.5, 1.5 + entry)
+                        for i in range(pins)])
+    legs = t3.merge([box(i * pitch - 0.45, i * pitch + 0.45, -0.25, 0.25, -below, 0.0) for i in range(pins)])
+    return ["#VRML V2.0 utf8\n", f"# WR-TBL {order}, {pins} pins (hardware/tools/schgen/parts3d.py)\n",
+            t3.shape(*box(x0, x1, -back, front, 0.0, h), TBL_GREEN, spec=0.1, shine=0.2),
+            t3.shape(*t3.merge(heads), METAL, spec=0.6, shine=0.5), t3.shape(*slots, DARK, spec=0.1, shine=0.1),
+            t3.shape(*entries, DARK, spec=0.1, shine=0.1), t3.shape(*legs, TIN, spec=0.5, shine=0.5)]
+
+
+def socket_esw():
+    """Samtec ESW-114-23: pin 1 at the origin, the row towards footprint +y (VRML -y) like the KiCad pin sockets, so
+    the display model, which has its origin at pin 1 of its header, stands on it."""
+    w, ln = ESW_SIZE
+    over = (ln - 14 * 2.54) / 2 + 1.27                 # body beyond the outer pins
+    body = box(-w / 2, w / 2, -13 * 2.54 - over, over, 0.0, ESW_H)
+    holes = t3.merge([box(-0.5, 0.5, -i * 2.54 - 0.5, -i * 2.54 + 0.5, ESW_H, ESW_H + 0.03) for i in range(14)])
+    tails = t3.merge([box(-0.205, 0.205, -i * 2.54 - 0.395, -i * 2.54 + 0.395, -ESW_TAIL, 0.0) for i in range(14)])
+    return ["#VRML V2.0 utf8\n", "# Samtec ESW-114-23 elevated socket strip (hardware/tools/schgen/parts3d.py)\n",
+            t3.shape(*body, DARK, spec=0.1, shine=0.2), t3.shape(*holes, (0.02, 0.02, 0.02), spec=0.0, shine=0.0),
+            t3.shape(*tails, GOLD, spec=0.6, shine=0.5)]
 
 
 def rca():
@@ -183,18 +222,18 @@ def display():
 
 
 def standoff():
-    """M3 hex standoff of brass, female at both ends: 5.5 mm across flats, STANDOFF_H long, its flats parallel to x;
-    the thread shows on its top when the display is left out."""
+    """M3 hex standoff of zinc-plated steel, female at both ends: 5.5 mm across flats, STANDOFF_H long, its flats
+    parallel to x; the thread shows on its top when the display is left out."""
     r = 5.5 / math.sqrt(3)                              # corner radius of the hexagon
-    return ["#VRML V2.0 utf8\n", "# M3 hex standoff 5.5 mm, 11 mm long (hardware/tools/schgen/parts3d.py)\n",
-            t3.shape(*lathe(0.0, 0.0, [(r, 0.0), (r, STANDOFF_H)], 6), BRASS, spec=0.5, shine=0.5),
+    return ["#VRML V2.0 utf8\n", f"# M3 hex standoff 5.5 mm, {STANDOFF_H:g} mm long (hardware/tools/schgen/parts3d.py)\n",
+            t3.shape(*lathe(0.0, 0.0, [(r, 0.0), (r, STANDOFF_H)], 6), ZINC, spec=0.5, shine=0.5),
             t3.shape(*lathe(0.0, 0.0, [(1.25, STANDOFF_H), (1.25, STANDOFF_H + 0.05)], 24), DARK, spec=0.1, shine=0.1)]
 
 
 def write():
     t3.DIR3D.mkdir(parents=True, exist_ok=True)
-    models = ((FUSE, fuse()), (OSC, oscillator()), (OSC2016, oscillator2016()), (TBL4, terminal4()), (RCA, rca()),
-              (DISPLAY, display()), (STANDOFF, standoff()))
+    models = ((FUSE, fuse()), (OSC, oscillator()), (OSC2016, oscillator2016()), (RCA, rca()), (DISPLAY, display()),
+              (ESW, socket_esw()), (STANDOFF, standoff()), *((tbl_name(o) + ".wrl", terminal(o)) for o in TBL))
     for name, parts in models:
         (t3.DIR3D / name).write_text("".join(parts), encoding="utf-8", newline="\n")
     return [name for name, _ in models]

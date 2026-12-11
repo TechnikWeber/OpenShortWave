@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "T/R relay, coupler, measurement tap, accessory port")
-		(date "2026-12-10")
+		(date "2026-12-11")
 		(rev "0.2-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
@@ -6633,7 +6633,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "osw:TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal"
+		(property "Footprint" "osw:TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal"
 			(at 304.8 218.44 0)
 			(hide yes)
 			(show_name no)
@@ -6681,7 +6681,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "691253510004"
+		(property "MPN" "691210910004"
 			(at 304.8 218.44 0)
 			(hide yes)
 			(show_name no)
@@ -6705,7 +6705,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "1715747"
+		(property "MPN 2" "1725672"
 			(at 304.8 218.44 0)
 			(hide yes)
 			(show_name no)

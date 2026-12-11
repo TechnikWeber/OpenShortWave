@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "Si5351A with 25 MHz TCXO")
-		(date "2026-12-10")
+		(date "2026-12-11")
 		(rev "0.2-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
@@ -1395,7 +1395,7 @@
 	)
 	(wire
 		(pts
-			(xy 48.26 55.88) (xy 50.8 55.88)
+			(xy 36.83 55.88) (xy 50.8 55.88)
 		)
 		(stroke
 			(width 0)
@@ -1435,7 +1435,7 @@
 	)
 	(wire
 		(pts
-			(xy 34.29 55.88) (xy 48.26 55.88)
+			(xy 34.29 55.88) (xy 36.83 55.88)
 		)
 		(stroke
 			(width 0)
@@ -1784,12 +1784,12 @@
 		(uuid "80945e81-77cf-57be-aef1-7ae7b97f9c10")
 	)
 	(label "TCXO_VDD"
-		(at 48.26 55.88 180)
+		(at 36.83 55.88 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "8c9dd91a-7bf9-5e0e-88ce-218551c25a6c")
 	)

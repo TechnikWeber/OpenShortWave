@@ -46,8 +46,12 @@ v0.1 was a development board: fitted for 20 and 10 m first, with assembly option
 - **Front supply:** the synchronous buck U107 (TI LM63610-Q1) makes +5VF for the loudspeaker and the display. The
   Pico clocks it from GP4, so that its harmonics fall between the bands; the linear U105 stays as an unfitted
   fallback. The buck option of the main 5 V (U102) and the jumper JP102 are gone.
-- **Display:** a 14-pin socket for the 4″ module with resistive touch, which stands on 11 mm standoffs. Capacitive
-  touch and the OLED header J1001 are gone.
+- **Display:** a 14-pin socket for the 4″ module with resistive touch, which stands on standoffs. Capacitive touch
+  and the OLED header J1001 are gone. Since 11 December 2026 the socket is an elevated one (Samtec ESW-114-23,
+  13.59 mm) and the standoffs are 17 mm long: the glass lies 22.65 mm above the board, 3.9 mm above the T68
+  toroids, so that the front plate can be flat.
+- **Low terminals:** J102 and J1006 are WR-TBL series 2141 (3.50 mm), J903 is series 2109 (2.54 mm), all 8.5 mm
+  high instead of up to 18 mm (11 December 2026).
 - **TCXO:** one footprint, 3.2 × 2.5 mm, for the Würth 830410011101 or the CTS 525L25010ITR.
 - **Test points** are bare SMD pads instead of Keystone loops, and no longer in the BOM.
 - The KiCad project is called `osw` (`hardware/osw/osw.kicad_pro`), no longer `osw-devboard`.
@@ -137,10 +141,17 @@ How to read it:
 
 Added on 5 December 2026, fitted since v0.2.
 
-- **No front panel board.** The display module plugs into the socket J1005 and stands on 11 mm standoffs above the
-  main board. A plate above it, the top of the case, has the window for the display; the encoder and the two buttons
-  reach through it (a shaft extension, printed caps). The jacks stay at the front edge. The mechanics are planned
-  from the module's drawing and get checked on the first module.
+- **No front panel board.** The display module plugs into the elevated socket J1005 (Samtec ESW-114-23-G-S, body
+  13.59 mm) and stands on four 17 mm standoffs (Würth 970170321, M3, female at both ends) above the main board. Its
+  glass lies 22.65 mm above the board: 3.9 mm above the tallest parts, the T68 toroids of the low-pass bank
+  (≈ 18.8 mm with their winding), so that the top of the case is one flat plate. The plate lies on the display and
+  has a window for it; a 2 mm plate that holds the display flush in its window still leaves 1.9 mm over the
+  toroids. The encoder and the two buttons sit lower and reach through it: the encoder with a shaft extension and a
+  knob (its shaft ends 26.6 mm above the board), the buttons with a plunger and a cap each. The jacks stay at the
+  front edge. The mechanics are planned from the module's drawing and get checked on the first module.
+- **Socket and standoffs:** the module board lies on the standoffs at 17 mm. The plastic of its header (2.5 mm)
+  then ends 0.91 mm above the socket, and the pins, 5.84 mm below the plastic, go 4.9 mm deep into it; Samtec allows
+  3.68 to 6.35 mm for the ESW. The socket's tails stick out 3.2 mm under the board.
 - **Display socket J1005:** 1 × 14 pins in the order of the common red SPI TFT boards: 1 VCC (+3V3F), 2 GND, 3 CS
   (tied to GND), 4 RESET (from R1022/C1021), 5 D/C, 6 MOSI, 7 SCK, 8 backlight, 9 MISO (not connected), 10–14 the
   touch (next item). Planned is the 4″ module with the ST7796S (480 × 320, MSP4021); the 3.5″ module with the
@@ -206,17 +217,20 @@ What this project does:
     - `LM4871`, `LM63610`, `TCA4307` and `TBD62083A`, which KiCad's libraries do not have; the TBD62083A is a copy
       of the ULN2803A, whose pins it shares ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
     - the power symbols `+VIN`, `+5VF` and `+3V3F`.
-  - `osw.pretty` has ten footprints:
+  - `osw.pretty` has eleven footprints:
     - `L_Toroid_T37_Vertical`, `L_Toroid_T50_Vertical` (T50 and FT50 cores), `L_Toroid_T68_Vertical` and
       `T_Toroid_FT37_Coupler_Vertical` for the toroids, which stand on the board;
     - `BNC_Wurth_60711002241501_Horizontal`, `RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm`,
-      `TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal` and
-      `TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal`, drawn from the Würth datasheets;
+      `TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal` and
+      `TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal`, drawn from the Würth datasheets;
     - `RCA_SameSky_RCJ-01x_Horizontal`, drawn from the Same Sky datasheet;
+    - `Samtec_ESW-114-23-x-S_1x14_P2.54mm_Vertical`, the elevated display socket, drawn from the Samtec drawing and
+      its recommended PCB layout;
     - `Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm`, the 2.0 × 1.6 mm TCXO of v0.1, drawn from the
       [IQD datasheet](datasheets/830410004801_IQXT-602.pdf); v0.2 does not use it.
   - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models,
-    simple models of the RCA jack, the 4-pin terminal and the 2.0 × 1.6 mm TCXO), of the three library footprints
+    simple models of the RCA jack, the three terminals, the display socket and the 2.0 × 1.6 mm TCXO), of the three
+    library footprints
     that KiCad has no model for, and of the display module and its standoffs, which stand on J1005 and on the four
     holes of the display ([README](lib/osw.3dshapes/README.md)).
   - `kicad-3dmodels` holds copies of the KiCad 3D models the board uses ([README](lib/kicad-3dmodels/README.md)),
@@ -355,9 +369,9 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `board.py` | prepares the PCB: outline, stack-up, net classes, rules, zones, placement, text sizes; keeps the designators placed in KiCad in `designators.json` |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
 | `layoutcheck.py` | checks the board against the layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display |
-| `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
+| `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack, the Samtec display socket and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
-| `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, of the RCA jack and the 4-pin terminal, and of the 4″ display module (after its drawing) and its M3 standoffs |
+| `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, of the RCA jack, the three terminals and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
 | `render3d.py` | the three 3D images: from above as fitted and with every part fitted, both without the display, and as fitted with the display from the front left |
 
 Until fine placement and routing begin, the scripts are the source: changes go into them, and the files are
@@ -393,7 +407,9 @@ Before ordering:
    TI's land pattern of the package (PWP0016K in the datasheet: opening 2.46 × 2.30 mm). TI asks for at least
    4 × 3 thermal vias of 10 mil under the pad; the routing adds them with the board's 0.3 mm drill, tented.
 6. **Display mechanics:** the socket J1005, the standoffs and the holes for the module are planned from the
-   module's drawing (4″, 108 × 61.7 mm, holes 102.0 × 54.9 mm apart). Measure a module before the routing.
+   module's drawing (4″, 108 × 61.7 mm, holes 102.0 × 54.9 mm apart). Measure a module before the routing, above
+   all the pins of its header below the plastic: the 17 mm standoffs leave them 4.9 mm in the socket, and Samtec
+   wants at least 3.68 mm.
 
 On the board:
 

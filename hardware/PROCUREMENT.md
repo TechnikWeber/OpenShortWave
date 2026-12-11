@@ -31,8 +31,8 @@ Requested in December 2026, for the whole board v0.1; 744762310A has no spare.
 | 36103205 + 36003200 | WE-SHC shield frame and cover, 20 × 20 mm | SH601 of v0.1 | – | 2 + 2 | requested |
 | 60711002241501 | WR-BNC jack | J901 | 1 | 2 | requested |
 | 694106301002 | WR-DC jack 5.5/2.1 mm | J101 | 1 | 2 | requested |
-| 691253510002 | WR-TBL terminal, 2 pins | J102, J1006 (loudspeaker) | 2 | 2 | requested |
-| 691253510004 | WR-TBL terminal, 4 pins | J903 (accessory port) | 1 | 2 | requested |
+| 691253510002 | WR-TBL terminal, 2 pins, 5.08 mm | J102, J1006 until 11 December 2026 | – | 2 | requested |
+| 691253510004 | WR-TBL terminal, 4 pins, 5.08 mm | J903 until 11 December 2026 | – | 2 | requested |
 | 60312002114503 | WR-SMA jack | J601 of v0.1 | – | 2 | requested |
 | 430186043716 | WS-TATV tactile switch 6 × 6 mm | SW201, SW1002, SW1003 | 3 | 6 | requested |
 | 482020514001 | WS-ENTV encoder with switch | SW1001 | 1 | 2 | requested |
@@ -53,6 +53,7 @@ Requested in December 2026, for the whole board v0.1; 744762310A has no spare.
 | KEMET C2220C334J5GACTU | C704 | 1 | 330 nF C0G 50 V in 2220, a special part |
 | C0G capacitors 100 V and 200 V, 1206, generic | C805, C905, and in the PA networks and low-passes | 27 | choose them by the voltage in the Value field |
 | 4″ SPI TFT with resistive touch (ST7796S, 480 × 320, for example MSP4021) | J1005 | 1 | not in the BOM: it plugs into the socket. Check pins 10–14 and 3.3 V at pin 1 ([build options](BUILD-OPTIONS.md#display-modules)); measure the first one for the front plate |
+| Samtec ESW-114-23-G-S, elevated socket 1 × 14, 13.59 mm | J1005 | 1 | no Würth socket is that high. Samtec had 38 ready to ship on 11 December 2026, DigiKey none; the -T (tin) and -L variants fit the same footprint |
 
 For every other line: upload the BOM to the BOM tool of a distributor (Mouser, DigiKey), which shows the stock of
 each line.
@@ -75,7 +76,9 @@ each line.
 | 824520161 | TVS SMBJ16A, SMB (D102) | 1 |
 | 824500241 | TVS SMAJ24A, SMA (D905, accessory port) | 1 |
 | 74438357047 | WE-MAPI 4.7 µH, 4 × 4 mm (L102, front buck) | 1 |
-| 61301411821 | socket 1 × 14, 2.54 mm (J1005, display) | 1 |
+| 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102, J1006) | 2 |
+| 691210910004 | WR-TBL terminal, 4 pins, 2.54 mm, 8.5 mm high (J903, accessory port) | 1 |
+| 970170321 | WA-SSTII standoff M3 × 17 mm, hex 5.5 mm, female at both ends (the display, at H3, H5, H7 and H8; not in the BOM) | 4 |
 | 560112120004 | 10 kΩ, 0805 | 39 |
 | 560112120030 | 4.7 kΩ, 0805 | 13 |
 | 560112120027 | 1 kΩ, 0805 | 5 |

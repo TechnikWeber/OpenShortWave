@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "Receive band-pass of each band")
-		(date "2026-12-10")
+		(date "2026-12-11")
 		(rev "0.2-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")

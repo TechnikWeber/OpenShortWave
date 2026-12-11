@@ -48,7 +48,7 @@
 | Bandumschaltung | **Relais** (G6K-2), je eines für Klasse-E-Netzwerk, Tiefpass und Bandpass eines Bandes; keine Lötbrücken für Ein-Band-Aufbauten (4. 12. 2026) | ein Relais je Tiefpass reicht: ≈ 0,09 pF von Kontakt zu Kontakt, die vier Tiefpass-Relais zusammen ≈ 0,35 pF von den ≈ 1 pF, die die Filter vertragen (Kap. 4.7) |
 | Kühlung und Schutz der Endstufe | **kein Kühlkörper**; die Firmware hält die Drain-Spitze mit einer V_ENV-Grenze je Band aus dem gemessenen SWR bei höchstens 54 V und die mittlere Verlustleistung der Stufe bei höchstens 1,5 W; U803 an den Transistoren als Rückfallebene (4. 12. 2026) | an einer angepassten Antenne verliert jeder BS170 höchstens 0,4 W (≈ 100 °C Sperrschicht bei 40 °C Umgebung). Ein langer Träger in eine Fehlanpassung würde sie überhitzen; SSB erreicht die Grenze nie (Kap. 4.6) |
 | Ringkerne und Layout | **stehende Ringkerne**, beide Wicklungsenden auf Pads unter dem Kern; Platine 225 × 120 mm; Drain-Leiterbahnen 0,6 mm (4. 12. 2026) | die Bank passt in 120 mm Tiefe über die Endstufen-Netzwerke; wenig Drain-Kupfer hält die Drain-Kapazität im Budget von 10 m |
-| Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, trägt das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Buchsenleiste für SPI-TFTs, ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret. Seit v0.2 (10. 12. 2026) ein 4″-Modul (ST7796S, 480 × 320) auf 11-mm-Abstandsbolzen, mit resistivem Touch über eine I²C-SPI-Brücke | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
+| Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, hat das Fenster für das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Buchsenleiste für SPI-TFTs, ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret. Seit v0.2 (10. 12. 2026) ein 4″-Modul (ST7796S, 480 × 320) mit resistivem Touch über eine I²C-SPI-Brücke, seit 11. 12. 2026 auf 17-mm-Abstandsbolzen und einer erhöhten Buchsenleiste: sein Glas liegt über den Ringkernen, die Platte ist eben | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
 | Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 und den Antennentuner gedacht (Kap. 4.11, 5) |
 | Teilenummern | **Würth zuerst** (5. 12. 2026): Würth Elektronik, wo Würth das Teil herstellt, das Standardteil daneben. Widerstände und Kondensatoren ohne Würth-Teil bleiben generisch (Wert, Bauform, Spannung); alle anderen Teile nennen ein Standardteil | die generischen Passiven werden beim Bestellen gewählt, von LCSC für eine Bestückung bei JLCPCB oder aus dem Sortiment |
 | TCXO | **X301, 3,2 × 2,5 mm: Würth 830410011101 (IQD IQXT-604)**, zweite Quelle CTS 525L25010ITR (10. 12. 2026); v0.1 hatte den IQXT-602 in 2,0 × 1,6 mm und den Footprint in 3,2 × 2,5 mm als Option | Würths TCXOs kommen von IQD und haben in 2,0 × 1,6, 2,5 × 2,0 und 3,2 × 2,5 mm dieselben Daten ([Datenblätter](../../hardware/datasheets/)); IQD nennt nur Maximalwerte. 3,2 × 2,5 mm ist die verbreitetere Größe, mit mehr zweiten Quellen |
@@ -313,16 +313,21 @@ Stufe (Kap. 4.6).
 Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/pa/README.md).
 
 ### 4.8 Bedienteil
-- **Keine Bedienteil-Platine** (5. 12. 2026). Das Display steht auf Abstandsbolzen auf der Hauptplatine; eine
-  Platte darüber, der Gehäusedeckel, hat sein Fenster. Drehgeber und die beiden Taster ragen hindurch, mit einer
-  Achsverlängerung und gedruckten Kappen, oder das Gehäuse ist am Drehgeber abgesenkt. Die Buchsen bleiben an der
-  Vorderkante der Hauptplatine. Abstandsbolzen an H5 und H7 unter den hinteren Ecken des Displays und an H6 vor dem
-  Drehgeber (Kap. 5.3) stützen die Platine, damit sie sich nicht durchbiegt, wenn man auf die Bedienelemente oder
-  den Touch drückt.
+- **Keine Bedienteil-Platine** (5. 12. 2026). Das Display steht auf Abstandsbolzen auf der Hauptplatine; eine Platte
+  darüber, der Gehäusedeckel, hat sein Fenster. Seit 11. 12. 2026 ist die Platte eben: Das Display steht so hoch,
+  dass sein Glas über den höchsten Ringkernen liegt (unten). Drehgeber und die beiden Taster sitzen tiefer und ragen
+  durch die Platte, der Drehgeber mit einer Achsverlängerung und einem Knopf, jeder Taster mit einem Stößel und
+  einer Kappe. Die Buchsen bleiben an der Vorderkante der Hauptplatine. Abstandsbolzen an H5 und H7 unter den
+  hinteren Ecken des Displays und an H6 vor dem Drehgeber (Kap. 5.3) stützen die Platine, damit sie sich nicht
+  durchbiegt, wenn man auf die Bedienelemente oder den Touch drückt.
 - Display: SPI-TFT mit Spektrum und Wasserfall, seit v0.2 ein 4″-Modul (ST7796S, 480 × 320, MSP4021), das in einer
-  14-poligen Buchsenleiste in der Pinfolge der verbreiteten roten Module steckt und auf 11-mm-Abstandsbolzen an H3,
-  H5, H7 und H8 steht, über dem vorderen linken Teil der Platine; die Bauteile darunter sind höchstens 7 mm hoch
-  ([Layout-Leitfaden](../../hardware/LAYOUT.md#display-loudspeaker-and-accessory-port), englisch).
+  14-poligen Buchsenleiste in der Pinfolge der verbreiteten roten Module steckt und auf Abstandsbolzen an H3, H5,
+  H7 und H8 steht, über dem vorderen linken Teil der Platine; die Bauteile darunter sind höchstens 7 mm hoch
+  ([Layout-Leitfaden](../../hardware/LAYOUT.md#display-loudspeaker-and-accessory-port), englisch). Die
+  Buchsenleiste ist eine erhöhte (Samtec ESW-114-23, 13,59 mm), die Abstandsbolzen sind 17 mm lang (Würth
+  970170321): Das Glas liegt 22,65 mm über der Platine, 3,9 mm über den T68-Ringkernen des Tiefpassblocks
+  (≈ 18,8 mm mit ihrer Wicklung), und eine 2 mm starke Platte, in der das Display bündig sitzt, hält noch 1,9 mm
+  Abstand zu ihnen. Die Klemmen J102, J903 und J1006 sind 8,5 mm hoch (WR-TBL Serie 2141 und 2109).
   Sein resistiver Touch (XPT2046 am SPI) bekommt von einer I²C-SPI-Brücke (NXP SC18IS606, an I2C1 unter 0x28) einen
   eigenen SPI; der Display-SPI und die Pins des Pico bleiben, wie sie sind, und die Firmware fragt den Touch ab.
   Kapazitiver Touch am I²C und der OLED-Anschluss von v0.1 sind weggefallen. Welche Module passen:
@@ -722,5 +727,6 @@ die Hybrid-Teile weg (10. 12. 2026); ihr 4″-Display steckt in diesen Zahlen no
     CTS 525L25010ITR.
 12. ~~Touch~~ → vorbereitet (5. 12. 2026): die kapazitiven Module an I2C1, die resistiven über eine
     I²C-SPI-Brücke, kein Pin des Pico (Kap. 4.8). Seit v0.2 nur resistiv, über die Brücke.
-13. **Drehgeber-Achse:** Achsverlängerung oder ein am Drehgeber abgesenktes Gehäuse. Die Achse endet 26,6 mm über
-    der Platine, die T68-Ringkerne stehen ≈ 18 mm hoch.
+13. ~~Drehgeber-Achse~~ → entschieden (11. 12. 2026): eine ebene Frontplatte über dem Display, dessen Glas 22,65 mm
+    über der Platine liegt, über den T68-Ringkernen (≈ 18,8 mm). Der Drehgeber bekommt eine Achsverlängerung mit
+    Knopf (seine Achse endet 26,6 mm über der Platine), jeder Taster einen Stößel mit Kappe (Kap. 4.8).

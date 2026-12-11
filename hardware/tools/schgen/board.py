@@ -54,7 +54,7 @@ OWN3D = {"BarrelJack_Wuerth_6941xx301002": ("BarrelJack_Wuerth_6941xx301002.step
 # KiCad footprints whose model file the KiCad 3D library lacks: the model of the same body instead
 SAME_BODY = {"Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm.step":
              "Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm.step"}
-DATE = "2026-12-10"
+DATE = "2026-12-11"
 REV = "0.2-draft"
 DESIGNATORS = Path(__file__).with_name("designators.json")
 LAYOUT_KEY = f"{NAME}.kicad_pcb (layout)"     # stamps in generated.json: the board without designators and fills,
@@ -74,13 +74,14 @@ JACK_Y = H - 4.5                    # the 3.5 mm jacks bring their own piece of 
 BYPASS_Y = JACK_Y - 10.1            # RF bypass capacitors: just above a jack's courtyard, by its tip and ring pads
 
 # --------------------------------------------------------------------------- floor plan
-# The 4" display MSP4021 (LCM outline of 26 April 2024): module 108.04 x 61.74 mm on 11 mm standoffs, its holes
+# The 4" display MSP4021 (LCM outline of 26 April 2024): module 108.04 x 61.74 mm on 17 mm standoffs, its holes
 # 102.04 x 54.90 mm apart, 3.00 and 3.42 mm in from the edges. It lies at the front left, turned so that its 14-pin
 # header runs along the left short edge, 2.00 mm in, with pin 1 towards the rear edge (in the drawing's front view
 # pin 1 is the left end of the header, 14.36 mm in). It stands on H3 (front left), H7 and H5 (rear left and right),
-# which carry the stack as well, and H8 (front right), which holds only the display. Below it only parts up to
-# DISPLAY_MAX_H: its glass is about 16.7 mm above the board and the parts on its back reach down to about 8 mm
-# (layoutcheck.py checks the heights).
+# which carry the stack as well, and H8 (front right), which holds only the display. Its glass lies 22.65 mm above
+# the board, 3.9 mm above the tallest toroids, so that a flat front plate can lie on it (parts3d.STANDOFF_H). Below
+# it only parts up to DISPLAY_MAX_H, as planned for the 11 mm standoffs of before: the parts on its back now reach
+# down to about 14 mm (layoutcheck.py checks the heights).
 DISPLAY_AT = (1.0, H - 4 - 58.32)             # rear left corner of the module
 DISPLAY_SIZE = (108.04, 61.74)
 DISPLAY_MAX_H = 7.0
@@ -189,11 +190,12 @@ GROUPS = [
     ("MCU", MCU, (0, 31, 64, 57), "",
      {"U201": (*PICO, 90), "SW201": (30.0, 30.5, 180), "R209": (11.0, 58.6, 270), "R210": (14.0, 58.6, 270),
       "R211": (18.94, 58.6, 270), "R220": (16.4, 62.6, 0)}),
-    ("Power", "Power", (0, 0, 46, 31), "", {"J101": (15, 13.5, 180), "J102": (26, 6.4, 0)}),
+    # the terminals at the rear edge with their cable entry 0.55 mm inside it
+    ("Power", "Power", (0, 0, 46, 31), "", {"J101": (15, 13.5, 180), "J102": (26, 3.95, 0)}),
     # accessory port at the rear edge: terminal (I2C, +5 V) and RCA (keying). The TVS D905 right under the RCA jack:
     # cathode pad under its centre pin, anode pad towards its left ground pin
     ("Accessory", ACCESSORY, (46, 12, 72, 20), "fx",
-     {"J903": (50.0, 6.35, 0), "J902": (76.2, 7.0, 0), "D905": (74.2, 11.6, 180)}),
+     {"J903": (50.0, 3.8, 0), "J902": (76.2, 7.0, 0), "D905": (74.2, 11.6, 180)}),
     # the core block in front of the receiver: codec, synthesizer, port expander. The TCXO X301 with C303 on its
     # left by the VDD pad and R307 on its right by the output; the divider U401 of the receiver right above the
     # Si5351, so CLK_RX stays short. R301 right at CLK0 (pin 10, top right) towards U401, R303 and R304 right at

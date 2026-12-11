@@ -32,8 +32,9 @@
 
 ![The board in 3D with its 4″ display on four standoffs over the front left](hardware/images/osw-3d-display.png)
 
-*OSW v0.2 as fitted, with its 4″ display on four 11 mm standoffs over the front left; placed, not routed yet. From
-above, with every part and without the display: [hardware](hardware/README.md).*
+*OSW v0.2 as fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
+toroids for a flat front plate; placed, not routed yet. From above, with every part and without the display:
+[hardware](hardware/README.md).*
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
@@ -463,9 +464,10 @@ parts in the BOM; the rest belong to two fallbacks ([build options](hardware/BUI
 Since 5 December the board also has what the radio needs to work on its own and with a bigger amplifier
 ([details](hardware/README.md#front-and-accessory-port)):
 
-- a socket for a 4″ SPI TFT (ST7796S, 480 × 320) with resistive touch, which stands on 11 mm standoffs above the
-  board. A plate above it, the top of the case, has its window, and the encoder and the buttons reach through it;
-  there is no front panel board. The touch needs no pin of the Pico: an I²C-SPI bridge on the bus that is already
+- a socket for a 4″ SPI TFT (ST7796S, 480 × 320) with resistive touch, which stands on 17 mm standoffs above the
+  board, its glass 3.9 mm above the tallest toroids. A flat plate above it, the top of the case, has its window,
+  and the encoder (with a shaft extension) and the buttons (with plungers) reach through it; there is no front
+  panel board. The touch needs no pin of the Pico: an I²C-SPI bridge on the bus that is already
   there gives it an SPI of its own;
 - the audio from the codec DAC, to the headphones and to a class AB loudspeaker amplifier (≈ 0.56 W), which
   plugging in headphones switches off, and an internal electret microphone, in use while none is plugged in;

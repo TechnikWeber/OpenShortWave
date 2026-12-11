@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "Band-pass, Tayloe QSD, I/Q amplifiers")
-		(date "2026-12-10")
+		(date "2026-12-11")
 		(rev "0.2-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")

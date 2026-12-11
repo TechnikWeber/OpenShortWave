@@ -20,7 +20,7 @@ HW = Path(__file__).resolve().parents[2]
 LIB = HW / "lib"
 PRJ = HW / "osw"
 NAME = "osw"
-DATE = "2026-12-10"
+DATE = "2026-12-11"
 REV = "0.2-draft"
 STAMP = Path(__file__).with_name("generated.json")
 
