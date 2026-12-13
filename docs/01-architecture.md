@@ -354,7 +354,8 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   bands. The receiver, the codec and the synthesizer have their own regulators
   (+5VA, +3.3VA), the Pico makes +3V3 for the logic. The envelope converter makes the PA's supply from the input.
 - U101 dissipates ≈ 1.3 W at 13.8 V while receiving and up to ≈ 2.3 W while transmitting on 10 m: two more relays
-  and the PA driver (review of 6 December 2026). Its tab gets ≥ 6 cm² of ground copper, partly on the bottom layer
+  and the PA driver (review of 6 December 2026). Its tab has 23 thermal vias and 6.72 cm² of local ground
+  copper on the outer layers, including 5.35 cm² on the bottom
   ([hardware/LAYOUT.md](../hardware/LAYOUT.md) spot 8).
 - Optionally a **USB-C PD trigger IC**: then the radio runs from any common power bank at 15 V.
 - The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band bank, accessory socket) is tight

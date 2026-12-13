@@ -529,6 +529,12 @@ using `lpfcoupling.py --pitch 0.125` in `hardware/tools/schgen`. The section che
   field of vias in and around its pad, which also reach In1 and In2. Since v0.2 the front no longer loads U101: the
   loudspeaker and the display run from U107 (spot 1).
 - Input path J101/J102 → F101 → D101 → +VIN with HighCurrent width. D102 and C101 close to the input.
+- **As routed, step 19:** seven 0.6/0.3 mm GND vias lie inside the U101 tab pad and sixteen surround it.
+  All reach ground on all four layers. The `U101 thermal copper` rule area keeps tracks out of B.Cu while
+  allowing the ground pour. The connected pour measures 5.354 cm² within that area and 1.370 cm² in the
+  14.4 × 11.0 mm F.Cu window around the tab, after subtracting the drill holes. Run
+  `layoutcheck.py --require-way "U101 thermal copper"` after routing the adjacent power paths.
+  [U101 copper and via field on both outer layers](images/u101-thermal.svg)
 - The linear fallback U105 (not fitted) shares +5VF with U107; its tab is ground as well. Fitted, it dissipates
   ≈ 9 V times the front current: give it at least 4 cm² of ground copper, with vias.
 

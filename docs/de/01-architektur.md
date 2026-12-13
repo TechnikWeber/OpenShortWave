@@ -362,8 +362,9 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
   Regler (+5VA, +3.3VA), der Pico macht +3V3 für die Logik. Der Hüllkurvenwandler macht die Versorgung der Endstufe
   aus der Eingangsspannung.
 - U101 setzt an 13,8 V beim Empfang ≈ 1,3 W um und beim Senden auf 10 m bis ≈ 2,3 W: zwei Relais mehr und der
-  Treiber der Endstufe (Review vom 6. 12. 2026). Seine Kühlfahne bekommt ≥ 6 cm² Massekupfer, zum Teil auf der
-  Unterseite ([hardware/LAYOUT.md](../../hardware/LAYOUT.md), Stelle 8).
+  Treiber der Endstufe (Review vom 6. 12. 2026). An seiner Kühlfahne verbinden 23 thermische Vias die Lagen.
+  Auf den Außenlagen sind 6,72 cm² lokales Massekupfer angebunden, davon 5,35 cm² auf der Unterseite
+  ([hardware/LAYOUT.md](../../hardware/LAYOUT.md), Stelle 8).
 - Optional ein **USB-C-PD-Trigger-IC**: Dann läuft das Gerät an jeder handelsüblichen Powerbank mit 15 V.
 - GPIO-Bedarf (Codec, Synthesizer, TFT, Drehgeber, PTT, Taste, Relais, Bias, Bandbank, Zubehörbuchse) ist für
   den Pico 2 knapp. Relais, Tasten und Bandsteuerung laufen deshalb über einen I²C-Portexpander. Jeder GPIO des

@@ -1,8 +1,9 @@
 # Next session
 
 **PCB handover, 13 December 2026.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
-in the PCB Editor. The saved PCB contains the routed copper. Start with step 19 in `hardware/LAYOUT.md`:
-size the ground copper for U101 and connect its tab with thermal vias. Keep the completed signal routes locked.
+in the PCB Editor. The saved PCB contains the routed copper. Step 19 is complete. For step 20 in
+`hardware/LAYOUT.md`, start at U101: route the protected input through C105 to pin 1 and the +5 V output
+from pin 3 to C106/C107 and TP103. The named B.Cu keepout protects the thermal copper during routing.
 
 **The board is OSW v0.2, the product board** (the owner's
 decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,
@@ -29,8 +30,8 @@ measure 30.193 mm on F.Cu. The four I²S lines and SCKI are routed between the P
 The Si5351 control bus is routed with R201 and R202 beside U301 and connected to its local 3.3 V rail.
 The display SPI, reset, backlight, touch bridge and both envelope PWM inputs are routed. The protected input
 feeds C703 and the front buck. I_PA and VENV_SENSE reach U204, and the Pico shares SDA/SCL with U204 and U1003.
-All Tier 1–3 signal paths pass `layoutcheck.py --strict`. Continue from `hardware/osw/osw.kicad_pcb` with the
-U101 thermal copper and via field (layout step 19), then the remaining power distribution and peripheral nets.
+All Tier 1–3 signal paths and the U101 thermal copper pass `layoutcheck.py --strict`. U101 has 23 GND vias
+and 6.724 cm² of local ground copper across the two outer layers. Power distribution and peripheral nets remain.
 There are 223 outstanding connections, 29 existing silkscreen warnings and no schematic parity differences.
 The owner orders the parts: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill of
 materials). The board also turns in the browser now, the display can be hidden (below); the enclosure is to be

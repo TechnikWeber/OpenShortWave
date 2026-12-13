@@ -20,6 +20,7 @@
     python3 layoutcheck.py --require-way "RF coupler and tap"
     python3 layoutcheck.py --require-way "Receiver band-pass"
     python3 layoutcheck.py --require-way "Receiver LO and IQ"
+    python3 layoutcheck.py --require-way "U101 thermal copper"
     python3 layoutcheck.py --strict     # every listed way must be connected and meet its budget
 
 Runs with the Python of KiCad (pcbnew), like board.py.
@@ -461,6 +462,76 @@ def height(f):
     return top
 
 
+def u101_thermal_copper(b, regulator):
+    """Measure only contiguous local ground pour, after subtracting the drilled holes."""
+    zones = list(b.Zones())
+    reserves = [z for z in zones if z.GetZoneName() == "U101 thermal copper" and z.GetIsRuleArea()
+                and z.GetLayerSet().Contains(pcbnew.B_Cu) and z.GetDoNotAllowTracks()]
+    if len(reserves) != 1:
+        print("  Missing B.Cu track keepout below U101")
+        return False
+    back = reserves[0].Outline()
+    tab = max((p for p in regulator.Pads() if p.GetNumber() == "2"), key=lambda p: p.GetSize().x * p.GetSize().y)
+    mm = pcbnew.FromMM
+    front = pcbnew.SHAPE_POLY_SET()
+    corner = tab.GetPosition() - pcbnew.VECTOR2I(mm(7.5), mm(3.55))
+    pcbnew.SHAPE_RECT(corner, mm(14.4), mm(11.0)).TransformToPolygon(front, 1000, pcbnew.ERROR_INSIDE)
+    tab_land = pcbnew.SHAPE_POLY_SET()
+    tab.TransformShapeToPolygon(tab_land, pcbnew.F_Cu, 0, 1000, pcbnew.ERROR_INSIDE)
+    holes = pcbnew.SHAPE_POLY_SET()
+    local_vias = []
+    bounds = back.BBox()
+    bounds.Merge(front.BBox())
+    for t in b.GetTracks():
+        if t.GetClass() != "PCB_VIA" or not bounds.Intersects(t.GetBoundingBox()):
+            continue
+        # Subtracting all bores from each face is conservative for blind vias.
+        bore = pcbnew.SHAPE_POLY_SET()
+        pcbnew.SHAPE_CIRCLE(t.GetPosition(), t.GetDrill() // 2).TransformToPolygon(bore, 1000, pcbnew.ERROR_OUTSIDE)
+        holes.BooleanAdd(bore)
+        if (t.GetNetname() == "GND" and t.GetViaType() == pcbnew.VIATYPE_THROUGH
+                and tab.GetBoundingBox().GetInflated(mm(1)).Contains(t.GetPosition())):
+            local_vias.append(t)
+    for pad in (p for f in b.GetFootprints() for p in f.Pads() if bounds.Intersects(p.GetBoundingBox())):
+        bore = pcbnew.SHAPE_POLY_SET()
+        if pad.TransformHoleToPolygon(bore, 0, 1000, pcbnew.ERROR_OUTSIDE):
+            holes.BooleanAdd(bore)
+
+    areas = {}
+    for layer in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+        area = pcbnew.SHAPE_POLY_SET()
+        for z in zones:
+            if z.GetNetname() == "GND" and z.GetLayerSet().Contains(layer):
+                shape = pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(layer))
+                shape.BooleanIntersection(front if layer == pcbnew.F_Cu else back)
+                area.BooleanAdd(shape)
+        area.BooleanSubtract(holes)
+        # Select the single copper island beneath the tab. A remote island within the window cannot add area.
+        connected = pcbnew.SHAPE_POLY_SET()
+        for i in range(area.OutlineCount()):
+            overlap = area.UnitSet(i)
+            overlap.BooleanIntersection(tab_land)
+            if overlap.Area() > tab_land.Area() / 2:
+                connected = area.UnitSet(i)
+                break
+        areas[layer] = connected.Area() / 1e14  # square internal units to cm²
+        # Sample the annulus, outside the bore, on each of the four ground planes.
+        local_vias = [v for v in local_vias if connected.Contains(v.GetPosition() + pcbnew.VECTOR2I(
+            (v.GetDrill() + v.GetWidth(layer)) // 4, 0))]
+    inside = sum(tab.HitTest(v.GetPosition()) for v in local_vias)
+    outside = len(local_vias) - inside
+    bottom = areas[pcbnew.B_Cu]
+    total = areas[pcbnew.F_Cu] + bottom
+    print(f"  U101 ground copper: F.Cu {areas[pcbnew.F_Cu]:.3f}, B.Cu {bottom:.3f}, total {total:.3f} cm²;"
+          f" four-layer GND vias in/around the tab: {inside}/{outside}")
+    xs = [v.GetPosition().x for v in local_vias]
+    ys = [v.GetPosition().y for v in local_vias]
+    pad_box = tab.GetBoundingBox()
+    surrounds_tab = (outside and min(xs) < pad_box.GetLeft() and max(xs) > pad_box.GetRight()
+                     and min(ys) < pad_box.GetTop() and max(ys) > pad_box.GetBottom())
+    return bottom >= 5 and total >= 6 and inside > 0 and surrounds_tab
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--board", type=Path, default=bd.PCB, help="check a local routing candidate")
@@ -468,7 +539,7 @@ def main():
                     choices=[w[0] for w in WAYS] + ["PA gate drive", "Envelope hot loop", "R703 Kelvin sense",
                                                    "Si5351 clocks", "PA matching networks", "Low-pass bank",
                                                    "RF coupler and tap", "Receiver band-pass", "Receiver LO and IQ",
-                                                   "Envelope ADC feedback"],
+                                                   "Envelope ADC feedback", "U101 thermal copper"],
                     help="require this way to be fully routed within budget (repeatable)")
     ap.add_argument("--strict", action="store_true", help="require every listed way to be fully routed within budget")
     args = ap.parse_args()
@@ -476,6 +547,9 @@ def main():
     b.BuildConnectivity()
     failed = []
     fps = {f.GetReference(): f for f in b.GetFootprints()}
+    if args.strict or "U101 thermal copper" in args.require_way:
+        if not u101_thermal_copper(b, fps["U101"]):
+            failed.append("U101 thermal copper")
     clocks_required = args.strict or "Si5351 clocks" in args.require_way
 
     print(f"{'Way':28s} {'length':>8s} {'target':>7s}")
