@@ -235,7 +235,7 @@ like `board.py`, and in the workflow hardware.yml on every push, without `--stri
 | Placement | 360 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 57.7–119.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the tallest are L701 and L702 with 6.0 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | 29 silkscreen warnings, clean schematic parity and 223 remaining ratsnest connections. DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
+| Checks | 28 silkscreen warnings, clean schematic parity and 209 remaining ratsnest connections. DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
 
 The board keeps the size of v0.1, 225 × 120 mm: room for the 4″ display above it, for test points and probes, and
 the outline and holes the PA25 and the tuner share.
@@ -531,10 +531,14 @@ using `lpfcoupling.py --pitch 0.125` in `hardware/tools/schgen`. The section che
 - Input path J101/J102 → F101 → D101 → +VIN with HighCurrent width. D102 and C101 close to the input.
 - **As routed, step 19:** seven 0.6/0.3 mm GND vias lie inside the U101 tab pad and sixteen surround it.
   All reach ground on all four layers. The `U101 thermal copper` rule area keeps tracks out of B.Cu while
-  allowing the ground pour. The connected pour measures 5.354 cm² within that area and 1.370 cm² in the
+  allowing the ground pour. With the local supplies routed, the connected pour measures 5.334 cm² within that area and 1.254 cm² in the
   14.4 × 11.0 mm F.Cu window around the tab, after subtracting the drill holes. Run
   `layoutcheck.py --require-way "U101 thermal copper"` after routing the adjacent power paths.
   [U101 copper and via field on both outer layers](images/u101-thermal.svg)
+- **Local supply, step 20:** the 1.2 mm +VIN branch runs from C101 through C102 and C105 to U101 pin 1.
+  Pin 3 feeds C107, C106 and TP103 on F.Cu. From C106 a 0.5 mm branch crosses In2 to the anode of D103
+  and supplies FB102 pin 1. No B.Cu track crosses the clearance of that In2 branch. VSYS runs from the
+  cathode of D103 to Pico pin 39 on F.Cu. C102–C107 and R102 each have their own ground via.
 - The linear fallback U105 (not fitted) shares +5VF with U107; its tab is ground as well. Fitted, it dissipates
   ≈ 9 V times the front current: give it at least 4 cm² of ground copper, with vias.
 
