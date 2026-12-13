@@ -1,6 +1,22 @@
 # Layout of OSW v0.2
 
-**Status, 10 December 2026: placed in the floor plan for the 4″ display, not routed.** The board has its outline,
+**Routing in progress, 13 December 2026.** All seven Tier 1 items are routed. The envelope filter feeds L801 on
+F.Cu, D701 returns to C703 on B.Cu, and two separate 0.25 mm sense tracks run from R703 to U702. The front buck
+U107 has a 4.99 mm switch net and twelve ground vias in its exposed pad. At U802 the nearest driver outputs to
+G1, G2 and G3 run 9.66, 10.03 and 9.70 mm to the transistor gates. Each second buffer output adds 9.30 mm.
+All three run on F.Cu above ground on In1. The Si5351 clock routes, including the raw nets at their series
+resistors, measure 22.84 mm for CLK_RX, 78.12 mm for CLK_TX and 92.02 mm for CLK_MON. The divider U401 is
+10.3 mm from the mixer U402, centre to centre. All four PA matching networks now feed K901 pin 14 through
+PA_OUT. The four low-pass filters run from K901 pin 11 to T901 pin 1. The antenna line from T901 pin 2 to J901,
+both coupler detectors and the measurement tap to K901 are routed. All four band-pass filters connect the
+50 Ω receiver input to the clamp and U402. The divider, local oscillator outputs, QSD, bias and both I/Q
+channels through the codec inputs are routed. The Pico connects to the codec digital interface and both
+Si5351 control pins. The three display signals, backlight and touch interface are routed. From the Pico through
+R209–R211 to J1005, SCK measures 36.8 mm, MOSI 34.2 mm and D/C 35.5 mm. SCK stays on F.Cu. The two
+0.25 mm envelope PWM nets measure 34.3 mm (H) and 46.8 mm (L), including their pull-down branches. C703
+receives the protected input supply. Both I_PA and VENV_SENSE reach U204 over an adjoining ground plane.
+Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
+The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in
 the floor plan the owner approved on 10 December 2026: the display over the front left, the Pico behind it, the
 receiver at the rear edge, as far from the front buck as the board allows ([floor plan](#floor-plan)). Fine
@@ -124,8 +140,8 @@ like `board.py`, and in the workflow hardware.yml on every push, without `--stri
    Pico (R220 → SYNC/MODE of U107).
    - How: 0.25 mm (Clock), on F.Cu over In1, point to point without stubs. R301, R303 and R304 right at the
      outputs of U301, R220 right at GP4. Three track widths (0.75 mm) to other tracks, or ground fill between.
-   - Watch: never parallel to RX_RF, the I/Q lines or audio. The DRC only checks 0.25 mm; keep
-     the 0.75 mm yourself. Where a clock changes layer, a ground via goes right next to the signal via. The test
+   - Watch: never parallel to RX_RF, the I/Q lines or audio. The Si5351 clearance rule checks 0.75 mm to RF_SIG
+     and Analog copper on the same layer. Where a clock changes layer, a ground via goes right next to the signal via. The test
      points TP301 and TP303 next to the series resistors.
 9. **Transmit path to the antenna:** PA_OUT from the four relays K1101–K1131 as one bus to K901, then LPF_IN →
    low-pass bank → LPF_OUT → coupler T901 → BNC jack J901.
@@ -215,11 +231,11 @@ like `board.py`, and in the workflow hardware.yml on every push, without `--stri
 |---|---|
 | Outline | 225 × 120 mm, corners r = 3 mm, eight M3 holes on GND. The seven of the stack (8 December 2026, H7 since 10 December): H1–H4 in the corners, 4 mm from both edges; H5 under the rear right corner of the display at x 106 mm, y 61.1 mm (until 10 December at x 112.5 mm, y 50 mm); H6 in front of the encoder at x 135.5 mm, y 116 mm, 0.55 mm from the courtyard of SW1001; H7 under the rear left corner of the display at x 4 mm, y 61.1 mm. H5 and H6 carry the board when the encoder or a button is pressed: 0.007–0.04 mm under the encoder instead of 1.2–3.0 mm on the corner holes alone; H7 carries a press on the touch over that corner, 0.17–0.37 mm without it ([sim/mech](../sim/mech/README.md)). The PA25 and the tuner get the same seven holes. H8 (x 106 mm, y 116 mm) holds only the display, which stands on H3, H5, H7 and H8. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
-| Net classes and rules | 8 net classes and 3 custom rules (see [Rules](#net-classes-and-rules)) |
+| Net classes and rules | 8 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
 | Placement | 360 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 57.7–119.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the tallest are L701 and L702 with 6.0 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | DRC: no errors, schematic parity clean. 54 silkscreen warnings and 499 unconnected items, because nothing is routed yet. `tools/schgen/layoutcheck.py`: every critical way within its target but the drain node (63 mm of straight lines against 55 mm, Step 0), the front buck 95 mm from the receiver mixer, nothing under the display higher than 7 mm |
+| Checks | 29 silkscreen warnings, clean schematic parity and 223 remaining ratsnest connections. DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
 
 The board keeps the size of v0.1, 225 × 120 mm: room for the 4″ display above it, for test points and probes, and
 the outline and holes the PA25 and the tuner share.
@@ -302,6 +318,8 @@ Custom rules in [`osw.kicad_dru`](osw/osw.kicad_dru) (Board Setup → Custom Rul
    net class asks for.
 3. **Fine pitch:** 0.15 mm between the pins of the Si5351 (U301, MSOP-10), of the ADS1115 (U204, TSSOP-10) and of
    the TCA4307 (U901, VSSOP-8). The ground fill keeps its 0.3 mm.
+4. **Si5351 clocks:** 0.75 mm on the same layer between the clock outputs or TCXO signal chain and the RF_SIG or
+   Analog net class. This rule also applies during interactive routing.
 
 ## The critical spots
 
@@ -366,6 +384,13 @@ which matters most on 10 m.
 - **PA_OUT** from the four relays to K901 runs as one bus with RF_PWR width, away from DRAIN: the drain carries the
   unfiltered waveform with all its harmonics.
 
+On the routed board PA_OUT uses 69.19 mm of 0.8 mm F.Cu across all branches to K901 pin 14. Its closest
+edge is 2.73 mm from DRAIN, pads included. The 10 m and 40 m component rows sit next to their relays above
+and below the relay block. Each of the eight shunt capacitors has a dedicated ground via. The selected
+10 m drain contact, C1131 and C1132 add 11.36 mm² of top copper on PA10_D when K1131 closes. Check the
+10 m tuning on the assembled board. The layout check verifies all twelve switched nets and PA_OUT, including
+the filled ground on In2 behind the B.Cu tracks.
+
 ### 3. Envelope buck
 
 The half bridge switches the input voltage at 384 kHz with edges of a few nanoseconds. Its 37th harmonic,
@@ -411,7 +436,37 @@ R703 (0.1 Ω) measures the PA current through U702.
 - **I²S:** the ADC of the PCM3060 is the master and drives BCK, LRCK and DOUT: short tracks to the Pico with nothing
   else on them (TI: heavy loads on them degrade the codec in master mode). SCKI from GPIO21 short as well.
 
+The receive input leaves K901 pin 21 on B.Cu for 16.01 mm over In2 ground. A single signal via returns it to
+F.Cu, with a ground via 1.10 mm away. The paths from K901 to the common contacts of the 10, 20, 40 and 80 m
+relays are 49.32, 59.12, 68.92 and 79.37 mm respectively. The southern approach keeps RX_RF away from the
+LPF_IN feeder. Both common buses, all four LC networks and the output through D401 and C403 to U402 stay on
+F.Cu. All 15 signal nets use 0.36 mm copper over the adjacent ground plane. The closest same-layer clearance
+to the Si5351 chain is 1.44 mm. Each shunt and each D401 ground pin has its own ground via. C403 pin 2 to
+U402 pin 7 is 8.38 mm. Use `layoutcheck.py --require-way "Receiver band-pass"` for the geometry and returns.
+
+The two U401 outputs reach U402 on 17.33 mm (LO_RX0) and 14.29 mm (LO_RX1) of 0.25 mm track.
+The four switch pins each reach their sampling capacitor in 3.18 mm on F.Cu. Each LO signal via has
+a ground return within 1.41 mm, and the sampling-signal vias have returns within 1.08 mm. C410 and C411
+decouple the shared VBIAS rail next to the sampling capacitors. The two U403 inverting nodes have mirrored
+top copper, 6.83 mm per net including all branches. Both noninverting nodes use 7.53 mm. C415 and C416 feed
+U501 pins 25 and 26 with two 30.193 mm tracks on F.Cu. They stay at least 4.25 mm from the codec clock pads.
+C504 and C505 sit beside the analog supply pin on the same side of the codec. The closest routed codec clock
+copper on F.Cu is 1.79 mm from the I/Q pair. Use `layoutcheck.py --require-way "Receiver LO and IQ"` to check the widths,
+connectivity and ground reference after later edits.
+
 ### 6. Si5351 and clocks
+
+The Pico's four I²S nets run south of the antenna keepout on B.Cu, and SCKI goes north. Each net uses one
+signal via at U501. Total copper including the links between ADC and DAC clock pins measures 54.44 mm for
+BCK, 50.77 mm for LRCK, 33.68 mm for DIN, 34.64 mm for DOUT and 53.23 mm for SCKI. The 0.2 mm Si5351
+control pair measures 63.02 mm for SDA and 63.51 mm for SCL. It changes to B.Cu between the Pico and the
+synthesizer to cross the receiver area over In2 ground. R201 and R202 are beside U301.
+
+CLK_RX and CLK_MON run entirely on F.Cu. CLK_TX has two sections on B.Cu, one across the PA supply and one
+joining the inputs on the far side of U802. Their combined length is 12.94 mm. Each of the five clock vias has
+a ground via 0.92–0.96 mm away. TP301 and TP303 lie directly in their tracks. `layoutcheck.py --require-way
+"Si5351 clocks"` checks the three length budgets and the width, connectivity and reference copper of the
+eight nets from the TCXO to the clock loads.
 
 - C301 and C302 directly at the supply pins of U301, each with its own ground via.
 - The TCXO X301 (3.2 × 2.5 mm) next to U301, C303 at its VDD pad and R307 at its output. TCXO_OUT → R307 → C304 →
@@ -453,6 +508,18 @@ nothing couples from a filter's input to its output, or from one row into the ne
 - A row of ground vias between the rows, and between the 80 m row and the PA networks.
 - 0.8 mm tracks, 0.6 mm clearance (RF_PWR).
 
+On the routed PCB the buses share a 39.45 mm span along the relays. A continuous strip of filled F.Cu ground
+separates the poles. Each shunt capacitor has two dedicated ground vias. Each filter output returns on B.Cu
+and crosses the input bus at a right angle over the inner ground planes. T901 faces its antenna pad towards
+J901, and its input connects to LPF_OUT on F.Cu.
+
+The direct electric coupling estimate uses the actual outer-layer copper of the buses and, in each relay
+state, the selected filter's input and output lands and tracks. It gives 0.033–0.047 pF of copper coupling,
+or 0.38–0.40 pF with the four relays. The model uses homogeneous FR4 and an ideal inner ground plane on each
+face. Via barrels, plane openings, the unselected branches and magnetic coupling are outside this estimate.
+Measure stop-band transmission on the assembled board. Reproduce the estimate with KiCad Python and NumPy
+using `lpfcoupling.py --pitch 0.125` in `hardware/tools/schgen`. The section check uses a 0.2 mm grid.
+
 ### 8. Power input and 5 V regulator
 
 - U101 (L78M05 in TO-252) dissipates ≈ 1.3 W at 13.8 V while receiving. Transmitting adds two relays and the PA
@@ -484,6 +551,19 @@ weighs 6 dB more against the tap than with 5.6 Ω.
 - R908 (the tap, 1206) at the antenna line between T901 and J901.
 - The coupler: CPL_A and CPL_B symmetric to D902 and D903, the divider C905, C906 short.
 - D901 directly at the relay coil.
+
+T901 pin 2 to J901 is 9.69 mm of straight 0.8 mm F.Cu. The 0.36 mm secondary traces to D902 and D903 are
+mirror images, each 4.51 mm long, with matching branches to R901 and R902. R908 taps the antenna line with
+a 1.29 mm branch. R909 sits at its output and TAP1 runs on B.Cu over In2 ground to R910. R910 and R911 meet
+at K901 pin 24. TAP_ATT uses 5.07 mm of top copper including both branches. RX_PATH bridges the relay contacts
+on 5.08 mm of F.Cu. Each of the four signal vias has a ground via within 1.38 mm. Both detectors are connected
+through their local ADC filters. FWD and REF still need the connections to the Pico.
+
+With PA_OUT joined to LPF_IN and TAP_ATT joined to the routed RX_RF bus as in transmit, the outer-face model
+estimates 0.037–0.039 pF direct copper coupling at 0.2 and 0.125 mm panel pitch. This is additional to the
+relay package estimate above. The calculation uses the [same assumptions as the low-pass model](#7-low-pass-bank).
+Use `layoutcheck.py --require-way "RF coupler and tap"` to repeat the estimate. Tap attenuation, coupler
+directivity and receiver matching still require measurement on the assembled board.
 
 ## Display, loudspeaker and accessory port
 

@@ -1,17 +1,38 @@
 # Next session
 
-Handover of 11 December 2026; work continues on `main`. **The board is OSW v0.2, the product board** (the owner's
+**PCB handover, 13 December 2026.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
+in the PCB Editor. The saved PCB contains the routed copper. Start with step 19 in `hardware/LAYOUT.md`:
+size the ground copper for U101 and connect its tab with thermal vias. Keep the completed signal routes locked.
+
+**The board is OSW v0.2, the product board** (the owner's
 decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,
 the socket for a 4″ display, one TCXO footprint, test points as pads; the KiCad project is called `osw`. The tag
-`devboard-v0.1` marks the development board before these changes. **The scripts in hardware/tools/schgen are the
-source** (the owner's decision of 10 December reverses that of 9 December): changes are regenerated, and board.py
-keeps the designators the owner places in KiCad (designators.json). The KiCad files become the source once fine
-placement and routing begin (CLAUDE.md). The scripts also run on Windows, with KiCad's own Python. The floor plan
+`devboard-v0.1` marks the development board before these changes. **Fine placement and routing have begun.
+The KiCad files are now the source** (CLAUDE.md). Continue from `hardware/osw/osw.kicad_pcb`.
+The floor plan
 for the 4″ display is placed (approved in the evening, below), and the three proposals that followed it are built
 in: GP4 ↔ GP20, H7 as a seventh column of the stack, layoutcheck.py in the CI. On 11 December the display went up
-above the toroids, for a flat front plate, and the three terminals became low ones (below). Next: the Si5351 quick
-test on the breadboard, the footprints at 1:1 and the first display module measured; then fine placement and routing
-in KiCad. The owner orders the parts: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill of
+above the toroids, for a flat front plate, and the three terminals became low ones (below). The owner confirmed the
+Si5351 quick test, 1:1 footprint checks and display measurements. The PA drain and source returns are approved.
+The envelope hot loop, filter through L801, D701 clamp and Kelvin connections to R703 are routed and reviewed.
+All seven Tier 1 items are routed, including U107 and the three PA gates. The 25 MHz reference and the three
+Si5351 clock paths are routed and checked. CLK_RX and CLK_MON stay on F.Cu. CLK_TX changes to B.Cu at the PA,
+with a ground via within 0.96 mm of each signal via. The four PA matching networks and the common PA_OUT bus
+through K901 pin 14 are routed and checked. The four low-pass filters are connected from K901 pin 11 to T901
+pin 1. Their estimated direct bypass capacitance including the relay allowance is 0.38–0.40 pF, against the
+1 pF budget. T901 pin 2 now runs straight to J901. The mirrored coupler detectors, R908–R911 tap,
+K901 receive-contact bridge and local flyback loop are routed and checked. The 50 Ω receiver path is routed
+from K901 pin 21 through all four band-pass filters, the D401 clamp and C403 to U402 pin 7. The K901 copper
+coupling estimate with the receiver input in place is 0.037–0.039 pF. The U401 divider and its feedback, the four
+U402 sampling phases, VBIAS, U403 and RX_I/RX_Q to U501 pins 25/26 are routed and checked. Both ADC tracks
+measure 30.193 mm on F.Cu. The four I²S lines and SCKI are routed between the Pico and the PCM3060.
+The Si5351 control bus is routed with R201 and R202 beside U301 and connected to its local 3.3 V rail.
+The display SPI, reset, backlight, touch bridge and both envelope PWM inputs are routed. The protected input
+feeds C703 and the front buck. I_PA and VENV_SENSE reach U204, and the Pico shares SDA/SCL with U204 and U1003.
+All Tier 1–3 signal paths pass `layoutcheck.py --strict`. Continue from `hardware/osw/osw.kicad_pcb` with the
+U101 thermal copper and via field (layout step 19), then the remaining power distribution and peripheral nets.
+There are 223 outstanding connections, 29 existing silkscreen warnings and no schematic parity differences.
+The owner orders the parts: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill of
 materials). The board also turns in the browser now, the display can be hidden (below); the enclosure is to be
 designed with the owner as its next object.
 

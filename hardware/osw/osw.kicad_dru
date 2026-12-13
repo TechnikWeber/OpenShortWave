@@ -1,6 +1,6 @@
 (version 1)
 # Custom rules of OSW v0.2, on top of the net classes in osw.kicad_pro.
-# Written by hardware/tools/schgen/board.py and explained in hardware/LAYOUT.md.
+# Maintained with the routed PCB and explained in hardware/LAYOUT.md.
 
 # In1 is the reference plane of every signal: no tracks on it, only the ground zone.
 (rule "In1 is the ground plane"
@@ -18,3 +18,7 @@
 (rule "Fine-pitch pins of U301, U204 and U901"
 	(constraint clearance (min 0.15mm))
 	(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')) || (A.intersectsCourtyard('U901') && B.intersectsCourtyard('U901')))"))
+
+(rule "Si5351 clocks to RF and analog copper"
+	(constraint clearance (min 0.75mm))
+	(condition "(A.NetName == '/CLK_RX' || A.NetName == '/CLK_TX' || A.NetName == '/CLK_MON' || A.NetName == '/Synthesizer/CLK0_RAW' || A.NetName == '/Synthesizer/CLK2_RAW' || A.NetName == '/Synthesizer/TCXO_OUT' || A.NetName == '/Synthesizer/XA_DRV' || A.NetName == '/Synthesizer/XA') && (B.hasNetclass('RF_SIG') || B.hasNetclass('Analog'))"))

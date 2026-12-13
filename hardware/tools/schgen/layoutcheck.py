@@ -10,7 +10,17 @@
    model; its own socket J1005 and its standoffs are left out.
 
     python3 layoutcheck.py              # the table; exit code 1 if the heights or the distance fail
-    python3 layoutcheck.py --strict     # exit code 1 if a way misses its target as well (for the routed board)
+    python3 layoutcheck.py --require-way "PA drain node"   # check a finished section during routing
+    python3 layoutcheck.py --require-way "Envelope hot loop"
+    python3 layoutcheck.py --require-way "R703 Kelvin sense"
+    python3 layoutcheck.py --require-way "PA gate drive"
+    python3 layoutcheck.py --require-way "Si5351 clocks"
+    python3 layoutcheck.py --require-way "PA matching networks"
+    python3 layoutcheck.py --require-way "Low-pass bank"
+    python3 layoutcheck.py --require-way "RF coupler and tap"
+    python3 layoutcheck.py --require-way "Receiver band-pass"
+    python3 layoutcheck.py --require-way "Receiver LO and IQ"
+    python3 layoutcheck.py --strict     # every listed way must be connected and meet its budget
 
 Runs with the Python of KiCad (pcbnew), like board.py.
 """
@@ -46,6 +56,7 @@ WAYS = [
 ]
 APART = [("Front buck U107 to the receiver mixer U402", "U107", "U402", 80)]     # at least [mm], centre to centre
 EXEMPT = {"J1005", "H3", "H5", "H7", "H8"}       # the display's socket and standoffs
+CLOCK_OUTPUTS = {"CLK_RX", "CLK_TX", "CLK_MON"}
 
 
 def net_of(b, short):
@@ -76,9 +87,316 @@ def length(b, net):
     tracks = [t for t in b.GetTracks() if t.GetNetname() == net and t.GetClass() in ("PCB_TRACK", "PCB_ARC")]
     if not tracks:
         return tree([(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)) for p in pads]), "straight"
-    reached = {i.m_Uuid.AsString() for i in b.GetConnectivity().GetConnectedItems(pads[0]) if i.GetClass() == "PAD"}
-    joined = all(p is pads[0] or p.m_Uuid.AsString() in reached for p in pads)
+    reached = {i.m_Uuid.AsString() for i in b.GetConnectivity().GetConnectedItems(pads[0])}
+    reached.add(pads[0].m_Uuid.AsString())
+    copper = [t for t in b.GetTracks() if t.GetNetname() == net]
+    joined = all(item.m_Uuid.AsString() in reached for item in pads + copper)
     return sum(pcbnew.ToMM(t.GetLength()) for t in tracks), "tracks" if joined else "partly routed"
+
+
+def routed_reference(b, nets_and_widths, net_clearance, front_only=()):
+    """Check widths and connectivity and project the tracks onto the adjoining ground plane."""
+    failed = []
+    tracks = list(b.GetTracks())
+    pads = [p for f in b.GetFootprints() for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+    vias = [t for t in tracks if t.GetClass() == "PCB_VIA"]
+    sides = {}
+    for outer, inner in ((pcbnew.F_Cu, pcbnew.In1_Cu), (pcbnew.B_Cu, pcbnew.In2_Cu)):
+        ground = pcbnew.SHAPE_POLY_SET()
+        zones = [z for z in b.Zones() if z.GetNetname() == "GND" and z.GetLayerSet().Contains(inner)]
+        for z in zones:
+            ground.BooleanAdd(z.GetFilledPolysList(inner))
+        sides[outer] = ground, max((z.GetLocalClearance() for z in zones), default=0)
+
+    tolerance = b.GetDesignSettings().m_MaxError
+    for short, width in nets_and_widths:
+        net = net_of(b, short)
+        copper = [t for t in tracks if t.GetNetname() == net and t.GetClass() != "PCB_VIA"]
+        allowed = (pcbnew.F_Cu,) if short in front_only else sides
+        route_ok = all(t.GetLayer() in allowed and t.GetWidth() == pcbnew.FromMM(width) for t in copper)
+        if short in front_only and any(v.GetNetname() == net for v in vias):
+            route_ok = False
+        missing_area = 0
+        for layer, (ground, clearance) in sides.items():
+            projection = pcbnew.SHAPE_POLY_SET()
+            for t in copper:
+                if t.GetLayer() == layer:
+                    shape = pcbnew.SHAPE_POLY_SET()
+                    t.TransformShapeToPolygon(shape, layer, 0, 1000, pcbnew.ERROR_OUTSIDE)
+                    projection.BooleanAdd(shape)
+            projection.BooleanSubtract(ground)
+            # Only this net's own through lands can interrupt the reference at a launch.
+            # Allow for polygon approximation of both the filled zone and the land.
+            opening_clearance = max(clearance, pcbnew.FromMM(net_clearance)) + 2 * tolerance + 1000
+            for item in pads + vias:
+                if item.GetNetname() == net and item.IsOnLayer(layer):
+                    opening = pcbnew.SHAPE_POLY_SET()
+                    item.TransformShapeToPolygon(opening, layer, opening_clearance, 1000, pcbnew.ERROR_OUTSIDE)
+                    projection.BooleanSubtract(opening)
+            missing_area += projection.Area()
+        _, status = length(b, net)
+        ok = status == "tracks" and route_ok and missing_area == 0
+        layers = "F.Cu" if short in front_only else "outer"
+        print(f"  {short}: {status}, {width:g} mm {layers} tracks: {route_ok},"
+              f" missing reference {missing_area / 1e12:.5f} mm²: {'ok' if ok else 'CHECK'}")
+        if not ok:
+            failed.append(short)
+    return failed
+
+
+def bandpass_ground_returns(b, fps):
+    """Find a dedicated ground via linked directly to each RF shunt and each clamp ground pad."""
+    tracks = [t for t in b.GetTracks() if t.GetNetname() == "GND"]
+    fills = [[z.GetFilledPolysList(layer) for z in b.Zones()
+              if z.GetNetname() == "GND" and z.GetLayerSet().Contains(layer)]
+             for layer in (pcbnew.In1_Cu, pcbnew.In2_Cu)]
+    vias = {tuple(t.GetPosition()) for t in tracks if t.GetClass() == "PCB_VIA"
+            and all(any(p.Contains(t.GetPosition()) for p in planes) for planes in fills)}
+    links = {}
+    for t in tracks:
+        if t.GetClass() == "PCB_TRACK" and t.GetLayer() == pcbnew.F_Cu:
+            a, z = tuple(t.GetStart()), tuple(t.GetEnd())
+            links.setdefault(a, set()).add(z)
+            links.setdefault(z, set()).add(a)
+    pins = [(f"{kind}13{i}2", "2") for i in range(4) for kind in ("L", "C")]
+    pins += [("D401", "1"), ("D401", "2")]
+    claimed = set()
+    issues = []
+    for ref, pin in pins:
+        p = fps[ref].FindPadByNumber(pin)
+        at = tuple(p.GetPosition())
+        mates = links.get(at, set()) & vias
+        if p.GetNetname() != "GND" or not mates or mates & claimed:
+            issues.append(f"{ref}.{pin} ground return")
+        claimed.update(mates)
+    return issues
+
+
+def coupler_symmetry(b, fps):
+    """Compare the two secondary traces and their diode and burden lands in transformer coordinates."""
+    origin_a, origin_b = (fps["T901"].FindPadByNumber(n).GetPosition() for n in ("3", "4"))
+    dx, dy = origin_a.x - origin_b.x, origin_a.y - origin_b.y
+    axis = math.hypot(dx, dy)
+    if not axis:
+        return False
+    ox, oy = (origin_a.x + origin_b.x) / 2, (origin_a.y + origin_b.y) / 2
+
+    def branch(net, sign, diode, burden):
+        def point(p):
+            x, y = p.x - ox, p.y - oy
+            return (round(sign * (x * dx + y * dy) / axis / 1000),
+                    round((y * dx - x * dy) / axis / 1000))
+
+        segments = []
+        for t in b.GetTracks():
+            if t.GetNetname() != net or t.GetClass() not in ("PCB_TRACK", "PCB_ARC"):
+                continue
+            ends = sorted((point(t.GetStart()), point(t.GetEnd())))
+            if t.GetClass() == "PCB_ARC":
+                ends.append(point(t.GetMid()))
+            segments.append(ends)
+        lands = [point(fps[r].FindPadByNumber(pin).GetPosition()) for r, pin in ((diode, "2"), (burden, "1"))]
+        return sorted(segments), lands
+
+    return (branch(net_of(b, "CPL_A"), 1, "D902", "R901") ==
+            branch(net_of(b, "CPL_B"), -1, "D903", "R902"))
+
+
+def tr_copper_pf(b, pitch=.2):
+    """Direct outer-face coupling between K901's two closed TX-state poles, using the present copper."""
+    import lpfcoupling
+    names = [net_of(b, short) for short in ("PA_OUT", "LPF_IN", "RX_RF", "TAP_ATT")]
+    total = 0
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+        p = lpfcoupling.panels(b, layer, pcbnew.FromMM(pitch), names)
+        total += lpfcoupling.mutual_pf(p[names[0]] | p[names[1]], p[names[2]] | p[names[3]], pitch)
+    return total
+
+
+def lowpass_return(b, coil, relay):
+    """Prove that the filter output reaches its relay through continuous back copper."""
+    net = coil.GetNetname()
+    tracks = [t for t in b.GetTracks() if t.GetNetname() == net]
+    pads = [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == net]
+    portals = [p.GetPosition() for p in pads if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+    portals += [t.GetPosition() for t in tracks if t.GetClass() == "PCB_VIA"]
+    faces = []
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+        face = pcbnew.SHAPE_POLY_SET()
+        for item in tracks + pads:
+            if item.IsOnLayer(layer):
+                shape = pcbnew.SHAPE_POLY_SET()
+                item.TransformShapeToPolygon(shape, layer, 0, 1000, pcbnew.ERROR_INSIDE)
+                face.BooleanAdd(shape)
+        faces.append(face)
+    front, back = faces
+    coil_side, relay_side = [], []
+    for i in range(front.OutlineCount()):
+        at_coil = front.Contains(coil.GetPosition(), i)
+        at_relay = front.Contains(relay.GetPosition(), i)
+        if at_coil and at_relay:
+            return False
+        if at_coil or at_relay:
+            (coil_side if at_coil else relay_side).extend(p for p in portals if front.Contains(p, i))
+    return any(any(back.Contains(p, i) for p in coil_side) and any(back.Contains(q, i) for q in relay_side)
+               for i in range(back.OutlineCount()))
+
+
+def drain_copper(b):
+    """F.Cu copper facing In1, counting overlaps once and subtracting drilled holes."""
+    layer = pcbnew.F_Cu
+    net = net_of(b, "DRAIN")
+    pads = [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == net]
+    tracks = [t for t in b.GetTracks() if t.GetNetname() == net]
+    # LAYOUT.md calls for an F.Cu bus without pours or layer changes.
+    bus_only = all(t.GetClass() in ("PCB_TRACK", "PCB_ARC") and t.GetLayer() == layer for t in tracks)
+    bus_only = bus_only and not any(z.GetNetname() == net for z in b.Zones())
+    shapes = [s for s in b.GetDrawings() if hasattr(s, "GetNetname") and s.GetNetname() == net]
+    bus_only = bus_only and not shapes
+    copper, holes = pcbnew.SHAPE_POLY_SET(), pcbnew.SHAPE_POLY_SET()
+    error = pcbnew.FromMM(0.001)
+    for item in pads + tracks:
+        if not item.IsOnLayer(layer):
+            continue
+        outline = pcbnew.SHAPE_POLY_SET()
+        item.TransformShapeToPolygon(outline, layer, 0, error, pcbnew.ERROR_OUTSIDE)
+        copper.BooleanAdd(outline)
+    for pad in pads:
+        hole = pcbnew.SHAPE_POLY_SET()
+        if pad.TransformHoleToPolygon(hole, 0, error, pcbnew.ERROR_INSIDE):
+            holes.BooleanAdd(hole)
+    gross = copper.Area() / pcbnew.FromMM(1)**2
+    copper.BooleanSubtract(holes)
+    return copper.Area() / pcbnew.FromMM(1)**2, gross, bus_only
+
+
+def source_via_distances(b, footprints):
+    """Vias reached through local F.Cu copper inside each BS170 courtyard, landing in filled In1."""
+    sources = {ref: footprints[ref].FindPadByNumber("3") for ref in bd.SOLID_GND}
+    zones = [z for z in b.Zones() if z.GetNetname() == "GND" and z.IsFilled()]
+    inner = [z.GetFilledPolysList(pcbnew.In1_Cu) for z in zones if z.GetLayerSet().Contains(pcbnew.In1_Cu)]
+    top = [z.GetFilledPolysList(pcbnew.F_Cu) for z in zones if z.GetLayerSet().Contains(pcbnew.F_Cu)]
+    tracks = [t for t in b.GetTracks() if t.GetNetname() == "GND" and t.IsOnLayer(pcbnew.F_Cu)]
+    vias = [t.GetPosition() for t in tracks if t.GetClass() == "PCB_VIA" and t.IsOnLayer(pcbnew.In1_Cu)
+            and any(plane.Contains(t.GetPosition()) for plane in inner)]
+    distances = {}
+    for ref, pad in sources.items():
+        court = footprints[ref].GetCourtyard(pcbnew.F_CrtYd)
+        copper = pcbnew.SHAPE_POLY_SET()
+        for plane in top:
+            local = pcbnew.SHAPE_POLY_SET()
+            local.BooleanIntersection(plane, court)
+            copper.BooleanAdd(local)
+        for item in [pad] + tracks:
+            if court.BBox().Intersects(item.GetBoundingBox()):
+                polygon = pcbnew.SHAPE_POLY_SET()
+                item.TransformShapeToPolygon(polygon, pcbnew.F_Cu, 0, pcbnew.FromMM(0.001), pcbnew.ERROR_INSIDE)
+                copper.BooleanAdd(polygon)
+        copper.BooleanIntersection(court)
+        centre = pad.GetPosition()
+        ds = [pcbnew.ToMM(math.dist(centre, pos)) for i in range(copper.OutlineCount())
+              if copper.Contains(centre, i) for pos in vias if copper.Contains(pos, i)]
+        distances[ref] = sorted(ds)[:2]
+    return distances
+
+
+def top_nets(b, nets):
+    """Check that the entire net is connected using the specified F.Cu track width."""
+    failed = []
+    for short, width in nets:
+        net = net_of(b, short)
+        total, status = length(b, net)
+        items = [t for t in b.GetTracks() if t.GetNetname() == net]
+        geometry = all(t.GetClass() in ("PCB_TRACK", "PCB_ARC") and t.GetLayer() == pcbnew.F_Cu
+                       and t.GetWidth() == pcbnew.FromMM(width) for t in items)
+        ok = status == "tracks" and geometry
+        print(f"  {short}: {total:.2f} mm ({status}), {width:g} mm on F.Cu: {'ok' if ok else 'CHECK'}")
+        if not ok:
+            failed.append(short)
+    return failed
+
+
+def envelope_hot_loop(b, fps):
+    """Verify the F.Cu switching and gate nets, then the explicit high-current return without zone fill."""
+    failed = top_nets(b, (("SW_ENV", 1.2), ("GATE_H", 0.25), ("GATE_L", 0.25)))
+
+    refs = ("C702", "C703", "Q701", "Q702")
+    bounds = fps[refs[0]].GetCourtyard(pcbnew.F_CrtYd).BBox()
+    for ref in refs[1:]:
+        bounds.Merge(fps[ref].GetCourtyard(pcbnew.F_CrtYd).BBox())
+    corners = pcbnew.SHAPE_LINE_CHAIN()
+    for x, y in ((bounds.GetLeft(), bounds.GetTop()), (bounds.GetRight(), bounds.GetTop()),
+                 (bounds.GetRight(), bounds.GetBottom()), (bounds.GetLeft(), bounds.GetBottom())):
+        corners.Append(x, y)
+    corners.SetClosed(True)
+    window = pcbnew.SHAPE_POLY_SET()
+    window.AddOutline(corners)
+    for net, cap_pin, fet in (("+VIN", "1", "Q701"), ("GND", "2", "Q702")):
+        pads = [fps[r].FindPadByNumber(cap_pin) for r in ("C702", "C703")] + [fps[fet].FindPadByNumber("2")]
+        copper = pcbnew.SHAPE_POLY_SET()
+        tracks = [t for t in b.GetTracks() if t.GetNetname() == net and t.GetLayer() == pcbnew.F_Cu
+                  and t.GetClass() in ("PCB_TRACK", "PCB_ARC") and t.GetWidth() >= pcbnew.FromMM(1.2)
+                  and bounds.Intersects(t.GetBoundingBox())]
+        for item in tracks + pads:
+            polygon = pcbnew.SHAPE_POLY_SET()
+            item.TransformShapeToPolygon(polygon, pcbnew.F_Cu, 0, pcbnew.FromMM(.001), pcbnew.ERROR_INSIDE)
+            copper.BooleanAdd(polygon)
+        copper.BooleanIntersection(window)
+        joined = all(p.GetNetname() == net for p in pads) and any(
+            all(copper.Contains(p.GetPosition(), i) for p in pads) for i in range(copper.OutlineCount()))
+        print(f"  {net}, C702/C703 to {fet} source on local 1.2 mm or wider F.Cu tracks: {'ok' if joined else 'OPEN'}")
+        if not joined:
+            failed.append(f"envelope local {net}")
+    return failed
+
+
+def kelvin_sense(b, fps):
+    """Prove that each sense trace reaches its INA180 input from the inward half of the shunt land.
+
+    Compare copper polygons because a shared segment on the same net passes ordinary DRC.
+    """
+    failed = []
+    for shunt_pin, other_pin, input_pin in (("1", "2", "3"), ("2", "1", "4")):
+        pad = fps["R703"].FindPadByNumber(shunt_pin)
+        other = fps["R703"].FindPadByNumber(other_pin)
+        amp = fps["U702"].FindPadByNumber(input_pin)
+        narrow, power = pcbnew.SHAPE_POLY_SET(), pcbnew.SHAPE_POLY_SET()
+        net = pad.GetNetname()
+        items = [t for t in b.GetTracks() if t.GetNetname() == net]
+        items += [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == net
+                  and p.m_Uuid not in (pad.m_Uuid, amp.m_Uuid)]
+        for item in items:
+            if not item.IsOnLayer(pcbnew.F_Cu):
+                continue
+            sense = item.GetClass() in ("PCB_TRACK", "PCB_ARC") and item.GetWidth() == pcbnew.FromMM(0.25)
+            shape = pcbnew.SHAPE_POLY_SET()
+            item.TransformShapeToPolygon(shape, pcbnew.F_Cu, 0, pcbnew.FromMM(0.001), pcbnew.ERROR_OUTSIDE)
+            (narrow if sense else power).BooleanAdd(shape)
+        for z in b.Zones():
+            if z.GetNetname() == net and z.IsFilled() and z.GetLayerSet().Contains(pcbnew.F_Cu):
+                power.BooleanAdd(z.GetFilledPolysList(pcbnew.F_Cu))
+        land = pcbnew.SHAPE_POLY_SET()
+        pad.TransformShapeToPolygon(land, pcbnew.F_Cu, 0, pcbnew.FromMM(.001), pcbnew.ERROR_INSIDE)
+        centre = pad.GetPosition()
+        inward = other.GetPosition() - centre
+        ok = False
+        for i in range(narrow.OutlineCount()):
+            branch = narrow.UnitSet(i)
+            if not branch.Collide(amp.GetEffectiveShape(pcbnew.F_Cu)):
+                continue
+            contact = pcbnew.SHAPE_POLY_SET()
+            contact.BooleanIntersection(branch, land)
+            points = [p for j in range(contact.OutlineCount()) for p in contact.Outline(j).CPoints()]
+            if not points or any((p.x-centre.x)*inward.x + (p.y-centre.y)*inward.y <= 0 for p in points):
+                continue
+            branch.BooleanSubtract(land)
+            ok = not branch.Collide(power) and amp.GetNetname() == net
+            if ok:
+                break
+        print(f"  R703.{shunt_pin} to U702.{input_pin}, separate 0.25 mm F.Cu sense trace: {'ok' if ok else 'CHECK'}")
+        if not ok:
+            failed.append(f"R703.{shunt_pin} Kelvin")
+    return failed
 
 
 # ------------------------------------------------------------------------------------------- heights of 3D models
@@ -145,11 +463,20 @@ def height(f):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--strict", action="store_true", help="fail on a way longer than its target as well")
+    ap.add_argument("--board", type=Path, default=bd.PCB, help="check a local routing candidate")
+    ap.add_argument("--require-way", action="append", default=[],
+                    choices=[w[0] for w in WAYS] + ["PA gate drive", "Envelope hot loop", "R703 Kelvin sense",
+                                                   "Si5351 clocks", "PA matching networks", "Low-pass bank",
+                                                   "RF coupler and tap", "Receiver band-pass", "Receiver LO and IQ",
+                                                   "Envelope ADC feedback"],
+                    help="require this way to be fully routed within budget (repeatable)")
+    ap.add_argument("--strict", action="store_true", help="require every listed way to be fully routed within budget")
     args = ap.parse_args()
-    b = pcbnew.LoadBoard(str(bd.PCB))
+    b = pcbnew.LoadBoard(str(args.board.resolve()))
     b.BuildConnectivity()
     failed = []
+    fps = {f.GetReference(): f for f in b.GetFootprints()}
+    clocks_required = args.strict or "Si5351 clocks" in args.require_way
 
     print(f"{'Way':28s} {'length':>8s} {'target':>7s}")
     for name, nets, target in WAYS:
@@ -157,12 +484,139 @@ def main():
         total = sum(v for v, _ in parts)
         kinds = {k for _, k in parts}
         kind = kinds.pop() if len(kinds) == 1 else "partly routed"
-        ok = total <= target
-        print(f"{name:28s} {total:6.1f} mm {target:4d} mm  {'ok' if ok else 'TOO LONG'}  ({kind})")
-        if not ok and args.strict:
+        complete = kind == "tracks"
+        required = args.strict or name in args.require_way or (clocks_required and name in CLOCK_OUTPUTS)
+        result = "ok" if complete else "OPEN"
+        if total > target:
+            result = "TOO LONG"
+        print(f"{name:28s} {total:6.1f} mm {target:4d} mm  {result}  ({kind})")
+        if required and (not complete or total > target):
             failed.append(name)
+        if name == "PA drain node" and (kind != "straight" or required):
+            area, gross, bus_only = drain_copper(b)
+            print(f"  Drain pads and tracks on F.Cu: {area:.2f} mm² after drilling ({gross:.2f} mm² before),"
+                  f" budget 40 mm²; F.Cu bus without vias or pours: {bus_only}")
+            if required and (area > 40 or not bus_only):
+                failed.append("drain copper")
+            for ref, ds in source_via_distances(b, fps).items():
+                values = ", ".join(f"{d:.2f} mm" for d in ds) or "none"
+                print(f"  {ref} source to GND vias within its courtyard and in filled In1 (centre to centre): {values}")
+                if required and len(ds) < 2:
+                    failed.append(f"{ref} source vias")
 
-    fps = {f.GetReference(): f for f in b.GetFootprints()}
+    for width, bus_nets in ((.25, ("I2S_BCK", "I2S_LRCK", "CODEC_SCKI", "LCD_SCK", "DISP_SCK",
+                                   "ENV_PWM_H", "ENV_PWM_L")),
+                            (.20, ("I2S_DIN", "I2S_DOUT", "SI_SDA", "SI_SCL", "LCD_MOSI", "DISP_MOSI",
+                                   "LCD_DC", "DISP_DC"))):
+        selected = [(net, width) for way, nets, _ in WAYS if args.strict or way in args.require_way
+                    for net in nets if net in bus_nets]
+        if selected:
+            failed.extend(routed_reference(b, selected, width))
+
+    if args.strict or "Envelope ADC feedback" in args.require_way:
+        failed.extend(routed_reference(b, [("I_PA", .25), ("VENV_SENSE", .25)], .25))
+
+    if clocks_required or any(t.GetNetname() == "/CLK_RX" for t in b.GetTracks()):
+        print("Si5351 reference on In1 under F.Cu and In2 under B.Cu")
+        clock_nets = ("TCXO_OUT", "XA_DRV", "XA", "CLK0_RAW", "CLK2_RAW", "CLK_RX", "CLK_TX", "CLK_MON")
+        issues = routed_reference(b, [(n, .25) for n in clock_nets], .25)
+        if clocks_required:
+            failed.extend(issues)
+
+    matching_required = args.strict or "PA matching networks" in args.require_way
+    if matching_required or any(t.GetNetname() == "/PA_OUT" for t in b.GetTracks()):
+        print("PA matching networks and PA_OUT to K901")
+        nets = [(f"PA{band}_{suffix}", width) for band in bd.BANDS
+                for suffix, width in (("D", .6), ("S", .6), ("O", .8))]
+        issues = routed_reference(b, nets + [("PA_OUT", .8)], .6, front_only=("PA_OUT",))
+        if matching_required:
+            failed.extend(issues)
+
+    lpf_required = args.strict or "Low-pass bank" in args.require_way
+    if lpf_required or any(t.GetNetname() == "/LPF_IN" for t in b.GetTracks()):
+        print("Low-pass bank from K901 to T901")
+        nets = [(f"LPF{band}_{s}", .8) for band in bd.BANDS for s in ("I", "2", "3", "O")]
+        issues = routed_reference(b, nets + [("LPF_IN", .8), ("LPF_OUT", .8)], .6)
+        for i, band in enumerate(bd.BANDS):
+            ok = lowpass_return(b, fps[f"L12{i}3"].FindPadByNumber("2"), fps[f"K12{i}1"].FindPadByNumber("24"))
+            print(f"  {band} m B.Cu return from L12{i}3 to K12{i}1: {'ok' if ok else 'CHECK'}")
+            if not ok:
+                issues.append(f"{band} m low-pass return")
+        if lpf_required:
+            failed.extend(issues)
+            if not issues:
+                import lpfcoupling
+                totals = lpfcoupling.estimate(b)
+                failed.extend(f"{band} m LPF coupling estimate" for band, pf in totals.items() if pf > 1)
+
+    coupler_required = args.strict or "RF coupler and tap" in args.require_way
+    if coupler_required or any(t.GetNetname() == "/RF out/ANT" for t in b.GetTracks()):
+        print("RF coupler and measurement tap from T901 to J901 and K901")
+        issues = routed_reference(b, [("ANT", .8)], .6, front_only=("ANT",))
+        signals = ("CPL_A", "CPL_B", "CPL_V", "RX_PATH", "TAP1", "TAP_ATT")
+        issues += routed_reference(b, [(n, .36) for n in signals], .3,
+                                   front_only=("CPL_A", "CPL_B", "RX_PATH", "TAP_ATT"))
+        detectors = ("FWD_DET", "REF_DET")
+        issues += routed_reference(b, [(n, .25) for n in detectors], .25, front_only=detectors)
+        symmetric = coupler_symmetry(b, fps)
+        print(f"  Mirrored tracks and lands from T901 to both diodes and burdens: {symmetric}")
+        if not symmetric:
+            issues.append("coupler secondary symmetry")
+        if coupler_required:
+            failed.extend(issues)
+            if not issues:
+                copper = tr_copper_pf(b)
+                print(f"  K901 TX-state direct copper estimate {copper:.3f} pF on the present layout"
+                      " (relay package estimate ~0.09 pF separately)")
+                if copper >= .09:
+                    failed.append("K901 copper coupling reaches relay estimate")
+
+    bpf_required = args.strict or "Receiver band-pass" in args.require_way
+    if bpf_required or any(t.GetNetname() == "/RX_RF" for t in b.GetTracks()):
+        print("Receiver input, four band-pass filters and the clamp to U402")
+        bank = ["BPF_OUT", "QSD_IN"] + [f"BPF{band}_{s}" for band in bd.BANDS for s in ("I", "1", "O")]
+        issues = routed_reference(b, [(n, .36) for n in ["RX_RF"] + bank], .3, front_only=bank)
+        grounds = bandpass_ground_returns(b, fps)
+        print("  Dedicated ground vias on both clamp pins and all eight filter shunts:",
+              ", ".join(grounds) if grounds else "ok")
+        if bpf_required:
+            failed.extend(issues + grounds)
+
+    iq_required = args.strict or "Receiver LO and IQ" in args.require_way
+    if iq_required or any(t.GetNetname() == "/Receiver/LO_RX0" for t in b.GetTracks()):
+        print("U401 divider, U402 sampling phases, U403 feedback and PCM3060 inputs")
+        front = ("I_N", "Q_N", "I_P", "Q_P", "I_AMP", "Q_AMP", "RX_I", "RX_Q")
+        clocks = ("LO_RX0", "LO_RX1", "LO_RX1N")
+        sampling = ("QSD_0", "QSD_90", "QSD_180", "QSD_270", "VBIAS")
+        issues = routed_reference(b, [(n, .25) for n in clocks + sampling + front], .25, front_only=front)
+        for i_net, q_net in (("I_N", "Q_N"), ("I_P", "Q_P"), ("RX_I", "RX_Q")):
+            i_mm, q_mm = (length(b, net_of(b, short))[0] for short in (i_net, q_net))
+            print(f"  {i_net} / {q_net} copper lengths: {i_mm:.3f} / {q_mm:.3f} mm")
+        if iq_required:
+            failed.extend(issues)
+
+    gate_nets = (("G1", 0.25), ("G2", 0.25), ("G3", 0.25))
+    gates_required = args.strict or "PA gate drive" in args.require_way
+    if gates_required or any(t.GetNetname() in ("/PA/G1", "/PA/G2", "/PA/G3") for t in b.GetTracks()):
+        print("PA gate drive (total copper length on each net, including branches)")
+        issues = top_nets(b, gate_nets)
+        if gates_required:
+            failed.extend(issues)
+
+    envelope_required = args.strict or "Envelope hot loop" in args.require_way
+    if envelope_required or any(t.GetNetname() == "/Envelope/SW_ENV" for t in b.GetTracks()):
+        print("Envelope hot loop")
+        issues = envelope_hot_loop(b, fps)
+        if envelope_required:
+            failed.extend(issues)
+
+    kelvin_required = args.strict or "R703 Kelvin sense" in args.require_way
+    if kelvin_required or any(t.GetNetname() == "/Envelope/VENV_F" for t in b.GetTracks()):
+        print("R703 Kelvin sense")
+        issues = kelvin_sense(b, fps)
+        if kelvin_required:
+            failed.extend(issues)
+
     for name, a, c, least in APART:
         pa, pc = fps[a].GetPosition(), fps[c].GetPosition()
         d = pcbnew.ToMM(math.hypot(pa.x - pc.x, pa.y - pc.y))
