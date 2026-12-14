@@ -2,9 +2,18 @@
 
 **PCB handover, 14 December 2026, night.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
 in the PCB Editor. Routed: the critical ways, the supplies (section a), section b (the relay coils with U205 and the
-BAND/PAN/TX11_EN lines from U203) and section c, the control lines: ENC_A, ENC_B, ENC_SW, BTN1_N, BTN2_N, TEMP_PA,
-PA_EN_N, RUN, CODEC_RST_N, FWD, REF, KEY_N, KEY2_N, PTT_N, TR to R207, and I²C to U203 and U501. 65 connections
-remain: section d (front audio) and section e (accessory port, with TR to Q901/R917 and I²C to U901). How c was
+BAND/PAN/TX11_EN lines from U203), section c, the control lines: ENC_A, ENC_B, ENC_SW, BTN1_N, BTN2_N, TEMP_PA,
+PA_EN_N, RUN, CODEC_RST_N, FWD, REF, KEY_N, KEY2_N, PTT_N, TR to R207, and I²C to U203 and U501, and section d, the
+front audio (microphone amplifier, AF filter and amplifier, phones, speaker amplifier U1002 to J1006, DAC_IP from the
+codec, MIC_ADC to the Pico). 22 connections remain, all in section e (accessory port, with TR to Q901/R917 and I²C to
+U901). Section d: VCOM at U501 moved one lane outwards so that DAC_IP (pin 20) gets out between the pins and the
++5VA capacitors; MIC_ADC leaves the Pico under its body on In2 between pins 7/8 (82 mm, 6 vias; the router's own way
+went round the end of the Pico, 109 mm with 7 vias); the speaker lines avoid the PA current monitor U702 and its
+shunt R703 (the router first ran them between U702 and C706): SPK_O1 runs along the front edge between H8 and the end
+of VENV_SENSE (118 mm with the feedback branch to R1020, 6 vias), SPK_O2 next to it (79 mm, 4 vias); a stitching
+via beside R1020 moved by 1 mm for the via of that branch. Two ground pads that the new tracks cut off from the pour
+(U1001 pin 4, C1007 pin 2) got their own vias: after a section, look for such pieces (KiCad lists them as
+unconnected zone pieces of GND). How c was
 done: first a ground via for every ground pin of U203, U204 and U501; then short escapes by hand, checked against
 the clearances of `route.py`, out of the tight spots (U203, U501, U204 pin 6, U803 pin 2, the Pico pins 21/22); the
 router did the rest. The encoder lines leave the Pico under its body (ENC_A on B.Cu, ENC_B on In2, past the antenna
@@ -14,9 +23,9 @@ In2, VENV_SENSE on B.Cu, VENV on F.Cu) and needed seven vias. For review: some r
 hand route would (PA_EN_N 13, BTN2_N and ENC_SW 6, TEMP_PA 6, REF 7). Lessons: place the ground vias of an IC before
 routing around it; the router searches a window around the nearest points of two islands, so an escape must end on
 the side of its target; on `--raster 0.1` a gap of 0.2 mm (between two pins) closes, so take such pins out by hand;
-a via in a narrow ground strip can starve a thermal relief (it happened at U201 pin 18: DRC after every step). Then
-d (front audio), e (accessory port: I²C, TR, ACC_5V; SDA and SCL cross once between D904 and J903), f (ground
-stitching, silkscreen, review). After every section: DRC with parity, `layoutcheck.py --strict`, a picture for the
+a via in a narrow ground strip can starve a thermal relief (it happened at U201 pin 18: DRC after every step). Next:
+e (accessory port: I²C, TR, ACC_5V; SDA and SCL cross once between D904 and J903), then f (ground stitching,
+silkscreen, review). After every section: DRC with parity, `layoutcheck.py --strict`, a picture for the
 owner, one commit.
 
 **The board is OSW v0.2, the product board** (the owner's
