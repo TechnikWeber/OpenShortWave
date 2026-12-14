@@ -22,7 +22,8 @@ C117 moved so that the supply runs through the capacitor pads; U202 with C201, C
 the display, between SW201 and TP202. The accessory port moved to the front right ([below](#display-loudspeaker-and-accessory-port)).
 DRC without errors, parity clean, `layoutcheck.py --strict` passes (U101 copper 6.59 cm²); 131 connections remain
 (the signals, and ACC_5V at the port). Later that day the relay coils and U205 with the BAND, PAN and TX11_EN lines
-from U203 (section b, ground vias at R212–R219 and U205): 101 connections remain.
+from U203 (section b, ground vias at R212–R219 and U205): 101 connections remain. Before section c, every ground
+pin of U203, U204 and U501 got its own via.
 Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
 The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in

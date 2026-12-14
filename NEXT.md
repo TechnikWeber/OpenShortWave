@@ -2,12 +2,12 @@
 
 **PCB handover, 14 December 2026, evening.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
 in the PCB Editor. Routed: the critical ways, the supplies (section a) and section b, the relay coils with U205 and
-the BAND/PAN/TX11_EN lines from U203 (ground vias at R212–R219 and U205). 101 connections remain. Next, the owner
-decides (14 December): either (1) reroute sections b and c together in a better order (ground vias at U203, U204
-and U501 first, then the pin escapes of these ICs, the long nets early), or (2) keep b and route the hard nets of
-section c by hand in KiCad: ENC_A, ENC_B (Pico → encoder), BTN1_N, BTN2_N (U203 → SW1002/SW1003), TEMP_PA (U204 →
-U803) and I2C_SDA to U501; `route.py` routes the rest of c (RUN, CODEC_RST_N, FWD, REF, PA_EN_N, I2C_SCL, ENC_SW,
-KEY_N, KEY2_N, PTT_N). Lessons: place the ground vias of an IC before routing around it (section b walled in pins of
+the BAND/PAN/TX11_EN lines from U203 (ground vias at R212–R219 and U205). 101 connections remain. The owner decided
+(14 December) to keep b and go on with c. Its first step is done: every ground pin of U203, U204 and U501 has its own
+via, so that no later track cuts one off (U203 pins 2 and 3 to the left, pin 21 inwards under the body, pin 12 to
+the via below it; U501 pins 8 and 16 to the vias beside them; U204 had its own already). Next in c: the hard nets
+ENC_A, ENC_B (Pico → encoder), BTN1_N, BTN2_N (U203 → SW1002/SW1003), TEMP_PA (U204 → U803) and I2C_SDA to U501,
+then the rest (RUN, CODEC_RST_N, FWD, REF, PA_EN_N, I2C_SCL, ENC_SW, KEY_N, KEY2_N, PTT_N). Lessons: place the ground vias of an IC before routing around it (section b walled in pins of
 U203, and its GND pins 2, 3 and 21 lost their ground connection in a trial of c); long nets across the board need
 `--raster 0.1` or `via_points`. Then d (front audio), e (accessory port: I²C, TR, ACC_5V; SDA and SCL cross once
 between D904 and J903), f (ground stitching, silkscreen, review). After every section: DRC with parity,
