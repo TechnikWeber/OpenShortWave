@@ -161,12 +161,18 @@ def front(b, pcb, png, blog):
         th = d.textbbox((0, 0), "Ag", font=f)[3]
         g = free(solid, c0, c1, round(yg - (8 + th) / s), round(yg - 6 / s))
         t = free(solid, c0, c1, round(yt + 6 / s), round(yt + (8 + th) / s))
+        # the toroid label goes above its line, between the two lines, when the parts leave no room below it
+        need = d.textlength(texts[1], font=f) + 24
+        above = X(t[1]) - X(t[0]) < need
+        if above:
+            t = free(solid, c0, c1, round(yt - (8 + th) / s), round(yt - 6 / s))
         x = X(max(g[0], t[0])) + 12
         for text, (_, end) in zip(texts, (g, t)):
             if X(end) - x < d.textlength(text, font=f) + 12:
                 print(f"warning: no room for the label '{text}' in the front view")
         d.text((x, Y(yg) - 7), texts[0], font=f, fill=INK, anchor="ld", stroke_width=4, stroke_fill="white")
-        d.text((x, Y(yt) + 7), texts[1], font=f, fill=INK, anchor="la", stroke_width=4, stroke_fill="white")
+        d.text((x, Y(yt) - 7 if above else Y(yt) + 7), texts[1], font=f, fill=INK, anchor="ld" if above else "la",
+               stroke_width=4, stroke_fill="white")
         # the distance, right of the tallest toroid
         xa = X(col(tx1 + 2.0))
         d.line([(xa, Y(yg) + 4), (xa, Y(yt) - 4)], fill=RUST, width=4)

@@ -232,21 +232,18 @@ What this project does:
     - `LM4871`, `LM63610`, `TCA4307` and `TBD62083A`, which KiCad's libraries do not have; the TBD62083A is a copy
       of the ULN2803A, whose pins it shares ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
     - the power symbols `+VIN`, `+5VF` and `+3V3F`.
-  - `osw.pretty` has eleven footprints:
+  - `osw.pretty` has nine footprints:
     - `L_Toroid_T37_Vertical`, `L_Toroid_T50_Vertical` (T50 and FT50 cores), `L_Toroid_T68_Vertical` and
       `T_Toroid_FT37_Coupler_Vertical` for the toroids, which stand on the board;
     - `BNC_Wurth_60711002241501_Horizontal`, `RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm`,
-      `TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal` and
-      `TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal`, drawn from the Würth datasheets; v0.2 no longer
-      uses the 4-pin terminal (14 December 2026);
-    - `RCA_SameSky_RCJ-01x_Horizontal`, drawn from the Same Sky datasheet; v0.2 no longer uses it (14 December
-      2026);
+      `TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal`, drawn from the Würth datasheets (the RCA jack and
+      the 4-pin terminal of the former accessory port went on 14 December 2026);
     - `Samtec_ESW-114-23-x-S_1x14_P2.54mm_Vertical`, the elevated display socket, drawn from the Samtec drawing and
       its recommended PCB layout;
     - `Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm`, the 2.0 × 1.6 mm TCXO of v0.1, drawn from the
       [IQD datasheet](datasheets/830410004801_IQXT-602.pdf); v0.2 does not use it.
   - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models,
-    simple models of the RCA jack, the three terminals, the display socket and the 2.0 × 1.6 mm TCXO), of the three
+    simple models of the WR-TBL terminal, the display socket and the 2.0 × 1.6 mm TCXO), of the three
     library footprints
     that KiCad has no model for, and of the display module and its standoffs, which stand on J1005 and on the four
     holes of the display ([README](lib/osw.3dshapes/README.md)).
@@ -385,9 +382,9 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `board.py` | prepares the PCB: outline, stack-up, net classes, rules, zones, placement, text sizes; keeps the designators placed in KiCad in `designators.json` |
 | `floorplan.py` | draws the floor plan figure of the layout guide |
 | `layoutcheck.py` | checks the board against the layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display |
-| `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the RCA jack, the Samtec display socket and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
+| `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the Samtec display socket and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
-| `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, of the RCA jack, the three terminals and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
+| `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, of the WR-TBL terminal and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
 | `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, as fitted with the display from the front left, and its right part straight from the front with the heights of the display glass and the tallest toroid |
 | `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the board as fitted and the display module, each a GLB file of its own that the viewer shows or hides. It merges the parts of KiCad's export into one mesh per colour and compresses it, 3 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board; they are not in the repository |
 

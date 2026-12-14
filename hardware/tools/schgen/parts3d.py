@@ -8,13 +8,9 @@ toroid3d.py).
   3.2 x 2.5 mm with a metal lid, 1.0 mm high.
 - Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl: the 2.0 x 1.6 mm TCXO X301 of v0.1 (not used on v0.2), ceramic
   base 2.05 x 1.65 mm with a metal lid, 0.75 mm high.
-- TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal.wrl and
-  TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal.wrl: the low WR-TBL terminals of J102 and J1006 (series
-  2141, 2 pins at 3.50 mm, 7.05 x 7.4 mm) and of the former accessory terminal (series 2109, 4 pins at 2.54 mm,
-  10.56 x 6.5 mm; not used on v0.2 since 14 December 2026), both 8.5 mm high, after their datasheets (TBL): green
-  body, the screw heads on top and the cable entries in front.
-- RCA_SameSky_RCJ-01x_Horizontal.wrl: the RCA jack of the former keying output (not used on v0.2 since 14 December
-  2026), black body 11 x 6.5 x 12 mm, tinned socket 8.3 mm.
+- TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal.wrl: the low WR-TBL terminals of J102 and J1006
+  (series 2141, 2 pins at 3.50 mm, 7.05 x 7.4 mm, 8.5 mm high), after their datasheet (TBL): green body, the screw
+  heads on top and the cable entries in front.
 - Display_MSP4021_4.0in_ST7796S.wrl: the 4" display module MSP4021 as it stands on its socket J1005, after its LCM
   outline (LCDwiki, 26 April 2024): red board 108.04 x 61.74 x 1.6 mm, the LCD with the resistive touch on top
   (5.65 mm over all), its active area 83.52 x 55.68 mm a shade lighter than the black border, an M3 pan-head screw
@@ -37,7 +33,6 @@ import toroid3d as t3
 FUSE = "Fuse_1812_4532Metric.wrl"
 OSC = "Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl"
 OSC2016 = "Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl"
-RCA = "RCA_SameSky_RCJ-01x_Horizontal.wrl"
 DISPLAY = "Display_MSP4021_4.0in_ST7796S.wrl"
 ESW = "PinSocket_Samtec_ESW-114-23_1x14_P2.54mm_Vertical.wrl"
 STANDOFF = "Standoff_M3_Hex5.5_L17mm.wrl"
@@ -49,8 +44,7 @@ ESW_H, ESW_TAIL, ESW_SIZE = 13.59, 4.83, (2.41, 36.07)     # Samtec ESW-114-23: 
 # WR-TBL terminal blocks with the cable entry parallel to the board, after their Würth datasheets, in mm: series, pins,
 # pitch, length L of the body (centred on the pins), its depth ahead of the pins (cable entry) and behind them, height,
 # pins below the board, drill, screw head diameter, and the size of a cable entry
-TBL = {"691214110002": ("2141", 2, 3.50, 7.05, 3.40, 4.00, 8.5, 3.7, 1.3, 2.6, 2.2),
-       "691210910004": ("2109", 4, 2.54, 10.56, 3.25, 3.25, 8.5, 3.5, 1.3, 1.9, 1.5)}
+TBL = {"691214110002": ("2141", 2, 3.50, 7.05, 3.40, 4.00, 8.5, 3.7, 1.3, 2.6, 2.2)}
 TIN = (0.80, 0.80, 0.78)
 FUSE_BODY = (0.36, 0.42, 0.30)          # olive, like most polyfuses
 CERAMIC = (0.86, 0.84, 0.78)
@@ -172,23 +166,6 @@ def socket_esw():
             t3.shape(*tails, GOLD, spec=0.6, shine=0.5)]
 
 
-def rca():
-    """Footprint origin at the leg row. VRML y points up the footprint: the body spans y -1.25..5.25, the socket
-    (footprint -y, over the board edge) reaches y = 13.25, its axis 6.6 mm above the board."""
-    body = box(-5.5, 5.5, -1.25, 5.25, 0.0, 12.0)
-    zc = 6.6
-    # revolve() turns a profile (radius, y) about the y axis through z = zc
-    shell = t3.revolve([(3.1, 5.25), (4.15, 5.25), (4.15, 13.25), (3.1, 13.25)], zc)
-    insert = t3.revolve([(1.0, 5.25), (3.1, 5.25), (3.1, 13.0), (1.0, 13.0)], zc)
-    pin = t3.revolve([(0.0, 5.25), (1.0, 5.25), (1.0, 12.5), (0.0, 12.5)], zc, 24)
-    legs = t3.merge([box(x - 0.2, x + 0.2, -1.2, 1.2, -3.5, 0.5) for x in (-5.0, 5.0)] +
-                    [box(-0.65, 0.65, 4.35, 4.65, -3.5, 0.5), box(-0.4, 0.4, -0.4, 0.4, -3.5, 0.5)])
-    return ["#VRML V2.0 utf8\n", "# RCA jack RCJ-01x (hardware/tools/schgen/parts3d.py)\n",
-            t3.shape(*body, DARK, spec=0.1, shine=0.2), t3.shape(*shell, METAL, spec=0.6, shine=0.6),
-            t3.shape(*insert, DARK, spec=0.1, shine=0.1), t3.shape(*pin, METAL, spec=0.6, shine=0.6),
-            t3.shape(*legs, TIN, spec=0.5, shine=0.5)]
-
-
 def display():
     """Origin at pin 1 of the header, on the back of the module's board; VRML y points up the footprint, towards the
     long edge at pin 1. board.py lifts it by STANDOFF_H onto the standoffs."""
@@ -234,7 +211,7 @@ def standoff():
 
 def write():
     t3.DIR3D.mkdir(parents=True, exist_ok=True)
-    models = ((FUSE, fuse()), (OSC, oscillator()), (OSC2016, oscillator2016()), (RCA, rca()), (DISPLAY, display()),
+    models = ((FUSE, fuse()), (OSC, oscillator()), (OSC2016, oscillator2016()), (DISPLAY, display()),
               (ESW, socket_esw()), (STANDOFF, standoff()), *((tbl_name(o) + ".wrl", terminal(o)) for o in TBL))
     for name, parts in models:
         (t3.DIR3D / name).write_text("".join(parts), encoding="utf-8", newline="\n")
