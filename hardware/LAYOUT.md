@@ -23,7 +23,10 @@ the display, between SW201 and TP202. The accessory port moved to the front righ
 DRC without errors, parity clean, `layoutcheck.py --strict` passes (U101 copper 6.59 cm²); 131 connections remain
 (the signals, and ACC_5V at the port). Later that day the relay coils and U205 with the BAND, PAN and TX11_EN lines
 from U203 (section b, ground vias at R212–R219 and U205): 101 connections remain. Before section c, every ground
-pin of U203, U204 and U501 got its own via.
+pin of U203, U204 and U501 got its own via. Then section c, the control lines from the Pico, U203 and U204 to the
+front controls, the PA driver, the codec and the SWR bridge: 65 connections remain (front audio and accessory port).
+The encoder lines leave the Pico under its body, past the antenna keep-out, and run on B.Cu along the front edge
+below the envelope stage.
 Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
 The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in

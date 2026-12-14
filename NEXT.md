@@ -1,17 +1,23 @@
 # Next session
 
-**PCB handover, 14 December 2026, evening.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
-in the PCB Editor. Routed: the critical ways, the supplies (section a) and section b, the relay coils with U205 and
-the BAND/PAN/TX11_EN lines from U203 (ground vias at R212–R219 and U205). 101 connections remain. The owner decided
-(14 December) to keep b and go on with c. Its first step is done: every ground pin of U203, U204 and U501 has its own
-via, so that no later track cuts one off (U203 pins 2 and 3 to the left, pin 21 inwards under the body, pin 12 to
-the via below it; U501 pins 8 and 16 to the vias beside them; U204 had its own already). Next in c: the hard nets
-ENC_A, ENC_B (Pico → encoder), BTN1_N, BTN2_N (U203 → SW1002/SW1003), TEMP_PA (U204 → U803) and I2C_SDA to U501,
-then the rest (RUN, CODEC_RST_N, FWD, REF, PA_EN_N, I2C_SCL, ENC_SW, KEY_N, KEY2_N, PTT_N). Lessons: place the ground vias of an IC before routing around it (section b walled in pins of
-U203, and its GND pins 2, 3 and 21 lost their ground connection in a trial of c); long nets across the board need
-`--raster 0.1` or `via_points`. Then d (front audio), e (accessory port: I²C, TR, ACC_5V; SDA and SCL cross once
-between D904 and J903), f (ground stitching, silkscreen, review). After every section: DRC with parity,
-`layoutcheck.py --strict`, a picture for the owner, one commit.
+**PCB handover, 14 December 2026, night.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
+in the PCB Editor. Routed: the critical ways, the supplies (section a), section b (the relay coils with U205 and the
+BAND/PAN/TX11_EN lines from U203) and section c, the control lines: ENC_A, ENC_B, ENC_SW, BTN1_N, BTN2_N, TEMP_PA,
+PA_EN_N, RUN, CODEC_RST_N, FWD, REF, KEY_N, KEY2_N, PTT_N, TR to R207, and I²C to U203 and U501. 65 connections
+remain: section d (front audio) and section e (accessory port, with TR to Q901/R917 and I²C to U901). How c was
+done: first a ground via for every ground pin of U203, U204 and U501; then short escapes by hand, checked against
+the clearances of `route.py`, out of the tight spots (U203, U501, U204 pin 6, U803 pin 2, the Pico pins 21/22); the
+router did the rest. The encoder lines leave the Pico under its body (ENC_A on B.Cu, ENC_B on In2, past the antenna
+keep-out), come out between pins 16/17 and 18/19 and run on B.Cu below the envelope stage along the front edge
+(ENC_A 167 mm with 3 vias, ENC_B 157 mm with 5): a way through the middle crosses four walls (+VIN on B.Cu, +3V3 on
+In2, VENV_SENSE on B.Cu, VENV on F.Cu) and needed seven vias. For review: some router ways have more vias than a
+hand route would (PA_EN_N 13, BTN2_N and ENC_SW 6, TEMP_PA 6, REF 7). Lessons: place the ground vias of an IC before
+routing around it; the router searches a window around the nearest points of two islands, so an escape must end on
+the side of its target; on `--raster 0.1` a gap of 0.2 mm (between two pins) closes, so take such pins out by hand;
+a via in a narrow ground strip can starve a thermal relief (it happened at U201 pin 18: DRC after every step). Then
+d (front audio), e (accessory port: I²C, TR, ACC_5V; SDA and SCL cross once between D904 and J903), f (ground
+stitching, silkscreen, review). After every section: DRC with parity, `layoutcheck.py --strict`, a picture for the
+owner, one commit.
 
 **The board is OSW v0.2, the product board** (the owner's
 decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,
