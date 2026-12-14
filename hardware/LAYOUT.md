@@ -21,7 +21,8 @@ mostly on In2, vias 0.8/0.4 mm), each regulator and decoupling capacitor with it
 C117 moved so that the supply runs through the capacitor pads; U202 with C201, C202 and JP202 moved out from under
 the display, between SW201 and TP202. The accessory port moved to the front right ([below](#display-loudspeaker-and-accessory-port)).
 DRC without errors, parity clean, `layoutcheck.py --strict` passes (U101 copper 6.59 cm²); 131 connections remain
-(the signals, and ACC_5V at the port).
+(the signals, and ACC_5V at the port). Later that day the relay coils and U205 with the BAND, PAN and TX11_EN lines
+from U203 (section b, ground vias at R212–R219 and U205): 101 connections remain.
 Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
 The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in
@@ -241,7 +242,7 @@ like `board.py`, and in the workflow hardware.yml on every push, without `--stri
 | Placement | 360 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 57.7–119.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the tallest are L701 and L702 with 6.0 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | 28 silkscreen warnings, clean schematic parity and 131 remaining ratsnest connections (14 December 2026). DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
+| Checks | 28 silkscreen warnings, clean schematic parity and 101 remaining ratsnest connections (14 December 2026). DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
 
 The board keeps the size of v0.1, 225 × 120 mm: room for the 4″ display above it, for test points and probes, and
 the outline and holes the PA25 and the tuner share.

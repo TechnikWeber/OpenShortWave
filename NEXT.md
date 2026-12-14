@@ -1,10 +1,17 @@
 # Next session
 
-**PCB handover, 14 December 2026.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
-in the PCB Editor. The supplies are routed (section a, below); 131 connections remain, all signals plus ACC_5V at
-the accessory port. Next: sections b–f, the slow signals (relay coils, buttons, encoder, jacks, audio, I²C, TR,
-the accessory port), each with DRC, parity, `layoutcheck.py --strict` and a picture for the owner, one commit per
-section. The router `hardware/tools/schgen/route.py` helps (LAYOUT.md, Router).
+**PCB handover, 14 December 2026, evening.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
+in the PCB Editor. Routed: the critical ways, the supplies (section a) and section b, the relay coils with U205 and
+the BAND/PAN/TX11_EN lines from U203 (ground vias at R212–R219 and U205). 101 connections remain. Next, the owner
+decides (14 December): either (1) reroute sections b and c together in a better order (ground vias at U203, U204
+and U501 first, then the pin escapes of these ICs, the long nets early), or (2) keep b and route the hard nets of
+section c by hand in KiCad: ENC_A, ENC_B (Pico → encoder), BTN1_N, BTN2_N (U203 → SW1002/SW1003), TEMP_PA (U204 →
+U803) and I2C_SDA to U501; `route.py` routes the rest of c (RUN, CODEC_RST_N, FWD, REF, PA_EN_N, I2C_SCL, ENC_SW,
+KEY_N, KEY2_N, PTT_N). Lessons: place the ground vias of an IC before routing around it (section b walled in pins of
+U203, and its GND pins 2, 3 and 21 lost their ground connection in a trial of c); long nets across the board need
+`--raster 0.1` or `via_points`. Then d (front audio), e (accessory port: I²C, TR, ACC_5V; SDA and SCL cross once
+between D904 and J903), f (ground stitching, silkscreen, review). After every section: DRC with parity,
+`layoutcheck.py --strict`, a picture for the owner, one commit.
 
 **The board is OSW v0.2, the product board** (the owner's
 decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,
@@ -34,8 +41,8 @@ feeds C703 and the front buck. I_PA and VENV_SENSE reach U204, and the Pico shar
 All Tier 1–3 signal paths and the U101 thermal copper pass `layoutcheck.py --strict`. U101 has 23 GND vias
 and 6.587 cm² of local ground copper across the two outer layers after the supply routing. TP101 and the
 local R101/R102/C104 input-voltage divider are connected. VIN_SENSE still needs the connection to U204 pin 5.
-On 14 December the supplies followed (below): 131 outstanding connections, 28 silkscreen warnings and no
-schematic parity differences.
+On 14 December the supplies and the relay lines followed (below): 101 outstanding connections, 28 silkscreen
+warnings and no schematic parity differences.
 The owner orders the parts: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill of
 materials). The board also turns in the browser now, the display can be hidden (below); the enclosure is to be
 designed with the owner as its next object.

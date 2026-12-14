@@ -7,12 +7,14 @@ routeio.py apply adds to the board. Clearances follow the net classes and the cu
 every result with KiCad's DRC (with --schematic-parity) and layoutcheck.py --strict. Runs on the host
 (numpy, Pillow: the .venv of the simulations), not in the KiCad container.
 
-    python3 route.py route GEOM.json SPEC.json ROUTES.json [--refnets REFNETS.json]
+    python3 route.py route GEOM.json SPEC.json ROUTES.json [--refnets REFNETS.json] [--raster 0.1]
     python3 route.py refnets LAYOUTCHECK.txt GEOM.json REFNETS.json
 
 SPEC: {"jobs": [{"net": "+5V", "lcost": [F.Cu, In2.Cu, B.Cu cost], "via_cost": 1.2,
                  "first": [["U101.3", "U205.10"], ...],   pairs of pads to join first, in this order
-                 "skip": ["F901.1", ...]}, ...]}           pads to leave alone
+                 "skip": ["F901.1", ...],                  pads to leave alone
+                 "via_points": [[x, y], ...]}, ...]}       a via near each point, for long nets (two shorter searches)
+--raster: the raster in mm (0.05); 0.1 for long nets across the board, whose search would run out at 0.05.
 REFNETS: the nets whose tracks layoutcheck.py checks for a ground reference (route.py refnets reads them from the
 output of layoutcheck.py --strict); the router keeps vias and In2 copper of other nets off them.
 """
@@ -270,7 +272,7 @@ class Router:
                 for it in near:
                     if it['kind'] == 'track' and 'B.Cu' in it['layers'] and it['net'] != net and it['net'] != 'GND':
                         c_ = B.cls(it['net'])
-                        if c_ in ('Power', 'HighCurrent', 'PA_HV'):
+                        if c_ in ('Power', 'HighCurrent', 'PA_HV') and it['net'] not in REF_NETS:
                             continue
                         x1_, y1_, x2_, y2_, w_ = it['seg']
                         if c_ in SENSITIVE or c_ == 'Analog' or it['net'] in SENSITIVE_NETS or it['net'] in REF_NETS:
@@ -439,6 +441,8 @@ class Router:
                 break
             l, rem = divmod(n, N)
             i, j = divmod(rem, W)
+            if rem < W or rem >= N - W or j == 0 or j == W - 1:
+                continue        # a cell on the border of the raster (a source can lie there): no neighbours
             d0 = dirs[n]
             mn = multf[n]
             for k in range(8):
@@ -955,6 +959,26 @@ class Router:
                     return k
         return None
 
+    def waypoint(self, net, x, y, extra_block, layers, half=3.0):
+        """A via of net at the free spot nearest to (x, y), as an island of its own: route_net then joins the pads
+        through it, in two shorter searches. Returns its position, or None."""
+        B = self.B
+        cls = B.cls(net)
+        w = CLASS[cls][0]
+        vd, vdr = CLASS[cls][2:]
+        R = Raster(x - half, y - half, x + half, y + half, self.r)
+        free, via_ok, mult, near = self.masks(R, net, w, vd, vdr, list(layers), extra_block)
+        cells = np.argwhere(via_ok & free.all(0))
+        if not len(cells):
+            return None
+        ci, cj = R.cell(x, y)
+        i, j = min(cells.tolist(), key=lambda c: (c[0] - ci) ** 2 + (c[1] - cj) ** 2)
+        vx, vy = R.xy(i, j)
+        vx, vy = round(vx, 4), round(vy, 4)
+        it = B.add_via(net, vx, vy, vd, vdr)
+        B.islands.setdefault(net, []).append([it['id']])
+        return vx, vy
+
     def route_net(self, net, margins=(6.0, 15.0, 40.0), first=(), skip=(), **kw):
         """Connect all islands of net: the pairs in first (pad names like 'U101.3'), then nearest pair first.
         Islands holding a pad of skip stay out. Returns the number of connections that failed."""
@@ -1025,9 +1049,9 @@ def save_routes(board, out):
 
 
 # ---------------------------------------------------------------- driver
-def route(geom, spec, out):
+def route(geom, spec, out, r=0.05):
     B = Board(geom)
-    rt = Router(B, r=0.05)
+    rt = Router(B, r=r)
 
     def box_of(refs, grow=1.5):
         xs, ys = [], []
@@ -1073,6 +1097,8 @@ def route(geom, spec, out):
         kw.setdefault('layers', ['F.Cu', 'In2.Cu', 'B.Cu'])
         if 'extra_block' not in kw:
             kw['extra_block'] = BLOCK + [(p, 'vias') for p, _ in VIA_BLOCK]
+        for px, py in kw.pop('via_points', []):
+            print(f'   waypoint of {net} near ({px}, {py}): {rt.waypoint(net, px, py, kw["extra_block"], kw["layers"])}')
         print(f'== {net} ({len(B.islands.get(net, []))} islands)')
         f = rt.route_net(net, **kw)
         if f:
@@ -1104,7 +1130,7 @@ if __name__ == '__main__':
     if a[:1] == ['route'] and len(a) >= 4:
         if '--refnets' in a:
             REF_NETS.update(json.load(open(a[a.index('--refnets') + 1])))
-        route(a[1], a[2], a[3])
+        route(a[1], a[2], a[3], float(a[a.index('--raster') + 1]) if '--raster' in a else 0.05)
     elif a[:1] == ['refnets'] and len(a) == 4:
         refnets(a[1], a[2], a[3])
     else:
