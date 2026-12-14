@@ -174,9 +174,10 @@ def encoder_wurth():
 
 def terminal_wurth(order):
     """WR-TBL terminal with the cable entry parallel to the board, after its Würth datasheet (parts3d.TBL): series
-    2141 (691214110002, J102 and J1006) and, as the 2141 has no 4-pin part, series 2109 (691210910004, J903). Pins
-    along +x from pin 1, the cable entry ahead of them (towards -y); holes from the recommended hole pattern, pads
-    2.4 mm at 3.50 mm pitch and 2.0 mm at 2.54 mm. Model from parts3d.py."""
+    2141 (691214110002, J102 and J1006) and, as the 2141 has no 4-pin part, series 2109 (691210910004, the former
+    accessory terminal; not used on v0.2 since 14 December 2026). Pins along +x from pin 1, the cable entry ahead of
+    them (towards -y); holes from the recommended hole pattern, pads 2.4 mm at 3.50 mm pitch and 2.0 mm at 2.54 mm.
+    Model from parts3d.py."""
     series, pins, pitch, length, front, back, h, _, drill, head, _ = parts3d.TBL[order]
     name = parts3d.tbl_name(order)
     f = Fp(name, f"Wurth WR-TBL series {series} terminal block, {pins} pins, pitch {pitch:.2f} mm, horizontal cable "
@@ -231,7 +232,8 @@ def rca_jack():
     two shell legs (holes 2.6) 10.0 mm apart, between them a 1.7 mm hole, and 4.5 mm towards the socket a 2.6 mm
     hole for the centre contact. Pads 1 = centre contact (both middle holes), 2 = shell. Body 11.0 wide, 6.5 deep,
     12.0 high, its front 5.25 mm ahead of the leg row; the socket (8.3 mm, axis 6.6 mm above the board) reaches
-    8.0 mm further, over the board edge (front towards -y)."""
+    8.0 mm further, over the board edge (front towards -y). Not used on v0.2 since 14 December 2026 (the keying
+    output went)."""
     f = Fp("RCA_SameSky_RCJ-01x_Horizontal",
            "Same Sky RCJ-01x RCA (Cinch) jack, right angle, THT, front towards -y, socket over the board edge, "
            "https://www.sameskydevices.com/product/resource/rcj-01.pdf", "RCA Cinch phono jack right angle Same Sky RCJ-01")

@@ -174,7 +174,7 @@ about 2 mA for the logic while tuning (18, 22 and 38 mA for the coils); in betwe
   TQ2-L2 as the fallback.
 - **Logic at 3.3 V:** the accessory bus runs at 3.3 V (pull-ups R913/R914 to +3V3 in the radio). The TCA9555 in the
   tuner need a supply close to it, from a small LDO on ACC_5V; at 5 V their inputs would want 3.5 V.
-- **Under a PA25:** the PA25 has its own supply and regulator; its second terminal passes I²C on and feeds the
+- **Under a PA25:** the PA25 has its own supply and regulator; its second box header passes I²C on and feeds the
   tuner's 5 V itself, so J903 sees only the logic of the PA25.
 
 ## What the tuner cannot do: the coax

@@ -10,9 +10,11 @@ toroid3d.py).
   base 2.05 x 1.65 mm with a metal lid, 0.75 mm high.
 - TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal.wrl and
   TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal.wrl: the low WR-TBL terminals of J102 and J1006 (series
-  2141, 2 pins at 3.50 mm, 7.05 x 7.4 mm) and of J903 (series 2109, 4 pins at 2.54 mm, 10.56 x 6.5 mm), both 8.5 mm
-  high, after their datasheets (TBL): green body, the screw heads on top and the cable entries in front.
-- RCA_SameSky_RCJ-01x_Horizontal.wrl: the RCA jack J902, black body 11 x 6.5 x 12 mm, tinned socket 8.3 mm.
+  2141, 2 pins at 3.50 mm, 7.05 x 7.4 mm) and of the former accessory terminal (series 2109, 4 pins at 2.54 mm,
+  10.56 x 6.5 mm; not used on v0.2 since 14 December 2026), both 8.5 mm high, after their datasheets (TBL): green
+  body, the screw heads on top and the cable entries in front.
+- RCA_SameSky_RCJ-01x_Horizontal.wrl: the RCA jack of the former keying output (not used on v0.2 since 14 December
+  2026), black body 11 x 6.5 x 12 mm, tinned socket 8.3 mm.
 - Display_MSP4021_4.0in_ST7796S.wrl: the 4" display module MSP4021 as it stands on its socket J1005, after its LCM
   outline (LCDwiki, 26 April 2024): red board 108.04 x 61.74 x 1.6 mm, the LCD with the resistive touch on top
   (5.65 mm over all), its active area 83.52 x 55.68 mm a shade lighter than the black border, an M3 pan-head screw

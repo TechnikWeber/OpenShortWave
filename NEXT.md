@@ -1,10 +1,10 @@
 # Next session
 
-**PCB handover, 13 December 2026.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
-in the PCB Editor. The local U101 supply, TP103 and the Pico supply through D103 are routed. Continue step 20
-in `hardware/LAYOUT.md` at the analog regulators. Route +VIN through C112 to U103 and +5VA to C113/C114 and
-TP104. FB102 pin 1 already has +5 V. Route pin 2 through C115 to U104 VIN and EN, then +3.3VA to C116/C117
-and TP105. The named B.Cu keepout protects U101 during routing.
+**PCB handover, 14 December 2026.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
+in the PCB Editor. The supplies are routed (section a, below); 131 connections remain, all signals plus ACC_5V at
+the accessory port. Next: sections b–f, the slow signals (relay coils, buttons, encoder, jacks, audio, I²C, TR,
+the accessory port), each with DRC, parity, `layoutcheck.py --strict` and a picture for the owner, one commit per
+section. The router `hardware/tools/schgen/route.py` helps (LAYOUT.md, Router).
 
 **The board is OSW v0.2, the product board** (the owner's
 decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,
@@ -34,10 +34,35 @@ feeds C703 and the front buck. I_PA and VENV_SENSE reach U204, and the Pico shar
 All Tier 1–3 signal paths and the U101 thermal copper pass `layoutcheck.py --strict`. U101 has 23 GND vias
 and 6.587 cm² of local ground copper across the two outer layers after the supply routing. TP101 and the
 local R101/R102/C104 input-voltage divider are connected. VIN_SENSE still needs the connection to U204 pin 5.
-There are 209 outstanding connections, 28 silkscreen warnings and no schematic parity differences.
+On 14 December the supplies followed (below): 131 outstanding connections, 28 silkscreen warnings and no
+schematic parity differences.
 The owner orders the parts: hardware/PROCUREMENT.md, ordering notes in hardware/README.md (Bill of
 materials). The board also turns in the browser now, the display can be hidden (below); the enclosure is to be
 designed with the owner as its next object.
+
+## Accessory port and supplies (14 December 2026)
+
+- **Accessory port, decided by the owner:** the minimal way. J902 (RCA keying), Q902, C911, D905 and the net TX_OUT
+  are gone, and so is the terminal at the rear edge. J903 is a 2 × 5 box header (Würth WR-BHD 61201021621, second
+  source TE 5103308-1) at the front right, in the former reserve, for a ribbon cable to an external PA; the RF stays
+  on its own BNC cable. Pins: 1 ACC_5V, 3 SDA, 5 SCL, 7 TR, 9 free, the even pins GND. TR goes through R917 (1 kΩ)
+  with C916 (1 nF C0G) to ground; it is the 3.3 V logic level, so other amplifiers need an adapter (transistor or
+  relay). U901 with its pull-ups, series resistors, D904, F901 and C915 moved into the corner next to the header;
+  R913/R914 turned so that their +3V3 ends face C912 and SCL and SDA leave U901 without crossing the supply. The
+  3D model of the header is in `hardware/lib/kicad-3dmodels/Connector_IDC.3dshapes`. Docs: README, hardware/README,
+  LAYOUT, docs/01 (§4.11, §5.1, §5.3) and docs/de/01, PROCUREMENT, BUILD-OPTIONS, sim/tuner.
+- **Section a, the supplies, routed** with the new router `route.py` (and `routeio.py`, its KiCad side): +VIN to
+  U103, +5V, +5VA, +3.3VA, +3V3, +5VF, 5V_LDO_IN, 3V3_EXT, 3V3_EN, VIN_SENSE (to U204 pin 5), in the widths of the
+  net classes (Power 0.5 mm, mostly on In2, vias 0.8/0.4 mm). C112, C115 and C117 moved so that the supply runs
+  through their pads; U202 with C201, C202 and JP202 moved between SW201 and TP202, out from under the display. A
+  ground via with a short track at every regulator and decoupling capacitor of the section (C202 sat on a ground
+  island before). One +VIN piece by the ground tab of U103 is 0.3 mm (clearance). DRC without errors, parity clean,
+  `layoutcheck.py --strict` passes, U101 copper 6.59 cm².
+- **Pitfall:** pcbnew's `SaveBoard()` without `aSkipSettings=True` writes default rules into `osw.kicad_pro` next to
+  the saved board (net classes gone, hole to hole 0.25 mm); a DRC there is too lax. `routeio.py` saves without it.
+- **Proposals for the owner:** (1) drop the RCA and 4-pin terminal footprints and models from `footprints.py` and
+  `parts3d.py`, which v0.2 no longer uses; (2) the blog post: an update on the accessory port; (3) the rear area
+  where the accessory port sat is free now.
 
 ## The 3D model in the browser (11 December 2026)
 

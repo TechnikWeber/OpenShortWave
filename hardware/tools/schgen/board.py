@@ -107,8 +107,8 @@ DISPLAY = ["J1005", "Q1001", "R1022", "R1023", "R1024", "R1027", "C1021", "C1022
 TOUCH = ["U1003", "C1024", "R1028", "R1029", "R1030"]   # I2C-SPI bridge of the resistive touch
 SPEAKER = ["U1002"] + [f"R{n}" for n in range(1018, 1022)] + [f"C{n}" for n in range(1017, 1021)]
 FRONT_SUPPLY = ["U105", "U106", "U107", "L102", "FB103", "TP106", "TP107"] + [f"C{n}" for n in range(118, 130)]
-ACCESSORY = ["J902", "J903", "Q902", "U901", "D904", "D905", "F901"] + [f"R{n}" for n in range(912, 917)] + \
-    [f"C{n}" for n in range(911, 916)]
+ACCESSORY = ["J903", "U901", "D904", "F901"] + [f"R{n}" for n in range(912, 918)] + \
+    [f"C{n}" for n in range(912, 917)]
 BANDS = ("80", "40", "20", "10")      # index of the band in the references: K1101 = 80 m, K1131 = 10 m
 
 
@@ -192,10 +192,6 @@ GROUPS = [
       "R211": (18.94, 58.6, 270), "R220": (16.4, 62.6, 0)}),
     # the terminals at the rear edge with their cable entry 0.55 mm inside it
     ("Power", "Power", (0, 0, 46, 31), "", {"J101": (15, 13.5, 180), "J102": (26, 3.95, 0)}),
-    # accessory port at the rear edge: terminal (I2C, +5 V) and RCA (keying). The TVS D905 right under the RCA jack:
-    # cathode pad under its centre pin, anode pad towards its left ground pin
-    ("Accessory", ACCESSORY, (46, 12, 72, 20), "fx",
-     {"J903": (50.0, 3.8, 0), "J902": (76.2, 7.0, 0), "D905": (74.2, 11.6, 180)}),
     # the core block in front of the receiver: codec, synthesizer, port expander. The TCXO X301 with C303 on its
     # left by the VDD pad and R307 on its right by the output; the divider U401 of the receiver right above the
     # Si5351, so CLK_RX stays short. R301 right at CLK0 (pin 10, top right) towards U401, R303 and R304 right at
@@ -248,7 +244,11 @@ GROUPS = [
     ("Speaker terminal", ["J1006"], (109, 96, 122, H - 2), "", {"J1006": (118.5, 108.0, 180)}),
     ("Controls", CONTROLS, (124, H - 28, 172, H), "",
      {"SW1001": (135.5, H - 14.5, 180), "SW1002": (150, H - 12, 0), "SW1003": (162, H - 12, 0)}),
-    ("Reserve (stack connector?)", [], (172, H - 28, W, H), "", {}),
+    # accessory port at the front right, in the former reserve (14 December 2026): a 2 x 5 box header for a ribbon
+    # cable to an external PA, the RF on its own BNC cable. U901 at the left, its pull-ups and series resistors
+    # towards the header, the TVS D904 right at it (placed in KiCad)
+    ("Accessory", ACCESSORY, (172, H - 28, W, H), "",
+     {"J903": (217.0, 95.5, 0)}),
 ]
 JACKS = ["J1002", "J1004", "J1003"]
 SOLID_GND = ["Q801", "Q802", "Q803"]        # through-hole pads whose ground connection must not use thermal spokes

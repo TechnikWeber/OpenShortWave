@@ -485,18 +485,13 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         R("R908", "2.2k", "ANT", "TAP1", R1206), R("R909", "51", "TAP1", "GND"),
         R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "2.7", "TAP_ATT", "GND"),
     ]),
-    ("Accessory port: external PA", "J902 (RCA) keys a PA: Q902 pulls it to GND while TR is high, open drain, ≤ 24 V and\n"
-     "≤ 0.2 A (a tube PA with a high keying voltage needs a relay in between). D905 at the jack clamps the spike of a\n"
-     "relay coil without a flyback diode and ESD from the cable. The firmware keys before it drives the PA and drops\n"
-     "the key after. J903: I²C behind U901, which isolates a shorted or stuck cable from the internal bus\n"
-     "and frees it with clock pulses, and +5 V through F901 (draw ≤ 50 mA: U101 already runs warm).", [
-        Part("Transistor_FET:BSS138", "Q902", "BSS138", "Package_TO_SOT_SMD:SOT-23", {"G": "TR", "S": "GND", "D": "TX_OUT"},
-             fields=BSS138),
-        C("C911", "1n C0G", "TX_OUT", "GND"),
-        Part("Device:D_Zener", "D905", "SMAJ24A", "Diode_SMD:D_SMA", {"K": "TX_OUT", "A": "GND"}, rot_=90,
-             fields=src("824500241", alt=("Littelfuse", "SMAJ24A"))),
-        Part("Connector:Conn_Coaxial", "J902", "RCA TX out", "osw:RCA_SameSky_RCJ-01x_Horizontal",
-             {"1": "TX_OUT", "2": "GND"}, fields=src("RCJ-011", "Same Sky")),
+    ("Accessory port: external PA", "J903: 2 × 5 box header at the front right, for a ribbon cable to an external PA\n"
+     "(RF stays on its own BNC cable). Every signal wire lies between two ground wires: 1 +5 V, 3 SDA, 5 SCL, 7 TR,\n"
+     "9 free, the even pins GND. I²C behind U901, which isolates a shorted or stuck cable from the internal bus and\n"
+     "frees it with clock pulses. +5 V through F901 (draw ≤ 50 mA: U101 already runs warm). TR is the 3.3 V logic\n"
+     "level, high while transmitting, through R917 and C916: the PA keys itself. The firmware raises TR before it\n"
+     "drives the PA and drops it after.", [
+        R("R917", "1k", "TR", "ACC_TR"), C("C916", "1n C0G", "ACC_TR", "GND"),
         Part("osw:TCA4307", "U901", "TCA4307", "Package_SO:VSSOP-8_3x3mm_P0.65mm", {
             "VCC": "+3V3", "GND": "GND", "EN": "+3V3", "READY": "ACC_READY", "SDAIN": "I2C_SDA", "SCLIN": "I2C_SCL",
             "SDAOUT": "ACC_SDA_B", "SCLOUT": "ACC_SCL_B"}, fields=src("TCA4307DGKR", TI)),
@@ -510,9 +505,9 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         Part("Device:Polyfuse", "F901", "0.1 A hold", "Fuse:Fuse_1206_3216Metric", {"1": "+5V", "2": "ACC_5V"}, rot_=90,
              fields=src("MF-NSMF010-2", "Bourns")),
         C("C915", "100n", "ACC_5V", "GND"),
-        Part("Connector:Screw_Terminal_01x04", "J903", "ACC I2C", "osw:TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal",
-             {"1": "GND", "2": "ACC_SDA", "3": "ACC_SCL", "4": "ACC_5V"},
-             fields=src("691210910004", alt=("Phoenix Contact", "1725672"))),
+        Part("Connector_Generic:Conn_02x05_Odd_Even", "J903", "ACC", "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical", {
+            "1": "ACC_5V", "2": "GND", "3": "ACC_SDA", "4": "GND", "5": "ACC_SCL", "6": "GND", "7": "ACC_TR",
+            "8": "GND", "9": None, "10": "GND"}, fields=src("61201021621", alt=("TE Connectivity", "5103308-1"))),
     ]),
 ])
 

@@ -564,14 +564,13 @@ def rfout(d):
 
     # ---------------------------------------------------------------- accessory port
     d.block(3, 15.24, 182.88, 280)
-    yk = 213.36                                     # keying: TR -> Q902 -> RCA
-    d.put("Q902", 45.72, yk + 12.7)
-    d.wire("Q902.G", (33.02, yk + 12.7))
-    d.label((33.02, yk + 12.7), "TR", (-1, 0))
-    d.put("J902", 87.63, yk)
-    d.wire("Q902.D", (48.26, yk), "J902.1")
-    d.two("C911", 58.42, yk + 3.81, top="TX_OUT")
-    d.put("D905", 71.12, yk + 3.81, 270)            # TVS at the jack: cathode on TX_OUT
+    yk = 213.36                                     # TR to the header through R917, C916
+    d.label((33.02, yk), "TR", (-1, 0))
+    d.put("R917", 45.72, yk, 90)
+    d.wire((33.02, yk), d.end("R917", "left"))
+    d.wire(d.end("R917", "right"), (71.12, yk))
+    d.two("C916", 58.42, yk + 3.81, top="ACC_TR")
+    d.label((71.12, yk), "ACC_TR", (1, 0))
     d.put("U901", 127.0, yk + 7.62, ref_at=(-10.16, 12.7, "right"), val_at=(-10.16, 15.24, "right"))  # I2C buffer
     decouple(d, "U901.VCC", ["C912"], rise=10.16, x0=144.78)
     d.wire("U901.READY", (157.48, yk + 10.16))
@@ -601,7 +600,14 @@ def rfout(d):
     d.label((x3 + 7.62, y3 + 5.08), "ACC_SCL", (1, 0))
     d.wire("D904.2", (x2, y2 + 2.54))
     d.power((x2, y2 + 2.54), "GND")
-    d.put("J903", 304.8, 218.44, mirror="x")         # pin 1 (GND) at the bottom
+    d.put("J903", 317.5, 218.44)                     # odd pins left (signals), even pins right (GND)
+    xg = d.xy("J903.2")[0] + 2.54
+    ys_ = [d.xy(f"J903.{n}")[1] for n in (2, 4, 6, 8, 10)]
+    for n, yy in zip((2, 4, 6, 8, 10), ys_):
+        d.wire(f"J903.{n}", (xg, yy))
+    for ya_, yb_ in zip(ys_, ys_[1:] + [ys_[-1] + 2.54]):
+        d.wire((xg, ya_), (xg, yb_))
+    d.power((xg, ys_[-1] + 2.54), "GND")
 
 
 # --------------------------------------------------------------------------- band filters

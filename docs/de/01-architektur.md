@@ -15,6 +15,8 @@
 > [hardware/README.md](../../hardware/README.md#bill-of-materials).
 > **TCXO und erster Aufbau (8. 12. 2026):** X302 bekommt Würths IQXT-604, C304 hat 100 nF (Kap. 1); die erste
 > Platine lässt den Hybrid, die Display- und Lautsprecherbeschaltung und die Zubehörbuchse weg (Kap. 4.4, 4.8, 4.11).
+> **Zubehörbuchse (14. 12. 2026):** ein 2 × 5-Wannenstecker vorne rechts für ein Flachbandkabel zu einer externen
+> Endstufe (+5 V, I²C, TR); Cinch-Buchse und Klemme an der Rückkante fallen weg (Kap. 4.11, 5.1, 5.3).
 > **Antennentuner (8. 12. 2026):** ein automatischer Tuner als drittes Modul des Stapels, Konzept in Kap. 5.2 und
 > 5.3, durchgerechnet in [sim/tuner](../../sim/tuner/README.md): binäre Stufen, bistabile Relais, Versorgung aus der
 > Zubehörbuchse.
@@ -49,7 +51,7 @@
 | Kühlung und Schutz der Endstufe | **kein Kühlkörper**; die Firmware hält die Drain-Spitze mit einer V_ENV-Grenze je Band aus dem gemessenen SWR bei höchstens 54 V und die mittlere Verlustleistung der Stufe bei höchstens 1,5 W; U803 an den Transistoren als Rückfallebene (4. 12. 2026) | an einer angepassten Antenne verliert jeder BS170 höchstens 0,4 W (≈ 100 °C Sperrschicht bei 40 °C Umgebung). Ein langer Träger in eine Fehlanpassung würde sie überhitzen; SSB erreicht die Grenze nie (Kap. 4.6) |
 | Ringkerne und Layout | **stehende Ringkerne**, beide Wicklungsenden auf Pads unter dem Kern; Platine 225 × 120 mm; Drain-Leiterbahnen 0,6 mm (4. 12. 2026) | die Bank passt in 120 mm Tiefe über die Endstufen-Netzwerke; wenig Drain-Kupfer hält die Drain-Kapazität im Budget von 10 m |
 | Bedienteil | **keine Bedienteil-Platine** (5. 12. 2026): eine Platte über der Hauptplatine, der Gehäusedeckel, hat das Fenster für das Display; Drehgeber und Taster ragen hindurch. Auf der Hauptplatine: eine 14-polige Buchsenleiste für SPI-TFTs, ein Klasse-AB-Lautsprecherverstärker, ein internes Elektret. Seit v0.2 (10. 12. 2026) ein 4″-Modul (ST7796S, 480 × 320) mit resistivem Touch über eine I²C-SPI-Brücke, seit 11. 12. 2026 auf 17-mm-Abstandsbolzen und einer erhöhten Buchsenleiste: sein Glas liegt über den Ringkernen, die Platte ist eben | eine Platine und ein Flachbandkabel weniger; ein Klasse-D-Verstärker würde neben dem Empfänger schalten (Kap. 4.8) |
-| Zubehörbuchse | **Cinch-Buchse zum Tasten, 4-polige Klemme mit I²C hinter einem TCA4307 und +5 V**, an der Rückkante (5. 12. 2026) | ein Kontakt nach Masse tastet die meisten Endstufen; die Banddaten über I²C sind für die PA25 und den Antennentuner gedacht (Kap. 4.11, 5) |
+| Zubehörbuchse | **2 × 5-Wannenstecker für ein Flachbandkabel: I²C hinter einem TCA4307, +5 V und TR, jedes Signal zwischen zwei Masseadern**, vorne rechts (14. 12. 2026; bis dahin Cinch-Buchse zum Tasten und 4-polige Klemme an der Rückkante) | ein Kabel zur PA25 oder zum Antennentuner, die HF über ihr eigenes BNC-Kabel; die Banddaten über I²C sind unser eigenes Format (Kap. 4.11, 5) |
 | Teilenummern | **Würth zuerst** (5. 12. 2026): Würth Elektronik, wo Würth das Teil herstellt, das Standardteil daneben. Widerstände und Kondensatoren ohne Würth-Teil bleiben generisch (Wert, Bauform, Spannung); alle anderen Teile nennen ein Standardteil | die generischen Passiven werden beim Bestellen gewählt, von LCSC für eine Bestückung bei JLCPCB oder aus dem Sortiment |
 | TCXO | **X301, 3,2 × 2,5 mm: Würth 830410011101 (IQD IQXT-604)**, zweite Quelle CTS 525L25010ITR (10. 12. 2026); v0.1 hatte den IQXT-602 in 2,0 × 1,6 mm und den Footprint in 3,2 × 2,5 mm als Option | Würths TCXOs kommen von IQD und haben in 2,0 × 1,6, 2,5 × 2,0 und 3,2 × 2,5 mm dieselben Daten ([Datenblätter](../../hardware/datasheets/)); IQD nennt nur Maximalwerte. 3,2 × 2,5 mm ist die verbreitetere Größe, mit mehr zweiten Quellen |
 | Prototyp | **Entwicklungsplatine v0.1** statt Steckbrett-Prototyp und Sender-Testplatine: Empfänger, Polar-Sender und Hybrid-Option auf einer testbaren Platine mit Trennstellen und Messpunkten; vorher ein Abend **Si5351-Schnelltest**. Seit 10. 12. 2026 ist die Platine **OSW v0.2**, die Produktplatine: alles bestückt, kein Hybrid-Pfad | 3. und 10. 12. 2026; Schnelltest: [firmware/si5351-quicktest](../../firmware/si5351-quicktest/) |
@@ -327,7 +329,7 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
   Buchsenleiste ist eine erhöhte (Samtec ESW-114-23, 13,59 mm), die Abstandsbolzen sind 17 mm lang (Würth
   970170321): Das Glas liegt 22,65 mm über der Platine, 3,9 mm über den T68-Ringkernen des Tiefpassblocks
   (≈ 18,8 mm mit ihrer Wicklung), und eine 2 mm starke Platte, in der das Display bündig sitzt, hält noch 1,9 mm
-  Abstand zu ihnen. Die Klemmen J102, J903 und J1006 sind 8,5 mm hoch (WR-TBL Serie 2141 und 2109).
+  Abstand zu ihnen. Die Klemmen J102 und J1006 sind 8,5 mm hoch (WR-TBL Serie 2141).
   Sein resistiver Touch (XPT2046 am SPI) bekommt von einer I²C-SPI-Brücke (NXP SC18IS606, an I2C1 unter 0x28) einen
   eigenen SPI; der Display-SPI und die Pins des Pico bleiben, wie sie sind, und die Firmware fragt den Touch ab.
   Kapazitiver Touch am I²C und der OLED-Anschluss von v0.1 sind weggefallen. Welche Module passen:
@@ -378,25 +380,29 @@ Einzelheiten: [sim/filters](../../sim/filters/README.md) und [sim/pa](../../sim/
   unbestückter Ersatz ([hardware](../../hardware/README.md#front-and-accessory-port), englisch).
 
 ### 4.11 Zubehörbuchse
-An der Rückkante, neben dem Gleichspannungseingang (5. 12. 2026, seit v0.2 bestückt):
-- **Tasten, Cinch-Buchse:** Ein MOSFET zieht sie beim Senden nach Masse, Open Drain, bis 24 V und 0,2 A. Eine
-  TVS-Diode an der Buchse fängt die Spannungsspitze einer Relaisspule ohne Freilaufdiode und ESD vom Kabel ab. Die
-  Firmware tastet die Endstufe zuerst, steuert sie erst an, wenn ihr Relais umgeschaltet hat, und nimmt die
-  Tastung erst nach der Ansteuerung zurück.
-- **Banddaten, 4-polige Klemme:** GND, SDA, SCL, +5 V. Ein TCA4307 trennt das Kabel vom I²C-Bus des Geräts: Ein
-  Kurzschluss oder ein hängender Baustein am Kabel kann das Gerät nicht blockieren, und der Puffer befreit einen
-  hängenden Bus. TVS-Dioden und Serienwiderstände schützen die Leitungen, eine Polyfuse die +5 V: dauerhaft
-  höchstens 50 mA, weil U101 schon warm wird; F901 hält bei 50 °C 70 mA, genug für die Relaispulse des Tuners
-  (Kap. 5.2).
-- **Andere Endstufen:** Die meisten Endstufen erwarten zum Tasten einen Kontakt nach Masse, und die Cinch-Buchse ist
-  dafür der übliche Stecker. Ältere Röhrenendstufen können auf dieser Leitung eine hohe oder negative Spannung oder
-  einen großen Strom führen; sie brauchen ein Relais dazwischen. Die Banddaten sind unser eigenes Format: Endstufen
-  anderer Hersteller schalten ihre Filter per HF-Erkennung oder von Hand, oder sie erwarten die BCD-Leitungen von
-  Yaesu, die Bandspannung von Icom oder die seriellen Daten von Elecraft. Ein Adapter an der I²C-Klemme kann sie
-  erzeugen.
-- **Antennentuner:** Der Tuner aus Kap. 5.2 nimmt I²C und +5 V von derselben Klemme: 20–40 mA in Relaispulsen,
+Vorne rechts, in der früheren Reserve (14. 12. 2026; ab 5. 12. an der Rückkante, seit v0.2 bestückt): ein
+2 × 5-Wannenstecker für ein Flachbandkabel zu einer externen Endstufe. Die HF geht über ihr eigenes BNC-Kabel.
+- **Belegung:** 1 +5 V, 3 SDA, 5 SCL, 7 TR, 9 frei, die geraden Pins Masse: Jede Signalader liegt zwischen zwei
+  Masseadern. Die Codierung der Wanne lässt den Stecker nur in einer Richtung hinein.
+- **Banddaten, I²C:** Ein TCA4307 trennt das Kabel vom I²C-Bus des Geräts: Ein Kurzschluss oder ein hängender
+  Baustein am Kabel kann das Gerät nicht blockieren, und der Puffer befreit einen hängenden Bus. TVS-Dioden und
+  Serienwiderstände schützen die Leitungen.
+- **+5 V** über eine Polyfuse: dauerhaft höchstens 50 mA, weil U101 schon warm wird; F901 hält bei 50 °C 70 mA,
+  genug für die Relaispulse des Tuners (Kap. 5.2).
+- **TR:** die Sendeleitung als 3,3-V-Logikpegel, beim Senden high, über 1 kΩ mit 1 nF nach Masse gegen HF. Die
+  Endstufe tastet sich daran selbst: Die Firmware setzt TR zuerst, steuert die Endstufe erst an, wenn ihr Relais
+  umgeschaltet hat, und nimmt TR erst nach der Ansteuerung zurück.
+- **Andere Endstufen:** Die meisten Endstufen erwarten zum Tasten einen Kontakt nach Masse; ein Transistor oder ein
+  Relais an TR macht ihn (ältere Röhrenendstufen können auf dieser Leitung eine hohe oder negative Spannung oder
+  einen großen Strom führen: ein Relais). Die Banddaten sind unser eigenes Format: Endstufen anderer Hersteller
+  schalten ihre Filter per HF-Erkennung oder von Hand, oder sie erwarten die BCD-Leitungen von Yaesu, die
+  Bandspannung von Icom oder die seriellen Daten von Elecraft. Ein Adapter am Flachbandkabel kann sie erzeugen.
+- **Antennentuner:** Der Tuner aus Kap. 5.2 nimmt I²C und +5 V vom selben Stecker: 20–40 mA in Relaispulsen,
   solange er abstimmt, dazwischen nichts. Hinter einer PA25 reicht die PA25 I²C durch und versorgt die 5 V des
   Tuners selbst.
+- **Bis zum 14. 12. 2026** saß die Buchse an der Rückkante: Tastung über eine Cinch-Buchse (ein MOSFET nach Masse,
+  Open Drain, bis 24 V, mit TVS-Diode) und I²C und +5 V an einer 4-poligen Klemme. Der Eigentümer hat den
+  minimalistischen Weg gewählt: ein Flachbandkabel.
 
 ---
 
@@ -424,9 +430,9 @@ eigenes Gehäuse. Elecraft hat den K2/100 so gebaut: Sein 100-W-Modul KPA100 ers
   BNC-Kabel von 10–15 cm verbindet beide; die Antennenbuchse sitzt ≈ 25 mm rechts daneben, wie beim Tuner
   (Kap. 5.3). Beim Empfang schaltet das Relais der Endstufe die Antenne zum Gerät durch. Ohne Endstufe kommt die
   Antenne wie bisher an J901.
-- **Steuerung** über die Zubehörbuchse (Kap. 4.11): Tastung an J902, I²C und 5 V an J903; eine zweite Klemme reicht
-  I²C an den Tuner weiter und versorgt seine 5 V aus der eigenen Versorgung der PA25 (Kap. 5.3). An der Geräteplatine
-  ändert sich nichts.
+- **Steuerung** über die Zubehörbuchse (Kap. 4.11): ein Flachbandkabel von J903 (I²C, 5 V, TR); ein zweiter
+  Wannenstecker auf der PA25 reicht I²C an den Tuner weiter und versorgt seine 5 V aus der eigenen Versorgung der PA25
+  (Kap. 5.3). An der Geräteplatine ändert sich nichts.
 - **Versorgung:** Die Platine der Endstufe ist der Stromeingang, mit eigener Buchse und Sicherung, und versorgt das
   Gerät über J102. F101 im Gerät hält 1,5 A, die Endstufe braucht ≈ 4 A.
 - **Wärme:** Der Kühlkörper sitzt an der Rückwand oder am Gehäuseboden, damit die Wärme nicht in die Geräteplatine
@@ -455,7 +461,7 @@ Entkopplung für den Begrenzer; grob 100–150 € statt 25–40 €.
 | Schutz | SWR (Tandem-Match), Temperatur, Strom. **Lokal in Hardware**, damit die Endstufe auch ohne Steuerkabel sicher ist |
 | Kühlung | SSB mit 25 W PEP: ≈ 8–12 W Verlust. FT8/FM-Dauerstrich: ≈ 25 W Verlust → großer Kühlkörper oder Lüfter. Digimodes besser mit reduzierter Leistung |
 | Versorgung | 13,8 V, bis ≈ 4 A |
-| Steuerung | die Zubehörbuchse des Geräts (Kap. 4.11, 5. 12. 2026): Tastung über die Cinch-Buchse; die Bandinformation, und von der Endstufe zurück Vor- und Rücklauf und Temperatur, über I²C an der Klemme. Eine analoge ALC-Leitung gibt es nicht: Die Endstufe meldet über I²C, und das Gerät stellt seine Ansteuerung ein |
+| Steuerung | die Zubehörbuchse des Geräts (Kap. 4.11): ein Flachbandkabel mit TR zum Tasten; die Bandinformation, und von der Endstufe zurück Vor- und Rücklauf und Temperatur, über I²C. Eine analoge ALC-Leitung gibt es nicht: Die Endstufe meldet über I²C, und das Gerät stellt seine Ansteuerung ein |
 
 **Leistung nach Faustformel (Gegentakt):** P ≈ (2·(U_B − U_sat))² / (2·R_DD). Mit R_DD = 12,5 Ω und U_sat ≈ 1,5–2 V ergibt das:
 
@@ -517,15 +523,15 @@ Verbindung passt:
 |---|---|---|---|
 | HF-Eingang | – | 162,5 mm, unter J901 | 162,5 mm, unter J901 |
 | HF-Ausgang, Antenne | J901, 162,5 mm | ≈ 187,5 mm | ≈ 187,5 mm |
-| Steuerung | J903 (I²C, +5 V) 50 mm, J902 (Tastung) 76,2 mm | unter J903 und J902, dazu eine Klemme, die I²C weiterreicht und +5 V liefert | unter J903 |
-| Versorgung | J101 15 mm, J102 26 mm | Stromeingang mit eigener Buchse und Sicherung, versorgt das Gerät über J102 | keine: +5 V von der I²C-Klemme, unter einer PA25 von der PA25 |
+| Steuerung | nicht hinten: ein Flachbandkabel vom Wannenstecker J903 vorne rechts (I²C, +5 V, TR), im Gehäuse | ein Wannenstecker für das Flachbandkabel, dazu ein zweiter, der I²C weiterreicht und +5 V liefert | ein Wannenstecker für das Flachbandkabel |
+| Versorgung | J101 15 mm, J102 26 mm | Stromeingang mit eigener Buchse und Sicherung, versorgt das Gerät über J102 | keine: +5 V vom Flachbandkabel, unter einer PA25 von der PA25 |
 
 - **Gerät + PA25 oder Gerät + Tuner:** ein BNC-Kabel von J901 senkrecht nach unten zum Eingang des Moduls. **Gerät +
   PA25 + Tuner:** ein zweites vom Ausgang der PA25 eine Etage tiefer und 25 mm nach links zum Eingang des Tuners.
   Ein Kabel von ≈ 15 cm reicht für beides.
 - Die Antenne kommt an den Ausgang des untersten Moduls (ohne Module an J901).
-- Eine Stapel-Steckleiste (TR, I²C, 5 V, GND neben J902/J903), für v0.2 vorgeschlagen, würde die Steuerkabel
-  ersetzen; die PA25 reichte sie an den Tuner weiter.
+- Die Steuerung läuft über ein Flachbandkabel vom Wannenstecker J903 (14. 12. 2026: TR, I²C, 5 V, GND); die PA25
+  reicht es an den Tuner weiter. Die zuvor vorgeschlagene Stapel-Steckleiste ist nicht nötig.
 - **Befestigungslöcher:** Jede Platine des Stapels hat dieselben sieben M3-Löcher auf GND (8. 12. 2026, H7 seit dem
   10. 12.): H1–H4 in den Ecken, 4 mm von beiden Kanten, H5 bei x = 106 mm, 61,1 mm von der hinteren Kante, unter der
   hinteren rechten Ecke des Displays (bis zum 10. 12. 2026 bei x = 112,5 mm, 50 mm von der hinteren Kante), H6 bei

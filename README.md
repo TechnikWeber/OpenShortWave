@@ -34,7 +34,7 @@
 ![The board in 3D with its 4″ display on four standoffs over the front left](hardware/images/osw-3d-display.png)
 
 *OSW v0.2 as fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
-toroids for a flat front plate; placed, not routed yet. From above, with every part and without the display:
+toroids for a flat front plate; placed, routing in progress. From above, with every part and without the display:
 [hardware](hardware/README.md).*
 
 **[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
@@ -60,7 +60,7 @@ its own receiver. Most of the quality is in the firmware.
 > board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
 > [`sim/mech/`](sim/mech/). The schematic of OSW v0.2, the product board, is complete for all four bands with every part
 > fitted (ERC clean, 10 December 2026). Its parts are placed in the floor plan for the 4″ display (DRC without
-> errors), ready for the routing ([layout guide](hardware/LAYOUT.md), [the PCB](#the-pcb)). The next step is an evening on the bench: the
+> errors); the critical ways and the supplies are routed (14 December 2026), the slow signals remain ([layout guide](hardware/LAYOUT.md), [the PCB](#the-pcb)). The next step is an evening on the bench: the
 > [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter with a
 > Pico 2, an Si5351 module and a few resistors — see [the roadmap](#roadmap).
 
@@ -453,7 +453,7 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 225 × 120 mm, four layers (JLC04161H-7628), net classes and design rules set up; ERC clean, DRC without errors. The
 360 footprints sit in the floor plan for the 4″ display (10 December 2026): the display over the front left with
 only low parts under it, the Pico right behind it, the receiver at the rear edge, 95 mm from the front buck. The
-routing comes next. Seven M3 holes, four in the corners, two under the rear corners of the display and one in
+critical ways and the supplies are routed (14 December 2026). Seven M3 holes, four in the corners, two under the rear corners of the display and one in
 front of the encoder, sit at the same places on the PA25 and the tuner: the stack stands on standoffs, and the
 three extra ones keep the board from bending when the encoder, a button or the touch is pressed (10 N on the
 encoder: 0.007–0.04 instead of 1.2–3.0 mm, [sim/mech](sim/mech/)). One more hole holds only the display. All
@@ -477,9 +477,10 @@ Since 5 December the board also has what the radio needs to work on its own and 
   plugging in headphones switches off, and an internal electret microphone, in use while none is plugged in;
 - a front supply for the loudspeaker and the display: a synchronous buck that the Pico clocks at 2.1429 MHz, so that
   its harmonics fall between the bands;
-- an accessory port at the rear edge for an external PA: an RCA jack that keys it (contact to ground, as most
-  amplifiers expect), and a terminal with I²C behind a protecting buffer and 5 V for band data. Other amplifiers
-  can use the keying; the band data is our own and suits the planned 25 W module and antenna tuner;
+- an accessory port at the front right for an external PA: a 2 × 5 box header for a ribbon cable with I²C behind a
+  protecting buffer, 5 V and the transmit line TR, every signal between two ground wires; the RF goes on its own BNC
+  cable. The band data is our own and suits the planned 25 W module and antenna tuner; other amplifiers need a small
+  adapter (14 December 2026: the RCA jack for keying is gone);
 - a 25 MHz TCXO in 3.2 × 2.5 mm (IQD IQXT-604, Würth 830410011101, ±0.5 ppm) for the Si5351, with the CTS
   525L25010ITR as second source on the same pads.
 
@@ -583,7 +584,7 @@ firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of t
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher and the 3D view of the board (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: OSW v0.2 schematic, PCB (placed, not routed), BOM and the library lib/ — CERN-OHL-P-2.0
+hardware/        KiCad 10: OSW v0.2 schematic, PCB (routing in progress), BOM and the library lib/ — CERN-OHL-P-2.0
 ```
 
 ## Running the simulation

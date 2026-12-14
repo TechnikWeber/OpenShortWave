@@ -27,7 +27,7 @@ has it.
 | Display | a 4″ SPI TFT module with resistive touch (ST7796S, MSP4021) in the socket J1005 |
 | Audio | headphones on J1004 and the loudspeaker amplifier U1002, both fed by the codec DAC; the internal electret MK1001 with C1016, in use while no microphone is plugged into J1002 |
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
-| Accessory port | keying on J902, I²C and +5 V on J903 |
+| Accessory port | box header J903 at the front right: +5 V, I²C and TR for a ribbon cable to an external PA |
 
 328 of the 333 parts in the [BOM](osw/osw-bom.csv) are fitted; the other five are marked DNP.
 

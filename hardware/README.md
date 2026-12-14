@@ -52,8 +52,11 @@ v0.1 was a development board: fitted for 20 and 10 m first, with assembly option
   and the OLED header J1001 are gone. Since 11 December 2026 the socket is an elevated one (Samtec ESW-114-23,
   13.59 mm) and the standoffs are 17 mm long: the glass lies 22.65 mm above the board, 3.9 mm above the T68
   toroids, so that the front plate can be flat.
-- **Low terminals:** J102 and J1006 are WR-TBL series 2141 (3.50 mm), J903 is series 2109 (2.54 mm), all 8.5 mm
-  high instead of up to 18 mm (11 December 2026).
+- **Low terminals:** J102 and J1006 are WR-TBL series 2141 (3.50 mm), 8.5 mm high instead of up to 18 mm
+  (11 December 2026).
+- **Accessory port at the front right (14 December 2026):** a 2 × 5 box header for a ribbon cable to an external
+  PA, in the reserve at the front right. The RCA jack for keying and the terminal at the rear edge are gone
+  ([front and accessory port](#front-and-accessory-port)).
 - **TCXO:** one footprint, 3.2 × 2.5 mm, for the Würth 830410011101 or the CTS 525L25010ITR.
 - **Test points** are bare SMD pads instead of Keystone loops, and no longer in the BOM.
 - The KiCad project is called `osw` (`hardware/osw/osw.kicad_pro`), no longer `osw-devboard`.
@@ -81,7 +84,7 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 | Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the audio |
 | Envelope | Envelope modulator: synchronous buck converter, 4th-order LC filter, current sense |
 | PA | 74ACT244 gate drive from the Si5351, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
-| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: keying on an RCA jack, I²C behind a TCA4307 and +5 V on a 4-pin terminal |
+| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: a 2 × 5 box header with I²C behind a TCA4307, +5 V and TR |
 | Front | Encoder, two buttons, microphone with PTT and an internal electret, key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
 | PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
 | Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
@@ -198,18 +201,23 @@ Straight from the front, without perspective: the lines mark the top of the disp
     pulses at light load; an internal 100 kΩ holds SYNC/MODE low.
   - **Fallback, not fitted:** the linear U105 (L78M05) with C118 on the same rail, instead of U107 and L102; never
     both. It turns ≈ 9 V times the front current into heat, in its own package.
-- **Accessory port at the rear edge:**
-  - **RCA jack J902, keying:** Q902 (BSS138) pulls it to ground while TR is high, open drain, up to 24 V and
-    0.2 A; C911 keeps RF off the line. The TVS D905 (SMAJ24A) at the jack catches the spike of a relay coil without
-    a flyback diode and ESD from the cable. The firmware keys the PA before it drives it and drops the key after.
-  - **Terminal J903:** 1 GND, 2 SDA, 3 SCL, 4 +5 V. The TCA4307 (U901) separates the cable from the internal I²C
-    bus: a shorted or stuck cable cannot block the radio, and the buffer frees a stuck bus with clock pulses.
-    R915/R916 (100 Ω) and the TVS array D904 protect the lines, the polyfuse F901 (0.1 A hold) feeds +5 V. Draw
-    at most 50 mA there: U101 already runs warm.
-  - **Other PAs:** the keying on the RCA jack, a contact to ground, is what most amplifiers expect. An old tube
-    amplifier with a high keying voltage or current needs a relay in between. The band data on I²C is our own:
-    other amplifiers switch their filters by RF sensing or by hand, or need an adapter for Yaesu BCD, Icom band
-    voltage or Elecraft's serial data.
+- **Accessory port at the front right (14 December 2026):** the box header J903 (2 × 5, 2.54 mm, Würth WR-BHD
+  61201021621) takes a ribbon cable to an external PA; the RF goes on its own BNC cable.
+  - **Pins:** 1 +5 V, 3 SDA, 5 SCL, 7 TR, 9 free, the even pins ground: every signal wire of the ribbon lies
+    between two ground wires. The key of the box header lets the plug in one way only.
+  - **I²C:** the TCA4307 (U901) separates the cable from the internal I²C bus: a shorted or stuck cable cannot
+    block the radio, and the buffer frees a stuck bus with clock pulses. R915/R916 (100 Ω) and the TVS array D904
+    protect the lines.
+  - **+5 V** through the polyfuse F901 (0.1 A hold). Draw at most 50 mA there: U101 already runs warm.
+  - **TR** is the logic level of U203 (P16), 3.3 V while transmitting, through R917 (1 kΩ) with C916 (1 nF C0G)
+    to ground against RF: the PA keys itself from it. The firmware raises TR before it drives the PA and drops it
+    after.
+  - **Other PAs:** most amplifiers expect a contact to ground for keying; they need a small adapter on the ribbon
+    (a transistor or a relay on TR, with their own supply). The band data on I²C is our own: other amplifiers
+    switch their filters by RF sensing or by hand, or need an adapter for Yaesu BCD, Icom band voltage or
+    Elecraft's serial data.
+  - **Until 14 December 2026** the port sat at the rear edge: keying on an RCA jack (open drain, up to 24 V) and
+    I²C and +5 V on a 4-pin terminal. The owner chose the minimal way: one ribbon cable to the PA.
 
 ## Libraries
 
@@ -229,8 +237,10 @@ What this project does:
       `T_Toroid_FT37_Coupler_Vertical` for the toroids, which stand on the board;
     - `BNC_Wurth_60711002241501_Horizontal`, `RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm`,
       `TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal` and
-      `TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal`, drawn from the Würth datasheets;
-    - `RCA_SameSky_RCJ-01x_Horizontal`, drawn from the Same Sky datasheet;
+      `TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal`, drawn from the Würth datasheets; v0.2 no longer
+      uses the 4-pin terminal (14 December 2026);
+    - `RCA_SameSky_RCJ-01x_Horizontal`, drawn from the Same Sky datasheet; v0.2 no longer uses it (14 December
+      2026);
     - `Samtec_ESW-114-23-x-S_1x14_P2.54mm_Vertical`, the elevated display socket, drawn from the Samtec drawing and
       its recommended PCB layout;
     - `Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm`, the 2.0 × 1.6 mm TCXO of v0.1, drawn from the
@@ -308,8 +318,6 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
   and -D75Z (PD26576XI).
 - **Suffixes that matter:** 1N5711WS-7-F (without -F discontinued), LM4871MX/NOPB or LM4871M/NOPB (the types without
   /NOPB are discontinued), SJ1-3523N (the SJ-3523N is discontinued).
-- **J902 RCJ-011:** Same Sky moves its production (PCN-0450661R-01, June 2026). The new drawing (rev. 1.06) has the
-  hole pattern of our footprint, with pins 4.0 instead of 4.2 mm long.
 
 The toroid cores are not from Würth. Würth has no counterpart for the iron-powder and #61 cores, so T901 stays an
 FT37-43 as well: all cores come from Micrometals/Amidon and Fair-Rite, the sources the winding data refer to.
@@ -325,7 +333,8 @@ kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
 
 ## PCB
 
-Four layers, 225 × 120 mm, net classes and design rules set up, not routed. The parts sit in the floor plan for the
+Four layers, 225 × 120 mm, net classes and design rules set up; routing in progress (14 December 2026: the
+critical ways and the supplies are routed, the slow signals remain). The parts sit in the floor plan for the
 4″ display (10 December 2026): the display over the front left, the Pico behind it, the receiver at the rear edge,
 95 mm from the front buck.
 The [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is
@@ -399,9 +408,8 @@ Before ordering:
    the PA output reach the receiver 7–8 dB (20 m) to 1.5–2 dB (10 m) below the measurement tap; that is linear, and
    the calibration takes it in ([sim/filters](../sim/filters/README.md#k901-while-transmitting), spot 9).
 2. **Footprints drawn from datasheets:** the standing toroids (T37, T50/FT50, T68, the FT37 coupler), the Würth
-   BNC jack, encoder and both screw terminals, and the RCA jack. Print them at 1:1 and put the parts on them. The
-   RCA jack has two holes on its axis; the datasheet does not say clearly which one is the centre contact, so both
-   carry the signal: check that on the first part.
+   BNC jack, encoder and the screw terminals. Print them at 1:1 and put the parts on them. The box header J903 uses
+   KiCad's `IDC-Header_2x05_P2.54mm_Vertical`: check the WR-BHD on that print as well.
 3. **Expert review:** a review of everything critical for operation (5 December 2026: every pin against its net,
    the states at power-up, the envelope stage) found two faults in the envelope stage, both fixed (Resolved,
    below). An expert still checks the schematic, before or after the routing.
@@ -512,7 +520,7 @@ Resolved:
 - **Keying output (6 December 2026):** the TVS D905, SMAJ24A (Würth 824500241, second source Littelfuse SMAJ24A),
   from TX_OUT to GND right at J902. It conducts from 26.7–29.5 V and clamps at ≤ 38.9 V even at its full 10.3 A,
   below the 50 V of Q902: the spike of an external relay without a flyback diode, or ESD on the cable, no longer
-  reaches the BSS138. The keying output takes up to 24 V and 0.2 A.
+  reaches the BSS138. The keying output takes up to 24 V and 0.2 A. Gone with the RCA jack on 14 December 2026.
 - **Codec clock (6 December 2026):** SCKI 24 MHz from GPIO21 (GPOUT0), the USB PLL ÷ 2, so the system clock stays
   at 150 MHz and the envelope PWM at 195 steps. The ADC of the PCM3060 is the I²S master, the DAC runs as slave on
   the same BCK and LRCK ([docs/01 §4.3](../docs/01-architecture.md)).
@@ -528,5 +536,9 @@ Resolved:
 - **OSW v0.2 (10 December 2026):** the product board, decided by the owner: every part fitted, no hybrid path, the
   audio from the codec DAC, the synchronized front buck, the socket for the 4″ display, one TCXO footprint and test
   points as bare pads ([what changed](#what-changed-from-v01)).
+- **Accessory port (14 December 2026):** decided by the owner: the minimal way, one ribbon cable to an external PA
+  on a box header at the front right (+5 V, I²C, TR, each between two ground wires), the RF on its own BNC cable.
+  The RCA jack for keying (J902, Q902, C911, D905) and the terminal at the rear edge are gone
+  ([front and accessory port](#front-and-accessory-port)).
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.

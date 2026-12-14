@@ -74,14 +74,13 @@ each line.
 | 885342008002 | 220 pF C0G 100 V, 1206 | 2 |
 | 885012008070 | 330 pF C0G 100 V, 1206 | 1 |
 | 824520161 | TVS SMBJ16A, SMB (D102) | 1 |
-| 824500241 | TVS SMAJ24A, SMA (D905, accessory port) | 1 |
 | 74438357047 | WE-MAPI 4.7 µH, 4 × 4 mm (L102, front buck) | 1 |
 | 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102, J1006) | 2 |
-| 691210910004 | WR-TBL terminal, 4 pins, 2.54 mm, 8.5 mm high (J903, accessory port) | 1 |
+| 61201021621 | WR-BHD box header, 2 × 5, 2.54 mm, straight (J903, accessory port) | 1 |
 | 970170321 | WA-SSTII standoff M3 × 17 mm, hex 5.5 mm, female at both ends (the display, at H3, H5, H7 and H8; not in the BOM) | 4 |
 | 560112120004 | 10 kΩ, 0805 | 39 |
 | 560112120030 | 4.7 kΩ, 0805 | 13 |
-| 560112120027 | 1 kΩ, 0805 | 5 |
+| 560112120027 | 1 kΩ, 0805 | 6 |
 | 560112120020 | 100 Ω, 0805 | 5 |
 | 560112120009 | 470 kΩ, 0805 | 4 |
 | 560112120013 | 100 kΩ, 0805 | 3 |

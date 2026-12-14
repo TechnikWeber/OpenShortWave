@@ -14,6 +14,8 @@
 > [hardware/README.md](../hardware/README.md#bill-of-materials).
 > **TCXO and first build (8 December 2026):** X302 takes Würth's IQXT-604, C304 is 100 nF (§1); the first board
 > leaves out the hybrid, the display and loudspeaker circuits and the accessory port (§4.4, §4.8, §4.11).
+> **Accessory port (14 December 2026):** a 2 × 5 box header at the front right for a ribbon cable to an external PA
+> (+5 V, I²C, TR); the RCA jack for keying and the terminal at the rear edge are gone (§4.11, §5.1, §5.3).
 > **Antenna tuner (8 December 2026):** an automatic tuner as a third module of the stack, concept in §5.2 and §5.3,
 > computed in [sim/tuner](../sim/tuner/README.md): binary steps, bistable relays, supplied from the accessory port.
 > **OSW v0.2 (10 December 2026):** the product board fits every part. The hybrid path is left out (the tag
@@ -48,7 +50,7 @@
 | PA cooling and protection | **no heat sink**; the firmware keeps the drain peak ≤ 54 V with a V_ENV limit per band from the measured SWR, and the average stage loss ≤ 1.5 W; U803 at the transistors as the backstop (4 December 2026) | into a matched antenna each BS170 loses ≤ 0.4 W (≈ 100 °C junction at 40 °C ambient). A long carrier into a mismatch would overheat them; SSB never reaches the limit (§4.6) |
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core; board 225 × 120 mm; drain tracks 0.6 mm (4 December 2026) | the bank fits above the PA networks in 120 mm depth; narrow drain copper keeps the drain capacitance within the 10 m budget |
 | Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, has the window for the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, an internal electret. Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) with resistive touch through an I²C-SPI bridge, since 11 December 2026 on 17 mm standoffs and an elevated socket: its glass lies above the toroids, the plate is flat | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
-| Accessory port | **RCA jack for keying, 4-pin terminal with I²C behind a TCA4307 and +5 V**, at the rear edge (5 December 2026) | a contact to ground keys most amplifiers; the band data over I²C is meant for the PA25 and the antenna tuner (§4.11, §5) |
+| Accessory port | **2 × 5 box header for a ribbon cable: I²C behind a TCA4307, +5 V and TR, every signal between two ground wires**, at the front right (14 December 2026; until then an RCA jack for keying and a 4-pin terminal at the rear edge) | one cable to the PA25 or the antenna tuner, the RF on its own BNC cable; the band data over I²C is our own (§4.11, §5) |
 | Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock |
 | TCXO | **X301, 3.2 × 2.5 mm: Würth 830410011101 (IQD IQXT-604)**, second source CTS 525L25010ITR (10 December 2026); v0.1 had the 2.0 × 1.6 mm IQXT-602 and the 3.2 × 2.5 mm footprint as an option | Würth's TCXOs come from IQD and have the same data in 2.0 × 1.6, 2.5 × 2.0 and 3.2 × 2.5 mm ([datasheets](../hardware/datasheets/)); IQD gives maximum values only. 3.2 × 2.5 mm is the more common size, with more second sources |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**. Since 10 December 2026 the board is **OSW v0.2**, the product board: every part fitted, no hybrid path | 3 and 10 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
@@ -319,8 +321,8 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   ([layout guide](../hardware/LAYOUT.md#display-loudspeaker-and-accessory-port)). The socket is an elevated one
   (Samtec ESW-114-23, 13.59 mm) and the standoffs are 17 mm long (Würth 970170321): the glass lies 22.65 mm above
   the board, 3.9 mm above the T68 toroids of the low-pass bank (≈ 18.8 mm with their winding), and a 2 mm plate
-  that holds the display flush still keeps 1.9 mm from them. The terminals J102, J903 and J1006 are 8.5 mm high
-  (WR-TBL series 2141 and 2109). Its resistive
+  that holds the display flush still keeps 1.9 mm from them. The terminals J102 and J1006 are 8.5 mm high
+  (WR-TBL series 2141). Its resistive
   touch (XPT2046 on SPI) gets an SPI of its own from an I²C-SPI bridge (NXP SC18IS606, at 0x28 on I2C1); the
   display SPI and the pins of the Pico stay as they are, and the firmware polls the touch. Capacitive touch on I²C
   and the OLED header of v0.1 are gone. Which modules fit:
@@ -369,21 +371,26 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   ([hardware](../hardware/README.md#front-and-accessory-port)).
 
 ### 4.11 Accessory port
-At the rear edge, next to the DC input (5 December 2026, fitted since v0.2):
-- **Keying, RCA jack:** a MOSFET pulls it to ground while transmitting, open drain, up to 24 V and 0.2 A. A TVS
-  diode at the jack catches the spike of a relay coil without a flyback diode and ESD from the cable. The firmware
-  keys the amplifier first, drives it only after its relay has switched, and drops the key after the drive.
-- **Band data, 4-pin terminal:** GND, SDA, SCL, +5 V. A TCA4307 separates the cable from the I²C bus of the radio:
-  a short or a stuck device on the cable cannot block the radio, and the buffer frees a stuck bus. TVS diodes and
-  series resistors protect the lines, a polyfuse the +5 V: at most 50 mA for good, because U101 already runs warm;
-  F901 holds 70 mA at 50 °C, enough for the relay pulses of the tuner (§5.2).
-- **Other amplifiers:** most amplifiers expect a contact to ground for keying, and the RCA jack is the usual
-  connector for it. Older tube amplifiers can carry a high voltage, a negative voltage or a large current on that
-  line; they need a relay in between. The band data is our own: amplifiers from other makers switch their filters
-  by RF sensing or by hand, or expect Yaesu's BCD lines, Icom's band voltage or Elecraft's serial data. An adapter
-  on the I²C terminal can make those.
-- **Antenna tuner:** the tuner of §5.2 takes I²C and +5 V from the same terminal: 20–40 mA in relay pulses while it
+At the front right, in the former reserve (14 December 2026; from 5 December at the rear edge, fitted since v0.2):
+a 2 × 5 box header for a ribbon cable to an external PA. The RF goes on its own BNC cable.
+- **Pins:** 1 +5 V, 3 SDA, 5 SCL, 7 TR, 9 free, the even pins ground: every signal wire lies between two ground
+  wires. The key of the header lets the plug in one way only.
+- **Band data, I²C:** a TCA4307 separates the cable from the I²C bus of the radio: a short or a stuck device on the
+  cable cannot block the radio, and the buffer frees a stuck bus. TVS diodes and series resistors protect the lines.
+- **+5 V** through a polyfuse: at most 50 mA for good, because U101 already runs warm; F901 holds 70 mA at 50 °C,
+  enough for the relay pulses of the tuner (§5.2).
+- **TR:** the transmit line as a 3.3 V logic level, high while transmitting, through 1 kΩ with 1 nF to ground
+  against RF. The PA keys itself from it: the firmware raises TR first, drives the PA only after its relay has
+  switched, and drops TR after the drive.
+- **Other amplifiers:** most amplifiers expect a contact to ground for keying; a transistor or a relay on TR makes
+  it (older tube amplifiers can carry a high voltage, a negative voltage or a large current on that line: a relay).
+  The band data is our own: amplifiers from other makers switch their filters by RF sensing or by hand, or expect
+  Yaesu's BCD lines, Icom's band voltage or Elecraft's serial data. An adapter on the ribbon can make those.
+- **Antenna tuner:** the tuner of §5.2 takes I²C and +5 V from the same header: 20–40 mA in relay pulses while it
   tunes, nothing in between. Behind a PA25, the PA25 passes I²C on and feeds the tuner's 5 V itself.
+- **Until 14 December 2026** the port sat at the rear edge: keying on an RCA jack (a MOSFET to ground, open drain,
+  up to 24 V, with a TVS diode) and I²C and +5 V on a 4-pin terminal. The owner chose the minimal way: one ribbon
+  cable.
 
 ---
 
@@ -410,8 +417,9 @@ its 100 W module KPA100 replaced the top cover of the QRP K2.
 - **Jacks** at the rear edge, under those of the radio. The RF input sits under the BNC jack J901, and a BNC cable of
   10–15 cm joins the two; the antenna jack sits ≈ 25 mm to its right, as on the tuner (§5.3). Receiving, the PA's
   relay passes the antenna through to the radio. Without the PA the antenna goes to J901 as before.
-- **Control** over the accessory port (§4.11): keying on J902, I²C and 5 V on J903; a second terminal passes I²C
-  on to the tuner and feeds its 5 V from the PA25's own supply (§5.3). Nothing changes on the radio board.
+- **Control** over the accessory port (§4.11): a ribbon cable from J903 (I²C, 5 V, TR); a second header on the
+  PA25 passes I²C on to the tuner and feeds its 5 V from the PA25's own supply (§5.3). Nothing changes on the radio
+  board.
 - **Supply:** the PA board is the power entry, with its own jack and fuse, and feeds the radio through J102. F101 in
   the radio holds 1.5 A; the PA needs ≈ 4 A.
 - **Heat:** the heat sink sits on the rear panel or the case floor, so the heat does not rise into the radio board.
@@ -438,7 +446,7 @@ roughly 100–150 € instead of 25–40 €.
 | Protection | SWR (tandem match), temperature, current. **Local, in hardware**, so the PA stays safe without the control cable |
 | Cooling | SSB at 25 W PEP: ≈ 8–12 W dissipation. FT8/FM continuous carrier: ≈ 25 W dissipation → large heat sink or fan. Digital modes better at reduced power |
 | Supply | 13.8 V, up to ≈ 4 A |
-| Control | the accessory port of the radio (§4.11, 5 December 2026): keying on the RCA jack; the band information, and back from the PA its forward and reflected power and temperature, over I²C on the terminal. There is no analog ALC line: the PA reports over I²C, and the radio sets its drive |
+| Control | the accessory port of the radio (§4.11): one ribbon cable with TR for keying; the band information, and back from the PA its forward and reflected power and temperature, over I²C. There is no analog ALC line: the PA reports over I²C, and the radio sets its drive |
 
 **Power by rule of thumb (push-pull):** P ≈ (2·(U_B − U_sat))² / (2·R_DD). With R_DD = 12.5 Ω and U_sat ≈ 1.5–2 V:
 
@@ -497,15 +505,15 @@ alone under the radio. Both modules place their jacks by one rule, so that one s
 |---|---|---|---|
 | RF input | – | 162.5 mm, under J901 | 162.5 mm, under J901 |
 | RF output, antenna | J901, 162.5 mm | ≈ 187.5 mm | ≈ 187.5 mm |
-| Control | J903 (I²C, +5 V) 50 mm, J902 (keying) 76.2 mm | under J903 and J902, and a terminal that passes I²C on and supplies +5 V | under J903 |
-| Supply | J101 15 mm, J102 26 mm | power entry with its own jack and fuse, feeds the radio through J102 | none: +5 V from the I²C terminal; under a PA25 from the PA25 |
+| Control | not at the rear: a ribbon cable from the box header J903 at the front right (I²C, +5 V, TR), inside the case | a box header for the ribbon, and a second one that passes I²C on and supplies +5 V | a box header for the ribbon |
+| Supply | J101 15 mm, J102 26 mm | power entry with its own jack and fuse, feeds the radio through J102 | none: +5 V from the ribbon; under a PA25 from the PA25 |
 
 - **Radio + PA25 or radio + tuner:** a BNC cable from J901 straight down to the input of the module. **Radio + PA25 +
   tuner:** another one from the output of the PA25 one level down and 25 mm to the left, to the input of the tuner.
   A cable of ≈ 15 cm does both.
 - The antenna goes to the output of the lowest module (without modules to J901).
-- A stacking header (TR, I²C, 5 V, GND next to J902/J903), proposed for v0.2, would replace the control cables; the
-  PA25 would pass it on to the tuner.
+- The control goes on a ribbon cable from the box header J903 (14 December 2026: TR, I²C, 5 V, GND); the PA25
+  passes it on to the tuner. The stacking header proposed before is not needed.
 - **Mounting holes:** every board of the stack has the same seven M3 holes on GND (8 December 2026, H7 since
   10 December): H1–H4 in the corners, 4 mm from both edges, H5 at x = 106 mm, 61.1 mm from the rear edge, under the
   rear right corner of the display (until 10 December 2026 at x = 112.5 mm, 50 mm from the rear edge), H6 at

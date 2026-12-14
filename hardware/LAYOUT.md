@@ -15,6 +15,13 @@ Si5351 control pins. The three display signals, backlight and touch interface ar
 R209–R211 to J1005, SCK measures 36.8 mm, MOSI 34.2 mm and D/C 35.5 mm. SCK stays on F.Cu. The two
 0.25 mm envelope PWM nets measure 34.3 mm (H) and 46.8 mm (L), including their pull-down branches. C703
 receives the protected input supply. Both I_PA and VENV_SENSE reach U204 over an adjoining ground plane.
+**14 December 2026:** the supplies are routed (section a, with [`tools/schgen/route.py`](#router)): +VIN to U103,
++5V, +5VA, +3.3VA, +3V3, +5VF, 5V_LDO_IN, 3V3_EXT, 3V3_EN and VIN_SENSE, in their net-class widths (Power 0.5 mm,
+mostly on In2, vias 0.8/0.4 mm), each regulator and decoupling capacitor with its own ground via. C112, C115 and
+C117 moved so that the supply runs through the capacitor pads; U202 with C201, C202 and JP202 moved out from under
+the display, between SW201 and TP202. The accessory port moved to the front right ([below](#display-loudspeaker-and-accessory-port)).
+DRC without errors, parity clean, `layoutcheck.py --strict` passes (U101 copper 6.59 cm²); 131 connections remain
+(the signals, and ACC_5V at the port).
 Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
 The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in
@@ -209,14 +216,13 @@ like `board.py`, and in the workflow hardware.yml on every push, without `--stri
 21. **Relay coils:** BAND80_N…BAND10_N and PAN80_N…PAN10_N from the driver U205 to the relays.
     - How: 0.2 mm, on In2 or B.Cu. Slow DC lines; they only need to stay away from the RF.
 22. **Slow digital lines:** buttons, encoder, I²C to the touch bridge and the accessory port, the TR
-    line.
+    line (from U203 through R917 to J903).
     - How: 0.2 mm, any route, but not across the RF areas.
     - Watch: beyond the end of the Pico opposite the USB lies the rule area `PICO_W_ANTENNA`: route GP14–GP17 there
       to the sides.
 23. **Jacks:** the RF bypass capacitors C1012–C1015 with short tracks to the tip and ring pads of the microphone and
     key jacks, each with its own ground via. The internal microphone MK1001 with C1016 on the break contact of J1002
-    (Analog). D904 right at J903. C911 and D905 at the RCA jack J902, the anode of
-    D905 with its own ground via.
+    (Analog). D904 right at J903, C916 at the TR pin.
 
 ### Finally
 
@@ -235,7 +241,7 @@ like `board.py`, and in the workflow hardware.yml on every push, without `--stri
 | Placement | 360 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 57.7–119.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the tallest are L701 and L702 with 6.0 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | 28 silkscreen warnings, clean schematic parity and 209 remaining ratsnest connections. DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
+| Checks | 28 silkscreen warnings, clean schematic parity and 131 remaining ratsnest connections (14 December 2026). DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
 
 The board keeps the size of v0.1, 225 × 120 mm: room for the 4″ display above it, for test points and probes, and
 the outline and holes the PA25 and the tuner share.
@@ -271,6 +277,31 @@ A suggested order:
    the heights for the flat front plate: the glass of the display lies 22.65 mm above the board, nothing else may
    reach that high (the T68 toroids stand ≈ 18.8 mm high, the terminals 8.5 mm); only the encoder shaft does, which
    ends 26.6 mm above the board and gets an extension.
+
+## Router
+
+[`tools/schgen/route.py`](tools/schgen/route.py) is a grid router that helps with the routing in KiCad; the board
+file stays the source, and every result goes through the DRC and `layoutcheck.py --strict` before it is kept. It
+routes net by net, island by island (A* on a 0.05 mm raster over F.Cu, In2 and B.Cu), in the widths, vias and
+clearances of the net classes and the custom rules, keeps vias off the Pico body and the copper of U101, and keeps
+other nets away from the RF and clock copper and from the tracks `layoutcheck.py` checks for a ground reference.
+[`tools/schgen/routeio.py`](tools/schgen/routeio.py) is its KiCad side. With KiCad closed:
+
+```sh
+# in the container (or with KiCad's Python on Windows), in hardware/tools/schgen
+python3 routeio.py export ../../osw/osw.kicad_pcb geom.json
+# on the host, with the .venv of the simulations (numpy, Pillow)
+python3 route.py refnets layoutcheck.txt geom.json refnets.json    # from the output of layoutcheck.py --strict
+python3 route.py route geom.json spec.json routes.json --refnets refnets.json
+# in the container again: add the tracks and vias (locked), refill the zones
+python3 routeio.py apply ../../osw/osw.kicad_pcb routes.json ../../osw/osw.kicad_pcb
+python3 routeio.py gndvias ../../osw/osw.kicad_pcb ../../osw/osw.kicad_pcb gndvias.json
+```
+
+The spec names the nets in order, the cost of each layer, the cost of a via, pairs of pads to join first (so that
+a supply runs through the pad of its capacitor) and pads to leave alone; `route.py` explains the format. Work on a
+board that lies next to `osw.kicad_pro`: the net classes come from it. `routeio.py` saves the board without
+touching the project file (pcbnew would otherwise write default rules into it).
 
 ## Stack-up and layers
 
@@ -604,10 +635,12 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Internal microphone:** MK1001 sits at the front edge under the display (its capsule at x ≈ 28.5 mm, 5 mm from
   the edge), C1016 right at it, on the break contact of J1002. The front panel needs a sound hole in front of it,
   just above the board.
-- **Accessory port:** the TVS array D904 right at J903, R915/R916 between it and U901, U901 close to the port.
-  C911 and the TVS D905 at the RCA jack (the cathode of D905 by the signal holes, its anode with its own ground
-  via), Q902 next to them. ACC_5V 0.5 mm from F901. The TR line from U203 is slow and may take any
-  route.
+- **Accessory port (front right since 14 December 2026):** the box header J903 (2 × 5, odd pins signals, even
+  pins ground) with the TVS array D904 right at it, R915/R916 between D904 and the pull-ups R913/R914, U901 left of
+  them. The pull-ups have their +3V3 end towards C912, between the SCL and the SDA way, so that both ways leave
+  U901 on F.Cu without crossing the supply; +3V3 comes on In2 to a via by C912. ACC_5V 0.5 mm from F901 through
+  C915 to D904 and pin 1. SDA and SCL cross once between D904 and J903 (pin 3 SDA lies above pin 5 SCL): one via.
+  TR from U203 through R917, C916 at the header; it is slow and may take any route.
 - **Front supply:** the buck U107 as in spot 1, U105 and C118 (not fitted) next to it; U106 with C121–C123 and
   C119/C120 on +5VF close by.
 
@@ -640,13 +673,13 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 ## Check before ordering
 
 - **J102:** the wire entry of the screw terminal must face the rear edge. Its footprint marks the entry on F.Fab.
-- **Accessory port:** the wire entry of J903 faces the rear edge; the socket of the RCA jack J902 reaches ≈ 6 mm
-  beyond it. The entry of the loudspeaker terminal J1006 faces the front edge.
+- **Accessory port:** the key of the box header J903 faces left, towards U901 (pin 1 at the rear). With the plug on it
+  the ribbon rises ≈ 15 mm above the board, below the front plate (22.65 mm); the cable runs inside the case to the
+  rear. The entry of the loudspeaker terminal J1006 faces the front edge.
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Vertical`, `osw:L_Toroid_T50_Vertical`,
   `osw:L_Toroid_T68_Vertical`, `osw:T_Toroid_FT37_Coupler_Vertical`, the Würth BNC jack, encoder and screw
-  terminals, the RCA jack J902 and the Samtec socket J1005): print them at 1:1 and put the wound parts and the
-  connectors on them. Both holes on the axis of the RCA jack carry the signal, because its datasheet does not say
-  clearly which one is the centre contact: check that on the first part.
+  terminals and the Samtec socket J1005): print them at 1:1 and put the wound parts and the connectors on them, the
+  box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) as well.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **Display:** measure the first MSP4021 against its drawing: the place of its header (2.00 mm from the short edge,
   pin 1 towards the rear on this board), its four holes, the height of the parts on its back and how far the pins
@@ -668,7 +701,7 @@ most 7 mm high. The front buck keeps 95 mm from the receiver mixer.
 | Area | Content | Reason |
 |---|---|---|
 | Rear left | Power | next to the DC input |
-| Rear middle | Accessory port (terminal, RCA jack) at the edge, the receiver right of it | the cables of an external PA come in next to the DC input; the receiver as far from the front buck as the board allows |
+| Rear middle | The receiver (until 14 December 2026 the accessory port at the edge left of it) | the receiver as far from the front buck as the board allows |
 | Rear, right of the receiver | Band-pass bank, the relay driver U205 below it | between K901 and the receiver. U205 drives the relays of all three banks |
 | Rear, right of the band-pass | RF out: K901, coupler, BNC | the antenna at the rear edge. K901 between the PA, the low-pass bank and the receiver |
 | Right, top | Low-pass bank, 10 m at the top, 80 m at the bottom | relays in a column next to RF out, so that LPF_IN and LPF_OUT stay short |
@@ -677,7 +710,7 @@ most 7 mm high. The front buck keeps 95 mm from the receiver mixer.
 | Middle right | PA, the PA networks right of it, the 2 × 2 relay block at the transistors | a small drain node. The networks next to the low-pass bank, separated by a row of ground vias |
 | Front left, under the display | The display socket J1005 at the left edge with the touch bridge at its end; front supply, loudspeaker amplifier, envelope buck; the internal microphone and the microphone, phones and key jacks at the front edge | short display lines (≈ 30 mm); the front buck far from the receiver and close to what it feeds |
 | Front, right of the display | The loudspeaker terminal J1006, then the controls: encoder and two buttons | beside the display, H6 in front of the encoder |
-| Front right | free, reserved (a stack connector?) | |
+| Front right | Accessory port: box header J903 for a ribbon cable to an external PA, U901 and its protection (14 December 2026) | one cable for +5 V, I²C and TR inside the case; the RF on its own BNC cable |
 
 With the toroids standing, the low-pass bank (about 53 mm high) and the four PA networks (about 32 mm) fit above
 each other in 120 mm: the bank adds 45 mm to the width of the single-band board (180 × 120 mm).
