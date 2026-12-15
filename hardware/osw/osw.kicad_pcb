@@ -28695,7 +28695,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP103"
-			(at 0 -1.648 0)
+			(at -0.9 -1.65 0)
 			(layer "F.SilkS")
 			(uuid "5686c4cb-8fac-40a9-a126-45950c3820c3")
 			(effects
@@ -42608,7 +42608,7 @@
 		(descr "SMD Solder Jumper, 1x1.5mm, rounded Pads, 0.3mm gap, open")
 		(tags "solder jumper open")
 		(property "Reference" "JP201"
-			(at 0 1.9 0)
+			(at 0 -1.65 0)
 			(layer "F.SilkS")
 			(uuid "67bafdef-4af5-4a97-b976-8d13a3710ef5")
 			(effects
@@ -79645,7 +79645,7 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.15)
 			)
 			(justify left bottom)
 		)
@@ -79657,7 +79657,7 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.15)
 			)
 			(justify left bottom)
 		)
@@ -79669,7 +79669,7 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.15)
 			)
 			(justify left bottom)
 		)
@@ -79681,7 +79681,7 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.15)
 			)
 			(justify left bottom)
 		)
@@ -79693,7 +79693,7 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.15)
 			)
 			(justify left bottom)
 		)
@@ -79705,7 +79705,7 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.1)
+				(thickness 0.15)
 			)
 			(justify left bottom)
 		)
@@ -79736,7 +79736,7 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "Reiceiver"
+	(gr_text "Receiver"
 		(at 150.25 71.25 0)
 		(layer "F.SilkS")
 		(uuid "b61eeddb-e124-4931-9b0e-367e0b130d53")

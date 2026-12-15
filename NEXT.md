@@ -1,15 +1,21 @@
 # Next session
 
-**Silkscreen, 15 December 2026, late; tomorrow (16 December) every derived file again.** The owner labelled the
-board in KiCad: 28 texts on F.Silkscreen (the title block with name, version, bands, modes, author and repository,
-the connectors and controls, the jumpers, the input polarity and range, the speaker polarity) and moved the
-designators of J901, C415 and C416. DRC: no errors, parity clean, no unconnected items, but 8 warnings. To do
-tomorrow, with the owner: (1) fix the warnings: six texts of 1 mm are 0.1 mm thick, below the board's 0.12 mm and
-JLCPCB's ≈ 0.15 mm ("SMPS off", "3V3 ext", "11m TX lock", "TUNE + BTN", "+3V3", "T_IRQ"), the title block touches
-the designator of TP103, "SMPS off" that of JP201; (2) the typo "Reiceiver" → "Receiver"; (3) then make everything
-again: `fab.py` (the Gerbers in `hardware/fab` still lack the new silkscreen), `render3d.py` (the 3D images and the
-blog's front view), the blog's pictures (10, top view), `layers.py` only if copper changed; the web 3D view follows
-by itself (flasher.yml on every board change); DRC, `layoutcheck.py --strict`.
+**Labelled and ready to order, 15 December 2026, evening.** The owner labelled the board in KiCad: 28 texts on
+F.Silkscreen (the title block with name, version, bands, modes, author and repository, the connectors and controls,
+the jumpers, the input polarity and range, the speaker polarity) and moved the designators of J901, C415 and C416.
+Every label sits at its part, and the polarities match the nets: the barrel jack centre positive, J102 "+" at
+VIN_RAW, J1005 "+3V3" at pin 1 and "T_IRQ" at pin 14, the speaker "+" at SPK_O2 (VO2 of the LM4871, in phase with
+its input). The eight DRC warnings that came with them are fixed (approved by the owner): the six small texts
+("SMPS off", "3V3 ext", "11m TX lock", "TUNE + BTN", "+3V3", "T_IRQ") have 0.15 mm strokes like the designators
+instead of 0.1 mm, JP201's designator sits above the jumper beside TP105's ("SMPS off" below it is its label),
+TP103's 0.9 mm to the left, off the title block; "Reiceiver" is "Receiver". DRC without errors and warnings, parity
+clean, `layoutcheck.py --strict` passes. `fab.py` wrote the files again (only the top silkscreen changed, the BOM and
+the positions stay), `render3d.py` the 3D images (the front view stays), and the blog's picture 10 is new (the blog
+repository is now cloned on the Windows machine too, next to this one). Seven labels lie under the display (MIC INT,
+MIC/PTT, PHONES, KEY, TFT, +3V3, T_IRQ): readable while building, hidden in the finished radio. KiCad in German
+writes the legend of the drill maps with decimal commas, in English with points; the drill files are the same.
+Next: the owner's checks before ordering (hardware/LAYOUT.md, Check before ordering: the footprints at 1:1, the
+display measured), then the order.
 
 **PCB handover, 15 December 2026, evening: ready to order.** On branch `main`. The owner reviewed the routing by
 hand in KiCad (small changes on DISP_DC, DISP_MOSI, FWD and I2C_SCL, committed as they were). A review for the board

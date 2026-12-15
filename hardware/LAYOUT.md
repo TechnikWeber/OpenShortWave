@@ -8,6 +8,9 @@ vias in the pad of C204 became one beside it, and two of their B.Cu ways end at 
 C703, R704 and R1024 the ring still touches the pad, the hole lies at least 0.1 mm outside it, under the solder
 mask. Only the thermal vias in the pads of U101 and U107 stay, and one via in the large pad of D101 (2.5 × 1.8 mm),
 between the 1.2 mm tracks of VIN_RAW and +VIN. `stitch.py` then put two ground vias into fill the moves had cut.
+Last, the owner labelled the board: 28 texts on F.Silkscreen (the title block, the connectors and controls, the
+jumpers, the input range and the polarities, each checked against its net); the six small ones have 0.15 mm strokes
+like the designators, JP201's designator sits above the jumper and TP103's 0.9 mm to the left, off the title block.
 DRC without errors and warnings, no unconnected items, parity clean, `layoutcheck.py --strict` passes; the
 fabrication files are written again ([README](README.md#fabrication-files)), and `tools/schgen/layers.py` draws the
 four copper layers ([pictures](README.md#pcb)). All seven Tier 1 items are routed. The envelope filter
@@ -737,7 +740,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   Samtec wants 3.68 to 6.35 mm). The outline on User.Comments and J1005 follow the drawing.
 - **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
   it. The pads of its posts keep 0.75 mm from the edge.
-- **Silkscreen:** fix the warnings; reference designators must stay readable next to their parts.
+- **Silkscreen:** without warnings since 15 December 2026, the owner's labels included; after a change keep it so
+  (strokes of at least 0.15 mm, reference designators readable next to their parts).
 - **DRC** without errors, parity clean, zones filled.
 - **No via hole in an SMD pad** (solder would run into it), except the thermal vias in the pads of U101 and U107
   and the one in D101's large pad (15 December 2026). After a change of the routing, check it again.

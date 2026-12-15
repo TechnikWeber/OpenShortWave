@@ -402,8 +402,9 @@ JLCPCB for example:
   an assembly service.
 
 The files of 15 December 2026 (evening) follow the review of the routing by hand: the owner's changes, 23 vias moved
-out of the SMD pads they sat in, and two more ground stitching vias. Write them again after every change of the
-board, and look at them in KiCad's Gerber viewer or the board house's preview before ordering.
+out of the SMD pads they sat in, two more ground stitching vias, and the owner's labels on the silkscreen. Write them
+again after every change of the board, and look at them in KiCad's Gerber viewer or the board house's preview before
+ordering.
 
 [`tools/schgen/layers.py`](tools/schgen/layers.py) draws the four copper layers as pictures for a look over the
 routing without KiCad (`images/osw-layer-*.png`, the overview `images/osw-layers.png`; with KiCad's Python like
