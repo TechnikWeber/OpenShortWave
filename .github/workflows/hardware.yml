@@ -48,6 +48,12 @@ jobs:
           sys.exit(1 if errors or report["unconnected_items"] or report["schematic_parity"] else 0)
           EOF
 
+      # --strict estimates the coupling around the low-pass bank (lpfcoupling.py), which needs numpy; the KiCad
+      # image has none.
+      - name: numpy for the layout check
+        if: always()
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3-numpy
+
       # What the DRC cannot check (hardware/LAYOUT.md): the critical ways against their targets, the distance from
       # the front buck to the receiver mixer and the heights under the display. All three fail the job: --strict
       # since the board is routed (15 December 2026), so a way over its target fails it as well.
