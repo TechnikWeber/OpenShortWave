@@ -35,7 +35,8 @@ house followed, approved by the owner: 23 vias whose hole lay in an SMD pad or w
 their pads (their tracks along, a stub to the pad; the three in C204's pad became one); only the thermal vias of
 U101 and U107 and the one in D101's large pad stay. `stitch.py` added two ground vias. ERC clean; DRC without errors
 and warnings, no unconnected items, parity clean; `layoutcheck.py --strict` passes. `fab.py` wrote the fabrication
-files again (Gerbers, drill files, positions, the zip); the README links them under its badges. New:
+files again (Gerbers, drill files, positions, the zip); the README links them (since that night in its section
+Production data at the end of the board chapter, with a quick link under the badges). New:
 `tools/schgen/layers.py`, the four copper layers as pictures (hardware/images/osw-layer-*.png and osw-layers.png),
 in the README and the blog. The 3D images are rendered again. Next: the owner orders the board (JLC04161H-7628,
 hardware/README.md, Fabrication files), the Si5351 quick test, the expert review of the schematic. The routing stays

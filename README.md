@@ -11,17 +11,6 @@
 </p>
 
 <p>
-  <b>Production data, OSW v0.2:</b> &nbsp;
-  <a href="https://github.com/TechnikWeber/OpenShortWave/raw/main/hardware/fab/osw-v0.2-gerbers.zip"><b>Gerbers and drill files (zip)</b></a> &nbsp;·&nbsp;
-  <a href="hardware/fab/gerbers/">the single files</a> &nbsp;·&nbsp;
-  <a href="hardware/osw/osw-bom.csv">BOM</a> &nbsp;·&nbsp;
-  <a href="hardware/fab/osw-pos.csv">position file</a> &nbsp;·&nbsp;
-  <a href="#the-pcb">the four layers</a> &nbsp;·&nbsp;
-  <a href="hardware/README.md#fabrication-files"><b>how to order</b></a>
-  (JLCPCB: 4 layers, 1.6 mm, stack-up JLC04161H-7628). Not built yet: see the status below.
-</p>
-
-<p>
   <a href="#research-polar-linear-or-hybrid"><b>Research</b></a> &nbsp;·&nbsp;
   <a href="docs/02-polar-simulation.md"><b>Full report</b></a> &nbsp;·&nbsp;
   <a href="#getting-started-the-si5351-quick-test"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
@@ -31,6 +20,7 @@
   <a href="hardware/osw/osw.pdf"><b>Schematic</b></a> &nbsp;·&nbsp;
   <a href="hardware/osw/osw-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
   <a href="hardware/LAYOUT.md"><b>Layout</b></a> &nbsp;·&nbsp;
+  <a href="#production-data"><b>Production data</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/"><b>Blog post (German)</b></a> &nbsp;·&nbsp;
   <a href="#prior-art"><b>Prior art</b></a> &nbsp;·&nbsp;
@@ -567,6 +557,21 @@ to ground.
 [hardware/LAYOUT.md](hardware/LAYOUT.md) gives the layout rules for each spot, and
 [`layoutcheck.py`](hardware/tools/schgen/layoutcheck.py) checks the lengths of the critical lines against their
 targets and the heights under the display.
+
+### Production data
+
+<p>
+  <b>OSW v0.2:</b> &nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/raw/main/hardware/fab/osw-v0.2-gerbers.zip"><b>Gerbers and drill files (zip)</b></a> &nbsp;·&nbsp;
+  <a href="hardware/fab/gerbers/">the single files</a> &nbsp;·&nbsp;
+  <a href="hardware/osw/osw-bom.csv">BOM</a> &nbsp;·&nbsp;
+  <a href="hardware/fab/osw-pos.csv">position file</a> &nbsp;·&nbsp;
+  <a href="#the-pcb">the four layers</a> &nbsp;·&nbsp;
+  <a href="hardware/README.md#fabrication-files"><b>how to order</b></a>
+  (JLCPCB: 4 layers, 1.6 mm, stack-up JLC04161H-7628).
+</p>
+
+Nothing of it is built or measured yet: order a board to build and test along, not as a finished radio.
 
 ## Antenna tuner (concept)
 
