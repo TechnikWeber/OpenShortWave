@@ -1,19 +1,18 @@
 # Next session
 
-**PCB handover, 15 December 2026, afternoon.** On branch `main`. **The board is routed and checked; next the owner
-goes over the routing by hand in KiCad** (open `hardware/osw/osw.kicad_pro`, PCB Editor). State: every connection
-routed, ground stitching, the silkscreen clean; ERC clean, DRC without errors and without warnings, no unconnected
-items, parity clean, `layoutcheck.py --strict` passes. The 3D check (step 7 of hardware/LAYOUT.md) is done: the jack
-fronts sit at the front edge, the USB connector of the Pico at the left edge, nothing under the display is higher
-than 6.0 mm, the display glass lies 22.65 mm above the board and the tallest toroid (L1101) reaches 18.8 mm; only the
-encoder shaft goes higher (26.6 mm, it gets an extension). The 3D images from above and with the display show the
-routed board. The fabrication files are in `hardware/fab` (`tools/schgen/fab.py`, hardware/README.md): Gerbers,
-drill files, the position file and a zip, a first set before the review. **For the review the routing is
-unlocked** (the owner's wish of 15 December): all 2494 tracks and 1063 vias can be moved, the critical ways
-included, so `layoutcheck.py --strict` is their only guard now. The rule area `U101 thermal copper` stays locked;
-`routeio.py` still locks what it adds (`--nolock` leaves it free). After changes: DRC with parity, `layoutcheck.py
---strict`, `stitch.py` for new fill pieces, then `fab.py` again; before the order look at the Gerbers in KiCad's
-Gerber viewer and order the stack-up JLC04161H-7628. The history of the routing follows. Routed: the critical ways, the supplies (section a), section b (the relay coils with U205 and the
+**PCB handover, 15 December 2026, evening: ready to order.** On branch `main`. The owner reviewed the routing by
+hand in KiCad (small changes on DISP_DC, DISP_MOSI, FWD and I2C_SCL, committed as they were). A review for the board
+house followed, approved by the owner: 23 vias whose hole lay in an SMD pad or within 0.07 mm of it moved beside
+their pads (their tracks along, a stub to the pad; the three in C204's pad became one); only the thermal vias of
+U101 and U107 and the one in D101's large pad stay. `stitch.py` added two ground vias. ERC clean; DRC without errors
+and warnings, no unconnected items, parity clean; `layoutcheck.py --strict` passes. `fab.py` wrote the fabrication
+files again (Gerbers, drill files, positions, the zip); the README links them under its badges. New:
+`tools/schgen/layers.py`, the four copper layers as pictures (hardware/images/osw-layer-*.png and osw-layers.png),
+in the README and the blog. The 3D images are rendered again. Next: the owner orders the board (JLC04161H-7628,
+hardware/README.md, Fabrication files), the Si5351 quick test, the expert review of the schematic. The routing stays
+unlocked (the owner's review); `routeio.py` still locks what it adds (`--nolock` leaves it free). After any change:
+DRC with parity, `layoutcheck.py --strict`, the via-in-pad check (LAYOUT.md, Check before ordering), `stitch.py`,
+then `fab.py` and `layers.py`. The history of the routing follows. Routed: the critical ways, the supplies (section a), section b (the relay coils with U205 and the
 BAND/PAN/TX11_EN lines from U203), section c, the control lines: ENC_A, ENC_B, ENC_SW, BTN1_N, BTN2_N, TEMP_PA,
 PA_EN_N, RUN, CODEC_RST_N, FWD, REF, KEY_N, KEY2_N, PTT_N, TR to R207, and I²C to U203 and U501, section d, the
 front audio (microphone amplifier, AF filter and amplifier, phones, speaker amplifier U1002 to J1006, DAC_IP from the

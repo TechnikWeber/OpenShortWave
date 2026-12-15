@@ -8,9 +8,10 @@ v0.1 stays in the history as the tag `devboard-v0.1`; v0.2 leaves out its hybrid
 options ([what changed](#what-changed-from-v01)). The connections were checked against the design description. The
 class E stage of every band, the band filters and the envelope filter are simulated with their component values
 ([sim/pa](../sim/pa/README.md), [sim/filters](../sim/filters/README.md)). The parts are placed in the floor plan
-for the 4″ display (10 December 2026) and routed (15 December 2026,
-[fabrication files](#fabrication-files)); a review of the routing by hand comes next. The values are first cuts
-and nobody has reviewed the schematic yet. Do not order anything from it.
+for the 4″ display (10 December 2026) and routed (15 December 2026), and the routing has had its review by hand; the
+Gerbers are ready ([fabrication files](#fabrication-files)). The values are first cuts, an expert review of the
+schematic is still to come, and nothing is built or measured yet: order a board to build and test along, not as a
+finished radio.
 
 <p>
   <a href="osw/osw.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
@@ -336,8 +337,10 @@ kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
 ## PCB
 
 Four layers, 225 × 120 mm, net classes and design rules set up; routed (15 December 2026): every connection, the
-ground stitching, a clean DRC and schematic parity, `layoutcheck.py --strict` passes; a review of the routing by
-hand comes before the order. The parts sit in the floor plan for the
+ground stitching, a clean DRC and schematic parity, `layoutcheck.py --strict` passes; the routing reviewed by hand
+on 15 December 2026, the vias out of the SMD pads. The four copper layers as pictures:
+[overview](images/osw-layers.png), [1 F.Cu](images/osw-layer-1-top.png), [2 In1.Cu](images/osw-layer-2-in1.png),
+[3 In2.Cu](images/osw-layer-3-in2.png), [4 B.Cu](images/osw-layer-4-bottom.png). The parts sit in the floor plan for the
 4″ display (10 December 2026): the display over the front left, the Pico behind it, the receiver at the rear edge,
 95 mm from the front buck.
 The [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is
@@ -384,9 +387,27 @@ kicad-cli (in `hardware/tools/schgen`, with KiCad's Python like `board.py`, KiCa
 - `fab/osw-pos.csv`: the position file of the fitted parts (mm, both sides, without the DNP parts);
 - the [bill of materials](#bill-of-materials) `osw/osw-bom.csv`, exported again.
 
-Order the stack-up JLC04161H-7628 (four layers, 1.6 mm): the track widths are computed for it
-([layout guide](LAYOUT.md#stack-up-and-layers)). The files of 15 December 2026 are a first set, before the review
-of the routing by hand: write them again after every change of the board.
+To order the board, upload [`fab/osw-v0.2-gerbers.zip`](fab/osw-v0.2-gerbers.zip) (on GitHub:
+[download](https://github.com/TechnikWeber/OpenShortWave/raw/main/hardware/fab/osw-v0.2-gerbers.zip)) and choose, at
+JLCPCB for example:
+
+- **4 layers, 1.6 mm, stack-up JLC04161H-7628:** the track widths are computed for it
+  ([layout guide](LAYOUT.md#stack-up-and-layers)); the job file names the same stack-up;
+- **surface finish HASL lead-free,** as in the board setup; outer copper 1 oz, inner 0.5 oz (the standard);
+- **vias tented** (the Gerbers cover them with solder mask), no via-in-pad filling needed: no via hole lies in an
+  SMD pad except the thermal vias in the pads of U101 and U107 and one in the large pad of D101;
+- the smallest hole 0.3 mm, the narrowest track and gap 0.15 mm, the slots of the jacks in the drill file:
+  all in JLCPCB's standard range;
+- assembly: none for the board alone (OSW is assembled by hand); the position file and the BOM are there for
+  an assembly service.
+
+The files of 15 December 2026 (evening) follow the review of the routing by hand: the owner's changes, 23 vias moved
+out of the SMD pads they sat in, and two more ground stitching vias. Write them again after every change of the
+board, and look at them in KiCad's Gerber viewer or the board house's preview before ordering.
+
+[`tools/schgen/layers.py`](tools/schgen/layers.py) draws the four copper layers as pictures for a look over the
+routing without KiCad (`images/osw-layer-*.png`, the overview `images/osw-layers.png`; with KiCad's Python like
+`fab.py`).
 
 ## How the draft was made
 
@@ -407,6 +428,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
 | `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, of the WR-TBL terminal and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
 | `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, as fitted with the display from the front left, and its right part straight from the front with the heights of the display glass and the tallest toroid |
+| `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`), for the README and the blog |
 | `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the board as fitted and the display module, each a GLB file of its own that the viewer shows or hides. It merges the parts of KiCad's export into one mesh per colour and compresses it, 3 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board; they are not in the repository |
 
 Until fine placement and routing begin, the scripts are the source: changes go into them, and the files are

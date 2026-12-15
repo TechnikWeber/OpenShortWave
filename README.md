@@ -11,6 +11,17 @@
 </p>
 
 <p>
+  <b>Production data, OSW v0.2:</b> &nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/raw/main/hardware/fab/osw-v0.2-gerbers.zip"><b>Gerbers and drill files (zip)</b></a> &nbsp;·&nbsp;
+  <a href="hardware/fab/gerbers/">the single files</a> &nbsp;·&nbsp;
+  <a href="hardware/osw/osw-bom.csv">BOM</a> &nbsp;·&nbsp;
+  <a href="hardware/fab/osw-pos.csv">position file</a> &nbsp;·&nbsp;
+  <a href="#the-pcb">the four layers</a> &nbsp;·&nbsp;
+  <a href="hardware/README.md#fabrication-files"><b>how to order</b></a>
+  (JLCPCB: 4 layers, 1.6 mm, stack-up JLC04161H-7628). Not built yet: see the status below.
+</p>
+
+<p>
   <a href="#research-polar-linear-or-hybrid"><b>Research</b></a> &nbsp;·&nbsp;
   <a href="docs/02-polar-simulation.md"><b>Full report</b></a> &nbsp;·&nbsp;
   <a href="#getting-started-the-si5351-quick-test"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
@@ -59,8 +70,9 @@ its own receiver. Most of the quality is in the firmware.
 > with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the component values of the
 > board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
 > [`sim/mech/`](sim/mech/). The schematic of OSW v0.2, the product board, is complete for all four bands with every part
-> fitted (ERC clean, 10 December 2026). Its parts are placed in the floor plan for the 4″ display (DRC without
-> errors); the critical ways and the supplies are routed (14 December 2026), the slow signals remain ([layout guide](hardware/LAYOUT.md), [the PCB](#the-pcb)). The next step is an evening on the bench: the
+> fitted (ERC clean, 10 December 2026). The board is routed and checked (15 December 2026: DRC and ERC without
+> errors or warnings, every critical way within its target), and its Gerbers are ready
+> ([the PCB](#the-pcb), [fabrication files](hardware/README.md#fabrication-files)). The next step is an evening on the bench: the
 > [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter with a
 > Pico 2, an Si5351 module and a few resistors — see [the roadmap](#roadmap).
 
@@ -450,14 +462,25 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 
 ### The PCB
 
-225 × 120 mm, four layers (JLC04161H-7628), net classes and design rules set up; ERC clean, DRC without errors. The
+225 × 120 mm, four layers (JLC04161H-7628), routed and checked (15 December 2026): every connection, ground stitching
+along the edge, the clock and RF lines and in the fill, the silkscreen clean; ERC and DRC without errors or warnings,
+and [`layoutcheck.py --strict`](hardware/tools/schgen/layoutcheck.py) finds every critical way within its target. The
 360 footprints sit in the floor plan for the 4″ display (10 December 2026): the display over the front left with
-only low parts under it, the Pico right behind it, the receiver at the rear edge, 95 mm from the front buck. The
-critical ways and the supplies are routed (14 December 2026). Seven M3 holes, four in the corners, two under the rear corners of the display and one in
+only low parts under it, the Pico right behind it, the receiver at the rear edge, 95 mm from the front buck. Seven M3 holes, four in the corners, two under the rear corners of the display and one in
 front of the encoder, sit at the same places on the PA25 and the tuner: the stack stands on standoffs, and the
 three extra ones keep the board from bending when the encoder, a button or the touch is pressed (10 N on the
 encoder: 0.007–0.04 instead of 1.2–3.0 mm, [sim/mech](sim/mech/)). One more hole holds only the display. All
 toroids stand on the board, which saves room: the band bank adds 45 mm to the width of the single-band board.
+
+![The four copper layers of OSW v0.2: F.Cu, the ground plane In1.Cu, In2.Cu with the supplies, and B.Cu](hardware/images/osw-layers.png)
+
+*The four copper layers, each seen from above (the bottom one as well, as through the board), for a look over the
+routing without KiCad. In1 is the ground plane under every signal; In2 carries the supplies and slow lines in a
+ground fill, never under a clock or RF line on B.Cu. Full size, 3000 px each:
+[1 F.Cu](hardware/images/osw-layer-1-top.png) · [2 In1.Cu](hardware/images/osw-layer-2-in1.png) ·
+[3 In2.Cu](hardware/images/osw-layer-3-in2.png) · [4 B.Cu](hardware/images/osw-layer-4-bottom.png)
+([`layers.py`](hardware/tools/schgen/layers.py)). The Gerbers to order it: [fabrication files](hardware/README.md#fabrication-files).
+Found something? An [issue](https://github.com/TechnikWeber/OpenShortWave/issues) is welcome.*
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
@@ -584,7 +607,8 @@ firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of t
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher and the 3D view of the board (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: OSW v0.2 schematic, PCB (routed), BOM and the library lib/ — CERN-OHL-P-2.0
+hardware/        KiCad 10: OSW v0.2 schematic, PCB (routed), BOM, the library lib/ and fab/, the files to order the
+                 board (Gerbers, drill files, positions) — CERN-OHL-P-2.0
 ```
 
 ## Running the simulation
@@ -640,7 +664,9 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - [x] OSW v0.2: floor plan for the 4″ display, placed and checked: line lengths, heights under the display, the
       bending of the board under the touch (10 December 2026)
 - [x] OSW v0.2: routed, ground stitching, DRC and layout check clean, fabrication files (15 December 2026)
-- [ ] OSW v0.2: review of the routing by hand, expert review, first build
+- [x] OSW v0.2: the routing reviewed by hand, the vias out of the pads, the Gerbers ready to order and the four
+      layers as pictures (15 December 2026)
+- [ ] OSW v0.2: expert review, first build
 - [ ] Envelope stage on the bench: into an 18–22 Ω load first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board
 - [ ] Receiver: DSP skeleton, SSB reception

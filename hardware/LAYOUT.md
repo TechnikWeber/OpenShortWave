@@ -1,6 +1,16 @@
 # Layout of OSW v0.2
 
-**Routed, 15 December 2026; a review by hand comes next.** All seven Tier 1 items are routed. The envelope filter
+**Routed and reviewed, 15 December 2026: ready to order.** The owner went over the routing by hand in KiCad (small
+changes on DISP_DC, DISP_MOSI, FWD and I2C_SCL). A review for the board house followed: 23 vias had their hole in an
+SMD pad or less than 0.07 mm from it (0805 resistors and capacitors, SOT-23 pins, D103, F101, C703), where solder
+would run into the hole. They moved beside their pads, their tracks along and a short stub to the pad; the three
+vias in the pad of C204 became one beside it, and two of their B.Cu ways end at the +3V3 via below the pad. At
+C703, R704 and R1024 the ring still touches the pad, the hole lies at least 0.1 mm outside it, under the solder
+mask. Only the thermal vias in the pads of U101 and U107 stay, and one via in the large pad of D101 (2.5 × 1.8 mm),
+between the 1.2 mm tracks of VIN_RAW and +VIN. `stitch.py` then put two ground vias into fill the moves had cut.
+DRC without errors and warnings, no unconnected items, parity clean, `layoutcheck.py --strict` passes; the
+fabrication files are written again ([README](README.md#fabrication-files)), and `tools/schgen/layers.py` draws the
+four copper layers ([pictures](README.md#pcb)). All seven Tier 1 items are routed. The envelope filter
 feeds L801 on F.Cu, D701 returns to C703 on B.Cu, and two separate 0.25 mm sense tracks run from R703 to U702. The
 front buck U107 has a 4.99 mm switch net and twelve ground vias in its exposed pad. At U802 the nearest driver
 outputs to G1, G2 and G3 run 9.66, 10.03 and 9.70 mm to the transistor gates. Each second buffer output adds 9.30 mm.
@@ -44,7 +54,7 @@ the notch: the DRC finds nothing at all, not even a warning. Six control lines g
 `stitch.py` then put four ground vias into fill the old ways had cut off. The 3D check (step 7 below) passes: the
 jack fronts at the front edge, the USB connector of the Pico at the left edge, at most 6.0 mm under the display, the
 display glass 22.65 mm above the board over the tallest toroid (L1101, 18.8 mm), only the encoder shaft higher. The
-fabrication files are in `fab/` ([README](README.md#fabrication-files)), a first set before the review by hand.
+fabrication files are in `fab/` ([README](README.md#fabrication-files)), written again after the review.
 Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
 The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in
@@ -729,6 +739,10 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   it. The pads of its posts keep 0.75 mm from the edge.
 - **Silkscreen:** fix the warnings; reference designators must stay readable next to their parts.
 - **DRC** without errors, parity clean, zones filled.
+- **No via hole in an SMD pad** (solder would run into it), except the thermal vias in the pads of U101 and U107
+  and the one in D101's large pad (15 December 2026). After a change of the routing, check it again.
+- **Gerbers:** write them with `fab.py` after the last change and look at them in KiCad's Gerber viewer or the board
+  house's preview; order the stack-up JLC04161H-7628 ([README](README.md#fabrication-files)).
 - **Values:** the points critical for operation were reviewed on 5 December 2026; an expert still checks the
   schematic ([README](README.md), Open points).
 
