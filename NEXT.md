@@ -1,12 +1,22 @@
 # Next session
 
-**PCB handover, 14 December 2026, night.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
+**PCB handover, 15 December 2026, morning.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
 in the PCB Editor. Routed: the critical ways, the supplies (section a), section b (the relay coils with U205 and the
 BAND/PAN/TX11_EN lines from U203), section c, the control lines: ENC_A, ENC_B, ENC_SW, BTN1_N, BTN2_N, TEMP_PA,
-PA_EN_N, RUN, CODEC_RST_N, FWD, REF, KEY_N, KEY2_N, PTT_N, TR to R207, and I²C to U203 and U501, and section d, the
+PA_EN_N, RUN, CODEC_RST_N, FWD, REF, KEY_N, KEY2_N, PTT_N, TR to R207, and I²C to U203 and U501, section d, the
 front audio (microphone amplifier, AF filter and amplifier, phones, speaker amplifier U1002 to J1006, DAC_IP from the
-codec, MIC_ADC to the Pico). 22 connections remain, all in section e (accessory port, with TR to Q901/R917 and I²C to
-U901). Section d: VCOM at U501 moved one lane outwards so that DAC_IP (pin 20) gets out between the pins and the
+codec, MIC_ADC to the Pico), and section e, the accessory port. **Every connection is routed:** DRC without errors
+and without unconnected items, parity clean, `layoutcheck.py --strict` passes. Section e: the router took the short
+lines at the port (ACC_5V 0.5 mm from F901 through C915 to J903 pin 1, with a branch to D904 pin 5; ACC_SCL hops
+under ACC_5V on In2 at D904 and crosses ACC_SDA once between D904 and J903, as planned: 3 vias). SCL runs from R204
+through the gap between VENV_SENSE and VENV beside the PA, under VENV on B.Cu and along y ≈ 140 to U901 (111 mm,
+2 vias). SDA cannot follow it: around U204 the vias of TEMP_PA, SCL and ground and the In2 way of TR close the
+entry into that gap, and In2 stays free under I_PA and VENV_SENSE. So SDA leaves the bus at the end of its diagonal
+by R203, runs down the left side of the +3V3 line, under C706/U702 on B.Cu (In1 shields it), over VENV_SENSE, under
+VENV on In2 and along the front to U901 (140 mm, 4 vias). TR from the via by R207 to Q901 through the gap between
+the receiver filters and the PA, and to R917 down beside SCL and along the front edge on B.Cu (188 mm, 7 vias).
+D904 pin 2 got its own ground via (the SDA and SCL tracks to J903 cut its pour off); the router's needless fanout
+via at U901 pin 3 is gone. Section d: VCOM at U501 moved one lane outwards so that DAC_IP (pin 20) gets out between the pins and the
 +5VA capacitors; MIC_ADC leaves the Pico under its body on In2 between pins 7/8 (82 mm, 6 vias; the router's own way
 went round the end of the Pico, 109 mm with 7 vias); the speaker lines avoid the PA current monitor U702 and its
 shunt R703 (the router first ran them between U702 and C706): SPK_O1 runs along the front edge between H8 and the end
@@ -24,8 +34,9 @@ hand route would (PA_EN_N 13, BTN2_N and ENC_SW 6, TEMP_PA 6, REF 7). Lessons: p
 routing around it; the router searches a window around the nearest points of two islands, so an escape must end on
 the side of its target; on `--raster 0.1` a gap of 0.2 mm (between two pins) closes, so take such pins out by hand;
 a via in a narrow ground strip can starve a thermal relief (it happened at U201 pin 18: DRC after every step). Next:
-e (accessory port: I²C, TR, ACC_5V; SDA and SCL cross once between D904 and J903), then f (ground stitching,
-silkscreen, review). After every section: DRC with parity, `layoutcheck.py --strict`, a picture for the
+f, ground stitching (the F.Cu pour is gone where tracks enclose a field without a ground via, for instance between
+the +3V3 line and SCL beside the PA), the silkscreen (21 silk_edge_clearance and 7 silk_overlap warnings) and a
+review of the whole board. After every section: DRC with parity, `layoutcheck.py --strict`, a picture for the
 owner, one commit.
 
 **The board is OSW v0.2, the product board** (the owner's
