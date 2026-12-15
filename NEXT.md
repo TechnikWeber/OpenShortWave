@@ -6,7 +6,16 @@ BAND/PAN/TX11_EN lines from U203), section c, the control lines: ENC_A, ENC_B, E
 PA_EN_N, RUN, CODEC_RST_N, FWD, REF, KEY_N, KEY2_N, PTT_N, TR to R207, and I²C to U203 and U501, section d, the
 front audio (microphone amplifier, AF filter and amplifier, phones, speaker amplifier U1002 to J1006, DAC_IP from the
 codec, MIC_ADC to the Pico), and section e, the accessory port. **Every connection is routed:** DRC without errors
-and without unconnected items, parity clean, `layoutcheck.py --strict` passes. Section e: the router took the short
+and without unconnected items, parity clean, `layoutcheck.py --strict` passes. Then the ground stitching (section
+f): 174 vias 0.6/0.3 mm, 30 along the board edge (about every 6 mm, counting the ground vias already there), 33
+along clock and RF tracks (a ground via within 4 mm of every point), 111 where the ground fill of F.Cu, In2.Cu or
+B.Cu had no ground via within 10 mm (measured inside the fill). They bring back most of the fill that KiCad had
+removed as islands (F.Cu 489 of 577 mm², In2.Cu 303 of 311 mm², B.Cu 37 of 66 mm²). Placed with the clearances of
+`route.py`, outside every courtyard, not under the Pico, not in the U101 copper, 2 mm apart and 1.5 mm from the
+ground vias before. The silkscreen is left to the owner: 7 overlaps (D101/J101, TP104/C101, U104 on its own
+outline, JP201/D103, SW201/U201, U106/U105) and the reference of U101 on the rear edge; the other 20 edge warnings
+come from the jack footprints J1002–J1004 and J101, whose outlines reach over their own notches in the edge.
+Section e: the router took the short
 lines at the port (ACC_5V 0.5 mm from F901 through C915 to J903 pin 1, with a branch to D904 pin 5; ACC_SCL hops
 under ACC_5V on In2 at D904 and crosses ACC_SDA once between D904 and J903, as planned: 3 vias). SCL runs from R204
 through the gap between VENV_SENSE and VENV beside the PA, under VENV on B.Cu and along y ≈ 140 to U901 (111 mm,
@@ -34,10 +43,12 @@ hand route would (PA_EN_N 13, BTN2_N and ENC_SW 6, TEMP_PA 6, REF 7). Lessons: p
 routing around it; the router searches a window around the nearest points of two islands, so an escape must end on
 the side of its target; on `--raster 0.1` a gap of 0.2 mm (between two pins) closes, so take such pins out by hand;
 a via in a narrow ground strip can starve a thermal relief (it happened at U201 pin 18: DRC after every step). Next:
-f, ground stitching (the F.Cu pour is gone where tracks enclose a field without a ground via, for instance between
-the +3V3 line and SCL beside the PA), the silkscreen (21 silk_edge_clearance and 7 silk_overlap warnings) and a
-review of the whole board. After every section: DRC with parity, `layoutcheck.py --strict`, a picture for the
-owner, one commit.
+the silkscreen in KiCad (above); the owner decides on the review points of 15 December: the edge warnings of the
+jack footprints (exclude them in the DRC, or end their outlines at the notch), router ways with many vias that a
+hand route could shorten (PA_EN_N 13, REF 7, BTN2_N, ENC_SW and TEMP_PA 6, TR 7, MIC_ADC 6), the speaker lines
+SPK_O1/SPK_O2 on two separate ways (a loop of the bridge output current), and whether the stitching tool goes into
+`tools/schgen`. Then step 7 of the order in hardware/LAYOUT.md (the 3D view: jack fronts, USB of the Pico,
+heights) and the fabrication outputs.
 
 **The board is OSW v0.2, the product board** (the owner's
 decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,

@@ -31,7 +31,10 @@ stay clear of the PA current monitor U702 and its shunt R703; SPK_O1 runs along 
 end of VENV_SENSE. On 15 December section e, the accessory port with I²C to U901 and TR to Q901 and R917: every
 connection is routed, DRC without errors and without unconnected items. SCL runs from R204 through the gap between
 VENV_SENSE and VENV beside the PA, SDA down the left side of the +3V3 line and under U702 on B.Cu; both pass under
-VENV and reach U901 along the front. D904 pin 2 has its own ground via.
+VENV and reach U901 along the front. D904 pin 2 has its own ground via. Then the ground stitching: 174 vias along
+the board edge (about every 6 mm), along clock and RF tracks (a ground via within 4 mm of every point) and in the
+ground fill of F.Cu, In2.Cu and B.Cu (a ground via within 10 mm of every point, measured inside the fill), outside
+the courtyards; they bring back most of the fill pieces KiCad had removed as islands. The silkscreen is still open.
 Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
 The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in
