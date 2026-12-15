@@ -26,7 +26,6 @@
 > yet (§12).
 > Sections 2 and 4 describe the blocks as on OSW v0.2 ([hardware/](../hardware/)); section 3 is the comparison from
 > before the simulation.
-> German working version: [de/01-architektur.md](de/01-architektur.md).
 
 ---
 
@@ -45,7 +44,7 @@
 | Supply | 9–16 V; the goal is battery operation, recommended 4S LiFePO4 (6 December 2026); the full 5 W need ≈ 12.5 V at the input | §6 |
 | Licences | permissive: **CERN-OHL-P-2.0** (hardware), **MIT** (firmware), **CC BY 4.0** (documentation) | MIT code from uSDX and Pi Pico Rx stays usable; **no GPL code** is taken over |
 | Audience | radio amateurs worldwide | |
-| Documentation language | public documents in **English** (README, research report, figures); German working versions in `docs/de/` | 2 December 2026; working documents translated on 3 December 2026 |
+| Documentation language | everything in the repository in **English** (README, documents, code, figures); German only in the [blog post](https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/) | 2 December 2026. The German working versions in `docs/de/`, translated on 3 December 2026, were removed on 15 December 2026 |
 | Repository | **OpenShortWave**, [github.com/TechnikWeber/OpenShortWave](https://github.com/TechnikWeber/OpenShortWave) | 2 December 2026 |
 | Next bands, display, battery, form factor | proposals from §13 accepted: 40 m and 10 m as the next bands (since 4 December 2026: 80, 40, 20 and 10 m on the board), TFT, battery as a later module (main board battery-ready), form factor as in §8 | accepted as a whole on 2 December 2026 |
 | Band switching | **relays** (G6K-2), one each for the class E network, the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
@@ -725,7 +724,7 @@ OSW v0.2 leaves the hybrid parts out (10 December 2026); its 4″ display is not
    board is designed to be battery-ready.
 4. **Spectrum analyser:** which model?
 5. ~~Documentation language~~ → decided (§1). **Documentation language:** public in English, working documents in
-   German? Proposal: yes.
+   German? Proposal: yes. Since 15 December 2026 everything in the repository is in English, German only in the blog.
 6. ~~Form factor~~ → accepted (§1). **Form factor:** agree with §8 (main board with Pico 2 socket, band module, front
    panel; core module later)? Since 4 December 2026 the band bank sits on the main board.
 7. ~~Repository~~ → created (§1). **Repository skeleton:** create README, licence files, folder structure and Git

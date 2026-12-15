@@ -24,8 +24,8 @@ projects under a no-derivatives licence such as CC BY-ND.
 
 ## Language
 
-Public documents, code, comments and figures are in English. The working documents of the core team are in German
-under `docs/de/`; what they settle ends up in the English documents.
+Everything in the repository is in English: documents, code, comments and figures. German is only in the owner's
+[blog post](https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/), outside the repository.
 
 ## Voice recordings
 

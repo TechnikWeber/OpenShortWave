@@ -1,5 +1,76 @@
 # Next session
 
+**German working versions removed, 15 December 2026, night.** The owner's decision: everything in the repository is
+English, German only in the blog post. The German working versions in docs/de/ (00, 01, 02) are deleted; they held
+nothing the English documents lack (headings and figures compared), and the git history keeps them. They had stayed
+because CLAUDE.md, since 4 December, called docs/de/ "the owner's blog", so every session kept docs/de/01 in step.
+Now CLAUDE.md (Languages), CONTRIBUTING (Language), the README, the headers of docs/00–02 and docs/01 (§1, open
+point 5) say so. The blog's four links to docs/de/ point to the English documents (blog commit a3c2ef0).
+
+**Open, nothing to change yet: 25 W on the main board? (15 December 2026, night).** The owner asked whether the 25 W
+PA should go onto the main board instead of the PA25 module, and said to change nothing yet, only to keep the
+thoughts. Nothing of it is decided; v0.2 stays as it is.
+
+- **The PA25 as a module, earlier that evening** (answers to the owner's questions):
+  - 25 W is the natural level at 13.8 V: push-pull with a 1:4 transformer (12.5 Ω drain to drain) gives 22–24 W; the
+    G90 has 20 W. 10 W saves little (filters, relays and power entry stay). 50 W is only +3 dB for ≈ 6.6 A, ≈ 40 W
+    of heat (a fan), a 1:9 transformer and a tuner computed anew. 100 W was set aside on 6 December.
+  - Architectures: (A) linear class AB with 4 × IRF510 and no driver stage, since the radio gives up to 5 W (the
+    IRF530N has 650–900 pF at the gate, 6–8 Ω on 10 m, the IRF510 ≈ 30 Ω); (B) polar as in the radio, which needs the
+    envelope on pin 9 of J903 (not wired on v0.2) and a sample path back to the receiver; (C) RF LDMOS such as the
+    RD16HHF1 of the Xiegu X108G, end of life since 12/2022 and often counterfeit. Recommended for a module: A.
+  - The module would cost 80–110 € (six relays, twelve toroids, heat sink, power entry, board); the 25–40 € of
+    docs/01 §11 counted a single low-pass.
+- **For the main board:**
+  1. Cheaper: the PA25 would duplicate the low-pass bank with its relays, the T/R relay, the SWR bridge, the I²C
+     parts, the power entry, the jacks, a second board of 225 × 120 mm and the cables. On the main board come only
+     bigger transistors, a stronger envelope converter, bigger cores, stronger relays and a heat path to the rear
+     panel: roughly 30–50 € more.
+  2. Cleaner: the measurement path R908–R911 taps the antenna line, so a PA on the board lies inside the
+     self-calibration and its predistortion. The radio cannot see the output of an external PA25, whose −30 to
+     −36 dBc IMD3 (linear, from the research) would be 7–13 dB worse than the −43 dBc of the radio alone.
+  3. Cooler if it stays polar: a bigger class E stage on the same envelope converter, if it keeps ≈ 80 % (to be
+     computed), loses ≈ 8 W at 25 W of FT8, against 20–25 W in class AB, and draws ≈ 2.7 A at 13.8 V, against a good
+     4 A. A small heat sink or the rear panel is enough, without a fan and without a bias to set.
+  4. One radio, like the G90: no stack, no cables between radio and PA, 30–35 mm lower than with the PA25 stacked.
+     Protection and measurement exist (V_ENV limit from the SWR, loss limit from P_dc − P_out, U702, U803); QRP is a
+     firmware setting.
+  5. The reasons of 6 December (§5.1: heat sink, ≈ 4 A, case size, price) were those of a linear PA, and the
+     "separate, elaborate envelope stage" of §3 was that of a module. In the radio the envelope converter exists and
+     only grows.
+- **Against:**
+  1. Time: v0.2 is routed, and 25 W would redo the transmit section, for weeks: the PA and its driver (the 74ACT244
+     cannot drive the gates of large transistors at 30 MHz); the four class E networks, whose relays K1111–K1141
+     switch at the drain, where ≈ 3 A of RF would flow; the low-pass filters (T50/T68 instead of T37); the relays of
+     the transmit path (the G6K-2 carry 1 A; 25 W are 0.7 A in 50 Ω and 1.2 A at SWR 3); the envelope converter
+     (SOT-23 FETs and 1 A inductors today, ≈ 3 A then); the power entry (F101 holds 1.5 A); the measurement path
+     (6.7 dB of headroom on 10 m at 5 W, so it would clip at 25 W); placement and routing of the right half.
+  2. Two risks on one board: the biggest open risk is the phase over the Si5351. With a new 25 W stage on the same
+     first board, one would not know which of them failed; at 5 W mistakes are cheap.
+  3. 10 m is demanding: the drain load falls from ≈ 14 Ω to ≈ 2.8 Ω, where every nanohenry of the transistor leads
+     counts. Whether long-lived TO-220 parts do it cleanly needs the computation; if not, 10 m gets less power.
+  4. Heat and RF next to the receiver: ≈ 8 W and 7 dB more RF on the board with the Si5351 and the receiver, under
+     the display. Solvable (the PA at the right rear edge, its transistors screwed to the rear panel, as in
+     commercial radios), but new layout work.
+  5. QRP-only builders pay 30–50 € more and carry a little more weight, and an external PA25 would also have served
+     other QRP radios.
+- **My recommendation, not approved:** build v0.2 as it is, as the cheap test bed of the polar idea (a second board
+  follows the first build anyway). 25 W on the next board, polar: a bigger class E stage and a stronger envelope
+  converter; the PA25 module, and with it phase 2b, dropped. Fallback, should 10 m not work cleanly in polar at
+  25 W: a class AB stage with 4 × IRF510 on the board behind the 5 W stage, also inside the calibration loop, but
+  with 20–25 W of heat on FT8. The tuner stays a module; its chain shrinks to J903 → tuner (sim/tuner: J903 is
+  enough).
+- **Proposed, waiting for the owner:** (1) compute in sim/pa a 25 W class E stage on all four bands with two or
+  three long-lived transistor types: the driver, the place of the network relays, the envelope converter for 3 A,
+  the heat, and the IMD with and without predistortion, with the class AB stage on the board for comparison;
+  (2) once decided, write the direction into docs/01 (overview, §5.1, §11, §12).
+
+**Ribbon cable chain recorded, 15 December 2026, night** (commit 9e41cf2). Decided by the owner: each ribbon cable
+joins two neighbours (J903 → PA25 → tuner). Every module header has the pins of J903; the PA25 passes I²C and TR on
+and feeds the tuner's 5 V; the tuner holds its relays while TR is high; every module protects its end of the cable.
+The cable: Würth IDC sockets 61201023021 on the flat cable WR-CAB 63911015521CAB. A ready-made 2 × 5 cable was not
+found at Würth; the owner may have a part number. In docs/01 §5.3 (EN and DE), §4.11, §5.1 and sim/tuner.
+
 **Documents checked, 15 December 2026, late evening.** README, hardware/*.md, docs/01 (EN and DE), CONTRIBUTING
 and the blog went through for consistency after the routing: the status badge says "PCB routed, not built", the
 counts are those of the board (358 footprints; 326 of the 331 parts of the BOM fitted, five DNP), the broken

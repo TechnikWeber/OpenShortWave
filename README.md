@@ -133,7 +133,7 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 | Licences | CERN-OHL-P-2.0 (hardware), MIT (firmware, tools), CC BY 4.0 (documents) |
 
 The documents behind these decisions: [research and concept](docs/00-research-and-concept.md) and
-[architecture and decision log](docs/01-architecture.md) (German working versions in [docs/de/](docs/de/)).
+[architecture and decision log](docs/01-architecture.md).
 
 ## Research: polar, linear or hybrid
 
@@ -602,8 +602,7 @@ the accessory port. Computed in [sim/tuner](sim/tuner/), not built.
 ## Repository layout
 
 ```
-docs/            research, architecture and simulation report (English); docs/de/: German working versions;
-                 docs/figures/: the diagrams of this README
+docs/            research, architecture and simulation report; docs/figures/: the diagrams of this README
 sim/polar/       polar transmitter simulation: model, validation, study, results
 sim/pa/          class E stage on every band and envelope filter of the board, simulated with its component values
 sim/filters/     band filters of the board: low-pass and band-pass of every band

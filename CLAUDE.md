@@ -10,9 +10,13 @@ the next tasks.
 
 - **Ask before changing** anything that was not approved. Give proposals and review findings as numbered items;
   the owner approves them one by one.
-- **Languages:** documentation is English (README.md, docs/*.md, hardware/*.md, sim/*/README.md). docs/de/ holds
-  the German texts, which are the owner's blog. New results go into the English documents and into the matching
-  German blog text. Never add German copies of English-only documents.
+- **Languages:** everything in the repository is English: the documentation (README.md, docs/*.md, hardware/*.md,
+  sim/*/README.md), code, comments and figures. German is only in the owner's blog post (repository
+  TechnikWeber/TechnikWeber.github.io, `_posts/2026-12-06-openshortwave-erst-gerechnet-dann-gebaut.md`; read its
+  CLAUDE.md first). New results go into the English documents and, where they matter for the story, into the blog
+  post. Never add German documents to the repository (the German working versions in docs/de/ were removed on
+  15 December 2026). Not documents: the German labels of the 3D view for German browsers, and the images with
+  German labels that `--blog` writes for the blog post.
 - **Parts:** Würth Elektronik is the first source wherever Würth makes the part (symbol fields Manufacturer/MPN,
   the second source in Manufacturer 2/MPN 2). Generic passives without a Würth part stay generic, without an MPN.
   Toroid cores stay Micrometals/Amidon and Fair-Rite.
