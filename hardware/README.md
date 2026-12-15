@@ -1,15 +1,16 @@
 # Hardware
 
-**OSW v0.2: schematic draft and prepared PCB of 10 December 2026.** The product board of OpenShortWave: every
-section of the radio is drawn for 80, 40, 20 and 10 m, and every part is fitted: all four bands, the display with
-touch, the loudspeaker amplifier with its own synchronized supply and the accessory port
+**OSW v0.2: schematic draft of 10 December 2026, PCB routed on 15 December 2026.** The product board of
+OpenShortWave: every section of the radio is drawn for 80, 40, 20 and 10 m, and every part is fitted: all four
+bands, the display with touch, the loudspeaker amplifier with its own synchronized supply and the accessory port
 ([front and accessory port](#front-and-accessory-port)). The electrical rules check passes. The development board
 v0.1 stays in the history as the tag `devboard-v0.1`; v0.2 leaves out its hybrid transmitter path and its assembly
 options ([what changed](#what-changed-from-v01)). The connections were checked against the design description. The
 class E stage of every band, the band filters and the envelope filter are simulated with their component values
 ([sim/pa](../sim/pa/README.md), [sim/filters](../sim/filters/README.md)). The parts are placed in the floor plan
-for the 4″ display (10 December 2026); the routing comes next. The values are first cuts and nobody has
-reviewed the schematic yet. Do not order anything from it.
+for the 4″ display (10 December 2026) and routed (15 December 2026,
+[fabrication files](#fabrication-files)); a review of the routing by hand comes next. The values are first cuts
+and nobody has reviewed the schematic yet. Do not order anything from it.
 
 <p>
   <a href="osw/osw.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
@@ -334,8 +335,9 @@ kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
 
 ## PCB
 
-Four layers, 225 × 120 mm, net classes and design rules set up; routing in progress (14 December 2026: the
-critical ways and the supplies are routed, the slow signals remain). The parts sit in the floor plan for the
+Four layers, 225 × 120 mm, net classes and design rules set up; routed (15 December 2026): every connection, the
+ground stitching, a clean DRC and schematic parity, `layoutcheck.py --strict` passes; a review of the routing by
+hand comes before the order. The parts sit in the floor plan for the
 4″ display (10 December 2026): the display over the front left, the Pico behind it, the receiver at the rear edge,
 95 mm from the front buck.
 The [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is
@@ -370,6 +372,21 @@ and the clock lines.
   the distance from the front buck to the receiver mixer and the heights under the display. While the board is not
   routed, unconnected nets are only counted and a way over its target only shows in the table. The schematic PDF
   comes out as an artifact.
+
+## Fabrication files
+
+[`fab/`](fab/) holds the files for the board house, written by [`tools/schgen/fab.py`](tools/schgen/fab.py) with
+kicad-cli (in `hardware/tools/schgen`, with KiCad's Python like `board.py`, KiCad closed):
+
+- `fab/gerbers/`: the Gerbers of the four copper layers, solder mask, paste, silkscreen and outline (X2, with the
+  job file), the drill files (plated and non-plated holes apart) and the drill map;
+- `fab/osw-v0.2-gerbers.zip`: the same files in one zip, for the upload;
+- `fab/osw-pos.csv`: the position file of the fitted parts (mm, both sides, without the DNP parts);
+- the [bill of materials](#bill-of-materials) `osw/osw-bom.csv`, exported again.
+
+Order the stack-up JLC04161H-7628 (four layers, 1.6 mm): the track widths are computed for it
+([layout guide](LAYOUT.md#stack-up-and-layers)). The files of 15 December 2026 are a first set, before the review
+of the routing by hand: write them again after every change of the board.
 
 ## How the draft was made
 

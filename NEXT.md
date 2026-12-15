@@ -1,7 +1,18 @@
 # Next session
 
-**PCB handover, 15 December 2026, morning.** On branch `main`, open `hardware/osw/osw.kicad_pro` in KiCad and continue
-in the PCB Editor. Routed: the critical ways, the supplies (section a), section b (the relay coils with U205 and the
+**PCB handover, 15 December 2026, afternoon.** On branch `main`. **The board is routed and checked; next the owner
+goes over the routing by hand in KiCad** (open `hardware/osw/osw.kicad_pro`, PCB Editor). State: every connection
+routed, ground stitching, the silkscreen clean; ERC clean, DRC without errors and without warnings, no unconnected
+items, parity clean, `layoutcheck.py --strict` passes. The 3D check (step 7 of hardware/LAYOUT.md) is done: the jack
+fronts sit at the front edge, the USB connector of the Pico at the left edge, nothing under the display is higher
+than 6.0 mm, the display glass lies 22.65 mm above the board and the tallest toroid (L1101) reaches 18.8 mm; only the
+encoder shaft goes higher (26.6 mm, it gets an extension). The 3D images from above and with the display show the
+routed board. The fabrication files are in `hardware/fab` (`tools/schgen/fab.py`, hardware/README.md): Gerbers,
+drill files, the position file and a zip, a first set before the review. **For the review:** `routeio.py` locks
+every routed track and via; to move one in KiCad, unlock it first (select, right-click → Locking → Unlock, or select
+them all with the selection filter set to tracks and vias). After changes: DRC with parity, `layoutcheck.py
+--strict`, `stitch.py` for new fill pieces, then `fab.py` again; before the order look at the Gerbers in KiCad's
+Gerber viewer and order the stack-up JLC04161H-7628. The history of the routing follows. Routed: the critical ways, the supplies (section a), section b (the relay coils with U205 and the
 BAND/PAN/TX11_EN lines from U203), section c, the control lines: ENC_A, ENC_B, ENC_SW, BTN1_N, BTN2_N, TEMP_PA,
 PA_EN_N, RUN, CODEC_RST_N, FWD, REF, KEY_N, KEY2_N, PTT_N, TR to R207, and I²C to U203 and U501, section d, the
 front audio (microphone amplifier, AF filter and amplifier, phones, speaker amplifier U1002 to J1006, DAC_IP from the
@@ -52,12 +63,12 @@ router did the rest. The encoder lines leave the Pico under its body (ENC_A on B
 keep-out), come out between pins 16/17 and 18/19 and run on B.Cu below the envelope stage along the front edge
 (ENC_A 167 mm with 3 vias, ENC_B 157 mm with 5): a way through the middle crosses four walls (+VIN on B.Cu, +3V3 on
 In2, VENV_SENSE on B.Cu, VENV on F.Cu) and needed seven vias. For review: some router ways have more vias than a
-hand route would (PA_EN_N 13, BTN2_N and ENC_SW 6, TEMP_PA 6, REF 7). Lessons: place the ground vias of an IC before
-routing around it; the router searches a window around the nearest points of two islands, so an escape must end on
-the side of its target; on `--raster 0.1` a gap of 0.2 mm (between two pins) closes, so take such pins out by hand;
-a via in a narrow ground strip can starve a thermal relief (it happened at U201 pin 18: DRC after every step). Next,
-as the owner approved on 15 December: step 7 of the order in hardware/LAYOUT.md (the 3D view: jack fronts, USB of
-the Pico, heights) and the fabrication outputs.
+hand route would (PA_EN_N 13, BTN2_N and ENC_SW 6, TEMP_PA 6, REF 7; since the afternoon fewer, above). Lessons:
+place the ground vias of an IC before routing around it; the router searches a window around the nearest points of
+two islands, so an escape must end on the side of its target; on `--raster 0.1` a gap of 0.2 mm (between two pins)
+closes, so take such pins out by hand; a via in a narrow ground strip can starve a thermal relief (it happened at
+U201 pin 18: DRC after every step); a net routed again goes around the present ways of all others, so route
+several one after the other.
 
 **The board is OSW v0.2, the product board** (the owner's
 decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,

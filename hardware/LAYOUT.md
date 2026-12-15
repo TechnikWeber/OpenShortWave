@@ -1,9 +1,9 @@
 # Layout of OSW v0.2
 
-**Routing in progress, 13 December 2026.** All seven Tier 1 items are routed. The envelope filter feeds L801 on
-F.Cu, D701 returns to C703 on B.Cu, and two separate 0.25 mm sense tracks run from R703 to U702. The front buck
-U107 has a 4.99 mm switch net and twelve ground vias in its exposed pad. At U802 the nearest driver outputs to
-G1, G2 and G3 run 9.66, 10.03 and 9.70 mm to the transistor gates. Each second buffer output adds 9.30 mm.
+**Routed, 15 December 2026; a review by hand comes next.** All seven Tier 1 items are routed. The envelope filter
+feeds L801 on F.Cu, D701 returns to C703 on B.Cu, and two separate 0.25 mm sense tracks run from R703 to U702. The
+front buck U107 has a 4.99 mm switch net and twelve ground vias in its exposed pad. At U802 the nearest driver
+outputs to G1, G2 and G3 run 9.66, 10.03 and 9.70 mm to the transistor gates. Each second buffer output adds 9.30 mm.
 All three run on F.Cu above ground on In1. The Si5351 clock routes, including the raw nets at their series
 resistors, measure 22.84 mm for CLK_RX, 78.12 mm for CLK_TX and 92.02 mm for CLK_MON. The divider U401 is
 10.3 mm from the mixer U402, centre to centre. All four PA matching networks now feed K901 pin 14 through
@@ -41,7 +41,10 @@ copies of their KiCad footprints from `lib/osw.pretty` whose outlines end 0.25 m
 the notch: the DRC finds nothing at all, not even a warning. Six control lines got new ways with fewer vias
 ([router](#router), one net after the other): PA_EN_N 13 → 6 vias, TR 9 → 6 (212 → 177 mm), REF 7 → 5, BTN2_N
 6 → 1, ENC_SW 6 → 3, TEMP_PA 6 → 4 (its escapes at U204 and U803 kept), 25 instead of 47 at about the same length;
-`stitch.py` then put four ground vias into fill the old ways had cut off.
+`stitch.py` then put four ground vias into fill the old ways had cut off. The 3D check (step 7 below) passes: the
+jack fronts at the front edge, the USB connector of the Pico at the left edge, at most 6.0 mm under the display, the
+display glass 22.65 mm above the board over the tallest toroid (L1101, 18.8 mm), only the encoder shaft higher. The
+fabrication files are in `fab/` ([README](README.md#fabrication-files)), a first set before the review by hand.
 Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
 The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in

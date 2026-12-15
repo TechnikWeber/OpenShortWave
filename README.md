@@ -34,8 +34,8 @@
 ![The board in 3D with its 4″ display on four standoffs over the front left](hardware/images/osw-3d-display.png)
 
 *OSW v0.2 as fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
-toroids for a flat front plate; placed, routing in progress. From above, with every part and without the display:
-[hardware](hardware/README.md).*
+toroids for a flat front plate; placed and routed (15 December 2026). From above, with every part and without the
+display: [hardware](hardware/README.md).*
 
 **[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
 in, hide the display; on a phone as well.
@@ -584,7 +584,7 @@ firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of t
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher and the 3D view of the board (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: OSW v0.2 schematic, PCB (routing in progress), BOM and the library lib/ — CERN-OHL-P-2.0
+hardware/        KiCad 10: OSW v0.2 schematic, PCB (routed), BOM and the library lib/ — CERN-OHL-P-2.0
 ```
 
 ## Running the simulation
@@ -639,7 +639,8 @@ their own `results/` folders. Voice recordings are not part of the repository.
       clocked between the bands, the socket for a 4″ display (10 December 2026)
 - [x] OSW v0.2: floor plan for the 4″ display, placed and checked: line lengths, heights under the display, the
       bending of the board under the touch (10 December 2026)
-- [ ] OSW v0.2: routing, expert review, first build
+- [x] OSW v0.2: routed, ground stitching, DRC and layout check clean, fabrication files (15 December 2026)
+- [ ] OSW v0.2: review of the routing by hand, expert review, first build
 - [ ] Envelope stage on the bench: into an 18–22 Ω load first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board
 - [ ] Receiver: DSP skeleton, SSB reception

@@ -704,7 +704,7 @@ die Hybrid-Teile weg (10. 12. 2026); ihr 4″-Display steckt in diesen Zahlen no
 | **1** | Si5351-Schnelltest (ein Abend, Pico 2, Si5351-Modul, Steckbrett): I²C-Takt, Übernahme mehrbytiger Updates (auf einmal oder byteweise), Verzögerung und Einschwingen, Phasengenauigkeit und IMD der gemessenen Phase (größtes Polar-Risiko). Firmware und Auswertung sind fertig ([firmware/si5351-quicktest](../../firmware/si5351-quicktest/)) |
 | **2a** | Entwicklungsplatine v0.1: Empfänger (74LVC74A, 74CBT3253C, OPV, Codec), Polar-Sender (Schalt-Endstufe 3 × BS170, Hüllkurvenwandler) und Hybrid-Option, mit Trennstellen und Messpunkten. Codec-Vergleich, DSP-Grundgerüst (SSB-Empfang). Messungen: AM-AM, AM-PM, Durchgriff, IMD nach Kalibrierung, Oberwellen |
 | **2b** | parallel dazu: PA25 entwerfen (Buchsen wie in Kap. 5.3), simulieren, erster Aufbau |
-| **3** | OSW v0.2, die Produktplatine (Schaltplan vom 10. 12. 2026): alles bestückt, das 4″-Display auf der Platine; Grundriss (platziert am 10. 12. 2026), Routing, erster Aufbau |
+| **3** | OSW v0.2, die Produktplatine (Schaltplan vom 10. 12. 2026): alles bestückt, das 4″-Display auf der Platine; Grundriss (platziert am 10. 12. 2026), geroutet (15. 12. 2026), erster Aufbau |
 | **4** | Firmware: SSB, CW und Digital über USB, Bedienung, Selbsttest und Kalibrierung |
 | **5** | v1.0, Testbauer, Gehäuse, Akku-Modul, PA25 v1.0, Antennentuner (Kap. 5.2) |
 | danach | AM/FM (v1.1/v1.2), ggf. Kernmodul (SOM), ggf. digitale Vorverzerrung |
