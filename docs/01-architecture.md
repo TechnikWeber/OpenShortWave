@@ -389,7 +389,7 @@ a 2 × 5 box header for a ribbon cable to an external PA. The RF goes on its own
   The band data is our own: amplifiers from other makers switch their filters by RF sensing or by hand, or expect
   Yaesu's BCD lines, Icom's band voltage or Elecraft's serial data. An adapter on the ribbon can make those.
 - **Antenna tuner:** the tuner of §5.2 takes I²C and +5 V from the same header: 20–40 mA in relay pulses while it
-  tunes, nothing in between. Behind a PA25, the PA25 passes I²C on and feeds the tuner's 5 V itself.
+  tunes, nothing in between. Behind a PA25, the PA25 passes I²C and TR on and feeds the tuner's 5 V itself (§5.3).
 - **Until 14 December 2026** the port sat at the rear edge: keying on an RCA jack (a MOSFET to ground, open drain,
   up to 24 V, with a TVS diode) and I²C and +5 V on a 4-pin terminal. The owner chose the minimal way: one ribbon
   cable.
@@ -420,8 +420,8 @@ its 100 W module KPA100 replaced the top cover of the QRP K2.
   10–15 cm joins the two; the antenna jack sits ≈ 25 mm to its right, as on the tuner (§5.3). Receiving, the PA's
   relay passes the antenna through to the radio. Without the PA the antenna goes to J901 as before.
 - **Control** over the accessory port (§4.11): a ribbon cable from J903 (I²C, 5 V, TR); a second header on the
-  PA25 passes I²C on to the tuner and feeds its 5 V from the PA25's own supply (§5.3). Nothing changes on the radio
-  board.
+  PA25 passes I²C and TR on to the tuner and feeds its 5 V from the PA25's own supply (§5.3). Nothing changes on the
+  radio board.
 - **Supply:** the PA board is the power entry, with its own jack and fuse, and feeds the radio through J102. F101 in
   the radio holds 1.5 A; the PA needs ≈ 4 A.
 - **Heat:** the heat sink sits on the rear panel or the case floor, so the heat does not rise into the radio board.
@@ -507,15 +507,29 @@ alone under the radio. Both modules place their jacks by one rule, so that one s
 |---|---|---|---|
 | RF input | – | 162.5 mm, under J901 | 162.5 mm, under J901 |
 | RF output, antenna | J901, 162.5 mm | ≈ 187.5 mm | ≈ 187.5 mm |
-| Control | not at the rear: a ribbon cable from the box header J903 at the front right (I²C, +5 V, TR), inside the case | a box header for the ribbon, and a second one that passes I²C on and supplies +5 V | a box header for the ribbon |
+| Control | not at the rear: a ribbon cable from the box header J903 at the front right (I²C, +5 V, TR), inside the case | a box header for the ribbon, and a second one that passes I²C and TR on and supplies +5 V | a box header for the ribbon |
 | Supply | J101 15 mm, J102 26 mm | power entry with its own jack and fuse, feeds the radio through J102 | none: +5 V from the ribbon; under a PA25 from the PA25 |
 
 - **Radio + PA25 or radio + tuner:** a BNC cable from J901 straight down to the input of the module. **Radio + PA25 +
   tuner:** another one from the output of the PA25 one level down and 25 mm to the left, to the input of the tuner.
   A cable of ≈ 15 cm does both.
 - The antenna goes to the output of the lowest module (without modules to J901).
-- The control goes on a ribbon cable from the box header J903 (14 December 2026: TR, I²C, 5 V, GND); the PA25
-  passes it on to the tuner. The stacking header proposed before is not needed.
+- **Control, a chain of ribbon cables (decided on 15 December 2026):** each cable joins two neighbours, from J903
+  to the PA25 and from its second box header to the tuner; without a PA25 from J903 straight to the tuner. The
+  stacking header proposed before is not needed.
+  - **The same pins everywhere:** every box header of the modules has the pins of J903 (1 +5 V, 3 SDA, 5 SCL, 7 TR,
+    9 free, the even pins ground), so one kind of cable fits every link.
+  - **TR on to the tuner:** the PA25 passes TR on as well, and the tuner holds its relays while TR is high. It then
+    never switches under RF, even if the firmware errs.
+  - **Its own 5 V for the tuner:** behind a PA25 the tuner's +5 V comes from the PA25's regulator, not from J903.
+    One cable with three IDC sockets, a bus, was set aside: every module would hang on the +5 V of J903 (F901,
+    50 mA for good), where the IM42 of the tuner keeps its set voltage with only 0.03 V to spare
+    ([sim/tuner](../sim/tuner/README.md#supply-from-the-accessory-port)), and the PA25 could not feed pin 1, which
+    the radio drives.
+  - **Protected inputs:** every module protects its end of the cable as the radio does: series resistors and TVS
+    diodes on SDA and SCL, 1 nF on TR.
+  - **The cable:** Würth WR-BHD IDC sockets 61201023021 (2 × 5, with strain relief) on the WR-CAB flat cable
+    63911015521CAB (10 wires, 1.27 mm), pressed in a vice, or a ready-made cable of the same kind.
 - **Mounting holes:** every board of the stack has the same seven M3 holes on GND (8 December 2026, H7 since
   10 December): H1–H4 in the corners, 4 mm from both edges, H5 at x = 106 mm, 61.1 mm from the rear edge, under the
   rear right corner of the display (until 10 December 2026 at x = 112.5 mm, 50 mm from the rear edge), H6 at

@@ -400,8 +400,8 @@ Vorne rechts, in der früheren Reserve (14. 12. 2026; ab 5. 12. an der Rückkant
   schalten ihre Filter per HF-Erkennung oder von Hand, oder sie erwarten die BCD-Leitungen von Yaesu, die
   Bandspannung von Icom oder die seriellen Daten von Elecraft. Ein Adapter am Flachbandkabel kann sie erzeugen.
 - **Antennentuner:** Der Tuner aus Kap. 5.2 nimmt I²C und +5 V vom selben Stecker: 20–40 mA in Relaispulsen,
-  solange er abstimmt, dazwischen nichts. Hinter einer PA25 reicht die PA25 I²C durch und versorgt die 5 V des
-  Tuners selbst.
+  solange er abstimmt, dazwischen nichts. Hinter einer PA25 reicht die PA25 I²C und TR durch und versorgt die 5 V
+  des Tuners selbst (Kap. 5.3).
 - **Bis zum 14. 12. 2026** saß die Buchse an der Rückkante: Tastung über eine Cinch-Buchse (ein MOSFET nach Masse,
   Open Drain, bis 24 V, mit TVS-Diode) und I²C und +5 V an einer 4-poligen Klemme. Der Eigentümer hat den
   minimalistischen Weg gewählt: ein Flachbandkabel.
@@ -433,8 +433,8 @@ eigenes Gehäuse. Elecraft hat den K2/100 so gebaut: Sein 100-W-Modul KPA100 ers
   (Kap. 5.3). Beim Empfang schaltet das Relais der Endstufe die Antenne zum Gerät durch. Ohne Endstufe kommt die
   Antenne wie bisher an J901.
 - **Steuerung** über die Zubehörbuchse (Kap. 4.11): ein Flachbandkabel von J903 (I²C, 5 V, TR); ein zweiter
-  Wannenstecker auf der PA25 reicht I²C an den Tuner weiter und versorgt seine 5 V aus der eigenen Versorgung der PA25
-  (Kap. 5.3). An der Geräteplatine ändert sich nichts.
+  Wannenstecker auf der PA25 reicht I²C und TR an den Tuner weiter und versorgt seine 5 V aus der eigenen Versorgung
+  der PA25 (Kap. 5.3). An der Geräteplatine ändert sich nichts.
 - **Versorgung:** Die Platine der Endstufe ist der Stromeingang, mit eigener Buchse und Sicherung, und versorgt das
   Gerät über J102. F101 im Gerät hält 1,5 A, die Endstufe braucht ≈ 4 A.
 - **Wärme:** Der Kühlkörper sitzt an der Rückwand oder am Gehäuseboden, damit die Wärme nicht in die Geräteplatine
@@ -525,15 +525,29 @@ Verbindung passt:
 |---|---|---|---|
 | HF-Eingang | – | 162,5 mm, unter J901 | 162,5 mm, unter J901 |
 | HF-Ausgang, Antenne | J901, 162,5 mm | ≈ 187,5 mm | ≈ 187,5 mm |
-| Steuerung | nicht hinten: ein Flachbandkabel vom Wannenstecker J903 vorne rechts (I²C, +5 V, TR), im Gehäuse | ein Wannenstecker für das Flachbandkabel, dazu ein zweiter, der I²C weiterreicht und +5 V liefert | ein Wannenstecker für das Flachbandkabel |
+| Steuerung | nicht hinten: ein Flachbandkabel vom Wannenstecker J903 vorne rechts (I²C, +5 V, TR), im Gehäuse | ein Wannenstecker für das Flachbandkabel, dazu ein zweiter, der I²C und TR weiterreicht und +5 V liefert | ein Wannenstecker für das Flachbandkabel |
 | Versorgung | J101 15 mm, J102 26 mm | Stromeingang mit eigener Buchse und Sicherung, versorgt das Gerät über J102 | keine: +5 V vom Flachbandkabel, unter einer PA25 von der PA25 |
 
 - **Gerät + PA25 oder Gerät + Tuner:** ein BNC-Kabel von J901 senkrecht nach unten zum Eingang des Moduls. **Gerät +
   PA25 + Tuner:** ein zweites vom Ausgang der PA25 eine Etage tiefer und 25 mm nach links zum Eingang des Tuners.
   Ein Kabel von ≈ 15 cm reicht für beides.
 - Die Antenne kommt an den Ausgang des untersten Moduls (ohne Module an J901).
-- Die Steuerung läuft über ein Flachbandkabel vom Wannenstecker J903 (14. 12. 2026: TR, I²C, 5 V, GND); die PA25
-  reicht es an den Tuner weiter. Die zuvor vorgeschlagene Stapel-Steckleiste ist nicht nötig.
+- **Steuerung, eine Kette von Flachbandkabeln (entschieden am 15. 12. 2026):** Jedes Kabel verbindet zwei
+  Nachbarn, von J903 zur PA25 und von ihrem zweiten Wannenstecker zum Tuner; ohne PA25 von J903 direkt zum Tuner.
+  Die zuvor vorgeschlagene Stapel-Steckleiste ist nicht nötig.
+  - **Überall dieselbe Belegung:** Jeder Wannenstecker der Module hat die Belegung von J903 (1 +5 V, 3 SDA, 5 SCL,
+    7 TR, 9 frei, gerade Pins Masse), damit eine Kabelsorte für jede Verbindung passt.
+  - **TR auch zum Tuner:** Die PA25 reicht auch TR weiter, und der Tuner hält seine Relais fest, solange TR high
+    ist. So schaltet er nie unter HF, auch wenn die Firmware irrt.
+  - **Eigene 5 V für den Tuner:** Hinter einer PA25 kommen die +5 V des Tuners aus dem Regler der PA25, nicht von
+    J903. Ein Kabel mit drei Pfostenbuchsen als Bus wurde verworfen: Alle Module hingen an den +5 V von J903 (F901,
+    dauerhaft 50 mA), wo der IM42 des Tuners seine Setzspannung nur mit 0,03 V Reserve hält
+    ([sim/tuner](../../sim/tuner/README.md#supply-from-the-accessory-port)), und die PA25 könnte Pin 1 nicht
+    speisen, den das Gerät treibt.
+  - **Geschützte Eingänge:** Jedes Modul schützt sein Kabelende wie das Gerät: Serienwiderstände und TVS-Dioden an
+    SDA und SCL, 1 nF an TR.
+  - **Das Kabel:** Würth-WR-BHD-Pfostenbuchsen 61201023021 (2 × 5, mit Zugentlastung) auf dem WR-CAB-Flachkabel
+    63911015521CAB (10 Adern, 1,27 mm), im Schraubstock verpresst, oder ein fertiges Kabel derselben Art.
 - **Befestigungslöcher:** Jede Platine des Stapels hat dieselben sieben M3-Löcher auf GND (8. 12. 2026, H7 seit dem
   10. 12.): H1–H4 in den Ecken, 4 mm von beiden Kanten, H5 bei x = 106 mm, 61,1 mm von der hinteren Kante, unter der
   hinteren rechten Ecke des Displays (bis zum 10. 12. 2026 bei x = 112,5 mm, 50 mm von der hinteren Kante), H6 bei
