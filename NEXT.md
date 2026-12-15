@@ -33,9 +33,11 @@ D904 pin 2 got its own ground via (the SDA and SCL tracks to J903 cut its pour o
 via at U901 pin 3 is gone. Section d: VCOM at U501 moved one lane outwards so that DAC_IP (pin 20) gets out between the pins and the
 +5VA capacitors; MIC_ADC leaves the Pico under its body on In2 between pins 7/8 (82 mm, 6 vias; the router's own way
 went round the end of the Pico, 109 mm with 7 vias); the speaker lines avoid the PA current monitor U702 and its
-shunt R703 (the router first ran them between U702 and C706): SPK_O1 runs along the front edge between H8 and the end
-of VENV_SENSE (118 mm with the feedback branch to R1020, 6 vias), SPK_O2 next to it (79 mm, 4 vias); a stitching
-via beside R1020 moved by 1 mm for the via of that branch. Two ground pads that the new tracks cut off from the pour
+shunt R703 (the router first ran them between U702 and C706); a stitching via beside R1020 moved by 1 mm for the
+via of the feedback branch of SPK_O1. SPK_O1 first ran its own way along the front edge between H8 and the end of
+VENV_SENSE, away from SPK_O2: a loop of the bridge current. On 15 December (afternoon) it was routed again in a
+corridor along SPK_O2 (`route.py` with the other nets masked): under SPK_O2's F.Cu diagonal on B.Cu, then beside it
+along the front edge to J1006 (SPK_O1 116 mm with the feedback branch, 8 vias; SPK_O2 unchanged, 79 mm, 4 vias). Two ground pads that the new tracks cut off from the pour
 (U1001 pin 4, C1007 pin 2) got their own vias: after a section, look for such pieces (KiCad lists them as
 unconnected zone pieces of GND). How c was
 done: first a ground via for every ground pin of U203, U204 and U501; then short escapes by hand, checked against
@@ -48,8 +50,7 @@ hand route would (PA_EN_N 13, BTN2_N and ENC_SW 6, TEMP_PA 6, REF 7). Lessons: p
 routing around it; the router searches a window around the nearest points of two islands, so an escape must end on
 the side of its target; on `--raster 0.1` a gap of 0.2 mm (between two pins) closes, so take such pins out by hand;
 a via in a narrow ground strip can starve a thermal relief (it happened at U201 pin 18: DRC after every step). Next,
-as the owner approved on 15 December: the speaker lines SPK_O1/SPK_O2 on one way (now two separate ways, a loop of
-the bridge output current), router ways with many vias shortened where a better way exists (PA_EN_N 13, REF 7,
+as the owner approved on 15 December: router ways with many vias shortened where a better way exists (PA_EN_N 13, REF 7,
 BTN2_N, ENC_SW and TEMP_PA 6, TR 9, MIC_ADC 6), the stitching tool into `tools/schgen`, then step 7 of the order in
 hardware/LAYOUT.md (the 3D view: jack fronts, USB of the Pico, heights) and the fabrication outputs.
 

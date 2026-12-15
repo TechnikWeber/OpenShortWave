@@ -27,8 +27,9 @@ pin of U203, U204 and U501 got its own via. Then section c, the control lines fr
 front controls, the PA driver, the codec and the SWR bridge: 65 connections remained. The encoder lines leave the
 Pico under its body, past the antenna keep-out, and run on B.Cu along the front edge below the envelope stage. Then
 section d, the front audio: 22 connections remain, all at the accessory port. The speaker lines from U1002 to J1006
-stay clear of the PA current monitor U702 and its shunt R703; SPK_O1 runs along the front edge between H8 and the
-end of VENV_SENSE. On 15 December section e, the accessory port with I²C to U901 and TR to Q901 and R917: every
+stay clear of the PA current monitor U702 and its shunt R703; since 15 December they run as a pair (SPK_O1 under
+SPK_O2 on the diagonal, then side by side along the front edge), so that the bridge current encloses little area.
+On 15 December section e, the accessory port with I²C to U901 and TR to Q901 and R917: every
 connection is routed, DRC without errors and without unconnected items. SCL runs from R204 through the gap between
 VENV_SENSE and VENV beside the PA, SDA down the left side of the +3V3 line and under U702 on B.Cu; both pass under
 VENV and reach U901 along the front. D904 pin 2 has its own ground via. Then the ground stitching: 174 vias along
