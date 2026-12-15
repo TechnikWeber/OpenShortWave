@@ -1049,6 +1049,25 @@ def save_routes(board, out):
 
 
 # ---------------------------------------------------------------- driver
+def blocks(B):
+    """Where no new copper goes, as (BLOCK, VIA_BLOCK): polygons with the layers they close to tracks, and polygons
+    without vias. route() and stitch.py use them."""
+    # the Pico sits flat on the board: no F.Cu tracks and no vias under its body (between the two rows of pins)
+    PICO_BODY = [(62.6, 81.9), (113.6, 81.9), (113.6, 97.1), (62.6, 97.1)]
+    BLOCK = [(PICO_BODY, ['F.Cu'])]
+    VIA_BLOCK = [(PICO_BODY, None)]
+    # U101 keeps its ground copper (layoutcheck.py: the F.Cu window around the tab and the B.Cu rule area): no new
+    # F.Cu track of another net in the window, no new via in either
+    tab = max((it for it in B.items if it['kind'] == 'pad' and it['ref'] == 'U101' and it['pad'] == '2'),
+              key=lambda p: p['size'][0] * p['size'][1])
+    tx, ty = tab['center']
+    U101_WINDOW = [(tx - 7.5, ty - 3.55), (tx + 6.9, ty - 3.55), (tx + 6.9, ty + 7.45), (tx - 7.5, ty + 7.45)]
+    U101_BACK = [ru for ru in B.rules if ru['name'] == 'U101 thermal copper'][0]['polys'][0]
+    BLOCK += [(U101_WINDOW, ['F.Cu'])]
+    VIA_BLOCK += [(U101_WINDOW, None), (U101_BACK, None)]
+    return BLOCK, VIA_BLOCK
+
+
 def route(geom, spec, out, r=0.05):
     B = Board(geom)
     rt = Router(B, r=r)
@@ -1063,19 +1082,7 @@ def route(geom, spec, out, r=0.05):
         x0, y0, x1, y1 = min(xs) - grow, min(ys) - grow, max(xs) + grow, max(ys) + grow
         return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
-    # the Pico sits flat on the board: no F.Cu tracks and no vias under its body (between the two rows of pins)
-    PICO_BODY = [(62.6, 81.9), (113.6, 81.9), (113.6, 97.1), (62.6, 97.1)]
-    BLOCK = [(PICO_BODY, ['F.Cu'])]
-    VIA_BLOCK = [(PICO_BODY, None)]
-    # U101 keeps its ground copper (layoutcheck.py: the F.Cu window around the tab and the B.Cu rule area): no new
-    # F.Cu track of another net in the window, no new via in either
-    tab = max((it for it in B.items if it['kind'] == 'pad' and it['ref'] == 'U101' and it['pad'] == '2'),
-              key=lambda p: p['size'][0] * p['size'][1])
-    tx, ty = tab['center']
-    U101_WINDOW = [(tx - 7.5, ty - 3.55), (tx + 6.9, ty - 3.55), (tx + 6.9, ty + 7.45), (tx - 7.5, ty + 7.45)]
-    U101_BACK = [ru for ru in B.rules if ru['name'] == 'U101 thermal copper'][0]['polys'][0]
-    BLOCK += [(U101_WINDOW, ['F.Cu'])]
-    VIA_BLOCK += [(U101_WINDOW, None), (U101_BACK, None)]
+    BLOCK, VIA_BLOCK = blocks(B)
     # regions that unrelated routes avoid on the outer layers (factor), with the nets that belong there
     REGIONS = {
         'receiver': (['U401', 'U402', 'U403', 'C406', 'C407', 'C408', 'C409', 'R405', 'R406', 'R407', 'R408', 'R409', 'R410'],

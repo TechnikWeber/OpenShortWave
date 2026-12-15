@@ -320,6 +320,20 @@ a supply runs through the pad of its capacitor) and pads to leave alone; `route.
 board that lies next to `osw.kicad_pro`: the net classes come from it. `routeio.py` saves the board without
 touching the project file (pcbnew would otherwise write default rules into it).
 
+[`tools/schgen/stitch.py`](tools/schgen/stitch.py) places the ground stitching vias, with the same clearances:
+
+```sh
+python3 routeio.py fills ../../osw/osw.kicad_pcb fills.json    # KiCad's Python: the ground fill, islands kept
+python3 stitch.py geom.json refnets.json fills.json stitch.json --png stitch.png    # on the host
+python3 routeio.py apply ../../osw/osw.kicad_pcb stitch.json ../../osw/osw.kicad_pcb
+```
+
+It walks the board edge (a ground via about every 6 mm), the clock and RF tracks (a ground via within 4 mm of every
+point) and the ground fill of F.Cu, In2.Cu and B.Cu (every point within 10 mm of a ground via, measured inside the
+fill, the pieces KiCad would remove as islands included), and keeps its vias out of the courtyards, from under the
+Pico and out of the U101 copper. Run it again after a change of the routing: where nothing is missing it places no
+via.
+
 ## Stack-up and layers
 
 | Layer | Thickness | Use |

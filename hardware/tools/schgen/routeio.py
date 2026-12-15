@@ -4,6 +4,7 @@
     python3 routeio.py export BOARD GEOM.json [NET ...]     copper, rules, net classes and islands for route.py
     python3 routeio.py apply BOARD ROUTES.json OUT [--nolock]  add the routed tracks and vias, refill, save
     python3 routeio.py gndvias BOARD OUT SPEC.json           a ground via with a short track at given ground pads
+    python3 routeio.py fills BOARD FILLS.json                the ground fill, islands kept, for stitch.py
 
 The board must lie next to the project file (osw.kicad_pro, osw.kicad_dru): the net classes and the clearances
 come from it, and the zone fill uses them. OUT is saved without touching the project file. Every routed item is
@@ -427,8 +428,37 @@ def gndvias(argv):
     print('saved', out, '' if ok else '(with problems)')
 
 
+def fills(argv):
+    """The ground fill of F.Cu, In2.Cu and B.Cu as polygons for stitch.py (outlines with their holes, in mm). The
+    zones are filled in memory without removing islands, so the pieces that KiCad removes count as fill: a stitching
+    via brings them back. The board file is not changed."""
+    src, out = argv[0:2]
+    mm = pcbnew.ToMM
+    b = pcbnew.LoadBoard(src)
+    zones = [z for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetname() == 'GND']
+    for z in zones:
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+
+    def pts(chain):
+        return [[round(mm(chain.CPoint(i).x), 4), round(mm(chain.CPoint(i).y), 4)] for i in range(chain.PointCount())]
+
+    res = {}
+    for name in ('F.Cu', 'In2.Cu', 'B.Cu'):
+        lid = b.GetLayerID(name)
+        res[name] = []
+        for z in zones:
+            if z.IsOnLayer(lid):
+                ps = z.GetFilledPolysList(lid)
+                for k in range(ps.OutlineCount()):
+                    res[name].append({'outline': pts(ps.Outline(k)),
+                                      'holes': [pts(ps.Hole(k, h)) for h in range(ps.HoleCount(k))]})
+    json.dump(res, open(out, 'w'))
+    print('ground fill pieces:', ', '.join(f'{name} {len(p)}' for name, p in res.items()), '->', out)
+
+
 if __name__ == "__main__":
-    cmds = {"export": export, "apply": apply, "gndvias": gndvias}
+    cmds = {"export": export, "apply": apply, "gndvias": gndvias, "fills": fills}
     if len(sys.argv) < 3 or sys.argv[1] not in cmds:
         sys.exit(__doc__)
     cmds[sys.argv[1]](sys.argv[2:])
