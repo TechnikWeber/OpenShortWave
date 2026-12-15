@@ -1,5 +1,16 @@
 # Next session
 
+**Silkscreen, 15 December 2026, late; tomorrow (16 December) every derived file again.** The owner labelled the
+board in KiCad: 28 texts on F.Silkscreen (the title block with name, version, bands, modes, author and repository,
+the connectors and controls, the jumpers, the input polarity and range, the speaker polarity) and moved the
+designators of J901, C415 and C416. DRC: no errors, parity clean, no unconnected items, but 8 warnings. To do
+tomorrow, with the owner: (1) fix the warnings: six texts of 1 mm are 0.1 mm thick, below the board's 0.12 mm and
+JLCPCB's ≈ 0.15 mm ("SMPS off", "3V3 ext", "11m TX lock", "TUNE + BTN", "+3V3", "T_IRQ"), the title block touches
+the designator of TP103, "SMPS off" that of JP201; (2) the typo "Reiceiver" → "Receiver"; (3) then make everything
+again: `fab.py` (the Gerbers in `hardware/fab` still lack the new silkscreen), `render3d.py` (the 3D images and the
+blog's front view), the blog's pictures (10, top view), `layers.py` only if copper changed; the web 3D view follows
+by itself (flasher.yml on every board change); DRC, `layoutcheck.py --strict`.
+
 **PCB handover, 15 December 2026, evening: ready to order.** On branch `main`. The owner reviewed the routing by
 hand in KiCad (small changes on DISP_DC, DISP_MOSI, FWD and I2C_SCL, committed as they were). A review for the board
 house followed, approved by the owner: 23 vias whose hole lay in an SMD pad or within 0.07 mm of it moved beside
