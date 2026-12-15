@@ -12,9 +12,14 @@ along clock and RF tracks (a ground via within 4 mm of every point), 111 where t
 B.Cu had no ground via within 10 mm (measured inside the fill). They bring back most of the fill that KiCad had
 removed as islands (F.Cu 489 of 577 mm², In2.Cu 303 of 311 mm², B.Cu 37 of 66 mm²). Placed with the clearances of
 `route.py`, outside every courtyard, not under the Pico, not in the U101 copper, 2 mm apart and 1.5 mm from the
-ground vias before. The silkscreen is left to the owner: 7 overlaps (D101/J101, TP104/C101, U104 on its own
-outline, JP201/D103, SW201/U201, U106/U105) and the reference of U101 on the rear edge; the other 20 edge warnings
-come from the jack footprints J1002–J1004 and J101, whose outlines reach over their own notches in the edge.
+ground vias before. **The silkscreen is clean (15 December, afternoon):** the designators of D101, TP104, U104,
+JP201, SW201 and U106 moved off pads and outlines, that of U101 off the rear edge (left of its pins: between the
+pins and the tab it would sit under the body). The jacks J1002–J1004 and J101 reach over the board edge, and their
+KiCad footprints draw the outline over it and over the notch of the 3.5 mm jacks (20 warnings). They now take copies
+in `lib/osw.pretty` (`footprints.py`, `EDGE_PARTS`) whose silkscreen lines end 0.25 mm inside the edge and beside
+the notch; design.py and the schematic name them, and the board footprints match their library: the DRC reports
+nothing, no error and no warning. (Excluding the warnings in the project would not have helped: kicad-cli 10.0.8,
+and with it the CI, ignores the DRC exclusions of the `.kicad_pro`, as KiCad's own demo projects show.)
 Section e: the router took the short
 lines at the port (ACC_5V 0.5 mm from F901 through C915 to J903 pin 1, with a branch to D904 pin 5; ACC_SCL hops
 under ACC_5V on In2 at D904 and crosses ACC_SDA once between D904 and J903, as planned: 3 vias). SCL runs from R204
@@ -42,13 +47,11 @@ In2, VENV_SENSE on B.Cu, VENV on F.Cu) and needed seven vias. For review: some r
 hand route would (PA_EN_N 13, BTN2_N and ENC_SW 6, TEMP_PA 6, REF 7). Lessons: place the ground vias of an IC before
 routing around it; the router searches a window around the nearest points of two islands, so an escape must end on
 the side of its target; on `--raster 0.1` a gap of 0.2 mm (between two pins) closes, so take such pins out by hand;
-a via in a narrow ground strip can starve a thermal relief (it happened at U201 pin 18: DRC after every step). Next:
-the silkscreen in KiCad (above); the owner decides on the review points of 15 December: the edge warnings of the
-jack footprints (exclude them in the DRC, or end their outlines at the notch), router ways with many vias that a
-hand route could shorten (PA_EN_N 13, REF 7, BTN2_N, ENC_SW and TEMP_PA 6, TR 7, MIC_ADC 6), the speaker lines
-SPK_O1/SPK_O2 on two separate ways (a loop of the bridge output current), and whether the stitching tool goes into
-`tools/schgen`. Then step 7 of the order in hardware/LAYOUT.md (the 3D view: jack fronts, USB of the Pico,
-heights) and the fabrication outputs.
+a via in a narrow ground strip can starve a thermal relief (it happened at U201 pin 18: DRC after every step). Next,
+as the owner approved on 15 December: the speaker lines SPK_O1/SPK_O2 on one way (now two separate ways, a loop of
+the bridge output current), router ways with many vias shortened where a better way exists (PA_EN_N 13, REF 7,
+BTN2_N, ENC_SW and TEMP_PA 6, TR 9, MIC_ADC 6), the stitching tool into `tools/schgen`, then step 7 of the order in
+hardware/LAYOUT.md (the 3D view: jack fronts, USB of the Pico, heights) and the fabrication outputs.
 
 **The board is OSW v0.2, the product board** (the owner's
 decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,

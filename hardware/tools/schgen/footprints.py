@@ -1,13 +1,13 @@
-"""Footprints that the project library gained after the first draft, drawn from the datasheet dimensions, and
-the 3D models of the hand-wound toroids.
+"""Footprints that the project library gained after the first draft, drawn from the datasheet dimensions, copies of
+three KiCad footprints whose silkscreen ends at the board edge, and the 3D models of the hand-wound toroids.
 
     python3 footprints.py       # writes the footprints below into hardware/lib/osw.pretty, the toroid models
                                 # (toroid3d.py) and the models of parts3d.py into hardware/lib/osw.3dshapes
 
 Every coordinate comes from the manufacturer's land pattern or hole pattern, as noted next to each footprint.
-The uuids are derived from the footprint names, so running it again changes nothing. The STEP models of the
-Würth parts come from Würth Elektronik (hardware/lib/osw.3dshapes/README.md); the offsets below put their pins
-into the holes.
+The uuids are derived from the footprint names (the copies keep KiCad's), so running it again changes nothing. The
+STEP models of the Würth parts come from Würth Elektronik (hardware/lib/osw.3dshapes/README.md); the offsets below
+put their pins into the holes.
 """
 import re
 from pathlib import Path
@@ -249,6 +249,69 @@ def tcxo_2016():
     f.write()
 
 
+# KiCad footprints of parts that reach over the board edge, copied with their silkscreen cut back (15 December
+# 2026): the 3.5 mm jacks outline their whole body, over the notch their own Edge.Cuts cut into the front edge and
+# beyond the edge, and the DC jack J101 outlines its front beyond the rear edge. A board house clips silkscreen off
+# the board anyway, and the DRC warns about it; the copies end every line EDGE_GAP (line edge) inside the edge, and
+# the body over the edge stays on F.Fab, as in bnc_wurth(). Everything else is KiCad's footprint, with the 3D model
+# board.py gives it. (library, name, local y of the board edge, notch: half width and local y of its top, or None,
+# own model of lib/osw.3dshapes with its offset, or None for the copy in lib/kicad-3dmodels)
+EDGE_GAP = 0.25
+EDGE_PARTS = (
+    ("Connector_Audio", "Jack_3.5mm_CUI_SJ1-3524N_Horizontal", 4.5, (2.2, 3.1), None),
+    ("Connector_Audio", "Jack_3.5mm_CUI_SJ1-3523N_Horizontal", 4.5, (2.2, 3.1), None),
+    ("Connector_BarrelJack", "BarrelJack_Wuerth_6941xx301002", 13.5, None,
+     ("BarrelJack_Wuerth_6941xx301002.step", (0, -9.9, 5.35))),       # J101 at the rear edge, turned by 180°
+)
+KICAD3D, REPO3D = "${KICAD10_3DMODEL_DIR}/", "${KIPRJMOD}/../lib/kicad-3dmodels/"   # as in board.py
+
+
+def edge_part(lib, name, edge_y, notch, own3d):
+    """Copy of the KiCad footprint lib:name whose silkscreen lines end EDGE_GAP inside the board edge (at local
+    y = edge_y) and outside the notch (|x| < notch[0], y > notch[1]). The lines of these footprints are axis-parallel."""
+    doc = k.parse((k.FPDIR / f"{lib}.pretty" / f"{name}.kicad_mod").read_text(encoding="utf-8"))
+    out, n = [], 0
+    for e in doc:
+        if isinstance(e, list) and e[0] == "descr":
+            e = ["descr", Q(f"{e[1]} (silkscreen cut back {EDGE_GAP} mm inside the board edge, OpenShortWave)")]
+        elif isinstance(e, list) and e[0] == "attr":
+            e = [x for x in e if x != "exclude_from_bom"]              # a bought part, in the BOM (board.py)
+        elif isinstance(e, list) and e[0] == "model":
+            if own3d:
+                e = ["model", Q(f"{t3.PATH3D}/{own3d[0]}"), ["offset", ["xyz", *own3d[1]]], ["scale", ["xyz", 1, 1, 1]],
+                     ["rotate", ["xyz", 0, 0, 0]]]
+            else:
+                e = ["model", Q(e[1].replace(KICAD3D, REPO3D))] + e[2:]
+        elif isinstance(e, list) and e[0] == "fp_line" and k.first(e, "layer")[1] == "F.SilkS":
+            g = EDGE_GAP + float(k.first(k.first(e, "stroke"), "width")[1]) / 2
+            (x0, y0), (x1, y1) = (tuple(map(float, k.first(e, key)[1:3])) for key in ("start", "end"))
+            if x0 != x1 and y0 != y1:
+                raise SystemExit(f"{name}: slanted silkscreen line, cut it by hand")
+            if y0 == y1:                                               # across: gone beyond the edge, split at the notch
+                keep = [(min(x0, x1), max(x0, x1))] if y0 <= edge_y - g else []
+                if keep and notch and y0 > notch[1] - g:
+                    a, b = keep[0]
+                    keep = [(a, min(b, -notch[0] - g)), (max(a, notch[0] + g), b)]
+                pieces = [((p, y0), (q, y0)) if x0 < x1 else ((q, y0), (p, y0)) for p, q in keep if q - p >= 0.2]
+            else:                                                      # along: cut at the edge or at the notch
+                top = edge_y - g
+                if notch and abs(x0) < notch[0] + g:
+                    top = min(top, notch[1] - g)
+                a, b = min(y0, y1), round(min(max(y0, y1), top), 4)
+                pieces = [((x0, a), (x0, b)) if y0 < y1 else ((x0, b), (x0, a))] if b - a >= 0.2 else []
+            for i, (p, q) in enumerate(pieces):                        # the start and end in their old direction
+                piece = [["start", *p] if isinstance(x, list) and x[0] == "start" else
+                         ["end", *q] if isinstance(x, list) and x[0] == "end" else x for x in e]
+                if i:
+                    n += 1
+                    piece = [["uuid", Q(det_uuid(f"osw-fp:{name}:cut:{n}"))] if isinstance(x, list) and x[0] == "uuid"
+                             else x for x in piece]
+                out.append(piece)
+            continue
+        out.append(e)
+    (LIB / f"{name}.kicad_mod").write_text(k.dump(out) + "\n", encoding="utf-8", newline="\n")
+
+
 # footprints and models replaced: the lying toroids by the standing ones, the tall WR-TBL 2535 terminals (the 2-pin
 # one 18 mm) by the 8.5 mm ones of series 2141 and 2109 (11 December 2026), the 11 mm standoffs by the 17 mm ones;
 # the RCA jack and the 4-pin terminal of the accessory port went on 14 December 2026 (box header J903)
@@ -272,6 +335,8 @@ def main():
         make()
     for order in parts3d.TBL:
         terminal_wurth(order)
+    for part in EDGE_PARTS:
+        edge_part(*part)
     for name in RETIRED:
         (LIB / f"{name}.kicad_mod").unlink(missing_ok=True)
     for name in RETIRED3D:

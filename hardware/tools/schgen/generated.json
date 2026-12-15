@@ -2,7 +2,7 @@
  "bandpass.kicad_sch": "1128d58a1fb47f0641cf49b15e2014fb8172f2e466b0bdcb3b590d06f91c35f2",
  "codec.kicad_sch": "eabb68bee986616cc8dd9fed53143ae43a01f32fef1d28e194e54ad5f52bc067",
  "envelope.kicad_sch": "dd170ef2ab31a1923e08e345645436831701960bb4bd401e662e1768d7cf9ec1",
- "front.kicad_sch": "8762e2f2edfc795835865cff395c3638f16031d90b7184c966dfc20f64cf8571",
+ "front.kicad_sch": "d5155c665ecd17e18b72e11c78d18fa2a3264506959196b836c2c30bf9b28ff3",
  "lowpass.kicad_sch": "00a52a4d51673d8986b1cc3d7f30efa22cbd812694ea0d07a3be75240ff1feaa",
  "mcu.kicad_sch": "f69062d8af928b8b35558ae6d19b7e55016ecddc5e42542bffe351eb70b38328",
  "osw.kicad_pcb": "79db88299bfe1003e3f0c05b717edad0dcbf259723d6efd775a50ca34a983360",
@@ -11,7 +11,7 @@
  "osw.kicad_sch": "fe4170ed3bbf7126ed0c60c2808f4d31c66e6517b39602f9cba3f160f56ee572",
  "pa.kicad_sch": "fe865c194c90a1a7adfe6eb7bd08fdc31b3b26db8100e16f7ac45a53d57294e6",
  "pa_net.kicad_sch": "45560cb4c96bc8e71af88ade3e35b45b0f34b6820ec0f7516ec4299de348387a",
- "power.kicad_sch": "656a963f61ed57a9c031d4ea2652f1cab428d93e3f9f1132dcef01bb32aeb45a",
+ "power.kicad_sch": "b84dbdac8d4bcb215823c53c9ade0f297daefc7500884f6eb85847798a315391",
  "receiver.kicad_sch": "c475418a2c9f1eed966e4f476886a277c1589da5491b98ef14d05335904e58cb",
  "rfout.kicad_sch": "e581d5c6905a090f68286cd90c9dc54d96649afb856602e502ee0c3d2faef7fc",
  "synth.kicad_sch": "ca87fcbbfe6aa0b84dd8d7d2b1ff4747ac9bb11fec07c12c2f15ca9243e3ee47"

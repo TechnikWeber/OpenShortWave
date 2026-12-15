@@ -150,7 +150,7 @@ def jk_divider(ref, clk, q0, q1, q1n, vcc="+3.3VA"):
 # --------------------------------------------------------------------------- power
 power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear, analog rails, front buck", [
     ("Input 9–16 V", "Barrel jack or screw terminal. Polyfuse, series Schottky against reverse polarity, TVS.", [
-        Part("Connector:Barrel_Jack_Switch", "J101", "DC 5.5/2.1", "Connector_BarrelJack:BarrelJack_Wuerth_6941xx301002",
+        Part("Connector:Barrel_Jack_Switch", "J101", "DC 5.5/2.1", "osw:BarrelJack_Wuerth_6941xx301002",
              {"1": "VIN_RAW", "2": "GND", "3": None}, fields=src("694106301002")),
         Part("Connector:Screw_Terminal_01x02", "J102", "VIN", "osw:TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal",
              {"2": "VIN_RAW", "1": "GND"}, fields=src("691214110002", alt=("Phoenix Contact", "1751248"))),
@@ -606,7 +606,7 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
     ("Microphone and PTT, key", "Electret with bias; gain ≈ 23 into the Pico ADC (oversampled). Ring = PTT.\n"
      "C1012–C1015 at the jacks short RF picked up by the cables to ground. MK1001: internal electret on the break\n"
      "contact of J1002, in use while no microphone is plugged in; C1016 right at it.", [
-        Part(JACK_SW, "J1002", "MIC", "Connector_Audio:Jack_3.5mm_CUI_SJ1-3524N_Horizontal",
+        Part(JACK_SW, "J1002", "MIC", "osw:Jack_3.5mm_CUI_SJ1-3524N_Horizontal",
              {"T": "MIC_RAW", "R": "PTT_N", "S": "GND", "TN": "MIC_INT"}, fields=src("SJ1-3524N", "Same Sky")),
         R("R1004", "100", "+3.3VA", "MIC_VCC"), C("C1003", "10µ", "MIC_VCC", "GND", C1206), R("R1005", "2.2k", "MIC_VCC", "MIC_RAW"),
         C("C1004", "1µ", "MIC_RAW", "MIC_AC"), R("R1006", "100k", "MIC_AC", "VMID"),
@@ -614,7 +614,7 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
         R("R1009", "22k", "MIC_AMP", "MIC_FB"), R("R1010", "1k", "MIC_FB", "MIC_FBC"), C("C1006", "10µ", "MIC_FBC", "GND", C1206),
         R("R1011", "1k", "MIC_AMP", "MIC_ADC"), C("C1007", "10n", "MIC_ADC", "GND"),
         R("R1012", "10k", "+3V3", "PTT_N"),
-        Part("Connector_Audio:AudioJack3", "J1003", "KEY", "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal",
+        Part("Connector_Audio:AudioJack3", "J1003", "KEY", "osw:Jack_3.5mm_CUI_SJ1-3523N_Horizontal",
              {"T": "KEY_N", "R": "KEY2_N", "S": "GND"}, fields=src("SJ1-3523N", "Same Sky")),
         R("R1013", "10k", "+3V3", "KEY_N"), R("R1014", "10k", "+3V3", "KEY2_N"),
         C("C1012", "1n C0G", "MIC_RAW", "GND"), C("C1013", "1n C0G", "PTT_N", "GND"),
@@ -632,7 +632,7 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
         R("R1015", "10k", "DAC_IP", "AF1"), C("C1009", "1n C0G", "AF1", "GND"),
         C("C1010", "1µ", "AF1", "AF_FILT"), R("R1016", "10k", "AF_FILT", "VMID"),
         CP("C1011", "47µ 16V", "AF_OUT", "AF_AC", "Capacitor_SMD:CP_Elec_6.3x5.4", we="865060343004"), R("R1017", "33", "AF_AC", "PHONES"),
-        Part(JACK_SW, "J1004", "PHONES", "Connector_Audio:Jack_3.5mm_CUI_SJ1-3524N_Horizontal",
+        Part(JACK_SW, "J1004", "PHONES", "osw:Jack_3.5mm_CUI_SJ1-3524N_Horizontal",
              {"T": "PHONES", "R": "PHONES", "S": "GND", "TN": "SPK_IN"}, fields=src("SJ1-3524N", "Same Sky")),
     ]),
     ("Loudspeaker amplifier", "LM4871, class AB with bridged outputs (no switching edges near the receiver), from +5VF.\n"

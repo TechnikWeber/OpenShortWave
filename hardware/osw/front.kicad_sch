@@ -7926,7 +7926,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Audio:Jack_3.5mm_CUI_SJ1-3524N_Horizontal"
+		(property "Footprint" "osw:Jack_3.5mm_CUI_SJ1-3524N_Horizontal"
 			(at 25.4 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -17811,7 +17811,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal"
+		(property "Footprint" "osw:Jack_3.5mm_CUI_SJ1-3523N_Horizontal"
 			(at 25.4 200.66 0)
 			(hide yes)
 			(show_name no)
@@ -19003,7 +19003,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Connector_Audio:Jack_3.5mm_CUI_SJ1-3524N_Horizontal"
+		(property "Footprint" "osw:Jack_3.5mm_CUI_SJ1-3524N_Horizontal"
 			(at 292.1 63.5 0)
 			(hide yes)
 			(show_name no)

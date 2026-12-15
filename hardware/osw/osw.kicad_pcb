@@ -25719,7 +25719,7 @@
 		(descr "Generic 6mm SW tactile push button")
 		(tags "tact sw push 6mm")
 		(property "Reference" "SW201"
-			(at 3.25 -2 180)
+			(at 3.25 6.35 0)
 			(layer "F.SilkS")
 			(uuid "c687d836-6e97-443c-b528-8e7af88478b2")
 			(effects
@@ -26847,7 +26847,7 @@
 		(descr "Diode SMA (DO-214AC)")
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D101"
-			(at 0 -2.25 0)
+			(at 4.35 -0.45 90)
 			(layer "F.SilkS")
 			(uuid "31dc940b-b8c5-43dc-be86-f4c30d9a2483")
 			(effects
@@ -42608,7 +42608,7 @@
 		(descr "SMD Solder Jumper, 1x1.5mm, rounded Pads, 0.3mm gap, open")
 		(tags "solder jumper open")
 		(property "Reference" "JP201"
-			(at 0 -1.8 0)
+			(at 0 1.9 0)
 			(layer "F.SilkS")
 			(uuid "67bafdef-4af5-4a97-b976-8d13a3710ef5")
 			(effects
@@ -60213,7 +60213,7 @@
 		(descr "module CMS SOT223 4 pins")
 		(tags "CMS SOT")
 		(property "Reference" "U106"
-			(at 0 -4.25 0)
+			(at 0 4.3 0)
 			(layer "F.SilkS")
 			(uuid "78df73ba-08c1-4d88-a401-ed604b7477c5")
 			(effects
@@ -61905,11 +61905,11 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal"
+	(footprint "osw:Jack_3.5mm_CUI_SJ1-3523N_Horizontal"
 		(layer "F.Cu")
 		(uuid "c5cc80c7-d8fd-498a-abf6-e05fe8e4f2dd")
 		(at 144 160.5)
-		(descr "TRS 3.5mm, horizontal, through-hole, https://www.cuidevices.com/product/resource/pdf/sj1-352xn.pdf")
+		(descr "TRS 3.5mm, horizontal, through-hole, https://www.cuidevices.com/product/resource/pdf/sj1-352xn.pdf (silkscreen cut back 0.25 mm inside the board edge, OpenShortWave)")
 		(tags "TRS audio jack stereo horizontal")
 		(property "Reference" "J1003"
 			(at 0 -8.5 0)
@@ -62019,7 +62019,7 @@
 			(uuid "a8ceae8d-1ee6-4b99-9413-e1b9d36f2476")
 		)
 		(fp_line
-			(start -4.5 4.5)
+			(start -4.5 4.19)
 			(end -4.5 3.3)
 			(stroke
 				(width 0.12)
@@ -62029,94 +62029,14 @@
 			(uuid "00d43e0c-9d6c-4de1-b0c8-e1f7095c190a")
 		)
 		(fp_line
-			(start -3 4.5)
-			(end -4.5 4.5)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "54deb545-3b29-47c8-b165-cd6975b05d4f")
-		)
-		(fp_line
-			(start -3 6.3)
-			(end -3 4.5)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "cb1151c1-f6d4-4782-a798-19b051a6c118")
-		)
-		(fp_line
-			(start -2 3.3)
-			(end -2 6.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ba768bc9-47d7-40ac-af3e-bd7f96f9af93")
-		)
-		(fp_line
-			(start 2 3.3)
-			(end -2 3.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c9e73a7c-8a26-46db-9929-a90cd8a21587")
-		)
-		(fp_line
-			(start 2 6.3)
-			(end 2 3.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b97f03ba-3ce7-4f3c-afaf-607e655f7804")
-		)
-		(fp_line
-			(start 3 4.5)
-			(end 3 6.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "006bf20c-5e74-41cc-8173-957a20de3835")
-		)
-		(fp_line
-			(start 3 6.3)
-			(end -3 6.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "55fcd3a4-95d8-4e3c-9934-92f64c51ab48")
-		)
-		(fp_line
 			(start 4.5 3.3)
-			(end 4.5 4.5)
+			(end 4.5 4.19)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
 			(layer "F.SilkS")
 			(uuid "2a2814a8-d763-49ae-9c69-6e59bef8bc9f")
-		)
-		(fp_line
-			(start 4.5 4.5)
-			(end 3 4.5)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c87d7576-074d-447a-b5d9-46f2196def1e")
 		)
 		(fp_line
 			(start 6 -7.7)
@@ -62525,7 +62445,7 @@
 		(descr "SOT, 5 Pin (JEDEC MO-178 Var AA https://www.jedec.org/document_search?search_api_views_fulltext=MO-178)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "U104"
-			(at 0 -2 0)
+			(at -1.45 -2.7 0)
 			(layer "F.SilkS")
 			(uuid "5d276cc9-1664-4e2c-b767-c5fe27b93b41")
 			(effects
@@ -66605,7 +66525,7 @@
 		(descr "TO-252/DPAK SMD package, http://www.infineon.com/cms/en/product/packages/PG-TO252/PG-TO252-3-1/")
 		(tags "DPAK TO-252 DPAK-3 TO-252-3 SOT-428")
 		(property "Reference" "U101"
-			(at 0 -4 0)
+			(at -6.95 0 90)
 			(layer "F.SilkS")
 			(uuid "7e5529be-a833-4d8f-b4d5-38b8db931a3f")
 			(effects
@@ -67487,11 +67407,11 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_CUI_SJ1-3524N_Horizontal"
+	(footprint "osw:Jack_3.5mm_CUI_SJ1-3524N_Horizontal"
 		(layer "F.Cu")
 		(uuid "daedb3b5-25a7-4859-b3d0-d58f9411a1ab")
 		(at 99 160.5)
-		(descr "TRS 3.5mm, horizontal, through-hole, https://www.cuidevices.com/product/resource/pdf/sj1-352xn.pdf")
+		(descr "TRS 3.5mm, horizontal, through-hole, https://www.cuidevices.com/product/resource/pdf/sj1-352xn.pdf (silkscreen cut back 0.25 mm inside the board edge, OpenShortWave)")
 		(tags "TRS audio jack stereo horizontal")
 		(property "Reference" "J1002"
 			(at 0 -8.5 0)
@@ -67601,7 +67521,7 @@
 			(uuid "e14b90b4-0266-4e7e-9af6-1f92b69dd9a6")
 		)
 		(fp_line
-			(start -4.5 4.5)
+			(start -4.5 4.19)
 			(end -4.5 3.3)
 			(stroke
 				(width 0.12)
@@ -67611,94 +67531,14 @@
 			(uuid "4c6cb0c6-4572-4d19-af1b-d7f6d1bcd753")
 		)
 		(fp_line
-			(start -3 4.5)
-			(end -4.5 4.5)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1557a6bf-9d85-4f2d-abe0-a67388799ff0")
-		)
-		(fp_line
-			(start -3 6.3)
-			(end -3 4.5)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "406d4ab7-a698-4f86-b201-5d9272990905")
-		)
-		(fp_line
-			(start -2 3.3)
-			(end -2 6.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6bfbcdb7-3191-4619-994a-faf069eedc9d")
-		)
-		(fp_line
-			(start 2 3.3)
-			(end -2 3.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "5bfa45b7-5948-4c49-b698-fe67f2742d6a")
-		)
-		(fp_line
-			(start 2 6.3)
-			(end 2 3.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "9934cc8e-e028-4846-aa0b-eefa1b4795c6")
-		)
-		(fp_line
-			(start 3 4.5)
-			(end 3 6.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "78a85294-ed68-4d17-ba61-283a2ddfd5ee")
-		)
-		(fp_line
-			(start 3 6.3)
-			(end -3 6.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "36379e70-6854-44c9-8035-64e4fab11d20")
-		)
-		(fp_line
 			(start 4.5 3.3)
-			(end 4.5 4.5)
+			(end 4.5 4.19)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
 			(layer "F.SilkS")
 			(uuid "c9643679-2b23-410c-8162-d2e2e06fdcb8")
-		)
-		(fp_line
-			(start 4.5 4.5)
-			(end 3 4.5)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f4a739ac-865e-4e03-842c-4d5010fb92c3")
 		)
 		(fp_line
 			(start 6 -7.7)
@@ -68801,11 +68641,11 @@
 			)
 		)
 	)
-	(footprint "Connector_BarrelJack:BarrelJack_Wuerth_6941xx301002"
+	(footprint "osw:BarrelJack_Wuerth_6941xx301002"
 		(layer "F.Cu")
 		(uuid "dddf320b-d217-468d-8142-3d5e1cdd8680")
 		(at 75 58.5 180)
-		(descr "Wuerth electronics barrel jack connector (5.5mm outher diameter, inner diameter 2.05mm or 2.55mm depending on exact order number), See: http://katalog.we-online.de/em/datasheet/6941xx301002.pdf")
+		(descr "Wuerth electronics barrel jack connector (5.5mm outher diameter, inner diameter 2.05mm or 2.55mm depending on exact order number), See: http://katalog.we-online.de/em/datasheet/6941xx301002.pdf (silkscreen cut back 0.25 mm inside the board edge, OpenShortWave)")
 		(tags "connector barrel jack")
 		(property "Reference" "J101"
 			(at 0 -2 180)
@@ -68885,18 +68725,8 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 4.6 13.7)
-			(end -4.6 13.7)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "4d5180fd-117f-44e9-8392-a0f0956f32e6")
-		)
-		(fp_line
 			(start 4.6 5.2)
-			(end 4.6 13.7)
+			(end 4.6 13.19)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -68935,7 +68765,7 @@
 			(uuid "0d7a3f93-cbff-4457-a2da-ccfc9fe9bb37")
 		)
 		(fp_line
-			(start -4.6 13.7)
+			(start -4.6 13.19)
 			(end -4.6 -1)
 			(stroke
 				(width 0.12)
@@ -75139,11 +74969,11 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_3.5mm_CUI_SJ1-3524N_Horizontal"
+	(footprint "osw:Jack_3.5mm_CUI_SJ1-3524N_Horizontal"
 		(layer "F.Cu")
 		(uuid "f5f7dbb9-9ab4-4fd2-b19a-bcd4bc6df670")
 		(at 123 160.5)
-		(descr "TRS 3.5mm, horizontal, through-hole, https://www.cuidevices.com/product/resource/pdf/sj1-352xn.pdf")
+		(descr "TRS 3.5mm, horizontal, through-hole, https://www.cuidevices.com/product/resource/pdf/sj1-352xn.pdf (silkscreen cut back 0.25 mm inside the board edge, OpenShortWave)")
 		(tags "TRS audio jack stereo horizontal")
 		(property "Reference" "J1004"
 			(at 0 -8.5 0)
@@ -75253,7 +75083,7 @@
 			(uuid "ff46ecb6-c8ed-49d9-81e5-530a732e5383")
 		)
 		(fp_line
-			(start -4.5 4.5)
+			(start -4.5 4.19)
 			(end -4.5 3.3)
 			(stroke
 				(width 0.12)
@@ -75263,94 +75093,14 @@
 			(uuid "edf277d3-ab7d-4e90-8f37-b0fd4fe25f99")
 		)
 		(fp_line
-			(start -3 4.5)
-			(end -4.5 4.5)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "bd0b5592-342c-4b16-bcf5-93ec9fb3e2e5")
-		)
-		(fp_line
-			(start -3 6.3)
-			(end -3 4.5)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a2e61cf3-4c75-41f3-804a-8ba8079e8344")
-		)
-		(fp_line
-			(start -2 3.3)
-			(end -2 6.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "83e2d549-b3b3-4bf9-8023-1df129efd419")
-		)
-		(fp_line
-			(start 2 3.3)
-			(end -2 3.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "14326012-d9d8-4941-a955-9d3b5b9971bd")
-		)
-		(fp_line
-			(start 2 6.3)
-			(end 2 3.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a3e20830-03ac-428a-b2ce-93595390c094")
-		)
-		(fp_line
-			(start 3 4.5)
-			(end 3 6.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f1b70de0-8b9d-4653-816a-28193964fa72")
-		)
-		(fp_line
-			(start 3 6.3)
-			(end -3 6.3)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "d63dffa6-eb07-4516-aa01-417747668af6")
-		)
-		(fp_line
 			(start 4.5 3.3)
-			(end 4.5 4.5)
+			(end 4.5 4.19)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
 			(layer "F.SilkS")
 			(uuid "99177eb2-807e-4d13-b595-62c300a7d612")
-		)
-		(fp_line
-			(start 4.5 4.5)
-			(end 3 4.5)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "9c7c2db5-2edf-4d50-9627-f43afb7bcd57")
 		)
 		(fp_line
 			(start 6 -7.7)
@@ -79022,7 +78772,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP104"
-			(at 0 -1.648 0)
+			(at -2.5 0 0)
 			(layer "F.SilkS")
 			(uuid "fea7208c-0400-4670-a532-5b69944add1d")
 			(effects

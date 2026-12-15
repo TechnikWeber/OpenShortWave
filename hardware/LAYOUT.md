@@ -34,7 +34,10 @@ VENV_SENSE and VENV beside the PA, SDA down the left side of the +3V3 line and u
 VENV and reach U901 along the front. D904 pin 2 has its own ground via. Then the ground stitching: 174 vias along
 the board edge (about every 6 mm), along clock and RF tracks (a ground via within 4 mm of every point) and in the
 ground fill of F.Cu, In2.Cu and B.Cu (a ground via within 10 mm of every point, measured inside the fill), outside
-the courtyards; they bring back most of the fill pieces KiCad had removed as islands. The silkscreen is still open.
+the courtyards; they bring back most of the fill pieces KiCad had removed as islands. Then the silkscreen: six
+designators moved off pads and outlines, that of U101 off the rear edge, and the jacks J1002–J1004 and J101 take
+copies of their KiCad footprints from `lib/osw.pretty` whose outlines end 0.25 mm inside the board edge and beside
+the notch: the DRC finds nothing at all, not even a warning.
 Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
 The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in
@@ -254,7 +257,7 @@ like `board.py`, and in the workflow hardware.yml on every push, without `--stri
 | Placement | 360 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 57.7–119.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the tallest are L701 and L702 with 6.0 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | 28 silkscreen warnings, clean schematic parity and 101 remaining ratsnest connections (14 December 2026). DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
+| Checks | DRC without errors and warnings, no unconnected items, clean schematic parity (15 December 2026). DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
 
 The board keeps the size of v0.1, 225 × 120 mm: room for the 4″ display above it, for test points and probes, and
 the outline and holes the PA25 and the tuner share.
