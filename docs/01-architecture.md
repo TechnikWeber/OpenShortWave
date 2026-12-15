@@ -1,6 +1,6 @@
 # OpenShortWave – Architecture v1 (working state)
 
-> As of 10 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
+> As of 15 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
 > **Changes its recommendation:** the licences become **permissive**.
 > **Transmitter principle decided (2 December 2026): polar**, based on [02-polar-simulation.md](02-polar-simulation.md).
 > **Bands (4 December 2026): 80, 40, 20 and 10 m on the board**, in a relay-switched bank instead of plug-in band
@@ -22,6 +22,8 @@
 > `devboard-v0.1` keeps it), the codec DAC drives the audio, a synchronous buck clocked by the Pico between the bands
 > feeds the front rails, the display is a 4″ module with resistive touch in a socket, and X301 is the 3.2 × 2.5 mm
 > TCXO (§1, §4.4, §4.8, §4.10).
+> **Routed (15 December 2026):** OSW v0.2 is routed and checked, its Gerbers are ready to order; nothing is built
+> yet (§12).
 > Sections 2 and 4 describe the blocks as on OSW v0.2 ([hardware/](../hardware/)); section 3 is the comparison from
 > before the simulation.
 > German working version: [de/01-architektur.md](de/01-architektur.md).
@@ -720,7 +722,8 @@ OSW v0.2 leaves the hybrid parts out (10 December 2026); its 4″ display is not
    prototype and a transmitter test board? Proposal: yes, as a testable development board v0.1 (break points between
    the blocks, test points, hybrid option), preceded by one evening of Si5351 quick test with a Pico 2 and a Si5351
    module; plan a second board round v0.2 from the start.
-10. **Schematic review:** an expert reviews the schematic of v0.2, before the routing or once it is done.
+10. **Schematic review:** an expert reviews the schematic of v0.2; still open (the board is routed since
+    15 December 2026).
 11. ~~TCXO X301~~ → decided (5 December 2026): X301 in 2.0 × 1.6 mm with Würth 830410004801 (IQD IQXT-602),
     second source Epson TG2016SMN; X302 in 3.2 × 2.5 mm as the not-fitted option, R306/R309 at pin 1. Since
     8 December 2026 X302 is Würth 830410011101 (IQD IQXT-604), second source CTS, and C304 is 100 nF (Si5351

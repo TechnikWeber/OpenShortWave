@@ -1,7 +1,7 @@
 # OpenShortWave — an open SSB transceiver for 80, 40, 20 and 10 m
 
 <p>
-  <img alt="Status: research" src="https://img.shields.io/badge/status-research-orange">
+  <img alt="Status: PCB routed, not built yet" src="https://img.shields.io/badge/status-PCB%20routed%2C%20not%20built-orange">
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/ci.yml?branch=main&label=tests"></a>
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/hardware.yml"><img alt="ERC and DRC" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/hardware.yml?branch=main&label=ERC%20%2B%20DRC"></a>
   <img alt="Platform: RP2350 (Pico 2)" src="https://img.shields.io/badge/platform-RP2350%20%28Pico%202%29-blue">
@@ -93,7 +93,8 @@ OpenShortWave wants to be the one people can fork:
   production commitment until at least 2045.
 - **Self-testing and self-calibrating** — the radio measures its own transmitter through its receiver, so a builder
   does not need a lab to get a clean signal.
-- **Easy to build** — SMD parts assembled by JLCPCB; a few through-hole parts and toroids by hand.
+- **Easy to build** — SMD parts for an assembly service such as JLCPCB, or by hand like the first board; a few
+  through-hole parts and toroids by hand.
 - **Numbers before solder** — every design decision is backed by a calculation that anyone can re-run.
 
 ## Design in one page
@@ -137,7 +138,7 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 | Antenna tuner | a third module under the radio (concept): L network in binary steps with bistable relays, tuned by the radio, supplied from the accessory port ([computed](#antenna-tuner-concept)) |
 | Control | standalone (4″ TFT with touch, encoder, speaker, microphone) and over USB (audio + CAT); remote operation over USB and a computer at the radio |
 | Supply | 9–16 V; a battery module (4S LiFePO4) later, the main board is designed for it |
-| Build | SMD assembled by JLCPCB; through-hole parts and toroids by hand |
+| Build | SMD parts by an assembly service such as JLCPCB, or by hand (the first board); through-hole parts and toroids by hand |
 | Cost | parts ≈ 60–80 € with four bands, ≈ 45–65 € with one ([estimate](docs/01-architecture.md#11-cost-updated-rough-estimate-when-buying-from-lcscjlc)) |
 | Licences | CERN-OHL-P-2.0 (hardware), MIT (firmware, tools), CC BY 4.0 (documents) |
 
@@ -326,7 +327,7 @@ byte, how fast does its output follow, and which IMD does the measured phase giv
 ![Wiring of the Si5351 quick test on a breadboard](docs/figures/quicktest-wiring.svg)
 
 Parts come to about 15–25 €; the [full guide](firmware/si5351-quicktest/) lists them. The two 4.7 kΩ resistors hold
-GP4 at half the supply, so modules with an AC-coupled output work too. A Pico 2 W does for this test, but the dev
+GP4 at half the supply, so modules with an AC-coupled output work too. A Pico 2 W does for this test, but the
 board takes the Pico 2 without W.
 
 1. **Firmware:** hold BOOTSEL, plug in the Pico and open the
@@ -465,12 +466,13 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 225 × 120 mm, four layers (JLC04161H-7628), routed and checked (15 December 2026): every connection, ground stitching
 along the edge, the clock and RF lines and in the fill, the silkscreen clean; ERC and DRC without errors or warnings,
 and [`layoutcheck.py --strict`](hardware/tools/schgen/layoutcheck.py) finds every critical way within its target. The
-360 footprints sit in the floor plan for the 4″ display (10 December 2026): the display over the front left with
-only low parts under it, the Pico right behind it, the receiver at the rear edge, 95 mm from the front buck. Seven M3 holes, four in the corners, two under the rear corners of the display and one in
-front of the encoder, sit at the same places on the PA25 and the tuner: the stack stands on standoffs, and the
-three extra ones keep the board from bending when the encoder, a button or the touch is pressed (10 N on the
-encoder: 0.007–0.04 instead of 1.2–3.0 mm, [sim/mech](sim/mech/)). One more hole holds only the display. All
-toroids stand on the board, which saves room: the band bank adds 45 mm to the width of the single-band board.
+358 footprints sit in the floor plan for the 4″ display (10 December 2026): the display over the front left with
+only low parts under it, the Pico right behind it, the receiver at the rear edge, 95 mm from the front buck. Seven
+M3 holes, four in the corners, two under the rear corners of the display and one in front of the encoder, sit at
+the same places on the PA25 and the tuner: the stack stands on standoffs, and the three extra ones keep the board
+from bending when the encoder, a button or the touch is pressed (10 N on the encoder: 0.007–0.04 instead of
+1.2–3.0 mm, [sim/mech](sim/mech/)). One more hole holds only the display. All toroids stand on the board, which
+saves room: the band bank adds 45 mm to the width of the single-band board.
 
 ![The four copper layers of OSW v0.2: F.Cu, the ground plane In1.Cu, In2.Cu with the supplies, and B.Cu](hardware/images/osw-layers.png)
 
@@ -485,7 +487,7 @@ Found something? An [issue](https://github.com/TechnikWeber/OpenShortWave/issues
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
 standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating) and are
-chosen when ordering; every other part carries the part number of a standard part. OSW v0.2 fits 328 of the 333
+chosen when ordering; every other part carries the part number of a standard part. OSW v0.2 fits 326 of the 331
 parts in the BOM; the rest belong to two fallbacks ([build options](hardware/BUILD-OPTIONS.md)).
 
 Since 5 December the board also has what the radio needs to work on its own and with a bigger amplifier
@@ -698,12 +700,14 @@ their own `results/` folders. Voice recordings are not part of the repository.
 proved the principle in a radio you can buy. OpenShortWave is for those who want to change everything, down to the
 firmware and the PCB; nothing of it is built yet.
 
-Thanks to the readers of the [Hackaday article]({H}) who pointed to Meinzer, Vasić and the Polar Explorer.
+Thanks to the readers of the
+[Hackaday article](https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/) who pointed to
+Meinzer, Vasić and the Polar Explorer.
 
 ## Contributing
 
-The project is in research. Comments on the simulation, the schematic and the layout are worth more right now than
-code. Open an issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The board is routed but not built yet. Comments on the simulation, the schematic and the layout are worth more
+right now than code. Open an issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

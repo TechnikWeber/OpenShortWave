@@ -136,7 +136,8 @@ before routing:
 [`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) measures the critical ways of this list, item by item,
 against a target: straight from pad to pad as long as a net has no tracks, then its tracks. It also checks the
 distance from the front buck to the receiver mixer and the heights under the display. It runs with KiCad's Python,
-like `board.py`, and in the workflow hardware.yml on every push, without `--strict` until the board is routed.
+like `board.py`, and in the workflow hardware.yml on every push, with `--strict` since the board is routed
+(15 December 2026).
 
 ### Tier 1, very critical: whether the transmitter works cleanly
 
@@ -274,7 +275,7 @@ like `board.py`, and in the workflow hardware.yml on every push, without `--stri
 | Outline | 225 × 120 mm, corners r = 3 mm, eight M3 holes on GND. The seven of the stack (8 December 2026, H7 since 10 December): H1–H4 in the corners, 4 mm from both edges; H5 under the rear right corner of the display at x 106 mm, y 61.1 mm (until 10 December at x 112.5 mm, y 50 mm); H6 in front of the encoder at x 135.5 mm, y 116 mm, 0.55 mm from the courtyard of SW1001; H7 under the rear left corner of the display at x 4 mm, y 61.1 mm. H5 and H6 carry the board when the encoder or a button is pressed: 0.007–0.04 mm under the encoder instead of 1.2–3.0 mm on the corner holes alone; H7 carries a press on the touch over that corner, 0.17–0.37 mm without it ([sim/mech](../sim/mech/README.md)). The PA25 and the tuner get the same seven holes. H8 (x 106 mm, y 116 mm) holds only the display, which stands on H3, H5, H7 and H8. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 8 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 360 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
+| Placement | 358 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 57.7–119.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the tallest are L701 and L702 with 6.0 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
 | Checks | DRC without errors and warnings, no unconnected items, clean schematic parity (15 December 2026). DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
@@ -651,7 +652,7 @@ mirror images, each 4.51 mm long, with matching branches to R901 and R902. R908 
 a 1.29 mm branch. R909 sits at its output and TAP1 runs on B.Cu over In2 ground to R910. R910 and R911 meet
 at K901 pin 24. TAP_ATT uses 5.07 mm of top copper including both branches. RX_PATH bridges the relay contacts
 on 5.08 mm of F.Cu. Each of the four signal vias has a ground via within 1.38 mm. Both detectors are connected
-through their local ADC filters. FWD and REF still need the connections to the Pico.
+through their local ADC filters, and FWD and REF run on to the Pico (section c, 14 December 2026).
 
 With PA_OUT joined to LPF_IN and TAP_ATT joined to the routed RX_RF bus as in transmit, the outer-face model
 estimates 0.037–0.039 pF direct copper coupling at 0.2 and 0.125 mm panel pitch. This is additional to the

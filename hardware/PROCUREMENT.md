@@ -8,7 +8,10 @@ parts are ordered or arrive. Notes per part: [ordering notes](README.md#bill-of-
 
 ## Samples from Würth Elektronik
 
-Requested in December 2026, for the whole board v0.1; 744762310A has no spare.
+Requested in December 2026, for the whole board v0.1, mostly two of each (one board and a spare, or two boards);
+744762310A has no spare. Six of them are no longer on v0.2 ("–"): the shield frame and cover, the 2.0 × 1.6 mm
+TCXO, the SMA jack and the two 5.08 mm terminals. Checked against the BOM on 15 December 2026: every other line and
+its count matches.
 
 | Würth number | Part | On the board | On v0.2 | Samples | Status |
 |---|---|---|---|---|---|
@@ -58,34 +61,39 @@ Requested in December 2026, for the whole board v0.1; 744762310A has no spare.
 For every other line: upload the BOM to the BOM tool of a distributor (Mouser, DigiKey), which shows the stock of
 each line.
 
-### Würth parts not sampled yet
+### Würth parts still to order
 
-| Würth number | Part | On v0.2 |
-|---|---|---|
-| 885012207098 | 100 nF, 0805 | 34 |
-| 885012208069 | 10 µF 25 V, 1206 | 21 |
-| 885012207078 | 1 µF 25 V, 0805 | 9 |
-| 885012207092 | 10 nF, 0805 | 7 |
-| 885012207101 | 330 nF, 0805 | 2 |
-| 885012108018 | 22 µF, 1206 (front buck) | 2 |
-| 885012007063 | 1 nF C0G, 0805 | 8 |
-| 885012007059 | 220 pF C0G, 0805 (80 m band-pass) | 1 |
-| 885012007052 | 15 pF C0G, 0805 | 2 |
-| 885342008002 | 220 pF C0G 100 V, 1206 | 2 |
-| 885012008070 | 330 pF C0G 100 V, 1206 | 1 |
-| 824520161 | TVS SMBJ16A, SMB (D102) | 1 |
-| 74438357047 | WE-MAPI 4.7 µH, 4 × 4 mm (L102, front buck) | 1 |
-| 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102, J1006) | 2 |
-| 61201021621 | WR-BHD box header, 2 × 5, 2.54 mm, straight (J903, accessory port) | 1 |
-| 970170321 | WA-SSTII standoff M3 × 17 mm, hex 5.5 mm, female at both ends (the display, at H3, H5, H7 and H8; not in the BOM) | 4 |
-| 560112120004 | 10 kΩ, 0805 | 39 |
-| 560112120030 | 4.7 kΩ, 0805 | 13 |
-| 560112120027 | 1 kΩ, 0805 | 6 |
-| 560112120020 | 100 Ω, 0805 | 5 |
-| 560112120009 | 470 kΩ, 0805 | 4 |
-| 560112120013 | 100 kΩ, 0805 | 3 |
-| 560112120032 | 22 kΩ, 0805 | 2 |
-| 560112120034 | 47 kΩ, 0805 | 1 |
-| 560112120008 | 10 Ω, 0805 | 1 |
-| 560112120002 | 0 Ω, 0805 | 1 |
-| 560112132019 | 2.2 kΩ, 1206 | 1 |
+Every Würth part of v0.2 that the samples do not cover, checked against the BOM on 15 December 2026. "On v0.2"
+counts the fitted parts of one board, "Two boards" doubles it, as the samples did. For a second board add one
+744762310A (the samples have no spare). The DNP fallbacks add one each of 885012207101 (C118), 885012207078
+(C201) and 885012208069 (C202), if they are wanted.
+
+| Würth number | Part | On v0.2 | Two boards |
+|---|---|---|---|
+| 885012207098 | 100 nF, 0805 | 34 | 68 |
+| 885012208069 | 10 µF 25 V, 1206 | 21 | 42 |
+| 885012207078 | 1 µF 25 V, 0805 | 9 | 18 |
+| 885012207092 | 10 nF, 0805 | 7 | 14 |
+| 885012207101 | 330 nF, 0805 | 2 | 4 |
+| 885012108018 | 22 µF, 1206 (front buck) | 2 | 4 |
+| 885012007063 | 1 nF C0G, 0805 | 8 | 16 |
+| 885012007059 | 220 pF C0G, 0805 (80 m band-pass) | 1 | 2 |
+| 885012007052 | 15 pF C0G, 0805 | 2 | 4 |
+| 885342008002 | 220 pF C0G 100 V, 1206 | 2 | 4 |
+| 885012008070 | 330 pF C0G 100 V, 1206 | 1 | 2 |
+| 824520161 | TVS SMBJ16A, SMB (D102) | 1 | 2 |
+| 74438357047 | WE-MAPI 4.7 µH, 4 × 4 mm (L102, front buck) | 1 | 2 |
+| 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102, J1006) | 2 | 4 |
+| 61201021621 | WR-BHD box header, 2 × 5, 2.54 mm, straight (J903, accessory port) | 1 | 2 |
+| 970170321 | WA-SSTII standoff M3 × 17 mm, hex 5.5 mm, female at both ends (the display, at H3, H5, H7 and H8; not in the BOM) | 4 | 8 |
+| 560112120004 | 10 kΩ, 0805 | 39 | 78 |
+| 560112120030 | 4.7 kΩ, 0805 | 13 | 26 |
+| 560112120027 | 1 kΩ, 0805 | 6 | 12 |
+| 560112120020 | 100 Ω, 0805 | 5 | 10 |
+| 560112120009 | 470 kΩ, 0805 | 4 | 8 |
+| 560112120013 | 100 kΩ, 0805 | 3 | 6 |
+| 560112120032 | 22 kΩ, 0805 | 2 | 4 |
+| 560112120034 | 47 kΩ, 0805 | 1 | 2 |
+| 560112120008 | 10 Ω, 0805 | 1 | 2 |
+| 560112120002 | 0 Ω, 0805 | 1 | 2 |
+| 560112132019 | 2.2 kΩ, 1206 | 1 | 2 |

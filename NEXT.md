@@ -1,5 +1,16 @@
 # Next session
 
+**Documents checked, 15 December 2026, late evening.** README, hardware/*.md, docs/01 (EN and DE), CONTRIBUTING
+and the blog went through for consistency after the routing: the status badge says "PCB routed, not built", the
+counts are those of the board (358 footprints; 326 of the 331 parts of the BOM fitted, five DNP), the broken
+Hackaday link is fixed, and the phrases "before or after the routing" and "in research" are gone. The first board
+is assembled by hand; the README names an assembly service such as JLCPCB as the other way. The workflow
+hardware.yml is strict now, as planned for the routed board: unconnected items fail the DRC step, and
+`layoutcheck.py` runs with `--strict`. The GitHub description says the board is routed and its Gerbers are ready.
+PROCUREMENT.md was checked against the BOM line by line (every Würth part and count matches); its list of the
+Würth parts still to order has a column for two boards now. The blog shows the current board at the top
+(picture 12, the 3D view with the display), and picture 01 moved to the section of 6 December.
+
 **Labelled and ready to order, 15 December 2026, evening.** The owner labelled the board in KiCad: 28 texts on
 F.Silkscreen (the title block with name, version, bands, modes, author and repository, the connectors and controls,
 the jumpers, the input polarity and range, the speaker polarity) and moved the designators of J901, C415 and C416.
@@ -573,11 +584,11 @@ layoutcheck.py as before.
 - README, hardware/README.md, BUILD-OPTIONS.md, LAYOUT.md, docs/01 and docs/de/01 and the blog post (6 December)
   describe this state.
 
-## Before the routing
+## Before ordering
 
-Nothing in the schematic is open; the proposals of 10 December are built in. Before the routing: the Si5351 quick
-test on the breadboard, the footprints at 1:1 and the first display module measured (owner's tasks below), and
-whether the expert review comes before or after the routing.
+Nothing in the schematic is open; the proposals of 10 December are built in, and the board is routed
+(15 December). Before ordering: the footprints at 1:1 and the first display module measured (owner's tasks below).
+Still open: the Si5351 quick test on the breadboard and the expert review of the schematic.
 
 ## Decided by the owner on 6 December
 
@@ -672,7 +683,8 @@ is the owner's.
 
 1. **Done (6 December):** the owner decided C704, J902 and the source of the codec clock; all three are built in
    (above).
-2. **The owner places and routes the board** in KiCad, in the floor plan of 10 December (OSW v0.2).
+2. **Done (15 December):** the board is placed, routed and reviewed by hand (above); what follows is the plan as
+   it stood. **The owner places and routes the board** in KiCad, in the floor plan of 10 December (OSW v0.2).
    LAYOUT.md has a quick guide track by track since 6 December, with the parts to move together first, then the
    order, the nine critical spots and the notes on the display lines, the loudspeaker and the accessory port;
    `tools/schgen/layoutcheck.py` checks the critical ways against their targets. The schematic changes of the
@@ -681,7 +693,7 @@ is the owner's.
    never run with `--force` again (they refuse without it). Keep the tracks GP18/GP19 → Si5351 short. Then I
    review the routed board: DRC, parity, the critical spots, the drain copper (≤ 40 mm²), the coupling around the
    low-pass bank, the display lines, D701 (short way from C705 to C703).
-3. **Schematic review** by an expert, before or after the routing.
+3. **Schematic review** by an expert; still open (the board is routed).
 4. **TCXO phase noise:** IQD gives maximum values only (−135 dBc/Hz at 1 kHz); typical values or a measured plot
    at 25 MHz and 3.3 V are requested from Würth (8 December). If the part is clearly worse, another 3.2 × 2.5 mm TCXO
    fits the same pads (since v0.2 X301 is 3.2 × 2.5 mm only; the 2.0 × 1.6 mm Epson TG2016SMN no longer fits). What
@@ -760,7 +772,7 @@ is the owner's.
 5. **Check before ordering:** the ordering notes of 7 December (hardware/README.md, Bill of materials); the second
    sources of Würth capacitors that were built from the makers' codes
    (CL21B334KBFNNNE, GRM3195C2A221JA01D, GRM3195C2A331JA01D); the footprints drawn from datasheets at 1:1,
-   including the RCA jack (both holes on its axis carry the signal: check the part). Buy the BS170 from onsemi
+   and the box header J903 on KiCad's footprint (the RCA jack is gone since 14 December). Buy the BS170 from onsemi
    (Mouser 512-BS170): the thermal limits assume its 830 mW; some makers rate 350 mW.
 6. **Winding guide** for all toroids (wire, turns, mounting with neutral-cure silicone), promised before the
    first build. Whole turns with the nominal A_L land between −4.5 % and +6.8 % of the design values (the 10 m
@@ -822,10 +834,10 @@ is the owner's.
 
 - Ordering (7 December): the relays first, everything for the full board (12 + 1 relays). Two Würth samples each
   of 830410004801 and 830410011101 requested on 8 December; the Epson TG2016SMN is scarce until the end of
-  December, the CTS 525L25010ITR fits X302. Keep [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) up to date.
+  December, the CTS 525L25010ITR fits X301 (3.2 × 2.5 mm since v0.2). Keep [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) up to date.
 - Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2 without W
-  (e.g. Pico 2 H, SC1632), Si5351 module, a few resistors, one evening. First, before the routing.
-- Fine placement and routing (above).
+  (e.g. Pico 2 H, SC1632), Si5351 module, a few resistors, one evening. It shows whether the Si5351 carries the
+  phase; if not, the hybrid comes back (tag `devboard-v0.1`).
 - TCXO phase noise: typical values or a plot from Würth, requested on 8 December (Next, item 4).
 - Footprints at 1:1 and the second sources (Next, item 5).
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1; measure the first one against its
@@ -833,9 +845,10 @@ is the owner's.
 - Front panel: a sound hole for the internal microphone MK1001 at x ≈ 28.5 mm, just above the board.
 - Front plate, flat (11 December): over the display, whose glass lies 22.65 mm above the board; a shaft extension
   with a knob for the encoder, a plunger with a cap for each button.
-- Order the Samtec ESW-114-23-G-S for J1005 (Samtec had 38 ready to ship, DigiKey none) and four Würth 970170321;
-  the new Würth terminals 691214110002 (2) and 691210910004 (1) are not sampled yet (hardware/PROCUREMENT.md).
-- Envelope stage measurement ([hardware/README.md](hardware/README.md), On the board, item 9): check in the lab
+- Order the Samtec ESW-114-23-G-S for J1005 (Samtec had 38 ready to ship, DigiKey none) and the Würth parts the
+  samples do not cover, the four standoffs 970170321, the terminals 691214110002 (2) and the box header
+  61201021621 among them (hardware/PROCUREMENT.md, Würth parts still to order).
+- Envelope stage measurement ([hardware/README.md](hardware/README.md), On the board, item 7): check in the lab
   which oscilloscope is there (bandwidth, channels, FFT) and whether there is a load resistor of 18–22 Ω (≥ 10 W)
   or an electronic load. Then we settle the method and the test firmware.
 

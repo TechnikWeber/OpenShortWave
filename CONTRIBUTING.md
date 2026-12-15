@@ -1,7 +1,7 @@
 # Contributing to OpenShortWave
 
-OpenShortWave is in the research phase. Comments on the architecture and the simulation are worth more right now
-than code. Open an issue.
+OpenShortWave is designed and its board is routed, but nothing is built yet. Comments on the architecture, the
+simulation, the schematic and the layout are worth more right now than code. Open an issue.
 
 ## Numbers
 

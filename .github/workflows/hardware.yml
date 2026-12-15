@@ -30,8 +30,8 @@ jobs:
         if: always()
         run: cat erc.rpt
 
-      # Design rules check of the board, with parity against the schematic. Errors and parity differences fail the
-      # job; unconnected nets are only counted while the board is not routed.
+      # Design rules check of the board, with parity against the schematic. Errors, unconnected items and parity
+      # differences fail the job (unconnected items since the board is routed, 15 December 2026).
       - name: DRC, OSW v0.2
         if: always()
         run: |
@@ -42,19 +42,19 @@ jobs:
           count = collections.Counter((v["severity"], v["type"]) for v in report["violations"])
           for (severity, kind), n in sorted(count.items()):
               print(f"{severity:8s} {kind:28s} {n}")
-          print(f"unconnected items: {len(report['unconnected_items'])} (not routed yet)")
+          print(f"unconnected items: {len(report['unconnected_items'])}")
           print(f"schematic parity:  {len(report['schematic_parity'])}")
           errors = sum(n for (severity, _), n in count.items() if severity == "error")
-          sys.exit(1 if errors or report["schematic_parity"] else 0)
+          sys.exit(1 if errors or report["unconnected_items"] or report["schematic_parity"] else 0)
           EOF
 
       # What the DRC cannot check (hardware/LAYOUT.md): the critical ways against their targets, the distance from
-      # the front buck to the receiver mixer and the heights under the display. The distance and the heights fail
-      # the job; a way over its target only shows in the table until the board is routed, then the step gets --strict.
+      # the front buck to the receiver mixer and the heights under the display. All three fail the job: --strict
+      # since the board is routed (15 December 2026), so a way over its target fails it as well.
       - name: layout check, OSW v0.2
         if: always()
         working-directory: hardware/tools/schgen
-        run: python3 layoutcheck.py
+        run: python3 layoutcheck.py --strict
 
       # The schematic as PDF, for reading without KiCad.
       - name: schematic PDF

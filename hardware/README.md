@@ -249,10 +249,9 @@ What this project does:
       Their silkscreen ends 0.25 mm inside the edge and beside the notch of the 3.5 mm jacks; the body beyond the
       edge stays on F.Fab (15 December 2026, [`tools/schgen/footprints.py`](tools/schgen/footprints.py)).
   - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models,
-    simple models of the WR-TBL terminal, the display socket and the 2.0 × 1.6 mm TCXO), of the three
-    library footprints
-    that KiCad has no model for, and of the display module and its standoffs, which stand on J1005 and on the four
-    holes of the display ([README](lib/osw.3dshapes/README.md)).
+    simple models of the WR-TBL terminal, the display socket and the 2.0 × 1.6 mm TCXO), of the three library
+    footprints that KiCad has no model for, and of the display module and its standoffs, which stand on J1005 and on
+    the four holes of the display ([README](lib/osw.3dshapes/README.md)).
   - `kicad-3dmodels` holds copies of the KiCad 3D models the board uses ([README](lib/kicad-3dmodels/README.md)),
     so the 3D view needs no KiCad 3D library.
   - The project registers both in its own `sym-lib-table` and `fp-lib-table`, as `${KIPRJMOD}/../lib/...`. That
@@ -370,11 +369,11 @@ and the clock lines.
   python3 layoutcheck.py
   ```
 
-- The workflow [`hardware.yml`](../.github/workflows/hardware.yml) runs the ERC, the DRC and `layoutcheck.py` on
-  every push that touches `hardware/`. ERC errors and warnings fail it, and so do DRC errors, parity differences,
-  the distance from the front buck to the receiver mixer and the heights under the display. While the board is not
-  routed, unconnected nets are only counted and a way over its target only shows in the table. The schematic PDF
-  comes out as an artifact.
+- The workflow [`hardware.yml`](../.github/workflows/hardware.yml) runs the ERC, the DRC and
+  `layoutcheck.py --strict` on every push that touches `hardware/`. ERC errors and warnings fail it, and so do DRC
+  errors, unconnected items, parity differences, a critical way over its target, the distance from the front buck
+  to the receiver mixer and the heights under the display (unconnected items and long ways since the board is
+  routed, 15 December 2026). The schematic PDF comes out as an artifact.
 
 ## Fabrication files
 
@@ -401,8 +400,8 @@ JLCPCB for example:
   SMD pad except the thermal vias in the pads of U101 and U107 and one in the large pad of D101;
 - the smallest hole 0.3 mm, the narrowest track and gap 0.15 mm, the slots of the jacks in the drill file:
   all in JLCPCB's standard range;
-- assembly: none for the board alone (OSW is assembled by hand); the position file and the BOM are there for
-  an assembly service.
+- assembly: none, the first board is assembled by hand; the position file and the BOM are there for an assembly
+  service.
 
 The files of 15 December 2026 (evening) follow the review of the routing by hand: the owner's changes, 23 vias moved
 out of the SMD pads they sat in, two more ground stitching vias, and the owner's labels on the silkscreen. Write them
@@ -435,11 +434,11 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`), for the README and the blog |
 | `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the board as fitted and the display module, each a GLB file of its own that the viewer shows or hides. It merges the parts of KiCad's export into one mesh per colour and compresses it, 3 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board; they are not in the repository |
 
-Until fine placement and routing begin, the scripts are the source: changes go into them, and the files are
+Until fine placement and routing began, the scripts were the source: changes went into them, and the files were
 written again. They refuse to overwrite edits made in KiCad, except the designators: `board.py` keeps those, relative
 to their footprint. They also refuse while KiCad has the project open. They run in the KiCad container or, on
-Windows, with the Python of the KiCad installation. Once the board is placed and routed by hand, the KiCad files
-are the source.
+Windows, with the Python of the KiCad installation. Since the board is placed and routed (15 December 2026), the
+KiCad files are the source: the scripts refuse to overwrite them, and they never run with `--force` again.
 
 ## Open points
 
@@ -456,7 +455,7 @@ Before ordering:
    KiCad's `IDC-Header_2x05_P2.54mm_Vertical`: check the WR-BHD on that print as well.
 3. **Expert review:** a review of everything critical for operation (5 December 2026: every pin against its net,
    the states at power-up, the envelope stage) found two faults in the envelope stage, both fixed (Resolved,
-   below). An expert still checks the schematic, before or after the routing.
+   below). An expert still checks the schematic.
 4. **TCXO phase noise:** IQD gives maximum values only: −111, −135 and −145 dBc/Hz at 100 Hz, 1 kHz and 10 kHz
    ([datasheets](datasheets/)). Typical values or a measured plot at 25 MHz and 3.3 V are requested from Würth
    (8 December 2026). Even at the maximum the TCXO's share in the LO on 10 m is ≈ −134 dBc/Hz at 1 kHz: within the
@@ -467,7 +466,7 @@ Before ordering:
    TI's land pattern of the package (PWP0016K in the datasheet: opening 2.46 × 2.30 mm). TI asks for at least
    4 × 3 thermal vias of 10 mil under the pad; the routing adds them with the board's 0.3 mm drill, tented.
 6. **Display mechanics:** the socket J1005, the standoffs and the holes for the module are planned from the
-   module's drawing (4″, 108 × 61.7 mm, holes 102.0 × 54.9 mm apart). Measure a module before the routing, above
+   module's drawing (4″, 108 × 61.7 mm, holes 102.0 × 54.9 mm apart). Measure a module before ordering, above
    all the pins of its header below the plastic: the 17 mm standoffs leave them 4.9 mm in the socket, and Samtec
    wants at least 3.68 mm.
 

@@ -1,6 +1,6 @@
 # OpenShortWave – Architektur v1 (Arbeitsstand)
 
-> Stand: 10. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
+> Stand: 15. Dezember 2026 · baut auf [00-recherche-und-konzept.md](00-recherche-und-konzept.md) auf.
 > **Ändert die dortige Empfehlung:** Die Lizenzen werden **freizügig**.
 > **Sendeprinzip entschieden (2. 12. 2026): Polar**, Grundlage [02-polar-simulation.md](02-polar-simulation.md).
 > **Bänder (4. 12. 2026): 80, 40, 20 und 10 m auf der Platine**, als Bandbank mit Relais statt steckbarer
@@ -24,6 +24,8 @@
 > `devboard-v0.1` behält ihn), der Codec-DAC treibt das Audio, ein vom Pico zwischen die Bänder getakteter
 > Schaltregler versorgt die Front-Schienen, das Display ist ein 4″-Modul mit resistivem Touch in einer Buchsenleiste,
 > und X301 ist der TCXO in 3,2 × 2,5 mm (Kap. 1, 4.4, 4.8, 4.10).
+> **Geroutet (15. 12. 2026):** OSW v0.2 ist geroutet und geprüft, die Gerber-Dateien liegen zum Bestellen bereit;
+> gebaut ist noch nichts (Kap. 12).
 > **Arbeitsfassung (Deutsch).** Öffentliche Fassung auf Englisch: [../01-architecture.md](../01-architecture.md);
 > Ergebnisse: [README](../../README.md) und [../02-polar-simulation.md](../02-polar-simulation.md).
 
@@ -725,7 +727,8 @@ die Hybrid-Teile weg (10. 12. 2026); ihr 4″-Display steckt in diesen Zahlen no
    Steckbrett-Prototyp und Sender-Testplatine? Vorschlag: ja, als testbare Entwicklungsplatine v0.1 (Trennstellen
    zwischen den Baugruppen, Messpunkte, Hybrid-Option), vorher ein Abend Si5351-Schnelltest mit Pico 2 und
    Si5351-Modul; eine zweite Platinenrunde v0.2 fest einplanen.
-10. **Schaltplan-Review:** Ein Experte prüft den Schaltplan von v0.2, vor dem Routing oder wenn es steht.
+10. **Schaltplan-Review:** Ein Experte prüft den Schaltplan von v0.2; noch offen (die Platine ist seit dem
+    15. 12. 2026 geroutet).
 11. ~~TCXO X301~~ → entschieden (5. 12. 2026): X301 in 2,0 × 1,6 mm mit Würth 830410004801 (IQD IQXT-602),
     zweite Quelle Epson TG2016SMN; X302 in 3,2 × 2,5 mm als unbestückte Option, R306/R309 an Pin 1. Seit
     8. 12. 2026 ist X302 Würth 830410011101 (IQD IQXT-604), zweite Quelle CTS, und C304 hat 100 nF
