@@ -7,8 +7,9 @@
     python3 routeio.py fills BOARD FILLS.json                the ground fill, islands kept, for stitch.py
 
 The board must lie next to the project file (osw.kicad_pro, osw.kicad_dru): the net classes and the clearances
-come from it, and the zone fill uses them. OUT is saved without touching the project file. Every routed item is
-locked, like the rest of the routing. gndvias SPEC:
+come from it, and the zone fill uses them. OUT is saved without touching the project file. Every item it adds is
+locked (apply --nolock leaves them free; the routing was unlocked for the review by hand on 15 December 2026).
+gndvias SPEC:
     {"auto": ["C112.2", ...],                                   the nearest free spot next to the pad
      "manual": [{"pad": "C912.2", "via": [x, y], "w": 0.4}],    a fixed spot, checked like the others
      "block": [[[x, y], ...], ...]}                              polygons where no via may go

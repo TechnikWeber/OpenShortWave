@@ -8,9 +8,10 @@ fronts sit at the front edge, the USB connector of the Pico at the left edge, no
 than 6.0 mm, the display glass lies 22.65 mm above the board and the tallest toroid (L1101) reaches 18.8 mm; only the
 encoder shaft goes higher (26.6 mm, it gets an extension). The 3D images from above and with the display show the
 routed board. The fabrication files are in `hardware/fab` (`tools/schgen/fab.py`, hardware/README.md): Gerbers,
-drill files, the position file and a zip, a first set before the review. **For the review:** `routeio.py` locks
-every routed track and via; to move one in KiCad, unlock it first (select, right-click → Locking → Unlock, or select
-them all with the selection filter set to tracks and vias). After changes: DRC with parity, `layoutcheck.py
+drill files, the position file and a zip, a first set before the review. **For the review the routing is
+unlocked** (the owner's wish of 15 December): all 2494 tracks and 1063 vias can be moved, the critical ways
+included, so `layoutcheck.py --strict` is their only guard now. The rule area `U101 thermal copper` stays locked;
+`routeio.py` still locks what it adds (`--nolock` leaves it free). After changes: DRC with parity, `layoutcheck.py
 --strict`, `stitch.py` for new fill pieces, then `fab.py` again; before the order look at the Gerbers in KiCad's
 Gerber viewer and order the stack-up JLC04161H-7628. The history of the routing follows. Routed: the critical ways, the supplies (section a), section b (the relay coils with U205 and the
 BAND/PAN/TX11_EN lines from U203), section c, the control lines: ENC_A, ENC_B, ENC_SW, BTN1_N, BTN2_N, TEMP_PA,
