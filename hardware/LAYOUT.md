@@ -38,7 +38,10 @@ ground fill of F.Cu, In2.Cu and B.Cu (a ground via within 10 mm of every point, 
 the courtyards; they bring back most of the fill pieces KiCad had removed as islands. Then the silkscreen: six
 designators moved off pads and outlines, that of U101 off the rear edge, and the jacks J1002–J1004 and J101 take
 copies of their KiCad footprints from `lib/osw.pretty` whose outlines end 0.25 mm inside the board edge and beside
-the notch: the DRC finds nothing at all, not even a warning.
+the notch: the DRC finds nothing at all, not even a warning. Six control lines got new ways with fewer vias
+([router](#router), one net after the other): PA_EN_N 13 → 6 vias, TR 9 → 6 (212 → 177 mm), REF 7 → 5, BTN2_N
+6 → 1, ENC_SW 6 → 3, TEMP_PA 6 → 4 (its escapes at U204 and U803 kept), 25 instead of 47 at about the same length;
+`stitch.py` then put four ground vias into fill the old ways had cut off.
 Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
 The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in
@@ -318,7 +321,10 @@ python3 routeio.py gndvias ../../osw/osw.kicad_pcb ../../osw/osw.kicad_pcb gndvi
 The spec names the nets in order, the cost of each layer, the cost of a via, pairs of pads to join first (so that
 a supply runs through the pad of its capacitor) and pads to leave alone; `route.py` explains the format. Work on a
 board that lies next to `osw.kicad_pro`: the net classes come from it. `routeio.py` saves the board without
-touching the project file (pcbnew would otherwise write default rules into it).
+touching the project file (pcbnew would otherwise write default rules into it). A high via cost (10 to 25, a via
+then costs as much as that many millimetres of track) gives ways with few vias. A net routed again goes around the
+present ways of all other nets: route several nets one after the other, each on the board with the new ways of the
+ones before, or two of them may claim the same free space.
 
 [`tools/schgen/stitch.py`](tools/schgen/stitch.py) places the ground stitching vias, with the same clearances:
 

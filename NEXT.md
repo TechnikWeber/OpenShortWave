@@ -12,7 +12,13 @@ along clock and RF tracks (a ground via within 4 mm of every point), 111 where t
 B.Cu had no ground via within 10 mm (measured inside the fill). They bring back most of the fill that KiCad had
 removed as islands (F.Cu 489 of 577 mm², In2.Cu 303 of 311 mm², B.Cu 37 of 66 mm²). Placed with the clearances of
 `route.py`, outside every courtyard, not under the Pico, not in the U101 copper, 2 mm apart and 1.5 mm from the
-ground vias before. **The silkscreen is clean (15 December, afternoon):** the designators of D101, TP104, U104,
+ground vias before. **Fewer vias (15 December, afternoon):** six control lines were routed again with a via cost
+of 10 to 25 (`route.py`), one after the other on the board with the new ways of the ones before: PA_EN_N 156 mm with
+13 vias → 174 mm with 6, TR 212 mm/9 → 177 mm/6, REF 150/7 → 157/5, BTN2_N 124/6 → 131/1 (B.Cu almost all the
+way), ENC_SW 107/6 → 105/3, TEMP_PA 53/6 → 54/4 (its hand escapes at U204 pin 6 and U803 pin 2 kept; without them
+the router finds no way out of U204). 25 vias instead of 47 at about the same length; MIC_ADC stays (the router's
+ways with fewer vias were 28 mm longer). Then `stitch.py`, now in `tools/schgen`, put four ground vias into fill
+the old ways had cut. **The silkscreen is clean (15 December, afternoon):** the designators of D101, TP104, U104,
 JP201, SW201 and U106 moved off pads and outlines, that of U101 off the rear edge (left of its pins: between the
 pins and the tab it would sit under the body). The jacks J1002–J1004 and J101 reach over the board edge, and their
 KiCad footprints draw the outline over it and over the notch of the 3.5 mm jacks (20 warnings). They now take copies
@@ -50,9 +56,8 @@ hand route would (PA_EN_N 13, BTN2_N and ENC_SW 6, TEMP_PA 6, REF 7). Lessons: p
 routing around it; the router searches a window around the nearest points of two islands, so an escape must end on
 the side of its target; on `--raster 0.1` a gap of 0.2 mm (between two pins) closes, so take such pins out by hand;
 a via in a narrow ground strip can starve a thermal relief (it happened at U201 pin 18: DRC after every step). Next,
-as the owner approved on 15 December: router ways with many vias shortened where a better way exists (PA_EN_N 13, REF 7,
-BTN2_N, ENC_SW and TEMP_PA 6, TR 9, MIC_ADC 6), the stitching tool into `tools/schgen`, then step 7 of the order in
-hardware/LAYOUT.md (the 3D view: jack fronts, USB of the Pico, heights) and the fabrication outputs.
+as the owner approved on 15 December: step 7 of the order in hardware/LAYOUT.md (the 3D view: jack fronts, USB of
+the Pico, heights) and the fabrication outputs.
 
 **The board is OSW v0.2, the product board** (the owner's
 decision of 10 December): every part fitted, no hybrid path, the codec DAC for the audio, a synchronized front buck,
