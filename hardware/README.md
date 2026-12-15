@@ -387,6 +387,9 @@ kicad-cli (in `hardware/tools/schgen`, with KiCad's Python like `board.py`, KiCa
 - `fab/osw-pos.csv`: the position file of the fitted parts (mm, both sides, without the DNP parts);
 - the [bill of materials](#bill-of-materials) `osw/osw-bom.csv`, exported again.
 
+kicad-cli runs in English there, whatever the language of the KiCad installed (a temporary KiCad configuration that
+sets only the language; the user's own settings stay untouched), so Windows and Linux write the same files.
+
 To order the board, upload [`fab/osw-v0.2-gerbers.zip`](fab/osw-v0.2-gerbers.zip) (on GitHub:
 [download](https://github.com/TechnikWeber/OpenShortWave/raw/main/hardware/fab/osw-v0.2-gerbers.zip)) and choose, at
 JLCPCB for example:

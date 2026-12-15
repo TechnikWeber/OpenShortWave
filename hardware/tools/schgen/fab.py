@@ -9,10 +9,17 @@
 - osw-pos.csv: the position file of the fitted parts (mm, both sides, without the DNP parts);
 - and the BOM, hardware/osw/osw-bom.csv, as in hardware/README.md.
 The zones are refilled first if they are out of date (--check-zones; the board file is not changed).
+kicad-cli runs in English, whatever the language of the user's KiCad: a German one writes the legends of the drill
+maps with decimal commas and the DNP column of the BOM as "Nicht bestücken", and Windows and Linux would write
+different files. A temporary KiCad configuration that sets only the language does it (KICAD_CONFIG_HOME).
 """
 import csv
+import json
+import os
+import re
 import shutil
 import subprocess
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -27,9 +34,24 @@ BOM_FIELDS = "Reference,Value,Footprint,${QUANTITY},Manufacturer,MPN,Manufacture
 BOM_LABELS = "Reference,Value,Footprint,Qty,Manufacturer,MPN,Manufacturer 2,MPN 2,DNP"
 
 
-def cli(*args):
+def english(tmp):
+    """The environment for kicad-cli in English: KICAD_CONFIG_HOME on the folder TMP, in which KiCad looks for its
+    settings in TMP/MAJOR.MINOR; their kicad_common.json sets nothing but the language. Every kicad-cli call runs
+    there, the version query as well, so the user's own KiCad settings stay untouched."""
+    env = dict(os.environ, KICAD_CONFIG_HOME=str(tmp))
+    out = subprocess.run([k.KICAD_CLI, "version"], capture_output=True, text=True, env=env).stdout
+    m = re.match(r"\s*(\d+)\.(\d+)", out)
+    if not m:
+        raise SystemExit(f"kicad-cli version: unexpected answer {out!r}")
+    cfg = Path(tmp) / f"{m[1]}.{m[2]}"
+    cfg.mkdir(exist_ok=True)
+    (cfg / "kicad_common.json").write_text(json.dumps({"system": {"language": "English"}}), encoding="utf-8")
+    return env
+
+
+def cli(env, *args):
     r = subprocess.run([k.KICAD_CLI, *map(str, args)], capture_output=True, text=True, encoding="utf-8",
-                       errors="replace")
+                       errors="replace", env=env)
     if r.returncode:
         raise SystemExit(f"kicad-cli {' '.join(map(str, args[:3]))} failed:\n{r.stdout}{r.stderr}")
 
@@ -40,15 +62,17 @@ def main():
     if gerbers.exists():
         shutil.rmtree(gerbers)
     gerbers.mkdir(parents=True)
-    cli("pcb", "export", "gerbers", "--output", gerbers, "--layers", LAYERS, "--check-zones", PCB)
-    cli("pcb", "export", "drill", "--output", f"{gerbers}/", "--format", "excellon", "--excellon-units", "mm",
-        "--excellon-separate-th", "--generate-map", "--map-format", "gerberx2", PCB)
-    cli("pcb", "export", "pos", "--output", FAB / "osw-pos.csv", "--format", "csv", "--units", "mm",
-        "--side", "both", "--exclude-dnp", PCB)
     bom = PRJ / "osw-bom.csv"
-    cli("sch", "export", "bom", "--output", bom, "--fields", BOM_FIELDS, "--labels", BOM_LABELS,
-        "--group-by", "Value,Footprint,MPN,${DNP}", "--ref-range-delimiter", "", SCH)
-    # ${DNP} comes in the language of the user's KiCad ("Nicht bestücken" in a German one): write it as "DNP"
+    with tempfile.TemporaryDirectory() as tmp:
+        env = english(tmp)
+        cli(env, "pcb", "export", "gerbers", "--output", gerbers, "--layers", LAYERS, "--check-zones", PCB)
+        cli(env, "pcb", "export", "drill", "--output", f"{gerbers}/", "--format", "excellon", "--excellon-units",
+            "mm", "--excellon-separate-th", "--generate-map", "--map-format", "gerberx2", PCB)
+        cli(env, "pcb", "export", "pos", "--output", FAB / "osw-pos.csv", "--format", "csv", "--units", "mm",
+            "--side", "both", "--exclude-dnp", PCB)
+        cli(env, "sch", "export", "bom", "--output", bom, "--fields", BOM_FIELDS, "--labels", BOM_LABELS,
+            "--group-by", "Value,Footprint,MPN,${DNP}", "--ref-range-delimiter", "", SCH)
+    # ${DNP} is "DNP" in English; keep the column so even if a KiCad should still answer in another language
     rows = list(csv.reader(bom.open(encoding="utf-8", newline="")))
     dnp = rows[0].index("DNP")
     for row in rows[1:]:

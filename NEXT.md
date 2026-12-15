@@ -12,10 +12,11 @@ TP103's 0.9 mm to the left, off the title block; "Reiceiver" is "Receiver". DRC 
 clean, `layoutcheck.py --strict` passes. `fab.py` wrote the files again (only the top silkscreen changed, the BOM and
 the positions stay), `render3d.py` the 3D images (the front view stays), and the blog's picture 10 is new (the blog
 repository is now cloned on the Windows machine too, next to this one). Seven labels lie under the display (MIC INT,
-MIC/PTT, PHONES, KEY, TFT, +3V3, T_IRQ): readable while building, hidden in the finished radio. KiCad in German
-writes the legend of the drill maps with decimal commas, in English with points; the drill files are the same.
-Next: the owner's checks before ordering (hardware/LAYOUT.md, Check before ordering: the footprints at 1:1, the
-display measured), then the order.
+MIC/PTT, PHONES, KEY, TFT, +3V3, T_IRQ): readable while building, hidden in the finished radio. `fab.py` runs
+kicad-cli in English since then (a temporary KiCad configuration, KICAD_CONFIG_HOME; the owner's settings stay
+untouched), so Windows and Linux write the same files; before, a German KiCad wrote decimal commas into the legends
+of the drill maps and "Nicht bestücken" into the BOM. Next: the owner's checks before ordering (hardware/LAYOUT.md,
+Check before ordering: the footprints at 1:1, the display measured), then the order.
 
 **PCB handover, 15 December 2026, evening: ready to order.** On branch `main`. The owner reviewed the routing by
 hand in KiCad (small changes on DISP_DC, DISP_MOSI, FWD and I2C_SCL, committed as they were). A review for the board
