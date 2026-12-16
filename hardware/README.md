@@ -404,8 +404,9 @@ JLCPCB for example:
   service.
 
 **Cost (December 2026):** five bare boards with these options cost 41 $ at JLCPCB, plus 12 $ shipping with Global
-Standard Direct Line and 15 $ customs for a delivery to Germany, 68 $ in all. The boards are not ordered yet; if the
-owner orders five, four are to give away: if you want one, [open an issue](https://github.com/TechnikWeber/OpenShortWave/issues).
+Standard Direct Line and 15 $ customs for a delivery to Germany, 68 $ in all. One board thus costs ≈ 8 $ net,
+without shipping and taxes. The boards are not ordered yet; if the owner orders five, four are to give away: if you
+want one, [open an issue](https://github.com/TechnikWeber/OpenShortWave/issues).
 
 The files of 15 December 2026 (evening) follow the review of the routing by hand: the owner's changes, 23 vias moved
 out of the SMD pads they sat in, two more ground stitching vias, and the owner's labels on the silkscreen. Write them

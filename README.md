@@ -6,6 +6,7 @@
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/hardware.yml"><img alt="ERC and DRC" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/hardware.yml?branch=main&label=ERC%20%2B%20DRC"></a>
   <img alt="Platform: RP2350 (Pico 2)" src="https://img.shields.io/badge/platform-RP2350%20%28Pico%202%29-blue">
   <img alt="Bands: 80, 40, 20, 10 m" src="https://img.shields.io/badge/bands-80%20%7C%2040%20%7C%2020%20%7C%2010%20m-blue">
+  <a href="hardware/README.md#fabrication-files"><img alt="PCB: about 8 $ each (5 pcs at JLCPCB, net)" src="https://img.shields.io/badge/PCB-%E2%89%88%208%20%24%20each%20%285%20pcs%2C%20net%29-blue"></a>
   <a href="#license"><img alt="License: CERN-OHL-P / MIT / CC BY" src="https://img.shields.io/badge/license-CERN--OHL--P%20%2F%20MIT%20%2F%20CC%20BY-green"></a>
   <a href="https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/"><img alt="Featured on Hackaday" src="https://img.shields.io/badge/featured%20on-Hackaday-black"></a>
 </p>

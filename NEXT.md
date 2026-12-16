@@ -1,5 +1,10 @@
 # Next session
 
+**PCB cost badge, 16 December 2026.** The README's badges show the price of a bare board: ≈ 8 $ each, net (41 $ for
+five at JLCPCB, without shipping and taxes; hardware/README.md, Fabrication files). The number is kept by hand: if
+the price changes, change the badge and the paragraph together. The owner's decision: no PCBA badge, since there is
+no reliable figure for it. **Open:** a badge for the parts cost, once a complete BOM with prices exists.
+
 **German working versions removed, 15 December 2026, night.** The owner's decision: everything in the repository is
 English, German only in the blog post. The German working versions in docs/de/ (00, 01, 02) are deleted; they held
 nothing the English documents lack (headings and figures compared), and the git history keeps them. They had stayed
