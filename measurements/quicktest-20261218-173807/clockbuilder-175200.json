@@ -1,0 +1,860 @@
+[
+  {
+    "command": "info",
+    "data": [
+      {
+        "type": "info",
+        "fw": "osw-si5351-quicktest",
+        "version": "0.1.0",
+        "sys_hz": 150000000,
+        "pins": {
+          "sda": 2,
+          "scl": 3,
+          "clk0": 4
+        },
+        "cap_words": 94208,
+        "wave_words": 10240,
+        "max_updates": 512
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=3 v=255",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=15 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=16 v=79",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=17 v=79",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=18 v=111",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=19 v=128",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=20 v=128",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=21 v=128",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=22 v=128",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=23 v=128",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=24 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=25 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=26 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=27 v=5",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=28 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=29 v=12",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=30 v=102",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=31 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=32 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=33 v=2",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=34 v=2",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=35 v=113",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=36 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=37 v=12",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=38 v=26",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=39 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=40 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=41 v=134",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=42 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=43 v=1",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=44 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=45 v=1",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=46 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=47 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=48 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=49 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=50 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=51 v=1",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=52 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=53 v=28",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=54 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=55 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=56 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=57 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=58 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=59 v=1",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=60 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=61 v=24",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=62 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=63 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=64 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=65 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=66 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=67 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=68 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=69 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=70 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=71 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=72 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=73 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=74 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=75 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=76 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=77 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=78 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=79 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=80 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=81 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=82 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=83 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=84 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=85 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=86 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=87 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=88 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=89 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=90 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=91 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=92 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=149 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=150 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=151 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=152 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=153 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=154 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=155 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=156 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=157 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=158 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=159 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=160 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=161 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=162 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=163 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=164 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=165 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=166 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=167 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=168 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=169 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=170 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=42 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=43 v=1",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=44 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=45 v=28",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=46 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=47 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=48 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=49 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=26 n=8",
+    "data": [
+      {
+        "type": "reg",
+        "r": 26,
+        "values": [
+          0,
+          5,
+          0,
+          12,
+          102,
+          0,
+          0,
+          2
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "reg r=34 n=8",
+    "data": [
+      {
+        "type": "reg",
+        "r": 34,
+        "values": [
+          2,
+          113,
+          0,
+          12,
+          26,
+          0,
+          0,
+          134
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "reg r=42 n=8",
+    "data": [
+      {
+        "type": "reg",
+        "r": 42,
+        "values": [
+          0,
+          1,
+          0,
+          28,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=177 v=160",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=3 v=254",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=44 v=0",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 216878,
+        "window_s": 0.01,
+        "f_meas": 21687800.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 216868,
+        "window_s": 0.01,
+        "f_meas": 21686800.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 216836,
+        "window_s": 0.01,
+        "f_meas": 21683600.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=44 v=112",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 105,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 463,
+        "window_s": 0.01,
+        "f_meas": 46300.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 105,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 463,
+        "window_s": 0.01,
+        "f_meas": 46300.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 105,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 463,
+        "window_s": 0.01,
+        "f_meas": 46300.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=3 v=255",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=16 v=128",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=17 v=128",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "regw r=18 v=128",
+    "data": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=3 n=1",
+    "data": [
+      {
+        "type": "reg",
+        "r": 3,
+        "values": [
+          255
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 0,
+        "window_s": 0.01,
+        "f_meas": 0.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "scan",
+    "data": [
+      {
+        "type": "scan",
+        "found": [
+          96
+        ]
+      }
+    ],
+    "error": ""
+  }
+]

@@ -1,5 +1,14 @@
 # Next session
 
+**Si5351 bench test, 18 December 2026.** The first CJMCU-5351 (marked 25 MHz, 3.19 V at the chip) answered at
+`0x60`. CLK0 measured 20.4909 MHz with 14.2000 MHz requested. Both PLLs also reported loss of lock with the CLK0
+cable disconnected. In a separate PIO test, all five 1 MHz writes failed readback. Setup stopped before phase or
+IMD could be measured. [Bench report and logs](measurements/quicktest-20261218-173807/report.md)
+
+**Resume:** swap only the breakout with USB unplugged. Leave CLK0 disconnected and verify PLL A lock on the
+replacement first. Once it locks, reconnect CLK0 to GP4 with power off, verify 14.2 MHz and run the full quick test.
+Save a new run for comparison. The cause of the first module's failure remains open.
+
 **PCB cost badge, 16 December 2026.** The README's badges show the price of a bare board: ≈ 8 $ each, net (41 $ for
 five at JLCPCB, without shipping and taxes; hardware/README.md, Fabrication files). The number is kept by hand: if
 the price changes, change the badge and the paragraph together. The owner's decision: no PCBA badge, since there is
@@ -912,9 +921,9 @@ is the owner's.
 - Ordering (7 December): the relays first, everything for the full board (12 + 1 relays). Two Würth samples each
   of 830410004801 and 830410011101 requested on 8 December; the Epson TG2016SMN is scarce until the end of
   December, the CTS 525L25010ITR fits X301 (3.2 × 2.5 mm since v0.2). Keep [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) up to date.
-- Si5351 quick test on the breadboard ([firmware/si5351-quicktest](firmware/si5351-quicktest/)): Pico 2 without W
-  (e.g. Pico 2 H, SC1632), Si5351 module, a few resistors, one evening. It shows whether the Si5351 carries the
-  phase; if not, the hybrid comes back (tag `devboard-v0.1`).
+- Si5351 breadboard test: obtain a second breakout and resume from the
+  [18 December bench report](measurements/quicktest-20261218-173807/report.md). The decision on the hybrid
+  fallback (tag `devboard-v0.1`) still needs a phase measurement on a module with PLL lock.
 - TCXO phase noise: typical values or a plot from Würth, requested on 8 December (Next, item 4).
 - Footprints at 1:1 and the second sources (Next, item 5).
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1; measure the first one against its

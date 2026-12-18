@@ -1,0 +1,367 @@
+[
+  {
+    "cmd": "init xtal=25000000 f=10000000 target=pll",
+    "response": [
+      {
+        "type": "plan",
+        "target": "pll",
+        "xtal": 25000000.0,
+        "f0_req": 10000000.0,
+        "f0": 10000000.0,
+        "vco": 860000000.0,
+        "pll": [
+          34,
+          419430,
+          1048575
+        ],
+        "ms": [
+          86,
+          0,
+          1
+        ],
+        "b0": 419430,
+        "lsb_hz": 0.27723117,
+        "base": 26
+      },
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=24 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 24,
+        "values": [
+          0
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=24 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=2",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 0,
+        "window_s": 0.002,
+        "f_meas": 0.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "dump",
+    "response": [],
+    "error": ""
+  },
+  {
+    "case": "disabled output state 0",
+    "freq_hz": 0.0,
+    "fraction_high": 0.0
+  },
+  {
+    "cmd": "regw r=24 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=2",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 1,
+        "window_s": 0.002,
+        "f_meas": 500.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "dump",
+    "response": [],
+    "error": ""
+  },
+  {
+    "case": "disabled output state 1",
+    "freq_hz": 500.0,
+    "fraction_high": 1.0
+  },
+  {
+    "cmd": "regw r=24 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=2",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 0,
+        "window_s": 0.002,
+        "f_meas": 0.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "dump",
+    "response": [],
+    "error": ""
+  },
+  {
+    "case": "disabled output state 0",
+    "freq_hz": 0.0,
+    "fraction_high": 0.0
+  },
+  {
+    "cmd": "regw r=24 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=26 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=27 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=28 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=29 v=14",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=30 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=31 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=32 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=33 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=42 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=43 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=45 v=38",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=46 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=47 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=48 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=49 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=22 v=192",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=177 v=32",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 105,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=254",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=2",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 18446,
+        "window_s": 0.002,
+        "f_meas": 9223000.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "dump",
+    "response": [],
+    "error": ""
+  },
+  {
+    "case": "10 MHz integer plan, output divider 1",
+    "freq_hz": 9223000.0,
+    "fraction_high": 0.45779333333333333
+  },
+  {
+    "cmd": "regw r=44 v=48",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=2",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 1066,
+        "window_s": 0.002,
+        "f_meas": 533000.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "dump",
+    "response": [],
+    "error": ""
+  },
+  {
+    "case": "10 MHz integer plan, output divider 8",
+    "freq_hz": 533000.0,
+    "fraction_high": 0.50008
+  },
+  {
+    "cmd": "regw r=44 v=80",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=2",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 267,
+        "window_s": 0.002,
+        "f_meas": 133500.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "dump",
+    "response": [],
+    "error": ""
+  },
+  {
+    "case": "10 MHz integer plan, output divider 32",
+    "freq_hz": 133500.0,
+    "fraction_high": 0.5005733333333333
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 105,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 105,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  }
+]

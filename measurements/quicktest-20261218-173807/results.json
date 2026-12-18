@@ -1,0 +1,27 @@
+{
+ "tool": "0.1.0",
+ "date": "2026-12-18T17:38:07",
+ "demo": false,
+ "quick": false,
+ "errors": [
+  "setup: CLK0 runs at 20.4909 MHz instead of 14.2000 MHz: is CLK0 on GP4 and the crystal 25 or 27 MHz?"
+ ],
+ "firmware": {
+  "type": "info",
+  "fw": "osw-si5351-quicktest",
+  "version": "0.1.0",
+  "sys_hz": 150000000,
+  "pins": {
+   "sda": 2,
+   "scl": 3,
+   "clk0": 4
+  },
+  "cap_words": 94208,
+  "wave_words": 10240,
+  "max_updates": 512
+ },
+ "i2c_devices": [
+  96
+ ],
+ "duration_s": 0.1
+}

@@ -1,0 +1,223 @@
+[
+  {
+    "command": "scan",
+    "reply": [
+      {
+        "type": "scan",
+        "found": [
+          96
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "init xtal=25000000 f=14200000 target=pll",
+    "reply": [
+      {
+        "type": "plan",
+        "target": "pll",
+        "xtal": 25000000.0,
+        "f0_req": 14200000.0,
+        "f0": 14200000.0,
+        "vco": 852000000.0,
+        "pll": [
+          34,
+          83886,
+          1048575
+        ],
+        "ms": [
+          60,
+          0,
+          1
+        ],
+        "b0": 83886,
+        "lsb_hz": 0.397364677,
+        "base": 26
+      },
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=3 v=255",
+    "reply": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=3 n=1",
+    "reply": [
+      {
+        "type": "reg",
+        "r": 3,
+        "values": [
+          255
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=16 v=128",
+    "reply": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=16 n=1",
+    "reply": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          128
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "reg r=42 n=8",
+    "reply": [
+      {
+        "type": "reg",
+        "r": 42,
+        "values": [
+          0,
+          1,
+          0,
+          28,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=16 v=79",
+    "reply": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=16 n=1",
+    "reply": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=177 v=32",
+    "reply": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=177 n=1",
+    "reply": [
+      {
+        "type": "reg",
+        "r": 177,
+        "values": [
+          0
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=3 v=255",
+    "reply": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=3 n=1",
+    "reply": [
+      {
+        "type": "reg",
+        "r": 3,
+        "values": [
+          255
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=16 v=128",
+    "reply": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=16 n=1",
+    "reply": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          128
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=17 v=128",
+    "reply": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=17 n=1",
+    "reply": [
+      {
+        "type": "reg",
+        "r": 17,
+        "values": [
+          128
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=18 v=128",
+    "reply": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=18 n=1",
+    "reply": [
+      {
+        "type": "reg",
+        "r": 18,
+        "values": [
+          128
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "scan",
+    "reply": [
+      {
+        "type": "scan",
+        "found": [
+          96
+        ]
+      }
+    ],
+    "error": ""
+  }
+]

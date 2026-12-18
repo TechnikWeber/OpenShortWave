@@ -1,0 +1,838 @@
+[
+  {
+    "cmd": "init xtal=25000000 f=10000000 target=pll",
+    "response": [
+      {
+        "type": "plan",
+        "target": "pll",
+        "xtal": 25000000.0,
+        "f0_req": 10000000.0,
+        "f0": 10000000.0,
+        "vco": 860000000.0,
+        "pll": [
+          34,
+          419430,
+          1048575
+        ],
+        "ms": [
+          86,
+          0,
+          1
+        ],
+        "b0": 419430,
+        "lsb_hz": 0.27723117,
+        "base": 26
+      },
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=26 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=27 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=28 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=29 v=12",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=30 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=31 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=32 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=33 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=42 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=43 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=45 v=33",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=46 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=47 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=48 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=49 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=22 v=192",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=177 v=32",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=254",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 62957,
+        "window_s": 0.01,
+        "f_meas": 6295700.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=34 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=35 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=36 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=37 v=12",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=38 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=39 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=40 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=41 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=42 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=43 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=45 v=33",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=46 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=47 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=48 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=49 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=23 v=192",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=111",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=177 v=128",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=254",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 233,
+        "sys_init": 1,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 1326,
+        "window_s": 0.01,
+        "f_meas": 132600.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=26 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=27 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=28 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=29 v=14",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=30 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=31 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=32 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=33 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=42 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=43 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=45 v=38",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=46 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=47 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=48 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=49 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=22 v=192",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=177 v=32",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=254",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 105,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 141307,
+        "window_s": 0.01,
+        "f_meas": 14130700.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=34 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=35 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=36 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=37 v=14",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=38 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=39 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=40 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=41 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=42 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=43 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=45 v=38",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=46 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=47 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=48 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=49 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=23 v=192",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=111",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=177 v=128",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=254",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 225,
+        "sys_init": 1,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 90766,
+        "window_s": 0.01,
+        "f_meas": 9076600.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=26 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=27 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=28 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=29 v=13",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=30 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=31 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=32 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=33 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=42 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=43 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=45 v=38",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=46 v=128",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=47 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=48 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=49 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=22 v=192",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=15",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=177 v=32",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=254",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 105,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 27159,
+        "window_s": 0.01,
+        "f_meas": 2715900.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=34 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=35 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=36 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=37 v=13",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=38 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=39 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=40 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=41 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=42 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=43 v=1",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=45 v=38",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=46 v=128",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=47 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=48 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=49 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=23 v=192",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=47",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=177 v=128",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=254",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 233,
+        "sys_init": 1,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 44332,
+        "window_s": 0.01,
+        "f_meas": 4433200.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "scan",
+    "response": [
+      {
+        "type": "scan",
+        "found": [
+          96
+        ]
+      }
+    ],
+    "error": ""
+  }
+]

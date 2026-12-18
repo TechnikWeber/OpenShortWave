@@ -1,0 +1,59 @@
+{
+  "registers_before": {
+    "3": 255,
+    "16": 47,
+    "44": 0,
+    "187": 0
+  },
+  "reported_chip_supply_v": 3.19,
+  "samples": [
+    {
+      "drive_mA": 2,
+      "counted_hz": 0.0,
+      "high_fraction": 0.0,
+      "dominant_hz": null,
+      "near_25MHz_dB_rel_peak": 0.0,
+      "near_27MHz_dB_rel_peak": 0.0
+    },
+    {
+      "drive_mA": 2,
+      "counted_hz": 0.0,
+      "high_fraction": 0.0,
+      "dominant_hz": null,
+      "near_25MHz_dB_rel_peak": 0.0,
+      "near_27MHz_dB_rel_peak": 0.0
+    },
+    {
+      "drive_mA": 2,
+      "counted_hz": 0.0,
+      "high_fraction": 0.0,
+      "dominant_hz": null,
+      "near_25MHz_dB_rel_peak": 0.0,
+      "near_27MHz_dB_rel_peak": 0.0
+    },
+    {
+      "drive_mA": 8,
+      "counted_hz": 50786000.0,
+      "high_fraction": 0.6604966666666666,
+      "dominant_hz": 61337500.0,
+      "near_25MHz_dB_rel_peak": -21.0,
+      "near_27MHz_dB_rel_peak": -29.6
+    },
+    {
+      "drive_mA": 8,
+      "counted_hz": 51015500.0,
+      "high_fraction": 0.65892,
+      "dominant_hz": 61373500.0,
+      "near_25MHz_dB_rel_peak": -23.3,
+      "near_27MHz_dB_rel_peak": -31.1
+    },
+    {
+      "drive_mA": 8,
+      "counted_hz": 51123500.0,
+      "high_fraction": 0.65809,
+      "dominant_hz": 61457000.0,
+      "near_25MHz_dB_rel_peak": -31.8,
+      "near_27MHz_dB_rel_peak": -19.8
+    }
+  ]
+}

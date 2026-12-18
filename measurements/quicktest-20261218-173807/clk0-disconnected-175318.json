@@ -1,0 +1,552 @@
+{
+  "port": "COM3",
+  "clk0_cable": "disconnected by user",
+  "trace": [
+    {
+      "command": "info",
+      "response": [
+        {
+          "type": "info",
+          "fw": "osw-si5351-quicktest",
+          "version": "0.1.0",
+          "sys_hz": 150000000,
+          "pins": {
+            "sda": 2,
+            "scl": 3,
+            "clk0": 4
+          },
+          "cap_words": 94208,
+          "wave_words": 10240,
+          "max_updates": 512
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "scan",
+      "response": [
+        {
+          "type": "scan",
+          "found": [
+            96
+          ]
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "init xtal=25000000 f=14200000 target=pll",
+      "response": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "init xtal=25000000 f=14200000 target=ms",
+      "response": [
+        {
+          "type": "plan",
+          "target": "ms",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.03,
+          "vco": 875000000.0,
+          "pll": [
+            35,
+            0,
+            1
+          ],
+          "ms": [
+            61,
+            649821,
+            1048575
+          ],
+          "b0": 649821,
+          "lsb_hz": -0.219770369,
+          "base": 42
+        },
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "regw r=3 v=255",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=26 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=27 v=1",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=28 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=29 v=14",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=30 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=31 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=32 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=33 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "reg r=26 n=8",
+      "response": [
+        {
+          "type": "reg",
+          "r": 26,
+          "values": [
+            0,
+            1,
+            0,
+            14,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "regw r=34 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=35 v=1",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=36 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=37 v=14",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=38 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=39 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=40 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=41 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "reg r=34 n=8",
+      "response": [
+        {
+          "type": "reg",
+          "r": 34,
+          "values": [
+            0,
+            1,
+            0,
+            14,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "regw r=42 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=43 v=1",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=44 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=45 v=38",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=46 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=47 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=48 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=49 v=0",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "reg r=42 n=8",
+      "response": [
+        {
+          "type": "reg",
+          "r": 42,
+          "values": [
+            0,
+            1,
+            0,
+            38,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "regw r=22 v=192",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=23 v=192",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=3 v=255",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=16 v=79",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=177 v=160",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=3 v=254",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 105,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "regw r=3 v=255",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=16 v=111",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=177 v=160",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=3 v=254",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 105,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 105,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "regw r=3 v=255",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=16 v=128",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=17 v=128",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "regw r=18 v=128",
+      "response": [],
+      "error": ""
+    },
+    {
+      "command": "reg r=3 n=1",
+      "response": [
+        {
+          "type": "reg",
+          "r": 3,
+          "values": [
+            255
+          ]
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "scan",
+      "response": [
+        {
+          "type": "scan",
+          "found": [
+            96
+          ]
+        }
+      ],
+      "error": ""
+    }
+  ]
+}

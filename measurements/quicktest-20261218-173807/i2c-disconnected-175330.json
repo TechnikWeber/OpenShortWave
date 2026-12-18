@@ -1,0 +1,80 @@
+[
+  {
+    "command": "init xtal=25000000 f=14200000 target=pll",
+    "response": [
+      {
+        "type": "plan",
+        "target": "pll",
+        "xtal": 25000000.0,
+        "f0_req": 14200000.0,
+        "f0": 14200000.0,
+        "vco": 852000000.0,
+        "pll": [
+          34,
+          83886,
+          1048575
+        ],
+        "ms": [
+          60,
+          0,
+          1
+        ],
+        "b0": 83886,
+        "lsb_hz": 0.397364677,
+        "base": 26
+      },
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "command": "reg r=3 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 3,
+        "values": [
+          255
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "i2ctest speed=1000000 n=5",
+    "response": [
+      {
+        "type": "i2ctest",
+        "speed": 1000000.0,
+        "clkdiv": 30,
+        "n": 5,
+        "bytes": 4,
+        "errors": 0,
+        "readback_fail": 5,
+        "skipped": 0,
+        "first_error": 0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "scan",
+    "response": [
+      {
+        "type": "scan",
+        "found": []
+      }
+    ],
+    "error": ""
+  }
+]

@@ -1,0 +1,1377 @@
+[
+  {
+    "cmd": "info",
+    "response": [
+      {
+        "type": "info",
+        "fw": "osw-si5351-quicktest",
+        "version": "0.1.0",
+        "sys_hz": 150000000,
+        "pins": {
+          "sda": 2,
+          "scl": 3,
+          "clk0": 4
+        },
+        "cap_words": 94208,
+        "wave_words": 10240,
+        "max_updates": 512
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "scan",
+    "response": [
+      {
+        "type": "scan",
+        "found": [
+          96
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "init xtal=25000000 f=14200000 target=pll",
+    "response": [
+      {
+        "type": "plan",
+        "target": "pll",
+        "xtal": 25000000.0,
+        "f0_req": 14200000.0,
+        "f0": 14200000.0,
+        "vco": 852000000.0,
+        "pll": [
+          34,
+          83886,
+          1048575
+        ],
+        "ms": [
+          60,
+          0,
+          1
+        ],
+        "b0": 83886,
+        "lsb_hz": 0.397364677,
+        "base": 26
+      },
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=78",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          78
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=79",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          79
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=76",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          76
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=77",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=16 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 16,
+        "values": [
+          77
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=187 n=1",
+    "response": [
+      {
+        "type": "reg",
+        "r": 187,
+        "values": [
+          0
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=187 v=64",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=16 v=3",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=254",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=183 v=210",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=48",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 1,
+        "window_s": 0.01,
+        "f_meas": 100.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=80",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 1,
+        "window_s": 0.01,
+        "f_meas": 100.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=183 v=146",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=48",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 0,
+        "window_s": 0.01,
+        "f_meas": 0.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=80",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 1,
+        "window_s": 0.01,
+        "f_meas": 100.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=183 v=82",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=48",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 0,
+        "window_s": 0.01,
+        "f_meas": 0.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=44 v=80",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 0,
+        "window_s": 0.01,
+        "f_meas": 0.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=187 v=0",
+    "response": [],
+    "error": ""
+  },
+  {
+    "cmd": "init xtal=25000000 f=14200000 target=pll",
+    "response": [
+      {
+        "type": "plan",
+        "target": "pll",
+        "xtal": 25000000.0,
+        "f0_req": 14200000.0,
+        "f0": 14200000.0,
+        "vco": 852000000.0,
+        "pll": [
+          34,
+          83886,
+          1048575
+        ],
+        "ms": [
+          60,
+          0,
+          1
+        ],
+        "b0": 83886,
+        "lsb_hz": 0.397364677,
+        "base": 26
+      },
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 225,
+        "sys_init": 1,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 204891,
+        "window_s": 0.01,
+        "f_meas": 20489100.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "init xtal=25000000 f=14200000 target=ms",
+    "response": [
+      {
+        "type": "plan",
+        "target": "ms",
+        "xtal": 25000000.0,
+        "f0_req": 14200000.0,
+        "f0": 14200000.03,
+        "vco": 875000000.0,
+        "pll": [
+          35,
+          0,
+          1
+        ],
+        "ms": [
+          61,
+          649821,
+          1048575
+        ],
+        "b0": 649821,
+        "lsb_hz": -0.219770369,
+        "base": 42
+      },
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 144448,
+        "window_s": 0.01,
+        "f_meas": 14444800.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "init xtal=27000000 f=14200000 target=pll",
+    "response": [
+      {
+        "type": "plan",
+        "target": "pll",
+        "xtal": 27000000.0,
+        "f0_req": 14200000.0,
+        "f0": 14200000.14,
+        "vco": 852000008.6,
+        "pll": [
+          31,
+          582542,
+          1048575
+        ],
+        "ms": [
+          60,
+          0,
+          1
+        ],
+        "b0": 582542,
+        "lsb_hz": 0.429153852,
+        "base": 26
+      },
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 204659,
+        "window_s": 0.01,
+        "f_meas": 20465900.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "init xtal=27000000 f=14200000 target=ms",
+    "response": [
+      {
+        "type": "plan",
+        "target": "ms",
+        "xtal": 27000000.0,
+        "f0_req": 14200000.0,
+        "f0": 14200000.06,
+        "vco": 756000000.0,
+        "pll": [
+          28,
+          0,
+          1
+        ],
+        "ms": [
+          53,
+          251067,
+          1048575
+        ],
+        "b0": 251067,
+        "lsb_hz": -0.254363855,
+        "base": 42
+      },
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "response": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "response": [
+      {
+        "type": "freq",
+        "edges": 113424,
+        "window_s": 0.01,
+        "f_meas": 11342400.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "regw r=3 v=255",
+    "response": [],
+    "error": ""
+  }
+]
