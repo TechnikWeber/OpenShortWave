@@ -1,0 +1,192 @@
+[
+  {
+    "cmd": "info",
+    "data": [
+      {
+        "type": "info",
+        "fw": "osw-si5351-quicktest",
+        "version": "0.1.0",
+        "sys_hz": 150000000,
+        "pins": {
+          "sda": 2,
+          "scl": 3,
+          "clk0": 4
+        },
+        "cap_words": 94208,
+        "wave_words": 10240,
+        "max_updates": 512
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 142011,
+        "window_s": 0.01,
+        "f_meas": 14201100.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "scan",
+    "data": [
+      {
+        "type": "scan",
+        "found": [
+          96
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=3 n=1",
+    "data": [
+      {
+        "type": "reg",
+        "r": 3,
+        "values": [
+          254
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=26 n=8",
+    "data": [
+      {
+        "type": "reg",
+        "r": 26,
+        "values": [
+          255,
+          255,
+          0,
+          15,
+          10,
+          240,
+          213,
+          138
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "init xtal=25000000 f=14200000 target=pll",
+    "data": [
+      {
+        "type": "plan",
+        "target": "pll",
+        "xtal": 25000000.0,
+        "f0_req": 14200000.0,
+        "f0": 14200000.0,
+        "vco": 852000000.0,
+        "pll": [
+          34,
+          83886,
+          1048575
+        ],
+        "ms": [
+          60,
+          0,
+          1
+        ],
+        "b0": 83886,
+        "lsb_hz": 0.397364677,
+        "base": 26
+      },
+      {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=26 n=8",
+    "data": [
+      {
+        "type": "reg",
+        "r": 26,
+        "values": [
+          255,
+          255,
+          0,
+          15,
+          10,
+          243,
+          215,
+          10
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 142017,
+        "window_s": 0.01,
+        "f_meas": 14201700.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "i2ctest speed=100000 n=1",
+    "data": [
+      {
+        "type": "i2ctest",
+        "speed": 100000.0,
+        "clkdiv": 300,
+        "n": 1,
+        "bytes": 4,
+        "errors": 0,
+        "readback_fail": 1,
+        "skipped": 0,
+        "first_error": 0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "status",
+    "data": [],
+    "error": "no answer from the Si5351 at 0x60"
+  },
+  {
+    "cmd": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 142016,
+        "window_s": 0.01,
+        "f_meas": 14201600.0
+      }
+    ],
+    "error": ""
+  }
+]

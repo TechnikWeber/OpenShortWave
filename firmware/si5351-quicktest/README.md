@@ -4,8 +4,11 @@ Can an Si5351 follow the phase updates of the polar transmitter? This firmware f
 PC program answer that in one evening, with an Si5351 module, a breadboard and a few resistors. The Pico measures
 everything itself: no oscilloscope or spectrum analyser is needed.
 
-> **Status (3 December 2026):** written and tested on the PC: register arithmetic, I²C waveform, schedules, and the
-> analysis with synthetic captures. **It has not run on hardware yet.** Expect a first round of fixes.
+> **Bench status (19 December 2026).** The replacement 25 MHz breakout passed two full Pico 2 runs with firmware
+> `0.1.0-diag-i2c1`. Reinitializing I²C1 after PIO releases the pins restored immediate register readback.
+> At 16,000 updates/s, IMD3 derived from the measured phase reached about −50 dBc with null-synchronous timing
+> and envelope projection. [First run](../../measurements/quicktest-20261219-154715/report.md) ·
+> [Repeat after a Pico restart](../../measurements/quicktest-20261219-194731/report.md).
 
 ## What it answers
 

@@ -1,0 +1,48 @@
+[
+  {
+    "cmd": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "reg r=26 n=8",
+    "data": [
+      {
+        "type": "reg",
+        "r": 26,
+        "values": [
+          255,
+          255,
+          0,
+          15,
+          10,
+          243,
+          210,
+          10
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "cmd": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 142016,
+        "window_s": 0.01,
+        "f_meas": 14201600.0
+      }
+    ],
+    "error": ""
+  }
+]

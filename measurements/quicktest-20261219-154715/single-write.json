@@ -1,0 +1,141 @@
+[
+  {
+    "command": "info",
+    "data": [
+      {
+        "type": "info",
+        "fw": "osw-si5351-quicktest",
+        "version": "0.1.0-diag-i2c1",
+        "sys_hz": 150000000,
+        "pins": {
+          "sda": 2,
+          "scl": 3,
+          "clk0": 4
+        },
+        "cap_words": 94208,
+        "wave_words": 10240,
+        "max_updates": 512
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "scan",
+    "data": [
+      {
+        "type": "scan",
+        "found": [
+          96
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "init xtal=25000000 f=14200000 target=pll",
+    "data": [
+      {
+        "type": "plan",
+        "target": "pll",
+        "xtal": 25000000.0,
+        "f0_req": 14200000.0,
+        "f0": 14200000.0,
+        "vco": 852000000.0,
+        "pll": [
+          34,
+          83886,
+          1048575
+        ],
+        "ms": [
+          60,
+          0,
+          1
+        ],
+        "b0": 83886,
+        "lsb_hz": 0.397364677,
+        "base": 26
+      },
+      {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "i2ctest speed=100000 n=1",
+    "data": [
+      {
+        "type": "i2ctest",
+        "speed": 100000.0,
+        "clkdiv": 300,
+        "n": 1,
+        "bytes": 4,
+        "errors": 0,
+        "readback_fail": 0,
+        "skipped": 0,
+        "first_error": -1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "i2ctest speed=1000000 n=1",
+    "data": [
+      {
+        "type": "i2ctest",
+        "speed": 1000000.0,
+        "clkdiv": 30,
+        "n": 1,
+        "bytes": 4,
+        "errors": 0,
+        "readback_fail": 0,
+        "skipped": 0,
+        "first_error": -1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 142017,
+        "window_s": 0.01,
+        "f_meas": 14201700.0
+      }
+    ],
+    "error": ""
+  }
+]

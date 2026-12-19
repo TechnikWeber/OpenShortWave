@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-19T15:35:20.756072+01:00",
+  "stage": "Replacement breakout, CLK0 disconnected, same nominal 25 MHz configuration as first breakout",
+  "port": "COM3",
+  "trace": [
+    {
+      "time": "2026-12-19T15:35:20.756884+01:00",
+      "command": "info",
+      "response": [
+        {
+          "type": "info",
+          "fw": "osw-si5351-quicktest",
+          "version": "0.1.0",
+          "sys_hz": 150000000,
+          "pins": {
+            "sda": 2,
+            "scl": 3,
+            "clk0": 4
+          },
+          "cap_words": 94208,
+          "wave_words": 10240,
+          "max_updates": 512
+        }
+      ],
+      "error": ""
+    },
+    {
+      "time": "2026-12-19T15:35:20.770478+01:00",
+      "command": "scan",
+      "response": [
+        {
+          "type": "scan",
+          "found": [
+            96
+          ]
+        }
+      ],
+      "error": ""
+    },
+    {
+      "time": "2026-12-19T15:35:20.771288+01:00",
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "time": "2026-12-19T15:35:20.793212+01:00",
+      "command": "init xtal=25000000 f=14200000 target=pll",
+      "response": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "time": "2026-12-19T15:35:20.894089+01:00",
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "time": "2026-12-19T15:35:21.895180+01:00",
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "time": "2026-12-19T15:35:23.896535+01:00",
+      "command": "status",
+      "response": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "time": "2026-12-19T15:35:23.897222+01:00",
+      "command": "regw r=3 v=255",
+      "response": [],
+      "error": ""
+    },
+    {
+      "time": "2026-12-19T15:35:23.898098+01:00",
+      "command": "reg r=3 n=1",
+      "response": [
+        {
+          "type": "reg",
+          "r": 3,
+          "values": [
+            255
+          ]
+        }
+      ],
+      "error": ""
+    }
+  ]
+}

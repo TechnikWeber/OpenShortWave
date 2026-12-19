@@ -39,11 +39,13 @@ void hw_led(bool on) {
 #endif
 }
 
-static void pins_i2c(void) {
+static void resume_i2c(void) {
     gpio_set_function(PIN_SDA, GPIO_FUNC_I2C);
     gpio_set_function(PIN_SCL, GPIO_FUNC_I2C);
     gpio_pull_up(PIN_SDA);
     gpio_pull_up(PIN_SCL);
+    // Reset I2C1 after its inputs return from PIO or GPIO bus recovery.
+    i2c_init(I2C_INST, 100 * 1000);
 }
 
 static void pins_pio(void) {
@@ -61,8 +63,7 @@ void hw_init(void) {
     gpio_init(PICO_DEFAULT_LED_PIN);
     gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
 #endif
-    i2c_init(I2C_INST, 100 * 1000);
-    pins_i2c();
+    resume_i2c();
 
     // CLK0 is only read by the PIO; no pull resistors on a driven input
     pio_gpio_init(pio, PIN_CLK);
@@ -127,7 +128,7 @@ void hw_bus_recover(void) {
     sleep_us(5);
     gpio_set_dir(PIN_SDA, GPIO_IN);
     sleep_us(10);
-    pins_i2c();
+    resume_i2c();
 }
 
 int hw_run_start(const hw_run_t *r) {
@@ -239,10 +240,8 @@ int hw_capture_wait(uint32_t timeout_ms) {
 }
 
 int hw_wave_stop(uint32_t timeout_ms) {
-    if (!wave_on) {
-        pins_i2c();
+    if (!wave_on)
         return 0;
-    }
     // The control channel would restart the data channel at the end of this
     // pass; point it at a dummy word instead, so the pass ends and nothing follows.
     dma_channel_set_write_addr((uint)ch_wc, &junk, false);
@@ -265,8 +264,9 @@ int hw_wave_stop(uint32_t timeout_ms) {
     pio_sm_set_enabled(pio, SM_WAVE, false);
     pio_sm_set_pindirs_with_mask(pio, SM_WAVE, 0, BUS_MASK);
     wave_on = false;
-    pins_i2c();
     if (rc)
         hw_bus_recover();
+    else
+        resume_i2c();
     return rc;
 }

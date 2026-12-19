@@ -1,13 +1,23 @@
 # Next session
 
+**Replacement Si5351, 19 December 2026.** The replacement locked at 14.2 MHz on the same Pico 2. Firmware 0.1.0
+still lost I²C readback after one PIO write. Both idle lines measured 3.29 V. Rebooting only the Pico restored
+access to the powered chip, whose PLL registers had changed. [Replacement baseline](measurements/quicktest-20261219-153520/report.md)
+
+The diagnostic build `0.1.0-diag-i2c1` reinitializes I²C1 at 100 kHz after returning SDA and SCL from PIO.
+It read back all 1,200 writes at six bus speeds (100 kHz to 3 MHz). With a nominal 14.2 MHz carrier and 16,000
+updates/s, the two-tone IMD3 derived from measured CLK0 phase with null-synchronous timing and envelope
+projection was −50.0 dBc for both PLL and output-divider updates. [Full bench report](measurements/quicktest-20261219-154715/report.md)
+A second full run after a Pico restart also passed all 1,200 readbacks. It gave −50.1 dBc (PLL) and −50.0 dBc
+(output divider) under the same conditions. Each run saved 36 captures. [Repeat run](measurements/quicktest-20261219-194731/report.md)
+The transmitter output and its envelope stage still need their own measurements on the assembled board.
+
 **Si5351 bench test, 18 December 2026.** The first CJMCU-5351 (marked 25 MHz, 3.19 V at the chip) answered at
 `0x60`. CLK0 measured 20.4909 MHz with 14.2000 MHz requested. Both PLLs also reported loss of lock with the CLK0
 cable disconnected. In a separate PIO test, all five 1 MHz writes failed readback. Setup stopped before phase or
 IMD could be measured. [Bench report and logs](measurements/quicktest-20261218-173807/report.md)
 
-**Resume:** swap only the breakout with USB unplugged. Leave CLK0 disconnected and verify PLL A lock on the
-replacement first. Once it locks, reconnect CLK0 to GP4 with power off, verify 14.2 MHz and run the full quick test.
-Save a new run for comparison. The cause of the first module's failure remains open.
+The replacement comparison above completes this bench test. The cause of the first module's loss of lock remains open.
 
 **PCB cost badge, 16 December 2026.** The README's badges show the price of a bare board: ≈ 8 $ each, net (41 $ for
 five at JLCPCB, without shipping and taxes; hardware/README.md, Fabrication files). The number is kept by hand: if
@@ -921,9 +931,8 @@ is the owner's.
 - Ordering (7 December): the relays first, everything for the full board (12 + 1 relays). Two Würth samples each
   of 830410004801 and 830410011101 requested on 8 December; the Epson TG2016SMN is scarce until the end of
   December, the CTS 525L25010ITR fits X301 (3.2 × 2.5 mm since v0.2). Keep [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) up to date.
-- Si5351 breadboard test: obtain a second breakout and resume from the
-  [18 December bench report](measurements/quicktest-20261218-173807/report.md). The decision on the hybrid
-  fallback (tag `devboard-v0.1`) still needs a phase measurement on a module with PLL lock.
+- Si5351 breadboard phase test completed on the replacement module on 19 December.
+  [Measurements and raw captures](measurements/quicktest-20261219-154715/report.md)
 - TCXO phase noise: typical values or a plot from Würth, requested on 8 December (Next, item 4).
 - Footprints at 1:1 and the second sources (Next, item 5).
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1; measure the first one against its

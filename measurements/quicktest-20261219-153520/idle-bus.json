@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-19T15:39:21.598319+01:00",
+  "reported_idle_v": {
+    "SDA": 3.29,
+    "SCL": 3.29
+  },
+  "trace": [
+    {
+      "cmd": "info",
+      "data": [
+        {
+          "type": "info",
+          "fw": "osw-si5351-quicktest",
+          "version": "0.1.0",
+          "sys_hz": 150000000,
+          "pins": {
+            "sda": 2,
+            "scl": 3,
+            "clk0": 4
+          },
+          "cap_words": 94208,
+          "wave_words": 10240,
+          "max_updates": 512
+        }
+      ],
+      "error": ""
+    },
+    {
+      "cmd": "status",
+      "data": [],
+      "error": "no answer from the Si5351 at 0x60"
+    },
+    {
+      "cmd": "reg r=3 n=1",
+      "data": [],
+      "error": "read failed"
+    },
+    {
+      "cmd": "scan",
+      "data": [
+        {
+          "type": "scan",
+          "found": []
+        }
+      ],
+      "error": ""
+    },
+    {
+      "cmd": "status",
+      "data": [],
+      "error": "no answer from the Si5351 at 0x60"
+    },
+    {
+      "cmd": "freq ms=10",
+      "data": [
+        {
+          "type": "freq",
+          "edges": 142011,
+          "window_s": 0.01,
+          "f_meas": 14201100.0
+        }
+      ],
+      "error": ""
+    }
+  ]
+}

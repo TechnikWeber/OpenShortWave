@@ -1,0 +1,39 @@
+{
+ "tool": "0.1.0",
+ "date": "2026-12-19T15:36:49",
+ "demo": false,
+ "quick": false,
+ "errors": [
+  "i2c: 'i2ctest speed=400000 n=200': read-back failed before the test"
+ ],
+ "firmware": {
+  "type": "info",
+  "fw": "osw-si5351-quicktest",
+  "version": "0.1.0",
+  "sys_hz": 150000000,
+  "pins": {
+   "sda": 2,
+   "scl": 3,
+   "clk0": 4
+  },
+  "cap_words": 94208,
+  "wave_words": 10240,
+  "max_updates": 512
+ },
+ "i2c_devices": [
+  96
+ ],
+ "setup": {
+  "xtal": 25000000.0,
+  "f0": 14200000.0,
+  "f_meas": 14201600.0,
+  "ppm": 112.6760563381346,
+  "status": {
+   "type": "status",
+   "reg0": 65,
+   "sys_init": 0,
+   "lol_a": 0
+  }
+ },
+ "duration_s": 4.3
+}

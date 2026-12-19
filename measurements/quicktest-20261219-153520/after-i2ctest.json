@@ -1,0 +1,54 @@
+[
+  {
+    "command": "info",
+    "replies": [
+      {
+        "type": "info",
+        "fw": "osw-si5351-quicktest",
+        "version": "0.1.0",
+        "sys_hz": 150000000,
+        "pins": {
+          "sda": 2,
+          "scl": 3,
+          "clk0": 4
+        },
+        "cap_words": 94208,
+        "wave_words": 10240,
+        "max_updates": 512
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "replies": [],
+    "error": "no answer from the Si5351 at 0x60"
+  },
+  {
+    "command": "scan",
+    "replies": [
+      {
+        "type": "scan",
+        "found": []
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "reg r=3 n=1",
+    "replies": [],
+    "error": "read failed"
+  },
+  {
+    "command": "freq ms=10",
+    "replies": [
+      {
+        "type": "freq",
+        "edges": 142010,
+        "window_s": 0.01,
+        "f_meas": 14201000.0
+      }
+    ],
+    "error": ""
+  }
+]
