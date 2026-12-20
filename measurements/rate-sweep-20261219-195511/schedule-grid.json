@@ -1,0 +1,760 @@
+{
+  "firmware": {
+    "type": "info",
+    "fw": "osw-si5351-quicktest",
+    "version": "0.1.0-diag-i2c1",
+    "sys_hz": 150000000,
+    "pins": {
+      "sda": 2,
+      "scl": 3,
+      "clk0": 4
+    },
+    "cap_words": 94208,
+    "wave_words": 10240,
+    "max_updates": 512
+  },
+  "rows": [
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=14400 speed=1000000 toff_us=2.5174",
+      "requested_rate": 14400,
+      "speed": 1000000,
+      "error": "",
+      "actual_rate": 14400.0,
+      "min_gap_us": 13.1999999868
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=15600 speed=1000000 toff_us=2.3237",
+      "requested_rate": 15600,
+      "speed": 1000000,
+      "error": "",
+      "actual_rate": 15600.0,
+      "min_gap_us": 7.7999999922
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=16000 speed=1000000 toff_us=2.2656",
+      "requested_rate": 16000,
+      "speed": 1000000,
+      "error": "",
+      "actual_rate": 15600.0,
+      "min_gap_us": 6.1999999938
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=16800 speed=1000000 toff_us=2.1577",
+      "requested_rate": 16800,
+      "speed": 1000000,
+      "error": "",
+      "actual_rate": 16800.0,
+      "min_gap_us": 3.1999999968
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=18000 speed=1000000 toff_us=2.0139",
+      "requested_rate": 18000,
+      "speed": 1000000,
+      "error": "update 6 does not fit: 55.4 us between updates, transfer needs 56.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=19200 speed=1000000 toff_us=1.8880",
+      "requested_rate": 19200,
+      "speed": 1000000,
+      "error": "update 7 does not fit: 52.2 us between updates, transfer needs 56.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=20400 speed=1000000 toff_us=1.7770",
+      "requested_rate": 20400,
+      "speed": 1000000,
+      "error": "update 7 does not fit: 49.0 us between updates, transfer needs 56.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=21600 speed=1000000 toff_us=1.6782",
+      "requested_rate": 21600,
+      "speed": 1000000,
+      "error": "update 8 does not fit: 46.2 us between updates, transfer needs 56.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=22800 speed=1000000 toff_us=1.5899",
+      "requested_rate": 22800,
+      "speed": 1000000,
+      "error": "update 8 does not fit: 44.0 us between updates, transfer needs 56.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=24000 speed=1000000 toff_us=1.5104",
+      "requested_rate": 24000,
+      "speed": 1000000,
+      "error": "update 9 does not fit: 41.8 us between updates, transfer needs 56.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=25200 speed=1000000 toff_us=1.4385",
+      "requested_rate": 25200,
+      "speed": 1000000,
+      "error": "update 9 does not fit: 39.6 us between updates, transfer needs 56.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=26400 speed=1000000 toff_us=1.3731",
+      "requested_rate": 26400,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 37.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=27600 speed=1000000 toff_us=1.3134",
+      "requested_rate": 27600,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 36.2 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=28800 speed=1000000 toff_us=1.2587",
+      "requested_rate": 28800,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 34.6 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=30000 speed=1000000 toff_us=1.2083",
+      "requested_rate": 30000,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 33.2 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=31200 speed=1000000 toff_us=1.1619",
+      "requested_rate": 31200,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 32.2 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=32400 speed=1000000 toff_us=1.1188",
+      "requested_rate": 32400,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 30.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=33600 speed=1000000 toff_us=1.0789",
+      "requested_rate": 33600,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 29.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=34800 speed=1000000 toff_us=1.0417",
+      "requested_rate": 34800,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 28.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=36000 speed=1000000 toff_us=1.0069",
+      "requested_rate": 36000,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 27.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=37200 speed=1000000 toff_us=0.9745",
+      "requested_rate": 37200,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 26.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=38400 speed=1000000 toff_us=0.9440",
+      "requested_rate": 38400,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 26.2 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=39600 speed=1000000 toff_us=0.9154",
+      "requested_rate": 39600,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 25.2 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=40800 speed=1000000 toff_us=0.8885",
+      "requested_rate": 40800,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 24.4 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=42000 speed=1000000 toff_us=0.8631",
+      "requested_rate": 42000,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 23.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=43200 speed=1000000 toff_us=0.8391",
+      "requested_rate": 43200,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 23.0 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=44400 speed=1000000 toff_us=0.8164",
+      "requested_rate": 44400,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 22.4 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=45600 speed=1000000 toff_us=0.7950",
+      "requested_rate": 45600,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 21.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=46800 speed=1000000 toff_us=0.7746",
+      "requested_rate": 46800,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 21.4 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=48000 speed=1000000 toff_us=0.7552",
+      "requested_rate": 48000,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 20.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=49200 speed=1000000 toff_us=0.7368",
+      "requested_rate": 49200,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 20.4 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=50400 speed=1000000 toff_us=0.7192",
+      "requested_rate": 50400,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 19.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=51200 speed=1000000 toff_us=0.7080",
+      "requested_rate": 51200,
+      "speed": 1000000,
+      "error": "update 1 does not fit: 19.8 us between updates, transfer needs 38.2 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=51600 speed=1000000 toff_us=0.7025",
+      "requested_rate": 51600,
+      "speed": 1000000,
+      "error": "too many updates (516 > 512)"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=52800 speed=1000000 toff_us=0.6866",
+      "requested_rate": 52800,
+      "speed": 1000000,
+      "error": "too many updates (528 > 512)"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=14400 speed=2000000 toff_us=2.5174",
+      "requested_rate": 14400,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 14400.0,
+      "min_gap_us": 41.299999958700006
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=15600 speed=2000000 toff_us=2.3237",
+      "requested_rate": 15600,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 15600.0,
+      "min_gap_us": 35.999999964000004
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=16000 speed=2000000 toff_us=2.2656",
+      "requested_rate": 16000,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 15600.0,
+      "min_gap_us": 34.3999999656
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=16800 speed=2000000 toff_us=2.1577",
+      "requested_rate": 16800,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 16800.0,
+      "min_gap_us": 31.3999999686
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=18000 speed=2000000 toff_us=2.0139",
+      "requested_rate": 18000,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 18000.0,
+      "min_gap_us": 27.3999999726
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=19200 speed=2000000 toff_us=1.8880",
+      "requested_rate": 19200,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 19200.0,
+      "min_gap_us": 23.899999976100002
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=20400 speed=2000000 toff_us=1.7770",
+      "requested_rate": 20400,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 20400.0,
+      "min_gap_us": 20.899999979100002
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=21600 speed=2000000 toff_us=1.6782",
+      "requested_rate": 21600,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 21600.0,
+      "min_gap_us": 18.1999999818
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=22800 speed=2000000 toff_us=1.5899",
+      "requested_rate": 22800,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 22800.0,
+      "min_gap_us": 15.6999999843
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=24000 speed=2000000 toff_us=1.5104",
+      "requested_rate": 24000,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 24000.0,
+      "min_gap_us": 13.4999999865
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=25200 speed=2000000 toff_us=1.4385",
+      "requested_rate": 25200,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 25200.0,
+      "min_gap_us": 11.499999988499999
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=26400 speed=2000000 toff_us=1.3731",
+      "requested_rate": 26400,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 26400.0,
+      "min_gap_us": 9.699999990299998
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=27600 speed=2000000 toff_us=1.3134",
+      "requested_rate": 27600,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 27600.0,
+      "min_gap_us": 8.0999999919
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=28800 speed=2000000 toff_us=1.2587",
+      "requested_rate": 28800,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 28800.0,
+      "min_gap_us": 6.5999999934
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=30000 speed=2000000 toff_us=1.2083",
+      "requested_rate": 30000,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 30000.0,
+      "min_gap_us": 5.1999999948
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=31200 speed=2000000 toff_us=1.1619",
+      "requested_rate": 31200,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 31200.0,
+      "min_gap_us": 3.8999999961
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=32400 speed=2000000 toff_us=1.1188",
+      "requested_rate": 32400,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 32400.0,
+      "min_gap_us": 2.6999999973
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=33600 speed=2000000 toff_us=1.0789",
+      "requested_rate": 33600,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 33600.0,
+      "min_gap_us": 1.5999999984
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=34800 speed=2000000 toff_us=1.0417",
+      "requested_rate": 34800,
+      "speed": 2000000,
+      "error": "",
+      "actual_rate": 34800.0,
+      "min_gap_us": 0.5999999993999999
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=36000 speed=2000000 toff_us=1.0069",
+      "requested_rate": 36000,
+      "speed": 2000000,
+      "error": "update 14 does not fit: 27.8 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=37200 speed=2000000 toff_us=0.9745",
+      "requested_rate": 37200,
+      "speed": 2000000,
+      "error": "update 14 does not fit: 26.9 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=38400 speed=2000000 toff_us=0.9440",
+      "requested_rate": 38400,
+      "speed": 2000000,
+      "error": "update 15 does not fit: 26.0 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=39600 speed=2000000 toff_us=0.9154",
+      "requested_rate": 39600,
+      "speed": 2000000,
+      "error": "update 15 does not fit: 25.2 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=40800 speed=2000000 toff_us=0.8885",
+      "requested_rate": 40800,
+      "speed": 2000000,
+      "error": "update 16 does not fit: 24.5 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=42000 speed=2000000 toff_us=0.8631",
+      "requested_rate": 42000,
+      "speed": 2000000,
+      "error": "update 16 does not fit: 23.8 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=43200 speed=2000000 toff_us=0.8391",
+      "requested_rate": 43200,
+      "speed": 2000000,
+      "error": "update 17 does not fit: 23.2 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=44400 speed=2000000 toff_us=0.8164",
+      "requested_rate": 44400,
+      "speed": 2000000,
+      "error": "update 17 does not fit: 22.5 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=45600 speed=2000000 toff_us=0.7950",
+      "requested_rate": 45600,
+      "speed": 2000000,
+      "error": "update 18 does not fit: 21.9 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=46800 speed=2000000 toff_us=0.7746",
+      "requested_rate": 46800,
+      "speed": 2000000,
+      "error": "update 18 does not fit: 21.4 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=48000 speed=2000000 toff_us=0.7552",
+      "requested_rate": 48000,
+      "speed": 2000000,
+      "error": "update 19 does not fit: 20.8 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=49200 speed=2000000 toff_us=0.7368",
+      "requested_rate": 49200,
+      "speed": 2000000,
+      "error": "update 19 does not fit: 20.4 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=50400 speed=2000000 toff_us=0.7192",
+      "requested_rate": 50400,
+      "speed": 2000000,
+      "error": "update 20 does not fit: 19.8 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=51200 speed=2000000 toff_us=0.7080",
+      "requested_rate": 51200,
+      "speed": 2000000,
+      "error": "update 20 does not fit: 19.9 us between updates, transfer needs 28.1 us"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=51600 speed=2000000 toff_us=0.7025",
+      "requested_rate": 51600,
+      "speed": 2000000,
+      "error": "too many updates (516 > 512)"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=52800 speed=2000000 toff_us=0.6866",
+      "requested_rate": 52800,
+      "speed": 2000000,
+      "error": "too many updates (528 > 512)"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=14400 speed=3000000 toff_us=2.5174",
+      "requested_rate": 14400,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 14400.0,
+      "min_gap_us": 50.6666660916
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=15600 speed=3000000 toff_us=2.3237",
+      "requested_rate": 15600,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 15600.0,
+      "min_gap_us": 45.3333328188
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=16000 speed=3000000 toff_us=2.2656",
+      "requested_rate": 16000,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 15600.0,
+      "min_gap_us": 43.79999950287
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=16800 speed=3000000 toff_us=2.1577",
+      "requested_rate": 16800,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 16800.0,
+      "min_gap_us": 40.799999536920005
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=18000 speed=3000000 toff_us=2.0139",
+      "requested_rate": 18000,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 18000.0,
+      "min_gap_us": 36.79999958232
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=19200 speed=3000000 toff_us=1.8880",
+      "requested_rate": 19200,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 19200.0,
+      "min_gap_us": 33.333332954999996
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=20400 speed=3000000 toff_us=1.7770",
+      "requested_rate": 20400,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 20400.0,
+      "min_gap_us": 30.26666632314
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=21600 speed=3000000 toff_us=1.6782",
+      "requested_rate": 21600,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 21600.0,
+      "min_gap_us": 27.53333302083
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=22800 speed=3000000 toff_us=1.5899",
+      "requested_rate": 22800,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 22800.0,
+      "min_gap_us": 25.13333304807
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=24000 speed=3000000 toff_us=1.5104",
+      "requested_rate": 24000,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 24000.0,
+      "min_gap_us": 22.93333307304
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=25200 speed=3000000 toff_us=1.4385",
+      "requested_rate": 25200,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 25200.0,
+      "min_gap_us": 20.93333309574
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=26400 speed=3000000 toff_us=1.3731",
+      "requested_rate": 26400,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 26400.0,
+      "min_gap_us": 19.133333116169997
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=27600 speed=3000000 toff_us=1.3134",
+      "requested_rate": 27600,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 27600.0,
+      "min_gap_us": 17.46666646842
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=28800 speed=3000000 toff_us=1.2587",
+      "requested_rate": 28800,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 28800.0,
+      "min_gap_us": 15.999999818400001
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=30000 speed=3000000 toff_us=1.2083",
+      "requested_rate": 30000,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 30000.0,
+      "min_gap_us": 14.599999834290001
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=31200 speed=3000000 toff_us=1.1619",
+      "requested_rate": 31200,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 31200.0,
+      "min_gap_us": 13.333333181999999
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=32400 speed=3000000 toff_us=1.1188",
+      "requested_rate": 32400,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 32400.0,
+      "min_gap_us": 12.13333319562
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=33600 speed=3000000 toff_us=1.0789",
+      "requested_rate": 33600,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 33600.0,
+      "min_gap_us": 10.99999987515
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=34800 speed=3000000 toff_us=1.0417",
+      "requested_rate": 34800,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 34800.0,
+      "min_gap_us": 9.9999998865
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=36000 speed=3000000 toff_us=1.0069",
+      "requested_rate": 36000,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 36000.0,
+      "min_gap_us": 8.99999989785
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=37200 speed=3000000 toff_us=0.9745",
+      "requested_rate": 37200,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 37200.0,
+      "min_gap_us": 8.13333324102
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=38400 speed=3000000 toff_us=0.9440",
+      "requested_rate": 38400,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 38400.0,
+      "min_gap_us": 7.26666658419
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=39600 speed=3000000 toff_us=0.9154",
+      "requested_rate": 39600,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 39600.0,
+      "min_gap_us": 6.53333325918
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=40800 speed=3000000 toff_us=0.8885",
+      "requested_rate": 40800,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 40800.0,
+      "min_gap_us": 5.73333326826
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=42000 speed=3000000 toff_us=0.8631",
+      "requested_rate": 42000,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 42000.0,
+      "min_gap_us": 5.0666666091599994
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=43200 speed=3000000 toff_us=0.8391",
+      "requested_rate": 43200,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 43200.0,
+      "min_gap_us": 4.39999995006
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=44400 speed=3000000 toff_us=0.8164",
+      "requested_rate": 44400,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 44400.0,
+      "min_gap_us": 3.7999999568700003
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=45600 speed=3000000 toff_us=0.7950",
+      "requested_rate": 45600,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 45600.0,
+      "min_gap_us": 3.19999996368
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=46800 speed=3000000 toff_us=0.7746",
+      "requested_rate": 46800,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 46800.0,
+      "min_gap_us": 2.59999997049
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=48000 speed=3000000 toff_us=0.7552",
+      "requested_rate": 48000,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 48000.0,
+      "min_gap_us": 2.06666664321
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=49200 speed=3000000 toff_us=0.7368",
+      "requested_rate": 49200,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 49200.0,
+      "min_gap_us": 1.53333331593
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=50400 speed=3000000 toff_us=0.7192",
+      "requested_rate": 50400,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 50400.0,
+      "min_gap_us": 1.06666665456
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=51200 speed=3000000 toff_us=0.7080",
+      "requested_rate": 51200,
+      "speed": 3000000,
+      "error": "",
+      "actual_rate": 50400.0,
+      "min_gap_us": 0.79999999092
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=51600 speed=3000000 toff_us=0.7025",
+      "requested_rate": 51600,
+      "speed": 3000000,
+      "error": "too many updates (516 > 512)"
+    },
+    {
+      "command": "sched pattern=twotone timing=nullsync rate=52800 speed=3000000 toff_us=0.6866",
+      "requested_rate": 52800,
+      "speed": 3000000,
+      "error": "too many updates (528 > 512)"
+    }
+  ]
+}

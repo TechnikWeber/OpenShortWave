@@ -1,0 +1,363 @@
+{
+  "pre": [
+    {
+      "cmd": "scan",
+      "data": [
+        {
+          "type": "scan",
+          "found": [
+            96
+          ]
+        }
+      ],
+      "error": ""
+    },
+    {
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "data": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "cmd": "i2ctest speed=3000000 n=1000",
+      "data": [
+        {
+          "type": "i2ctest",
+          "speed": 3000000.0,
+          "clkdiv": 10,
+          "n": 1000,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "cmd": "scan",
+      "data": [
+        {
+          "type": "scan",
+          "found": [
+            96
+          ]
+        }
+      ],
+      "error": ""
+    },
+    {
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "data": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 97,
+          "sys_init": 0,
+          "lol_a": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "cmd": "i2ctest speed=3750000 n=1000",
+      "data": [
+        {
+          "type": "i2ctest",
+          "speed": 3750000.0,
+          "clkdiv": 8,
+          "n": 1000,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    }
+  ],
+  "rows": [
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=50000 timing=nullsync toff_us=0.7250 speed=3000000",
+      "speed": 3000000,
+      "rate": 50000,
+      "error": "",
+      "actual": 50000.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=51250 timing=nullsync toff_us=0.7073 speed=3000000",
+      "speed": 3000000,
+      "rate": 51250,
+      "error": "",
+      "actual": 51250.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=52500 timing=nullsync toff_us=0.6905 speed=3000000",
+      "speed": 3000000,
+      "rate": 52500,
+      "error": "",
+      "actual": 52500.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=53750 timing=nullsync toff_us=0.6744 speed=3000000",
+      "speed": 3000000,
+      "rate": 53750,
+      "error": "update 20 does not fit: 18.6 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=55000 timing=nullsync toff_us=0.6591 speed=3000000",
+      "speed": 3000000,
+      "rate": 55000,
+      "error": "update 21 does not fit: 18.2 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=56250 timing=nullsync toff_us=0.6444 speed=3000000",
+      "speed": 3000000,
+      "rate": 56250,
+      "error": "update 21 does not fit: 17.8 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=57500 timing=nullsync toff_us=0.6304 speed=3000000",
+      "speed": 3000000,
+      "rate": 57500,
+      "error": "update 22 does not fit: 17.4 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=58750 timing=nullsync toff_us=0.6170 speed=3000000",
+      "speed": 3000000,
+      "rate": 58750,
+      "error": "update 22 does not fit: 17.0 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=60000 timing=nullsync toff_us=0.6042 speed=3000000",
+      "speed": 3000000,
+      "rate": 60000,
+      "error": "update 23 does not fit: 16.7 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=61250 timing=nullsync toff_us=0.5918 speed=3000000",
+      "speed": 3000000,
+      "rate": 61250,
+      "error": "update 23 does not fit: 16.3 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=62500 timing=nullsync toff_us=0.5800 speed=3000000",
+      "speed": 3000000,
+      "rate": 62500,
+      "error": "update 24 does not fit: 16.0 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=63750 timing=nullsync toff_us=0.5686 speed=3000000",
+      "speed": 3000000,
+      "rate": 63750,
+      "error": "update 24 does not fit: 15.7 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=65000 timing=nullsync toff_us=0.5577 speed=3000000",
+      "speed": 3000000,
+      "rate": 65000,
+      "error": "update 25 does not fit: 15.4 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=0.5472 speed=3000000",
+      "speed": 3000000,
+      "rate": 66250,
+      "error": "update 25 does not fit: 15.1 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=67500 timing=nullsync toff_us=0.5370 speed=3000000",
+      "speed": 3000000,
+      "rate": 67500,
+      "error": "update 26 does not fit: 14.8 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=68750 timing=nullsync toff_us=0.5273 speed=3000000",
+      "speed": 3000000,
+      "rate": 68750,
+      "error": "update 26 does not fit: 14.5 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=70000 timing=nullsync toff_us=0.5179 speed=3000000",
+      "speed": 3000000,
+      "rate": 70000,
+      "error": "frequency offset -33672 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=71250 timing=nullsync toff_us=0.5088 speed=3000000",
+      "speed": 3000000,
+      "rate": 71250,
+      "error": "frequency offset -34170 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=50000 timing=nullsync toff_us=0.7250 speed=3750000",
+      "speed": 3750000,
+      "rate": 50000,
+      "error": "",
+      "actual": 50000.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=51250 timing=nullsync toff_us=0.7073 speed=3750000",
+      "speed": 3750000,
+      "rate": 51250,
+      "error": "",
+      "actual": 51250.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=52500 timing=nullsync toff_us=0.6905 speed=3750000",
+      "speed": 3750000,
+      "rate": 52500,
+      "error": "",
+      "actual": 52500.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=53750 timing=nullsync toff_us=0.6744 speed=3750000",
+      "speed": 3750000,
+      "rate": 53750,
+      "error": "",
+      "actual": 53750.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=55000 timing=nullsync toff_us=0.6591 speed=3750000",
+      "speed": 3750000,
+      "rate": 55000,
+      "error": "",
+      "actual": 55000.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=56250 timing=nullsync toff_us=0.6444 speed=3750000",
+      "speed": 3750000,
+      "rate": 56250,
+      "error": "",
+      "actual": 56250.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=57500 timing=nullsync toff_us=0.6304 speed=3750000",
+      "speed": 3750000,
+      "rate": 57500,
+      "error": "",
+      "actual": 57500.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=58750 timing=nullsync toff_us=0.6170 speed=3750000",
+      "speed": 3750000,
+      "rate": 58750,
+      "error": "",
+      "actual": 58750.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=60000 timing=nullsync toff_us=0.6042 speed=3750000",
+      "speed": 3750000,
+      "rate": 60000,
+      "error": "",
+      "actual": 60000.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=61250 timing=nullsync toff_us=0.5918 speed=3750000",
+      "speed": 3750000,
+      "rate": 61250,
+      "error": "",
+      "actual": 61250.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=62500 timing=nullsync toff_us=0.5800 speed=3750000",
+      "speed": 3750000,
+      "rate": 62500,
+      "error": "",
+      "actual": 62500.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=63750 timing=nullsync toff_us=0.5686 speed=3750000",
+      "speed": 3750000,
+      "rate": 63750,
+      "error": "",
+      "actual": 63750.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=65000 timing=nullsync toff_us=0.5577 speed=3750000",
+      "speed": 3750000,
+      "rate": 65000,
+      "error": "",
+      "actual": 65000.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=0.5472 speed=3750000",
+      "speed": 3750000,
+      "rate": 66250,
+      "error": "",
+      "actual": 66250.0
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=67500 timing=nullsync toff_us=0.5370 speed=3750000",
+      "speed": 3750000,
+      "rate": 67500,
+      "error": "update 26 does not fit: 14.8 us between updates, transfer needs 15.0 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=68750 timing=nullsync toff_us=0.5273 speed=3750000",
+      "speed": 3750000,
+      "rate": 68750,
+      "error": "update 26 does not fit: 14.6 us between updates, transfer needs 15.0 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=70000 timing=nullsync toff_us=0.5179 speed=3750000",
+      "speed": 3750000,
+      "rate": 70000,
+      "error": "frequency offset -33606 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=750 f2=2000 period_ms=4 rate=71250 timing=nullsync toff_us=0.5088 speed=3750000",
+      "speed": 3750000,
+      "rate": 71250,
+      "error": "frequency offset -34271 Hz is outside the update range"
+    }
+  ]
+}

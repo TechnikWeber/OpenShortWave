@@ -1,0 +1,379 @@
+{
+  "rows": [
+    {
+      "key": "s1000000_r16000_p0",
+      "command": "stream pattern=twotone rate=16000 timing=nullsync toff_us=2.2656 speed=1000000",
+      "actual_rate": 15600.0,
+      "min_gap_us": 6.1999999938
+    },
+    {
+      "key": "s1000000_r16000_p1",
+      "command": "stream pattern=twotone rate=16000 timing=nullsync toff_us=10.0781 speed=1000000",
+      "actual_rate": 15600.0,
+      "min_gap_us": 6.1999999938
+    },
+    {
+      "key": "s1000000_r16000_p2",
+      "command": "stream pattern=twotone rate=16000 timing=nullsync toff_us=17.8906 speed=1000000",
+      "actual_rate": 15600.0,
+      "min_gap_us": 6.1999999938
+    },
+    {
+      "key": "s1000000_r16000_p3",
+      "command": "stream pattern=twotone rate=16000 timing=nullsync toff_us=25.7031 speed=1000000",
+      "actual_rate": 15600.0,
+      "min_gap_us": 6.1999999938
+    },
+    {
+      "key": "s1000000_r16000_p4",
+      "command": "stream pattern=twotone rate=16000 timing=nullsync toff_us=33.5156 speed=1000000",
+      "actual_rate": 15600.0,
+      "min_gap_us": 6.1999999938
+    },
+    {
+      "key": "s1000000_r16000_p5",
+      "command": "stream pattern=twotone rate=16000 timing=nullsync toff_us=41.3281 speed=1000000",
+      "actual_rate": 15600.0,
+      "min_gap_us": 6.1999999938
+    },
+    {
+      "key": "s1000000_r16000_p6",
+      "command": "stream pattern=twotone rate=16000 timing=nullsync toff_us=49.1406 speed=1000000",
+      "actual_rate": 15600.0,
+      "min_gap_us": 6.1999999938
+    },
+    {
+      "key": "s1000000_r16000_p7",
+      "command": "stream pattern=twotone rate=16000 timing=nullsync toff_us=56.9531 speed=1000000",
+      "actual_rate": 15600.0,
+      "min_gap_us": 6.1999999938
+    },
+    {
+      "key": "s1000000_r16800_p0",
+      "command": "stream pattern=twotone rate=16800 timing=nullsync toff_us=2.1577 speed=1000000",
+      "actual_rate": 16800.0,
+      "min_gap_us": 3.1999999968
+    },
+    {
+      "key": "s1000000_r16800_p1",
+      "command": "stream pattern=twotone rate=16800 timing=nullsync toff_us=9.5982 speed=1000000",
+      "actual_rate": 16800.0,
+      "min_gap_us": 3.1999999968
+    },
+    {
+      "key": "s1000000_r16800_p2",
+      "command": "stream pattern=twotone rate=16800 timing=nullsync toff_us=17.0387 speed=1000000",
+      "actual_rate": 16800.0,
+      "min_gap_us": 3.1999999968
+    },
+    {
+      "key": "s1000000_r16800_p3",
+      "command": "stream pattern=twotone rate=16800 timing=nullsync toff_us=24.4792 speed=1000000",
+      "actual_rate": 16800.0,
+      "min_gap_us": 3.1999999968
+    },
+    {
+      "key": "s1000000_r16800_p4",
+      "command": "stream pattern=twotone rate=16800 timing=nullsync toff_us=31.9196 speed=1000000",
+      "actual_rate": 16800.0,
+      "min_gap_us": 3.1999999968
+    },
+    {
+      "key": "s1000000_r16800_p5",
+      "command": "stream pattern=twotone rate=16800 timing=nullsync toff_us=39.3601 speed=1000000",
+      "actual_rate": 16800.0,
+      "min_gap_us": 3.1999999968
+    },
+    {
+      "key": "s1000000_r16800_p6",
+      "command": "stream pattern=twotone rate=16800 timing=nullsync toff_us=46.8006 speed=1000000",
+      "actual_rate": 16800.0,
+      "min_gap_us": 3.1999999968
+    },
+    {
+      "key": "s1000000_r16800_p7",
+      "command": "stream pattern=twotone rate=16800 timing=nullsync toff_us=54.2411 speed=1000000",
+      "actual_rate": 16800.0,
+      "min_gap_us": 3.1999999968
+    },
+    {
+      "key": "s2000000_r24000_p0",
+      "command": "stream pattern=twotone rate=24000 timing=nullsync toff_us=1.5104 speed=2000000",
+      "actual_rate": 24000.0,
+      "min_gap_us": 13.4999999865
+    },
+    {
+      "key": "s2000000_r24000_p1",
+      "command": "stream pattern=twotone rate=24000 timing=nullsync toff_us=6.7188 speed=2000000",
+      "actual_rate": 24000.0,
+      "min_gap_us": 13.4999999865
+    },
+    {
+      "key": "s2000000_r24000_p2",
+      "command": "stream pattern=twotone rate=24000 timing=nullsync toff_us=11.9271 speed=2000000",
+      "actual_rate": 24000.0,
+      "min_gap_us": 13.4999999865
+    },
+    {
+      "key": "s2000000_r24000_p3",
+      "command": "stream pattern=twotone rate=24000 timing=nullsync toff_us=17.1354 speed=2000000",
+      "actual_rate": 24000.0,
+      "min_gap_us": 13.4999999865
+    },
+    {
+      "key": "s2000000_r24000_p4",
+      "command": "stream pattern=twotone rate=24000 timing=nullsync toff_us=22.3438 speed=2000000",
+      "actual_rate": 24000.0,
+      "min_gap_us": 13.4999999865
+    },
+    {
+      "key": "s2000000_r24000_p5",
+      "command": "stream pattern=twotone rate=24000 timing=nullsync toff_us=27.5521 speed=2000000",
+      "actual_rate": 24000.0,
+      "min_gap_us": 13.4999999865
+    },
+    {
+      "key": "s2000000_r24000_p6",
+      "command": "stream pattern=twotone rate=24000 timing=nullsync toff_us=32.7604 speed=2000000",
+      "actual_rate": 24000.0,
+      "min_gap_us": 13.4999999865
+    },
+    {
+      "key": "s2000000_r24000_p7",
+      "command": "stream pattern=twotone rate=24000 timing=nullsync toff_us=37.9688 speed=2000000",
+      "actual_rate": 24000.0,
+      "min_gap_us": 13.4999999865
+    },
+    {
+      "key": "s2000000_r34800_p0",
+      "command": "stream pattern=twotone rate=34800 timing=nullsync toff_us=1.0417 speed=2000000",
+      "actual_rate": 34800.0,
+      "min_gap_us": 0.5999999993999999
+    },
+    {
+      "key": "s2000000_r34800_p1",
+      "command": "stream pattern=twotone rate=34800 timing=nullsync toff_us=4.6336 speed=2000000",
+      "actual_rate": 34800.0,
+      "min_gap_us": 0.5999999993999999
+    },
+    {
+      "key": "s2000000_r34800_p2",
+      "command": "stream pattern=twotone rate=34800 timing=nullsync toff_us=8.2256 speed=2000000",
+      "actual_rate": 34800.0,
+      "min_gap_us": 0.5999999993999999
+    },
+    {
+      "key": "s2000000_r34800_p3",
+      "command": "stream pattern=twotone rate=34800 timing=nullsync toff_us=11.8175 speed=2000000",
+      "actual_rate": 34800.0,
+      "min_gap_us": 0.5999999993999999
+    },
+    {
+      "key": "s2000000_r34800_p4",
+      "command": "stream pattern=twotone rate=34800 timing=nullsync toff_us=15.4095 speed=2000000",
+      "actual_rate": 34800.0,
+      "min_gap_us": 0.5999999993999999
+    },
+    {
+      "key": "s2000000_r34800_p5",
+      "command": "stream pattern=twotone rate=34800 timing=nullsync toff_us=19.0014 speed=2000000",
+      "actual_rate": 34800.0,
+      "min_gap_us": 0.5999999993999999
+    },
+    {
+      "key": "s2000000_r34800_p6",
+      "command": "stream pattern=twotone rate=34800 timing=nullsync toff_us=22.5934 speed=2000000",
+      "actual_rate": 34800.0,
+      "min_gap_us": 0.5999999993999999
+    },
+    {
+      "key": "s2000000_r34800_p7",
+      "command": "stream pattern=twotone rate=34800 timing=nullsync toff_us=26.1853 speed=2000000",
+      "actual_rate": 34800.0,
+      "min_gap_us": 0.5999999993999999
+    },
+    {
+      "key": "s3000000_r50400_p0",
+      "command": "stream pattern=twotone rate=50400 timing=nullsync toff_us=0.7192 speed=3000000",
+      "actual_rate": 50400.0,
+      "min_gap_us": 1.06666665456
+    },
+    {
+      "key": "s3000000_r50400_p1",
+      "command": "stream pattern=twotone rate=50400 timing=nullsync toff_us=3.1994 speed=3000000",
+      "actual_rate": 50400.0,
+      "min_gap_us": 1.06666665456
+    },
+    {
+      "key": "s3000000_r50400_p2",
+      "command": "stream pattern=twotone rate=50400 timing=nullsync toff_us=5.6796 speed=3000000",
+      "actual_rate": 50400.0,
+      "min_gap_us": 1.13333332047
+    },
+    {
+      "key": "s3000000_r50400_p3",
+      "command": "stream pattern=twotone rate=50400 timing=nullsync toff_us=8.1597 speed=3000000",
+      "actual_rate": 50400.0,
+      "min_gap_us": 1.06666665456
+    },
+    {
+      "key": "s3000000_r50400_p4",
+      "command": "stream pattern=twotone rate=50400 timing=nullsync toff_us=10.6399 speed=3000000",
+      "actual_rate": 50400.0,
+      "min_gap_us": 1.06666665456
+    },
+    {
+      "key": "s3000000_r50400_p5",
+      "command": "stream pattern=twotone rate=50400 timing=nullsync toff_us=13.1200 speed=3000000",
+      "actual_rate": 50400.0,
+      "min_gap_us": 1.06666665456
+    },
+    {
+      "key": "s3000000_r50400_p6",
+      "command": "stream pattern=twotone rate=50400 timing=nullsync toff_us=15.6002 speed=3000000",
+      "actual_rate": 50400.0,
+      "min_gap_us": 1.06666665456
+    },
+    {
+      "key": "s3000000_r50400_p7",
+      "command": "stream pattern=twotone rate=50400 timing=nullsync toff_us=18.0804 speed=3000000",
+      "actual_rate": 50400.0,
+      "min_gap_us": 1.13333332047
+    }
+  ],
+  "checks": [
+    {
+      "speed": 1000000,
+      "requested_rate": 16000,
+      "readback": {
+        "type": "i2ctest",
+        "speed": 1000000.0,
+        "clkdiv": 30,
+        "n": 500,
+        "bytes": 4,
+        "errors": 0,
+        "readback_fail": 0,
+        "skipped": 0,
+        "first_error": -1
+      },
+      "status": {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      }
+    },
+    {
+      "speed": 1000000,
+      "requested_rate": 16800,
+      "readback": {
+        "type": "i2ctest",
+        "speed": 1000000.0,
+        "clkdiv": 30,
+        "n": 500,
+        "bytes": 4,
+        "errors": 0,
+        "readback_fail": 0,
+        "skipped": 0,
+        "first_error": -1
+      },
+      "status": {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      }
+    },
+    {
+      "speed": 2000000,
+      "requested_rate": 24000,
+      "readback": {
+        "type": "i2ctest",
+        "speed": 2000000.0,
+        "clkdiv": 15,
+        "n": 500,
+        "bytes": 4,
+        "errors": 0,
+        "readback_fail": 0,
+        "skipped": 0,
+        "first_error": -1
+      },
+      "status": {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      }
+    },
+    {
+      "speed": 2000000,
+      "requested_rate": 34800,
+      "readback": {
+        "type": "i2ctest",
+        "speed": 2000000.0,
+        "clkdiv": 15,
+        "n": 500,
+        "bytes": 4,
+        "errors": 0,
+        "readback_fail": 0,
+        "skipped": 0,
+        "first_error": -1
+      },
+      "status": {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      }
+    },
+    {
+      "speed": 3000000,
+      "requested_rate": 50400,
+      "readback": {
+        "type": "i2ctest",
+        "speed": 3000000.0,
+        "clkdiv": 10,
+        "n": 500,
+        "bytes": 4,
+        "errors": 0,
+        "readback_fail": 0,
+        "skipped": 0,
+        "first_error": -1
+      },
+      "status": {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      }
+    }
+  ],
+  "dwell": {
+    "command": "run pattern=twotone rate=50400 timing=nullsync toff_us=0.7192 speed=3000000",
+    "start": {
+      "type": "run",
+      "n": 504,
+      "max_dev_hz": 23868.1,
+      "loop_ms": 10.0
+    },
+    "duration_s_requested": 20,
+    "post_status": {
+      "type": "status",
+      "reg0": 65,
+      "sys_init": 0,
+      "lol_a": 0,
+      "lol_b": 1,
+      "revid": 1
+    }
+  }
+}

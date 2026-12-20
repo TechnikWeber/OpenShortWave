@@ -1,0 +1,151 @@
+{
+  "prechecks": [
+    {
+      "speed": 3000000,
+      "rate": 52500,
+      "status": {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      },
+      "freq": {
+        "type": "freq",
+        "edges": 142016,
+        "window_s": 0.01,
+        "f_meas": 14201600.0
+      }
+    },
+    {
+      "speed": 3750000,
+      "rate": 66250,
+      "status": {
+        "type": "status",
+        "reg0": 65,
+        "sys_init": 0,
+        "lol_a": 0,
+        "lol_b": 1,
+        "revid": 1
+      },
+      "freq": {
+        "type": "freq",
+        "edges": 142017,
+        "window_s": 0.01,
+        "f_meas": 14201700.0
+      }
+    }
+  ],
+  "rows": [
+    {
+      "key": "s3000000_r52500_p0",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=52500 timing=nullsync toff_us=0.6905 speed=3000000",
+      "actual_rate": 52500.0
+    },
+    {
+      "key": "s3000000_r52500_p1",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=52500 timing=nullsync toff_us=3.0714 speed=3000000",
+      "actual_rate": 52500.0
+    },
+    {
+      "key": "s3000000_r52500_p2",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=52500 timing=nullsync toff_us=5.4524 speed=3000000",
+      "actual_rate": 52500.0
+    },
+    {
+      "key": "s3000000_r52500_p3",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=52500 timing=nullsync toff_us=7.8333 speed=3000000",
+      "actual_rate": 52500.0
+    },
+    {
+      "key": "s3000000_r52500_p4",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=52500 timing=nullsync toff_us=10.2143 speed=3000000",
+      "actual_rate": 52500.0
+    },
+    {
+      "key": "s3000000_r52500_p5",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=52500 timing=nullsync toff_us=12.5952 speed=3000000",
+      "actual_rate": 52500.0
+    },
+    {
+      "key": "s3000000_r52500_p6",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=52500 timing=nullsync toff_us=14.9762 speed=3000000",
+      "actual_rate": 52500.0
+    },
+    {
+      "key": "s3000000_r52500_p7",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=52500 timing=nullsync toff_us=17.3571 speed=3000000",
+      "actual_rate": 52500.0
+    },
+    {
+      "key": "s3750000_r66250_p0",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=0.5472 speed=3750000",
+      "actual_rate": 66250.0
+    },
+    {
+      "key": "s3750000_r66250_p1",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=2.4340 speed=3750000",
+      "actual_rate": 66250.0
+    },
+    {
+      "key": "s3750000_r66250_p2",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=4.3208 speed=3750000",
+      "actual_rate": 66250.0
+    },
+    {
+      "key": "s3750000_r66250_p3",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=6.2075 speed=3750000",
+      "actual_rate": 66250.0
+    },
+    {
+      "key": "s3750000_r66250_p4",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=8.0943 speed=3750000",
+      "actual_rate": 66250.0
+    },
+    {
+      "key": "s3750000_r66250_p5",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=9.9811 speed=3750000",
+      "actual_rate": 66250.0
+    },
+    {
+      "key": "s3750000_r66250_p6",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=11.8679 speed=3750000",
+      "actual_rate": 66250.0
+    },
+    {
+      "key": "s3750000_r66250_p7",
+      "command": "stream pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=13.7547 speed=3750000",
+      "actual_rate": 66250.0
+    }
+  ],
+  "dwell": {
+    "command": "run pattern=twotone f1=750 f2=2000 period_ms=4 rate=66250 timing=nullsync toff_us=13.7547 speed=3750000",
+    "start": {
+      "type": "run",
+      "n": 265,
+      "max_dev_hz": 31752.2,
+      "loop_ms": 8.0
+    },
+    "duration_s_requested": 20,
+    "post_status": {
+      "type": "status",
+      "reg0": 65,
+      "sys_init": 0,
+      "lol_a": 0,
+      "lol_b": 1,
+      "revid": 1
+    },
+    "post_readback": {
+      "type": "i2ctest",
+      "speed": 3750000.0,
+      "clkdiv": 8,
+      "n": 1000,
+      "bytes": 4,
+      "errors": 0,
+      "readback_fail": 0,
+      "skipped": 0,
+      "first_error": -1
+    }
+  }
+}

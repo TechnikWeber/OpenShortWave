@@ -1,0 +1,141 @@
+[
+  {
+    "command": "scan",
+    "data": [
+      {
+        "type": "scan",
+        "found": [
+          96
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "init xtal=25000000 f=14200000 target=pll",
+    "data": [
+      {
+        "type": "plan",
+        "target": "pll",
+        "xtal": 25000000.0,
+        "f0_req": 14200000.0,
+        "f0": 14200000.0,
+        "vco": 852000000.0,
+        "pll": [
+          34,
+          83886,
+          1048575
+        ],
+        "ms": [
+          60,
+          0,
+          1
+        ],
+        "b0": 83886,
+        "lsb_hz": 0.397364677,
+        "base": 26
+      },
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "freq ms=10",
+    "data": [
+      {
+        "type": "freq",
+        "edges": 58629,
+        "window_s": 0.01,
+        "f_meas": 5862900.0
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "status",
+    "data": [
+      {
+        "type": "status",
+        "reg0": 97,
+        "sys_init": 0,
+        "lol_a": 1,
+        "lol_b": 1,
+        "revid": 1
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "reg r=26 n=8",
+    "data": [
+      {
+        "type": "reg",
+        "r": 26,
+        "values": [
+          255,
+          255,
+          0,
+          15,
+          10,
+          243,
+          215,
+          10
+        ]
+      }
+    ],
+    "error": ""
+  },
+  {
+    "command": "reg r=42 n=8",
+    "data": [
+      {
+        "type": "reg",
+        "r": 42,
+        "values": [
+          0,
+          1,
+          0,
+          28,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "error": ""
+  }
+]

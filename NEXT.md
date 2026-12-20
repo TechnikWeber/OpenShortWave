@@ -1,5 +1,11 @@
 # Next session
 
+**Si5351 update-rate sweep, 19 December 2026.** On the replacement breakout, CLK0 followed 34,800 PLL updates/s
+at 2 MHz I²C and 50,400/s at 3 MHz on the original two-tone pattern. A shorter pattern reached 66,250/s at
+3.75 MHz. At 67,500/s the transfer no longer fit. The separate bus check failed all 1,000 readbacks at 4.286 MHz.
+At 2 MHz, 24,000/s is a candidate for a longer run across the intended bands before choosing a transmitter rate.
+The 16,000/s nominal baseline remains available. [Measurements, limits and raw captures](measurements/rate-sweep-20261219-195511/report.md)
+
 **Replacement Si5351, 19 December 2026.** The replacement locked at 14.2 MHz on the same Pico 2. Firmware 0.1.0
 still lost I²C readback after one PIO write. Both idle lines measured 3.29 V. Rebooting only the Pico restored
 access to the powered chip, whose PLL registers had changed. [Replacement baseline](measurements/quicktest-20261219-153520/report.md)

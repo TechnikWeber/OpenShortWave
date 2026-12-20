@@ -1,0 +1,894 @@
+{
+  "checks": [
+    {
+      "command": "i2ctest speed=3000000.000000 n=1000",
+      "data": [
+        {
+          "type": "i2ctest",
+          "speed": 3000000.0,
+          "clkdiv": 10,
+          "n": 1000,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "i2ctest speed=3333333.333333 n=1000",
+      "data": [
+        {
+          "type": "i2ctest",
+          "speed": 3333333.333,
+          "clkdiv": 9,
+          "n": 1000,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "i2ctest speed=3750000.000000 n=1000",
+      "data": [
+        {
+          "type": "i2ctest",
+          "speed": 3750000.0,
+          "clkdiv": 8,
+          "n": 1000,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "i2ctest speed=4285714.285714 n=1000",
+      "data": [
+        {
+          "type": "i2ctest",
+          "speed": 4285714.286,
+          "clkdiv": 7,
+          "n": 1000,
+          "bytes": 4,
+          "errors": 994,
+          "readback_fail": 6,
+          "skipped": 0,
+          "first_error": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "command": "i2ctest speed=5000000.000000 n=1000",
+      "data": [
+        {
+          "type": "i2ctest",
+          "speed": 5000000.0,
+          "clkdiv": 6,
+          "n": 1000,
+          "bytes": 4,
+          "errors": 999,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": 0
+        }
+      ],
+      "error": ""
+    }
+  ],
+  "rows": [
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=48000 timing=nullsync toff_us=0.7552 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 48000,
+      "error": "",
+      "actual": 48000.0
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=49200 timing=nullsync toff_us=0.7368 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 49200,
+      "error": "",
+      "actual": 49200.0
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=50400 timing=nullsync toff_us=0.7192 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 50400,
+      "error": "",
+      "actual": 50400.0
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=51600 timing=nullsync toff_us=0.7025 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 51600,
+      "error": "",
+      "actual": 51600.0
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=52800 timing=nullsync toff_us=0.6866 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 52800,
+      "error": "",
+      "actual": 52800.0
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=54000 timing=nullsync toff_us=0.6713 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 54000,
+      "error": "update 21 does not fit: 18.5 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=55200 timing=nullsync toff_us=0.6567 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 55200,
+      "error": "update 22 does not fit: 18.1 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=56400 timing=nullsync toff_us=0.6427 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 56400,
+      "error": "update 22 does not fit: 17.7 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=57600 timing=nullsync toff_us=0.6293 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 57600,
+      "error": "update 23 does not fit: 17.3 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=58800 timing=nullsync toff_us=0.6165 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 58800,
+      "error": "update 23 does not fit: 17.0 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=60000 timing=nullsync toff_us=0.6042 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 60000,
+      "error": "update 24 does not fit: 16.7 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=61200 timing=nullsync toff_us=0.5923 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 61200,
+      "error": "update 24 does not fit: 16.4 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=62400 timing=nullsync toff_us=0.5809 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 62400,
+      "error": "update 25 does not fit: 16.0 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=63600 timing=nullsync toff_us=0.5700 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 63600,
+      "error": "update 25 does not fit: 15.7 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=64800 timing=nullsync toff_us=0.5594 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 64800,
+      "error": "update 26 does not fit: 15.5 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=66000 timing=nullsync toff_us=0.5492 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 66000,
+      "error": "update 26 does not fit: 15.1 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=67200 timing=nullsync toff_us=0.5394 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 67200,
+      "error": "update 27 does not fit: 14.9 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=68400 timing=nullsync toff_us=0.5300 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 68400,
+      "error": "update 27 does not fit: 14.6 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=69600 timing=nullsync toff_us=0.5208 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 69600,
+      "error": "update 28 does not fit: 14.3 us between updates, transfer needs 18.7 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=70800 timing=nullsync toff_us=0.5120 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 70800,
+      "error": "frequency offset -33977 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=72000 timing=nullsync toff_us=0.5035 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 72000,
+      "error": "frequency offset -34485 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=73200 timing=nullsync toff_us=0.4952 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 73200,
+      "error": "frequency offset -35185 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=74400 timing=nullsync toff_us=0.4872 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 74400,
+      "error": "frequency offset -35913 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=75600 timing=nullsync toff_us=0.4795 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 75600,
+      "error": "frequency offset -36479 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=76800 timing=nullsync toff_us=0.4720 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 76800,
+      "error": "frequency offset -36865 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=78000 timing=nullsync toff_us=0.4647 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 78000,
+      "error": "frequency offset -37663 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=79200 timing=nullsync toff_us=0.4577 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 79200,
+      "error": "frequency offset -38074 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=80400 timing=nullsync toff_us=0.4509 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 80400,
+      "error": "frequency offset -38707 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=81600 timing=nullsync toff_us=0.4442 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 81600,
+      "error": "frequency offset -39361 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=82800 timing=nullsync toff_us=0.4378 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 82800,
+      "error": "frequency offset -40036 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=84000 timing=nullsync toff_us=0.4315 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 84000,
+      "error": "frequency offset -40499 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=85200 timing=nullsync toff_us=0.4255 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 85200,
+      "error": "frequency offset -41214 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=86400 timing=nullsync toff_us=0.4196 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 86400,
+      "error": "frequency offset -41703 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=87600 timing=nullsync toff_us=0.4138 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 87600,
+      "error": "frequency offset -42459 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=88800 timing=nullsync toff_us=0.4082 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 88800,
+      "error": "frequency offset -42979 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=90000 timing=nullsync toff_us=0.4028 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 90000,
+      "error": "frequency offset -43781 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=91200 timing=nullsync toff_us=0.3975 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 91200,
+      "error": "frequency offset -44332 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=92400 timing=nullsync toff_us=0.3923 speed=3000000.000000",
+      "div": 10,
+      "speed": 3000000.0,
+      "rate": 92400,
+      "error": "frequency offset -44896 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=48000 timing=nullsync toff_us=0.7552 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 48000,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=49200 timing=nullsync toff_us=0.7368 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 49200,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=50400 timing=nullsync toff_us=0.7192 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 50400,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=51600 timing=nullsync toff_us=0.7025 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 51600,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=52800 timing=nullsync toff_us=0.6866 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 52800,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=54000 timing=nullsync toff_us=0.6713 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 54000,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=55200 timing=nullsync toff_us=0.6567 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 55200,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=56400 timing=nullsync toff_us=0.6427 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 56400,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=57600 timing=nullsync toff_us=0.6293 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 57600,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=58800 timing=nullsync toff_us=0.6165 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 58800,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=60000 timing=nullsync toff_us=0.6042 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 60000,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=61200 timing=nullsync toff_us=0.5923 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 61200,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=62400 timing=nullsync toff_us=0.5809 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 62400,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=63600 timing=nullsync toff_us=0.5700 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 63600,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=64800 timing=nullsync toff_us=0.5594 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 64800,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=66000 timing=nullsync toff_us=0.5492 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 66000,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=67200 timing=nullsync toff_us=0.5394 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 67200,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=68400 timing=nullsync toff_us=0.5300 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 68400,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=69600 timing=nullsync toff_us=0.5208 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 69600,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=70800 timing=nullsync toff_us=0.5120 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 70800,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=72000 timing=nullsync toff_us=0.5035 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 72000,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=73200 timing=nullsync toff_us=0.4952 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 73200,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=74400 timing=nullsync toff_us=0.4872 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 74400,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=75600 timing=nullsync toff_us=0.4795 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 75600,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=76800 timing=nullsync toff_us=0.4720 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 76800,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=78000 timing=nullsync toff_us=0.4647 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 78000,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=79200 timing=nullsync toff_us=0.4577 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 79200,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=80400 timing=nullsync toff_us=0.4509 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 80400,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=81600 timing=nullsync toff_us=0.4442 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 81600,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=82800 timing=nullsync toff_us=0.4378 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 82800,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=84000 timing=nullsync toff_us=0.4315 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 84000,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=85200 timing=nullsync toff_us=0.4255 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 85200,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=86400 timing=nullsync toff_us=0.4196 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 86400,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=87600 timing=nullsync toff_us=0.4138 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 87600,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=88800 timing=nullsync toff_us=0.4082 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 88800,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=90000 timing=nullsync toff_us=0.4028 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 90000,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=91200 timing=nullsync toff_us=0.3975 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 91200,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=92400 timing=nullsync toff_us=0.3923 speed=3333333.333333",
+      "div": 9,
+      "speed": 3333333.3333333335,
+      "rate": 92400,
+      "error": "period is not a whole number of waveform steps"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=48000 timing=nullsync toff_us=0.7552 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 48000,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=49200 timing=nullsync toff_us=0.7368 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 49200,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=50400 timing=nullsync toff_us=0.7192 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 50400,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=51600 timing=nullsync toff_us=0.7025 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 51600,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=52800 timing=nullsync toff_us=0.6866 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 52800,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=54000 timing=nullsync toff_us=0.6713 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 54000,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=55200 timing=nullsync toff_us=0.6567 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 55200,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=56400 timing=nullsync toff_us=0.6427 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 56400,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=57600 timing=nullsync toff_us=0.6293 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 57600,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=58800 timing=nullsync toff_us=0.6165 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 58800,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=60000 timing=nullsync toff_us=0.6042 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 60000,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=61200 timing=nullsync toff_us=0.5923 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 61200,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=62400 timing=nullsync toff_us=0.5809 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 62400,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=63600 timing=nullsync toff_us=0.5700 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 63600,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=64800 timing=nullsync toff_us=0.5594 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 64800,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=66000 timing=nullsync toff_us=0.5492 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 66000,
+      "error": "waveform too long for the buffer: lower the period or raise the I2C clock"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=67200 timing=nullsync toff_us=0.5394 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 67200,
+      "error": "update 27 does not fit: 14.9 us between updates, transfer needs 15.0 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=68400 timing=nullsync toff_us=0.5300 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 68400,
+      "error": "update 27 does not fit: 14.7 us between updates, transfer needs 15.0 us"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=69600 timing=nullsync toff_us=0.5208 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 69600,
+      "error": "frequency offset -33451 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=70800 timing=nullsync toff_us=0.5120 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 70800,
+      "error": "frequency offset -33977 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=72000 timing=nullsync toff_us=0.5035 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 72000,
+      "error": "frequency offset -34658 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=73200 timing=nullsync toff_us=0.4952 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 73200,
+      "error": "frequency offset -35221 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=74400 timing=nullsync toff_us=0.4872 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 74400,
+      "error": "frequency offset -35802 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=75600 timing=nullsync toff_us=0.4795 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 75600,
+      "error": "frequency offset -36402 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=76800 timing=nullsync toff_us=0.4720 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 76800,
+      "error": "frequency offset -37022 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=78000 timing=nullsync toff_us=0.4647 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 78000,
+      "error": "frequency offset -37663 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=79200 timing=nullsync toff_us=0.4577 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 79200,
+      "error": "frequency offset -38325 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=80400 timing=nullsync toff_us=0.4509 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 80400,
+      "error": "frequency offset -38664 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=81600 timing=nullsync toff_us=0.4442 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 81600,
+      "error": "frequency offset -39361 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=82800 timing=nullsync toff_us=0.4378 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 82800,
+      "error": "frequency offset -39900 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=84000 timing=nullsync toff_us=0.4315 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 84000,
+      "error": "frequency offset -40640 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=85200 timing=nullsync toff_us=0.4255 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 85200,
+      "error": "frequency offset -41021 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=86400 timing=nullsync toff_us=0.4196 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 86400,
+      "error": "frequency offset -41803 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=87600 timing=nullsync toff_us=0.4138 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 87600,
+      "error": "frequency offset -42408 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=88800 timing=nullsync toff_us=0.4082 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 88800,
+      "error": "frequency offset -43031 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=90000 timing=nullsync toff_us=0.4028 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 90000,
+      "error": "frequency offset -43672 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=91200 timing=nullsync toff_us=0.3975 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 91200,
+      "error": "frequency offset -44110 Hz is outside the update range"
+    },
+    {
+      "command": "sched pattern=twotone f1=800 f2=2000 period_ms=5 rate=92400 timing=nullsync toff_us=0.3923 speed=3750000.000000",
+      "div": 8,
+      "speed": 3750000.0,
+      "rate": 92400,
+      "error": "frequency offset -44782 Hz is outside the update range"
+    }
+  ]
+}
