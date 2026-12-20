@@ -1,5 +1,15 @@
 # Next session
 
+**Four-band Si5351 bench test, 20 December 2026.** The Pico captured the replacement module's CLK0 phase at
+24,000 PLL updates/s over 2 MHz I²C on 3.65, 7.1, 14.2 and 28.4 MHz. After nearly five hours without USB power,
+the four band means ranged from −57.32 to −57.00 dBc using the modeled envelope. After the four 150 s
+dwells, the means ranged from −57.53 to −57.10 dBc. The largest change on one band was 0.28 dB. The first 150 s run on 80 m
+and the third alignment on 40 m in both warm runs returned `SYS_INIT=1` with `LOL_A=0`. On the final pass
+the bit cleared by the 50 ms recheck and CLK0 counted 7.1008 MHz. All 10,000 separate write checks matched.
+Next, repeat the 40 m capture at 11.9271 µs offset. Compare the status reads with SDA, SCL and the supply on a scope, including a lower bus speed
+as a control. Repeat on the assembled board before selecting the update rate, then measure the envelope stage
+under load and the transmitter's two-tone spectrum. [Four-band report and raw data](measurements/four-band-20261220/report.md)
+
 **Si5351 update-rate sweep, 19 December 2026.** On the replacement breakout, CLK0 followed 34,800 PLL updates/s
 at 2 MHz I²C and 50,400/s at 3 MHz on the original two-tone pattern. A shorter pattern reached 66,250/s at
 3.75 MHz. At 67,500/s the transfer no longer fit. The separate bus check failed all 1,000 readbacks at 4.286 MHz.

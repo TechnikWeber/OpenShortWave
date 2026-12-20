@@ -1,0 +1,2851 @@
+{
+  "usb": {
+    "absence_observed": "2026-12-20T10:22:28.588040+01:00",
+    "reconnected": "2026-12-20T15:20:54.005648+01:00",
+    "observed_off_s": 17905.417710799957
+  },
+  "bands_hz": {
+    "80m": 3650000,
+    "40m": 7100000,
+    "20m": 14200000,
+    "10m": 28400000
+  },
+  "events": [
+    {
+      "label": "firmware",
+      "cmd": "info",
+      "seconds_since_usb": 1500.959985,
+      "reply": [
+        {
+          "type": "info",
+          "fw": "osw-si5351-quicktest",
+          "version": "0.1.0-diag-i2c1",
+          "sys_hz": 150000000,
+          "pins": {
+            "sda": 2,
+            "scl": 3,
+            "clk0": 4
+          },
+          "cap_words": 94208,
+          "wave_words": 10240,
+          "max_updates": 512
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "initial_scan",
+      "cmd": "scan",
+      "seconds_since_usb": 1500.973635,
+      "reply": [
+        {
+          "type": "scan",
+          "found": [
+            96
+          ]
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "before_followup_init",
+      "cmd": "status",
+      "seconds_since_usb": 1500.974456,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_80m_init",
+      "cmd": "init xtal=25000000 f=3650000 target=pll",
+      "seconds_since_usb": 1500.996258,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 3650000.0,
+          "f0": 3649999.99,
+          "vco": 868699997.6,
+          "pll": [
+            34,
+            784334,
+            1048575
+          ],
+          "ms": [
+            238,
+            0,
+            1
+          ],
+          "b0": 784334,
+          "lsb_hz": 0.100175969,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_80m_start",
+      "cmd": "run pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10",
+      "seconds_since_usb": 1501.015504,
+      "reply": [
+        {
+          "type": "run",
+          "n": 240,
+          "max_dev_hz": 10719.2,
+          "loop_ms": 10.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_80m_stop",
+      "cmd": "stop",
+      "seconds_since_usb": 1651.023688,
+      "reply": [],
+      "error": ""
+    },
+    {
+      "label": "dwell_80m_status",
+      "cmd": "status",
+      "seconds_since_usb": 1651.024507,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_80m_status_50ms",
+      "cmd": "status",
+      "seconds_since_usb": 1651.075728,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_80m_status_500ms",
+      "cmd": "status",
+      "seconds_since_usb": 1651.527062,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_80m_carrier_after_stop",
+      "cmd": "freq ms=10",
+      "seconds_since_usb": 1651.547771,
+      "reply": [
+        {
+          "type": "freq",
+          "edges": 36518,
+          "window_s": 0.01,
+          "f_meas": 3651800.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_80m_readback",
+      "cmd": "i2ctest speed=2000000 n=500",
+      "seconds_since_usb": 1651.958787,
+      "reply": [
+        {
+          "type": "i2ctest",
+          "speed": 2000000.0,
+          "clkdiv": 15,
+          "n": 500,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_40m_init",
+      "cmd": "init xtal=25000000 f=7100000 target=pll",
+      "seconds_since_usb": 1651.98051,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 7100000.0,
+          "f0": 7100000.078,
+          "vco": 866200009.5,
+          "pll": [
+            34,
+            679477,
+            1048575
+          ],
+          "ms": [
+            122,
+            0,
+            1
+          ],
+          "b0": 679477,
+          "lsb_hz": 0.195425251,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_40m_start",
+      "cmd": "run pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10",
+      "seconds_since_usb": 1651.999557,
+      "reply": [
+        {
+          "type": "run",
+          "n": 240,
+          "max_dev_hz": 10719.3,
+          "loop_ms": 10.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_40m_stop",
+      "cmd": "stop",
+      "seconds_since_usb": 1802.007864,
+      "reply": [],
+      "error": ""
+    },
+    {
+      "label": "dwell_40m_status",
+      "cmd": "status",
+      "seconds_since_usb": 1802.008696,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_40m_status_50ms",
+      "cmd": "status",
+      "seconds_since_usb": 1802.059571,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_40m_status_500ms",
+      "cmd": "status",
+      "seconds_since_usb": 1802.510484,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_40m_carrier_after_stop",
+      "cmd": "freq ms=10",
+      "seconds_since_usb": 1802.531117,
+      "reply": [
+        {
+          "type": "freq",
+          "edges": 71022,
+          "window_s": 0.01,
+          "f_meas": 7102200.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_40m_readback",
+      "cmd": "i2ctest speed=2000000 n=500",
+      "seconds_since_usb": 1802.942109,
+      "reply": [
+        {
+          "type": "i2ctest",
+          "speed": 2000000.0,
+          "clkdiv": 15,
+          "n": 500,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_20m_init",
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "seconds_since_usb": 1802.963908,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_20m_start",
+      "cmd": "run pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10",
+      "seconds_since_usb": 1802.983327,
+      "reply": [
+        {
+          "type": "run",
+          "n": 240,
+          "max_dev_hz": 10719.3,
+          "loop_ms": 10.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_20m_stop",
+      "cmd": "stop",
+      "seconds_since_usb": 1952.991532,
+      "reply": [],
+      "error": ""
+    },
+    {
+      "label": "dwell_20m_status",
+      "cmd": "status",
+      "seconds_since_usb": 1952.992362,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_20m_status_50ms",
+      "cmd": "status",
+      "seconds_since_usb": 1953.04332,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_20m_status_500ms",
+      "cmd": "status",
+      "seconds_since_usb": 1953.494671,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_20m_carrier_after_stop",
+      "cmd": "freq ms=10",
+      "seconds_since_usb": 1953.515363,
+      "reply": [
+        {
+          "type": "freq",
+          "edges": 142030,
+          "window_s": 0.01,
+          "f_meas": 14203000.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_20m_readback",
+      "cmd": "i2ctest speed=2000000 n=500",
+      "seconds_since_usb": 1953.926376,
+      "reply": [
+        {
+          "type": "i2ctest",
+          "speed": 2000000.0,
+          "clkdiv": 15,
+          "n": 500,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_10m_init",
+      "cmd": "init xtal=25000000 f=28400000 target=pll",
+      "seconds_since_usb": 1953.948127,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 28400000.0,
+          "f0": 28400000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            30,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.794729355,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_10m_start",
+      "cmd": "run pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10",
+      "seconds_since_usb": 1953.967283,
+      "reply": [
+        {
+          "type": "run",
+          "n": 240,
+          "max_dev_hz": 10719.3,
+          "loop_ms": 10.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_10m_stop",
+      "cmd": "stop",
+      "seconds_since_usb": 2103.975519,
+      "reply": [],
+      "error": ""
+    },
+    {
+      "label": "dwell_10m_status",
+      "cmd": "status",
+      "seconds_since_usb": 2103.976377,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_10m_status_50ms",
+      "cmd": "status",
+      "seconds_since_usb": 2104.027372,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_10m_status_500ms",
+      "cmd": "status",
+      "seconds_since_usb": 2104.478764,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_10m_carrier_after_stop",
+      "cmd": "freq ms=10",
+      "seconds_since_usb": 2104.499379,
+      "reply": [
+        {
+          "type": "freq",
+          "edges": 284046,
+          "window_s": 0.01,
+          "f_meas": 28404600.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "dwell_10m_readback",
+      "cmd": "i2ctest speed=2000000 n=500",
+      "seconds_since_usb": 2104.910441,
+      "reply": [
+        {
+          "type": "i2ctest",
+          "speed": 2000000.0,
+          "clkdiv": 15,
+          "n": 500,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_0_init",
+      "cmd": "init xtal=25000000 f=3650000 target=pll",
+      "seconds_since_usb": 2104.932334,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 3650000.0,
+          "f0": 3649999.99,
+          "vco": 868699997.6,
+          "pll": [
+            34,
+            784334,
+            1048575
+          ],
+          "ms": [
+            238,
+            0,
+            1
+          ],
+          "b0": 784334,
+          "lsb_hz": 0.100175969,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_0_carrier",
+      "cmd": "freq ms=10",
+      "seconds_since_usb": 2104.952894,
+      "reply": [
+        {
+          "type": "freq",
+          "edges": 36504,
+          "window_s": 0.01,
+          "f_meas": 3650400.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_0_readback",
+      "cmd": "i2ctest speed=2000000 n=500",
+      "seconds_since_usb": 2105.363994,
+      "reply": [
+        {
+          "type": "i2ctest",
+          "speed": 2000000.0,
+          "clkdiv": 15,
+          "n": 500,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_0",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=1.5104",
+      "seconds_since_usb": 2105.738403,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_0_status",
+      "cmd": "status",
+      "seconds_since_usb": 2105.73923,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_0_init",
+      "cmd": "init xtal=25000000 f=7100000 target=pll",
+      "seconds_since_usb": 2105.760888,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 7100000.0,
+          "f0": 7100000.078,
+          "vco": 866200009.5,
+          "pll": [
+            34,
+            679477,
+            1048575
+          ],
+          "ms": [
+            122,
+            0,
+            1
+          ],
+          "b0": 679477,
+          "lsb_hz": 0.195425251,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_0_carrier",
+      "cmd": "freq ms=10",
+      "seconds_since_usb": 2105.781506,
+      "reply": [
+        {
+          "type": "freq",
+          "edges": 71009,
+          "window_s": 0.01,
+          "f_meas": 7100900.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_0_readback",
+      "cmd": "i2ctest speed=2000000 n=500",
+      "seconds_since_usb": 2106.192666,
+      "reply": [
+        {
+          "type": "i2ctest",
+          "speed": 2000000.0,
+          "clkdiv": 15,
+          "n": 500,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_0",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=1.5104",
+      "seconds_since_usb": 2106.56127,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_0_status",
+      "cmd": "status",
+      "seconds_since_usb": 2106.562122,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_0_init",
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "seconds_since_usb": 2106.584153,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_0_carrier",
+      "cmd": "freq ms=10",
+      "seconds_since_usb": 2106.604742,
+      "reply": [
+        {
+          "type": "freq",
+          "edges": 142017,
+          "window_s": 0.01,
+          "f_meas": 14201700.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_0_readback",
+      "cmd": "i2ctest speed=2000000 n=500",
+      "seconds_since_usb": 2107.015853,
+      "reply": [
+        {
+          "type": "i2ctest",
+          "speed": 2000000.0,
+          "clkdiv": 15,
+          "n": 500,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_0",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=1.5104",
+      "seconds_since_usb": 2107.376957,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_0_status",
+      "cmd": "status",
+      "seconds_since_usb": 2107.377781,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_0_init",
+      "cmd": "init xtal=25000000 f=28400000 target=pll",
+      "seconds_since_usb": 2107.399455,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 28400000.0,
+          "f0": 28400000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            30,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.794729355,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_0_carrier",
+      "cmd": "freq ms=10",
+      "seconds_since_usb": 2107.419986,
+      "reply": [
+        {
+          "type": "freq",
+          "edges": 284033,
+          "window_s": 0.01,
+          "f_meas": 28403300.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_0_readback",
+      "cmd": "i2ctest speed=2000000 n=500",
+      "seconds_since_usb": 2107.831141,
+      "reply": [
+        {
+          "type": "i2ctest",
+          "speed": 2000000.0,
+          "clkdiv": 15,
+          "n": 500,
+          "bytes": 4,
+          "errors": 0,
+          "readback_fail": 0,
+          "skipped": 0,
+          "first_error": -1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_0",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=1.5104",
+      "seconds_since_usb": 2108.186781,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_0_status",
+      "cmd": "status",
+      "seconds_since_usb": 2108.187624,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_1_init",
+      "cmd": "init xtal=25000000 f=3650000 target=pll",
+      "seconds_since_usb": 2108.209485,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 3650000.0,
+          "f0": 3649999.99,
+          "vco": 868699997.6,
+          "pll": [
+            34,
+            784334,
+            1048575
+          ],
+          "ms": [
+            238,
+            0,
+            1
+          ],
+          "b0": 784334,
+          "lsb_hz": 0.100175969,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_1",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=6.7188",
+      "seconds_since_usb": 2108.58506,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_1_status",
+      "cmd": "status",
+      "seconds_since_usb": 2108.586036,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_1_init",
+      "cmd": "init xtal=25000000 f=7100000 target=pll",
+      "seconds_since_usb": 2108.607723,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 7100000.0,
+          "f0": 7100000.078,
+          "vco": 866200009.5,
+          "pll": [
+            34,
+            679477,
+            1048575
+          ],
+          "ms": [
+            122,
+            0,
+            1
+          ],
+          "b0": 679477,
+          "lsb_hz": 0.195425251,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_1",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=6.7188",
+      "seconds_since_usb": 2108.976429,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_1_status",
+      "cmd": "status",
+      "seconds_since_usb": 2108.977295,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_1_init",
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "seconds_since_usb": 2108.998977,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_1",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=6.7188",
+      "seconds_since_usb": 2109.361147,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_1_status",
+      "cmd": "status",
+      "seconds_since_usb": 2109.362137,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_1_init",
+      "cmd": "init xtal=25000000 f=28400000 target=pll",
+      "seconds_since_usb": 2109.383819,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 28400000.0,
+          "f0": 28400000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            30,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.794729355,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_1",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=6.7188",
+      "seconds_since_usb": 2109.738734,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_1_status",
+      "cmd": "status",
+      "seconds_since_usb": 2109.739546,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_2_init",
+      "cmd": "init xtal=25000000 f=3650000 target=pll",
+      "seconds_since_usb": 2109.761236,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 3650000.0,
+          "f0": 3649999.99,
+          "vco": 868699997.6,
+          "pll": [
+            34,
+            784334,
+            1048575
+          ],
+          "ms": [
+            238,
+            0,
+            1
+          ],
+          "b0": 784334,
+          "lsb_hz": 0.100175969,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_2",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=11.9271",
+      "seconds_since_usb": 2110.135384,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_2_status",
+      "cmd": "status",
+      "seconds_since_usb": 2110.136219,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_2_init",
+      "cmd": "init xtal=25000000 f=7100000 target=pll",
+      "seconds_since_usb": 2110.157875,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 7100000.0,
+          "f0": 7100000.078,
+          "vco": 866200009.5,
+          "pll": [
+            34,
+            679477,
+            1048575
+          ],
+          "ms": [
+            122,
+            0,
+            1
+          ],
+          "b0": 679477,
+          "lsb_hz": 0.195425251,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_2",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=11.9271",
+      "seconds_since_usb": 2110.525737,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_2_status",
+      "cmd": "status",
+      "seconds_since_usb": 2110.526546,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 193,
+          "sys_init": 1,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_2_status_50ms",
+      "cmd": "status",
+      "seconds_since_usb": 2110.577423,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_2_status_500ms",
+      "cmd": "status",
+      "seconds_since_usb": 2111.028419,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_2_carrier_after_capture",
+      "cmd": "freq ms=10",
+      "seconds_since_usb": 2111.049074,
+      "reply": [
+        {
+          "type": "freq",
+          "edges": 71008,
+          "window_s": 0.01,
+          "f_meas": 7100800.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_2_init",
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "seconds_since_usb": 2111.07074,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_2",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=11.9271",
+      "seconds_since_usb": 2111.4331,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_2_status",
+      "cmd": "status",
+      "seconds_since_usb": 2111.434085,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_2_init",
+      "cmd": "init xtal=25000000 f=28400000 target=pll",
+      "seconds_since_usb": 2111.455774,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 28400000.0,
+          "f0": 28400000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            30,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.794729355,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_2",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=11.9271",
+      "seconds_since_usb": 2111.812276,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_2_status",
+      "cmd": "status",
+      "seconds_since_usb": 2111.813125,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_3_init",
+      "cmd": "init xtal=25000000 f=3650000 target=pll",
+      "seconds_since_usb": 2111.834838,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 3650000.0,
+          "f0": 3649999.99,
+          "vco": 868699997.6,
+          "pll": [
+            34,
+            784334,
+            1048575
+          ],
+          "ms": [
+            238,
+            0,
+            1
+          ],
+          "b0": 784334,
+          "lsb_hz": 0.100175969,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_3",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=17.1354",
+      "seconds_since_usb": 2112.209297,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_3_status",
+      "cmd": "status",
+      "seconds_since_usb": 2112.210158,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_3_init",
+      "cmd": "init xtal=25000000 f=7100000 target=pll",
+      "seconds_since_usb": 2112.232052,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 7100000.0,
+          "f0": 7100000.078,
+          "vco": 866200009.5,
+          "pll": [
+            34,
+            679477,
+            1048575
+          ],
+          "ms": [
+            122,
+            0,
+            1
+          ],
+          "b0": 679477,
+          "lsb_hz": 0.195425251,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_3",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=17.1354",
+      "seconds_since_usb": 2112.598993,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_3_status",
+      "cmd": "status",
+      "seconds_since_usb": 2112.59998,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_3_init",
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "seconds_since_usb": 2112.621637,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_3",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=17.1354",
+      "seconds_since_usb": 2112.98507,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_3_status",
+      "cmd": "status",
+      "seconds_since_usb": 2112.986036,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_3_init",
+      "cmd": "init xtal=25000000 f=28400000 target=pll",
+      "seconds_since_usb": 2113.007752,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 28400000.0,
+          "f0": 28400000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            30,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.794729355,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_3",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=17.1354",
+      "seconds_since_usb": 2113.363259,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_3_status",
+      "cmd": "status",
+      "seconds_since_usb": 2113.364078,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_4_init",
+      "cmd": "init xtal=25000000 f=3650000 target=pll",
+      "seconds_since_usb": 2113.385757,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 3650000.0,
+          "f0": 3649999.99,
+          "vco": 868699997.6,
+          "pll": [
+            34,
+            784334,
+            1048575
+          ],
+          "ms": [
+            238,
+            0,
+            1
+          ],
+          "b0": 784334,
+          "lsb_hz": 0.100175969,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_4",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=22.3438",
+      "seconds_since_usb": 2113.760262,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_4_status",
+      "cmd": "status",
+      "seconds_since_usb": 2113.761123,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_4_init",
+      "cmd": "init xtal=25000000 f=7100000 target=pll",
+      "seconds_since_usb": 2113.782808,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 7100000.0,
+          "f0": 7100000.078,
+          "vco": 866200009.5,
+          "pll": [
+            34,
+            679477,
+            1048575
+          ],
+          "ms": [
+            122,
+            0,
+            1
+          ],
+          "b0": 679477,
+          "lsb_hz": 0.195425251,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_4",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=22.3438",
+      "seconds_since_usb": 2114.152221,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_4_status",
+      "cmd": "status",
+      "seconds_since_usb": 2114.153091,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_4_init",
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "seconds_since_usb": 2114.175033,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_4",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=22.3438",
+      "seconds_since_usb": 2114.540447,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_4_status",
+      "cmd": "status",
+      "seconds_since_usb": 2114.541316,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_4_init",
+      "cmd": "init xtal=25000000 f=28400000 target=pll",
+      "seconds_since_usb": 2114.563075,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 28400000.0,
+          "f0": 28400000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            30,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.794729355,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_4",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=22.3438",
+      "seconds_since_usb": 2114.919257,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_4_status",
+      "cmd": "status",
+      "seconds_since_usb": 2114.920326,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_5_init",
+      "cmd": "init xtal=25000000 f=3650000 target=pll",
+      "seconds_since_usb": 2114.94274,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 3650000.0,
+          "f0": 3649999.99,
+          "vco": 868699997.6,
+          "pll": [
+            34,
+            784334,
+            1048575
+          ],
+          "ms": [
+            238,
+            0,
+            1
+          ],
+          "b0": 784334,
+          "lsb_hz": 0.100175969,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_5",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=27.5521",
+      "seconds_since_usb": 2115.319406,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_5_status",
+      "cmd": "status",
+      "seconds_since_usb": 2115.320319,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_5_init",
+      "cmd": "init xtal=25000000 f=7100000 target=pll",
+      "seconds_since_usb": 2115.342047,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 7100000.0,
+          "f0": 7100000.078,
+          "vco": 866200009.5,
+          "pll": [
+            34,
+            679477,
+            1048575
+          ],
+          "ms": [
+            122,
+            0,
+            1
+          ],
+          "b0": 679477,
+          "lsb_hz": 0.195425251,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_5",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=27.5521",
+      "seconds_since_usb": 2115.710765,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_5_status",
+      "cmd": "status",
+      "seconds_since_usb": 2115.711606,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_5_init",
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "seconds_since_usb": 2115.733323,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_5",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=27.5521",
+      "seconds_since_usb": 2116.09696,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_5_status",
+      "cmd": "status",
+      "seconds_since_usb": 2116.097973,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_5_init",
+      "cmd": "init xtal=25000000 f=28400000 target=pll",
+      "seconds_since_usb": 2116.119689,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 28400000.0,
+          "f0": 28400000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            30,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.794729355,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_5",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=27.5521",
+      "seconds_since_usb": 2116.475204,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_5_status",
+      "cmd": "status",
+      "seconds_since_usb": 2116.476168,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_6_init",
+      "cmd": "init xtal=25000000 f=3650000 target=pll",
+      "seconds_since_usb": 2116.497886,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 3650000.0,
+          "f0": 3649999.99,
+          "vco": 868699997.6,
+          "pll": [
+            34,
+            784334,
+            1048575
+          ],
+          "ms": [
+            238,
+            0,
+            1
+          ],
+          "b0": 784334,
+          "lsb_hz": 0.100175969,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_6",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=32.7604",
+      "seconds_since_usb": 2116.87026,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_6_status",
+      "cmd": "status",
+      "seconds_since_usb": 2116.871135,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_6_init",
+      "cmd": "init xtal=25000000 f=7100000 target=pll",
+      "seconds_since_usb": 2116.8929,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 7100000.0,
+          "f0": 7100000.078,
+          "vco": 866200009.5,
+          "pll": [
+            34,
+            679477,
+            1048575
+          ],
+          "ms": [
+            122,
+            0,
+            1
+          ],
+          "b0": 679477,
+          "lsb_hz": 0.195425251,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_6",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=32.7604",
+      "seconds_since_usb": 2117.261299,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_6_status",
+      "cmd": "status",
+      "seconds_since_usb": 2117.2622,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_6_init",
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "seconds_since_usb": 2117.283981,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_6",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=32.7604",
+      "seconds_since_usb": 2117.647028,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_6_status",
+      "cmd": "status",
+      "seconds_since_usb": 2117.648034,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_6_init",
+      "cmd": "init xtal=25000000 f=28400000 target=pll",
+      "seconds_since_usb": 2117.669755,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 28400000.0,
+          "f0": 28400000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            30,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.794729355,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_6",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=32.7604",
+      "seconds_since_usb": 2118.025202,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_6_status",
+      "cmd": "status",
+      "seconds_since_usb": 2118.026073,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_7_init",
+      "cmd": "init xtal=25000000 f=3650000 target=pll",
+      "seconds_since_usb": 2118.048095,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 3650000.0,
+          "f0": 3649999.99,
+          "vco": 868699997.6,
+          "pll": [
+            34,
+            784334,
+            1048575
+          ],
+          "ms": [
+            238,
+            0,
+            1
+          ],
+          "b0": 784334,
+          "lsb_hz": 0.100175969,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_7",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=37.9688",
+      "seconds_since_usb": 2118.420668,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_80m_7_status",
+      "cmd": "status",
+      "seconds_since_usb": 2118.421581,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_7_init",
+      "cmd": "init xtal=25000000 f=7100000 target=pll",
+      "seconds_since_usb": 2118.443332,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 7100000.0,
+          "f0": 7100000.078,
+          "vco": 866200009.5,
+          "pll": [
+            34,
+            679477,
+            1048575
+          ],
+          "ms": [
+            122,
+            0,
+            1
+          ],
+          "b0": 679477,
+          "lsb_hz": 0.195425251,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_7",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=37.9688",
+      "seconds_since_usb": 2118.812356,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_40m_7_status",
+      "cmd": "status",
+      "seconds_since_usb": 2118.81321,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_7_init",
+      "cmd": "init xtal=25000000 f=14200000 target=pll",
+      "seconds_since_usb": 2118.834878,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 14200000.0,
+          "f0": 14200000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            60,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.397364677,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_7",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=37.9688",
+      "seconds_since_usb": 2119.199839,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_20m_7_status",
+      "cmd": "status",
+      "seconds_since_usb": 2119.200647,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_7_init",
+      "cmd": "init xtal=25000000 f=28400000 target=pll",
+      "seconds_since_usb": 2119.222322,
+      "reply": [
+        {
+          "type": "plan",
+          "target": "pll",
+          "xtal": 25000000.0,
+          "f0_req": 28400000.0,
+          "f0": 28400000.0,
+          "vco": 852000000.0,
+          "pll": [
+            34,
+            83886,
+            1048575
+          ],
+          "ms": [
+            30,
+            0,
+            1
+          ],
+          "b0": 83886,
+          "lsb_hz": 0.794729355,
+          "base": 26
+        },
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_7",
+      "cmd": "stream pattern=twotone timing=nullsync rate=24000 speed=2000000 f1=700 f2=1900 period_ms=10 toff_us=37.9688",
+      "seconds_since_usb": 2119.578535,
+      "reply": [
+        {
+          "n": 240,
+          "period_s": 0.01
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "warm_10m_7_status",
+      "cmd": "status",
+      "seconds_since_usb": 2119.579373,
+      "reply": [
+        {
+          "type": "status",
+          "reg0": 65,
+          "sys_init": 0,
+          "lol_a": 0,
+          "lol_b": 1,
+          "revid": 1
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "final_stop",
+      "cmd": "stop",
+      "seconds_since_usb": 2119.579983,
+      "reply": [],
+      "error": ""
+    },
+    {
+      "label": "outputs_off",
+      "cmd": "regw r=3 v=255",
+      "seconds_since_usb": 2119.580623,
+      "reply": [],
+      "error": ""
+    },
+    {
+      "label": "final_frequency",
+      "cmd": "freq ms=10",
+      "seconds_since_usb": 2119.60122,
+      "reply": [
+        {
+          "type": "freq",
+          "edges": 0,
+          "window_s": 0.01,
+          "f_meas": 0.0
+        }
+      ],
+      "error": ""
+    },
+    {
+      "label": "final_scan",
+      "cmd": "scan",
+      "seconds_since_usb": 2119.614672,
+      "reply": [
+        {
+          "type": "scan",
+          "found": [
+            96
+          ]
+        }
+      ],
+      "error": ""
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+[
+  {
+    "stage": "startup",
+    "band": "80m",
+    "nominal_hz": 3650000,
+    "carrier_hz": 3650400.0,
+    "readback": {
+      "type": "i2ctest",
+      "speed": 2000000.0,
+      "clkdiv": 15,
+      "n": 500,
+      "bytes": 4,
+      "errors": 0,
+      "readback_fail": 0,
+      "skipped": 0,
+      "first_error": -1
+    },
+    "mean_rms_mrad": 2.2636377100672194,
+    "phase_positions": [
+      {
+        "commanded_dbc": -57.35292954283592,
+        "measured_dbc": -57.33760262590998,
+        "rms_mrad": 2.293374766876926,
+        "amp": 0.6353723351830709,
+        "elapsed_s": 1.261434
+      },
+      {
+        "commanded_dbc": -57.352854614104146,
+        "measured_dbc": -57.618871312539056,
+        "rms_mrad": 2.3950679924417777,
+        "amp": 0.6353751286446363,
+        "elapsed_s": 4.10509
+      },
+      {
+        "commanded_dbc": -57.35286682026668,
+        "measured_dbc": -56.4854366144057,
+        "rms_mrad": 2.2418341692684653,
+        "amp": 0.6353751472979998,
+        "elapsed_s": 5.656432
+      },
+      {
+        "commanded_dbc": -57.352869223007296,
+        "measured_dbc": -57.9747957481575,
+        "rms_mrad": 2.0903340780146853,
+        "amp": 0.6353751364191467,
+        "elapsed_s": 7.207029
+      },
+      {
+        "commanded_dbc": -57.35209811890143,
+        "measured_dbc": -57.02181263345648,
+        "rms_mrad": 2.5978378000514866,
+        "amp": 0.6353765221222576,
+        "elapsed_s": 8.758261
+      },
+      {
+        "commanded_dbc": -57.35132928018192,
+        "measured_dbc": -57.11523209314564,
+        "rms_mrad": 2.082455035558145,
+        "amp": 0.6353775865792681,
+        "elapsed_s": 10.312126
+      },
+      {
+        "commanded_dbc": -57.351341019947185,
+        "measured_dbc": -57.060127234002124,
+        "rms_mrad": 1.8627805000812137,
+        "amp": 0.6353775729935546,
+        "elapsed_s": 11.866627
+      },
+      {
+        "commanded_dbc": -57.351342923131874,
+        "measured_dbc": -57.076282058839126,
+        "rms_mrad": 2.5454173382450582,
+        "amp": 0.635377673084657,
+        "elapsed_s": 13.418719
+      }
+    ],
+    "commanded_dbc": -57.352203883877486,
+    "commanded_dbc_max": -57.35132928018192,
+    "measured_dbc": -57.19157277616114,
+    "measured_dbc_max": -56.4854366144057
+  },
+  {
+    "stage": "startup",
+    "band": "40m",
+    "nominal_hz": 7100000,
+    "carrier_hz": 7100900.0,
+    "readback": {
+      "type": "i2ctest",
+      "speed": 2000000.0,
+      "clkdiv": 15,
+      "n": 500,
+      "bytes": 4,
+      "errors": 0,
+      "readback_fail": 0,
+      "skipped": 0,
+      "first_error": -1
+    },
+    "mean_rms_mrad": 2.798519281195829,
+    "phase_positions": [
+      {
+        "commanded_dbc": -57.348670477312226,
+        "measured_dbc": -56.58972352557288,
+        "rms_mrad": 2.9364368364117808,
+        "amp": 0.6361288868193176,
+        "elapsed_s": 2.085952
+      },
+      {
+        "commanded_dbc": -57.35100402345501,
+        "measured_dbc": -56.904003792420184,
+        "rms_mrad": 2.488338395032616,
+        "amp": 0.6361288868193964,
+        "elapsed_s": 4.495415
+      },
+      {
+        "commanded_dbc": -57.3510161817853,
+        "measured_dbc": -57.31410336084559,
+        "rms_mrad": 2.6197028000525737,
+        "amp": 0.6361288900527718,
+        "elapsed_s": 6.047621
+      },
+      {
+        "commanded_dbc": -57.35101854089923,
+        "measured_dbc": -57.79004663831729,
+        "rms_mrad": 2.8998097034134367,
+        "amp": 0.6361288929906964,
+        "elapsed_s": 7.597779
+      },
+      {
+        "commanded_dbc": -57.35242481326766,
+        "measured_dbc": -56.10409905156881,
+        "rms_mrad": 3.466327628404169,
+        "amp": 0.6361288868944686,
+        "elapsed_s": 9.149298
+      },
+      {
+        "commanded_dbc": -57.34987111902427,
+        "measured_dbc": -57.25763869808286,
+        "rms_mrad": 2.3908446938737464,
+        "amp": 0.6361288899557788,
+        "elapsed_s": 10.704002
+      },
+      {
+        "commanded_dbc": -57.34988629846728,
+        "measured_dbc": -56.70814587296495,
+        "rms_mrad": 2.605208714480293,
+        "amp": 0.636133083747437,
+        "elapsed_s": 12.258483
+      },
+      {
+        "commanded_dbc": -57.34989168637557,
+        "measured_dbc": -57.61008278255568,
+        "rms_mrad": 2.981485477898018,
+        "amp": 0.6361288877328211,
+        "elapsed_s": 13.808269
+      }
+    ],
+    "commanded_dbc": -57.350472763375194,
+    "commanded_dbc_max": -57.348670477312226,
+    "measured_dbc": -57.00255664364793,
+    "measured_dbc_max": -56.10409905156881
+  },
+  {
+    "stage": "startup",
+    "band": "20m",
+    "nominal_hz": 14200000,
+    "carrier_hz": 14201600.0,
+    "readback": {
+      "type": "i2ctest",
+      "speed": 2000000.0,
+      "clkdiv": 15,
+      "n": 500,
+      "bytes": 4,
+      "errors": 0,
+      "readback_fail": 0,
+      "skipped": 0,
+      "first_error": -1
+    },
+    "mean_rms_mrad": 4.406850316528722,
+    "phase_positions": [
+      {
+        "commanded_dbc": -57.35144250388329,
+        "measured_dbc": -58.51293373693137,
+        "rms_mrad": 4.188934413430747,
+        "amp": 0.6363312324994792,
+        "elapsed_s": 2.90096
+      },
+      {
+        "commanded_dbc": -57.34899394330418,
+        "measured_dbc": -56.85363430314122,
+        "rms_mrad": 4.445632867903282,
+        "amp": 0.6363312324996313,
+        "elapsed_s": 4.88144
+      },
+      {
+        "commanded_dbc": -57.349003983327734,
+        "measured_dbc": -57.528379240960746,
+        "rms_mrad": 4.309176851266374,
+        "amp": 0.6363312325000128,
+        "elapsed_s": 6.433934
+      },
+      {
+        "commanded_dbc": -57.349004228587845,
+        "measured_dbc": -56.846307982426616,
+        "rms_mrad": 4.284092879237835,
+        "amp": 0.636331232499742,
+        "elapsed_s": 7.983661
+      },
+      {
+        "commanded_dbc": -57.347914611256186,
+        "measured_dbc": -57.62975434342608,
+        "rms_mrad": 4.519473943627502,
+        "amp": 0.6363312324999166,
+        "elapsed_s": 9.53733
+      },
+      {
+        "commanded_dbc": -57.35212355840076,
+        "measured_dbc": -56.50514374723632,
+        "rms_mrad": 4.348933593426057,
+        "amp": 0.6363312324998398,
+        "elapsed_s": 11.09114
+      },
+      {
+        "commanded_dbc": -57.352136877436436,
+        "measured_dbc": -57.25791007690414,
+        "rms_mrad": 4.355417229442347,
+        "amp": 0.636331232499746,
+        "elapsed_s": 12.645215
+      },
+      {
+        "commanded_dbc": -57.35214037716073,
+        "measured_dbc": -56.50255740377365,
+        "rms_mrad": 4.803140753895634,
+        "amp": 0.6363312324995875,
+        "elapsed_s": 14.193784
+      }
+    ],
+    "commanded_dbc": -57.350344691938055,
+    "commanded_dbc_max": -57.347914611256186,
+    "measured_dbc": -57.15979651231009,
+    "measured_dbc_max": -56.50255740377365
+  },
+  {
+    "stage": "startup",
+    "band": "10m",
+    "nominal_hz": 28400000,
+    "carrier_hz": 28403300.0,
+    "readback": {
+      "type": "i2ctest",
+      "speed": 2000000.0,
+      "clkdiv": 15,
+      "n": 500,
+      "bytes": 4,
+      "errors": 0,
+      "readback_fail": 0,
+      "skipped": 0,
+      "first_error": -1
+    },
+    "mean_rms_mrad": 9.047003142011196,
+    "phase_positions": [
+      {
+        "commanded_dbc": -57.3638037523922,
+        "measured_dbc": -57.09238729499647,
+        "rms_mrad": 8.99726360194069,
+        "amp": 0.6362642465501438,
+        "elapsed_s": 3.710683
+      },
+      {
+        "commanded_dbc": -57.368127565541236,
+        "measured_dbc": -57.566780560030686,
+        "rms_mrad": 9.050361797458349,
+        "amp": 0.636264246551157,
+        "elapsed_s": 5.259677
+      },
+      {
+        "commanded_dbc": -57.36814403133212,
+        "measured_dbc": -56.963644361703516,
+        "rms_mrad": 9.01755888834387,
+        "amp": 0.6362642465505082,
+        "elapsed_s": 6.811708
+      },
+      {
+        "commanded_dbc": -57.36815065848104,
+        "measured_dbc": -57.21266658453249,
+        "rms_mrad": 9.047817894011013,
+        "amp": 0.6362642465501208,
+        "elapsed_s": 8.361705
+      },
+      {
+        "commanded_dbc": -57.35982559723219,
+        "measured_dbc": -56.97777830168455,
+        "rms_mrad": 9.030403689134927,
+        "amp": 0.6363088892137706,
+        "elapsed_s": 9.916447
+      },
+      {
+        "commanded_dbc": -57.36145896009361,
+        "measured_dbc": -57.59596611816847,
+        "rms_mrad": 9.137378090844498,
+        "amp": 0.6362642465495156,
+        "elapsed_s": 11.470719
+      },
+      {
+        "commanded_dbc": -57.36145849821501,
+        "measured_dbc": -58.2575628568138,
+        "rms_mrad": 9.002824891119634,
+        "amp": 0.6362642465487818,
+        "elapsed_s": 13.023596
+      },
+      {
+        "commanded_dbc": -57.3614480281596,
+        "measured_dbc": -57.03282905735627,
+        "rms_mrad": 9.092416283236586,
+        "amp": 0.6362642465491726,
+        "elapsed_s": 14.571631
+      }
+    ],
+    "commanded_dbc": -57.364050865649645,
+    "commanded_dbc_max": -57.35982559723219,
+    "measured_dbc": -57.31798374567436,
+    "measured_dbc_max": -56.963644361703516
+  }
+]
