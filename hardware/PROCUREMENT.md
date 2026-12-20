@@ -10,7 +10,7 @@ parts are ordered or arrive. Notes per part: [ordering notes](README.md#bill-of-
 
 Requested in December 2026, for the whole board v0.1, mostly two of each (one board and a spare, or two boards);
 744762310A has no spare. Six of them are no longer on v0.2 ("–"): the shield frame and cover, the 2.0 × 1.6 mm
-TCXO, the SMA jack and the two 5.08 mm terminals. Checked against the BOM on 15 December 2026: every other line and
+TCXO, the SMA jack and the two 5.08 mm terminals. Checked against the BOM on 21 December 2026: every other line and
 its count matches.
 
 | Würth number | Part | On the board | On v0.2 | Samples | Status |
@@ -59,11 +59,12 @@ its count matches.
 | Samtec ESW-114-23-G-S, elevated socket 1 × 14, 13.59 mm | J1005 | 1 | no Würth socket is that high. Samtec had 38 ready to ship on 11 December 2026, DigiKey none; the -T (tin) and -L variants fit the same footprint |
 
 For every other line: upload the BOM to the BOM tool of a distributor (Mouser, DigiKey), which shows the stock of
-each line.
+each line. Changed on 21 December 2026, so use a BOM of that date or later: D101, D103 and D701 are SSA34-E3/61T
+(second source Diodes B340A-13-F, both SMA), U702 is an INA180A1IDBVR, and L901 (below) is new.
 
 ### Würth parts still to order
 
-Every Würth part of v0.2 that the samples do not cover, checked against the BOM on 15 December 2026. "On v0.2"
+Every Würth part of v0.2 that the samples do not cover, checked against the BOM on 21 December 2026. "On v0.2"
 counts the fitted parts of one board, "Two boards" doubles it, as the samples did. For a second board add one
 744762310A (the samples have no spare). The DNP fallbacks add one each of 885012207101 (C118), 885012207078
 (C201) and 885012208069 (C202), if they are wanted.
@@ -83,6 +84,7 @@ counts the fitted parts of one board, "Two boards" doubles it, as the samples di
 | 885012008070 | 330 pF C0G 100 V, 1206 | 1 | 2 |
 | 824520161 | TVS SMBJ16A, SMB (D102) | 1 | 2 |
 | 74438357047 | WE-MAPI 4.7 µH, 4 × 4 mm (L102, front buck) | 1 | 2 |
+| 74476420 | WE-GF 100 µH, 1210 (L901, coupler; new on 21 December 2026, second source Murata LQH32CN101K23L) | 1 | 2 |
 | 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102, J1006) | 2 | 4 |
 | 61201021621 | WR-BHD box header, 2 × 5, 2.54 mm, straight (J903, accessory port) | 1 | 2 |
 | 970170321 | WA-SSTII standoff M3 × 17 mm, hex 5.5 mm, female at both ends (the display, at H3, H5, H7 and H8; not in the BOM) | 4 | 8 |

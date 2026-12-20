@@ -138,6 +138,9 @@ Extra cost compared with polar using the Si5351: about 4–6 € and a small hea
   moves the transmitter, and the phase updates of the transmitter never move the receiver, which the
   self-calibration needs as well. A band change sets a new MultiSynth and resets the PLL; the receiver is muted for
   that moment. Nothing changes on the board.
+- **Both PLLs always get a valid divider**, also while only one is in use (20 December 2026): an unlocked PLL B makes
+  the status bit SYS_INIT pulse every ≈ 10 ms ([measured](../measurements/sys-init-20261220/report.md)). With both
+  locked, register 1 of the Si5351, which latches the status bits, shows every real loss of lock.
 
 ### 4.2 Receiver
 - Band-pass of the band (relay bank, §4.7) → single-ended Tayloe QSD (74CBT3253C) → two low-noise op-amps as differential amplifiers
@@ -221,8 +224,9 @@ whenever the codec does.
 
 ### 4.6 T/R switching, SWR, protection, measurement path
 - **Relay** for antenna switching: robust and standard. Half duplex is enough for SSB, and for CW with semi break-in.
-- **SWR measurement:** a Bruene coupler (T901 on an FT37-43, capacitive divider, two diodes) → forward and
-  reflected to the Pico ADC → power display and protection (power reduction at high SWR).
+- **SWR measurement:** a Bruene coupler (T901 on an FT37-43, capacitive divider, two diodes, a 100 µH choke L901 as
+  the diodes' DC return since 21 December 2026) → forward and reflected to the Pico ADC → power display and
+  protection (power reduction at high SWR).
 - Current and temperature monitoring of the PA.
 - **Defined measurement path:** a strongly attenuated, resistive coupling from the antenna output to the receiver
   (R908–R911). Self-test and transmitter calibration run through it. Since the review of 6 December 2026 it lies
@@ -705,7 +709,7 @@ OSW v0.2 leaves the hybrid parts out (10 December 2026); its 4″ display is not
 
 | Phase | Content |
 |---|---|
-| **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk). Firmware and analysis are ready ([firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/)) |
+| **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk): [firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/). Done on the bench on 18–20 December 2026: updates taken at once, IMD3 of the measured phase −50 dBc at 16 000 and ≈ −57 dBc at 24 000 updates/s ([measurements](../measurements/)); to be repeated on the assembled board |
 | **2a** | Development board v0.1: receiver (74LVC74A, 74CBT3253C, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
 | **2b** | in parallel: design and simulate the PA25 (jacks as in §5.3), first build |
 | **3** | OSW v0.2, the product board (schematic of 10 December 2026): every part fitted, the 4″ display on the board; floor plan (placed on 10 December 2026), routed (15 December 2026), first build |

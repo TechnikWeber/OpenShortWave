@@ -1,13 +1,58 @@
 # Next session
 
+**Four corrections built in, 21 December 2026, night.** The check before ordering of 20 December found four faults
+that ERC and DRC cannot see: the coupler without a path for direct current (both detectors near 0 V), K901 with the
+footprint of the G6K-2P under a G6K-2P-Y, the three SS34 with a part number for the SMC package on SMA pads, and U702
+clipping at 0.66 A. The owner approved the corrections the same night. ERC 0; DRC with parity 0 violations, 0
+unconnected, 0 parity; `layoutcheck.py --strict` passes; `fab.py`, `layers.py` and `render3d.py` ran again.
+
+1. **L901, 100 µH, CPL_V to GND:** Würth WE-GF 74476420 (1210), second source Murata LQH32CN101K23L. With it FWD is
+   1.7–1.8 V at 5 W into 50 Ω and REF at most 0.04 V (ngspice, choke 100 µH with 5 Ω and 3 pF). On the board above
+   C906, at the place of the label "50Ω", which moved onto the line of "RF OUT" (now "RF OUT 50Ω"); a 0.36 mm track
+   joins it to C906, its ground pad goes to the via beside it. The coupler's space has no other free spot.
+2. **K901 is a G6K-2P-Y:** footprint `osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm` (footprints.py), KiCad's -Y footprint
+   with 1.6 mm contact pads: at the 2.2 mm pitch of the -Y, KiCad's 1.7 mm pads leave 0.5 mm between LPF_IN and its
+   neighbours, the net class RF_PWR asks for 0.6 mm. Six pads moved by 0.02–0.66 mm; their tracks follow. All 13
+   relays are now -Y, the type that is in stock.
+3. **D101, D103, D701:** value SS34 as before; Vishay SSA34-E3/61T, second source Diodes B340A-13-F. Any SS34 in SMA
+   fits (Vishay's own SS34 is the SMC package, so the MPN of 5 December mixed two parts).
+4. **U702 is an INA180A1** (gain 20, same pins): I_PA is 2 V/A, so the ADS1115 reads up to ≈ 1.6 A at 3.3 V
+   instead of 0.66 A; the PA draws up to 0.69 A into 50 Ω and 1.5 A at SWR 3. No firmware has the scale yet.
+
+Before ordering, still: the footprints at 1:1 (the print of 20 December shows K901 with the old footprint; print it
+again), the first display module measured, the expert review of the schematic (owner).
+
+**The owner's idea for 25 W (20 December 2026), not decided yet:** rework the whole board for 25 W in polar, inside,
+first on a branch; 10 m perhaps with less power, the first tests at 5 W. My answer: a branch makes sense (main keeps
+v0.2, git cannot merge the KiCad files of the two, so fixes go over by hand); order the 25 W board after v0.2 is
+measured; less power on 10 m and 5 W for the tests come from V_ENV alone; 11 m is CB, no amateur band. The open
+points of the 25 W board went to the owner as numbered proposals; waiting for the owner.
+
+**25 W stage computed, 20 December 2026, night** (point 1 of the proposal of 15 December, below). Polar works at 25 W
+on all four bands with two CSD19538Q3A (TI) and one ISL55110 per band: at least 25.6 W at V_ENV = 11 V, 79–89 % drain
+efficiency. With a 25 W carrier the transmitter makes 5.7 W of heat on 40 and 20 m, 8.4 W on 80 m and 10.0 W on 10 m,
+and draws 2.2–2.5 A at 13.8 V. IMD3 after predistortion: −59, −54, −49 and −45 dBc on 80, 40, 20 and 10 m, 2.5–7 dB
+worse than v0.2 at 5 W. What it takes: a pair of transistors, a driver and a network of its own for every band, because
+relays at the drain would ring with the transistors; an envelope converter for 3.5 A; thermal vias to a heat sink or
+the case. TO-220 transistors fail on 10 m: four IRF510 make 17.7 W of heat, an IRF530N does not work. Class AB with
+four IRF510 makes 11.9 W at best, 20 W at the 55 % of docs/02. **Waiting for the owner:** the direction. My
+recommendation stays: v0.2 as it is, 25 W in polar on the next board.
+[Results and limits](sim/pa/README.md#25-w-for-a-later-board)
+
+**SYS_INIT explained, 20 December 2026, evening.** The flag of the four-band test comes from PLL B, which the quick-test
+firmware never sets up: unlocked, it makes status bit 7 pulse for ≈ 0.19 ms every 9.74 ms, with and without playback and
+at 400 kHz as at 2 MHz. With PLL B at 750 MHz it never came (0 of 4,500 reads, against 88 of 4,500), not even in register
+1, which latches it. No bus error and no restart: registers 2–187 unchanged in all 100 runs, the phase of CLK0 the same.
+With both PLLs locked neither lost lock in 30 s per band at 24,000 updates/s. The scope test is dropped. The rule for the
+firmware is in Next, item 8. [Report and raw data](measurements/sys-init-20261220/report.md)
+
 **Four-band Si5351 bench test, 20 December 2026.** The Pico captured the replacement module's CLK0 phase at
 24,000 PLL updates/s over 2 MHz I²C on 3.65, 7.1, 14.2 and 28.4 MHz. After nearly five hours without USB power,
 the four band means ranged from −57.32 to −57.00 dBc using the modeled envelope. After the four 150 s
 dwells, the means ranged from −57.53 to −57.10 dBc. The largest change on one band was 0.28 dB. The first 150 s run on 80 m
 and the third alignment on 40 m in both warm runs returned `SYS_INIT=1` with `LOL_A=0`. On the final pass
 the bit cleared by the 50 ms recheck and CLK0 counted 7.1008 MHz. All 10,000 separate write checks matched.
-Next, repeat the 40 m capture at 11.9271 µs offset. Compare the status reads with SDA, SCL and the supply on a scope, including a lower bus speed
-as a control. Repeat on the assembled board before selecting the update rate, then measure the envelope stage
+The flag is explained above. Next, repeat on the assembled board before selecting the update rate, then measure the envelope stage
 under load and the transmitter's two-tone spectrum. [Four-band report and raw data](measurements/four-band-20261220/report.md)
 
 **Si5351 update-rate sweep, 19 December 2026.** On the replacement breakout, CLK0 followed 34,800 PLL updates/s
@@ -82,7 +127,8 @@ thoughts. Nothing of it is decided; v0.2 stays as it is.
   1. Time: v0.2 is routed, and 25 W would redo the transmit section, for weeks: the PA and its driver (the 74ACT244
      cannot drive the gates of large transistors at 30 MHz); the four class E networks, whose relays K1111–K1141
      switch at the drain, where ≈ 3 A of RF would flow; the low-pass filters (T50/T68 instead of T37); the relays of
-     the transmit path (the G6K-2 carry 1 A; 25 W are 0.7 A in 50 Ω and 1.2 A at SWR 3); the envelope converter
+     the transmit path (25 W are 0.7 A in 50 Ω and 1.2 A at SWR 3; corrected on 20 December: the G6K-2 carry 2 A by
+     their datasheet, 1 A is the limit for switching); the envelope converter
      (SOT-23 FETs and 1 A inductors today, ≈ 3 A then); the power entry (F101 holds 1.5 A); the measurement path
      (6.7 dB of headroom on 10 m at 5 W, so it would clip at 25 W); placement and routing of the right half.
   2. Two risks on one board: the biggest open risk is the phase over the Si5351. With a new 25 W stage on the same
@@ -100,10 +146,10 @@ thoughts. Nothing of it is decided; v0.2 stays as it is.
   25 W: a class AB stage with 4 × IRF510 on the board behind the 5 W stage, also inside the calibration loop, but
   with 20–25 W of heat on FT8. The tuner stays a module; its chain shrinks to J903 → tuner (sim/tuner: J903 is
   enough).
-- **Proposed, waiting for the owner:** (1) compute in sim/pa a 25 W class E stage on all four bands with two or
-  three long-lived transistor types: the driver, the place of the network relays, the envelope converter for 3 A,
-  the heat, and the IMD with and without predistortion, with the class AB stage on the board for comparison;
-  (2) once decided, write the direction into docs/01 (overview, §5.1, §11, §12).
+- **Proposed:** (1) compute in sim/pa a 25 W class E stage on all four bands with two or three long-lived
+  transistor types: the driver, the place of the network relays, the envelope converter for 3 A, the heat, and the
+  IMD with and without predistortion, with the class AB stage on the board for comparison. Done on 20 December
+  (above). (2) Waiting for the owner: once decided, write the direction into docs/01 (overview, §5.1, §11, §12).
 
 **Ribbon cable chain recorded, 15 December 2026, night** (commit 9e41cf2). Decided by the owner: each ribbon cable
 joins two neighbours (J903 → PA25 → tuner). Every module header has the pins of J903; the PA25 passes I²C and TR on
@@ -698,9 +744,10 @@ layoutcheck.py as before.
 
 ## Before ordering
 
-Nothing in the schematic is open; the proposals of 10 December are built in, and the board is routed
-(15 December). Before ordering: the footprints at 1:1 and the first display module measured (owner's tasks below).
-Still open: the Si5351 quick test on the breadboard and the expert review of the schematic.
+The proposals of 10 December are built in, and the board is routed (15 December). The four findings of 20 December
+(the coupler's path for direct current, K901, the three SS34, U702) are built in on 21 December (above). Before
+ordering: the footprints at 1:1 and the first display module measured (owner's tasks below).
+Still open: the expert review of the schematic. The Si5351 quick test is done (18–20 December, above).
 
 ## Decided by the owner on 6 December
 
@@ -901,6 +948,9 @@ is the owner's.
      MultiSynth on every band, on 10 m MultiSynth 6 at a PLL of 672–712.8 MHz, tuned through PLL A; CLK2 (polar
      carrier) on PLL B (CLK1 is unused since v0.2). A band change sets the MultiSynth and resets the PLL: mute the
      receiver for that moment;
+   - Si5351 status (20 December): at start-up give both PLLs a valid divider, also while only one is in use, then
+     write 0 to register 1. From then on its latched bits (SYS_INIT, LOL_A, LOL_B) report real faults. An unlocked
+     PLL B alone makes SYS_INIT pulse every ≈ 10 ms;
    - codec clock (B′, decided): GPOUT0 on GPIO21 from the USB PLL ÷ 2 = 24 MHz, started before the codec leaves
      reset; the system clock stays at 150 MHz. ADC as I²S master at 256 fs (register 72, M/S1 = 100), DAC as slave
      (register 67, default); the PIO reads BCK and LRCK, writes DIN and reads DOUT. USB audio at 48 kHz needs a
@@ -957,8 +1007,9 @@ is the owner's.
 - Front plate, flat (11 December): over the display, whose glass lies 22.65 mm above the board; a shaft extension
   with a knob for the encoder, a plunger with a cap for each button.
 - Order the Samtec ESW-114-23-G-S for J1005 (Samtec had 38 ready to ship, DigiKey none) and the Würth parts the
-  samples do not cover, the four standoffs 970170321, the terminals 691214110002 (2) and the box header
-  61201021621 among them (hardware/PROCUREMENT.md, Würth parts still to order).
+  samples do not cover, the four standoffs 970170321, the terminals 691214110002 (2), the box header 61201021621
+  and, since 21 December, the coupler choke 74476420 among them (hardware/PROCUREMENT.md, Würth parts still to
+  order). Order the rest from a BOM of 21 December or later (D101, D103, D701 and U702 changed).
 - Envelope stage measurement ([hardware/README.md](hardware/README.md), On the board, item 7): check in the lab
   which oscilloscope is there (bandwidth, channels, FFT) and whether there is a load resistor of 18–22 Ω (≥ 10 W)
   or an electronic load. Then we settle the method and the test firmware.

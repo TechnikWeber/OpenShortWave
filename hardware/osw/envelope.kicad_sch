@@ -13,7 +13,7 @@
 		(comment 2 "Parts and connections: tools/schgen/design.py; edit in KiCad from now on")
 	)
 	(lib_symbols
-		(symbol "Amplifier_Current:INA180A2"
+		(symbol "Amplifier_Current:INA180A1"
 			(pin_names
 				(offset 0.127)
 			)
@@ -33,7 +33,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "INA180A2"
+			(property "Value" "INA180A1"
 				(at 3.81 -2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -45,7 +45,7 @@
 				)
 			)
 			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
-				(at 1.27 1.27 0)
+				(at 0 -21.59 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -56,7 +56,7 @@
 				)
 			)
 			(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ina180.pdf"
-				(at 3.81 3.81 0)
+				(at 0 -19.05 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -66,8 +66,8 @@
 					)
 				)
 			)
-			(property "Description" "Current Sense Amplifier, 1 Circuit, Rail-to-Rail, 26V, Gain 50 V/V, SOT-23-5"
-				(at 0 0 0)
+			(property "Description" "Current Sense Amplifier, 1 Circuit, Rail-to-Rail, 26V, Gain 20 V/V, SOT-23-5"
+				(at 0 -16.51 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -99,7 +99,7 @@
 					)
 				)
 			)
-			(symbol "INA180A2_0_1"
+			(symbol "INA180A1_0_1"
 				(polyline
 					(pts
 						(xy 5.08 0) (xy -5.08 5.08) (xy -5.08 -5.08) (xy 5.08 0)
@@ -113,7 +113,7 @@
 					)
 				)
 			)
-			(symbol "INA180A2_1_1"
+			(symbol "INA180A1_1_1"
 				(pin output line
 					(at 7.62 0 180)
 					(length 2.54)
@@ -3382,7 +3382,31 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "SS34-E3/61T"
+		(property "MPN" "SSA34-E3/61T"
+			(at 161.29 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Diodes Incorporated"
+			(at 161.29 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "B340A-13-F"
 			(at 161.29 67.31 0)
 			(hide yes)
 			(show_name no)
@@ -3831,7 +3855,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Amplifier_Current:INA180A2")
+		(lib_id "Amplifier_Current:INA180A1")
 		(at 190.5 53.34 0)
 		(unit 1)
 		(body_style 1)
@@ -3852,7 +3876,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "INA180A2"
+		(property "Value" "INA180A1"
 			(at 199.39 44.45 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3911,7 +3935,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "INA180A2IDBVR"
+		(property "MPN" "INA180A1IDBVR"
 			(at 190.5 53.34 0)
 			(hide yes)
 			(show_name no)

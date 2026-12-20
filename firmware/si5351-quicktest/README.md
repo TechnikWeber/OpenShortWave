@@ -4,11 +4,12 @@ Can an Si5351 follow the phase updates of the polar transmitter? This firmware f
 PC program answer that in one evening, with an Si5351 module, a breadboard and a few resistors. The Pico measures
 everything itself: no oscilloscope or spectrum analyser is needed.
 
-> **Bench status (19 December 2026).** The replacement 25 MHz breakout passed two full Pico 2 runs with firmware
+> **Bench status (20 December 2026).** The replacement 25 MHz breakout passed two full Pico 2 runs with firmware
 > `0.1.0-diag-i2c1`. Reinitializing I²C1 after PIO releases the pins restored immediate register readback.
 > At 16,000 updates/s, IMD3 derived from the measured phase reached about −50 dBc with null-synchronous timing
 > and envelope projection. [First run](../../measurements/quicktest-20261219-154715/report.md) ·
-> [Repeat after a Pico restart](../../measurements/quicktest-20261219-194731/report.md).
+> [Repeat after a Pico restart](../../measurements/quicktest-20261219-194731/report.md). At 24,000 updates/s it
+> reached about −57 dBc on [all four bands](../../measurements/four-band-20261220/report.md).
 
 ## What it answers
 
@@ -50,6 +51,12 @@ everything itself: no oscilloscope or spectrum analyser is needed.
 Without the receiver, about 15–25 €.
 
 ## Wiring
+
+![A Raspberry Pi Pico 2 and a purple 25 MHz Si5351 module, wired point to point with solid wire, the resistors
+soldered into the wires, the USB cable on the right](bench.jpg)
+
+*The test as built for the measurements of 18–20 December 2026: the module right under the Pico, wired with solid
+wire instead of a breadboard.*
 
 | Pico 2 pin | Signal | Module pin | Extra parts |
 |---|---|---|---|
@@ -130,7 +137,7 @@ are JSON lines.
 | `info` | firmware version, system clock, pins |
 | `scan` | I²C addresses found; the Si5351 answers at 96 (0x60) |
 | `init xtal=25000000 f=14200000 target=pll` | set up the Si5351: CLK0 at 14.2 MHz. `target=pll` varies the PLL, `target=ms` the output divider |
-| `status` | status register of the Si5351 (SYS_INIT, loss of lock) |
+| `status` | status register of the Si5351 (SYS_INIT, loss of lock). `0x41`, and about one time in fifty `0xC1`, is normal here: this firmware leaves PLL B unset ([measured](../../measurements/sys-init-20261220/report.md)) |
 | `freq` | measures CLK0 with the Pico over 10 ms |
 | `i2ctest speed=1000000 n=200` | random update writes at this clock, each read back |
 | `run pattern=twotone rate=16000 timing=nullsync` | plays the two-tone phase pattern without end |
@@ -179,6 +186,7 @@ make -C firmware/si5351-quicktest/test check     # register arithmetic, I²C wav
 ## Files
 
 ```
+bench.jpg            the test as built (18 December 2026)
 src/main.c           commands over USB
 src/hw.c             Pico 2: pins, I²C1, PIO waveform and sampler, DMA
 src/si5351_regs.c    frequency plans and register values (AN619)

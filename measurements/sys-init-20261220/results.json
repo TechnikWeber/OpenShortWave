@@ -1,0 +1,729 @@
+{
+ "idle": {
+  "unset": {
+   "reads": 4500,
+   "flagged": 88,
+   "reg0": {
+    "0x41": 4412,
+    "0xc1": 88
+   },
+   "latched": {
+    "0xc0": 15
+   },
+   "periods_ms": [
+    9.738000000010222,
+    9.738200000010224,
+    9.738400000010223
+   ],
+   "concentration": [
+    0.9992051274099845,
+    0.999195029040233,
+    0.9995176703374051
+   ],
+   "spread_ms": [
+    0.23795000957560014,
+    0.2339000081100006,
+    0.18815000976689178
+   ],
+   "pulse_ms": 0.19043591111131103
+  },
+  "750 MHz": {
+   "reads": 4500,
+   "flagged": 0,
+   "reg0": {
+    "0x1": 4500
+   },
+   "latched": {
+    "0x0": 15
+   }
+  },
+  "900 MHz": {
+   "reads": 1500,
+   "flagged": 0,
+   "reg0": {
+    "0x1": 1500
+   },
+   "latched": {
+    "0x0": 15
+   }
+  },
+  "out of range": {
+   "reads": 1500,
+   "flagged": 26,
+   "reg0": {
+    "0x41": 1474,
+    "0xc1": 26
+   },
+   "latched": {
+    "0xc0": 15
+   }
+  }
+ },
+ "latch": [
+  {
+   "wait_ms": 0,
+   "n": 40,
+   "mean_elapsed_ms": 0.8690249999999999,
+   "latched": 2
+  },
+  {
+   "wait_ms": 1,
+   "n": 40,
+   "mean_elapsed_ms": 2.162375,
+   "latched": 11
+  },
+  {
+   "wait_ms": 2,
+   "n": 40,
+   "mean_elapsed_ms": 3.10065,
+   "latched": 17
+  },
+  {
+   "wait_ms": 3,
+   "n": 40,
+   "mean_elapsed_ms": 4.1055,
+   "latched": 17
+  },
+  {
+   "wait_ms": 4,
+   "n": 40,
+   "mean_elapsed_ms": 5.1267,
+   "latched": 20
+  },
+  {
+   "wait_ms": 5,
+   "n": 40,
+   "mean_elapsed_ms": 6.1351249999999995,
+   "latched": 21
+  },
+  {
+   "wait_ms": 6,
+   "n": 40,
+   "mean_elapsed_ms": 7.160175,
+   "latched": 27
+  },
+  {
+   "wait_ms": 7,
+   "n": 40,
+   "mean_elapsed_ms": 8.122525000000001,
+   "latched": 30
+  },
+  {
+   "wait_ms": 8,
+   "n": 40,
+   "mean_elapsed_ms": 9.090575,
+   "latched": 38
+  },
+  {
+   "wait_ms": 9,
+   "n": 40,
+   "mean_elapsed_ms": 10.185725,
+   "latched": 40
+  },
+  {
+   "wait_ms": 10,
+   "n": 40,
+   "mean_elapsed_ms": 11.114225,
+   "latched": 40
+  },
+  {
+   "wait_ms": 11,
+   "n": 40,
+   "mean_elapsed_ms": 12.142875,
+   "latched": 40
+  },
+  {
+   "wait_ms": 12,
+   "n": 40,
+   "mean_elapsed_ms": 13.1077,
+   "latched": 40
+  }
+ ],
+ "playback": [
+  {
+   "run": "400 kHz",
+   "pll_b": "750 MHz",
+   "n": 6,
+   "first_read_flagged": 0,
+   "first": {
+    "0x1": 6
+   },
+   "latched": {
+    "0x0": 6
+   },
+   "registers_changed": 0
+  },
+  {
+   "run": "2 MHz",
+   "pll_b": "unset",
+   "n": 6,
+   "first_read_flagged": 0,
+   "first": {
+    "0x41": 6
+   },
+   "latched": {
+    "0xc0": 6
+   },
+   "registers_changed": 0
+  },
+  {
+   "run": "2 MHz",
+   "pll_b": "750 MHz",
+   "n": 6,
+   "first_read_flagged": 0,
+   "first": {
+    "0x1": 6
+   },
+   "latched": {
+    "0x0": 6
+   },
+   "registers_changed": 0
+  },
+  {
+   "run": "400 kHz",
+   "pll_b": "unset",
+   "n": 6,
+   "first_read_flagged": 0,
+   "first": {
+    "0x41": 6
+   },
+   "latched": {
+    "0xc0": 6
+   },
+   "registers_changed": 0
+  },
+  {
+   "run": "1 MHz",
+   "pll_b": "unset",
+   "n": 6,
+   "first_read_flagged": 0,
+   "first": {
+    "0x41": 6
+   },
+   "latched": {
+    "0xc0": 6
+   },
+   "registers_changed": 0
+  },
+  {
+   "run": "1 MHz",
+   "pll_b": "750 MHz",
+   "n": 6,
+   "first_read_flagged": 0,
+   "first": {
+    "0x1": 6
+   },
+   "latched": {
+    "0x0": 6
+   },
+   "registers_changed": 0
+  },
+  {
+   "run": "four bands, 2 MHz",
+   "pll_b": "750 MHz",
+   "n": 32,
+   "first_read_flagged": 0,
+   "first": {
+    "0x1": 32
+   },
+   "latched": {
+    "0x0": 32
+   },
+   "registers_changed": 0
+  },
+  {
+   "run": "four bands, 2 MHz",
+   "pll_b": "unset",
+   "n": 32,
+   "first_read_flagged": 2,
+   "first": {
+    "0x41": 30,
+    "0xc1": 2
+   },
+   "latched": {
+    "0xc0": 32
+   },
+   "registers_changed": 0
+  }
+ ],
+ "bands": [
+  {
+   "band": "80m",
+   "pll_b": "unset",
+   "n": 8,
+   "measured_dbc": -57.23017180007935,
+   "measured_dbc_max": -56.80172889722555,
+   "commanded_dbc": -57.352203883877486,
+   "rms_mrad": 2.026396061117058,
+   "carrier_rms_mrad": 1.3504722268297236,
+   "carrier_n": 3,
+   "positions": [
+    {
+     "commanded_dbc": -57.35292954283592,
+     "measured_dbc": -56.830121416830835,
+     "rms_mrad": 2.4668152436558937
+    },
+    {
+     "commanded_dbc": -57.352854614104146,
+     "measured_dbc": -57.33273508304605,
+     "rms_mrad": 2.1644309519702167
+    },
+    {
+     "commanded_dbc": -57.35286682026668,
+     "measured_dbc": -56.96783612120783,
+     "rms_mrad": 2.004854744525214
+    },
+    {
+     "commanded_dbc": -57.352869223007296,
+     "measured_dbc": -57.88794875087018,
+     "rms_mrad": 1.8578311079507759
+    },
+    {
+     "commanded_dbc": -57.35209811890143,
+     "measured_dbc": -57.30456027223315,
+     "rms_mrad": 1.9200445229898948
+    },
+    {
+     "commanded_dbc": -57.35132928018192,
+     "measured_dbc": -57.51137549094512,
+     "rms_mrad": 1.780989639403181
+    },
+    {
+     "commanded_dbc": -57.351341019947185,
+     "measured_dbc": -57.31292341484278,
+     "rms_mrad": 2.1621427996289024
+    },
+    {
+     "commanded_dbc": -57.351342923131874,
+     "measured_dbc": -56.80172889722555,
+     "rms_mrad": 1.8540594788123876
+    }
+   ]
+  },
+  {
+   "band": "80m",
+   "pll_b": "750 MHz",
+   "n": 8,
+   "measured_dbc": -57.21859772852119,
+   "measured_dbc_max": -56.87772502697549,
+   "commanded_dbc": -57.352203883877486,
+   "rms_mrad": 2.120763084940774,
+   "carrier_rms_mrad": 1.3225618962228918,
+   "carrier_n": 3,
+   "positions": [
+    {
+     "commanded_dbc": -57.35292954283592,
+     "measured_dbc": -57.4169201471276,
+     "rms_mrad": 2.2960910233501264
+    },
+    {
+     "commanded_dbc": -57.352854614104146,
+     "measured_dbc": -56.87772502697549,
+     "rms_mrad": 2.138733601034502
+    },
+    {
+     "commanded_dbc": -57.35286682026668,
+     "measured_dbc": -56.960497510101305,
+     "rms_mrad": 2.0592701154476614
+    },
+    {
+     "commanded_dbc": -57.352869223007296,
+     "measured_dbc": -56.99998201710483,
+     "rms_mrad": 1.8312639022757105
+    },
+    {
+     "commanded_dbc": -57.35209811890143,
+     "measured_dbc": -57.37486720758767,
+     "rms_mrad": 2.1422651368082497
+    },
+    {
+     "commanded_dbc": -57.35132928018192,
+     "measured_dbc": -57.387977154760286,
+     "rms_mrad": 2.1657255210089374
+    },
+    {
+     "commanded_dbc": -57.351341019947185,
+     "measured_dbc": -57.33920219687988,
+     "rms_mrad": 1.8276872958093688
+    },
+    {
+     "commanded_dbc": -57.351342923131874,
+     "measured_dbc": -57.436288032224525,
+     "rms_mrad": 2.5050680837916355
+    }
+   ]
+  },
+  {
+   "band": "40m",
+   "pll_b": "unset",
+   "n": 8,
+   "measured_dbc": -57.31314517661117,
+   "measured_dbc_max": -56.85623043773178,
+   "commanded_dbc": -57.350472763375194,
+   "rms_mrad": 2.5726242227357314,
+   "carrier_rms_mrad": 6.197054164510362,
+   "carrier_n": 3,
+   "positions": [
+    {
+     "commanded_dbc": -57.348670477312226,
+     "measured_dbc": -57.18804790690317,
+     "rms_mrad": 2.901568490853989
+    },
+    {
+     "commanded_dbc": -57.35100402345501,
+     "measured_dbc": -57.096014764838685,
+     "rms_mrad": 2.5876266149109863
+    },
+    {
+     "commanded_dbc": -57.3510161817853,
+     "measured_dbc": -56.85623043773178,
+     "rms_mrad": 2.602022764014677
+    },
+    {
+     "commanded_dbc": -57.35101854089923,
+     "measured_dbc": -57.90646930308476,
+     "rms_mrad": 2.3802415461273854
+    },
+    {
+     "commanded_dbc": -57.35242481326766,
+     "measured_dbc": -57.461371749198975,
+     "rms_mrad": 2.340214435597872
+    },
+    {
+     "commanded_dbc": -57.34987111902427,
+     "measured_dbc": -57.66666779527827,
+     "rms_mrad": 2.2800005128030514
+    },
+    {
+     "commanded_dbc": -57.34988629846728,
+     "measured_dbc": -57.575281267798275,
+     "rms_mrad": 2.976762680561314
+    },
+    {
+     "commanded_dbc": -57.34989168637557,
+     "measured_dbc": -56.87336243452718,
+     "rms_mrad": 2.5125567370165753
+    }
+   ]
+  },
+  {
+   "band": "40m",
+   "pll_b": "750 MHz",
+   "n": 8,
+   "measured_dbc": -57.25703215832794,
+   "measured_dbc_max": -56.76184652459683,
+   "commanded_dbc": -57.350472763375194,
+   "rms_mrad": 2.6398733378372845,
+   "carrier_rms_mrad": 6.192684053048871,
+   "carrier_n": 3,
+   "positions": [
+    {
+     "commanded_dbc": -57.348670477312226,
+     "measured_dbc": -57.004423222849105,
+     "rms_mrad": 3.0021845946220576
+    },
+    {
+     "commanded_dbc": -57.35100402345501,
+     "measured_dbc": -57.76401583596757,
+     "rms_mrad": 2.51998651848371
+    },
+    {
+     "commanded_dbc": -57.3510161817853,
+     "measured_dbc": -57.49218099329018,
+     "rms_mrad": 2.689450231056056
+    },
+    {
+     "commanded_dbc": -57.35101854089923,
+     "measured_dbc": -57.35582036563077,
+     "rms_mrad": 2.567198616500107
+    },
+    {
+     "commanded_dbc": -57.35242481326766,
+     "measured_dbc": -57.11521742611851,
+     "rms_mrad": 2.6040301146149925
+    },
+    {
+     "commanded_dbc": -57.34987111902427,
+     "measured_dbc": -57.24837915897641,
+     "rms_mrad": 2.7650791654911355
+    },
+    {
+     "commanded_dbc": -57.34988629846728,
+     "measured_dbc": -56.76184652459683,
+     "rms_mrad": 2.6015195643862716
+    },
+    {
+     "commanded_dbc": -57.34989168637557,
+     "measured_dbc": -57.391449177458554,
+     "rms_mrad": 2.369537897543945
+    }
+   ]
+  },
+  {
+   "band": "20m",
+   "pll_b": "unset",
+   "n": 8,
+   "measured_dbc": -57.00210528205811,
+   "measured_dbc_max": -56.27121809082461,
+   "commanded_dbc": -57.350344691938055,
+   "rms_mrad": 4.311019399266016,
+   "carrier_rms_mrad": 4.323165965199049,
+   "carrier_n": 3,
+   "positions": [
+    {
+     "commanded_dbc": -57.35144250388329,
+     "measured_dbc": -56.680756648952936,
+     "rms_mrad": 4.595315030841036
+    },
+    {
+     "commanded_dbc": -57.34899394330418,
+     "measured_dbc": -57.02585407715933,
+     "rms_mrad": 4.162891928717873
+    },
+    {
+     "commanded_dbc": -57.349003983327734,
+     "measured_dbc": -57.03815123870826,
+     "rms_mrad": 4.267771952244398
+    },
+    {
+     "commanded_dbc": -57.349004228587845,
+     "measured_dbc": -56.27121809082461,
+     "rms_mrad": 4.367067516222409
+    },
+    {
+     "commanded_dbc": -57.347914611256186,
+     "measured_dbc": -57.173076149579394,
+     "rms_mrad": 4.297152957735877
+    },
+    {
+     "commanded_dbc": -57.35212355840076,
+     "measured_dbc": -56.98743373308358,
+     "rms_mrad": 4.147834980724668
+    },
+    {
+     "commanded_dbc": -57.352136877436436,
+     "measured_dbc": -57.345014482029775,
+     "rms_mrad": 4.229973451347545
+    },
+    {
+     "commanded_dbc": -57.35214037716073,
+     "measured_dbc": -57.63306937462731,
+     "rms_mrad": 4.420147376294323
+    }
+   ]
+  },
+  {
+   "band": "20m",
+   "pll_b": "750 MHz",
+   "n": 8,
+   "measured_dbc": -57.48327628882745,
+   "measured_dbc_max": -56.77076384916692,
+   "commanded_dbc": -57.350344691938055,
+   "rms_mrad": 4.223107983609078,
+   "carrier_rms_mrad": 4.3023830372293,
+   "carrier_n": 3,
+   "positions": [
+    {
+     "commanded_dbc": -57.35144250388329,
+     "measured_dbc": -57.914773219420425,
+     "rms_mrad": 4.162224468784929
+    },
+    {
+     "commanded_dbc": -57.34899394330418,
+     "measured_dbc": -57.496247283163065,
+     "rms_mrad": 4.284365414993997
+    },
+    {
+     "commanded_dbc": -57.349003983327734,
+     "measured_dbc": -56.77076384916692,
+     "rms_mrad": 4.327334183228912
+    },
+    {
+     "commanded_dbc": -57.349004228587845,
+     "measured_dbc": -57.28422842950911,
+     "rms_mrad": 4.135809011227398
+    },
+    {
+     "commanded_dbc": -57.347914611256186,
+     "measured_dbc": -57.28933314009549,
+     "rms_mrad": 4.178599460149493
+    },
+    {
+     "commanded_dbc": -57.35212355840076,
+     "measured_dbc": -58.003917081063776,
+     "rms_mrad": 4.211906407764885
+    },
+    {
+     "commanded_dbc": -57.352136877436436,
+     "measured_dbc": -57.99891008701721,
+     "rms_mrad": 4.074295865540433
+    },
+    {
+     "commanded_dbc": -57.35214037716073,
+     "measured_dbc": -57.26463571133371,
+     "rms_mrad": 4.41032905718258
+    }
+   ]
+  },
+  {
+   "band": "10m",
+   "pll_b": "unset",
+   "n": 8,
+   "measured_dbc": -57.240191089131336,
+   "measured_dbc_max": -56.300328219644406,
+   "commanded_dbc": -57.364050865649645,
+   "rms_mrad": 9.005305595822382,
+   "carrier_rms_mrad": 8.403239759934557,
+   "carrier_n": 3,
+   "positions": [
+    {
+     "commanded_dbc": -57.3638037523922,
+     "measured_dbc": -56.61915082816136,
+     "rms_mrad": 9.15973631175044
+    },
+    {
+     "commanded_dbc": -57.368127565541236,
+     "measured_dbc": -57.44909396908345,
+     "rms_mrad": 9.03112052469881
+    },
+    {
+     "commanded_dbc": -57.36814403133212,
+     "measured_dbc": -57.239533929833335,
+     "rms_mrad": 9.02415808533558
+    },
+    {
+     "commanded_dbc": -57.36815065848104,
+     "measured_dbc": -56.300328219644406,
+     "rms_mrad": 8.901415415461784
+    },
+    {
+     "commanded_dbc": -57.35982559723219,
+     "measured_dbc": -56.89437045668935,
+     "rms_mrad": 8.88056019325381
+    },
+    {
+     "commanded_dbc": -57.36145896009361,
+     "measured_dbc": -58.45157165816986,
+     "rms_mrad": 8.964956625937612
+    },
+    {
+     "commanded_dbc": -57.36145849821501,
+     "measured_dbc": -57.36223269747778,
+     "rms_mrad": 9.139651227986391
+    },
+    {
+     "commanded_dbc": -57.3614480281596,
+     "measured_dbc": -57.9989371605657,
+     "rms_mrad": 8.940846382154618
+    }
+   ]
+  },
+  {
+   "band": "10m",
+   "pll_b": "750 MHz",
+   "n": 8,
+   "measured_dbc": -57.04233963326317,
+   "measured_dbc_max": -56.28402823263065,
+   "commanded_dbc": -57.364050865649645,
+   "rms_mrad": 8.994067696359757,
+   "carrier_rms_mrad": 8.44205033721192,
+   "carrier_n": 3,
+   "positions": [
+    {
+     "commanded_dbc": -57.3638037523922,
+     "measured_dbc": -56.28402823263065,
+     "rms_mrad": 8.970885829477053
+    },
+    {
+     "commanded_dbc": -57.368127565541236,
+     "measured_dbc": -56.881528509869675,
+     "rms_mrad": 9.145896416249263
+    },
+    {
+     "commanded_dbc": -57.36814403133212,
+     "measured_dbc": -57.81689714429406,
+     "rms_mrad": 8.97857647811725
+    },
+    {
+     "commanded_dbc": -57.36815065848104,
+     "measured_dbc": -57.692652812094536,
+     "rms_mrad": 8.987938404667641
+    },
+    {
+     "commanded_dbc": -57.35982559723219,
+     "measured_dbc": -56.507574788915555,
+     "rms_mrad": 9.007958978685053
+    },
+    {
+     "commanded_dbc": -57.36145896009361,
+     "measured_dbc": -57.33418834994076,
+     "rms_mrad": 9.006790643578924
+    },
+    {
+     "commanded_dbc": -57.36145849821501,
+     "measured_dbc": -56.93644268971891,
+     "rms_mrad": 8.87886419086366
+    },
+    {
+     "commanded_dbc": -57.3614480281596,
+     "measured_dbc": -57.11596838625588,
+     "rms_mrad": 8.975630629239205
+    }
+   ]
+  }
+ ],
+ "dwell": [
+  {
+   "band": "80m",
+   "played_s": 30.01,
+   "updates": 720233,
+   "before": [
+    1,
+    0
+   ],
+   "first": 1,
+   "latched": 0,
+   "changed": {},
+   "clk0_hz": 3650500.0
+  },
+  {
+   "band": "40m",
+   "played_s": 30.01,
+   "updates": 720225,
+   "before": [
+    1,
+    0
+   ],
+   "first": 1,
+   "latched": 0,
+   "changed": {},
+   "clk0_hz": 7100900.0
+  },
+  {
+   "band": "20m",
+   "played_s": 30.01,
+   "updates": 720226,
+   "before": [
+    1,
+    0
+   ],
+   "first": 1,
+   "latched": 0,
+   "changed": {},
+   "clk0_hz": 14201600.0
+  },
+  {
+   "band": "10m",
+   "played_s": 30.01,
+   "updates": 720230,
+   "before": [
+    1,
+    0
+   ],
+   "first": 1,
+   "latched": 0,
+   "changed": {},
+   "clk0_hz": 28403300.0
+  }
+ ]
+}

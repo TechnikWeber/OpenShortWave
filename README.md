@@ -56,16 +56,17 @@ switching PA produces the phase and its supply voltage follows the envelope. Tha
 but it only gets clean with careful timing and a self-calibration, so the radio measures its own transmitter through
 its own receiver. Most of the quality is in the firmware.
 
-> **Status: designed and simulated — nothing has been built or measured yet.** The transmitter principle was chosen
-> by simulation on 2 December 2026. Every curve below is computed and can be re-run: in [`sim/polar/`](sim/polar/)
-> with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the component values of the
-> board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
+> **Status: designed and simulated, the phase source measured on the bench; the board is not built yet.** The
+> transmitter principle was chosen by simulation on 2 December 2026. Every curve below is computed and can be re-run:
+> in [`sim/polar/`](sim/polar/) with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with
+> the component values of the board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
 > [`sim/mech/`](sim/mech/). The schematic of OSW v0.2, the product board, is complete for all four bands with every part
 > fitted (ERC clean, 10 December 2026). The board is routed and checked (15 December 2026: DRC and ERC without
 > errors or warnings, every critical way within its target), and its Gerbers are ready
-> ([the PCB](#the-pcb), [fabrication files](hardware/README.md#fabrication-files)). The next step is an evening on the bench: the
-> [Si5351 quick test](#getting-started-the-si5351-quick-test) checks the biggest risk of the polar transmitter with a
-> Pico 2, an Si5351 module and a few resistors — see [the roadmap](#roadmap).
+> ([the PCB](#the-pcb), [fabrication files](hardware/README.md#fabrication-files)). The biggest risk of the polar
+> transmitter is checked on the bench: in the [Si5351 quick test](#getting-started-the-si5351-quick-test) a module
+> followed the phase updates on all four bands (18–20 December 2026). The next step is the first board — see
+> [the roadmap](#roadmap).
 
 ---
 
@@ -303,13 +304,13 @@ to ≈ 43–58 € with the chosen variant; with the four-band bank, the front p
 linear transmitter, and a battery lasts longer. Instead of a breadboard prototype, the next step was a development
 board with test points and cut points (3 December 2026), with the hybrid parts as an assembly option. The product
 board OSW v0.2 (10 December 2026) leaves them out: with real speech the calibrated Si5351 path ends up where the
-hybrid does (≈ −42 dB, above), and the DAC is free for the audio. If the Si5351 disappoints on the bench, the tag
-`devboard-v0.1` has the hybrid.
+hybrid does (≈ −42 dB, above), and the DAC is free for the audio. If the Si5351 disappoints on the assembled board,
+the tag `devboard-v0.1` has the hybrid.
 
 ## Getting started: the Si5351 quick test
 
-The simulation treats the Si5351 as an ideal part. Whether the real chip follows 16 000 updates per second is the
-biggest open risk, and an evening with a Pico 2, an Si5351 module, a breadboard and five resistors answers it. No
+The simulation treats the Si5351 as an ideal part. Whether the real chip follows 16 000 updates per second was the
+biggest open risk. An evening with a Pico 2, an Si5351 module, a breadboard and five resistors answers it. No
 oscilloscope is needed: the Pico plays the I²C updates with fixed timing and samples the Si5351 output at 150 MS/s at
 the same time; a PC program turns that into the phase and compares it with the commanded one. It answers four
 questions: up to which I²C clock does the Si5351 take updates, does it apply a multi-byte update at once or byte by
@@ -338,7 +339,20 @@ The second question is the most interesting one. A frequency step changes severa
 each byte as soon as it arrives, a wrong intermediate frequency holds for the length of a byte; when the integer
 part P1 of the divider changes, it lies 2.3 kHz off in the example above. The analysis tells the cases apart with two steps of the
 same size, one within and one across such a boundary. It would not end polar: the firmware can take the
-intermediate steps into account. The test is written and tested on the PC, but has not run on hardware yet.
+intermediate steps into account.
+
+**Measured on 18–20 December 2026** ([reports](measurements/)). The first module did not lock its PLL. The second one
+answered all four questions:
+
+- **I²C clock:** every update read back correctly up to 3.75 MHz, none at 4.286 MHz. The transmitter needs about 1 MHz;
+  the datasheet allows 400 kHz.
+- **Update:** the chip applies it at once, across a P1 boundary as well.
+- **Speed:** the output settles in under 2 µs.
+- **IMD3 of the measured phase**, with the envelope from the model: −50.0 dBc at 16 000 updates/s, as simulated, and
+  ≈ −57 dBc at 24 000/s on all four bands.
+
+The assembled board has to confirm this with its own bus and reference. The envelope stage under load and the
+transmitter's output are still to be measured.
 
 ## The board (OSW v0.2)
 
@@ -457,7 +471,7 @@ network was chosen so that the stage gives at least 5 W at V_ENV = 11 V from one
 225 × 120 mm, four layers (JLC04161H-7628), routed and checked (15 December 2026): every connection, ground stitching
 along the edge, the clock and RF lines and in the fill, the silkscreen clean; ERC and DRC without errors or warnings,
 and [`layoutcheck.py --strict`](hardware/tools/schgen/layoutcheck.py) finds every critical way within its target. The
-358 footprints sit in the floor plan for the 4″ display (10 December 2026): the display over the front left with
+359 footprints sit in the floor plan for the 4″ display (10 December 2026): the display over the front left with
 only low parts under it, the Pico right behind it, the receiver at the rear edge, 95 mm from the front buck. Seven
 M3 holes, four in the corners, two under the rear corners of the display and one in front of the encoder, sit at
 the same places on the PA25 and the tuner: the stack stands on standoffs, and the three extra ones keep the board
@@ -605,7 +619,8 @@ the accessory port. Computed in [sim/tuner](sim/tuner/), not built.
 ```
 docs/            research, architecture and simulation report; docs/figures/: the diagrams of this README
 sim/polar/       polar transmitter simulation: model, validation, study, results
-sim/pa/          class E stage on every band and envelope filter of the board, simulated with its component values
+sim/pa/          class E stage on every band and envelope filter of the board, simulated with its component values;
+                 also a 25 W stage for a later board
 sim/filters/     band filters of the board: low-pass and band-pass of every band
 sim/tuner/       antenna tuner concept: values, loss, stress at 25 W, the tuning run, supply from the accessory port
 sim/mech/        bending of the board at the controls, on standoffs at its mounting holes
@@ -630,6 +645,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/bands_pa.py                      # board:     the stage on every band, about 20 minutes
 .venv/bin/python sim/pa/polar_check.py                   # board:     the simulated stages in the polar model
 .venv/bin/python sim/pa/thermal.py                       # board:     heat and SWR limits, about half an hour
+.venv/bin/python sim/pa/pa25.py                          # later board: class E stage for 25 W, about a minute
 .venv/bin/python sim/filters/filters.py                  # board:     band filters and coupling, a few seconds
 .venv/bin/python sim/tuner/tuner.py                      # antenna tuner concept, about three minutes
 .venv/bin/python sim/mech/plate.py                       # bending of the board at the controls, about 20 s
@@ -647,7 +663,8 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - [x] Si5351 quick test: firmware, analysis and report written and tested on the PC
       ([firmware/si5351-quicktest](firmware/si5351-quicktest/)); release 0.1.0 with a
       [web flasher](https://technikweber.github.io/OpenShortWave/flash/)
-- [ ] Si5351 quick test on the bench: I²C clock, update behaviour, phase accuracy
+- [x] Si5351 quick test on the bench: I²C clock, update behaviour, phase accuracy on all four bands
+      (18–20 December 2026, [measurements](measurements/)); to be repeated on the assembled board
 - [x] Development board v0.1, schematic draft: receiver, polar transmitter and the hybrid option on one testable
       board, with separable sections and test points (decided 3 December 2026 instead of a breadboard prototype);
       ERC clean ([hardware/](hardware/))

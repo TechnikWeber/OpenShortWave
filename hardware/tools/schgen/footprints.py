@@ -1,5 +1,6 @@
 """Footprints that the project library gained after the first draft, drawn from the datasheet dimensions, copies of
-three KiCad footprints whose silkscreen ends at the board edge, and the 3D models of the hand-wound toroids.
+three KiCad footprints whose silkscreen ends at the board edge and of the relay K901 with smaller pads, and the 3D
+models of the hand-wound toroids.
 
     python3 footprints.py       # writes the footprints below into hardware/lib/osw.pretty, the toroid models
                                 # (toroid3d.py) and the models of parts3d.py into hardware/lib/osw.3dshapes
@@ -312,6 +313,30 @@ def edge_part(lib, name, edge_y, notch, own3d):
     (LIB / f"{name}.kicad_mod").write_text(k.dump(out) + "\n", encoding="utf-8", newline="\n")
 
 
+G6K_Y = "Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm"
+
+
+def relay_g6k_y():
+    """K901: copy of KiCad's Relay_THT:Relay_DPDT_Omron_G6K-2P-Y with its six contact pads 1.6 mm instead of 1.7 mm.
+    The -Y has its contacts at a 2.2 mm pitch: 1.6 mm pads leave the 0.6 mm of the net class RF_PWR between them
+    (IPC-2221 B2, 31-150 V), 1.7 mm only 0.5 mm. Omron gives the holes alone (eight, 0.85 mm; datasheet G6K, PCB
+    mounting holes of the -Y), so the annular ring is 0.375 mm. Coil pads, holes, lines and uuids are KiCad's."""
+    doc = k.parse((k.FPDIR / "Relay_THT.pretty" / "Relay_DPDT_Omron_G6K-2P-Y.kicad_mod").read_text(encoding="utf-8"))
+    out = [doc[0], Q(G6K_Y)]
+    for e in doc[2:]:
+        if isinstance(e, list) and e[0] == "descr":
+            e = ["descr", Q(f"{e[1]} (contact pads 1.6 mm: 0.6 mm between them, OpenShortWave)")]
+        elif isinstance(e, list) and e[0] == "property" and e[1] == "Value":
+            e = [e[0], e[1], Q(G6K_Y)] + e[3:]
+        elif isinstance(e, list) and e[0] == "model":
+            e = ["model", Q(e[1].replace(KICAD3D, REPO3D))] + e[2:]
+        elif isinstance(e, list) and e[0] == "pad" and e[1] not in ("A1", "A2"):
+            assert k.first(e, "size")[1:] == ["1.7", "1.7"], e[1]
+            e = [["size", 1.6, 1.6] if isinstance(x, list) and x[0] == "size" else x for x in e]
+        out.append(e)
+    (LIB / f"{G6K_Y}.kicad_mod").write_text(k.dump(out) + "\n", encoding="utf-8", newline="\n")
+
+
 # footprints and models replaced: the lying toroids by the standing ones, the tall WR-TBL 2535 terminals (the 2-pin
 # one 18 mm) by the 8.5 mm ones of series 2141 and 2109 (11 December 2026), the 11 mm standoffs by the 17 mm ones;
 # the RCA jack and the 4-pin terminal of the accessory port went on 14 December 2026 (box header J903)
@@ -337,6 +362,7 @@ def main():
         terminal_wurth(order)
     for part in EDGE_PARTS:
         edge_part(*part)
+    relay_g6k_y()
     for name in RETIRED:
         (LIB / f"{name}.kicad_mod").unlink(missing_ok=True)
     for name in RETIRED3D:

@@ -320,6 +320,10 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
   and -D75Z (PD26576XI).
 - **Suffixes that matter:** 1N5711WS-7-F (without -F discontinued), LM4871MX/NOPB or LM4871M/NOPB (the types without
   /NOPB are discontinued), SJ1-3523N (the SJ-3523N is discontinued).
+- **Changed on 21 December 2026** (check before ordering, [Resolved](#open-points)): D101, D103 and D701 are SMA parts,
+  Vishay SSA34-E3/61T or Diodes B340A-13-F (Vishay's SS34-E3/61T, in the BOM until then, is SMC); U702 is an
+  INA180A1IDBVR (gain 20) instead of the INA180A2IDBVR; L901 is new, Würth 74476420 (WE-GF 100 µH, 1210), and the
+  Murata LQH32CN101K23L fits the same pads. A BOM exported before that date is out of date.
 
 The toroid cores are not from Würth. Würth has no counterpart for the iron-powder and #61 cores, so T901 stays an
 FT37-43 as well: all cores come from Micrometals/Amidon and Fair-Rite, the sources the winding data refer to.
@@ -337,7 +341,8 @@ kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
 
 Four layers, 225 × 120 mm, net classes and design rules set up; routed (15 December 2026): every connection, the
 ground stitching, a clean DRC and schematic parity, `layoutcheck.py --strict` passes; the routing reviewed by hand
-on 15 December 2026, the vias out of the SMD pads. The four copper layers as pictures:
+on 15 December 2026, the vias out of the SMD pads. On 21 December L901 and the footprint of K901 went in by hand
+(Resolved, check before ordering). The four copper layers as pictures:
 [overview](images/osw-layers.png), [1 F.Cu](images/osw-layer-1-top.png), [2 In1.Cu](images/osw-layer-2-in1.png),
 [3 In2.Cu](images/osw-layer-3-in2.png), [4 B.Cu](images/osw-layer-4-bottom.png). The parts sit in the floor plan for the
 4″ display (10 December 2026): the display over the front left, the Pico behind it, the receiver at the rear edge,
@@ -588,5 +593,18 @@ Resolved:
   on a box header at the front right (+5 V, I²C, TR, each between two ground wires), the RF on its own BNC cable.
   The RCA jack for keying (J902, Q902, C911, D905) and the terminal at the rear edge are gone
   ([front and accessory port](#front-and-accessory-port)).
+- **Check before ordering (20 December 2026):** going through the netlist and the parts list with the datasheets
+  found four faults that ERC and DRC cannot see; built in on 21 December, approved by the owner.
+  1. The coupler had no path for direct current: CPL_V met only C905, C906, R901 and R902, so D902 and D903 stayed
+     near 0 V (FWD 6 mV at 5 W in ngspice). L901, 100 µH (Würth WE-GF 74476420, 1210; second source Murata
+     LQH32CN101K23L) from CPL_V to GND is their return: FWD 1.7–1.8 V at 5 W into 50 Ω, REF at most 0.04 V. Its
+     reactance is at least ten times that of C906 on every band, so the divider stays as it was.
+  2. K901 had the footprint of the G6K-2P (contacts at a 2.54 mm pitch) under the G6K-2P-Y of the parts list
+     (3.2, 5.4 and 7.6 mm from the coil pins). Now `osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`: KiCad's -Y footprint
+     with 1.6 mm contact pads, so that 0.6 mm stay between them for the net class RF_PWR.
+  3. D101, D103 and D701 carried SS34-E3/61T: Vishay makes the SS34 in SMC only, the pads are SMA. Now Vishay
+     SSA34-E3/61T, second source Diodes B340A-13-F; any 40 V, 3 A Schottky in SMA fits.
+  4. U702 clipped: the INA180A2 (gain 50) ends at 0.66 A with R703 = 0.1 Ω, the PA draws up to 0.69 A into 50 Ω and
+     1.5 A at SWR 3. The INA180A1 (gain 20, same pins) reads up to ≈ 1.6 A: I_PA = 2 V/A.
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.

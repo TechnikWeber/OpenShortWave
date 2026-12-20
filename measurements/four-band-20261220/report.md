@@ -2,6 +2,8 @@
 
 The replacement 25 MHz Si5351 breakout played the 700/1,900 Hz two-tone pattern at 24,000 PLL updates/s on all four tested carriers with a 2 MHz I²C clock. In the 64 captures used for comparison, the largest startup-to-warm change in mean IMD3 derived from CLK0 phase was 0.28 dB. Status reads occasionally showed the initialization flag set. This leaves an open reliability question at this bus speed.
 
+> **Answered on the same day:** the flag comes from PLL B, which the quick-test firmware never sets up, and not from the bus. With PLL B locked it is gone. The scope test proposed below is no longer needed. [Measurement](../sys-init-20261220/report.md)
+
 | Band | Set carrier (MHz) | Counted CLK0 (MHz) | IMD3 power mean (dBc) | Worst of eight (dBc) | Mean RMS phase error (mrad) |
 |---|---:|---:|---:|---:|---:|
 | 80 m | 3.65 | 3.6504 / 3.6504 | −57.19 / −57.10 | −56.49 / −56.49 | 2.3 / 2.1 |

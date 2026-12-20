@@ -12419,7 +12419,31 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "SS34-E3/61T"
+		(property "MPN" "SSA34-E3/61T"
+			(at 68.58 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Diodes Incorporated"
+			(at 68.58 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "B340A-13-F"
 			(at 68.58 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -13624,7 +13648,31 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "SS34-E3/61T"
+		(property "MPN" "SSA34-E3/61T"
+			(at 38.1 182.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Diodes Incorporated"
+			(at 38.1 182.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "B340A-13-F"
 			(at 38.1 182.88 0)
 			(hide yes)
 			(show_name no)

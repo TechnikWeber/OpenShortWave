@@ -550,6 +550,8 @@ def rfout(d):
     d.wire(d.end("C905", "top"), (218.44, 127.0), (228.6, 127.0))
     d.label((218.44, 127.0), "CPL_V", (-1, 0))
     d.two("C906", 228.6, 130.81, top="CPL_V")
+    d.two("L901", 243.84, 130.81, top="CPL_V")
+    d.wire(d.end("C906", "top"), d.end("L901", "top"))
     d.two("R907", 289.56, ya + 3.81, top="ANT")
 
     d.block(2, 101.6, 152.4, 80)

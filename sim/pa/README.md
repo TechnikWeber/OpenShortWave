@@ -19,6 +19,7 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `bands_pa.py` | the stage on every band: power, efficiency and drain peak across each band, AM-AM/AM-PM, mismatch; writes `fig5`–`fig7`, `results_bands.json` and the raw runs `bands_raw.json` |
 | `thermal.py` | loss in the transistors and drain peak into SWR 1–3 on every band: the voltage and thermal limits of the firmware; writes `fig8`, `thermal.json` and the raw runs `thermal_raw.json` |
 | `polar_check.py` | feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
+| `pa25.py` | not for this board: a class E stage for 25 W with three transistor types on every band, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-a-later-board)); writes `fig9`–`fig11` and `pa25.json` |
 
 ## Running
 
@@ -33,6 +34,9 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/thermal.py              # heat and SWR limits, about half an hour on 3 cores
 .venv/bin/python sim/pa/thermal.py --plot       # figure again from results/thermal_raw.json
 .venv/bin/python sim/pa/polar_check.py          # after classe.py and bands_pa.py, a few minutes
+.venv/bin/python sim/pa/pa25.py                 # 25 W for a later board, about a minute on 10 cores
+.venv/bin/python sim/pa/pa25.py --plot          # figures again from results/pa25.json
+.venv/bin/python sim/pa/pa25.py --design        # search its networks again, 2 to 3 minutes on 10 cores
 ```
 
 `--quick` writes to `results/` too. Run the full version before committing results.
@@ -260,5 +264,115 @@ At the centre of every band (`bands_pa.py`), each with the envelope filter loade
   L1131 takes that up (its turns spread by about 3 % more).
 - Other layout parasitics are not included: the inductance of the drain loop and the source connections adds to
   the series inductance and shifts the tuning. hardware/LAYOUT.md describes how to keep them small.
+
+## 25 W for a later board
+
+`pa25.py` answers a question from [NEXT.md](../../NEXT.md) (15 December 2026): can the polar principle of v0.2 give
+25 W on all four bands, with transistors that will still be sold in years to come? Nothing of it is on board v0.2,
+and which way to go is the owner's decision, still open.
+
+**Result:** yes, with two CSD19538Q3A and a gate driver of their own on every band. At the least favourable band edge
+a 25 W carrier makes 6 W of heat on 40 and 20 m, 8 W on 80 m and 10 W on 10 m, and the transmitter draws 2.2–2.5 A at
+13.8 V. With TO-220 transistors 10 m is the problem: four IRF510 make 18 W of heat there, and an IRF530N does not work
+at all. 10 m is also the band with the most distortion, −45 dBc of IMD3 after predistortion.
+
+### Model of the 25 W stage
+
+- **Stage:** as on the board: V_ENV up to 11 V → RF choke (3 µH) → transistors → network of the band → low-pass of the
+  band with the values of v0.2 → 50 Ω.
+- **Transistors:** from the curves of the datasheets instead of a switch: channel current against gate and drain
+  voltage, C_oss and C_rss against the drain voltage, gate charge, gate resistance, lead inductances, body diode.
+  R_DS(on) is 1.6 times its value at 25 °C, for a channel at about 100 °C. The driver works through its own
+  resistance, so the model also shows when a gate no longer follows.
+- **Steady state:** found directly with Newton's method on a single RF period; `classe.py` and `bands_pa.py` integrate
+  60 periods and more.
+- **Networks:** searched for the least loss with at least 25 W at 11 V from edge to edge; capacitors from E12.
+- **Envelope filter and IMD:** computed as for the board, the filter scaled to the lower DC load.
+- **Cross-check:** `--netlist` writes the stage as an ngspice netlist. At six operating points (the CSD19538Q3A on
+  every band, the IRF510 on 10 m, the IRF530N on 40 m) ngspice agrees within 0.3 % in power, 0.1 points in efficiency
+  and 0.5 % in the drain peak.
+
+### Three transistor types
+
+| | 2 × CSD19538Q3A | 4 × IRF510 | 1 × IRF530N |
+|---|---|---|---|
+| Maker, package | TI, SON 3.3 × 3.3 mm | Vishay, TO-220 | Infineon, TO-220 |
+| Each: R_DS(on) at 10 V and 25 °C; C_iss, C_oss at 50 V | 51 mΩ; 346, 71 pF | 430 mΩ; 179, 60 pF | 77 mΩ; 902, 115 pF |
+| Heat at a 25 W carrier, 80 / 40 / 20 / 10 m | **8.4 / 5.7 / 5.7 / 10.0 W** | 11.8 / 9.3 / 9.9 / 17.7 W | 10.4 / 7.5 / 8.1 W / – |
+| of it the gate drive | 0.3 / 0.5 / 1.0 / 2.0 W | 1.0 / 1.8 / 3.5 / 7.1 W | 0.6 / 1.2 / 2.1 W / – |
+| IMD3 at 25 W PEP, predistorted | −59 / −54 / −49 / −45 dBc | −54 / −49 / −42 / −47 dBc | −60 / −55 / −49 dBc / – |
+
+![Output power and drain efficiency across each band](results/fig9_pa25_bands.png)
+
+![Heat at a 25 W carrier, by part](results/fig10_pa25_heat.png)
+
+The heat is that of the whole transmitter (transistors, driver, network with low-pass, envelope converter) at the
+least favourable of both band edges and the centre. At the centre the CSD19538Q3A pair makes 5.6, 5.0, 5.2 and 7.7 W.
+
+- **IRF530N on 10 m:** its gate charge behind 7.5 nH of source lead is too much at 29 MHz. The gate swing shrinks as
+  V_ENV rises; at 11 V it stays between 3.7 and 4.4 V, and the transistor works as a resistor: 15 W out at 36 %.
+- **IRF510 on 10 m:** four of them need 7 W of gate drive, nearly as much as they lose themselves.
+
+### The stage with two CSD19538Q3A
+
+| Band | Output power at 11 V | Drain efficiency | Drain peak, 50 Ω / SWR 3 | DC load | AM-PM at 1 V | IMD3 uncorrected / predistorted | Predistorted, v0.2 at 5 W |
+|---|---|---|---|---|---|---|---|
+| 80 m | 25.9–33.2 W | 78.5–88.2 % | 49.6 / 65.1 V | 3.1 Ω | −6.8° | −40.9 / −59.0 dBc | −62.9 dBc |
+| 40 m | 25.6–27.7 W | 86.0–88.9 % | 45.4 / 62.0 V | 3.9 Ω | −12.5° | −34.2 / −53.7 dBc | −61.0 dBc |
+| 20 m | 25.9–28.2 W | 87.5–89.2 % | 45.6 / 61.9 V | 3.9 Ω | −19.1° | −29.2 / −49.1 dBc | −52.1 dBc |
+| 10 m | 26.6–29.6 W | 78.8–88.0 % | 49.1 / 71.7 V | 3.5 Ω | −29.3° | −24.7 / −44.7 dBc | −47.2 dBc |
+
+| Band | Shunt C | Series C (blocks DC) | Series L | Output C |
+|---|---|---|---|---|
+| 80 m | 2.2 nF | 33 nF | 682 nH | 3.3 nF |
+| 40 m | 1.0 nF | 22 nF | 383 nH | 1.5 nF |
+| 20 m | 390 pF | 10 nF | 185 nH | 820 pF |
+| 10 m | 12 pF | 4.7 nF | 88.5 nH | 390 pF |
+
+![AM-AM, AM-PM, drain peak and loss of the stage](results/fig11_pa25_stage.png)
+
+- **Driver:** one ISL55110 (Renesas) at 8 V, one of its two channels per transistor. At 6.5 V the stage gives only
+  21 W at one edge of 10 m.
+- **Relays:** not at the drain, as on v0.2. Up to 5.0 A rms flow there, and the inductance of a relay (8 nH with both
+  contacts in parallel, an assumption) rings with the transistors: the drain peak rises to 85 V on 80 m and to 80 V on
+  20 m, with a matched load. So every band gets its own pair, driver and network, and the relays sit on the 50 Ω side:
+  0.7 A rms, 1.2 A at SWR 3. The datasheet of the G6K-2 allows 2 A through a closed contact and 1 A when switching.
+- **Envelope converter:** 22 µH / 1.8 µF / 15 µH / 390 nF. Like the filter of v0.2 it reaches 39 kHz (−3 dB) and takes
+  83 dB off the 384 kHz; up to 20 kHz its gain stays between −1.1 and +0.7 dB. It delivers up to 3.5 A and loses
+  1.1–1.3 W with 30 V transistors of 15 mΩ (an assumption). F101 of v0.2 holds 1.5 A, too little.
+- **Heat path:** a transistor loses up to 2.4 W. To stay at 125 °C in 40 °C of ambient it may have 36 K/W to the air;
+  TI gives 55 K/W on 1 in² of copper. Thermal vias have to lead the heat to the case or a heat sink; no fan.
+- **Mismatch:** heat is the limit, not voltage. Even at 11 V into SWR 3 the drain peak stays below 72 V of the rated
+  100 V, but the pair loses up to 24 W. If it may lose 5 W in a long carrier (an assumption about the heat path),
+  V_ENV goes down to 7.5–11 V at SWR 1.5 and to 6.2–8.6 V at SWR 2.
+- **Tolerances:** the series inductor sets the power, as on v0.2, and is tuned on the bench: 5 % more leave 19–21 W,
+  5 % less raise the loss of the pair to as much as 7.6 W. Q_oss in the datasheet is 1.8 times what the C_oss curve
+  gives; with 1.8 times the output capacitance the untuned stage gives 22–25 W. Inductors with Q 100 instead of 150:
+  24–25 W.
+
+### Class AB for comparison
+
+Four IRF510 in push-pull at 13.8 V with a 1:4 transformer, computed quasi-statically: without capacitances, so power
+and efficiency are upper limits and AM-PM is missing. The stage reaches 1 dB of compression at 25.2 W. At 25 W PEP its
+IMD3 and IMD5 are −33.9 and −30.7 dBc, −58 and −50 dBc predistorted.
+
+| Signal at 25 W PEP | Mean output power | Heat, class AB, best case | Heat, class E, depending on the band |
+|---|---|---|---|
+| Carrier (FT8, FM) | 25 W | 11.9 W | 5.7–10.0 W |
+| Two tones | 12.5 W | 11.3 W | 3.1–6.0 W |
+| Speech | 3.2 W | 9.4 W | 1.2–3.0 W |
+
+With the 55 % that [docs/02](../../docs/02-polar-simulation.md) assumes for a real class AB stage, the carrier makes
+20 W of heat.
+
+### Limits of the 25 W computation
+
+- The transistor curves are typical values read from the figures of the datasheets. The gate resistance of the IRF530N
+  is not in its datasheet (2 Ω assumed). The body diode has no reverse recovery.
+- The low-passes have the values of v0.2 and constant Q. Whether their T37 cores and their capacitors stand 25 W is not
+  computed; larger cores are likely.
+- Only 0.3 nH between drain and network and 20 pF of strays at the drain. On 10 m the pair must sit right at its
+  network. The networks of the idle bands, which hang on V_ENV through their chokes, are not in the model.
+- Not looked at: the receiver next to 25 W, the measurement path, which needs 7 dB more attenuation, and the layout.
 
 Licence: MIT (see the file headers and [LICENSE](../../LICENSE)).

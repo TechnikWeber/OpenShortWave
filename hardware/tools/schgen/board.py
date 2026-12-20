@@ -53,7 +53,8 @@ OWN3D = {"BarrelJack_Wuerth_6941xx301002": ("BarrelJack_Wuerth_6941xx301002.step
                                                        (0, 0, 0))}
 # KiCad footprints whose model file the KiCad 3D library lacks: the model of the same body instead
 SAME_BODY = {"Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm.step":
-             "Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm.step"}
+             "Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm.step",
+             "Inductor_SMD.3dshapes/L_Wuerth_WE-GF-1210.step": "Inductor_SMD.3dshapes/L_1210_3225Metric.step"}
 DATE = "2026-12-11"
 REV = "0.2-draft"
 DESIGNATORS = Path(__file__).with_name("designators.json")

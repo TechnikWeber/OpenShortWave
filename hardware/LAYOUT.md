@@ -275,7 +275,7 @@ like `board.py`, and in the workflow hardware.yml on every push, with `--strict`
 | Outline | 225 × 120 mm, corners r = 3 mm, eight M3 holes on GND. The seven of the stack (8 December 2026, H7 since 10 December): H1–H4 in the corners, 4 mm from both edges; H5 under the rear right corner of the display at x 106 mm, y 61.1 mm (until 10 December at x 112.5 mm, y 50 mm); H6 in front of the encoder at x 135.5 mm, y 116 mm, 0.55 mm from the courtyard of SW1001; H7 under the rear left corner of the display at x 4 mm, y 61.1 mm. H5 and H6 carry the board when the encoder or a button is pressed: 0.007–0.04 mm under the encoder instead of 1.2–3.0 mm on the corner holes alone; H7 carries a press on the touch over that corner, 0.17–0.37 mm without it ([sim/mech](../sim/mech/README.md)). The PA25 and the tuner get the same seven holes. H8 (x 106 mm, y 116 mm) holds only the display, which stands on H3, H5, H7 and H8. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 8 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 358 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
+| Placement | 359 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 57.7–119.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the tallest are L701 and L702 with 6.0 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
 | Checks | DRC without errors and warnings, no unconnected items, clean schematic parity (15 December 2026). DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 9.16 mm of 1.2 mm track on F.Cu. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
@@ -469,7 +469,7 @@ which matters most on 10 m.
 - **PA_OUT** from the four relays to K901 runs as one bus with RF_PWR width, away from DRAIN: the drain carries the
   unfiltered waveform with all its harmonics.
 
-On the routed board PA_OUT uses 69.19 mm of 0.8 mm F.Cu across all branches to K901 pin 14. Its closest
+On the routed board PA_OUT uses 69.21 mm of 0.8 mm F.Cu across all branches to K901 pin 14. Its closest
 edge is 2.73 mm from DRAIN, pads included. The 10 m and 40 m component rows sit next to their relays above
 and below the relay block. Each of the eight shunt capacitors has a dedicated ground via. The selected
 10 m drain contact, C1131 and C1132 add 11.36 mm² of top copper on PA10_D when K1131 closes. Check the
@@ -521,9 +521,9 @@ R703 (0.1 Ω) measures the PA current through U702.
 - **I²S:** the ADC of the PCM3060 is the master and drives BCK, LRCK and DOUT: short tracks to the Pico with nothing
   else on them (TI: heavy loads on them degrade the codec in master mode). SCKI from GPIO21 short as well.
 
-The receive input leaves K901 pin 21 on B.Cu for 16.01 mm over In2 ground. A single signal via returns it to
+The receive input leaves K901 pin 21 on B.Cu for 15.69 mm over In2 ground. A single signal via returns it to
 F.Cu, with a ground via 1.10 mm away. The paths from K901 to the common contacts of the 10, 20, 40 and 80 m
-relays are 49.32, 59.12, 68.92 and 79.37 mm respectively. The southern approach keeps RX_RF away from the
+relays are 49.00, 58.80, 68.60 and 79.05 mm respectively. The southern approach keeps RX_RF away from the
 LPF_IN feeder. Both common buses, all four LC networks and the output through D401 and C403 to U402 stay on
 F.Cu. All 15 signal nets use 0.36 mm copper over the adjacent ground plane. The closest same-layer clearance
 to the Si5351 chain is 1.44 mm. Each shunt and each D401 ground pin has its own ground via. C403 pin 2 to
@@ -561,8 +561,8 @@ eight nets from the TCXO to the clock loads.
 - **Si5351 bus:** SI_SDA and SI_SCL (GP18/GP19, timed by the PIO at up to ≈ 1 MHz) run ≈ 55 mm from the Pico to
   U301. Route them side by side and as directly as possible over In1, away from the receiver and the clock outputs.
   Since 6 December 2026 the pull-ups R201/R202 pull up to +3.3VA, the supply of the Si5351; since 10 December they
-  sit near U301, where +3.3VA is at hand. On a bus this short their place does not matter at ≈ 1 MHz; the Si5351
-  quick test may change their value.
+  sit near U301, where +3.3VA is at hand. On a bus this short their place does not matter at ≈ 1 MHz. The
+  Si5351 quick test ran up to 3.75 MHz with the same 2.2 kΩ on the bench (December 2026), so they stay.
 - **Clock tracks on F.Cu over In1**, with ground fill or at least three track widths of space to other tracks.
   Never parallel to RX_RF, the I/Q lines or audio lines.
 - **Long runs:** CLK_TX runs ≈ 51 mm to the driver U802, CLK_MON ≈ 62 mm to GP20 of the Pico. At these edge rates
@@ -644,15 +644,23 @@ weighs 6 dB more against the tap than with 5.6 Ω.
 
 - RX_PATH, RX_RF and TAP_ATT away from PA_OUT and LPF_IN, each as short as possible.
 - R908 (the tap, 1206) at the antenna line between T901 and J901.
-- The coupler: CPL_A and CPL_B symmetric to D902 and D903, the divider C905, C906 short.
+- The coupler: CPL_A and CPL_B symmetric to D902 and D903, the divider C905, C906 short. L901 (100 µH) returns the
+  direct current of both detectors from CPL_V to ground; its reactance is ten times that of C906 or more, so its
+  place is not critical.
 - D901 directly at the relay coil.
 
 T901 pin 2 to J901 is 9.69 mm of straight 0.8 mm F.Cu. The 0.36 mm secondary traces to D902 and D903 are
 mirror images, each 4.51 mm long, with matching branches to R901 and R902. R908 taps the antenna line with
 a 1.29 mm branch. R909 sits at its output and TAP1 runs on B.Cu over In2 ground to R910. R910 and R911 meet
-at K901 pin 24. TAP_ATT uses 5.07 mm of top copper including both branches. RX_PATH bridges the relay contacts
+at K901 pin 24. TAP_ATT uses 5.09 mm of top copper including both branches. RX_PATH bridges the relay contacts
 on 5.08 mm of F.Cu. Each of the four signal vias has a ground via within 1.38 mm. Both detectors are connected
 through their local ADC filters, and FWD and REF run on to the Pico (section c, 14 December 2026).
+
+Two changes after the check before ordering (21 December 2026, by hand in the routed board): K901 has the footprint
+of the G6K-2P-Y (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`, contacts at 3.2, 5.4 and 7.6 mm from the coil pins), and
+the tracks at its six contacts follow them by 0.02–0.66 mm. L901 sits above C906, where the label "50Ω" was (now on
+the line of "RF OUT"): CPL_V reaches it on 8.6 mm of 0.36 mm F.Cu from C906, and its ground pad runs to the stitching
+via beside it.
 
 With PA_OUT joined to LPF_IN and TAP_ATT joined to the routed RX_RF bus as in transmit, the outer-face model
 estimates 0.037–0.039 pF direct copper coupling at 0.2 and 0.125 mm panel pitch. This is additional to the
@@ -733,7 +741,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Vertical`, `osw:L_Toroid_T50_Vertical`,
   `osw:L_Toroid_T68_Vertical`, `osw:T_Toroid_FT37_Coupler_Vertical`, the Würth BNC jack, encoder and screw
   terminals and the Samtec socket J1005): print them at 1:1 and put the wound parts and the connectors on them, the
-  box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) as well.
+  box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) and K901 (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`,
+  since 21 December 2026) as well.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **Display:** measure the first MSP4021 against its drawing: the place of its header (2.00 mm from the short edge,
   pin 1 towards the rear on this board), its four holes, the height of the parts on its back and how far the pins
@@ -742,7 +751,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **BNC J901:** its block ends 0.75 mm inside the rear edge, and the tube with the bayonet reaches 17.4 mm beyond
   it. The pads of its posts keep 0.75 mm from the edge.
 - **Silkscreen:** without warnings since 15 December 2026, the owner's labels included; after a change keep it so
-  (strokes of at least 0.15 mm, reference designators readable next to their parts).
+  (strokes of at least 0.15 mm, reference designators readable next to their parts). The label "50Ω" moved behind
+  "RF OUT" on 21 December 2026, to make room for L901.
 - **DRC** without errors, parity clean, zones filled.
 - **No via hole in an SMD pad** (solder would run into it), except the thermal vias in the pads of U101 and U107
   and the one in D101's large pad (15 December 2026). After a change of the routing, check it again.

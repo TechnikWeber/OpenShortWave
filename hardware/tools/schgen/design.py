@@ -115,7 +115,7 @@ def band_relay(ref, coil, com1, no1, com2, no2, dnp=False):
         fields=src("G6K-2F-Y DC5", "Omron"))
 TACT = src("430186043716", alt=("Omron", "B3F-1000"))          # WS-TATV 6 x 6 mm, 4.3 mm, 160 gf
 TI, ST, DIODES, ONSEMI = "Texas Instruments", "STMicroelectronics", "Diodes Incorporated", "onsemi"
-SS34 = src("SS34-E3/61T", "Vishay")
+SS34 = src("SSA34-E3/61T", "Vishay", (DIODES, "B340A-13-F"))   # any SS34 in SMA fits; Vishay calls it SSA34
 L78M05 = src("L78M05CDT-TR", ST)
 AP2112 = src("AP2112K-3.3TRG1", DIODES)
 TLV9062 = src("TLV9062IDR", TI)
@@ -406,8 +406,8 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
         C("C705", "68n C0G 50V", "VENV_F", "GND", C1206),
         Part("Diode:SS34", "D701", "SS34", "Diode_SMD:D_SMA", {"A": "VENV_F", "K": "+VIN"}, fields=SS34),
         R("R703", "0.1 1%", "VENV_F", "VENV", R1206),
-        Part("Amplifier_Current:INA180A2", "U702", "INA180A2", "Package_TO_SOT_SMD:SOT-23-5", {
-            "+": "VENV_F", "-": "VENV", "V+": "+3V3", "GND": "GND", "": "I_PA"}, fields=src("INA180A2IDBVR", TI)),
+        Part("Amplifier_Current:INA180A1", "U702", "INA180A1", "Package_TO_SOT_SMD:SOT-23-5", {
+            "+": "VENV_F", "-": "VENV", "V+": "+3V3", "GND": "GND", "": "I_PA"}, fields=src("INA180A1IDBVR", TI)),
         C("C706", "100n", "+3V3", "GND"),
         R("R704", "47k", "VENV", "VENV_SENSE"), R("R705", "10k", "VENV_SENSE", "GND"), C("C707", "100n", "VENV_SENSE", "GND"),
         TP("TP702", "VENV"),
@@ -453,7 +453,7 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170 and their driver", [
 rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap, accessory port", [
     ("T/R relay", "RX: antenna → low-pass of the band → 11-12 → 22-21 → band-pass → receiver. TX: PA network of\n"
      "the band → 14-11 → low-pass → antenna, receiver on the measurement tap (24-21) for the self-calibration.", [
-        Part("Relay:Omron_G6K-2", "K901", "G6K-2P-Y 5VDC", "Relay_THT:Relay_DPDT_Omron_G6K-2P", {
+        Part("Relay:Omron_G6K-2", "K901", "G6K-2P-Y 5VDC", "osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm", {
             "A1": "+5V", "A2": "RELAY_N", "11": "LPF_IN", "12": "RX_PATH", "14": "PA_OUT",
             "21": "RX_RF", "22": "RX_PATH", "24": "TAP_ATT"}, fields=src("G6K-2P-Y DC5", "Omron")),
         Part("Diode:1N4148W", "D901", "1N4148W", "Diode_SMD:D_SOD-123", {"A": "RELAY_N", "K": "+5V"},
@@ -462,11 +462,14 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
              fields=BSS138),
     ]),
     ("Coupler (Bruene) and antenna", "T901 FT37-43: the line is the 1-turn primary, 10-turn secondary. Directivity is\n"
-     "calibrated in firmware with a dummy load. ≈ 2 V forward at 5 W.", [
+     "calibrated in firmware with a dummy load. ≈ 2 V forward at 5 W. L901 is the DC return of both detectors\n"
+     "(on every band at least ten times the impedance of C906).", [
         Part("Device:Transformer_1P_1S", "T901", "FT37-43 1:10", "osw:T_Toroid_FT37_Coupler_Vertical", {
             "AA": "LPF_OUT", "AB": "ANT", "SA": "CPL_A", "SB": "CPL_B"},
              fields=src("5943000201", "Fair-Rite", ("Amidon", "FT-37-43"))),
         C("C905", "10p C0G 200V", "ANT", "CPL_V", C1206), C("C906", "180p C0G", "CPL_V", "GND"),
+        L("L901", "100µ", "CPL_V", "GND", "Inductor_SMD:L_Wuerth_WE-GF-1210",
+          fields=src("74476420", alt=(MU, "LQH32CN101K23L"))),
         R("R901", "24", "CPL_A", "CPL_V"), R("R902", "24", "CPL_B", "CPL_V"),
         Part("Diode:1N5711", "D902", "1N5711WS", "Diode_SMD:D_SOD-323", {"A": "CPL_A", "K": "FWD_DET"},
              fields=src("1N5711WS-7-F", DIODES)),

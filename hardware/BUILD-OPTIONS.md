@@ -29,7 +29,7 @@ has it.
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
 | Accessory port | box header J903 at the front right: +5 V, I²C and TR for a ribbon cable to an external PA |
 
-326 of the 331 parts in the [BOM](osw/osw-bom.csv) are fitted; the other five are marked DNP.
+327 of the 332 parts in the [BOM](osw/osw-bom.csv) are fitted; the other five are marked DNP.
 
 ## Solder jumpers
 
