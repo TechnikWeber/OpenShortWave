@@ -19,7 +19,7 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `bands_pa.py` | the stage on every band: power, efficiency and drain peak across each band, AM-AM/AM-PM, mismatch; writes `fig5`–`fig7`, `results_bands.json` and the raw runs `bands_raw.json` |
 | `thermal.py` | loss in the transistors and drain peak into SWR 1–3 on every band: the voltage and thermal limits of the firmware; writes `fig8`, `thermal.json` and the raw runs `thermal_raw.json` |
 | `polar_check.py` | feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
-| `pa25.py` | board v0.3: the class E stage for 25 W with one EPC2052 and an LMG1020 on every band, two CSD19538Q3A for comparison, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-board-v03)); writes `fig9`–`fig11` and `pa25.json` |
+| `pa25.py` | board v0.3: the class E stage for 25 W with one EPC2052 and an LMG1020 on every band, two CSD19538Q3A for comparison, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-board-v03)); writes `fig9`–`fig12` and `pa25.json` |
 
 ## Running
 
@@ -34,9 +34,9 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/thermal.py              # heat and SWR limits, about half an hour on 3 cores
 .venv/bin/python sim/pa/thermal.py --plot       # figure again from results/thermal_raw.json
 .venv/bin/python sim/pa/polar_check.py          # after classe.py and bands_pa.py, a few minutes
-.venv/bin/python sim/pa/pa25.py                 # 25 W for board v0.3, about three minutes on 10 cores
+.venv/bin/python sim/pa/pa25.py                 # 25 W for board v0.3, about 2.5 minutes on 10 cores
 .venv/bin/python sim/pa/pa25.py --plot          # figures again from results/pa25.json
-.venv/bin/python sim/pa/pa25.py --design        # search its networks again, several minutes on 10 cores
+.venv/bin/python sim/pa/pa25.py --design        # search the 80 m and 11+10 m networks again, about 10 minutes
 ```
 
 `--quick` writes to `results/` too. Run the full version before committing results.
@@ -272,11 +272,13 @@ came from [NEXT.md](../../NEXT.md) (15 December 2026); on 21 December 2026 the o
 and the heat sink. Board v0.2 has none of this.
 
 **Result:** one EPC2052 (EPC, gallium nitride) with one LMG1020 (TI) per band gives at least 25.7 W at V_ENV = 11 V on
-every band, at 77–91 % drain efficiency. With a 25 W carrier the transmitter makes 7.0 W of heat on 80 m, 4.7 W on
-40 m, 4.2 W on 20 m and 9.5 W on 11 m and 10 m, at the least favourable point of each band; of it the transistor
-itself loses 3.5, 1.0, 0.6 and 5.7 W. It draws 2.1–2.5 A at 13.8 V. IMD3 after predistortion: −62, −57, −51 and
-−49 dBc. Two CSD19538Q3A per band, the proposal of 20 December, make more heat on every band (8.4, 5.7, 5.7 and
-12.5 W) and more distortion.
+80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 20 W at 29.7 MHz, at 82–91 % drain efficiency. The networks of
+80 m and of 11 m and 10 m are weighted to the segments used most ([below](#where-the-bands-are-used)). With a 25 W
+carrier the transmitter makes at most 7.0 W of heat on 80 m, 4.7 W on 40 m, 4.2 W on 20 m and 7.1 W on 11 m and 10 m,
+each at the lower edge of the band; of it the transistor itself loses 3.5, 1.0, 0.6 and 3.4 W. It draws 2.1–2.3 A at
+13.8 V. IMD3 after predistortion: −62, −57, −51 and −51 dBc. At 5 W, the power of the first tests, the heat is
+1.2–2.2 W. Two CSD19538Q3A per band, the proposal of 20 December, make more heat on every band (8.4, 5.7, 5.7 and
+9.8 W) and more distortion.
 
 ### Model of the 25 W stage
 
@@ -293,7 +295,8 @@ itself loses 3.5, 1.0, 0.6 and 5.7 W. It draws 2.1–2.5 A at 13.8 V. IMD3 after
   follows and when the drain current kicks it.
 - **Steady state:** found directly with Newton's method on a single RF period; `classe.py` and `bands_pa.py` integrate
   60 periods and more. The EPC2052 takes steps of 0.05 ns at the edges.
-- **Networks:** searched for the least loss with at least 25 W at 11 V from edge to edge; capacitors from E12.
+- **Networks:** 80 m and 11 m + 10 m weighted to the segments used most ([below](#where-the-bands-are-used));
+  40 m and 20 m searched for the least loss with at least 25 W at 11 V from edge to edge. Capacitors from E12.
 - **Envelope filter and IMD:** computed as for the board, the filter scaled to the lower DC load.
 - **Cross-check:** `--netlist` writes the stage as an ngspice netlist. With the CSD19538Q3A, ngspice agreed within
   0.3 % in power, 0.1 points in efficiency and 0.5 % in the drain peak at six operating points (on main,
@@ -306,10 +309,10 @@ itself loses 3.5, 1.0, 0.6 and 5.7 W. It draws 2.1–2.5 A at 13.8 V. IMD3 after
 | Transistor: maker, package | EPC, bumped die 1.5 × 1.5 mm | TI, SON 3.3 × 3.3 mm |
 | Each: R_DS(on) at 25 °C; C_iss, C_oss at 50 V | 10 mΩ at 5 V; 441, 195 pF | 51 mΩ at 10 V; 346, 71 pF |
 | Driver | TI LMG1020, 5 V, WCSP 0.8 × 1.2 mm | Renesas ISL55110, 8 V |
-| Heat at a 25 W carrier, 80 / 40 / 20 / 11+10 m | **7.0 / 4.7 / 4.2 / 9.5 W** | 8.4 / 5.7 / 5.7 / 12.5 W |
-| of it the transistors | 3.5 / 1.0 / 0.6 / 5.7 W | 4.7 / 1.7 / 1.4 / 7.1 W |
+| Heat at a 25 W carrier, 80 / 40 / 20 / 11+10 m | **7.0 / 4.7 / 4.2 / 7.1 W** | 8.4 / 5.7 / 5.7 / 9.8 W |
+| of it the transistors | 3.5 / 1.0 / 0.6 / 3.4 W | 4.7 / 1.7 / 1.4 / 5.0 W |
 | of it the gate drive | 0.1 / 0.2 / 0.3 / 0.6 W | 0.3 / 0.5 / 1.0 / 1.9 W |
-| IMD3 at 25 W PEP, predistorted | −62 / −57 / −51 / −49 dBc | −59 / −54 / −49 / −44 dBc |
+| IMD3 at 25 W PEP, predistorted | −62 / −57 / −51 / −51 dBc | −62 / −54 / −49 / −47 dBc |
 
 With TO-220 transistors 10 m is the problem (computed on main, 20 December 2026): four IRF510 make 17.7 W of heat
 there, and an IRF530N does not work at all.
@@ -319,54 +322,109 @@ there, and an IRF530N does not work at all.
 ![Heat at a 25 W carrier, by part](results/fig10_pa25_heat.png)
 
 The heat is that of the whole transmitter (transistors, driver, network with low-pass, envelope converter) at the
-least favourable of both band edges and the centre: for every band the lower edge, on the fourth band that of 11 m.
-At the centre the EPC2052 makes 4.6, 4.1, 4.0 and 6.0 W.
+least favourable of the segments in the table [below](#where-the-bands-are-used): on every band its lower edge, on the
+fourth band that of 11 m. At the centre of each band the stage with the EPC2052 makes 4.5, 4.1, 4.0 and 4.7 W.
 
 - **Gate loop with a Kelvin source:** the return of the driver goes to the source bump next to the gate on a track of
   its own, so the gate loop shares only 0.05 nH with the drain current (0.2 nH without it, an assumption). 2.7 Ω in
   OUTH and in OUTL of the LMG1020 bring the loop to 3.3 Ω with the driver's outputs and the tracks. Without the Kelvin
-  source and with 2.5 Ω, the gate overshoots to 7.1 V on 80 m (the EPC2052 is rated for 6 V), and into SWR 3 the drain
-  peaks at 115 V. With it the gate stays at 5.4 V and the drain at 71 V; the transistor loses as much as before.
+  source and with 2.5 Ω, the gate overshot to 7.1 V on 80 m (the EPC2052 is rated for 6 V), and into SWR 3 the drain
+  peaked at 115 V (with the 80 m network before the weighting). With it the gate stays at 5.4 V and the drain below
+  69 V on every band; the transistor loses as much as without it.
 - **Driver:** the speed of the driver hardly matters, the gate loop sets the edges. The UCC27611 would do as well on
   80 to 20 m, but its 5 V regulator is rated for 50 mA and the gate takes about 90 mA on 10 m. The LMG1025-Q1 works
   like the LMG1020 at twice the price.
-- **Relays:** not at the drain. At the bottom of 80 m the transistor discharges the shunt capacitor at turn-on, and
-  8.7 A rms flow through it. With the inductance of a relay (8 nH with both contacts in parallel, an assumption) the drain
-  peak rises to 77 V on 80 m with a matched load. So every band has its own transistor, driver and network, and the
-  relays sit on the 50 Ω side.
+- **Relays:** not at the drain. At the bottom of 80 m the transistor switches on before the drain has swung down to
+  zero and discharges the shunt capacitor: 9.4 A rms flow between the drain and the network. A relay there (8 nH with
+  both contacts in parallel, an assumption) would raise the drain peak with a matched load from 50 to 69 V on 80 m and
+  40 m. So every band has its own transistor, driver and network, and the relays sit on the 50 Ω side.
 - **Envelope converter:** 22 µH / 1.8 µF / 15 µH / 390 nF. Like the filter of v0.2 it reaches 39 kHz (−3 dB) and takes
-  83–85 dB off the 384 kHz; up to 20 kHz its gain stays between −1.2 and +0.8 dB. It delivers up to 3.6 A and loses
+  83–85 dB off the 384 kHz; up to 20 kHz its gain stays between −1.2 and +0.8 dB. It delivers up to 3.5 A and loses
   1.1–1.3 W with 30 V transistors of 15 mΩ (an assumption). F101 of v0.2 holds 1.5 A, too little.
-- **Heat path:** with a 25 W carrier the transistor loses up to 3.5 W on 80 m and 5.7 W at the lower edge of 11 m. To
-  stay at 125 °C in 40 °C of ambient it may have 24 and 15 K/W to the air; EPC gives 74 K/W on 1 in² of copper. So the
-  board gets a heat sink on top of the four transistors.
-- **Mismatch:** heat is the limit, not voltage. Even at 11 V into SWR 3 the drain peaks stay below 75 V of the rated
-  100 V, but the transistor loses up to 24 W on 80 m and 26 W on 10 m. If it may lose 5 W in a long carrier (an
-  assumption about the heat path), V_ENV goes down to 7.2–11 V at SWR 1.5 and to 5.9–10 V at SWR 2.
-- **Tolerances:** the series inductor sets the power, as on v0.2, and is tuned on the bench: 5 % more leave 18.8–20.5 W,
-  5 % less raise the loss of the transistor at 11 V to as much as 6.7 W on 80 m and 8.3 W on 11 m. C_oss at the maximum
-  of the datasheet (1.5 times) leaves the untuned stage 23.3 W on 20 m and 10 m. A threshold at the maximum of the
-  datasheet (1.1 V above the typical value) leaves 20.6 W at the lower edge of 11 m and raises the loss there to 6.9 W;
-  on the other bands it costs less than 0.5 W. Inductors with Q 100 instead of 150: 24.3–25.2 W. The supply of the
-  driver (4.75–5.25 V), the gate loop (2–4.5 Ω) and edges of 2 ns change the power by 1 W at most.
+- **Heat path:** with a 25 W carrier the transistor loses up to 3.5 W at the bottom of 80 m and 3.4 W at the lower
+  edge of 11 m. To stay at 125 °C in 40 °C of ambient it may have 24 and 25 K/W to the air; EPC gives 74 K/W on 1 in²
+  of copper. So the board gets a heat sink on top of the four transistors.
+- **Mismatch:** heat is the limit, not voltage. Even at 11 V into SWR 3 the drain peaks stay below 69 V of the rated
+  100 V, but the transistor loses up to 25 W on 80 m and 21 W on 11 m and 10 m. If it may lose 5 W in a long carrier
+  (an assumption about the heat path), V_ENV goes down to 7.8–11 V at SWR 1.5 and to 6.3–10 V at SWR 2.
+- **Tolerances** (one at a time, at 11 V; on the fourth band at the lower edge of 11 m and at the centre, as 29.7 MHz
+  gives 20 W anyway): the series inductor sets the power, as on v0.2, and is tuned on the bench: 5 % more leave
+  18.8–20.2 W at the upper edge of 80, 40 and 20 m and 24.1 W at the centre of 10 m; 5 % less raise the loss of the
+  transistor at the lower edge to 7.0 W on 80 m and 5.8 W on 11 m. C_oss at the maximum of the datasheet (1.5 times)
+  leaves the untuned stage 23.3 W at the upper edge of 20 m and raises the loss at the lower edge of 11 m from 3.7 to
+  4.6 W. A threshold at the maximum of the datasheet (1.1 V above the typical value) leaves 22.2 W at the lower edge of
+  11 m and raises the loss there to 4.7 W; on the other bands it costs less than 0.5 W. Inductors with Q 100 instead
+  of 150: 24.3–25.0 W at the upper edges. The supply of the driver (4.75–5.25 V), the gate loop (2–4.5 Ω) and edges of
+  2 ns change the power by 1.1 W at most.
 
 ### The stage with one EPC2052
 
 | Band | Output power at 11 V | Drain efficiency | Drain peak, 50 Ω / SWR 3 | DC load | AM-PM at 1 V | IMD3 uncorrected / predistorted | Predistorted, v0.2 at 5 W |
 |---|---|---|---|---|---|---|---|
-| 80 m | 25.9–34.6 W | 81.6–89.8 % | 54.6 / 71.3 V | 3.1 Ω | −2.3° | −45.6 / −62.3 dBc | −62.9 dBc |
-| 40 m | 26.4–29.2 W | 88.0–90.1 % | 51.7 / 68.8 V | 3.8 Ω | −5.1° | −37.4 / −57.0 dBc | −61.0 dBc |
-| 20 m | 25.7–29.2 W | 90.0–90.6 % | 49.4 / 67.3 V | 3.9 Ω | −9.2° | −31.2 / −50.9 dBc | −52.1 dBc |
-| 11 m and 10 m | 26.7–32.9 W | 76.8–89.8 % | 47.8 / 75.0 V | 3.2 Ω | −11.8° | −29.3 / −48.9 dBc | −47.2 dBc |
+| 80 m | 26.1–34.0 W | 81.6–90.1 % | 50.4 / 67.7 V | 3.2 Ω | −2.2° | −44.4 / −62.0 dBc | −62.9 dBc |
+| 40 m | 26.4–29.2 W | 88.0–90.1 % | 51.7 / 68.8 V | 3.8 Ω | −5.1° | −37.3 / −56.9 dBc | −61.0 dBc |
+| 20 m | 25.7–29.2 W | 90.0–90.6 % | 49.4 / 67.3 V | 3.9 Ω | −9.2° | −31.1 / −50.8 dBc | −52.1 dBc |
+| 11 m and 10 m | 20.0–30.1 W | 82.7–91.1 % | 48.0 / 67.6 V | 3.5 Ω | −10.1° | −30.7 / −50.6 dBc | −47.2 dBc |
+
+AM-PM and IMD at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz IMD3 is −27.4 / −47.4 dBc. The output power on the
+fourth band runs from 20.0 W at 29.7 MHz to 30.1 W near 28 MHz.
 
 | Band | Shunt C | Series C (blocks DC) | Series L | Output C |
 |---|---|---|---|---|
-| 80 m | 2.2 nF | 33 nF | 687 nH | 3.3 nF |
+| 80 m | 2.7 nF | 33 nF | 680 nH | 3.3 nF |
 | 40 m | 820 pF | 22 nF | 388 nH | 1.5 nF |
 | 20 m | 330 pF | 10 nF | 188 nH | 820 pF |
-| 11 m and 10 m | 6.8 pF | 4.7 nF | 89.3 nH | 390 pF |
+| 11 m and 10 m | 4.7 pF | 4.7 nF | 94.7 nH | 390 pF |
+
+On 11 m and 10 m the C_oss of the transistor (about 200 pF at 50 V) is the shunt capacitance; the 4.7 pF are a place
+for tuning.
 
 ![AM-AM, AM-PM, drain peak and loss of the stage](results/fig11_pa25_stage.png)
+
+### Where the bands are used
+
+The networks of 80 m and of 11 m and 10 m are weighted to the segments used most, as the owner decided on
+21 December 2026: the bottom of 80 m with CW and FT8, 11 m, and 28.0–28.5 MHz. `--design` searches them for the least
+heat at a 25 W carrier, averaged over the frequencies of the table with their weights, the loss of the transistor
+counted twice. At 11 V every frequency must give 25 W, except 29.0 and 29.7 MHz, which need 20 W and have a quarter
+of the weight. 40 m and 20 m are narrow; their networks of 20 December stay.
+
+| Band | MHz | Weight | Output power at 11 V | Transistor at 25 W | Heat at 25 W | Transistor at 5 W | Heat at 5 W | Carrier for 3 W in the transistor |
+|---|---|---|---|---|---|---|---|---|
+| 80 m | 3.5 | 2 | 30.6 W | 3.49 W | 7.04 W | 0.65 W | 1.67 W | 21.8 W |
+| | 3.55 | 3 | 32.1 W | 2.50 W | 6.14 W | 0.47 W | 1.48 W | 25 W |
+| | 3.6 | 2 | 33.2 W | 1.62 W | 5.29 W | 0.31 W | 1.31 W | 25 W |
+| | 3.65 | 1 | 34.0 W | 0.86 W | 4.52 W | 0.16 W | 1.16 W | 25 W |
+| | 3.7 | 1 | 33.2 W | 0.41 W | 4.08 W | 0.08 W | 1.06 W | 25 W |
+| | 3.8 | 1 | 26.1 W | 0.37 W | 4.06 W | 0.11 W | 1.08 W | 25 W |
+| 40 m | 7.0 | | 29.0 W | 1.04 W | 4.68 W | 0.18 W | 1.21 W | 25 W |
+| | 7.1 | | 28.9 W | 0.42 W | 4.08 W | 0.07 W | 1.09 W | 25 W |
+| | 7.2 | | 26.4 W | 0.28 W | 3.97 W | 0.04 W | 1.08 W | 25 W |
+| 20 m | 14.0 | | 29.2 W | 0.57 W | 4.18 W | 0.11 W | 1.23 W | 25 W |
+| | 14.175 | | 27.9 W | 0.30 W | 3.96 W | 0.06 W | 1.17 W | 25 W |
+| | 14.35 | | 25.7 W | 0.25 W | 3.95 W | 0.04 W | 1.16 W | 25 W |
+| 11 m | 26.965 | 2 | 28.0 W | 3.36 W | 7.09 W | 0.80 W | 2.21 W | 22.2 W |
+| | 27.185 | 2 | 28.8 W | 2.84 W | 6.62 W | 0.67 W | 2.08 W | 25 W |
+| | 27.405 | 2 | 29.4 W | 2.33 W | 6.15 W | 0.55 W | 1.97 W | 25 W |
+| 10 m | 28.0 | 2 | 30.0 W | 1.15 W | 5.06 W | 0.29 W | 1.70 W | 25 W |
+| | 28.25 | 2 | 29.4 W | 0.79 W | 4.74 W | 0.22 W | 1.62 W | 25 W |
+| | 28.5 | 2 | 28.4 W | 0.53 W | 4.51 W | 0.16 W | 1.57 W | 25 W |
+| | 29.0 | 0.5 | 25.1 W | 0.28 W | 4.32 W | 0.09 W | 1.50 W | 25 W |
+| | 29.7 | 0.5 | 20.0 W | 0.49 W at 20 W | 3.29 W at 20 W | 0.06 W | 1.47 W | 20 W |
+
+![11 m and 10 m: the carrier the heat allows; the loss of the transistor at 25 W across each band](results/fig12_pa25_segments.png)
+
+- **11 m and 10 m:** with a 25 W carrier the transistor loses 3.4 W at the lower edge of 11 m, against 5.7 W with the
+  network searched for 25 W from edge to edge; in exchange 29.0 MHz gives 25 W at 11 V and 29.7 MHz 20 W. If the
+  transistor may lose 3 W, 11 m gets 22 W at its lower edge and 25 W from 27.185 MHz on; with 4 W, 25 W everywhere
+  up to 29.0 MHz.
+- **80 m:** the network must give 25 W up to 3.8 MHz, so its best point stays near the top of the band. At 3.5 MHz
+  the transistor still switches on before the drain has swung down to zero and loses 3.5 W at a 25 W carrier.
+- **At 5 W** (the first tests, and the power of board v0.2) the whole transmitter makes at most 1.7, 1.2, 1.2 and
+  2.2 W of heat on 80, 40, 20 and 11+10 m, of it the transistor at most 0.8 W (lower edge of 11 m). The driver loses
+  as much as at 25 W, as it switches the same gate: 0.6 W on 11 m and 10 m. IMD3 after predistortion at 5 W PEP is
+  2–7 dB lower than at 25 W: −65 dBc on 80 m, −59 dBc on 40 m, −55 dBc on 20 m, −58 dBc on 11 m and −53 dBc at
+  28.25 MHz.
 
 ### Class AB for comparison
 
@@ -376,9 +434,9 @@ IMD3 and IMD5 are −33.9 and −30.7 dBc, −58 and −50 dBc predistorted.
 
 | Signal at 25 W PEP | Mean output power | Heat, class AB, best case | Heat, class E with the EPC2052, depending on the band |
 |---|---|---|---|
-| Carrier (FT8, FM) | 25 W | 11.9 W | 4.2–9.5 W |
-| Two tones | 12.5 W | 11.3 W | 2.2–5.1 W |
-| Speech | 3.2 W | 9.4 W | 0.7–1.8 W |
+| Carrier (FT8, FM) | 25 W | 11.9 W | 4.2–7.1 W |
+| Two tones | 12.5 W | 11.3 W | 2.2–3.9 W |
+| Speech | 3.2 W | 9.4 W | 0.7–1.4 W |
 
 With the 55 % that [docs/02](../../docs/02-polar-simulation.md) assumes for a real class AB stage, the carrier makes
 20 W of heat.

@@ -11,9 +11,10 @@ The stage is solved for its periodic steady state: 18 state variables, one RF pe
 of 2nd order (ROS2, L-stable) with fine steps at the edges of the drive, and Newton's method on the state at the
 start of the period. All operating points of a sweep run at once as one numpy batch.
 
-Run:  python3 sim/pa/pa25.py                 sweeps, polar model and figures (a few minutes on 10 cores)
+Run:  python3 sim/pa/pa25.py                 sweeps, polar model and figures (about 2.5 minutes on 10 cores)
       python3 sim/pa/pa25.py --plot          figures again from results/pa25.json
-      python3 sim/pa/pa25.py --design        search the networks again (several minutes on 10 cores), print NET
+      python3 sim/pa/pa25.py --design        search the networks of 80 m and 10 m again (about 10 minutes on 10
+                                             cores; or name the bands), print NET
       python3 sim/pa/pa25.py --netlist 10m   the stage with the EPC2052 as an ngspice netlist, as a cross-check
 """
 import dataclasses as dc
@@ -41,7 +42,10 @@ OUT = HERE / "results"
 V_MAX = 11.0                # ceiling of V_ENV, as on v0.2: the buck keeps it down to a 12 V battery
 P_PEP = 25.0
 V_SUPPLY = 13.8
-P_LIMIT = 5.0               # loss of the stage the heat path is meant for, continuous [W]; assumption
+P_LIMIT = 5.0               # loss of the transistor in a long carrier [W] for the limits on SWR; an assumption until
+                            # the heat path is computed
+P_LOW = 5.0                 # power of the first tests, and that of board v0.2
+HEAT_LIMITS = (3.0, 4.0, 5.0)   # loss of the transistor in a long carrier [W]: the power each one allows
 SWR = (1.5, 2.0, 3.0)
 ANG = np.arange(0, 360, 30)
 V_CHAR = np.linspace(0, 12.5, 51)
@@ -99,13 +103,27 @@ def steps(variant):
 
 
 # network of each band: shunt C at the drain, series C [nF] (a DC block of about 1 ohm), series L [nH], output C [nF].
-# Found by --design: least loss with at least 25 W at 11 V across the band, capacitors from E12.
+# Capacitors from E12. 80 m and 10 m: --design of 21 December 2026, weighted to the segments (cost()); 40 m and
+# 20 m: --design of 20 December, the least loss with at least 25 W at 11 V across the band.
 C_SERIES = {"80m": 33.0, "40m": 22.0, "20m": 10.0, "10m": 4.7}
 NET = {
-    "1 x EPC2052": {"80m": (2.2, 33, 687, 3.3), "40m": (0.82, 22, 388, 1.5), "20m": (0.33, 10, 188, 0.82),
-                    "10m": (0.0068, 4.7, 89.3, 0.39)},
-    "2 x CSD19538Q3A": {"80m": (2.2, 33, 682, 3.3), "40m": (1.0, 22, 383, 1.5), "20m": (0.39, 10, 185, 0.82),
-                        "10m": (0.0082, 4.7, 79.8, 0.47)}}
+    "1 x EPC2052": {"80m": (2.7, 33, 680, 3.3), "40m": (0.82, 22, 388, 1.5), "20m": (0.33, 10, 188, 0.82),
+                    "10m": (0.0047, 4.7, 94.7, 0.39)},
+    "2 x CSD19538Q3A": {"80m": (2.7, 33, 675, 3.3), "40m": (1.0, 22, 383, 1.5), "20m": (0.39, 10, 185, 0.82),
+                        "10m": (0.022, 4.7, 93.6, 0.39)}}
+
+
+# The networks are weighted to the segments used most (decision 6 of 21 December 2026): frequency [MHz], weight, and
+# whether the stage must give 25 W there at V_ENV = 11 V. 40 m and 20 m are narrow and used across; their networks
+# were found with the worst of both edges and the centre and stay.
+SEGMENTS = {
+    "80m": ((3.5, 2, True), (3.55, 3, True), (3.6, 2, True), (3.65, 1, True), (3.7, 1, True), (3.8, 1, True)),
+    "40m": ((7.0, 1, True), (7.1, 1, True), (7.2, 1, True)),
+    "20m": ((14.0, 1, True), (14.175, 1, True), (14.35, 1, True)),
+    "10m": ((26.965, 2, True), (27.185, 2, True), (27.405, 2, True), (28.0, 2, True), (28.25, 2, True),
+            (28.5, 2, True), (29.0, 0.5, False), (29.7, 0.5, False))}
+REDESIGN = ("80m", "10m")   # the bands whose networks --design searches again
+CHAR_F = {"80m": (3.55, 3.7), "40m": (7.1,), "20m": (14.175,), "10m": (27.185, 28.25)}  # AM-AM, AM-PM, IMD [MHz]
 
 
 def driver_loss(fet, n, f, p_gate):
@@ -343,9 +361,10 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False):
     return out
 
 
-def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, **kw):
+def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, wave=False, **kw):
     """Steady state of a list of operating points (dicts of keys of steady(); f and v default to the band centre
-    and V_MAX). Points that Newton does not settle from a cold start get 60 periods of run-in."""
+    and V_MAX). Points that Newton does not settle from a cold start get 60 periods of run-in. wave: also the
+    waveforms of the states over one period."""
     fet, n = VARIANTS[variant]
     b = BANDS[band]
     net = NET[variant][band] if net is None else net
@@ -355,12 +374,17 @@ def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, **kw):
                       vg=fet.v_drive, vth=fet.vth, r_drv=fet.r_drv), **base}
     col = {k: np.array([p.get(k, default[k]) for p in pts]) for k in sorted(keys | set(base))}
     grid = time_grid((b.lo + b.hi) / 2, fine, coarse)
-    r = steady(fet, n, b.lpf, col, grid, **kw)
+    r = steady(fet, n, b.lpf, col, grid, wave=wave, **kw)
     bad = np.flatnonzero(r["err"] > 1e-3)
     if bad.size and not kw:
-        r2 = steady(fet, n, b.lpf, {k: x[bad] for k, x in col.items()}, grid, newton=25, warm=60)
+        r2 = steady(fet, n, b.lpf, {k: x[bad] for k, x in col.items()}, grid, newton=25, warm=60, wave=wave)
         for k in r:
-            r[k][bad] = r2[k]
+            if k == "wave":
+                for name, x in r2[k].items():
+                    if name != "t":
+                        r[k][name][:, bad] = x
+            else:
+                r[k][bad] = r2[k]
     return r
 
 
@@ -388,43 +412,71 @@ def network(x, b, cs):
 
 
 def cost(variant, band, nets):
-    """Worst loss across the band [W], with penalties below 25.2 W and above 33 W and 55 V of drain peak."""
-    b = BANDS[band]
-    fs = (b.lo, (b.lo + b.hi) / 2, b.hi)
-    pts = [dict(f=f, csh=c[0] * 1e-9, cs=c[1] * 1e-9, ls=c[2] * 1e-9, cp=c[3] * 1e-9) for c in nets for f in fs]
-    fine = steps(variant)["fine"]                       # coarser steps between the edges for the search
-    r = solve(variant, band, pts, net=nets[0], fine=fine, coarse=0.1e-9 if fine < 0.1e-9 else 0.35e-9, newton=7,
-              warm=1, tol=3e-4)
-    g = {k: r[k].reshape(len(nets), 3) for k in ("p_out", "p_dc", "err", "vds_peak")}
-    c = ((g["p_dc"] - g["p_out"]).max(axis=1) + 5 * np.maximum(0, 25.2 - g["p_out"].min(axis=1))
-         + 0.5 * np.maximum(0, g["p_out"].max(axis=1) - 33) + 0.3 * np.maximum(0, g["vds_peak"].max(axis=1) - 55))
+    """Heat at 25 W weighted over the segments of the band (the transistor's loss counts twice: it also sets the
+    junction temperature), with penalties below 25.2 W (20 W where the band is used less) and above 35 W and 55 V of
+    drain peak at 11 V."""
+    seg = SEGMENTS[band]
+    f = np.array([x[0] for x in seg]) * 1e6
+    w = np.array([x[1] for x in seg], float)
+    hard = np.array([x[2] for x in seg])
+    pts = [dict(f=x, csh=c[0] * 1e-9, cs=c[1] * 1e-9, ls=c[2] * 1e-9, cp=c[3] * 1e-9) for c in nets for x in f]
+    r = solve(variant, band, pts, net=nets[0], **steps(variant))
+    g = {k: r[k].reshape(len(nets), len(f)) for k in ("p_out", "p_dc", "p_fet", "err", "vds_peak")}
+    p = np.maximum(g["p_out"], 1e-3)
+    heat = P_PEP * (g["p_dc"] - g["p_out"] + g["p_fet"]) / p
+    c = (heat @ w / w.sum() + 5 * np.maximum(0, 25.2 - p[:, hard]).sum(axis=1)
+         + 2 * np.maximum(0, 20 - p[:, ~hard]).sum(axis=1) + 0.5 * np.maximum(0, p.max(axis=1) - 35)
+         + 0.3 * np.maximum(0, g["vds_peak"].max(axis=1) - 55))
     return np.where(np.isfinite(c) & (g["err"].max(axis=1) < 5e-3), c, 1e3), g
 
 
-def design(job):
-    """Differential evolution, then the E12 capacitors around the optimum with a finely stepped series L."""
-    variant, band = job
-    b, cs, rng, size = BANDS[band], C_SERIES[band], np.random.default_rng(7), 24
-    lo, hi = np.array([1.8, 0.8, 0.02]), np.array([3.6, 3.0, 1.3])
-    x = lo + (hi - lo) * rng.random((size, 3))
-    c, _ = cost(variant, band, network(x, b, cs))
-    for _ in range(12):
-        i1, i2 = rng.integers(0, size, size), rng.integers(0, size, size)
-        best = x[np.argsort(c)[:4]][rng.integers(0, 4, size)]
-        k = rng.uniform(0.4, 0.9, (size, 1))
-        v = x + k * (best - x) + k * (x[i1] - x[i2])
-        u = np.clip(np.where(rng.random((size, 3)) < 0.85, v, x), lo, hi)
-        cu, _ = cost(variant, band, network(u, b, cs))
-        x[cu < c], c[cu < c] = u[cu < c], cu[cu < c]
-    opt = network(x[np.argmin(c)][None], b, cs)[0]
-    nets = np.array([(csh, cs, ls, cp) for csh in e12_near(opt[0]) for cp in e12_near(opt[3])
-                     for ls in opt[2] * np.linspace(0.88, 1.12, 13)])
-    c, g = cost(variant, band, nets)
+NPROC = max(1, min(10, (os.cpu_count() or 4) - 2))
+
+
+def _cost(job):
+    return cost(*job)
+
+
+def costs(pool, variant, band, nets):
+    """cost() of many networks, in chunks on the processes of the pool."""
+    chunks = [c for c in np.array_split(np.asarray(nets, float), min(len(nets), 2 * NPROC)) if len(c)]
+    out = pool.map(_cost, [(variant, band, c) for c in chunks], chunksize=1)
+    return np.concatenate([c for c, _ in out]), {k: np.concatenate([g[k] for _, g in out]) for k in out[0][1]}
+
+
+def design(pool, variant, band):
+    """Network of one band: a grid of shunt C, series L and output C around the network found before, then the E12
+    capacitors around the best with a finely stepped series L. Without a network before, differential evolution
+    finds the start, as on 20 December 2026."""
+    b, cs, t0 = BANDS[band], C_SERIES[band], time.time()
+    if band in NET.get(variant, {}):
+        opt = np.array(NET[variant][band], float)
+    else:
+        rng, size = np.random.default_rng(7), 24
+        lo, hi = np.array([1.8, 0.8, 0.02]), np.array([3.6, 3.0, 1.3])
+        x = lo + (hi - lo) * rng.random((size, 3))
+        c, _ = costs(pool, variant, band, network(x, b, cs))
+        for _ in range(12):
+            i1, i2 = rng.integers(0, size, size), rng.integers(0, size, size)
+            best = x[np.argsort(c)[:4]][rng.integers(0, 4, size)]
+            k = rng.uniform(0.4, 0.9, (size, 1))
+            v = x + k * (best - x) + k * (x[i1] - x[i2])
+            u = np.clip(np.where(rng.random((size, 3)) < 0.85, v, x), lo, hi)
+            cu, _ = costs(pool, variant, band, network(u, b, cs))
+            x[cu < c], c[cu < c] = u[cu < c], cu[cu < c]
+        opt = network(x[np.argmin(c)][None], b, cs)[0]
+    nets = np.array([(opt[0] * a, cs, opt[2] * k, opt[3] * e) for a in (0.5, 0.7, 1.0, 1.4, 2.0)
+                     for k in np.linspace(0.85, 1.15, 7) for e in (0.7, 0.85, 1.0, 1.2, 1.4)])
+    c, _ = costs(pool, variant, band, nets)
+    grid = nets[int(np.argmin(c))]
+    nets = np.array([(x, cs, grid[2] * k, y) for x in e12_near(grid[0]) for y in e12_near(grid[3])
+                     for k in np.linspace(0.94, 1.06, 13)])
+    c, g = costs(pool, variant, band, nets)
     i = int(np.argmin(c))
-    print(f"{variant:16s} {band}: found {np.round(opt, 4).tolist()}, E12 {np.round(nets[i], 4).tolist()}, cost "
-          f"{c[i]:.2f}, P {np.round(g['p_out'][i], 1)} W, loss {np.round(g['p_dc'][i] - g['p_out'][i], 1)} W, "
-          f"V_DS {np.round(g['vds_peak'][i])} V", flush=True)
-    return variant, band, [float(f"{y:.3g}") for y in nets[i]]
+    print(f"{variant:16s} {band}: grid {np.round(grid, 4).tolist()}, E12 {np.round(nets[i], 4).tolist()}, cost "
+          f"{c[i]:.2f}, P {np.round(g['p_out'][i], 1)} W, transistor {np.round(g['p_fet'][i], 2)} W, "
+          f"V_DS {np.round(g['vds_peak'][i])} V, {time.time() - t0:.0f} s", flush=True)
+    return [float(f"{y:.3g}") for y in nets[i]]
 
 
 # --------------------------------------------------------------------------
@@ -450,49 +502,76 @@ def pick(r, s, keys=KEEP):
 
 
 def sweep(job):
-    """Every operating point of one transistor type on one band."""
-    variant, band = job
+    """The operating points of one transistor type on one band, in parts that run at the same time: "swr" the
+    mismatch, "chars0", "chars1" AM-AM and AM-PM at the frequencies of CHAR_F, "tol" the tolerances and the relay at
+    the drain, "main" all others."""
+    variant, band, part = job
     b, (fet, n), t0 = BANDS[band], VARIANTS[variant], time.time()
-    mid = (b.lo + b.hi) / 2
-    fs, f3 = np.linspace(b.lo, b.hi, 7), [b.lo, mid, b.hi]
-    gam = [((s - 1) / (s + 1)) * np.exp(1j * np.deg2rad(a)) for s in SWR for a in ANG]
-    pts = ([dict(f=f) for f in fs] + [dict(f=f, hot=1.0) for f in f3] + [dict(v=v) for v in V_CHAR]
-           + [dict(f=f, z=50 * (1 + g) / (1 - g)) for f in f3 for g in gam])
-    r = solve(variant, band, pts, **steps(variant))
-    i = np.cumsum([0, len(fs), 3, len(V_CHAR), 3 * len(gam)])
-    s = [slice(x, y) for x, y in zip(i, i[1:])]
-    c = r["c"][s[2]].round(5)
-    char = dict(v=V_CHAR.tolist(), re=c.real.tolist(), im=c.imag.tolist(),
-                **pick(r, s[2], ("p_out", "eff", "i_dc", "p_fet")))
-    out = dict(variant=variant, band=band, f=fs.tolist(), hot=pick(r, s[0]), cold=pick(r, s[1]), char=char, swr={})
-    for k in ("vds_peak", "p_fet", "p_out", "i_dc", "i_series", "err"):
-        g = r[k][s[3]].reshape(3, len(SWR), len(ANG))
-        out["swr"][k + "_max"] = [float(f"{x:.4g}") for x in g.max(axis=(0, 2))]
-        out["swr"][k + "_min"] = [float(f"{x:.4g}") for x in g.min(axis=(0, 2))]
-    edge = [0, 3, 6]
-    v25 = V_MAX * np.sqrt(P_PEP / r["p_out"][edge])                      # a carrier of 25 W; P goes with V_ENV^2
-    pts = [dict(f=f, v=v) for f, v in zip(f3, v25)]
-    if variant == BEST:
+    f3 = [b.lo, (b.lo + b.hi) / 2, b.hi]
+    if part.startswith("chars"):
+        f = CHAR_F[band][int(part[5:])] * 1e6
+        r = solve(variant, band, [dict(f=f, v=v) for v in V_CHAR], **steps(variant))
+        c = r["c"].round(5)
+        print(f"{variant:16s} {band} AM {time.time() - t0:4.0f} s, residual {r['err'].max():.0e}", flush=True)
+        return dict(chars=[dict(f=float(f), v=V_CHAR.tolist(), re=c.real.tolist(), im=c.imag.tolist(),
+                                **pick(r, slice(None), ("p_out", "eff", "i_dc", "p_fet")))])
+    if part == "tol":
         csh, _, ls, _ = NET[variant][band]
+        pts = []
         for c in TOLERANCES.values():
             c = dict(c)
             c.update(ls=ls * 1e-9 * c.pop("k_ls", 1.0), csh=csh * 1e-9 * c.pop("k_csh", 1.0))
             pts += [dict(f=f, **c) for f in f3]
-    r = solve(variant, band, pts, **steps(variant))
-    out["at25"] = dict(v=v25.round(3).tolist(), **pick(r, slice(0, 3)),
-                       p_drive=[float(driver_loss(fet, n, f, g)) for f, g in zip(f3, r["p_gate"][:3])])
-    if variant == BEST:
-        out["tolerances"] = {c: {"p_out_min": float(r["p_out"][3 * k + 3:3 * k + 6].min()),
-                                 "eff": [float(x) for x in r["eff"][3 * k + 3:3 * k + 6]],
-                                 "vds_peak_max": float(r["vds_peak"][3 * k + 3:3 * k + 6].max()),
-                                 "p_fet_max": float(r["p_fet"][3 * k + 3:3 * k + 6].max())}
-                             for k, c in enumerate(TOLERANCES)}
+        r = solve(variant, band, pts, **steps(variant))
+        out = {"tolerances": {c: {"p_out_min": float(r["p_out"][3 * k:3 * k + 3].min()),
+                                  "p_out": [float(x) for x in r["p_out"][3 * k:3 * k + 3]],
+                                  "p_fet": [float(x) for x in r["p_fet"][3 * k:3 * k + 3]],
+                                  "eff": [float(x) for x in r["eff"][3 * k:3 * k + 3]],
+                                  "vds_peak_max": float(r["vds_peak"][3 * k:3 * k + 3].max()),
+                                  "p_fet_max": float(r["p_fet"][3 * k:3 * k + 3].max())}
+                              for k, c in enumerate(TOLERANCES)}}
         st = steps(variant)                         # the relay rings with the transistor: finer steps
         r = solve(variant, band, [dict(f=f, ls=ls * 1e-9 - RELAY["lr"], **RELAY) for f in f3],
                   fine=0.7 * st["fine"], coarse=0.7 * st["coarse"])
         out["relay_at_drain"] = pick(r, slice(0, 3), ("p_out", "eff", "vds_peak", "p_fet", "i_drain", "err"))
-    res = max(max(out[k]["err"]) for k in ("hot", "cold", "at25"))
-    print(f"{variant:16s} {band}  {time.time() - t0:3.0f} s, residual {res:.0e}", flush=True)
+        print(f"{variant:16s} {band} tol {time.time() - t0:4.0f} s", flush=True)
+        return out
+    if part == "swr":
+        gam = [((s - 1) / (s + 1)) * np.exp(1j * np.deg2rad(a)) for s in SWR for a in ANG]
+        r = solve(variant, band, [dict(f=f, z=50 * (1 + g) / (1 - g)) for f in f3 for g in gam], **steps(variant))
+        swr = {}
+        for k in ("vds_peak", "p_fet", "p_out", "i_dc", "i_series", "err"):
+            g = r[k].reshape(3, len(SWR), len(ANG))
+            swr[k + "_max"] = [float(f"{x:.4g}") for x in g.max(axis=(0, 2))]
+            swr[k + "_min"] = [float(f"{x:.4g}") for x in g.min(axis=(0, 2))]
+        print(f"{variant:16s} {band} SWR {time.time() - t0:4.0f} s, residual {max(swr['err_max']):.0e}", flush=True)
+        return dict(variant=variant, band=band, swr=swr)
+    seg = (np.array([x[0] for x in SEGMENTS[band]]) * 1e6).round()
+    fs = np.unique(np.concatenate([np.linspace(b.lo, b.hi, 7).round(), seg]))
+    pts = [dict(f=f) for f in fs] + [dict(f=f, hot=1.0) for f in f3]
+    r = solve(variant, band, pts, **steps(variant))
+    nf = len(fs)
+    out = dict(variant=variant, band=band, f=fs.tolist(), hot=pick(r, slice(0, nf)), cold=pick(r, slice(nf, nf + 3)))
+    ks = [int(np.argmin(np.abs(fs - x))) for x in seg]
+    p11, fet11 = r["p_out"][ks], np.maximum(r["p_fet"][ks], 1e-6)
+    v25 = np.minimum(V_MAX, V_MAX * np.sqrt(P_PEP / p11))        # P goes with V_ENV^2; never above the ceiling
+    v5 = V_MAX * np.sqrt(P_LOW / p11)
+    vl = [np.minimum(V_MAX, V_MAX * np.sqrt(x / fet11)) for x in HEAT_LIMITS]  # the transistor loses about x there
+    pts = [dict(f=f, v=v) for v in [v25, v5, *vl] for f, v in zip(seg, v)]
+    m = len(seg)
+    r = solve(variant, band, pts, **steps(variant))
+    drive = lambda sl: [float(driver_loss(fet, n, f, g)) for f, g in zip(seg, r["p_gate"][sl])]
+    out["at25"] = dict(f=seg.tolist(), v=v25.round(3).tolist(), **pick(r, slice(0, m)), p_drive=drive(slice(0, m)))
+    out["at5"] = dict(f=seg.tolist(), v=v5.round(3).tolist(), **pick(r, slice(m, 2 * m)),
+                      p_drive=drive(slice(m, 2 * m)))
+    out["heat_limited"] = {}
+    for j, x in enumerate(HEAT_LIMITS):          # scaled to a loss of exactly x; at the ceiling no more than there
+        sl = slice((2 + j) * m, (3 + j) * m)
+        q = r["p_out"][sl] * x / np.maximum(r["p_fet"][sl], 1e-6)
+        q = np.where(vl[j] >= V_MAX - 1e-9, np.minimum(q, r["p_out"][sl]), q)
+        out["heat_limited"][f"{x:g}"] = [float(f"{y:.4g}") for y in np.minimum(P_PEP, q)]
+    res = max(max(out[k]["err"]) for k in ("hot", "cold", "at25", "at5"))
+    print(f"{variant:16s} {band}     {time.time() - t0:4.0f} s, residual {res:.0e}", flush=True)
     return out
 
 
@@ -576,22 +655,22 @@ def converter(r_dc):
 
 def imd(job):
     """Two-tone IMD of one characteristic in the polar model, as in polar_check.py: ideal phase path, 384 kHz PWM,
-    the envelope filter into the DC load of the stage; 25 W PEP at V_ENV = 11 V."""
+    the envelope filter into the DC load of the stage; the envelope peaks at v_pep."""
     import polarsim as ps
     import study as st
-    variant, band, v, c, r_dc = job
-    v, c = np.array(v) / V_MAX, np.array(c)
+    variant, band, f, pep, v, c, r_dc, v_pep = job
+    v, c = np.array(v) / v_pep, np.array(c)
     c = c / (np.interp(1.0, v, c.real) + 1j * np.interp(1.0, v, c.imag))
     h0 = abs(ce.env_response(FILTER, [1e-3], r_dc)[0])
-    env = dc.replace(st.ENV_PWM, lc_h=lambda f: ce.env_response(FILTER, np.maximum(f, 1e-3), r_dc) / h0)
+    env = dc.replace(st.ENV_PWM, lc_h=lambda x: ce.env_response(FILTER, np.maximum(x, 1e-3), r_dc) / h0)
     out = {}
     for name, pa in (("uncorrected", ps.PA(table=(v, c))),
                      ("predistorted", ps.PA(table=(v, c), predist="full", cal_err=0.1))):
         m = st.tt_avg(ph=ps.Phase(), env=env, pa=pa, n=4)
         out[name] = [round(float(m[k]), 1) for k in ("imd3", "imd5", "imd7")]
-    print(f"{variant:16s} {band}  IMD3 {out['uncorrected'][0]} dBc, predistorted {out['predistorted'][0]} dBc",
-          flush=True)
-    return variant, band, out
+    print(f"{variant:16s} {band} {f / 1e6:6.3f} MHz {pep:4.0f} W  IMD3 {out['uncorrected'][0]} dBc, predistorted "
+          f"{out['predistorted'][0]} dBc", flush=True)
+    return variant, band, f, pep, out
 
 
 # --------------------------------------------------------------------------
@@ -648,47 +727,66 @@ def summarise(runs, amp, imds):
                         "p_dc_at_25W": round(p_dc, 1), "heat_at_25W": round(p_dc - P_PEP, 1),
                         "bias_A": 0.4, "imd": amp["imd"]}, "stages": {}}
     tot, drv = {}, {}
+
+    def heat_of(a):
+        return {"transistors": np.array(a["p_fet"]), "driver": np.array(a["p_drive"]),
+                "network and low-pass": np.array(a["p_dc"]) - np.array(a["p_out"]) - np.array(a["p_fet"]),
+                "envelope converter": np.array([converter_loss(v, i) for v, i in zip(a["v"], a["i_dc"])])}
+
+    def worst(a, h, seg):
+        t = sum(h.values())
+        k = int(np.argmax(t))
+        return {"worst_point_MHz": seg[k][0], "heat_W": {x: round(float(y[k]), 2) for x, y in h.items()},
+                "total_W": round(float(t[k]), 1), "i_supply_A": round(float((a["p_out"][k] + t[k]) / V_SUPPLY), 2)}
     for r in runs:
         variant, band = r["variant"], r["band"]
         fet, n = VARIANTS[variant]
-        a = r["at25"]
-        conv = [converter_loss(v, i) for v, i in zip(a["v"], a["i_dc"])]
-        heat = {"transistors": a["p_fet"], "driver": a["p_drive"],
-                "network and low-pass": [d - o - t for d, o, t in zip(a["p_dc"], a["p_out"], a["p_fet"])],
-                "envelope converter": conv}
-        total = np.sum([heat[k] for k in heat], axis=0)
-        w = int(np.argmax(total))
+        seg = SEGMENTS[band]
+        a25, a5 = r["at25"], r["at5"]
+        h25, h5 = heat_of(a25), heat_of(a5)
+        ks = [int(np.argmin(np.abs(np.array(r["f"]) - x[0] * 1e6))) for x in seg]
+        ch = r["chars"][0]
+        i11, i1 = int(np.argmin(np.abs(np.array(ch["v"]) - V_MAX))), int(np.argmin(np.abs(np.array(ch["v"]) - 1.0)))
+        c11 = ch["re"][i11] + 1j * ch["im"][i11]
         vpk = r["swr"]["vds_peak_max"]
         s = {"net_nF_nH": NET[variant][band], "p_out_W": [min(r["hot"]["p_out"]), max(r["hot"]["p_out"])],
-             "eff": [min(r["hot"]["eff"]), max(r["hot"]["eff"])], "r_dc": round(V_MAX / r["hot"]["i_dc"][3], 2),
+             "eff": [min(r["hot"]["eff"]), max(r["hot"]["eff"])], "r_dc": round(V_MAX / ch["i_dc"][i11], 2),
              "i_dc_A": max(r["hot"]["i_dc"]), "vds_peak_V": max(r["hot"]["vds_peak"]),
              "gate_V": [min(r["hot"]["vgs_min"]), max(r["hot"]["vgs_max"])], "i_series_A": max(r["hot"]["i_series"]),
              "i_drain_A": max(r["hot"]["i_drain"]), "h2_h3_dBc": [max(r["hot"]["h2"]), max(r["hot"]["h3"])],
-             "residual": max(max(r["hot"]["err"]), max(r["swr"]["err_max"])),
-             "at_25W": {"v_env": a["v"], "worst_point": ("lower edge", "centre", "upper edge")[w],
-                        "heat_W": {k: round(float(x[w]), 2) for k, x in heat.items()},
-                        "total_W": round(float(total[w]), 1), "total_centre_W": round(float(total[1]), 1),
-                        "per_fet_W": round(max(a["p_fet"]) / n, 2),
-                        "rth_ja_max_K_per_W": round((125 - 40) / (max(a["p_fet"]) / n), 0),
-                        "i_supply_A": round(float((P_PEP + total[w]) / V_SUPPLY), 2)},
+             "residual": max(max(r["hot"]["err"]), max(r["swr"]["err_max"]), max(a25["err"]), max(a5["err"])),
+             "segments": {"f_MHz": [x[0] for x in seg], "weight": [x[1] for x in seg],
+                          "p_11V_W": [r["hot"]["p_out"][k] for k in ks], "eff_11V": [r["hot"]["eff"][k] for k in ks],
+                          "p_25W": a25["p_out"], "fet_25W": a25["p_fet"], "heat_25W": sum(h25.values()).tolist(),
+                          "fet_5W": a5["p_fet"], "heat_5W": sum(h5.values()).tolist(), "eff_5W": a5["eff"],
+                          "p_heat_W": r["heat_limited"]},
+             "at_25W": {"v_env": a25["v"], **worst(a25, h25, seg), "per_fet_W": round(max(a25["p_fet"]) / n, 2),
+                        "rth_ja_max_K_per_W": round((125 - 40) / (max(a25["p_fet"]) / n), 0)},
+             "at_5W": {"v_env": a5["v"], **worst(a5, h5, seg)},
              "swr": {"swr": list(SWR), "vds_peak_V": vpk,
                      "v_env_drain_limit": [round(min(V_MAX, V_MAX * 0.9 * fet.vds_max / v), 1) for v in vpk],
                      "v_env_loss_limit": [round(float(min(V_MAX, V_MAX * np.sqrt(P_LIMIT / x))), 1)
                                           for x in r["swr"]["p_fet_max"]],
                      "p_fet_W": r["swr"]["p_fet_max"], "p_out_W": [r["swr"]["p_out_min"], r["swr"]["p_out_max"]]},
-             "ampm_1V_deg": round(float(np.rad2deg(np.angle((r["char"]["re"][4] + 1j * r["char"]["im"][4])
-                                                            / (r["char"]["re"][44] + 1j * r["char"]["im"][44])))), 1),
-             "feedthrough_dB": round(20 * np.log10(abs(r["char"]["re"][0] + 1j * r["char"]["im"][0])
-                                                   / abs(r["char"]["re"][44] + 1j * r["char"]["im"][44])), 1),
-             "imd": imds.get((variant, band))}
+             "char_MHz": ch["f"] / 1e6,
+             "ampm_1V_deg": round(float(np.rad2deg(np.angle((ch["re"][i1] + 1j * ch["im"][i1]) / c11))), 1),
+             "feedthrough_dB": round(20 * np.log10(abs(ch["re"][0] + 1j * ch["im"][0]) / abs(c11)), 1), "imd": {}}
+        for (v2, b2, f, pep), x in sorted(imds.items()):
+            if (v2, b2) == (variant, band):
+                s["imd"].setdefault(f"{f / 1e6:.3f}", {})[f"{pep:g} W"] = x
         for k in ("tolerances", "relay_at_drain"):
             if k in r:
                 s[k] = r[k]
         if variant == BEST:
-            s["envelope_filter"] = converter(V_MAX / r["hot"]["i_dc"][3])
-            tot[band], drv[band] = float(total[w]), float(heat["driver"][w])
-        out["stages"].setdefault(variant, {})[band] = json.loads(json.dumps(s),
-                                                                 parse_float=lambda x: float(f"{float(x):.4g}"))
+            s["envelope_filter"] = converter(V_MAX / ch["i_dc"][i11])
+            tot[band], drv[band] = s["at_25W"]["total_W"], s["at_25W"]["heat_W"]["driver"]
+        s = json.loads(json.dumps(s), parse_float=lambda x: float(f"{float(x):.4g}"))
+        s["segments"]["f_MHz"] = [x[0] for x in seg]            # frequencies with all their digits
+        for k in ("at_25W", "at_5W"):
+            s[k]["worst_point_MHz"] = seg[int(np.argmax(np.isclose([x[0] for x in seg], s[k]["worst_point_MHz"],
+                                                                  rtol=1e-3)))][0]
+        s["char_MHz"] = ch["f"] / 1e6
+        out["stages"].setdefault(variant, {})[band] = s
     out["heat_by_signal"] = heat_by_signal(amp, tot, drv)
     return out
 
@@ -696,14 +794,27 @@ def summarise(runs, amp, imds):
 def report(s):
     for variant, bands in s["stages"].items():
         print(f"\n{variant}\nband   P at 11 V [W]  eff [%]     V_DS  gate [V]    I_DC  "
-              "25 W: FET  drive  net   conv  = heat    supply  IMD3 raw/predistorted")
+              "25 W: FET  drive  net   conv  = heat  at MHz   supply  IMD3 raw/predistorted at 25 W")
         for band, r in bands.items():
-            p, e, g, h, m = r["p_out_W"], r["eff"], r["gate_V"], r["at_25W"], r["imd"]
+            p, e, g, h = r["p_out_W"], r["eff"], r["gate_V"], r["at_25W"]
+            m = next(iter(r["imd"].values()))["25 W"]
             print(f"{band:5s}  {p[0]:5.1f}-{p[1]:4.1f}   {100 * e[0]:5.1f}-{100 * e[1]:4.1f}  {r['vds_peak_V']:5.1f}  "
                   f"{g[0]:4.1f}..{g[1]:4.1f}  {r['i_dc_A']:5.2f}  "
                   + " ".join(f"{x:6.2f}" for x in h["heat_W"].values())
-                  + f" = {h['total_W']:5.1f} W  {h['i_supply_A']:.2f} A  "
+                  + f" = {h['total_W']:5.1f} W {h['worst_point_MHz']:6.3f}  {h['i_supply_A']:.2f} A  "
                   f"{m['uncorrected'][0]} / {m['predistorted'][0]} dBc")
+        print("        MHz   P 11 V  FET 25 W  heat 25 W  FET 5 W  heat 5 W   P for FET loss "
+              + " / ".join(f"{x:g}" for x in HEAT_LIMITS) + " W")
+        for band, r in bands.items():
+            g = r["segments"]
+            for k, f in enumerate(g["f_MHz"]):
+                print(f"{band:5s} {f:7.3f}  {g['p_11V_W'][k]:6.1f}  {g['fet_25W'][k]:7.2f}  {g['heat_25W'][k]:8.2f}  "
+                      f"{g['fet_5W'][k]:7.2f}  {g['heat_5W'][k]:7.2f}    "
+                      + " / ".join(f"{g['p_heat_W'][f'{x:g}'][k]:4.1f}" for x in HEAT_LIMITS))
+        for band, r in bands.items():
+            for f, x in r["imd"].items():
+                print(f"{band:5s} {f} MHz IMD3 " + ", ".join(f"{p}: {y['uncorrected'][0]} / {y['predistorted'][0]} dBc"
+                                                            for p, y in x.items()))
     c = s["class_ab"]
     print(f"\nclass AB, 4 x IRF510 at {V_SUPPLY} V: up to {c['p_max_W']} W, 1 dB compression at {c['p_1dB_W']} W, "
           f"heat at 25 W {c['heat_at_25W']} W, IMD {c['imd']}\nheat by signal: {s['heat_by_signal']}")
@@ -729,9 +840,14 @@ def plot(d):
     label = lambda v: v.replace(" x ", " × ")
     title = lambda b: "11 m and 10 m" if b == "10m" else b.replace("m", " m")
 
-    # power and efficiency across each band
+    # power and efficiency across each band, with the segments the networks are weighted to
+    used = {"80m": [(3.5, 3.6, "CW, FT8")], "10m": [(26.965, 27.405, "11 m"), (28.0, 28.5, "28.0–28.5")]}
     fig, axs = plt.subplots(2, 4, figsize=(14, 6), sharey="row")
     for k, band in enumerate(BANDS):
+        for lo, hi, name in used.get(band, []):
+            for ax in axs[:, k]:
+                ax.axvspan(lo, hi, color=GRID, lw=0)
+            axs[0, k].text((lo + hi) / 2, 1.0, name, color=INK2, fontsize=9, ha="center")
         for i, variant in enumerate(VARIANTS):
             r = get(variant, band)
             if r is None:
@@ -741,13 +857,8 @@ def plot(d):
             axs[1, k].plot(f, 100 * np.array(r["hot"]["eff"]), color=C[i])
         axs[0, k].axhline(P_PEP, color=INK2, lw=1.5, ls=(0, (6, 4)))
         axs[0, k].set(title=title(band), ylim=(0, 40))
-        if band == "10m":                               # 11 m: TX into a dummy load once JP203 is cut
-            lo, hi = (x / 1e6 for x in RX_ONLY["11m"][:2])
-            for ax in axs[:, k]:
-                ax.axvspan(lo, hi, color=GRID, lw=0)
-            axs[0, k].text((lo + hi) / 2, 1.0, "11 m", color=INK2, fontsize=9, ha="center")
         axs[1, k].set(xlabel="MHz", ylim=(60, 100))
-    axs[0, 0].text(BANDS["80m"].lo / 1e6, P_PEP - 0.7, "target 25 W", color=INK2, fontsize=9, va="top")
+    axs[0, 1].text(BANDS["40m"].lo / 1e6, P_PEP - 0.7, "target 25 W", color=INK2, fontsize=9, va="top")
     axs[0, 0].set_ylabel("Output power at V_ENV = 11 V [W]")
     axs[1, 0].set_ylabel("Drain efficiency [%]")
     h, l = axs[0, 0].get_legend_handles_labels()
@@ -756,7 +867,7 @@ def plot(d):
     fig.savefig(OUT / "fig9_pa25_bands.png")
     plt.close(fig)
 
-    # heat with a 25 W carrier, worst point of the band
+    # heat with a 25 W carrier, worst point of the segments
     parts = ("transistors", "driver", "network and low-pass", "envelope converter")
     fig, axs = plt.subplots(1, 4, figsize=(14, 3.6), sharex=True, sharey=True)
     rows = [*VARIANTS, "class AB"]
@@ -767,12 +878,8 @@ def plot(d):
             if variant == "class AB":
                 out = P_PEP * (1 / 0.94 - 1)            # transformer and low-pass, as in class_ab()
                 heat = {"transistors": ab["heat_at_25W"] - out, "network and low-pass": out}
-            elif band in stages.get(variant, {}):
-                heat = stages[variant][band]["at_25W"]["heat_W"]
             else:
-                ax.text(0.3, y, "does not reach 25 W", va="center", color=INK2, fontsize=9,
-                        bbox=dict(facecolor="white", edgecolor="none", pad=2))
-                continue
+                heat = stages[variant][band]["at_25W"]["heat_W"]
             x = 0.0
             for i, part in enumerate(parts):
                 w = heat.get(part, 0.0)
@@ -795,10 +902,11 @@ def plot(d):
     fig, axs = plt.subplots(1, 4, figsize=(14, 3.9))
     for i, band in enumerate(BANDS):
         r = get(BEST, band)
-        v = np.array(r["char"]["v"])
-        c = np.array(r["char"]["re"]) + 1j * np.array(r["char"]["im"])
+        ch = r["chars"][0]
+        v = np.array(ch["v"])
+        c = np.array(ch["re"]) + 1j * np.array(ch["im"])
         k = int(np.argmin(np.abs(v - V_MAX)))
-        lb = title(band)
+        lb = f"{title(band)}, {ch['f'] / 1e6:g} MHz"
         axs[0].plot(v, 100 * (np.abs(c) / abs(c[k]) - v / v[k]), color=C[i], label=lb)
         axs[1].plot(v[2:], np.rad2deg(np.unwrap(np.angle(c / c[k]))[2:]), color=C[i], label=lb)
         s = r["swr"]
@@ -810,13 +918,51 @@ def plot(d):
     axs[2].text(1.0, 101, "rating 100 V", color=INK2, fontsize=9, va="bottom")
     axs[2].set(title="Drain peak", xlabel="SWR, worst phase", ylabel="V at V_ENV = 11 V", ylim=(0, 115))
     axs[3].axhline(P_LIMIT, color=INK2, lw=1.5, ls=(0, (6, 4)))
-    axs[3].text(3.0, P_LIMIT - 0.4, "continuous: 5 W", color=INK2, fontsize=9, ha="right", va="top")
+    axs[3].text(3.0, P_LIMIT - 0.4, f"continuous: {P_LIMIT:g} W", color=INK2, fontsize=9, ha="right", va="top")
     axs[3].set(title="Loss of the transistor", xlabel="SWR, worst phase", ylabel="W at V_ENV = 11 V",
                ylim=(0, None))
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.01))
     fig.tight_layout(rect=(0, 0, 1, 0.92))
     fig.savefig(OUT / "fig11_pa25_stage.png")
+    plt.close(fig)
+
+    # 11 m and 10 m: the power the heat allows, and the loss of the transistor at 25 W on every band
+    fig, axs = plt.subplots(1, 2, figsize=(14, 4.2), gridspec_kw=dict(width_ratios=(1.25, 1)))
+    ax = axs[0]
+    for lo, hi, name in used["10m"]:
+        ax.axvspan(lo, hi, color=GRID, lw=0)
+        ax.text((lo + hi) / 2, 1.0, name, color=INK2, fontsize=9, ha="center")
+    r, g = get(BEST, "10m"), stages[BEST]["10m"]["segments"]
+    ax.plot(np.array(r["f"]) / 1e6, r["hot"]["p_out"], color=INK2, lw=1.5, ls=(0, (6, 4)),
+            label="ceiling: V_ENV = 11 V")
+    groups = []                                     # limits that allow the same carrier everywhere share a line
+    for x in HEAT_LIMITS:
+        y = np.array(g["p_heat_W"][f"{x:g}"])
+        if groups and np.allclose(groups[-1][1], y, atol=0.05):
+            groups[-1][0].append(x)
+        else:
+            groups.append(([x], y))
+    for i, (xs, y) in reversed(list(enumerate(groups))):     # the higher limits wider and below, to stay visible
+        ax.plot(g["f_MHz"], y, color=C[i], marker="o", lw=2 + 2.5 * i, ms=6 + 3 * i,
+                label="transistor loses " + " or ".join(f"{x:g}" for x in xs) + " W")
+    h, l = ax.get_legend_handles_labels()
+    ax.legend(h[:1] + h[1:][::-1], l[:1] + l[1:][::-1], loc="upper right")
+    ax.set(title="11 m and 10 m: carrier the heat allows", xlabel="MHz", ylabel="Carrier [W], at most 25 W",
+           ylim=(0, 36))
+    ax = axs[1]
+    for i, band in enumerate(BANDS):
+        g = stages[BEST][band]["segments"]
+        f = np.array(g["f_MHz"])
+        ax.plot(100 * (f / f[0] - 1), g["fet_25W"], color=C[i], marker="o", label=title(band))
+    ax.axhline(P_LIMIT, color=INK2, lw=1.5, ls=(0, (6, 4)))
+    ax.text(10.3, P_LIMIT + 0.1, f"continuous: {P_LIMIT:g} W, assumed", color=INK2, fontsize=9, ha="right",
+            va="bottom")
+    ax.set(title="Loss of the transistor at a 25 W carrier", xlabel="% above the lower edge of the band",
+           ylabel="W", ylim=(0, P_LIMIT + 0.8))
+    ax.legend(loc="center right")
+    fig.tight_layout()
+    fig.savefig(OUT / "fig12_pa25_segments.png")
     plt.close(fig)
 
 
@@ -827,16 +973,30 @@ def main():
         return plot(d)
     if "--netlist" in sys.argv:
         return print(netlist(BEST, sys.argv[sys.argv.index("--netlist") + 1]))
-    jobs = [(v, b) for b in BANDS for v in VARIANTS]     # the long runs first
-    with Pool(max(1, min(10, (os.cpu_count() or 4) - 2))) as pool:
+    with Pool(NPROC) as pool:
         if "--design" in sys.argv:
-            for v, b, n in pool.imap_unordered(design, jobs):
-                print(f"    {v!r}, {b!r}: {tuple(n)}", flush=True)
+            bands = [b for b in sys.argv[sys.argv.index("--design") + 1:] if b in BANDS] or list(REDESIGN)
+            for v in VARIANTS:
+                for b in bands:
+                    print(f"    {v!r}, {b!r}: {tuple(design(pool, v, b))}", flush=True)
             return None
-        runs = pool.map(sweep, [(v, b) for v, b in jobs if b in NET[v]], chunksize=1)
-        imds = {(v, b): x for v, b, x in pool.imap_unordered(imd, [
-            (r["variant"], r["band"], r["char"]["v"], [complex(x, y) for x, y in zip(r["char"]["re"], r["char"]["im"])],
-             V_MAX / r["hot"]["i_dc"][3]) for r in runs])}
+        jobs = [(v, b, part) for b in BANDS for v in VARIANTS                                  # the long runs first
+                for part in ("main", "swr", *(f"chars{k}" for k in range(len(CHAR_F[b]))), *(("tol",) * (v == BEST)))]
+        merged = {}
+        for (v, b, part), x in zip(jobs, pool.map(sweep, jobs, chunksize=1)):
+            r = merged.setdefault((v, b), {"variant": v, "band": b, "chars": []})
+            r["chars"] += x.pop("chars", [])
+            r.update(x)
+        runs = list(merged.values())
+        jobs = []
+        for r in runs:
+            for ch in r["chars"][:None if r["variant"] == BEST else 1]:
+                r_dc = V_MAX / float(np.interp(V_MAX, ch["v"], ch["i_dc"]))
+                for pep in (P_PEP, P_LOW) if r["variant"] == BEST else (P_PEP,):
+                    jobs.append((r["variant"], r["band"], ch["f"], pep, ch["v"],
+                                 [complex(x, y) for x, y in zip(ch["re"], ch["im"])], r_dc,
+                                 float(np.interp(pep, ch["p_out"], ch["v"]))))
+        imds = {(v, b, f, pep): x for v, b, f, pep, x in pool.imap_unordered(imd, jobs)}
     amp = class_ab()
     import polarsim as ps
     a25, y25 = (float(np.interp(P_PEP, amp["p_out"], amp[k])) for k in ("a", "y"))

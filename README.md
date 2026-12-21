@@ -645,7 +645,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/bands_pa.py                      # board:     the stage on every band, about 20 minutes
 .venv/bin/python sim/pa/polar_check.py                   # board:     the simulated stages in the polar model
 .venv/bin/python sim/pa/thermal.py                       # board:     heat and SWR limits, about half an hour
-.venv/bin/python sim/pa/pa25.py                          # board v0.3: class E stage for 25 W, about 3 minutes
+.venv/bin/python sim/pa/pa25.py                          # board v0.3: class E stage for 25 W, about 2.5 minutes
 .venv/bin/python sim/filters/filters.py                  # board:     band filters and coupling, a few seconds
 .venv/bin/python sim/tuner/tuner.py                      # antenna tuner concept, about three minutes
 .venv/bin/python sim/mech/plate.py                       # bending of the board at the controls, about 20 s

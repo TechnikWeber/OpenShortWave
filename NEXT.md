@@ -16,22 +16,27 @@ polar inside the board; v0.3 replaces v0.2:
    much as the heat allows, 18 W or more welcome.
 6. **Networks:** weighted to the segments used most: the bottom of 80 m (CW, FT8), 28.0–28.5 MHz, and 11 m.
 
-The 25 W model has the EPC2052 now ([results](sim/pa/README.md#25-w-for-board-v03)): at least 25.7 W at V_ENV = 11 V on
-every band; with a 25 W carrier 7.0, 4.7, 4.2 and 9.5 W of heat on 80, 40, 20 and 11+10 m (in the transistor 3.5, 1.0,
-0.6 and 5.7 W), 2.1–2.5 A at 13.8 V, IMD3 after predistortion −62 to −49 dBc. The Kelvin source keeps the gate at 5.4 V
-on 80 m (7.1 V without it, rated 6 V) and the drain at 71 V into SWR 3 (115 V without it).
+The 25 W model has the EPC2052 and the weighted networks now ([results](sim/pa/README.md#25-w-for-board-v03)): at
+least 25.7 W at V_ENV = 11 V on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 20 W at 29.7 MHz; with a 25 W
+carrier at most 7.0, 4.7, 4.2 and 7.1 W of heat on 80, 40, 20 and 11+10 m (in the transistor 3.5, 1.0, 0.6 and 3.4 W,
+each at the lower edge of the band), 2.1–2.3 A at 13.8 V, IMD3 after predistortion −62 to −51 dBc; at 5 W 1.2–2.2 W of
+heat. The Kelvin source keeps the gate at 5.4 V on 80 m (7.1 V without it, rated 6 V) and the drain below 69 V into
+SWR 3 (115 V without it).
 
 **Next, in this order** (commit and push after each, the owner's wish):
 
-- a. Networks weighted as in 6; 11 m and 10 m at the most power the heat allows; all bands at 5 W (first tests):
-  heat and distortion.
+- a. Done, 21 December: the networks of 80 m and 11+10 m weighted as in 6
+  ([segments](sim/pa/README.md#where-the-bands-are-used)); at the lower edge of 11 m the transistor loses 3.4 W at
+  25 W instead of 5.7 W, 29.7 MHz gives 20 W. Open, for the owner: an 80 m network that may fall to 20 W at 3.8 MHz
+  (2.2 nF, 714 nH) would halve the loss of the transistor at 3.5–3.6 MHz (2.5 instead of 4.3 W at 11 V); the heat
+  sink must stand the 3.4 W of 11 m anyway.
 - b. Network and low-pass parts at 25 W: cores (T37 is likely too small; Micrometals: iron powder above 80 °C loses Q
-  and inductance for good), voltage and current of the capacitors (8.7 A rms in the shunt capacitor at the bottom of
-  80 m).
+  and inductance for good), voltage and current of the capacitors (9.4 A rms between drain and network at the bottom
+  of 80 m).
 - c. Coupler at 25 W: the detectors would reach 2.2 times their voltage, above the 3.3 V of the ADC; new divider and
   load.
 - d. Measurement path with about 7 dB more attenuation; protection of the receiver; crosstalk through K901 at 25 W.
-- e. Envelope converter for 3.6 A, and current measurement up to that; F101 (1.5 A) too small, supply 4 A or more.
+- e. Envelope converter for 3.5 A, and current measurement up to that; F101 (1.5 A) too small, supply 4 A or more.
 - f. Firmware limits for SWR and heat.
 - g. Space: the board may grow beyond 225 × 120 mm.
 - h. Heat path: heat sink, pad, spacers, junction temperature; the MCP9700A next to the middle spacer, and the
