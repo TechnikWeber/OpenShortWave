@@ -526,8 +526,9 @@ effect times the proximity factor of R. G. Medhurst (H.F. resistance and self-ca
 - **Tuning:** as with the T106, to the power at V_ENV = 11 V across the band, with the radio's own readings into a
   dummy load. Spreading or squeezing the turns moves the inductance of an air coil further, and so does a touch: a
   drop of glue after tuning.
-- **Proposal:** keep the T106. The air coils would save 0.4–0.5 W of heat per band in a carrier and next to nothing
-  in speech, against an open field in a dense layout. They stay a fallback if the T106 runs warmer than computed.
+- **Decision (the owner, 21 December 2026):** the T106 stays. The air coils would save 0.4–0.5 W of heat per band in
+  a carrier and next to nothing in speech, against an open field in a dense layout and a tuning that moves with every
+  touch. They stay a fallback if the T106 runs warmer than computed.
 
 ### Coupler at 25 W
 
@@ -763,7 +764,11 @@ samples a second for all four.
   converter: V_ENV is still up, and from a 25 W carrier the drain reaches 110–203 V. On v0.3 the drive must run about
   0.3 ms longer than the converter, for example with PA_EN_N reaching the drivers through an RC and a Schmitt trigger.
   A clamp at the drain (a fast diode and a TVS to V_ENV) would also cover a drive that fails, such as the 5 V of the
-  drivers, but only into a matched load ([below](#clamp-at-the-drain-at-25-w)).
+  drivers, but only into a matched load ([below](#clamp-at-the-drain-at-25-w)); the owner decided against it.
+- **A shorted transistor or a lost drive:** if FWD falls below half of what V_ENV gives into 50 Ω, the converter goes
+  to D = 0 at once, as in a trip. Up to SWR 3 FWD stays above 0.68 of that value; a transistor that fails as a short
+  would otherwise draw up to about 73 A from a battery until I_PA is read, with the rule 41–48 A for 0.1 ms
+  ([clamp](#clamp-at-the-drain-at-25-w)).
 - **Junction estimate:** T(U803) + 5.3 K/W × LP10ms(P) + 11.7 K/W × LP50ms(P) + 2.0 K/W × LP5s(P), three first-order
   low-passes of the loss P of the transistor that follow `heat25.py` within −0.4 to +0.8 K/W from 1 ms on. The
   firmware holds the estimate at 125 °C by taking V_ENV back. P comes from the table in `limits25.json` (`table`:
@@ -823,12 +828,12 @@ from the same worst loads as in `limits25.py`; the drain over the 3 µs after.
   from a battery (supply path and inductors of `supply25.py`), L701 and L702 carry at most 41–48 A if the firmware
   sets D = 0 once FWD has fallen to half (106 µs behind its detector, plus 10 µs for the sampling and the PWM), and
   about 73 A if it waits for I_PA from the ADS1115 (1 ms).
-- **Proposal to the owner:** no clamp. The delay of PA_EN_N (26) and the rules of the firmware (24, 25) keep the drain
-  at 16–42 V after the drive stops in every planned case; the clamp would add protection only when the drive fails
-  during a transmission into a matched load, for two parts per band right at the drain. Instead a rule for the
-  firmware that costs nothing: if FWD falls below half of what V_ENV gives into 50 Ω (up to SWR 3 it stays above
-  0.68 of it), the transistor is shorted or the drive is gone, and the converter goes to D = 0 at once, as in a
-  trip.
+- **Decision (the owner, 21 December 2026):** no clamp. The delay of PA_EN_N (26) and the rules of the firmware (24,
+  25) keep the drain at 16–42 V after the drive stops in every planned case; the clamp would add protection only when
+  the drive fails during a transmission into a matched load, for two parts per band right at the drain. Instead a
+  rule for the firmware that costs nothing, approved with it: if FWD falls below half of what V_ENV gives into 50 Ω
+  (up to SWR 3 it stays above 0.68 of it), the transistor is shorted or the drive is gone, and the converter goes to
+  D = 0 at once, as in a trip ([firmware limits](#firmware-limits-at-25-w)).
 
 ### Class AB for comparison
 

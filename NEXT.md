@@ -99,21 +99,23 @@ SWR 3 (115 V without it).
   holes, the bending of the board and the cutout in the lid; 35: compute air-core series inductors for 20 m and
   11+10 m as an option.
 
-The two options are computed, 21 December 2026 (to talk over with the owner):
+**The owner decided the two options and approved 36, 21 December 2026:**
 
-- 27, [a clamp at the drain](sim/pa/README.md#clamp-at-the-drain-at-25-w) (fast diode and TVS to V_ENV): when the
-  drive stops in a carrier into 50 Ω it holds the drain at 92–107 V instead of 110–203 V, but into an open or shorted
-  line only at 130–204 V. Proposal: no clamp; the delay (26) and the rules of the firmware (24, 25) stay.
-- 35, [air-core series inductors](sim/pa/README.md#air-core-series-inductors-at-25-w) for 20 m and 11+10 m: 0.70 and
-  0.55 W instead of the 1.09 and 1.03 W of a T106 at Q 150 in a carrier, next to nothing in speech, against a field
-  that is not held inside. Proposal: the T106 stays, the air coil as a fallback.
-- 36, new: the converter to D = 0 when FWD falls below half of what V_ENV gives into 50 Ω: a transistor that fails as
-  a short, or a drive that is gone, would otherwise draw up to about 73 A from a battery until I_PA is read (1 ms);
-  with this rule 41–48 A for 0.1 ms. Firmware only.
+- 27: **no clamp at the drain**; the firmware protects the stage (24, 25) together with the delay of PA_EN_N (26).
+  [Computed](sim/pa/README.md#clamp-at-the-drain-at-25-w): a fast diode and a TVS to V_ENV would hold the drain at
+  92–107 V instead of 110–203 V when the drive stops in a carrier into 50 Ω, but into an open or shorted line only
+  at 130–204 V.
+- 35: **the T106 stays**; air coils only as a fallback if the T106 runs warmer than computed.
+  [Computed](sim/pa/README.md#air-core-series-inductors-at-25-w) for 20 m and 11+10 m: 0.70 and 0.55 W instead of
+  the 1.09 and 1.03 W of a T106 at Q 150 in a carrier, next to nothing in speech, against a field that is not held
+  inside and an inductance that moves with every touch.
+- 36, approved: the converter goes to D = 0 when FWD falls below half of what V_ENV gives into 50 Ω. A transistor
+  that fails as a short, or a drive that is gone, would otherwise draw up to about 73 A from a battery until I_PA is
+  read (1 ms); with this rule 41–48 A for 0.1 ms. Firmware only.
 
-Next: talk 27, 35 and 36 over with the owner; then v0.3 goes into `design.py`, `sheets.py` and `board.py`, placed and
-not routed. The three findings that concern v0.2 (M1–M3: the drive stopping at a reset, C906, a surge against U701
-and Q701) are tasks in NEXT.md on main.
+Next: v0.3 goes into `design.py`, `sheets.py` and `board.py`, placed and not routed; then new 3D images, the 3D view,
+and a review of the documents on this branch (what is gone, new or changed). The three findings that concern v0.2
+(M1–M3: the drive stopping at a reset, C906, a surge against U701 and Q701) are tasks in NEXT.md on main.
 
 The owner also asked for the concept of a robust class AB transceiver with large parts, perhaps as a second project
 next to OSW; answered in the chat of 21 December (OSW core with a class AB PA module, or v0.2 with an external PA on
