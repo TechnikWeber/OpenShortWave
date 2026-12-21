@@ -23,6 +23,13 @@ Both are boxes made from the eight-pin symbol of Memory_EEPROM:24LC02 (box8).
   8 RESET, 9 FB, 10 AGND, 11 EN, 12, 13 VIN, 14 NC, 15, 16 PGND, 17 exposed pad (TI datasheet, pin functions).
   Inputs left, switch node and outputs right, grounds at the bottom. Pins 13, 2, 16 and the pad are hidden and
   passive, stacked on 12, 1 and 15; NC is hidden as no_connect.
+- EPC2052 (21 December 2026, board v0.3): EPC 100 V GaN transistor of the class E stages, nine solder bumps: 1 gate,
+  4-6 drain, 2, 3 and 7-9 source (EPC data sheet, land pattern). Drawn from Transistor_FET:EPC2035. The source bump
+  next to the gate has a pin of its own, SK: the gate driver returns there on a net of its own (Kelvin source), which
+  meets ground only inside the die.
+- UCC27282 (21 December 2026, board v0.3): TI half-bridge driver of the envelope converter, bootstrap diode on chip,
+  SOIC-8 (D): 1 VDD, 2 HB, 3 HO, 4 HS, 5 HI, 6 LI, 7 VSS, 8 LO (TI data sheet SNVSAQ5B, table 5-1). Inputs left, the
+  outputs right.
 """
 import copy
 from pathlib import Path
@@ -164,6 +171,80 @@ def lm63610():
     return s
 
 
+def _pin(tpl, num, name, typ, x, y, angle, hidden=False):
+    """A pin copied from the template tpl."""
+    p = copy.deepcopy(tpl)
+    p[1] = typ
+    k.first(p, "at")[1:4] = [x, y, angle]
+    k.first(p, "name")[1] = Q(name)
+    k.first(p, "number")[1] = Q(num)
+    if hidden:
+        p.insert(p.index(k.first(p, "length")) + 1, ["hide", "yes"])
+    return p
+
+
+def _texts(s, keywords, fp_filter):
+    for p in k.find(s, "property"):
+        if p[1] == "ki_keywords":
+            p[2] = Q(keywords)
+        elif p[1] == "ki_fp_filters":
+            p[2] = Q(fp_filter)
+
+
+def epc2052():
+    """The enhancement-mode symbol of the KiCad library with the bumps of the EPC2052: the drain bumps stacked on one
+    pin, the source bumps on another, the Kelvin source SK (bump 2) as a pin of its own to the left of the source."""
+    s = copy.deepcopy(k.flat_symbol("Transistor_FET:EPC2035"))
+    rename(s, "EPC2052")
+    drawing, sub = k.find(s, "symbol")
+    tpl = copy.deepcopy(k.find(sub, "pin")[0])
+    sub[:] = [x for x in sub if not (isinstance(x, list) and x[0] == "pin")]
+    line = copy.deepcopy(k.find(drawing, "polyline")[0])
+    k.first(line, "pts")[1:] = [["xy", 0, -2.54], ["xy", 0, -1.27]]       # from the source to the Kelvin pin
+    drawing.append(line)
+    for pin in (("1", "G", "input", -5.08, 0, 0), ("2", "SK", "passive", 0, -5.08, 90),
+                ("4", "D", "passive", 2.54, 5.08, 270), ("5", "D", "passive", 2.54, 5.08, 270, True),
+                ("6", "D", "passive", 2.54, 5.08, 270, True), ("3", "S", "passive", 2.54, -5.08, 90),
+                ("7", "S", "passive", 2.54, -5.08, 90, True), ("8", "S", "passive", 2.54, -5.08, 90, True),
+                ("9", "S", "passive", 2.54, -5.08, 90, True)):
+        sub.append(_pin(tpl, *pin))
+    prop(s, "Value", "EPC2052")
+    prop(s, "Footprint", "osw:EPC2052")
+    prop(s, "Datasheet", "https://epc-co.com/epc/Portals/0/epc/documents/datasheets/EPC2052_datasheet.pdf")
+    prop(s, "Description", "100 V enhancement-mode GaN transistor, 13.5 mOhm, 8.2 A, die of 1.5 x 1.5 mm with nine "
+                           "solder bumps, bump 2 as the Kelvin source")
+    _texts(s, "GaN HEMT enhancement Kelvin source", "EPC2052*")
+    return s
+
+
+def ucc27282():
+    """A box of its own, drawn with the pins and properties of Memory_EEPROM:24LC02 as templates: HI and LI left; HB,
+    HO, HS and LO right; VDD on top, VSS at the bottom."""
+    s = copy.deepcopy(k.flat_symbol("Memory_EEPROM:24LC02"))
+    rename(s, "UCC27282")
+    sub = k.find(s, "symbol")[0]
+    tpl = copy.deepcopy(k.find(sub, "pin")[0])
+    sub[:] = [x for x in sub if not (isinstance(x, list) and x[0] == "pin")]
+    for r in k.find(sub, "rectangle"):
+        k.first(r, "start")[1:3] = [-7.62, 7.62]
+        k.first(r, "end")[1:3] = [7.62, -7.62]
+    for pin in (("1", "VDD", "power_in", 0, 10.16, 270), ("7", "VSS", "power_in", 0, -10.16, 90),
+                ("5", "HI", "input", -10.16, 2.54, 0), ("6", "LI", "input", -10.16, -2.54, 0),
+                ("2", "HB", "passive", 10.16, 5.08, 180), ("3", "HO", "output", 10.16, 2.54, 180),
+                ("4", "HS", "passive", 10.16, 0, 180), ("8", "LO", "output", 10.16, -5.08, 180)):
+        sub.append(_pin(tpl, *pin))
+    for p in k.find(s, "property"):
+        if p[1] in ("Reference", "Value"):
+            k.first(p, "at")[1:3] = [-7.62, 8.89] if p[1] == "Reference" else [2.54, 8.89]
+    prop(s, "Value", "UCC27282")
+    prop(s, "Footprint", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+    prop(s, "Datasheet", "https://www.ti.com/lit/ds/symlink/ucc27282.pdf")
+    prop(s, "Description", "Half-bridge gate driver, 3 A, supply 5.5-16 V, boot 120 V, bootstrap diode on chip, input "
+                           "interlock, SOIC-8")
+    _texts(s, "half-bridge gate driver bootstrap", "SOIC*3.9x4.9mm*P1.27mm*")
+    return s
+
+
 def rail(base, name, text):
     """Power symbol `name` copied from power:`base`; KiCad names the net after the value."""
     s = copy.deepcopy(k.flat_symbol(f"power:{base}"))
@@ -177,7 +258,7 @@ def rail(base, name, text):
 
 
 def extra_symbols():
-    return [lm4871(), tca4307(), tbd62083a(), lm63610(), rail("+5V", "+5VF", "front 5 V (display, loudspeaker amplifier)"),
+    return [lm4871(), tca4307(), tbd62083a(), lm63610(), epc2052(), ucc27282(), rail("+5V", "+5VF", "front 5 V (display, loudspeaker amplifier)"),
             rail("+3V3", "+3V3F", "front 3.3 V (display)")]
 
 

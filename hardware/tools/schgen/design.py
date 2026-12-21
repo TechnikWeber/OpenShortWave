@@ -1,21 +1,28 @@
-"""OpenShortWave OSW v0.2: every part and connection, sheet by sheet (first draft of 3 December 2026; the product
-board since 10 December 2026: no hybrid path, every part fitted except a few options a measurement decides).
+"""OpenShortWave OSW v0.3: every part and connection, sheet by sheet. v0.2, the routed 5 W board with three BS170,
+stays on the main branch; v0.3 (since 21 December 2026, branch osw-25w) transmits 25 W in polar on the board: one
+EPC2052 with its own LMG1020 driver, network and relay per band under one heat sink, and an envelope converter for
+3.5 A. The first build fits the transmitter of 20 m and of 11+10 m (TX_FITTED); the receiver has every band.
 
 Part(lib_id, reference, value, footprint, {pin number or pin name: net}). None marks an unconnected pin.
-Rails: +VIN (protected input), +5V (linear), +5VA and +3.3VA (analog LDOs), +3V3 (Pico regulator),
-+5VF and +3V3F (front: loudspeaker and display, from the synchronized buck U107 and the LDO U106).
+Rails: +VIN (protected input), +5V (linear), +5VP (linear, the gate drivers of the PA), +5VA and +3.3VA (analog
+LDOs), +3V3 (Pico regulator), +5VF and +3V3F (front: loudspeaker and display, from the synchronized buck U107 and the
+LDO U106).
 """
 from build import Part, Sheet
 
 R0805, C0805, C1206, C1210, C2220 = ("Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C_0805_2012Metric",
                                      "Capacitor_SMD:C_1206_3216Metric", "Capacitor_SMD:C_1210_3225Metric",
                                      "Capacitor_SMD:C_2220_5750Metric")
-R1206 = "Resistor_SMD:R_1206_3216Metric"
+R0603, R1206, R2512 = ("Resistor_SMD:R_0603_1608Metric", "Resistor_SMD:R_1206_3216Metric",
+                       "Resistor_SMD:R_2512_6332Metric")
+C0402 = "Capacitor_SMD:C_0402_1005Metric"
+FILM_L = "Capacitor_THT:C_Rect_L26.5mm_W7.0mm_P22.50mm_MKS4"          # film capacitor 26 x 7 mm, 16.5 mm high
+FILM_S = "Capacitor_THT:C_Rect_L18.0mm_W5.0mm_P15.00mm_FKS3_FKP3"     # film capacitor 18 x 5 mm, 11 mm high
 HTSSOP16 = "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm"
+SOIC14 = "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
 TP_FP = "TestPoint:TestPoint_Pad_D1.5mm"
-T37 = "osw:L_Toroid_T37_Vertical"
-FT50 = "osw:L_Toroid_T50_Vertical"            # T50 and FT50 cores
-T68 = "osw:L_Toroid_T68_Vertical"
+T68 = "osw:L_Toroid_T68_Vertical"             # standing: RF chokes and low-pass inductors
+T106 = "osw:L_Toroid_T106_Horizontal"         # lying flat, both ends at the gap of the winding: series inductors
 
 # Sources for the BOM (Manufacturer/MPN, Manufacturer 2/MPN 2): Würth Elektronik first wherever it makes the part
 # (order codes checked against the Würth datasheets in December 2026), a standard part of another maker second.
@@ -25,17 +32,22 @@ T68 = "osw:L_Toroid_T68_Vertical"
 # sources of the Würth resistors and capacitors follow the code systems of Yageo (RC), Murata (GRM) and Samsung:
 # any part with the same value, size and rating fits.
 WE = "Würth Elektronik"
-WE_R = {  # WRIS-RSKS thick film, anti-sulfur: 0805 and 1206, 1 %, 0.25 W (330 Ω: 5 %; 0 Ω: jumper)
+WE_R = {  # WRIS-RSKS thick film, anti-sulfur: 0805 and 1206, 1 %, 0.25 W (330 Ω: 5 %; 0 Ω: jumper); 0603 5.6 Ω:
+    # 5 %, 0.1 W
     (R0805, "0"): "560112120002", (R0805, "10"): "560112120008", (R0805, "100"): "560112120020",
     (R0805, "330"): "560112120014", (R0805, "1k"): "560112120027", (R0805, "4.7k"): "560112120030",
     (R0805, "10k"): "560112120004", (R0805, "22k"): "560112120032", (R0805, "47k"): "560112120034",
-    (R0805, "100k"): "560112120013", (R0805, "470k"): "560112120009", (R1206, "2.2k"): "560112132019"}
-WE_C = {  # WCAP-CSGP up to 100 V (NP0 = C0G 50 V, X7R 50 V or 25 V, X5R 16 V), WCAP-CSMH 200 V and up
+    (R0805, "100k"): "560112120013", (R0805, "470k"): "560112120009", (R1206, "2.2k"): "560112132019",
+    (R0805, "2.2"): "560112120018", (R1206, "1.2"): "560112132010", (R0603, "5.6"): "560112116051"}
+WE_C = {  # WCAP-CSGP up to 100 V (NP0 = C0G 50 V, X7R 50 V or 25 V, X5R 16 V or 10 V), WCAP-CSMH 200 V and up,
+    # WCAP-FTBP (polypropylene) and WCAP-FTBE (polyester) film
     (C0805, "15p C0G"): "885012007052", (C0805, "47p C0G"): "885012007055", (C0805, "220p C0G"): "885012007059",
     (C0805, "1n C0G"): "885012007063", (C0805, "10n"): "885012207092", (C0805, "100n"): "885012207098",
     (C0805, "330n"): "885012207101", (C0805, "1µ"): "885012207078", (C0805, "1µ 25V"): "885012207078",
     (C1206, "10µ"): "885012208069", (C1206, "10µ 25V"): "885012208069", (C1206, "22µ"): "885012108018",
-    (C1206, "220p C0G 100V"): "885342008002", (C1206, "330p C0G 100V"): "885012008070"}
+    (C1206, "220p C0G 200V"): "885342008002",
+    (C1210, "10µ 25V"): "885012209028", (C0402, "1µ 10V"): "885012105012", (C0402, "100n 16V"): "885012205037",
+    (FILM_L, "1.5µ 250V PP"): "890273326007CS", (FILM_S, "330n 250V PET"): "890273425001CS"}
 
 
 MU, SAM = "Murata", "Samsung Electro-Mechanics"
@@ -46,15 +58,15 @@ STD_C = {  # second sources of the Würth capacitors: (footprint, Value field) -
     **{(C0805, f"{v} C0G"): (MU, f"GRM2165C1H{code}JA01D") for v, code in (
         ("15p", "150"), ("47p", "470"), ("220p", "221"))},
     (C1206, "10µ"): (MU, "GRM31CR71E106KA12L"), (C1206, "10µ 25V"): (MU, "GRM31CR71E106KA12L"),
-    (C1206, "22µ"): (MU, "GRM31CR61C226KE15L"),
-    **{(C1206, f"{v} C0G 100V"): (MU, f"GRM3195C2A{code}JA01D") for v, code in (("220p", "221"), ("330p", "331"))},
+    (C1206, "22µ"): (MU, "GRM31CR61C226KE15L"), (C1210, "10µ 25V"): (MU, "GRM32ER71E106KA12L"),
+    (C0402, "1µ 10V"): (MU, "GRM155R61A105KE15D"), (C0402, "100n 16V"): (MU, "GRM155R71C104KA88D"),
     ("CP", "47µ 16V"): ("Panasonic", "EEE-FK1C470P"), ("CP", "220µ 25V"): ("Panasonic", "EEE-FK1E221P"),
 }
 
 
 def yageo(fp, val):
     """Yageo order code of a resistor (RC series, thick film, 1 %; 0 ohm: jumper), the second source."""
-    size = "0805" if fp == R0805 else "1206"
+    size = {R0603: "0603", R0805: "0805", R1206: "1206"}[fp]
     if val == "0":
         return f"RC{size}JR-070RL"
     num, mult = (val[:-1], "K") if val.endswith("k") else (val, "R")
@@ -100,12 +112,15 @@ def FB(ref, a, b, dnp=False):
                 rot_=90, dnp=dnp, fields=src("742792040", alt=(MU, "BLM21PG601SN1D")))
 
 
-T37_6 = src("T37-6", "Micrometals", ("Amidon", "T-37-6"))      # iron powder, mix 6
-T50_2 = src("T50-2", "Micrometals", ("Amidon", "T-50-2"))      # iron powder, mix 2 (80 m low-pass)
-T68_6 = src("T68-6", "Micrometals", ("Amidon", "T-68-6"))      # iron powder, mix 6 (class E series inductors)
-BANDS = ("80", "40", "20", "10")                                # order of the band relays
-FITTED = BANDS                     # bands fitted (OSW v0.2: all four); the others would be DNP
-PA_C805 = "6.8p C0G 200V"            # shunt capacitor shared by the class E networks of all bands (sheet PA)
+T68_2 = src("T68-2", "Micrometals", ("Amidon", "T-68-2"))      # iron powder, mix 2: RF chokes, low-pass of 80 m
+T68_6 = src("T68-6", "Micrometals", ("Amidon", "T-68-6"))      # mix 6: low-pass of 40, 20 and 10 m
+T106_2 = src("T106-2", "Micrometals", ("Amidon", "T-106-2"))   # series inductor of 80 m
+T106_6 = src("T106-6", "Micrometals", ("Amidon", "T-106-6"))   # series inductors of 40 and 20 m
+T106_17 = src("T106-17", "Micrometals")                         # series inductor of 11+10 m (mix 17, A_L 5.1 nH)
+BANDS = ("80", "40", "20", "10")                                # order of the band relays; 10 = 11 and 10 m
+FITTED = BANDS                     # receive filters (low-pass, band-pass) of every band fitted
+TX_FITTED = ("20", "10")           # transmitter stages, networks and their relays fitted in the first build (the
+                                   # owner, 21 December 2026); the others DNP. All four: BANDS.
 
 
 def band_relay(ref, coil, com1, no1, com2, no2, dnp=False):
@@ -149,14 +164,21 @@ def jk_divider(ref, clk, q0, q1, q1n, vcc="+3.3VA"):
 
 # --------------------------------------------------------------------------- power
 power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear, analog rails, front buck", [
-    ("Input 9–16 V", "Barrel jack or screw terminal. Polyfuse, series Schottky against reverse polarity, TVS.", [
+    ("Input 9–16 V", "Barrel jack or screw terminal (5 A, 13.8 V supply). Polyfuse, P-channel MOSFET against reverse\n"
+     "polarity, TVS. Q101 conducts when the input has the right polarity (R103 pulls its gate to ground, D104 holds\n"
+     "V_GS at 12 V) and blocks a reversed input; at 3 A it loses ≈ 0.1 W, an SS34 would lose 1.5 W. F101 holds 5 A at\n"
+     "23 °C (4.2 A at 40 °C) and trips at 10 A; its 16 V are the top of the input range, D102 clamps above.", [
         Part("Connector:Barrel_Jack_Switch", "J101", "DC 5.5/2.1", "osw:BarrelJack_Wuerth_6941xx301002",
              {"1": "VIN_RAW", "2": "GND", "3": None}, fields=src("694106301002")),
         Part("Connector:Screw_Terminal_01x02", "J102", "VIN", "osw:TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal",
              {"2": "VIN_RAW", "1": "GND"}, fields=src("691214110002", alt=("Phoenix Contact", "1751248"))),
-        Part("Device:Polyfuse", "F101", "1.5 A hold", "Fuse:Fuse_1812_4532Metric", {"1": "VIN_RAW", "2": "VIN_F"}, rot_=90,
-             fields=src("MF-MSMF150/24X-2", "Bourns")),
-        Part("Diode:SS34", "D101", "SS34", "Diode_SMD:D_SMA", {"A": "VIN_F", "K": "+VIN"}, fields=SS34),
+        Part("Device:Polyfuse", "F101", "5 A hold", "Fuse:Fuse_2920_7451Metric", {"1": "VIN_RAW", "2": "VIN_F"}, rot_=90,
+             fields=src("MF-LSMF500/16X-2", "Bourns")),
+        Part("Transistor_FET:SUD50P04-08", "Q101", "IPD50P04P4L-11", "Package_TO_SOT_SMD:TO-252-3_TabPin2",
+             {"G": "Q101_G", "D": "VIN_F", "S": "+VIN"}, fields=src("IPD50P04P4L11ATMA1", "Infineon")),
+        R("R103", "10k", "Q101_G", "GND"),
+        Part("Device:D_Zener", "D104", "BZT52C12", "Diode_SMD:D_SOD-123", {"K": "+VIN", "A": "Q101_G"}, rot_=90,
+             fields=src("BZT52C12-7-F", DIODES)),
         Part("Device:D_Zener", "D102", "SMBJ16A", "Diode_SMD:D_SMB", {"K": "+VIN", "A": "GND"}, rot_=90,
              fields=src("824520161", alt=("Littelfuse", "SMBJ16A"))),
         CP("C101", "220µ 25V", "+VIN", "GND", we="865060453007"),
@@ -168,7 +190,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear, 
         TP("TP101", "+VIN"), TP("TP102", "GND"),
     ]),
     ("5 V digital: linear regulator", "Linear: the rail of the Pico, the relays and the logic carries no switching harmonics.\n"
-     "U101 dissipates ≈ 1.3 W at 13.8 V, up to ≈ 2.3 W while transmitting: ≥ 6 cm² of ground copper at its tab, with vias.", [
+     "U101 dissipates ≈ 1.3 W at 13.8 V, a little more while transmitting (two more relays; the gate drivers of the PA\n"
+     "have U805, sheet PA): ≥ 6 cm² of ground copper at its tab, with vias.", [
         Part("Regulator_Linear:L7805", "U101", "L78M05CDT", "Package_TO_SOT_SMD:TO-252-3_TabPin2",
              {"IN": "+VIN", "GND": "GND", "OUT": "+5V"}, fields=L78M05),
         C("C105", "330n", "+VIN", "GND"), C("C106", "10µ", "+5V", "GND", C1206), C("C107", "100n", "+5V", "GND"),
@@ -220,8 +243,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: input protection, 5 V linear, 
 PICO = "osw:RaspberryPi_Pico_2"
 mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, housekeeping ADC", [
     ("Pico 2", "GP2/GP3: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP6/GP7: I²C1 for\n"
-     "the slow parts. GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned, high = FET on (U701\n"
-     "inverts H). GP18/GP19: Si5351 bus, timed by the PIO (GP2/GP3 in the quick test); GP20 next to them: CLK_MON\n"
+     "the slow parts. GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned, high = FET on (HI\n"
+     "and LI of U701). GP18/GP19: Si5351 bus, timed by the PIO (GP2/GP3 in the quick test); GP20 next to them: CLK_MON\n"
      "for the PIO counter. GP4: clock of the front buck U107 (PWM, 150 MHz ÷ 70 = 2.1429 MHz). R209–R211 and R220\n"
      "right at the pins slow the edges.", [
         Part(PICO, "U201", "Pico 2", "Module:RaspberryPi_Pico_Common_THT", {
@@ -270,10 +293,11 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, houseke
             "AIN0": "I_PA", "AIN1": "VIN_SENSE", "AIN2": "TEMP_PA", "AIN3": "VENV_SENSE"}, fields=src("ADS1115IDGSR", TI)),
         C("C204", "100n", "+3V3", "GND"),
     ]),
-    ("Band relays", "BANDxx: low-pass and band-pass relay of a band (also in receive). PANxx: its class E network,\n"
-     "only while transmitting. After reset the TCA9555 pins are inputs with 100 kΩ pull-ups: R212–R219 hold the\n"
-     "inputs of U205 at 0.3 V (off below 0.6 V), so every relay stays off; R205 keeps the PA off until the firmware\n"
-     "has set a band. Relays switch only while PA_EN_N is high: G6K contacts must not switch RF power.\n"
+    ("Band relays", "BANDxx: low-pass and band-pass relay of a band (also in receive). PANxx: the relay at the output\n"
+     "of its class E network and the clock of its stage (U802, sheet PA), only while transmitting. After reset the\n"
+     "TCA9555 pins are inputs with 100 kΩ pull-ups: R212–R219 hold the inputs of U205 at 0.3 V (off below 0.6 V),\n"
+     "so every relay stays off; R205 keeps the PA off until the firmware has set a band. Relays switch only with\n"
+     "V_ENV at 0 and the drive off: G6K contacts must not switch RF power.\n"
      "U205 is a DMOS driver: ≈ 0.2 V drop, so the coils get ≈ 4.6 V or more (the G6K needs 4.0 V to operate);\n"
      "a Darlington ULN2803A would lose 0.8–1 V.", [
         Part("osw:TBD62083A", "U205", "TBD62083A", "Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm", {
@@ -378,34 +402,44 @@ codec = Sheet("Codec", "codec.kicad_sch", "PCM3060: 24-bit ADC (RX I/Q) and DAC 
 ])
 
 # --------------------------------------------------------------------------- envelope
+LFPAK_SYM, LFPAK56 = "Transistor_FET:PSMN5R2-60YL", "Package_TO_SOT_SMD:LFPAK56"
+PSMN = src("PSMN7R5-30YLDX", "Nexperia")
 envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchronous buck 384 kHz, LC order 4", [
-    ("Half bridge", "Center-aligned PWM from the Pico with dead time. U701 inverts channel A: ENV_PWM_H high turns\n"
-     "the P-FET on, ENV_PWM_L high the N-FET. R701/R702 hold both inputs low, so both FETs stay off without 3.3 V,\n"
-     "in reset and while the Pico boots. 4.7k also beats the input leakage of RP2350 erratum E9 (≤ 120 µA: < 0.6 V).", [
-        Part("Driver_FET:TC4428xOA", "U701", "TC4428", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", {
-            "V_{DD}": "+VIN", "GND": "GND", "IN_A": "ENV_PWM_H", "IN_B": "ENV_PWM_L", "~{OUT_A}": "GATE_H",
-            "OUT_B": "GATE_L"}, fields=src("TC4428COA", "Microchip")),
-        C("C701", "1µ 25V", "+VIN", "GND"), C("C702", "100n", "+VIN", "GND"),
+    ("Half bridge", "Center-aligned PWM from the Pico with dead time. U701 (UCC27282) drives two N-FETs, the high one\n"
+     "from the bootstrap capacitor C711 (diode on chip): ENV_PWM_H high turns Q701 on, ENV_PWM_L high Q702. R701/R702\n"
+     "hold both inputs low, so both FETs stay off without 3.3 V, in reset and while the Pico boots; U701 also refuses\n"
+     "both inputs high. R706 and D702 keep a surge on +VIN (D102 lets 26 V through) below the 20 V that U701 stands.\n"
+     "C703 and C708–C710 right at the half bridge carry its ripple current (1.5 A rms, 3.3 A for moments into SWR 3).\n"
+     "R709/C712: snubber at the switch node, only if its edges ring.", [
+        Part("osw:UCC27282", "U701", "UCC27282", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", {
+            "VDD": "VDD_ENV", "VSS": "GND", "HI": "ENV_PWM_H", "LI": "ENV_PWM_L", "HB": "HB_ENV", "HO": "HO_ENV",
+            "HS": "SW_ENV", "LO": "LO_ENV"}, fields=src("UCC27282DR", TI)),
+        R("R706", "47", "+VIN", "VDD_ENV", R1206),
+        Part("Device:D_Zener", "D702", "SMAJ15A", "Diode_SMD:D_SMA", {"K": "VDD_ENV", "A": "GND"}, rot_=90,
+             fields=src("824500151", alt=("Littelfuse", "SMAJ15A"))),
+        C("C701", "1µ 25V", "VDD_ENV", "GND"), C("C702", "100n", "VDD_ENV", "GND"),
+        Part("power:PWR_FLAG", "#FLG12", "PWR_FLAG", "", {"1": "VDD_ENV"}),
+        C("C711", "100n", "HB_ENV", "SW_ENV"),
+        R("R707", "10", "HO_ENV", "GATE_H"), R("R708", "2.2", "LO_ENV", "GATE_L"),
         R("R701", "4.7k", "ENV_PWM_H", "GND"), R("R702", "4.7k", "ENV_PWM_L", "GND"),
-        Part("Transistor_FET:IRLML9301", "Q701", "IRLML9301", "Package_TO_SOT_SMD:SOT-23", {"G": "GATE_H", "S": "+VIN", "D": "SW_ENV"},
-             fields=src("IRLML9301TRPBF", "Infineon")),
-        Part("Transistor_FET:IRLML0030", "Q702", "IRLML0030", "Package_TO_SOT_SMD:SOT-23", {"G": "GATE_L", "S": "GND", "D": "SW_ENV"},
-             fields=src("IRLML0030TRPBF", "Infineon")),
-        C("C703", "10µ 25V", "+VIN", "GND", C1206), TP("TP701", "SW_ENV"),
+        Part(LFPAK_SYM, "Q701", "PSMN7R5-30YLD", LFPAK56, {"G": "GATE_H", "D": "+VIN", "S": "SW_ENV"}, fields=PSMN),
+        Part(LFPAK_SYM, "Q702", "PSMN7R5-30YLD", LFPAK56, {"G": "GATE_L", "D": "SW_ENV", "S": "GND"}, fields=PSMN),
+        *[C(f"C{n}", "10µ 25V", "+VIN", "GND", C1210) for n in (703, 708, 709, 710)],
+        C("C713", "100n", "+VIN", "GND"),
+        R("R709", "4.7", "SW_ENV", "SNUB_ENV", R1206, dnp=True), C("C712", "1n C0G", "SNUB_ENV", "GND", dnp=True),
+        TP("TP701", "SW_ENV"),
     ]),
-    ("LC low-pass, Butterworth order 4, 40 kHz", "Tuned for the DC load of 20 Ω that the class E stage presents (sim/pa).\n"
-     "C0G: X7R would add distortion (C704, 330 nF C0G 50 V, comes in 2220). The last capacitor (78 nF) is C705 plus\n"
-     "C804 at the PA's RF choke (sheet PA); the choke is part of the last stage. D701 clamps VENV_F to +VIN if the\n"
-     "load drops away while transmitting (reset, flashing): the filter would ring up to ≈ 29 V (U702: 26 V max.),\n"
-     "with D701 to ≈ 14 V.", [
-        Part("Device:L", "L701", "120µ 1A", "Inductor_SMD:L_Bourns_SRR1260", {"1": "SW_ENV", "2": "ENV1"}, rot_=90,
-             fields=src("744771212", alt=("Bourns", "SRR1260-121M"))),
-        C("C704", "330n C0G 50V", "ENV1", "GND", C2220),
-        Part("Device:L", "L702", "82µ 1A", "Inductor_SMD:L_Bourns_SRR1260", {"1": "ENV1", "2": "VENV_F"}, rot_=90,
-             fields=src("744771182", alt=("Bourns", "SRR1260-820M"))),
-        C("C705", "68n C0G 50V", "VENV_F", "GND", C1206),
+    ("LC low-pass, order 4, 40 kHz", "22 µH / 1.5 µF / 15 µH / 330 nF and the RF bypass capacitors at the chokes of the\n"
+     "PA (sheet PA: 89 nF with every band fitted, 20 nF in the first build). Into the 3.1–4.3 Ω of the stage at 25 W it\n"
+     "stays within −1.8 and +0.8 dB up to 20 kHz, falls by 3 dB at 42 kHz and by 81–83 dB at 384 kHz (sim/pa). Film\n"
+     "capacitors: X7R would add distortion. D701 clamps VENV_F to +VIN if the load drops away while transmitting.\n"
+     "R703 and U702: 0.4 V per A at I_PA, full scale 8.25 A (R703: 0.19 W at 25 W, 1 W for moments into SWR 3).", [
+        L("L701", "22µ", "SW_ENV", "ENV1", "Inductor_SMD:L_Wuerth_HCI-2212", fields=src("74435582200")),
+        C("C704", "1.5µ 250V PP", "ENV1", "GND", FILM_L),
+        L("L702", "15µ", "ENV1", "VENV_F", "Inductor_SMD:L_Wuerth_HCI-1890", fields=src("74435571500")),
+        C("C705", "330n 250V PET", "VENV_F", "GND", FILM_S),
         Part("Diode:SS34", "D701", "SS34", "Diode_SMD:D_SMA", {"A": "VENV_F", "K": "+VIN"}, fields=SS34),
-        R("R703", "0.1 1%", "VENV_F", "VENV", R1206),
+        R("R703", "20m 1% 1W", "VENV_F", "VENV", R2512),
         Part("Amplifier_Current:INA180A1", "U702", "INA180A1", "Package_TO_SOT_SMD:SOT-23-5", {
             "+": "VENV_F", "-": "VENV", "V+": "+3V3", "GND": "GND", "": "I_PA"}, fields=src("INA180A1IDBVR", TI)),
         C("C706", "100n", "+3V3", "GND"),
@@ -415,37 +449,90 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
 ])
 
 # --------------------------------------------------------------------------- PA
-pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170 and their driver", [
-    ("Drive", "Si5351 CLK2 (CLK_TX) drives six buffers of the 74ACT244, two per gate; PA_EN_N high disables them.\n"
-     "R804 holds CLK_TX low while the Si5351 output is off (high impedance), so the buffer inputs never float.", [
-        Part("74xx:74AHCT244", "U802", "74ACT244", "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm", {
-            "VCC": "+5V", "GND": "GND", "1OE": "PA_EN_N", "2OE": "PA_EN_N",
-            "1A0": "CLK_TX", "1A1": "CLK_TX", "1A2": "CLK_TX", "1A3": "GND",
-            "2A0": "CLK_TX", "2A1": "CLK_TX", "2A2": "CLK_TX", "2A3": "GND",
-            "1Y0": "G1", "2Y0": "G1", "1Y1": "G2", "2Y1": "G2", "1Y2": "G3", "2Y2": "G3", "1Y3": None, "2Y3": None},
-             fields=src("SN74ACT244DWR", TI)),
-        C("C802", "100n", "+5V", "GND"), C("C803", "10µ", "+5V", "GND", C1206),
-        R("R801", "10k", "G1", "GND"), R("R802", "10k", "G2", "GND"), R("R803", "10k", "G3", "GND"),
+LMG1020_FP = "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelB"
+GATE_R = {"80": "2.7", "40": "2.7", "20": "2.7", "10": "5.6"}       # in OUTH and in OUTL; 10 m: two in parallel
+VENV_BYPASS = {"80": "47n C0G 50V", "40": "22n C0G 50V", "20": "10n C0G 50V", "10": "10n C0G 50V"}
+BAND_NAME = {"80": "80 m", "40": "40 m", "20": "20 m", "10": "11 m and 10 m"}
+AND_PINS = (("1", "2", "3"), ("4", "5", "6"), ("9", "10", "8"), ("12", "13", "11"))   # units 1-4 of the 74AHCT08
+AHCT08 = src("SN74AHCT08DR", TI)
+
+
+def stage(i, b):
+    """Class E stage of band b, designators 8(i+1)x: the LMG1020 returns on its Kelvin source SKb, a net of its own that
+    meets GND only inside the EPC2052; RF choke and its bypass at the drain PAb_D, which the network takes over."""
+    x, n = b not in TX_FITTED, f"8{i + 1}"
+    parts = [
+        R(f"R{n}5", "33", f"CK{b}", f"IN{b}", dnp=x),
+        Part("Driver_FET:LMG1020YFF", f"U{n}1", "LMG1020", LMG1020_FP, {
+            "V_{DD}": "+5VP", "GND": f"SK{b}", "IN+": f"IN{b}", "IN-": "DRV_DIS", "OUTH": f"OH{b}", "OUTL": f"OL{b}"},
+             dnp=x, fields=src("LMG1020YFFR", TI)),
+        C(f"C{n}1", "100n 16V", "+5VP", f"SK{b}", C0402, dnp=x),
+        C(f"C{n}2", "1µ 10V", "+5VP", f"SK{b}", C0402, dnp=x),
+        C(f"C{n}4", "1n", "DRV_DIS", f"SK{b}", C0402, dnp=x),
+        R(f"R{n}1", GATE_R[b], f"OH{b}", f"G{b}", R0603, dnp=x),
+        R(f"R{n}2", GATE_R[b], f"OL{b}", f"G{b}", R0603, dnp=x),
+        *([R(f"R{n}3", "5.6", f"OH{b}", f"G{b}", R0603, dnp=x), R(f"R{n}4", "5.6", f"OL{b}", f"G{b}", R0603, dnp=x)]
+          if b == "10" else []),
+        Part("osw:EPC2052", f"Q{n}1", "EPC2052", "osw:EPC2052",
+             {"G": f"G{b}", "SK": f"SK{b}", "D": f"PA{b}_D", "S": "GND"}, dnp=x, fields=src("EPC2052", "EPC")),
+        Part("power:PWR_FLAG", f"#FLG{8 + i:02d}", "PWR_FLAG", "", {"1": f"SK{b}"}),
+        L(f"L{n}1", "3µ T68-2 23t", "VENV", f"PA{b}_D", T68, fields=T68_2, dnp=x),
+        C(f"C{n}3", VENV_BYPASS[b], "VENV", "GND", C1206, dnp=x),
+        TP(f"TP{n}1", f"PA{b}_D"),
+    ]
+    note = (f"Kelvin source: the driver and its capacitors return on SK{b} to bump 2 of Q{n}1, next to the gate; SK{b}\n"
+            f"meets GND only inside the die. {'Two 5.6 Ω in parallel' if b == '10' else '2.7 Ω'} in OUTH and in OUTL"
+            f"{' (0.14 W of gate drive at 29.7 MHz)' if b == '10' else ' (data sheet: at least 2 Ω)'}. L{n}1 feeds V_ENV\n"
+            f"to the drain PA{b}_D, C{n}3 is its RF bypass and part of the envelope filter. Only parts below 1.06 mm\n"
+            f"under the heat sink: 0402 and 0603, the bare dies." + ("" if b in TX_FITTED else
+                                                                     " Not fitted in the first build (DNP)."))
+    return (f"{BAND_NAME[b]}: EPC2052 and LMG1020", note, parts)
+
+
+pa = Sheet("PA", "pa.kicad_sch", "Class E PA: one EPC2052 per band, one heat sink", [
+    ("Drive and interlock", "Si5351 CLK2 (CLK_TX) clocks the stage of one band: a gate of U802 passes it only while\n"
+     "the network relay of its band is on (PANxx, sheet MCU), so one transistor switches at a time. R804 holds CLK_TX\n"
+     "low while the Si5351 output is off. The 74AHCT08 on 5 V reads the 3.3 V levels (TTL inputs); R815–R845 at the\n"
+     "drivers damp the long tracks.", [
+        *[Part("74xx:74LS08", "U802", "74AHCT08", SOIC14, {a: "CLK_TX", c: f"PAN{b}", y: f"CK{b}"}, unit=u + 1,
+               fields=AHCT08) for u, (b, (a, c, y)) in enumerate(zip(BANDS, AND_PINS))],
+        Part("74xx:74LS08", "U802", "74AHCT08", SOIC14, {"VCC": "+5VP", "GND": "GND"}, unit=5, fields=AHCT08),
+        C("C802", "100n", "+5VP", "GND"),
         R("R804", "10k", "CLK_TX", "GND"),
     ]),
-    ("Class E stage", "R_E = 16.6 Ω on every band, so the envelope filter always sees the same load (≈ 20 Ω DC).\n"
-     "The output network of each band (sheet PA networks) is switched in at the DRAIN node. C805 is the shunt\n"
-     "capacitance they share: with the FETs, the open relay contacts and the tracks it is the whole shunt C of\n"
-     "10 m. C804 is the RF bypass and part of the envelope filter. Firmware: V_ENV ≤ 11 V and the drain ≤ 54 V\n"
-     "(BS170: 60 V), so full V_ENV up to SWR 2.0 (80 m), 1.8 (20 m), 1.4 (10 m), 1.3 (40 m), lower above; stage\n"
-     "loss ≤ 1.5 W on average (sim/pa/thermal.py).", [
-        Part("Transistor_FET:BS170", "Q801", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G1", "D": "DRAIN", "S": "GND"},
-             fields=BS170),
-        Part("Transistor_FET:BS170", "Q802", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G2", "D": "DRAIN", "S": "GND"},
-             fields=BS170),
-        Part("Transistor_FET:BS170", "Q803", "BS170", "Package_TO_SOT_THT:TO-92_Inline", {"G": "G3", "D": "DRAIN", "S": "GND"},
-             fields=BS170),
-        L("L801", "15µ FT50-61 15t", "VENV", "DRAIN", FT50, fields=src("5961000301", "Fair-Rite", ("Amidon", "FT-50-61"))),
-        C("C804", "10n C0G 50V", "VENV", "GND"),
-        C("C805", PA_C805, "DRAIN", "GND", C1206),
+    ("Gate driver supply +5VP", "U805 (as U101) makes a 5 V rail of its own for the four LMG1020 and U802: on 11+10 m\n"
+     "the driver draws ≈ 120 mA, which would take U101 to 3.3 W. U805 dissipates ≈ 1.1 W at 13.8 V while\n"
+     "transmitting on 10 m: ground copper at its tab. C803 is the reservoir at the drivers.", [
+        Part("Regulator_Linear:L7805", "U805", "L78M05CDT", "Package_TO_SOT_SMD:TO-252-3_TabPin2",
+             {"IN": "+VIN", "GND": "GND", "OUT": "+5VP"}, fields=L78M05),
+        C("C804", "330n", "+VIN", "GND"), C("C805", "10µ", "+5VP", "GND", C1206),
+        C("C803", "10µ", "+5VP", "GND", C1206), TP("TP803", "+5VP"),
+    ]),
+    ("Delay of the drive", "PA_EN_N reaches IN− of the four drivers through R805/C806 and the Schmitt trigger U804\n"
+     "(DRV_DIS, high = drive off). At a reset R205 pulls PA_EN_N high at once and R701/R702 stop the converter: the\n"
+     "drive runs on for at least 0.38 ms (0.8 ms typical, 1.9 ms at most) while V_ENV falls below 0.5 V in 0.12 ms\n"
+     "(sim/pa, firmware limits). Enabling takes 0.4–0.8 ms. Firmware: V_ENV only 1.5 ms after PA_EN_N goes low;\n"
+     "PA_EN_N high only once V_ENV is below 0.5 V; relays 2 ms after that.", [
+        R("R805", "10k", "PA_EN_N", "DRV_RC"), C("C806", "47n", "DRV_RC", "GND"),
+        Part("74xGxx:74LVC1G17", "U804", "74LVC1G17", "Package_TO_SOT_SMD:SOT-23-5",
+             {"2": "DRV_RC", "4": "DRV_DLY", "3": "GND", "5": "+3V3"}, fields=src("SN74LVC1G17DBVR", TI)),
+        C("C807", "100n", "+3V3", "GND"),
+        R("R806", "100", "DRV_DLY", "DRV_DIS"), TP("TP802", "DRV_DIS"),
+    ]),
+    *[stage(i, b) for i, b in enumerate(BANDS)],
+    ("Temperature and heat sink", "U803 sits 2 mm behind the heat sink: the firmware adds 19 K/W times the loss of the\n"
+     "transistor (sim/pa, heat path). HS801: Fischer SK 04, 37.5 mm, on the four dies over pieces of Würth WE-TGF\n"
+     "40115005 (0.5 mm, 4 × 4 mm). MP801–MP805: Würth WA-SMST spacers, 1 mm, 3.3 mm hole; M3 × 6 screws with washers\n"
+     "come from below into threads cut in the base, and the washers on the ground rings under the board put the heat\n"
+     "sink at ground. MP805, at the front right, also holds the board on the case (a male-female M3 hex spacer from\n"
+     "below instead of the screw).", [
         Part("Sensor_Temperature:MCP9700Ax-ETT", "U803", "MCP9700A", "Package_TO_SOT_SMD:SOT-23",
              {"V_{DD}": "+3V3", "V_{OUT}": "TEMP_PA", "GND": "GND"}, fields=src("MCP9700AT-E/TT", "Microchip")),
-        C("C808", "100n", "+3V3", "GND"), TP("TP801", "DRAIN"), TP("TP802", "G1"),
+        C("C808", "100n", "+3V3", "GND"),
+        Part("Mechanical:Heatsink", "HS801", "SK 04 37.5mm", "osw:Heatsink_Fischer_SK04_37.5mm", {},
+             fields=src("SK 04 37,5 SA", "Fischer Elektronik")),
+        *[Part("Mechanical:MountingHole_Pad", f"MP80{j}", "WA-SMST 1mm", "osw:Mounting_Wuerth_WA-SMST-3.3mm_H1mm_GND",
+               {"1": "GND"}, fields=src("9774010960R")) for j in range(1, 6)],
     ]),
 ])
 
@@ -462,34 +549,37 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
              fields=BSS138),
     ]),
     ("Coupler (Bruene) and antenna", "T901 FT37-43: the line is the 1-turn primary, 10-turn secondary. Directivity is\n"
-     "calibrated in firmware with a dummy load. ≈ 2 V forward at 5 W. L901 is the DC return of both detectors\n"
-     "(on every band at least ten times the impedance of C906).", [
+     "calibrated in firmware with a dummy load. R904/R906 with R918/R919 halve the detector voltages: FWD ≈ 2.0 V at\n"
+     "25 W, full scale of the ADC at 63–65 W. R901/R902 dissipate 0.12 W at 25 W, 0.21 W into SWR 2: 2512. L901 is\n"
+     "the DC return of both detectors (on every band at least ten times the impedance of C906).", [
         Part("Device:Transformer_1P_1S", "T901", "FT37-43 1:10", "osw:T_Toroid_FT37_Coupler_Vertical", {
             "AA": "LPF_OUT", "AB": "ANT", "SA": "CPL_A", "SB": "CPL_B"},
              fields=src("5943000201", "Fair-Rite", ("Amidon", "FT-37-43"))),
-        C("C905", "10p C0G 200V", "ANT", "CPL_V", C1206), C("C906", "180p C0G", "CPL_V", "GND"),
+        C("C905", "10p C0G 200V", "ANT", "CPL_V", C1206), C("C906", "200p C0G", "CPL_V", "GND"),
         L("L901", "100µ", "CPL_V", "GND", "Inductor_SMD:L_Wuerth_WE-GF-1210",
           fields=src("74476420", alt=(MU, "LQH32CN101K23L"))),
-        R("R901", "24", "CPL_A", "CPL_V"), R("R902", "24", "CPL_B", "CPL_V"),
+        R("R901", "24", "CPL_A", "CPL_V", R2512), R("R902", "24", "CPL_B", "CPL_V", R2512),
         Part("Diode:1N5711", "D902", "1N5711WS", "Diode_SMD:D_SOD-323", {"A": "CPL_A", "K": "FWD_DET"},
              fields=src("1N5711WS-7-F", DIODES)),
         Part("Diode:1N5711", "D903", "1N5711WS", "Diode_SMD:D_SOD-323", {"A": "CPL_B", "K": "REF_DET"},
              fields=src("1N5711WS-7-F", DIODES)),
-        C("C907", "10n", "FWD_DET", "GND"), R("R903", "10k", "FWD_DET", "GND"), R("R904", "4.7k", "FWD_DET", "FWD"),
-        C("C908", "10n", "REF_DET", "GND"), R("R905", "10k", "REF_DET", "GND"), R("R906", "4.7k", "REF_DET", "REF"),
+        C("C907", "10n", "FWD_DET", "GND"), R("R903", "10k", "FWD_DET", "GND"), R("R904", "10k", "FWD_DET", "FWD"),
+        C("C908", "10n", "REF_DET", "GND"), R("R905", "10k", "REF_DET", "GND"), R("R906", "10k", "REF_DET", "REF"),
         C("C909", "10n", "FWD", "GND"), C("C910", "10n", "REF", "GND"),
+        R("R918", "10k", "FWD", "GND"), R("R919", "10k", "REF", "GND"),
         Part("Connector:Conn_Coaxial", "J901", "BNC antenna", "osw:BNC_Wurth_60711002241501_Horizontal",
              {"1": "ANT", "2": "GND"}, fields=src("60711002241501")),
         R("R907", "100k", "ANT", "GND"),
     ]),
-    ("Measurement tap", "≈ −85 dB from the antenna line (5 W: −49 to −44 dBm at the detector, full scale ≈ −38 dBm).\n"
-     "R911 also sets the impedance at RX_RF, so it scales the K901 leak alike. Adjust on the bench.\n"
-     "R908 dissipates ≈ 0.11 W at 5 W: 1206.", [
-        R("R908", "2.2k", "ANT", "TAP1", R1206), R("R909", "51", "TAP1", "GND"),
-        R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "2.7", "TAP_ATT", "GND"),
+    ("Measurement tap", "≈ −91 dB from the antenna line: at 25 W the detector sees what it saw from v0.2 at 5 W,\n"
+     "6–11 dB below its full scale (sim/filters). R911 also sets the impedance at RX_RF, so it scales the K901 leak\n"
+     "alike. Adjust on the bench. R908 dissipates 0.26 W at 25 W, 0.58 W into SWR 3: 2512.", [
+        R("R908", "4.7k", "ANT", "TAP1", R2512), R("R909", "120", "TAP1", "GND"),
+        R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "1.2", "TAP_ATT", "GND", R1206),
     ]),
-    ("Accessory port: external PA", "J903: 2 × 5 box header at the front right, for a ribbon cable to an external PA\n"
-     "(RF stays on its own BNC cable). Every signal wire lies between two ground wires: 1 +5 V, 3 SDA, 5 SCL, 7 TR,\n"
+    ("Accessory port", "J903: 2 × 5 box header behind the controls, for a ribbon cable to an accessory such as the\n"
+     "antenna tuner or an external PA (RF stays on its own BNC cable). Every signal wire lies between two ground\n"
+     "wires: 1 +5 V, 3 SDA, 5 SCL, 7 TR,\n"
      "9 free, the even pins GND. I²C behind U901, which isolates a shorted or stuck cable from the internal bus and\n"
      "frees it with clock pulses. +5 V through F901 (draw ≤ 50 mA: U101 already runs warm). TR is the 3.3 V logic\n"
      "level, high while transmitting, through R917 and C916: the PA keys itself. The firmware raises TR before it\n"
@@ -515,58 +605,71 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
 ])
 
 # --------------------------------------------------------------------------- band filters
-# Class E output network of each band: shunt C behind the relay, series C, series L, output C (sim/pa, sim/bands.py).
-# Every band: R_E = 16.6 ohm; f0 and X_L chosen so that the stage gives at least 5 W at V_ENV = 11 V across the band.
+# Class E output network of each band at 25 W (sim/pa/pa25.py, NET["1 x EPC2052"]): shunt C at the drain, series C,
+# series L, output C; the relay at the output joins the band to PA_OUT. Every capacitor C0G 200 V in 1206, the series
+# and output capacitors two in parallel (3 A), the shunt capacitor of 80 m four and of 40 m three (8.7 A on 80 m).
 PA_NOTE = {
-    "80": "f0 3.80 MHz, X_L 54 Ω. C1101 is 13 % above the nominal shunt C, for 5 W at 3.5 MHz. "
-          "Tune the power by spreading the turns of L1101.",
-    "40": "f0 7.15 MHz, X_L 61 Ω. Tune the power by spreading the turns of L1111.",
-    "20": "f0 14.26 MHz, X_L 80 Ω. Tune the power by spreading the turns of L1121.",
-    "10": "f0 29.7 MHz, X_L 69 Ω. C1131 trims the shunt C, which the transistors dominate on 10 m.",
+    "80": "Weighted to the bottom of the band (CW, FT8): at least 25.7 W at V_ENV = 11 V across 3.5–3.8 MHz. Series C "
+          "30 nF instead of the computed 33 nF, which the turns of L1101 take up when the power is tuned.",
+    "40": "At least 25.7 W at V_ENV = 11 V across the band. Series C 20 nF instead of the computed 22 nF, which the "
+          "turns of L1111 take up when the power is tuned.",
+    "20": "At least 25.7 W at V_ENV = 11 V across the band. Tune the power with the turns of L1121.",
+    "10": "Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–30 W up to 29.0 MHz, 20 W at 29.7 MHz. The transistor, "
+          "its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only into a dummy load (JP203).",
 }
-PA_NET = {   # band: shunt C, series C, series L (tuned value, winding), output C, note
-    "80": ("470p C0G 200V", "2.7n C0G 200V", "2.27µ T68-6 22t", "1.2n C0G 100V", PA_NOTE["80"]),
-    "40": ("180p C0G 200V", "1n C0G 200V", "1.36µ T68-6 17t", "680p C0G 100V", PA_NOTE["40"]),
-    "20": ("68p C0G 200V", "270p C0G 200V", "0.89µ T68-6 14t", "330p C0G 100V", PA_NOTE["20"]),
-    "10": ("3.3p C0G 200V", "180p C0G 200V", "0.37µ T68-6 9t", "150p C0G 100V", PA_NOTE["10"]),
+PA_NET = {   # band: shunt C (each), series C (each), (series L: tuned value and winding, core), output C
+    "80": (("680p",) * 4, ("15n",) * 2, ("0.68µ T106-2 7t", T106_2), ("1.8n", "1.5n")),
+    "40": (("270p",) * 3, ("10n",) * 2, ("0.39µ T106-6 6t", T106_6), ("820p", "680p")),
+    "20": (("330p",), ("4.7n",) * 2, ("0.19µ T106-6 4t", T106_6), ("560p", "270p")),
+    "10": (("4.7p",), ("2.2n",) * 2, ("0.095µ T106-17 4t", T106_17), ("270p", "120p")),
 }
-panet = Sheet("PA networks", "pa_net.kicad_sch", "Class E output network of each band, switched at the drain", [
-    (f"{b} m", PA_NET[b][4], [
-        band_relay(f"K11{i}1", f"PAN{b}_N", "DRAIN", f"PA{b}_D", "PA_OUT", f"PA{b}_O", dnp=b not in FITTED),
-        C(f"C11{i}1", PA_NET[b][0], f"PA{b}_D", "GND", C1206, dnp=b not in FITTED),
-        C(f"C11{i}2", PA_NET[b][1], f"PA{b}_D", f"PA{b}_S", C1206, dnp=b not in FITTED),
-        L(f"L11{i}1", PA_NET[b][2], f"PA{b}_S", f"PA{b}_O", T68, fields=T68_6, dnp=b not in FITTED),
-        C(f"C11{i}3", PA_NET[b][3], f"PA{b}_O", "GND", C1206, dnp=b not in FITTED),
-    ]) for i, b in enumerate(BANDS)])
 
-# 7th-order Chebyshev low-pass, 0.1 dB, 50 ohm (sim/filters): C1 L2 C3 L4 C3 L2 C1, C0G 100 V
+
+def _panet(i, b):
+    sh, se, (ls, core), out = PA_NET[b]
+    x, d, s, o = b not in TX_FITTED, f"PA{b}_D", f"PA{b}_S", f"PA{b}_O"
+    return [*[C(f"C11{i}{n}", f"{v} C0G 200V", d, "GND", C1206, dnp=x) for n, v in zip((1, 4, 5, 6), sh)],
+            *[C(f"C11{i}{n}", f"{v} C0G 200V", d, s, C1206, dnp=x) for n, v in zip((2, 7), se)],
+            L(f"L11{i}1", ls, s, o, T106, fields=core, dnp=x),
+            *[C(f"C11{i}{n}", f"{v} C0G 200V", o, "GND", C1206, dnp=x) for n, v in zip((3, 8), out)],
+            band_relay(f"K11{i}1", f"PAN{b}_N", "PA_OUT", o, "PA_OUT", o, dnp=x)]
+
+
+panet = Sheet("PA networks", "pa_net.kicad_sch", "Class E output network of each band, a relay at its output", [
+    (BAND_NAME[b], f"From the drain PA{b}_D (sheet PA) to the relay K11{i}1, whose two contacts in parallel (2 A) join "
+     f"the output to PA_OUT. {PA_NOTE[b]}" + ("" if b in TX_FITTED else " Not fitted in the first build (DNP)."),
+     _panet(i, b)) for i, b in enumerate(BANDS)])
+
+# 7th-order Chebyshev low-pass, 0.1 dB, 50 ohm (sim/filters): C1 L2 C3 L4 C3 L2 C1, C0G 200 V, inductors on T68 (they
+# lose 0.38-0.47 W at 25 W; a T37 would reach 86-94 °C)
 LPF = {   # band: fc [MHz], C1, (L2, core), C3, (L4, core)
-    "80": ("4.45", "820p", ("2.6µ T50-2 23t", FT50, T50_2), "1.5n", ("2.8µ T50-2 24t", FT50, T50_2)),
-    "40": ("8.1", "470p", ("1.39µ T37-6 22t", T37, T37_6), "820p", ("1.54µ T37-6 23t", T37, T37_6)),
-    "20": ("17", "220p", ("0.67µ T37-6 15t", T37, T37_6), "390p", ("0.74µ T37-6 16t", T37, T37_6)),
-    "10": ("33", "110p", ("0.34µ T37-6 11t", T37, T37_6), "200p", ("0.38µ T37-6 11t", T37, T37_6)),
+    "80": ("4.45", "820p", ("2.6µ T68-2 21t", T68_2), "1.5n", ("2.8µ T68-2 22t", T68_2)),
+    "40": ("8.1", "470p", ("1.39µ T68-6 17t", T68_6), "820p", ("1.54µ T68-6 18t", T68_6)),
+    "20": ("17", "220p", ("0.67µ T68-6 12t", T68_6), "390p", ("0.74µ T68-6 13t", T68_6)),
+    "10": ("33", "110p", ("0.34µ T68-6 9t", T68_6), "200p", ("0.38µ T68-6 9t", T68_6)),
 }
 LPF_ATT = {"80": "2nd harmonic ≥ 40 dB, 3rd ≥ 70 dB", "40": "2nd harmonic ≥ 48 dB, 3rd ≥ 77 dB",
            "20": "2nd harmonic ≥ 45 dB, 3rd ≥ 76 dB", "10": "2nd harmonic ≥ 48 dB, 3rd ≥ 81 dB"}
 
 
 def _lpf(i, b):
-    fc, c1, (l2, fp2, src2), c3, (l4, fp4, src4) = LPF[b]
+    fc, c1, (l2, src2), c3, (l4, src4) = LPF[b]
     n = [f"LPF{b}_I", f"LPF{b}_2", f"LPF{b}_3", f"LPF{b}_O"]
     x = b not in FITTED
     return [band_relay(f"K12{i}1", f"BAND{b}_N", "LPF_IN", n[0], "LPF_OUT", n[3], dnp=x),
-            C(f"C12{i}1", f"{c1} C0G 100V", n[0], "GND", C1206, dnp=x),
-            L(f"L12{i}1", l2, n[0], n[1], fp2, fields=src2, dnp=x),
-            C(f"C12{i}2", f"{c3} C0G 100V", n[1], "GND", C1206, dnp=x),
-            L(f"L12{i}2", l4, n[1], n[2], fp4, fields=src4, dnp=x),
-            C(f"C12{i}3", f"{c3} C0G 100V", n[2], "GND", C1206, dnp=x),
-            L(f"L12{i}3", l2, n[2], n[3], fp2, fields=src2, dnp=x),
-            C(f"C12{i}4", f"{c1} C0G 100V", n[3], "GND", C1206, dnp=x)]
+            C(f"C12{i}1", f"{c1} C0G 200V", n[0], "GND", C1206, dnp=x),
+            L(f"L12{i}1", l2, n[0], n[1], T68, fields=src2, dnp=x),
+            C(f"C12{i}2", f"{c3} C0G 200V", n[1], "GND", C1206, dnp=x),
+            L(f"L12{i}2", l4, n[1], n[2], T68, fields=src4, dnp=x),
+            C(f"C12{i}3", f"{c3} C0G 200V", n[2], "GND", C1206, dnp=x),
+            L(f"L12{i}3", l2, n[2], n[3], T68, fields=src2, dnp=x),
+            C(f"C12{i}4", f"{c1} C0G 200V", n[3], "GND", C1206, dnp=x)]
 
 
 lowpass = Sheet("Low-pass", "lowpass.kicad_sch", "7th-order low-pass of each band, in transmit and receive", [
     (f"{b} m: fc {LPF[b][0]} MHz", f"Chebyshev 0.1 dB, 50 Ω (sim/filters): {LPF_ATT[b]}. Also in the receive path,\n"
-     "where it suppresses the responses of the Tayloe detector at 3f and 5f.", _lpf(i, b)) for i, b in enumerate(BANDS)])
+     "where it suppresses the responses of the Tayloe detector at 3f and 5f. Up to 160 V at its capacitors into SWR 3\n"
+     "at 25 W: C0G 200 V.", _lpf(i, b)) for i, b in enumerate(BANDS)])
 
 # Receive band-pass: series LC and shunt LC at the band (10 m: 26.9-29.7 MHz, 11 m included); broad, because the
 # low-pass of the band sits before it. Würth WE-RFI (µH) and WE-KI (nH) inductors, 1008.
@@ -680,13 +783,13 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
         R("R1030", "10k", "+3V3", "RTP_INT"),
         R("R1028", "100", "RTP_CLK", "T_CLK"), R("R1029", "100", "RTP_MOSI", "T_DIN"),
     ]),
-    ("Mechanical", "Mounting holes on GND (case ground). H1–H7 carry the stack, as on the PA25 and the tuner: H5 and H7\n"
-                   "under the rear corners of the display, H6 in front of the encoder. The display stands on H3, H5, H7 and\n"
-                   "H8; H8 holds only the display.", [
+    ("Mechanical", "Mounting holes on GND (case ground). H5 and H7 sit under the rear corners of the display, H6 in\n"
+                   "front of the encoder; the display stands on H3, H5, H7 and H8, and H8 holds only the display. H4 of\n"
+                   "v0.2 is gone: at the front right the spacer MP805 of the heat sink (sheet PA) holds the board, with a\n"
+                   "male-female M3 hex spacer from below that screws into the heat sink.", [
         Part("Mechanical:MountingHole_Pad", "H1", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H2", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H3", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
-        Part("Mechanical:MountingHole_Pad", "H4", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H5", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H6", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H7", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),

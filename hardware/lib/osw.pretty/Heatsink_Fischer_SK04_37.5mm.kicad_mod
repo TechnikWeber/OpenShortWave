@@ -1,0 +1,84 @@
+(footprint "Heatsink_Fischer_SK04_37.5mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Fischer Elektronik SK 04 heat sink, 97 x 25 mm profile cut to 37.5 mm, on five WA-SMST spacers of 1 mm, outline only, https://katalog.fischerelektronik.de/web_fischer/en_GB/heatsinks/A01/Standard%20extruded%20heatsinks/PR/SK04_/index.xhtml")
+	(tags "heatsink Fischer SK04")
+	(property "Reference" "REF**"
+		(at -42.5 -20.15 0)
+		(layer "F.SilkS")
+		(uuid "31eb83b1-539c-58eb-97bd-f076fa36a766")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Heatsink_Fischer_SK04_37.5mm"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "239a064e-cbbc-57a1-a44f-7db2e801d0f1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole exclude_from_pos_files allow_missing_courtyard)
+	(fp_rect
+		(start -48.5 -18.75)
+		(end 48.5 18.75)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "59502953-1684-5856-ba8e-98a79cdf5153")
+	)
+	(fp_line
+		(start -48.6 16.75)
+		(end -48.6 -18.85)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "6619ba89-6984-58ee-a5a4-fbfcafcedd40")
+	)
+	(fp_line
+		(start -48.6 -18.85)
+		(end 48.6 -18.85)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c789f9ea-b335-55b1-8ec0-874347ddda19")
+	)
+	(fp_line
+		(start 48.6 -18.85)
+		(end 48.6 16.75)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "9eafba5b-7f24-5352-ad61-e7bd8694c717")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/Heatsink_Fischer_SK04_37.5mm.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

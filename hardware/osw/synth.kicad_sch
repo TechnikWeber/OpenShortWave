@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "Si5351A with 25 MHz TCXO")
-		(date "2026-12-11")
-		(rev "0.2-draft")
+		(date "2026-12-21")
+		(rev "0.3-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
 		(comment 2 "Parts and connections: tools/schgen/design.py; edit in KiCad from now on")
@@ -2243,7 +2243,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "327d79dc-cb76-59f2-a734-7317de2f772d")
-		(property "Reference" "#PWR095"
+		(property "Reference" "#PWR096"
 			(at 162.56 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -2308,7 +2308,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/757f113b-3655-5769-b5e7-33f076de317c"
-					(reference "#PWR095")
+					(reference "#PWR096")
 					(unit 1)
 				)
 			)
@@ -2325,7 +2325,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "63b2afb9-0af1-5c59-9de3-a89233450b84")
-		(property "Reference" "#PWR097"
+		(property "Reference" "#PWR098"
 			(at 50.8 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -2390,7 +2390,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/757f113b-3655-5769-b5e7-33f076de317c"
-					(reference "#PWR097")
+					(reference "#PWR098")
 					(unit 1)
 				)
 			)
@@ -2967,7 +2967,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a8f316f8-c22c-5569-a31c-b25051961aa5")
-		(property "Reference" "#PWR091"
+		(property "Reference" "#PWR092"
 			(at 22.86 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -3031,7 +3031,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/757f113b-3655-5769-b5e7-33f076de317c"
-					(reference "#PWR091")
+					(reference "#PWR092")
 					(unit 1)
 				)
 			)
@@ -3048,7 +3048,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b57f1da0-3eba-5416-a917-a2be2d8bed79")
-		(property "Reference" "#PWR096"
+		(property "Reference" "#PWR097"
 			(at 66.04 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -3113,7 +3113,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/757f113b-3655-5769-b5e7-33f076de317c"
-					(reference "#PWR096")
+					(reference "#PWR097")
 					(unit 1)
 				)
 			)
@@ -3472,7 +3472,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d5693b08-65ad-57d5-a37c-cea738a29636")
-		(property "Reference" "#PWR093"
+		(property "Reference" "#PWR094"
 			(at 190.5 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -3537,7 +3537,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/757f113b-3655-5769-b5e7-33f076de317c"
-					(reference "#PWR093")
+					(reference "#PWR094")
 					(unit 1)
 				)
 			)
@@ -3636,7 +3636,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d9a16243-610b-5824-b19f-865d4a7a13de")
-		(property "Reference" "#PWR092"
+		(property "Reference" "#PWR093"
 			(at 157.48 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -3700,7 +3700,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/757f113b-3655-5769-b5e7-33f076de317c"
-					(reference "#PWR092")
+					(reference "#PWR093")
 					(unit 1)
 				)
 			)
@@ -3937,7 +3937,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f87cc6af-beba-53dd-8e57-cb361a736d3f")
-		(property "Reference" "#PWR094"
+		(property "Reference" "#PWR095"
 			(at 172.72 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -4002,7 +4002,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/757f113b-3655-5769-b5e7-33f076de317c"
-					(reference "#PWR094")
+					(reference "#PWR095")
 					(unit 1)
 				)
 			)
