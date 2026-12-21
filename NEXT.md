@@ -1,5 +1,32 @@
 # Next session
 
+**To check on v0.2: three findings from the branch `osw-25w` (board v0.3), 21 December 2026.** The owner asked to
+note them here as tasks; nothing on v0.2 has changed. Work goes on in the branch for now.
+
+- [ ] **M1. The drive must not stop while V_ENV is up.** When the transistors stop switching, the RF choke drives the
+  drain up like an ignition coil. Computed for v0.3 (EPC2052, rated 100 V): from 25 W into 50 Ω the drain reaches
+  110–203 V, from an open line 385–702 V; with V_ENV below 0.5 V it stays at 16–42 V
+  ([firmware limits at 25 W](https://github.com/TechnikWeber/OpenShortWave/blob/osw-25w/sim/pa/README.md#firmware-limits-at-25-w)).
+  On v0.2 a reset of the RP2350 stops the drive at once (R205 pulls PA_EN_N high) while V_ENV still decays, and the
+  BS170 are rated 60 V. Not computed for v0.2. To do: compute the stop on v0.2 with its model in `sim/pa`; write
+  into the order of [docs/01-architecture.md §4.6](docs/01-architecture.md#46-tr-switching-swr-protection-measurement-path)
+  ("off in the reverse order") that PA_EN_N goes high only once V_ENV is down; if needed, delay PA_EN_N at a reset
+  (an RC with a Schmitt trigger, as planned for v0.3).
+- [ ] **M2. C906 180 pF.** The bridge of the coupler balances when R901/10 = 50 Ω · C905/(C905 + C906), with C905
+  10 pF and R901 24 Ω at C906 ≈ 198 pF, whatever the power. Computed with the parts of v0.3, 180 pF give 22–28 dB
+  of directivity, 200 pF 27–53 dB ([coupler at 25 W](https://github.com/TechnikWeber/OpenShortWave/blob/osw-25w/sim/pa/README.md#coupler-at-25-w)).
+  Not a fault: the calibration with a dummy load removes the residual into 50 Ω, though not the error that depends
+  on the phase of the load. To do: fit 200 pF, or try 180, 200 and 220 pF on the bench.
+- [ ] **M3. A surge at the input.** D102 (SMBJ16A) clamps at up to 26 V at its rated pulse current of 23.1 A
+  ([Digi-Key](https://www.digikey.com.br/en/products/detail/littelfuse-inc/SMBJ16A/762784)).
+  U701 (TC4428, on +VIN) is rated 22 V absolute and 18 V in operation
+  ([data sheet of the TC4428A](https://www.farnell.com/datasheets/3811221.pdf)), and through U701 the gate of Q701
+  (IRLML9301, ±20 V, [Digi-Key](https://www.digikey.ca/en/products/detail/infineon-technologies/IRLML9301TRPBF/2354253))
+  sees the full input voltage. Up to the 16 V of the input range all is well; only a large surge (a vehicle, a faulty
+  supply) exceeds them. A lower supply for U701 alone does not help: the gate of the P-channel transistor must reach
+  +VIN to turn it off. v0.3 drives two N-channel transistors with a UCC27282 on a supply of its own (10 Ω and a 15 V
+  Zener). To do: check on v0.2.
+
 **Four corrections built in, 21 December 2026, night.** The check before ordering of 20 December found four faults
 that ERC and DRC cannot see: the coupler without a path for direct current (both detectors near 0 V), K901 with the
 footprint of the G6K-2P under a G6K-2P-Y, the three SS34 with a part number for the SMC package on SMA pads, and U702
