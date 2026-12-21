@@ -38,7 +38,10 @@ SWR 3 (115 V without it).
   3.3 V of the ADC at 16–17 W; R904/R906 10 kΩ with 10 kΩ to ground give 2.0 V at 25 W and full scale at 63–65 W.
   C906 200 pF instead of 180 pF: directivity 27–53 dB instead of 22–28 dB. R901/R902 dissipate 0.12 W at 25 W and
   0.21 W into SWR 2: 2512 instead of 0805. At 1 W the diodes cannot see below SWR 1.5. Proposals to the owner.
-- d. Measurement path with about 7 dB more attenuation; protection of the receiver; crosstalk through K901 at 25 W.
+- d. Done, 21 December ([v0.3 at 25 W](sim/filters/README.md#board-v03-at-25-w)): R911 1.2 Ω instead of 2.7 Ω lowers
+  the tap and the K901 leak alike by 7 dB; R908 4.7 kΩ in 2512 with R909 120 Ω keeps the division and halves the load
+  on R908 (0.26 W, 0.58 W into SWR 3; the 2.2 kΩ 1206 would see 0.56 and 1.25 W). Level and leak as on v0.2 at 5 W:
+  6.2–11 dB below full scale. The receiver needs no more protection. Proposals to the owner.
 - e. Envelope converter for 3.5 A, and current measurement up to that; F101 (1.5 A) too small, supply 4 A or more.
 - f. Firmware limits for SWR and heat. The coupler tells SWR 1.5, 2 and 3 apart at 25 W on every band and phase
   (REF/FWD at most 0.21, 0.23–0.36, at least 0.41). Tuning: coarse at 1 W, finish at 5 W below SWR 3, stop at the
