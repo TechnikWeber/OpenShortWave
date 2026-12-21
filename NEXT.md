@@ -47,9 +47,17 @@ SWR 3 (115 V without it).
   full scale 8.25 A), F101 MF-LSMF500/16X, a P-channel MOSFET instead of D101 (the SS34 would lose 1.5 W). The
   converter loses 0.7–0.8 W at 25 W; the radio draws 2.6 A at 13.8 V, 3.0 A at 12 V, briefly 5–6.6 A into SWR 3;
   supply 13.8 V for 5 A. MOSFET values from listings, to check. Proposals to the owner.
-- f. Firmware limits for SWR and heat. The coupler tells SWR 1.5, 2 and 3 apart at 25 W on every band and phase
-  (REF/FWD at most 0.21, 0.23–0.36, at least 0.41). Tuning: coarse at 1 W, finish at 5 W below SWR 3, stop at the
-  least REF (SWR 1.1 cannot be told from a match); the FWD and REF scale of the new divider.
+- f. Done, 21 December ([firmware limits](sim/pa/README.md#firmware-limits-at-25-w)): up to SWR 3 the heat sets
+  the limit, not the drain (69 V). At the lower edges of 80 m and 11 m a long carrier keeps at least 14–15 W at
+  SWR 1.2, 8 W at SWR 1.5 and 4 W at SWR 2 (worst phase), in the middle of the bands 19–21 W at SWR 1.5. An open or
+  shorted line at 11 V: 58–81 W of loss, 100–116 V at the drain (120 V allowed in pulses of 5 ms). The drive must
+  never stop while V_ENV is up: from 25 W into 50 Ω the drain would reach 110–203 V, from an open line 385–702 V;
+  below 0.5 V it stays at 16–42 V. A trip sets the converter to D = 0 and keeps the drive running until V_ENV is
+  below 0.5 V (70–114 µs); with 35 µs to D = 0 the junction stays at 134 °C, so the firmware suffices. A reset of the
+  RP2350 stops the drive at once (R205): v0.3 needs a delay of about 0.3 ms there, or a clamp at the drain. Junction
+  estimate: U803 plus three low-passes of the loss (10 ms, 50 ms, 5 s; 19 K/W in all). 25 W from 12–12.5 V on, 19 W
+  at 10.5 V. Tuning: 1 W into any load, 5 W below SWR 3; relays only with V_ENV at 0 and the drive off. Proposals to
+  the owner. The 80 m network of a. would leave more room for mismatch at the bottom of the band.
 - g. Space: the board may grow beyond 225 × 120 mm.
 - h. Done, 21 December, before f, which needs its limit ([heat path](sim/pa/README.md#heat-path-at-25-w)): Fischer
   SK 04 (37.5 mm) on the four dies, WE-TGF 40115005 (0.5 mm, 5 W/(m·K)) in pieces of 4 × 4 mm, five WA-SMSI

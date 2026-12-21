@@ -24,6 +24,7 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `coupler25.py` | board v0.3: the coupler at 25 W in ngspice, the divider to the ADC, the balance of the bridge and the load on its parts ([below](#coupler-at-25-w)); writes `fig14` and `coupler25.json` |
 | `supply25.py` | board v0.3: the envelope converter and the input path at 25 W with the parts proposed for them ([below](#envelope-converter-and-supply-at-25-w)); after `parts25.py`, writes `supply25.json` |
 | `heat25.py` | board v0.3: the heat path from each transistor through the pad and the board into the heat sink and the air, over time, and the sensor for the firmware ([below](#heat-path-at-25-w)); after `pa25.py`, writes `fig15` and `heat25.json` |
+| `limits25.py` | board v0.3: what the firmware must hold against mismatch, heat and a low supply, and how fast; the stage into SWR 1.2 and 30, the drain when the drive stops, a trip through the converter ([below](#firmware-limits-at-25-w)); after the four above, writes `fig16`, `limits25.json` and the raw runs `limits25_raw.json` |
 
 ## Running
 
@@ -47,6 +48,8 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/supply25.py             # after parts25.py: converter and supply at 25 W, a second
 .venv/bin/python sim/pa/heat25.py               # after pa25.py: heat path at 25 W, about 15 s on 6 cores
 .venv/bin/python sim/pa/heat25.py --plot        # figure again from results/heat25.json
+.venv/bin/python sim/pa/limits25.py             # after all of these: firmware limits, about 15 minutes on 10 cores
+.venv/bin/python sim/pa/limits25.py --summary   # all again from results/limits25_raw.json, a second
 ```
 
 `--quick` writes to `results/` too. Run the full version before committing results. `coupler25.py` loads ngspice as
@@ -359,7 +362,8 @@ fourth band that of 11 m. At the centre of each band the stage with the EPC2052 
   ([heat path](#heat-path-at-25-w)).
 - **Mismatch:** heat is the limit, not voltage. Even at 11 V into SWR 3 the drain peaks stay below 69 V of the rated
   100 V, but the transistor loses up to 25 W on 80 m and 21 W on 11 m and 10 m. As it may lose 3.5 W in a long
-  carrier ([heat path](#heat-path-at-25-w)), V_ENV goes down to 6.6–11 V at SWR 1.5 and to 5.3–8.4 V at SWR 2.
+  carrier ([heat path](#heat-path-at-25-w)), V_ENV goes down to 6.6–11 V at SWR 1.5 and to 5.3–8.4 V at SWR 2
+  ([firmware limits](#firmware-limits-at-25-w)).
 - **Tolerances** (one at a time, at 11 V; on the fourth band at the lower edge of 11 m and at the centre, as 29.7 MHz
   gives 20 W anyway): the series inductor sets the power, as on v0.2, and is tuned on the bench: 5 % more leave
   18.8–20.2 W at the upper edge of 80, 40 and 20 m and 24.1 W at the centre of 10 m; 5 % less raise the loss of the
@@ -635,15 +639,16 @@ which faces the networks; 80 m and 11+10 m in the middle.
   15 K/W within 0.1 s, as die, pad and the copper around them warm up; the heat sink adds its 3.6 K/W with a time
   constant of about 3 minutes. Into SWR 3 the transistor loses about 20 W at the V_ENV of a 25 W carrier on 80 m
   (25 W at 11 V): 23 K in the first millisecond, 34 K in two. From 116 °C the firmware must take V_ENV back within a
-  millisecond ([firmware limits](#firmware-limits-at-25-w)).
+  millisecond; an open or shorted line leaves it 0.15 ms, and a trip through the converter needs about 35 µs
+  ([firmware limits](#firmware-limits-at-25-w)).
 - **Sensor:** U803 sits on the ground copper 2 mm behind the heat sink, in the middle of the row. It rises
   1.9–2.05 K per watt of whichever transistor, so the firmware estimates the junction as T(U803) + 19 K/W × the loss of
   the transistor (18.6–19.1 K/W in the model). With the pad as computed the estimate is never below the junction:
   in a long carrier it is 1.3–3.9 K high, as U803 sees more of the warm air of the case, and after a step of the
   loss it stays at least 0.4 K/W above the junction while the heat sink warms up. A pad at the end of its window
   (10 % compression, or three times the contact resistance) adds 2.3–2.9 K/W, up to 10 K at 3.5 W, which the
-  estimate does not see; the firmware keeps that margin. In front of the heat sink, between the networks, the sensor
-  would read 2.3–3.3 K/W depending on the band.
+  estimate does not see; that stays within the 25 K between the design limit and the rating. In front of the heat
+  sink, between the networks, the sensor would read 2.3–3.3 K/W depending on the band.
 - **Driver:** on 11 m and 10 m the drive takes 0.6 W: 0.24 W in the LMG1020, 0.14 W in each 2.7 Ω resistor, 0.07 W
   in the gate inside the transistor. The board under the driver reaches 76 °C with the room at 40 °C, the LMG1020
   about 9 K more (Ψ_JB 38 K/W, [data sheet](https://www.ti.com/lit/ds/symlink/lmg1020.pdf)), below its 125 °C. A
@@ -662,6 +667,87 @@ which faces the networks; 80 m and 11+10 m in the middle.
   fins pointing up and the weight of the profile are assumptions. The die heats evenly over its area; the hot spots
   of the channel are not in the model. At the first long carrier on 11 m, compare U803 and the heat sink with the
   model.
+
+### Firmware limits at 25 W
+
+![Long carrier against SWR, time to 150 °C after a sudden mismatch, the junction during a trip, and the drain when
+the drive stops](results/fig16_limits25.png)
+
+`limits25.py` computes the stage at V_ENV = 11 V into SWR 1.2 and 30 at 12 phases, at the lower edge, the centre and
+the upper edge of each band, and around the worst phases of SWR 30 at phases 7.5° apart; SWR 30 stands for an open
+or a shorted line. SWR 1.5, 2 and 3 come from `pa25.py`, at the same points. It also lets the drive stop for good in
+the steady state and follows the drain for 3 µs. With the [heat path](#heat-path-at-25-w), the
+[coupler](#coupler-at-25-w) and the [converter](#envelope-converter-and-supply-at-25-w) it gives what the firmware
+must hold. The firmware does not know the phase of the load, so every limit takes the worst phase. It reads FWD and
+REF on the ADC of the RP2350, fast; I_PA, VIN_SENSE, TEMP_PA (U803) and VENV_SENSE on the ADS1115, at most 860
+samples a second for all four.
+
+| | 80 m | 40 m | 20 m | 11 m and 10 m |
+|---|---|---|---|---|
+| Long carrier at SWR 1 / 1.2 / 1.5 / 2 / 3, worst frequency of the band | 25 / 14 / 7.8 / 4.0 / 1.7 W | 25 / 23 / 17 / 7.2 / 2.7 W | 25 / 22 / 18 / 9.1 / 3.0 W | 20 / 15 / 8.4 / 4.3 / 1.8 W |
+| The same at the centre of the band | 25 / 25 / 19 / 7.7 / 2.7 W | 25 / 25 / 21 / 11 / 3.7 W | 25 / 24 / 20 / 12 / 3.7 W | 25 / 25 / 21 / 8.8 / 3.0 W |
+| Open or shorted line at 11 V: loss, drain peak | 81 W, 105 V | 58 W, 104 V | 61 W, 100 V | 79 W, 116 V |
+| Sudden mismatch in a long 25 W carrier: junction at 150 °C after, at SWR 2 / 3 / 30 | 4.7 / 2.0 / 0.16 ms | 53 / 14 / 1.8 ms | 2 s / 19 / 1.8 ms | 6.0 / 2.4 / 0.15 ms |
+| Trip from an open or shorted line, D = 0 after 2 / 35 / 100 µs: junction at most | 125 / 134 / 144 °C | 73 / 79 / 87 °C | 64 / 72 / 80 °C | 125 / 134 / 144 °C |
+| V_ENV after D = 0 there: half / 2 V / 0.5 V after | 23 / 63 / 114 µs | 16 / 41 / 70 µs | 17 / 43 / 88 µs | 20 / 62 / 112 µs |
+| The drive stops: drain from 25 W into 50 Ω / from SWR 30 at 11, 2 and 0.5 V | 110 / 426 / 85 / 21 V | 142 / 385 / 70 / 16 V | 160 / 406 / 66 / 17 V | 203 / 702 / 156 / 42 V |
+| Tuning: loss at 1 W into SWR 30, at 5 W into SWR 3 | 3.1 W, 4.7 W | 2.2 W, 2.7 W | 2.4 W, 2.5 W | 3.9 W, 5.2 W |
+
+- **Long carriers:** up to SWR 3 the drain stays below 69 V; the heat sets the limit, and it takes power back as soon
+  as the load is not matched. At the lower edges of 80 m and 11 m, where the stage runs hottest, a long carrier keeps
+  at least 14–15 W at SWR 1.2, 8 W at SWR 1.5 and 4 W at SWR 2, at the worst phase; in the middle of the bands
+  19–21 W at SWR 1.5. Speech averages an eighth of the carrier and keeps 25 W PEP. 29.7 MHz gives 20 W at most
+  anyway. The loss falls with V_ENV to the power 1.9–2.0: at the limit of SWR 3 the transistor loses 3.2–3.8 W
+  instead of 3.5 W.
+- **An open or shorted line:** at 11 V the transistor loses 58–81 W at the worst phase, and its drain swings to
+  100–116 V (11 m: 116 V at 26.965 MHz), above the 100 V of the data sheet and within the 120 V it allows in pulses of
+  up to 5 ms, 10,000 of them at 150 °C. From a long 25 W carrier with the room at 40 °C the junction reaches 150 °C
+  after 0.15–0.16 ms on 80 m and 11 m and after 1.8 ms on 40 m and 20 m; at SWR 3 after 2–19 ms. The gate stays
+  between −0.9 and 5.7 V (rated −4 and 6 V). At some phases of 40, 20 and 11+10 m (5, 13 and 11 of 54–57) the stage
+  does not settle into the period of the drive, not even after 150 periods; there the drain reaches at most 92 V and
+  the loss 47 W, less than at the worst phases that settle.
+- **The drive must not stop while V_ENV is up.** GaN has no avalanche, and when the transistor stays off, the RF
+  choke drives its current on into the drain. From a 25 W carrier into 50 Ω the drain then reaches 110 V on 80 m,
+  142 V on 40 m, 160 V on 20 m and 203 V on 11 m (the worst of four points in the period at which the drive stops);
+  from an open or shorted line at 11 V 385–702 V, at 2 V still 66–156 V, at 0.5 V 16–42 V. So the drive stops only
+  once V_ENV is below 0.5 V: at the end of every transmission, in a trip, before a band relay or a relay of the tuner
+  switches, and before the Si5351 is set anew.
+- **Trip:** through the converter, not through the drive. The firmware sets the converter to D = 0 (its low-side
+  transistor on), and the stage, still driven, draws V_ENV down through the filter: at an open or shorted line to
+  half in 16–23 µs, to 0.5 V in 70–114 µs; then the drive stops. If D = 0 comes 2, 35 or 100 µs after the fault, the
+  junction reaches at most 125, 134 or 144 °C on 80 m and 11 m, from a long 25 W carrier at 40 °C of room, and the
+  drain stays above 100 V for that time plus 4.5 µs (80 m) or 9 µs (11 m). The firmware is fast enough if it checks
+  every sample of REF, not blocks of audio: behind the RC filters of the detectors (about 50 µs, C909 and C910) REF
+  passes 0.38 of FWD (SWR 3 at 25 W) about 26 µs after the line opens; with the sampling and the PWM about 35 µs. A
+  comparator is not needed.
+- **Reset of the RP2350:** R205 pulls PA_EN_N high at once and stops the drive, while R701 and R702 stop the
+  converter: V_ENV is still up, and from a 25 W carrier the drain reaches 110–203 V. On v0.3 the drive must run about
+  0.3 ms longer than the converter, for example with PA_EN_N reaching the drivers through an RC and a Schmitt trigger.
+  Only a clamp at the drain (a fast diode and a TVS to V_ENV) would also cover a drive that fails, such as the clock
+  of the Si5351 or the 5 V of the drivers; it adds a few pF at the drain, which the 10 m network would have to take
+  up. Not computed yet.
+- **Junction estimate:** T(U803) + 5.3 K/W × LP10ms(P) + 11.7 K/W × LP50ms(P) + 2.0 K/W × LP5s(P), three first-order
+  low-passes of the loss P of the transistor that follow `heat25.py` within −0.4 to +0.8 K/W from 1 ms on. The
+  firmware holds the estimate at 125 °C by taking V_ENV back. P comes from the table in `limits25.json` (`table`:
+  the loss at 11 V at the worst phase, at three frequencies and six SWR, times (V_ENV / 11 V)²), an upper bound. The
+  measured P_dc − P_out less the loss of the network (V_ENV × I_PA, FWD and REF) may lower it where it is smaller
+  by more than its error of about 2 W.
+- **SWR from the coupler:** REF/FWD at the ADC tells SWR 1.5, 2 and 3 apart: thresholds 0.22 and 0.38 at 25 W, 0.15
+  and 0.31 at 5 W, 0.05 and 0.18 at 1 W, between them by FWD. Below 0.086 at 25 W the load is better than SWR 1.5.
+  FWD reads 0.25–0.27 V at 1 W, 0.77–0.80 V at 5 W and 1.97–2.02 V at 25 W; full scale at 63–65 W.
+- **Supply:** the converter gives at most 0.94 × (V_in − I_in × 71 mΩ) − I × 49 mΩ (the low-side transistor on for
+  100 ns of each period to refill the bootstrap capacitor, an assumption). 25 W on every band from 12.5 V on,
+  24.6–25 W at 12.0 V, 22.6–23.9 W at 11.5 V, 20.6–21.9 W at 11 V and 18.8–19.9 W at 10.5 V. The firmware reads
+  VIN_SENSE while transmitting and caps V_ENV by it; below 10.5 V and above 16 V (F101) it does not transmit.
+- **Tuning:** at 1 W the transistor loses at most 3.9 W even into an open or a short, with at most 26 V at the
+  drain, so the coarse search may meet any load. At 5 W it loses up to 5.2 W into SWR 3 but 11–20 W into SWR 30:
+  the fine steps at 5 W only below SWR 3. Before a relay of the tuner switches, V_ENV goes to 0 and then the drive
+  stops: switching under power is a sudden open line each time.
+- **Limits:** the worst of 12 phases 30° apart, around the worst of SWR 30 7.5° apart, at three frequencies per
+  band; between SWR 3 and 30 nothing is computed. The four stops lie a quarter period apart, and the drain is
+  followed for 3 µs after them. The filter of the converter is taken as linear, with the stage as a resistor
+  (V_ENV / I_DC at the worst phase of SWR 30: 0.9–1.3 Ω; into 50 Ω, 3.2–3.9 Ω, V_ENV falls faster). The settling
+  of the detectors comes from their R and C, not from a simulation.
 
 ### Class AB for comparison
 

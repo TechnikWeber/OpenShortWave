@@ -191,11 +191,14 @@ def time_grid(f0, fine=0.1e-9, coarse=0.2e-9, pre=2e-9, post=8e-9):
     return np.array(2 * (seg(post, fine) + seg(t / 2 - pre - post, coarse) + seg(pre, fine)))
 
 
-def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False):
+def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=None):
     """Periodic steady state for a batch of operating points.
 
     p: arrays or scalars: f, v (V_ENV) and the network csh, cs, ls, cp; optional the keys below. The shunt
-    capacitor csh sits behind lr, rr, the connection from the drain: a short track, or the relay of the band."""
+    capacitor csh sits behind lr, rr, the connection from the drain: a short track, or the relay of the band.
+    tail: (stops, periods): from the steady state, `periods` more periods for each stop, a fraction of the period at
+    which the drive stops for good (inf: it does not); gives the drain peak and the mean loss of the transistor over
+    them (limits25.py)."""
     d = dict(lr=0.3e-9, rr=0.002, c_drain=20e-12,       # connection to the network, strays at the drain
              l_rfc=3e-6, r_rfc=0.01, rp_rfc=6e3,        # RF choke with its core loss
              ql=150.0, z=50.0 + 0j, tr=fet.tr,          # Q of the inductors, load, edge of the drive
@@ -281,13 +284,14 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False):
 
     eye = np.eye(NS)[None]
 
-    def period(y, sens=False, rec=None):
+    def period(y, sens=False, rec=None, drv=None):
         """State after one period and, with sens, its derivative to the state at the start."""
         S = np.broadcast_to(np.eye(NS), (B, NS, NS)).copy() if sens else None
+        drv = drive if drv is None else drv
         for k in range(steps):
             h = T * frac[k]
             t = tk[k] * T
-            vdr, tra = drive(t), transistor(y)
+            vdr, tra = drv(t), transistor(y)
             i, gm, gds, k11, k12, k22, dgd, dds = tra
             if rec is not None:
                 rec(k, y, vdr, i)
@@ -301,7 +305,7 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False):
             W = np.linalg.inv(eye - (GAMMA * h)[:, None, None] * J)
             s1 = np.matmul(W, dy[:, :, None])[:, :, 0]
             y1 = y + h[:, None] * s1
-            s2 = np.matmul(W, (rhs(y1, drive(t + h), transistor(y1)) - 2 * s1)[:, :, None])[:, :, 0]
+            s2 = np.matmul(W, (rhs(y1, drv(t + h), transistor(y1)) - 2 * s1)[:, :, None])[:, :, 0]
             y = y + h[:, None] * (1.5 * s1 + 0.5 * s2)
             if sens:
                 Q = (W - eye) / GAMMA
@@ -358,10 +362,24 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False):
     out["eff"] = out["p_out"] / np.maximum(out["p_dc"], 1e-9)
     if wave:
         out["wave"] = {"t": tk, **R}
+    if tail is not None:
+        stops, periods = tail
+        peak, loss = np.full((len(stops), B), -np.inf), np.zeros((len(stops), B))
+        for j, s in enumerate(stops):
+            def rec_tail(k, yy, vdr, i, j=j):
+                np.maximum(peak[j], yy[:, VDS], out=peak[j])
+                loss[j] += yy[:, VDS] * i * wt[k, 0] / periods
+            ys = y.copy()
+            with np.errstate(all="ignore"):
+                for m in range(periods):
+                    t0 = (s - m) * T                    # the stop, from the start of this period
+                    ys, _ = period(ys, rec=rec_tail,
+                                   drv=lambda t, t0=t0: drive(t) * np.clip(1 - (t - t0) / tr, 0, 1))
+        out["tail_vds_peak"], out["tail_p_fet"] = peak, loss
     return out
 
 
-def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, wave=False, **kw):
+def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, wave=False, tail=None, **kw):
     """Steady state of a list of operating points (dicts of keys of steady(); f and v default to the band centre
     and V_MAX). Points that Newton does not settle from a cold start get 60 periods of run-in. wave: also the
     waveforms of the states over one period."""
@@ -374,15 +392,18 @@ def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, wave=False, 
                       vg=fet.v_drive, vth=fet.vth, r_drv=fet.r_drv), **base}
     col = {k: np.array([p.get(k, default[k]) for p in pts]) for k in sorted(keys | set(base))}
     grid = time_grid((b.lo + b.hi) / 2, fine, coarse)
-    r = steady(fet, n, b.lpf, col, grid, wave=wave, **kw)
+    r = steady(fet, n, b.lpf, col, grid, wave=wave, tail=tail, **kw)
     bad = np.flatnonzero(r["err"] > 1e-3)
     if bad.size and not kw:
-        r2 = steady(fet, n, b.lpf, {k: x[bad] for k, x in col.items()}, grid, newton=25, warm=60, wave=wave)
+        r2 = steady(fet, n, b.lpf, {k: x[bad] for k, x in col.items()}, grid, newton=25, warm=60, wave=wave,
+                    tail=tail)
         for k in r:
             if k == "wave":
                 for name, x in r2[k].items():
                     if name != "t":
                         r[k][name][:, bad] = x
+            elif k.startswith("tail_"):
+                r[k][:, bad] = r2[k]
             else:
                 r[k][bad] = r2[k]
     return r
@@ -539,11 +560,14 @@ def sweep(job):
     if part == "swr":
         gam = [((s - 1) / (s + 1)) * np.exp(1j * np.deg2rad(a)) for s in SWR for a in ANG]
         r = solve(variant, band, [dict(f=f, z=50 * (1 + g) / (1 - g)) for f in f3 for g in gam], **steps(variant))
-        swr = {}
+        swr = {"f": [float(x) for x in f3]}
         for k in ("vds_peak", "p_fet", "p_out", "i_dc", "i_series", "err"):
             g = r[k].reshape(3, len(SWR), len(ANG))
             swr[k + "_max"] = [float(f"{x:.4g}") for x in g.max(axis=(0, 2))]
             swr[k + "_min"] = [float(f"{x:.4g}") for x in g.min(axis=(0, 2))]
+            if k in ("vds_peak", "p_fet", "p_out"):       # at each frequency, the worst phase (limits25.py)
+                swr[k + "_by_f"] = [[float(f"{x:.4g}") for x in row]
+                                    for row in (g.min(axis=2) if k == "p_out" else g.max(axis=2))]
         print(f"{variant:16s} {band} SWR {time.time() - t0:4.0f} s, residual {max(swr['err_max']):.0e}", flush=True)
         return dict(variant=variant, band=band, swr=swr)
     seg = (np.array([x[0] for x in SEGMENTS[band]]) * 1e6).round()
