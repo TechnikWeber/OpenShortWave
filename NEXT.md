@@ -30,9 +30,10 @@ SWR 3 (115 V without it).
   25 W instead of 5.7 W, 29.7 MHz gives 20 W. Open, for the owner: an 80 m network that may fall to 20 W at 3.8 MHz
   (2.2 nF, 714 nH) would halve the loss of the transistor at 3.5–3.6 MHz (2.5 instead of 4.3 W at 11 V); the heat
   sink must stand the 3.4 W of 11 m anyway.
-- b. Network and low-pass parts at 25 W: cores (T37 is likely too small; Micrometals: iron powder above 80 °C loses Q
-  and inductance for good), voltage and current of the capacitors (9.4 A rms between drain and network at the bottom
-  of 80 m).
+- b. Done, 21 December ([parts at 25 W](sim/pa/README.md#parts-at-25-w)): at a 25 W carrier the series inductors
+  lose 1.0–1.2 W (T106 size), the low-pass inductors 0.38–0.47 W (T68; the T37 would reach 86–94 °C), the low-pass
+  and output capacitors see up to 160 V into SWR 3 (200 V), series and output capacitors 3 A, the shunt capacitor of
+  80 m 8.7 A; the RF choke carries 3.1 A (7 A into SWR 3), too much for the FT50-61. Proposals to the owner.
 - c. Coupler at 25 W: the detectors would reach 2.2 times their voltage, above the 3.3 V of the ADC; new divider and
   load.
 - d. Measurement path with about 7 dB more attenuation; protection of the receiver; crosstalk through K901 at 25 W.

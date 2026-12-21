@@ -20,6 +20,7 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `thermal.py` | loss in the transistors and drain peak into SWR 1–3 on every band: the voltage and thermal limits of the firmware; writes `fig8`, `thermal.json` and the raw runs `thermal_raw.json` |
 | `polar_check.py` | feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
 | `pa25.py` | board v0.3: the class E stage for 25 W with one EPC2052 and an LMG1020 on every band, two CSD19538Q3A for comparison, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-board-v03)); writes `fig9`–`fig12` and `pa25.json` |
+| `parts25.py` | board v0.3: current, voltage and loss of the RF choke, the network and the low-pass of every band at 25 W, and the toroids they need ([below](#parts-at-25-w)); after `pa25.py`, writes `fig13` and `parts25.json` |
 
 ## Running
 
@@ -37,6 +38,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/pa25.py                 # 25 W for board v0.3, about 2.5 minutes on 10 cores
 .venv/bin/python sim/pa/pa25.py --plot          # figures again from results/pa25.json
 .venv/bin/python sim/pa/pa25.py --design        # search the 80 m and 11+10 m networks again, about 10 minutes
+.venv/bin/python sim/pa/parts25.py              # after pa25.py: the parts at 25 W, about 3.5 minutes on 10 cores
 ```
 
 `--quick` writes to `results/` too. Run the full version before committing results.
@@ -426,6 +428,53 @@ of the weight. 40 m and 20 m are narrow; their networks of 20 December stay.
   2–7 dB lower than at 25 W: −65 dBc on 80 m, −59 dBc on 40 m, −55 dBc on 20 m, −58 dBc on 11 m and −53 dBc at
   28.25 MHz.
 
+### Parts at 25 W
+
+`parts25.py` takes the waveforms of the stage at the V_ENV of a 25 W carrier at every frequency of the
+[table of segments](#where-the-bands-are-used), into 50 Ω and into SWR 2 and 3 at every phase, with the same V_ENV
+(before the firmware takes it back). A carrier (FT8, CW, tuning) is the hardest case; speech averages an eighth of it.
+The inductors lose I²X/Q with Q 150. A toroid may rise by 25 K in free air, to stay at 65 °C in 40 °C of air in the
+case: iron powder held above 80 °C loses Q and inductance for good, and a core takes about two hours to reach its
+temperature (J. Cox, Micrometals,
+[Iron Powder Core Selection for RF Power Applications](https://ok1if.hamqth.com/PIXANC/iron_powder_cores_for_rf_applications_app_note.pdf); the loss a
+core sheds for 25 K is its volume times figure G of the note). The capacitors lose I²·ESR with 30 mΩ for one C0G
+capacitor in 1206 (an assumption).
+
+| Part, at a 25 W carrier | 80 m | 40 m | 20 m | 11 m and 10 m |
+|---|---|---|---|---|
+| RF choke, 3 µH: direct current, 50 Ω / SWR 3 | 3.1 / 6.8 A | 2.8 / 5.5 A | 2.7 / 5.9 A | 2.9 / 7.0 A |
+| RF choke: flux | 0.91 µVs | 0.49 µVs | 0.24 µVs | 0.12 µVs |
+| Shunt C: value, current | 2.7 nF, 8.7 A | 820 pF, 4.7 A | 330 pF, 2.4 A | 4.7 pF, 0.04 A |
+| Shunt C: peak voltage, 50 Ω / SWR 3 | 45 / 58 V | 48 / 62 V | 47 / 62 V | 48 / 65 V |
+| Series C: current, 50 Ω / SWR 3 | 3.4 / 6.9 A | 3.0 / 6.1 A | 3.1 / 6.2 A | 3.0 / 6.6 A |
+| Series L: reactive power, loss | 186 VA, 1.24 W | 158 VA, 1.05 W | 163 VA, 1.09 W | 154 VA, 1.03 W |
+| Output C: value, current 50 Ω / SWR 3 | 3.3 nF, 3.2 / 6.9 A | 1.5 nF, 2.8 / 5.9 A | 820 pF, 3.0 / 6.5 A | 390 pF, 2.8 / 6.7 A |
+| Low-pass L2, L4, L6: reactive power, loss each | 56–64 VA, 0.38–0.42 W | 59–70 VA, 0.39–0.47 W | 58–60 VA, 0.38–0.40 W | 58–67 VA, 0.39–0.45 W |
+| Low-pass C1, C3, C5, C7: current | 0.7–1.6 A | 0.8–1.7 A | 0.7–1.5 A | 0.7–1.6 A |
+| Low-pass and output C: peak voltage, 50 Ω / SWR 3 | 63 / 139 V | 65 / 160 V | 62 / 132 V | 63 / 149 V |
+
+![Loss of each inductor and current in each capacitor at a 25 W carrier](results/fig13_parts25.png)
+
+- **Inductors:** every series inductor of the networks carries 154–186 VA and loses 1.0–1.2 W. On the T68 of v0.2 it
+  would rise by 43–50 K; it needs a core the size of a T106 (1.4 W for 25 K). The low-pass inductors carry 56–70 VA and
+  lose 0.38–0.47 W each: the T37 of v0.2 would rise by 46–54 K, to 86–94 °C in 40 °C of air, the T50 of 80 m by
+  28–31 K. A T68 keeps them below 25 K. The note's "power rating" for 25 K of core loss agrees (material 2 at 1 MHz:
+  26 VA for a T37, 49 for a T50, 88 for a T68, 160 for a T94, 236 for a T106).
+- **Capacitors:** into 50 Ω the low-pass sees up to 65 V, but into SWR 3 at the same V_ENV up to 160 V on the
+  output capacitor and C1 of 40 m and 149 V on C5 of 10 m: the C0G 100 V of v0.2 are too little there, 200 V are
+  needed. The series and output capacitors carry 2.8–3.4 A rms (6–7 A into SWR 3), 0.3 W in one 1206: two in parallel.
+  The shunt capacitor of 80 m carries 8.7 A rms at the bottom of the band and that of 40 m 4.7 A, from the discharge
+  at turn-on ([above](#where-the-bands-are-used)); there the transistor sees peaks of 45 and 19 A, within its 74 A
+  for 300 µs pulses. One 1206 would lose 2.3 W on 80 m: four in parallel there, three on 40 m.
+- **RF choke:** 2.7–3.1 A of direct current with a 25 W carrier, up to 7.0 A into SWR 3 at the same V_ENV. The
+  FT50-61 of v0.2 (15 turns, made for 0.7 A) would see 19 Oe at 3.1 A, beyond the 15 Oe at which Fair-Rite gives
+  61 material 2500 G ([data sheet](https://fair-rite.com/61-material-data-sheet/)). Iron powder takes it: carbonyl iron reaches its highest
+  permeability at about 3000 G (the note above), and a T68-2 with 23 turns (3.0 µH) carries 480 G of direct flux at
+  7 A and 20 G of RF flux on 80 m.
+- **Limits:** Q 150 for every inductor; a larger core has a higher Q, so the losses are upper estimates. The discharge
+  of the shunt capacitor rings with 0.3 nH of track (an assumption) and the 2 mΩ of the model; real capacitors and
+  tracks damp it more.
+
 ### Class AB for comparison
 
 Four IRF510 in push-pull at 13.8 V with a 1:4 transformer, computed quasi-statically: without capacitances, so power
@@ -445,8 +494,8 @@ With the 55 % that [docs/02](../../docs/02-polar-simulation.md) assumes for a re
 
 - The transistor curves are typical values read from the figures of the datasheets. The reverse conduction of the
   EPC2052 is a knee at 2.05 V with 0.03 Ω; the body diode of the CSD19538Q3A has no reverse recovery.
-- The low-passes have the values of v0.2 and constant Q. Whether their T37 cores and their capacitors stand 25 W is not
-  computed yet; larger cores are likely.
+- The low-passes have the values of v0.2 and constant Q. Their T37 cores and their 100 V capacitors do not stand 25 W
+  ([parts](#parts-at-25-w)); the values stay, the parts grow.
 - Only 0.3 nH between drain and network and 20 pF of strays at the drain. On 10 m the transistor must sit right at its
   network. The networks of the idle bands, which hang on V_ENV through their chokes, are not in the model.
 - Not looked at yet: the receiver next to 25 W, the measurement path, which needs 7 dB more attenuation, the coupler,
