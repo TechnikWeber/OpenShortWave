@@ -141,6 +141,7 @@ def driver_loss(fet, n, f, p_gate):
 
 NS = 18                     # state variables: currents i, voltages v
 IC, VD, ID, IG, VGS, VDS, IR, VB, IS, VCS, VO, I8, V2, I9, V3, I10, VOUT, YL = range(NS)
+ICL = NS                    # current of the clamp at the drain, a further state only where there is one
 GAMMA = 1 - 1 / np.sqrt(2)
 V0, DV, NV = -20.0, 0.05, 3000                          # grid of the capacitance tables
 
@@ -198,11 +199,15 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
     capacitor csh sits behind lr, rr, the connection from the drain: a short track, or the relay of the band.
     tail: (stops, periods): from the steady state, `periods` more periods for each stop, a fraction of the period at
     which the drive stops for good (inf: it does not); gives the drain peak and the mean loss of the transistor over
-    them (limits25.py)."""
+    them (limits25.py). clamp_v, clamp_r, clamp_l, clamp_c: a clamp at the drain (a fast diode and a TVS,
+    clamp25.py), a branch of clamp_r and clamp_l into a knee at clamp_v, that adds clamp_c at the drain; none by
+    default. Its current follows (softplus(v_D - clamp_v) - clamp_r i) / clamp_l, as the branch does while it
+    conducts; below the knee it dies away with clamp_l / clamp_r, slower than through the diode."""
     d = dict(lr=0.3e-9, rr=0.002, c_drain=20e-12,       # connection to the network, strays at the drain
              l_rfc=3e-6, r_rfc=0.01, rp_rfc=6e3,        # RF choke with its core loss
              ql=150.0, z=50.0 + 0j, tr=fet.tr,          # Q of the inductors, load, edge of the drive
-             hot=HOT, vg=fet.v_drive, vth=fet.vth, coss=1.0, r_drv=fet.r_drv)
+             hot=HOT, vg=fet.v_drive, vth=fet.vth, coss=1.0, r_drv=fet.r_drv,
+             clamp_v=np.inf, clamp_r=1.0, clamp_l=5e-9, clamp_c=0.0)
     d.update(p)
     keys = list(d)
     arr = np.broadcast_arrays(*[np.atleast_1d(np.asarray(d[k], complex if k == "z" else float)) for k in keys])
@@ -222,14 +227,19 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
     l_ld = np.where(ind, xl / w, 1.0)
     c_ld = np.where(cap, -1 / (w * np.where(cap, xl, -1.0)), 1.0)
 
-    A, b = np.zeros((B, NS, NS)), np.zeros((B, NS))     # the linear part: y' = A y + b + transistor and drive
+    cl_v, cl_r, cl_l = P["clamp_v"], P["clamp_r"], P["clamp_l"]
+    has_clamp = bool(np.isfinite(cl_v).any())
+    ns = NS + 1 if has_clamp else NS
+    A, b = np.zeros((B, ns, ns)), np.zeros((B, ns))     # the linear part: y' = A y + b + transistor and drive
     A[:, IC, VD] = -1 / P["l_rfc"]
     A[:, IC, IC] = -P["r_rfc"] / P["l_rfc"]
     b[:, IC] = v / P["l_rfc"]
-    cd = P["c_drain"]
+    cd = P["c_drain"] + P["clamp_c"]
     A[:, VD, IC], A[:, VD, ID], A[:, VD, IR] = 1 / cd, -1 / cd, -1 / cd
     A[:, VD, VD] = -1 / P["rp_rfc"] / cd
     b[:, VD] = v / P["rp_rfc"] / cd
+    if has_clamp:
+        A[:, VD, ICL], A[:, ICL, ICL] = -1 / cd, -cl_r / cl_l
     for r, row in ((ID, 0), (IG, 1)):
         A[:, r, VD], A[:, r, VDS] = li[row, 0], -li[row, 0]
         A[:, r, VGS] = -li[row, 1]
@@ -254,6 +264,11 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
     cds_t, cgd_t = cap_tables(fet)
     cgs, gd = fet.cgs * 1e-12 * n, n / fet.r_rev        # reverse conduction: knee v_rev, r_rev per transistor
     tr, vg, vth = P["tr"], P["vg"], P["vth"]
+
+    def clamp(vd):
+        """What drives the current of the clamp, over clamp_l, and its slope (a knee of 0.3 V)."""
+        x = np.where(np.isfinite(cl_v), (vd - cl_v) / 0.3, -np.inf)
+        return 0.3 * np.logaddexp(0, x) / cl_l, 1 / (1 + np.exp(-np.clip(x, -60, 60))) / cl_l
 
     def drive(t):
         tm = np.mod(t + tr / 2, T)
@@ -280,13 +295,15 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
         net = y[:, ID] - i
         r[:, VGS] = k11 * y[:, IG] + k12 * net
         r[:, VDS] = k12 * y[:, IG] + k22 * net
+        if has_clamp:
+            r[:, ICL] += clamp(y[:, VD])[0]
         return r
 
-    eye = np.eye(NS)[None]
+    eye = np.eye(ns)[None]
 
     def period(y, sens=False, rec=None, drv=None):
         """State after one period and, with sens, its derivative to the state at the start."""
-        S = np.broadcast_to(np.eye(NS), (B, NS, NS)).copy() if sens else None
+        S = np.broadcast_to(np.eye(ns), (B, ns, ns)).copy() if sens else None
         drv = drive if drv is None else drv
         for k in range(steps):
             h = T * frac[k]
@@ -302,6 +319,8 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
             J[:, VGS, IG], J[:, VGS, ID], J[:, VDS, IG], J[:, VDS, ID] = k11, k12, k12, k22
             J[:, VGS, VGS], J[:, VDS, VGS] = -k12 * gm + m * (k11 - k12), -k22 * gm + m * (k12 - k22)
             J[:, VGS, VDS], J[:, VDS, VDS] = -k12 * gds - k11 * m - k12 * q, -k22 * gds - k12 * m - k22 * q
+            if has_clamp:
+                J[:, ICL, VD] += clamp(y[:, VD])[1]
             W = np.linalg.inv(eye - (GAMMA * h)[:, None, None] * J)
             s1 = np.matmul(W, dy[:, :, None])[:, :, 0]
             y1 = y + h[:, None] * s1
@@ -312,13 +331,13 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
                 S = S + np.matmul(Q, S + (0.5 - GAMMA) * np.matmul(Q, S))
         return y, S
 
-    y = np.zeros((B, NS))
+    y = np.zeros((B, ns))
     y[:, IC], y[:, VCS] = v / 4.0, v
     scale = np.maximum(np.abs(v), 0.5)
     with np.errstate(all="ignore"):
         for _ in range(warm):
             y, _ = period(y)
-        best, e_best, step, k = y.copy(), np.full(B, np.inf), np.zeros((B, NS)), np.ones(B)
+        best, e_best, step, k = y.copy(), np.full(B, np.inf), np.zeros((B, ns)), np.ones(B)
         for _ in range(newton):                         # Newton; a step that does not help is tried again at a quarter
             y1, S = period(y, sens=True)
             res = y1 - y
@@ -336,7 +355,7 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
         y = best
         rows = (("vd", VD), ("vds", VDS), ("vgs", VGS), ("ig", IG), ("ir", IR), ("is", IS), ("vout", VOUT),
                 ("yl", YL), ("ic", IC), ("vb", VB), ("vcs", VCS), ("vo", VO), ("i8", I8), ("v2", V2), ("i9", I9),
-                ("v3", V3), ("i10", I10))
+                ("v3", V3), ("i10", I10)) + ((("icl", ICL),) if has_clamp else ())
         R = {k: np.zeros((steps, B)) for k in [name for name, _ in rows] + ["i", "vdr"]}
 
         def rec(k, y, vdr, i):
@@ -360,15 +379,20 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
                h2=20 * np.log10(np.maximum(np.abs(harm[1]), 1e-9) / np.maximum(np.abs(harm[0]), 1e-9)),
                h3=20 * np.log10(np.maximum(np.abs(harm[2]), 1e-9) / np.maximum(np.abs(harm[0]), 1e-9)))
     out["eff"] = out["p_out"] / np.maximum(out["p_dc"], 1e-9)
+    if has_clamp:
+        out["p_clamp"] = mean(R["vd"] * R["icl"])
     if wave:
         out["wave"] = {"t": tk, **R}
     if tail is not None:
         stops, periods = tail
         peak, loss = np.full((len(stops), B), -np.inf), np.zeros((len(stops), B))
+        e_clamp = np.zeros((len(stops), B))
         for j, s in enumerate(stops):
             def rec_tail(k, yy, vdr, i, j=j):
                 np.maximum(peak[j], yy[:, VDS], out=peak[j])
                 loss[j] += yy[:, VDS] * i * wt[k, 0] / periods
+                if has_clamp:
+                    e_clamp[j] += yy[:, VD] * yy[:, ICL] * wt[k, 0] * T
             ys = y.copy()
             with np.errstate(all="ignore"):
                 for m in range(periods):
@@ -376,6 +400,8 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
                     ys, _ = period(ys, rec=rec_tail,
                                    drv=lambda t, t0=t0: drive(t) * np.clip(1 - (t - t0) / tr, 0, 1))
         out["tail_vds_peak"], out["tail_p_fet"] = peak, loss
+        if has_clamp:
+            out["tail_e_clamp"] = e_clamp
     return out
 
 
@@ -389,7 +415,8 @@ def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, wave=False, 
     base = dict(f=(b.lo + b.hi) / 2, v=V_MAX, csh=net[0] * 1e-9, cs=net[1] * 1e-9, ls=net[2] * 1e-9, cp=net[3] * 1e-9)
     keys = {k for p in pts for k in p}
     default = {**dict(lr=0.3e-9, rr=0.002, c_drain=20e-12, ql=150.0, z=50.0 + 0j, tr=fet.tr, hot=HOT, coss=1.0,
-                      vg=fet.v_drive, vth=fet.vth, r_drv=fet.r_drv), **base}
+                      vg=fet.v_drive, vth=fet.vth, r_drv=fet.r_drv, clamp_v=np.inf, clamp_r=1.0, clamp_l=5e-9,
+                      clamp_c=0.0), **base}
     col = {k: np.array([p.get(k, default[k]) for p in pts]) for k in sorted(keys | set(base))}
     grid = time_grid((b.lo + b.hi) / 2, fine, coarse)
     r = steady(fet, n, b.lpf, col, grid, wave=wave, tail=tail, **kw)
@@ -403,9 +430,9 @@ def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, wave=False, 
                     if name != "t":
                         r[k][name][:, bad] = x
             elif k.startswith("tail_"):
-                r[k][:, bad] = r2[k]
+                r[k][:, bad] = r2.get(k, 0.0)           # none of these points has a clamp: no such key
             else:
-                r[k][bad] = r2[k]
+                r[k][bad] = r2.get(k, 0.0)
     return r
 
 

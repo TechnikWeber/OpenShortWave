@@ -99,9 +99,21 @@ SWR 3 (115 V without it).
   holes, the bending of the board and the cutout in the lid; 35: compute air-core series inductors for 20 m and
   11+10 m as an option.
 
-Next: compute the two options (27 and 35) and talk them over with the owner; then v0.3 goes into `design.py`,
-`sheets.py` and `board.py`, placed and not routed. The three findings that concern v0.2 (M1–M3: the drive stopping
-at a reset, C906, a surge against U701 and Q701) are tasks in NEXT.md on main.
+The two options are computed, 21 December 2026 (to talk over with the owner):
+
+- 27, [a clamp at the drain](sim/pa/README.md#clamp-at-the-drain-at-25-w) (fast diode and TVS to V_ENV): when the
+  drive stops in a carrier into 50 Ω it holds the drain at 92–107 V instead of 110–203 V, but into an open or shorted
+  line only at 130–204 V. Proposal: no clamp; the delay (26) and the rules of the firmware (24, 25) stay.
+- 35, [air-core series inductors](sim/pa/README.md#air-core-series-inductors-at-25-w) for 20 m and 11+10 m: 0.70 and
+  0.55 W instead of the 1.09 and 1.03 W of a T106 at Q 150 in a carrier, next to nothing in speech, against a field
+  that is not held inside. Proposal: the T106 stays, the air coil as a fallback.
+- 36, new: the converter to D = 0 when FWD falls below half of what V_ENV gives into 50 Ω: a transistor that fails as
+  a short, or a drive that is gone, would otherwise draw up to about 73 A from a battery until I_PA is read (1 ms);
+  with this rule 41–48 A for 0.1 ms. Firmware only.
+
+Next: talk 27, 35 and 36 over with the owner; then v0.3 goes into `design.py`, `sheets.py` and `board.py`, placed and
+not routed. The three findings that concern v0.2 (M1–M3: the drive stopping at a reset, C906, a surge against U701
+and Q701) are tasks in NEXT.md on main.
 
 The owner also asked for the concept of a robust class AB transceiver with large parts, perhaps as a second project
 next to OSW; answered in the chat of 21 December (OSW core with a class AB PA module, or v0.2 with an external PA on

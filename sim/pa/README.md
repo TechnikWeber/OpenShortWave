@@ -25,6 +25,8 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `supply25.py` | board v0.3: the envelope converter and the input path at 25 W with the parts proposed for them ([below](#envelope-converter-and-supply-at-25-w)); after `parts25.py`, writes `supply25.json` |
 | `heat25.py` | board v0.3: the heat path from each transistor through the pad and the board into the heat sink and the air, over time, and the sensor for the firmware ([below](#heat-path-at-25-w)); after `pa25.py`, writes `fig15` and `heat25.json` |
 | `limits25.py` | board v0.3: what the firmware must hold against mismatch, heat and a low supply, and how fast; the stage into SWR 1.2 and 30, the drain when the drive stops, a trip through the converter ([below](#firmware-limits-at-25-w)); after the four above, writes `fig16`, `limits25.json` and the raw runs `limits25_raw.json` |
+| `aircoil25.py` | board v0.3: air-core coils in place of the T106 as the series inductors of 20 m and of 11 m and 10 m: winding, Q, loss, warming and coupling ([below](#air-core-series-inductors-at-25-w)); after `parts25.py`, writes `aircoil25.json` |
+| `clamp25.py` | board v0.3: a clamp at the drain (a fast diode and a TVS) for when the drive stops while V_ENV is up ([below](#clamp-at-the-drain-at-25-w)); after `limits25.py`, writes `clamp25.json` |
 
 ## Running
 
@@ -50,6 +52,9 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/heat25.py --plot        # figure again from results/heat25.json
 .venv/bin/python sim/pa/limits25.py             # after all of these: firmware limits, about 15 minutes on 10 cores
 .venv/bin/python sim/pa/limits25.py --summary   # all again from results/limits25_raw.json, a second
+.venv/bin/python sim/pa/aircoil25.py            # after parts25.py: air-core series inductors, about 20 s
+.venv/bin/python sim/pa/clamp25.py              # after limits25.py: a clamp at the drain, about 9 minutes on 10 cores
+.venv/bin/python sim/pa/clamp25.py --report     # the table again from results/clamp25.json
 ```
 
 `--quick` writes to `results/` too. Run the full version before committing results. `coupler25.py` loads ngspice as
@@ -490,6 +495,40 @@ capacitor in 1206 (an assumption).
   of the shunt capacitor rings with 0.3 nH of track (an assumption) and the 2 mΩ of the model; real capacitors and
   tracks damp it more.
 
+### Air-core series inductors at 25 W
+
+`aircoil25.py` checks air-core coils in place of the T106 for the series inductors of 20 m (188 nH) and of 11 m and
+10 m (94.7 nH), option 35 of 21 December 2026. An air coil has no core that warms or ages, but its field is not held
+inside as in a toroid. Single-layer coils of enamelled copper wire lie on the board with their axis along the lane, at
+most 15 mm across and 26 mm long, the turns at least 1.25 wire diameters apart so that they can be spread and
+squeezed. Inductance from Nagaoka's coefficient (Wheeler's formula as modified by Weaver), AC resistance from the skin
+effect times the proximity factor of R. G. Medhurst (H.F. resistance and self-capacitance of single-layer solenoids,
+1947), both as in [VK3CPU's coil calculator](https://miguelvaca.github.io/vk3cpu/inductor.html); the current of a
+25 W carrier from `parts25.py`, the Q at the upper edge of the band.
+
+| At a 25 W carrier | 20 m: 188 nH, 3.1 A | 11 m and 10 m: 94.7 nH, 3.0 A |
+|---|---|---|
+| T106 at Q 150 (`parts25.py`) | 1.09 W | 1.03 W |
+| Wire 1.0 mm | 4 turns, 13.5 mm across, 10 mm long: Q 200, 0.82 W | 3 turns, 13 mm, 11 mm: Q 236, 0.67 W |
+| Wire 1.5 mm | 5 turns, 13 mm across, 18 mm long: Q 234, 0.70 W | 3 turns, 13 mm, 11.5 mm: Q 289, 0.55 W |
+| Wire 2.0 mm | 6 turns, 12.5 mm across, 26 mm long: Q 252, 0.65 W | 4 turns, 12.5 mm, 22.5 mm: Q 318, 0.50 W |
+| Wire 1.5 mm: warming in the middle, at the pads | 25 K, 9 K | 19 K, 9 K |
+
+- **Loss:** with 1.5 mm wire an air coil loses 0.70 W on 20 m and 0.55 W on 11+10 m instead of the 1.09 and 1.03 W
+  of the T106: 0.4–0.5 W less with a carrier, 0.05–0.06 W less in speech, which averages an eighth of it. The Q 150 of
+  the T106 is taken on the safe side; with a few turns of thick wire it may be higher, and the gain smaller.
+- **Warming:** the wire as a fin that makes its loss along its length, with 12 W/m²K to the air and 40 K/W from each
+  pad through the board (both assumptions). Copper and its enamel take far more; there is no core to age.
+- **Field:** the coil in the next lane, 30 mm away and parallel, couples with k = 0.8 %: at 25 W it induces 0.4–0.8 V
+  in the idle network. The ground plane 1 mm under the coil lowers L by 3 % (5 mm: 1.3 %) and takes 0.01 W. The leads
+  add a few nH, 5 % on 10 m. The tuning takes all of this up. What the open field does to the
+  heat sink, the low-pass bank and the receiver nearby is not computed; the T106 keeps it inside.
+- **Tuning:** as with the T106, to the power at V_ENV = 11 V across the band, with the radio's own readings into a
+  dummy load. Spreading or squeezing the turns moves the inductance of an air coil further, and so does a touch: a
+  drop of glue after tuning.
+- **Proposal:** keep the T106. The air coils would save 0.4–0.5 W of heat per band in a carrier and next to nothing
+  in speech, against an open field in a dense layout. They stay a fallback if the T106 runs warmer than computed.
+
 ### Coupler at 25 W
 
 `coupler25.py` runs the Bruene coupler of the sheet RF out in ngspice: T901 as two coupled inductors (FT37-43 with
@@ -723,9 +762,8 @@ samples a second for all four.
 - **Reset of the RP2350:** R205 pulls PA_EN_N high at once and stops the drive, while R701 and R702 stop the
   converter: V_ENV is still up, and from a 25 W carrier the drain reaches 110–203 V. On v0.3 the drive must run about
   0.3 ms longer than the converter, for example with PA_EN_N reaching the drivers through an RC and a Schmitt trigger.
-  Only a clamp at the drain (a fast diode and a TVS to V_ENV) would also cover a drive that fails, such as the clock
-  of the Si5351 or the 5 V of the drivers; it adds a few pF at the drain, which the 10 m network would have to take
-  up. Not computed yet.
+  A clamp at the drain (a fast diode and a TVS to V_ENV) would also cover a drive that fails, such as the 5 V of the
+  drivers, but only into a matched load ([below](#clamp-at-the-drain-at-25-w)).
 - **Junction estimate:** T(U803) + 5.3 K/W × LP10ms(P) + 11.7 K/W × LP50ms(P) + 2.0 K/W × LP5s(P), three first-order
   low-passes of the loss P of the transistor that follow `heat25.py` within −0.4 to +0.8 K/W from 1 ms on. The
   firmware holds the estimate at 125 °C by taking V_ENV back. P comes from the table in `limits25.json` (`table`:
@@ -748,6 +786,49 @@ samples a second for all four.
   followed for 3 µs after them. The filter of the converter is taken as linear, with the stage as a resistor
   (V_ENV / I_DC at the worst phase of SWR 30: 0.9–1.3 Ω; into 50 Ω, 3.2–3.9 Ω, V_ENV falls faster). The settling
   of the detectors comes from their R and C, not from a simulation.
+
+### Clamp at the drain at 25 W
+
+`clamp25.py` computes the alternative to the delay of PA_EN_N at a reset, a clamp at the drain (option 27 of
+21 December 2026): a fast diode from the drain to a 58 V TVS whose other end sits on V_ENV. The diode (ES1D, 7 pF at
+4 V and 15 ns of recovery, [data sheet](https://www.onsemi.com/pdf/datasheet/es1d-d.pdf); 5 pF over its swing) keeps the capacitance of the
+TVS off the drain: its node charges to the peak of the drain and stays there, and the TVS conducts only once the drain
+rises above V_ENV plus the breakdown of the TVS (64.4–71.2 V for an [SMBJ58A](https://www.datasheets.com/vishay/smbj58a-e3-52)) plus a diode drop. Two TVS of
+Würth: [824520581](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/824520581/5870596) (SMB, 600 W, 6.5 A) and
+[824551581](https://www.digikey.ch/en/products/detail/w%C3%BCrth-elektronik/824551581/5870701) (SMC, 3 kW, 32.1 A; bidirectional, which behind the
+diode does the same), each at its highest breakdown with (93.6 V − 71.2 V) over that current as its resistance, in a
+loop of 5 nH; the SMC part in a loop of 10 nH for comparison. The drive stops for good at four points of the period,
+from the same worst loads as in `limits25.py`; the drain over the 3 µs after.
+
+| Drain after the drive stops, the worst of four points | 80 m | 40 m | 20 m | 11 m and 10 m |
+|---|---|---|---|---|
+| Carrier of 25–30 W into 50 Ω at 11 V: no clamp / SMB / SMC / SMC at 10 nH | 110 / 93 / 92 / 93 V | 142 / 107 / 104 / 107 V | 160 / 102 / 99 / 102 V | 203 / 105 / 100 / 104 V |
+| Open or shorted line at 11 V: the same | 426 / 168 / 137 / 150 V | 385 / 140 / 130 / 141 V | 406 / 143 / 137 / 147 V | 702 / 189 / 177 / 204 V |
+| Open or shorted line at 2 V: no clamp / SMB / SMC | 85 / 79 / 77 V | 70 / 68 / 68 V | 66 / 71 / 71 V | 156 / 94 / 92 V |
+| Energy into the clamp per stop at 11 V, at most: 50 Ω / open or shorted line | 13 / 420 µJ | 10 / 154 µJ | 10 / 104 µJ | 11 / 212 µJ |
+| Loss in the clamp while running into an open or shorted line at 11 V | 5–13 W | 7–14 W | 2–4 W | 11–17 W |
+
+- **Normal operation:** the clamp adds the 5 pF of its diode at the drain. With the shunt capacitor smaller by as
+  much (on 11+10 m its 4.7 pF go away), power and efficiency at 11 V change by at most 0.3 W and 0.4 points. Up to
+  SWR 3 at 11 V the drain reaches 67–69 V, and the clamp does not conduct.
+- **From a carrier into 50 Ω** the clamp holds the drain at 92–107 V instead of 110–203 V, within the 120 V that the
+  EPC2052 takes in pulses.
+- **From an open or shorted line** it does not protect the transistor: 130–204 V instead of 385–702 V. Its loop lets
+  the current through only once the drain has risen further, and while the stage runs into such a line the clamp takes
+  2–17 W and leaves the peaks at 95–118 V. (At 2 V on 20 m it does not conduct; the slightly different network moves
+  the peak there.)
+- **The TVS** takes at most 0.4 mJ per stop, far below its rating (600 W or 3 kW for a pulse of 10/1000 µs).
+- **A transistor that turns into a short** while V_ENV is up, a common result of too much voltage, is no case for a
+  clamp: the converter drives its current into the short. From a carrier into 50 Ω (3 A) or SWR 3 (7 A), at 13.8 V
+  from a battery (supply path and inductors of `supply25.py`), L701 and L702 carry at most 41–48 A if the firmware
+  sets D = 0 once FWD has fallen to half (106 µs behind its detector, plus 10 µs for the sampling and the PWM), and
+  about 73 A if it waits for I_PA from the ADS1115 (1 ms).
+- **Proposal to the owner:** no clamp. The delay of PA_EN_N (26) and the rules of the firmware (24, 25) keep the drain
+  at 16–42 V after the drive stops in every planned case; the clamp would add protection only when the drive fails
+  during a transmission into a matched load, for two parts per band right at the drain. Instead a rule for the
+  firmware that costs nothing: if FWD falls below half of what V_ENV gives into 50 Ω (up to SWR 3 it stays above
+  0.68 of it), the transistor is shorted or the drive is gone, and the converter goes to D = 0 at once, as in a
+  trip.
 
 ### Class AB for comparison
 
