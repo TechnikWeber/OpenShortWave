@@ -42,10 +42,10 @@ OUT = HERE / "results"
 V_MAX = 11.0                # ceiling of V_ENV, as on v0.2: the buck keeps it down to a 12 V battery
 P_PEP = 25.0
 V_SUPPLY = 13.8
-P_LIMIT = 5.0               # loss of the transistor in a long carrier [W] for the limits on SWR; an assumption until
-                            # the heat path is computed
+P_LIMIT = 3.5               # loss of the transistor in a long carrier [W] that keeps the junction at 125 degC with the
+                            # room at 40 degC: heat25.py (results/heat25.json); the limits on SWR use it
 P_LOW = 5.0                 # power of the first tests, and that of board v0.2
-HEAT_LIMITS = (3.0, 4.0, 5.0)   # loss of the transistor in a long carrier [W]: the power each one allows
+HEAT_LIMITS = (3.5, 4.0)    # loss of the transistor in a long carrier [W] at 40 and 25 degC of room (heat25.py)
 SWR = (1.5, 2.0, 3.0)
 ANG = np.arange(0, 360, 30)
 V_CHAR = np.linspace(0, 12.5, 51)
@@ -956,8 +956,8 @@ def plot(d):
         f = np.array(g["f_MHz"])
         ax.plot(100 * (f / f[0] - 1), g["fet_25W"], color=C[i], marker="o", label=title(band))
     ax.axhline(P_LIMIT, color=INK2, lw=1.5, ls=(0, (6, 4)))
-    ax.text(10.3, P_LIMIT + 0.1, f"continuous: {P_LIMIT:g} W, assumed", color=INK2, fontsize=9, ha="right",
-            va="bottom")
+    ax.text(10.3, P_LIMIT + 0.1, f"continuous, room at 40 °C: {P_LIMIT:g} W", color=INK2, fontsize=9,
+            ha="right", va="bottom")
     ax.set(title="Loss of the transistor at a 25 W carrier", xlabel="% above the lower edge of the band",
            ylabel="W", ylim=(0, P_LIMIT + 0.8))
     ax.legend(loc="center right")

@@ -51,8 +51,12 @@ SWR 3 (115 V without it).
   (REF/FWD at most 0.21, 0.23–0.36, at least 0.41). Tuning: coarse at 1 W, finish at 5 W below SWR 3, stop at the
   least REF (SWR 1.1 cannot be told from a match); the FWD and REF scale of the new divider.
 - g. Space: the board may grow beyond 225 × 120 mm.
-- h. Heat path: heat sink, pad, spacers, junction temperature; the MCP9700A next to the middle spacer, and the
-  firmware's estimate of the junction temperature from the measured loss.
+- h. Done, 21 December, before f, which needs its limit ([heat path](sim/pa/README.md#heat-path-at-25-w)): Fischer
+  SK 04 (37.5 mm) on the four dies, WE-TGF 40115005 (0.5 mm, 5 W/(m·K)) in pieces of 4 × 4 mm, five WA-SMSI
+  9774010360 (M3, 1 mm). 20.6–21.0 K/W from junction to room, two thirds through the pad; a 25 W carrier takes 80 m
+  and 11 m to 116 °C with the room at 40 °C. `P_LIMIT` 3.5 W (4 W at 25 °C) in `pa25.py`. U803 behind the heat sink;
+  the firmware adds 19 K/W × the loss. The gap (0.35–0.45 mm) is checked at assembly; the gate resistors of
+  11+10 m need 0.14 W (two 5.6 Ω 0603 in parallel). Hot stages in the middle. Proposals to the owner.
 
 The owner also asked for the concept of a robust class AB transceiver with large parts, perhaps as a second project
 next to OSW; answered in the chat of 21 December (OSW core with a class AB PA module, or v0.2 with an external PA on
