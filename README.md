@@ -648,6 +648,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/pa25.py                          # board v0.3: class E stage for 25 W, about 2.5 minutes
 .venv/bin/python sim/pa/parts25.py                       # board v0.3: the parts at 25 W, about 3.5 minutes
 .venv/bin/python sim/pa/coupler25.py                     # board v0.3: the coupler at 25 W (ngspice), about a minute
+.venv/bin/python sim/pa/supply25.py                      # board v0.3: envelope converter and supply at 25 W, a second
 .venv/bin/python sim/filters/filters.py                  # board:     band filters and coupling, a few seconds
 .venv/bin/python sim/tuner/tuner.py                      # antenna tuner concept, about three minutes
 .venv/bin/python sim/mech/plate.py                       # bending of the board at the controls, about 20 s

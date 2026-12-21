@@ -42,7 +42,11 @@ SWR 3 (115 V without it).
   the tap and the K901 leak alike by 7 dB; R908 4.7 kΩ in 2512 with R909 120 Ω keeps the division and halves the load
   on R908 (0.26 W, 0.58 W into SWR 3; the 2.2 kΩ 1206 would see 0.56 and 1.25 W). Level and leak as on v0.2 at 5 W:
   6.2–11 dB below full scale. The receiver needs no more protection. Proposals to the owner.
-- e. Envelope converter for 3.5 A, and current measurement up to that; F101 (1.5 A) too small, supply 4 A or more.
+- e. Done, 21 December ([converter and supply](sim/pa/README.md#envelope-converter-and-supply-at-25-w)): half-bridge
+  of two PSMN7R5-30YLD (LFPAK56) with a UCC27282, Würth WE-HCI 22 and 15 µH, film capacitors, R703 20 mΩ (0.4 V/A,
+  full scale 8.25 A), F101 MF-LSMF500/16X, a P-channel MOSFET instead of D101 (the SS34 would lose 1.5 W). The
+  converter loses 0.7–0.8 W at 25 W; the radio draws 2.6 A at 13.8 V, 3.0 A at 12 V, briefly 5–6.6 A into SWR 3;
+  supply 13.8 V for 5 A. MOSFET values from listings, to check. Proposals to the owner.
 - f. Firmware limits for SWR and heat. The coupler tells SWR 1.5, 2 and 3 apart at 25 W on every band and phase
   (REF/FWD at most 0.21, 0.23–0.36, at least 0.41). Tuning: coarse at 1 W, finish at 5 W below SWR 3, stop at the
   least REF (SWR 1.1 cannot be told from a match); the FWD and REF scale of the new divider.

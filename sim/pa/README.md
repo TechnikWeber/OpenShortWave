@@ -22,6 +22,7 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `pa25.py` | board v0.3: the class E stage for 25 W with one EPC2052 and an LMG1020 on every band, two CSD19538Q3A for comparison, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-board-v03)); writes `fig9`–`fig12` and `pa25.json` |
 | `parts25.py` | board v0.3: current, voltage and loss of the RF choke, the network and the low-pass of every band at 25 W, and the toroids they need ([below](#parts-at-25-w)); after `pa25.py`, writes `fig13` and `parts25.json` |
 | `coupler25.py` | board v0.3: the coupler at 25 W in ngspice, the divider to the ADC, the balance of the bridge and the load on its parts ([below](#coupler-at-25-w)); writes `fig14` and `coupler25.json` |
+| `supply25.py` | board v0.3: the envelope converter and the input path at 25 W with the parts proposed for them ([below](#envelope-converter-and-supply-at-25-w)); after `parts25.py`, writes `supply25.json` |
 
 ## Running
 
@@ -42,6 +43,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/parts25.py              # after pa25.py: the parts at 25 W, about 3.5 minutes on 10 cores
 .venv/bin/python sim/pa/coupler25.py            # the coupler at 25 W, about a minute on 10 cores (ngspice)
 .venv/bin/python sim/pa/coupler25.py --plot     # figure again from results/coupler25.json
+.venv/bin/python sim/pa/supply25.py             # after parts25.py: converter and supply at 25 W, a second
 ```
 
 `--quick` writes to `results/` too. Run the full version before committing results. `coupler25.py` loads ngspice as
@@ -536,6 +538,53 @@ At 25 W over every phase and the five frequencies; at 1 and 5 W at 3.5 and 29.7 
 - **Limits:** T901 with a constant A_L of 350 nH per turn², the value of the FT37-43 at low frequency; at HF the
   43 material is lossy and its permeability falls, which the model leaves out. No strays of the layout, no
   capacitance of the winding or of the resistors. The bench decides C906: 180, 200 and 220 pF are the steps to try.
+
+### Envelope converter and supply at 25 W
+
+The converter of v0.2 is made for 0.5 A: SOT-23 transistors, 1 A inductors, a shunt of 0.1 Ω that the INA180A1 turns
+into 2 V/A (full scale 1.65 A), a 1.5 A fuse and an SS34 against reverse polarity. At a 25 W carrier the stage draws
+2.7–3.1 A ([parts](#parts-at-25-w), the RF choke), into SWR 3 at the same V_ENV 5.5–7.0 A until the firmware takes
+V_ENV back. `supply25.py` computes the buck with the parts proposed for v0.3, at 12, 13.8 and 16 V of input:
+
+| Place | Proposed for v0.3 | Data sheet |
+|---|---|---|
+| Half-bridge Q701, Q702 | 2 × Nexperia PSMN7R5-30YLD, N-channel, LFPAK56 (with leads) | 30 V, 7.5 mΩ; Q_G 5.5 nC at 4.5 V, 11.3 nC max at 10 V, Q_GD 1.7 nC (distributor listings) |
+| Driver U701 | TI UCC27282, SOIC-8, supply from +VIN through 10 Ω with a 15 V Zener | 5.5–16 V (20 V max), inputs switch at about 2 V and 1 V (3.3 V logic), bootstrap diode on chip, input interlock |
+| L701, L702 | Würth WE-HCI 74435582200 (22 µH) and 74435571500 (15 µH) | 7 and 9 mΩ; 10 % less inductance at 5.5 and 10.75 A, 30 % at 18 and 14 A |
+| C704, C705 | film (polypropylene), 1.8 µF and 390 nF | as in pa25.py |
+| R703 | 20 mΩ in 2512 (1 W): 0.4 V/A at I_PA, full scale 8.25 A | |
+| F101 | Bourns MF-LSMF500/16X, 2920 | holds 5.0 A at 23 °C, 4.2 A at 40 °C, 3.3 A at 60 °C; 16 V; trips at 10 A |
+| D101 | P-channel MOSFET Infineon IPD50P04P4L-11, DPAK, instead of the SS34; gate to ground through 10 kΩ, a 12 V Zener from gate to source | −40 V, 10.6 mΩ |
+
+| At a 25 W carrier | 12 V | 13.8 V | 16 V |
+|---|---|---|---|
+| Loss of the converter: transistors, driver, inductors, shunt | 0.79 W | 0.81 W | 0.84 W |
+| Input current, with 0.4 A for the rest of the radio | 2.98 A | 2.64 A | 2.34 A |
+| Ripple current into the input capacitors | 1.2 A | 1.4 A | 1.5 A |
+| Into SWR 3 at the same V_ENV, briefly: converter loss, input current | 2.8 W, 6.6 A | 2.9 W, 5.8 A | 2.9 W, 5.1 A |
+
+- **Converter:** 0.70–0.84 W on every band at 25 W, less than the 1.1–1.3 W that the
+  [stage](#the-stage-with-one-epc2052) assumes, so its heat stays an upper estimate. On 80 m at 13.8 V (9.8 V,
+  3.1 A): 0.19 W in the shunt, 0.17 W in the inductors, 0.13 W of gate drive, 0.11 W of conduction in the
+  transistors, 0.11 W for their output charge and recovery, 0.08 W in the edges, 0.04 W in the dead time. The ripple
+  of L701 is 0.29–0.34 A peak to peak, C704 carries 0.06–0.13 A rms. The input needs ceramic capacitors right at the
+  half-bridge for 1.5 A rms (3.3 A for the moments into SWR 3): four of 10 µF 25 V X7R in 1210, C101 behind them.
+- **Inductors:** at 7 A L701 lies between its 10 % point (5.5 A) and its 30 % point (18 A); the soft saturation of
+  the core takes a little more than a tenth of its inductance for the milliseconds into SWR 3.
+- **Current measurement:** 0.4 V/A; the SWR 3 current gives 2.79 V. R703 dissipates 0.19 W at 25 W and 0.97 W for
+  the moments into SWR 3. The ADS1115 reads I_PA every few milliseconds; the fast protection is FWD and REF at the
+  ADC of the RP2350 ([coupler](#coupler-at-25-w)). A trip in hardware would need the EN pin, which the UCC27282 has
+  only in its VSON-10 package, or gates in HI and LI.
+- **Input path:** at 3 A the SS34 would lose 1.5 W in its SMA case and F101 (1.5 A) would trip. The P-channel
+  MOSFET loses 0.11 W hot at 13.8 V, the polyfuse 0.18 W, the contact of the DC jack J101 0.21 W (Würth
+  694106301002: rated 5 A, 30 mΩ; the screw terminal J102 is rated 10 A). Into SWR 3 the input draws 5–6.6 A for
+  milliseconds, far below the 10 A at which F101 trips. Its 16 V equal the top of the input range; the TVS D102
+  clamps above that. The driver gets its own Zener because D102 lets a surge reach 26 V and the UCC27282 is rated
+  20 V.
+- **Supply:** 13.8 V for 5 A, or a 4S LiFePO4 battery whose BMS gives that much.
+- **Limits:** the transistor values come from distributor listings (Nexperia's data sheet could not be fetched);
+  Q_OSS and Q_rr (10 nC each), the 5 ns edges of the switch node, the heating of R_DSon by 1.5 times and the 0.4 A for
+  the rest of the radio are assumptions. Check them at the schematic.
 
 ### Class AB for comparison
 
