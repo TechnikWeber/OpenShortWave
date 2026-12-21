@@ -620,7 +620,7 @@ the accessory port. Computed in [sim/tuner](sim/tuner/), not built.
 docs/            research, architecture and simulation report; docs/figures/: the diagrams of this README
 sim/polar/       polar transmitter simulation: model, validation, study, results
 sim/pa/          class E stage on every band and envelope filter of the board, simulated with its component values;
-                 also a 25 W stage for a later board
+                 also the 25 W stage of board v0.3 (branch osw-25w)
 sim/filters/     band filters of the board: low-pass and band-pass of every band
 sim/tuner/       antenna tuner concept: values, loss, stress at 25 W, the tuning run, supply from the accessory port
 sim/mech/        bending of the board at the controls, on standoffs at its mounting holes
@@ -645,7 +645,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/bands_pa.py                      # board:     the stage on every band, about 20 minutes
 .venv/bin/python sim/pa/polar_check.py                   # board:     the simulated stages in the polar model
 .venv/bin/python sim/pa/thermal.py                       # board:     heat and SWR limits, about half an hour
-.venv/bin/python sim/pa/pa25.py                          # later board: class E stage for 25 W, about a minute
+.venv/bin/python sim/pa/pa25.py                          # board v0.3: class E stage for 25 W, about 3 minutes
 .venv/bin/python sim/filters/filters.py                  # board:     band filters and coupling, a few seconds
 .venv/bin/python sim/tuner/tuner.py                      # antenna tuner concept, about three minutes
 .venv/bin/python sim/mech/plate.py                       # bending of the board at the controls, about 20 s

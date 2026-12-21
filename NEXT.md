@@ -1,5 +1,46 @@
 # Next session
 
+**Board v0.3 begun, 21 December 2026 (branch `osw-25w`).** The owner decided on the numbered proposals for 25 W in
+polar inside the board; v0.3 replaces v0.2:
+
+1. **Transistor and driver:** one EPC2052 (EPC, GaN) and one LMG1020 (TI) per band. The gate loop has a Kelvin source
+   (the return of the driver on its own track to the source bump next to the gate) and 2.7 Ω in OUTH and in OUTL.
+2. **Heat sink:** one standard extruded aluminium heat sink lies on the four transistors, over a soft insulating Würth
+   WE-TGF pad; Würth WA-SMSI SMD spacers with M2/M3 screws set the gap. Only flat parts under the heat sink. The heat
+   sink is at ground; its capacitance at the drain belongs to the 10 m network.
+3. **First build:** the receiver on all bands, the transmitter stages of 20 m and of 11+10 m. The stages of 80 and
+   40 m (driver, transistor, network, band relay) are DNP. README and blog images show all bands; the 3D view gets a
+   switch "all bands" next to "display" (`export3d.py` OBJECTS, `web/3d/viewer.js`), after placement.
+4. **Order:** v0.3 without v0.2 first; parts that only v0.2 needs are not ordered.
+5. **Power:** set continuously with V_ENV; less power automatically on SWR, heat and low supply. 11 m and 10 m: as
+   much as the heat allows, 18 W or more welcome.
+6. **Networks:** weighted to the segments used most: the bottom of 80 m (CW, FT8), 28.0–28.5 MHz, and 11 m.
+
+The 25 W model has the EPC2052 now ([results](sim/pa/README.md#25-w-for-board-v03)): at least 25.7 W at V_ENV = 11 V on
+every band; with a 25 W carrier 7.0, 4.7, 4.2 and 9.5 W of heat on 80, 40, 20 and 11+10 m (in the transistor 3.5, 1.0,
+0.6 and 5.7 W), 2.1–2.5 A at 13.8 V, IMD3 after predistortion −62 to −49 dBc. The Kelvin source keeps the gate at 5.4 V
+on 80 m (7.1 V without it, rated 6 V) and the drain at 71 V into SWR 3 (115 V without it).
+
+**Next, in this order** (commit and push after each, the owner's wish):
+
+- a. Networks weighted as in 6; 11 m and 10 m at the most power the heat allows; all bands at 5 W (first tests):
+  heat and distortion.
+- b. Network and low-pass parts at 25 W: cores (T37 is likely too small; Micrometals: iron powder above 80 °C loses Q
+  and inductance for good), voltage and current of the capacitors (8.7 A rms in the shunt capacitor at the bottom of
+  80 m).
+- c. Coupler at 25 W: the detectors would reach 2.2 times their voltage, above the 3.3 V of the ADC; new divider and
+  load.
+- d. Measurement path with about 7 dB more attenuation; protection of the receiver; crosstalk through K901 at 25 W.
+- e. Envelope converter for 3.6 A, and current measurement up to that; F101 (1.5 A) too small, supply 4 A or more.
+- f. Firmware limits for SWR and heat.
+- g. Space: the board may grow beyond 225 × 120 mm.
+- h. Heat path: heat sink, pad, spacers, junction temperature; the MCP9700A next to the middle spacer, and the
+  firmware's estimate of the junction temperature from the measured loss.
+
+The owner also asked for the concept of a robust class AB transceiver with large parts, perhaps as a second project
+next to OSW; answered in the chat of 21 December (OSW core with a class AB PA module, or v0.2 with an external PA on
+J903; the TO-220 types for 25 W on 10 m at 12 V are discontinued or weak). Not decided.
+
 **Four corrections built in, 21 December 2026, night.** The check before ordering of 20 December found four faults
 that ERC and DRC cannot see: the coupler without a path for direct current (both detectors near 0 V), K901 with the
 footprint of the G6K-2P under a G6K-2P-Y, the three SS34 with a part number for the SMC package on SMA pads, and U702
@@ -37,7 +78,7 @@ relays at the drain would ring with the transistors; an envelope converter for 3
 the case. TO-220 transistors fail on 10 m: four IRF510 make 17.7 W of heat, an IRF530N does not work. Class AB with
 four IRF510 makes 11.9 W at best, 20 W at the 55 % of docs/02. **Waiting for the owner:** the direction. My
 recommendation stays: v0.2 as it is, 25 W in polar on the next board.
-[Results and limits](sim/pa/README.md#25-w-for-a-later-board)
+[Results and limits](sim/pa/README.md#25-w-for-board-v03)
 
 **SYS_INIT explained, 20 December 2026, evening.** The flag of the four-band test comes from PLL B, which the quick-test
 firmware never sets up: unlocked, it makes status bit 7 pulse for ≈ 0.19 ms every 9.74 ms, with and without playback and

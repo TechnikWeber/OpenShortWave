@@ -1,19 +1,20 @@
-"""25 W class E stage for a later board: three long-lived transistor types on all four bands.
+"""25 W class E stage of board v0.3: one EPC2052 with an LMG1020 driver on every band, two CSD19538Q3A for comparison.
 
-Computes what the note "25 W on the main board?" in NEXT.md (15 December 2026) left open: power, efficiency, drain
-peak and loss of a single-ended class E stage at V_ENV <= 11 V with the low-pass filters of the board
-(sim/bands.py), its gate driver, the place of the network relays, the envelope converter for 3 A, the heat, and the
-two-tone IMD with and without predistortion. A class AB stage with 4 x IRF510 is the comparison. Nothing of this is
-on board v0.2.
+Computes power, efficiency, drain peak and loss of a single-ended class E stage at V_ENV <= 11 V with the low-pass
+filters of the board (sim/bands.py), its gate driver, the place of the band relays, the envelope converter for
+3.5 A, the heat, and the two-tone IMD with and without predistortion. The 10 m stage also transmits on 11 m
+(26.965-27.405 MHz, into a dummy load once JP203 is cut), so its band runs from 26.965 to 29.7 MHz here. A class AB
+stage with 4 x IRF510 is the comparison. Board v0.2 has none of this; the question came from NEXT.md
+(15 December 2026), the decisions of 21 December 2026 made it board v0.3.
 
 The stage is solved for its periodic steady state: 18 state variables, one RF period with a linearly implicit method
 of 2nd order (ROS2, L-stable) with fine steps at the edges of the drive, and Newton's method on the state at the
 start of the period. All operating points of a sweep run at once as one numpy batch.
 
-Run:  python3 sim/pa/pa25.py                 sweeps, polar model and figures (about a minute on 10 cores)
+Run:  python3 sim/pa/pa25.py                 sweeps, polar model and figures (a few minutes on 10 cores)
       python3 sim/pa/pa25.py --plot          figures again from results/pa25.json
-      python3 sim/pa/pa25.py --design        search the networks again (2 to 3 minutes on 10 cores), print NET
-      python3 sim/pa/pa25.py --netlist 10m   the stage with the CSD19538Q3A as an ngspice netlist, as a cross-check
+      python3 sim/pa/pa25.py --design        search the networks again (several minutes on 10 cores), print NET
+      python3 sim/pa/pa25.py --netlist 10m   the stage with the EPC2052 as an ngspice netlist, as a cross-check
 """
 import dataclasses as dc
 import json
@@ -32,7 +33,9 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "polar"))
 sys.path.insert(0, str(HERE))
 import classe as ce                                     # noqa: E402
-from bands import BANDS                                 # noqa: E402
+from bands import BANDS as _BANDS, RX_ONLY              # noqa: E402
+
+BANDS = {**_BANDS, "10m": dc.replace(_BANDS["10m"], lo=RX_ONLY["11m"][0])}   # one network for 10 m and 11 m
 
 OUT = HERE / "results"
 V_MAX = 11.0                # ceiling of V_ENV, as on v0.2: the buck keeps it down to a 12 V battery
@@ -60,6 +63,9 @@ class Fet:
     ld: float; ls: float; lg: float                     # lead inductances [nH]
     v_drive: float; r_drv: float; channels: int         # gate drive [V], warm driver [ohm], its channels per FET
     vds_max: float; rth_jc: float                       # rating [V], junction to case [K/W]
+    v_rev: float = 0.75; r_rev: float = 0.1             # reverse conduction with the gate off: knee [V], slope [ohm]
+    tr: float = 1.5e-9                                  # edge of the drive [s]
+    driver: str = "ISL55110"
 
 
 CSD = Fet("CSD19538Q3A", 22.8, 4.0, 1.07, 0.047, 337,                                # TI, SON 3.3 x 3.3 mm, 100 V
@@ -71,29 +77,43 @@ IRF510 = Fet("IRF510", 1.5, 4.0, 0.5, 0.374, 167,                               
              (0, 1, 2, 5, 10, 20, 25, 50, 100), (400, 298, 232, 165, 125, 90, 81, 60, 45),
              (140, 92, 62, 38, 25, 17, 15, 12, 10), 350,
              5.0, 4.5, 7.5, 7.5, 10.0, 2.9, 1, 100, 3.5)
-IRF530N = Fet("IRF530N", 26.3, 3.5, 1.28, 0.074, 885,                                # Infineon, TO-220, 100 V
-              (0, 1, 2, 3, 4, 5, 10, 13, 20, 25, 50, 100),
-              (1150, 870, 660, 540, 460, 410, 265, 200, 150, 130, 115, 95),
-              (520, 390, 290, 200, 165, 140, 62, 40, 25, 19, 17, 15), 1315,
-              2.0, 4.5, 7.5, 7.5, 8.0, 1.6, 2, 100, 2.15)                            # R_g: not in the datasheet
+# EPC2052 (EPC, bumped die 1.5 x 1.5 mm, 100 V), its gate driven through a Kelvin source connection: the return of
+# the driver goes to the source bump next to the gate, so the gate loop shares only 0.05 nH with the drain current.
+# r_drv: 2.7 ohm in OUTH and in OUTL of the LMG1020 with its own outputs (0.5 and 0.36 ohm) and the tracks.
+# GaN has no body diode: the channel conducts backwards from about 2 V on (V_SD 2.0 V at 0.5 A, typical).
+EPC2052 = Fet("EPC2052", 87.7, 2.0, 1.92, 0.0081, 455,
+              (0, 5, 10, 12.5, 15, 17.5, 20, 25, 30, 40, 50, 60, 75, 100),
+              (470, 450, 395, 340, 285, 258, 245, 230, 221, 207, 196, 190, 187, 185),
+              (38, 27, 17, 12, 8, 6.2, 5.4, 4.7, 4.1, 3.4, 3.15, 3.1, 3.1, 3.1), 210,
+              0.7, 0.15, 0.05, 1.0, 5.0, 3.3, 1, 100, 2.0, v_rev=2.05, r_rev=0.03, tr=1.0e-9, driver="LMG1020")
 HOT = 1.6                   # R_DS(on) of a warm channel (about 100 degC) over 25 degC
-VARIANTS = {"2 x CSD19538Q3A": (CSD, 2), "4 x IRF510": (IRF510, 4), "1 x IRF530N": (IRF530N, 1)}
-BEST = "2 x CSD19538Q3A"
+VARIANTS = {"1 x EPC2052": (EPC2052, 1), "2 x CSD19538Q3A": (CSD, 2)}
+BEST = "1 x EPC2052"
+
+
+def steps(variant):
+    """Time steps of one period: GaN switches faster and needs finer steps around the edges."""
+    if VARIANTS[variant][0].driver == "LMG1020":
+        return dict(fine=0.05e-9, coarse=0.1e-9)
+    return dict(fine=0.1e-9, coarse=0.2e-9)
+
 
 # network of each band: shunt C at the drain, series C [nF] (a DC block of about 1 ohm), series L [nH], output C [nF].
 # Found by --design: least loss with at least 25 W at 11 V across the band, capacitors from E12.
 C_SERIES = {"80m": 33.0, "40m": 22.0, "20m": 10.0, "10m": 4.7}
 NET = {
+    "1 x EPC2052": {"80m": (2.2, 33, 687, 3.3), "40m": (0.82, 22, 388, 1.5), "20m": (0.33, 10, 188, 0.82),
+                    "10m": (0.0068, 4.7, 89.3, 0.39)},
     "2 x CSD19538Q3A": {"80m": (2.2, 33, 682, 3.3), "40m": (1.0, 22, 383, 1.5), "20m": (0.39, 10, 185, 0.82),
-                        "10m": (0.012, 4.7, 88.5, 0.39)},
-    "4 x IRF510": {"80m": (2.2, 33, 664, 3.3), "40m": (0.68, 22, 374, 1.5), "20m": (0.018, 10, 184, 0.82),
-                   "10m": (0.0068, 4.7, 84.3, 0.39)},
-    "1 x IRF530N": {"80m": (2.7, 33, 658, 3.3), "40m": (0.68, 22, 376, 1.5), "20m": (0.12, 10, 200, 0.68)}}
+                        "10m": (0.0082, 4.7, 79.8, 0.47)}}
 
 
 def driver_loss(fet, n, f, p_gate):
-    """Power the drive takes [W]: the gates plus the ISL55110 itself (FN6228: 135 pF at V_H and 10 pF at V_DD = 5 V
-    per channel, 3.3 mA)."""
+    """Power the drive takes [W]: the gates plus the driver itself. LMG1020 (SNOSD45B): 40 mA at 5 V and 30 MHz
+    without load, taken in proportion to f. ISL55110 (FN6228): 135 pF at V_H and 10 pF at V_DD = 5 V per channel,
+    3.3 mA."""
+    if fet.driver == "LMG1020":
+        return p_gate + n * fet.channels * 5.0 * 40e-3 * f / 30e6
     return p_gate + n * fet.channels * (135e-12 * fet.v_drive ** 2 * f + 10e-12 * 25 * f + 3.3e-3 * 5)
 
 
@@ -160,7 +180,7 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False):
     capacitor csh sits behind lr, rr, the connection from the drain: a short track, or the relay of the band."""
     d = dict(lr=0.3e-9, rr=0.002, c_drain=20e-12,       # connection to the network, strays at the drain
              l_rfc=3e-6, r_rfc=0.01, rp_rfc=6e3,        # RF choke with its core loss
-             ql=150.0, z=50.0 + 0j, tr=1.5e-9,          # Q of the inductors, load, edge of the drive
+             ql=150.0, z=50.0 + 0j, tr=fet.tr,          # Q of the inductors, load, edge of the drive
              hot=HOT, vg=fet.v_drive, vth=fet.vth, coss=1.0, r_drv=fet.r_drv)
     d.update(p)
     keys = list(d)
@@ -211,7 +231,7 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False):
     A[:, YL, YL] = np.where(ind, -rl / l_ld, np.where(cap, -1 / rl / c_ld, -w))
 
     cds_t, cgd_t = cap_tables(fet)
-    cgs, gd = fet.cgs * 1e-12 * n, n / 0.1              # body diode: 0.75 V at 1 A, 0.1 ohm per transistor
+    cgs, gd = fet.cgs * 1e-12 * n, n / fet.r_rev        # reverse conduction: knee v_rev, r_rev per transistor
     tr, vg, vth = P["tr"], P["vg"], P["vth"]
 
     def drive(t):
@@ -222,7 +242,7 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False):
         """Current, its derivatives, the inverse of the capacitance matrix of V_GS and V_DS, and the slopes of C."""
         vgs, vds = y[:, VGS], y[:, VDS]
         i, gm, gds = channel(fet, n, P["hot"], vgs, vds, vth)
-        x = (-vds - 0.75) / 0.15
+        x = (-vds - fet.v_rev) / 0.15
         i = i - gd * 0.15 * np.logaddexp(0, x)
         gds = gds + gd / (1 + np.exp(-np.clip(x, -60, 60)))
         (cgd, dgd), (cds, dds) = lookup(cgd_t, vds - vgs), lookup(cds_t, vds)
@@ -292,11 +312,13 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False):
                 break
             y = best + k[:, None] * step
         y = best
-        R = {k: np.zeros((steps, B)) for k in ("vd", "vds", "vgs", "ig", "ir", "is", "i", "vout", "yl", "ic", "vdr")}
+        rows = (("vd", VD), ("vds", VDS), ("vgs", VGS), ("ig", IG), ("ir", IR), ("is", IS), ("vout", VOUT),
+                ("yl", YL), ("ic", IC), ("vb", VB), ("vcs", VCS), ("vo", VO), ("i8", I8), ("v2", V2), ("i9", I9),
+                ("v3", V3), ("i10", I10))
+        R = {k: np.zeros((steps, B)) for k in [name for name, _ in rows] + ["i", "vdr"]}
 
         def rec(k, y, vdr, i):
-            for name, j in (("vd", VD), ("vds", VDS), ("vgs", VGS), ("ig", IG), ("ir", IR), ("is", IS),
-                            ("vout", VOUT), ("yl", YL), ("ic", IC)):
+            for name, j in rows:
                 R[name][k] = y[:, j]
             R["i"][k], R["vdr"][k] = i, vdr
         y2, _ = period(y, rec=rec)
@@ -329,8 +351,8 @@ def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, **kw):
     net = NET[variant][band] if net is None else net
     base = dict(f=(b.lo + b.hi) / 2, v=V_MAX, csh=net[0] * 1e-9, cs=net[1] * 1e-9, ls=net[2] * 1e-9, cp=net[3] * 1e-9)
     keys = {k for p in pts for k in p}
-    default = {**dict(lr=0.3e-9, rr=0.002, c_drain=20e-12, ql=150.0, z=50.0 + 0j, tr=1.5e-9, hot=HOT, coss=1.0,
-                      vg=fet.v_drive, vth=fet.vth), **base}
+    default = {**dict(lr=0.3e-9, rr=0.002, c_drain=20e-12, ql=150.0, z=50.0 + 0j, tr=fet.tr, hot=HOT, coss=1.0,
+                      vg=fet.v_drive, vth=fet.vth, r_drv=fet.r_drv), **base}
     col = {k: np.array([p.get(k, default[k]) for p in pts]) for k in sorted(keys | set(base))}
     grid = time_grid((b.lo + b.hi) / 2, fine, coarse)
     r = steady(fet, n, b.lpf, col, grid, **kw)
@@ -370,7 +392,9 @@ def cost(variant, band, nets):
     b = BANDS[band]
     fs = (b.lo, (b.lo + b.hi) / 2, b.hi)
     pts = [dict(f=f, csh=c[0] * 1e-9, cs=c[1] * 1e-9, ls=c[2] * 1e-9, cp=c[3] * 1e-9) for c in nets for f in fs]
-    r = solve(variant, band, pts, net=nets[0], coarse=0.35e-9, newton=7, warm=1, tol=3e-4)
+    fine = steps(variant)["fine"]                       # coarser steps between the edges for the search
+    r = solve(variant, band, pts, net=nets[0], fine=fine, coarse=0.1e-9 if fine < 0.1e-9 else 0.35e-9, newton=7,
+              warm=1, tol=3e-4)
     g = {k: r[k].reshape(len(nets), 3) for k in ("p_out", "p_dc", "err", "vds_peak")}
     c = ((g["p_dc"] - g["p_out"]).max(axis=1) + 5 * np.maximum(0, 25.2 - g["p_out"].min(axis=1))
          + 0.5 * np.maximum(0, g["p_out"].max(axis=1) - 33) + 0.3 * np.maximum(0, g["vds_peak"].max(axis=1) - 55))
@@ -409,9 +433,11 @@ def design(job):
 
 TOLERANCES = {              # recommended stage: changes one at a time
     "warm transistors (nominal)": {}, "cold transistors": dict(hot=1.0),
-    "gate drive 6.5 V": dict(vg=6.5), "gate drive 10 V": dict(vg=10.0),
-    "threshold +0.5 V": dict(vth=CSD.vth + 0.5), "threshold −0.5 V": dict(vth=CSD.vth - 0.5),
-    "C_oss × 1.8 (Q_oss of the table)": dict(coss=1.8), "edges 3 ns instead of 1.5 ns": dict(tr=3e-9),
+    "gate drive 4.75 V": dict(vg=4.75), "gate drive 5.25 V": dict(vg=5.25),
+    "threshold +1.1 V (maximum of the datasheet)": dict(vth=EPC2052.vth + 1.1),
+    "threshold −0.6 V (minimum of the datasheet)": dict(vth=EPC2052.vth - 0.6),
+    "C_oss × 1.5 (maximum of the datasheet)": dict(coss=1.5), "edges 2 ns instead of 1 ns": dict(tr=2e-9),
+    "gate loop 2 ohm": dict(r_drv=2.0), "gate loop 4.5 ohm": dict(r_drv=4.5),
     "inductor Q 100 instead of 150": dict(ql=100.0),
     "series L −5 %": dict(k_ls=0.95), "series L +5 %": dict(k_ls=1.05), "shunt C +10 %": dict(k_csh=1.1)}
 RELAY = dict(lr=8e-9, rr=0.03, c_drain=35e-12)          # both contacts of a telecom relay, and four relays of strays
@@ -432,7 +458,7 @@ def sweep(job):
     gam = [((s - 1) / (s + 1)) * np.exp(1j * np.deg2rad(a)) for s in SWR for a in ANG]
     pts = ([dict(f=f) for f in fs] + [dict(f=f, hot=1.0) for f in f3] + [dict(v=v) for v in V_CHAR]
            + [dict(f=f, z=50 * (1 + g) / (1 - g)) for f in f3 for g in gam])
-    r = solve(variant, band, pts)
+    r = solve(variant, band, pts, **steps(variant))
     i = np.cumsum([0, len(fs), 3, len(V_CHAR), 3 * len(gam)])
     s = [slice(x, y) for x, y in zip(i, i[1:])]
     c = r["c"][s[2]].round(5)
@@ -452,7 +478,7 @@ def sweep(job):
             c = dict(c)
             c.update(ls=ls * 1e-9 * c.pop("k_ls", 1.0), csh=csh * 1e-9 * c.pop("k_csh", 1.0))
             pts += [dict(f=f, **c) for f in f3]
-    r = solve(variant, band, pts)
+    r = solve(variant, band, pts, **steps(variant))
     out["at25"] = dict(v=v25.round(3).tolist(), **pick(r, slice(0, 3)),
                        p_drive=[float(driver_loss(fet, n, f, g)) for f, g in zip(f3, r["p_gate"][:3])])
     if variant == BEST:
@@ -461,19 +487,13 @@ def sweep(job):
                                  "vds_peak_max": float(r["vds_peak"][3 * k + 3:3 * k + 6].max()),
                                  "p_fet_max": float(r["p_fet"][3 * k + 3:3 * k + 6].max())}
                              for k, c in enumerate(TOLERANCES)}
+        st = steps(variant)                         # the relay rings with the transistor: finer steps
         r = solve(variant, band, [dict(f=f, ls=ls * 1e-9 - RELAY["lr"], **RELAY) for f in f3],
-                  fine=0.07e-9, coarse=0.14e-9)     # the relay rings with the transistors: finer steps
+                  fine=0.7 * st["fine"], coarse=0.7 * st["coarse"])
         out["relay_at_drain"] = pick(r, slice(0, 3), ("p_out", "eff", "vds_peak", "p_fet", "i_drain", "err"))
     res = max(max(out[k]["err"]) for k in ("hot", "cold", "at25"))
     print(f"{variant:16s} {band}  {time.time() - t0:3.0f} s, residual {res:.0e}", flush=True)
     return out
-
-
-def large_gate_on_10m():
-    """Why the IRF530N has no 10 m network: its gate swing against V_ENV, on the network of the recommended stage."""
-    v = [2.0, 4.0, 5.0, 6.0, 8.0, 11.0]
-    r = solve("1 x IRF530N", "10m", [dict(v=x) for x in v], net=NET[BEST]["10m"])
-    return dict(v=v, **pick(r, slice(0, len(v)), ("vgs_min", "vgs_max", "p_out", "eff", "p_fet", "p_gate", "err")))
 
 
 # --------------------------------------------------------------------------
@@ -596,14 +616,14 @@ def netlist(variant, band, cycles=160):
     return "\n".join([
         f"* {variant}, class E stage of pa25.py on {band}, {f / 1e6:.3f} MHz", f"Vdd vdd 0 {V_MAX}",
         f"Lc vdd c1 3u IC={V_MAX / 4}", "Rc c1 d 0.01", "Rp vdd d 6k", "Cb d 0 20p",
-        f"Vdr dr 0 PULSE(0 {fet.v_drive} {t / 2 - 0.75e-9} 1.5n 1.5n {t / 2 - 1.5e-9} {t})",
+        f"Vdr dr 0 PULSE(0 {fet.v_drive} {t / 2 - fet.tr / 2} {fet.tr} {fet.tr} {t / 2 - fet.tr} {t})",
         f"Rg dr g0 {(fet.rg + fet.r_drv) / n}", f"Lg g0 g {fet.lg / n}n", f"Ld d x {fet.ld / n}n",
         f"Ls s 0 {fet.ls / n}n",
         f"Bu u 0 V = max(0.12*ln(1+exp(min((V(g,s)-{fet.vth})/0.12,200))),1e-7)",
         f"Bis is 0 V = {fet.a * n}*V(u)*V(u)/(1+{fet.theta}*V(u))",
         f"Bgo go 0 V = 1/({fet.rd * HOT / n}+1/(2*{fet.a * n}*V(u)))",
         "Bch x s I = V(go)*V(x,s)/sqrt(1+(V(go)*V(x,s)/V(is))^2)",
-        f"Bdi s x I = {n / 0.1 * 0.15}*ln(1+exp(min((-V(x,s)-0.75)/0.15,200)))",
+        f"Bdi s x I = {n / fet.r_rev * 0.15}*ln(1+exp(min((-V(x,s)-{fet.v_rev})/0.15,200)))",
         f"Cgs g s {fet.cgs * n}p", f"Cds x s Q='1e-12*pwl(V(x,s),{charge(cds)})'",
         f"Cgd x g Q='1e-12*pwl(V(x,g),{charge(cgd)})'", "Lr d b1 0.3n", "Rr b1 b 2m", f"Csh b 0 {csh}n",
         f"Cs b m {cs}n IC={V_MAX}", f"Lss m m1 {ls}n", f"Rss m1 o {r(ls * 1e-9)}", f"Cp o 0 {cp * 1e-9 + c1}",
@@ -707,6 +727,7 @@ def plot(d):
     runs, stages = d["runs"], d["summary"]["stages"]
     get = lambda v, b: next((r for r in runs if r["variant"] == v and r["band"] == b), None)
     label = lambda v: v.replace(" x ", " × ")
+    title = lambda b: "11 m and 10 m" if b == "10m" else b.replace("m", " m")
 
     # power and efficiency across each band
     fig, axs = plt.subplots(2, 4, figsize=(14, 6), sharey="row")
@@ -719,11 +740,13 @@ def plot(d):
             axs[0, k].plot(f, r["hot"]["p_out"], color=C[i], label=label(variant))
             axs[1, k].plot(f, 100 * np.array(r["hot"]["eff"]), color=C[i])
         axs[0, k].axhline(P_PEP, color=INK2, lw=1.5, ls=(0, (6, 4)))
-        axs[0, k].set(title=band.replace("m", " m"), ylim=(0, 36))
+        axs[0, k].set(title=title(band), ylim=(0, 40))
+        if band == "10m":                               # 11 m: TX into a dummy load once JP203 is cut
+            lo, hi = (x / 1e6 for x in RX_ONLY["11m"][:2])
+            for ax in axs[:, k]:
+                ax.axvspan(lo, hi, color=GRID, lw=0)
+            axs[0, k].text((lo + hi) / 2, 1.0, "11 m", color=INK2, fontsize=9, ha="center")
         axs[1, k].set(xlabel="MHz", ylim=(60, 100))
-        if get("1 x IRF530N", band) is None:
-            axs[0, k].text(0.03, 0.05, "1 × IRF530N: no class E operation", transform=axs[0, k].transAxes,
-                           color=INK2, fontsize=9)
     axs[0, 0].text(BANDS["80m"].lo / 1e6, P_PEP - 0.7, "target 25 W", color=INK2, fontsize=9, va="top")
     axs[0, 0].set_ylabel("Output power at V_ENV = 11 V [W]")
     axs[1, 0].set_ylabel("Drain efficiency [%]")
@@ -757,7 +780,7 @@ def plot(d):
                         label=part if y == 0 else None)
                 x += w
             ax.text(x + 0.3, y, f"{x:.0f} W", va="center", color=INK, fontsize=9)
-        ax.set(title=band.replace("m", " m"), xlabel="Heat at 25 W [W]", xlim=(0, 21))
+        ax.set(title=title(band), xlabel="Heat at 25 W [W]", xlim=(0, 21))
         ax.set_yticks(range(len(rows)), [name[v] for v in rows])
         ax.grid(axis="y", visible=False)
         ax.tick_params(axis="y", length=0, labelcolor=INK)
@@ -768,14 +791,14 @@ def plot(d):
     fig.savefig(OUT / "fig10_pa25_heat.png")
     plt.close(fig)
 
-    # stage with the CSD19538Q3A: AM-AM, AM-PM, drain peak and loss into a mismatch
+    # the recommended stage: AM-AM, AM-PM, drain peak and loss into a mismatch
     fig, axs = plt.subplots(1, 4, figsize=(14, 3.9))
     for i, band in enumerate(BANDS):
         r = get(BEST, band)
         v = np.array(r["char"]["v"])
         c = np.array(r["char"]["re"]) + 1j * np.array(r["char"]["im"])
         k = int(np.argmin(np.abs(v - V_MAX)))
-        lb = band.replace("m", " m")
+        lb = title(band)
         axs[0].plot(v, 100 * (np.abs(c) / abs(c[k]) - v / v[k]), color=C[i], label=lb)
         axs[1].plot(v[2:], np.rad2deg(np.unwrap(np.angle(c / c[k]))[2:]), color=C[i], label=lb)
         s = r["swr"]
@@ -788,7 +811,7 @@ def plot(d):
     axs[2].set(title="Drain peak", xlabel="SWR, worst phase", ylabel="V at V_ENV = 11 V", ylim=(0, 115))
     axs[3].axhline(P_LIMIT, color=INK2, lw=1.5, ls=(0, (6, 4)))
     axs[3].text(3.0, P_LIMIT - 0.4, "continuous: 5 W", color=INK2, fontsize=9, ha="right", va="top")
-    axs[3].set(title="Loss of the two transistors", xlabel="SWR, worst phase", ylabel="W at V_ENV = 11 V",
+    axs[3].set(title="Loss of the transistor", xlabel="SWR, worst phase", ylabel="W at V_ENV = 11 V",
                ylim=(0, None))
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.01))
@@ -814,7 +837,6 @@ def main():
         imds = {(v, b): x for v, b, x in pool.imap_unordered(imd, [
             (r["variant"], r["band"], r["char"]["v"], [complex(x, y) for x, y in zip(r["char"]["re"], r["char"]["im"])],
              V_MAX / r["hot"]["i_dc"][3]) for r in runs])}
-        large = pool.apply_async(large_gate_on_10m).get()
     amp = class_ab()
     import polarsim as ps
     a25, y25 = (float(np.interp(P_PEP, amp["p_out"], amp[k])) for k in ("a", "y"))
@@ -822,7 +844,7 @@ def main():
     pre = ps.Predistorter(dc.replace(pa, predist="full", cal_err=0.1))
     amp["imd"] = {"uncorrected": two_tone(lambda x: ps.pa_char(x, pa)),
                   "predistorted": two_tone(lambda x: ps.pa_char(pre(x)[0], pa))}
-    d = {"summary": {**summarise(runs, amp, imds), "irf530n_10m": large}, "runs": runs}
+    d = {"summary": summarise(runs, amp, imds), "runs": runs}
     OUT.mkdir(exist_ok=True)
     (OUT / "pa25.json").write_text(json.dumps(d, separators=(",", ":")).replace('{"variant"', '\n{"variant"') + "\n",
                                    encoding="utf-8", newline="\n")
