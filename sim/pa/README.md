@@ -21,6 +21,7 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `polar_check.py` | feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
 | `pa25.py` | board v0.3: the class E stage for 25 W with one EPC2052 and an LMG1020 on every band, two CSD19538Q3A for comparison, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-board-v03)); writes `fig9`–`fig12` and `pa25.json` |
 | `parts25.py` | board v0.3: current, voltage and loss of the RF choke, the network and the low-pass of every band at 25 W, and the toroids they need ([below](#parts-at-25-w)); after `pa25.py`, writes `fig13` and `parts25.json` |
+| `coupler25.py` | board v0.3: the coupler at 25 W in ngspice, the divider to the ADC, the balance of the bridge and the load on its parts ([below](#coupler-at-25-w)); writes `fig14` and `coupler25.json` |
 
 ## Running
 
@@ -39,9 +40,13 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/pa25.py --plot          # figures again from results/pa25.json
 .venv/bin/python sim/pa/pa25.py --design        # search the 80 m and 11+10 m networks again, about 10 minutes
 .venv/bin/python sim/pa/parts25.py              # after pa25.py: the parts at 25 W, about 3.5 minutes on 10 cores
+.venv/bin/python sim/pa/coupler25.py            # the coupler at 25 W, about a minute on 10 cores (ngspice)
+.venv/bin/python sim/pa/coupler25.py --plot     # figure again from results/coupler25.json
 ```
 
-`--quick` writes to `results/` too. Run the full version before committing results.
+`--quick` writes to `results/` too. Run the full version before committing results. `coupler25.py` loads ngspice as
+a shared library: the `ngspice.dll` of KiCad 10 on Windows, `libngspice` on Linux (package `libngspice0` or `ngspice`),
+or the file that `NGSPICE_LIB` names.
 
 ## The model in short
 
@@ -475,6 +480,63 @@ capacitor in 1206 (an assumption).
   of the shunt capacitor rings with 0.3 nH of track (an assumption) and the 2 mΩ of the model; real capacitors and
   tracks damp it more.
 
+### Coupler at 25 W
+
+`coupler25.py` runs the Bruene coupler of the sheet RF out in ngspice: T901 as two coupled inductors (FT37-43 with
+350 nH per turn², one turn and ten, k 0.99), the 1N5711 as a SPICE diode with typical values, L901 with 5 Ω and 3 pF,
+and the filters to the ADC. A source of 50 Ω gives the forward power; the load sets the reflection, SWR 1.2–3 at
+eight phases. A run lasts 400 µs, by then the detectors have settled within 0.1 %.
+
+| FWD at the ADC into 50 Ω, 3.5–29.7 MHz | 1 W | 5 W | 25 W | 34 W | 3.3 V at |
+|---|---|---|---|---|---|
+| v0.2: R904/R906 4.7 kΩ straight to the ADC | 0.57–0.62 V | 1.68–1.77 V | 4.23–4.40 V | 5.01–5.19 V | 16–17 W |
+| v0.3: R904/R906 10 kΩ, 10 kΩ to ground at the ADC, C906 200 pF | 0.25–0.27 V | 0.77–0.80 V | 1.97–2.02 V | 2.33–2.38 V | 63–65 W |
+
+| The bridge at 25 W | 80 m, 3.5 MHz | 40 m, 7.1 MHz | 20 m, 14.175 MHz | 11 m, 27.185 MHz | 10 m, 29.7 MHz |
+|---|---|---|---|---|---|
+| Directivity into 50 Ω, C906 180 pF (v0.2) | 21.7 dB | 26.5 dB | 27.5 dB | 25.6 dB | 25.2 dB |
+| Directivity into 50 Ω, C906 200 pF | 29.5 dB | 52.8 dB | 34.7 dB | 28.0 dB | 27.2 dB |
+| REF/FWD into SWR 1.5 (\|Γ\| 0.2), every phase, 180 pF | 0.05–0.27 | 0.08–0.19 | 0.09–0.17 | 0.08–0.18 | 0.07–0.18 |
+| REF/FWD into SWR 1.5, every phase, 200 pF | 0.10–0.21 | 0.12–0.15 | 0.11–0.15 | 0.09–0.17 | 0.09–0.17 |
+
+| Load, v0.3 | REF/FWD at 25 W | REF at the ADC, 1 W | 5 W | 25 W |
+|---|---|---|---|---|
+| 50 Ω | 0.003–0.018 | 0–0.2 mV | 0.7–4.0 mV | 6–37 mV |
+| SWR 1.2 | 0.01–0.10 | 0.1–2.0 mV | 1.4–28 mV | 11–196 mV |
+| SWR 1.5 | 0.09–0.21 | 2.7–11 mV | 28–106 mV | 168–426 mV |
+| SWR 2 | 0.23–0.36 | 16–39 mV | 120–223 mV | 441–715 mV |
+| SWR 3 | 0.41–0.54 | 57–92 mV | 267–380 mV | 0.80–1.08 V |
+
+At 25 W over every phase and the five frequencies; at 1 and 5 W at 3.5 and 29.7 MHz, the ends of the range (40 and
+20 m lie between them, 11 m transmits into a dummy load and is not tuned).
+
+![FWD at the ADC; REF/FWD into SWR 1.5 with C906 180 and 200 pF; REF at the ADC](results/fig14_coupler25.png)
+
+- **Divider:** with the 4.7 kΩ of v0.2 FWD reaches the 3.3 V of the ADC at 16–17 W; at 25 W it would be 4.2–4.4 V,
+  above the supply of the pin. R904/R906 10 kΩ with 10 kΩ to ground at the ADC halve the voltage: 2.0 V at 25 W,
+  full scale at 63–65 W, room for the 34 W the stage gives at 11 V and for the forward power into a mismatch. The
+  detectors then work into 6.7 kΩ instead of 10 kΩ; with the smaller voltage sample of C906 200 pF their voltage at
+  25 W falls from 4.4 to 4.0 V.
+- **Balance:** the bridge is balanced when the voltage sample equals the current sample into 50 Ω:
+  R901/10 = 50 Ω · C905/(C905 + C906), which with C905 10 pF and 24 Ω gives C906 = 198 pF. The 180 pF of v0.2 leave
+  22–28 dB of directivity, 200 pF (E24) give 27–53 dB. L901 (100 µH) takes 1/(ω²L) = 21 pF from C906 at 3.5 MHz, so 80 m stays
+  the weakest band. The firmware's calibration with a dummy load removes the residual into 50 Ω, but not the error
+  that depends on the phase of the load: into SWR 1.5 on 80 m the ratio reads 0.10–0.21 instead of 0.05–0.27.
+- **Load on the parts:** R901 and R902 carry the current of the secondary: 0.12 W each at 25 W into 50 Ω, 0.14, 0.17,
+  0.21 and 0.26 W into SWR 1.2, 1.5, 2 and 3. That is too much for the 0805 of v0.2 (0.125 W); a 2512 (1 W) carries
+  it with room. The line through T901 carries 0.71 A rms into 50 Ω and 1.05 A into SWR 3; the antenna sees 75 V peak
+  (C905 is rated 200 V, R907 dissipates 28 mW). The 1N5711 see at most 16 V in reverse at 70 W (rated 70 V).
+- **What the firmware sees:** at 25 W the readings of SWR 1.5 (at most 0.21) and SWR 2 (at least 0.23) do not overlap
+  on any band or phase, nor do those of SWR 2 (at most 0.36) and SWR 3 (at least 0.41): the power limits can trust
+  them. The diodes compress small signals: at 1 W, where the [tuning run](../tuner/README.md#the-tuning-run) measures,
+  SWR 1.2 gives 0.1–2.0 mV at the ADC (one step of the 12-bit ADC is 0.8 mV) and SWR 1.5 2.7–11 mV. At 5 W SWR 1.5
+  gives 28–106 mV, but the residual of a matched load (0.7–4 mV) still overlaps SWR 1.2 (1.4–28 mV). The tuner can
+  search coarsely at 1 W, finish at 5 W once the SWR is below 3, and stop at the least REF; SWR 1.1 cannot be told
+  from a match.
+- **Limits:** T901 with a constant A_L of 350 nH per turn², the value of the FT37-43 at low frequency; at HF the
+  43 material is lossy and its permeability falls, which the model leaves out. No strays of the layout, no
+  capacitance of the winding or of the resistors. The bench decides C906: 180, 200 and 220 pF are the steps to try.
+
 ### Class AB for comparison
 
 Four IRF510 in push-pull at 13.8 V with a 1:4 transformer, computed quasi-statically: without capacitances, so power
@@ -498,7 +560,7 @@ With the 55 % that [docs/02](../../docs/02-polar-simulation.md) assumes for a re
   ([parts](#parts-at-25-w)); the values stay, the parts grow.
 - Only 0.3 nH between drain and network and 20 pF of strays at the drain. On 10 m the transistor must sit right at its
   network. The networks of the idle bands, which hang on V_ENV through their chokes, are not in the model.
-- Not looked at yet: the receiver next to 25 W, the measurement path, which needs 7 dB more attenuation, the coupler,
-  and the layout.
+- Not looked at yet: the receiver next to 25 W, the measurement path, which needs 7 dB more attenuation, and the
+  layout.
 
 Licence: MIT (see the file headers and [LICENSE](../../LICENSE)).

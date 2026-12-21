@@ -34,11 +34,15 @@ SWR 3 (115 V without it).
   lose 1.0–1.2 W (T106 size), the low-pass inductors 0.38–0.47 W (T68; the T37 would reach 86–94 °C), the low-pass
   and output capacitors see up to 160 V into SWR 3 (200 V), series and output capacitors 3 A, the shunt capacitor of
   80 m 8.7 A; the RF choke carries 3.1 A (7 A into SWR 3), too much for the FT50-61. Proposals to the owner.
-- c. Coupler at 25 W: the detectors would reach 2.2 times their voltage, above the 3.3 V of the ADC; new divider and
-  load.
+- c. Done, 21 December ([coupler at 25 W](sim/pa/README.md#coupler-at-25-w)): with v0.2's 4.7 kΩ FWD reaches the
+  3.3 V of the ADC at 16–17 W; R904/R906 10 kΩ with 10 kΩ to ground give 2.0 V at 25 W and full scale at 63–65 W.
+  C906 200 pF instead of 180 pF: directivity 27–53 dB instead of 22–28 dB. R901/R902 dissipate 0.12 W at 25 W and
+  0.21 W into SWR 2: 2512 instead of 0805. At 1 W the diodes cannot see below SWR 1.5. Proposals to the owner.
 - d. Measurement path with about 7 dB more attenuation; protection of the receiver; crosstalk through K901 at 25 W.
 - e. Envelope converter for 3.5 A, and current measurement up to that; F101 (1.5 A) too small, supply 4 A or more.
-- f. Firmware limits for SWR and heat.
+- f. Firmware limits for SWR and heat. The coupler tells SWR 1.5, 2 and 3 apart at 25 W on every band and phase
+  (REF/FWD at most 0.21, 0.23–0.36, at least 0.41). Tuning: coarse at 1 W, finish at 5 W below SWR 3, stop at the
+  least REF (SWR 1.1 cannot be told from a match); the FWD and REF scale of the new divider.
 - g. Space: the board may grow beyond 225 × 120 mm.
 - h. Heat path: heat sink, pad, spacers, junction temperature; the MCP9700A next to the middle spacer, and the
   firmware's estimate of the junction temperature from the measured loss.
