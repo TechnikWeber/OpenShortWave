@@ -72,8 +72,36 @@ SWR 3 (115 V without it).
   the firmware adds 19 K/W × the loss. The gap (0.35–0.45 mm) is checked at assembly; the gate resistors of
   11+10 m need 0.14 W (two 5.6 Ω 0603 in parallel). Hot stages in the middle. Proposals to the owner.
 
-a to h are done. Next: the owner decides on their proposals; then v0.3 goes into `design.py`, `sheets.py` and
-`board.py`, placed and not routed.
+**The owner approved all 35 proposals of a to h, 21 December 2026** (numbered as in the chat):
+
+- a. 1: the 80 m network stays as computed (25 W across the band).
+- b. 2: series inductors on cores of the T106 size, lying flat (a footprint to draw: both winding ends side by side
+  at the gap of the winding); 3: low-pass inductors on T68, standing; 4: every capacitor of the networks and the
+  low-passes C0G 200 V; 5: series and output C two 1206 in parallel, the shunt C four on 80 m and three on 40 m;
+  6: RF chokes T68-2 with 23 turns (3 µH).
+- c. 7: R904/R906 10 kΩ with 10 kΩ to ground at the ADC; 8: C906 200 pF; 9: R901/R902 in 2512.
+- d. 10: R911 1.2 Ω; 11: R908 4.7 kΩ in 2512 with R909 120 Ω.
+- e. 12: half-bridge of two PSMN7R5-30YLD with a UCC27282 on 10 Ω and a 15 V Zener; 13: L701/L702 WE-HCI
+  74435582200 and 74435571500, C704/C705 film 1.8 µF and 390 nF; 14: R703 20 mΩ in 2512; 15: F101
+  MF-LSMF500/16X, the P-channel MOSFET IPD50P04P4L-11 instead of D101; 16: four 10 µF 25 V X7R (1210) at the
+  half-bridge; 17: a supply of 13.8 V for 5 A.
+- h. 18: Fischer SK 04 (37.5 mm), WE-TGF 40115005 in pieces of 4 × 4 mm, five WA-SMSI 9774010360; 19: the hot stages
+  in the middle, U803 2 mm behind the heat sink; 20: gate resistors of 11+10 m two 5.6 Ω 0603 in parallel in OUTH
+  and in OUTL; 21: the gap measured at assembly, the heat sink at ground.
+- f. 22: a long carrier limited by the junction estimate (125 °C); 23: SWR classes with the thresholds of the
+  coupler; 24: a trip through the converter (D = 0, the drive on until V_ENV is below 0.5 V, then PA_EN_N); 25: the
+  drive stops only below 0.5 V, relays switch only at V_ENV = 0; 26: PA_EN_N delayed by about 0.3 ms at a reset (RC
+  and Schmitt trigger); 27: compute a clamp at the drain as the alternative to 26; 28: no transmission below 10.5 V
+  or above 16 V; 29: tuning with 1 W into any load, 5 W only below SWR 3.
+- g. 30: the board 275 × 150 mm; 31: the stages under the heat sink at the front right, the networks in lanes of
+  30 mm, K1101–K1131 at the network outputs (both contacts in parallel) on PA_OUT, K901 and the low-pass bank as on
+  v0.2; 32: the envelope converter next to the networks; 33: J903 behind the controls; 34: after the placement the
+  holes, the bending of the board and the cutout in the lid; 35: compute air-core series inductors for 20 m and
+  11+10 m as an option.
+
+Next: compute the two options (27 and 35) and talk them over with the owner; then v0.3 goes into `design.py`,
+`sheets.py` and `board.py`, placed and not routed. The three findings that concern v0.2 (M1–M3: the drive stopping
+at a reset, C906, a surge against U701 and Q701) are tasks in NEXT.md on main.
 
 The owner also asked for the concept of a robust class AB transceiver with large parts, perhaps as a second project
 next to OSW; answered in the chat of 21 December (OSW core with a class AB PA module, or v0.2 with an external PA on
