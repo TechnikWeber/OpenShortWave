@@ -788,3 +788,51 @@ each other in 120 mm: the bank adds 45 mm to the width of the single-band board 
 [`tools/schgen/floorplan.py`](tools/schgen/floorplan.py) draws the floor plan figure from the board file.
 [`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) checks what the DRC cannot: the critical ways against
 their targets, the distance from the front buck to the receiver mixer and the heights under the display.
+
+## Floor plan of v0.3 (proposal, 21 December 2026)
+
+![Proposed floor plan of v0.3 at 25 W: the transmitter grows to the right and to the front](images/osw-v03-floorplan.png)
+
+A proposal for the owner before any part moves in `board.py`. The 25 W transmitter of v0.3 with its converter needs
+about 19,000 mm², that of v0.2 about 9,000: four stages under one heat sink, a series inductor the size of a T106 in
+each network, T68 cores for the RF chokes and the low-pass inductors, and the converter's Würth WE-HCI inductors, which
+are too tall for the room under the display. The proposal keeps the receiver, the clocks, the MCU and the display
+where the owner approved them on 10 December and lets the board grow to 275 × 150 mm (1.5 times the area).
+[`tools/schgen/floorplan25.py`](tools/schgen/floorplan25.py) draws the figure; the blocks are estimates from the
+parts below, to be checked with the footprints.
+
+| Block | On v0.3 | Size | Reason |
+|---|---|---|---|
+| PA | four EPC2052 with their LMG1020 under one Fischer SK 04 (97 × 37.5 mm) at the front right corner; the dies 2 mm inside its rear edge, which faces the networks, 24.25 mm apart; 40, 80, 11+10 and 20 m from left to right. The drive buffer (U802 on v0.2) and the delay of PA_EN_N next to the drivers; CLK_TX comes from the synthesizer on one line in an inner layer, about 150 mm | 97 × 37.5 mm | the hot stages of 80 m and 11 m in the middle ([heat path](../sim/pa/README.md#heat-path-at-25-w)); the fins go up through a cutout in the lid; under the sink, which rests on spacers of 1 mm, only parts lower than 1.06 mm |
+| PA networks | four lanes of 30 mm behind the heat sink: at the drain the shunt C and the RF choke (T68, standing, 18.8 mm high), then the series C, the series inductor (T106 lying flat, 14 mm high), the output C and the band's relay K11x1 at the rear end; the four relays join on PA_OUT, which runs to K901 | 120 × 56 mm | a T106 is 30 mm wide with its winding; standing it would be 30 mm high, under a plate at 20.65 mm. The relays sit on the 50 Ω side, not at the drain ([model](../sim/pa/README.md#model-of-the-25-w-stage)) |
+| Low-pass | as on v0.2: four rows, 10 m along the rear edge and 80 m in front next to the networks, the relay K12x1 at the left end of each row next to RF out; three T68 standing per row and C0G 200 V capacitors | 100 × 56 mm | the T68 and the 200 V from [parts](../sim/pa/README.md#parts-at-25-w). The bank stays shared because the receiver takes the antenna through the low-pass of its band (K901, contacts 11 and 12) |
+| RF out | as on v0.2: BNC at the rear edge, K901, coupler, measurement tap | 25 × 56 mm | R901/R902 in 2512, C906 200 pF ([coupler](../sim/pa/README.md#coupler-at-25-w)); R908–R911 of the [measurement tap](../sim/filters/README.md#board-v03-at-25-w) |
+| Envelope | between the relay driver and the controls, next to the networks; V_ENV along the front of the lanes to the four RF chokes | 33 × 56 mm | the WE-HCI of 22 µH is about 12 mm high, that of 15 µH about 9 mm; under the display at most 7 mm ([converter](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)) |
+| Power | as on v0.2, DC input at the rear edge; a P-MOSFET instead of D101, F101 for 5 A | 46 × 31 mm | [converter and supply](../sim/pa/README.md#envelope-converter-and-supply-at-25-w) |
+| Free | between the MCU row and the display, under nothing and of any height | 122 × 30 mm | a reserve for what the schematic of v0.3 adds; test points |
+| Under the display | front supply, audio, display socket and the jacks move to the front with it; where the converter of v0.2 sat, 37 × 32 mm stay free | 108 × 62 mm | as approved on 10 December |
+| Front | controls (encoder, two buttons) right of the speaker terminal, 48 mm as on v0.2; the accessory header J903 behind them, its ribbon to the rear inside the case as on v0.2 | | the front right corner of v0.2 now holds the heat sink |
+
+The relays in the transmit path (K11x1, K901, K12x1) carry 0.71 A at a 25 W carrier into 50 Ω, more for the
+milliseconds into a mismatch before the firmware takes V_ENV back. Omron rates the G6K for 2 A of carry current, 1 A of
+switching current and 100 mΩ of contact resistance (at most 0.05 W per contact here); the carry current falls with
+the ambient temperature after a curve of the data sheet
+([Omron G6K](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf)). They never switch RF: the firmware sets
+them only with V_ENV at 0 ([firmware limits](../sim/pa/README.md#firmware-limits-at-25-w)).
+
+Proposals to the owner:
+
+1. The board grows to 275 × 150 mm.
+2. The four stages sit under the heat sink at the front right corner, with their networks behind it in lanes of
+   30 mm. The relays K1101–K1131 move from the drain to the output of each network, both contacts in parallel, and
+   join on PA_OUT; K901 and the low-pass bank stay as on v0.2, and the receiver keeps the low-pass of its band.
+3. The envelope converter moves out from under the display, next to the networks.
+4. The accessory header J903 moves behind the controls; the controls, the speaker terminal and the jacks stay.
+5. After the placement: new mounting holes (the tuner of the stack takes them as well), the bending of the board
+   under the encoder and the buttons again (`sim/mech/plate.py`), and a cutout of about 99 × 40 mm in the lid over
+   the fins.
+6. An option to compute first: air-core series inductors of a few turns for 20 m and 11+10 m (188 and 95 nH) instead
+   of the T106; they would lose less, and the lanes could become narrower.
+
+The heights stay within the case of 11 December: the tallest parts of the transmitter, the standing T68, reach
+18.8 mm, under a plate whose inner face lies at 20.65 mm; the heat sink stands 26 mm high and goes through the lid.

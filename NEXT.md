@@ -58,13 +58,22 @@ SWR 3 (115 V without it).
   estimate: U803 plus three low-passes of the loss (10 ms, 50 ms, 5 s; 19 K/W in all). 25 W from 12–12.5 V on, 19 W
   at 10.5 V. Tuning: 1 W into any load, 5 W below SWR 3; relays only with V_ENV at 0 and the drive off. Proposals to
   the owner. The 80 m network of a. would leave more room for mismatch at the bottom of the band.
-- g. Space: the board may grow beyond 225 × 120 mm.
+- g. Done, 21 December ([floor plan of v0.3](hardware/LAYOUT.md#floor-plan-of-v03-proposal-21-december-2026)): the
+  board grows to 275 × 150 mm. The four stages sit under the heat sink at the front right corner, their networks
+  behind it in lanes of 30 mm (T106 lying flat, T68 chokes standing); the relays K1101–K1131 move from the drain to
+  the network outputs and join on PA_OUT. K901 and the low-pass bank stay as on v0.2 (the receiver takes the antenna
+  through the low-pass of its band). The G6K carries 2 A, the path 0.71 A at 25 W. The envelope converter leaves the
+  room under the display (the WE-HCI is about 12 mm high) for a place next to the networks; J903 moves behind the
+  controls. Option to compute: air-core series inductors for 20 m and 11+10 m. Proposals to the owner.
 - h. Done, 21 December, before f, which needs its limit ([heat path](sim/pa/README.md#heat-path-at-25-w)): Fischer
   SK 04 (37.5 mm) on the four dies, WE-TGF 40115005 (0.5 mm, 5 W/(m·K)) in pieces of 4 × 4 mm, five WA-SMSI
   9774010360 (M3, 1 mm). 20.6–21.0 K/W from junction to room, two thirds through the pad; a 25 W carrier takes 80 m
   and 11 m to 116 °C with the room at 40 °C. `P_LIMIT` 3.5 W (4 W at 25 °C) in `pa25.py`. U803 behind the heat sink;
   the firmware adds 19 K/W × the loss. The gap (0.35–0.45 mm) is checked at assembly; the gate resistors of
   11+10 m need 0.14 W (two 5.6 Ω 0603 in parallel). Hot stages in the middle. Proposals to the owner.
+
+a to h are done. Next: the owner decides on their proposals; then v0.3 goes into `design.py`, `sheets.py` and
+`board.py`, placed and not routed.
 
 The owner also asked for the concept of a robust class AB transceiver with large parts, perhaps as a second project
 next to OSW; answered in the chat of 21 December (OSW core with a class AB PA module, or v0.2 with an external PA on
