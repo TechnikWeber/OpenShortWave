@@ -1,5 +1,12 @@
 # OpenShortWave — an open SSB transceiver for 80, 40, 20 and 10 m
 
+> **Archive: OSW v0.2, the 5 W board.** This branch, `osw-5w`, and the tag `osw-v0.2` keep the board of 5 W as it
+> stood on 22 December 2026: routed and checked, but never ordered or built. The work goes on with OSW v0.3, 25 W in
+> the radio, on [`main`](https://github.com/TechnikWeber/OpenShortWave). The files of this board (Gerbers, BOM,
+> positions, schematic, assembly drawing, 3D model) are in the release
+> [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2); the findings still open on it,
+> M1–M3, are in [NEXT.md](NEXT.md). The 3D view on the web page shows the board on `main`.
+
 <p>
   <img alt="Status: PCB routed, not built yet" src="https://img.shields.io/badge/status-PCB%20routed%2C%20not%20built-orange">
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/ci.yml?branch=main&label=tests"></a>

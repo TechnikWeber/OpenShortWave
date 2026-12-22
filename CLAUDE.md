@@ -1,5 +1,8 @@
 # Notes for Claude Code
 
+**This branch, `osw-5w`, is the archive of OSW v0.2 (tag `osw-v0.2`, 22 December 2026): no work goes on here. The
+work goes on on `main`.**
+
 OpenShortWave: an open SSB transceiver (RP2350, Si5351, polar transmitter with a class E PA). The owner writes in
 German; answer in German.
 

@@ -1,5 +1,9 @@
 # Hardware
 
+> **Archive:** OSW v0.2 as it stood on 22 December 2026, never built. The work goes on with OSW v0.3 on
+> [`main`](https://github.com/TechnikWeber/OpenShortWave/tree/main/hardware); the files of this board are in the
+> release [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2).
+
 **OSW v0.2: schematic draft of 10 December 2026, PCB routed on 15 December 2026.** The product board of
 OpenShortWave: every section of the radio is drawn for 80, 40, 20 and 10 m, and every part is fitted: all four
 bands, the display with touch, the loudspeaker amplifier with its own synchronized supply and the accessory port

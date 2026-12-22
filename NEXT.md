@@ -1,5 +1,8 @@
 # Next session
 
+**Archive, 22 December 2026.** This branch, `osw-5w`, and the tag `osw-v0.2` keep OSW v0.2; nothing more happens
+here. The work goes on with OSW v0.3 on `main`. What follows is the state of v0.2 when it was archived.
+
 **To check on v0.2: three findings from the branch `osw-25w` (board v0.3), 21 December 2026.** The owner asked to
 note them here as tasks; nothing on v0.2 has changed. Work goes on in the branch for now.
 
@@ -30,8 +33,8 @@ who builds v0.2.
   (IRLML9301, ±20 V, [Digi-Key](https://www.digikey.ca/en/products/detail/infineon-technologies/IRLML9301TRPBF/2354253))
   sees the full input voltage. Up to the 16 V of the input range all is well; only a large surge (a vehicle, a faulty
   supply) exceeds them. A lower supply for U701 alone does not help: the gate of the P-channel transistor must reach
-  +VIN to turn it off. v0.3 drives two N-channel transistors with a UCC27282 on a supply of its own (10 Ω and a 15 V
-  Zener). To do: check on v0.2.
+  +VIN to turn it off. v0.3 drives two N-channel transistors with a UCC27282 on a supply of its own (47 Ω and a 15 V
+  TVS diode). To do: check on v0.2.
 
 **Four corrections built in, 21 December 2026, night.** The check before ordering of 20 December found four faults
 that ERC and DRC cannot see: the coupler without a path for direct current (both detectors near 0 V), K901 with the
