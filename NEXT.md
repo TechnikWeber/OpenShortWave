@@ -1,5 +1,76 @@
 # Next session
 
+**Board v0.3 placed, not routed, 22 December 2026 (branch `osw-25w`).** `design.py`, `sheets.py` and `board.py` hold
+v0.3: schematic (ERC 0, `check.py` 235 nets without a difference), the board placed on 275 × 150 mm (DRC without
+errors, silkscreen warnings only, parity clean, 499 connections to route), `layoutcheck.py` passes with every way
+straight from pad to pad within its target. New: the four 3D images, the floor plan figure, the 3D view with a switch
+"all bands" (`export3d.py`, the stages the first build leaves out), the heat path with the placed positions
+(`heat25.py`: 117 °C on 80 m and 118 °C on 11+10 m at a 25 W carrier with the room at 40 °C, `P_LIMIT` 3.5 W holds),
+the bending on the holes of v0.3 (`plate.py`: nine columns, the encoder 0.006–0.033 mm, the buttons 0.009–0.027 mm),
+and the documents of the branch reviewed for v0.3 (hardware README, layout guide with the
+[placement of v0.3](hardware/LAYOUT.md#placement-of-v03-22-december-2026), build options, procurement, sim/pa,
+sim/mech, the library READMEs). The owner asked on 21 December what a short or an open line at the antenna does:
+answered in the chat (with the firmware protection the junction stays at 134 °C at most; tuning at 1 W withstands any
+load).
+
+**Waiting for the owner: deviations from the approved points,** numbered as in the chat of 22 December:
+
+1. D702 SMAJ15A (TVS, Würth 824500151) with R706 47 Ω feeds U701, instead of a 15 V Zener on 10 Ω (12): a Zener in
+   SOD-123 would take 1.1 A from a 26 V surge through 10 Ω; the TVS stands surges, 47 Ω drop about 0.5 V.
+2. C704 1.5 µF PP and C705 330 nF PET, Würth film capacitors, instead of 1.8 µF and 390 nF (13); with the 89 nF at the
+   chokes (20 nF in the first build) the filter stays within −1.8 and +0.8 dB up to 20 kHz, −3 dB at 42 kHz, 81–83 dB
+   at 384 kHz. `pa25.py` still computes with 1.8 µF and 390 nF.
+3. The T106 cores in three mixes: -2 on 80 m, -6 on 40 and 20 m, -17 on 11+10 m (2 named only the size).
+4. U805, a 5 V regulator of its own (+5VP) for the four LMG1020 and U802: on 11+10 m the driver draws about 120 mA,
+   which would take U101 to 3.3 W.
+5. U802 SN74AHCT08 passes CLK_TX only to the stage whose network relay is on (PANxx).
+6. U804 (74LVC1G17 with R805 10 kΩ and C806 47 nF) delays the disable of the drive by 0.38 ms at least, 0.8 typical,
+   1.9 at most (26 said about 0.3 ms); enabling takes 0.4–0.8 ms, so the firmware raises V_ENV only 1.5 ms after
+   PA_EN_N.
+7. R707 10 Ω in the high-side gate, R708 2.2 Ω in the low-side gate, bootstrap C711 100 nF; the snubber R709/C712 DNP.
+8. The Kelvin source of each stage as a net of its own (SK80, SK40, SK20, SK10) with a PWR_FLAG for the ERC.
+9. ENIG instead of HASL in the board setup: flat pads for the die and the DSBGA.
+10. WA-SMST 9774010960R (through-hole) instead of WA-SMSI 9774010360 (SMD), M3 × 6 screws from below into threads in
+    the base; the screws put the heat sink at ground.
+11. H4 back on the right edge (x 271, y 50.5) instead of the front right corner; MP804 and MP805 stand on the case as
+    columns, with male-female M3 hex spacers (34).
+12. Series capacitors 30, 20, 9.4 and 4.4 nF (two 1206 each) instead of 33, 22, 10 and 4.7 nF; the turns of the series
+    inductor take up the difference when the power is tuned.
+13. R703 (20 mΩ, 2512, 1 W) stays generic: Würth has none; Vishay WSL2512R0200FEA fits.
+14. R911 1.2 Ω in 1206 (Würth 560112132010).
+15. The 1 nF 0402 at IN− of the drivers stays generic: Würth 885012205061 is discontinued.
+16. Shorter sheet titles.
+17. Placement: the dies at 2.67, 33.17, 63.67 and 74.63 mm along the heat sink instead of 24.25 mm apart, where the
+    lanes of 30.5 mm put the drains; 0.2–1.6 K warmer, `P_LIMIT` holds.
+18. The heat sink 4 mm further to the rear than in the floor plan (x 175–272, y 108–145.5); U803 2 mm in front of its
+    front edge, in the middle (19).
+19. The LMG1020 on the IPC level C land pattern of KiCad (the same lands, a tighter courtyard), so that its
+    capacitors and gate resistors sit at the balls.
+20. Each driver 2.3 mm to the right of its die instead of 4.5 mm in front of it: a shorter gate loop; the board beside
+    the driver runs 6–8 K warmer (82 °C on 11+10 m with the room at 40 °C; the LMG1020 about 91 °C, rated 125 °C).
+21. The blocks that v0.3 leaves as they were keep the hand placement of v0.2 (`placement-v02.json`).
+22. The low-pass bank two bands per row, the T68 crosswise.
+23. The spacers MP801–MP803 between the stages at x 195.7, 226.2 and 262, MP804 and MP805 at x 180 and 267.
+24. A rule in `osw.kicad_dru` lets the pad ring of the WA-SMST reach its 4.4 mm hole, as KiCad's land pattern has it;
+    to check with the board house's DFM.
+25. A net class Gate, 0.3 mm, for the gate loops.
+26. C833, the bypass of the 20 m choke, in front of its relay, about 13 mm from the choke.
+27. F101, Q101, D104 and R103 right of U101 (VIN_RAW about 20 mm on B.Cu under U101); R901 and R902 in a row under
+    T901; R207 and JP203 moved for the envelope converter.
+28. `sim/bands.py` stays at v0.2 (5 W): CLAUDE.md asks to keep it equal to `PA_NET`, `LPF` and `BPF` of `design.py`;
+    proposal: on this branch the rule names `sim/pa/pa25.py` for the networks of v0.3.
+29. The workflow `hardware.yml` fails on this branch while v0.3 is not routed (499 unconnected items, `--strict` asks
+    for tracks); proposal: until the routing, allow unconnected items, run `layoutcheck.py` without `--strict`, and
+    name the steps v0.3.
+30. `fab/` (Gerbers, zip, position file) and `images/osw-layer-*.png` are still those of v0.2: remove them on this
+    branch (they stay on `main`), or keep them until v0.3 is routed.
+31. Unused on v0.3: four models in `lib/kicad-3dmodels` (C_2220, TO-92, SOIC-20W, SRR1260) and the footprints
+    `L_Toroid_T37_Vertical` and `L_Toroid_T50_Vertical`: remove them on this branch, or keep them.
+
+**Next:** the owner decides 1–31; then fine placement and routing of v0.3 in KiCad (from then on the KiCad files are
+the source for good, never `--force`), the routing notes in the layout guide. Before ordering: the footprints at 1:1
+with the heat sink on its spacers, the MOSFET values from the data sheets, the expert review of the schematic.
+
 **Board v0.3 begun, 21 December 2026 (branch `osw-25w`).** The owner decided on the numbered proposals for 25 W in
 polar inside the board; v0.3 replaces v0.2:
 
@@ -113,8 +184,8 @@ SWR 3 (115 V without it).
   that fails as a short, or a drive that is gone, would otherwise draw up to about 73 A from a battery until I_PA is
   read (1 ms); with this rule 41–48 A for 0.1 ms. Firmware only.
 
-Next: v0.3 goes into `design.py`, `sheets.py` and `board.py`, placed and not routed; then new 3D images, the 3D view,
-and a review of the documents on this branch (what is gone, new or changed). The three findings that concern v0.2
+Next (done 22 December 2026, above): v0.3 goes into `design.py`, `sheets.py` and `board.py`, placed and not routed;
+then new 3D images, the 3D view, and a review of the documents on this branch (what is gone, new or changed). The three findings that concern v0.2
 (M1–M3: the drive stopping at a reset, C906, a surge against U701 and Q701) are tasks in NEXT.md on main.
 
 The owner also asked for the concept of a robust class AB transceiver with large parts, perhaps as a second project

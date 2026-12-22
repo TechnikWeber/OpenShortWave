@@ -3890,7 +3890,7 @@
 		)
 		(uuid "e357fed5-644e-531d-8f04-9a9f13a176aa")
 	)
-	(text "U803 sits 2 mm behind the heat sink: the firmware adds 19 K/W times the loss of the transistor (sim/pa, heat path). HS801: Fischer SK 04,\n37.5 mm, on the four dies over pieces of Würth WE-TGF 40115005 (0.5 mm, 4 × 4 mm). MP801–MP805: Würth WA-SMST spacers, 1 mm, 3.3 mm hole; M3\n× 6 screws with washers come from below into threads cut in the base, and the washers on the ground rings under the board put the heat sink\nat ground. MP805, at the front right, also holds the board on the case (a male-female M3 hex spacer from below instead of the screw)."
+	(text "U803 sits 2 mm behind the heat sink: the firmware adds 19 K/W times the loss of the transistor (sim/pa, heat path). HS801: Fischer SK 04,\n37.5 mm, on the four dies over pieces of Würth WE-TGF 40115005 (0.5 mm, 4 × 4 mm). MP801–MP805: Würth WA-SMST spacers, 1 mm, 3.3 mm hole; M3\n× 6 screws with washers come from below into threads cut in the base, and the washers on the ground rings under the board put the heat sink\nat ground. MP804 and MP805, at the front corners, also hold the board on the case (a male-female M3 hex spacer from below instead of the\nscrew)."
 		(exclude_from_sim no)
 		(at 138.43 196.85 0)
 		(effects

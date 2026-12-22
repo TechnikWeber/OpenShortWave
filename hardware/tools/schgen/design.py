@@ -526,8 +526,8 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: one EPC2052 per band, one heat sin
      "transistor (sim/pa, heat path). HS801: Fischer SK 04, 37.5 mm, on the four dies over pieces of Würth WE-TGF\n"
      "40115005 (0.5 mm, 4 × 4 mm). MP801–MP805: Würth WA-SMST spacers, 1 mm, 3.3 mm hole; M3 × 6 screws with washers\n"
      "come from below into threads cut in the base, and the washers on the ground rings under the board put the heat\n"
-     "sink at ground. MP805, at the front right, also holds the board on the case (a male-female M3 hex spacer from\n"
-     "below instead of the screw).", [
+     "sink at ground. MP804 and MP805, at the front corners, also hold the board on the case (a male-female M3 hex\n"
+     "spacer from below instead of the screw).", [
         Part("Sensor_Temperature:MCP9700Ax-ETT", "U803", "MCP9700A", "Package_TO_SOT_SMD:SOT-23",
              {"V_{DD}": "+3V3", "V_{OUT}": "TEMP_PA", "GND": "GND"}, fields=src("MCP9700AT-E/TT", "Microchip")),
         C("C808", "100n", "+3V3", "GND"),

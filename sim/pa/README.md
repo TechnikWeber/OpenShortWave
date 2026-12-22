@@ -363,8 +363,8 @@ fourth band that of 11 m. At the centre of each band the stage with the EPC2052 
   1.1–1.3 W with 30 V transistors of 15 mΩ (an assumption). F101 of v0.2 holds 1.5 A, too little.
 - **Heat path:** with a 25 W carrier the transistor loses up to 3.5 W at the bottom of 80 m and 3.4 W at the lower
   edge of 11 m. To stay at 125 °C in 40 °C of ambient it may have 24 and 25 K/W to the air; EPC gives 74 K/W on 1 in²
-  of copper. So the board gets a heat sink on top of the four transistors: 20.6–21.0 K/W, 116 °C at the junction
-  ([heat path](#heat-path-at-25-w)).
+  of copper. So the board gets a heat sink on top of the four transistors: 20.7–21.5 K/W, 117–118 °C at the junction
+  on the placed board ([heat path](#heat-path-at-25-w)).
 - **Mismatch:** heat is the limit, not voltage. Even at 11 V into SWR 3 the drain peaks stay below 69 V of the rated
   100 V, but the transistor loses up to 25 W on 80 m and 21 W on 11 m and 10 m. As it may lose 3.5 W in a long
   carrier ([heat path](#heat-path-at-25-w)), V_ENV goes down to 6.6–11 V at SWR 1.5 and to 5.3–8.4 V at SWR 2
@@ -413,26 +413,26 @@ of the weight. 40 m and 20 m are narrow; their networks of 20 December stay.
 
 | Band | MHz | Weight | Output power at 11 V | Transistor at 25 W | Heat at 25 W | Transistor at 5 W | Heat at 5 W | Junction at 25 W, room at 40 °C |
 |---|---|---|---|---|---|---|---|---|
-| 80 m | 3.5 | 2 | 30.6 W | 3.49 W | 7.04 W | 0.65 W | 1.67 W | 116 °C |
+| 80 m | 3.5 | 2 | 30.6 W | 3.49 W | 7.04 W | 0.65 W | 1.67 W | 117 °C |
 | | 3.55 | 3 | 32.1 W | 2.50 W | 6.14 W | 0.47 W | 1.48 W | 96 °C |
 | | 3.6 | 2 | 33.2 W | 1.62 W | 5.29 W | 0.31 W | 1.31 W | 78 °C |
-| | 3.65 | 1 | 34.0 W | 0.86 W | 4.52 W | 0.16 W | 1.16 W | 62 °C |
+| | 3.65 | 1 | 34.0 W | 0.86 W | 4.52 W | 0.16 W | 1.16 W | 63 °C |
 | | 3.7 | 1 | 33.2 W | 0.41 W | 4.08 W | 0.08 W | 1.06 W | 53 °C |
 | | 3.8 | 1 | 26.1 W | 0.37 W | 4.06 W | 0.11 W | 1.08 W | 52 °C |
-| 40 m | 7.0 | | 29.0 W | 1.04 W | 4.68 W | 0.18 W | 1.21 W | 67 °C |
-| | 7.1 | | 28.9 W | 0.42 W | 4.08 W | 0.07 W | 1.09 W | 54 °C |
-| | 7.2 | | 26.4 W | 0.28 W | 3.97 W | 0.04 W | 1.08 W | 51 °C |
+| 40 m | 7.0 | | 29.0 W | 1.04 W | 4.68 W | 0.18 W | 1.21 W | 68 °C |
+| | 7.1 | | 28.9 W | 0.42 W | 4.08 W | 0.07 W | 1.09 W | 55 °C |
+| | 7.2 | | 26.4 W | 0.28 W | 3.97 W | 0.04 W | 1.08 W | 52 °C |
 | 20 m | 14.0 | | 29.2 W | 0.57 W | 4.18 W | 0.11 W | 1.23 W | 58 °C |
-| | 14.175 | | 27.9 W | 0.30 W | 3.96 W | 0.06 W | 1.17 W | 52 °C |
-| | 14.35 | | 25.7 W | 0.25 W | 3.95 W | 0.04 W | 1.16 W | 51 °C |
-| 11 m | 26.965 | 2 | 28.0 W | 3.36 W | 7.09 W | 0.80 W | 2.21 W | 116 °C |
-| | 27.185 | 2 | 28.8 W | 2.84 W | 6.62 W | 0.67 W | 2.08 W | 106 °C |
-| | 27.405 | 2 | 29.4 W | 2.33 W | 6.15 W | 0.55 W | 1.97 W | 95 °C |
-| 10 m | 28.0 | 2 | 30.0 W | 1.15 W | 5.06 W | 0.29 W | 1.70 W | 71 °C |
-| | 28.25 | 2 | 29.4 W | 0.79 W | 4.74 W | 0.22 W | 1.62 W | 63 °C |
-| | 28.5 | 2 | 28.4 W | 0.53 W | 4.51 W | 0.16 W | 1.57 W | 58 °C |
-| | 29.0 | 0.5 | 25.1 W | 0.28 W | 4.32 W | 0.09 W | 1.50 W | 53 °C |
-| | 29.7 | 0.5 | 20.0 W | 0.49 W at 20 W | 3.29 W at 20 W | 0.06 W | 1.47 W | 57 °C at 20 W |
+| | 14.175 | | 27.9 W | 0.30 W | 3.96 W | 0.06 W | 1.17 W | 53 °C |
+| | 14.35 | | 25.7 W | 0.25 W | 3.95 W | 0.04 W | 1.16 W | 52 °C |
+| 11 m | 26.965 | 2 | 28.0 W | 3.36 W | 7.09 W | 0.80 W | 2.21 W | 118 °C |
+| | 27.185 | 2 | 28.8 W | 2.84 W | 6.62 W | 0.67 W | 2.08 W | 107 °C |
+| | 27.405 | 2 | 29.4 W | 2.33 W | 6.15 W | 0.55 W | 1.97 W | 97 °C |
+| 10 m | 28.0 | 2 | 30.0 W | 1.15 W | 5.06 W | 0.29 W | 1.70 W | 72 °C |
+| | 28.25 | 2 | 29.4 W | 0.79 W | 4.74 W | 0.22 W | 1.62 W | 65 °C |
+| | 28.5 | 2 | 28.4 W | 0.53 W | 4.51 W | 0.16 W | 1.57 W | 59 °C |
+| | 29.0 | 0.5 | 25.1 W | 0.28 W | 4.32 W | 0.09 W | 1.50 W | 54 °C |
+| | 29.7 | 0.5 | 20.0 W | 0.49 W at 20 W | 3.29 W at 20 W | 0.06 W | 1.47 W | 59 °C at 20 W |
 
 ![11 m and 10 m: the carrier the heat allows; the loss of the transistor at 25 W across each band](results/fig12_pa25_segments.png)
 
@@ -597,12 +597,12 @@ V_ENV back. `supply25.py` computes the buck with the parts proposed for v0.3, at
 | Place | Proposed for v0.3 | Data sheet |
 |---|---|---|
 | Half-bridge Q701, Q702 | 2 × Nexperia PSMN7R5-30YLD, N-channel, LFPAK56 (with leads) | 30 V, 7.5 mΩ; Q_G 5.5 nC at 4.5 V, 11.3 nC max at 10 V, Q_GD 1.7 nC (distributor listings) |
-| Driver U701 | TI UCC27282, SOIC-8, supply from +VIN through 10 Ω with a 15 V Zener | 5.5–16 V (20 V max), inputs switch at about 2 V and 1 V (3.3 V logic), bootstrap diode on chip, input interlock |
+| Driver U701 | TI UCC27282, SOIC-8, supply from +VIN through 10 Ω with a 15 V Zener; on the board R706 47 Ω and the TVS D702 SMAJ15A (Würth 824500151), a proposal to the owner | 5.5–16 V (20 V max), inputs switch at about 2 V and 1 V (3.3 V logic), bootstrap diode on chip, input interlock |
 | L701, L702 | Würth WE-HCI 74435582200 (22 µH) and 74435571500 (15 µH) | 7 and 9 mΩ; 10 % less inductance at 5.5 and 10.75 A, 30 % at 18 and 14 A |
-| C704, C705 | film (polypropylene), 1.8 µF and 390 nF | as in pa25.py |
+| C704, C705 | film (polypropylene), 1.8 µF and 390 nF; on the board the Würth film capacitors 1.5 µF PP (890273326007CS) and 330 nF PET (890273425001CS), a proposal to the owner | as in pa25.py; with 1.5 µF, 330 nF and the 89 nF at the chokes (20 nF in the first build) the filter stays within −1.8 and +0.8 dB up to 20 kHz, falls by 3 dB at 42 kHz and by 81–83 dB at 384 kHz |
 | R703 | 20 mΩ in 2512 (1 W): 0.4 V/A at I_PA, full scale 8.25 A | |
 | F101 | Bourns MF-LSMF500/16X, 2920 | holds 5.0 A at 23 °C, 4.2 A at 40 °C, 3.3 A at 60 °C; 16 V; trips at 10 A |
-| D101 | P-channel MOSFET Infineon IPD50P04P4L-11, DPAK, instead of the SS34; gate to ground through 10 kΩ, a 12 V Zener from gate to source | −40 V, 10.6 mΩ |
+| Q101 (D101 on v0.2) | P-channel MOSFET Infineon IPD50P04P4L-11, DPAK, instead of the SS34; gate to ground through 10 kΩ, a 12 V Zener from gate to source | −40 V, 10.6 mΩ |
 
 | At a 25 W carrier | 12 V | 13.8 V | 16 V |
 |---|---|---|---|
@@ -638,59 +638,68 @@ V_ENV back. `supply25.py` computes the buck with the parts proposed for v0.3, at
 
 ![Junction against the loss of the transistor, and its rise after a step of the loss](results/fig15_heat25.png)
 
-`heat25.py` follows the heat of each transistor to the air, with the parts proposed for the heat sink. Board and heat
+`heat25.py` follows the heat of each transistor to the air, with the parts of the heat sink of v0.3. Board and heat
 sink are finite volumes on one grid: the top copper; the inner and bottom copper with the FR4; the base of the heat
 sink, whose fins pass the heat to the room as the maker's thermal resistance says. The pad over each die has a finer
 axisymmetric grid. Each die is a column of silicon from the junction at the bumps to its top (R_thJC 2 K/W), and
 from the junction to the board R_thJB 15 K/W, shared by the nine bumps, of which only the five source bumps sit on
-the ground copper. The four stages lie in a row along the 97 mm of the profile, each die 2 mm behind its front edge,
-which faces the networks; 80 m and 11+10 m in the middle.
+the ground copper. The geometry is that of the placed board (22 December 2026): the four dies lie in a row along the
+97 mm of the profile, 2.67, 33.17, 63.67 and 74.63 mm from its left end (40, 80, 11+10 and 20 m, so that the hot
+stages of 80 m and 11+10 m sit in the middle), 2 mm inside its rear edge, which faces the networks; each driver sits
+2.3 mm to the right of its die. Three spacers stand between the stages (20.7, 51.2 and 87.0 mm), two at the front
+corners of the heat sink.
 
-| Place | Proposed for v0.3 | Data sheet |
+| Place | On v0.3 | Data sheet |
 |---|---|---|
 | Heat sink | Fischer Elektronik SK 04, 37.5 mm long, black anodised; on the four dies, fins up through the lid | 97 × 25 mm, base 4 mm; 2.8 K/W at 37.5 mm, 2.4 K/W at 50 mm ([Fischer](https://katalog.fischerelektronik.de/web_fischer/en_GB/heatsinks/A01/Standard%20extruded%20heatsinks/PR/SK04_/index.xhtml)) |
 | Pad | Würth WE-TGF 40115005, 0.5 mm, a piece of 4 × 4 mm on each die | 5 W/(m·K), 35 Shore C, 7 kV/mm, −50 to +150 °C; for 10–30 % compression ([data sheet](https://www.we-online.com/components/products/datasheet/40115005.pdf)) |
-| Spacers | five Würth WA-SMSI 9774010360 with M3 screws: three between the dies, two at the back corners | steel, tin plated; 1.0 ± 0.1 mm high, 6.0 mm across ([data sheet](https://www.we-online.com/components/products/datasheet/9774010360RX.pdf)) |
+| Spacers | five Würth WA-SMST 9774010960R (through-hole, 3.3 mm hole) with M3 × 6 screws from below: three between the stages, two at the front corners (MP804 and MP805 also hold the board on the case) | steel, tin plated; 1.0 mm high, as the SMD version WA-SMSI 9774010360 that the heat path was first computed with ([data sheet of the WA-SMSI](https://www.we-online.com/components/products/datasheet/9774010360RX.pdf)); KiCad's footprint `Mounting_Wuerth_WA-SMST-3.3mm_H1mm_9774010960` |
 | Transistor | EPC2052, its top at source potential | R_thJC 2 K/W, R_thJB 15 K/W, 685 µm high ([data sheet](https://epc-co.com/epc/Portals/0/epc/documents/datasheets/EPC2052_datasheet.pdf)) |
 
 | | 80 m | 40 m | 20 m | 11 m and 10 m |
 |---|---|---|---|---|
-| Junction to room, per watt in the transistor | 20.6 K/W | 21.0 K/W | 21.0 K/W | 20.6 K/W |
-| Junction at a 25 W carrier, room at 25 / 40 °C | 101 / 116 °C | 52 / 67 °C | 43 / 58 °C | 101 / 116 °C |
-| Loss for 125 °C at the junction, room at 25 / 40 °C | 4.6 / 3.9 W | 4.5 / 3.8 W | 4.5 / 3.8 W | 4.5 / 3.8 W |
-| Board under the driver, room at 40 °C | 64 °C | 55 °C | 56 °C | 76 °C |
+| Junction to room, per watt in the transistor | 20.7 K/W | 21.5 K/W | 20.8 K/W | 20.7 K/W |
+| Junction at a 25 W carrier, room at 25 / 40 °C | 102 / 117 °C | 53 / 68 °C | 43 / 58 °C | 103 / 118 °C |
+| Loss for 125 °C at the junction, room at 25 / 40 °C | 4.6 / 3.9 W | 4.4 / 3.7 W | 4.5 / 3.8 W | 4.4 / 3.7 W |
+| Board beside the driver, room at 40 °C | 72 °C | 57 °C | 56 °C | 82 °C |
+
+Before the placement, with the dies 24.25 mm apart and the drivers 4.5 mm in front of them, the model gave 20.6–21.0
+K/W and 116 °C on 80 m and 11+10 m; the placed board is 0.2–1.6 K warmer at a 25 W carrier, and the drivers, now
+beside their dies, run 6–8 K warmer.
 
 - **Pad:** over the die it is 0.375 mm thick, 25 % compression (spacer 1.0 mm, 0.06 mm of solder under it, die
   0.685 mm high). It has 24.3 K/W, of which 5.3 K/W are the contact resistance (0.1 K·cm²/W on each side, an
   assumption); the heat spreads in the pad beyond the edge of the die, a 1.5 mm square alone would give 33 K/W. Two
   thirds of the heat go through the pad, one third through the bumps into the board. Without the pad the heat sink
-  hardly helps: 57–59 K/W, against 64–66 K/W without the heat sink.
-- **Tolerances:** at 30 % compression (0.35 mm) 20.0 K/W, at 10 % (0.45 mm) 22.9 K/W, with three times the contact
-  resistance 23.5 K/W; the loss allowed at 40 °C then lies between 3.3 and 4.0 W. The height of the spacer alone may
+  hardly helps: 58–61 K/W, against 64–67 K/W without the heat sink.
+- **Tolerances:** at 30 % compression (0.35 mm) 20.0–20.8 K/W, at 10 % (0.45 mm) 23.0–23.9 K/W, with three times
+  the contact resistance 23.6–24.5 K/W; the loss allowed at 40 °C then lies between 3.2 and 4.0 W. The height of the spacer alone may
   be 0.1 mm off, as much as the whole range of 10–30 %, so the gap is checked at assembly (below).
 - **What else matters little:** a heat sink of 50 mm gains 0.3 K/W, 2 oz outer copper 1.3 K/W; spacers only at the
-  corners lose 0.2 K/W in the middle positions.
+  corners change it by −0.7 K/W (40 m, next to a corner) to +0.1 K/W.
 - **Limit for the firmware:** in a long carrier the transistor may lose 3.5 W with the room at 40 °C (`P_LIMIT` of
   `pa25.py`), 4 W at 25 °C, for 125 °C at the junction (rated 150 °C). A 25 W carrier stays below it on every band:
-  at the lower edges of 80 m and 11 m the transistor loses 3.5 and 3.4 W and reaches 116 °C with the room at 40 °C.
+  at the lower edges of 80 m and 11 m the transistor loses 3.5 and 3.4 W and reaches 117 and 118 °C with the room at
+  40 °C.
   This assumes the air in the case 15 K above the room and the fins in the room air; with the fins inside a closed
   case the junction runs 11 K hotter.
 - **Over time:** after a step of the loss the junction rises by 1.1 K per watt within 1 ms, 5.1 K/W within 10 ms and
-  15 K/W within 0.1 s, as die, pad and the copper around them warm up; the heat sink adds its 3.6 K/W with a time
+  15 K/W within 0.1 s, as die, pad and the copper around them warm up; the heat sink adds about 3.7 K/W with a time
   constant of about 3 minutes. Into SWR 3 the transistor loses about 20 W at the V_ENV of a 25 W carrier on 80 m
-  (25 W at 11 V): 23 K in the first millisecond, 34 K in two. From 116 °C the firmware must take V_ENV back within a
+  (25 W at 11 V): 23 K in the first millisecond, 34 K in two. From 117 °C the firmware must take V_ENV back within a
   millisecond; an open or shorted line leaves it 0.15 ms, and a trip through the converter needs about 35 µs
   ([firmware limits](#firmware-limits-at-25-w)).
-- **Sensor:** U803 sits on the ground copper 2 mm behind the heat sink, in the middle of the row. It rises
-  1.9–2.05 K per watt of whichever transistor, so the firmware estimates the junction as T(U803) + 19 K/W × the loss of
-  the transistor (18.6–19.1 K/W in the model). With the pad as computed the estimate is never below the junction:
-  in a long carrier it is 1.3–3.9 K high, as U803 sees more of the warm air of the case, and after a step of the
-  loss it stays at least 0.4 K/W above the junction while the heat sink warms up. A pad at the end of its window
-  (10 % compression, or three times the contact resistance) adds 2.3–2.9 K/W, up to 10 K at 3.5 W, which the
-  estimate does not see; that stays within the 25 K between the design limit and the rating. In front of the heat
-  sink, between the networks, the sensor would read 2.3–3.3 K/W depending on the band.
+- **Sensor:** U803 sits on the ground copper 2 mm beyond the front edge of the heat sink, in the middle of the row
+  (x 223.5, y 147.5 mm on the board). It rises 1.9–2.1 K per watt of whichever transistor, so the firmware estimates
+  the junction as T(U803) + 19 K/W × the loss of the transistor (18.6–19.6 K/W in the model; 19.6 only at the 40 m
+  position, whose transistor loses about 1 W). With the pad as computed the estimate is never below the junction: in
+  a long carrier it is 0.7–3.5 K high, as U803 sees more of the warm air of the case, and after a step of the loss it
+  stays at least 0.35 K/W above the junction while the heat sink warms up (80 m and 11+10 m). A pad at the end of its
+  window (10 % compression, or three times the contact resistance) adds 2.3–3.0 K/W, up to 10.5 K at 3.5 W, which
+  the estimate does not see; that stays within the 25 K between the design limit and the rating. Between the
+  networks, at the rear edge of the heat sink, the sensor would read 2.2–3.2 K/W depending on the band.
 - **Driver:** on 11 m and 10 m the drive takes 0.6 W: 0.24 W in the LMG1020, 0.14 W in each 2.7 Ω resistor, 0.07 W
-  in the gate inside the transistor. The board under the driver reaches 76 °C with the room at 40 °C, the LMG1020
+  in the gate inside the transistor. The board beside the driver reaches 82 °C with the room at 40 °C, the LMG1020
   about 9 K more (Ψ_JB 38 K/W, [data sheet](https://www.ti.com/lit/ds/symlink/lmg1020.pdf)), below its 125 °C. A
   2.7 Ω resistor in 0402 (0.063 W) or 0603 (0.1 W) does not stand 0.14 W: in OUTH and in OUTL two 5.6 Ω 0603 in
   parallel (0.07 W each, and half the inductance), or one 0805 of 0.25 W.
@@ -700,9 +709,10 @@ which faces the networks; 80 m and 11+10 m in the middle.
   presses harder on the die (EPC recommends at most 50 psi, about 0.34 MPa, on GaN dies:
   [AN012](https://epc-co.com/epc/Portals/0/epc/documents/application-notes/How2AppNote012%20-%20How%20to%20Get%20More%20Power%20Out%20of%20an%20eGaN%20Converter.pdf))
   and loses silicone oil. The base must be flat within about 0.05 mm across the dies: check it with a steel ruler and
-  lap it on abrasive paper on glass if needed. The screws come from above through the base, between the fins, and
-  their nuts sit below the board. The anodising insulates: scrape it off where the spacers touch, or put toothed lock
-  washers under the screw heads, so that the heat sink is at ground.
+  lap it on abrasive paper on glass if needed. The M3 × 6 screws come from below through the spacers into threads
+  cut in the base, with a washer on the ground ring under the board; at MP804 and MP805 a male-female M3 hex spacer
+  takes the place of the screw and stands on the case. The anodising insulates, the threads cut into the base do not:
+  the screws put the heat sink at ground.
 - **Limits:** the contact resistance, the copper cover and the vias, the convection in the case, the factor 1.2 for
   fins pointing up and the weight of the profile are assumptions. The die heats evenly over its area; the hot spots
   of the channel are not in the model. At the first long carrier on 11 m, compare U803 and the heat sink with the

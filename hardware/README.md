@@ -1,17 +1,18 @@
 # Hardware
 
-**OSW v0.2: schematic draft of 10 December 2026, PCB routed on 15 December 2026.** The product board of
-OpenShortWave: every section of the radio is drawn for 80, 40, 20 and 10 m, and every part is fitted: all four
-bands, the display with touch, the loudspeaker amplifier with its own synchronized supply and the accessory port
-([front and accessory port](#front-and-accessory-port)). The electrical rules check passes. The development board
-v0.1 stays in the history as the tag `devboard-v0.1`; v0.2 leaves out its hybrid transmitter path and its assembly
-options ([what changed](#what-changed-from-v01)). The connections were checked against the design description. The
-class E stage of every band, the band filters and the envelope filter are simulated with their component values
-([sim/pa](../sim/pa/README.md), [sim/filters](../sim/filters/README.md)). The parts are placed in the floor plan
-for the 4″ display (10 December 2026) and routed (15 December 2026), and the routing has had its review by hand; the
-Gerbers are ready ([fabrication files](#fabrication-files)). The values are first cuts, an expert review of the
-schematic is still to come, and nothing is built or measured yet: order a board to build and test along, not as a
-finished radio.
+**OSW v0.3 (branch `osw-25w`): schematic of 21 December 2026, PCB placed on 22 December 2026, not routed yet.**
+v0.3 makes the radio a 25 W transceiver: the polar transmitter stays inside the board, with one EPC2052 GaN
+transistor and one LMG1020 driver per band under one heat sink, the class E networks behind it with a relay at each
+output, and an envelope converter for 3 A. The receiver, the clocks, the MCU, the display and the front stay as on
+v0.2 ([what changed](#what-changed-from-v02)). The first build receives on every band and transmits on 20 m and on
+11+10 m; the stages of 80 and 40 m are drawn and placed but not fitted ([build options](BUILD-OPTIONS.md)). The
+electrical rules check passes, the netlist matches the design description, and the DRC finds no errors on the placed
+board. Stages, networks, filters, coupler, converter, heat path and firmware limits are computed at 25 W with their
+component values ([sim/pa](../sim/pa/README.md#25-w-for-board-v03),
+[sim/filters](../sim/filters/README.md#board-v03-at-25-w)).
+The owner decided on 21 December 2026 to order v0.3 directly, without v0.2; v0.2 (5 W, routed, Gerbers ready) stays
+on `main`. The values are first cuts, an expert review of the schematic is still to come, and nothing is built or
+measured yet.
 
 <p>
   <a href="osw/osw.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
@@ -24,20 +25,59 @@ finished radio.
   <a href="#open-points"><b>Open points</b></a>
 </p>
 
-![3D view of OSW v0.2 from above with every part, the display left out](images/osw-3d-allbands.png)
+![3D view of OSW v0.3 from above with every part, the display left out](images/osw-3d-allbands.png)
 
-OSW v0.2 with every part, the options that are not fitted included. The 4″ display is left out here so that the
-parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them:
-[osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
-([Front and accessory port](#front-and-accessory-port)). All toroids stand on the board. Every 3D model is in the
-repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
+OSW v0.3 with every part, the stages of 80 and 40 m included, which the first build leaves out
+([osw-3d.png](images/osw-3d.png) shows the first build). At the front right the heat sink lies on the four
+transistors, its fins up; behind it the four networks with their lying T106 inductors and standing T68 chokes, at the
+rear right the low-pass bank. The 4″ display is left out here so that the parts below it show; its four standoffs
+stand at H3, H5, H7 and H8. With the display on them: [osw-3d-display.png](images/osw-3d-display.png); straight from
+the front: [osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)). Every
+3D model is in the repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
 ([Libraries](#libraries)). To turn in the browser, without KiCad: the
-[3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page.
+[3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with a switch for the stages the first
+build leaves out. It is published from `main` and shows v0.2 until v0.3 is merged; to see v0.3, run `export3d.py`
+and `python3 -m http.server -d web`, then open http://localhost:8000/3d/.
+
+## What changed from v0.2
+
+v0.2 (5 W, 10 December 2026) stays on `main`. v0.3 (21 and 22 December 2026, decided by the owner in 36 numbered
+points, [NEXT.md](../NEXT.md)) changes the transmitter and what it needs:
+
+- **25 W in polar:** four class E stages instead of one: 80 m, 40 m, 20 m and 11+10 m each have an EPC2052 (EPC,
+  GaN, 100 V) with its own LMG1020 driver, whose return runs on its own track to the source bump next to the gate
+  (Kelvin source). The three BS170 with the shunt capacitor C805 shared by all bands and the 74ACT244 are gone. The
+  74AHCT08 U802 passes the clock CLK_TX only to the stage whose network relay is on; U805 makes +5VP for the drivers.
+- **Drive that outlasts a reset:** U804 (74LVC1G17 with R805/C806) delays the drive's disable by 0.38–1.9 ms, so at
+  a reset the drive runs on until V_ENV has fallen below 0.5 V. A drive that stops while V_ENV is up would drive the
+  current of the chokes into the drain: 110–203 V from a 25 W carrier, against the 100 V of the EPC2052.
+- **Heat sink:** a Fischer SK 04, 37.5 mm long, lies on the four dies over pieces of Würth WE-TGF gap pad, on five
+  Würth WA-SMST spacers of 1 mm; only parts lower than 0.9 mm sit under it. U803 sits 2 mm in front of it, and the
+  firmware estimates the junction from it ([heat path](../sim/pa/README.md#heat-path-at-25-w)).
+- **Networks:** every band has its own network at its drain, and the relay K11x1 sits at the network's output
+  (both contacts in parallel) and joins it to PA_OUT, instead of at the drain. Series inductors on T106 cores lying
+  flat, RF chokes on T68-2 with 23 turns, every capacitor C0G 200 V.
+- **Low-pass:** T68 cores instead of T37 and T50, C0G 200 V: at 25 W the inductors lose 0.4–0.5 W, and up to 160 V
+  stand on the capacitors into SWR 3.
+- **Coupler and measurement tap:** R901/R902 24 Ω in 2512, C906 200 pF, R904/R906 10 kΩ with R918/R919 10 kΩ to
+  ground (FWD 2.0 V at 25 W, full scale at 63–65 W); R908 4.7 kΩ in 2512 with R909 120 Ω, R911 1.2 Ω.
+- **Envelope converter:** a half bridge of two N-channel PSMN7R5-30YLD with the UCC27282 (instead of the TC4428
+  with a pair of SOT-23 transistors), Würth WE-HCI 22 and 15 µH, film capacitors of 1.5 µF and 330 nF, R703 20 mΩ
+  (0.4 V/A, full scale 8.25 A), four 10 µF 1210 at the half bridge. It left the room under the display for a place
+  next to the networks: the WE-HCI is about 12 mm high.
+- **Input:** F101 holds 5 A (2920), the P-channel MOSFET Q101 replaces the diode D101 (0.1 W instead of 1.5 W at
+  3 A); a supply of 13.8 V for 5 A.
+- **Board:** 275 × 150 mm instead of 225 × 120 mm; the heat sink takes the front right corner, so H4 moves to the
+  right edge, and the front spacers MP804 and MP805 of the heat sink are columns of the stack as well. The accessory
+  header J903 sits behind the controls.
+- **Firmware rules** that the hardware relies on: the drive stops only below 0.5 V of V_ENV, relays switch only at
+  V_ENV = 0, no transmission below 10.5 V or above 16 V, a trip sets the converter to D = 0, tuning at 1 W
+  ([firmware limits](../sim/pa/README.md#firmware-limits-at-25-w)).
 
 ## What changed from v0.1
 
 v0.1 was a development board: fitted for 20 and 10 m first, with assembly options to compare. v0.2 (10 December
-2026) is the radio itself:
+2026) was the radio itself; v0.3 keeps these changes, except where the list above says otherwise:
 
 - **Everything fitted:** all four bands, the display with resistive touch, the loudspeaker amplifier, the internal
   microphone and the accessory port. Not fitted are only two fallbacks, the linear front supply U105 and the 3.3 V
@@ -79,17 +119,17 @@ File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
 
 | Sheet | Content |
 |---|---|
-| Power | Input 9–16 V with polyfuse, reverse-polarity diode and TVS. 5 V linear regulator for the Pico, the relays and the logic. Analog LDOs for +5VA and +3.3VA. Front rails for the loudspeaker and the display: +5VF from the synchronous buck U107, clocked by the Pico between the bands, with the linear U105 as an unfitted fallback; +3V3F from U106 |
+| Power | Input 9–16 V (13.8 V, 5 A) with a 5 A polyfuse, a P-channel MOSFET against reverse polarity and a TVS. 5 V linear regulator for the Pico, the relays and the logic. Analog LDOs for +5VA and +3.3VA. Front rails for the loudspeaker and the display: +5VF from the synchronous buck U107, clocked by the Pico between the bands, with the linear U105 as an unfitted fallback; +3V3F from U106 |
 | MCU | Raspberry Pi Pico 2, I²C port expander (TCA9555), housekeeping ADC (ADS1115) for PA current, input voltage, PA temperature and envelope voltage. Relay driver TBD62083A for the band relays, with pull-downs at its inputs, 11 m transmit lock JP203, series resistors of the display lines and of the front buck clock. Option: the 3.3 V regulator U202 for the Pico (not fitted) |
 | Synthesizer | Si5351A with the 25 MHz TCXO X301 (3.2 × 2.5 mm) |
 | Receiver | Diode clamp behind the band-pass bank, Tayloe detector with a Johnson-counter divider, I/Q difference amplifiers |
 | Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the audio |
-| Envelope | Envelope modulator: synchronous buck converter, 4th-order LC filter, current sense |
-| PA | 74ACT244 gate drive from the Si5351, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
-| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: a 2 × 5 box header with I²C behind a TCA4307, +5 V and TR |
+| Envelope | Envelope modulator: half bridge of two N-channel MOSFETs with the UCC27282 at 384 kHz, 4th-order LC filter with film capacitors, current sense (0.4 V/A) |
+| PA | Clock gating 74AHCT08, the delay of the drive (U804), the gate driver rail +5VP (U805); one class E stage per band: EPC2052 with an LMG1020, RF choke on a T68-2; temperature sensor U803; the heat sink HS801 on five spacers |
+| RF out | T/R relay, Bruene coupler for 25 W, measurement tap for the self-calibration. Accessory port for an accessory such as the antenna tuner or an external PA: a 2 × 5 box header with I²C behind a TCA4307, +5 V and TR |
 | Front | Encoder, two buttons, microphone with PTT and an internal electret, key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
-| PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
-| Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
+| PA networks | Class E network of each band at its drain: shunt C, series C, series L on a T106 lying flat, output C; the relay K11x1 at its output joins it to PA_OUT |
+| Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path; T68 cores, C0G 200 V |
 | Band-pass | Receive band-pass of each band behind its relay K13x1; the 10 m filter also covers 11 m |
 
 How to read it:
@@ -101,27 +141,33 @@ How to read it:
   - `+5V`: linear regulator U101;
   - `+5VA` and `+3.3VA`: analog LDOs;
   - `+3V3`: the Pico's own regulator;
-  - `+5VF` and `+3V3F`: front rails for the loudspeaker amplifier and the display, from U107 and U106.
+  - `+5VF` and `+3V3F`: front rails for the loudspeaker amplifier and the display, from U107 and U106;
+  - `+5VP`: the rail of the gate drivers and U802, from U805 (sheet PA).
 - **Names ending in `_N`** are active low.
-- **Parts that are not fitted** are marked DNP: on v0.2 only two fallbacks. The BOM lists them in rows of their
-  own, marked DNP.
+- **Parts that are not fitted** are marked DNP: on v0.3 the stages of 80 and 40 m in the first build, the snubber
+  of the converter and two fallbacks. The BOM lists them in rows of their own, marked DNP.
   [Build options](BUILD-OPTIONS.md) says when to fit them.
 - **Notes on each sheet** explain the choices. The [architecture](../docs/01-architecture.md) and the
   [simulation report](../docs/02-polar-simulation.md) give the reasons behind them.
 
 ## Bands
 
-| Band | Relays | Class E network | Low-pass cut-off |
+| Band | Relays | Class E network at 25 W: shunt C, series C, series L, output C | Low-pass cut-off |
 |---|---|---|---|
-| 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | f0 3.80 MHz, L1101 22 turns on T68-6 | 4.45 MHz, T50-2 |
-| 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | f0 7.15 MHz, L1111 17 turns | 8.1 MHz, T37-6 |
-| 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | f0 14.26 MHz, L1121 14 turns | 17 MHz, T37-6 |
-| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | f0 29.7 MHz, L1131 9 turns | 33 MHz, T37-6 |
-| 11 m (26.965–27.405 MHz), receive only | those of 10 m | 10 m network, transmit locked | 10 m filters |
+| 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | 2.7 nF, 30 nF, 0.68 µH (L1101, 7 turns on T106-2), 3.3 nF; not fitted in the first build | 4.45 MHz, T68-2 |
+| 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | 810 pF, 20 nF, 0.39 µH (L1111, 6 turns on T106-6), 1.5 nF; not fitted in the first build | 8.1 MHz, T68-6 |
+| 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | 330 pF, 9.4 nF, 0.19 µH (L1121, 4 turns on T106-6), 830 pF | 17 MHz, T68-6 |
+| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | 4.7 pF, 4.4 nF, 0.095 µH (L1131, 4 turns on T106-17), 390 pF | 33 MHz, T68-6 |
+| 11 m (26.965–27.405 MHz) | those of 10 m | the 10 m network; transmit locked (JP203), only into a dummy load | 10 m filters |
+
+The networks are weighted to the segments used most: the bottom of 80 m, 11 m and 28.0–28.5 MHz. At V_ENV = 11 V
+they give at least 25.7 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 20 W at 29.7 MHz
+([sim/pa](../sim/pa/README.md#where-the-bands-are-used)).
 
 - **Switching:** the TCA9555 drives a TBD62083A (U205, eight DMOS low-side switches), which switches monostable
   G6K-2 relays. BAND80…BAND10 select the low-pass and the band-pass of a band, in transmit and receive. PAN80…PAN10
-  connect the class E network of a band to the drain and are energised only while transmitting. R212–R219
+  join the output of a band's network to PA_OUT, and through U802 they let the clock reach only that band's stage;
+  they are energised only while transmitting. R212–R219
   (10 kΩ) hold the inputs of U205 at 0.3 V while the TCA9555 pins are still inputs with their 100 kΩ pull-ups
   (reset, BOOTSEL, before the firmware runs): every relay stays off.
 - **Coil voltage:** the G6K-2 with a 5 V coil needs 4.0 V to operate at 23 °C, a little more with a warm coil.
@@ -129,20 +175,26 @@ How to read it:
   for 5 V at the input, 2 Ω typical and 3.25 Ω at most), so the coils get ≈ 4.6 V or more from the 4.8–5.2 V of
   U101. A Darlington ULN2803A drops 0.8–1 V: ≈ 4.2 V typical, 3.8 V at worst. Measure it on
   the first board (Open points).
-- **No hot switching:** the firmware switches relays only while PA_EN_N is high, so the PA is off. R205 holds it
-  off from reset until the firmware runs. For transmit: band relays set, K901 and PAN of the band on, wait for the
-  contacts to settle (G6K-2: 3 ms, so 5 ms), then the PA on (PA_EN_N low), and only then the envelope up. Back to
-  receive in the reverse order: envelope to 0, PA_EN_N high, then the relays. Do not flash or reset the Pico while
-  transmitting: the drive would stop at full envelope, and the choke L801 then drives its current into the drain.
+- **No hot switching:** the firmware switches relays only with V_ENV at 0 and the drive off (PA_EN_N high). R205
+  holds PA_EN_N high from reset until the firmware runs. For transmit: band relays set, K901 and PAN of the band on,
+  wait for the contacts to settle (G6K-2: 3 ms, so 5 ms), then PA_EN_N low (the drive starts 0.4–0.8 ms later,
+  through U804), and V_ENV only 1.5 ms after PA_EN_N. Back to receive: V_ENV to 0, PA_EN_N high once V_ENV is below
+  0.5 V, the relays 2 ms after that. At a reset, the watchdog or flashing, R205 pulls PA_EN_N high and R701/R702 stop
+  the converter at once; U804 keeps the drive running for at least 0.38 ms while V_ENV falls below 0.5 V in 0.12 ms,
+  so the chokes never drive their current into a drain that has stopped switching.
 - **11 m transmit lock:** JP203 ties TX11_EN to ground, and the firmware refuses to transmit on 11 m. Where 27 MHz
   is allowed, or for tests into a dummy load: cut JP203 (it can be soldered closed again), and enable 11 m in the
-  firmware settings as well. The 10 m network gives 5.8 W there ([sim/pa](../sim/pa/README.md)).
-- **SWR and heat:** the firmware keeps V_ENV ≤ 11 V and the drain peak ≤ 54 V, 90 % of the 60 V of the BS170.
-  Full power goes into an SWR of up to 2.0 on 80 m, 1.8 on 20 m, 1.4 on 10 m and 1.3 on 40 m; above that V_ENV
-  goes down in proportion, above SWR 3 to ≈ 1 W. A second limit holds the measured stage loss (supply power minus
-  output power) at ≤ 1.5 W on average, 0.5 W per transistor. SSB never reaches it, a long carrier into a mismatch
-  does. The transistors need no heat sink ([sim/pa](../sim/pa/README.md#heat-and-the-firmware-limits)).
-- **Tuning:** tune the L11x1 of each band to 5 W at V_ENV = 11 V across the band by spreading the turns.
+  firmware settings as well. The 10 m network gives 25–30 W there ([sim/pa](../sim/pa/README.md)); the owner
+  transmits on 11 m only into a dummy load.
+- **SWR and heat:** up to SWR 3 the heat sets the limit, not the drain: at V_ENV = 11 V the drain stays below 69 V,
+  against the 100 V of the EPC2052. The firmware estimates the junction as T(U803) + 19 K/W × the loss of the
+  transistor and holds it at 125 °C in a long carrier: at the lower edges of 80 m and 11 m that leaves at least
+  14–15 W at SWR 1.2, 8 W at SWR 1.5 and 4 W at SWR 2, in the middle of the bands 19–21 W at SWR 1.5. SSB never
+  reaches it. A trip sets the converter to D = 0 (within about 35 µs) and keeps the drive running until V_ENV is
+  below 0.5 V; FWD below half of what V_ENV gives into 50 Ω trips as well (a failed transistor or a lost drive). No
+  transmission below 10.5 V or above 16 V ([firmware limits](../sim/pa/README.md#firmware-limits-at-25-w)).
+- **Tuning:** tune the series inductor of each band (L1121 and L1131 in the first build) to 25 W at V_ENV = 11 V
+  across the band by spreading the turns; tune with 1 W into any load, with 5 W only below SWR 3.
 
 ## Front and accessory port
 
@@ -150,13 +202,16 @@ Added on 5 December 2026, fitted since v0.2.
 
 ![The board straight from the front, the display glass above the tallest toroid](images/osw-3d-front.png)
 
-Straight from the front, without perspective: the lines mark the top of the display glass and of the tallest toroid
+Straight from the front, without perspective: the lines mark the top of the display glass and of the tallest toroid,
+and the top of the heat sink, which the view leaves out so that the parts behind it show
 ([`render3d.py`](tools/schgen/render3d.py) takes their heights from the 3D models and checks them against the view).
+The heat sink stands 26 mm high, above the plate: its fins go up through a cutout of about 99 × 40 mm in the lid.
 
 - **No front panel board.** The display module plugs into the elevated socket J1005 (Samtec ESW-114-23-G-S, body
   13.59 mm) and stands on four 17 mm standoffs (Würth 970170321, M3, female at both ends) above the main board. Its
-  glass lies 22.65 mm above the board: 3.9 mm above the tallest parts, the T68 toroids of the low-pass bank
-  (≈ 18.8 mm with their winding), so that the top of the case is one flat plate. The plate lies on the display and
+  glass lies 22.65 mm above the board: 3.9 mm above the tallest parts under the plate, the standing T68 toroids of
+  the low-pass bank and of the RF chokes (≈ 18.8 mm with their winding), so that the top of the case is one flat
+  plate; only the heat sink goes through it. The plate lies on the display and
   has a window for it; a 2 mm plate that holds the display flush in its window still leaves 1.9 mm over the
   toroids. The encoder and the two buttons sit lower and reach through it: the encoder with a shaft extension and a
   knob (its shaft ends 26.6 mm above the board), the buttons with a plunger and a cap each. The jacks stay at the
@@ -203,8 +258,9 @@ Straight from the front, without perspective: the lines mark the top of the disp
     pulses at light load; an internal 100 kΩ holds SYNC/MODE low.
   - **Fallback, not fitted:** the linear U105 (L78M05) with C118 on the same rail, instead of U107 and L102; never
     both. It turns ≈ 9 V times the front current into heat, in its own package.
-- **Accessory port at the front right (14 December 2026):** the box header J903 (2 × 5, 2.54 mm, Würth WR-BHD
-  61201021621) takes a ribbon cable to an external PA; the RF goes on its own BNC cable.
+- **Accessory port behind the controls:** the box header J903 (2 × 5, 2.54 mm, Würth WR-BHD 61201021621) takes a
+  ribbon cable to an accessory such as the antenna tuner or an external PA; the RF goes on its own BNC cable. On v0.2
+  it sat at the front right (14 December 2026), where v0.3 has the heat sink.
   - **Pins:** 1 +5 V, 3 SDA, 5 SCL, 7 TR, 9 free, the even pins ground: every signal wire of the ribbon lies
     between two ground wires. The key of the box header lets the plug in one way only.
   - **I²C:** the TCA4307 (U901) separates the cable from the internal I²C bus: a shorted or stuck cable cannot
@@ -227,16 +283,25 @@ What this project does:
 
 - **KiCad's standard libraries come first.** Almost every part uses a symbol and footprint that ship with KiCad.
 - **The project library [`lib/`](lib/) holds the rest:**
-  - `osw.kicad_sym` has ten symbols:
+  - `osw.kicad_sym` has twelve symbols:
     - `RaspberryPi_Pico_2`, a copy of the Pico symbol (the Pico 2 has the same pinout);
     - `LT6231`, with the standard dual op-amp pinout;
     - `TCXO_4pin`, a four-pad TCXO whose pin 1 is N/C or VC;
-    - `LM4871`, `LM63610`, `TCA4307` and `TBD62083A`, which KiCad's libraries do not have; the TBD62083A is a copy
-      of the ULN2803A, whose pins it shares ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
+    - `LM4871`, `LM63610`, `TCA4307`, `TBD62083A`, `UCC27282` and `EPC2052`, which KiCad's libraries do not have;
+      the TBD62083A is a copy of the ULN2803A, whose pins it shares; the EPC2052 has a pin SK of its own for the
+      source bump next to the gate, the Kelvin source of the driver
+      ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
     - the power symbols `+VIN`, `+5VF` and `+3V3F`.
-  - `osw.pretty` has twelve footprints:
-    - `L_Toroid_T37_Vertical`, `L_Toroid_T50_Vertical` (T50 and FT50 cores), `L_Toroid_T68_Vertical` and
-      `T_Toroid_FT37_Coupler_Vertical` for the toroids, which stand on the board;
+  - `osw.pretty` has 17 footprints:
+    - `L_Toroid_T68_Vertical` and `T_Toroid_FT37_Coupler_Vertical` for the toroids that stand on the board, and
+      `L_Toroid_T106_Horizontal` for the series inductors of the networks, which lie flat with both winding ends side
+      by side at the gap of the winding; `L_Toroid_T37_Vertical` and `L_Toroid_T50_Vertical` of v0.2 stay in the
+      library, unused on v0.3;
+    - `EPC2052`, the land pattern of the die after EPC's data sheet; `Heatsink_Fischer_SK04_37.5mm`, the outline of
+      the heat sink on the silkscreen and the fabrication layer, without copper or courtyard, so that the flat parts
+      under it pass the DRC; `Mounting_Wuerth_WA-SMST-3.3mm_H1mm_GND`,
+      KiCad's footprint of the WA-SMST spacer with its pad on GND;
+    - `Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`, KiCad's footprint of the G6K-2P-Y with 1.6 mm contact pads (K901);
     - `BNC_Wurth_60711002241501_Horizontal`, `RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm`,
       `TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal`, drawn from the Würth datasheets (the RCA jack and
       the 4-pin terminal of the former accessory port went on 14 December 2026);
@@ -281,8 +346,9 @@ fields of the symbols:
   from their makers, Same Sky jacks.
 - **Manufacturer 2, MPN 2:** next to a Würth part the standard part it stands for (for example the Yageo resistor),
   elsewhere a second source where the part is specific, such as the Amidon name of a core.
-- **Generic, no MPN:** resistors and capacitors without a Würth part, 60 parts: 44 capacitors (43 of them C0G,
-  above all in the band filters and PA networks) and 16 resistors of nine values.
+- **Generic, no MPN:** resistors and capacitors without a Würth part, 91 parts: 63 capacitors (57 of them C0G,
+  above all the 200 V parts of the PA networks and the low-passes) and 28 resistors of twelve values. R703 (20 mΩ,
+  2512, 1 W) has no Würth part; Vishay's WSL2512R0200FEA is one that fits.
   - The Value field and the footprint say what they are.
   - Resistors: thick film, 1 %.
   - C0G capacitors: 5 % (3.3 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage.
@@ -315,13 +381,14 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
 - **Relays:** G6K-2F-Y DC5 (twelve, surface mount) and G6K-2P-Y DC5 (K901, through-hole), factory
   lead times up to 32 weeks: order them first. Omron's component business has been Aratas since July 2026, and
   distributors list the same part numbers under Aratas.
-- **U701 TC4428COA:** active, but little stock and long factory lead times: buy two.
-- **Q801–Q803:** onsemi's plain BS170 (Mouser 512-BS170). onsemi discontinued BS170G and the variants -D27Z, -D74Z
-  and -D75Z (PD26576XI).
+- **EPC2052 and LMG1020** (Q811–Q841, U811–U841): chip-scale parts, a die with solder bars and a DSBGA with six
+  balls at 0.4 mm; reflow only, no iron. Buy spares.
+- **PSMN7R5-30YLD and IPD50P04P4L-11** (Q701, Q702, Q101): their values in the converter model come from
+  distributor listings; check them in the data sheets.
 - **Suffixes that matter:** 1N5711WS-7-F (without -F discontinued), LM4871MX/NOPB or LM4871M/NOPB (the types without
   /NOPB are discontinued), SJ1-3523N (the SJ-3523N is discontinued).
-- **Changed on 21 December 2026** (check before ordering, [Resolved](#open-points)): D101, D103 and D701 are SMA parts,
-  Vishay SSA34-E3/61T or Diodes B340A-13-F (Vishay's SS34-E3/61T, in the BOM until then, is SMC); U702 is an
+- **Changed on 21 December 2026** (check before ordering, [Resolved](#open-points)): D101 (v0.2), D103 and D701 are
+  SMA parts, Vishay SSA34-E3/61T or Diodes B340A-13-F (Vishay's SS34-E3/61T, in the BOM until then, is SMC); U702 is an
   INA180A1IDBVR (gain 20) instead of the INA180A2IDBVR; L901 is new, Würth 74476420 (WE-GF 100 µH, 1210), and the
   Murata LQH32CN101K23L fits the same pads. A BOM exported before that date is out of date.
 
@@ -339,17 +406,20 @@ kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
 
 ## PCB
 
-Four layers, 225 × 120 mm, net classes and design rules set up; routed (15 December 2026): every connection, the
-ground stitching, a clean DRC and schematic parity, `layoutcheck.py --strict` passes; the routing reviewed by hand
-on 15 December 2026, the vias out of the SMD pads. On 21 December L901 and the footprint of K901 went in by hand
-(Resolved, check before ordering). The four copper layers as pictures:
-[overview](images/osw-layers.png), [1 F.Cu](images/osw-layer-1-top.png), [2 In1.Cu](images/osw-layer-2-in1.png),
-[3 In2.Cu](images/osw-layer-3-in2.png), [4 B.Cu](images/osw-layer-4-bottom.png). The parts sit in the floor plan for the
-4″ display (10 December 2026): the display over the front left, the Pico behind it, the receiver at the rear edge,
-95 mm from the front buck.
-The [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is
-critical: above all the drain node with the four band relays, the low-pass bank, the envelope buck, the front buck
-and the clock lines.
+Four layers, 275 × 150 mm, net classes and design rules set up (the net class Gate, 0.3 mm, for the gate loops of
+the stages); placed on 22 December 2026, **not routed**. The DRC finds no errors, only silkscreen warnings, and the
+schematic parity is clean; `layoutcheck.py` passes on the placed board, with every critical way measured straight
+from pad to pad within its target. The parts sit in the floor plan of v0.3: the display over the front left, the
+Pico behind it and the receiver at the rear edge as on v0.2 (114 mm from the front buck), the four stages under the
+heat sink at the front right, their networks behind it and the low-pass bank at the rear right, the envelope
+converter between the relay driver and the controls
+([layout guide, placement of v0.3](LAYOUT.md#placement-of-v03-22-december-2026)). Blocks that v0.3 leaves as they
+were keep their place from the routed v0.2 (`placement-v02.json`).
+
+The layer pictures in `images/osw-layer-*.png` and the files in `fab/` are still those of the routed v0.2; v0.3
+gets its own once it is routed. The [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules,
+and where the layout is critical: above all the four drain nodes and gate loops, the low-pass bank, the half bridge
+of the envelope converter, the front buck and the clock lines.
 
 ## Checks
 
@@ -367,8 +437,8 @@ and the clock lines.
 
 - **Layout check,** what the DRC cannot check: the critical ways against their targets (straight from pad to pad
   until a net has tracks, then its tracks), the distance from the front buck to the receiver mixer, and the heights
-  under the display. In `hardware/tools/schgen`, with KiCad's Python like `board.py`; `--strict` also fails on a way
-  longer than its target, for the routed board:
+  under the display and under the heat sink. In `hardware/tools/schgen`, with KiCad's Python like `board.py`;
+  `--strict` also fails on a way longer than its target, for the routed board:
 
   ```sh
   python3 layoutcheck.py
@@ -378,9 +448,13 @@ and the clock lines.
   `layoutcheck.py --strict` on every push that touches `hardware/`. ERC errors and warnings fail it, and so do DRC
   errors, unconnected items, parity differences, a critical way over its target, the distance from the front buck
   to the receiver mixer and the heights under the display (unconnected items and long ways since the board is
-  routed, 15 December 2026). The schematic PDF comes out as an artifact.
+  routed, 15 December 2026). The schematic PDF comes out as an artifact. On this branch it fails as long as v0.3 is
+  not routed: the DRC counts 499 unconnected items, and `--strict` asks for tracks.
 
 ## Fabrication files
+
+**On this branch `fab/` still holds the files of v0.2**, routed on 15 December 2026; v0.3 gets its own after
+routing, and everything below describes how they are written and ordered.
 
 [`fab/`](fab/) holds the files for the board house, written by [`tools/schgen/fab.py`](tools/schgen/fab.py) with
 kicad-cli (in `hardware/tools/schgen`, with KiCad's Python like `board.py`, KiCad closed):
@@ -400,7 +474,8 @@ JLCPCB for example:
 
 - **4 layers, 1.6 mm, stack-up JLC04161H-7628:** the track widths are computed for it
   ([layout guide](LAYOUT.md#stack-up-and-layers)); the job file names the same stack-up;
-- **surface finish HASL lead-free,** as in the board setup; outer copper 1 oz, inner 0.5 oz (the standard);
+- **surface finish HASL lead-free,** as in the board setup of v0.2 (v0.3 sets ENIG: flat pads for the EPC2052 and
+  the LMG1020); outer copper 1 oz, inner 0.5 oz (the standard);
 - **vias tented** (the Gerbers cover them with solder mask), no via-in-pad filling needed: no via hole lies in an
   SMD pad except the thermal vias in the pads of U101 and U107 and one in the large pad of D101;
 - the smallest hole 0.3 mm, the narrowest track and gap 0.15 mm, the slots of the jacks in the drill file:
@@ -433,36 +508,40 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `sheets.py` | where each part and wire goes on its sheet |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
 | `symbols.py` | adds the symbols of the LM4871, the LM63610, the TCA4307, the TBD62083A and the front rails to the project library, and makes the TCXO output passive |
-| `check.py` | compares the netlist that KiCad exports with `design.py`: 205 nets, no difference |
-| `board.py` | prepares the PCB: outline, stack-up, net classes, rules, zones, placement, text sizes; keeps the designators placed in KiCad in `designators.json` |
-| `floorplan.py` | draws the floor plan figure of the layout guide |
-| `layoutcheck.py` | checks the board against the layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display |
-| `footprints.py` | draws the standing toroid footprints, the Würth BNC jack, encoder and screw terminals, the Samtec display socket and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
+| `check.py` | compares the netlist that KiCad exports with `design.py`: 235 nets, no difference |
+| `board.py` | prepares the PCB: outline, stack-up, net classes, rules, zones, placement, text sizes; keeps the designators placed in KiCad in `designators.json`; the blocks v0.3 leaves as they were keep their place from the routed v0.2 (`placement-v02.json`) |
+| `floorplan.py` | draws the floor plan figure of the layout guide (`floorplan25.py`: the proposal of 21 December 2026 for v0.3) |
+| `layoutcheck.py` | checks the board against the layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display and under the heat sink |
+| `footprints.py` | draws the toroid footprints (standing, and the T106 lying flat), the EPC2052, the outline of the heat sink, the Würth BNC jack, encoder and screw terminals, the Samtec display socket and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
-| `parts3d.py` | 3D models of the fuse and the two TCXOs, which the KiCad library has none for, of the WR-TBL terminal and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
-| `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, as fitted with the display from the front left, and its right part straight from the front with the heights of the display glass and the tallest toroid |
+| `parts3d.py` | 3D models of the fuse, the two TCXOs and the DSBGA of the LMG1020, which the KiCad library has none for, of the EPC2052 and the heat sink, of the WR-TBL terminal and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
+| `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, as fitted with the display from the front left, and its right part straight from the front with the heights of the display glass, the tallest toroid and the heat sink |
 | `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`), for the README and the blog |
-| `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the board as fitted and the display module, each a GLB file of its own that the viewer shows or hides. It merges the parts of KiCad's export into one mesh per colour and compresses it, 3 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board; they are not in the repository |
+| `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the board as fitted, the display module and the parts the first build leaves out ("all bands"), each a GLB file of its own that the viewer shows or hides. It merges the parts of KiCad's export into one mesh per colour and compresses it, 3 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board; they are not in the repository |
 
-Until fine placement and routing began, the scripts were the source: changes went into them, and the files were
-written again. They refuse to overwrite edits made in KiCad, except the designators: `board.py` keeps those, relative
-to their footprint. They also refuse while KiCad has the project open. They run in the KiCad container or, on
-Windows, with the Python of the KiCad installation. Since the board is placed and routed (15 December 2026), the
-KiCad files are the source: the scripts refuse to overwrite them, and they never run with `--force` again.
+The scripts are the source: changes go into them, and the files are written again. They refuse to overwrite edits
+made in KiCad, except the designators: `board.py` keeps those, relative to their footprint. They also refuse while
+KiCad has the project open. They run in the KiCad container or, on Windows, with the Python of the KiCad
+installation. v0.2 on `main` is routed (15 December 2026), and there the KiCad files are the source for good. On this
+branch the owner asked for v0.3 as a new placed board (21 December 2026), so the scripts wrote it; once fine
+placement and routing of v0.3 begin in KiCad, its KiCad files become the source for good as well.
 
 ## Open points
 
 Before ordering:
 
 1. **Relays:** computed from Omron's isolation curve (66 dB at 10 MHz, 50 dB at 56 MHz, ≈ 0.09 pF from contact to
-   contact); measure both couplings on the first board. The four low-pass relays add ≈ 0.35 pF across the
+   contact), for the layout of v0.2; on v0.3 the low-pass bank and K901 sit as on v0.2. Measure both couplings on
+   the first board. The four low-pass relays add ≈ 0.35 pF across the
    low-pass, within its budget of ≈ 1 pF, so one relay per filter is enough
    ([sim/filters](../sim/filters/README.md#coupling-around-the-low-pass), [LAYOUT.md](LAYOUT.md) spot 7). K901 lets
    the PA output reach the receiver 7–8 dB (20 m) to 1.5–2 dB (10 m) below the measurement tap; that is linear, and
    the calibration takes it in ([sim/filters](../sim/filters/README.md#k901-while-transmitting), spot 9).
-2. **Footprints drawn from datasheets:** the standing toroids (T37, T50/FT50, T68, the FT37 coupler), the Würth
-   BNC jack, encoder and the screw terminals. Print them at 1:1 and put the parts on them. The box header J903 uses
-   KiCad's `IDC-Header_2x05_P2.54mm_Vertical`: check the WR-BHD on that print as well.
+2. **Footprints drawn from datasheets:** the toroids (T68 standing, T106 lying flat, the FT37 coupler), the EPC2052,
+   the Würth BNC jack, encoder and the screw terminals. Print them at 1:1 and put the parts on them, the heat sink
+   on its five spacers included. The box header J903 uses KiCad's `IDC-Header_2x05_P2.54mm_Vertical`: check the
+   WR-BHD on that print as well. The pad ring of KiCad's WA-SMST footprint reaches the 4.4 mm non-plated hole in its
+   middle; a rule in `osw.kicad_dru` allows it. Check it with the board house's DFM check.
 3. **Expert review:** a review of everything critical for operation (5 December 2026: every pin against its net,
    the states at power-up, the envelope stage) found two faults in the envelope stage, both fixed (Resolved,
    below). An expert still checks the schematic.
@@ -479,15 +558,21 @@ Before ordering:
    module's drawing (4″, 108 × 61.7 mm, holes 102.0 × 54.9 mm apart). Measure a module before ordering, above
    all the pins of its header below the plastic: the 17 mm standoffs leave them 4.9 mm in the socket, and Samtec
    wants at least 3.68 mm.
+7. **MOSFETs of the converter and the input:** the values of the PSMN7R5-30YLD and the IPD50P04P4L-11 in the model
+   come from distributor listings ([sim/pa](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)); check them
+   in the data sheets.
+8. **Deviations to approve:** where the schematic and the placement of v0.3 differ from the 36 points the owner
+   approved, [NEXT.md](../NEXT.md) lists them as numbered proposals.
 
 On the board:
 
-1. **Class E stage:** tune L1101, L1111, L1121 and L1131 to the output power and measure AM-AM and AM-PM through
-   the receiver.
-2. **Drain strays:** measure the capacitance of the drain node. The 10 m network assumes 7 pF; up to 10 pF are
-   taken up by leaving C1131 out.
-3. **Heat:** a long carrier into a dummy load and into SWR 2; compare the temperature at U803 with the computed
-   loss ([sim/pa](../sim/pa/README.md#heat-and-the-firmware-limits)).
+1. **Class E stage:** tune L1121 and L1131 (L1101 and L1111 in the full build) to 25 W at V_ENV = 11 V and
+   measure AM-AM and AM-PM through the receiver.
+2. **Drain of 11+10 m:** the output capacitance of the EPC2052, its tracks and the heat sink are the shunt
+   capacitance of the network; C1131 (4.7 pF) only trims it.
+3. **Heat:** measure the gap under the heat sink at assembly (0.35–0.45 mm). Then a long carrier on 11 m into a
+   dummy load; compare U803 and the heat sink with the model
+   ([sim/pa](../sim/pa/README.md#heat-path-at-25-w)).
 4. **Front buck:** check that U107 follows the clock (2.1429 MHz at SW_5VF), and look in the receiver for its
    harmonics next to the bands: 4.286 MHz above 80 m, 27.857 and 30.000 MHz around 10 m. The datasheet does not
    say whether the part dithers its clock (±5 % spread spectrum) while it is synchronized; dithered, the 13th and
@@ -496,14 +581,18 @@ On the board:
    DAC, which carries the audio, on the same clocks. Check the level at the headphones (≈ 2 Vpp at full scale) and
    the noise of the DAC there.
 6. **Display:** listen for the SPI clock in the receiver, on every band; if it shows up, raise R209–R211.
-7. **Envelope stage:** first without the PA (PA_EN_N high), with a load resistor of 18–22 Ω (≥ 10 W) from VENV
-   (TP702) to GND, about the DC load of the class E stage (≈ 18 Ω at 12 V on 20 m, [sim/pa](../sim/pa/README.md)):
-   the step response and its overshoot, the ripple at 384 kHz, the delay from the PWM at GP14 to V_ENV, and the
-   efficiency. Then with the PA: two-tone IMD3 and IMD5 through the receiver.
+7. **Envelope stage:** first without the PA (PA_EN_N high), with a load resistor of about 4 Ω (≥ 50 W) from VENV
+   (TP702) to GND, about the DC load of a stage at 25 W (3.1–4.3 Ω, [sim/pa](../sim/pa/README.md)): the step
+   response and its overshoot, the ripple at 384 kHz, the edges at the switch node (TP701; fit the snubber R709/C712
+   if they ring), the delay from the PWM at GP14 to V_ENV, and the efficiency. Then with the PA: two-tone IMD3 and
+   IMD5 through the receiver.
 8. **Relay coils:** with a band selected, measure the voltage across an energised coil (A1 to A2): the G6K-2 needs
    4.0 V to operate, and with the TBD62083A ≈ 4.6 V or more are expected ([Bands](#bands)).
+9. **Delay of the drive:** at a reset (SW201) with the PA enabled, DRV_DIS (TP802) must follow PA_EN_N by at least
+   0.38 ms; measure it before the first carrier.
 
-Resolved:
+Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entry says so, and the last entry is
+v0.3):
 
 - **Würth parts:** Würth Elektronik is the first source wherever they make the part, the part planned before the
   second ([BOM](#bill-of-materials)). The RF choke L801 is an FT50-61 with 15 turns instead of an FT37-43: the #43
@@ -519,7 +608,7 @@ Resolved:
 - **5 V supply:** a linear regulator (U101), because the harmonics of a free-running buck converter cover the whole
   20 m band. The front rails, which carry the loudspeaker and the backlight, get the synchronized buck U107
   (10 December 2026), whose harmonics fall between the bands.
-- **Class E stage and envelope filter:** simulated with their component values on every band: at least 5 W at
+- **Class E stage and envelope filter (v0.2):** simulated with their component values on every band: at least 5 W at
   V_ENV = 11 V across 80, 40, 20 and 10 m, at 80–84 % drain efficiency. The envelope filter, retuned for 20 Ω, also
   works with the 16–19 Ω of the band networks ([sim/pa](../sim/pa/README.md)).
 - **Bands (4 December 2026):** 80, 40, 20 and 10 m on the board, in a relay-switched bank, instead of plug-in band
@@ -529,14 +618,15 @@ Resolved:
   to 225 × 120 mm.
 - **One relay per filter:** its contact-to-contact coupling stays within the budget of the low-pass (Open points,
   item 1).
-- **Heat and SWR:** no heat sink. The firmware limits the drain peak per band and the average loss of the stage
-  ([Bands](#bands)).
+- **Heat and SWR (v0.2):** no heat sink. The firmware limits the drain peak per band and the average loss of the
+  stage. v0.3 has a heat sink and limits the junction ([Bands](#bands)).
 - **Front and accessory port (5 December 2026):** display header, loudspeaker amplifier, internal electret option,
   front supply and the accessory port for an external PA ([above](#front-and-accessory-port)). Since v0.2 all of it
   is fitted; the touch is resistive only, through the I²C-SPI bridge U1003.
 - **Generic passives (5 December 2026):** resistors and capacitors without a Würth part carry no MPN; they are
   chosen when ordering ([BOM](#bill-of-materials)).
-- **Envelope stage at power-up (review of 5 December 2026):** U701 is a TC4428, whose channel A inverts:
+- **Envelope stage at power-up (review of 5 December 2026; v0.3 has the UCC27282, which needs both inputs high to
+  do anything wrong and refuses that, with the same pull-downs R701/R702):** U701 is a TC4428, whose channel A inverts:
   ENV_PWM_H high turns the P-FET on. R701 and R702 (4.7 kΩ) hold both inputs low, so both FETs stay off without
   power, in reset and while the Pico boots. Before, R701 pulled the P-FET input up to +3V3 against the pull-down
   that the RP2350 switches on at reset: 1.1–1.5 V, between the input thresholds, and +3V3 comes up after +VIN. The
@@ -557,8 +647,8 @@ Resolved:
   ±20 V gate limit of Q701, both on +VIN. The SMBJ16A conducts from 17.8–19.7 V and still stands off the 16 V of the
   input range. Unidirectional, because D101 already blocks a reversed supply; a bidirectional 16 V part from Würth
   in SMB was not found. Against a wrong supply it conducts until F101 trips, and it may fail short doing so.
-- **BS170 (6 December 2026):** the thermal limits assume onsemi's BS170 (830 mW at 25 °C, ≈ 150 K/W); other makers
-  rate it 350 mW (≈ 357 K/W). Mouser 512-BS170 is onsemi's part (formerly Fairchild).
+- **BS170 (6 December 2026, v0.2):** the thermal limits assume onsemi's BS170 (830 mW at 25 °C, ≈ 150 K/W); other
+  makers rate it 350 mW (≈ 357 K/W). Mouser 512-BS170 is onsemi's part (formerly Fairchild).
 - **I2C1 with USB alone (6 December 2026):** R203/R204 stay on +3V3. The control inputs of the PCM3060 (MC/SCL,
   MD/SDA, and RST, MS, SCKI, DIN) are rated −0.3 to 6.5 V whatever VDD is (TI datasheet, absolute maximum
   ratings), so they have no diode to its supply and feed nothing into the unpowered +3.3VA. BCK, LRCK and DOUT are
@@ -605,6 +695,12 @@ Resolved:
   3. D101, D103 and D701 carried SS34-E3/61T: Vishay makes the SS34 in SMC only, the pads are SMA. Now Vishay
      SSA34-E3/61T, second source Diodes B340A-13-F; any 40 V, 3 A Schottky in SMA fits.
   4. U702 clipped: the INA180A2 (gain 50) ends at 0.66 A with R703 = 0.1 Ω, the PA draws up to 0.69 A into 50 Ω and
-     1.5 A at SWR 3. The INA180A1 (gain 20, same pins) reads up to ≈ 1.6 A: I_PA = 2 V/A.
+     1.5 A at SWR 3. The INA180A1 (gain 20, same pins) reads up to ≈ 1.6 A: I_PA = 2 V/A. On v0.3 R703 is 20 mΩ:
+     0.4 V/A, full scale 8.25 A.
+- **OSW v0.3 (21 and 22 December 2026):** decided by the owner in 36 numbered points: 25 W in polar inside the
+  board, one EPC2052 with an LMG1020 per band under one heat sink, the networks with their relays at the outputs,
+  the envelope converter as a half bridge, the board at 275 × 150 mm; no clamp at the drain (the firmware and the
+  delay U804 protect the stage); the T106 stays. The first build transmits on 20 m and on 11+10 m
+  ([what changed](#what-changed-from-v02), [NEXT.md](../NEXT.md)).
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.
