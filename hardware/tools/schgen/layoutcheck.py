@@ -5,8 +5,9 @@
    branches between the pads can be up to 13 % shorter than that tree. Once a net has tracks, it is the length of
    its tracks. The targets give the routed tracks room for detours of about half the straight distance of the
    floor plan; they follow the placement of v0.3 (22 December 2026). Once a section is routed: the copper of each
-   drain node (F.Cu and B.Cu, at most 40 mm²) and the ground vias at the source bumps of its die (at least three
-   within 2.5 mm); the gate loops on F.Cu without vias; the hot loop of the envelope buck; the Kelvin sense of R703.
+   drain node (F.Cu and B.Cu, at most 50 mm², about 11 pF of the 20 pF of strays the model of sim/pa allows) and
+   the ground vias at the source bumps of its die (at least three within 2.5 mm); the gate loops on F.Cu without
+   vias; the hot loop of the envelope buck; the Kelvin sense of R703.
 2. The distance from the front buck to the receiver mixer: its harmonics must not reach the receiver input.
 3. The height of every part under the display: at most board.DISPLAY_MAX_H. The height is that of the part's 3D
    model; its own socket J1005 and its standoffs are left out.
@@ -661,9 +662,10 @@ def main():
             failed.append(name)
         if name.startswith("PA drain node") and (kind != "straight" or required):
             front, back, plain = drain_copper(b, nets[0])
-            print(f"  Drain copper {front:.2f} mm² on F.Cu and {back:.2f} mm² on B.Cu after drilling, budget 40 mm²"
-                  f" together; tracks and vias only: {plain}")
-            if required and (front + back > 40 or not plain):
+            # 7628 prepreg, 0.21 mm to the next plane: 0.19 pF/mm², about a fifth more with the fringe
+            print(f"  Drain copper {front:.2f} mm² on F.Cu and {back:.2f} mm² on B.Cu after drilling, about"
+                  f" {0.19 * 1.2 * (front + back):.1f} pF, budget 50 mm² together; tracks and vias only: {plain}")
+            if required and (front + back > 50 or not plain):
                 failed.append(f"{name} copper")
             die = f"Q8{bd.BANDS.index(name.split(', ')[1].split()[0]) + 1}1"
             ds = source_vias(b, {die: fps[die]})[die]
@@ -695,8 +697,8 @@ def main():
     matching_required = args.strict or "PA matching networks" in args.require_way
     if matching_required or any(t.GetNetname() == "/PA_OUT" for t in b.GetTracks()):
         print("PA matching networks and PA_OUT to K901")
-        nets = [(f"PA{band}_{suffix}", width) for band in bd.BANDS
-                for suffix, width in (("D", .6), ("S", .6), ("O", .8))]
+        # the drain nodes PAb_D are the PA drain node ways above (their copper, not a width)
+        nets = [(f"PA{band}_{suffix}", width) for band in bd.BANDS for suffix, width in (("S", .6), ("O", .8))]
         issues = routed_reference(b, nets + [("PA_OUT", .8)], .6, inner_ok=("PA_OUT",))
         if matching_required:
             failed.extend(issues)

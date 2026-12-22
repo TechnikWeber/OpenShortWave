@@ -1,6 +1,7 @@
 # Layout of OSW v0.3
 
-**v0.3 placed, not routed, 22 December 2026.** `board.py` placed the 25 W board of 275 × 150 mm in the floor plan the
+**v0.3 placed on 22 December 2026, routing in progress** ([routing of v0.3](#routing-of-v03-from-22-december-2026),
+at the end of this page). `board.py` placed the 25 W board of 275 × 150 mm in the floor plan the
 owner approved on 21 December 2026: the four stages under the heat sink at the front right, their networks in lanes
 behind it, the low-pass bank at the rear right, the envelope converter between the relay driver and the controls. DRC
 without errors (silkscreen warnings only), parity clean, `layoutcheck.py` passes with every way straight from pad to
@@ -169,15 +170,19 @@ workflow is set to `"true"`).
      ([NEXT.md](../NEXT.md), P1).
 2. **Drain node of each band (PA_HV: PA80_D…PA10_D):** from the three drain bumps of the die to the shunt
    capacitors C11x1 and C11x4–C11x6, the series capacitors C11x2 and C11x7, the choke L8x1 and TP8x1.
-   - How: 0.6 mm, 0.6 mm clearance (PA_HV, automatic); the choke's pin 2 joins the drain strip on B.Cu under the
-     capacitor block, and the series node PAb_S runs on B.Cu as well.
+   - How (routed): the three drain bumps join on a neck of 0.3 mm, 0.6 mm from the SKb pad of C8x1. It widens left
+     of the gate capacitors to a body of about 1.9 mm and between the two columns of capacitors to a bar of 1.3 mm,
+     down to the third row. Two 0.8/0.4 mm vias in the bar take it to B.Cu, where a 1.2 mm track runs under the
+     capacitor block to the choke's pin 2; TP8x1 hangs on the choke's pad on F.Cu. PA_HV keeps 0.6 mm to every other
+     net outside the die's courtyard. Each node has 40–46 mm² of copper on F.Cu and B.Cu, about 9–10.5 pF over the
+     planes, within the 20 pF of strays of the model. The series node PAb_S runs on B.Cu as well.
    - Watch: up to 69 V of RF up to SWR 3. The model allows 20 pF of strays and 0.3 nH between drain and network;
      every 10 mm² of copper over In1 adds ≈ 2 pF. A layout gets to about 1 nH: the neck between the bumps, the strip
      to the first row of capacitors and the mounted inductance of a 1206. With 1.1 nH the drain reaches 77–93 V into
      SWR 3 at full V_ENV instead of 67–69 V ([NEXT.md](../NEXT.md), P3). So the shunt capacitors take the row at the
      die first (`pa_networks` in `board.py`), and the strip widens as soon as it leaves the die. On 11+10 m the transistor's own capacitance is the whole shunt
      capacitance (C1131, 4.7 pF, trims): no areas, no detours. Targets of the layout check: 50 mm on 80 and 40 m,
-     40 mm on 20 and 11+10 m (33.1, 30.9, 26.4 and 26.6 mm straight now).
+     40 mm on 20 and 11+10 m (33.3, 33.3, 33.1 and 33.3 mm as routed), and at most 50 mm² of copper.
 3. **Switching loop and sources:** drain bumps → shunt capacitors → ground → source bumps 3, 7, 8 and 9 of the die.
    Bump 3 lies between the drain strip, SKb and C8x1, so no ground track reaches it ([NEXT.md](../NEXT.md), P2).
    - How: the ground ends of the shunt capacitors next to the die; the source bumps on a solid F.Cu area with a row of
@@ -646,7 +651,9 @@ using `lpfcoupling.py --pitch 0.125` in `hardware/tools/schgen`. The section che
   loudspeaker and the display run from U107 (spot 1). `board.py` draws the rule area `U101 thermal copper` (B.Cu, no
   tracks) below U101 as on v0.2 (22 December 2026): `layoutcheck.py --strict` and `route.py` read it.
 - **U805** (L78M05, +5VP for the four LMG1020 and U802) dissipates ≈ 1.1 W at 13.8 V while transmitting on
-  11+10 m: ground copper at its tab as well, with vias, and C803/C805 at its output.
+  11+10 m: ground copper at its tab as well, with vias, and C803/C805 at its output. As routed: six vias in its tab
+  and six around it, no track on B.Cu below it; C804 and C805 right at its pins, C803 (10 µF) where +5VP changes to
+  B.Cu for the drivers.
 - Input path J101/J102 → F101 → Q101 → +VIN with HighCurrent width, on the outer layers (≈ 3 A at 25 W). D102 and
   C101 close to the input.
 - **As routed on v0.2, step 19:** seven 0.6/0.3 mm GND vias lie inside the U101 tab pad and sixteen surround it.
@@ -888,7 +895,7 @@ towards the front, as in KiCad.
 |---|---|---|
 | Heat sink HS801 | x 175–272, y 108–145.5 | Fischer SK 04, 97 × 37.5 mm, 26 mm high, its base on five WA-SMST spacers of 1 mm: MP801–MP803 between the stages (x 195.7, 226.2, 262; y 112.5), MP804 and MP805 at the front corners (x 180 and 267, y 140.5), which also stand on the case. Only parts lower than 0.9 mm under it |
 | Four stages | dies at y 110, 2 mm inside the rear edge of the heat sink: 40 m x 177.67, 80 m x 208.17, 11+10 m x 238.67, 20 m x 249.63 | the hot stages of 80 m and 11+10 m in the middle; each LMG1020 2.3 mm right of its die, its gate resistors and supply capacitors around its balls |
-| Clock and drive | U802 (x 158, y 110.5), U804 and U805 left of the heat sink | CK lines from U802 to the drivers under the heat sink, at y ≥ 117 |
+| Clock and drive | U802 (x 158, y 110.5), U804 below it (x 159.4, y 119), U805 in front of them (x 162.5, y 128), all left of the heat sink | CK40 on F.Cu, the other three CK lines on B.Cu under the heat sink at y 117.5–119; +5VP and DRV_DIS to the drivers on B.Cu at y 108.25 and 107.25 |
 | Sensor U803 | x 223.5, y 147.5 | 2 mm in front of the heat sink, in the middle of the row ([heat path](../sim/pa/README.md#heat-path-at-25-w)) |
 | Networks | four lanes of 30.5 mm behind the heat sink, from the left 40, 80, 11+10 and 20 m: the RF choke and the drain row at y ≈ 102, the relay K11x1 at y 92.7, the T106 lying flat at y 73 | each lane above its own stage; the relays join on PA_OUT, which runs to K901 |
 | Low-pass bank | rear right, two bands per row: 10 m and 20 m at y ≈ 13, 40 m and 80 m at y ≈ 33; the relays K12x1 at x 180 and 226.5 | the T68 crosswise, so that two filters fit side by side |
@@ -915,13 +922,15 @@ the channels would draw the warm air of the case, and a closed case makes the ju
   the bottom (Tier 1, item 1). Keep each loop small and over solid ground on In1.
 - **Drain nodes:** from the die to the shunt capacitors and the choke; the choke's pin 2 joins the drain strip on
   B.Cu under the capacitor block, the series node runs on B.Cu as well. The targets of the layout check are 50 mm on
-  80 and 40 m and 40 mm on 20 and 11+10 m (33.1, 30.9, 26.4 and 26.6 mm straight now).
+  80 and 40 m and 40 mm on 20 and 11+10 m (33.3, 33.3, 33.1 and 33.3 mm as routed).
 - **PA_OUT** from the four relays to K901 on B.Cu or F.Cu, In2 only to cross; **V_ENV** from R703 along y ≈ 100 to
   the chokes on an outer layer, at least 2 mm wide (about 3 A; In2 has 15 µm of copper, Tier 1, item 5). C833, the
   bypass of the 20 m choke, sits in front of its relay, about 13 mm from the choke.
 - **Clocks:** CLK_TX from the Si5351 around the envelope converter to U802, 102 mm straight against a target of
-  135 mm; the CK lines from U802 to the drivers 23–93 mm straight (targets 35–120 mm), under the heat sink at
-  y ≥ 117, over solid ground.
+  135 mm. The CK lines leave U802 under its body: CK40 runs on F.Cu to R825, CK80, CK10 and CK20 change to B.Cu
+  beside U802 and run under the heat sink at y 117.5–119, below the spacers, over the ground of In2, and come back to
+  F.Cu below each R8x5, with a ground via beside every clock via. With IN they measure 72, 26, 110 and 103 mm on 80,
+  40, 20 and 11+10 m (targets 75, 35, 120 and 110 mm).
 - **Envelope half bridge:** the loop runs from the capacitors C703, C708–C710 and C713 on the left to the tab of
   Q701 (+VIN) and the sources of Q702 (GND). U701 sits at the top left with HB, HO and HS towards the right: HO passes
   between the pads of C711 to R707 above Q701, and GATE_H runs along y ≈ 56.5 to the gate. LO, about 16 mm, runs on
@@ -934,8 +943,27 @@ the channels would draw the warm air of the case, and a closed case makes the ju
 **Layout check of v0.3** (`layoutcheck.py`): the four drain nodes; the clock lines to the drivers (CK and IN of each
 band); CLK_TX 135 mm, longer than on v0.2 because the synthesizer stayed where it was and the stages moved to the
 front right; the display lines 90 mm; the envelope PWM 90 mm; once routed, the gate loops (G, OH, OL and SK of each
-band on F.Cu without vias, at least 0.2 mm), the copper of each drain node (F.Cu and B.Cu, at most 40 mm² together)
+band on F.Cu without vias, at least 0.2 mm), the copper of each drain node (F.Cu and B.Cu, at most 50 mm² together,
+about 11 pF of the 20 pF of strays in the model of `sim/pa`)
 with at least three ground vias at the source bumps within 2.5 mm, the hot loop of the envelope buck at C713 and C703
 and the Kelvin sense of R703 (F.Cu or B.Cu); the front buck to the receiver
 mixer 114 mm (at least 80 mm); under the display 76 parts, the tallest 5.4 mm (at most 7 mm); under the heat sink
 26 parts, the tallest 0.62 mm (at most 0.9 mm). `--strict` once the board is routed.
+
+## Routing of v0.3 (from 22 December 2026)
+
+The critical parts are routed by explicit geometry, the rest with `route.py`; tracks are not locked, so that they can
+be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
+
+1. **The four stages** (Tier 1, items 1–3): the gate loops, the drain nodes and the source copper of each stage, all
+   alike relative to the die. The gate loops on F.Cu without vias: G 0.8 mm along the bottom, SKb 0.25–0.4 mm
+   straight to the driver's GND ball, IN+ and IN− leave the loop through one via each (0.56/0.3 mm) on short In2
+   tracks. Six ground vias (0.6/0.3 mm) beside the source bumps, joined on F.Cu, the nearest 1.3 mm from the die;
+   two ground vias at the ground pad of every shunt capacitor. The drain nodes as in Tier 1, item 2. DRC without
+   errors; `layoutcheck.py` passes the drain nodes and the gate drive.
+2. **The drivers' supply and enable:** +5VP (0.5 mm) and DRV_DIS (0.25 mm) run on B.Cu along y 108.25 and 107.25
+   under the four stages, into each stage through the vias at its C8x2 and C8x4. They come up through two vias in
+   front of the 40 m stage: +5VP from U805 below the regulator and through C803, DRV_DIS from R806 and TP802.
+3. **The PA control group:** U805 with C804 and C805 moved 9.5 mm to the front, so that the region below U802 holds the
+   enable delay (U804, R805, C806, C807, R806, TP802) and the clocks run straight to the right. U802 gets +5VP from
+   C805 along its left side, with C802 at pin 14. The CK lines as in the quick guide above.
