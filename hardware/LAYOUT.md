@@ -500,7 +500,7 @@ The half bridge switches the input voltage at 384 kHz with edges of a few nanose
 - U701 next to the two FETs, GATE_H and GATE_L short. C701 and C702 at the supply pin of U701, the pull-downs R701
   and R702 at its inputs.
 - **The filter in a line:** L701 → C704 → L702 → C705 → R703, with the input and output sides apart. C704 and C705
-  get their own ground vias. They must be C0G (C704 in 2220): X7R would add distortion.
+  get their own ground vias. X7R would add distortion: film capacitors on v0.3, C0G on v0.2 (C704 in 2220).
 - **The clamp diode D701** next to C705, from VENV_F to +VIN by the shortest way to C703. If the load drops away
   while transmitting, it carries the current of L702 (up to ≈ 1 A) for a few microseconds; give it HighCurrent
   width.
