@@ -915,7 +915,7 @@ towards the front, as in KiCad.
 | Low-pass bank | rear right, two bands per row: 10 m and 20 m at y ≈ 13, 40 m and 80 m at y ≈ 33; the relays K12x1 at x 180 and 226.5 | the T68 crosswise, so that two filters fit side by side |
 | RF out | K901 (x 166, y 43), T901 (x 162.5, y 19), BNC J901 at the rear edge | R901 and R902 in a row under T901, their CPL_V ends meeting in the middle |
 | Envelope converter | x 96–152, y 53–108: U701 and the half bridge Q701/Q702 at the top left, L701, C704, L702 and C705 down to R703 and U702 at y 105 | between the relay driver and the controls, next to the networks; V_ENV runs from R703 to the four chokes |
-| Power | rear left as on v0.2; F101, Q101, D104 and R103 right of U101 | VIN_RAW from J102 under U101 to F101 on B.Cu |
+| Power | rear left as on v0.2; F101, Q101, D104 and R103 right of U101 | VIN_RAW from J102 to F101 on B.Cu, around the U101 copper (routing step 8) |
 | Accessory port | J903 on the bottom behind the controls, x 112–134, y 111–122; U901, F901 and D904 on the top around it | not fitted in the first build; its ribbon goes straight down to the tuner under the radio (22 December 2026) |
 | Holes | H1–H3 in three corners, H4 on the right edge (x 271, y 50.5), H5–H8 as on v0.2 | the bending of the board: [sim/mech](../sim/mech/README.md) |
 
@@ -1045,3 +1045,22 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
    and 64 mm). In1 and In2 lie between them and the switch node, and x 122.5 is kept free for TEMP_PA. `stitch.py`
    pass 0 added three ground vias beside their vias. DRC without errors; `layoutcheck.py` passes the hot loop, the
    Kelvin sense and the ADC feedback.
+8. **Power distribution: the input, +VIN and its branches** (section 8; Tier 1, item 5 for D701). VIN_RAW could
+   not run under U101 on B.Cu as the placement planned: the rule area `U101 thermal copper` keeps tracks out of B.Cu
+   there, and on F.Cu U101 and its capacitors close the way. It leaves J102 on F.Cu to four 0.8/0.4 mm vias west of
+   the rule area and runs on B.Cu around it: down x 26.85 (2 mm), along y 24.2–24.6 (1.1 mm for 5 mm between the rule
+   area and the ground pad of SW201, then 1.6 mm), up x 54.5 (2 mm) under the tab of Q101, and through four vias under
+   F101 into its pin 1; J101 joins it along y 13.9. That is about 76 mm before the fuse (≈ 22 mΩ, 0.2 W at 3 A),
+   where the plan had about 20 mm. VIN_F runs from F101 pin 2 straight down into the tab of Q101. The input group of
+   +VIN is routed as on v0.2: 1.2 mm on F.Cu from Q101 pin 3 through D104, TP101, R101, C103, C102 and C105 to U101
+   pin 1, to C101 and D102, and 0.6 mm round the tab of U103 to C112 and U103 pin 3. The main way to the envelope
+   converter (2 mm, ≈ 3 A, ≈ 100 mm, ≈ 25 mΩ) lies on F.Cu: from Q101 pin 3 below the tab of Q101 along y 18.3 to
+   x 63.9, east of the keepout of the Pico W antenna, down x 63.9 and along y 62.3 into C710. It crosses the buses
+   there over their B.Cu runs; CLK_MON, their one F.Cu line, passes under it on B.Cu along y 29.95 between REF and
+   SI_SCL, with a ground via beside each of its two vias, and then runs straight to its v0.2 way (94.5 mm, at most
+   95). The clamp diode D701 returns through three vias on B.Cu (2 mm) up x 130.9 and along y 63.25 to three vias
+   below the tab of Q701, at C713 and C703. U805 takes +VIN from D701's cathode on B.Cu (0.8 mm) to C804. The front
+   (FB103 for U107, U105 and C118) gets it from two vias at the foot of the main way, on B.Cu (1 mm) along y 61.6 and
+   diagonally to x 22.8, through two vias beside FB103. The via of FWD (In2 to B.Cu) moved 3.4 mm east and the ground
+   via of C201 0.6 mm up, out of VIN_RAW's run; three ground vias left the main way. DRC without errors;
+   `layoutcheck.py` passes the U101 thermal copper (B.Cu 5.27 cm², 6.60 cm² in all).

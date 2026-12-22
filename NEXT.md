@@ -1,5 +1,23 @@
 # Next session
 
+**Routing, from 22 December 2026 (evening).** Steps 1–8 of
+[Routing of v0.3](hardware/LAYOUT.md#routing-of-v03-from-22-december-2026) are done: the four stages, the drivers'
+supply, the PA networks with PA_OUT and V_ENV, the copper taken over from v0.2, RF out, the envelope converter and the
+power distribution (the input, +VIN and its branches). DRC without errors, 155 connections open. Next: +5V, +3V3,
++3.3VA and the accessory supply, then CLK_TX, the envelope PWM and the remaining signals, then the ground stitching,
+the fills, DRC and `layoutcheck.py --strict`. Found while routing, for the owner to decide (P1–P3 below):
+
+- **P4, the width of PA_OUT:** the bus from the PA relays to K901 (0.8 mm on B.Cu over the In2 ground, about 165 mm)
+  has about 32 Ω instead of 50 Ω. Over its length it turns the 50 Ω of the low-pass filter into about SWR 1.24 on
+  10 m, 1.22 on 11 m and 1.10 on 20 m at the stages, which detunes them a little. 0.4 mm would give about 50 Ω but
+  warms up by about 16 K more at 25 W; 2 mm over a cut-out in In2 (In1 is then its ground) gives about 49 Ω.
+  Proposal: 2 mm over the cut-out, or 0.5 mm as a compromise; it stays at 0.8 mm until decided.
+- **P5, VIN_RAW before the fuse:** the placement planned VIN_RAW about 20 mm on B.Cu under U101, but the rule area
+  `U101 thermal copper` forbids tracks there. It now runs on B.Cu around the U101 copper (routing step 8): about
+  76 mm from J102 to F101 and 12 mm from J101, 2 mm wide (1.1 mm over 5 mm), 0.25 mm or more from ground. A short
+  there is protected only by the fuse of the supply lead. Proposal: keep it so, as the lead needs its fuse anyway;
+  the alternative is to move F101 next to J101 and J102, a change of the placement at the input.
+
 **Placed for routing, 22 December 2026 (evening).** E1–E3 and W1 of the review below are done (approved by the
 owner that day): R806 1 kΩ, R1031 1 kΩ in T_CS, HighCurrent 2.0 mm and the class Switch (1.2 mm) for SW_ENV and
 SW_5VF; `route.py` and `layoutcheck.py` check v0.3, and `board.py` draws the rule area `U101 thermal copper`. Before
@@ -164,7 +182,8 @@ that day):
     to check with the board house's DFM.
 25. A net class Gate, 0.3 mm, for the gate loops.
 26. C833, the bypass of the 20 m choke, in front of its relay, about 13 mm from the choke.
-27. F101, Q101, D104 and R103 right of U101 (VIN_RAW about 20 mm on B.Cu under U101); R901 and R902 in a row under
+27. F101, Q101, D104 and R103 right of U101 (VIN_RAW about 20 mm on B.Cu under U101, as planned; routed around the
+    U101 copper instead, P5 above); R901 and R902 in a row under
     T901; R207 and JP203 moved for the envelope converter.
 28. `sim/bands.py` stays at v0.2 (5 W). Done: CLAUDE.md names `NET` of `sim/pa/pa25.py` for the networks of v0.3
     and keeps `LPF` and `BPF` equal to `sim/bands.py`.
