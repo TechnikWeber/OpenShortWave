@@ -175,7 +175,9 @@ workflow is set to `"true"`).
      down to the third row. Two 0.8/0.4 mm vias in the bar take it to B.Cu, where a 1.2 mm track runs under the
      capacitor block to the choke's pin 2; TP8x1 hangs on the choke's pad on F.Cu. PA_HV keeps 0.6 mm to every other
      net outside the die's courtyard. Each node has 40–46 mm² of copper on F.Cu and B.Cu, about 9–10.5 pF over the
-     planes, within the 20 pF of strays of the model. The series node PAb_S runs on B.Cu as well.
+     planes, within the 20 pF of strays of the model. The series node PAb_S runs on F.Cu, 0.6 mm, from the series
+     capacitors between the test point and C11x8 to L11x1 (on 20 m straight up). The series capacitors are a few ohms
+     at the band, so its 3.6–4.7 pF act at the drain as well: 13–15 pF of strays in all.
    - Watch: up to 69 V of RF up to SWR 3. The model allows 20 pF of strays and 0.3 nH between drain and network;
      every 10 mm² of copper over In1 adds ≈ 2 pF. A layout gets to about 1 nH: the neck between the bumps, the strip
      to the first row of capacitors and the mounted inductance of a 1206. With 1.1 nH the drain reaches 77–93 V into
@@ -921,11 +923,12 @@ the channels would draw the warm air of the case, and a closed case makes the ju
   their resistors right at the balls, the OUTL track under the body of the OUTH resistor, the G track 0.8 mm along
   the bottom (Tier 1, item 1). Keep each loop small and over solid ground on In1.
 - **Drain nodes:** from the die to the shunt capacitors and the choke; the choke's pin 2 joins the drain strip on
-  B.Cu under the capacitor block, the series node runs on B.Cu as well. The targets of the layout check are 50 mm on
-  80 and 40 m and 40 mm on 20 and 11+10 m (33.3, 33.3, 33.1 and 33.3 mm as routed).
-- **PA_OUT** from the four relays to K901 on B.Cu or F.Cu, In2 only to cross; **V_ENV** from R703 along y ≈ 100 to
-  the chokes on an outer layer, at least 2 mm wide (about 3 A; In2 has 15 µm of copper, Tier 1, item 5). C833, the
-  bypass of the 20 m choke, sits in front of its relay, about 13 mm from the choke.
+  B.Cu under the capacitor block, the series node runs on F.Cu between the test point and C11x8. The targets of the
+  layout check are 50 mm on 80 and 40 m and 40 mm on 20 and 11+10 m (33.3, 33.3, 33.1 and 33.3 mm as routed).
+- **PA_OUT** from the four relays to K901 on B.Cu along y 89.1 and x 168, In2 only to cross; **V_ENV** from R703
+  on B.Cu along y 97.5 to the chokes, 2 mm wide (about 3 A; In2 has 15 µm of copper, Tier 1, item 5). C833, the
+  bypass of the 20 m choke, sits in front of its relay, about 13 mm from the choke, and joins V_ENV through a via
+  ([routing of v0.3](#routing-of-v03-from-22-december-2026), step 4).
 - **Clocks:** CLK_TX from the Si5351 around the envelope converter to U802, 102 mm straight against a target of
   135 mm. The CK lines leave U802 under its body: CK40 runs on F.Cu to R825, CK80, CK10 and CK20 change to B.Cu
   beside U802 and run under the heat sink at y 117.5–119, below the spacers, over the ground of In2, and come back to
@@ -967,3 +970,19 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
 3. **The PA control group:** U805 with C804 and C805 moved 9.5 mm to the front, so that the region below U802 holds the
    enable delay (U804, R805, C806, C807, R806, TP802) and the clocks run straight to the right. U802 gets +5VP from
    C805 along its left side, with C802 at pin 14. The CK lines as in the quick guide above.
+4. **The PA networks, PA_OUT, the relay coils and V_ENV** (Tier 1, item 5; Tier 2, item 9). In each lane PAb_O
+   (0.8 mm, F.Cu) runs from L11x1 pin 2 down through C11x3 to C11x8 and along y 88.9 to the relay's two NO contacts.
+   The two COM contacts are joined under the relay and go through two 0.8/0.4 mm vias to the PA_OUT bus on B.Cu,
+   which runs along y 89.1 between the pads of the T106 and the relays, from the 20 m relay to x 168 and up to K901
+   pin 14 (0.8 mm, about 165 mm in all). PAb_S (0.6 mm, F.Cu) runs from the series capacitors left along y 99.6 and
+   up between the test point and C11x8 to L11x1 pin 1; on 20 m, whose stage is mirrored, straight up. For this
+   TP811, TP821 and TP841 moved 0.55 mm to the left (to x 196.27, 165.77 and 226.77). The coil lines PAN80_N…PAN10_N
+   (0.25 mm) and the coils' +5V (0.3 mm, 40 mA) leave U205 through a via at each pin and run on B.Cu down the left of
+   the 40 m lane (x 153–155.6) and along y 92.5–95.15 under the relays; each relay takes its PAN line through a via
+   between its contact columns and +5V through a via at A1. V_ENV (2 mm) leaves R703 on F.Cu to L821, changes to
+   B.Cu through six 0.8/0.4 mm vias at x 153.5–155.5 and runs along y 97.5 to the four chokes, about 125 mm to the
+   farthest (≈ 0.03 Ω, 0.09 V at 3 A); each choke's bypass C8x3 sits on F.Cu at its pin 1, C833 joins through a via.
+   Ground vias at the output capacitors and at the bypass capacitors. On B.Cu the order from the rear is PA_OUT, the
+   coil lines, V_ENV and the drain links, so nothing crosses on one layer; F.Cu and B.Cu cross only with both inner
+   planes between them. DRC without errors; `layoutcheck.py` passes the networks and PA_OUT and reports the series
+   node's copper with the drain's.

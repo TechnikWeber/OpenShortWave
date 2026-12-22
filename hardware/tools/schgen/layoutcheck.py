@@ -667,7 +667,12 @@ def main():
                   f" {0.19 * 1.2 * (front + back):.1f} pF, budget 50 mm² together; tracks and vias only: {plain}")
             if required and (front + back > 50 or not plain):
                 failed.append(f"{name} copper")
-            die = f"Q8{bd.BANDS.index(name.split(', ')[1].split()[0]) + 1}1"
+            band = name.split(", ")[1].split()[0]
+            sf, sb, _ = drain_copper(b, f"PA{band}_S")
+            # the series capacitors are a few ohms at the band, so the series node's copper acts at the drain too
+            print(f"  Series node PA{band}_S {sf:.2f} mm² on F.Cu and {sb:.2f} mm² on B.Cu, about"
+                  f" {0.19 * 1.2 * (sf + sb):.1f} pF more at the drain through the series capacitors")
+            die = f"Q8{bd.BANDS.index(band) + 1}1"
             ds = source_vias(b, {die: fps[die]})[die]
             values = ", ".join(f"{d:.2f}" for d in ds[:6]) or "none"
             print(f"  {die} ground vias at the source bumps, joined on F.Cu, landing in In1: {values} mm from the die,"
