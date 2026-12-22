@@ -1,0 +1,192 @@
+name: board release
+
+# A tag osw-vX.Y on the commit of a board publishes that board as a GitHub release, with the files KiCad makes from
+# the tag: the Gerbers and drill files for the board house, the BOM, the position file, the schematic, the assembly
+# drawing and the 3D model. The first line of the annotated tag's message is the title of the release, the rest of
+# it the text (one line per paragraph: GitHub keeps the line breaks of a release); the workflow adds the list of
+# files and the documents. Versions 0.x are pre-releases, as for the firmware. The tags si5351-quicktest-v* of the
+# firmware belong to flasher.yml.
+#
+#   git tag -a osw-v0.3 -F notes.txt && git push origin osw-v0.3
+#
+# Run by hand with the name of a tag, the workflow builds the release of that tag again and replaces its files.
+
+on:
+  push:
+    tags: ["osw-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag osw-vX.Y whose release is built again"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0.8
+      options: --user root
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: KiCad library tables
+        run: |
+          mkdir -p "$HOME/.config/kicad/10.0"
+          cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/"
+
+      # Only a finished board: the tag names the revision in the title block of the board (0.3 or 0.3-draft for
+      # osw-v0.3), the ERC finds nothing, and the DRC finds no error, no unconnected item and no difference from the
+      # schematic.
+      - name: checks
+        run: |
+          case "$TAG" in osw-v*) ;; *) echo "not a tag osw-vX.Y: $TAG"; exit 1 ;; esac
+          v=${TAG#osw-v}
+          rev=$(sed -n 's/.*(rev "\([^"]*\)").*/\1/p' hardware/osw/osw.kicad_pcb | head -n 1)
+          case "$rev" in
+            "$v" | "$v"-*) echo "tag $TAG, board revision $rev" ;;
+            *) echo "tag $TAG does not match the revision $rev in the title block of the board"; exit 1 ;;
+          esac
+          kicad-cli sch erc --severity-all --exit-code-violations -o erc.rpt hardware/osw/osw.kicad_sch ||
+            { cat erc.rpt; exit 1; }
+          kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc.json hardware/osw/osw.kicad_pcb
+          python3 - drc.json <<'EOF'
+          import json, sys
+          report = json.load(open(sys.argv[1]))
+          errors = sum(v["severity"] == "error" for v in report["violations"])
+          print(f"DRC errors {errors}, unconnected items {len(report['unconnected_items'])}, "
+                f"schematic parity {len(report['schematic_parity'])}")
+          sys.exit(1 if errors or report["unconnected_items"] or report["schematic_parity"] else 0)
+          EOF
+
+      # fab.py writes the Gerbers, the drill files and their zip, the position file and the BOM as for the
+      # repository (hardware/README.md, Fabrication files).
+      - name: fabrication files
+        working-directory: hardware/tools/schgen
+        run: python3 fab.py
+
+      - name: files of the release
+        run: |
+          v=${TAG#osw-v}
+          out=out/files
+          pcb=hardware/osw/osw.kicad_pcb
+          mkdir -p "$out"
+          zips=(hardware/fab/*-gerbers.zip)
+          [ ${#zips[@]} = 1 ] && [ -f "${zips[0]}" ] || { echo "not one zip of Gerbers: ${zips[*]}"; exit 1; }
+          cp "${zips[0]}" "$out/osw-v$v-gerbers.zip"
+          cp hardware/osw/osw-bom.csv "$out/osw-v$v-bom.csv"
+          cp hardware/fab/osw-pos.csv "$out/osw-v$v-positions.csv"
+          kicad-cli sch export pdf -o "$out/osw-v$v-schematic.pdf" hardware/osw/osw.kicad_sch
+          fab=(--mode-single --include-border-title --sketch-pads-on-fab-layers --crossout-DNP-footprints-on-fab-layers
+               --black-and-white --scale 0)
+          kicad-cli pcb export pdf "${fab[@]}" --layers F.Fab,Edge.Cuts -o "$out/osw-v$v-assembly.pdf" "$pcb"
+          bottom=no
+          if grep -q ',bottom$' hardware/fab/osw-pos.csv; then
+            bottom=yes
+            kicad-cli pcb export pdf "${fab[@]}" --mirror --layers B.Fab,Edge.Cuts \
+              -o "$out/osw-v$v-assembly-bottom.pdf" "$pcb"
+          fi
+          # STEP takes only the models that exist as STEP; for every other one kicad-cli writes a line and returns 2
+          kicad-cli pcb export step --no-dnp --subst-models -f -o "$out/osw-v$v-board.step" "$pcb" > step.log 2>&1 ||
+            [ -s "$out/osw-v$v-board.step" ] || { cat step.log; exit 1; }
+          kicad-cli pcb export glb --no-dnp --subst-models -f -o "$out/osw-v$v-board.glb" "$pcb"
+          (cd "$out" && sha256sum -- * > SHA256SUMS)
+          ls -l "$out"
+          # the models the STEP lacks: those of the fitted parts that exist as VRML only
+          vrml=$(python3 - "$pcb" <<'EOF'
+          import pathlib, re, sys
+          pcb = pathlib.Path(sys.argv[1])
+          names = set()
+          for fp in pcb.read_text(encoding="utf-8").split("\n\t(footprint ")[1:]:
+              attr = re.search(r"\(attr ([^)]*)\)", fp)
+              if attr and "dnp" in attr[1].split():
+                  continue
+              for model in re.findall(r'\(model "([^"]+)"', fp):
+                  path = pathlib.Path(model.replace("${KIPRJMOD}", str(pcb.parent)))
+                  if path.suffix == ".wrl" and not path.with_suffix(".step").exists():
+                      names.add(path.stem)
+          print(", ".join(f"`{name}`" for name in sorted(names)))
+          EOF
+          )
+          repo="https://github.com/$GITHUB_REPOSITORY"
+          at="$repo/blob/$TAG"
+          row() { echo "| $1 | $2 |"; }
+          {
+            echo
+            echo "![The board of OSW v$v as fitted]($repo/raw/$TAG/hardware/images/osw-3d.png)"
+            echo
+            echo "## Files"
+            echo
+            row File "What it is"
+            row --- ---
+            row "osw-v$v-gerbers.zip" "The Gerbers and drill files for the board house: four layers, stack-up\
+              JLC04161H-7628 ([layout]($at/hardware/LAYOUT.md))."
+            row "osw-v$v-bom.csv" "The parts list: value, footprint, manufacturer and part number, second source, DNP."
+            row "osw-v$v-positions.csv" "The positions of the fitted parts for assembly, in mm, without the DNP parts."
+            row "osw-v$v-schematic.pdf" "The schematic."
+            row "osw-v$v-assembly.pdf" "The assembly drawing of the top side: outlines, pads, designators and values;\
+              DNP parts crossed out."
+            if [ $bottom = yes ]; then
+              row "osw-v$v-assembly-bottom.pdf" "The same for the bottom side, seen from below."
+            fi
+            row "osw-v$v-board.step" "The board as fitted, for CAD (an enclosure, say), without the models that exist\
+              as VRML only: ${vrml:-none}."
+            row "osw-v$v-board.glb" "The board as fitted with every model, for 3D viewers and Blender."
+            row SHA256SUMS "The checksums of these files."
+            row "Source code" "The repository at this tag: the KiCad project, the documents, the simulations and\
+              the firmware."
+            echo
+            # one line: GitHub breaks the lines of a release where its text breaks them
+            docs="Documents at this tag: [README]($at/README.md), [the board]($at/hardware/README.md),"
+            docs+=" [build options]($at/hardware/BUILD-OPTIONS.md), [procurement]($at/hardware/PROCUREMENT.md),"
+            docs+=" [layout]($at/hardware/LAYOUT.md) and [architecture]($at/docs/01-architecture.md)."
+            echo "$docs"
+          } > out/notes.md
+          cat out/notes.md
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: out
+
+  publish:
+    needs: files
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: release, path: out }
+
+      # The text of the release: the message of the annotated tag, its first line the title, then the list of files.
+      - name: release
+        run: |
+          v=${TAG#osw-v}
+          api="repos/$GITHUB_REPOSITORY/git"
+          ref=$(gh api "$api/ref/tags/$TAG" -q '.object.type + " " + .object.sha')
+          [ "${ref%% *}" = tag ] || { echo "$TAG is not annotated: its message is the text of the release"; exit 1; }
+          msg=$(gh api "$api/tags/${ref#* }" -q .message)
+          title=$(printf '%s\n' "$msg" | head -n 1)
+          { printf '%s\n' "$msg" | tail -n +2 | sed '/./,$!d'; cat out/notes.md; } > notes.md
+          pre=--prerelease=false
+          [[ "$v" == 0.* ]] && pre=--prerelease
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "$title" --notes-file notes.md "$pre"
+          else
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --title "$title" --notes-file notes.md "$pre"
+          fi
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/files/* --clobber
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY"
