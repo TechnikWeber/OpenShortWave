@@ -1096,3 +1096,38 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     into I_PA's reference. A +3V3 via moved from (142.61, 109.6) to (142.45, 109.8), and the ground via beside I_PA's
     via from (120.65, 108.65) to (120.3, 107.95), both out of the clock's way. DRC without errors; `layoutcheck.py`
     passes the Si5351 clocks and the ADC feedback.
+12. **The remaining signals** (Tiers 3 and 4: the controls, the display, the I²C buses, the accessory port, TEMP_PA,
+    the band and PAN lines). `route.py` laid them in two runs, each on the board with the copper before it: run A
+    21 nets (the buttons, keys and encoder, the display lines and LCD_BL, MIC_ADC, PTT_N, PA_EN_N, SYNC_5VF, TEMP_PA,
+    TR and the PAN lines), run B 15 nets (the I²C buses, DAC_IP, the touch lines, the rest of the encoder and buttons
+    and the accessory port). DAC_IP starts as on v0.2. Around U203 and U204 the order of the runs closed the pins in:
+    SDA, SCL, PAN10, ENC_SW and BTN2_N found no way out. Every net in x 105.5–126, y 34.6–54 was cleared there and
+    the two ICs fanned out by hand after v0.2's arrangement (62 tracks, 14 vias); a third run joined the fan-out to
+    the rest (10 nets, 119 tracks, 25 vias). +3V3 now comes from C204 on F.Cu diagonally to a via at
+    (114.375, 44.275) and on In2 to a via at (118.95, 38.51) on R208's +3V3 track; pin 8 of U204 is fed under its
+    body from the west, and the via that step 9 had moved to (118.0, 48.3) is gone. TEMP_PA leaves pin 6 through one
+    via and runs on In2 along y 50.0 and down x 124.37. VENV_SENSE now leaves pin 7 on F.Cu round that via to a via
+    at (118.75, 51.7) and runs on B.Cu along y 51.7 to x 123, so TEMP_PA passes under its F.Cu part and not under its
+    B.Cu track (`layoutcheck.py` had found 0.27 mm² without reference). MIC_ADC's B.Cu run under the pin row of the
+    Pico moved from y 36.96 to 38.2, which gives the Pico's ground pin 33 its second spoke on B.Cu; the F.Cu fill at
+    pin 18, closed in by ENC_B and ENV_PWM_H, got a ground via at (47.5, 60.6). I2C_SDA ran on In2 for 30 mm right
+    under MIC_ADC (B.Cu, x 17.01) and moved to x 18.3, found by a check for broadside coupling (a B.Cu track over an
+    In2 track of another net, 0.21 mm apart). At the accessory port, D904's pins 1 and 6 (ACC_SDA) and 3 and 4
+    (ACC_SCL) are joined under its body and pin 2 has its own ground via west of it at (138.75, 113.75), as on v0.2;
+    `route.py` laid ACC_SCL, ACC_SDA, ACC_SCL_B and ACC_READY round them again (33 tracks, 7 vias), ACC_READY now
+    north of D904 instead of under it. Three vias moved by 0.07–0.1 mm and ENV_PWM_H dips to y 64.75 over 1.35 mm
+    beside ENV_PWM_L's via at (103.69, 63.9): the openings of these vias in In1 or In2 reached 0.01–0.03 mm under a
+    neighbouring line that `layoutcheck.py --strict` checks (ENV_PWM_L now at (111.5, 54.6), +3V3F at
+    (8.33, 95.33), CLK_MON at (62.33, 29.88)). Five vias and two In2 stubs that the runs had left without function
+    are gone. In all 689 tracks and 175 vias, 3.56 m. DRC without errors; `layoutcheck.py` passes, also with
+    `--strict`, and the Si5351 clocks keep 0.75 mm from RF_SIG and Analog copper.
+13. **Ground stitching.** `stitch.py` with all four passes and the values of v0.2 (D 10, EDGE 6, TRACK 4), run once
+    more after the accessory port: 257 vias, 4 beside signal vias (pass 0), 43 along the board edge, 70 along the
+    clock and RF tracks and 140 in the fill. 18 signal vias have no legal spot within reach; each has a ground via
+    1.7–5 mm away, and the vias of PA40_D and PA80_D carry the feed from the chokes on B.Cu, a direct current. The
+    fill farther than 10 mm from a ground via (F.Cu 324 mm², B.Cu 323 mm², In2 375 mm²) lies under courtyards that
+    keep vias out, above all those of the toroids L1101–L1131 and of the Pico; beside L1121 the board edge has no via
+    for more than 10 mm. The board now has 2935 tracks (12.3 m) and 1366 vias, 836 of them ground. DRC without
+    errors and 4 unconnected items, the bump 3 of each EPC2052 (P2 in [NEXT.md](../NEXT.md)); `layoutcheck.py
+    --strict` passes. `ROUTED` in hardware.yml waits for P2. The silkscreen warnings of the placement (designators
+    over copper and outlines) are left for the clean-up at the end.
