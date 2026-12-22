@@ -396,11 +396,12 @@ python3 stitch.py geom.json refnets.json fills.json stitch.json --png stitch.png
 python3 routeio.py apply ../../osw/osw.kicad_pcb stitch.json ../../osw/osw.kicad_pcb
 ```
 
-It walks the board edge (a ground via about every 6 mm), the clock and RF tracks (a ground via within 4 mm of every
-point) and the ground fill of F.Cu, In2.Cu and B.Cu (every point within 10 mm of a ground via, measured inside the
-fill, the pieces KiCad would remove as islands included), and keeps its vias out of the courtyards, from under the
-Pico and out of the U101 copper. Run it again after a change of the routing: where nothing is missing it places no
-via.
+It puts a ground via beside every via of a reference net, for the return current between the planes (pass 0, within
+1.5 mm, 2 mm at the 0.8 mm vias of RF_PWR; `--passes 0` alone during the routing), walks the board edge (a ground
+via about every 6 mm), the clock and RF tracks (a ground via within 4 mm of every point) and the ground fill of
+F.Cu, In2.Cu and B.Cu (every point within 10 mm of a ground via, measured inside the fill, the pieces KiCad would
+remove as islands included), and keeps its vias out of the courtyards (but those of pass 0), from under the Pico
+and out of the U101 copper. Run it again after a change of the routing: where nothing is missing it places no via.
 
 `route.py` knows v0.3 since 22 December 2026: the regions that other nets avoid (the four stages with their drains
 and the envelope half bridge), the drain nets as sensitive nets, the fine-pitch parts and the classes Gate and Switch.
@@ -631,14 +632,19 @@ nothing couples from a filter's input to its output, or from one row into the ne
 - A row of ground vias between the filters, and between the front row and the networks.
 - 0.8 mm tracks, 0.6 mm clearance (RF_PWR).
 
-On the routed PCB the buses share a 39.45 mm span along the relays. A continuous strip of filled F.Cu ground
-separates the poles. Each shunt capacitor has two dedicated ground vias. Each filter output returns on B.Cu
-and crosses the input bus at a right angle over the inner ground planes. T901 faces its antenna pad towards
-J901, and its input connects to LPF_OUT on F.Cu.
+On the routed v0.3 (22 December 2026) LPF_IN leaves K901 pin 11 on B.Cu and runs along the front of the bank at
+y 39.7, with an F.Cu riser at each pair of relays (x 181.35 and 227.85) up to pin 11 of both. LPF_OUT runs as a B.Cu
+trunk from T901 pin 1 between the two rows (y 22.81) to the right pair; at each pair it goes on F.Cu to the front
+relay and on B.Cu to the rear one. Each filter output returns on B.Cu over the In2 ground; where a return meets an
+LPF_IN riser, both inner ground planes lie between them. Each shunt capacitor has two dedicated ground vias (those
+of C1214 and C1234 0.6 mm to the left, clear of the right LPF_OUT riser), and every via of LPF_IN, LPF_OUT and the
+four returns has a ground via within 1.4–2.2 mm. The coil lines of the four relays and their +5V stay out of the
+filter rows: on In2 in the strip between the rows and along the front of the bank, on F.Cu to the coil pins.
 
 The direct electric coupling estimate uses the actual outer-layer copper of the buses and, in each relay
-state, the selected filter's input and output lands and tracks. It gives 0.033–0.047 pF of copper coupling,
-or 0.38–0.40 pF with the four relays. The model uses homogeneous FR4 and an ideal inner ground plane on each
+state, the selected filter's input and output lands and tracks. On v0.3 it gives 0.031–0.075 pF of copper
+coupling, or 0.38–0.43 pF with the four relays (40 m the most: the end of its B.Cu return lies near the B.Cu run
+of LPF_IN; v0.2: 0.033–0.047 pF). The model uses homogeneous FR4 and an ideal inner ground plane on each
 face. Via barrels, plane openings, the unselected branches and magnetic coupling are outside this estimate.
 Measure stop-band transmission on the assembled board. Reproduce the estimate with KiCad Python and NumPy
 using `lpfcoupling.py --pitch 0.125` in `hardware/tools/schgen`. The section check uses a 0.2 mm grid.
@@ -694,12 +700,15 @@ and weighs 6.5 dB more against the tap than on v0.2 (about 12 dB more than with 
   place is not critical.
 - D901 directly at the relay coil.
 
-T901 pin 2 to J901 is 9.69 mm of straight 0.8 mm F.Cu. The 0.36 mm secondary traces to D902 and D903 are
-mirror images, each 4.51 mm long, with matching branches to R901 and R902. R908 taps the antenna line with
-a 1.29 mm branch. R909 sits at its output and TAP1 runs on B.Cu over In2 ground to R910. R910 and R911 meet
-at K901 pin 24. TAP_ATT uses 5.09 mm of top copper including both branches. RX_PATH bridges the relay contacts
-on 5.08 mm of F.Cu. Each of the four signal vias has a ground via within 1.38 mm. Both detectors are connected
-through their local ADC filters, and FWD and REF run on to the Pico (section c, 14 December 2026).
+On the routed v0.3 (22 December 2026) T901 pin 2 to J901 is 9.69 mm of straight 0.8 mm F.Cu, as on v0.2; from
+J901 the line runs 6.7 mm to R907, and R908 taps it with a 3.0 mm branch. The 0.36 mm secondary traces to D902 and
+D903 are mirror images, each 4.51 mm long, with matching 12.3 mm branches to R901 and R902, all on F.Cu. CPL_V
+joins R901 and R902 on F.Cu, passes under T901 on 13.5 mm of B.Cu over In2 ground and comes up beside C905. R909
+sits at the output of R908, and TAP1 runs from it on B.Cu over In2 ground (50.7 mm) to R910 below K901; R910 and
+R911 meet at K901 pin 24 (TAP_ATT, 5.10 mm of F.Cu with both branches). RX_PATH bridges the relay contacts on
+5.08 mm of F.Cu. Each of the four signal vias (two of CPL_V, two of TAP1) has a ground via within 1.1–2.0 mm. FWD
+leaves its detector on B.Cu north of T901 and crosses TAP1 with a short F.Cu hop before it meets its v0.2 route to
+the Pico; REF keeps its v0.2 route (section c, 14 December 2026).
 
 Two changes after the check before ordering (21 December 2026, by hand in the routed board): K901 has the footprint
 of the G6K-2P-Y (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`, contacts at 3.2, 5.4 and 7.6 mm from the coil pins), and
@@ -708,8 +717,8 @@ the line of "RF OUT"): CPL_V reaches it on 8.6 mm of 0.36 mm F.Cu from C906, and
 via beside it.
 
 With PA_OUT joined to LPF_IN and TAP_ATT joined to the routed RX_RF bus as in transmit, the outer-face model
-estimates 0.037–0.039 pF direct copper coupling at 0.2 and 0.125 mm panel pitch. This is additional to the
-relay package estimate above. The calculation uses the [same assumptions as the low-pass model](#7-low-pass-bank).
+estimates 0.029–0.030 pF direct copper coupling at 0.2 and 0.125 mm panel pitch on v0.3 (v0.2: 0.037–0.039 pF).
+This is additional to the relay package estimate above. The calculation uses the [same assumptions as the low-pass model](#7-low-pass-bank).
 Use `layoutcheck.py --require-way "RF coupler and tap"` to repeat the estimate. Tap attenuation, coupler
 directivity and receiver matching still require measurement on the assembled board.
 
@@ -940,8 +949,8 @@ the channels would draw the warm air of the case, and a closed case makes the ju
   B.Cu over solid ground to R708 at the gate of Q702. The IN− sense track from R703 to U702 runs on B.Cu, apart from
   the current path (Kelvin).
 - **Coupler:** the CPL_V junction carries only the detector current, so its track to C905 and C906 is not critical;
-  keep the two branches from T901 to R901, D902 and to R902, D903 mirrored. CPL_A and CPL_B leave T901 on B.Cu,
-  LPF_OUT reaches T901 pin 1 on In2.
+  keep the two branches from T901 to R901, D902 and to R902, D903 mirrored. As routed (step 6 below), CPL_A and
+  CPL_B leave T901 on F.Cu, CPL_V passes under it on B.Cu, and LPF_OUT reaches pin 1 on B.Cu.
 
 **Layout check of v0.3** (`layoutcheck.py`): the four drain nodes; the clock lines to the drivers (CK and IN of each
 band); CLK_TX 135 mm, longer than on v0.2 because the synthesizer stayed where it was and the stages moved to the
@@ -992,8 +1001,23 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
    further front. Their routed v0.2 copper came over: the copper of each net was split into pieces that touch each
    other, and a piece came over, moved with its group, when every pad it touches belongs to one of the two groups
    and keeps its net; a ground via without a pad went with the group of the nearest pad, unless it lay at an edge
-   of v0.2 that v0.3 does not have. 532 of the 879 pieces came over (1031 tracks, 537 vias); 12 that met copper of
-   v0.3 were left out (FWD, which crossed R902 at its new place, and 11 ground vias). So the receiver path,
-   clocks and buses keep the routing that was checked on v0.2 (the receiver input in section 5 and the
-   synthesizer in section 6 describe it). DRC without errors; `layoutcheck.py` passes the receiver band-pass and
+   of v0.2 that v0.3 does not have. 526 of the 879 pieces came over (1028 tracks, 531 vias); 18 that met copper of
+   v0.3 were left out (FWD, which crossed R902 at its new place, a piece of T_DIN and 16 ground vias, six of them
+   in the way of the RF out routing of step 6). So the receiver path, clocks and buses keep the routing that was
+   checked on v0.2 (the receiver input in section 5 and the synthesizer in section 6 describe it). DRC without errors; `layoutcheck.py` passes the receiver band-pass and
    the receiver LO and IQ.
+6. **RF out: the low-pass bank, the coupler and the tap** (Tier 2, items 7–9; sections 7 and 9 describe the result).
+   The ladders on F.Cu at 0.8 mm, each shunt capacitor with two ground vias at its ground pad, each return on B.Cu
+   from L12x3 to a 0.8/0.4 mm via beside pin 24 of its relay. LPF_IN and LPF_OUT as in section 7: the B.Cu runs
+   keep In2 whole beneath them, so the coil lines cross the bank on In2 only between the rows and at its front,
+   and the front halves of the buses run on F.Cu. CPL_A and CPL_B leave T901 on F.Cu, CPL_V passes under it on
+   B.Cu; the ground vias of C907 and R903 moved below the LPF_OUT trunk. FWD now leaves the coupler to the north
+   (B.Cu along y 13, down x 157) and joins its v0.2 route at x 149.97. The coil lines BAND80_N…BAND10_N and +5V come
+   over from v0.2 as far as the F.Cu hops across TAP1 (x ≤ 156.7), +5V now fed from the via at U205 pin 10 east of
+   the PAN vias; from there `route.py` laid them to the four relays with the filter rows closed to it (60 tracks,
+   22 vias). `stitch.py` got a pass 0 that puts a ground via beside every via of a reference net (the return current
+   changes between In1 and In2 there): 25 vias, inside courtyards where needed (tented). The stub of PA_OUT under
+   each PA relay now leaves from the right one of its two vias: from between them it crossed the cusp between their
+   openings in In2, where the fill's minimum width left a sliver without reference once the zones were filled with
+   the net classes. DRC without errors; `layoutcheck.py` passes the low-pass bank (0.38–0.42 pF with the relays at
+   0.2 mm panels) and the coupler and tap (mirrored, 0.029 pF from PA_OUT to the receive side).
