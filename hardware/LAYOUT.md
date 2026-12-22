@@ -146,9 +146,10 @@ before routing:
 
 [`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) measures the critical ways of this list, item by item,
 against a target: straight from pad to pad as long as a net has no tracks, then its tracks. It also checks the
-distance from the front buck to the receiver mixer and the heights under the display. It runs with KiCad's Python,
-like `board.py`, and in the workflow hardware.yml on every push, with `--strict` once the board is routed (v0.2
-since 15 December 2026; v0.3 once `ROUTED` in the workflow is set to `"true"`).
+distance from the front buck to the receiver mixer and the heights of the parts under the display, under the heat
+sink and under the front plate. It runs with KiCad's Python, like `board.py`, and in the workflow hardware.yml on
+every push, with `--strict` once the board is routed (v0.2 since 15 December 2026; v0.3 once `ROUTED` in the
+workflow is set to `"true"`).
 
 ### Tier 1, very critical: whether the transmitter works cleanly
 
@@ -746,9 +747,10 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 ## Check before ordering
 
 - **J102:** the wire entry of the screw terminal must face the rear edge. Its footprint marks the entry on F.Fab.
-- **Accessory port:** the key of the box header J903 faces left, towards U901 (pin 1 at the rear). With the plug on it
-  the ribbon rises ≈ 15 mm above the board, below the front plate (22.65 mm); the cable runs inside the case to the
-  rear. The entry of the loudspeaker terminal J1006 faces the front edge.
+- **Accessory port:** the box header J903 sits on the bottom (not fitted in the first build), its key towards the
+  front edge, pin 1 at its right end seen from above. With the plug on it the ribbon reaches ≈ 15 mm below the
+  board: the columns under the board need about 20 mm. The entry of the loudspeaker terminal J1006 faces the front
+  edge.
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T68_Vertical`, `osw:L_Toroid_T106_Horizontal`,
   `osw:T_Toroid_FT37_Coupler_Vertical`, `osw:EPC2052`, the heat sink with its spacers, the Würth BNC jack, encoder
   and screw terminals and the Samtec socket J1005): print them at 1:1 and put the wound parts, the heat sink and the
@@ -799,7 +801,8 @@ each other in 120 mm: the bank adds 45 mm to the width of the single-band board 
 [`tools/schgen/board.py`](tools/schgen/board.py) wrote this preparation, and
 [`tools/schgen/floorplan.py`](tools/schgen/floorplan.py) draws the floor plan figure from the board file.
 [`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) checks what the DRC cannot: the critical ways against
-their targets, the distance from the front buck to the receiver mixer and the heights under the display.
+their targets, the distance from the front buck to the receiver mixer and the heights under the display, the heat sink
+and the front plate.
 
 ## Floor plan of v0.3 (proposal, 21 December 2026)
 
@@ -869,7 +872,7 @@ towards the front, as in KiCad.
 | RF out | K901 (x 166, y 43), T901 (x 162.5, y 19), BNC J901 at the rear edge | R901 and R902 in a row under T901, their CPL_V ends meeting in the middle |
 | Envelope converter | x 96–152, y 53–108: U701 and the half bridge Q701/Q702 at the top left, L701, C704, L702 and C705 down to R703 and U702 at y 105 | between the relay driver and the controls, next to the networks; V_ENV runs from R703 to the four chokes |
 | Power | rear left as on v0.2; F101, Q101, D104 and R103 right of U101 | VIN_RAW from J102 under U101 to F101 on B.Cu |
-| Accessory port | J903 at x 118, y 117, behind the controls | its ribbon runs to the rear inside the case |
+| Accessory port | J903 on the bottom behind the controls, x 112–134, y 111–122; U901, F901 and D904 on the top around it | not fitted in the first build; its ribbon goes straight down to the tuner under the radio (22 December 2026) |
 | Holes | H1–H3 in three corners, H4 on the right edge (x 271, y 50.5), H5–H8 as on v0.2 | the bending of the board: [sim/mech](../sim/mech/README.md) |
 
 **Lid and case at the heat sink (decided by the owner on 22 December 2026):** the display stays on its 17 mm

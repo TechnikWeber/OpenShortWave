@@ -5,8 +5,8 @@ Which parts of OSW v0.3 (25 W) are on hand or on their way. The first parts were
 on 21 December 2026 the owner decided to order v0.3 directly, without v0.2: parts that only v0.2 needs are not
 ordered. "First build" counts the fitted parts of the [BOM](osw/osw-bom.csv) in the first build (the receiver on
 every band, the transmitter on 20 m and on 11+10 m), "Full build" adds the transmitter stages of 80 and 40 m
-([build options](BUILD-OPTIONS.md)); the fallbacks and the snubber come on top if they are wanted, and "–" marks a
-part v0.3 does not have. Update a line when parts are ordered or arrive. Notes per part:
+([build options](BUILD-OPTIONS.md)); the accessory port, the fallbacks and the snubber come on top if they are
+wanted, and "–" marks a part v0.3 does not have. Update a line when parts are ordered or arrive. Notes per part:
 [ordering notes](README.md#bill-of-materials).
 
 ## Samples from Würth Elektronik
@@ -15,13 +15,14 @@ Requested in December 2026, for the whole board v0.1, mostly two of each (one bo
 744762310A has no spare. Eight of them are not on v0.3 ("–"): the shield frame and cover, the 2.0 × 1.6 mm TCXO,
 the SMA jack and the two 5.08 mm terminals, which went with v0.2, and the two WE-PD inductors of the envelope filter
 of v0.1 and v0.2 (v0.3 has WE-HCI for 25 W). Checked against the BOM of v0.3 on 22 December 2026: every other line
-and its count matches, the same in both builds.
+and its count matches, the same in both builds; D904 is on the board but not fitted, as the accessory port is
+optional (22 December 2026).
 
 | Würth number | Part | On the board | On v0.3 | Samples | Status |
 |---|---|---|---|---|---|
 | 865060453007 | WCAP-ASLL 220 µF 25 V | C101 | 1 | 2 | requested |
 | 865060343004 | WCAP-ASLL 47 µF 16 V | C1011 | 1 | 2 | requested |
-| 82400102 | WE-TVS ESD array, SOT-23-6 | D904 (accessory port) | 1 | 2 | requested |
+| 82400102 | WE-TVS ESD array, SOT-23-6 | D904 (accessory port, not fitted) | 1 | 2 | requested |
 | 742792040 | WE-CBF ferrite bead 600 Ω at 100 MHz, 0805 | FB102, FB103 (front buck) | 2 | 4 | requested |
 | 744771212 | WE-PD 120 µH 1 A, 12 × 12 mm | L701 of v0.2 | – | 2 | requested |
 | 744771182 | WE-PD 82 µH 1 A, 12 × 12 mm | L702 of v0.2 | – | 2 | requested |
@@ -77,14 +78,16 @@ C2220 of v0.2's envelope filter (C704 is a film capacitor now).
 Every Würth part of v0.3 that the samples do not cover, from the BOM of 22 December 2026. "Two first builds"
 doubles the first build, as the samples did. For a second board add one 744762310A (the samples have no spare). The
 DNP fallbacks add one each of 885012207101 (C118), 885012207078 (C201) and 885012208069 (C202), the snubber one
-885012007063 (C712), if they are wanted.
+885012007063 (C712), if they are wanted. The accessory port, not fitted in either build, adds the box header
+61201021621 (J903), two 885012207098 (C912, C915), one 885012007063 (C916), one 560112120004 (R912), two 560112120030
+(R913, R914), one 560112120027 (R917) and two 560112120020 (R915, R916); D904 is among the samples.
 
 | Würth number | Part | First build | Full build | Two first builds |
 |---|---|---|---|---|
-| 885012207098 | 100 nF, 0805 | 37 | 37 | 74 |
+| 885012207098 | 100 nF, 0805 | 35 | 35 | 70 |
 | 885012208069 | 10 µF 25 V, 1206 | 21 | 21 | 42 |
 | 885012207078 | 1 µF 25 V, 0805 | 9 | 9 | 18 |
-| 885012007063 | 1 nF C0G, 0805 | 8 | 8 | 16 |
+| 885012007063 | 1 nF C0G, 0805 | 7 | 7 | 14 |
 | 885012207092 | 10 nF, 0805 | 7 | 7 | 14 |
 | 885012209028 | 10 µF 25 V X7R, 1210 (C703, C708–C710 at the half bridge) | 4 | 4 | 8 |
 | 885012207101 | 330 nF, 0805 | 3 | 3 | 6 |
@@ -100,16 +103,15 @@ DNP fallbacks add one each of 885012207101 (C118), 885012207078 (C201) and 88501
 | 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102, J1006) | 2 | 2 | 4 |
 | 824520161 | TVS SMBJ16A, SMB (D102) | 1 | 1 | 2 |
 | 824500151 | TVS SMAJ15A, SMA (D702, supply of U701) | 1 | 1 | 2 |
-| 61201021621 | WR-BHD box header, 2 × 5, 2.54 mm, straight (J903, accessory port) | 1 | 1 | 2 |
 | 74438357047 | WE-MAPI 4.7 µH, 4 × 4 mm (L102, front buck) | 1 | 1 | 2 |
 | 74435582200 | WE-HCI 22 µH, size 2212, about 12 mm high (L701, envelope filter) | 1 | 1 | 2 |
 | 74435571500 | WE-HCI 15 µH, size 1890, about 9 mm high (L702, envelope filter) | 1 | 1 | 2 |
 | 74476420 | WE-GF 100 µH, 1210 (L901, coupler; new on 21 December 2026, second source Murata LQH32CN101K23L) | 1 | 1 | 2 |
 | 970170321 | WA-SSTII standoff M3 × 17 mm, hex 5.5 mm, female at both ends (the display, at H3, H5, H7 and H8; not in the BOM) | 4 | 4 | 8 |
-| 560112120004 | 10 kΩ, 0805 | 42 | 42 | 84 |
-| 560112120030 | 4.7 kΩ, 0805 | 11 | 11 | 22 |
-| 560112120027 | 1 kΩ, 0805 | 6 | 6 | 12 |
-| 560112120020 | 100 Ω, 0805 | 6 | 6 | 12 |
+| 560112120004 | 10 kΩ, 0805 | 41 | 41 | 82 |
+| 560112120030 | 4.7 kΩ, 0805 | 9 | 9 | 18 |
+| 560112120027 | 1 kΩ, 0805 | 5 | 5 | 10 |
+| 560112120020 | 100 Ω, 0805 | 4 | 4 | 8 |
 | 560112120009 | 470 kΩ, 0805 | 4 | 4 | 8 |
 | 560112116051 | 5.6 Ω, 0603 (gate resistors of 11+10 m) | 4 | 4 | 8 |
 | 560112120013 | 100 kΩ, 0805 | 3 | 3 | 6 |

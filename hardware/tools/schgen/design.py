@@ -120,6 +120,8 @@ BANDS = ("80", "40", "20", "10")                                # order of the b
 FITTED = BANDS                     # receive filters (low-pass, band-pass) of every band fitted
 TX_FITTED = ("20", "10")           # transmitter stages, networks and their relays fitted in the first build (the
                                    # owner, 21 December 2026); the others DNP. All four: BANDS.
+ACC_FITTED = False                 # the accessory port J903 and its parts in the first build: not fitted, it is
+                                   # optional (the owner, 22 December 2026)
 
 
 def band_relay(ref, coil, com1, no1, com2, no2, dnp=False):
@@ -578,30 +580,34 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         R("R908", "4.7k", "ANT", "TAP1", R2512), R("R909", "120", "TAP1", "GND"),
         R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "1.2", "TAP_ATT", "GND", R1206),
     ]),
-    ("Accessory port", "J903: 2 × 5 box header behind the controls, for a ribbon cable to an accessory such as the\n"
-     "antenna tuner or an external PA (RF stays on its own BNC cable). Every signal wire lies between two ground\n"
-     "wires: 1 +5 V, 3 SDA, 5 SCL, 7 TR,\n"
+    ("Accessory port", "J903: 2 × 5 box header on the back, behind the controls, for a ribbon cable to an accessory\n"
+     "such as the antenna tuner under the board or an external PA (RF on its own BNC cable). Every signal\n"
+     "wire lies between two ground wires: 1 +5 V, 3 SDA, 5 SCL, 7 TR,\n"
      "9 free, the even pins GND. I²C behind U901, which isolates a shorted or stuck cable from the internal bus and\n"
      "frees it with clock pulses. +5 V through F901 (draw ≤ 50 mA: U101 already runs warm). TR is the 3.3 V logic\n"
      "level, high while transmitting, through R917 and C916: the PA keys itself. The firmware raises TR before it\n"
-     "drives the PA and drops it after.", [
-        R("R917", "1k", "TR", "ACC_TR"), C("C916", "1n C0G", "ACC_TR", "GND"),
+     "drives the PA and drops it after. Not fitted in the first build (DNP): nothing else hangs on these parts.", [
+        R("R917", "1k", "TR", "ACC_TR", dnp=not ACC_FITTED), C("C916", "1n C0G", "ACC_TR", "GND", dnp=not ACC_FITTED),
         Part("osw:TCA4307", "U901", "TCA4307", "Package_SO:VSSOP-8_3x3mm_P0.65mm", {
             "VCC": "+3V3", "GND": "GND", "EN": "+3V3", "READY": "ACC_READY", "SDAIN": "I2C_SDA", "SCLIN": "I2C_SCL",
-            "SDAOUT": "ACC_SDA_B", "SCLOUT": "ACC_SCL_B"}, fields=src("TCA4307DGKR", TI)),
-        C("C912", "100n", "+3V3", "GND"), R("R912", "10k", "+3V3", "ACC_READY"),
-        R("R913", "4.7k", "+3V3", "ACC_SDA_B"), R("R914", "4.7k", "+3V3", "ACC_SCL_B"),
-        R("R915", "100", "ACC_SDA_B", "ACC_SDA"), R("R916", "100", "ACC_SCL_B", "ACC_SCL"),
+            "SDAOUT": "ACC_SDA_B", "SCLOUT": "ACC_SCL_B"}, dnp=not ACC_FITTED, fields=src("TCA4307DGKR", TI)),
+        C("C912", "100n", "+3V3", "GND", dnp=not ACC_FITTED), R("R912", "10k", "+3V3", "ACC_READY", dnp=not ACC_FITTED),
+        R("R913", "4.7k", "+3V3", "ACC_SDA_B", dnp=not ACC_FITTED),
+        R("R914", "4.7k", "+3V3", "ACC_SCL_B", dnp=not ACC_FITTED),
+        R("R915", "100", "ACC_SDA_B", "ACC_SDA", dnp=not ACC_FITTED),
+        R("R916", "100", "ACC_SCL_B", "ACC_SCL", dnp=not ACC_FITTED),
         Part("Power_Protection:WE-TVS-82400102", "D904", "82400102", "Package_TO_SOT_SMD:SOT-23-6", {
             "1": "ACC_SDA", "2": "GND", "3": "ACC_SCL", "4": "ACC_SCL", "5": "ACC_5V", "6": "ACC_SDA"},
-             fields=src("82400102", alt=(ST, "USBLC6-2SC6"))),
-        C("C913", "100p C0G", "ACC_SDA", "GND"), C("C914", "100p C0G", "ACC_SCL", "GND"),
+             dnp=not ACC_FITTED, fields=src("82400102", alt=(ST, "USBLC6-2SC6"))),
+        C("C913", "100p C0G", "ACC_SDA", "GND", dnp=not ACC_FITTED),
+        C("C914", "100p C0G", "ACC_SCL", "GND", dnp=not ACC_FITTED),
         Part("Device:Polyfuse", "F901", "0.1 A hold", "Fuse:Fuse_1206_3216Metric", {"1": "+5V", "2": "ACC_5V"}, rot_=90,
-             fields=src("MF-NSMF010-2", "Bourns")),
-        C("C915", "100n", "ACC_5V", "GND"),
+             dnp=not ACC_FITTED, fields=src("MF-NSMF010-2", "Bourns")),
+        C("C915", "100n", "ACC_5V", "GND", dnp=not ACC_FITTED),
         Part("Connector_Generic:Conn_02x05_Odd_Even", "J903", "ACC", "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical", {
             "1": "ACC_5V", "2": "GND", "3": "ACC_SDA", "4": "GND", "5": "ACC_SCL", "6": "GND", "7": "ACC_TR",
-            "8": "GND", "9": None, "10": "GND"}, fields=src("61201021621", alt=("TE Connectivity", "5103308-1"))),
+            "8": "GND", "9": None, "10": "GND"}, dnp=not ACC_FITTED,
+             fields=src("61201021621", alt=("TE Connectivity", "5103308-1"))),
     ]),
 ])
 

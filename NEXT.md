@@ -26,6 +26,17 @@ of the heat sink feed the fin channels with room air, as the heat path assumes
 (`export3d.py`, `heatsink.glb.gz`), and models hidden in KiCad stay hidden in its export (the variants of the Pico's
 model, which a local export showed).
 
+**Accessory port and heights, decided by the owner on 22 December 2026:** the box header J903 moves to the bottom of
+the board, behind the controls (`BOTTOM` in `board.py`): in the stack the tuner sits under the radio and nothing goes
+on top, so the ribbon goes straight down. J903 and its parts (U901, F901, D904, R912–R917, C912–C916) are not fitted
+in the first build (`ACC_FITTED` in `design.py`); nothing else on the board needs them (checked against the
+netlist). The 3D models of the film capacitors C704 and C705 stand at the heights of the Würth parts, 16.5 and 11 mm
+instead of 21 and 15 mm (`SCALE3D` in `board.py`), and `layoutcheck.py` checks every part outside the display and the
+heat sink against the underside of a 2 mm front plate with 1 mm of air (19.65 mm; the tallest, a T68, 18.8 mm). The
+dies stay 2 mm inside the rear edge of the heat sink, next to their networks: in its middle they would run only about
+1.5 K cooler (`heat25.py`: 115.5 instead of 117.0 °C on 80 m), but each drain would need about 17 mm more track, some
+2–4 nH and 4–7 pF that the class E network would have to absorb.
+
 **Board v0.3 placed, not routed, 22 December 2026.** `design.py`, `sheets.py` and `board.py` hold
 v0.3: schematic (ERC 0, `check.py` 235 nets without a difference), the board placed on 275 × 150 mm (DRC without
 errors, silkscreen warnings only, parity clean, 499 connections to route), `layoutcheck.py` passes with every way

@@ -49,6 +49,13 @@ KICAD3D, REPO3D = "${KICAD10_3DMODEL_DIR}/", "${KIPRJMOD}/../lib/kicad-3dmodels/
 # footprints whose model the KiCad library lacks: file in lib/osw.3dshapes, offset [mm] in the model frame (y up)
 # and rotation [°]. The Würth STEP models have their origin elsewhere than the KiCad footprints; the SMA jack
 # comes upside down.
+# KiCad's models of the two film capacitors' footprints are 21.0 and 15.0 mm high; the Würth parts of the BOM are
+# 16.5 and 11.0 mm (±1 mm; WCAP-FTBP 890273326007CS for C704, WCAP-FTBE 890273425001CS for C705, data sheets):
+# set_models scales the height of the model to them.
+SCALE3D = {"C_Rect_L26.5mm_W7.0mm_P22.50mm_MKS4": 16.5 / 21.0, "C_Rect_L18.0mm_W5.0mm_P15.00mm_FKS3_FKP3": 11.0 / 15.0}
+# footprints on the back (the owner, 22 December 2026): the accessory port, whose ribbon cable goes straight down to
+# the stage under the board, such as the tuner
+BOTTOM = {"J903"}
 OWN3D = {"BarrelJack_Wuerth_6941xx301002": ("BarrelJack_Wuerth_6941xx301002.step", (0, -9.9, 5.35), (0, 0, 0)),
          "Fuse_2920_7451Metric": (parts3d.FUSE, (0, 0, 0), (0, 0, 0)),
          "Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC": (parts3d.LMG1020, (0, 0, 0), (0, 0, 0)),
@@ -89,6 +96,10 @@ BYPASS_Y = JACK_Y - 10.1            # RF bypass capacitors: just above a jack's 
 DISPLAY_AT = (1.0, H - 4 - 58.32)             # rear left corner of the module
 DISPLAY_SIZE = (108.04, 61.74)
 DISPLAY_MAX_H = 7.0
+# The flat front plate lies on the display glass, its top flush with it: PLATE_T thick, with at least PLATE_AIR
+# between its underside and every part below it (layoutcheck.py); only the heat sink and the encoder go through it.
+PLATE_T, PLATE_AIR = 2.0, 1.0
+THROUGH_PLATE = {"HS801", "SW1001"}
 DISPLAY_HOLES = {"H7": (3.0, 3.42), "H5": (105.04, 3.42), "H3": (3.0, 58.32), "H8": (105.04, 58.32)}
 # 3D models standing on a footprint besides its own (parts3d.py), offset [mm] and rotation [°]: the display module
 # on its socket J1005, lifted onto its standoffs, and those standoffs on its four holes. The model of the module has
@@ -497,7 +508,7 @@ def load_designators():
 def capture(board):
     """Take the designators of the board into DESIGNATORS: each one that differs from the default of board.py, with
     its footprint, so that it falls back to the default when the footprint changes. A footprint on the back keeps
-    its entry (board.py flips none; the guard refuses a flipped one, --force puts it back on the front)."""
+    its entry (board.py flips only those of BOTTOM; the guard refuses one flipped in KiCad, --force puts it back)."""
     old, table = load_designators(), {}
     for f in board.GetFootprints():
         ref, fpid = f.GetReference(), f.GetFPIDAsString()
@@ -974,6 +985,8 @@ def set_models(f, c, missing):
                 ms[i].m_Filename = REPO3D + rel
             else:
                 missing.add(rel)
+            if name in SCALE3D:
+                ms[i].m_Scale = pcbnew.VECTOR3D(1.0, 1.0, SCALE3D[name])
     for fn, off, rot in MOUNTED3D.get(f.GetReference(), ()):
         m = pcbnew.FP_3DMODEL()
         m.m_Filename = f"{t3.PATH3D}/{fn}"
@@ -1029,6 +1042,8 @@ def build(comps, pinnet, placed, sch, table):
         elif e:
             dropped.append(ref)
         set_models(f, c, missing)
+        if ref in BOTTOM:                   # mirrored about its own middle, so that it keeps its place
+            f.Flip(f.GetCourtyard(pcbnew.F_CrtYd).BBox().GetCenter(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         f.SetExcludedFromBOM(not sch[ref][4])     # some library footprints exclude themselves (the jacks)
         f.SetField("Datasheet", c["fields"].get("Datasheet", ""))
         for key, v in c["fields"].items():

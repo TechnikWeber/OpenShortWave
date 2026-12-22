@@ -30,6 +30,8 @@
 > converter for 3 A, a board of 275 × 150 mm; placed, routing next. The owner decided it in 36 numbered points and
 > orders v0.3 directly (§1, §4.4–§4.7, §4.10, §4.11, §5;
 > [what changed](../hardware/README.md#what-changed-from-v02)).
+> **Accessory port (22 December 2026):** on the bottom of the board, behind the controls, so that its ribbon goes
+> straight down to the tuner; not fitted in the first build (§4.11, §5.3).
 > Sections 2 and 4 describe the blocks as on OSW v0.3 ([hardware/](../hardware/)); section 3 is the comparison from
 > before the simulation. Where a number still belongs to v0.2 at 5 W, the text says so.
 
@@ -57,7 +59,7 @@
 | PA cooling and protection | **one heat sink** on the four dies (v0.3, 21 December 2026). The firmware estimates the junction from U803 and the loss and holds it at 125 °C; a trip sets the converter to D = 0; the drive stops only below 0.5 V of V_ENV, and U804 keeps it running through a reset (22 December 2026) | up to SWR 3 the drain stays below 69 V of the rated 100 V: heat sets the limit (§4.5, §4.6). v0.2 had no heat sink: three BS170 at 5 W, the drain peak ≤ 54 V and the stage loss ≤ 1.5 W (4 December 2026) |
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core (4 December 2026); on v0.3 T68 in the low-pass bank and the series inductors of the networks on T106 lying flat; board 275 × 150 mm (v0.2: 225 × 120 mm) | the bank fits behind the stages; the drain node of each stage stays small: on 11+10 m the output capacitance of the transistor is the whole shunt capacitance |
 | Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, has the window for the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, an internal electret. Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) with resistive touch through an I²C-SPI bridge, since 11 December 2026 on 17 mm standoffs and an elevated socket: its glass lies above the toroids, the plate is flat | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
-| Accessory port | **2 × 5 box header for a ribbon cable: I²C behind a TCA4307, +5 V and TR, every signal between two ground wires**, behind the controls on v0.3 (at the front right on v0.2, 14 December 2026; until then an RCA jack for keying and a 4-pin terminal at the rear edge) | one cable to the antenna tuner or an external PA, the RF on its own BNC cable; the band data over I²C is our own (§4.11, §5) |
+| Accessory port | **2 × 5 box header for a ribbon cable: I²C behind a TCA4307, +5 V and TR, every signal between two ground wires**, on the bottom behind the controls on v0.3, not fitted in the first build (at the front right on v0.2, 14 December 2026; until then an RCA jack for keying and a 4-pin terminal at the rear edge) | one cable to the antenna tuner or an external PA, the RF on its own BNC cable; the band data over I²C is our own (§4.11, §5) |
 | Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock |
 | TCXO | **X301, 3.2 × 2.5 mm: Würth 830410011101 (IQD IQXT-604)**, second source CTS 525L25010ITR (10 December 2026); v0.1 had the 2.0 × 1.6 mm IQXT-602 and the 3.2 × 2.5 mm footprint as an option | Würth's TCXOs come from IQD and have the same data in 2.0 × 1.6, 2.5 × 2.0 and 3.2 × 2.5 mm ([datasheets](../hardware/datasheets/)); IQD gives maximum values only. 3.2 × 2.5 mm is the more common size, with more second sources |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**. Since 10 December 2026 the board is **OSW v0.2**, the product board: every part fitted, no hybrid path; since 21 December 2026 **OSW v0.3** at 25 W, ordered directly | 3 and 10 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
@@ -422,8 +424,10 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   ([hardware](../hardware/README.md#front-and-accessory-port)).
 
 ### 4.11 Accessory port
-Behind the controls on v0.3 (at the front right on v0.2, 14 December 2026; from 5 December at the rear edge):
-a 2 × 5 box header for a ribbon cable to the antenna tuner or an external PA. The RF goes on its own BNC cable.
+On the bottom of the board, behind the controls, on v0.3 (22 December 2026; at the front right on v0.2 from
+14 December 2026, before that at the rear edge): a 2 × 5 box header for a ribbon cable to the antenna tuner or an
+external PA, straight down to the module under the radio. The RF goes on its own BNC cable. The first build leaves
+the port out: it is optional, and nothing else on the board needs it.
 - **Pins:** 1 +5 V, 3 SDA, 5 SCL, 7 TR, 9 free, the even pins ground: every signal wire lies between two ground
   wires. The key of the header lets the plug in one way only.
 - **Band data, I²C:** a TCA4307 separates the cable from the I²C bus of the radio: a short or a stuck device on the
@@ -553,9 +557,10 @@ and a small controller of its own, as for the PA25 in its own case.
 
 ### 5.3 Jacks at the rear of the stack
 
-> **Since v0.3** there is no PA25: the stack is the radio and the tuner. J903 sits behind the controls, and the radio
-> board stands on nine columns: H1–H7 and the front spacers MP804 and MP805 of its heat sink
-> ([sim/mech](../sim/mech/README.md)). The table and the list below keep the plan of 8 and 15 December 2026.
+> **Since v0.3** there is no PA25: the stack is the radio and the tuner. J903 sits on the bottom, behind the
+> controls, so that its ribbon goes straight down to the tuner (22 December 2026). The radio board stands on nine
+> columns: H1–H7 and the front spacers MP804 and MP805 of its heat sink ([sim/mech](../sim/mech/README.md)). The
+> table and the list below keep the plan of 8 and 15 December 2026.
 
 **Proposal of 8 December 2026.** From the top: radio, PA25, tuner, in the order of the RF path; each module also goes
 alone under the radio. Both modules place their jacks by one rule, so that one short BNC cable fits every link:

@@ -873,7 +873,7 @@ With the 55 % that [docs/02](../../docs/02-polar-simulation.md) assumes for a re
   ([parts](#parts-at-25-w)); the values stay, the parts grow.
 - Only 0.3 nH between drain and network and 20 pF of strays at the drain. On 10 m the transistor must sit right at its
   network. The networks of the idle bands, which hang on V_ENV through their chokes, are not in the model.
-- The shunt capacitors sit at the front edge of the heat sink, about 2.5 mm from the drain (some 0.6 nH instead of
+- The shunt capacitors sit at the rear edge of the heat sink, about 2.5 mm from the drain (some 0.6 nH instead of
   the 0.3 nH of the model).
 - Not looked at yet: the receiver next to 25 W and the layout. The measurement path:
   [filters](../filters/README.md#board-v03-at-25-w).

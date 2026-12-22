@@ -2,7 +2,8 @@
 
 OSW v0.3 (25 W) comes in two builds, as the owner decided on 21 December 2026: the **first build** receives on every
 band and transmits on 20 m and on 11+10 m; the **full build** adds the transmitter stages of 80 and 40 m. This page
-lists both, what else is left to choose (two fallbacks, a snubber, the solder jumpers) and the display modules that fit.
+lists both, what else is left to choose (the accessory port, two fallbacks, a snubber, the solder jumpers) and the
+display modules that fit.
 v0.2 (5 W, every part fitted) has its version of this page in its archive, the tag `osw-v0.2`; the development board
 v0.1 had many more options (two bands to add, the hybrid transmitter, a second TCXO footprint, supply options,
 capacitive touch), and its version of this page is in the tag `devboard-v0.1`.
@@ -33,10 +34,10 @@ has it.
 | Display | a 4″ SPI TFT module with resistive touch (ST7796S, MSP4021) in the socket J1005 |
 | Audio | headphones on J1004 and the loudspeaker amplifier U1002, both fed by the codec DAC; the internal electret MK1001 with C1016, in use while no microphone is plugged into J1002 |
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
-| Accessory port | box header J903 behind the controls: +5 V, I²C and TR for a ribbon cable to an accessory such as an antenna tuner or an external PA |
+| Accessory port | not fitted: the box header J903 on the bottom, behind the controls, with U901 and its protection; fit it for an accessory such as the antenna tuner or an external PA ([options](#options)) |
 
-361 of the 407 parts in the [BOM](osw/osw-bom.csv) are fitted in the first build; the other 46 are marked DNP: the
-39 parts of the stages of 80 and 40 m, the snubber (2) and the fallbacks (5).
+346 of the 407 parts in the [BOM](osw/osw-bom.csv) are fitted in the first build; the other 61 are marked DNP: the
+39 parts of the stages of 80 and 40 m, the accessory port (15), the snubber (2) and the fallbacks (5).
 
 ## Full build
 
@@ -72,12 +73,16 @@ driver and a network behind it; the relay at the output of the network joins it 
 
 | Use case | Fit | Leave out | Jumpers |
 |---|---|---|---|
+| Accessory port, for the antenna tuner or an external PA | J903 (on the bottom), U901, F901, D904, R912–R917, C912–C916 | – | – |
 | Linear front supply, if the buck shows up in the receiver | U105, C118 | U107, L102 | – |
 | Pico on the LDO U202, its own converter off | U202, C201, C202 | – | JP201 and JP202 closed |
 | 11+10 m, when tuning shows more capacitance at the drain than computed | – | C1131 (4.7 pF) | – |
 | Snubber, if the switch node of the envelope converter rings (TP701) | R709, C712 | – | – |
 | Transmitting on 11 m, into a dummy load | – | – | JP203 cut, and 11 m enabled in the firmware settings |
 
+- **Accessory port:** fit its 15 parts together. J903 goes on the bottom and is soldered from the top; with the plug
+  on it the ribbon reaches about 15 mm below the board, so the columns under the board need about 20 mm. Nothing
+  else on the board needs these parts ([front and accessory port](README.md#front-and-accessory-port)).
 - **Linear front supply:** U105 (L78M05) turns ≈ 9 V times the front current into heat, in its own package, so
   U101 stays as cool as with the buck. Take U107 and L102 off: never both on +5VF.
 - **LDO for the Pico:** fit it only if the Pico's converter still shows up in the receiver in PWM mode.

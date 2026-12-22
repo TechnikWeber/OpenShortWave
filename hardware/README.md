@@ -27,17 +27,18 @@ v0.3 are first cuts, an expert review of the schematic is still to come, and not
 
 ![3D view of OSW v0.3 from above with every part, the display left out](images/osw-3d-allbands.png)
 
-OSW v0.3 with every part, the stages of 80 and 40 m included, which the first build leaves out
-([osw-3d.png](images/osw-3d.png) shows the first build). At the front right the heat sink lies on the four transistors,
-its fins up; behind it the four networks with their lying T106 inductors and standing T68 chokes, at the rear right the
-low-pass bank. The 4″ display is left out here so that the parts below it show; its four standoffs stand at H3, H5,
-H7 and H8. With the display on them: [osw-3d-display.png](images/osw-3d-display.png); straight from the front:
-[osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)). Every 3D model is
-in the repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
-([Libraries](#libraries)). To turn in the browser, without KiCad: the
-[3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with switches for the display, the heat
-sink (to see the four stages under it) and the stages the first build leaves out. It is published from `main`; to see a
-change before it is merged, run `export3d.py` and `python3 -m http.server -d web`, then open http://localhost:8000/3d/.
+OSW v0.3 with every part, the stages of 80 and 40 m and the parts of the accessory port included, which the first
+build leaves out ([osw-3d.png](images/osw-3d.png) shows the first build); the box header of the port sits on the
+bottom. At the front right the heat sink lies on the four transistors, its fins up; behind it the four networks with
+their lying T106 inductors and standing T68 chokes, at the rear right the low-pass bank. The 4″ display is left out
+here so that the parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them:
+[osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
+([Front and accessory port](#front-and-accessory-port)). Every 3D model is in the repository, so the 3D viewer shows
+the whole board, the display included, from a fresh clone ([Libraries](#libraries)). To turn in the browser, without
+KiCad: the [3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with switches for the
+display, the heat sink (to see the four stages under it) and the parts the first build leaves out. It is published
+from `main`; to see a change before it is merged, run `export3d.py` and `python3 -m http.server -d web`, then open
+http://localhost:8000/3d/.
 
 ## What changed from v0.2
 
@@ -71,7 +72,8 @@ needs:
   3 A); a supply of 13.8 V for 5 A.
 - **Board:** 275 × 150 mm instead of 225 × 120 mm; the heat sink takes the front right corner, so H4 moves to the
   right edge, and the front spacers MP804 and MP805 of the heat sink are columns of the stack as well. The accessory
-  header J903 sits behind the controls.
+  header J903 sits behind the controls, on the bottom: its ribbon goes straight down to the tuner under the radio.
+  The first build leaves the port out (22 December 2026).
 - **Firmware rules** that the hardware relies on: the drive stops only below 0.5 V of V_ENV, relays switch only at
   V_ENV = 0, no transmission below 10.5 V or above 16 V, a trip sets the converter to D = 0, tuning at 1 W
   ([firmware limits](../sim/pa/README.md#firmware-limits-at-25-w)).
@@ -146,8 +148,8 @@ How to read it:
   - `+5VF` and `+3V3F`: front rails for the loudspeaker amplifier and the display, from U107 and U106;
   - `+5VP`: the rail of the gate drivers and U802, from U805 (sheet PA).
 - **Names ending in `_N`** are active low.
-- **Parts that are not fitted** are marked DNP: on v0.3 the stages of 80 and 40 m in the first build, the snubber
-  of the converter and two fallbacks. The BOM lists them in rows of their own, marked DNP.
+- **Parts that are not fitted** are marked DNP: on v0.3 the stages of 80 and 40 m and the accessory port in the
+  first build, the snubber of the converter and two fallbacks. The BOM lists them in rows of their own, marked DNP.
   [Build options](BUILD-OPTIONS.md) says when to fit them.
 - **Notes on each sheet** explain the choices. The [architecture](../docs/01-architecture.md) and the
   [simulation report](../docs/02-polar-simulation.md) give the reasons behind them.
@@ -220,6 +222,10 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
   toroids. The encoder and the two buttons sit lower and reach through it: the encoder with a shaft extension and a
   knob (its shaft ends 26.6 mm above the board), the buttons with a plunger and a cap each. The jacks stay at the
   front edge. The mechanics are planned from the module's drawing and get checked on the first module.
+  `layoutcheck.py` checks the heights against the plate: every part outside the display and the heat sink stays
+  1 mm below its underside, 19.65 mm under a 2 mm plate; the tallest are the T68 toroids at 18.8 mm. The film
+  capacitors C704 and C705 stand 16.5 and 11 mm high, as Würth's parts do; `board.py` scales the KiCad models of
+  their footprints, 21 and 15 mm high, to that.
 - **Socket and standoffs:** the module board lies on the standoffs at 17 mm. The plastic of its header (2.5 mm)
   then ends 0.91 mm above the socket, and the pins, 5.84 mm below the plastic, go 4.9 mm deep into it; Samtec allows
   3.68 to 6.35 mm for the ESW. The socket's tails stick out 3.2 mm under the board.
@@ -262,9 +268,15 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
     pulses at light load; an internal 100 kΩ holds SYNC/MODE low.
   - **Fallback, not fitted:** the linear U105 (L78M05) with C118 on the same rail, instead of U107 and L102; never
     both. It turns ≈ 9 V times the front current into heat, in its own package.
-- **Accessory port behind the controls:** the box header J903 (2 × 5, 2.54 mm, Würth WR-BHD 61201021621) takes a
-  ribbon cable to an accessory such as the antenna tuner or an external PA; the RF goes on its own BNC cable. On v0.2
-  it sat at the front right (14 December 2026), where v0.3 has the heat sink.
+- **Accessory port behind the controls, on the bottom:** the box header J903 (2 × 5, 2.54 mm, Würth WR-BHD
+  61201021621) takes a ribbon cable to an accessory such as the antenna tuner or an external PA; the RF goes on its
+  own BNC cable. It sits on the bottom of the board (22 December 2026): in the stack the tuner sits under the radio
+  and nothing goes on top of it, so the ribbon goes straight down. With the plug on it the ribbon reaches about 15 mm
+  below the board, so the columns under the board need about 20 mm. On v0.2 the port sat at the front right
+  (14 December 2026), where v0.3 has the heat sink.
+  - **Not fitted in the first build:** the port is optional, so J903, U901, F901, D904, R912–R917 and C912–C916 are
+    DNP. Nothing else on the board needs them (checked against the netlist); fit them all together when an
+    accessory comes ([build options](BUILD-OPTIONS.md#options)).
   - **Pins:** 1 +5 V, 3 SDA, 5 SCL, 7 TR, 9 free, the even pins ground: every signal wire of the ribbon lies
     between two ground wires. The key of the box header lets the plug in one way only.
   - **I²C:** the TCA4307 (U901) separates the cable from the internal I²C bus: a shorted or stuck cable cannot
@@ -532,7 +544,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `parts3d.py` | 3D models of the fuse, the two TCXOs and the DSBGA of the LMG1020, which the KiCad library has none for, of the EPC2052 and the heat sink, of the WR-TBL terminal and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
 | `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, as fitted with the display from the front left, and its right part straight from the front with the heights of the display glass, the tallest toroid and the heat sink |
 | `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`), for the README and the blog |
-| `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the board as fitted, the display module and the parts the first build leaves out ("all bands"), each a GLB file of its own that the viewer shows or hides. It merges the parts of KiCad's export into one mesh per colour and compresses it, 3 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board; they are not in the repository |
+| `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the board as fitted, the display module, the heat sink and the parts the first build leaves out ("all bands"), each a GLB file of its own that the viewer shows or hides. It merges the parts of KiCad's export into one mesh per colour and compresses it, 3 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board; they are not in the repository |
 
 The scripts are the source: changes go into them, and the files are written again. They refuse to overwrite edits
 made in KiCad, except the designators: `board.py` keeps those, relative to their footprint. They also refuse while
@@ -716,5 +728,8 @@ v0.3):
   delay U804 protect the stage); the T106 stays. The first build transmits on 20 m and on 11+10 m
   ([what changed](#what-changed-from-v02), [NEXT.md](../NEXT.md)). On 22 December the owner approved the 31 points
   in which the drawn and placed board differs from them (D1–D31 in NEXT.md).
+- **Accessory port on the bottom (22 December 2026):** decided by the owner: J903 moves to the bottom of the board,
+  so that its ribbon goes straight down to the tuner under the radio, and the first build leaves the port out
+  ([front and accessory port](#front-and-accessory-port)).
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.

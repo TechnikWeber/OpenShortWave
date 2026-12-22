@@ -34,9 +34,10 @@ the next tasks.
   `toroid3d.py` and `parts3d.py` in `hardware/lib/osw.3dshapes`), `render3d.py` (the four 3D images),
   `export3d.py` (the models of the 3D view on the web page), `floorplan.py` (floor plan figure), `layoutcheck.py`
   (the critical ways against their targets, the distance from the front buck to the receiver, the heights under the
-  display), `route.py` with `routeio.py` (a grid router that helps with the routing) and `stitch.py` (the ground
-  stitching vias; both in hardware/LAYOUT.md, Router), `fab.py` (the fabrication files in `hardware/fab`),
-  `layers.py` (the four copper layers as pictures in `hardware/images`, for the README and the blog).
+  display, the heat sink and the front plate), `route.py` with `routeio.py` (a grid router that helps with the
+  routing) and `stitch.py` (the ground stitching vias; both in hardware/LAYOUT.md, Router), `fab.py` (the
+  fabrication files in `hardware/fab`), `layers.py` (the four copper layers as pictures in `hardware/images`, for
+  the README and the blog).
 - **The scripts are the source again** (the owner's decision of 10 December 2026, which reverses that of
   9 December): changes to the schematic or the PCB go into `design.py`, `sheets.py` and `board.py`, and the files
   are regenerated. Designators the owner places in KiCad stay: before it rebuilds the board, `board.py` takes them

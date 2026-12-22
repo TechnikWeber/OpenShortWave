@@ -7,7 +7,7 @@ shows or hides, and models.json, which lists them.
 - display.glb.gz: the 4" display module;
 - heatsink.glb.gz: the heat sink of the PA, so that the viewer can show the four stages under it;
 - allbands.glb.gz: the parts that the first build leaves out (DNP), above all the transmitter stages of 80 and 40 m
-  with their networks and relays, so that the viewer shows the board with every band.
+  with their networks and relays, and the accessory port, so that the viewer shows the board with every band.
 
 kicad-cli exports each object from a temporary copy of the board in which only its 3D models are shown (a model hidden
 in KiCad, such as the variants of the Pico's model, stays hidden), saved next to the board so that ${KIPRJMOD} stays the

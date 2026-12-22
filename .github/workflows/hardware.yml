@@ -60,8 +60,9 @@ jobs:
         run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3-numpy
 
       # What the DRC cannot check (hardware/LAYOUT.md): the critical ways against their targets, the distance from
-      # the front buck to the receiver mixer and the heights under the display. All three fail the job. Once ROUTED
-      # is "true", --strict: a way over its target fails it as well, and so do the checks that need tracks.
+      # the front buck to the receiver mixer and the heights under the display, the heat sink and the front plate
+      # (from kicad-cli's 3D export). Each fails the job. Once ROUTED is "true", --strict: a way over its target fails
+      # it as well, and so do the checks that need tracks.
       - name: layout check, OSW v0.3
         if: always()
         working-directory: hardware/tools/schgen

@@ -41,12 +41,12 @@
 
 *OSW v0.3 with every band fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
 toroids for a flat front plate, and the heat sink of the 25 W stages at the front right; placed, not routed
-(22 December 2026). The first build leaves out the transmitter stages of 80 and 40 m
+(22 December 2026). The first build leaves out the transmitter stages of 80 and 40 m and the accessory port
 ([osw-3d.png](hardware/images/osw-3d.png)). From above, with every part and without the display:
 [hardware](hardware/README.md).*
 
 **[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
-in, hide the display, the heat sink over the four stages or the stages the first build leaves out; on a phone as
+in, hide the display, the heat sink over the four stages or the parts the first build leaves out; on a phone as
 well.
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**

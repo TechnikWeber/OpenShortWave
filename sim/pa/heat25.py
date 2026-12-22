@@ -86,8 +86,8 @@ VIAS_AT_DIE = 8                                             # vias at the source
 H_TOP, H_BOT, H_RAD = 8.0, 5.0, 5.0     # convection and radiation inside the case [W/(m^2 K)] (assumption)
 T_CASE = 15.0                           # air inside the case above the room at full power (assumption)
 
-# layout (assumption until placement): the dies 2 mm behind the front edge of the heat sink, which faces the
-# networks; the drivers 4.5 mm behind the dies; spacers between the dies and at the back corners.
+# layout as placed (board.py, 22 December 2026): the dies 2 mm inside the rear edge of the heat sink, which faces
+# the networks; each driver 2.3 mm to the right of its die; three spacers between the stages, two at the front corners.
 DIE_X = [x * MM for x in (2.67, 33.17, 63.67, 74.63)]     # board.py: the dies in their lanes, x from the sink's left edge
 DIE_Y = 2.0 * MM
 DRV_DX, DRV_DY = 2.3 * MM, 0.0                          # the driver beside its die, towards +x

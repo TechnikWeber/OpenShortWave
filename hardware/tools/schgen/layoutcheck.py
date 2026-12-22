@@ -11,6 +11,10 @@
    model; its own socket J1005 and its standoffs are left out.
 4. The height of every part under the heat sink: 0.1 mm below its base (board.SINK_GAP), but the transistors that
    press on the gap pads and the spacers it stands on.
+5. The height of every other part on the front under the flat front plate, the options that are not fitted
+   included: board.PLATE_AIR below its underside, which lies board.PLATE_T below the display glass. The heat sink
+   and the encoder go through the plate (board.THROUGH_PLATE). The heights come from kicad-cli's GLB export, which
+   places the bodies of a STEP assembly as KiCad does (the points of the Pico's model alone reach 58 mm).
 
     python3 layoutcheck.py              # the table; exit code 1 if the heights or the distance fail
     python3 layoutcheck.py --require-way "PA drain node, 20 m"   # check a finished section during routing
@@ -31,12 +35,15 @@ Runs with the Python of KiCad (pcbnew), like board.py.
 import argparse
 import math
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pcbnew
 
 import board as bd
+import kisch as k
 
 # name, nets in a row (their short names), target [mm]; the straight way in the floor plan in the comment
 WAYS = [
@@ -459,6 +466,28 @@ def rotate(p, rot):
     return x, y, z
 
 
+def model_heights(pcb, thickness):
+    """The height above the board of the 3D models of every footprint [mm], {reference: height}, from kicad-cli's
+    GLB export of the shown models, DNP parts included: y is up from the bottom of the board."""
+    import export3d as e3
+    with tempfile.TemporaryDirectory() as tmp:
+        glb = Path(tmp) / "heights.glb"
+        run = subprocess.run([k.KICAD_CLI, "pcb", "export", "glb", "-f", "--no-board-body", "-o", str(glb), str(pcb)],
+                             capture_output=True, text=True)
+        if run.returncode or not glb.exists():
+            sys.exit(f"kicad-cli could not export the 3D models:\n{run.stdout}{run.stderr}")
+        gltf, _ = e3.read_glb(glb)
+    tops = {}
+    for m, mesh, name in e3.meshes(gltf):
+        for prim in gltf["meshes"][mesh]["primitives"]:
+            acc = gltf["accessors"][prim["attributes"]["POSITION"]]
+            lo, hi = acc["min"], acc["max"]
+            for c in ((x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])):
+                top = m[1][0] * c[0] + m[1][1] * c[1] + m[1][2] * c[2] + m[1][3]
+                tops[name] = max(tops.get(name, -1.0), top)
+    return {name: top * 1000 - thickness for name, top in tops.items()}
+
+
 def height(f):
     """Height of the shown 3D models of a footprint above the board [mm]; None if a model file is missing."""
     top = 0.0
@@ -753,6 +782,31 @@ def main():
           f"{bd.SINK_GAP - 0.1:g} mm  {'ok' if not high else 'TOO HIGH: ' + ', '.join(high)}")
     if high:
         failed.append("heights under the heat sink")
+
+    glass = height(fps["J1005"])                        # the display on its socket: the top of the plate
+    limit = glass - bd.PLATE_T - bd.PLATE_AIR
+    tops = model_heights(args.board.resolve(), pcbnew.ToMM(b.GetDesignSettings().GetBoardThickness()))
+    areas = [(bd.X0 + bd.DISPLAY_AT[0], bd.Y0 + bd.DISPLAY_AT[1], bd.DISPLAY_SIZE),
+             (bd.X0 + bd.SINK[0], bd.Y0 + bd.SINK[1], bd.SINK_SIZE)]
+    under, high = [], []
+    for ref, f in sorted(fps.items()):
+        crt = f.GetCourtyard(pcbnew.F_CrtYd)
+        if ref in bd.THROUGH_PLATE or ref in EXEMPT or not crt.OutlineCount() or not f.Models().size():
+            continue
+        bb = crt.BBox()
+        if any(pcbnew.ToMM(bb.GetRight()) > x0 and pcbnew.ToMM(bb.GetLeft()) < x0 + w and
+               pcbnew.ToMM(bb.GetBottom()) > y0 and pcbnew.ToMM(bb.GetTop()) < y0 + h for x0, y0, (w, h) in areas):
+            continue                                    # under the display or the heat sink: checked above
+        h = tops.get(ref)
+        under.append((h if h is not None else 0.0, ref))
+        if h is None or h > limit:
+            high.append(f"{ref} {'not in the 3D export' if h is None else f'{h:.1f} mm'}")
+    top_h, top_ref = max(under, default=(0.0, "-"))
+    print(f"Under the front plate: {len(under)} parts, the tallest {top_h:.1f} mm ({top_ref}), at most {limit:.2f} mm "
+          f"({glass:.2f} mm glass - {bd.PLATE_T:g} mm plate - {bd.PLATE_AIR:g} mm air)  "
+          f"{'ok' if not high else 'TOO HIGH: ' + ', '.join(high)}")
+    if high:
+        failed.append("heights under the front plate")
     if failed:
         sys.exit("failed: " + "; ".join(failed))
 
