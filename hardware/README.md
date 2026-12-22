@@ -207,7 +207,9 @@ Added on 5 December 2026, fitted since v0.2.
 Straight from the front, without perspective: the lines mark the top of the display glass and of the tallest toroid,
 and the top of the heat sink, which the view leaves out so that the parts behind it show
 ([`render3d.py`](tools/schgen/render3d.py) takes their heights from the 3D models and checks them against the view).
-The heat sink stands 26 mm high, above the plate: its fins go up through a cutout of about 99 × 40 mm in the lid.
+The heat sink stands 26 mm high, 3.4 mm above the plate: its fins go up through a cutout of about 99 × 40 mm in the
+plate, without a cover, and vent slots in the front wall of the case right in front of it let room air into the fins
+(decided on 22 December 2026, [layout guide](LAYOUT.md#placement-of-v03-22-december-2026)).
 
 - **No front panel board.** The display module plugs into the elevated socket J1005 (Samtec ESW-114-23-G-S, body
   13.59 mm) and stands on four 17 mm standoffs (Würth 970170321, M3, female at both ends) above the main board. Its

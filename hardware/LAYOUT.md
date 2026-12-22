@@ -872,8 +872,14 @@ towards the front, as in KiCad.
 | Accessory port | J903 at x 118, y 117, behind the controls | its ribbon runs to the rear inside the case |
 | Holes | H1–H3 in three corners, H4 on the right edge (x 271, y 50.5), H5–H8 as on v0.2 | the bending of the board: [sim/mech](../sim/mech/README.md) |
 
-**Lid:** the fins go up through a cutout of about 99 × 40 mm in the lid, 1 mm around the heat sink (x 174–273,
-y 106.75–146.75 on the board).
+**Lid and case at the heat sink (decided by the owner on 22 December 2026):** the display stays on its 17 mm
+standoffs, its glass flush with the flat plate of the lid at 22.65 mm. The fins go up through a cutout of about
+99 × 40 mm in the plate, 1 mm around the heat sink (x 174–273, y 106.75–146.75 on the board), and stand 3.4 mm above
+it; no cover and no grille over the cutout. The front wall of the case gets vent slots right in front of the heat
+sink (x 175–272), at the height of the fins, about 5–20 mm above the board. The fins run from the front to the rear:
+room air flows in at the front, warms up in the fin channels and leaves upwards through the cutout, like a chimney.
+The heat path assumes the fins in the room air ([sim/pa](../sim/pa/README.md#heat-path-at-25-w)); without the slots
+the channels would draw the warm air of the case, and a closed case makes the junction 11 K hotter.
 
 **When routing:**
 

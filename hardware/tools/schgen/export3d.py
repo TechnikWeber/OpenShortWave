@@ -9,13 +9,13 @@ shows or hides, and models.json, which lists them.
 - allbands.glb.gz: the parts that the first build leaves out (DNP), above all the transmitter stages of 80 and 40 m
   with their networks and relays, so that the viewer shows the board with every band.
 
-kicad-cli exports each object from a temporary copy of the board in which only its 3D models are shown, saved next to
-the board so that ${KIPRJMOD} stays the same. Its GLB keeps every face of a model as a part of its own, some 18 000
-for the board: far too many draw calls for a phone. This script merges them into one mesh per colour, in pieces of at
-most 65 535 points, stores the points in 16 bits and the normals in 8 (KHR_mesh_quantization), makes the materials
-plastic instead of the metal kicad-cli writes, moves the board's centre to the origin and compresses the file with
-gzip, which the viewer undoes (DecompressionStream). Every object shares that frame: x to the right, y up from the
-bottom of the board, z towards its front edge, in metres.
+kicad-cli exports each object from a temporary copy of the board in which only its 3D models are shown (a model hidden
+in KiCad, such as the variants of the Pico's model, stays hidden), saved next to the board so that ${KIPRJMOD} stays the
+same. Its GLB keeps every face of a model as a part of its own, some 18 000 for the board: far too many draw calls for a
+phone. This script merges them into one mesh per colour, in pieces of at most 65 535 points, stores the points in
+16 bits and the normals in 8 (KHR_mesh_quantization), makes the materials plastic instead of the metal kicad-cli writes,
+moves the board's centre to the origin and compresses the file with gzip, which the viewer undoes (DecompressionStream).
+Every object shares that frame: x to the right, y up from the bottom of the board, z towards its front edge, in metres.
 
 The pads are left out: they lie under the parts nearly everywhere, and with their holes they would add half as many
 triangles again. kicad-cli writes the colours of the 3D models linear, as glTF wants them, but those of the board's
@@ -313,7 +313,7 @@ def main():
             for f in b.GetFootprints():
                 ms = f.Models()
                 for i in range(len(ms)):                    # by index: iterating would change copies
-                    ms[i].m_Show = show(f, ms[i].m_Filename)
+                    ms[i].m_Show = ms[i].m_Show and show(f, ms[i].m_Filename)    # hidden in KiCad: stays hidden
             pcbnew.SaveBoard(str(tmp), b)
             run = subprocess.run([k.KICAD_CLI, "pcb", "export", "glb", "-f", *options, "-o", str(raw), str(tmp)],
                                  capture_output=True, text=True)

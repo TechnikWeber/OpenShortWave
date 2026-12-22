@@ -684,7 +684,9 @@ beside their dies, run 6–8 K warmer.
   at the lower edges of 80 m and 11 m the transistor loses 3.5 and 3.4 W and reaches 117 and 118 °C with the room at
   40 °C.
   This assumes the air in the case 15 K above the room and the fins in the room air; with the fins inside a closed
-  case the junction runs 11 K hotter.
+  case the junction runs 11 K hotter. The fins therefore stand in the cutout of the lid, and vent slots in the front
+  wall of the case right in front of the heat sink feed their channels with room air (decided on 22 December 2026,
+  [layout guide](../../hardware/LAYOUT.md#placement-of-v03-22-december-2026)).
 - **Over time:** after a step of the loss the junction rises by 1.1 K per watt within 1 ms, 5.1 K/W within 10 ms and
   15 K/W within 0.1 s, as die, pad and the copper around them warm up; the heat sink adds about 3.7 K/W with a time
   constant of about 3 minutes. Into SWR 3 the transistor loses about 20 W at the V_ENV of a 25 W carrier on 80 m

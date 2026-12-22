@@ -18,6 +18,14 @@ release for every board, is done:
 4. After the merge: the 3D view on the web page shows v0.3, the branch `osw-25w` is deleted, and the blog post has
    the update of 22 December (v0.3 at the top, the links to the files of v0.2 in the archive).
 
+**Case at the heat sink, decided by the owner on 22 December 2026:** the display stays as it is (17 mm standoffs, its
+glass flush with the flat plate); the fins go up through the cutout of about 99 × 40 mm, 3.4 mm above the plate,
+without a cover or grille (a printed grille was proposed and set aside); vent slots in the front wall right in front
+of the heat sink feed the fin channels with room air, as the heat path assumes
+([layout guide](hardware/LAYOUT.md#placement-of-v03-22-december-2026)). The 3D view can hide the heat sink
+(`export3d.py`, `heatsink.glb.gz`), and models hidden in KiCad stay hidden in its export (the variants of the Pico's
+model, which a local export showed).
+
 **Board v0.3 placed, not routed, 22 December 2026.** `design.py`, `sheets.py` and `board.py` hold
 v0.3: schematic (ERC 0, `check.py` 235 nets without a difference), the board placed on 275 × 150 mm (DRC without
 errors, silkscreen warnings only, parity clean, 499 connections to route), `layoutcheck.py` passes with every way
