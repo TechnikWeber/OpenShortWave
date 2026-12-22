@@ -1,6 +1,6 @@
 # Procurement of the first board
 
-Which parts of OSW v0.3 (25 W, branch `osw-25w`) are on hand or on their way. The first parts were ordered on
+Which parts of OSW v0.3 (25 W) are on hand or on their way. The first parts were ordered on
 8 December 2026 for the whole development board v0.1, DNP lines included; on 10 December 2026 it became OSW v0.2, and
 on 21 December 2026 the owner decided to order v0.3 directly, without v0.2: parts that only v0.2 needs are not
 ordered. "First build" counts the fitted parts of the [BOM](osw/osw-bom.csv) in the first build (the receiver on

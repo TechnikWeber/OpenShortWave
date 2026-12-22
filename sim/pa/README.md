@@ -287,7 +287,7 @@ At the centre of every band (`bands_pa.py`), each with the envelope filter loade
 
 ## 25 W for board v0.3
 
-`pa25.py` computes the transmitter of board v0.3 (branch `osw-25w`): 25 W in polar on all four bands. The question
+`pa25.py` computes the transmitter of board v0.3: 25 W in polar on all four bands. The question
 came from [NEXT.md](../../NEXT.md) (15 December 2026); on 21 December 2026 the owner chose the transistor, the driver
 and the heat sink. Board v0.2 has none of this.
 
@@ -319,8 +319,8 @@ each at the lower edge of the band; of it the transistor itself loses 3.5, 1.0, 
   40 m and 20 m searched for the least loss with at least 25 W at 11 V from edge to edge. Capacitors from E12.
 - **Envelope filter and IMD:** computed as for the board, the filter scaled to the lower DC load.
 - **Cross-check:** `--netlist` writes the stage as an ngspice netlist. With the CSD19538Q3A, ngspice agreed within
-  0.3 % in power, 0.1 points in efficiency and 0.5 % in the drain peak at six operating points (on main,
-  20 December 2026). The netlist of the EPC2052 has not been run in ngspice yet.
+  0.3 % in power, 0.1 points in efficiency and 0.5 % in the drain peak at six operating points
+  (20 December 2026). The netlist of the EPC2052 has not been run in ngspice yet.
 
 ### Transistor and driver
 
@@ -334,7 +334,7 @@ each at the lower edge of the band; of it the transistor itself loses 3.5, 1.0, 
 | of it the gate drive | 0.1 / 0.2 / 0.3 / 0.6 W | 0.3 / 0.5 / 1.0 / 1.9 W |
 | IMD3 at 25 W PEP, predistorted | −61 / −57 / −51 / −50 dBc | −61 / −54 / −49 / −47 dBc |
 
-With TO-220 transistors 10 m is the problem (computed on main, 20 December 2026): four IRF510 make 17.7 W of heat
+With TO-220 transistors 10 m is the problem (computed on 20 December 2026): four IRF510 make 17.7 W of heat
 there, and an IRF530N does not work at all.
 
 ![Output power and drain efficiency across each band](results/fig9_pa25_bands.png)

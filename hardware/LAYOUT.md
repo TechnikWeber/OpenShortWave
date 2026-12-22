@@ -1,12 +1,12 @@
 # Layout of OSW v0.3
 
-**v0.3 placed, not routed, 22 December 2026 (branch `osw-25w`).** `board.py` placed the 25 W board of 275 × 150 mm
-in the floor plan the owner approved on 21 December 2026: the four stages under the heat sink at the front right,
-their networks in lanes behind it, the low-pass bank at the rear right, the envelope converter between the relay
-driver and the controls. DRC without errors (silkscreen warnings only), parity clean, `layoutcheck.py` passes with
-every way straight from pad to pad. What was placed where, what to watch when routing, and the targets of the layout
-check: [placement of v0.3](#placement-of-v03-22-december-2026), at the end of this page. The rest of the page was
-written for v0.2, routed on 15 December 2026 and kept on `main`; its rules and critical spots hold for v0.3 as well
+**v0.3 placed, not routed, 22 December 2026.** `board.py` placed the 25 W board of 275 × 150 mm in the floor plan the
+owner approved on 21 December 2026: the four stages under the heat sink at the front right, their networks in lanes
+behind it, the low-pass bank at the rear right, the envelope converter between the relay driver and the controls. DRC
+without errors (silkscreen warnings only), parity clean, `layoutcheck.py` passes with every way straight from pad to
+pad. What was placed where, what to watch when routing, and the targets of the layout check:
+[placement of v0.3](#placement-of-v03-22-december-2026), at the end of this page. The rest of the page was written for
+v0.2, routed on 15 December 2026 and archived on the tag `osw-v0.2`; its rules and critical spots hold for v0.3 as well
 where that section says nothing else. The figures show v0.3.
 
 **v0.2: routed and reviewed, 15 December 2026: ready to order.** The owner went over the routing by hand in KiCad (small

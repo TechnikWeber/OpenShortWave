@@ -22,7 +22,8 @@ spacers MP801–MP805 under the heat sink use KiCad's model of the Würth WA-SMS
 (`Mounting_Wuerth.3dshapes`).
 
 The four models that only v0.2 used, `C_2220_5750Metric` (its C704), `TO-92_Inline` (its BS170),
-`SOIC-20W_7.5x12.8mm_P1.27mm` and `L_Bourns_SRR1260`, left this branch on 22 December 2026; `main` keeps them.
+`SOIC-20W_7.5x12.8mm_P1.27mm` and `L_Bourns_SRR1260`, left the library on 22 December 2026; the tag `osw-v0.2` keeps
+them.
 
 Licence: the KiCad libraries licence, CC-BY-SA 4.0 with an exception for the designs that use them
 ([LICENSE.md](LICENSE.md)). The models are the work of the KiCad library contributors and stay under that licence;

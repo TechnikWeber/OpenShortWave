@@ -1,5 +1,5 @@
 """OpenShortWave OSW v0.3: every part and connection, sheet by sheet. v0.2, the routed 5 W board with three BS170,
-stays on the main branch; v0.3 (since 21 December 2026, branch osw-25w) transmits 25 W in polar on the board: one
+is archived (branch osw-5w, tag osw-v0.2); v0.3 (since 21 December 2026) transmits 25 W in polar on the board: one
 EPC2052 with its own LMG1020 driver, network and relay per band under one heat sink, and an envelope converter for
 3.5 A. The first build fits the transmitter of 20 m and of 11+10 m (TX_FITTED); the receiver has every band.
 

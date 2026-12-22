@@ -8,7 +8,7 @@ H6 in front of the encoder, and the spacers MP804 and MP805 at the front corners
 heat sink's screws from below and stand on the case with a male-female M3 hex spacer. The tuner of the stack gets
 the same holes, so the stack stands on columns of standoffs
 ([docs/01 §5.3](../../docs/01-architecture.md#53-jacks-at-the-rear-of-the-stack)). H8 holds only the display, which
-stands on H3, H5, H7 and H8. v0.2 (225 × 120 mm) had seven columns; its version of this page is on `main`.
+stands on H3, H5, H7 and H8. v0.2 (225 × 120 mm) had seven columns; its version of this page is on the tag `osw-v0.2`.
 
 ```sh
 .venv/bin/python sim/mech/plate.py            # about 20 s; figures and results.json go to results/

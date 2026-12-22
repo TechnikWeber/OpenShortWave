@@ -1,18 +1,18 @@
 # Hardware
 
-**OSW v0.3 (branch `osw-25w`): schematic of 21 December 2026, PCB placed on 22 December 2026, not routed yet.**
-v0.3 makes the radio a 25 W transceiver: the polar transmitter stays inside the board, with one EPC2052 GaN
-transistor and one LMG1020 driver per band under one heat sink, the class E networks behind it with a relay at each
-output, and an envelope converter for 3 A. The receiver, the clocks, the MCU, the display and the front stay as on
-v0.2 ([what changed](#what-changed-from-v02)). The first build receives on every band and transmits on 20 m and on
-11+10 m; the stages of 80 and 40 m are drawn and placed but not fitted ([build options](BUILD-OPTIONS.md)). The
-electrical rules check passes, the netlist matches the design description, and the DRC finds no errors on the placed
-board. Stages, networks, filters, coupler, converter, heat path and firmware limits are computed at 25 W with their
-component values ([sim/pa](../sim/pa/README.md#25-w-for-board-v03),
-[sim/filters](../sim/filters/README.md#board-v03-at-25-w)).
-The owner decided on 21 December 2026 to order v0.3 directly, without v0.2; v0.2 (5 W, routed, Gerbers ready) stays
-on `main`. The values are first cuts, an expert review of the schematic is still to come, and nothing is built or
-measured yet.
+**OSW v0.3: schematic of 21 December 2026, PCB placed on 22 December 2026, not routed yet.** v0.3 makes the radio a 25 W
+transceiver: the polar transmitter stays inside the board, with one EPC2052 GaN transistor and one LMG1020 driver per
+band under one heat sink, the class E networks behind it with a relay at each output, and an envelope converter for 3 A.
+The receiver, the clocks, the MCU, the display and the front stay as on v0.2 ([what changed](#what-changed-from-v02)).
+The first build receives on every band and transmits on 20 m and on 11+10 m; the stages of 80 and 40 m are drawn and
+placed but not fitted ([build options](BUILD-OPTIONS.md)). The electrical rules check passes, the netlist matches the
+design description, and the DRC finds no errors on the placed board. Stages, networks, filters, coupler, converter, heat
+path and firmware limits are computed at 25 W with their component values
+([sim/pa](../sim/pa/README.md#25-w-for-board-v03), [sim/filters](../sim/filters/README.md#board-v03-at-25-w)). The owner
+decided on 21 December 2026 to order v0.3 directly, without v0.2. v0.2 (5 W, routed, Gerbers ready, never built) is
+archived: the release [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) has its schematic,
+BOM, Gerbers, assembly drawing and 3D model, the branch `osw-5w` and the tag `osw-v0.2` its sources. The values of
+v0.3 are first cuts, an expert review of the schematic is still to come, and nothing is built or measured yet.
 
 <p>
   <a href="osw/osw.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
@@ -36,13 +36,15 @@ the front: [osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory por
 3D model is in the repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
 ([Libraries](#libraries)). To turn in the browser, without KiCad: the
 [3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with a switch for the stages the first
-build leaves out. It is published from `main` and shows v0.2 until v0.3 is merged; to see v0.3, run `export3d.py`
-and `python3 -m http.server -d web`, then open http://localhost:8000/3d/.
+build leaves out. It is published from `main`; to see a change before it is merged, run `export3d.py` and
+`python3 -m http.server -d web`, then open http://localhost:8000/3d/.
 
 ## What changed from v0.2
 
-v0.2 (5 W, 10 December 2026) stays on `main`. v0.3 (21 and 22 December 2026, decided by the owner in 36 numbered
-points, [NEXT.md](../NEXT.md)) changes the transmitter and what it needs:
+v0.2 (5 W, 10 December 2026) is archived
+([release](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2), tag `osw-v0.2`). v0.3 (21 and
+22 December 2026, decided by the owner in 36 numbered points, [NEXT.md](../NEXT.md)) changes the transmitter and what it
+needs:
 
 - **25 W in polar:** four class E stages instead of one: 80 m, 40 m, 20 m and 11+10 m each have an EPC2052 (EPC,
   GaN, 100 V) with its own LMG1020 driver, whose return runs on its own track to the source bump next to the gate
@@ -295,7 +297,7 @@ What this project does:
   - `osw.pretty` has 15 footprints:
     - `L_Toroid_T68_Vertical` and `T_Toroid_FT37_Coupler_Vertical` for the toroids that stand on the board, and
       `L_Toroid_T106_Horizontal` for the series inductors of the networks, which lie flat with both winding ends side
-      by side at the gap of the winding (the standing T37 and T50 of v0.2 stay on `main`);
+      by side at the gap of the winding (the standing T37 and T50 of v0.2 stay in its archive, tag `osw-v0.2`);
     - `EPC2052`, the land pattern of the die after EPC's data sheet; `Heatsink_Fischer_SK04_37.5mm`, the outline of
       the heat sink on the silkscreen and the fabrication layer, without copper or courtyard, so that the flat parts
       under it pass the DRC; `Mounting_Wuerth_WA-SMST-3.3mm_H1mm_GND`,
@@ -415,9 +417,9 @@ converter between the relay driver and the controls
 ([layout guide, placement of v0.3](LAYOUT.md#placement-of-v03-22-december-2026)). Blocks that v0.3 leaves as they
 were keep their place from the routed v0.2 (`placement-v02.json`).
 
-The layer pictures and the files for the board house come once v0.3 is routed; those of the routed v0.2 left this branch
-on 22 December 2026 and stay on `main`
-([its fabrication files](https://github.com/TechnikWeber/OpenShortWave/tree/main/hardware/fab)). The
+The layer pictures and the files for the board house come once v0.3 is routed; those of the routed v0.2 are in its
+release [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) and on its tag
+([its fabrication files](https://github.com/TechnikWeber/OpenShortWave/tree/osw-v0.2/hardware/fab)). The
 [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is critical: above
 all the four drain nodes and gate loops, the low-pass bank, the half bridge of the envelope converter, the front buck
 and the clock lines.
@@ -454,8 +456,9 @@ and the clock lines.
 
 ## Fabrication files
 
-**On this branch `fab/` is empty until v0.3 is routed:** the files of v0.2, routed on 15 December 2026, stay on `main`
-([its `fab/`](https://github.com/TechnikWeber/OpenShortWave/tree/main/hardware/fab)). Everything below describes how
+**`fab/` stays empty until v0.3 is routed:** the files of v0.2, routed on 15 December 2026, are in its release
+[OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) and on its tag
+([its `fab/`](https://github.com/TechnikWeber/OpenShortWave/tree/osw-v0.2/hardware/fab)). Everything below describes how
 they are written and ordered; v0.3 is ordered the same way, on 275 × 150 mm and with ENIG.
 
 `fab/` holds the files for the board house, written by [`tools/schgen/fab.py`](tools/schgen/fab.py) with
@@ -463,7 +466,8 @@ kicad-cli (in `hardware/tools/schgen`, with KiCad's Python like `board.py`, KiCa
 
 - `fab/gerbers/`: the Gerbers of the four copper layers, solder mask, paste, silkscreen and outline (X2, with the
   job file), the drill files (plated and non-plated holes apart) and the drill map;
-- `fab/osw-v0.2-gerbers.zip`: the same files in one zip, for the upload;
+- `fab/osw-v0.3-gerbers.zip`: the same files in one zip, for the upload, named after the version in the revision of
+  the board (`0.3-draft` gives `osw-v0.3`); `fab.py` removes the zip of an earlier revision;
 - `fab/osw-pos.csv`: the position file of the fitted parts (mm, both sides, without the DNP parts);
 - the [bill of materials](#bill-of-materials) `osw/osw-bom.csv`, exported again.
 
@@ -471,13 +475,13 @@ kicad-cli runs in English there, whatever the language of the KiCad installed (a
 sets only the language; the user's own settings stay untouched), so Windows and Linux write the same files.
 
 To order the board, upload its zip (v0.2: `osw-v0.2-gerbers.zip`,
-[download from `main`](https://github.com/TechnikWeber/OpenShortWave/raw/main/hardware/fab/osw-v0.2-gerbers.zip)) and
-choose, at JLCPCB for example:
+[download](https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-v0.2/osw-v0.2-gerbers.zip))
+and choose, at JLCPCB for example:
 
 - **4 layers, 1.6 mm, stack-up JLC04161H-7628:** the track widths are computed for it
   ([layout guide](LAYOUT.md#stack-up-and-layers)); the job file names the same stack-up;
-- **surface finish HASL lead-free,** as in the board setup of v0.2 (v0.3 sets ENIG: flat pads for the EPC2052 and
-  the LMG1020); outer copper 1 oz, inner 0.5 oz (the standard);
+- **surface finish ENIG,** as in the board setup of v0.3: flat pads for the bumps of the EPC2052 and the LMG1020
+  (v0.2: HASL lead-free); outer copper 1 oz, inner 0.5 oz (the standard);
 - **vias tented** (the Gerbers cover them with solder mask), no via-in-pad filling needed: no via hole lies in an
   SMD pad except the thermal vias in the pads of U101 and U107 and one in the large pad of D101;
 - the smallest hole 0.3 mm, the narrowest track and gap 0.15 mm, the slots of the jacks in the drill file:
@@ -485,19 +489,26 @@ choose, at JLCPCB for example:
 - assembly: none, the first board is assembled by hand; the position file and the BOM are there for an assembly
   service.
 
-**Cost (December 2026):** five bare boards with these options cost 41 $ at JLCPCB, plus 12 $ shipping with Global
-Standard Direct Line and 15 $ customs for a delivery to Germany, 68 $ in all. One board thus costs ≈ 8 $ net,
-without shipping and taxes. The boards are not ordered yet; if the owner orders five, four are to give away: if you
-want one, [open an issue](https://github.com/TechnikWeber/OpenShortWave/issues).
+**Cost:** five bare boards of v0.2 (225 × 120 mm, HASL) cost 41 $ at JLCPCB in December 2026, plus 12 $ shipping
+with Global Standard Direct Line and 15 $ customs for a delivery to Germany, 68 $ in all. v0.3 is larger and has ENIG;
+its price comes once it is routed. If the owner orders five, four are to give away: if you want one,
+[open an issue](https://github.com/TechnikWeber/OpenShortWave/issues).
 
-The files of 15 December 2026 (evening) follow the review of the routing by hand: the owner's changes, 23 vias moved
-out of the SMD pads they sat in, two more ground stitching vias, and the owner's labels on the silkscreen. Write them
-again after every change of the board, and look at them in KiCad's Gerber viewer or the board house's preview before
-ordering.
+Write the files again after every change of the board, and look at them in KiCad's Gerber viewer or the board house's
+preview before ordering.
 
-[`tools/schgen/layers.py`](tools/schgen/layers.py) draws the four copper layers as pictures for a look over the
-routing without KiCad (`images/osw-layer-*.png`, the overview `images/osw-layers.png`; with KiCad's Python like
-`fab.py`); those of v0.2 are on `main`, v0.3 gets its own once it is routed.
+**Releases:** a board that is ready is tagged `osw-vX.Y` (an annotated tag; its first line is the title of the release,
+the rest its text). The workflow [`release.yml`](../.github/workflows/release.yml) then builds the release from the
+tagged files in the KiCad container: it checks that the tag matches the revision of the board and that the ERC and the
+DRC pass with every item connected, runs `fab.py`, and attaches the Gerbers as a zip, the BOM, the position file, the
+schematic and the assembly drawing as PDFs, the 3D model as STEP and GLB, and `SHA256SUMS`. Versions 0.x come out as
+pre-releases. [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) is the first.
+
+[`tools/schgen/layers.py`](tools/schgen/layers.py) draws the four copper layers as pictures for a look over the routing
+without KiCad (`images/osw-layer-*.png`, the overview `images/osw-layers.png`; with KiCad's Python like `fab.py`); those
+of v0.2 are on its tag
+([`osw-layers.png`](https://github.com/TechnikWeber/OpenShortWave/blob/osw-v0.2/hardware/images/osw-layers.png)),
+v0.3 gets its own once it is routed.
 
 ## How the draft was made
 
@@ -524,8 +535,8 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 The scripts are the source: changes go into them, and the files are written again. They refuse to overwrite edits
 made in KiCad, except the designators: `board.py` keeps those, relative to their footprint. They also refuse while
 KiCad has the project open. They run in the KiCad container or, on Windows, with the Python of the KiCad
-installation. v0.2 on `main` is routed (15 December 2026), and there the KiCad files are the source for good. On this
-branch the owner asked for v0.3 as a new placed board (21 December 2026), so the scripts wrote it; once fine
+installation. The routed v0.2 (15 December 2026, archived on the tag `osw-v0.2`) had its KiCad files as the source
+for good. For v0.3 the owner asked for a new placed board (21 December 2026), so the scripts wrote it; once fine
 placement and routing of v0.3 begin in KiCad, its KiCad files become the source for good as well.
 
 ## Open points

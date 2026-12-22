@@ -1,10 +1,10 @@
 # Build options
 
-OSW v0.3 (25 W, branch `osw-25w`) comes in two builds, as the owner decided on 21 December 2026: the **first
-build** receives on every band and transmits on 20 m and on 11+10 m; the **full build** adds the transmitter stages
-of 80 and 40 m. This page lists both, what else is left to choose (two fallbacks, a snubber, the solder jumpers) and
-the display modules that fit. v0.2 (5 W, every part fitted) has its version of this page on `main`; the development
-board v0.1 had many more options (two bands to add, the hybrid transmitter, a second TCXO footprint, supply options,
+OSW v0.3 (25 W) comes in two builds, as the owner decided on 21 December 2026: the **first build** receives on every
+band and transmits on 20 m and on 11+10 m; the **full build** adds the transmitter stages of 80 and 40 m. This page
+lists both, what else is left to choose (two fallbacks, a snubber, the solder jumpers) and the display modules that fit.
+v0.2 (5 W, every part fitted) has its version of this page in its archive, the tag `osw-v0.2`; the development board
+v0.1 had many more options (two bands to add, the hybrid transmitter, a second TCXO footprint, supply options,
 capacitive touch), and its version of this page is in the tag `devboard-v0.1`.
 
 <p>

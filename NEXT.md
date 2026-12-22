@@ -1,13 +1,31 @@
 # Next session
 
-**Board v0.3 placed, not routed, 22 December 2026 (branch `osw-25w`).** `design.py`, `sheets.py` and `board.py` hold
+**v0.3 on `main`, v0.2 archived, 22 December 2026; next: routing.** The plan of the owner of 22 December, with a
+release for every board:
+
+1. v0.2 finished on `main` (the two counts of its READMEs) and archived: the branch `osw-5w` and the annotated tag
+   `osw-v0.2` on its last commit, with a note at the top of its READMEs; its notes M1–M3 (the drive at a reset, C906,
+   a surge against U701 and Q701), which v0.3 solves, stay in its NEXT.md for anyone who builds v0.2.
+2. The release [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) (a pre-release) has the
+   Gerbers as a zip, the BOM, the position file, the schematic and the assembly drawing as PDFs, the 3D model as STEP
+   and GLB, and `SHA256SUMS`. The new workflow `release.yml` builds it from any tag `osw-vX.Y` that matches the revision
+   of the board, after the ERC and the DRC; the tag message gives the title and the text (hardware README, Fabrication
+   files).
+3. The branch `osw-25w` goes into `main` through a pull request with a merge commit. Before that, on the branch: the
+   README, docs/01, the hardware README, CLAUDE.md and the other documents describe v0.3, the links to the files of
+   v0.2 point to the tag and the release, and `fab.py` names the zip after the revision of the board
+   (`osw-v0.3-gerbers.zip`).
+4. After the merge: the 3D view on the web page shows v0.3 from the next run of flasher.yml, the branch `osw-25w` is
+   deleted, and the blog post gets an update with the links to the archive.
+
+**Board v0.3 placed, not routed, 22 December 2026.** `design.py`, `sheets.py` and `board.py` hold
 v0.3: schematic (ERC 0, `check.py` 235 nets without a difference), the board placed on 275 × 150 mm (DRC without
 errors, silkscreen warnings only, parity clean, 499 connections to route), `layoutcheck.py` passes with every way
 straight from pad to pad within its target. New: the four 3D images, the floor plan figure, the 3D view with a switch
 "all bands" (`export3d.py`, the stages the first build leaves out), the heat path with the placed positions
 (`heat25.py`: 117 °C on 80 m and 118 °C on 11+10 m at a 25 W carrier with the room at 40 °C, `P_LIMIT` 3.5 W holds),
 the bending on the holes of v0.3 (`plate.py`: nine columns, the encoder 0.006–0.033 mm, the buttons 0.009–0.027 mm),
-and the documents of the branch reviewed for v0.3 (hardware README, layout guide with the
+and the documents reviewed for v0.3 (hardware README, layout guide with the
 [placement of v0.3](hardware/LAYOUT.md#placement-of-v03-22-december-2026), build options, procurement, sim/pa,
 sim/mech, the library READMEs). The owner asked on 21 December what a short or an open line at the antenna does:
 answered in the chat (with the firmware protection the junction stays at 135 °C at most; tuning at 1 W withstands any
@@ -66,32 +84,19 @@ that day):
     and keeps `LPF` and `BPF` equal to `sim/bands.py`.
 29. Done: the workflow `hardware.yml` has `ROUTED: "false"` while v0.3 is not routed, so unconnected items do not fail
     it and `layoutcheck.py` runs without `--strict`; the steps say v0.3. Set it to `"true"` once the board is routed.
-30. Done: `fab/` (Gerbers, zip, position file) and the layer pictures of v0.2 left this branch; `main` keeps them, and
-    the READMEs link them there.
+30. Done: `fab/` (Gerbers, zip, position file) and the layer pictures of v0.2 left the branch; the tag `osw-v0.2`
+    and its release keep them, and the READMEs link them there.
 31. Done: the four models only v0.2 used (C_2220, TO-92, SOIC-20W, SRR1260) left `lib/kicad-3dmodels`, and
-    `footprints.py` retires `L_Toroid_T37_Vertical` and `L_Toroid_T50_Vertical`; `main` keeps them.
+    `footprints.py` retires `L_Toroid_T37_Vertical` and `L_Toroid_T50_Vertical`; the tag `osw-v0.2` keeps them.
 
 **Next:** fine placement and routing of v0.3 in KiCad (from then on the KiCad files are the source for good, never
-`--force`), the routing notes in the layout guide; then `ROUTED: "true"` in the workflow, and `fab.py` and `layers.py`
-for v0.3. Before ordering: the footprints at 1:1 with the heat sink on its spacers, the MOSFET values from the data
-sheets, the expert review of the schematic.
-
-**At the end: one `main` for v0.3, v0.2 archived (the owner, 22 December 2026).** Once v0.3 is routed and checked,
-everything goes into `main`, and the 5 W state of v0.2 stays as an archive. Proposed in the chat, to decide then:
-
-1. Finish v0.2 on `main` first: the two counts in its READMEs (327 of 332 parts fitted, 13 footprints in
-   `osw.pretty`), and M1–M3 on `main` as done or as open notes of v0.2.
-2. Archive it: a branch `osw-5w` and an annotated tag `osw-v0.2` on the last commit of v0.2, with a note at the top of
-   its README that it is the archive and that `main` carries v0.3. If wanted, a GitHub release of the tag with the
-   Gerbers, the BOM and the schematic PDF; the web flasher takes only releases `si5351-quicktest-v*`, so it stays as
-   it is.
-3. Merge `osw-25w` into `main` with a merge commit, through a pull request, so that the workflows run on the result
-   and the history of the decisions stays. Since the branch began, `main` has changed only NEXT.md (M1–M3); should it
-   change the board of v0.2 before the merge, the KiCad files take the side of `osw-25w` (a fix that concerns v0.3 as
-   well goes into its scripts first).
-4. Then on `main`: the links to the files of v0.2 (README, hardware README, the blog post) point to the tag, the links
-   to `blob/osw-25w` to `main`; the README, docs/01 and CLAUDE.md describe v0.3 without the notes of the branch; the
-   3D view on the web page shows v0.3 from the next run of flasher.yml; the branch `osw-25w` can go.
+`--force`), the routing notes in the layout guide. Claude routes, the RF-critical paths first (the owner, 22 December
+2026): the gate loops, the drain nodes and the lines to the relays, the low-pass bank with the coupler and the
+antenna path, the half bridge of the envelope converter and its filter, then the clocks, the supplies and the rest;
+after the RF-critical part the layer pictures go to the owner for a look, and KiCad stays closed while Claude routes.
+Then `ROUTED: "true"` in the workflow, `fab.py` and `layers.py` for v0.3, and the tag `osw-v0.3` when the owner wants
+its release. Before ordering: the footprints at 1:1 with the heat sink on its spacers, the MOSFET values from the
+data sheets, the expert review of the schematic.
 
 **Board v0.3 begun, 21 December 2026 (branch `osw-25w`).** The owner decided on the numbered proposals for 25 W in
 polar inside the board; v0.3 replaces v0.2:
@@ -207,8 +212,9 @@ SWR 3 (115 V without it).
   read (1 ms); with this rule 41–48 A for 0.1 ms. Firmware only.
 
 Next (done 22 December 2026, above): v0.3 goes into `design.py`, `sheets.py` and `board.py`, placed and not routed;
-then new 3D images, the 3D view, and a review of the documents on this branch (what is gone, new or changed). The three findings that concern v0.2
-(M1–M3: the drive stopping at a reset, C906, a surge against U701 and Q701) are tasks in NEXT.md on main.
+then new 3D images, the 3D view, and a review of the documents on this branch (what is gone, new or changed). The
+three findings that concern v0.2 (M1–M3: the drive stopping at a reset, C906, a surge against U701 and Q701) were
+tasks in NEXT.md on main; they stay as notes in the archive of v0.2 (branch `osw-5w`).
 
 The owner also asked for the concept of a robust class AB transceiver with large parts, perhaps as a second project
 next to OSW; answered in the chat of 21 December (OSW core with a class AB PA module, or v0.2 with an external PA on
