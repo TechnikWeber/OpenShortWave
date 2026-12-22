@@ -540,6 +540,9 @@ R703 (20 mΩ in 2512) measures the PA current through U702 (0.4 V/A, full scale 
   side by side. They must not share copper with the current path.
 - U702 sits within a few millimetres of R703, with C706 at its supply pin.
 - The divider R704, R705 taps VENV after the shunt.
+- As routed on v0.3: IN+ on F.Cu around the outer end of R703 pin 1 (6.8 mm), IN− on B.Cu under R703 (12.5 mm),
+  both 0.25 mm; `layoutcheck.py` checks that each starts in the inner half of its land and touches no copper of the
+  current path.
 
 ### 5. Receiver
 
@@ -945,9 +948,9 @@ the channels would draw the warm air of the case, and a closed case makes the ju
   40, 20 and 11+10 m (targets 75, 35, 120 and 110 mm).
 - **Envelope half bridge:** the loop runs from the capacitors C703, C708–C710 and C713 on the left to the tab of
   Q701 (+VIN) and the sources of Q702 (GND). U701 sits at the top left with HB, HO and HS towards the right: HO passes
-  between the pads of C711 to R707 above Q701, and GATE_H runs along y ≈ 56.5 to the gate. LO, about 16 mm, runs on
-  B.Cu over solid ground to R708 at the gate of Q702. The IN− sense track from R703 to U702 runs on B.Cu, apart from
-  the current path (Kelvin).
+  between the pads of C711 to R707 above Q701, and GATE_H runs diagonally down to the gate. LO (14.5 mm as routed)
+  runs on B.Cu over solid ground to R708 at the gate of Q702. The IN− sense track from R703 to U702 runs on B.Cu,
+  apart from the current path (Kelvin; step 7 of the routing below).
 - **Coupler:** the CPL_V junction carries only the detector current, so its track to C905 and C906 is not critical;
   keep the two branches from T901 to R901, D902 and to R902, D903 mirrored. As routed (step 6 below), CPL_A and
   CPL_B leave T901 on F.Cu, CPL_V passes under it on B.Cu, and LPF_OUT reaches pin 1 on B.Cu.
@@ -1021,3 +1024,24 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
    openings in In2, where the fill's minimum width left a sliver without reference once the zones were filled with
    the net classes. DRC without errors; `layoutcheck.py` passes the low-pass bank (0.38–0.42 pF with the relays at
    0.2 mm panels) and the coupler and tap (mirrored, 0.029 pF from PA_OUT to the receive side).
+7. **The envelope converter** (Tier 1, items 4–6; sections 3 and 4). The hot loop lies on F.Cu: +VIN (1.2 mm) runs
+   along the pin 1 row of C710, C709, C708 and C703 at y 62 and through C713 (1.5 mm) into the tab of Q701. Ground
+   (1.2 mm) runs along their pin 2 row at y 65 and through C713 to the sources of Q702. Each of the five capacitors
+   has a ground via below it, and one more sits beside the sources. SW_ENV (F.Cu, no vias, 1.2–3 mm) runs from the
+   source pins of Q701 straight down into the tab of Q702 and right into L701, with TP701 and the snubber below
+   Q702. HO passes between the pads of C711 to R707, and GATE_H (0.4 mm) runs diagonally to the gate of Q701. HS
+   returns from U701 and C711 to the sources of Q701 above R707 and right of the gate pin: 18 of the 36 mm of
+   SW_ENV, and the gate loop encloses ≈ 25 mm². R204 leaves no room for vias beside U701, so its ground pin and LO
+   get their vias under its body. LO (0.4 mm, 14.5 mm) runs on B.Cu over the In2 ground to R708, and GATE_L runs
+   straight to the gate of Q702. VDD_ENV goes from pin 1 to C702, along y 58.5 below U701 to C701 and R706, and on
+   B.Cu to the zener D702. In the filter, ENV1 (2.5 mm) runs from L701 straight down to L702 and on to C704.
+   VENV_F (2 mm) runs from L702 down into R703 from the top, to C705, and diagonally past C705 to D701; the +VIN
+   side of D701 comes with the power distribution. The Kelvin lines (0.25 mm) leave the inner halves of the R703
+   lands. IN+ leaves at the bottom edge of pin 1 and comes up beside U702 to pin 3. IN− leaves low in pin 2,
+   because the end cap of the 2 mm VENV track reaches 1 mm out of the land's centre; it goes through a via and on
+   B.Cu under R703 to a via above pin 4. The divider R704, R705 and TP702 take VENV over 0.3 mm on B.Cu from the
+   VENV vias along y 102.4, between the film capacitors. I_PA runs from U702 along y 108 on F.Cu, VENV_SENSE starts
+   at the divider; both run north on B.Cu at x 122 and 123, under the half bridge over the In2 ground, to U204 (94
+   and 64 mm). In1 and In2 lie between them and the switch node, and x 122.5 is kept free for TEMP_PA. `stitch.py`
+   pass 0 added three ground vias beside their vias. DRC without errors; `layoutcheck.py` passes the hot loop, the
+   Kelvin sense and the ADC feedback.
