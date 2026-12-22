@@ -3,8 +3,9 @@ name: board release
 # A tag osw-vX.Y on the commit of a board publishes that board as a GitHub release, with the files KiCad makes from
 # the tag: the Gerbers and drill files for the board house, the BOM, the position file, the schematic, the assembly
 # drawing and the 3D model. The first line of the annotated tag's message is the title of the release, the rest of
-# it the text; the workflow adds the list of files and the documents. Versions 0.x are pre-releases, as for the
-# firmware. The tags si5351-quicktest-v* of the firmware belong to flasher.yml.
+# it the text (one line per paragraph: GitHub keeps the line breaks of a release); the workflow adds the list of
+# files and the documents. Versions 0.x are pre-releases, as for the firmware. The tags si5351-quicktest-v* of the
+# firmware belong to flasher.yml.
 #
 #   git tag -a osw-v0.3 -F notes.txt && git push origin osw-v0.3
 #
@@ -146,9 +147,11 @@ jobs:
             row "Source code" "The repository at this tag: the KiCad project, the documents, the simulations and\
               the firmware."
             echo
-            echo "Documents at this tag: [README]($at/README.md), [the board]($at/hardware/README.md),"
-            echo "[build options]($at/hardware/BUILD-OPTIONS.md), [procurement]($at/hardware/PROCUREMENT.md),"
-            echo "[layout]($at/hardware/LAYOUT.md) and [architecture]($at/docs/01-architecture.md)."
+            # one line: GitHub breaks the lines of a release where its text breaks them
+            docs="Documents at this tag: [README]($at/README.md), [the board]($at/hardware/README.md),"
+            docs+=" [build options]($at/hardware/BUILD-OPTIONS.md), [procurement]($at/hardware/PROCUREMENT.md),"
+            docs+=" [layout]($at/hardware/LAYOUT.md) and [architecture]($at/docs/01-architecture.md)."
+            echo "$docs"
           } > out/notes.md
           cat out/notes.md
 
