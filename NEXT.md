@@ -1,7 +1,7 @@
 # Next session
 
 **v0.3 on `main`, v0.2 archived, 22 December 2026; next: routing.** The plan of the owner of 22 December, with a
-release for every board:
+release for every board, is done:
 
 1. v0.2 finished on `main` (the two counts of its READMEs) and archived: the branch `osw-5w` and the annotated tag
    `osw-v0.2` on its last commit, with a note at the top of its READMEs; its notes M1–M3 (the drive at a reset, C906,
@@ -11,12 +11,12 @@ release for every board:
    and GLB, and `SHA256SUMS`. The new workflow `release.yml` builds it from any tag `osw-vX.Y` that matches the revision
    of the board, after the ERC and the DRC; the tag message gives the title and the text (hardware README, Fabrication
    files).
-3. The branch `osw-25w` goes into `main` through a pull request with a merge commit. Before that, on the branch: the
-   README, docs/01, the hardware README, CLAUDE.md and the other documents describe v0.3, the links to the files of
-   v0.2 point to the tag and the release, and `fab.py` names the zip after the revision of the board
+3. The branch `osw-25w` went into `main` through pull request #4 with a merge commit (3f06d3a). Before that, on the
+   branch: the README, docs/01, the hardware README, CLAUDE.md and the other documents describe v0.3, the links to
+   the files of v0.2 point to the tag and the release, and `fab.py` names the zip after the revision of the board
    (`osw-v0.3-gerbers.zip`).
-4. After the merge: the 3D view on the web page shows v0.3 from the next run of flasher.yml, the branch `osw-25w` is
-   deleted, and the blog post gets an update with the links to the archive.
+4. After the merge: the 3D view on the web page shows v0.3, the branch `osw-25w` is deleted, and the blog post has
+   the update of 22 December (v0.3 at the top, the links to the files of v0.2 in the archive).
 
 **Board v0.3 placed, not routed, 22 December 2026.** `design.py`, `sheets.py` and `board.py` hold
 v0.3: schematic (ERC 0, `check.py` 235 nets without a difference), the board placed on 275 × 150 mm (DRC without
@@ -89,7 +89,8 @@ that day):
 31. Done: the four models only v0.2 used (C_2220, TO-92, SOIC-20W, SRR1260) left `lib/kicad-3dmodels`, and
     `footprints.py` retires `L_Toroid_T37_Vertical` and `L_Toroid_T50_Vertical`; the tag `osw-v0.2` keeps them.
 
-**Next:** fine placement and routing of v0.3 in KiCad (from then on the KiCad files are the source for good, never
+**Next:** the owner looks over the repository, the blog and the board first (22 December 2026); then fine placement
+and routing of v0.3 in KiCad (from then on the KiCad files are the source for good, never
 `--force`), the routing notes in the layout guide. Claude routes, the RF-critical paths first (the owner, 22 December
 2026): the gate loops, the drain nodes and the lines to the relays, the low-pass bank with the coupler and the
 antenna path, the half bridge of the envelope converter and its filter, then the clocks, the supplies and the rest;
