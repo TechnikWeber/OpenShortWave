@@ -973,8 +973,9 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
 4. **The PA networks, PA_OUT, the relay coils and V_ENV** (Tier 1, item 5; Tier 2, item 9). In each lane PAb_O
    (0.8 mm, F.Cu) runs from L11x1 pin 2 down through C11x3 to C11x8 and along y 88.9 to the relay's two NO contacts.
    The two COM contacts are joined under the relay and go through two 0.8/0.4 mm vias to the PA_OUT bus on B.Cu,
-   which runs along y 89.1 between the pads of the T106 and the relays, from the 20 m relay to x 168 and up to K901
-   pin 14 (0.8 mm, about 165 mm in all). PAb_S (0.6 mm, F.Cu) runs from the series capacitors left along y 99.6 and
+   which runs along y 89.1 between the pads of the T106 and the relays, from the 20 m relay to x 168 and up to
+   y 58.5; two 0.8/0.4 mm vias take it to F.Cu for the last 7 mm to K901 pin 14, as on v0.2, because the receive
+   line RX_RF leaves the relay on B.Cu underneath (0.8 mm, about 165 mm in all). PAb_S (0.6 mm, F.Cu) runs from the series capacitors left along y 99.6 and
    up between the test point and C11x8 to L11x1 pin 1; on 20 m, whose stage is mirrored, straight up. For this
    TP811, TP821 and TP841 moved 0.55 mm to the left (to x 196.27, 165.77 and 226.77). The coil lines PAN80_N…PAN10_N
    (0.25 mm) and the coils' +5V (0.3 mm, 40 mA) leave U205 through a via at each pin and run on B.Cu down the left of
@@ -986,3 +987,13 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
    coil lines, V_ENV and the drain links, so nothing crosses on one layer; F.Cu and B.Cu cross only with both inner
    planes between them. DRC without errors; `layoutcheck.py` passes the networks and PA_OUT and reports the series
    node's copper with the drain's.
+5. **Copper taken over from v0.2:** 155 parts stand where they stood on v0.2 (the receiver with the band-pass bank
+   and RX_RF, the synthesizer, the MCU, the codec and most of RF out), and 89 parts moved with the front, 30 mm
+   further front. Their routed v0.2 copper came over: the copper of each net was split into pieces that touch each
+   other, and a piece came over, moved with its group, when every pad it touches belongs to one of the two groups
+   and keeps its net; a ground via without a pad went with the group of the nearest pad, unless it lay at an edge
+   of v0.2 that v0.3 does not have. 532 of the 879 pieces came over (1031 tracks, 537 vias); 12 that met copper of
+   v0.3 were left out (FWD, which crossed R902 at its new place, and 11 ground vias). So the receiver path,
+   clocks and buses keep the routing that was checked on v0.2 (the receiver input in section 5 and the
+   synthesizer in section 6 describe it). DRC without errors; `layoutcheck.py` passes the receiver band-pass and
+   the receiver LO and IQ.
