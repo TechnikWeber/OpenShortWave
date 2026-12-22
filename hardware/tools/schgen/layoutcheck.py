@@ -4,8 +4,9 @@
    As long as a net has no tracks, its length is the shortest tree of straight lines from pad to pad; a track that
    branches between the pads can be up to 13 % shorter than that tree. Once a net has tracks, it is the length of
    its tracks. The targets give the routed tracks room for detours of about half the straight distance of the
-   floor plan. v0.3 is placed and not routed yet: the targets follow its placement (22 December 2026), the
-   budgets of the routed sections (the copper of the drain nodes, the gate loops) are to be set before routing.
+   floor plan; they follow the placement of v0.3 (22 December 2026). Once a section is routed: the copper of each
+   drain node (F.Cu and B.Cu, at most 40 mm²) and the ground vias at the source bumps of its die (at least three
+   within 2.5 mm); the gate loops on F.Cu without vias; the hot loop of the envelope buck; the Kelvin sense of R703.
 2. The distance from the front buck to the receiver mixer: its harmonics must not reach the receiver input.
 3. The height of every part under the display: at most board.DISPLAY_MAX_H. The height is that of the part's 3D
    model; its own socket J1005 and its standoffs are left out.
@@ -115,30 +116,32 @@ def length(b, net):
     return sum(pcbnew.ToMM(t.GetLength()) for t in tracks), "tracks" if joined else "partly routed"
 
 
-def routed_reference(b, nets_and_widths, net_clearance, front_only=()):
-    """Check widths and connectivity and project the tracks onto the adjoining ground plane."""
+def routed_reference(b, nets_and_widths, net_clearance, front_only=(), inner_ok=()):
+    """Check widths and connectivity and project the tracks onto the adjoining ground plane: F.Cu onto In1, B.Cu
+    onto In2; the nets of inner_ok may cross on In2, over the ground fill of B.Cu."""
     failed = []
     tracks = list(b.GetTracks())
     pads = [p for f in b.GetFootprints() for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
     vias = [t for t in tracks if t.GetClass() == "PCB_VIA"]
-    sides = {}
-    for outer, inner in ((pcbnew.F_Cu, pcbnew.In1_Cu), (pcbnew.B_Cu, pcbnew.In2_Cu)):
+    planes = {}
+    for layer, plane in ((pcbnew.F_Cu, pcbnew.In1_Cu), (pcbnew.B_Cu, pcbnew.In2_Cu), (pcbnew.In2_Cu, pcbnew.B_Cu)):
         ground = pcbnew.SHAPE_POLY_SET()
-        zones = [z for z in b.Zones() if z.GetNetname() == "GND" and z.GetLayerSet().Contains(inner)]
+        zones = [z for z in b.Zones() if z.GetNetname() == "GND" and z.GetLayerSet().Contains(plane)]
         for z in zones:
-            ground.BooleanAdd(z.GetFilledPolysList(inner))
-        sides[outer] = ground, max((z.GetLocalClearance() for z in zones), default=0)
+            ground.BooleanAdd(z.GetFilledPolysList(plane))
+        planes[layer] = ground, max((z.GetLocalClearance() for z in zones), default=0)
 
     tolerance = b.GetDesignSettings().m_MaxError
     for short, width in nets_and_widths:
         net = net_of(b, short)
         copper = [t for t in tracks if t.GetNetname() == net and t.GetClass() != "PCB_VIA"]
-        allowed = (pcbnew.F_Cu,) if short in front_only else sides
+        allowed = ((pcbnew.F_Cu,) if short in front_only else
+                   (pcbnew.F_Cu, pcbnew.B_Cu) + ((pcbnew.In2_Cu,) if short in inner_ok else ()))
         route_ok = all(t.GetLayer() in allowed and t.GetWidth() == pcbnew.FromMM(width) for t in copper)
         if short in front_only and any(v.GetNetname() == net for v in vias):
             route_ok = False
         missing_area = 0
-        for layer, (ground, clearance) in sides.items():
+        for layer, (ground, clearance) in planes.items():
             projection = pcbnew.SHAPE_POLY_SET()
             for t in copper:
                 if t.GetLayer() == layer:
@@ -157,7 +160,7 @@ def routed_reference(b, nets_and_widths, net_clearance, front_only=()):
             missing_area += projection.Area()
         _, status = length(b, net)
         ok = status == "tracks" and route_ok and missing_area == 0
-        layers = "F.Cu" if short in front_only else "outer"
+        layers = "F.Cu" if short in front_only else "outer" + (" (In2 to cross)" if short in inner_ok else "")
         print(f"  {short}: {status}, {width:g} mm {layers} tracks: {route_ok},"
               f" missing reference {missing_area / 1e12:.5f} mm²: {'ok' if ok else 'CHECK'}")
         if not ok:
@@ -264,84 +267,100 @@ def lowpass_return(b, coil, relay):
 
 
 def drain_copper(b, short):
-    """F.Cu copper of a drain node facing In1, counting overlaps once and subtracting drilled holes."""
-    layer = pcbnew.F_Cu
+    """Copper of a drain node on F.Cu (over In1) and B.Cu (over In2), each face counting overlaps once, without the
+    drilled holes; and whether it is tracks, arcs and vias only (LAYOUT.md: the choke joins the strip on B.Cu, no
+    areas)."""
     net = net_of(b, short)
     pads = [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == net]
     tracks = [t for t in b.GetTracks() if t.GetNetname() == net]
-    # LAYOUT.md calls for an F.Cu bus without pours or layer changes.
-    bus_only = all(t.GetClass() in ("PCB_TRACK", "PCB_ARC") and t.GetLayer() == layer for t in tracks)
-    bus_only = bus_only and not any(z.GetNetname() == net for z in b.Zones())
     shapes = [s for s in b.GetDrawings() if hasattr(s, "GetNetname") and s.GetNetname() == net]
-    bus_only = bus_only and not shapes
-    copper, holes = pcbnew.SHAPE_POLY_SET(), pcbnew.SHAPE_POLY_SET()
+    plain = all(t.GetClass() in ("PCB_TRACK", "PCB_ARC", "PCB_VIA") for t in tracks) and not shapes
+    plain = plain and not any(z.GetNetname() == net for z in b.Zones())
     error = pcbnew.FromMM(0.001)
-    for item in pads + tracks:
-        if not item.IsOnLayer(layer):
-            continue
-        outline = pcbnew.SHAPE_POLY_SET()
-        item.TransformShapeToPolygon(outline, layer, 0, error, pcbnew.ERROR_OUTSIDE)
-        copper.BooleanAdd(outline)
-    for pad in pads:
+    holes = pcbnew.SHAPE_POLY_SET()
+    for item in pads + [t for t in tracks if t.GetClass() == "PCB_VIA"]:
         hole = pcbnew.SHAPE_POLY_SET()
-        if pad.TransformHoleToPolygon(hole, 0, error, pcbnew.ERROR_INSIDE):
+        if item.GetClass() == "PCB_VIA":
+            pcbnew.SHAPE_CIRCLE(item.GetPosition(), item.GetDrill() // 2).TransformToPolygon(hole, error,
+                                                                                            pcbnew.ERROR_INSIDE)
             holes.BooleanAdd(hole)
-    gross = copper.Area() / pcbnew.FromMM(1)**2
-    copper.BooleanSubtract(holes)
-    return copper.Area() / pcbnew.FromMM(1)**2, gross, bus_only
+        elif item.TransformHoleToPolygon(hole, 0, error, pcbnew.ERROR_INSIDE):
+            holes.BooleanAdd(hole)
+    areas = []
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+        copper = pcbnew.SHAPE_POLY_SET()
+        for item in pads + tracks:
+            if item.IsOnLayer(layer):
+                outline = pcbnew.SHAPE_POLY_SET()
+                item.TransformShapeToPolygon(outline, layer, 0, error, pcbnew.ERROR_OUTSIDE)
+                copper.BooleanAdd(outline)
+        copper.BooleanSubtract(holes)
+        areas.append(copper.Area() / pcbnew.FromMM(1)**2)
+    return areas[0], areas[1], plain
 
 
-def source_via_distances(b, footprints):
-    """Vias reached through local F.Cu copper inside each BS170 courtyard, landing in filled In1."""
-    sources = {ref: footprints[ref].FindPadByNumber("3") for ref in bd.SOLID_GND}
+def source_vias(b, footprints, reach=2.5):
+    """Ground vias at the source bumps 7-9 of each EPC2052: through vias landing in the filled In1 plane, joined to
+    the bumps by F.Cu copper (ground tracks, the bumps' pads, the ground fill) within `reach` mm of the die's centre.
+    Their distances from the die's centre, nearest first."""
     zones = [z for z in b.Zones() if z.GetNetname() == "GND" and z.IsFilled()]
     inner = [z.GetFilledPolysList(pcbnew.In1_Cu) for z in zones if z.GetLayerSet().Contains(pcbnew.In1_Cu)]
     top = [z.GetFilledPolysList(pcbnew.F_Cu) for z in zones if z.GetLayerSet().Contains(pcbnew.F_Cu)]
     tracks = [t for t in b.GetTracks() if t.GetNetname() == "GND" and t.IsOnLayer(pcbnew.F_Cu)]
-    vias = [t.GetPosition() for t in tracks if t.GetClass() == "PCB_VIA" and t.IsOnLayer(pcbnew.In1_Cu)
+    vias = [t for t in tracks if t.GetClass() == "PCB_VIA" and t.GetViaType() == pcbnew.VIATYPE_THROUGH
             and any(plane.Contains(t.GetPosition()) for plane in inner)]
     distances = {}
-    for ref, pad in sources.items():
-        court = footprints[ref].GetCourtyard(pcbnew.F_CrtYd)
+    for ref in sorted(r for r, f in footprints.items() if f.GetValue() == "EPC2052"):
+        f = footprints[ref]
+        centre, r = f.GetPosition(), pcbnew.FromMM(reach)
+        corners = pcbnew.SHAPE_LINE_CHAIN()
+        for dx, dy in ((-r, -r), (r, -r), (r, r), (-r, r)):
+            corners.Append(centre.x + dx, centre.y + dy)
+        corners.SetClosed(True)
+        window = pcbnew.SHAPE_POLY_SET()
+        window.AddOutline(corners)
         copper = pcbnew.SHAPE_POLY_SET()
         for plane in top:
-            local = pcbnew.SHAPE_POLY_SET()
-            local.BooleanIntersection(plane, court)
-            copper.BooleanAdd(local)
-        for item in [pad] + tracks:
-            if court.BBox().Intersects(item.GetBoundingBox()):
-                polygon = pcbnew.SHAPE_POLY_SET()
-                item.TransformShapeToPolygon(polygon, pcbnew.F_Cu, 0, pcbnew.FromMM(0.001), pcbnew.ERROR_INSIDE)
-                copper.BooleanAdd(polygon)
-        copper.BooleanIntersection(court)
-        centre = pad.GetPosition()
-        ds = [pcbnew.ToMM(math.dist(centre, pos)) for i in range(copper.OutlineCount())
-              if copper.Contains(centre, i) for pos in vias if copper.Contains(pos, i)]
-        distances[ref] = sorted(ds)[:2]
+            copper.BooleanAdd(plane)
+        bumps = [p for p in f.Pads() if p.GetNumber() in ("7", "8", "9")]
+        for item in bumps + tracks:
+            polygon = pcbnew.SHAPE_POLY_SET()
+            item.TransformShapeToPolygon(polygon, pcbnew.F_Cu, 0, pcbnew.FromMM(0.001), pcbnew.ERROR_INSIDE)
+            copper.BooleanAdd(polygon)
+        copper.BooleanIntersection(window)
+        reached = [i for i in range(copper.OutlineCount()) if any(copper.Contains(p.GetPosition(), i) for p in bumps)]
+        distances[ref] = sorted(pcbnew.ToMM(math.dist(centre, v.GetPosition())) for v in vias
+                                if any(copper.Contains(v.GetPosition(), i) for i in reached))
     return distances
 
 
 def top_nets(b, nets):
-    """Check that the entire net is connected using the specified F.Cu track width."""
+    """Each net connected on F.Cu alone, without vias: tracks and arcs at least as wide as given, areas of its own
+    allowed on F.Cu. Its length counts the tracks, branches included."""
     failed = []
     for short, width in nets:
         net = net_of(b, short)
         total, status = length(b, net)
         items = [t for t in b.GetTracks() if t.GetNetname() == net]
         geometry = all(t.GetClass() in ("PCB_TRACK", "PCB_ARC") and t.GetLayer() == pcbnew.F_Cu
-                       and t.GetWidth() == pcbnew.FromMM(width) for t in items)
+                       and t.GetWidth() >= pcbnew.FromMM(width) - 1 for t in items)
+        geometry = geometry and all(not any(z.GetLayerSet().Contains(layer) for layer in
+                                            (pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu))
+                                    for z in b.Zones() if z.GetNetname() == net)
         ok = status == "tracks" and geometry
-        print(f"  {short}: {total:.2f} mm ({status}), {width:g} mm on F.Cu: {'ok' if ok else 'CHECK'}")
+        print(f"  {short}: {total:.2f} mm ({status}), at least {width:g} mm on F.Cu, no vias: {'ok' if ok else 'CHECK'}")
         if not ok:
             failed.append(short)
     return failed
 
 
 def envelope_hot_loop(b, fps):
-    """Verify the F.Cu switching and gate nets, then the explicit high-current return without zone fill."""
+    """The switch node and the two gates on F.Cu alone, then the loop of the input capacitors next to the half bridge
+    (C713, C703): +VIN from their pin 1 to the tab of Q701 and ground from their pin 2 to the sources of Q702, each
+    joined by F.Cu copper within the parts' outline: tracks of at least 1.2 mm or the net's own fill."""
     failed = top_nets(b, (("SW_ENV", 1.2), ("GATE_H", 0.25), ("GATE_L", 0.25)))
 
-    refs = ("C702", "C703", "Q701", "Q702")
+    refs = ("C713", "C703", "Q701", "Q702")
     bounds = fps[refs[0]].GetCourtyard(pcbnew.F_CrtYd).BBox()
     for ref in refs[1:]:
         bounds.Merge(fps[ref].GetCourtyard(pcbnew.F_CrtYd).BBox())
@@ -352,8 +371,9 @@ def envelope_hot_loop(b, fps):
     corners.SetClosed(True)
     window = pcbnew.SHAPE_POLY_SET()
     window.AddOutline(corners)
-    for net, cap_pin, fet in (("+VIN", "1", "Q701"), ("GND", "2", "Q702")):
-        pads = [fps[r].FindPadByNumber(cap_pin) for r in ("C702", "C703")] + [fps[fet].FindPadByNumber("2")]
+    for net, cap_pin, fet, fet_pins in (("+VIN", "1", "Q701", ("5",)), ("GND", "2", "Q702", ("1", "2", "3"))):
+        pads = [fps[r].FindPadByNumber(cap_pin) for r in ("C713", "C703")]
+        pads += [p for p in fps[fet].Pads() if p.GetNumber() in fet_pins]
         copper = pcbnew.SHAPE_POLY_SET()
         tracks = [t for t in b.GetTracks() if t.GetNetname() == net and t.GetLayer() == pcbnew.F_Cu
                   and t.GetClass() in ("PCB_TRACK", "PCB_ARC") and t.GetWidth() >= pcbnew.FromMM(1.2)
@@ -362,59 +382,90 @@ def envelope_hot_loop(b, fps):
             polygon = pcbnew.SHAPE_POLY_SET()
             item.TransformShapeToPolygon(polygon, pcbnew.F_Cu, 0, pcbnew.FromMM(.001), pcbnew.ERROR_INSIDE)
             copper.BooleanAdd(polygon)
+        for z in b.Zones():
+            if z.GetNetname() == net and z.IsFilled() and z.GetLayerSet().Contains(pcbnew.F_Cu):
+                copper.BooleanAdd(z.GetFilledPolysList(pcbnew.F_Cu))
         copper.BooleanIntersection(window)
         joined = all(p.GetNetname() == net for p in pads) and any(
             all(copper.Contains(p.GetPosition(), i) for p in pads) for i in range(copper.OutlineCount()))
-        print(f"  {net}, C702/C703 to {fet} source on local 1.2 mm or wider F.Cu tracks: {'ok' if joined else 'OPEN'}")
+        print(f"  {net}, C713/C703 to {fet} on local F.Cu (1.2 mm or wider, or its fill): {'ok' if joined else 'OPEN'}")
         if not joined:
             failed.append(f"envelope local {net}")
     return failed
 
 
 def kelvin_sense(b, fps):
-    """Prove that each sense trace reaches its INA180 input from the inward half of the shunt land.
+    """Prove that each sense trace reaches its INA180 input from the inward half of the shunt land: 0.25 mm tracks
+    on F.Cu or B.Cu and the vias between them (LAYOUT.md: the IN- track runs on B.Cu), starting on F.Cu in the half
+    of the land towards the other one, that touch no other copper of the net (the current path).
 
     Compare copper polygons because a shared segment on the same net passes ordinary DRC.
     """
     failed = []
+    error = pcbnew.FromMM(0.001)
+    layers = (pcbnew.F_Cu, pcbnew.B_Cu)
+
+    def poly(item, layer):
+        shape = pcbnew.SHAPE_POLY_SET()
+        item.TransformShapeToPolygon(shape, layer, 0, error, pcbnew.ERROR_OUTSIDE)
+        return shape
+
     for shunt_pin, other_pin, input_pin in (("1", "2", "3"), ("2", "1", "4")):
         pad = fps["R703"].FindPadByNumber(shunt_pin)
         other = fps["R703"].FindPadByNumber(other_pin)
         amp = fps["U702"].FindPadByNumber(input_pin)
-        narrow, power = pcbnew.SHAPE_POLY_SET(), pcbnew.SHAPE_POLY_SET()
         net = pad.GetNetname()
-        items = [t for t in b.GetTracks() if t.GetNetname() == net]
-        items += [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == net
-                  and p.m_Uuid not in (pad.m_Uuid, amp.m_Uuid)]
-        for item in items:
-            if not item.IsOnLayer(pcbnew.F_Cu):
-                continue
-            sense = item.GetClass() in ("PCB_TRACK", "PCB_ARC") and item.GetWidth() == pcbnew.FromMM(0.25)
-            shape = pcbnew.SHAPE_POLY_SET()
-            item.TransformShapeToPolygon(shape, pcbnew.F_Cu, 0, pcbnew.FromMM(0.001), pcbnew.ERROR_OUTSIDE)
-            (narrow if sense else power).BooleanAdd(shape)
+        tracks = [t for t in b.GetTracks() if t.GetNetname() == net]
+        sense = [t for t in tracks if (t.GetClass() in ("PCB_TRACK", "PCB_ARC") and t.GetWidth() == pcbnew.FromMM(0.25)
+                                       and t.GetLayer() in layers) or t.GetClass() == "PCB_VIA"]
+        power = {layer: pcbnew.SHAPE_POLY_SET() for layer in layers}
+        for item in [t for t in tracks if t not in sense] + [p for f in b.GetFootprints() for p in f.Pads()
+                                                              if p.GetNetname() == net
+                                                              and p.m_Uuid not in (pad.m_Uuid, amp.m_Uuid)]:
+            for layer in layers:
+                if item.IsOnLayer(layer):
+                    power[layer].BooleanAdd(poly(item, layer))
         for z in b.Zones():
-            if z.GetNetname() == net and z.IsFilled() and z.GetLayerSet().Contains(pcbnew.F_Cu):
-                power.BooleanAdd(z.GetFilledPolysList(pcbnew.F_Cu))
-        land = pcbnew.SHAPE_POLY_SET()
-        pad.TransformShapeToPolygon(land, pcbnew.F_Cu, 0, pcbnew.FromMM(.001), pcbnew.ERROR_INSIDE)
-        centre = pad.GetPosition()
-        inward = other.GetPosition() - centre
-        ok = False
-        for i in range(narrow.OutlineCount()):
-            branch = narrow.UnitSet(i)
-            if not branch.Collide(amp.GetEffectiveShape(pcbnew.F_Cu)):
-                continue
+            for layer in layers:
+                if z.GetNetname() == net and z.IsFilled() and z.GetLayerSet().Contains(layer):
+                    power[layer].BooleanAdd(z.GetFilledPolysList(layer))
+        land = poly(pad, pcbnew.F_Cu)
+        centre, inward = pad.GetPosition(), other.GetPosition() - pad.GetPosition()
+
+        def starts(t):
+            if t.GetClass() == "PCB_VIA" or t.GetLayer() != pcbnew.F_Cu:
+                return False
             contact = pcbnew.SHAPE_POLY_SET()
-            contact.BooleanIntersection(branch, land)
+            contact.BooleanIntersection(poly(t, pcbnew.F_Cu), land)
             points = [p for j in range(contact.OutlineCount()) for p in contact.Outline(j).CPoints()]
-            if not points or any((p.x-centre.x)*inward.x + (p.y-centre.y)*inward.y <= 0 for p in points):
-                continue
-            branch.BooleanSubtract(land)
-            ok = not branch.Collide(power) and amp.GetNetname() == net
-            if ok:
-                break
-        print(f"  R703.{shunt_pin} to U702.{input_pin}, separate 0.25 mm F.Cu sense trace: {'ok' if ok else 'CHECK'}")
+            return bool(points) and all((p.x - centre.x) * inward.x + (p.y - centre.y) * inward.y > 0 for p in points)
+
+        def clean(t):
+            for layer in layers:
+                if t.IsOnLayer(layer):
+                    shape = poly(t, layer)
+                    if layer == pcbnew.F_Cu:
+                        shape.BooleanSubtract(land)
+                    if shape.OutlineCount() and power[layer].OutlineCount() and shape.Collide(power[layer]):
+                        return False
+            return True
+
+        def touch(s, t):
+            return any(s.IsOnLayer(layer) and t.IsOnLayer(layer) and poly(s, layer).Collide(poly(t, layer))
+                       for layer in layers)
+
+        seen = [t for t in sense if starts(t)]
+        todo = list(seen)
+        while todo:
+            s = todo.pop()
+            for t in sense:
+                if t not in seen and touch(s, t):
+                    seen.append(t)
+                    todo.append(t)
+        reaches = any(t.IsOnLayer(pcbnew.F_Cu) and poly(t, pcbnew.F_Cu).Collide(poly(amp, pcbnew.F_Cu)) for t in seen)
+        ok = reaches and all(clean(t) for t in seen) and amp.GetNetname() == net
+        where = "/".join(sorted({b.GetLayerName(t.GetLayer()) for t in seen if t.GetClass() != "PCB_VIA"})) or "-"
+        print(f"  R703.{shunt_pin} to U702.{input_pin}, separate 0.25 mm sense trace ({where}): {'ok' if ok else 'CHECK'}")
         if not ok:
             failed.append(f"R703.{shunt_pin} Kelvin")
     return failed
@@ -609,16 +660,18 @@ def main():
         if required and (not complete or total > target):
             failed.append(name)
         if name.startswith("PA drain node") and (kind != "straight" or required):
-            area, gross, bus_only = drain_copper(b, nets[0])
-            print(f"  Drain pads and tracks on F.Cu: {area:.2f} mm² after drilling ({gross:.2f} mm² before),"
-                  f" budget 40 mm²; F.Cu bus without vias or pours: {bus_only}")
-            if required and (area > 40 or not bus_only):
-                failed.append("drain copper")
-            for ref, ds in source_via_distances(b, fps).items():
-                values = ", ".join(f"{d:.2f} mm" for d in ds) or "none"
-                print(f"  {ref} source to GND vias within its courtyard and in filled In1 (centre to centre): {values}")
-                if required and len(ds) < 2:
-                    failed.append(f"{ref} source vias")
+            front, back, plain = drain_copper(b, nets[0])
+            print(f"  Drain copper {front:.2f} mm² on F.Cu and {back:.2f} mm² on B.Cu after drilling, budget 40 mm²"
+                  f" together; tracks and vias only: {plain}")
+            if required and (front + back > 40 or not plain):
+                failed.append(f"{name} copper")
+            die = f"Q8{bd.BANDS.index(name.split(', ')[1].split()[0]) + 1}1"
+            ds = source_vias(b, {die: fps[die]})[die]
+            values = ", ".join(f"{d:.2f}" for d in ds[:6]) or "none"
+            print(f"  {die} ground vias at the source bumps, joined on F.Cu, landing in In1: {values} mm from the die,"
+                  f" at least three within 2.5 mm")
+            if required and len(ds) < 3:
+                failed.append(f"{die} source vias")
 
     for width, bus_nets in ((.25, ("I2S_BCK", "I2S_LRCK", "CODEC_SCKI", "LCD_SCK", "DISP_SCK",
                                    "ENV_PWM_H", "ENV_PWM_L")),
@@ -644,7 +697,7 @@ def main():
         print("PA matching networks and PA_OUT to K901")
         nets = [(f"PA{band}_{suffix}", width) for band in bd.BANDS
                 for suffix, width in (("D", .6), ("S", .6), ("O", .8))]
-        issues = routed_reference(b, nets + [("PA_OUT", .8)], .6, front_only=("PA_OUT",))
+        issues = routed_reference(b, nets + [("PA_OUT", .8)], .6, inner_ok=("PA_OUT",))
         if matching_required:
             failed.extend(issues)
 
@@ -652,7 +705,7 @@ def main():
     if lpf_required or any(t.GetNetname() == "/LPF_IN" for t in b.GetTracks()):
         print("Low-pass bank from K901 to T901")
         nets = [(f"LPF{band}_{s}", .8) for band in bd.BANDS for s in ("I", "2", "3", "O")]
-        issues = routed_reference(b, nets + [("LPF_IN", .8), ("LPF_OUT", .8)], .6)
+        issues = routed_reference(b, nets + [("LPF_IN", .8), ("LPF_OUT", .8)], .6, inner_ok=("LPF_OUT",))
         for i, band in enumerate(bd.BANDS):
             ok = lowpass_return(b, fps[f"L12{i}3"].FindPadByNumber("2"), fps[f"K12{i}1"].FindPadByNumber("24"))
             print(f"  {band} m B.Cu return from L12{i}3 to K12{i}1: {'ok' if ok else 'CHECK'}")
@@ -670,8 +723,7 @@ def main():
         print("RF coupler and measurement tap from T901 to J901 and K901")
         issues = routed_reference(b, [("ANT", .8)], .6, front_only=("ANT",))
         signals = ("CPL_A", "CPL_B", "CPL_V", "RX_PATH", "TAP1", "TAP_ATT")
-        issues += routed_reference(b, [(n, .36) for n in signals], .3,
-                                   front_only=("CPL_A", "CPL_B", "RX_PATH", "TAP_ATT"))
+        issues += routed_reference(b, [(n, .36) for n in signals], .3, front_only=("RX_PATH", "TAP_ATT"))
         detectors = ("FWD_DET", "REF_DET")
         issues += routed_reference(b, [(n, .25) for n in detectors], .25, front_only=detectors)
         symmetric = coupler_symmetry(b, fps)
@@ -711,7 +763,9 @@ def main():
         if iq_required:
             failed.extend(issues)
 
-    gate_nets = tuple((f"{n}{band}", 0.3) for band in bd.BANDS for n in ("G", "OH", "OL"))
+    # the gate loops (LAYOUT.md, Tier 1, item 1): on F.Cu, no vias (SKb meets GND only inside the die), at least
+    # 0.2 mm where the tracks enter the 0.4 mm balls of the LMG1020
+    gate_nets = tuple((f"{n}{band}", 0.2) for band in bd.BANDS for n in ("G", "OH", "OL", "SK"))
     gates_required = args.strict or "PA gate drive" in args.require_way
     if gates_required or any(t.GetNetname() in {f"/PA/G{band}" for band in bd.BANDS} for t in b.GetTracks()):
         print("PA gate drive (total copper length on each net, including branches)")

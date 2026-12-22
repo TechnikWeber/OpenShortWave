@@ -53,7 +53,9 @@ needs:
   74AHCT08 U802 passes the clock CLK_TX only to the stage whose network relay is on; U805 makes +5VP for the drivers.
 - **Drive that outlasts a reset:** U804 (74LVC1G17 with R805/C806) delays the drive's disable by 0.38–1.9 ms, so at
   a reset the drive runs on until V_ENV has fallen below 0.5 V. A drive that stops while V_ENV is up would drive the
-  current of the chokes into the drain: 110–203 V from a 25 W carrier, against the 100 V of the EPC2052.
+  current of the chokes into the drain: 110–203 V from a 25 W carrier, against the 100 V of the EPC2052. R806 (1 kΩ
+  since 22 December 2026) keeps the current into the inputs of the drivers below 2.7 mA while USB alone supplies the
+  Pico and +5VP is off.
 - **Heat sink:** a Fischer SK 04, 37.5 mm long, lies on the four dies over pieces of Würth WE-TGF gap pad, on five
   Würth WA-SMST spacers of 1 mm; only parts lower than 0.9 mm sit under it. U803 sits 2 mm in front of it, and the
   firmware estimates the junction from it ([heat path](../sim/pa/README.md#heat-path-at-25-w)).
@@ -238,7 +240,9 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
   and that it runs on 3.3 V at pin 1.
 - **Touch, resistive:** the XPT2046 on the module talks SPI on pins 10–14. The I²C-to-SPI bridge U1003 (NXP
   SC18IS606, at 0x28 on I2C1) makes an SPI of its own at 455 kHz: 10 T_CLK comes through R1028, 12 T_DIN through
-  R1029, 13 T_DO goes to its MISO and 11 T_CS comes from its chip select SS0. The firmware polls the touch, so
+  R1029, 13 T_DO goes to its MISO and 11 T_CS comes from its chip select SS0 through R1031 (1 kΩ, since
+  22 December 2026: SS0 is high from the reset of U1003 on, also while USB alone supplies the Pico and the module
+  has no supply). The firmware polls the touch, so
   14 T_IRQ is not needed; R1027 pulls it up. R1030 is the pull-up the data sheet asks for on INT. The display SPI
   and the Pico pins stay as they are. Modules with capacitive touch (on I²C) are no longer provided for; modules
   without touch work.
@@ -535,7 +539,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `sheets.py` | where each part and wire goes on its sheet |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
 | `symbols.py` | adds the symbols of the LM4871, the LM63610, the TCA4307, the TBD62083A and the front rails to the project library, and makes the TCXO output passive |
-| `check.py` | compares the netlist that KiCad exports with `design.py`: 235 nets, no difference |
+| `check.py` | compares the netlist that KiCad exports with `design.py`: 236 nets, no difference |
 | `board.py` | prepares the PCB: outline, stack-up, net classes, rules, zones, placement, text sizes; keeps the designators placed in KiCad in `designators.json`; the blocks v0.3 leaves as they were keep their place from the routed v0.2 (`placement-v02.json`) |
 | `floorplan.py` | draws the floor plan figure of the layout guide (`floorplan25.py`: the proposal of 21 December 2026 for v0.3) |
 | `layoutcheck.py` | checks the board against the layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display and under the heat sink |

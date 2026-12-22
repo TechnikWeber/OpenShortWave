@@ -119,7 +119,7 @@ PHONES = ["J1004"] + [f"R{n}" for n in range(1015, 1018)] + [f"C{n}" for n in ra
 KEY = ["J1003", "R1013", "R1014", "C1014", "C1015"]
 CONTROLS = ["SW1001", "SW1002", "SW1003", "R1001", "R1002", "R1003", "C1001", "C1002"]
 DISPLAY = ["J1005", "Q1001", "R1022", "R1023", "R1024", "R1027", "C1021", "C1022", "C1023"]
-TOUCH = ["U1003", "C1024", "R1028", "R1029", "R1030"]   # I2C-SPI bridge of the resistive touch
+TOUCH = ["U1003", "C1024", "R1028", "R1029", "R1030", "R1031"]   # I2C-SPI bridge of the resistive touch
 SPEAKER = ["U1002"] + [f"R{n}" for n in range(1018, 1022)] + [f"C{n}" for n in range(1017, 1021)]
 FRONT_SUPPLY = ["U105", "U106", "U107", "L102", "FB103", "TP106", "TP107"] + [f"C{n}" for n in range(118, 130)]
 ACCESSORY = ["J903", "U901", "D904", "F901"] + [f"R{n}" for n in range(912, 918)] + \
@@ -158,24 +158,35 @@ def die_x(b):
     return LANE[b] - DIE_DX if b in CHOKE_RIGHT else LANE[b] + DIE_DX
 
 
+# the gate loop of a stage, from the die's centre (hardware/LAYOUT.md, Gate loops): the driver 2 mm right of the die,
+# so that their courtyards just miss; the resistor of OUTH stands right at the driver, the OUTL track runs under its
+# body to the resistor of OUTL beside it (11+10 m: the second resistor of OUTH next to the first, the two of OUTL
+# beyond them), their G pads at the bottom on the G track back to the die; the 100 nF lies right above VDD with its SK
+# pad over the SK link, the 1 uF and the 1 nF of IN- above it. Turn-on loop 3.0 nH, turn-off 3.1 nH with a G track of
+# 0.8 mm (the bodies keep 0.2 mm apart, the pads 0.15 mm; the courtyards overlap, DRU_TEXT)
+DRV_DX = 2.0
+GATE_R_AT = {"R{n}1": (DRV_DX + 1.05, 0.0, 270), "R{n}2": (DRV_DX + 2.15, 0.825, 270)}
+GATE_R_10 = {"R841": (DRV_DX + 1.05, 0.0, 270), "R843": (DRV_DX + 2.15, 0.0, 270),
+             "R842": (DRV_DX + 3.25, 0.825, 270), "R844": (DRV_DX + 4.35, 0.825, 270)}
+DRV_PARTS_AT = {"C{n}1": (DRV_DX - 0.54, -1.1, 180), "C{n}2": (DRV_DX - 0.54, -1.9, 180),
+                "C{n}4": (DRV_DX - 0.54, -2.75, 180), "R{n}5": (DRV_DX, 3.4, 0)}
+
+
 def pa_stages():
     """The stages under the heat sink. The die turned so that its gate and Kelvin source face its gate driver on the
-    right: SK runs straight from the die to the driver's GND ball; the gate resistors stand right of the driver,
-    OUTH above OUTL (11+10 m two each, in parallel), the supply capacitors above the driver at VDD, the 1 nF of IN-
-    below it and the 33 ohm of IN+ below that. The drain leaves the die towards the rear, into the drain row. The
-    temperature sensor U803 sits on the ground copper 2 mm in front of the sink's middle (heat25.py)."""
+    right: SK runs straight from the die to the driver's GND ball; the gate resistors stand upright right of the
+    driver (GATE_R_AT), the supply capacitors and the 1 nF of IN- above the driver at VDD, the 33 ohm of IN+ below the
+    G track. The drain leaves the die towards the rear, into the drain row. The temperature sensor U803 sits on the
+    ground copper 2 mm in front of the sink's middle (heat25.py)."""
     sx, sy = SINK
     fixed = {"HS801": (sx + 48.5, sy + 18.75, 0), "U803": (sx + 48.5, sy + 39.5, 0), "C808": (sx + 53.5, sy + 39.5, 0),
              **{r: (x, y, 0) for r, (x, y) in SPACERS.items()}}
     for i, b in enumerate(BANDS):
         n, xl, xd, y = f"8{i + 1}", LANE[b], die_x(b), DIE_Y
         fixed[f"Q{n}1"] = (xd, y, 180)
-        fixed[f"U{n}1"] = (xd + 2.3, y, 0)
-        fixed[f"R{n}1"], fixed[f"R{n}2"] = (xd + 4.85, y - 0.8, 0), (xd + 4.85, y + 0.8, 0)
-        if b == "10":
-            fixed["R843"], fixed["R844"] = (xd + 4.85, y - 2.4, 0), (xd + 4.85, y + 2.4, 0)
-        fixed[f"C{n}1"], fixed[f"C{n}2"] = (xd + 2.05, y - 1.72, 180), (xd + 2.05, y - 2.75, 180)
-        fixed[f"C{n}4"], fixed[f"R{n}5"] = (xd + 2.3, y + 1.75, 180), (xd + 2.3, y + 4.2, 0)
+        fixed[f"U{n}1"] = (xd + DRV_DX, y, 0)
+        for r, (dx, dy, o) in {**(GATE_R_10 if b == "10" else GATE_R_AT), **DRV_PARTS_AT}.items():
+            fixed[r.format(n=n)] = (xd + dx, y + dy, o)
         # the RF choke lies along the drain row, its hot pin 2 towards the drain, the drain test point above that
         # pin; the 10 nF..47 nF at its cold end (20 m: in front of the relay, nearer to its choke than the lane's
         # left part)
@@ -203,7 +214,9 @@ def pa_networks():
         rows = (DRAIN_Y - 2.79, DRAIN_Y, DRAIN_Y + 2.79)
         left, right = (xd - 2.55, 180), (xd + 2.55, 0)      # drain pads (pin 1) towards the strip in the middle
         near, far = (right, left) if b in CHOKE_RIGHT else (left, right)
-        slots = [(near, y) for y in rows] + [(far, y) for y in rows]
+        # the series capacitors take the near column's two rows away from the die, the shunt capacitors the row at
+        # the die and then the far column from the die outwards: the shunt capacitance as close to the drain as it goes
+        slots = [(near, y) for y in rows] + [(far, y) for y in reversed(rows)]
         refs = [f"C11{i}2", f"C11{i}7"] + [f"C11{i}{k}" for k in SHUNTS[b]]
         for r, ((x, o), y) in zip(refs, slots):
             fixed[r] = (x, y, o)
@@ -331,9 +344,11 @@ CLASSES = {
     "RF_PWR": (0.8, 0.6, 0.8, 0.4, "rgb(255, 130, 0)",
                ["/PA_OUT", "/LPF_IN", "/LPF_OUT", "/RF out/ANT"] + [f"/PA networks/PA{b}_O" for b in BANDS]
                + [f"/Low-pass/LPF{b}_{n}" for b in BANDS for n in ("I", "2", "3", "O")]),
-    "HighCurrent": (1.2, 0.25, 0.8, 0.4, "rgb(170, 110, 40)",
-                    ["+VIN", "/Power/VIN_RAW", "/Power/VIN_F", "/Power/SW_5VF", "/Envelope/SW_ENV",
-                     "/Envelope/ENV1", "/Envelope/VENV_F", "/VENV"]),
+    # about 3 A at a 25 W carrier, up to 7 A for milliseconds into SWR 3: 2 mm, on the outer layers only
+    "HighCurrent": (2.0, 0.25, 0.8, 0.4, "rgb(170, 110, 40)",
+                    ["+VIN", "/Power/VIN_RAW", "/Power/VIN_F", "/Envelope/ENV1", "/Envelope/VENV_F", "/VENV"]),
+    # the switch nodes of both bucks: they carry the current too, but radiate with their copper; short, 1.2 mm
+    "Switch": (1.2, 0.25, 0.8, 0.4, "rgb(140, 80, 20)", ["/Power/SW_5VF", "/Envelope/SW_ENV"]),
     "RF_SIG": (0.36, 0.3, 0.6, 0.3, "rgb(0, 170, 255)",
                ["/RX_RF", "/RF out/RX_PATH", "/RF out/TAP1", "/RF out/TAP_ATT", "/RF out/CPL_A", "/RF out/CPL_B",
                 "/RF out/CPL_V", "/BPF_OUT", "/Receiver/QSD_IN"]
@@ -361,7 +376,7 @@ CLASSES = {
                "/Front/LCD_LED", "/RF out/ACC_5V", "+5VP"]),
 }
 DEFAULT = (0.2, 0.2, 0.6, 0.3)
-TRACK_WIDTHS = [0.2, 0.25, 0.36, 0.5, 0.8, 1.0, 1.2, 1.5]
+TRACK_WIDTHS = [0.2, 0.25, 0.36, 0.5, 0.8, 1.0, 1.2, 1.5, 2.0, 3.0]
 VIAS = [(0.6, 0.3), (0.8, 0.4)]
 RULES = {
     "max_error": 0.005, "min_clearance": 0.15, "min_connection": 0.0, "min_copper_edge_clearance": 0.5,
@@ -392,6 +407,13 @@ DRU_TEXT = """(version 1)
 (rule "Fine-pitch pins of U301, U204, U901, the PA dies and their gate drivers"
 \t(constraint clearance (min 0.15mm))
 \t(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')) || (A.intersectsCourtyard('U901') && B.intersectsCourtyard('U901')) || (A.intersectsCourtyard('Q811') && B.intersectsCourtyard('Q811')) || (A.intersectsCourtyard('Q821') && B.intersectsCourtyard('Q821')) || (A.intersectsCourtyard('Q831') && B.intersectsCourtyard('Q831')) || (A.intersectsCourtyard('Q841') && B.intersectsCourtyard('Q841')) || (A.intersectsCourtyard('U811') && B.intersectsCourtyard('U811')) || (A.intersectsCourtyard('U821') && B.intersectsCourtyard('U821')) || (A.intersectsCourtyard('U831') && B.intersectsCourtyard('U831')) || (A.intersectsCourtyard('U841') && B.intersectsCourtyard('U841')))"))
+
+# The gate loop of each stage: the driver, its capacitors and the gate resistors sit closer than their courtyards
+# allow (the LMG1020's has 0.5 mm around its body), their bodies at least 0.2 mm apart (board.py, GATE_R_AT). A
+# negative courtyard clearance lets the courtyards of one stage's parts overlap.
+(rule "Gate loops: the parts of a stage may overlap their courtyards"
+\t(constraint courtyard_clearance (min -2mm))
+\t(condition "(A.Reference == '?81?' && B.Reference == '?81?') || (A.Reference == '?82?' && B.Reference == '?82?') || (A.Reference == '?83?' && B.Reference == '?83?') || (A.Reference == '?84?' && B.Reference == '?84?')"))
 """
 
 # JLCPCB JLC04161H-7628: 1.6 mm, 7628 prepreg; check against JLCPCB's current table before ordering
@@ -948,6 +970,29 @@ def zones(b, gnd):
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
         b.Add(z)
     rule_area(b, "PICO_W_ANTENNA", ANTENNA_AREA, True)
+    u101_copper(b)
+
+
+# U101 (L78M05, ≈ 1.3 W) needs 6 cm² of ground copper (design.py): on B.Cu an area below and around it without
+# tracks, from its tab (pad 2 at the footprint's origin) as on v0.2; layoutcheck.py measures the copper
+U101_COPPER = [(-8.15, -3.4), (9.3, -3.4), (9.3, 1.5), (14.15, 1.5), (14.15, 19.35), (-11.15, 19.35), (-11.15, 1.5),
+               (-8.15, 1.5)]
+
+
+def u101_copper(b):
+    at = b.FindFootprintByReference("U101").GetPosition()
+    ra = pcbnew.ZONE(b)
+    ra.SetIsRuleArea(True)
+    ra.SetLayer(pcbnew.B_Cu)
+    ra.SetZoneName("U101 thermal copper")
+    ra.SetDoNotAllowTracks(True)
+    for fn in ("SetDoNotAllowZoneFills", "SetDoNotAllowVias", "SetDoNotAllowPads", "SetDoNotAllowFootprints"):
+        getattr(ra, fn)(False)
+    o = ra.Outline()
+    o.NewOutline()
+    for dx, dy in U101_COPPER:
+        o.Append(at.x + pcbnew.FromMM(dx), at.y + pcbnew.FromMM(dy))
+    b.Add(ra)
 
 
 def rule_area(b, name, rect, keepout):

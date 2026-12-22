@@ -19,3 +19,10 @@
 (rule "Fine-pitch pins of U301, U204, U901, the PA dies and their gate drivers"
 	(constraint clearance (min 0.15mm))
 	(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')) || (A.intersectsCourtyard('U901') && B.intersectsCourtyard('U901')) || (A.intersectsCourtyard('Q811') && B.intersectsCourtyard('Q811')) || (A.intersectsCourtyard('Q821') && B.intersectsCourtyard('Q821')) || (A.intersectsCourtyard('Q831') && B.intersectsCourtyard('Q831')) || (A.intersectsCourtyard('Q841') && B.intersectsCourtyard('Q841')) || (A.intersectsCourtyard('U811') && B.intersectsCourtyard('U811')) || (A.intersectsCourtyard('U821') && B.intersectsCourtyard('U821')) || (A.intersectsCourtyard('U831') && B.intersectsCourtyard('U831')) || (A.intersectsCourtyard('U841') && B.intersectsCourtyard('U841')))"))
+
+# The gate loop of each stage: the driver, its capacitors and the gate resistors sit closer than their courtyards
+# allow (the LMG1020's has 0.5 mm around its body), their bodies at least 0.2 mm apart (board.py, GATE_R_AT). A
+# negative courtyard clearance lets the courtyards of one stage's parts overlap.
+(rule "Gate loops: the parts of a stage may overlap their courtyards"
+	(constraint courtyard_clearance (min -2mm))
+	(condition "(A.Reference == '?81?' && B.Reference == '?81?') || (A.Reference == '?82?' && B.Reference == '?82?') || (A.Reference == '?83?' && B.Reference == '?83?') || (A.Reference == '?84?' && B.Reference == '?84?')"))

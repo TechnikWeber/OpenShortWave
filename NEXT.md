@@ -1,7 +1,35 @@
 # Next session
 
+**Placed for routing, 22 December 2026 (evening).** E1–E3 and W1 of the review below are done (approved by the
+owner that day): R806 1 kΩ, R1031 1 kΩ in T_CS, HighCurrent 2.0 mm and the class Switch (1.2 mm) for SW_ENV and
+SW_5VF; `route.py` and `layoutcheck.py` check v0.3, and `board.py` draws the rule area `U101 thermal copper`. Before
+routing, the gate loops were placed tight ([layout guide](hardware/LAYOUT.md), Tier 1, item 1). The first placement
+gave 6.2 nH turn-on and 4.5 nH turn-off; now it is 3.0 and 3.1 nH. The shunt capacitors now fill the drain row from
+the die (on 40 m two of them were in the far rows). DRC: no errors; the layout check passes. Found while placing,
+for the owner to decide:
+
+- **P1, gate resistors on 80 m (and 40 m):** the model of `sim/pa` assumed 1 nH in the gate loop and 0.3 nH from
+  the drain to the shunt capacitors. With what the layout reaches (3.3 and 1.1 nH) the gate peaks at 5.74 V on 80 m
+  into 50 Ω and at 6.10 V into SWR 3, at a 5.2 V supply (the L78M05 gives 4.8–5.2 V). The gate is rated 6 V at most.
+  The peak comes from ringing at the drain after the turn-on, which couples into the gate. Raising both gate
+  resistors brings it down: 3.9 Ω gives 5.53/5.71 V, 4.7 Ω gives 5.45/5.57 V. The efficiency stays at 0.80–0.81 and
+  the transistor's loss rises by only 0.06 W: in class E the transistor turns on at zero volts, so a slower edge
+  costs almost nothing. 40 m with 2.7 Ω: 5.33/5.73 V, with 3.9 Ω 5.28/5.52 V; 20 and 11+10 m stay at 5.4 V or
+  below. Proposal: 4.7 Ω in R811/R812, 3.9 Ω in R821/R822; same footprint, so the placement stays. Then give
+  `pa25.py` a gate resistance per band.
+- **P2, bump 3 of the EPC2052:** it is a source bump between the drain strip, the Kelvin bump 2 and C8x1, and no
+  ground track reaches it without narrowing the drain strip or widening the gate loop. Left without a track, the
+  bump is soldered but unconnected in KiCad's eyes, which DRC would report. Proposal: bump 3 joins SKb in the symbol
+  (`symbols.py`, stacked on SK). C8x1 then returns straight into bump 3, which shortens the turn-on loop a little, and
+  the drain current keeps the three bumps 7–9. SKb still meets ground only inside the die.
+- **P3, the firmware limits with the layout's drain inductance:** with 1.1 nH at the drain the peak into SWR 3 at
+  full V_ENV rises from 67–69 V to 77–81 V on 80 m and up to 93 V on 40 m (7.0 MHz). That is still below the 100 V
+  rating, but `limits25.py` derived the V_ENV limits from 0.3 nH. Proposal: once the PA is routed, extract the
+  gate-loop and drain inductances from the copper and rerun `pa25.py`, `limits25.py --summary` and `clamp25.py` with
+  them.
+
 **Review before the routing, 22 December 2026** (asked by the owner that day: the electrical side above all, and every
-document, the blog included). Findings for the owner to decide, nothing of them changed yet:
+document, the blog included). The four findings, approved by the owner that day and done (above):
 
 1. **E1, DRV_DIS with USB alone (new in v0.3):** R205 holds PA_EN_N high, so U804 on +3V3 drives DRV_DIS to 3.3 V
    into IN− of the four LMG1020, whose +5VP is off. The current runs through their input diodes into the rail,

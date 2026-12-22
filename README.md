@@ -497,7 +497,7 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
 ### The PCB
 
 275 × 150 mm, four layers (JLC04161H-7628), ENIG for the flat pads of the chip-scale GaN parts; placed on
-22 December 2026, routing next. The 438 footprints sit in the floor plan the owner approved on 21 December 2026: the
+22 December 2026, routing next. The 439 footprints sit in the floor plan the owner approved on 21 December 2026: the
 left half as on v0.2, with the 4″ display over the front left and only low parts under it, the Pico right behind it
 and the receiver at the rear edge, 114 mm from the front buck; at the front right the four stages under the heat
 sink, their networks in lanes behind it, the low-pass bank at the rear right and the envelope converter between the

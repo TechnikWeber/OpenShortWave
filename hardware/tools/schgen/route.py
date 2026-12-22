@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grid router for OSW v0.2: a helper for the routing in KiCad (the KiCad file stays the source).
+"""Grid router for OSW v0.2 and v0.3: a helper for the routing in KiCad (the KiCad file stays the source).
 
 Reads the copper of the board (routeio.py export), routes nets island by island with A* on a raster of 0.05 mm over
 the routable layers F.Cu, In2.Cu and B.Cu (In1 is the ground plane), and writes tracks and vias as JSON, which
@@ -24,18 +24,20 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 LAYERS = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu']
-CLASS = {  # width, clearance, via diameter, via drill (osw.kicad_pro)
+CLASS = {  # width, clearance, via diameter, via drill (osw.kicad_pro, written by board.py CLASSES)
     'Default': (0.2, 0.2, 0.6, 0.3), 'Analog': (0.25, 0.25, 0.6, 0.3), 'Clock': (0.25, 0.25, 0.6, 0.3),
-    'HighCurrent': (1.2, 0.25, 0.8, 0.4), 'PA_HV': (0.6, 0.6, 0.8, 0.4), 'Power': (0.5, 0.2, 0.8, 0.4),
+    'Gate': (0.3, 0.2, 0.6, 0.3), 'Switch': (1.2, 0.25, 0.8, 0.4),
+    'HighCurrent': (2.0, 0.25, 0.8, 0.4), 'PA_HV': (0.6, 0.6, 0.8, 0.4), 'Power': (0.5, 0.2, 0.8, 0.4),
     'RF_PWR': (0.8, 0.6, 0.8, 0.4), 'RF_SIG': (0.36, 0.3, 0.6, 0.3)}
 SI_CLOCKS = {'/CLK_RX', '/CLK_TX', '/CLK_MON', '/Synthesizer/CLK0_RAW', '/Synthesizer/CLK2_RAW',
              '/Synthesizer/TCXO_OUT', '/Synthesizer/XA_DRV', '/Synthesizer/XA'}
 EDGE, HOLE2HOLE, HOLECLR = 0.5, 0.5, 0.25
 SENSITIVE = {'Clock', 'RF_SIG', 'RF_PWR', 'PA_HV'}
-FINE_PITCH = {'U301', 'U204', 'U901'}  # rule "Fine-pitch pins" of osw.kicad_dru: 0.15 mm
+# rule "Fine-pitch pins" of osw.kicad_dru: 0.15 mm; on v0.3 also the four EPC2052 and their LMG1020
+FINE_PITCH = {'U301', 'U204', 'U901', 'Q811', 'Q821', 'Q831', 'Q841', 'U811', 'U821', 'U831', 'U841'}
 NECK = 0.25  # width of a track at a pin narrower than its net class width
 # switch nodes and other noisy or sensitive nets that unrelated routes should keep away from
-SENSITIVE_NETS = {'/Envelope/SW_ENV', '/Power/SW_5VF', '/DRAIN', '/Receiver/I_N', '/Receiver/Q_N', '/Receiver/I_P',
+SENSITIVE_NETS = {'/Envelope/SW_ENV', '/Power/SW_5VF', '/PA80_D', '/PA40_D', '/PA20_D', '/PA10_D', '/Receiver/I_N', '/Receiver/Q_N', '/Receiver/I_P',
                   '/Receiver/Q_P', '/Receiver/QSD_0', '/Receiver/QSD_90', '/Receiver/QSD_180', '/Receiver/QSD_270',
                   '/RX_I', '/RX_Q', '/Receiver/VBIAS', '/Receiver/I_AMP', '/Receiver/Q_AMP'}
 # nets whose outer-layer tracks layoutcheck.py checks for an unbroken ground reference underneath (filled by
@@ -1088,8 +1090,14 @@ def route(geom, spec, out, r=0.05):
         'receiver': (['U401', 'U402', 'U403', 'C406', 'C407', 'C408', 'C409', 'R405', 'R406', 'R407', 'R408', 'R409', 'R410'],
                      {'+5VA', '+3.3VA'}),
         'synth': (['U301', 'X301', 'X302', 'R301', 'R303', 'R304', 'C301', 'C302', 'C303', 'C304'], {'+3.3VA'}),
-        'pa': (['Q801', 'Q802', 'Q803', 'C805', 'L801', 'U802'], {'+5V'}),
-        'envelope': (['Q701', 'Q702', 'C702', 'C703', 'U701', 'L701'], {'+VIN'}),
+        # v0.3: the four stages under the heat sink, their drivers and the clock gate
+        'pa': ([f'{k}8{i}1' for k in ('Q', 'U') for i in range(1, 5)] + ['U802', 'U804', 'U805'],
+               {'+5VP', '/PA/DRV_DIS', '/CLK_TX', '/VENV'} | {f'/PA/{n}{b}' for n in ('CK', 'IN', 'G', 'OH', 'OL', 'SK')
+                                                               for b in ('80', '40', '20', '10')}
+               | {f'/PA{b}_D' for b in ('80', '40', '20', '10')}),
+        'envelope': (['Q701', 'Q702', 'C703', 'C708', 'C709', 'C710', 'C713', 'U701', 'L701'],
+                     {'+VIN', '/Envelope/SW_ENV', '/Envelope/GATE_H', '/Envelope/GATE_L', '/Envelope/HO_ENV',
+                      '/Envelope/LO_ENV', '/Envelope/HB_ENV', '/Envelope/VDD_ENV'}),
         'frontbuck': (['U107', 'L102', 'C124', 'C125', 'C126', 'C128', 'C129'], {'+5VF', '+VIN'}),
     }
     for name, (refs, nets) in REGIONS.items():

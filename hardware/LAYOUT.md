@@ -109,9 +109,9 @@ are in the [critical spots](#the-critical-spots) below.*
   `Esc` cancels. The thin lines (ratsnest) show what is still open.
 - **The width comes by itself:** leave the track width dropdown in the top toolbar at "use netclass width". Every
   track then gets the width and clearance of its net class, and the classes are set up ([table](#net-classes-and-rules)).
-  A few tracks differ: V_ENV and +VIN, which need more than the class gives (items 5 and 18), and the sense tracks
-  (item 6). For them, `W` and `Shift+W` step through the predefined widths while routing (0.2, 0.25, 0.36, 0.5,
-  0.8, 1.0, 1.2, 1.5 mm), or select the finished track and change its width with `E`.
+  A few tracks differ: the sense tracks (item 6), the thin branches of +VIN to small loads, and V_ENV where it gets
+  wider than 2 mm (item 5). For them, `W` and `Shift+W` step through the predefined widths while routing (0.2, 0.25,
+  0.36, 0.5, 0.8, 1.0, 1.2, 1.5, 2.0, 3.0 mm), or select the finished track and change its width with `E`.
 - **Change layers:** before routing, `PgUp` for F.Cu or `PgDn` for B.Cu. While routing, `V` places a via and
   switches the layer.
 - **Router mode:** Route → Interactive Router Settings → "Walk Around". New tracks then go around the finished ones;
@@ -150,27 +150,44 @@ workflow is set to `"true"`).
 1. **Gate loops (net class Gate: Gb, OHb, OLb, SKb of each band b):** from each LMG1020 U811–U841 through its gate
    resistors to the gate bump of its EPC2052 Q811–Q841, and back from the Kelvin source bump 2 to the driver's GND
    ball (SKb).
-   - How: 0.3 mm (Gate, automatic), on F.Cu, a few millimetres. R8x1 (OUTH) and R8x2 (OUTL) right at the balls, on
-     10 m also R843 and R844 beside them; C8x1 (100 nF) and C8x2 (1 µF) from +5VP to SKb right at VDD and GND of
-     the driver, C8x4 (1 nF) from DRV_DIS to SKb at IN−. R8x5 (33 Ω) at IN+ of the driver.
+   - How: the placement sets the loop (`GATE_R_AT` in `board.py`, 22 December 2026). The driver sits 2 mm right of
+     the die, so SKb runs straight from bump 2 to its GND ball. R8x1 (OUTH) stands upright right at the balls, and
+     the OUTL track runs under its body to R8x2 (OUTL) beside it. On 10 m R843 stands next to R841, with R842 and
+     R844 beyond them. The G pads of the resistors lie at the bottom, on a G track of 0.8 mm back to the gate bump.
+     C8x1 (100 nF) lies right above VDD, with its SKb pad over the SK link; C8x2 (1 µF) and C8x4 (1 nF from
+     DRV_DIS) lie above it. IN+ and IN− leave the loop through one via each: IN+ to R8x5 (33 Ω) below the G track,
+     IN− to C8x4. Everything is on F.Cu, at least 0.2 mm where the tracks enter the 0.4 mm balls.
+   - Why so tight: the ball map of the LMG1020 is the mirror image of the die's bumps, so the G track has to go
+     around the driver's IN row. Placed that way, the turn-on loop computes to about 3.0 nH and the turn-off loop to
+     about 3.1 nH (10 m: 3.0/3.8 and 3.8/4.5 nH for its two branches). The first placement gave 6.2 and 4.5 nH. The
+     bodies keep 0.2 mm apart, the pads 0.15 mm; the courtyards overlap, which a rule of `osw.kicad_dru` allows for
+     the parts of one stage.
    - Watch: SKb meets GND only inside the die, at bump 2 next to the gate. No via and no copper from SKb to the
      ground plane, or the drain current's di/dt enters the gate loop. Keep each loop small, over solid ground on In1.
+     The model of `sim/pa` assumes 1 nH. With 3.3 nH, and the 1.1 nH at the drain of item 2, the gate of the 80 m
+     stage reaches 5.74 V into 50 Ω and 6.10 V into SWR 3 at a 5.2 V supply; the gate is rated 6 V at most
+     ([NEXT.md](../NEXT.md), P1).
 2. **Drain node of each band (PA_HV: PA80_D…PA10_D):** from the three drain bumps of the die to the shunt
    capacitors C11x1 and C11x4–C11x6, the series capacitors C11x2 and C11x7, the choke L8x1 and TP8x1.
    - How: 0.6 mm, 0.6 mm clearance (PA_HV, automatic); the choke's pin 2 joins the drain strip on B.Cu under the
      capacitor block, and the series node PAb_S runs on B.Cu as well.
    - Watch: up to 69 V of RF up to SWR 3. The model allows 20 pF of strays and 0.3 nH between drain and network;
-     every 10 mm² of copper over In1 adds ≈ 2 pF. On 11+10 m the transistor's own capacitance is the whole shunt
+     every 10 mm² of copper over In1 adds ≈ 2 pF. A layout gets to about 1 nH: the neck between the bumps, the strip
+     to the first row of capacitors and the mounted inductance of a 1206. With 1.1 nH the drain reaches 77–93 V into
+     SWR 3 at full V_ENV instead of 67–69 V ([NEXT.md](../NEXT.md), P3). So the shunt capacitors take the row at the
+     die first (`pa_networks` in `board.py`), and the strip widens as soon as it leaves the die. On 11+10 m the transistor's own capacitance is the whole shunt
      capacitance (C1131, 4.7 pF, trims): no areas, no detours. Targets of the layout check: 50 mm on 80 and 40 m,
      40 mm on 20 and 11+10 m (33.1, 30.9, 26.4 and 26.6 mm straight now).
 3. **Switching loop and sources:** drain bumps → shunt capacitors → ground → source bumps 3, 7, 8 and 9 of the die.
+   Bump 3 lies between the drain strip, SKb and C8x1, so no ground track reaches it ([NEXT.md](../NEXT.md), P2).
    - How: the ground ends of the shunt capacitors next to the die; the source bumps on a solid F.Cu area with a row of
      ground vias right beside the die, down into the plane. Under the heat sink only parts below 0.9 mm.
    - Watch: the drain current, about 3 A on average with peaks of several amperes, closes through this loop; every
      0.1 nH in it adds ringing and loss.
 4. **Hot loop of the envelope buck:** C703, C708–C710 and C713 → Q701 (its tab is +VIN) → SW_ENV → Q702 → ground →
    back to the capacitors.
-   - How: HighCurrent, all on F.Cu, as small as possible. Ground vias at the sources of Q702 and at the ground ends
+   - How: SW_ENV 1.2 mm (Switch), +VIN 2 mm (HighCurrent), all on F.Cu, as small as possible. Ground vias at the
+     sources of Q702 and at the ground ends
      of the capacitors. GATE_H through R707 and GATE_L through R708 short, C711 between HB and HS right at U701.
    - Watch: SW_ENV is the strongest noise source on the board, with edges of a few nanoseconds and harmonics up into
      20, 11 and 10 m. Keep it small and away from the receiver, the clocks and the RF chain.
@@ -188,7 +205,7 @@ workflow is set to `"true"`).
      so choose the width by hand. They must not share copper with the current path.
    - KiCad: step to 0.25 mm with `W` while routing.
 7. **Hot loop of the front buck:** C124/C125 → VIN of U107 → SW_5VF → L102 → C128/C129 → ground → back to C124.
-   - How: SW_5VF 1.2 mm (HighCurrent, automatic), all on F.Cu, as short as the pins allow. C124 and C125 right at
+   - How: SW_5VF 1.2 mm (Switch, automatic), all on F.Cu, as short as the pins allow. C124 and C125 right at
      VIN and PGND, C126 between CBOOT and SW right at the pins, C127 at VCC. The exposed pad gets at least 4 × 3
      vias into the ground plane.
    - Watch: SW_5VF switches +VIN at 2.14 MHz with edges of a few nanoseconds, the second switch node on the board
@@ -255,7 +272,8 @@ workflow is set to `"true"`).
 ### Tier 4, important but forgiving: power
 
 18. **Input:** J101/J102 → F101 → Q101 → +VIN, up to ≈ 3 A (6.6 A for milliseconds into SWR 3).
-    - How: HighCurrent, on F.Cu and B.Cu only, wider where there is room; +VIN to the half bridge and its capacitors
+    - How: 2.0 mm (HighCurrent, automatic), on F.Cu and B.Cu only, wider where there is room; +VIN to the half
+      bridge and its capacitors
       as directly as possible. D102 and C101 close to the input.
 19. **Copper for U101:** the tab of the 5 V regulator is ground and needs ≥ 6 cm² of ground copper.
     - How: on F.Cu around the tab, as much as there is room for (≈ 1–1.5 cm²). The rest goes on B.Cu right below: a
@@ -293,8 +311,8 @@ workflow is set to `"true"`).
 |---|---|
 | Outline | 275 × 150 mm (v0.3), corners r = 3 mm, eight M3 holes on GND: H1 (4, 4), H2 (271, 4) and H3 (4, 146) in three corners, H4 on the right edge (271, 50.5), H5 (106.04, 91.1) and H7 (4, 91.1) under the rear corners of the display, H6 in front of the encoder (135.5, 146), H8 (106.04, 146) for the display alone; the spacers MP804 and MP805 at the front corners of the heat sink are columns of the stack as well ([sim/mech](../sim/mech/README.md)). The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
-| Net classes and rules | 8 net classes besides Default and 3 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 438 footprints (61 not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
+| Net classes and rules | 9 net classes besides Default and 3 custom rules (see [Rules](#net-classes-and-rules)) |
+| Placement | 439 footprints (61 not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 87.7–149.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the layout check finds 5.4 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
 | Checks | v0.3, placed (22 December 2026): DRC without errors (silkscreen warnings only), parity clean, 499 connections to route; `layoutcheck.py` passes. v0.2 was routed without errors, warnings and unconnected items (15 December 2026). Run `layoutcheck.py --strict` once the board is routed |
@@ -377,10 +395,9 @@ fill, the pieces KiCad would remove as islands included), and keeps its vias out
 Pico and out of the U101 copper. Run it again after a change of the routing: where nothing is missing it places no
 via.
 
-`route.py` was written for v0.2: its regions that other nets avoid (the PA of three BS170, the envelope stage with
-C702), its sensitive nets (DRAIN), its fine-pitch parts and its table of net classes (without Gate) still name the
-parts of v0.2, and it needs the rule area `U101 thermal copper`. It gets the parts of v0.3 before it routes v0.3
-(review of 22 December 2026).
+`route.py` knows v0.3 since 22 December 2026: the regions that other nets avoid (the four stages with their drains
+and the envelope half bridge), the drain nets as sensitive nets, the fine-pitch parts and the classes Gate and Switch.
+`board.py` draws the rule area `U101 thermal copper`.
 
 ## Stack-up and layers
 
@@ -411,7 +428,8 @@ What follows from it:
 |---|---|---|---|
 | PA_HV | 0.6 / 0.6 mm | the drain of each stage and the series node of its network (PA80_D…PA10_D, PA80_S…PA10_S) | about 50 V peak into 50 Ω, up to 69 V up to SWR 3 at 25 W; IPC-2221 B2 asks for 0.6 mm from 31 to 150 V. Narrow tracks keep the drain capacitance small (spot 2) |
 | RF_PWR | 0.8 / 0.6 mm | PA output, outputs of the band networks, low-pass bank, antenna | 50 V peak and 0.71 A at 25 W into 50 Ω, up to 75 V or 1.2 A into SWR 3 |
-| HighCurrent | 1.2 / 0.25 mm | input, the switch nodes of both bucks, envelope supply | up to ≈ 3 A (7 A for milliseconds into SWR 3); outer layers only, V_ENV and +VIN wider (Tier 1, item 5) |
+| HighCurrent | 2.0 / 0.25 mm | input (VIN_RAW, VIN_F, +VIN), envelope supply (ENV1, VENV_F, VENV) | up to ≈ 3 A (7 A for milliseconds into SWR 3); outer layers only (since 22 December 2026; 1.2 mm before) |
+| Switch | 1.2 / 0.25 mm | the switch nodes of both bucks, SW_ENV and SW_5VF | the same current, but their copper radiates: short and small |
 | RF_SIG | 0.36 / 0.3 mm | receiver input, band-pass bank, measurement tap, coupler | 50 Ω |
 | Clock | 0.25 / 0.25 mm | Si5351 outputs, LO lines, the clock lines CKb and INb to the drivers, the gates of the half bridge, codec clocks, PWM, display clock, the clock of the front buck | fast edges |
 | Gate | 0.3 / 0.2 mm | the gate loops of the stages: Gb, OHb, OLb and SKb | short and wide between the 0.4 mm balls of the LMG1020 |
@@ -625,8 +643,8 @@ using `lpfcoupling.py --pitch 0.125` in `hardware/tools/schgen`. The section che
   ground copper** (decided by the owner on 6 December 2026), on F.Cu
   around the tab and on B.Cu right below U101: an unbroken ground area that no track crosses, joined to the tab by a
   field of vias in and around its pad, which also reach In1 and In2. Since v0.2 the front no longer loads U101: the
-  loudspeaker and the display run from U107 (spot 1). On v0.3 draw the rule area `U101 thermal copper` (B.Cu, no
-  tracks) below U101 again before routing the supplies, as on v0.2: `layoutcheck.py --strict` and `route.py` read it.
+  loudspeaker and the display run from U107 (spot 1). `board.py` draws the rule area `U101 thermal copper` (B.Cu, no
+  tracks) below U101 as on v0.2 (22 December 2026): `layoutcheck.py --strict` and `route.py` read it.
 - **U805** (L78M05, +5VP for the four LMG1020 and U802) dissipates ≈ 1.1 W at 13.8 V while transmitting on
   11+10 m: ground copper at its tab as well, with vias, and C803/C805 at its output.
 - Input path J101/J102 → F101 → Q101 → +VIN with HighCurrent width, on the outer layers (≈ 3 A at 25 W). D102 and
@@ -704,8 +722,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Display lines:** DISP_SCK, DISP_MOSI and DISP_DC run ≈ 63 mm (straight) from R209–R211 at the front row of the Pico
   to J1005. Route them together over the unbroken ground plane; the 33 Ω resistors stay at the Pico pins, where they
   terminate the source. DISP_SCK runs at several tens of MHz and is in the Clock class.
-- **Touch:** the I²C-SPI bridge U1003 sits with C1024 and R1028–R1030 next to the end of J1005 (group Touch) and
-  takes I2C_SCL and I2C_SDA from the bus. T_CLK (from R1028), T_DIN (from R1029), T_CS and T_DO run the few
+- **Touch:** the I²C-SPI bridge U1003 sits with C1024 and R1028–R1031 next to the end of J1005 (group Touch) and
+  takes I2C_SCL and I2C_SDA from the bus. T_CLK (from R1028), T_DIN (from R1029), T_CS (from R1031) and T_DO run the few
   centimetres to pins 10–13 of J1005; R1027 pulls T_IRQ up at pin 14. C1024 right at VDD and VREFP of U1003.
   Default width.
 - **Loudspeaker amplifier:** C1019 and C1020 at the VDD pin of U1002, C1018 at BYPASS. SPK_O1 and SPK_O2 side by
@@ -892,9 +910,9 @@ the channels would draw the warm air of the case, and a closed case makes the ju
 **When routing:**
 
 - **Gate loops:** each LMG1020 returns on its Kelvin source SKb, a net of its own that meets GND only inside the
-  EPC2052 (bump 2, next to the gate); its two capacitors return to SKb as well. OUTH and OUTL reach the gate
-  through their resistors right at the balls; the net class Gate gives them 0.3 mm. Keep each loop small and over
-  solid ground on In1.
+  EPC2052 (bump 2, next to the gate); its capacitors return to SKb as well. OUTH and OUTL reach the gate through
+  their resistors right at the balls, the OUTL track under the body of the OUTH resistor, the G track 0.8 mm along
+  the bottom (Tier 1, item 1). Keep each loop small and over solid ground on In1.
 - **Drain nodes:** from the die to the shunt capacitors and the choke; the choke's pin 2 joins the drain strip on
   B.Cu under the capacitor block, the series node runs on B.Cu as well. The targets of the layout check are 50 mm on
   80 and 40 m and 40 mm on 20 and 11+10 m (33.1, 30.9, 26.4 and 26.6 mm straight now).
@@ -915,6 +933,9 @@ the channels would draw the warm air of the case, and a closed case makes the ju
 
 **Layout check of v0.3** (`layoutcheck.py`): the four drain nodes; the clock lines to the drivers (CK and IN of each
 band); CLK_TX 135 mm, longer than on v0.2 because the synthesizer stayed where it was and the stages moved to the
-front right; the display lines 90 mm; the envelope PWM 90 mm; the gate nets at 0.3 mm; the front buck to the receiver
+front right; the display lines 90 mm; the envelope PWM 90 mm; once routed, the gate loops (G, OH, OL and SK of each
+band on F.Cu without vias, at least 0.2 mm), the copper of each drain node (F.Cu and B.Cu, at most 40 mm² together)
+with at least three ground vias at the source bumps within 2.5 mm, the hot loop of the envelope buck at C713 and C703
+and the Kelvin sense of R703 (F.Cu or B.Cu); the front buck to the receiver
 mixer 114 mm (at least 80 mm); under the display 76 parts, the tallest 5.4 mm (at most 7 mm); under the heat sink
 26 parts, the tallest 0.62 mm (at most 0.9 mm). `--strict` once the board is routed.

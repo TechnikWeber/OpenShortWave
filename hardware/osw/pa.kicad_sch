@@ -3856,7 +3856,7 @@
 		)
 		(uuid "a94cdc95-aa05-54f3-8371-cc0cf3067082")
 	)
-	(text "PA_EN_N reaches IN− of the four drivers through R805/C806 and the Schmitt trigger U804 (DRV_DIS,\nhigh = drive off). At a reset R205 pulls PA_EN_N high at once and R701/R702 stop the converter: the\ndrive runs on for at least 0.38 ms (0.8 ms typical, 1.9 ms at most) while V_ENV falls below 0.5 V\nin 0.12 ms (sim/pa, firmware limits). Enabling takes 0.4–0.8 ms. Firmware: V_ENV only 1.5 ms after\nPA_EN_N goes low; PA_EN_N high only once V_ENV is below 0.5 V; relays 2 ms after that."
+	(text "PA_EN_N reaches IN− of the four drivers through R805/C806 and the Schmitt trigger U804 (DRV_DIS,\nhigh = drive off). At a reset R205 pulls PA_EN_N high at once and R701/R702 stop the converter: the\ndrive runs on for at least 0.38 ms (0.8 ms typical, 1.9 ms at most) while V_ENV falls below 0.5 V\nin 0.12 ms (sim/pa, firmware limits). Enabling takes 0.4–0.8 ms. Firmware: V_ENV only 1.5 ms after\nPA_EN_N goes low; PA_EN_N high only once V_ENV is below 0.5 V; relays 2 ms after that. R806 (1 kΩ)\nkeeps the current into the drivers below 2.7 mA when USB alone supplies the Pico and +5VP is off;\nenabled, IN− stays below 0.21 V."
 		(exclude_from_sim no)
 		(at 15.24 163.83 0)
 		(effects
@@ -17865,7 +17865,7 @@
 				)
 			)
 		)
-		(property "Value" "100"
+		(property "Value" "1k"
 			(at 93.98 203.2 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17923,7 +17923,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "560112120020"
+		(property "MPN" "560112120027"
 			(at 93.98 200.66 0)
 			(hide yes)
 			(show_name no)
@@ -17947,7 +17947,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "RC0805FR-07100RL"
+		(property "MPN 2" "RC0805FR-071KL"
 			(at 93.98 200.66 0)
 			(hide yes)
 			(show_name no)

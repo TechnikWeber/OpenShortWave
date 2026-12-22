@@ -515,12 +515,13 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: one EPC2052 per band, one heat sin
      "(DRV_DIS, high = drive off). At a reset R205 pulls PA_EN_N high at once and R701/R702 stop the converter: the\n"
      "drive runs on for at least 0.38 ms (0.8 ms typical, 1.9 ms at most) while V_ENV falls below 0.5 V in 0.12 ms\n"
      "(sim/pa, firmware limits). Enabling takes 0.4–0.8 ms. Firmware: V_ENV only 1.5 ms after PA_EN_N goes low;\n"
-     "PA_EN_N high only once V_ENV is below 0.5 V; relays 2 ms after that.", [
+     "PA_EN_N high only once V_ENV is below 0.5 V; relays 2 ms after that. R806 (1 kΩ) keeps the current into the\n"
+     "drivers below 2.7 mA when USB alone supplies the Pico and +5VP is off; enabled, IN− stays below 0.21 V.", [
         R("R805", "10k", "PA_EN_N", "DRV_RC"), C("C806", "47n", "DRV_RC", "GND"),
         Part("74xGxx:74LVC1G17", "U804", "74LVC1G17", "Package_TO_SOT_SMD:SOT-23-5",
              {"2": "DRV_RC", "4": "DRV_DLY", "3": "GND", "5": "+3V3"}, fields=src("SN74LVC1G17DBVR", TI)),
         C("C807", "100n", "+3V3", "GND"),
-        R("R806", "100", "DRV_DLY", "DRV_DIS"), TP("TP802", "DRV_DIS"),
+        R("R806", "1k", "DRV_DLY", "DRV_DIS"), TP("TP802", "DRV_DIS"),
     ]),
     *[stage(i, b) for i, b in enumerate(BANDS)],
     ("Temperature and heat sink", "U803 sits 2 mm behind the heat sink: the firmware adds 19 K/W times the loss of the\n"
@@ -780,15 +781,17 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
     ]),
     ("Touch, resistive", "XPT2046 on the module. U1003 bridges I2C1 (0x28) to an SPI of its own at 455 kHz, so the\n"
      "display SPI and the Pico pins stay as they are. The firmware polls the touch; T_IRQ is not needed. R1028/R1029\n"
-     "damp the edges towards the module; R1030 is the pull-up the data sheet asks for on INT.", [
+     "damp the edges towards the module; R1030 is the pull-up the data sheet asks for on INT. U1003 drives T_CS high\n"
+     "from its reset on: R1031 keeps that current small while USB alone supplies the Pico and the module is off.", [
         Part("Interface_Expansion:SC18IS606PW", "U1003", "SC18IS606PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", {
             "SDA": "I2C_SDA", "SCL": "I2C_SCL", "~{INT}": "RTP_INT", "~{RESET}": "+3V3", "A0": "GND", "A1": "GND",
-            "A2": "GND", "~{SS0}/GPIO0": "T_CS", "~{SS1}/GPIO1": None, "~{SS2}/GPIO2": None, "MOSI": "RTP_MOSI",
+            "A2": "GND", "~{SS0}/GPIO0": "RTP_CS", "~{SS1}/GPIO1": None, "~{SS2}/GPIO2": None, "MOSI": "RTP_MOSI",
             "SPICLK": "RTP_CLK", "MISO": "T_DO", "V_{DD}": "+3V3", "VREFP": "+3V3", "V_{SS}": "GND"},
              fields=src("SC18IS606PWJ", "NXP Semiconductors")),
         C("C1024", "100n", "+3V3", "GND"),
         R("R1030", "10k", "+3V3", "RTP_INT"),
         R("R1028", "100", "RTP_CLK", "T_CLK"), R("R1029", "100", "RTP_MOSI", "T_DIN"),
+        R("R1031", "1k", "RTP_CS", "T_CS"),
     ]),
     ("Mechanical", "Mounting holes on GND (case ground). H5 and H7 sit under the rear corners of the display, H6 in\n"
                    "front of the encoder; the display stands on H3, H5, H7 and H8, and H8 holds only the display. H4\n"

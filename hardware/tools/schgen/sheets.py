@@ -957,6 +957,7 @@ def front(d):
     pull(d, "R1030", 307.34, yu + 8.89)                             # INT pull-up, the data sheet asks for one
     d.two("R1028", 370.84, yu - 2.54, top="RTP_CLK")               # series resistors towards pins 10 and 12
     d.two("R1029", 381.0, yu - 2.54, top="RTP_MOSI")
+    d.two("R1031", 391.16, yu - 2.54, top="RTP_CS")                # limits T_CS into the module without supply
 
     d.block(6, 304.8, 220.98, 100)
     for i, h in enumerate(("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8")):  # H8: the display only
