@@ -234,7 +234,7 @@ What this project does:
     - `LM4871`, `LM63610`, `TCA4307` and `TBD62083A`, which KiCad's libraries do not have; the TBD62083A is a copy
       of the ULN2803A, whose pins it shares ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
     - the power symbols `+VIN`, `+5VF` and `+3V3F`.
-  - `osw.pretty` has twelve footprints:
+  - `osw.pretty` has 13 footprints:
     - `L_Toroid_T37_Vertical`, `L_Toroid_T50_Vertical` (T50 and FT50 cores), `L_Toroid_T68_Vertical` and
       `T_Toroid_FT37_Coupler_Vertical` for the toroids, which stand on the board;
     - `BNC_Wurth_60711002241501_Horizontal`, `RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm`,
@@ -247,7 +247,9 @@ What this project does:
     - `Jack_3.5mm_CUI_SJ1-3523N_Horizontal`, `Jack_3.5mm_CUI_SJ1-3524N_Horizontal` and
       `BarrelJack_Wuerth_6941xx301002`, copies of the KiCad footprints of the jacks that reach over the board edge.
       Their silkscreen ends 0.25 mm inside the edge and beside the notch of the 3.5 mm jacks; the body beyond the
-      edge stays on F.Fab (15 December 2026, [`tools/schgen/footprints.py`](tools/schgen/footprints.py)).
+      edge stays on F.Fab (15 December 2026, [`tools/schgen/footprints.py`](tools/schgen/footprints.py));
+    - `Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm` for K901, KiCad's footprint of the G6K-2P-Y with contact pads of 1.6 mm
+      instead of 1.7 mm, so that 0.6 mm stay between them for the net class RF_PWR (21 December 2026).
   - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models,
     simple models of the WR-TBL terminal, the display socket and the 2.0 × 1.6 mm TCXO), of the three library
     footprints that KiCad has no model for, and of the display module and its standoffs, which stand on J1005 and on

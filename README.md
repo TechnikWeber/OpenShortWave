@@ -492,7 +492,7 @@ Found something? An [issue](https://github.com/TechnikWeber/OpenShortWave/issues
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
 standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating) and are
-chosen when ordering; every other part carries the part number of a standard part. OSW v0.2 fits 326 of the 331
+chosen when ordering; every other part carries the part number of a standard part. OSW v0.2 fits 327 of the 332
 parts in the BOM; the rest belong to two fallbacks ([build options](hardware/BUILD-OPTIONS.md)).
 
 Since 5 December the board also has what the radio needs to work on its own and with a bigger amplifier

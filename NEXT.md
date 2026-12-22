@@ -3,10 +3,16 @@
 **To check on v0.2: three findings from the branch `osw-25w` (board v0.3), 21 December 2026.** The owner asked to
 note them here as tasks; nothing on v0.2 has changed. Work goes on in the branch for now.
 
+**v0.2 is archived and will not be built (the owner, 22 December 2026).** The board goes on as v0.3 at 25 W, on
+`main` once the branch is merged; the branch `osw-5w` and the tag `osw-v0.2` keep this state, the release `osw-v0.2`
+its files. v0.3 solves all three: the delay U804 keeps the drive running until V_ENV is down (M1), C906 is 200 pF
+(M2), and the TVS D702 behind R706 (47 Ω) holds the driver below 19 V (M3). They stay open here as notes for anyone
+who builds v0.2.
+
 - [ ] **M1. The drive must not stop while V_ENV is up.** When the transistors stop switching, the RF choke drives the
   drain up like an ignition coil. Computed for v0.3 (EPC2052, rated 100 V): from 25 W into 50 Ω the drain reaches
   110–203 V, from an open line 385–702 V; with V_ENV below 0.5 V it stays at 16–42 V
-  ([firmware limits at 25 W](https://github.com/TechnikWeber/OpenShortWave/blob/osw-25w/sim/pa/README.md#firmware-limits-at-25-w)).
+  ([firmware limits at 25 W](https://github.com/TechnikWeber/OpenShortWave/blob/5b28b5d/sim/pa/README.md#firmware-limits-at-25-w)).
   On v0.2 a reset of the RP2350 stops the drive at once (R205 pulls PA_EN_N high) while V_ENV still decays, and the
   BS170 are rated 60 V. Not computed for v0.2. To do: compute the stop on v0.2 with its model in `sim/pa`; write
   into the order of [docs/01-architecture.md §4.6](docs/01-architecture.md#46-tr-switching-swr-protection-measurement-path)
@@ -14,7 +20,7 @@ note them here as tasks; nothing on v0.2 has changed. Work goes on in the branch
   (an RC with a Schmitt trigger, as planned for v0.3).
 - [ ] **M2. C906 180 pF.** The bridge of the coupler balances when R901/10 = 50 Ω · C905/(C905 + C906), with C905
   10 pF and R901 24 Ω at C906 ≈ 198 pF, whatever the power. Computed with the parts of v0.3, 180 pF give 22–28 dB
-  of directivity, 200 pF 27–53 dB ([coupler at 25 W](https://github.com/TechnikWeber/OpenShortWave/blob/osw-25w/sim/pa/README.md#coupler-at-25-w)).
+  of directivity, 200 pF 27–53 dB ([coupler at 25 W](https://github.com/TechnikWeber/OpenShortWave/blob/5b28b5d/sim/pa/README.md#coupler-at-25-w)).
   Not a fault: the calibration with a dummy load removes the residual into 50 Ω, though not the error that depends
   on the phase of the load. To do: fit 200 pF, or try 180, 200 and 220 pF on the bench.
 - [ ] **M3. A surge at the input.** D102 (SMBJ16A) clamps at up to 26 V at its rated pulse current of 23.1 A
