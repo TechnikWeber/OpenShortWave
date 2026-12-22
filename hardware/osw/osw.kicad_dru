@@ -1,24 +1,21 @@
 (version 1)
-# Custom rules of OSW v0.2, on top of the net classes in osw.kicad_pro.
-# Maintained with the routed PCB and explained in hardware/LAYOUT.md.
+# Custom rules of OSW v0.3, on top of the net classes in osw.kicad_pro.
+# Written by hardware/tools/schgen/board.py and explained in hardware/LAYOUT.md.
 
 # In1 is the reference plane of every signal: no tracks on it, only the ground zone.
 (rule "In1 is the ground plane"
 	(layer "In1.Cu")
 	(constraint disallow track))
 
-# The drain swings to about 51 V, 59 V into an SWR of 2: 0.6 mm (IPC-2221 B2, 31-150 V) from the net class.
-# The pins of a TO-92 are closer than that; between the pins of one transistor 0.2 mm applies.
-(rule "Class E transistors: between their own pins"
-	(constraint clearance (min 0.2mm))
-	(condition "A.memberOfFootprint('Q80?') && B.memberOfFootprint('Q80?')"))
+# The spacers of the heat sink (Würth WA-SMST, KiCad's land pattern): their pad ring reaches the edge of the 4.4 mm
+# hole, which the spacer's collar fills.
+(rule "Heat sink spacers: the pad ring reaches the hole"
+	(constraint hole_clearance (min 0mm))
+	(condition "A.memberOfFootprint('MP80?') && B.memberOfFootprint('MP80?')"))
 
 # Fine-pitch packages: their pins are closer than the net class clearances (MSOP-10 0.15 mm, TSSOP-10 0.2 mm,
-# VSSOP-8 0.15 mm). Not for zones: the ground pour keeps its 0.3 mm.
-(rule "Fine-pitch pins of U301, U204 and U901"
+# VSSOP-8 0.15 mm; the LMG1020 0.17 mm between its balls, the EPC2052 0.22 mm between its bumps, where the drain's
+# 0.6 mm cannot apply). Not for zones: the ground pour keeps its 0.3 mm.
+(rule "Fine-pitch pins of U301, U204, U901, the PA dies and their gate drivers"
 	(constraint clearance (min 0.15mm))
-	(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')) || (A.intersectsCourtyard('U901') && B.intersectsCourtyard('U901')))"))
-
-(rule "Si5351 clocks to RF and analog copper"
-	(constraint clearance (min 0.75mm))
-	(condition "(A.NetName == '/CLK_RX' || A.NetName == '/CLK_TX' || A.NetName == '/CLK_MON' || A.NetName == '/Synthesizer/CLK0_RAW' || A.NetName == '/Synthesizer/CLK2_RAW' || A.NetName == '/Synthesizer/TCXO_OUT' || A.NetName == '/Synthesizer/XA_DRV' || A.NetName == '/Synthesizer/XA') && (B.hasNetclass('RF_SIG') || B.hasNetclass('Analog'))"))
+	(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')) || (A.intersectsCourtyard('U901') && B.intersectsCourtyard('U901')) || (A.intersectsCourtyard('Q811') && B.intersectsCourtyard('Q811')) || (A.intersectsCourtyard('Q821') && B.intersectsCourtyard('Q821')) || (A.intersectsCourtyard('Q831') && B.intersectsCourtyard('Q831')) || (A.intersectsCourtyard('Q841') && B.intersectsCourtyard('Q841')) || (A.intersectsCourtyard('U811') && B.intersectsCourtyard('U811')) || (A.intersectsCourtyard('U821') && B.intersectsCourtyard('U821')) || (A.intersectsCourtyard('U831') && B.intersectsCourtyard('U831')) || (A.intersectsCourtyard('U841') && B.intersectsCourtyard('U841')))"))

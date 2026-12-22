@@ -959,7 +959,7 @@ def front(d):
     d.two("R1029", 381.0, yu - 2.54, top="RTP_MOSI")
 
     d.block(6, 304.8, 220.98, 100)
-    for i, h in enumerate(("H1", "H2", "H3", "H5", "H6", "H7", "H8")):  # H7, H8: the display only; MP805: H4
+    for i, h in enumerate(("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8")):  # H8: the display only
         d.put(h, 314.96 + i * 11.43, 241.3)
 
 

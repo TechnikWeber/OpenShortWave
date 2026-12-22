@@ -5,6 +5,8 @@
 - osw-3d-display.png: as fitted, with the 4" display on its standoffs, from the front left;
 - osw-3d-front.png: as fitted, with the display, the right part of the board straight from the front and without
   perspective; two lines mark the top of the display glass and of the tallest toroid, under the flat front plate.
+  The heat sink of the PA is left out of this view, so that the parts behind it show; a third line marks its top,
+  which goes up through the cutout in the lid.
 
     python3 render3d.py                     # in the KiCad container
     python3 render3d.py --blog FILE.jpg     # also the front view with German labels, for the blog post
@@ -47,10 +49,11 @@ SHOWN = 34.0                # mm of the display in the front view, left of its r
 INK, RUST = (66, 66, 66), (179, 84, 30)
 FONTS = (("DejaVuSans.ttf", "DejaVuSans-Bold.ttf"), ("NotoSans-Regular.ttf", "NotoSans-Bold.ttf"),
          ("LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf"), ("arial.ttf", "arialbd.ttf"))
-TEXT = {                    # the glass, the tallest toroid, the distance between them; decimal mark
-    "en": ("display glass {} mm", "tallest toroid {} mm", "{} mm", "."),
-    "de": ("Displayglas {} mm", "höchster Ringkern {} mm", "{} mm", ","),
+TEXT = {                    # the glass, the tallest toroid, the distance between them, the heat sink; decimal mark
+    "en": ("display glass {} mm", "tallest toroid {} mm", "{} mm", "heat sink {} mm, through the lid", "."),
+    "de": ("Displayglas {} mm", "höchster Ringkern {} mm", "{} mm", "Kühlkörper {} mm, durch den Deckel", ","),
 }
+SINK_TOP = parts3d.SK04_SIZE[3] + parts3d.SINK_Z     # the top of the heat sink's fins above the board [mm]
 
 
 def kicad_render(pcb, camera, size):
@@ -134,7 +137,7 @@ def front(b, pcb, png, blog):
 
     c0 = col(dx1 - SHOWN)
     c1 = min(im.getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox()[2] + 8, w)
-    r0 = max(min(solid.crop((c0, 0, c1, h)).getbbox()[1], row(glass + 4.5)) - round(2.5 * px), 0)
+    r0 = max(min(solid.crop((c0, 0, c1, h)).getbbox()[1], row(glass + 4.5), row(SINK_TOP + 3.5)) - round(2.5 * px), 0)
     r1 = min(round(bottom + 2.0 * px), h)
     s = WIDTH / (c1 - c0)                                       # image px per render px
     size = (WIDTH, round((r1 - r0) * s))
@@ -145,13 +148,23 @@ def front(b, pcb, png, blog):
     yg, yt = row(glass), row(tall)
     glass_end = c0 + solid.crop((c0, yg + 2, col(dx1 + 1), yg + 3)).getbbox()[2]
 
+    sx0, sx1 = bd.X0 + bd.SINK[0], bd.X0 + bd.SINK[0] + bd.SINK_SIZE[0]
+
     def draw(lang):
-        t_glass, t_tall, t_gap, mark = TEXT[lang]
+        t_glass, t_tall, t_gap, t_sink, mark = TEXT[lang]
         num = lambda v, n: f"{v:.{n}f}".replace(".", mark)
         texts = (t_glass.format(num(glass, 2)), t_tall.format(num(tall, 1)), t_gap.format(num(glass - tall, 1)))
         img = base.copy()
         d = ImageDraw.Draw(img)
         f = font(34)
+        # the heat sink, left out of the render: its top over its width, the label above the line
+        ys, xs0, xs1 = Y(row(SINK_TOP)), X(col(sx0)), min(X(col(sx1)), WIDTH)
+        x = xs0
+        while x < xs1:
+            d.line([(x, ys), (min(x + 16, xs1), ys)], fill=INK, width=3)
+            x += 26
+        d.text((xs0 + 12, ys - 7), t_sink.format(num(SINK_TOP, 1)), font=f, fill=INK, anchor="ld",
+               stroke_width=4, stroke_fill="white")
         for y in (Y(yg), Y(yt)):                                # dashed, from the end of the glass on
             x = X(glass_end)
             while x < WIDTH:
@@ -186,7 +199,7 @@ def front(b, pcb, png, blog):
 
     draw("en").save(png)
     print(f"{png.relative_to(HW.parent)}: {size[0]} x {size[1]}, glass {glass:.2f} mm, "
-          f"{tf.GetReference()} {tall:.2f} mm, {px:.3f} px/mm")
+          f"{tf.GetReference()} {tall:.2f} mm, heat sink {SINK_TOP:.1f} mm, {px:.3f} px/mm")
     if blog:
         draw("de").save(blog, quality=82)
         print(f"{blog}: the same with German labels")
@@ -207,6 +220,8 @@ def main():
                 for i in range(len(ms)):              # by index: iterating would change copies
                     if ms[i].m_Filename.endswith("/" + parts3d.DISPLAY):
                         ms[i].m_Show = display
+                    if camera is FRONT and ms[i].m_Filename.endswith("/" + parts3d.SK04):
+                        ms[i].m_Show = False
             pcbnew.SaveBoard(str(tmp), b)
             if camera is FRONT:
                 front(b, tmp, IMG / name, args.blog)

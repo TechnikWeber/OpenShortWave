@@ -1,23 +1,25 @@
-"""Prepare the PCB of OSW v0.2 for placement and routing by hand.
+"""Prepare the PCB of OSW v0.3 (25 W) for placement and routing by hand.
 
     python3 board.py            # keeps the designators moved in KiCad; refuses after any other edit made there
     python3 board.py --force    # overwrite anyway: discards every edit made in KiCad except the designators
 
 It refuses as well while KiCad has the project open. What it writes into hardware/osw/:
 
-- osw.kicad_pcb: outline 225 x 120 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
+- osw.kicad_pcb: outline 275 x 150 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
   ground zones on all copper layers, a rule area (Pico W antenna), the floor plan on User.Drawings, and
   every footprint, linked to its symbol, with the owner's text sizes and the designators of designators.json.
 - osw.kicad_pro: net classes and design rules (the rest of the project file stays as it is).
-- osw.kicad_dru: the custom rules (ground plane, class E transistors, fine pitch).
+- osw.kicad_dru: the custom rules (ground plane, fine pitch).
 
 Next to this script it keeps designators.json, every designator placed in KiCad relative to its footprint (taken
 over before each run, see guard()), and in generated.json the stamps that tell an edit in KiCad.
 
 Parts, values, nets and symbol links come from the schematic, through a netlist that kicad-cli exports, so
-"Update PCB from Schematic" finds nothing to change. Inside each functional group the parts keep the arrangement of
-their sheet, scaled into the group's area and pushed apart until no courtyards overlap. That is a starting point for
-placing by hand, not a layout. hardware/LAYOUT.md explains the floor plan and the rules.
+"Update PCB from Schematic" finds nothing to change. The blocks that v0.3 takes over from v0.2 keep the places the
+owner gave their parts on the routed board of v0.2 (placement-v02.json, the front blocks 30 mm further forward);
+the PA stages, the class E networks, the low-pass bank and the envelope converter are placed here. Inside each
+functional group the remaining parts keep the arrangement of their sheet, scaled into the group's area and pushed
+apart until no courtyards overlap. hardware/LAYOUT.md explains the floor plan and the rules.
 """
 import collections
 import hashlib
@@ -48,15 +50,16 @@ KICAD3D, REPO3D = "${KICAD10_3DMODEL_DIR}/", "${KIPRJMOD}/../lib/kicad-3dmodels/
 # and rotation [°]. The Würth STEP models have their origin elsewhere than the KiCad footprints; the SMA jack
 # comes upside down.
 OWN3D = {"BarrelJack_Wuerth_6941xx301002": ("BarrelJack_Wuerth_6941xx301002.step", (0, -9.9, 5.35), (0, 0, 0)),
-         "Fuse_1812_4532Metric": ("Fuse_1812_4532Metric.wrl", (0, 0, 0), (0, 0, 0)),
+         "Fuse_2920_7451Metric": (parts3d.FUSE, (0, 0, 0), (0, 0, 0)),
+         "Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC": (parts3d.LMG1020, (0, 0, 0), (0, 0, 0)),
          "Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm": ("Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl", (0, 0, 0),
                                                        (0, 0, 0))}
 # KiCad footprints whose model file the KiCad 3D library lacks: the model of the same body instead
 SAME_BODY = {"Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm.step":
              "Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm.step",
              "Inductor_SMD.3dshapes/L_Wuerth_WE-GF-1210.step": "Inductor_SMD.3dshapes/L_1210_3225Metric.step"}
-DATE = "2026-12-11"
-REV = "0.2-draft"
+DATE = "2026-12-22"
+REV = "0.3-draft"
 DESIGNATORS = Path(__file__).with_name("designators.json")
 LAYOUT_KEY = f"{NAME}.kicad_pcb (layout)"     # stamps in generated.json: the board without designators and fills,
 RULES_KEY = f"{NAME}.kicad_pro (rules)"       # and what write_rules() puts into the project
@@ -66,7 +69,7 @@ REF_SILK = (0.5, 0.8, 0.15)
 VALUE_FAB = (0.5, 0.5, 0.1)
 REF_FAB = (0.5, 0.8, 0.15)
 
-W, H, RAD = 225.0, 120.0, 3.0       # board size and corner radius [mm]
+W, H, RAD = 275.0, 150.0, 3.0       # board size and corner radius [mm]
 X0, Y0 = 60.0, 45.0                 # top-left corner of the board on the A3 page
 GAP = 0.8                           # free space between courtyards [mm]
 EDGE = 0.5                          # courtyards stay this far inside the board edge [mm]
@@ -110,149 +113,200 @@ SPEAKER = ["U1002"] + [f"R{n}" for n in range(1018, 1022)] + [f"C{n}" for n in r
 FRONT_SUPPLY = ["U105", "U106", "U107", "L102", "FB103", "TP106", "TP107"] + [f"C{n}" for n in range(118, 130)]
 ACCESSORY = ["J903", "U901", "D904", "F901"] + [f"R{n}" for n in range(912, 918)] + \
     [f"C{n}" for n in range(912, 917)]
+# the logic of the PA beside the heat sink: clock gates U802, the delay U804 of the enable, the 5 V regulator U805
+PA_CONTROL = ["U802", "U804", "U805", "C802", "C803", "C804", "C805", "C806", "C807", "R804", "R805", "R806",
+              "TP802", "TP803"]
 BANDS = ("80", "40", "20", "10")      # index of the band in the references: K1101 = 80 m, K1131 = 10 m
+# v0.3 takes most blocks of v0.2 over unchanged: their parts keep the places the owner gave them on the routed board
+# of v0.2 (main, f09f722), which placement-v02.json keeps (relative to the board's top-left corner). v0.3 is 30 mm
+# deeper; the blocks at the front and under the display move forward by that much.
+V02 = Path(__file__).with_name("placement-v02.json")
+FRONT = 30.0
+
+# --------------------------------------------------------------------------- PA of v0.3
+# The heat sink SK 04 (97 x 37.5 mm) lies at the front right on five spacers, its rear edge at SINK[1]. The four
+# EPC2052 sit 2 mm inside that edge under it, where sim/pa/heat25.py puts them, each with its gate driver right
+# beside it; under the sink only parts below 1 mm. Behind the sink every band has a lane of 30.5 mm (a T106 is
+# 30.2 mm wide): the drain row right at the sink with the shunt and series capacitors around the drain and the RF
+# choke beside them, then the relay at the network's output with the output capacitors, then the T106. From the
+# left 40, 80, 11+10 and 20 m, so that the two hot stages (80 m and 11+10 m) lie near the middle of the sink.
+SINK = (175.0, 108.0)                  # rear left corner of the heat sink
+SINK_SIZE, SINK_GAP = parts3d.SK04_SIZE[:2], parts3d.SINK_Z    # Fischer SK 04 cut to 37.5 mm, its base on the spacers
+LANE = {"40": 167.9, "80": 198.4, "10": 228.9, "20": 259.4}    # centre of each band's lane: its T106
+T106_Y, RELAY_Y, DRAIN_Y, DIE_Y = 73.07, 92.7, 102.37, SINK[1] + 2.0
+DIE_DX = 9.77                          # the die right of its lane centre, the choke on the left; 20 m the other way
+CHOKE_RIGHT = ("20",)                  # round, its die left of the lane centre (the sink ends at x 272)
+SHUNTS = {"80": "1456", "40": "145", "20": "1", "10": "1"}      # the shunt capacitors C11x1, 4, 5, 6 (design.PA_NET)
+# the spacers between the stages and at the front corners of the sink (heat25.py: 4.5 mm inside the rear edge and
+# 5 mm from the side edges); MP804 and MP805 can carry a column of the case (design.py, sheet Mechanical)
+SPACERS = {"MP801": (195.7, SINK[1] + 4.5), "MP802": (226.2, SINK[1] + 4.5), "MP803": (262.0, SINK[1] + 4.5),
+           "MP804": (SINK[0] + 5.0, SINK[1] + 32.5), "MP805": (SINK[0] + 92.0, SINK[1] + 32.5)}
 
 
-def lowpass_bank():
-    """Low-pass bank: one row per band, 10 m along the rear edge, 80 m next to the PA networks. The relay sits at
-    the left end, by K901 and the coupler, turned so that contact 14 faces the ladder; the ladder runs to the right
-    and its far end comes back to contact 24 on B.Cu (hardware/LAYOUT.md). The toroids stand: the outer two along
-    the row, the middle one crosswise, which keeps the row short. The capacitors lie by the ends of the outer
-    toroids, at the junctions they belong to: C1 and C2 above the first toroid, C3 and C4 below the last."""
-    fixed, y, xr = {}, 3.0, 180.0                      # 3 mm: clear of the mounting hole H2
-    for b in ("10", "20", "40", "80"):
-        i = BANDS.index(b)
-        big = b == "80"
-        ox, oy = (7.45, 3.54) if big else (5.86, 2.72)  # courtyard half sizes of the T50 or the T37 footprint
-        dx = 3.2 if big else 2.75                       # capacitors over the toroid's pads
-        half = max(5.29, ox, oy + GAP + 2.4)            # half height of the row: relay, crosswise toroid, capacitors
-        yc = y + half
-        fixed[f"K12{i}1"] = (xr, yc, 180)
-        x1 = xr + 4.7 + GAP + ox
-        x2 = x1 + ox + GAP + oy
-        x3 = x2 + oy + GAP + ox
-        fixed[f"L12{i}1"], fixed[f"L12{i}2"], fixed[f"L12{i}3"] = (x1, yc, 0), (x2, yc, 90), (x3, yc, 0)
-        cy = oy + GAP + 1.2
-        fixed[f"C12{i}1"], fixed[f"C12{i}2"] = (x1 - dx, yc - cy, 0), (x1 + dx, yc - cy, 0)
-        fixed[f"C12{i}3"], fixed[f"C12{i}4"] = (x3 - dx, yc + cy, 0), (x3 + dx, yc + cy, 0)
-        y += 2 * half + GAP
+def die_x(b):
+    return LANE[b] - DIE_DX if b in CHOKE_RIGHT else LANE[b] + DIE_DX
+
+
+def pa_stages():
+    """The stages under the heat sink. The die turned so that its gate and Kelvin source face its gate driver on the
+    right: SK runs straight from the die to the driver's GND ball; the gate resistors stand right of the driver,
+    OUTH above OUTL (11+10 m two each, in parallel), the supply capacitors above the driver at VDD, the 1 nF of IN-
+    below it and the 33 ohm of IN+ below that. The drain leaves the die towards the rear, into the drain row. The
+    temperature sensor U803 sits on the ground copper 2 mm in front of the sink's middle (heat25.py)."""
+    sx, sy = SINK
+    fixed = {"HS801": (sx + 48.5, sy + 18.75, 0), "U803": (sx + 48.5, sy + 39.5, 0), "C808": (sx + 53.5, sy + 39.5, 0),
+             **{r: (x, y, 0) for r, (x, y) in SPACERS.items()}}
+    for i, b in enumerate(BANDS):
+        n, xl, xd, y = f"8{i + 1}", LANE[b], die_x(b), DIE_Y
+        fixed[f"Q{n}1"] = (xd, y, 180)
+        fixed[f"U{n}1"] = (xd + 2.3, y, 0)
+        fixed[f"R{n}1"], fixed[f"R{n}2"] = (xd + 4.85, y - 0.8, 0), (xd + 4.85, y + 0.8, 0)
+        if b == "10":
+            fixed["R843"], fixed["R844"] = (xd + 4.85, y - 2.4, 0), (xd + 4.85, y + 2.4, 0)
+        fixed[f"C{n}1"], fixed[f"C{n}2"] = (xd + 2.05, y - 1.72, 180), (xd + 2.05, y - 2.75, 180)
+        fixed[f"C{n}4"], fixed[f"R{n}5"] = (xd + 2.3, y + 1.75, 180), (xd + 2.3, y + 4.2, 0)
+        # the RF choke lies along the drain row, its hot pin 2 towards the drain, the drain test point above that
+        # pin; the 10 nF..47 nF at its cold end (20 m: in front of the relay, nearer to its choke than the lane's
+        # left part)
+        if b in CHOKE_RIGHT:
+            fixed[f"L{n}1"], fixed[f"TP{n}1"], fixed[f"C{n}3"] = \
+                (xl + 5.19, DRAIN_Y, 180), (xl + 1.38, 97.0, 0), (xl - 1.35, RELAY_Y, 90)
+        else:
+            fixed[f"L{n}1"], fixed[f"TP{n}1"], fixed[f"C{n}3"] = \
+                (xl - 5.39, DRAIN_Y, 0), (xl - 1.58, 97.0, 0), (xl - 9.2, 96.0, 90)
     return fixed
 
 
 def pa_networks():
-    """Class E networks: the four relays as a 2 x 2 block right of the transistors, so the drain track to the
-    farthest contact stays short (stray capacitance, hardware/LAYOUT.md). Each band's network is a short row right
-    of the block: shunt C and series C at the band side of contact 14, the standing T68 toroid, the output C; the
-    row's end comes back to contact 24 of its relay. Top to bottom 10, 20, 80, 40 m, each row next to its relay."""
-    fixed = {}
-    relays = {"10": (163.5, 66.0), "20": (175.0, 66.0), "40": (163.5, 77.6), "80": (175.0, 77.6)}
-    rows = {"10": 60.25, "20": 68.1, "80": 75.95, "40": 83.8}
-    for b in BANDS:
-        i, y = BANDS.index(b), rows[b]
-        fixed[f"K11{i}1"] = (*relays[b], 0)
-        fixed[f"C11{i}1"] = (181.75, y, 90)             # shunt C
-        fixed[f"C11{i}2"] = (185.0, y, 90)              # series C
-        fixed[f"L11{i}1"] = (196.9, y, 0)               # series L
-        fixed[f"C11{i}3"] = (208.8, y, 90)              # output C
-    return fixed
-
-
-def bandpass_bank():
-    """Receive band-pass bank: one row per band, 80 m at the rear edge, 10 m above the relay driver. The relay sits
-    at the left end, next to the receiver, turned so that its contacts face the row and its coil the receiver: from
-    contact 14 (BPFxx_I) the series L and C run along the lower half of the row, the shunt L and C stand at its far
-    end (BPFxx_O, at their upper pads) and the track comes back along the upper half to contact 24. The commons of
-    the four relays line up in one column: 11 (RX_RF, from the T/R relay) and 21 (BPF_OUT, to the receiver)."""
+    """Class E networks, one lane per band. The shunt and series capacitors lie in two columns of three right at the
+    die: their drain pads face each other across a strip of copper that runs straight down to the die's drain, the
+    column on the side of the T106 holds the series capacitors, whose other ends lead to its pad 1. The T106 lies
+    flat with its pads towards the sink; the output capacitors stand at its pad 2, beside them the relay, turned so
+    that its contacts 24 and 14 face the T106 and its coil the drain row."""
     fixed = {}
     for i, b in enumerate(BANDS):
-        yc = EDGE + 4.695 + 9.8 * i                    # 4.695: half the relay's courtyard across the row
-        fixed[f"K13{i}1"] = (127.8, yc, 90)
-        fixed[f"L13{i}1"] = (136.6, yc + 2.4, 0)        # series L
-        fixed[f"C13{i}1"] = (141.4, yc + 2.4, 0)        # series C
-        fixed[f"L13{i}2"] = (145.6, yc, 270)            # shunt L
-        fixed[f"C13{i}2"] = (148.6, yc, 270)            # shunt C
+        xl, xd = LANE[b], die_x(b)
+        fixed[f"L11{i}1"] = (xl, T106_Y, 0)
+        fixed[f"K11{i}1"] = (xl + 10.55, RELAY_Y, 180)
+        fixed[f"C11{i}3"], fixed[f"C11{i}8"] = (xl + 4.3, RELAY_Y, 270), (xl + 1.5, RELAY_Y, 270)
+        rows = (DRAIN_Y - 2.79, DRAIN_Y, DRAIN_Y + 2.79)
+        left, right = (xd - 2.55, 180), (xd + 2.55, 0)      # drain pads (pin 1) towards the strip in the middle
+        near, far = (right, left) if b in CHOKE_RIGHT else (left, right)
+        slots = [(near, y) for y in rows] + [(far, y) for y in rows]
+        refs = [f"C11{i}2", f"C11{i}7"] + [f"C11{i}{k}" for k in SHUNTS[b]]
+        for r, ((x, o), y) in zip(refs, slots):
+            fixed[r] = (x, y, o)
     return fixed
 
 
+def lowpass_bank():
+    """Low-pass bank of T68 toroids: two bands per row, 10 and 20 m along the rear edge, 40 and 80 m behind the PA
+    lanes, each band 45.7 mm long. The relay sits at the band's left end, turned so that contact 14 faces the ladder;
+    the three toroids stand crosswise with the shunt capacitors between them, L1 and L3 with pad 1 at the top and L2
+    the other way round, so that each junction has its two pads and its capacitor on the same side: C1 high between
+    the relay and L1, C2 low between L1 and L2, C3 high between L2 and L3, C4 low after L3. The ladder's far end comes
+    back to contact 24 on B.Cu (hardware/LAYOUT.md)."""
+    fixed = {}
+    spots = {"10": (175.3, 3.0), "20": (221.8, 3.0), "40": (175.3, 23.52), "80": (221.8, 23.52)}
+    for b, (x0, y0) in spots.items():
+        i = BANDS.index(b)
+        yc, xr = y0 + 9.86, x0 + 4.7                        # 9.86: half a T68 standing crosswise
+        fixed[f"K12{i}1"] = (xr, yc, 180)
+        step = 3.51 + GAP + 1.2                             # toroid's half width, gap, capacitor's half width
+        x = xr + 4.7 + GAP + 1.2
+        for k, (ref, rot, high) in enumerate((("C12{}1", 90, True), ("L12{}1", 270, None), ("C12{}2", 270, False),
+                                             ("L12{}2", 90, None), ("C12{}3", 90, True), ("L12{}3", 270, None),
+                                             ("C12{}4", 270, False))):
+            dy = 0 if high is None else (-5.0 if high else 5.0)
+            fixed[ref.format(i)] = (x, yc + dy, rot)
+            x += step
+    return fixed
+
+
+# the envelope converter beside the networks: the half bridge at the top left, its switching node straight into
+# L701; C704 on the left, L702 below L701, C705 and the current sense R703 at the bottom right, where V_ENV leaves
+# towards the RF chokes of the lanes. Its small parts may reach left into the free space in front of the codec and
+# under the right end of the display (parts there up to 7 mm only)
+ENVELOPE = {"L701": (140.2, 64.6, 0), "Q701": (124.2, 59.9, 180), "Q702": (124.2, 67.5, 0),
+            # the input capacitors from the high side's drain (+VIN, above) to the low side's source (GND, below),
+            # the 100 nF one next to the transistors
+            "C713": (119.25, 63.5, 270), "C703": (116.5, 63.5, 270), "C708": (113.15, 63.5, 270),
+            "C709": (109.8, 63.5, 270), "C710": (106.45, 63.5, 270),
+            # the half-bridge driver above them with HB, HO and HS towards the high side, whose gate is its corner
+            # next to L701: the bootstrap capacitor at HB/HS (HO passes between its pads), the gate resistor of the
+            # high side above its gate, VDD's capacitors under the driver with R706 from +VIN; the gate resistor of
+            # the low side at its gate, the snubber (DNP) and the test point of the switching node under it
+            "U701": (116.3, 55.7, 180), "C711": (121.4, 55.065, 90), "R707": (124.2, 55.065, 0),
+            "C701": (114.4, 59.75, 0), "C702": (118.0, 59.75, 180), "R706": (109.9, 59.85, 0),
+            "R708": (119.6, 68.4, 270), "R709": (125.8, 72.0, 180), "C712": (121.7, 72.0, 180),
+            "TP701": (126.3, 74.7, 0),
+            # the pull-downs of the driver's inputs beside it; D701 (VENV_F to +VIN when the load drops away) at the
+            # output filter
+            "R701": (108.4, 57.3, 0), "R702": (104.6, 57.3, 0), "D701": (131.5, 105.4, 0),
+            # the divider of V_ENV for the ADC (VENV_SENSE on one line, C707 at its end) and V_ENV's test point
+            "R704": (123.0, 105.75, 270), "R705": (120.5, 105.75, 90), "C707": (126.0, 105.75, 90),
+            "TP702": (117.2, 104.6, 0),
+            # the current monitor at the sense resistor (IN+ next to its VENV_F end), its supply capacitor beside it
+            "U702": (140.8, 105.4, 180), "C706": (137.6, 105.4, 90),
+            "L702": (142.3, 87.0, 270), "C704": (128.2, 78.3, 270), "C705": (149.6, 100.2, 180),
+            "R703": (147.0, 105.4, 0)}
+DISPLAY_HOLE_AT = {h: (DISPLAY_AT[0] + dx, DISPLAY_AT[1] + dy, 0) for h, (dx, dy) in DISPLAY_HOLES.items()}
+
 # (name, members: a sheet or a list of references, area (x0, y0, x1, y1) in mm from the board's top-left corner,
-#  how the sheet's arrangement is turned to fit the signal flow on the board, fixed parts {ref: (x, y, orientation)})
-# Transforms: fx/fy mirror, r90 turns left into bottom (signal flow upwards), r270 turns left into top.
+#  how the sheet's arrangement is turned to fit the signal flow on the board, fixed parts {ref: (x, y, orientation)},
+#  offset of the places taken over from placement-v02.json or None). Transforms: fx/fy mirror, r90 turns left into
+# bottom (signal flow upwards), r270 turns left into top.
 GROUPS = [
-    # H1-H4 in the corners, H5 and H7 under the rear corners of the display and H6 in front of the encoder carry the
-    # board when the encoder, a button or the touch is pressed (sim/mech); the PA25 and the tuner have the same seven
-    # holes, so the stack stands on standoffs at all of them (docs/01 §5.3). H3, H5 and H7 hold the display as well,
-    # H8 only the display. H6 is 4 mm from the front edge like the corner holes, 0.55 mm from the courtyard of SW1001
-    ("Holes", HOLES, (0, 0, W, H), "",
-     {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H4": (W - 4, H - 4, 0), "H6": (135.5, H - 4, 0),
-      **{h: (DISPLAY_AT[0] + dx, DISPLAY_AT[1] + dy, 0) for h, (dx, dy) in DISPLAY_HOLES.items()}}),
-    # Pico 2 behind the display, its USB at the left edge, pins 1-20 towards the front. RESET right behind its RUN
-    # pin, under an opening of the lid like BOOTSEL on the module; R209-R211 right at GP2, GP3 and GP5, R220 one row
-    # further at GP4, turned towards SYNC/MODE of U107 (all under the display)
-    ("MCU", MCU, (0, 31, 64, 57), "",
-     {"U201": (*PICO, 90), "SW201": (30.0, 30.5, 180), "R209": (11.0, 58.6, 270), "R210": (14.0, 58.6, 270),
-      "R211": (18.94, 58.6, 270), "R220": (16.4, 62.6, 0)}),
-    # the terminals at the rear edge with their cable entry 0.55 mm inside it
-    ("Power", "Power", (0, 0, 46, 31), "", {"J101": (15, 13.5, 180), "J102": (26, 3.95, 0)}),
-    # the core block in front of the receiver: codec, synthesizer, port expander. The TCXO X301 with C303 on its
-    # left by the VDD pad and R307 on its right by the output; the divider U401 of the receiver right above the
-    # Si5351, so CLK_RX stays short. R301 right at CLK0 (pin 10, top right) towards U401, R303 and R304 right at
-    # CLK2 (pin 6, bottom right): CLK_TX to the right towards the PA, CLK_MON down. The test points TP301 and TP303
-    # beside them, on the way of CLK_RX and CLK_TX
-    ("Codec", "Codec", (64, 33, 84, 57), "", {}),
-    ("Synthesizer", "Synthesizer", (84, 33, 104, 57), "",
-     {"X301": (90.25, 45.0, 0), "C303": (85.5, 45.0, 180), "R307": (95.0, 45.0, 0), "U301": (98.0, 41.25, 0),
-      "R301": (101.0, 36.5, 90), "R303": (103.5, 43.0, 0), "R304": (100.2, 46.0, 270),
-      "TP301": (104.25, 35.0, 0), "TP303": (104.0, 46.5, 0)}),
-    ("Port expander", PORT_EXPANDER, (104, 33, 122, 57), "", {}),
-    ("Receiver", "Receiver", (72, 0, 122, 33), "fx", {"U401": (100.0, 27.5, 0)}),
-    # receive band-pass in one row per band between the receiver and the T/R relay; the relay driver below it,
-    # between the three relay groups. U205's pull-downs lie in two columns beside its inputs (pins 1-8 face left),
-    # the signal pad towards U205: R212-R215 (BAND) next to it, R216-R219 (PAN) beyond them
-    ("Band-pass", "Band-pass", (122, 0, 150, 40), "", bandpass_bank()),
-    ("Relay driver", ["U205", "C205"] + [f"R{n}" for n in range(212, 220)], (122, 40, 150, 52), "",
-     {"U205": (136.0, 46.5, 0), **{f"R{212 + i}": (127.25 - 4.25 * (i // 4), 42.5 + 2.75 * (i % 4), 180)
-                                   for i in range(8)}}),
-    # T/R relay, coupler and antenna socket between the low-pass bank and the PA: the antenna at the rear edge
-    ("RF out", "RF out", (150, 0, 175, 56), "fy", {"J901": (162.5, 5.5, 0), "T901": (162.5, 21, 0),
-                                                 "K901": (166, 43, 0)}),
-    ("Low-pass", "Low-pass", (175, 0, W, 56), "", lowpass_bank()),
-    # standing RF choke right above the transistors, gate driver on their left (G1-G3 straight across); the drains
-    # face the relays of the PA networks. C805 lies under the column, one pad under the drains and one under the
-    # sources; the temperature sensor sits at its ground end, the drain test point at the relay block.
-    ("PA", "PA", (122, 52, 158, 92), "",
-     {"L801": (150.5, 58.5, 0), "Q801": (155, 66, 180), "Q802": (155, 72, 180), "Q803": (155, 78, 180),
-      "U802": (139, 72, 0), "C805": (153.75, 82.8, 180), "U803": (148.5, 83.5, 0), "TP801": (159.5, 86, 0)}),
-    ("PA networks", "PA networks", (158, 56, W, 92), "", pa_networks()),
-    # under the display, parts up to 7 mm only: the envelope modulator (it switches only while transmitting; the
-    # firmware ignores the touch then) right of the front buck, the loudspeaker amplifier and the display's own
-    # parts by its header; the jacks at the front edge
-    ("Envelope", "Envelope", (72, 60, 109, 92), "", {}),
-    ("Front supply", FRONT_SUPPLY, (16, 60, 44, 90), "", {}),
-    ("Display", DISPLAY, (6, 62, 16, 90), "",
-     {"J1005": (DISPLAY_AT[0] + 2.0, DISPLAY_AT[1] + 14.36, 0)}),
-    # the I2C-SPI bridge of the resistive touch next to the header's end (pins 10-14)
-    ("Touch", TOUCH, (6, 92, 26, 110), "", {}),
-    ("Speaker", SPEAKER, (44, 60, 72, 90), "", {}),
-    # the internal electret MK1001 at the front edge beside the microphone jack, C1016 right at it: the front panel
-    # needs a sound hole there. RF bypass capacitors right at the tip and ring pads of the jacks
-    ("Microphone", MIC, (24, H - 28, 50, H), "",
-     {"J1002": (39, JACK_Y, 0), "C1012": (44, BYPASS_Y, 90), "C1013": (34, BYPASS_Y, 90),
-      "MK1001": (27.5, H - 6, 0), "C1016": (29.5, H - 10.9, 90)}),
-    ("Phones", PHONES, (50, H - 28, 74, H), "", {"J1004": (63, JACK_Y, 0)}),
-    ("Key", KEY, (74, H - 28, 94, H), "",
-     {"J1003": (84, JACK_Y, 0), "C1014": (89, BYPASS_Y, 90), "C1015": (79, BYPASS_Y, 90)}),
-    # the loudspeaker terminal right of the display, beside the encoder
-    ("Speaker terminal", ["J1006"], (109, 96, 122, H - 2), "", {"J1006": (118.5, 108.0, 180)}),
-    ("Controls", CONTROLS, (124, H - 28, 172, H), "",
-     {"SW1001": (135.5, H - 14.5, 180), "SW1002": (150, H - 12, 0), "SW1003": (162, H - 12, 0)}),
-    # accessory port at the front right, in the former reserve (14 December 2026): a 2 x 5 box header for a ribbon
-    # cable to an external PA, the RF on its own BNC cable. U901 at the left, its pull-ups and series resistors
-    # towards the header, the TVS D904 right at it (placed in KiCad)
-    ("Accessory", ACCESSORY, (172, H - 28, W, H), "",
-     {"J903": (217.0, 95.5, 0)}),
+    # H1 and H2 in the rear corners, H3, H5, H7 and H8 under the display (H8 only for the display), H6 in front of
+    # the encoder; at the front right the spacer MP805 of the heat sink takes the place of H4
+    ("Holes", HOLES, (0, 0, W, H), "", {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H4": (W - 4, 50.5, 0),
+                                       "H6": (135.5, H - 4, 0),
+                                        **DISPLAY_HOLE_AT}, None),
+    # the blocks along the rear edge as on v0.2
+    ("MCU", MCU, (0, 31, 64, 57), "", {}, (0, 0)),
+    # the input fuse and the reverse-polarity P-FET of v0.3 (larger than the fuse and the diode of v0.2) in the free
+    # space right of the 5 V regulator: VIN_RAW from the jacks through F101 into the tab of Q101, its gate parts
+    # beside its pins
+    ("Power", "Power", (0, 0, 60, 31), "", {"F101": (52.5, 4.0, 0), "Q101": (54.0, 13.5, 0),
+                                            "D104": (45.9, 13.75, 90), "R103": (50.5, 8.5, 0)}, (0, 0)),
+    ("Codec", "Codec", (64, 33, 84, 57), "", {}, (0, 0)),
+    ("Synthesizer", "Synthesizer", (84, 33, 104, 57), "", {}, (0, 0)),
+    # R207 (the pull-down of TR) and JP203 (the 11 m lock) leave their places of v0.2 above the high side of the
+    # envelope converter to its driver
+    ("Port expander", PORT_EXPANDER, (104, 33, 122, 57), "", {"R207": (107.5, 51.5, 90), "JP203": (108.6, 54.6, 0)},
+     (0, 0)),
+    ("Receiver", "Receiver", (72, 0, 122, 33), "fx", {}, (0, 0)),
+    ("Band-pass", "Band-pass", (122, 0, 150, 40), "", {}, (0, 0)),
+    ("Relay driver", ["U205", "C205"] + [f"R{n}" for n in range(212, 220)], (122, 40, 150, 52), "", {}, (0, 0)),
+    # v0.3 has larger resistors in the coupler and the receive tap (2512 for 25 W): R901 and R902 in a row under
+    # the coupler's toroid, their CPL_V ends meeting in the middle (the junction of v0.2, there under the toroid),
+    # their ends to CPL_A and CPL_B equally long from the secondary; R908 beside the antenna socket, R911 again at
+    # contact 24 of the T/R relay
+    ("RF out", "RF out", (150, 0, 175, 56), "fy",
+     {"R901": (166.4, 27.0, 180), "R902": (158.6, 27.0, 0), "R908": (153.25, 2.5, 180), "R911": (173.6, 49.7, 90),
+      "R918": (174.1, 13.5, 90), "R919": (150.9, 13.5, 90)}, (0, 0)),
+    ("Low-pass", "Low-pass", (175, 0, W, 44), "", lowpass_bank(), None),
+    ("PA networks", "PA networks", (152.5, 57, W, 107.5), "", pa_networks(), None),
+    ("PA", "PA", (175, 106.5, W, H), "", pa_stages(), None),
+    # beside the sink, behind the buttons
+    ("PA control", PA_CONTROL, (152.5, 106.5, 174.5, 122.8), "",
+     {"U802": (158.0, 110.5, 90), "U805": (163.4, 118.5, 0)}, None),
+    ("Envelope", "Envelope", (96, 52.6, 152.3, 107.8), "", ENVELOPE, None),
+    # the accessory port behind the encoder: the box header lies along the edge, its parts around it
+    ("Accessory", ACCESSORY, (110, 108, 152.3, 122.8), "", {"J903": (118.0, 117.0, 90)}, None),
+    # under the display and along the front edge as on v0.2, 30 mm further forward
+    ("Front supply", FRONT_SUPPLY, (16, 90, 44, 120), "", {}, (0, FRONT)),
+    ("Display", DISPLAY, (6, 92, 16, 120), "", {}, (0, FRONT)),
+    ("Touch", TOUCH, (6, 122, 26, 140), "", {}, (0, FRONT)),
+    ("Speaker", SPEAKER, (44, 90, 72, 120), "", {}, (0, FRONT)),
+    ("Microphone", MIC, (24, H - 28, 50, H), "", {}, (0, FRONT)),
+    ("Phones", PHONES, (50, H - 28, 74, H), "", {}, (0, FRONT)),
+    ("Key", KEY, (74, H - 28, 94, H), "", {}, (0, FRONT)),
+    ("Speaker terminal", ["J1006"], (109, 126, 122, H - 2), "", {}, (0, FRONT)),
+    ("Controls", CONTROLS, (124, H - 28, 172, H), "", {}, (0, FRONT)),
 ]
 JACKS = ["J1002", "J1004", "J1003"]
-SOLID_GND = ["Q801", "Q802", "Q803"]        # through-hole pads whose ground connection must not use thermal spokes
+SOLID_GND = []                      # through-hole pads whose ground connection must not use thermal spokes
 # Rule area beyond the antenna end of the Pico, as wide as the module, up to the codec: no copper and no parts, so
 # that a Pico 2 W can be tried. Its datasheet wants the antenna at the board edge with nothing near it; the Pico
 # footprint keeps copper out under the antenna (9 x 14 mm).
@@ -262,7 +316,7 @@ ANTENNA_AREA = (PICO[0] + 50.13, PICO[1] - 19.39, PICO[0] + 58.3, PICO[1] + 1.61
 # name: (track, clearance, via diameter, via drill, colour, nets); the nets are full names as the PCB shows them
 CLASSES = {
     "PA_HV": (0.6, 0.6, 0.8, 0.4, "rgb(230, 30, 30)",
-              ["/DRAIN"] + [f"/PA networks/PA{b}_{n}" for b in BANDS for n in "DS"]),
+              [f"/PA{b}_D" for b in BANDS] + [f"/PA networks/PA{b}_S" for b in BANDS]),
     "RF_PWR": (0.8, 0.6, 0.8, 0.4, "rgb(255, 130, 0)",
                ["/PA_OUT", "/LPF_IN", "/LPF_OUT", "/RF out/ANT"] + [f"/PA networks/PA{b}_O" for b in BANDS]
                + [f"/Low-pass/LPF{b}_{n}" for b in BANDS for n in ("I", "2", "3", "O")]),
@@ -276,8 +330,12 @@ CLASSES = {
     "Clock": (0.25, 0.25, 0.6, 0.3, "rgb(70, 90, 255)",
               ["/CLK_RX", "/CLK_TX", "/CLK_MON", "/Synthesizer/CLK0_RAW", "/Synthesizer/CLK2_RAW",
                "/Synthesizer/TCXO_OUT", "/Synthesizer/XA", "/Synthesizer/XA_DRV", "/Receiver/LO_RX0",
-               "/Receiver/LO_RX1", "/Receiver/LO_RX1N", "/PA/G1", "/PA/G2", "/PA/G3", "/MCU/CLK_5VF", "/SYNC_5VF", "/CODEC_SCKI", "/I2S_BCK", "/ENV_PWM_H", "/ENV_PWM_L", "/Envelope/GATE_H",
-               "/Envelope/GATE_L", "/MCU/LCD_SCK", "/DISP_SCK"]),
+               "/Receiver/LO_RX1", "/Receiver/LO_RX1N", "/MCU/CLK_5VF", "/SYNC_5VF", "/CODEC_SCKI", "/I2S_BCK",
+               "/ENV_PWM_H", "/ENV_PWM_L", "/Envelope/GATE_H", "/Envelope/GATE_L", "/MCU/LCD_SCK", "/DISP_SCK"]
+              + [f"/PA/{n}{b}" for b in BANDS for n in ("CK", "IN")]),
+    # the gate loops of the PA stages: short and wide, between the 0.4 mm balls of the LMG1020
+    "Gate": (0.3, 0.2, 0.6, 0.3, "rgb(150, 60, 255)",
+             [f"/PA/{n}{b}" for b in BANDS for n in ("G", "OH", "OL", "SK")]),
     "Analog": (0.25, 0.25, 0.6, 0.3, "rgb(0, 160, 60)",
                ["/Receiver/QSD_0", "/Receiver/QSD_90", "/Receiver/QSD_180", "/Receiver/QSD_270", "/Receiver/I_P",
                 "/Receiver/I_N", "/Receiver/Q_P", "/Receiver/Q_N", "/Receiver/I_AMP", "/Receiver/Q_AMP",
@@ -289,7 +347,7 @@ CLASSES = {
     "Power": (0.5, 0.2, 0.8, 0.4, "rgb(200, 150, 0)",
               ["+5V", "+5VA", "+3.3VA", "+3V3", "/VSYS", "/MCU/3V3_EXT", "/Power/5V_LDO_IN", "/Power/5VF_IN",
                "/Synthesizer/TCXO_VDD", "/Front/MIC_VCC", "+5VF", "+3V3F", "/Front/SPK_O1", "/Front/SPK_O2",
-               "/Front/LCD_LED", "/RF out/ACC_5V"]),
+               "/Front/LCD_LED", "/RF out/ACC_5V", "+5VP"]),
 }
 DEFAULT = (0.2, 0.2, 0.6, 0.3)
 TRACK_WIDTHS = [0.2, 0.25, 0.36, 0.5, 0.8, 1.0, 1.2, 1.5]
@@ -303,7 +361,7 @@ RULES = {
     "min_via_diameter": 0.5, "solder_mask_to_copper_clearance": 0.0, "use_height_for_length_calcs": True}
 
 DRU_TEXT = """(version 1)
-# Custom rules of OSW v0.2, on top of the net classes in osw.kicad_pro.
+# Custom rules of OSW v0.3, on top of the net classes in osw.kicad_pro.
 # Written by hardware/tools/schgen/board.py and explained in hardware/LAYOUT.md.
 
 # In1 is the reference plane of every signal: no tracks on it, only the ground zone.
@@ -311,17 +369,18 @@ DRU_TEXT = """(version 1)
 \t(layer "In1.Cu")
 \t(constraint disallow track))
 
-# The drain swings to about 51 V, 59 V into an SWR of 2: 0.6 mm (IPC-2221 B2, 31-150 V) from the net class.
-# The pins of a TO-92 are closer than that; between the pins of one transistor 0.2 mm applies.
-(rule "Class E transistors: between their own pins"
-\t(constraint clearance (min 0.2mm))
-\t(condition "A.memberOfFootprint('Q80?') && B.memberOfFootprint('Q80?')"))
+# The spacers of the heat sink (Würth WA-SMST, KiCad's land pattern): their pad ring reaches the edge of the 4.4 mm
+# hole, which the spacer's collar fills.
+(rule "Heat sink spacers: the pad ring reaches the hole"
+\t(constraint hole_clearance (min 0mm))
+\t(condition "A.memberOfFootprint('MP80?') && B.memberOfFootprint('MP80?')"))
 
 # Fine-pitch packages: their pins are closer than the net class clearances (MSOP-10 0.15 mm, TSSOP-10 0.2 mm,
-# VSSOP-8 0.15 mm). Not for zones: the ground pour keeps its 0.3 mm.
-(rule "Fine-pitch pins of U301, U204 and U901"
+# VSSOP-8 0.15 mm; the LMG1020 0.17 mm between its balls, the EPC2052 0.22 mm between its bumps, where the drain's
+# 0.6 mm cannot apply). Not for zones: the ground pour keeps its 0.3 mm.
+(rule "Fine-pitch pins of U301, U204, U901, the PA dies and their gate drivers"
 \t(constraint clearance (min 0.15mm))
-\t(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')) || (A.intersectsCourtyard('U901') && B.intersectsCourtyard('U901')))"))
+\t(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')) || (A.intersectsCourtyard('U901') && B.intersectsCourtyard('U901')) || (A.intersectsCourtyard('Q811') && B.intersectsCourtyard('Q811')) || (A.intersectsCourtyard('Q821') && B.intersectsCourtyard('Q821')) || (A.intersectsCourtyard('Q831') && B.intersectsCourtyard('Q831')) || (A.intersectsCourtyard('Q841') && B.intersectsCourtyard('Q841')) || (A.intersectsCourtyard('U811') && B.intersectsCourtyard('U811')) || (A.intersectsCourtyard('U821') && B.intersectsCourtyard('U821')) || (A.intersectsCourtyard('U831') && B.intersectsCourtyard('U831')) || (A.intersectsCourtyard('U841') && B.intersectsCourtyard('U841')))"))
 """
 
 # JLCPCB JLC04161H-7628: 1.6 mm, 7628 prepreg; check against JLCPCB's current table before ordering
@@ -735,15 +794,26 @@ def plan(comps, sch):
     def box(r):
         return turn(courtyard(comps[r]["fp"]), rot[r])
 
-    # fixed parts first
-    for name, sel, rect, tf, pins in GROUPS:
+    # fixed parts first, then the places of v0.2 (a part whose footprint changed since is placed anew)
+    v02 = json.loads(V02.read_text(encoding="utf-8"))
+    for name, sel, rect, tf, pins, keep in GROUPS:
         for r, (x, y, o) in pins.items():
+            if r not in comps:
+                sys.exit(f"floor plan: {r} ({name}) is not in the schematic")
             rot[r] = o
             placed[r] = (x, y, o)
             floor.add(grow(box(r), x, y))
+    for name, sel, rect, tf, pins, keep in GROUPS:
+        for r in members[name] if keep else ():
+            e = v02.get(r)
+            if r in placed or not e or e["fp"] != comps[r]["fp"]:
+                continue
+            rot[r] = e["rot"]
+            placed[r] = (e["at"][0] + keep[0], e["at"][1] + keep[1], e["rot"])
+            floor.add(grow(box(r), *placed[r][:2]))
     floor.add(ANTENNA_AREA)
 
-    for name, sel, rect, tf, pins in GROUPS:
+    for name, sel, rect, tf, pins, keep in GROUPS:
         refs = [r for r in members[name] if r not in placed]
         if not refs:
             continue
@@ -804,7 +874,7 @@ def outline(b, jacks):
 
 def drawing(b, members, placed):
     """The floor plan on User.Drawings: one box and name per group."""
-    for name, sel, rect, tf, pins in GROUPS:
+    for name, sel, rect, tf, pins, keep in GROUPS:
         if name == "Holes":
             continue
         s = pcbnew.PCB_SHAPE(b)
@@ -920,7 +990,7 @@ def build(comps, pinnet, placed, sch, table):
     tb.SetTitle("OpenShortWave OSW")
     tb.SetRevision(REV)
     tb.SetDate(DATE)
-    tb.SetComment(0, "Draft, not reviewed: placement is a starting point (hardware/LAYOUT.md)")
+    tb.SetComment(0, "Draft v0.3 (25 W): placed, not yet routed (hardware/LAYOUT.md)")
     tb.SetComment(1, "Stack-up JLC04161H-7628, 1.6 mm, 4 layers: F.Cu, In1 = GND, In2, B.Cu")
     tb.SetComment(2, "CERN-OHL-P-2.0")
     ds = b.GetDesignSettings()
@@ -1002,7 +1072,7 @@ def stackup_text():
     out += ['\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))',
             '\t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))',
             '\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen"))',
-            '\t\t\t(copper_finish "HAL lead-free")',
+            '\t\t\t(copper_finish "ENIG")',
             '\t\t\t(dielectric_constraints no)',
             '\t\t)']
     return "\n".join(out) + "\n"

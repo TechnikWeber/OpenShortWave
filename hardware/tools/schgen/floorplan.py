@@ -24,7 +24,7 @@ OUT = HW / "images" / "osw-floorplan.png"
 
 # the critical spots of hardware/LAYOUT.md: number, the part the marker sits next to, and at which corner of its
 # courtyard ("tl" top left, "tr" top right)
-SPOTS = [(1, "U107", "tr"), (2, "Q802", "tl"), (3, "Q702", "tl"), (4, "R703", "tl"), (5, "U402", "tl"),
+SPOTS = [(1, "U107", "tr"), (2, "Q841", "tl"), (3, "Q702", "tl"), (4, "R703", "tl"), (5, "U402", "tl"),
          (6, "U301", "tl"), (7, "L1222", "tl"), (8, "U101", "tl"), (9, "K901", "tl")]
 ISOLATION = ("U107", "U402")        # the distance the figure dimensions: front buck to the receiver mixer
 

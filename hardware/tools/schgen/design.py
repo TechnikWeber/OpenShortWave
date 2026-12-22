@@ -449,7 +449,9 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
 ])
 
 # --------------------------------------------------------------------------- PA
-LMG1020_FP = "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelB"
+# IPC level C (dense): the same lands as level B with the courtyard 0.5 mm tighter, so that the supply
+# capacitors and gate resistors can sit right at the balls (board.py, pa_stages)
+LMG1020_FP = "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
 GATE_R = {"80": "2.7", "40": "2.7", "20": "2.7", "10": "5.6"}       # in OUTH and in OUTL; 10 m: two in parallel
 VENV_BYPASS = {"80": "47n C0G 50V", "40": "22n C0G 50V", "20": "10n C0G 50V", "10": "10n C0G 50V"}
 BAND_NAME = {"80": "80 m", "40": "40 m", "20": "20 m", "10": "11 m and 10 m"}
@@ -784,12 +786,14 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
         R("R1028", "100", "RTP_CLK", "T_CLK"), R("R1029", "100", "RTP_MOSI", "T_DIN"),
     ]),
     ("Mechanical", "Mounting holes on GND (case ground). H5 and H7 sit under the rear corners of the display, H6 in\n"
-                   "front of the encoder; the display stands on H3, H5, H7 and H8, and H8 holds only the display. H4 of\n"
-                   "v0.2 is gone: at the front right the spacer MP805 of the heat sink (sheet PA) holds the board, with a\n"
+                   "front of the encoder; the display stands on H3, H5, H7 and H8, and H8 holds only the display. H4\n"
+                   "sits on the right edge between the low-pass bank and the networks (v0.2: the front right corner).\n"
+                   "At the front right the spacers MP804 and MP805 of the heat sink (sheet PA) hold the board, with a\n"
                    "male-female M3 hex spacer from below that screws into the heat sink.", [
         Part("Mechanical:MountingHole_Pad", "H1", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H2", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H3", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
+        Part("Mechanical:MountingHole_Pad", "H4", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H5", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H6", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H7", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),

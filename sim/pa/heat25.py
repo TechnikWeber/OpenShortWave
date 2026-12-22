@@ -14,12 +14,13 @@ Model (finite volumes):
   the junction follows a half-space of silicon over its first milliseconds); junction to the board R_thJB, shared by
   the nine bumps, of which the five source bumps sit on the ground copper and the three drain bumps on the small
   drain track; die top through the pad to the heat sink. The driver of each stage (LMG1020 and gate resistors)
-  heats 3 x 2 mm of the top copper behind its die.
+  heats 3 x 2 mm of the top copper beside its die.
 - The system is block tridiagonal along x; it is solved directly, the die nodes by bordering. Over time: implicit
   Euler with the heat capacities of the die, the board and the heat sink.
 
-The geometry (four stages in a row along the 97 mm of the profile, spacers between the dies) is an assumption until
-the stages are placed (NEXT.md, item g). Values marked "assumption" are not in a data sheet.
+The geometry is that of the placed board v0.3 (hardware/tools/schgen/board.py, 22 December 2026): the four stages
+in a row along the 97 mm of the profile, 2 mm inside its rear edge, each driver 2.3 mm right of its die, three
+spacers between the stages and two at the front corners. Values marked "assumption" are not in a data sheet.
 
 Run:  python3 sim/pa/heat25.py         after pa25.py, about 15 s on 6 cores; writes results/heat25.json and
                                        fig15_heat25.png
@@ -87,9 +88,9 @@ T_CASE = 15.0                           # air inside the case above the room at 
 
 # layout (assumption until placement): the dies 2 mm behind the front edge of the heat sink, which faces the
 # networks; the drivers 4.5 mm behind the dies; spacers between the dies and at the back corners.
-DIE_X = [SINK_W * (k + 0.5) / 4 for k in range(4)]
+DIE_X = [x * MM for x in (2.67, 33.17, 63.67, 74.63)]     # board.py: the dies in their lanes, x from the sink's left edge
 DIE_Y = 2.0 * MM
-DRV_DY = 4.5 * MM
+DRV_DX, DRV_DY = 2.3 * MM, 0.0                          # the driver beside its die, towards +x
 DRV_W, DRV_H = 3.0 * MM, 2.0 * MM                # the LMG1020 with its two gate resistors
 BANDS_AT = ("40m", "80m", "10m", "20m")          # the hot stages in the middle
 
@@ -98,7 +99,7 @@ def spacers(length, layout="between"):
     back = [(5 * MM, length - 5 * MM), (92 * MM, length - 5 * MM)]
     if layout == "corners":
         return [(5 * MM, 5 * MM), (92 * MM, 5 * MM)] + back
-    return [(x * MM, 4.5 * MM) for x in (24.25, 48.5, 72.75)] + back
+    return [(x * MM, 4.5 * MM) for x in (20.7, 51.2, 87.0)] + back       # MP801-MP803 (board.py)
 
 
 # --------------------------------------------------------------------------
@@ -352,7 +353,7 @@ class Board:
             ff[jn(k)] = 1.0
             b.append(np.zeros(N)); f.append(ff); names.append(f"die{k}")
         for k, x in enumerate(DIE_X):
-            b.append(self.top(self.patch(x, DIE_Y + DRV_DY))); f.append(np.zeros(self.ne)); names.append(f"drv{k}")
+            b.append(self.top(self.patch(x + DRV_DX, DIE_Y + DRV_DY))); f.append(np.zeros(self.ne)); names.append(f"drv{k}")
         for name, amb in (("case", self.amb_in), ("room", self.amb_room)):
             b.append(np.transpose(amb, (1, 0, 2)).reshape(-1).copy()); f.append(np.zeros(self.ne))
             names.append(name)
@@ -410,7 +411,7 @@ def summary(bd, resp, sensors):
         xc, ec = resp["case"]
         xr, er = resp["room"]
         i, j = bd.cell(DIE_X[k], DIE_Y)
-        w = bd.patch(DIE_X[k], DIE_Y + DRV_DY)
+        w = bd.patch(DIE_X[k] + DRV_DX, DIE_Y + DRV_DY)
         row = dict(band=BANDS_AT[k], x_mm=round(DIE_X[k] / MM, 2), theta_ja=round(float(e[jn(k)]), 2),
                    theta_j_sink=round(float(e[jn(k)] - x[i, 2, j]), 2) if bd.sink else None,
                    sink_under_die=round(float(x[i, 2, j]), 2) if bd.sink else None,
