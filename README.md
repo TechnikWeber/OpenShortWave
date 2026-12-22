@@ -45,7 +45,8 @@ stages at the front right; placed, not routed (22 December 2026). From above, wi
 display: [hardware](hardware/README.md).*
 
 **[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
-in, hide the display, show the stages the first build leaves out; on a phone as well.
+in, hide the display, the heat sink over the four stages or the stages the first build leaves out; on a phone as
+well.
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 

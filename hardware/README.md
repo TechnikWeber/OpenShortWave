@@ -28,16 +28,16 @@ v0.3 are first cuts, an expert review of the schematic is still to come, and not
 ![3D view of OSW v0.3 from above with every part, the display left out](images/osw-3d-allbands.png)
 
 OSW v0.3 with every part, the stages of 80 and 40 m included, which the first build leaves out
-([osw-3d.png](images/osw-3d.png) shows the first build). At the front right the heat sink lies on the four
-transistors, its fins up; behind it the four networks with their lying T106 inductors and standing T68 chokes, at the
-rear right the low-pass bank. The 4″ display is left out here so that the parts below it show; its four standoffs
-stand at H3, H5, H7 and H8. With the display on them: [osw-3d-display.png](images/osw-3d-display.png); straight from
-the front: [osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)). Every
-3D model is in the repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
+([osw-3d.png](images/osw-3d.png) shows the first build). At the front right the heat sink lies on the four transistors,
+its fins up; behind it the four networks with their lying T106 inductors and standing T68 chokes, at the rear right the
+low-pass bank. The 4″ display is left out here so that the parts below it show; its four standoffs stand at H3, H5,
+H7 and H8. With the display on them: [osw-3d-display.png](images/osw-3d-display.png); straight from the front:
+[osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)). Every 3D model is
+in the repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
 ([Libraries](#libraries)). To turn in the browser, without KiCad: the
-[3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with a switch for the stages the first
-build leaves out. It is published from `main`; to see a change before it is merged, run `export3d.py` and
-`python3 -m http.server -d web`, then open http://localhost:8000/3d/.
+[3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with switches for the display, the heat
+sink (to see the four stages under it) and the stages the first build leaves out. It is published from `main`; to see a
+change before it is merged, run `export3d.py` and `python3 -m http.server -d web`, then open http://localhost:8000/3d/.
 
 ## What changed from v0.2
 
