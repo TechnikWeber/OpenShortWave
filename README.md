@@ -486,13 +486,15 @@ from bending when the encoder, a button or the touch is pressed (10 N on the enc
 1.2–3.0 mm, [sim/mech](sim/mech/)). One more hole holds only the display. All toroids stand on the board, which
 saves room: the band bank adds 45 mm to the width of the single-band board.
 
-![The four copper layers of OSW v0.2: F.Cu, the ground plane In1.Cu, In2.Cu with the supplies, and B.Cu](hardware/images/osw-layers.png)
+![The four copper layers of OSW v0.2: F.Cu, the ground plane In1.Cu, In2.Cu with the supplies, and B.Cu](https://github.com/TechnikWeber/OpenShortWave/raw/main/hardware/images/osw-layers.png)
 
 *The four copper layers, each seen from above (the bottom one as well, as through the board), for a look over the
 routing without KiCad. In1 is the ground plane under every signal; In2 carries the supplies and slow lines in a
-ground fill, never under a clock or RF line on B.Cu. Full size, 3000 px each:
-[1 F.Cu](hardware/images/osw-layer-1-top.png) · [2 In1.Cu](hardware/images/osw-layer-2-in1.png) ·
-[3 In2.Cu](hardware/images/osw-layer-3-in2.png) · [4 B.Cu](hardware/images/osw-layer-4-bottom.png)
+ground fill, never under a clock or RF line on B.Cu. Full size, 3000 px each, on `main`:
+[1 F.Cu](https://github.com/TechnikWeber/OpenShortWave/blob/main/hardware/images/osw-layer-1-top.png) ·
+[2 In1.Cu](https://github.com/TechnikWeber/OpenShortWave/blob/main/hardware/images/osw-layer-2-in1.png) ·
+[3 In2.Cu](https://github.com/TechnikWeber/OpenShortWave/blob/main/hardware/images/osw-layer-3-in2.png) ·
+[4 B.Cu](https://github.com/TechnikWeber/OpenShortWave/blob/main/hardware/images/osw-layer-4-bottom.png)
 ([`layers.py`](hardware/tools/schgen/layers.py)). The Gerbers to order it: [fabrication files](hardware/README.md#fabrication-files).
 Found something? An [issue](https://github.com/TechnikWeber/OpenShortWave/issues) is welcome.*
 
@@ -586,9 +588,9 @@ targets and the heights under the display.
 <p>
   <b>OSW v0.2:</b> &nbsp;
   <a href="https://github.com/TechnikWeber/OpenShortWave/raw/main/hardware/fab/osw-v0.2-gerbers.zip"><b>Gerbers and drill files (zip)</b></a> &nbsp;·&nbsp;
-  <a href="hardware/fab/gerbers/">the single files</a> &nbsp;·&nbsp;
-  <a href="hardware/osw/osw-bom.csv">BOM</a> &nbsp;·&nbsp;
-  <a href="hardware/fab/osw-pos.csv">position file</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/tree/main/hardware/fab/gerbers">the single files</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/blob/main/hardware/osw/osw-bom.csv">BOM</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/blob/main/hardware/fab/osw-pos.csv">position file</a> &nbsp;·&nbsp;
   <a href="#the-pcb">the four layers</a> &nbsp;·&nbsp;
   <a href="hardware/README.md#fabrication-files"><b>how to order</b></a>
   (JLCPCB: 4 layers, 1.6 mm, stack-up JLC04161H-7628).

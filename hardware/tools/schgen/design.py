@@ -10,9 +10,8 @@ LDO U106).
 """
 from build import Part, Sheet
 
-R0805, C0805, C1206, C1210, C2220 = ("Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C_0805_2012Metric",
-                                     "Capacitor_SMD:C_1206_3216Metric", "Capacitor_SMD:C_1210_3225Metric",
-                                     "Capacitor_SMD:C_2220_5750Metric")
+R0805, C0805, C1206, C1210 = ("Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C_0805_2012Metric",
+                              "Capacitor_SMD:C_1206_3216Metric", "Capacitor_SMD:C_1210_3225Metric")
 R0603, R1206, R2512 = ("Resistor_SMD:R_0603_1608Metric", "Resistor_SMD:R_1206_3216Metric",
                        "Resistor_SMD:R_2512_6332Metric")
 C0402 = "Capacitor_SMD:C_0402_1005Metric"

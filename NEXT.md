@@ -10,16 +10,21 @@ the bending on the holes of v0.3 (`plate.py`: nine columns, the encoder 0.006–
 and the documents of the branch reviewed for v0.3 (hardware README, layout guide with the
 [placement of v0.3](hardware/LAYOUT.md#placement-of-v03-22-december-2026), build options, procurement, sim/pa,
 sim/mech, the library READMEs). The owner asked on 21 December what a short or an open line at the antenna does:
-answered in the chat (with the firmware protection the junction stays at 134 °C at most; tuning at 1 W withstands any
+answered in the chat (with the firmware protection the junction stays at 135 °C at most; tuning at 1 W withstands any
 load).
 
-**Waiting for the owner: deviations from the approved points,** numbered as in the chat of 22 December:
+**Deviations D1–D31 from the approved points, approved by the owner on 22 December 2026** (numbered as in the chat of
+that day):
 
 1. D702 SMAJ15A (TVS, Würth 824500151) with R706 47 Ω feeds U701, instead of a 15 V Zener on 10 Ω (12): a Zener in
    SOD-123 would take 1.1 A from a 26 V surge through 10 Ω; the TVS stands surges, 47 Ω drop about 0.5 V.
-2. C704 1.5 µF PP and C705 330 nF PET, Würth film capacitors, instead of 1.8 µF and 390 nF (13); with the 89 nF at the
-   chokes (20 nF in the first build) the filter stays within −1.8 and +0.8 dB up to 20 kHz, −3 dB at 42 kHz, 81–83 dB
-   at 384 kHz. `pa25.py` still computes with 1.8 µF and 390 nF.
+   `supply25.py` takes the driver supply 0.5 V below the input: the converter loses 0.78, 0.84 and 0.93 W at 12, 13.8
+   and 16 V.
+2. C704 1.5 µF PP and C705 330 nF PET, Würth film capacitors, instead of 1.8 µF and 390 nF (13). `pa25.py` computes
+   with them and with the 89 nF at the chokes (20 nF in the first build): −1.7 to +0.1 dB up to 20 kHz, −3 dB at
+   42.5 kHz, 80–83 dB at 384 kHz; IMD3 after predistortion −61, −57, −51 and −50 dBc, within 1 dB of before.
+   `limits25.py` and `clamp25.py` take the filter from `pa25.py`; with it and the heat path of the placed board, D = 0
+   35 µs after an open or shorted line keeps the junction at 134 °C on 80 m and 135 °C on 11 m.
 3. The T106 cores in three mixes: -2 on 80 m, -6 on 40 and 20 m, -17 on 11+10 m (2 named only the size).
 4. U805, a 5 V regulator of its own (+5VP) for the four LMG1020 and U802: on 11+10 m the driver draws about 120 mA,
    which would take U101 to 3.3 W.
@@ -57,19 +62,36 @@ load).
 26. C833, the bypass of the 20 m choke, in front of its relay, about 13 mm from the choke.
 27. F101, Q101, D104 and R103 right of U101 (VIN_RAW about 20 mm on B.Cu under U101); R901 and R902 in a row under
     T901; R207 and JP203 moved for the envelope converter.
-28. `sim/bands.py` stays at v0.2 (5 W): CLAUDE.md asks to keep it equal to `PA_NET`, `LPF` and `BPF` of `design.py`;
-    proposal: on this branch the rule names `sim/pa/pa25.py` for the networks of v0.3.
-29. The workflow `hardware.yml` fails on this branch while v0.3 is not routed (499 unconnected items, `--strict` asks
-    for tracks); proposal: until the routing, allow unconnected items, run `layoutcheck.py` without `--strict`, and
-    name the steps v0.3.
-30. `fab/` (Gerbers, zip, position file) and `images/osw-layer-*.png` are still those of v0.2: remove them on this
-    branch (they stay on `main`), or keep them until v0.3 is routed.
-31. Unused on v0.3: four models in `lib/kicad-3dmodels` (C_2220, TO-92, SOIC-20W, SRR1260) and the footprints
-    `L_Toroid_T37_Vertical` and `L_Toroid_T50_Vertical`: remove them on this branch, or keep them.
+28. `sim/bands.py` stays at v0.2 (5 W). Done: CLAUDE.md names `NET` of `sim/pa/pa25.py` for the networks of v0.3
+    and keeps `LPF` and `BPF` equal to `sim/bands.py`.
+29. Done: the workflow `hardware.yml` has `ROUTED: "false"` while v0.3 is not routed, so unconnected items do not fail
+    it and `layoutcheck.py` runs without `--strict`; the steps say v0.3. Set it to `"true"` once the board is routed.
+30. Done: `fab/` (Gerbers, zip, position file) and the layer pictures of v0.2 left this branch; `main` keeps them, and
+    the READMEs link them there.
+31. Done: the four models only v0.2 used (C_2220, TO-92, SOIC-20W, SRR1260) left `lib/kicad-3dmodels`, and
+    `footprints.py` retires `L_Toroid_T37_Vertical` and `L_Toroid_T50_Vertical`; `main` keeps them.
 
-**Next:** the owner decides 1–31; then fine placement and routing of v0.3 in KiCad (from then on the KiCad files are
-the source for good, never `--force`), the routing notes in the layout guide. Before ordering: the footprints at 1:1
-with the heat sink on its spacers, the MOSFET values from the data sheets, the expert review of the schematic.
+**Next:** fine placement and routing of v0.3 in KiCad (from then on the KiCad files are the source for good, never
+`--force`), the routing notes in the layout guide; then `ROUTED: "true"` in the workflow, and `fab.py` and `layers.py`
+for v0.3. Before ordering: the footprints at 1:1 with the heat sink on its spacers, the MOSFET values from the data
+sheets, the expert review of the schematic.
+
+**At the end: one `main` for v0.3, v0.2 archived (the owner, 22 December 2026).** Once v0.3 is routed and checked,
+everything goes into `main`, and the 5 W state of v0.2 stays as an archive. Proposed in the chat, to decide then:
+
+1. Finish v0.2 on `main` first: the two counts in its READMEs (327 of 332 parts fitted, 13 footprints in
+   `osw.pretty`), and M1–M3 on `main` as done or as open notes of v0.2.
+2. Archive it: a branch `osw-5w` and an annotated tag `osw-v0.2` on the last commit of v0.2, with a note at the top of
+   its README that it is the archive and that `main` carries v0.3. If wanted, a GitHub release of the tag with the
+   Gerbers, the BOM and the schematic PDF; the web flasher takes only releases `si5351-quicktest-v*`, so it stays as
+   it is.
+3. Merge `osw-25w` into `main` with a merge commit, through a pull request, so that the workflows run on the result
+   and the history of the decisions stays. Since the branch began, `main` has changed only NEXT.md (M1–M3); should it
+   change the board of v0.2 before the merge, the KiCad files take the side of `osw-25w` (a fix that concerns v0.3 as
+   well goes into its scripts first).
+4. Then on `main`: the links to the files of v0.2 (README, hardware README, the blog post) point to the tag, the links
+   to `blob/osw-25w` to `main`; the README, docs/01 and CLAUDE.md describe v0.3 without the notes of the branch; the
+   3D view on the web page shows v0.3 from the next run of flasher.yml; the branch `osw-25w` can go.
 
 **Board v0.3 begun, 21 December 2026 (branch `osw-25w`).** The owner decided on the numbered proposals for 25 W in
 polar inside the board; v0.3 replaces v0.2:

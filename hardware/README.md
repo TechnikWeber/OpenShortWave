@@ -292,11 +292,10 @@ What this project does:
       source bump next to the gate, the Kelvin source of the driver
       ([`tools/schgen/symbols.py`](tools/schgen/symbols.py));
     - the power symbols `+VIN`, `+5VF` and `+3V3F`.
-  - `osw.pretty` has 17 footprints:
+  - `osw.pretty` has 15 footprints:
     - `L_Toroid_T68_Vertical` and `T_Toroid_FT37_Coupler_Vertical` for the toroids that stand on the board, and
       `L_Toroid_T106_Horizontal` for the series inductors of the networks, which lie flat with both winding ends side
-      by side at the gap of the winding; `L_Toroid_T37_Vertical` and `L_Toroid_T50_Vertical` of v0.2 stay in the
-      library, unused on v0.3;
+      by side at the gap of the winding (the standing T37 and T50 of v0.2 stay on `main`);
     - `EPC2052`, the land pattern of the die after EPC's data sheet; `Heatsink_Fischer_SK04_37.5mm`, the outline of
       the heat sink on the silkscreen and the fabrication layer, without copper or courtyard, so that the flat parts
       under it pass the DRC; `Mounting_Wuerth_WA-SMST-3.3mm_H1mm_GND`,
@@ -416,10 +415,12 @@ converter between the relay driver and the controls
 ([layout guide, placement of v0.3](LAYOUT.md#placement-of-v03-22-december-2026)). Blocks that v0.3 leaves as they
 were keep their place from the routed v0.2 (`placement-v02.json`).
 
-The layer pictures in `images/osw-layer-*.png` and the files in `fab/` are still those of the routed v0.2; v0.3
-gets its own once it is routed. The [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules,
-and where the layout is critical: above all the four drain nodes and gate loops, the low-pass bank, the half bridge
-of the envelope converter, the front buck and the clock lines.
+The layer pictures and the files for the board house come once v0.3 is routed; those of the routed v0.2 left this branch
+on 22 December 2026 and stay on `main`
+([its fabrication files](https://github.com/TechnikWeber/OpenShortWave/tree/main/hardware/fab)). The
+[layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is critical: above
+all the four drain nodes and gate loops, the low-pass bank, the half bridge of the envelope converter, the front buck
+and the clock lines.
 
 ## Checks
 
@@ -444,19 +445,20 @@ of the envelope converter, the front buck and the clock lines.
   python3 layoutcheck.py
   ```
 
-- The workflow [`hardware.yml`](../.github/workflows/hardware.yml) runs the ERC, the DRC and
-  `layoutcheck.py --strict` on every push that touches `hardware/`. ERC errors and warnings fail it, and so do DRC
-  errors, unconnected items, parity differences, a critical way over its target, the distance from the front buck
-  to the receiver mixer and the heights under the display (unconnected items and long ways since the board is
-  routed, 15 December 2026). The schematic PDF comes out as an artifact. On this branch it fails as long as v0.3 is
-  not routed: the DRC counts 499 unconnected items, and `--strict` asks for tracks.
+- The workflow [`hardware.yml`](../.github/workflows/hardware.yml) runs the ERC, the DRC and `layoutcheck.py` on
+  every push that touches `hardware/`. ERC errors and warnings fail it, and so do DRC errors, parity differences, the
+  distance from the front buck to the receiver mixer and the heights under the display. While v0.3 is not routed,
+  `ROUTED` in the workflow is `"false"`: the 499 unconnected items of the placed board do not fail it, and the layout
+  check runs without `--strict`. Once the board is routed, set it to `"true"`: then unconnected items and a critical
+  way over its target fail it as well (on v0.2 since 15 December 2026). The schematic PDF comes out as an artifact.
 
 ## Fabrication files
 
-**On this branch `fab/` still holds the files of v0.2**, routed on 15 December 2026; v0.3 gets its own after
-routing, and everything below describes how they are written and ordered.
+**On this branch `fab/` is empty until v0.3 is routed:** the files of v0.2, routed on 15 December 2026, stay on `main`
+([its `fab/`](https://github.com/TechnikWeber/OpenShortWave/tree/main/hardware/fab)). Everything below describes how
+they are written and ordered; v0.3 is ordered the same way, on 275 × 150 mm and with ENIG.
 
-[`fab/`](fab/) holds the files for the board house, written by [`tools/schgen/fab.py`](tools/schgen/fab.py) with
+`fab/` holds the files for the board house, written by [`tools/schgen/fab.py`](tools/schgen/fab.py) with
 kicad-cli (in `hardware/tools/schgen`, with KiCad's Python like `board.py`, KiCad closed):
 
 - `fab/gerbers/`: the Gerbers of the four copper layers, solder mask, paste, silkscreen and outline (X2, with the
@@ -468,9 +470,9 @@ kicad-cli (in `hardware/tools/schgen`, with KiCad's Python like `board.py`, KiCa
 kicad-cli runs in English there, whatever the language of the KiCad installed (a temporary KiCad configuration that
 sets only the language; the user's own settings stay untouched), so Windows and Linux write the same files.
 
-To order the board, upload [`fab/osw-v0.2-gerbers.zip`](fab/osw-v0.2-gerbers.zip) (on GitHub:
-[download](https://github.com/TechnikWeber/OpenShortWave/raw/main/hardware/fab/osw-v0.2-gerbers.zip)) and choose, at
-JLCPCB for example:
+To order the board, upload its zip (v0.2: `osw-v0.2-gerbers.zip`,
+[download from `main`](https://github.com/TechnikWeber/OpenShortWave/raw/main/hardware/fab/osw-v0.2-gerbers.zip)) and
+choose, at JLCPCB for example:
 
 - **4 layers, 1.6 mm, stack-up JLC04161H-7628:** the track widths are computed for it
   ([layout guide](LAYOUT.md#stack-up-and-layers)); the job file names the same stack-up;
@@ -495,7 +497,7 @@ ordering.
 
 [`tools/schgen/layers.py`](tools/schgen/layers.py) draws the four copper layers as pictures for a look over the
 routing without KiCad (`images/osw-layer-*.png`, the overview `images/osw-layers.png`; with KiCad's Python like
-`fab.py`).
+`fab.py`); those of v0.2 are on `main`, v0.3 gets its own once it is routed.
 
 ## How the draft was made
 
@@ -561,8 +563,6 @@ Before ordering:
 7. **MOSFETs of the converter and the input:** the values of the PSMN7R5-30YLD and the IPD50P04P4L-11 in the model
    come from distributor listings ([sim/pa](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)); check them
    in the data sheets.
-8. **Deviations to approve:** where the schematic and the placement of v0.3 differ from the 36 points the owner
-   approved, [NEXT.md](../NEXT.md) lists them as numbered proposals.
 
 On the board:
 
@@ -701,6 +701,7 @@ v0.3):
   board, one EPC2052 with an LMG1020 per band under one heat sink, the networks with their relays at the outputs,
   the envelope converter as a half bridge, the board at 275 × 150 mm; no clamp at the drain (the firmware and the
   delay U804 protect the stage); the T106 stays. The first build transmits on 20 m and on 11+10 m
-  ([what changed](#what-changed-from-v02), [NEXT.md](../NEXT.md)).
+  ([what changed](#what-changed-from-v02), [NEXT.md](../NEXT.md)). On 22 December the owner approved the 31 points
+  in which the drawn and placed board differs from them (D1–D31 in NEXT.md).
 
 Licence: [CERN-OHL-P-2.0](LICENSE), a permissive open hardware licence.

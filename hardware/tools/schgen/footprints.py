@@ -452,21 +452,19 @@ def relay_g6k_y():
 # footprints and models replaced: the lying toroids by the standing ones, the tall WR-TBL 2535 terminals (the 2-pin
 # one 18 mm) by the 8.5 mm ones of series 2141 and 2109 (11 December 2026), the 11 mm standoffs by the 17 mm ones;
 # the RCA jack and the 4-pin terminal of the accessory port went on 14 December 2026 (box header J903); the 1812
-# polyfuse on 21 December 2026 (v0.3: 2920)
+# polyfuse on 21 December 2026 (v0.3: 2920); the standing T37 and T50 of v0.2 on 22 December 2026 (v0.3: T68, T106)
 RETIRED = ("L_Toroid_T37_Horizontal", "L_Toroid_FT50_Horizontal", "L_Toroid_T68_Horizontal", "T_Toroid_FT37_Coupler",
+           "L_Toroid_T37_Vertical", "L_Toroid_T50_Vertical",
            "TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal",
            "TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal", "RCA_SameSky_RCJ-01x_Horizontal",
            "TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal")
 RETIRED3D = ("Fuse_1812_4532Metric.wrl", "TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal.step",
              "TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal.wrl", "Standoff_M3_Hex5.5_L11mm.wrl",
              "RCA_SameSky_RCJ-01x_Horizontal.wrl", "TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal.wrl")
-TOROIDS = ("osw:L_Toroid_T37_Vertical", "osw:L_Toroid_T50_Vertical", "osw:L_Toroid_T68_Vertical",
-           "osw:L_Toroid_T106_Horizontal", "osw:T_Toroid_FT37_Coupler_Vertical")
+TOROIDS = ("osw:L_Toroid_T68_Vertical", "osw:L_Toroid_T106_Horizontal", "osw:T_Toroid_FT37_Coupler_Vertical")
 
 
 def main():
-    toroid_vertical("T37", ("T37",), "0.67µ T37-6 15t")
-    toroid_vertical("T50", ("T50", "FT50"), "2.6µ T50-2 23t")
     toroid_vertical("T68", ("T68",), "3µ T68-2 23t")
     toroid_horizontal("T106", "0.19µ T106-6 4t")
     coupler_vertical()

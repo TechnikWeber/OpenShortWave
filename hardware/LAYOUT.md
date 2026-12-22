@@ -147,8 +147,8 @@ before routing:
 [`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) measures the critical ways of this list, item by item,
 against a target: straight from pad to pad as long as a net has no tracks, then its tracks. It also checks the
 distance from the front buck to the receiver mixer and the heights under the display. It runs with KiCad's Python,
-like `board.py`, and in the workflow hardware.yml on every push, with `--strict` since the board is routed
-(15 December 2026).
+like `board.py`, and in the workflow hardware.yml on every push, with `--strict` once the board is routed (v0.2
+since 15 December 2026; v0.3 once `ROUTED` in the workflow is set to `"true"`).
 
 ### Tier 1, very critical: whether the transmitter works cleanly
 
@@ -749,11 +749,11 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Accessory port:** the key of the box header J903 faces left, towards U901 (pin 1 at the rear). With the plug on it
   the ribbon rises ≈ 15 mm above the board, below the front plate (22.65 mm); the cable runs inside the case to the
   rear. The entry of the loudspeaker terminal J1006 faces the front edge.
-- **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Vertical`, `osw:L_Toroid_T50_Vertical`,
-  `osw:L_Toroid_T68_Vertical`, `osw:T_Toroid_FT37_Coupler_Vertical`, the Würth BNC jack, encoder and screw
-  terminals and the Samtec socket J1005): print them at 1:1 and put the wound parts and the connectors on them, the
-  box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) and K901 (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`,
-  since 21 December 2026) as well.
+- **Footprints drawn from datasheets** (`osw:L_Toroid_T68_Vertical`, `osw:L_Toroid_T106_Horizontal`,
+  `osw:T_Toroid_FT37_Coupler_Vertical`, `osw:EPC2052`, the heat sink with its spacers, the Würth BNC jack, encoder
+  and screw terminals and the Samtec socket J1005): print them at 1:1 and put the wound parts, the heat sink and the
+  connectors on them, the box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) and K901
+  (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`, since 21 December 2026) as well.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **Display:** measure the first MSP4021 against its drawing: the place of its header (2.00 mm from the short edge,
   pin 1 towards the rear on this board), its four holes, the height of the parts on its back and how far the pins

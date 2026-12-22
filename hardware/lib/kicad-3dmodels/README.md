@@ -21,9 +21,8 @@ project's copy of KiCad's G6K-2P-Y footprint with smaller pads; its model is KiC
 spacers MP801–MP805 under the heat sink use KiCad's model of the Würth WA-SMST 9774010960R
 (`Mounting_Wuerth.3dshapes`).
 
-Four models here are not used by v0.3, only by v0.2 on `main` or by earlier versions: `C_2220_5750Metric` (C704 of
-v0.2), `TO-92_Inline` (the BS170 of v0.2), `SOIC-20W_7.5x12.8mm_P1.27mm` and `L_Bourns_SRR1260`. They stay until the
-owner decides; they cost nothing at run time.
+The four models that only v0.2 used, `C_2220_5750Metric` (its C704), `TO-92_Inline` (its BS170),
+`SOIC-20W_7.5x12.8mm_P1.27mm` and `L_Bourns_SRR1260`, left this branch on 22 December 2026; `main` keeps them.
 
 Licence: the KiCad libraries licence, CC-BY-SA 4.0 with an exception for the designs that use them
 ([LICENSE.md](LICENSE.md)). The models are the work of the KiCad library contributors and stay under that licence;
