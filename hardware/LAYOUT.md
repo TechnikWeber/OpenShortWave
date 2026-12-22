@@ -272,7 +272,8 @@ workflow is set to `"true"`).
     display moved 30 mm to the front).
     - How: together over the unbroken ground plane. The 33 Ω resistors stay at the Pico pins.
     - Watch: DISP_SCK runs at several tens of MHz: away from the receiver, the band-pass bank and the clocks.
-17. **Envelope PWM:** ENV_PWM_H and ENV_PWM_L from the Pico to U701, ≈ 65 mm straight.
+17. **Envelope PWM:** ENV_PWM_H and ENV_PWM_L from the Pico to U701, ≈ 65 mm straight (85 and 81 mm as routed,
+    [step 10](#routing-of-v03-from-22-december-2026)).
     - How: 0.25 mm (Clock). R701 and R702 at the inputs of U701.
     - Watch: fast edges, away from the receiver.
 
@@ -605,7 +606,8 @@ eight nets from the TCXO to the clock loads.
   Si5351 quick test ran up to 3.75 MHz with the same 2.2 kΩ on the bench (December 2026), so they stay.
 - **Clock tracks on F.Cu over In1**, with ground fill or at least three track widths of space to other tracks.
   Never parallel to RX_RF, the I/Q lines or audio lines.
-- **Long runs:** CLK_TX runs ≈ 102 mm straight around the envelope converter to U802 (v0.2: 51 mm), CLK_MON ≈ 62 mm
+- **Long runs:** CLK_TX runs ≈ 102 mm straight around the envelope converter to U802 (129.5 mm as routed on v0.3,
+  with CLK2_RAW; v0.2: 51 mm), CLK_MON ≈ 62 mm
   to GP20 of the Pico. At these edge rates
   the clock lines are transmission lines. Route them point to point without stubs, and put the test points TP301
   and TP303 next to their series resistors. Where a clock changes layer, put a ground via right next to the signal
@@ -942,9 +944,9 @@ the channels would draw the warm air of the case, and a closed case makes the ju
   bypass of the 20 m choke, sits in front of its relay, about 13 mm from the choke, and joins V_ENV through a via
   ([routing of v0.3](#routing-of-v03-from-22-december-2026), step 4).
 - **Clocks:** CLK_TX from the Si5351 around the envelope converter to U802, 102 mm straight against a target of
-  135 mm. The CK lines leave U802 under its body: CK40 runs on F.Cu to R825, CK80, CK10 and CK20 change to B.Cu
-  beside U802 and run under the heat sink at y 117.5–119, below the spacers, over the ground of In2, and come back to
-  F.Cu below each R8x5, with a ground via beside every clock via. With IN they measure 72, 26, 110 and 103 mm on 80,
+  135 mm (129.5 mm as routed, step 11 below). The CK lines leave U802 under its body: CK40 runs on F.Cu to R825,
+  CK80, CK10 and CK20 change to B.Cu beside U802 and run under the heat sink at y 117.5–119, below the spacers, over
+  the ground of In2, and come back to F.Cu below each R8x5, with a ground via beside every clock via. With IN they measure 72, 26, 110 and 103 mm on 80,
   40, 20 and 11+10 m (targets 75, 35, 120 and 110 mm).
 - **Envelope half bridge:** the loop runs from the capacitors C703, C708–C710 and C713 on the left to the tab of
   Q701 (+VIN) and the sources of Q702 (GND). U701 sits at the top left with HB, HO and HS towards the right: HO passes
@@ -1064,3 +1066,33 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
    diagonally to x 22.8, through two vias beside FB103. The via of FWD (In2 to B.Cu) moved 3.4 mm east and the ground
    via of C201 0.6 mm up, out of VIN_RAW's run; three ground vias left the main way. DRC without errors;
    `layoutcheck.py` passes the U101 thermal copper (B.Cu 5.27 cm², 6.60 cm² in all).
+9. **The supplies: +5V, +3V3, +3.3VA and the accessory supply** (Tier 4, item 20). The local +5V group at U101 is
+   routed as on v0.2, whose parts did not move: U101 pin 3 through C107 and C106 to TP103 on F.Cu, from C106 down to
+   In2, which branches to U202 and C201 and to D103 and FB102, and the trunk on In2 to the relay driver U205 (202 mm,
+   168 mm of it on In2). `route.py` laid the rest (282 tracks, 65 vias): +5V 32 mm, ACC_5V 27 mm on F.Cu, +3.3VA
+   356 mm and +3V3 569 mm, mostly on In2 (232 and 403 mm), where the router keeps 1 mm away from under the B.Cu tracks
+   of the clocks and the RF and analog lines. Three pins of U1003 (4, 12 and 15), which its fan-out could not reach
+   between the fine pins, are joined by hand on F.Cu. A +3V3 via beside U204 moved 0.3 mm, from (117.82, 48.5) to
+   (118.0, 48.3): its opening in In2 cut into the reference of VENV_SENSE. DRC without errors; every supply is
+   connected.
+10. **The envelope PWM** (Tier 3, item 17). ENV_PWM_H and ENV_PWM_L (0.25 mm, Clock) leave the Pico on F.Cu, run down
+    to y 64.6 and 63.9, south of the +VIN main way (y 62.3), and along them to x 104.3 and 103.7. There they pass
+    under the main way on B.Cu to y 60.6 and 59.6 and come up to U701: L through R702, then on B.Cu under H to pin 6,
+    H through R701 to pin 5. They measure 85.2 mm (H) and 80.8 mm (L) against 90 mm. Four ground vias of v0.2 that
+    stood in their way were left out, at (112.0, 53.5), (73.75, 64.35), (75.75, 65.15) and (88.15, 64.75). R702's
+    ground pad, which the two lines enclose, got its own ground via at (105.5, 58.65), so that its fill is not an
+    island.
+11. **CLK_TX** (Tier 2, item 8; section 6). From R303 and TP303, both in the track, it runs south-west to x 101.5 and
+    down on F.Cu. It passes under the +VIN main way and the PWM lines on B.Cu (y 60.15–67.75) and continues on F.Cu
+    down x 101.5, west of the mounting hole H5. From y 92.05 it runs diagonally to the row of the divider R704/R705
+    and along y 108.92, between I_PA and the accessory parts. R804, the pull-down, moved into the track
+    3 mm before U802 (to (147.5, 109.66), rotated by 180°, its ground via below pad 2). At x 150.4 a via takes the
+    clock to B.Cu under U802. A via between pins 1 and 12 feeds both pins on F.Cu, and a second via feeds pin 4. Pin 9
+    is reached by a loop on F.Cu north of the top row (y 105.75). That makes five clock vias, each with a ground via
+    0.95–1.43 mm away. CLK2_RAW and CLK_TX measure 129.5 mm against 135 mm. `route.py`'s own way was 146 mm long and
+    ran on B.Cu over power tracks on In2. For the 0.75 mm that v0.2 kept between the Si5351 clocks and Analog or
+    RF_SIG copper (now kept by hand, see the rules above), I_PA moved to y 107.88 and its via to (121.75, 107.7):
+    0.79 mm from the clock. The +VIN via at D701 moved 0.2 mm up, to (129.5, 106.9), because its opening in In1 cut
+    into I_PA's reference. A +3V3 via moved from (142.61, 109.6) to (142.45, 109.8), and the ground via beside I_PA's
+    via from (120.65, 108.65) to (120.3, 107.95), both out of the clock's way. DRC without errors; `layoutcheck.py`
+    passes the Si5351 clocks and the ADC feedback.

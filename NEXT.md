@@ -1,11 +1,12 @@
 # Next session
 
-**Routing, from 22 December 2026 (evening).** Steps 1–8 of
+**Routing, from 22 December 2026 (evening).** Steps 1–11 of
 [Routing of v0.3](hardware/LAYOUT.md#routing-of-v03-from-22-december-2026) are done: the four stages, the drivers'
-supply, the PA networks with PA_OUT and V_ENV, the copper taken over from v0.2, RF out, the envelope converter and the
-power distribution (the input, +VIN and its branches). DRC without errors, 155 connections open. Next: +5V, +3V3,
-+3.3VA and the accessory supply, then CLK_TX, the envelope PWM and the remaining signals, then the ground stitching,
-the fills, DRC and `layoutcheck.py --strict`. Found while routing, for the owner to decide (P1–P3 below):
+supply, the PA networks with PA_OUT and V_ENV, the copper taken over from v0.2, RF out, the envelope converter, the
+power distribution (the input, +VIN and its branches), the supplies, the envelope PWM and CLK_TX (129.5 of 135 mm).
+DRC without errors, 77 connections open, 4 of them the bump 3 of each EPC2052 (P2). Next: the remaining signals (I²C,
+the display lines, the controls and jacks, the accessory port, TEMP_PA and the band lines to U802), then the ground
+stitching, the fills, DRC and `layoutcheck.py --strict`. Found while routing, for the owner to decide (P1–P3 below):
 
 - **P4, the width of PA_OUT:** the bus from the PA relays to K901 (0.8 mm on B.Cu over the In2 ground, about 165 mm)
   has about 32 Ω instead of 50 Ω. Over its length it turns the 50 Ω of the low-pass filter into about SWR 1.24 on
