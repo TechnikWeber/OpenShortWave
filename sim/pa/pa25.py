@@ -679,8 +679,11 @@ def two_tone(s):
     return [round(float(20 * np.log10(x / c[0])), 1) for x in c[1:]]
 
 
-FILTER = ce.EnvFilter(l1=22e-6, r1=0.03, c2=1.8e-6, l3=15e-6, r3=0.025, c4=390e-9, r_sh=0.02, c69=10e-9,
-                      l_rfc=3e-6, r_rfc=0.01)           # the filter of v0.2 scaled from 20 to 3.7 ohm; film capacitors
+FILTER = ce.EnvFilter(l1=22e-6, r1=0.03, c2=1.5e-6, l3=15e-6, r3=0.025, c4=330e-9, r_sh=0.02, c69=89e-9,
+                      l_rfc=3e-6, r_rfc=0.01)           # the filter of v0.2 scaled from 20 to 3.7 ohm, with the film
+# capacitors of the board (C704 1.5 µF PP, C705 330 nF PET, approved on 22 December 2026); C69 stands for the RF
+# bypass at the four chokes, C813, C823, C833 and C843: 89 nF with every band fitted, 20 nF in the first build
+FILTER_FIRST = dc.replace(FILTER, c69=20e-9)
 BUCK = dict(r_on=0.015, t_overlap=20e-9, q_sw=20e-9, q_gate=20e-9)      # ordinary 30 V FETs, warm; assumptions
 
 
@@ -691,17 +694,17 @@ def converter_loss(v, i):
     return i ** 2 * r + sw
 
 
-def converter(r_dc):
-    """Response of the envelope filter into the DC load of the stage."""
+def converter(r_dc, fl=FILTER):
+    """Response of the envelope filter fl into the DC load of the stage."""
     f = np.linspace(1, 60e3, 6000)
-    h = ce.env_response(FILTER, f, r_dc)
+    h = ce.env_response(fl, f, r_dc)
     g = 20 * np.log10(np.abs(h / h[0]))
     gd = ce.group_delay(f, h)
     low = f <= 20e3
     return {"r_dc": round(float(r_dc), 2), "f3_kHz": round(float(f[np.argmax(g < -3)]) / 1e3, 1),
             "gain_20k_dB": [round(float(g[low].min()), 2), round(float(g[low].max()), 2)],
             "delay_us": round(float(gd[0]) * 1e6, 1), "delay_var_us": round(float(np.ptp(gd[low])) * 1e6, 1),
-            "att_pwm_dB": round(float(20 * np.log10(abs(ce.env_response(FILTER, [FILTER.fsw], r_dc)[0] / h[0]))), 1)}
+            "att_pwm_dB": round(float(20 * np.log10(abs(ce.env_response(fl, [fl.fsw], r_dc)[0] / h[0]))), 1)}
 
 
 def imd(job):
@@ -830,6 +833,7 @@ def summarise(runs, amp, imds):
                 s[k] = r[k]
         if variant == BEST:
             s["envelope_filter"] = converter(V_MAX / ch["i_dc"][i11])
+            s["envelope_filter_first_build"] = converter(V_MAX / ch["i_dc"][i11], FILTER_FIRST)
             tot[band], drv[band] = s["at_25W"]["total_W"], s["at_25W"]["heat_W"]["driver"]
         s = json.loads(json.dumps(s), parse_float=lambda x: float(f"{float(x):.4g}"))
         s["segments"]["f_MHz"] = [x[0] for x in seg]            # frequencies with all their digits

@@ -56,7 +56,8 @@ CLAMPS = {"none": None,
 LOADS = (("SWR 1 at 11 V", 1.0, 11.0), ("SWR 30 at 11 V", 30.0, 11.0), ("SWR 30 at 2 V", 30.0, 2.0))
 SMALLEST_C = 1e-12          # what is left of a shunt capacitor made smaller than the diode adds
 V_IN, R_SHORT = 13.8, 0.05  # supply; RF choke, tracks and the shorted transistor
-C_FILTER, L_RFC = (1.8e-6, 0.39e-6), 3e-6       # C704, C705; RF choke
+C_FILTER = (pa25.FILTER.c2, pa25.FILTER.c4 + pa25.FILTER.c69)     # C704; C705 with the bypass at the chokes
+L_RFC = pa25.FILTER.l_rfc                                           # RF choke
 R_DET, C_DET, T_SAMPLE = 10e3, 10e-9, 10e-6     # detector of FWD (coupler25.py); sampling and PWM
 
 

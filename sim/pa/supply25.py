@@ -1,7 +1,7 @@
-"""Envelope converter and supply of board v0.3 at 25 W, with the parts proposed for it.
+"""Envelope converter and supply of board v0.3 at 25 W, with the parts of the board.
 
 The synchronous buck of the sheet Envelope (384 kHz, PWM from the RP2350 with dead time) gets a half-bridge of two
-N-channel MOSFETs with a bootstrap driver, the filter of pa25.py (22 µH, 1.8 µF, 15 µH, 390 nF) with Würth
+N-channel MOSFETs with a bootstrap driver, the filter of pa25.py (22 µH, 1.5 µF, 15 µH, 330 nF) with Würth
 high-current inductors, a current shunt for up to 8 A, and an input path for 3 A and more. This script takes the DC
 current of the stage at a 25 W carrier, into 50 ohm and into SWR 3 at the same V_ENV (the RF choke of
 results/parts25.json), and the DC load of every band (results/pa25.json), and gives the loss of each part, the
@@ -21,7 +21,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "results"
 F_SW = 384e3
 V_IN = (12.0, 13.8, 16.0)       # 12 V battery, 13.8 V supply, the top of the input range
-V_DD = 12.0                     # driver supply, from +VIN through 10 ohm and a 15 V Zener (assumption: ~12 V)
+V_DD_DROP = 0.5                 # driver supply: +VIN through R706 (47 ohm) at about 10 mA; D702 (SMAJ15A) conducts
+#                                 only from 16.7 V on, above the input range
 T_EDGE = 5e-9                   # switch-node edge, set by the loop of the half-bridge (assumption)
 T_DEAD = 20e-9                  # dead time of the PWM, each edge
 I_BASE = 0.4                    # the rest of the radio while transmitting: receiver, display, three relays (assumption)
@@ -48,12 +49,13 @@ def buck(v_in, v_env, i):
     di = v_env * (1 - d) / (L1["l"] * F_SW)                      # ripple of L1, peak to peak
     i2 = i ** 2 + di ** 2 / 12
     r = FET["r_on"] * FET["hot"]
-    q_g = FET["q_g10"] * V_DD / 10
+    v_dd = v_in - V_DD_DROP
+    q_g = FET["q_g10"] * v_dd / 10
     loss = {"high-side FET, conduction": i2 * r * d, "low-side FET, conduction": i2 * r * (1 - d),
             "switching (edges)": v_in * i * T_EDGE * F_SW,
             "output charge and recovery": (FET["q_oss"] + FET["q_rr"]) * v_in * F_SW,
             "dead time (body diode)": FET["v_sd"] * i * 2 * T_DEAD * F_SW,
-            "gate drive (driver)": 2 * q_g * V_DD * F_SW,
+            "gate drive (driver)": 2 * q_g * v_dd * F_SW,
             "inductors (DC resistance)": i ** 2 * (L1["r_dc"] + L3["r_dc"]),
             "current shunt": i ** 2 * R_SHUNT}
     return loss, {"duty": d, "ripple_L1_App": di, "c2_ripple_Arms": di / np.sqrt(12),
@@ -65,7 +67,8 @@ def main():
     stages = json.loads((OUT / "pa25.json").read_text(encoding="utf-8"))["summary"]["stages"]["1 x EPC2052"]
     res = {"parts": {"fet": FET, "L1": L1, "L3": L3, "shunt_ohm": R_SHUNT, "input_ohm": INPUT,
                      "ptc_hold_A": PTC_HOLD},
-           "assumptions": {"v_dd_V": V_DD, "edge_ns": T_EDGE * 1e9, "dead_ns": T_DEAD * 1e9, "base_load_A": I_BASE},
+           "assumptions": {"v_dd_drop_V": V_DD_DROP, "edge_ns": T_EDGE * 1e9, "dead_ns": T_DEAD * 1e9,
+                           "base_load_A": I_BASE},
            "bands": {}}
     worst = {}
     for band in ("80m", "40m", "20m", "10m"):
