@@ -26,6 +26,10 @@
 > yet (§12).
 > Sections 2 and 4 describe the blocks as on OSW v0.2 ([hardware/](../hardware/)); section 3 is the comparison from
 > before the simulation.
+> **Branch `osw-25w`, OSW v0.3 (21 and 22 December 2026):** the 25 W of the PA25 (§5.1) move into the radio as a
+> polar transmitter: one EPC2052 with an LMG1020 per band under one heat sink, the networks with a relay at each
+> output, an envelope converter for 3 A, a board of 275 × 150 mm; placed, not routed
+> ([what changed](../hardware/README.md#what-changed-from-v02)). This document is not yet rewritten for it.
 
 ---
 

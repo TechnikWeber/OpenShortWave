@@ -33,14 +33,21 @@
 > **Featured on Hackaday:** [An SSB Transceiver Using Polar Modulation](https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/) by Jenny List,
 > 8 December 2026: "perhaps one to watch".
 
+> **Branch `osw-25w`: board v0.3 at 25 W, placed, not routed (22 December 2026).** v0.3 puts a 25 W polar
+> transmitter inside the radio: one EPC2052 GaN transistor with an LMG1020 driver per band under one heat sink, an
+> envelope converter for 3 A, a board of 275 × 150 mm. What changed: [hardware](hardware/README.md#what-changed-from-v02);
+> the computation: [sim/pa](sim/pa/README.md#25-w-for-board-v03). The images of this page show v0.3; its text still
+> describes v0.2 (5 W), which stays on `main`.
+
 ![The board in 3D with its 4″ display on four standoffs over the front left](hardware/images/osw-3d-display.png)
 
-*OSW v0.2 as fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
-toroids for a flat front plate; placed and routed (15 December 2026). From above, with every part and without the
+*OSW v0.3 as fitted in the first build (transmitter on 20 m and 11+10 m), with its 4″ display on four 17 mm
+standoffs over the front left, its glass above the toroids for a flat front plate, and the heat sink of the 25 W
+stages at the front right; placed, not routed (22 December 2026). From above, with every part and without the
 display: [hardware](hardware/README.md).*
 
 **[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
-in, hide the display; on a phone as well.
+in, hide the display; on a phone as well. It is published from `main` and shows v0.2 until v0.3 is merged.
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
@@ -492,7 +499,7 @@ Found something? An [issue](https://github.com/TechnikWeber/OpenShortWave/issues
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
 standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating) and are
-chosen when ordering; every other part carries the part number of a standard part. OSW v0.2 fits 326 of the 331
+chosen when ordering; every other part carries the part number of a standard part. OSW v0.2 fits 327 of the 332
 parts in the BOM; the rest belong to two fallbacks ([build options](hardware/BUILD-OPTIONS.md)).
 
 Since 5 December the board also has what the radio needs to work on its own and with a bigger amplifier
@@ -538,12 +545,13 @@ The Tayloe detector takes the SN74CBT3253C, TI's pin-for-pin replacement of the 
 4 pF more at the detector input cost 0.02 dB on 10 m. The Si5351A-B-GTR stays as it is; the
 [ordering notes](hardware/README.md#bill-of-materials) list what to watch for the other parts.
 
-![Floor plan of OSW v0.2 with the critical spots](hardware/images/osw-floorplan.png)
+![Floor plan of OSW v0.3 with the critical spots](hardware/images/osw-floorplan.png)
 
-The floor plan of v0.2 for the 4″ display, approved on 10 December 2026. The dashed boxes are the function groups,
-dashed outlines the two fallbacks that are not fitted, and the teal frame is the display above the board: the parts
-under it are 7 mm high at most. The numbers mark the spots where the layout decides whether the circuit works as
-simulated:
+The floor plan of v0.3 as placed on 22 December 2026; its left half is that of v0.2 for the 4″ display, approved on
+10 December 2026. The dashed boxes are the function groups, dashed outlines the parts that are not fitted, and the
+teal frame is the display above the board: the parts under it are 7 mm high at most. The numbers mark the spots
+where the layout decides whether the circuit works as simulated, described here for v0.2 (v0.3:
+[layout guide](hardware/LAYOUT.md#placement-of-v03-22-december-2026)):
 
 1. **Front buck:** it switches the input voltage at 2.1429 MHz with steep edges, next to a receiver that hears
    microvolts. The clock puts its harmonics between the bands; a tight hot loop, 95 mm from the receiver mixer,
@@ -629,8 +637,8 @@ firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of t
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher and the 3D view of the board (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: OSW v0.2 schematic, PCB (routed), BOM, the library lib/ and fab/, the files to order the
-                 board (Gerbers, drill files, positions) — CERN-OHL-P-2.0
+hardware/        KiCad 10: OSW v0.3 schematic, PCB (placed, not routed), BOM, the library lib/; fab/ still holds the
+                 files of v0.2 to order its board (Gerbers, drill files, positions) — CERN-OHL-P-2.0
 ```
 
 ## Running the simulation
