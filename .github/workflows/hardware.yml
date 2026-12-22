@@ -13,6 +13,10 @@ jobs:
     container:
       image: kicad/kicad:10.0.8
       options: --user root
+    # OSW v0.3 is placed, not routed (22 December 2026): until it is routed, unconnected items and the checks of the
+    # layout that need tracks do not fail the job. Set ROUTED to "true" once the board is routed.
+    env:
+      ROUTED: "false"
     steps:
       - uses: actions/checkout@v7
 
@@ -24,20 +28,20 @@ jobs:
           cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/"
 
       # Electrical rules check of the board; any error or warning fails the job.
-      - name: ERC, OSW v0.2
+      - name: ERC, OSW v0.3
         run: kicad-cli sch erc --severity-all --exit-code-violations -o erc.rpt hardware/osw/osw.kicad_sch
       - name: ERC report
         if: always()
         run: cat erc.rpt
 
-      # Design rules check of the board, with parity against the schematic. Errors, unconnected items and parity
-      # differences fail the job (unconnected items since the board is routed, 15 December 2026).
-      - name: DRC, OSW v0.2
+      # Design rules check of the board, with parity against the schematic. Errors and parity differences fail the
+      # job, unconnected items once ROUTED is "true" (v0.2 was routed on 15 December 2026, v0.3 is placed).
+      - name: DRC, OSW v0.3
         if: always()
         run: |
           kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc.json hardware/osw/osw.kicad_pcb
           python3 - drc.json <<'EOF'
-          import collections, json, sys
+          import collections, json, os, sys
           report = json.load(open(sys.argv[1]))
           count = collections.Counter((v["severity"], v["type"]) for v in report["violations"])
           for (severity, kind), n in sorted(count.items()):
@@ -45,7 +49,8 @@ jobs:
           print(f"unconnected items: {len(report['unconnected_items'])}")
           print(f"schematic parity:  {len(report['schematic_parity'])}")
           errors = sum(n for (severity, _), n in count.items() if severity == "error")
-          sys.exit(1 if errors or report["unconnected_items"] or report["schematic_parity"] else 0)
+          routed = os.environ["ROUTED"] == "true"
+          sys.exit(1 if errors or report["schematic_parity"] or (routed and report["unconnected_items"]) else 0)
           EOF
 
       # --strict estimates the coupling around the low-pass bank (lpfcoupling.py), which needs numpy; the KiCad
@@ -55,12 +60,13 @@ jobs:
         run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3-numpy
 
       # What the DRC cannot check (hardware/LAYOUT.md): the critical ways against their targets, the distance from
-      # the front buck to the receiver mixer and the heights under the display. All three fail the job: --strict
-      # since the board is routed (15 December 2026), so a way over its target fails it as well.
-      - name: layout check, OSW v0.2
+      # the front buck to the receiver mixer and the heights under the display. All three fail the job. Once ROUTED
+      # is "true", --strict: a way over its target fails it as well, and so do the checks that need tracks.
+      - name: layout check, OSW v0.3
         if: always()
         working-directory: hardware/tools/schgen
-        run: python3 layoutcheck.py --strict
+        run: |
+          if [ "$ROUTED" = true ]; then python3 layoutcheck.py --strict; else python3 layoutcheck.py; fi
 
       # The schematic as PDF, for reading without KiCad.
       - name: schematic PDF

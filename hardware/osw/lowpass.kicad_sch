@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "7th-order low-pass of each band, in transmit and receive")
-		(date "2026-12-11")
-		(rev "0.2-draft")
+		(date "2026-12-21")
+		(rev "0.3-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
 		(comment 2 "Parts and connections: tools/schgen/design.py; edit in KiCad from now on")
@@ -1156,7 +1156,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 45 dB, 3rd ≥ 76 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f."
+	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 45 dB, 3rd ≥ 76 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 160 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
 		(exclude_from_sim no)
 		(at 15.24 156.21 0)
 		(effects
@@ -1179,7 +1179,7 @@
 		)
 		(uuid "5aae80a3-c230-5217-88bb-7bf5d020bb13")
 	)
-	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 40 dB, 3rd ≥ 70 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f."
+	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 40 dB, 3rd ≥ 70 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 160 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects
@@ -1214,7 +1214,7 @@
 		)
 		(uuid "7d6b8a97-7216-502f-b650-e222ba846f5b")
 	)
-	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 48 dB, 3rd ≥ 81 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f."
+	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 48 dB, 3rd ≥ 81 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 160 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
 		(exclude_from_sim no)
 		(at 215.9 156.21 0)
 		(effects
@@ -1225,7 +1225,7 @@
 		)
 		(uuid "8a4579cb-298d-5986-9c4f-744a53815719")
 	)
-	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 48 dB, 3rd ≥ 77 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f."
+	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 48 dB, 3rd ≥ 77 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 160 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
 		(exclude_from_sim no)
 		(at 215.9 21.59 0)
 		(effects
@@ -2519,7 +2519,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "08bc72ba-cea1-5faa-a80c-f6aeac4ff433")
-		(property "Reference" "#PWR270"
+		(property "Reference" "#PWR305"
 			(at 88.9 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -2584,7 +2584,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR270")
+					(reference "#PWR305")
 					(unit 1)
 				)
 			)
@@ -2612,7 +2612,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "110p C0G 100V"
+		(property "Value" "110p C0G 200V"
 			(at 343.535 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2685,7 +2685,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0f6bc129-77bf-5e4d-ba69-8e8722f6137a")
-		(property "Reference" "#PWR278"
+		(property "Reference" "#PWR313"
 			(at 50.8 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -2749,7 +2749,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR278")
+					(reference "#PWR313")
 					(unit 1)
 				)
 			)
@@ -2777,7 +2777,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "820p C0G 100V"
+		(property "Value" "820p C0G 200V"
 			(at 318.135 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2850,7 +2850,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "175b0668-7a26-5cec-b1c2-54864bf8d60f")
-		(property "Reference" "#PWR274"
+		(property "Reference" "#PWR309"
 			(at 264.16 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -2915,7 +2915,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR274")
+					(reference "#PWR309")
 					(unit 1)
 				)
 			)
@@ -2942,7 +2942,7 @@
 				)
 			)
 		)
-		(property "Value" "0.74µ T37-6 16t"
+		(property "Value" "0.74µ T68-6 13t"
 			(at 101.6 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2952,7 +2952,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 101.6 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -3000,7 +3000,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T37-6"
+		(property "MPN" "T68-6"
 			(at 101.6 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -3024,7 +3024,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-37-6"
+		(property "MPN 2" "T-68-6"
 			(at 101.6 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -3062,7 +3062,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "194fff2e-303c-5cf9-8292-2582d2e02c35")
-		(property "Reference" "#PWR280"
+		(property "Reference" "#PWR315"
 			(at 88.9 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -3127,7 +3127,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR280")
+					(reference "#PWR315")
 					(unit 1)
 				)
 			)
@@ -3154,7 +3154,7 @@
 				)
 			)
 		)
-		(property "Value" "0.34µ T37-6 11t"
+		(property "Value" "0.34µ T68-6 9t"
 			(at 327.66 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3164,7 +3164,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 327.66 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -3212,7 +3212,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T37-6"
+		(property "MPN" "T68-6"
 			(at 327.66 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -3236,7 +3236,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-37-6"
+		(property "MPN 2" "T-68-6"
 			(at 327.66 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -3274,7 +3274,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2676f4a8-6f02-5ef9-a813-f92e29117b61")
-		(property "Reference" "#PWR283"
+		(property "Reference" "#PWR318"
 			(at 251.46 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -3338,7 +3338,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR283")
+					(reference "#PWR318")
 					(unit 1)
 				)
 			)
@@ -3355,7 +3355,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "2eb3cc65-c86a-5359-9044-f3ebc5d5891c")
-		(property "Reference" "#PWR273"
+		(property "Reference" "#PWR308"
 			(at 251.46 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -3419,7 +3419,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR273")
+					(reference "#PWR308")
 					(unit 1)
 				)
 			)
@@ -3446,7 +3446,7 @@
 				)
 			)
 		)
-		(property "Value" "1.39µ T37-6 22t"
+		(property "Value" "1.39µ T68-6 17t"
 			(at 276.86 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3456,7 +3456,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 276.86 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -3504,7 +3504,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T37-6"
+		(property "MPN" "T68-6"
 			(at 276.86 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -3528,7 +3528,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-37-6"
+		(property "MPN 2" "T-68-6"
 			(at 276.86 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -3576,7 +3576,7 @@
 				)
 			)
 		)
-		(property "Value" "2.6µ T50-2 23t"
+		(property "Value" "2.6µ T68-2 21t"
 			(at 127 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3586,7 +3586,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T50_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 127 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -3634,7 +3634,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T50-2"
+		(property "MPN" "T68-2"
 			(at 127 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -3658,7 +3658,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-50-2"
+		(property "MPN 2" "T-68-2"
 			(at 127 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -3707,7 +3707,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "470p C0G 100V"
+		(property "Value" "470p C0G 200V"
 			(at 267.335 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3780,7 +3780,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "53a06ce1-4257-55f7-a426-487f9b8accf8")
-		(property "Reference" "#PWR275"
+		(property "Reference" "#PWR310"
 			(at 289.56 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -3845,7 +3845,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR275")
+					(reference "#PWR310")
 					(unit 1)
 				)
 			)
@@ -3872,7 +3872,7 @@
 				)
 			)
 		)
-		(property "Value" "0.67µ T37-6 15t"
+		(property "Value" "0.67µ T68-6 12t"
 			(at 127 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3882,7 +3882,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 127 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -3930,7 +3930,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T37-6"
+		(property "MPN" "T68-6"
 			(at 127 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -3954,7 +3954,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-37-6"
+		(property "MPN 2" "T-68-6"
 			(at 127 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -4129,7 +4129,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1.5n C0G 100V"
+		(property "Value" "1.5n C0G 200V"
 			(at 117.475 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4328,7 +4328,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "75cc7574-eaa7-5b7f-9316-e60fac1e26b7")
-		(property "Reference" "#PWR269"
+		(property "Reference" "#PWR304"
 			(at 63.5 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -4393,7 +4393,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR269")
+					(reference "#PWR304")
 					(unit 1)
 				)
 			)
@@ -4410,7 +4410,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7825e671-e8ca-57c7-85be-c954d74966b0")
-		(property "Reference" "#PWR284"
+		(property "Reference" "#PWR319"
 			(at 264.16 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -4475,7 +4475,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR284")
+					(reference "#PWR319")
 					(unit 1)
 				)
 			)
@@ -4502,7 +4502,7 @@
 				)
 			)
 		)
-		(property "Value" "1.39µ T37-6 22t"
+		(property "Value" "1.39µ T68-6 17t"
 			(at 327.66 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4512,7 +4512,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 327.66 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -4560,7 +4560,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T37-6"
+		(property "MPN" "T68-6"
 			(at 327.66 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -4584,7 +4584,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-37-6"
+		(property "MPN 2" "T-68-6"
 			(at 327.66 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -4622,7 +4622,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7e5f0d5a-243d-5ca3-8cb9-6a280da9bb9c")
-		(property "Reference" "#PWR286"
+		(property "Reference" "#PWR321"
 			(at 314.96 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -4687,7 +4687,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR286")
+					(reference "#PWR321")
 					(unit 1)
 				)
 			)
@@ -4715,7 +4715,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "200p C0G 100V"
+		(property "Value" "200p C0G 200V"
 			(at 318.135 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4788,7 +4788,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "81167a11-b441-5cc5-9f6c-a388ea23d6a8")
-		(property "Reference" "#PWR279"
+		(property "Reference" "#PWR314"
 			(at 63.5 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -4853,7 +4853,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR279")
+					(reference "#PWR314")
 					(unit 1)
 				)
 			)
@@ -4870,7 +4870,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8b6c5a95-576b-5792-b7b9-6066416b3afe")
-		(property "Reference" "#PWR281"
+		(property "Reference" "#PWR316"
 			(at 114.3 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -4935,7 +4935,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR281")
+					(reference "#PWR316")
 					(unit 1)
 				)
 			)
@@ -4952,7 +4952,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "94438c99-b35e-5b8c-a105-9935d2540872")
-		(property "Reference" "#PWR272"
+		(property "Reference" "#PWR307"
 			(at 139.7 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -5017,7 +5017,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR272")
+					(reference "#PWR307")
 					(unit 1)
 				)
 			)
@@ -5045,7 +5045,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "820p C0G 100V"
+		(property "Value" "820p C0G 200V"
 			(at 142.875 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5129,7 +5129,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1.5n C0G 100V"
+		(property "Value" "1.5n C0G 200V"
 			(at 92.075 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5202,7 +5202,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9ccd9a4e-8157-5b45-8d17-3b826154a289")
-		(property "Reference" "#PWR285"
+		(property "Reference" "#PWR320"
 			(at 289.56 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -5267,7 +5267,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR285")
+					(reference "#PWR320")
 					(unit 1)
 				)
 			)
@@ -5295,7 +5295,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "200p C0G 100V"
+		(property "Value" "200p C0G 200V"
 			(at 292.735 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5494,7 +5494,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a64786e2-8690-55eb-9ca6-6e425379d5ad")
-		(property "Reference" "#PWR282"
+		(property "Reference" "#PWR317"
 			(at 139.7 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -5559,7 +5559,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR282")
+					(reference "#PWR317")
 					(unit 1)
 				)
 			)
@@ -5587,7 +5587,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "820p C0G 100V"
+		(property "Value" "820p C0G 200V"
 			(at 292.735 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5670,7 +5670,7 @@
 				)
 			)
 		)
-		(property "Value" "0.67µ T37-6 15t"
+		(property "Value" "0.67µ T68-6 12t"
 			(at 76.2 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5680,7 +5680,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 76.2 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -5728,7 +5728,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T37-6"
+		(property "MPN" "T68-6"
 			(at 76.2 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -5752,7 +5752,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-37-6"
+		(property "MPN 2" "T-68-6"
 			(at 76.2 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -5790,7 +5790,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "aad9107d-990f-5bdf-8416-10850e9ddb1f")
-		(property "Reference" "#PWR268"
+		(property "Reference" "#PWR303"
 			(at 50.8 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -5854,7 +5854,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR268")
+					(reference "#PWR303")
 					(unit 1)
 				)
 			)
@@ -5882,7 +5882,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "390p C0G 100V"
+		(property "Value" "390p C0G 200V"
 			(at 117.475 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5965,7 +5965,7 @@
 				)
 			)
 		)
-		(property "Value" "2.8µ T50-2 24t"
+		(property "Value" "2.8µ T68-2 22t"
 			(at 101.6 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5975,7 +5975,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T50_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 101.6 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -6023,7 +6023,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T50-2"
+		(property "MPN" "T68-2"
 			(at 101.6 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -6047,7 +6047,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-50-2"
+		(property "MPN 2" "T-68-2"
 			(at 101.6 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -6085,7 +6085,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "afee3ec7-7b39-580b-aae9-b7c106fa261b")
-		(property "Reference" "#PWR277"
+		(property "Reference" "#PWR312"
 			(at 340.36 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -6150,7 +6150,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR277")
+					(reference "#PWR312")
 					(unit 1)
 				)
 			)
@@ -6177,7 +6177,7 @@
 				)
 			)
 		)
-		(property "Value" "0.34µ T37-6 11t"
+		(property "Value" "0.34µ T68-6 9t"
 			(at 276.86 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6187,7 +6187,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 276.86 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -6235,7 +6235,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T37-6"
+		(property "MPN" "T68-6"
 			(at 276.86 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -6259,7 +6259,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-37-6"
+		(property "MPN 2" "T-68-6"
 			(at 276.86 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -6308,7 +6308,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "470p C0G 100V"
+		(property "Value" "470p C0G 200V"
 			(at 343.535 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6392,7 +6392,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "220p C0G 100V"
+		(property "Value" "220p C0G 200V"
 			(at 66.675 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6463,30 +6463,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
-			(at 63.5 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN 2" "GRM3195C2A221JA01D"
-			(at 63.5 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "6ced626b-e244-5fc4-8687-0a84e3e35505")
 		)
@@ -6523,7 +6499,7 @@
 				)
 			)
 		)
-		(property "Value" "0.38µ T37-6 11t"
+		(property "Value" "0.38µ T68-6 9t"
 			(at 302.26 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6533,7 +6509,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 302.26 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -6581,7 +6557,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T37-6"
+		(property "MPN" "T68-6"
 			(at 302.26 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -6605,7 +6581,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-37-6"
+		(property "MPN 2" "T-68-6"
 			(at 302.26 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -6654,7 +6630,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "110p C0G 100V"
+		(property "Value" "110p C0G 200V"
 			(at 267.335 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6737,7 +6713,7 @@
 				)
 			)
 		)
-		(property "Value" "2.6µ T50-2 23t"
+		(property "Value" "2.6µ T68-2 21t"
 			(at 76.2 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6747,7 +6723,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T50_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 76.2 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -6795,7 +6771,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T50-2"
+		(property "MPN" "T68-2"
 			(at 76.2 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -6819,7 +6795,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-50-2"
+		(property "MPN 2" "T-68-2"
 			(at 76.2 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -6857,7 +6833,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "dc895c12-243c-5851-93c5-e373dd0aa0cd")
-		(property "Reference" "#PWR276"
+		(property "Reference" "#PWR311"
 			(at 314.96 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -6922,7 +6898,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR276")
+					(reference "#PWR311")
 					(unit 1)
 				)
 			)
@@ -6950,7 +6926,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "390p C0G 100V"
+		(property "Value" "390p C0G 200V"
 			(at 92.075 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7033,7 +7009,7 @@
 				)
 			)
 		)
-		(property "Value" "1.54µ T37-6 23t"
+		(property "Value" "1.54µ T68-6 18t"
 			(at 302.26 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7043,7 +7019,7 @@
 				)
 			)
 		)
-		(property "Footprint" "osw:L_Toroid_T37_Vertical"
+		(property "Footprint" "osw:L_Toroid_T68_Vertical"
 			(at 302.26 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -7091,7 +7067,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "T37-6"
+		(property "MPN" "T68-6"
 			(at 302.26 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -7115,7 +7091,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "T-37-6"
+		(property "MPN 2" "T-68-6"
 			(at 302.26 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -7164,7 +7140,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "820p C0G 100V"
+		(property "Value" "820p C0G 200V"
 			(at 66.675 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7374,7 +7350,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "220p C0G 100V"
+		(property "Value" "220p C0G 200V"
 			(at 142.875 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7445,30 +7421,6 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
-			(at 139.7 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN 2" "GRM3195C2A221JA01D"
-			(at 139.7 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 		(pin "1"
 			(uuid "a6546626-20bd-5954-86d1-da179fab5478")
 		)
@@ -7495,7 +7447,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f3d03ff1-d056-517f-8988-ac5f3eac0097")
-		(property "Reference" "#PWR287"
+		(property "Reference" "#PWR322"
 			(at 340.36 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -7560,7 +7512,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR287")
+					(reference "#PWR322")
 					(unit 1)
 				)
 			)
@@ -7577,7 +7529,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "fb69a551-8bc8-5bdb-8c3b-61d684bcc7cc")
-		(property "Reference" "#PWR271"
+		(property "Reference" "#PWR306"
 			(at 114.3 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -7642,7 +7594,7 @@
 		(instances
 			(project "osw"
 				(path "/81814423-2b90-5912-beff-3aba89846d43/152e69b4-adbc-51fd-952f-0d2b411668be"
-					(reference "#PWR271")
+					(reference "#PWR306")
 					(unit 1)
 				)
 			)

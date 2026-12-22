@@ -4,7 +4,9 @@ shows or hides, and models.json, which lists them.
     python3 export3d.py         # in the KiCad container; writes web/3d/models/
 
 - board.glb.gz: the board as fitted, with solder mask and silkscreen, every part but the display module;
-- display.glb.gz: the 4" display module.
+- display.glb.gz: the 4" display module;
+- allbands.glb.gz: the parts that the first build leaves out (DNP), above all the transmitter stages of 80 and 40 m
+  with their networks and relays, so that the viewer shows the board with every band.
 
 kicad-cli exports each object from a temporary copy of the board in which only its 3D models are shown, saved next to
 the board so that ${KIPRJMOD} stays the same. Its GLB keeps every face of a model as a part of its own, some 18 000
@@ -41,10 +43,14 @@ HW = Path(__file__).resolve().parents[2]
 PCB = HW / "osw" / "osw.kicad_pcb"
 OUT = HW.parent / "web" / "3d" / "models"
 DISPLAY = "/" + parts3d.DISPLAY
-OBJECTS = (                 # file, name in English and German, shown at the start, its 3D models, kicad-cli options
-    ("board.glb.gz", "Board", "Platine", True, lambda model: not model.endswith(DISPLAY),
-     ["--include-soldermask", "--include-silkscreen"]),
-    ("display.glb.gz", "Display", "Display", True, lambda model: model.endswith(DISPLAY), ["--no-board-body"]),
+OBJECTS = (                 # file, name in English and German, shown at the start, the 3D models it takes
+                            # (footprint, model file), kicad-cli options
+    ("board.glb.gz", "Board", "Platine", True, lambda f, model: not model.endswith(DISPLAY),
+     ["--no-dnp", "--include-soldermask", "--include-silkscreen"]),
+    ("display.glb.gz", "Display", "Display", True, lambda f, model: model.endswith(DISPLAY),
+     ["--no-dnp", "--no-board-body"]),
+    ("allbands.glb.gz", "All bands", "Alle Bänder", True, lambda f, model: f.IsDNP() and not model.endswith(DISPLAY),
+     ["--no-board-body"]),
 )
 ROUGHNESS = 0.6             # of the plastic materials
 CHUNK = 65535               # points in one piece of a mesh: its indices fit in 16 bits and stay below 65 535,
@@ -303,10 +309,10 @@ def main():
             for f in b.GetFootprints():
                 ms = f.Models()
                 for i in range(len(ms)):                    # by index: iterating would change copies
-                    ms[i].m_Show = show(ms[i].m_Filename)
+                    ms[i].m_Show = show(f, ms[i].m_Filename)
             pcbnew.SaveBoard(str(tmp), b)
-            run = subprocess.run([k.KICAD_CLI, "pcb", "export", "glb", "--no-dnp", "-f", *options, "-o", str(raw),
-                                  str(tmp)], capture_output=True, text=True)
+            run = subprocess.run([k.KICAD_CLI, "pcb", "export", "glb", "-f", *options, "-o", str(raw), str(tmp)],
+                                 capture_output=True, text=True)
             if run.returncode:
                 sys.exit(f"kicad-cli failed for {file}:\n{run.stdout}{run.stderr}")
             gltf, binary = read_glb(raw)

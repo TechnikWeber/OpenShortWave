@@ -13,7 +13,8 @@ Coupling on the board: tx_bypass() puts a capacitance straight across the low-pa
 between LPF_IN and LPF_OUT), tx_coupled() a mutual inductance between its two outer toroids. Both give the harmonics
 that reach the antenna, with the harmonics at the output of the class E network taken from sim/pa. k901_leak()
 compares what the T/R relay lets through from the PA into the receiver with the measurement tap, cal_level() gives
-the level the Tayloe detector sees during the self-calibration at 5 W, against the codec's full scale.
+the level the Tayloe detector sees during the self-calibration at 5 W, against the codec's full scale; and the same
+for the tap proposed for board v0.3 at 25 W (TAP_V03), on 10 m from 26.965 MHz, as 11 m transmits there.
 
 Run:  python3 sim/filters/filters.py      (figures and results.json go to sim/filters/results/)
 """
@@ -172,6 +173,9 @@ def tx_coupled(b, f, k):
 TAP = (2200.0, 51.0, 1000.0, 2.7)   # R908 antenna to TAP1, R909 TAP1 to ground, R910, R911 (sheet RF out)
 R_RX = 50.0                          # input of the receiver path, taken as 50 ohm
 P_CAL = 5.0                          # transmit power during the self-calibration [W]
+TAP_V03 = (4700.0, 120.0, 1000.0, 1.2)  # board v0.3 at 25 W, proposed: R908 4.7k in 2512, R909 120, R911 1.2
+P_CAL_V03 = 25.0
+LO_V03 = {"10m": 26.965e6}              # v0.3 transmits on 11 m (into a dummy load) through the 10 m filters
 # Codec full scale referred to the detector input, one tone into 50 ohm: the PCM3060 ADC takes 0.6 x 5 V peak to
 # peak (1.5 V peak); the detector gives 2 x 0.90 x 2 = 3.6 times the input amplitude as I or Q (open-circuit
 # voltage of a 50 ohm source, 0 minus 180 degrees), the difference amplifier 100 times: 1.5 V / 360 = 4.17 mV.
@@ -182,20 +186,20 @@ def par(x, y):
     return x * y / (x + y)
 
 
-def tap_gain():
+def tap_gain(tap=TAP):
     """Antenna voltage to the receiver input through R908-R911."""
-    r908, r909, r910, r911 = TAP
+    r908, r909, r910, r911 = tap
     z2 = par(r911, R_RX)
     z1 = par(r909, r910 + z2)
     return z1 / (r908 + z1) * z2 / (r910 + z2)
 
 
-def k901_leak(b, f, c=C_RELAY):
+def k901_leak(b, f, c=C_RELAY, tap=TAP):
     """K901 while transmitting: PA_OUT reaches the receiver through the relay (c from the transmitting to the
     receiving pole), next to the measurement tap, which carries the antenna voltage behind the low-pass. Returns how
     far the leak lies below the tap [dB] and how much it changes the level the receiver sees, with a 50 ohm antenna."""
-    r908, r909, r910, r911 = TAP
-    k_tap = tap_gain()
+    r908, r909, r910, r911 = tap
+    k_tap = tap_gain(tap)
     z_rx = par(R_RX, par(r911, r910 + par(r909, r908 + R0 / 2)))   # at RX_RF; the antenna line is R0/2 from there
     w = 2 * np.pi * np.atleast_1d(np.asarray(f, float))
     m = lowpass(b, w)
@@ -205,13 +209,13 @@ def k901_leak(b, f, c=C_RELAY):
     return -db(r), db(1 + r)
 
 
-def cal_level(b, f, c=C_RELAY):
+def cal_level(b, f, c=C_RELAY, tap=TAP, p=P_CAL):
     """Level at the Tayloe detector during the self-calibration at P_CAL [dBm]: the tap as a source into the real
     receive chain (K901 contact, band-pass with its relay contacts, detector as 50 ohm), with the K901 leak. Returns
     the level with and without the leak."""
-    r908, r909, r910, r911 = TAP
+    r908, r909, r910, r911 = tap
     w = 2 * np.pi * np.atleast_1d(np.asarray(f, float))
-    v_ant = np.sqrt(2 * R0 * P_CAL)
+    v_ant = np.sqrt(2 * R0 * p)
     v1, z1 = v_ant * r909 / (r908 + R0 / 2 + r909), par(r909, r908 + R0 / 2)       # at TAP1
     v2, z2 = v1 * r911 / (z1 + r910 + r911), par(r911, r910 + z1)                 # at TAP_ATT
     m = cascade(contact(w), bandpass(b, w))
@@ -290,6 +294,22 @@ def main():
                           for b in BANDS.values()},
         "headroom_dB": {b.name: [round(QSD_FULL_SCALE_DBM - float(x), 1) for x in cal_level(b, (b.lo, b.hi))[0]]
                         for b in BANDS.values()}}
+    edges = {b.name: (LO_V03.get(b.name, b.lo), b.hi) for b in BANDS.values()}
+    v_ant = np.sqrt(R0 * P_CAL_V03)                                    # rms into 50 ohm
+    res["calibration_level_v03"] = {
+        "tap_R908_R909_R910_R911": TAP_V03, "power_W": P_CAL_V03, "band_edges_MHz": {
+            k: [x / 1e6 for x in v] for k, v in edges.items()},
+        "tap_below_antenna_dB": round(-float(db(tap_gain(TAP_V03))), 1),
+        "at_qsd_dBm": {k: [round(float(x), 1) for x in cal_level(BANDS[k], e, tap=TAP_V03, p=P_CAL_V03)[0]]
+                       for k, e in edges.items()},
+        "headroom_dB": {k: [round(QSD_FULL_SCALE_DBM - float(x), 1)
+                            for x in cal_level(BANDS[k], e, tap=TAP_V03, p=P_CAL_V03)[0]] for k, e in edges.items()},
+        "k901_below_tap_dB": {k: [round(float(x), 1) for x in k901_leak(BANDS[k], e, tap=TAP_V03)[0]]
+                              for k, e in edges.items()},
+        "r908_W": {f"SWR {swr:g}": round(float(((1 + (swr - 1) / (swr + 1)) * v_ant) ** 2 / (TAP_V03[0] + TAP_V03[1])),
+                                         2) for swr in (1, 2, 3)},
+        "r908_W_v02_tap": {f"SWR {swr:g}": round(float(((1 + (swr - 1) / (swr + 1)) * v_ant) ** 2 / (TAP[0] + TAP[1])),
+                                                 2) for swr in (1, 2, 3)}}
     (OUT / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
     for fn, title, att, name in (

@@ -316,63 +316,6 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.25,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "Analog",
-        "pcb_color": "rgb(0, 160, 60)",
-        "priority": 5,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.25,
-        "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.25,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "Clock",
-        "pcb_color": "rgb(70, 90, 255)",
-        "priority": 4,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.25,
-        "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.25,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "HighCurrent",
-        "pcb_color": "rgb(170, 110, 40)",
-        "priority": 2,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 1.2,
-        "tuning_profile": "",
-        "via_diameter": 0.8,
-        "via_drill": 0.4,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
         "clearance": 0.6,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
@@ -385,25 +328,6 @@
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.6,
-        "tuning_profile": "",
-        "via_diameter": 0.8,
-        "via_drill": 0.4,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.2,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "Power",
-        "pcb_color": "rgb(200, 150, 0)",
-        "priority": 6,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.5,
         "tuning_profile": "",
         "via_diameter": 0.8,
         "via_drill": 0.4,
@@ -430,6 +354,25 @@
       },
       {
         "bus_width": 12,
+        "clearance": 0.25,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "HighCurrent",
+        "pcb_color": "rgb(170, 110, 40)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.2,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
         "clearance": 0.3,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
@@ -446,21 +389,105 @@
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.25,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Clock",
+        "pcb_color": "rgb(70, 90, 255)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Gate",
+        "pcb_color": "rgb(150, 60, 255)",
+        "priority": 5,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.25,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Analog",
+        "pcb_color": "rgb(0, 160, 60)",
+        "priority": 6,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Power",
+        "pcb_color": "rgb(200, 150, 0)",
+        "priority": 7,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
       }
     ],
     "meta": {
       "version": 5
     },
-    "net_colors": {},
-    "netclass_assignments": {},
+    "net_colors": null,
+    "netclass_assignments": null,
     "netclass_patterns": [
       {
         "netclass": "PA_HV",
-        "pattern": "/DRAIN"
+        "pattern": "/PA80_D"
       },
       {
         "netclass": "PA_HV",
-        "pattern": "/PA networks/PA80_D"
+        "pattern": "/PA40_D"
+      },
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA20_D"
+      },
+      {
+        "netclass": "PA_HV",
+        "pattern": "/PA10_D"
       },
       {
         "netclass": "PA_HV",
@@ -468,23 +495,11 @@
       },
       {
         "netclass": "PA_HV",
-        "pattern": "/PA networks/PA40_D"
-      },
-      {
-        "netclass": "PA_HV",
         "pattern": "/PA networks/PA40_S"
       },
       {
         "netclass": "PA_HV",
-        "pattern": "/PA networks/PA20_D"
-      },
-      {
-        "netclass": "PA_HV",
         "pattern": "/PA networks/PA20_S"
-      },
-      {
-        "netclass": "PA_HV",
-        "pattern": "/PA networks/PA10_D"
       },
       {
         "netclass": "PA_HV",
@@ -748,18 +763,6 @@
       },
       {
         "netclass": "Clock",
-        "pattern": "/PA/G1"
-      },
-      {
-        "netclass": "Clock",
-        "pattern": "/PA/G2"
-      },
-      {
-        "netclass": "Clock",
-        "pattern": "/PA/G3"
-      },
-      {
-        "netclass": "Clock",
         "pattern": "/MCU/CLK_5VF"
       },
       {
@@ -797,6 +800,102 @@
       {
         "netclass": "Clock",
         "pattern": "/DISP_SCK"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/CK80"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/IN80"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/CK40"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/IN40"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/CK20"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/IN20"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/CK10"
+      },
+      {
+        "netclass": "Clock",
+        "pattern": "/PA/IN10"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/G80"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/OH80"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/OL80"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/SK80"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/G40"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/OH40"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/OL40"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/SK40"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/G20"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/OH20"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/OL20"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/SK20"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/G10"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/OH10"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/OL10"
+      },
+      {
+        "netclass": "Gate",
+        "pattern": "/PA/SK10"
       },
       {
         "netclass": "Analog",
@@ -1021,6 +1120,10 @@
       {
         "netclass": "Power",
         "pattern": "/RF out/ACC_5V"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+5VP"
       }
     ]
   },

@@ -1,7 +1,7 @@
 {
  "board_mm": [
-  225.0,
-  120.0
+  275.0,
+  150.0
  ],
  "thickness_mm": 1.6,
  "flexural_modulus_MPa": 20000.0,
@@ -19,39 +19,47 @@
    4.0
   ],
   "H2": [
-   221.0,
+   271.0,
    4.0
   ],
   "H3": [
    4.0,
-   116.0
+   146.0
   ],
   "H4": [
-   221.0,
-   116.0
+   271.0,
+   50.5
   ],
   "H5": [
    106.04,
-   61.1
+   91.1
   ],
   "H6": [
    135.5,
-   116.0
+   146.0
   ],
   "H7": [
    4.0,
-   61.1
+   91.1
   ],
   "H8": [
    106.04,
-   116.0
+   146.0
+  ],
+  "MP804": [
+   180.0,
+   140.5
+  ],
+  "MP805": [
+   267.0,
+   140.5
   ]
  },
  "loads": {
   "SW1001": {
    "at": [
     135.5,
-    105.5
+    135.5
    ],
    "force_N": 10.0,
    "area_mm": 12.0,
@@ -60,7 +68,7 @@
   "SW1002": {
    "at": [
     150.0,
-    108.0
+    138.0
    ],
    "force_N": 5.0,
    "area_mm": 6.0,
@@ -69,7 +77,7 @@
   "SW1003": {
    "at": [
     162.0,
-    108.0
+    138.0
    ],
    "force_N": 5.0,
    "area_mm": 6.0,
@@ -78,7 +86,7 @@
   "H7": {
    "at": [
     4.0,
-    61.1
+    91.1
    ],
    "force_N": 5.0,
    "area_mm": 5.5,
@@ -87,7 +95,7 @@
   "H8": {
    "at": [
     106.04,
-    116.0
+    146.0
    ],
    "force_N": 5.0,
    "area_mm": 5.5,
@@ -95,7 +103,7 @@
   }
  },
  "cases": {
-  "four corner holes": {
+  "three corners and H4 on the right edge": {
    "holes": [
     "H1",
     "H2",
@@ -104,24 +112,24 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 3.0158,
-     "clamped": 1.1934
+     "pinned": 6.1749,
+     "clamped": 3.0061
     },
     "SW1002": {
-     "pinned": 1.335,
-     "clamped": 0.512
+     "pinned": 3.2791,
+     "clamped": 1.6748
     },
     "SW1003": {
-     "pinned": 1.0971,
-     "clamped": 0.3929
+     "pinned": 3.2986,
+     "clamped": 1.7304
     },
     "H7": {
-     "pinned": 0.3862,
-     "clamped": 0.175
+     "pinned": 0.5871,
+     "clamped": 0.2707
     },
     "H8": {
-     "pinned": 1.8375,
-     "clamped": 0.8091
+     "pinned": 2.9464,
+     "clamped": 1.4011
     }
    }
   },
@@ -135,24 +143,24 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 0.8086,
-     "clamped": 0.4154
+     "pinned": 1.4016,
+     "clamped": 0.6893
     },
     "SW1002": {
-     "pinned": 0.4461,
-     "clamped": 0.2334
+     "pinned": 0.9368,
+     "clamped": 0.5077
     },
     "SW1003": {
-     "pinned": 0.4177,
-     "clamped": 0.2105
+     "pinned": 1.0935,
+     "clamped": 0.6284
     },
     "H7": {
-     "pinned": 0.3771,
-     "clamped": 0.1735
+     "pinned": 0.5654,
+     "clamped": 0.2625
     },
     "H8": {
-     "pinned": 0.5952,
-     "clamped": 0.3227
+     "pinned": 0.7621,
+     "clamped": 0.3702
     }
    }
   },
@@ -167,28 +175,28 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 0.0373,
-     "clamped": 0.0071
+     "pinned": 0.0369,
+     "clamped": 0.0067
     },
     "SW1002": {
-     "pinned": 0.0553,
-     "clamped": 0.0152
+     "pinned": 0.0782,
+     "clamped": 0.0193
     },
     "SW1003": {
-     "pinned": 0.1109,
-     "clamped": 0.0445
+     "pinned": 0.1961,
+     "clamped": 0.0774
     },
     "H7": {
-     "pinned": 0.3728,
-     "clamped": 0.173
+     "pinned": 0.5413,
+     "clamped": 0.2607
     },
     "H8": {
-     "pinned": 0.1775,
-     "clamped": 0.0843
+     "pinned": 0.1935,
+     "clamped": 0.0846
     }
    }
   },
-  "with H7 under the display as well: the stack": {
+  "with H7 under the display as well": {
    "holes": [
     "H1",
     "H2",
@@ -200,24 +208,59 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 0.0373,
-     "clamped": 0.0071
+     "pinned": 0.0367,
+     "clamped": 0.0067
     },
     "SW1002": {
-     "pinned": 0.0553,
-     "clamped": 0.0152
+     "pinned": 0.0782,
+     "clamped": 0.0193
     },
     "SW1003": {
-     "pinned": 0.1109,
-     "clamped": 0.0445
+     "pinned": 0.196,
+     "clamped": 0.0774
     },
     "H7": {
      "pinned": 0.0,
      "clamped": 0.0
     },
     "H8": {
-     "pinned": 0.1774,
-     "clamped": 0.084
+     "pinned": 0.193,
+     "clamped": 0.0842
+    }
+   }
+  },
+  "with MP804 and MP805 under the heat sink: the stack": {
+   "holes": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "MP804",
+    "MP805"
+   ],
+   "deflection_mm": {
+    "SW1001": {
+     "pinned": 0.033,
+     "clamped": 0.0064
+    },
+    "SW1002": {
+     "pinned": 0.0269,
+     "clamped": 0.0089
+    },
+    "SW1003": {
+     "pinned": 0.0267,
+     "clamped": 0.0097
+    },
+    "H7": {
+     "pinned": 0.0,
+     "clamped": 0.0
+    },
+    "H8": {
+     "pinned": 0.1585,
+     "clamped": 0.0838
     }
    }
   }

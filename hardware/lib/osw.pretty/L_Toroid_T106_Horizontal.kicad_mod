@@ -1,0 +1,114 @@
+(footprint "L_Toroid_T106_Horizontal"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Toroid T106 (26.92 mm) lying flat, both winding ends at the gap of the winding, pads 7.62 mm apart at the outer rim")
+	(tags "toroid T106 inductor horizontal lying")
+	(property "Reference" "REF**"
+		(at 0 -16.06 0)
+		(layer "F.SilkS")
+		(uuid "71c0a79f-56d7-5c46-893b-9c32b21a5340")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L_Toroid_T106_Horizontal"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "126be237-e7b5-55a6-8579-4dd05fe27c7d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_circle
+		(center 0 0)
+		(end 13.46 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "7a0f7d72-63f6-5753-85c3-ea59712e691c")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 7.24 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "21f1dcb1-760b-56e3-84b2-4d1358e6b773")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 14.51 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "e5796961-7cc3-5933-a565-5917f686482d")
+	)
+	(fp_arc
+		(start -5.1751 13.7162)
+		(mid 0 -14.66)
+		(end 5.1751 13.7162)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0d36e00f-e276-573f-91aa-d07f5cf5b334")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 15.06 0)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "6e50462c-542d-50be-b3ad-6ffcd95ec981")
+	)
+	(pad "1" thru_hole circle
+		(at -3.81 13.482)
+		(size 2 2)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "48b0ff70-1ddf-51ad-8950-19c2cbb9e516")
+	)
+	(pad "2" thru_hole circle
+		(at 3.81 13.482)
+		(size 2 2)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "686645b5-0d6b-561b-a5e2-1a75c1c0b2b2")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/T106-6_4t.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -1,6 +1,6 @@
 """Footprints that the project library gained after the first draft, drawn from the datasheet dimensions, copies of
-three KiCad footprints whose silkscreen ends at the board edge and of the relay K901 with smaller pads, and the 3D
-models of the hand-wound toroids.
+three KiCad footprints whose silkscreen ends at the board edge, of the relay K901 with smaller pads and of the
+spacer under the heat sink with a ground ring underneath, and the 3D models of the hand-wound toroids.
 
     python3 footprints.py       # writes the footprints below into hardware/lib/osw.pretty, the toroid models
                                 # (toroid3d.py) and the models of parts3d.py into hardware/lib/osw.3dshapes
@@ -10,6 +10,7 @@ The uuids are derived from the footprint names (the copies keep KiCad's), so run
 STEP models of the Würth parts come from Würth Elektronik (hardware/lib/osw.3dshapes/README.md); the offsets below
 put their pins into the holes.
 """
+import math
 import re
 from pathlib import Path
 
@@ -58,6 +59,10 @@ class Fp:
         self.body.append(["fp_rect", ["start", x0, y0], ["end", x1, y1], self.stroke(width), ["fill", "no"],
                           ["layer", Q(layer)], self.uid()])
 
+    def arc(self, start, mid, end, layer, width):
+        self.body.append(["fp_arc", ["start", *start], ["mid", *mid], ["end", *end], self.stroke(width),
+                          ["layer", Q(layer)], self.uid()])
+
     def circle(self, x, y, r, layer, width):
         self.body.append(["fp_circle", ["center", x, y], ["end", x + r, y], self.stroke(width), ["fill", "no"],
                           ["layer", Q(layer)], self.uid()])
@@ -100,6 +105,113 @@ def toroid_vertical(core, cores, default):
     f.pad("2", p, 0, 1.8, 1.0)
     f.model(t3.model_name(default))
     f.write()
+
+
+def toroid_horizontal(core, default):
+    """Toroid lying flat (the series inductors of the PA networks on v0.3, T106): both winding ends side by side at
+    the gap of the winding, straight down from the outer rim into two pads toroid3d.PITCH apart on the +y side, so the
+    winding starts and ends at the same place (toroid3d.lying_pad). Outline: the core (Micrometals) and its winding
+    of wire up to toroid3d.WIRE; the silkscreen leaves the pads free, the courtyard is a circle around winding and
+    pads, about 30 mm across like the lanes of the networks."""
+    od, id_, _ = t3.CORES[core]
+    rw = od / 2 + 0.05 + t3.WIRE[core]                         # outer edge of the winding
+    xp, yp = t3.lying_pad(core)
+    pad, drill = 2.0, 1.2
+    rc = max(rw + 0.25, math.hypot(xp, yp) + pad / 2 + 0.05)
+    f = Fp(f"L_Toroid_{core}_Horizontal", f"Toroid {core} ({od:g} mm) lying flat, both winding ends at the gap of the "
+           f"winding, pads {2 * xp:g} mm apart at the outer rim", f"toroid {core} inductor horizontal lying")
+    f.text("Reference", "REF**", 0, -rc - 1.0, "F.SilkS")
+    f.text("Value", f.name, 0, 0, "F.Fab")
+    f.circle(0, 0, od / 2, "F.Fab", 0.1)
+    f.circle(0, 0, id_ / 2, "F.Fab", 0.1)
+    f.circle(0, 0, rw, "F.Fab", 0.1)
+    rs, gap = rw + 0.15, math.degrees(math.atan2(xp, yp) + math.asin((pad / 2 + 0.25) / (rw + 0.15)))
+    pt = [(round(rs * math.cos(math.radians(a)), 4), round(rs * math.sin(math.radians(a)), 4))
+          for a in (90 + gap, 270, 90 - gap)]
+    f.arc(*pt, "F.SilkS", 0.12)                                # around the core, open at the pads
+    f.circle(0, 0, rc, "F.CrtYd", 0.05)
+    f.pad("1", -xp, yp, pad, drill)
+    f.pad("2", xp, yp, pad, drill)
+    f.model(t3.model_name(default))
+    f.write()
+
+
+def epc2052():
+    """EPC2052, a die of 1.5 x 1.5 mm on nine solder bumps (EPC data sheet, recommended land pattern, top view): copper
+    pads of 0.23 mm in three columns 0.5 mm and three rows 0.45 mm apart, the solder mask 0.01 mm inside them as on
+    KiCad's EPC footprints; stencil openings 0.30 x 0.25 mm with a corner radius of 0.06 mm (100 µm stencil). Pad 1
+    gate at the top left, 2 and 3 source below it (2: the Kelvin source of the symbol), 4-6 drain in the middle
+    column, 7-9 source in the right column. Courtyard 0.13 mm around the die, silkscreen as on KiCad's EPC footprints."""
+    f = Fp("EPC2052", "EPC2052 eGaN transistor, die 1.5 x 1.5 mm, 9 solder bumps, land pattern of the EPC data sheet, "
+           "https://epc-co.com/epc/Portals/0/epc/documents/datasheets/EPC2052_datasheet.pdf", "EPC GaN BGA-9 EPC2052")
+    f.attr = "smd"
+    a, s = 0.75, 0.87
+    f.text("Reference", "REF**", 0, -1.8, "F.SilkS")
+    f.text("Value", "EPC2052", 0, 1.8, "F.Fab")
+    f.rect(-a, -a, a, a, "F.Fab", 0.1)
+    for x0, y0, x1, y1 in ((-s, s, -s, -0.45), (-0.45, -s, s, -s), (s, -s, s, s), (s, s, -s, s)):
+        f.line(x0, y0, x1, y1, "F.SilkS", 0.12)
+    f.line(-s - 0.25, -s + 0.15, -s + 0.15, -s - 0.25, "F.SilkS", 0.12)      # pin 1 corner
+    f.rect(-a - 0.13, -a - 0.13, a + 0.13, a + 0.13, "F.CrtYd", 0.05)
+    pads = {"1": (-0.5, -0.45), "2": (-0.5, 0.0), "3": (-0.5, 0.45), "4": (0.0, -0.45), "5": (0.0, 0.0),
+            "6": (0.0, 0.45), "7": (0.5, -0.45), "8": (0.5, 0.0), "9": (0.5, 0.45)}
+    for num, (x, y) in pads.items():
+        f.body.append(["pad", Q(num), "smd", "circle", ["at", x, y], ["size", 0.23, 0.23], ["property", "pad_prop_bga"],
+                       ["layers", Q("F.Cu"), Q("F.Mask")], ["solder_mask_margin", -0.01], f.uid()])
+        f.body.append(["pad", Q(""), "smd", "roundrect", ["at", x, y], ["size", 0.30, 0.25], ["layers", Q("F.Paste")],
+                       ["roundrect_rratio", 0.24], f.uid()])
+    f.model(parts3d.EPC2052)
+    f.write()
+
+
+def heatsink_sk04():
+    """Fischer Elektronik SK 04, 37.5 mm long (HS801 on the four EPC2052): the outline of its base, 97 x 37.5 mm, origin
+    at its middle, the fins along y. No pads and no courtyard: the flat parts under it (dies, drivers, 0402, 0603)
+    would overlap a courtyard. Silkscreen on the back and the two ends only; the front (+y) lies at the board edge.
+    The base rests parts3d.SINK_Z above the board on the spacers MP801-MP805."""
+    w, ln = parts3d.SK04_SIZE[:2]
+    f = Fp("Heatsink_Fischer_SK04_37.5mm", "Fischer Elektronik SK 04 heat sink, 97 x 25 mm profile cut to 37.5 mm, on "
+           "five WA-SMST spacers of 1 mm, outline only, https://katalog.fischerelektronik.de/web_fischer/en_GB/heatsinks/"
+           "A01/Standard%20extruded%20heatsinks/PR/SK04_/index.xhtml", "heatsink Fischer SK04")
+    f.attr = "through_hole exclude_from_pos_files allow_missing_courtyard"
+    f.text("Reference", "REF**", -w / 2 + 6, -ln / 2 - 1.4, "F.SilkS")
+    f.text("Value", f.name, 0, 0, "F.Fab")
+    f.rect(-w / 2, -ln / 2, w / 2, ln / 2, "F.Fab", 0.1)
+    g = 0.1
+    for x0, y0, x1, y1 in ((-w / 2 - g, ln / 2 - 2, -w / 2 - g, -ln / 2 - g), (-w / 2 - g, -ln / 2 - g, w / 2 + g, -ln / 2 - g),
+                           (w / 2 + g, -ln / 2 - g, w / 2 + g, ln / 2 - 2)):
+        f.line(x0, y0, x1, y1, "F.SilkS", 0.12)
+    f.model(parts3d.SK04)
+    f.write()
+
+
+SMST = "Mounting_Wuerth_WA-SMST-3.3mm_H1mm_9774010960"
+SMST_GND = "Mounting_Wuerth_WA-SMST-3.3mm_H1mm_GND"
+
+
+def spacer_smst_gnd():
+    """KiCad's Mounting_Wuerth:Mounting_Wuerth_WA-SMST-3.3mm_H1mm_9774010960 (Würth WA-SMST 9774010960, 1.0 mm high,
+    3.3 mm through hole: MP801-MP805 under the heat sink) with a copy of its pad ring on the bottom side, B.Cu and
+    B.Mask, 4.4 to 7.4 mm across: the washer of the M3 screw from below lies on it and puts the heat sink at ground.
+    Everything else is KiCad's."""
+    doc = k.parse((k.FPDIR / "Mounting_Wuerth.pretty" / f"{SMST}.kicad_mod").read_text(encoding="utf-8"))
+    out = [doc[0], Q(SMST_GND)]
+    for e in doc[2:]:
+        if isinstance(e, list) and e[0] == "descr":
+            e = ["descr", Q(f"{e[1]} (with the pad ring on the bottom as well, for the washer of the screw from below, "
+                            "OpenShortWave)")]
+        elif isinstance(e, list) and e[0] == "property" and e[1] == "Value":
+            e = [e[0], e[1], Q(SMST_GND)] + e[3:]
+        elif isinstance(e, list) and e[0] == "model":
+            e = ["model", Q(e[1].replace(KICAD3D, REPO3D))] + e[2:]
+        elif isinstance(e, list) and e[0] == "pad" and e[2] == "smd" and e[3] == "custom" and \
+                k.first(e, "layers")[1:] == ["F.Cu", "F.Mask"]:
+            out.append(e)
+            e = [["layers", Q("B.Cu"), Q("B.Mask")] if isinstance(x, list) and x[0] == "layers" else
+                 ["uuid", Q(det_uuid(f"osw-fp:{SMST_GND}:bottom"))] if isinstance(x, list) and x[0] == "uuid" else x
+                 for x in e]
+        out.append(e)
+    (LIB / f"{SMST_GND}.kicad_mod").write_text(k.dump(out) + "\n", encoding="utf-8", newline="\n")
 
 
 def coupler_vertical():
@@ -339,24 +451,24 @@ def relay_g6k_y():
 
 # footprints and models replaced: the lying toroids by the standing ones, the tall WR-TBL 2535 terminals (the 2-pin
 # one 18 mm) by the 8.5 mm ones of series 2141 and 2109 (11 December 2026), the 11 mm standoffs by the 17 mm ones;
-# the RCA jack and the 4-pin terminal of the accessory port went on 14 December 2026 (box header J903)
+# the RCA jack and the 4-pin terminal of the accessory port went on 14 December 2026 (box header J903); the 1812
+# polyfuse on 21 December 2026 (v0.3: 2920); the standing T37 and T50 of v0.2 on 22 December 2026 (v0.3: T68, T106)
 RETIRED = ("L_Toroid_T37_Horizontal", "L_Toroid_FT50_Horizontal", "L_Toroid_T68_Horizontal", "T_Toroid_FT37_Coupler",
+           "L_Toroid_T37_Vertical", "L_Toroid_T50_Vertical",
            "TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal",
            "TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal", "RCA_SameSky_RCJ-01x_Horizontal",
            "TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal")
-RETIRED3D = ("TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal.step",
+RETIRED3D = ("Fuse_1812_4532Metric.wrl", "TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal.step",
              "TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal.wrl", "Standoff_M3_Hex5.5_L11mm.wrl",
              "RCA_SameSky_RCJ-01x_Horizontal.wrl", "TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal.wrl")
-TOROIDS = ("osw:L_Toroid_T37_Vertical", "osw:L_Toroid_T50_Vertical", "osw:L_Toroid_T68_Vertical",
-           "osw:T_Toroid_FT37_Coupler_Vertical")
+TOROIDS = ("osw:L_Toroid_T68_Vertical", "osw:L_Toroid_T106_Horizontal", "osw:T_Toroid_FT37_Coupler_Vertical")
 
 
 def main():
-    toroid_vertical("T37", ("T37",), "0.67µ T37-6 15t")
-    toroid_vertical("T50", ("T50", "FT50"), "2.6µ T50-2 23t")
-    toroid_vertical("T68", ("T68",), "0.89µ T68-6 14t")
+    toroid_vertical("T68", ("T68",), "3µ T68-2 23t")
+    toroid_horizontal("T106", "0.19µ T106-6 4t")
     coupler_vertical()
-    for make in (bnc_wurth, encoder_wurth, tcxo_2016, socket_esw):
+    for make in (bnc_wurth, encoder_wurth, tcxo_2016, socket_esw, epc2052, heatsink_sk04, spacer_smst_gnd):
         make()
     for order in parts3d.TBL:
         terminal_wurth(order)

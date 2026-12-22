@@ -1,37 +1,224 @@
 # Next session
 
-**To check on v0.2: three findings from the branch `osw-25w` (board v0.3), 21 December 2026.** The owner asked to
-note them here as tasks; nothing on v0.2 has changed. Work goes on in the branch for now.
+**v0.3 on `main`, v0.2 archived, 22 December 2026; next: routing.** The plan of the owner of 22 December, with a
+release for every board:
 
-**v0.2 is archived and will not be built (the owner, 22 December 2026).** The board goes on as v0.3 at 25 W, on
-`main` once the branch is merged; the branch `osw-5w` and the tag `osw-v0.2` keep this state, the release `osw-v0.2`
-its files. v0.3 solves all three: the delay U804 keeps the drive running until V_ENV is down (M1), C906 is 200 pF
-(M2), and the TVS D702 behind R706 (47 Ω) holds the driver below 19 V (M3). They stay open here as notes for anyone
-who builds v0.2.
+1. v0.2 finished on `main` (the two counts of its READMEs) and archived: the branch `osw-5w` and the annotated tag
+   `osw-v0.2` on its last commit, with a note at the top of its READMEs; its notes M1–M3 (the drive at a reset, C906,
+   a surge against U701 and Q701), which v0.3 solves, stay in its NEXT.md for anyone who builds v0.2.
+2. The release [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) (a pre-release) has the
+   Gerbers as a zip, the BOM, the position file, the schematic and the assembly drawing as PDFs, the 3D model as STEP
+   and GLB, and `SHA256SUMS`. The new workflow `release.yml` builds it from any tag `osw-vX.Y` that matches the revision
+   of the board, after the ERC and the DRC; the tag message gives the title and the text (hardware README, Fabrication
+   files).
+3. The branch `osw-25w` goes into `main` through a pull request with a merge commit. Before that, on the branch: the
+   README, docs/01, the hardware README, CLAUDE.md and the other documents describe v0.3, the links to the files of
+   v0.2 point to the tag and the release, and `fab.py` names the zip after the revision of the board
+   (`osw-v0.3-gerbers.zip`).
+4. After the merge: the 3D view on the web page shows v0.3 from the next run of flasher.yml, the branch `osw-25w` is
+   deleted, and the blog post gets an update with the links to the archive.
 
-- [ ] **M1. The drive must not stop while V_ENV is up.** When the transistors stop switching, the RF choke drives the
-  drain up like an ignition coil. Computed for v0.3 (EPC2052, rated 100 V): from 25 W into 50 Ω the drain reaches
-  110–203 V, from an open line 385–702 V; with V_ENV below 0.5 V it stays at 16–42 V
-  ([firmware limits at 25 W](https://github.com/TechnikWeber/OpenShortWave/blob/5b28b5d/sim/pa/README.md#firmware-limits-at-25-w)).
-  On v0.2 a reset of the RP2350 stops the drive at once (R205 pulls PA_EN_N high) while V_ENV still decays, and the
-  BS170 are rated 60 V. Not computed for v0.2. To do: compute the stop on v0.2 with its model in `sim/pa`; write
-  into the order of [docs/01-architecture.md §4.6](docs/01-architecture.md#46-tr-switching-swr-protection-measurement-path)
-  ("off in the reverse order") that PA_EN_N goes high only once V_ENV is down; if needed, delay PA_EN_N at a reset
-  (an RC with a Schmitt trigger, as planned for v0.3).
-- [ ] **M2. C906 180 pF.** The bridge of the coupler balances when R901/10 = 50 Ω · C905/(C905 + C906), with C905
-  10 pF and R901 24 Ω at C906 ≈ 198 pF, whatever the power. Computed with the parts of v0.3, 180 pF give 22–28 dB
-  of directivity, 200 pF 27–53 dB ([coupler at 25 W](https://github.com/TechnikWeber/OpenShortWave/blob/5b28b5d/sim/pa/README.md#coupler-at-25-w)).
-  Not a fault: the calibration with a dummy load removes the residual into 50 Ω, though not the error that depends
-  on the phase of the load. To do: fit 200 pF, or try 180, 200 and 220 pF on the bench.
-- [ ] **M3. A surge at the input.** D102 (SMBJ16A) clamps at up to 26 V at its rated pulse current of 23.1 A
-  ([Digi-Key](https://www.digikey.com.br/en/products/detail/littelfuse-inc/SMBJ16A/762784)).
-  U701 (TC4428, on +VIN) is rated 22 V absolute and 18 V in operation
-  ([data sheet of the TC4428A](https://www.farnell.com/datasheets/3811221.pdf)), and through U701 the gate of Q701
-  (IRLML9301, ±20 V, [Digi-Key](https://www.digikey.ca/en/products/detail/infineon-technologies/IRLML9301TRPBF/2354253))
-  sees the full input voltage. Up to the 16 V of the input range all is well; only a large surge (a vehicle, a faulty
-  supply) exceeds them. A lower supply for U701 alone does not help: the gate of the P-channel transistor must reach
-  +VIN to turn it off. v0.3 drives two N-channel transistors with a UCC27282 on a supply of its own (10 Ω and a 15 V
-  Zener). To do: check on v0.2.
+**Board v0.3 placed, not routed, 22 December 2026.** `design.py`, `sheets.py` and `board.py` hold
+v0.3: schematic (ERC 0, `check.py` 235 nets without a difference), the board placed on 275 × 150 mm (DRC without
+errors, silkscreen warnings only, parity clean, 499 connections to route), `layoutcheck.py` passes with every way
+straight from pad to pad within its target. New: the four 3D images, the floor plan figure, the 3D view with a switch
+"all bands" (`export3d.py`, the stages the first build leaves out), the heat path with the placed positions
+(`heat25.py`: 117 °C on 80 m and 118 °C on 11+10 m at a 25 W carrier with the room at 40 °C, `P_LIMIT` 3.5 W holds),
+the bending on the holes of v0.3 (`plate.py`: nine columns, the encoder 0.006–0.033 mm, the buttons 0.009–0.027 mm),
+and the documents reviewed for v0.3 (hardware README, layout guide with the
+[placement of v0.3](hardware/LAYOUT.md#placement-of-v03-22-december-2026), build options, procurement, sim/pa,
+sim/mech, the library READMEs). The owner asked on 21 December what a short or an open line at the antenna does:
+answered in the chat (with the firmware protection the junction stays at 135 °C at most; tuning at 1 W withstands any
+load).
+
+**Deviations D1–D31 from the approved points, approved by the owner on 22 December 2026** (numbered as in the chat of
+that day):
+
+1. D702 SMAJ15A (TVS, Würth 824500151) with R706 47 Ω feeds U701, instead of a 15 V Zener on 10 Ω (12): a Zener in
+   SOD-123 would take 1.1 A from a 26 V surge through 10 Ω; the TVS stands surges, 47 Ω drop about 0.5 V.
+   `supply25.py` takes the driver supply 0.5 V below the input: the converter loses 0.78, 0.84 and 0.93 W at 12, 13.8
+   and 16 V.
+2. C704 1.5 µF PP and C705 330 nF PET, Würth film capacitors, instead of 1.8 µF and 390 nF (13). `pa25.py` computes
+   with them and with the 89 nF at the chokes (20 nF in the first build): −1.7 to +0.1 dB up to 20 kHz, −3 dB at
+   42.5 kHz, 80–83 dB at 384 kHz; IMD3 after predistortion −61, −57, −51 and −50 dBc, within 1 dB of before.
+   `limits25.py` and `clamp25.py` take the filter from `pa25.py`; with it and the heat path of the placed board, D = 0
+   35 µs after an open or shorted line keeps the junction at 134 °C on 80 m and 135 °C on 11 m.
+3. The T106 cores in three mixes: -2 on 80 m, -6 on 40 and 20 m, -17 on 11+10 m (2 named only the size).
+4. U805, a 5 V regulator of its own (+5VP) for the four LMG1020 and U802: on 11+10 m the driver draws about 120 mA,
+   which would take U101 to 3.3 W.
+5. U802 SN74AHCT08 passes CLK_TX only to the stage whose network relay is on (PANxx).
+6. U804 (74LVC1G17 with R805 10 kΩ and C806 47 nF) delays the disable of the drive by 0.38 ms at least, 0.8 typical,
+   1.9 at most (26 said about 0.3 ms); enabling takes 0.4–0.8 ms, so the firmware raises V_ENV only 1.5 ms after
+   PA_EN_N.
+7. R707 10 Ω in the high-side gate, R708 2.2 Ω in the low-side gate, bootstrap C711 100 nF; the snubber R709/C712 DNP.
+8. The Kelvin source of each stage as a net of its own (SK80, SK40, SK20, SK10) with a PWR_FLAG for the ERC.
+9. ENIG instead of HASL in the board setup: flat pads for the die and the DSBGA.
+10. WA-SMST 9774010960R (through-hole) instead of WA-SMSI 9774010360 (SMD), M3 × 6 screws from below into threads in
+    the base; the screws put the heat sink at ground.
+11. H4 back on the right edge (x 271, y 50.5) instead of the front right corner; MP804 and MP805 stand on the case as
+    columns, with male-female M3 hex spacers (34).
+12. Series capacitors 30, 20, 9.4 and 4.4 nF (two 1206 each) instead of 33, 22, 10 and 4.7 nF; the turns of the series
+    inductor take up the difference when the power is tuned.
+13. R703 (20 mΩ, 2512, 1 W) stays generic: Würth has none; Vishay WSL2512R0200FEA fits.
+14. R911 1.2 Ω in 1206 (Würth 560112132010).
+15. The 1 nF 0402 at IN− of the drivers stays generic: Würth 885012205061 is discontinued.
+16. Shorter sheet titles.
+17. Placement: the dies at 2.67, 33.17, 63.67 and 74.63 mm along the heat sink instead of 24.25 mm apart, where the
+    lanes of 30.5 mm put the drains; 0.2–1.6 K warmer, `P_LIMIT` holds.
+18. The heat sink 4 mm further to the rear than in the floor plan (x 175–272, y 108–145.5); U803 2 mm in front of its
+    front edge, in the middle (19).
+19. The LMG1020 on the IPC level C land pattern of KiCad (the same lands, a tighter courtyard), so that its
+    capacitors and gate resistors sit at the balls.
+20. Each driver 2.3 mm to the right of its die instead of 4.5 mm in front of it: a shorter gate loop; the board beside
+    the driver runs 6–8 K warmer (82 °C on 11+10 m with the room at 40 °C; the LMG1020 about 91 °C, rated 125 °C).
+21. The blocks that v0.3 leaves as they were keep the hand placement of v0.2 (`placement-v02.json`).
+22. The low-pass bank two bands per row, the T68 crosswise.
+23. The spacers MP801–MP803 between the stages at x 195.7, 226.2 and 262, MP804 and MP805 at x 180 and 267.
+24. A rule in `osw.kicad_dru` lets the pad ring of the WA-SMST reach its 4.4 mm hole, as KiCad's land pattern has it;
+    to check with the board house's DFM.
+25. A net class Gate, 0.3 mm, for the gate loops.
+26. C833, the bypass of the 20 m choke, in front of its relay, about 13 mm from the choke.
+27. F101, Q101, D104 and R103 right of U101 (VIN_RAW about 20 mm on B.Cu under U101); R901 and R902 in a row under
+    T901; R207 and JP203 moved for the envelope converter.
+28. `sim/bands.py` stays at v0.2 (5 W). Done: CLAUDE.md names `NET` of `sim/pa/pa25.py` for the networks of v0.3
+    and keeps `LPF` and `BPF` equal to `sim/bands.py`.
+29. Done: the workflow `hardware.yml` has `ROUTED: "false"` while v0.3 is not routed, so unconnected items do not fail
+    it and `layoutcheck.py` runs without `--strict`; the steps say v0.3. Set it to `"true"` once the board is routed.
+30. Done: `fab/` (Gerbers, zip, position file) and the layer pictures of v0.2 left the branch; the tag `osw-v0.2`
+    and its release keep them, and the READMEs link them there.
+31. Done: the four models only v0.2 used (C_2220, TO-92, SOIC-20W, SRR1260) left `lib/kicad-3dmodels`, and
+    `footprints.py` retires `L_Toroid_T37_Vertical` and `L_Toroid_T50_Vertical`; the tag `osw-v0.2` keeps them.
+
+**Next:** fine placement and routing of v0.3 in KiCad (from then on the KiCad files are the source for good, never
+`--force`), the routing notes in the layout guide. Claude routes, the RF-critical paths first (the owner, 22 December
+2026): the gate loops, the drain nodes and the lines to the relays, the low-pass bank with the coupler and the
+antenna path, the half bridge of the envelope converter and its filter, then the clocks, the supplies and the rest;
+after the RF-critical part the layer pictures go to the owner for a look, and KiCad stays closed while Claude routes.
+Then `ROUTED: "true"` in the workflow, `fab.py` and `layers.py` for v0.3, and the tag `osw-v0.3` when the owner wants
+its release. Before ordering: the footprints at 1:1 with the heat sink on its spacers, the MOSFET values from the
+data sheets, the expert review of the schematic.
+
+**Board v0.3 begun, 21 December 2026 (branch `osw-25w`).** The owner decided on the numbered proposals for 25 W in
+polar inside the board; v0.3 replaces v0.2:
+
+1. **Transistor and driver:** one EPC2052 (EPC, GaN) and one LMG1020 (TI) per band. The gate loop has a Kelvin source
+   (the return of the driver on its own track to the source bump next to the gate) and 2.7 Ω in OUTH and in OUTL.
+2. **Heat sink:** one standard extruded aluminium heat sink lies on the four transistors, over a soft insulating Würth
+   WE-TGF pad; Würth WA-SMSI SMD spacers with M2/M3 screws set the gap. Only flat parts under the heat sink. The heat
+   sink is at ground; its capacitance at the drain belongs to the 10 m network.
+3. **First build:** the receiver on all bands, the transmitter stages of 20 m and of 11+10 m. The stages of 80 and
+   40 m (driver, transistor, network, band relay) are DNP. README and blog images show all bands; the 3D view gets a
+   switch "all bands" next to "display" (`export3d.py` OBJECTS, `web/3d/viewer.js`), after placement.
+4. **Order:** v0.3 without v0.2 first; parts that only v0.2 needs are not ordered.
+5. **Power:** set continuously with V_ENV; less power automatically on SWR, heat and low supply. 11 m and 10 m: as
+   much as the heat allows, 18 W or more welcome.
+6. **Networks:** weighted to the segments used most: the bottom of 80 m (CW, FT8), 28.0–28.5 MHz, and 11 m.
+
+The 25 W model has the EPC2052 and the weighted networks now ([results](sim/pa/README.md#25-w-for-board-v03)): at
+least 25.7 W at V_ENV = 11 V on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 20 W at 29.7 MHz; with a 25 W
+carrier at most 7.0, 4.7, 4.2 and 7.1 W of heat on 80, 40, 20 and 11+10 m (in the transistor 3.5, 1.0, 0.6 and 3.4 W,
+each at the lower edge of the band), 2.1–2.3 A at 13.8 V, IMD3 after predistortion −62 to −51 dBc; at 5 W 1.2–2.2 W of
+heat. The Kelvin source keeps the gate at 5.4 V on 80 m (7.1 V without it, rated 6 V) and the drain below 69 V into
+SWR 3 (115 V without it).
+
+**Next, in this order** (commit and push after each, the owner's wish):
+
+- a. Done, 21 December: the networks of 80 m and 11+10 m weighted as in 6
+  ([segments](sim/pa/README.md#where-the-bands-are-used)); at the lower edge of 11 m the transistor loses 3.4 W at
+  25 W instead of 5.7 W, 29.7 MHz gives 20 W. Open, for the owner: an 80 m network that may fall to 20 W at 3.8 MHz
+  (2.2 nF, 714 nH) would halve the loss of the transistor at 3.5–3.6 MHz (2.5 instead of 4.3 W at 11 V); the heat
+  sink must stand the 3.4 W of 11 m anyway.
+- b. Done, 21 December ([parts at 25 W](sim/pa/README.md#parts-at-25-w)): at a 25 W carrier the series inductors
+  lose 1.0–1.2 W (T106 size), the low-pass inductors 0.38–0.47 W (T68; the T37 would reach 86–94 °C), the low-pass
+  and output capacitors see up to 160 V into SWR 3 (200 V), series and output capacitors 3 A, the shunt capacitor of
+  80 m 8.7 A; the RF choke carries 3.1 A (7 A into SWR 3), too much for the FT50-61. Proposals to the owner.
+- c. Done, 21 December ([coupler at 25 W](sim/pa/README.md#coupler-at-25-w)): with v0.2's 4.7 kΩ FWD reaches the
+  3.3 V of the ADC at 16–17 W; R904/R906 10 kΩ with 10 kΩ to ground give 2.0 V at 25 W and full scale at 63–65 W.
+  C906 200 pF instead of 180 pF: directivity 27–53 dB instead of 22–28 dB. R901/R902 dissipate 0.12 W at 25 W and
+  0.21 W into SWR 2: 2512 instead of 0805. At 1 W the diodes cannot see below SWR 1.5. Proposals to the owner.
+- d. Done, 21 December ([v0.3 at 25 W](sim/filters/README.md#board-v03-at-25-w)): R911 1.2 Ω instead of 2.7 Ω lowers
+  the tap and the K901 leak alike by 7 dB; R908 4.7 kΩ in 2512 with R909 120 Ω keeps the division and halves the load
+  on R908 (0.26 W, 0.58 W into SWR 3; the 2.2 kΩ 1206 would see 0.56 and 1.25 W). Level and leak as on v0.2 at 5 W:
+  6.2–11 dB below full scale. The receiver needs no more protection. Proposals to the owner.
+- e. Done, 21 December ([converter and supply](sim/pa/README.md#envelope-converter-and-supply-at-25-w)): half-bridge
+  of two PSMN7R5-30YLD (LFPAK56) with a UCC27282, Würth WE-HCI 22 and 15 µH, film capacitors, R703 20 mΩ (0.4 V/A,
+  full scale 8.25 A), F101 MF-LSMF500/16X, a P-channel MOSFET instead of D101 (the SS34 would lose 1.5 W). The
+  converter loses 0.7–0.8 W at 25 W; the radio draws 2.6 A at 13.8 V, 3.0 A at 12 V, briefly 5–6.6 A into SWR 3;
+  supply 13.8 V for 5 A. MOSFET values from listings, to check. Proposals to the owner.
+- f. Done, 21 December ([firmware limits](sim/pa/README.md#firmware-limits-at-25-w)): up to SWR 3 the heat sets
+  the limit, not the drain (69 V). At the lower edges of 80 m and 11 m a long carrier keeps at least 14–15 W at
+  SWR 1.2, 8 W at SWR 1.5 and 4 W at SWR 2 (worst phase), in the middle of the bands 19–21 W at SWR 1.5. An open or
+  shorted line at 11 V: 58–81 W of loss, 100–116 V at the drain (120 V allowed in pulses of 5 ms). The drive must
+  never stop while V_ENV is up: from 25 W into 50 Ω the drain would reach 110–203 V, from an open line 385–702 V;
+  below 0.5 V it stays at 16–42 V. A trip sets the converter to D = 0 and keeps the drive running until V_ENV is
+  below 0.5 V (70–114 µs); with 35 µs to D = 0 the junction stays at 134 °C, so the firmware suffices. A reset of the
+  RP2350 stops the drive at once (R205): v0.3 needs a delay of about 0.3 ms there, or a clamp at the drain. Junction
+  estimate: U803 plus three low-passes of the loss (10 ms, 50 ms, 5 s; 19 K/W in all). 25 W from 12–12.5 V on, 19 W
+  at 10.5 V. Tuning: 1 W into any load, 5 W below SWR 3; relays only with V_ENV at 0 and the drive off. Proposals to
+  the owner. The 80 m network of a. would leave more room for mismatch at the bottom of the band.
+- g. Done, 21 December ([floor plan of v0.3](hardware/LAYOUT.md#floor-plan-of-v03-proposal-21-december-2026)): the
+  board grows to 275 × 150 mm. The four stages sit under the heat sink at the front right corner, their networks
+  behind it in lanes of 30 mm (T106 lying flat, T68 chokes standing); the relays K1101–K1131 move from the drain to
+  the network outputs and join on PA_OUT. K901 and the low-pass bank stay as on v0.2 (the receiver takes the antenna
+  through the low-pass of its band). The G6K carries 2 A, the path 0.71 A at 25 W. The envelope converter leaves the
+  room under the display (the WE-HCI is about 12 mm high) for a place next to the networks; J903 moves behind the
+  controls. Option to compute: air-core series inductors for 20 m and 11+10 m. Proposals to the owner.
+- h. Done, 21 December, before f, which needs its limit ([heat path](sim/pa/README.md#heat-path-at-25-w)): Fischer
+  SK 04 (37.5 mm) on the four dies, WE-TGF 40115005 (0.5 mm, 5 W/(m·K)) in pieces of 4 × 4 mm, five WA-SMSI
+  9774010360 (M3, 1 mm). 20.6–21.0 K/W from junction to room, two thirds through the pad; a 25 W carrier takes 80 m
+  and 11 m to 116 °C with the room at 40 °C. `P_LIMIT` 3.5 W (4 W at 25 °C) in `pa25.py`. U803 behind the heat sink;
+  the firmware adds 19 K/W × the loss. The gap (0.35–0.45 mm) is checked at assembly; the gate resistors of
+  11+10 m need 0.14 W (two 5.6 Ω 0603 in parallel). Hot stages in the middle. Proposals to the owner.
+
+**The owner approved all 35 proposals of a to h, 21 December 2026** (numbered as in the chat):
+
+- a. 1: the 80 m network stays as computed (25 W across the band).
+- b. 2: series inductors on cores of the T106 size, lying flat (a footprint to draw: both winding ends side by side
+  at the gap of the winding); 3: low-pass inductors on T68, standing; 4: every capacitor of the networks and the
+  low-passes C0G 200 V; 5: series and output C two 1206 in parallel, the shunt C four on 80 m and three on 40 m;
+  6: RF chokes T68-2 with 23 turns (3 µH).
+- c. 7: R904/R906 10 kΩ with 10 kΩ to ground at the ADC; 8: C906 200 pF; 9: R901/R902 in 2512.
+- d. 10: R911 1.2 Ω; 11: R908 4.7 kΩ in 2512 with R909 120 Ω.
+- e. 12: half-bridge of two PSMN7R5-30YLD with a UCC27282 on 10 Ω and a 15 V Zener; 13: L701/L702 WE-HCI
+  74435582200 and 74435571500, C704/C705 film 1.8 µF and 390 nF; 14: R703 20 mΩ in 2512; 15: F101
+  MF-LSMF500/16X, the P-channel MOSFET IPD50P04P4L-11 instead of D101; 16: four 10 µF 25 V X7R (1210) at the
+  half-bridge; 17: a supply of 13.8 V for 5 A.
+- h. 18: Fischer SK 04 (37.5 mm), WE-TGF 40115005 in pieces of 4 × 4 mm, five WA-SMSI 9774010360; 19: the hot stages
+  in the middle, U803 2 mm behind the heat sink; 20: gate resistors of 11+10 m two 5.6 Ω 0603 in parallel in OUTH
+  and in OUTL; 21: the gap measured at assembly, the heat sink at ground.
+- f. 22: a long carrier limited by the junction estimate (125 °C); 23: SWR classes with the thresholds of the
+  coupler; 24: a trip through the converter (D = 0, the drive on until V_ENV is below 0.5 V, then PA_EN_N); 25: the
+  drive stops only below 0.5 V, relays switch only at V_ENV = 0; 26: PA_EN_N delayed by about 0.3 ms at a reset (RC
+  and Schmitt trigger); 27: compute a clamp at the drain as the alternative to 26; 28: no transmission below 10.5 V
+  or above 16 V; 29: tuning with 1 W into any load, 5 W only below SWR 3.
+- g. 30: the board 275 × 150 mm; 31: the stages under the heat sink at the front right, the networks in lanes of
+  30 mm, K1101–K1131 at the network outputs (both contacts in parallel) on PA_OUT, K901 and the low-pass bank as on
+  v0.2; 32: the envelope converter next to the networks; 33: J903 behind the controls; 34: after the placement the
+  holes, the bending of the board and the cutout in the lid; 35: compute air-core series inductors for 20 m and
+  11+10 m as an option.
+
+**The owner decided the two options and approved 36, 21 December 2026:**
+
+- 27: **no clamp at the drain**; the firmware protects the stage (24, 25) together with the delay of PA_EN_N (26).
+  [Computed](sim/pa/README.md#clamp-at-the-drain-at-25-w): a fast diode and a TVS to V_ENV would hold the drain at
+  92–107 V instead of 110–203 V when the drive stops in a carrier into 50 Ω, but into an open or shorted line only
+  at 130–204 V.
+- 35: **the T106 stays**; air coils only as a fallback if the T106 runs warmer than computed.
+  [Computed](sim/pa/README.md#air-core-series-inductors-at-25-w) for 20 m and 11+10 m: 0.70 and 0.55 W instead of
+  the 1.09 and 1.03 W of a T106 at Q 150 in a carrier, next to nothing in speech, against a field that is not held
+  inside and an inductance that moves with every touch.
+- 36, approved: the converter goes to D = 0 when FWD falls below half of what V_ENV gives into 50 Ω. A transistor
+  that fails as a short, or a drive that is gone, would otherwise draw up to about 73 A from a battery until I_PA is
+  read (1 ms); with this rule 41–48 A for 0.1 ms. Firmware only.
+
+Next (done 22 December 2026, above): v0.3 goes into `design.py`, `sheets.py` and `board.py`, placed and not routed;
+then new 3D images, the 3D view, and a review of the documents on this branch (what is gone, new or changed). The
+three findings that concern v0.2 (M1–M3: the drive stopping at a reset, C906, a surge against U701 and Q701) were
+tasks in NEXT.md on main; they stay as notes in the archive of v0.2 (branch `osw-5w`).
+
+The owner also asked for the concept of a robust class AB transceiver with large parts, perhaps as a second project
+next to OSW; answered in the chat of 21 December (OSW core with a class AB PA module, or v0.2 with an external PA on
+J903; the TO-220 types for 25 W on 10 m at 12 V are discontinued or weak). Not decided.
 
 **Four corrections built in, 21 December 2026, night.** The check before ordering of 20 December found four faults
 that ERC and DRC cannot see: the coupler without a path for direct current (both detectors near 0 V), K901 with the
@@ -70,7 +257,7 @@ relays at the drain would ring with the transistors; an envelope converter for 3
 the case. TO-220 transistors fail on 10 m: four IRF510 make 17.7 W of heat, an IRF530N does not work. Class AB with
 four IRF510 makes 11.9 W at best, 20 W at the 55 % of docs/02. **Waiting for the owner:** the direction. My
 recommendation stays: v0.2 as it is, 25 W in polar on the next board.
-[Results and limits](sim/pa/README.md#25-w-for-a-later-board)
+[Results and limits](sim/pa/README.md#25-w-for-board-v03)
 
 **SYS_INIT explained, 20 December 2026, evening.** The flag of the four-band test comes from PLL B, which the quick-test
 firmware never sets up: unlocked, it makes status bit 7 pulse for ≈ 0.19 ms every 9.74 ms, with and without playback and

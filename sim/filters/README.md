@@ -122,6 +122,29 @@ The relay's capacitance and the real input impedance of the detector can move th
 room for that. The signal-to-noise ratio limits neither: the noise floor of the receiver in 2.4 kHz lies near
 −120 dBm, about 70 dB below.
 
+### Board v0.3 at 25 W
+
+At 25 W the tap of v0.2 brings 7 dB more: −37.3 dBm on 10 m, 0.3 dB above the codec's full scale. R908, a 1206 for
+0.25 W, would dissipate 0.56 W into 50 Ω and 1.25 W into SWR 3. The proposal for v0.3 (`TAP_V03`): R908 4.7 kΩ in
+2512 (1 W), R909 120 Ω, R910 1 kΩ as before, R911 1.2 Ω. R911 lowers the tap and the relay's leak alike, by 7 dB;
+R908 and R909 together keep the division at TAP1 and halve the load on R908. The tap lies 91.7 dB below the antenna
+line (v0.2: 85.2 dB), and 11 m, which v0.3 transmits into a dummy load through the 10 m filters, is computed from
+26.965 MHz:
+
+| R911 = 1.2 Ω, 25 W | 80 m | 40 m | 20 m | 11 m and 10 m |
+|---|---|---|---|---|
+| Level at the detector, tap and relay | −48.3…−48.6 dBm | −48.0…−48.2 dBm | −46.5…−46.6 dBm | −43.8…−44.3 dBm |
+| Below full scale | 10.7–11.0 dB | 10.4–10.6 dB | 8.9–9.0 dB | 6.2–6.7 dB |
+| K901 leak below the tap | 19.0–20.4 dB | 13.6–13.9 dB | 7.7–8.1 dB | 1.8–2.7 dB |
+
+The levels lie within 0.5 dB of those of v0.2 at 5 W, the leak as far below the tap. R908 dissipates 0.26 W into 50 Ω,
+0.46 W into SWR 2 and 0.58 W into SWR 3 (2.2 kΩ: 0.56, 0.99 and 1.25 W) and sees 75 V peak. At 5 W on v0.3 the
+calibration runs 7 dB lower, still about 65 dB above the noise.
+
+The receiver needs no more protection at 25 W: while transmitting, K901 hangs it on the tap and the PA on the
+low-pass, so it never sees the antenna line, and it gets at most −44 dBm (2 mV peak). D401 (BAV99) at the output of
+the band-pass clamps anything above ±0.7 V, and the firmware keeps the envelope at zero while K901 switches.
+
 ## Receive path: low-pass and band-pass
 
 ![Receive path of each band: low-pass, band-pass, relays](results/fig2_rx_filters.png)

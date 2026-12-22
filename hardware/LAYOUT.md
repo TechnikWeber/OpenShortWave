@@ -1,6 +1,15 @@
-# Layout of OSW v0.2
+# Layout of OSW v0.3
 
-**Routed and reviewed, 15 December 2026: ready to order.** The owner went over the routing by hand in KiCad (small
+**v0.3 placed, not routed, 22 December 2026.** `board.py` placed the 25 W board of 275 × 150 mm in the floor plan the
+owner approved on 21 December 2026: the four stages under the heat sink at the front right, their networks in lanes
+behind it, the low-pass bank at the rear right, the envelope converter between the relay driver and the controls. DRC
+without errors (silkscreen warnings only), parity clean, `layoutcheck.py` passes with every way straight from pad to
+pad. What was placed where, what to watch when routing, and the targets of the layout check:
+[placement of v0.3](#placement-of-v03-22-december-2026), at the end of this page. The rest of the page was written for
+v0.2, routed on 15 December 2026 and archived on the tag `osw-v0.2`; its rules and critical spots hold for v0.3 as well
+where that section says nothing else. The figures show v0.3.
+
+**v0.2: routed and reviewed, 15 December 2026: ready to order.** The owner went over the routing by hand in KiCad (small
 changes on DISP_DC, DISP_MOSI, FWD and I2C_SCL). A review for the board house followed: 23 vias had their hole in an
 SMD pad or less than 0.07 mm from it (0805 resistors and capacitors, SOT-23 pins, D103, F101, C703), where solder
 would run into the hole. They moved beside their pads, their tracks along and a short stub to the pad; the three
@@ -69,14 +78,16 @@ rules behind it, and where the layout decides whether the radio works. New to ro
 
 ![Floor plan with the critical spots](images/osw-floorplan.png)
 
-*Floor plan of v0.2. Dashed boxes are the functional groups (also on the layer User.Drawings in KiCad), dashed parts
-are not fitted. The teal frame is the 4″ display above the board (User.Comments in KiCad): the parts below it are
-7 mm high at most. The numbers mark the [critical spots](#the-critical-spots).*
+*Floor plan of v0.3, as placed on 22 December 2026. Dashed boxes are the functional groups (also on the layer
+User.Drawings in KiCad), dashed parts are not fitted (the stages of 80 and 40 m in the first build). The teal frame is
+the 4″ display above the board (User.Comments in KiCad): the parts below it are 7 mm high at most. The numbers mark
+the [critical spots](#the-critical-spots); spot 2 is the 11+10 m stage.*
 
 ![3D view with every part fitted](images/osw-3d-allbands.png)
 
-*v0.2 with every part, the two fallbacks that are not fitted included: thirteen relays, eight band networks and
-filters on standing toroids. The display is left out so that the parts below it show; its four standoffs stand at
+*v0.3 with every part, the stages of 80 and 40 m and the fallbacks that the first build leaves out included: the
+heat sink over the four stages at the front right, the networks behind it with their T106 inductors lying flat and
+their T68 chokes standing, thirteen relays. The display is left out so that the parts below it show; its four standoffs stand at
 H3, H5, H7 and H8 ([with the display](images/osw-3d-display.png),
 [straight from the front](images/osw-3d-front.png)). Every 3D model is in the repository
 ([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
@@ -136,8 +147,8 @@ before routing:
 [`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) measures the critical ways of this list, item by item,
 against a target: straight from pad to pad as long as a net has no tracks, then its tracks. It also checks the
 distance from the front buck to the receiver mixer and the heights under the display. It runs with KiCad's Python,
-like `board.py`, and in the workflow hardware.yml on every push, with `--strict` since the board is routed
-(15 December 2026).
+like `board.py`, and in the workflow hardware.yml on every push, with `--strict` once the board is routed (v0.2
+since 15 December 2026; v0.3 once `ROUTED` in the workflow is set to `"true"`).
 
 ### Tier 1, very critical: whether the transmitter works cleanly
 
@@ -489,7 +500,7 @@ The half bridge switches the input voltage at 384 kHz with edges of a few nanose
 - U701 next to the two FETs, GATE_H and GATE_L short. C701 and C702 at the supply pin of U701, the pull-downs R701
   and R702 at its inputs.
 - **The filter in a line:** L701 → C704 → L702 → C705 → R703, with the input and output sides apart. C704 and C705
-  get their own ground vias. They must be C0G (C704 in 2220): X7R would add distortion.
+  get their own ground vias. X7R would add distortion: film capacitors on v0.3, C0G on v0.2 (C704 in 2220).
 - **The clamp diode D701** next to C705, from VENV_F to +VIN by the shortest way to C703. If the load drops away
   while transmitting, it carries the current of L702 (up to ≈ 1 A) for a few microseconds; give it HighCurrent
   width.
@@ -738,11 +749,11 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Accessory port:** the key of the box header J903 faces left, towards U901 (pin 1 at the rear). With the plug on it
   the ribbon rises ≈ 15 mm above the board, below the front plate (22.65 mm); the cable runs inside the case to the
   rear. The entry of the loudspeaker terminal J1006 faces the front edge.
-- **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Vertical`, `osw:L_Toroid_T50_Vertical`,
-  `osw:L_Toroid_T68_Vertical`, `osw:T_Toroid_FT37_Coupler_Vertical`, the Würth BNC jack, encoder and screw
-  terminals and the Samtec socket J1005): print them at 1:1 and put the wound parts and the connectors on them, the
-  box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) and K901 (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`,
-  since 21 December 2026) as well.
+- **Footprints drawn from datasheets** (`osw:L_Toroid_T68_Vertical`, `osw:L_Toroid_T106_Horizontal`,
+  `osw:T_Toroid_FT37_Coupler_Vertical`, `osw:EPC2052`, the heat sink with its spacers, the Würth BNC jack, encoder
+  and screw terminals and the Samtec socket J1005): print them at 1:1 and put the wound parts, the heat sink and the
+  connectors on them, the box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) and K901
+  (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`, since 21 December 2026) as well.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **Display:** measure the first MSP4021 against its drawing: the place of its header (2.00 mm from the short edge,
   pin 1 towards the rear on this board), its four holes, the height of the parts on its back and how far the pins
@@ -763,7 +774,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 
 ## Floor plan
 
-The floor plan for the 4″ display, approved by the owner on 10 December 2026. The display covers the front left of
+The floor plan of v0.2 for the 4″ display, approved by the owner on 10 December 2026; v0.3 keeps its left half
+([floor plan of v0.3](#floor-plan-of-v03-proposal-21-december-2026)). The display covers the front left of
 the board; under it sit its socket, the front supply that feeds it, the audio parts and the envelope buck, all at
 most 7 mm high. The front buck keeps 95 mm from the receiver mixer.
 
@@ -788,3 +800,106 @@ each other in 120 mm: the bank adds 45 mm to the width of the single-band board 
 [`tools/schgen/floorplan.py`](tools/schgen/floorplan.py) draws the floor plan figure from the board file.
 [`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) checks what the DRC cannot: the critical ways against
 their targets, the distance from the front buck to the receiver mixer and the heights under the display.
+
+## Floor plan of v0.3 (proposal, 21 December 2026)
+
+![Proposed floor plan of v0.3 at 25 W: the transmitter grows to the right and to the front](images/osw-v03-floorplan.png)
+
+Approved by the owner on 21 December 2026 (points 30–34) and placed on 22 December
+([below](#placement-of-v03-22-december-2026)). It was a proposal for the owner before any part moved in `board.py`.
+The 25 W transmitter of v0.3 with its converter needs about 19,000 mm², that of v0.2 about 9,000: four stages under
+one heat sink, a series inductor the size of a T106 in each network, T68 cores for the RF chokes and the low-pass
+inductors, and the converter's Würth WE-HCI inductors, which are too tall for the room under the display. The
+proposal keeps the receiver, the clocks, the MCU and the display where the owner approved them on 10 December and
+lets the board grow to 275 × 150 mm (1.5 times the area).
+[`tools/schgen/floorplan25.py`](tools/schgen/floorplan25.py) draws the figure; the blocks are estimates from the
+parts below, to be checked with the footprints.
+
+| Block | On v0.3 | Size | Reason |
+|---|---|---|---|
+| PA | four EPC2052 with their LMG1020 under one Fischer SK 04 (97 × 37.5 mm) at the front right corner; the dies 2 mm inside its rear edge, which faces the networks, 24.25 mm apart; 40, 80, 11+10 and 20 m from left to right. The drive buffer (U802 on v0.2) and the delay of PA_EN_N next to the drivers; CLK_TX comes from the synthesizer on one line in an inner layer, about 150 mm | 97 × 37.5 mm | the hot stages of 80 m and 11 m in the middle ([heat path](../sim/pa/README.md#heat-path-at-25-w)); the fins go up through a cutout in the lid; under the sink, which rests on spacers of 1 mm, only parts lower than 1.06 mm |
+| PA networks | four lanes of 30 mm behind the heat sink: at the drain the shunt C and the RF choke (T68, standing, 18.8 mm high), then the series C, the series inductor (T106 lying flat, 14 mm high), the output C and the band's relay K11x1 at the rear end; the four relays join on PA_OUT, which runs to K901 | 120 × 56 mm | a T106 is 30 mm wide with its winding; standing it would be 30 mm high, under a plate at 20.65 mm. The relays sit on the 50 Ω side, not at the drain ([model](../sim/pa/README.md#model-of-the-25-w-stage)) |
+| Low-pass | as on v0.2: four rows, 10 m along the rear edge and 80 m in front next to the networks, the relay K12x1 at the left end of each row next to RF out; three T68 standing per row and C0G 200 V capacitors | 100 × 56 mm | the T68 and the 200 V from [parts](../sim/pa/README.md#parts-at-25-w). The bank stays shared because the receiver takes the antenna through the low-pass of its band (K901, contacts 11 and 12) |
+| RF out | as on v0.2: BNC at the rear edge, K901, coupler, measurement tap | 25 × 56 mm | R901/R902 in 2512, C906 200 pF ([coupler](../sim/pa/README.md#coupler-at-25-w)); R908–R911 of the [measurement tap](../sim/filters/README.md#board-v03-at-25-w) |
+| Envelope | between the relay driver and the controls, next to the networks; V_ENV along the front of the lanes to the four RF chokes | 33 × 56 mm | the WE-HCI of 22 µH is about 12 mm high, that of 15 µH about 9 mm; under the display at most 7 mm ([converter](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)) |
+| Power | as on v0.2, DC input at the rear edge; a P-MOSFET instead of D101, F101 for 5 A | 46 × 31 mm | [converter and supply](../sim/pa/README.md#envelope-converter-and-supply-at-25-w) |
+| Free | between the MCU row and the display, under nothing and of any height | 122 × 30 mm | a reserve for what the schematic of v0.3 adds; test points |
+| Under the display | front supply, audio, display socket and the jacks move to the front with it; where the converter of v0.2 sat, 37 × 32 mm stay free | 108 × 62 mm | as approved on 10 December |
+| Front | controls (encoder, two buttons) right of the speaker terminal, 48 mm as on v0.2; the accessory header J903 behind them, its ribbon to the rear inside the case as on v0.2 | | the front right corner of v0.2 now holds the heat sink |
+
+The relays in the transmit path (K11x1, K901, K12x1) carry 0.71 A at a 25 W carrier into 50 Ω, more for the
+milliseconds into a mismatch before the firmware takes V_ENV back. Omron rates the G6K for 2 A of carry current, 1 A of
+switching current and 100 mΩ of contact resistance (at most 0.05 W per contact here); the carry current falls with
+the ambient temperature after a curve of the data sheet
+([Omron G6K](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf)). They never switch RF: the firmware sets
+them only with V_ENV at 0 ([firmware limits](../sim/pa/README.md#firmware-limits-at-25-w)).
+
+Proposals to the owner:
+
+1. The board grows to 275 × 150 mm.
+2. The four stages sit under the heat sink at the front right corner, with their networks behind it in lanes of
+   30 mm. The relays K1101–K1131 move from the drain to the output of each network, both contacts in parallel, and
+   join on PA_OUT; K901 and the low-pass bank stay as on v0.2, and the receiver keeps the low-pass of its band.
+3. The envelope converter moves out from under the display, next to the networks.
+4. The accessory header J903 moves behind the controls; the controls, the speaker terminal and the jacks stay.
+5. After the placement: new mounting holes (the tuner of the stack takes them as well), the bending of the board
+   under the encoder and the buttons again (`sim/mech/plate.py`), and a cutout of about 99 × 40 mm in the lid over
+   the fins.
+6. An option to compute first: air-core series inductors of a few turns for 20 m and 11+10 m (188 and 95 nH) instead
+   of the T106; they would lose less, and the lanes could become narrower.
+
+The heights stay within the case of 11 December: the tallest parts of the transmitter, the standing T68, reach
+18.8 mm, under a plate whose inner face lies at 20.65 mm; the heat sink stands 26 mm high and goes through the lid.
+
+## Placement of v0.3 (22 December 2026)
+
+`board.py` places every part of v0.3; the blocks that v0.3 leaves as they were (receiver, codec, synthesizer, MCU,
+port expander, band-pass bank, the front under the display) keep their place from the routed v0.2, read from
+`tools/schgen/placement-v02.json`. Coordinates in mm from the rear left corner of the board, x to the right, y
+towards the front, as in KiCad.
+
+| Block | Where | Note |
+|---|---|---|
+| Heat sink HS801 | x 175–272, y 108–145.5 | Fischer SK 04, 97 × 37.5 mm, 26 mm high, its base on five WA-SMST spacers of 1 mm: MP801–MP803 between the stages (x 195.7, 226.2, 262; y 112.5), MP804 and MP805 at the front corners (x 180 and 267, y 140.5), which also stand on the case. Only parts lower than 0.9 mm under it |
+| Four stages | dies at y 110, 2 mm inside the rear edge of the heat sink: 40 m x 177.67, 80 m x 208.17, 11+10 m x 238.67, 20 m x 249.63 | the hot stages of 80 m and 11+10 m in the middle; each LMG1020 2.3 mm right of its die, its gate resistors and supply capacitors around its balls |
+| Clock and drive | U802 (x 158, y 110.5), U804 and U805 left of the heat sink | CK lines from U802 to the drivers under the heat sink, at y ≥ 117 |
+| Sensor U803 | x 223.5, y 147.5 | 2 mm in front of the heat sink, in the middle of the row ([heat path](../sim/pa/README.md#heat-path-at-25-w)) |
+| Networks | four lanes of 30.5 mm behind the heat sink, from the left 40, 80, 11+10 and 20 m: the RF choke and the drain row at y ≈ 102, the relay K11x1 at y 92.7, the T106 lying flat at y 73 | each lane above its own stage; the relays join on PA_OUT, which runs to K901 |
+| Low-pass bank | rear right, two bands per row: 10 m and 20 m at y ≈ 13, 40 m and 80 m at y ≈ 33; the relays K12x1 at x 180 and 226.5 | the T68 crosswise, so that two filters fit side by side |
+| RF out | K901 (x 166, y 43), T901 (x 162.5, y 19), BNC J901 at the rear edge | R901 and R902 in a row under T901, their CPL_V ends meeting in the middle |
+| Envelope converter | x 96–152, y 53–108: U701 and the half bridge Q701/Q702 at the top left, L701, C704, L702 and C705 down to R703 and U702 at y 105 | between the relay driver and the controls, next to the networks; V_ENV runs from R703 to the four chokes |
+| Power | rear left as on v0.2; F101, Q101, D104 and R103 right of U101 | VIN_RAW from J102 under U101 to F101 on B.Cu |
+| Accessory port | J903 at x 118, y 117, behind the controls | its ribbon runs to the rear inside the case |
+| Holes | H1–H3 in three corners, H4 on the right edge (x 271, y 50.5), H5–H8 as on v0.2 | the bending of the board: [sim/mech](../sim/mech/README.md) |
+
+**Lid:** the fins go up through a cutout of about 99 × 40 mm in the lid, 1 mm around the heat sink (x 174–273,
+y 106.75–146.75 on the board).
+
+**When routing:**
+
+- **Gate loops:** each LMG1020 returns on its Kelvin source SKb, a net of its own that meets GND only inside the
+  EPC2052 (bump 2, next to the gate); its two capacitors return to SKb as well. OUTH and OUTL reach the gate
+  through their resistors right at the balls; the net class Gate gives them 0.3 mm. Keep each loop small and over
+  solid ground on In1.
+- **Drain nodes:** from the die to the shunt capacitors and the choke; the choke's pin 2 joins the drain strip on
+  B.Cu under the capacitor block, the series node runs on B.Cu as well. The targets of the layout check are 50 mm on
+  80 and 40 m and 40 mm on 20 and 11+10 m (33.1, 30.9, 26.4 and 26.6 mm straight now).
+- **PA_OUT** from the four relays to K901 on In2 and B.Cu; **V_ENV** from R703 on In2 along y ≈ 100 to the
+  chokes. C833, the bypass of the 20 m choke, sits in front of its relay, about 13 mm from the choke.
+- **Clocks:** CLK_TX from the Si5351 around the envelope converter to U802, 102 mm straight against a target of
+  135 mm; the CK lines from U802 to the drivers 23–93 mm straight (targets 35–120 mm), under the heat sink at
+  y ≥ 117, over solid ground.
+- **Envelope half bridge:** the loop runs from the capacitors C703, C708–C710 and C713 on the left to the tab of
+  Q701 (+VIN) and the sources of Q702 (GND). U701 sits at the top left with HB, HO and HS towards the right: HO passes
+  between the pads of C711 to R707 above Q701, and GATE_H runs along y ≈ 56.5 to the gate. LO, about 16 mm, runs on
+  B.Cu over solid ground to R708 at the gate of Q702. The IN− sense track from R703 to U702 runs on B.Cu, apart from
+  the current path (Kelvin).
+- **Coupler:** the CPL_V junction carries only the detector current, so its track to C905 and C906 is not critical;
+  keep the two branches from T901 to R901, D902 and to R902, D903 mirrored. CPL_A and CPL_B leave T901 on B.Cu,
+  LPF_OUT reaches T901 pin 1 on In2.
+
+**Layout check of v0.3** (`layoutcheck.py`): the four drain nodes; the clock lines to the drivers (CK and IN of each
+band); CLK_TX 135 mm, longer than on v0.2 because the synthesizer stayed where it was and the stages moved to the
+front right; the display lines 90 mm; the envelope PWM 90 mm; the gate nets at 0.3 mm; the front buck to the receiver
+mixer 114 mm (at least 80 mm); under the display 76 parts, the tallest 5.4 mm (at most 7 mm); under the heat sink
+26 parts, the tallest 0.62 mm (at most 0.9 mm). `--strict` once the board is routed.

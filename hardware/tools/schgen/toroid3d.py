@@ -1,14 +1,17 @@
-"""Simple 3D models of the hand-wound toroids: the core with its winding, standing on the board (VRML 2.0).
+"""Simple 3D models of the hand-wound toroids: the core with its winding, standing on the board or lying on it
+(VRML 2.0).
 
     python3 footprints.py       # writes the footprints and, through this module, the models
 
 The core stands in the x-z plane of its footprint, its axis along y, LIFT above the board. The winding covers the
-core except a gap at the bottom; its two ends go straight down to the pads under the core, through the board.
+core except a gap at the bottom; its two ends go straight down to the pads under the core, through the board. The
+cores of LYING (the T106 of the series inductors, board v0.3) lie flat on their bottom turns instead, the gap of the
+winding towards footprint +y, where both ends go straight down from the outer rim into their pads (lying_pad).
 footprints.py gives every toroid footprint a default model, and board.py gives every part the model of its own
 winding (core, mix and turns from the part value, such as "0.67µ T37-6 15t" or "FT37-43 1:10").
 
 Core sizes from the Micrometals (T) and Fair-Rite (FT) datasheets; the colours follow the coatings (iron powder
-mix 2 red, mix 6 yellow; ferrite uncoated, dark grey). The wire sizes are those of the models, not a winding
+mix 2 red, mix 6 yellow, mix 17 blue; ferrite uncoated, dark grey). The wire sizes are those of the models, not a winding
 instruction. KiCad reads VRML in units of 0.1 inch.
 """
 import math
@@ -23,14 +26,16 @@ LEAD_END = -2.4             # the wire ends below the board (1.6 mm thick) [mm]
 
 # core: outer diameter, inner diameter, height [mm]
 CORES = {"T37": (9.53, 5.21, 3.25), "T50": (12.70, 7.70, 4.83), "FT50": (12.70, 7.15, 4.90),
-         "T68": (17.53, 9.40, 4.83), "FT37": (9.53, 4.75, 3.18)}
+         "T68": (17.53, 9.40, 4.83), "FT37": (9.53, 4.75, 3.18), "T106": (26.92, 14.48, 11.10)}
 EDGE = 0.4                  # edge radius of the cores [mm]
-MIX = {"2": (0.72, 0.14, 0.11), "6": (0.86, 0.74, 0.20), "61": (0.26, 0.26, 0.28), "43": (0.22, 0.22, 0.24)}
+MIX = {"2": (0.72, 0.14, 0.11), "6": (0.86, 0.74, 0.20), "17": (0.16, 0.36, 0.72), "61": (0.26, 0.26, 0.28),
+       "43": (0.22, 0.22, 0.24)}
 COPPER = (0.78, 0.44, 0.22)
 INSULATION = (0.92, 0.92, 0.90)             # the primary of the coupler: insulated wire
-WIRE = {"T37": 0.5, "T50": 0.6, "FT50": 0.5, "T68": 0.8, "FT37": 0.3}
+WIRE = {"T37": 0.5, "T50": 0.6, "FT50": 0.5, "T68": 0.8, "FT37": 0.3, "T106": 1.0}
 # pitch of the two winding pads under the core [mm]
-PITCH = {"T37": 5.08, "T50": 6.35, "FT50": 6.35, "T68": 7.62, "FT37": 5.08}
+PITCH = {"T37": 5.08, "T50": 6.35, "FT50": 6.35, "T68": 7.62, "FT37": 5.08, "T106": 7.62}
+LYING = ("T106",)           # cores that lie flat
 PRIMARY_Y = 3.81            # coupler: the pads of the primary sit in front of and behind the core [mm]
 PRIMARY_WIRE = 1.0          # coupler primary, over its insulation [mm]
 
@@ -44,6 +49,13 @@ def winding(value):
     if not (t or c):
         raise ValueError(f"no number of turns in the value {value!r}")
     return m.group(1), m.group(2), int(t.group(1) if t else c.group(1)), c is not None
+
+
+def lying_pad(core):
+    """(x, y) of pad 2 of a lying core in its footprint (pad 1 at -x): the end of the winding on the outer rim, which
+    goes straight down from there."""
+    r_o = CORES[core][0] / 2 + WIRE[core] / 2 + 0.05
+    return PITCH[core] / 2, math.sqrt(r_o ** 2 - (PITCH[core] / 2) ** 2)
 
 
 def model_name(value):
@@ -202,11 +214,21 @@ def model(value):
     d = wire_size(core, turns)
     pitch = PITCH[core]
     path = winding_path(core, turns, d, pitch)
-    wires = [tube(path, d / 2)]
-    for end in (path[0], path[-1]):                     # both ends straight down through the board
-        wires.append(tube([add(end, (0, 0, d / 2)), (end[0], 0.0, LEAD_END)], d / 2))
-    out = ["#VRML V2.0 utf8\n", f"# {core}-{mix} toroid, {turns} turns, standing (hardware/tools/schgen/toroid3d.py)\n",
-           shape(*core_shape(core), MIX[mix], spec=0.1, shine=0.15),
+    body = core_shape(core)
+    if core in LYING:            # turned about x: the axis from y to z, the gap of the winding towards -y (footprint +y)
+        zc, zl = CORES[core][0] / 2 + LIFT, CORES[core][2] / 2 + d + 0.15
+
+        def turn(v):
+            return [(x, z - zc, zl - y) for x, y, z in v]
+        path, body = turn(path), (turn(body[0]), body[1])
+        wires = [tube(path, d / 2)] + [tube([end, (end[0], end[1], LEAD_END)], d / 2) for end in (path[0], path[-1])]
+    else:
+        wires = [tube(path, d / 2)]
+        for end in (path[0], path[-1]):                 # both ends straight down through the board
+            wires.append(tube([add(end, (0, 0, d / 2)), (end[0], 0.0, LEAD_END)], d / 2))
+    out = ["#VRML V2.0 utf8\n", f"# {core}-{mix} toroid, {turns} turns, {'lying' if core in LYING else 'standing'} "
+           "(hardware/tools/schgen/toroid3d.py)\n",
+           shape(*body, MIX[mix], spec=0.1, shine=0.15),
            shape(*merge(wires), COPPER, spec=0.5, shine=0.5)]
     if coupler:                                         # the line through the core: a bow of insulated wire
         zc = CORES[core][0] / 2 + LIFT

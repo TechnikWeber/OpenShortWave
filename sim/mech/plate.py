@@ -43,13 +43,18 @@ LOADS = {                                 # part: force [N], half width of the a
     "H7": (5.0, FACE / 2, "touch over H7"),
     "H8": (5.0, FACE / 2, "touch over H8"),
 }
+# v0.3 (275 x 150 mm): H4 sits on the right edge between the low-pass bank and the networks, the front right corner
+# lies under the heat sink, whose spacers MP804 and MP805 can carry a column (a male-female hex spacer from below
+# that screws into the heat sink); the heat sink's own stiffness is left out
 CASES = {                                 # holes that carry a standoff column down to the floor of the case
-    "four corner holes": ["H1", "H2", "H3", "H4"],
+    "three corners and H4 on the right edge": ["H1", "H2", "H3", "H4"],
     "with H5 under the display": ["H1", "H2", "H3", "H4", "H5"],
     "with H5 and H6 in front of the encoder": ["H1", "H2", "H3", "H4", "H5", "H6"],
-    "with H7 under the display as well: the stack": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"],
+    "with H7 under the display as well": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"],
+    "with MP804 and MP805 under the heat sink: the stack": ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "MP804",
+                                                            "MP805"],
 }
-STACK = "with H7 under the display as well: the stack"      # the seven columns of the stack norm
+STACK = "with MP804 and MP805 under the heat sink: the stack"      # the nine columns of the stack
 
 
 # ------------------------------------------------------------------------------------------------------- the board
@@ -217,7 +222,7 @@ def check(step):
 def run(step):
     w, h, parts = board()
     refs = {r for refs in CASES.values() for r in refs} | {r for r in LOADS if r.startswith("H")}
-    holes = {r: parts[r] for r in sorted(refs, key=lambda r: int(r[1:]))}
+    holes = {r: parts[r] for r in sorted(refs, key=lambda r: (r[:-3], int(r.lstrip("HMP"))))}
     loads = {r: parts[r] for r in LOADS}
     xs = lines(w, [0, w] + [p[0] + d for p in holes.values() for d in (-FACE / 2, 0, FACE / 2)]
                + [p[0] for p in loads.values()], step)
@@ -297,7 +302,7 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
         "legend.labelcolor": INK, "lines.linewidth": 2.0})
     shown = ["SW1001", "H8"]
 
-    # figure 1: where the board bends on the seven columns of the stack, screws tight: encoder, touch over H8
+    # figure 1: where the board bends on the nine columns of the stack, screws tight: encoder, touch over H8
     levels = [0.0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 1.5, 2.0]
     cmap = LinearSegmentedColormap.from_list("blue", ["#ffffff", "#cfe2f8", "#257de0", "#0b3a72"])
     norm = BoundaryNorm(levels, cmap.N, extend="both")
@@ -338,7 +343,7 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
         ax.set_ylabel("y [mm]")
         if k == len(shown) - 1:
             ax.set_xlabel("x [mm]; the rear edge at the top, the front edge with the jacks and controls at the bottom")
-    handles = [Line2D([], [], ls="", marker="o", ms=8, color=INK, mec="white", label="column of standoffs (H1–H7)"),
+    handles = [Line2D([], [], ls="", marker="o", ms=8, color=INK, mec="white", label="column of standoffs"),
                Line2D([], [], ls="", marker="o", ms=8, mfc="white", mec=INK, label="display only (H8)"),
                Line2D([], [], ls="", marker="s", ms=9, mfc="none", mec=C[1], mew=1.8, label="pushed"),
                Line2D([], [], ls="", marker="s", ms=6, mfc="none", mec=INK, mew=1.0, label="encoder, buttons")]
@@ -346,18 +351,18 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
                   columnspacing=1.4)
     bar = fig.colorbar(cs, ax=axs, orientation="horizontal", fraction=0.025, pad=0.09, aspect=60,
                        ticks=levels, spacing="uniform", format=matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
-    bar.set_label("Deflection [mm] on the seven columns of the stack, standoffs screwed tight (clamped)", color=INK)
+    bar.set_label("Deflection [mm] on the nine columns of the stack, standoffs screwed tight (clamped)", color=INK)
     bar.outline.set_edgecolor(AXIS)
     fig.savefig(OUT / "fig1_deflection_map.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
     # figure 2: deflection under each control, from clamped to pinned
     fig, ax = plt.subplots(figsize=(9.0, 5.4))
-    short = ["four holes", "with H5", "six holes", "seven holes"]
+    short = ["four holes", "with H5", "six holes", "seven holes", "nine columns"]
     names = [f"{LOADS[r][2][0].upper() + LOADS[r][2][1:]} ({LOADS[r][0]:g} N)" for r in LOADS]
     for k, case in enumerate(CASES):
         for i, r in enumerate(LOADS):
-            y = i + (k - 1.5) * 0.2
+            y = i + (k - (len(CASES) - 1) / 2) * 0.17
             lo, hi = res[case][r]["clamped"], res[case][r]["pinned"]
             if hi <= 1e-6:                                       # the load stands right on a column
                 ax.text(0.0033, y, "0: on a column", va="center", fontsize=7.5, color=C[k])

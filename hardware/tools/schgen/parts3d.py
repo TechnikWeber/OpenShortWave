@@ -3,7 +3,16 @@ toroid3d.py).
 
     python3 footprints.py       # writes them together with the footprints and the toroid models
 
-- Fuse_1812_4532Metric.wrl: the polyfuse F101, body 4.5 x 3.2 x 1.0 mm with tinned ends.
+- Fuse_2920_7451Metric.wrl: the polyfuse F101 (Bourns MF-LSMF500/16X-2 on v0.3), body 7.4 x 5.1 x 0.9 mm with
+  tinned ends.
+- EPC2052.wrl: the GaN transistor of the PA stages (v0.3), a die of 1.5 x 1.5 mm, 0.685 mm high, on its nine solder
+  bumps (EPC data sheet), the bumps at the pads of footprints.epc2052().
+- Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm.wrl: the gate driver LMG1020 (YFF, TI data sheet: 0.855 x 1.255 mm,
+  0.625 mm high) on its six balls; KiCad has no model for this footprint.
+- Heatsink_Fischer_SK04_37.5mm.wrl: the heat sink of the PA, Fischer Elektronik SK 04 cut to 37.5 mm, black anodised,
+  after the profile drawing of the Fischer catalogue: base 97 x 4 mm, ten fins up to 25 mm, five on each side of a
+  36 mm wide middle, about 2.2 mm thick at the base and 1.2 mm at the top. It rests SINK_Z above the board on the
+  spacers MP801-MP805.
 - Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl: the TCXO X301 (the option X302 on v0.1), ceramic base
   3.2 x 2.5 mm with a metal lid, 1.0 mm high.
 - Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl: the 2.0 x 1.6 mm TCXO X301 of v0.1 (not used on v0.2), ceramic
@@ -22,15 +31,24 @@ toroid3d.py).
 - Standoff_M3_Hex5.5_L17mm.wrl: an M3 hex standoff, female at both ends, 5.5 mm across flats, 17 mm long
   (STANDOFF_H; Würth WA-SSTII 970170321, steel with a gloss zinc finish), at each of the four holes of the display.
 
-Typical sizes of the packages, not of one part number, except the display, the socket and the terminals, which follow
-their drawings. board.py gives the first two footprints their models, the display to J1005 and the standoffs to H3,
-H5, H7 and H8 (MOUNTED3D); the others are named in their footprints (footprints.py).
+Typical sizes of the packages, not of one part number, except the display, the socket, the terminals, the dies and the
+heat sink, which follow their drawings. board.py gives the fuse, the TCXO and the LMG1020 their models, the display to
+J1005 and the standoffs to H3, H5, H7 and H8 (MOUNTED3D); the others are named in their footprints (footprints.py).
 """
 import math
 
 import toroid3d as t3
 
-FUSE = "Fuse_1812_4532Metric.wrl"
+FUSE = "Fuse_2920_7451Metric.wrl"
+EPC2052 = "EPC2052.wrl"
+LMG1020 = "Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm.wrl"
+SK04 = "Heatsink_Fischer_SK04_37.5mm.wrl"
+SINK_Z = 1.0                # the base of the heat sink above the board: the height of the spacers WA-SMST [mm]
+# SK 04 (Fischer catalogue, profile drawing): width, length as cut, base, height over all [mm], and the fins: centre
+# from the left edge, thickness at the base and at the top
+SK04_SIZE = (97.0, 37.5, 4.0, 25.0)
+SK04_FINS = [(1.2, 2.4, 1.4), (8.7, 2.2, 1.2), (15.5, 2.2, 1.2), (22.5, 2.2, 1.2), (29.6, 2.2, 1.2),
+             (67.5, 2.2, 1.2), (74.5, 2.2, 1.2), (81.5, 2.2, 1.2), (88.5, 2.2, 1.2), (95.8, 2.4, 1.4)]
 OSC = "Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm.wrl"
 OSC2016 = "Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm.wrl"
 DISPLAY = "Display_MSP4021_4.0in_ST7796S.wrl"
@@ -47,6 +65,9 @@ ESW_H, ESW_TAIL, ESW_SIZE = 13.59, 4.83, (2.41, 36.07)     # Samtec ESW-114-23: 
 TBL = {"691214110002": ("2141", 2, 3.50, 7.05, 3.40, 4.00, 8.5, 3.7, 1.3, 2.6, 2.2)}
 TIN = (0.80, 0.80, 0.78)
 FUSE_BODY = (0.36, 0.42, 0.30)          # olive, like most polyfuses
+ANODISED = (0.07, 0.07, 0.08)           # black anodised aluminium
+DIE = (0.16, 0.16, 0.18)                # the back of a bare die
+SOLDER = (0.75, 0.75, 0.76)
 CERAMIC = (0.86, 0.84, 0.78)
 LID = (0.74, 0.74, 0.76)
 TBL_GREEN = (0.16, 0.50, 0.28)
@@ -97,11 +118,11 @@ def lathe(cx, cy, prof, n=32):
 
 
 def fuse():
-    ln, w, h, cap = 4.5, 3.2, 1.0, 0.5
+    ln, w, h, cap = 7.4, 5.1, 0.9, 0.8
     body = box(-ln / 2 + cap, ln / 2 - cap, -w / 2, w / 2, 0.0, h)
     ends = t3.merge([box(-ln / 2, -ln / 2 + cap, -w / 2 - 0.02, w / 2 + 0.02, 0.0, h + 0.02),
                      box(ln / 2 - cap, ln / 2, -w / 2 - 0.02, w / 2 + 0.02, 0.0, h + 0.02)])
-    return ["#VRML V2.0 utf8\n", "# polyfuse 1812 (hardware/tools/schgen/parts3d.py)\n",
+    return ["#VRML V2.0 utf8\n", "# polyfuse 2920 (hardware/tools/schgen/parts3d.py)\n",
             t3.shape(*body, FUSE_BODY, spec=0.1, shine=0.2), t3.shape(*ends, TIN, spec=0.5, shine=0.5)]
 
 
@@ -124,6 +145,42 @@ def oscillator2016():
             t3.shape(*box(-ln / 2, ln / 2, -w / 2, w / 2, 0.03, base), CERAMIC, spec=0.1, shine=0.2),
             t3.shape(*box(-ln / 2 + rim, ln / 2 - rim, -w / 2 + rim, w / 2 - rim, base, h), LID, spec=0.6, shine=0.6),
             t3.shape(*pads, TIN, spec=0.5, shine=0.5)]
+
+
+def die(name, size, height, bumps, bump, stand):
+    """A bare die of size (x, y) and height on its solder bumps at the footprint positions bumps (footprint y points
+    down, VRML y up), bump wide and stand high."""
+    w, ln = size
+    balls = t3.merge([box(x - bump / 2, x + bump / 2, -y - bump / 2, -y + bump / 2, 0.0, stand + 0.02)
+                      for x, y in bumps])
+    return ["#VRML V2.0 utf8\n", f"# {name} (hardware/tools/schgen/parts3d.py)\n",
+            t3.shape(*box(-w / 2, w / 2, -ln / 2, ln / 2, stand, height), DIE, spec=0.4, shine=0.5),
+            t3.shape(*balls, SOLDER, spec=0.5, shine=0.5)]
+
+
+def epc2052():
+    pads = [(x, y) for x in (-0.5, 0.0, 0.5) for y in (-0.45, 0.0, 0.45)]
+    return die("EPC2052, 1.5 x 1.5 mm, nine bumps", (1.5, 1.5), 0.685, pads, 0.22, 0.12)
+
+
+def lmg1020():
+    balls = [(x, y) for x in (-0.2, 0.2) for y in (-0.4, 0.0, 0.4)]
+    return die("LMG1020 DSBGA-6 (YFF), 0.855 x 1.255 mm", (0.855, 1.255), 0.625, balls, 0.22, 0.18)
+
+
+def heatsink():
+    """SK 04 with the origin at the middle of its base, the fins along y (its length) and up; the base SINK_Z above
+    the board."""
+    w, ln, base, h = SK04_SIZE
+    z0 = SINK_Z
+    parts = [box(-w / 2, w / 2, -ln / 2, ln / 2, z0, z0 + base)]
+    for xc, t0, t1 in SK04_FINS:                        # each fin a prism with a trapezoid section, base to top
+        x = xc - w / 2
+        v = [(x + sx * t / 2, y, z) for z, t in ((z0 + base, t0), (z0 + h, t1)) for y in (-ln / 2, ln / 2)
+             for sx in (-1, 1)]
+        parts.append((v, [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]))
+    return ["#VRML V2.0 utf8\n", "# Fischer Elektronik SK 04, 37.5 mm, black anodised (hardware/tools/schgen/parts3d.py)\n",
+            t3.shape(*t3.merge(parts), ANODISED, spec=0.25, shine=0.3)]
 
 
 def tbl_name(order):
@@ -212,7 +269,8 @@ def standoff():
 def write():
     t3.DIR3D.mkdir(parents=True, exist_ok=True)
     models = ((FUSE, fuse()), (OSC, oscillator()), (OSC2016, oscillator2016()), (DISPLAY, display()),
-              (ESW, socket_esw()), (STANDOFF, standoff()), *((tbl_name(o) + ".wrl", terminal(o)) for o in TBL))
+              (ESW, socket_esw()), (STANDOFF, standoff()), (EPC2052, epc2052()), (LMG1020, lmg1020()),
+              (SK04, heatsink()), *((tbl_name(o) + ".wrl", terminal(o)) for o in TBL))
     for name, parts in models:
         (t3.DIR3D / name).write_text("".join(parts), encoding="utf-8", newline="\n")
     return [name for name, _ in models]

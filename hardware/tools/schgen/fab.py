@@ -5,7 +5,8 @@
 
 - gerbers/: the Gerbers of the four copper layers, solder mask, paste, silkscreen and outline (X2, with the job
   file), the drill files with plated and non-plated holes apart, and the drill map;
-- osw-v0.2-gerbers.zip: the same files for the board house (order the stack-up JLC04161H-7628, hardware/LAYOUT.md);
+- osw-vX.Y-gerbers.zip: the same files for the board house (order the stack-up JLC04161H-7628, hardware/LAYOUT.md),
+  named after the version in the revision of the board: (rev "0.3-draft") gives osw-v0.3-gerbers.zip;
 - osw-pos.csv: the position file of the fitted parts (mm, both sides, without the DNP parts);
 - and the BOM, hardware/osw/osw-bom.csv, as in hardware/README.md.
 The zones are refilled first if they are out of date (--check-zones; the board file is not changed).
@@ -56,8 +57,17 @@ def cli(env, *args):
         raise SystemExit(f"kicad-cli {' '.join(map(str, args[:3]))} failed:\n{r.stdout}{r.stderr}")
 
 
+def version():
+    """The version X.Y at the start of the board's revision, the name of the zip."""
+    m = re.search(r'\(rev "(\d+\.\d+)[^"]*"\)', PCB.read_text(encoding="utf-8"))
+    if not m:
+        raise SystemExit(f"{PCB.name}: no revision that starts with a version X.Y in its title block")
+    return m[1]
+
+
 def main():
     k.refuse_if_open(PRJ)
+    zipped = FAB / f"osw-v{version()}-gerbers.zip"
     gerbers = FAB / "gerbers"
     if gerbers.exists():
         shutil.rmtree(gerbers)
@@ -80,10 +90,12 @@ def main():
     with bom.open("w", encoding="utf-8", newline="") as f:
         csv.writer(f, quoting=csv.QUOTE_ALL, lineterminator="\n").writerows(rows)
     files = sorted(f for f in gerbers.iterdir() if f.is_file())
-    with zipfile.ZipFile(FAB / "osw-v0.2-gerbers.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    for old in FAB.glob("osw-v*-gerbers.zip"):  # the zip of an earlier revision
+        old.unlink()
+    with zipfile.ZipFile(zipped, "w", zipfile.ZIP_DEFLATED) as z:
         for f in files:
             z.write(f, f.name)
-    print(f"{len(files)} files in {gerbers.relative_to(HW)} and the zip, osw-pos.csv, osw/osw-bom.csv")
+    print(f"{len(files)} files in {gerbers.relative_to(HW)} and {zipped.name}, osw-pos.csv, osw/osw-bom.csv")
     for f in files:
         print("  ", f.name)
 

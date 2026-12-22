@@ -1,16 +1,19 @@
-"""Check what KiCad's DRC cannot check on the board of OSW v0.2 (hardware/LAYOUT.md):
+"""Check what KiCad's DRC cannot check on the board of OSW v0.3 (hardware/LAYOUT.md):
 
 1. The length of the critical ways against a target. A way is one net, or nets in a row through series resistors.
    As long as a net has no tracks, its length is the shortest tree of straight lines from pad to pad; a track that
    branches between the pads can be up to 13 % shorter than that tree. Once a net has tracks, it is the length of
    its tracks. The targets give the routed tracks room for detours of about half the straight distance of the
-   floor plan; the drain node has the budget of LAYOUT.md, spot 2.
+   floor plan. v0.3 is placed and not routed yet: the targets follow its placement (22 December 2026), the
+   budgets of the routed sections (the copper of the drain nodes, the gate loops) are to be set before routing.
 2. The distance from the front buck to the receiver mixer: its harmonics must not reach the receiver input.
 3. The height of every part under the display: at most board.DISPLAY_MAX_H. The height is that of the part's 3D
    model; its own socket J1005 and its standoffs are left out.
+4. The height of every part under the heat sink: 0.1 mm below its base (board.SINK_GAP), but the transistors that
+   press on the gap pads and the spacers it stands on.
 
     python3 layoutcheck.py              # the table; exit code 1 if the heights or the distance fail
-    python3 layoutcheck.py --require-way "PA drain node"   # check a finished section during routing
+    python3 layoutcheck.py --require-way "PA drain node, 20 m"   # check a finished section during routing
     python3 layoutcheck.py --require-way "Envelope hot loop"
     python3 layoutcheck.py --require-way "R703 Kelvin sense"
     python3 layoutcheck.py --require-way "PA gate drive"
@@ -37,11 +40,16 @@ import board as bd
 
 # name, nets in a row (their short names), target [mm]; the straight way in the floor plan in the comment
 WAYS = [
-    ("PA drain node", ["DRAIN"], 55),                          # every pF detunes 10 m: ≈ 55 mm of 0.6 mm track
-    ("Display SPI, SCK", ["LCD_SCK", "DISP_SCK"], 50),         # Pico GP2 - R209 - J1005, 33 mm
-    ("Display SPI, MOSI", ["LCD_MOSI", "DISP_MOSI"], 50),
-    ("Display D/C", ["LCD_DC", "DISP_DC"], 50),
-    ("I²S BCK", ["I2S_BCK"], 55),                              # Pico GP10-13 - codec, 36 mm
+    # the drain node of each stage: die, RF choke, shunt and series capacitors, test point; its copper adds to the
+    # shunt capacitance (0.6 mm over In1 ≈ 0.15 pF/mm), so short; straight ways 33, 31, 26 and 27 mm
+    ("PA drain node, 80 m", ["PA80_D"], 50),
+    ("PA drain node, 40 m", ["PA40_D"], 50),
+    ("PA drain node, 20 m", ["PA20_D"], 40),
+    ("PA drain node, 10 m", ["PA10_D"], 40),
+    ("Display SPI, SCK", ["LCD_SCK", "DISP_SCK"], 90),         # Pico GP2 - R209 - J1005, 63 mm (v0.2: 33 mm)
+    ("Display SPI, MOSI", ["LCD_MOSI", "DISP_MOSI"], 90),
+    ("Display D/C", ["LCD_DC", "DISP_DC"], 90),
+    ("I²S BCK", ["I2S_BCK"], 55),                              # Pico GP10-13 - codec, 39 mm
     ("I²S LRCK", ["I2S_LRCK"], 55),
     ("I²S DIN", ["I2S_DIN"], 55),
     ("I²S DOUT", ["I2S_DOUT"], 55),
@@ -49,11 +57,16 @@ WAYS = [
     ("Si5351 bus, SDA", ["SI_SDA"], 80),                       # Pico GP18/19 - Si5351, 54 mm, with the pull-up
     ("Si5351 bus, SCL", ["SI_SCL"], 80),
     ("CLK_RX", ["CLK0_RAW", "CLK_RX"], 30),                    # Si5351 CLK0 - R301 - divider U401, 19 mm
-    ("CLK_TX", ["CLK2_RAW", "CLK_TX"], 80),                    # Si5351 CLK2 - R303 - PA driver U802, 51 mm
+    ("CLK_TX", ["CLK2_RAW", "CLK_TX"], 135),                   # Si5351 CLK2 - R303 - U802, 102 mm, around the
+                                                               # envelope converter
     ("CLK_MON", ["CLK2_RAW", "CLK_MON"], 95),                  # Si5351 CLK2 - R304 - Pico GP20, 62 mm
-    ("Envelope PWM, high side", ["ENV_PWM_H"], 60),            # Pico GP14/15 - U701, 41 mm
-    ("Envelope PWM, low side", ["ENV_PWM_L"], 60),
-    ("Front buck clock", ["CLK_5VF", "SYNC_5VF"], 30),          # Pico GP4 - R220 - U107, 20 mm
+    ("PA clock, 80 m", ["CK80", "IN80"], 75),                  # U802 - R815 - LMG1020 U811, 57 mm
+    ("PA clock, 40 m", ["CK40", "IN40"], 35),                  # 23 mm
+    ("PA clock, 20 m", ["CK20", "IN20"], 120),                 # 93 mm, under the heat sink behind the spacers
+    ("PA clock, 10 m", ["CK10", "IN10"], 110),                 # 86 mm
+    ("Envelope PWM, high side", ["ENV_PWM_H"], 90),            # Pico GP14/15 - U701, 65 mm
+    ("Envelope PWM, low side", ["ENV_PWM_L"], 90),
+    ("Front buck clock", ["CLK_5VF", "SYNC_5VF"], 55),          # Pico GP4 - R220 - U107, 39 mm (v0.2: 20 mm)
 ]
 APART = [("Front buck U107 to the receiver mixer U402", "U107", "U402", 80)]     # at least [mm], centre to centre
 EXEMPT = {"J1005", "H3", "H5", "H7", "H8"}       # the display's socket and standoffs
@@ -243,10 +256,10 @@ def lowpass_return(b, coil, relay):
                for i in range(back.OutlineCount()))
 
 
-def drain_copper(b):
-    """F.Cu copper facing In1, counting overlaps once and subtracting drilled holes."""
+def drain_copper(b, short):
+    """F.Cu copper of a drain node facing In1, counting overlaps once and subtracting drilled holes."""
     layer = pcbnew.F_Cu
-    net = net_of(b, "DRAIN")
+    net = net_of(b, short)
     pads = [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == net]
     tracks = [t for t in b.GetTracks() if t.GetNetname() == net]
     # LAYOUT.md calls for an F.Cu bus without pours or layer changes.
@@ -566,8 +579,8 @@ def main():
         print(f"{name:28s} {total:6.1f} mm {target:4d} mm  {result}  ({kind})")
         if required and (not complete or total > target):
             failed.append(name)
-        if name == "PA drain node" and (kind != "straight" or required):
-            area, gross, bus_only = drain_copper(b)
+        if name.startswith("PA drain node") and (kind != "straight" or required):
+            area, gross, bus_only = drain_copper(b, nets[0])
             print(f"  Drain pads and tracks on F.Cu: {area:.2f} mm² after drilling ({gross:.2f} mm² before),"
                   f" budget 40 mm²; F.Cu bus without vias or pours: {bus_only}")
             if required and (area > 40 or not bus_only):
@@ -669,9 +682,9 @@ def main():
         if iq_required:
             failed.extend(issues)
 
-    gate_nets = (("G1", 0.25), ("G2", 0.25), ("G3", 0.25))
+    gate_nets = tuple((f"{n}{band}", 0.3) for band in bd.BANDS for n in ("G", "OH", "OL"))
     gates_required = args.strict or "PA gate drive" in args.require_way
-    if gates_required or any(t.GetNetname() in ("/PA/G1", "/PA/G2", "/PA/G3") for t in b.GetTracks()):
+    if gates_required or any(t.GetNetname() in {f"/PA/G{band}" for band in bd.BANDS} for t in b.GetTracks()):
         print("PA gate drive (total copper length on each net, including branches)")
         issues = top_nets(b, gate_nets)
         if gates_required:
@@ -719,6 +732,27 @@ def main():
           f"{'ok' if not high else 'TOO HIGH: ' + ', '.join(high)}")
     if high:
         failed.append("heights under the display")
+
+    x0, y0 = bd.X0 + bd.SINK[0], bd.Y0 + bd.SINK[1]
+    x1, y1 = x0 + bd.SINK_SIZE[0], y0 + bd.SINK_SIZE[1]
+    under, high = [], []
+    for ref, f in sorted(fps.items()):
+        crt = f.GetCourtyard(pcbnew.F_CrtYd)
+        if ref == "HS801" or ref.startswith("MP80") or f.GetValue() == "EPC2052" or not crt.OutlineCount():
+            continue
+        bb = crt.BBox()
+        if pcbnew.ToMM(bb.GetRight()) <= x0 or pcbnew.ToMM(bb.GetLeft()) >= x1 or \
+                pcbnew.ToMM(bb.GetBottom()) <= y0 or pcbnew.ToMM(bb.GetTop()) >= y1:
+            continue
+        h = height(f)
+        under.append((ref, h))
+        if h is None or h > bd.SINK_GAP - 0.1:
+            high.append(f"{ref} {'without a 3D model file' if h is None else f'{h:.2f} mm'}")
+    tallest = max((h for _, h in under if h is not None), default=0.0)
+    print(f"Under the heat sink: {len(under)} parts, the tallest {tallest:.2f} mm, at most "
+          f"{bd.SINK_GAP - 0.1:g} mm  {'ok' if not high else 'TOO HIGH: ' + ', '.join(high)}")
+    if high:
+        failed.append("heights under the heat sink")
     if failed:
         sys.exit("failed: " + "; ".join(failed))
 

@@ -1,4 +1,4 @@
-"""Draw the schematic of the board (OSW v0.2) from design.py (parts and connections) and sheets.py (placement and wires).
+"""Draw the schematic of the board (OSW v0.3) from design.py (parts and connections) and sheets.py (placement and wires).
 
     python3 redraw.py            # refuses if a schematic file was edited since the last run
     python3 redraw.py --force    # overwrite anyway: discards edits made in KiCad
@@ -20,8 +20,8 @@ HW = Path(__file__).resolve().parents[2]
 LIB = HW / "lib"
 PRJ = HW / "osw"
 NAME = "osw"
-DATE = "2026-12-11"
-REV = "0.2-draft"
+DATE = "2026-12-21"
+REV = "0.3-draft"
 STAMP = Path(__file__).with_name("generated.json")
 
 k.EXTRA_LIBS["osw"] = LIB / "osw.kicad_sym"
@@ -120,13 +120,15 @@ LAYOUT = [("Power", 0, 0), ("MCU", 1, 0), ("Front", 2, 0), ("Codec", 3, 0),
 def write_root(root_uuid, sheet_pins):
     b.uid = DetUid(f"{NAME}.kicad_sch")
     em = b.Emitter(NAME, root_uuid)
-    items = [b.note("OpenShortWave OSW v0.2", 15.24, 15.24, 3.0, True),
-             b.note("Product board, draft of 10 December 2026, not reviewed and not for ordering. 80, 40, 20 and 10 m "
-                    "(11 m receive only), relay-switched, all bands fitted. Polar transmitter (Si5351 phase path,\n"
-                    "envelope buck, class E PA), Tayloe receiver and 24-bit codec (its DAC drives the audio) around a "
-                    "Raspberry Pi Pico 2; 4-inch TFT with touch. Sheet pins and the labels\nnext to them connect the "
-                    "sheets; power rails are global. Values are first cuts; the class E stage, the envelope filter and the band "
-                    "filters are simulated (sim/pa, sim/filters).", 15.24, 21.59)]
+    items = [b.note("OpenShortWave OSW v0.3", 15.24, 15.24, 3.0, True),
+             b.note("Product board at 25 W, draft of 21 December 2026: placed, not routed, not reviewed and not for "
+                    "ordering. 80, 40, 20 and 10 m, relay-switched (11 m transmit only with JP203 cut, into a dummy\n"
+                    "load). First build: receive on every band, transmit on 20 m and 11+10 m (the stages and networks "
+                    "of 80 and 40 m not fitted). Polar transmitter (Si5351 phase path, envelope buck, class E PA of\n"
+                    "one EPC2052 per band under one heat sink), Tayloe receiver and 24-bit codec (its DAC drives the "
+                    "audio) around a Raspberry Pi Pico 2; 4-inch TFT with touch. Sheet pins and the labels\nnext to "
+                    "them connect the sheets; power rails are global. Values are first cuts; the class E stages, the "
+                    "envelope filter and the band filters are simulated (sim/pa, sim/filters).", 15.24, 21.59)]
     by_name = {s.name: s for s in SHEETS}
     colw, sw, y0 = 95.25, 45.72, 45.72
     row_y = [y0]
