@@ -37,12 +37,13 @@
 > ([the board](#the-board-osw-v03)). v0.2, the 5 W board, was routed but never built; the release
 > [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) keeps its files.
 
-![The board in 3D with its 4″ display on four standoffs over the front left](hardware/images/osw-3d-display.png)
+![The board in 3D with every band fitted and its 4″ display on four standoffs over the front left](hardware/images/osw-3d-display.png)
 
-*OSW v0.3 as fitted in the first build (transmitter on 20 m and 11+10 m), with its 4″ display on four 17 mm
-standoffs over the front left, its glass above the toroids for a flat front plate, and the heat sink of the 25 W
-stages at the front right; placed, not routed (22 December 2026). From above, with every part and without the
-display: [hardware](hardware/README.md).*
+*OSW v0.3 with every band fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
+toroids for a flat front plate, and the heat sink of the 25 W stages at the front right; placed, not routed
+(22 December 2026). The first build leaves out the transmitter stages of 80 and 40 m
+([osw-3d.png](hardware/images/osw-3d.png)). From above, with every part and without the display:
+[hardware](hardware/README.md).*
 
 **[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
 in, hide the display, the heat sink over the four stages or the stages the first build leaves out; on a phone as

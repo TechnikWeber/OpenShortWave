@@ -75,15 +75,15 @@ the next tasks.
   from the host's KiCad 10.0.8 installation (`/usr/share/kicad/3dmodels`, on Fedora the package kicad-packages3d,
   on Windows `C:\Program Files\KiCad\10.0\share\kicad\3dmodels`; the `kicad/kicad` container image has no 3D models)
   into `kicad-3dmodels` and run it again.
-- 3D images: `python3 render3d.py` in the container (with `HOME=/tmp/home`), or with KiCad's Python on Windows,
-  writes `hardware/images/osw-3d.png` (as fitted; KiCad leaves DNP parts out) and `osw-3d-allbands.png`
-  (a temporary copy without DNP marks), both from above without the display module, `osw-3d-display.png`
-  (as fitted, with the display on its standoffs, from the front left) and `osw-3d-front.png` (as fitted, the right
-  part straight from the front without perspective, with lines at the top of the display glass and of the tallest
-  toroid). `--blog FILE` also writes the front view with German labels, for the blog post (its
-  08-platine-3d-von-vorn.jpg). KiCad's raytracer is not deterministic: every run changes the pixels of every image a
-  little, so commit only the images whose view has changed. The module and its standoffs are models of `parts3d.py`
-  that `board.py` stands on J1005 and on H3, H5, H7 and H8 (`MOUNTED3D`).
+- 3D images: `python3 render3d.py` in the container (with `HOME=/tmp/home`), or with KiCad's Python on Windows, writes
+  `hardware/images/osw-3d.png` (as fitted; KiCad leaves DNP parts out) and `osw-3d-allbands.png` (a temporary copy
+  without DNP marks), both from above without the display module, `osw-3d-display.png` (with every part, as
+  `osw-3d-allbands.png`, and the display on its standoffs, from the front left; the picture at the top of the README)
+  and `osw-3d-front.png` (as fitted, the right part straight from the front without perspective, with lines at the top
+  of the display glass and of the tallest toroid). `--blog FILE` also writes the front view with German labels, for the
+  blog post (its 08-platine-3d-von-vorn.jpg). KiCad's raytracer is not deterministic: every run changes the pixels of
+  every image a little, so commit only the images whose view has changed. The module and its standoffs are models of
+  `parts3d.py` that `board.py` stands on J1005 and on H3, H5, H7 and H8 (`MOUNTED3D`).
 - 3D view on the web page (https://technikweber.github.io/OpenShortWave/3d/, `web/3d`, three.js 0.187.0 in
   `web/3d/lib/three`, no CDN): `python3 export3d.py` like `render3d.py` writes the models to `web/3d/models`
   (gzip-compressed GLB files, one per object, and `models.json`; not in the repository). The workflow flasher.yml

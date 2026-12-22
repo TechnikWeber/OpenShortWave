@@ -2,7 +2,8 @@
 
 - osw-3d.png: as fitted, from above (KiCad leaves DNP parts out);
 - osw-3d-allbands.png: with every part, the options that are not fitted included, from above;
-- osw-3d-display.png: as fitted, with the 4" display on its standoffs, from the front left;
+- osw-3d-display.png: with every part, as osw-3d-allbands.png, and the 4" display on its standoffs, from the front left
+  (the picture at the top of the README);
 - osw-3d-front.png: as fitted, with the display, the right part of the board straight from the front and without
   perspective; two lines mark the top of the display glass and of the tallest toroid, under the flat front plate.
   The heat sink of the PA is left out of this view, so that the parts behind it show; a third line marks its top,
@@ -42,7 +43,7 @@ FRONT = ["--side", "front", "--zoom", "1.85"]
 VIEWS = {                   # image: (every part fitted, the display shown, camera)
     "osw-3d.png": (False, False, TOP),
     "osw-3d-allbands.png": (True, False, TOP),
-    "osw-3d-display.png": (False, True, SLANT),
+    "osw-3d-display.png": (True, True, SLANT),
     "osw-3d-front.png": (False, True, FRONT),
 }
 SHOWN = 34.0                # mm of the display in the front view, left of its right edge
