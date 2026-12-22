@@ -1,10 +1,17 @@
 # Class E PA and envelope filter
 
-Simulates the transmitter output stage of the board with its component values (the same on v0.1 and v0.2): the
-class E stage with three BS170 in the time domain, with the network and the low-pass of each band (80, 40, 20 and
-10 m), and the envelope filter between the buck converter and the PA in the frequency domain. Then it feeds the simulated PA into
-the polar model of [sim/polar](../polar/README.md). This checks whether the PA assumptions of
-[docs/02-polar-simulation.md](../../docs/02-polar-simulation.md) hold on every band.
+Simulates the transmitter output stage with its component values, in two parts:
+
+- **Board v0.3, 25 W (the board of today):** one EPC2052 with an LMG1020 on every band, its parts, the coupler, the
+  envelope converter and the supply, the heat path to the heat sink and the limits of the firmware. From
+  [25 W for board v0.3](#25-w-for-board-v03) on, with `pa25.py` and the scripts after it.
+- **v0.1 and v0.2, 5 W (archived on the tag `osw-v0.2`):** the class E stage with three BS170 in the time domain,
+  with the network and the low-pass of each band (80, 40, 20 and 10 m), and the envelope filter between the buck
+  converter and the PA in the frequency domain; then the simulated PA in the polar model of
+  [sim/polar](../polar/README.md), which checks whether the PA assumptions of
+  [docs/02-polar-simulation.md](../../docs/02-polar-simulation.md) hold on every band. The sections from
+  [The model in short](#the-model-in-short) to [Limits](#limits), with `classe.py`, `bands_pa.py`, `thermal.py` and
+  `polar_check.py`. Their method carries over to v0.3; their numbers are those of the 5 W stage.
 
 Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 [hardware/osw](../../hardware/osw/). The band filters themselves are checked in
@@ -14,11 +21,11 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 
 | File | Contents |
 |---|---|
-| `../bands.py` | band plan and the band-dependent values (class E network, low-pass, band-pass), shared with `sim/filters` |
-| `classe.py` | class E stage (time domain) and envelope filter (frequency domain) on 20 m in detail; writes `fig1`–`fig4` and `results.json` to `results/` |
-| `bands_pa.py` | the stage on every band: power, efficiency and drain peak across each band, AM-AM/AM-PM, mismatch; writes `fig5`–`fig7`, `results_bands.json` and the raw runs `bands_raw.json` |
-| `thermal.py` | loss in the transistors and drain peak into SWR 1–3 on every band: the voltage and thermal limits of the firmware; writes `fig8`, `thermal.json` and the raw runs `thermal_raw.json` |
-| `polar_check.py` | feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
+| `../bands.py` | band plan and the band-dependent values of v0.2 (class E network, low-pass, band-pass), shared with `sim/filters`; v0.3 keeps its low-pass and band-pass values, its networks are `NET` in `pa25.py` |
+| `classe.py` | v0.2 (5 W, three BS170): class E stage (time domain) and envelope filter (frequency domain) on 20 m in detail; writes `fig1`–`fig4` and `results.json` to `results/` |
+| `bands_pa.py` | v0.2: the stage on every band: power, efficiency and drain peak across each band, AM-AM/AM-PM, mismatch; writes `fig5`–`fig7`, `results_bands.json` and the raw runs `bands_raw.json` |
+| `thermal.py` | v0.2: loss in the transistors and drain peak into SWR 1–3 on every band: the voltage and thermal limits of the firmware; writes `fig8`, `thermal.json` and the raw runs `thermal_raw.json` |
+| `polar_check.py` | v0.2: feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
 | `pa25.py` | board v0.3: the class E stage for 25 W with one EPC2052 and an LMG1020 on every band, two CSD19538Q3A for comparison, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-board-v03)); writes `fig9`–`fig12` and `pa25.json` |
 | `parts25.py` | board v0.3: current, voltage and loss of the RF choke, the network and the low-pass of every band at 25 W, and the toroids they need ([below](#parts-at-25-w)); after `pa25.py`, writes `fig13` and `parts25.json` |
 | `coupler25.py` | board v0.3: the coupler at 25 W in ngspice, the divider to the ADC, the balance of the bridge and the load on its parts ([below](#coupler-at-25-w)); writes `fig14` and `coupler25.json` |
@@ -33,6 +40,7 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install numpy matplotlib
+# v0.2, 5 W with three BS170
 .venv/bin/python sim/pa/classe.py --quick       # coarser grid, for trying out changes
 .venv/bin/python sim/pa/classe.py               # full run, about 4 minutes
 .venv/bin/python sim/pa/bands_pa.py             # all bands, about 20 minutes on 3 cores
@@ -41,6 +49,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/thermal.py              # heat and SWR limits, about half an hour on 3 cores
 .venv/bin/python sim/pa/thermal.py --plot       # figure again from results/thermal_raw.json
 .venv/bin/python sim/pa/polar_check.py          # after classe.py and bands_pa.py, a few minutes
+# board v0.3, 25 W with one EPC2052 per band
 .venv/bin/python sim/pa/pa25.py                 # 25 W for board v0.3, about 2.5 minutes on 10 cores
 .venv/bin/python sim/pa/pa25.py --plot          # figures again from results/pa25.json
 .venv/bin/python sim/pa/pa25.py --design        # search the 80 m and 11+10 m networks again, about 10 minutes
@@ -62,6 +71,8 @@ a shared library: the `ngspice.dll` of KiCad 10 on Windows, `libngspice` on Linu
 or the file that `NGSPICE_LIB` names.
 
 ## The model in short
+
+The stage of v0.1 and v0.2 at 5 W; the model of v0.3 is in [Model of the 25 W stage](#model-of-the-25-w-stage).
 
 - **Class E stage:** V_ENV → L801 (RF choke) → drain node with three BS170 in parallel → band relay → the network
   of the band → its 7th-order low-pass → 50 Ω.
@@ -137,6 +148,8 @@ At V_ENV = 11 V into 50 Ω, from the lower to the upper band edge:
   therefore lowers V_ENV per band as the measured SWR rises ([below](#heat-and-the-firmware-limits)).
 
 ## Heat and the firmware limits
+
+The 5 W stage of v0.2; the limits of v0.3 are in [Firmware limits at 25 W](#firmware-limits-at-25-w).
 
 ![Drain peak, loss per BS170 and allowed V_ENV against the SWR](results/fig8_thermal.png)
 

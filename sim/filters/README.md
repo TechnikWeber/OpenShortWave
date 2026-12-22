@@ -48,11 +48,14 @@ carrier on every band ([sim/pa](../pa/README.md)). The 2nd-harmonic figures incl
 of the capacitors, winding capacitance of the toroids), which add 0.5 dB on 80 m and up to 4 dB on 10 m: the same
 filters without them give 40.0–46.3, 47.1–49.2, 43.5–45.4 and 44.8–49.2 dB (80, 40, 20, 10 m), still ≥ 65 dB below
 the carrier with the network. The inductances are the design values; with whole turns and the nominal A_L the
-toroids come out between −4.5 % (10 m, L4) and +6.8 % (10 m, L2), which spreading or compressing the turns trims. The limit for spurious emissions is 50 dB below the
-carrier at 5 W (ITU Radio Regulations, Appendix 3); the project aims at 60 dB.
+toroids come out between −4.5 % (10 m, L4) and +6.8 % (10 m, L2), which spreading or compressing the turns trims. The
+limit for spurious emissions is 50 dB below the carrier at 5 W and at 25 W (ITU Radio Regulations, Appendix 3); the
+project aims at 60 dB.
 
 80 m uses mix 2 (T50-2): at 3.5 MHz the flux in a T37 would be too high, and mix 2 has the better Q there. The other
-bands use mix 6 on T37 cores.
+bands use mix 6 on T37 cores. These cores and turns are those of v0.2 (`sim/bands.py`). Board v0.3 keeps the
+inductances and the capacitances and winds the coils on T68 for 25 W: 80 m on T68-2 with 21 and 22 turns, 40 m on
+T68-6 with 17 and 18, 20 m with 12 and 13, 10 m with 9 turns each ([parts at 25 W](../pa/README.md#parts-at-25-w)).
 
 ## Coupling around the low-pass
 

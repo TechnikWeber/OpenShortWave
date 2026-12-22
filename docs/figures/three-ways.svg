@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 374" role="img"
-     aria-label="Block diagrams of the three ways to an SSB signal, one below the other. Linear, not built: codec DAC with I and Q, a QSE as I/Q mixer, a driver with two BD139, a class AB PA with a heat sink, low-pass, antenna. Polar, the standard: the Si5351 delivers the phase as a clock straight to the class E PA of three BS170, without a heat sink. Below, the Pico 2 makes a 384 kHz PWM, and a buck converter with an LC filter turns it into the PA supply V_ENV. Then low-pass and antenna. Hybrid, the option: codec DAC, QSE and limiter deliver the clock for the same PA; the supply comes from the buck converter as in polar.">
-  <rect width="580" height="374" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 400" role="img"
+     aria-label="Block diagrams of the three ways to an SSB signal, one below the other. Linear, not built: codec DAC with I and Q, a QSE as I/Q mixer, a driver with two BD139, a class AB PA with a heat sink, low-pass, antenna. Polar, the standard: the Si5351 delivers the phase as a clock straight to the class E PA of three BS170, without a heat sink. Below, the Pico 2 makes a 384 kHz PWM, and a buck converter with an LC filter turns it into the PA supply V_ENV. Then low-pass and antenna. Hybrid, the option: codec DAC, QSE and limiter deliver the clock for the same PA; the supply comes from the buck converter as in polar. The research of 2 December 2026, at 5 W; board v0.3 has one EPC2052 per band at 25 W, the four under one heat sink.">
+  <rect width="580" height="400" fill="#fff"/>
   <g font-family="system-ui, sans-serif" font-size="12" fill="#555">
     <text x="10.0" y="46.0" text-anchor="start" font-size="13" fill="#333" font-weight="600">Linear</text>
     <text x="10.0" y="61.0" text-anchor="start" font-size="11">not built</text>
@@ -105,5 +105,6 @@
     <line x1="538.0" y1="319.0" x2="560.0" y2="319.0" stroke="#333" stroke-width="1.6"/>
     <line x1="560.0" y1="319.0" x2="560.0" y2="289.0" stroke="#333" stroke-width="1.6"/>
     <path d="M551.0 289.0L569.0 289.0L560.0 303.0Z" fill="none" stroke="#333" stroke-width="1.6"/>
+    <text x="10.0" y="391.0" text-anchor="start" font-size="11" fill="#8a8a85">The research of 2 December 2026, at 5 W. Board v0.3 (25 W): one EPC2052 per band, the four under one heat sink.</text>
   </g>
 </svg>

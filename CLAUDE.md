@@ -137,8 +137,8 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
   it, then `limits25.py --summary`, after moving the stages, the heat sink or its spacers.
 - `sim/pa/bands_pa.py`: the class E stage on every band, about 20 minutes on 3 cores; `--only 80m` reruns one band,
   `--plot` redraws the figures. Then `sim/pa/polar_check.py`.
-- `sim/pa/thermal.py`: loss in the BS170 and drain peak into SWR 1–3 on every band, the firmware limits; about half
-  an hour on 3 cores, `--plot` redraws the figure.
+- `sim/pa/thermal.py`: loss in the BS170 and drain peak into SWR 1–3 on every band, the firmware limits of v0.2 (5 W;
+  v0.3: `limits25.py`); about half an hour on 3 cores, `--plot` redraws the figure.
 - `sim/pa/classe.py` (20 m in detail) and `sim/filters/filters.py` (band filters and the coupling around them).
 - `sim/tuner/tuner.py`: the antenna tuner (values, loss and stress at 25 W, the tuning run, the supply from J903);
   about three minutes. It reads `sim/pa/results/thermal_raw.json`, so rerun it after `thermal.py`.

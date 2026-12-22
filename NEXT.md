@@ -1,5 +1,44 @@
 # Next session
 
+**Review before the routing, 22 December 2026** (asked by the owner that day: the electrical side above all, and every
+document, the blog included). Findings for the owner to decide, nothing of them changed yet:
+
+1. **E1, DRV_DIS with USB alone (new in v0.3):** R205 holds PA_EN_N high, so U804 on +3V3 drives DRV_DIS to 3.3 V
+   into IN− of the four LMG1020, whose +5VP is off. The current runs through their input diodes into the rail,
+   limited only by R806 (100 Ω, up to 27 mA in all); the data sheet allows VDD + 0.3 V. Proposal: R806 1 kΩ, at most
+   2.7 mA. Enabled, IN− then stays at 0.21 V or less (four pull-ups of at least 100 kΩ against 1 kΩ) against VIL of at
+   least 1.1 V, and the edge becomes 4 µs (1 kΩ and 4 × 1 nF) against the 0.38–1.9 ms of the delay. 10 kΩ would put
+   IN− at up to 1.4 V.
+2. **E2, T_CS with USB alone (since v0.2):** U1003 drives its chip select T_CS high from its reset on, straight into
+   the touch controller of the unpowered display module (+3V3F). Proposal: 1 kΩ in series in T_CS at U1003, as R1028
+   and R1029 sit in T_CLK and T_DIN. The firmware rule (CS0 as a GPIO, low) stays, but it does not hold in BOOTSEL.
+3. **E3, track widths for 3 A:** HighCurrent (1.2 mm) was sized for the ≈ 1 A of v0.2. v0.3 carries about 3 A at a
+   25 W carrier, up to 7 A for milliseconds into SWR 3, on +VIN, VIN_RAW, VIN_F, ENV1, VENV_F and VENV; 1.2 mm on an
+   outer layer warm up by about 12 K at 3 A and drop 0.12 V over the 118 mm from R703 to the farthest choke.
+   Proposal: 2.0 mm for these nets, on the outer layers only, and SW_ENV and SW_5VF in a class of 1.2 mm of their
+   own, so that the switch nodes stay small (`CLASSES` in `board.py`, regenerated while nothing is routed).
+4. **W1, the routing tools are still partly v0.2:** `route.py` names the parts of the PA of v0.2 in the regions that
+   other nets avoid (Q801–Q803, C805, L801, C702, the net DRAIN) and stops with an error on v0.3; it lacks the class
+   Gate and the fine-pitch parts of v0.3 and needs the rule area `U101 thermal copper`. `layoutcheck.py --strict`
+   checks the hot loop of the envelope buck with C702 (on v0.3 a capacitor at the supply of U701) and with pad 2 of
+   Q701 (a source pin of the LFPAK56), no longer checks the source vias (`SOLID_GND` is empty on v0.3), and forbids
+   ways that the [placement notes](hardware/LAYOUT.md#placement-of-v03-22-december-2026) plan: the choke's end of
+   the drain strip and the Kelvin sense on B.Cu, CPL_A and CPL_B on B.Cu, LPF_OUT on In2. Proposal: bring both tools
+   to v0.3 before routing; no change to the board.
+
+Done in the review (documents and figures, asked for with the review): the [layout guide](hardware/LAYOUT.md)
+describes v0.3 (quick guide, net classes and rules, the critical spots, V_ENV and PA_OUT on the outer layers, the
+measurements of the routed v0.2 marked as such); the block diagram of the transmitter in the README is new (one stage
+per band under one heat sink, no hybrid); the research in the README and the figure of the three ways carry the 5 W
+of their date; sim/pa, sim/tuner (with the power into the antenna at 25 W) and sim/filters (the T68 of v0.3) tell
+v0.2 and v0.3 apart; CONTRIBUTING, the firmware README and CLAUDE.md name v0.3; the firmware notes under Next
+(item 8) follow v0.3; the blog's line at the top names the update of 22 December. Checked and fine: the pinouts and
+footprints against the data sheets (EPC2052, LMG1020 in YFF, UCC27282, SC18IS606, Q101, Q701 and Q702, U702, U802,
+U804, U805), the inputs between the supply domains with USB alone (74AHCT08, TBD62083A, UCC27282, PCM3060, RP2350,
+the clock of the front buck behind R220), the 3.3 V levels into the 5 V drivers (LMG1020 VIH at most 2.6 V, UCC27282
+2.4 V, AHCT 2.0 V), the LMG1020 on the L78M05 (4.75–5.25 V, recommended up to 5.4 V), the power-up (IN− pulled up
+while U804 has no supply, the PAN lines pulled down), the I²C addresses, the coupler, the tap and the ADC ranges.
+
 **v0.3 on `main`, v0.2 archived, 22 December 2026; next: routing.** The plan of the owner of 22 December, with a
 release for every board, is done:
 
@@ -1092,7 +1131,7 @@ is the owner's.
    never run with `--force` again (they refuse without it). Keep the tracks GP18/GP19 → Si5351 short. Then I
    review the routed board: DRC, parity, the critical spots, the drain copper (≤ 40 mm²), the coupling around the
    low-pass bank, the display lines, D701 (short way from C705 to C703).
-3. **Schematic review** by an expert; still open (the board is routed).
+3. **Schematic review** by an expert; still open (v0.3 is placed; my own review of 22 December 2026 is at the top).
 4. **TCXO phase noise:** IQD gives maximum values only (−135 dBc/Hz at 1 kHz); typical values or a measured plot
    at 25 MHz and 3.3 V are requested from Würth (8 December). If the part is clearly worse, another 3.2 × 2.5 mm TCXO
    fits the same pads (since v0.2 X301 is 3.2 × 2.5 mm only; the 2.0 × 1.6 mm Epson TG2016SMN no longer fits). What
@@ -1171,12 +1210,14 @@ is the owner's.
 5. **Check before ordering:** the ordering notes of 7 December (hardware/README.md, Bill of materials); the second
    sources of Würth capacitors that were built from the makers' codes
    (CL21B334KBFNNNE, GRM3195C2A221JA01D, GRM3195C2A331JA01D); the footprints drawn from datasheets at 1:1,
-   and the box header J903 on KiCad's footprint (the RCA jack is gone since 14 December). Buy the BS170 from onsemi
-   (Mouser 512-BS170): the thermal limits assume its 830 mW; some makers rate 350 mW.
+   and the box header J903 on KiCad's footprint (the RCA jack is gone since 14 December). On v0.3 the EPC2052 and
+   the LMG1020 come from one maker each and need reflow; the BS170 of v0.2, whose limits assumed onsemi's 830 mW,
+   are gone.
 6. **Winding guide** for all toroids (wire, turns, mounting with neutral-cure silicone), promised before the
-   first build. Whole turns with the nominal A_L land between −4.5 % and +6.8 % of the design values (the 10 m
-   low-pass: 11 turns for both 0.34 and 0.38 µH): give the turns per coil and how far spreading or compressing them
-   trims the inductance.
+   first build. On v0.2 whole turns with the nominal A_L landed between −4.5 % and +6.8 % of the design values;
+   v0.3 winds the low-pass on T68 (on 10 m 9 turns for both 0.34 and 0.38 µH), the series inductors of the networks
+   on T106 and the RF chokes on T68-2: give the turns per coil and how far spreading or compressing them trims the
+   inductance.
 7. **Receiver noise figure:** ≈ 18 dB for detector and amplifier, ≈ 20 dB with filters and relays (MDS ≈ −120 dBm
    in 2.4 kHz). Enough on 80–20 m, where the band noise lies higher; on 10 m at a quiet site it costs sensitivity
    (galactic noise ≈ 19 dB, quiet rural ≈ 12 dB above kTB). Measure it on the first board, then decide: an
@@ -1195,18 +1236,25 @@ is the owner's.
      reset; the system clock stays at 150 MHz. ADC as I²S master at 256 fs (register 72, M/S1 = 100), DAC as slave
      (register 67, default); the PIO reads BCK and LRCK, writes DIN and reads DOUT. USB audio at 48 kHz needs a
      fixed resampler 93.75 → 48 kHz (64/125);
-   - self-calibration at 5 W: the ADC sees the tap 6.7 dB (10 m) to 11.4 dB (80 m) below full scale with
-     R911 = 2.7 Ω; still watch the level and lower the drive if it clips;
-   - transmit order (review of 5 December): on: relays, wait ≥ 5 ms, PA_EN_N low, then the envelope up; off:
-     envelope to 0, PA_EN_N high, then the relays. Never flash or reset while transmitting: the drive would stop
-     at full envelope and L801 drive its current into the drain (not simulated; the BS170 already see 59 V at
-     SWR 2, rated 60 V);
-   - envelope PWM: GP14 high = P-FET on (U701 inverts channel A), GP15 high = N-FET on; center-aligned with dead
-     time, never both high;
-   - USB only (no 13.8 V): the Pico runs, but the Si5351, the codec, the relays and the PA have no supply. Read
-     VIN_SENSE first and only then touch the Si5351 bus and I²S. With the ADC as master the Pico only reads BCK and
-     LRCK; never make them outputs while the codec has no supply (limited to VDD + 0.3 V). I2C1 and SCKI are fine,
-     the PCM3060's control and clock inputs take 6.5 V;
+   - self-calibration at 25 W (v0.3, R911 = 1.2 Ω): the ADC sees the tap 6.2–6.7 dB (11+10 m) to 10.7–11.0 dB
+     (80 m) below full scale, 7 dB lower at 5 W; still watch the level and lower the drive if it clips (v0.2 at 5 W
+     with R911 = 2.7 Ω: 6.7–11.4 dB);
+   - transmit order (v0.3, design.py sheet PA): on: the relays (BANDxx, PANxx, TR), wait ≥ 5 ms, PA_EN_N low, V_ENV
+     only 1.5 ms after it (U804 enables the drive after 0.4–0.8 ms); off: V_ENV to 0, PA_EN_N high only once V_ENV is
+     below 0.5 V, the relays 2 ms after that. At a reset or while flashing, U804 keeps the drive running for at least
+     0.38 ms while R701/R702 stop the converter and V_ENV falls (sim/pa, firmware limits at 25 W); still never flash
+     while transmitting;
+   - envelope PWM (v0.3): GP14 high = the high-side Q701 on (UCC27282 HI → HO), GP15 high = the low-side Q702 on
+     (LI → LO), neither input inverts; center-aligned with dead time from the PWM, never both high (the UCC27282
+     switches both off then). v0.2 had the TC4428, whose channel A inverted for its P-FET;
+   - USB only (no 13.8 V): the Pico runs, but the Si5351, the codec, the relays, the PA, the front buck and the
+     display have no supply. Read VIN_SENSE first and only then touch the Si5351 bus and I²S. With the ADC as master
+     the Pico only reads BCK and LRCK; never make them outputs while the codec has no supply (limited to VDD + 0.3 V).
+     I2C1 and SCKI are fine, the PCM3060's control and clock inputs take 6.5 V. Keep the clock of the front buck
+     (GP4), the display SPI (GP2, GP3, GP5) and the backlight PWM (GP1) low until the supply is there: they would
+     feed the unpowered U107 and display module through their input diodes. U1003 drives its chip select T_CS high
+     from reset on, into the touch controller of the unpowered module (review of 22 December 2026, item 2 at the
+     top); the firmware can make CS0 a GPIO and drive it low (functions F6h, F7h, F4h);
    - CLK_MON on GP20 is a PWM A pin, and the PWM counter needs a B pin: count it with the PIO (up to ≈ 50 MHz,
      enough for 10 m). It sits next to SI_SCL on GP19, so one PIO program can sample both, as the quick test does
      on GP3/GP4;
@@ -1215,22 +1263,25 @@ is the owner's.
      quick test keeps GP2/GP3);
    - audio: the codec DAC (left channel, VOUTL+) feeds the headphones and, through the break contact of the
      headphone jack, the loudspeaker; full scale gives ≈ 2 Vpp at the buffer and ≈ 0.56 W into 8 Ω;
-   - front buck: start the clock on GP4 (PWM, 150 MHz ÷ 70 = 2.1429 MHz, 50 % duty) early after boot and keep it
-     running; without it U107 runs in auto mode at its own ≈ 2.1 MHz, and its harmonics wander;
+   - front buck: start the clock on GP4 (PWM, 150 MHz ÷ 70 = 2.1429 MHz, 50 % duty) early after boot, as soon as
+     VIN_SENSE shows the supply, and keep it running; without it U107 runs in auto mode at its own ≈ 2.1 MHz, and its
+     harmonics wander;
    - PA keying: TR (U203 P16) first, drive only after the external PA has switched, key off after the drive;
-   - accessory port: our own I²C format for band data and the PA status (to be defined with the PA25);
+   - accessory port: our own I²C format for band data and the tuner (the PA25 is gone since v0.3; the first build
+     leaves the port out);
    - U203 has no interrupt line: poll the buttons and the encoder push;
    - resistive touch: XPT2046 behind U1003 at 0x28. Set its SPI to 455 kHz, mode 0, CS0; read X, Y and the
      pressure (Z1, Z2) in one transfer each and detect a press from the pressure, since T_IRQ is not connected.
      U1003 does not acknowledge its address while it is busy, so poll it by retrying (its INT is not connected
      either). Calibrate X/Y once and store it in flash. Poll about 30 times a second together with U203, and
      ignore touches while transmitting.
-9. **Antenna tuner** (docs/01 §5.2 and §5.3, computed in sim/tuner on 8 December 2026), after the PA25: binary steps and
-   the IM42CGR are decided; open are the cores of the large coils for 25 W (up to 4 W of loss into SWR 10) and how to
-   trim the small parts (±17 nH, ±2.5 pF); the I²C addresses on the accessory bus with the PA25; the search in the
-   firmware (the sketch in tuner.py misses 4–7 % of the loads; ≈ 1 W, the envelope at zero while the relays switch,
-   settings per band and frequency range). Design the PA25 with the jack rule of §5.3 and a 5 V output for the tuner;
-   the IM42CGR keeps its set voltage with only 0.03 V to spare in the worst case, so that output must not sag.
+9. **Antenna tuner** (docs/01 §5.2 and §5.3, computed in sim/tuner on 8 December 2026), after the first board:
+   binary steps and the IM42CGR are decided; open are the cores of the large coils for 25 W (up to 4 W of loss into
+   SWR 10) and how to trim the small parts (±17 nH, ±2.5 pF); the I²C addresses on the accessory bus; the search in
+   the firmware (the sketch in tuner.py misses 4–7 % of the loads; ≈ 1 W, the envelope at zero while the relays
+   switch, settings per band and frequency range). Since v0.3 there is no PA25: the tuner takes its 5 V from J903
+   (not fitted in the first build); the IM42CGR keeps its set voltage with only 0.03 V to spare in the worst case,
+   so that supply must not sag.
 
 ## Owner's own tasks
 
@@ -1251,8 +1302,8 @@ is the owner's.
   and, since 21 December, the coupler choke 74476420 among them (hardware/PROCUREMENT.md, Würth parts still to
   order). Order the rest from a BOM of 21 December or later (D101, D103, D701 and U702 changed).
 - Envelope stage measurement ([hardware/README.md](hardware/README.md), On the board, item 7): check in the lab
-  which oscilloscope is there (bandwidth, channels, FFT) and whether there is a load resistor of 18–22 Ω (≥ 10 W)
-  or an electronic load. Then we settle the method and the test firmware.
+  which oscilloscope is there (bandwidth, channels, FFT) and whether there is a load resistor of about 4 Ω (≥ 50 W;
+  v0.2 needed 18–22 Ω) or an electronic load. Then we settle the method and the test firmware.
 
 ## Firmware limits decided on 4 December
 

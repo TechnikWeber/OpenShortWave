@@ -1,6 +1,6 @@
 # Antenna tuner (concept)
 
-The automatic tuner is the third module of the stack, under the radio or under the PA25
+The automatic tuner is the third module of the stack, under the radio
 ([docs/01 §5.2](../../docs/01-architecture.md#52-antenna-tuner)): an L network of coils and capacitors, each switched
 by a bistable relay, and one relay that puts the capacitors at the input or at the output. The radio tunes it at
 about 1 W through its own coupler and supplies it from the accessory port J903. Nothing of it is built; this script
@@ -16,6 +16,10 @@ computes what the concept has to hold:
 .venv/bin/python sim/tuner/tuner.py      # about three minutes; figures and results.json go to results/
 ```
 
+Computed on 8 December 2026, for the 5 W stage of v0.2 and for the PA25 planned then. Board v0.3 has the 25 W stage
+inside and no PA25: the values, the loss and the stress at 25 W hold for it unchanged, and the
+[power into the antenna](#power-into-the-antenna) is given for both stages.
+
 ## Model
 
 Every band at its centre frequency (3.65, 7.1, 14.175 and 28.85 MHz, [`sim/bands.py`](../bands.py)), loads anywhere
@@ -29,7 +33,7 @@ capacitors at the input (loads below 50 Ω), side 1 at the output (above).
 | Closed relay contact | 10 nH and 0.1 Ω | assumption, as in sim/filters; IM: < 50 mΩ at DC |
 | Capacitor | C0G, 1 kV, Q 1000, 1.5 nH with its via; switched off it sits in series with the open contact (1 pF) | assumption |
 | Jacks, tracks, side relay | 5 pF at the input and at the output | assumption |
-| Target | SWR ≤ 1.3 at the tuner input: the 5 W stage keeps its full power on every band (40 m up to SWR 1.27, [sim/pa](../pa/README.md#heat-and-the-firmware-limits)) | |
+| Target | SWR ≤ 1.3 at the tuner input: the 5 W stage of v0.2 keeps its full power on every band (40 m up to SWR 1.27, [sim/pa](../pa/README.md#heat-and-the-firmware-limits)). The 25 W stage of v0.3 keeps 25 W PEP in speech up to SWR 3, a long carrier only close to SWR 1 ([firmware limits](../pa/README.md#firmware-limits-at-25-w)); the tuning run goes on to SWR 1.1 | |
 | Coverage | the share of the Smith chart inside SWR 10 (relative to 50 Ω) where the best setting reaches SWR ≤ 1.3 | |
 
 For every load the script takes the best setting of all 2^19 (ATU-100: 2^15): for every coil code the capacitor
@@ -109,7 +113,8 @@ Resistive loads (loss on every band, stress at 25 W):
 
 ![Power into the antenna against the SWR with and without the tuner](results/fig2_power_vs_swr.png)
 
-Without the tuner the firmware limits of the 5 W stage apply ([sim/pa](../pa/README.md#heat-and-the-firmware-limits),
+**v0.2, 5 W** (the figure and the first table). Without the tuner the firmware limits of the 5 W stage apply
+([sim/pa](../pa/README.md#heat-and-the-firmware-limits),
 runs of `thermal.py`): the drain peak ≤ 54 V (V_ENV from the worst phase and frequency at that SWR, power at the
 worst phase), for a long carrier also the heat (0.5 W per BS170, hot R_on), and above SWR 3 about 1 W. With the
 tuner the stage sees 50 Ω, and the network loses what the last section gives.
@@ -122,6 +127,21 @@ tuner the stage sees 50 Ω, and the network loses what the last section gives.
 | 10 m | 5.36 / 5.26 W | 2.56 → 5.16 W, +3.0 dB | 1.51 → 5.07 W, +5.3 dB | 2.45 → 5.16 W, +3.2 dB | 1 → 4.50 W, +6.5 dB |
 
 At SWR 2 the tuner brings 2–3 dB, at SWR 3 4–5 dB and above 6 dB, at a cost of 0.1 dB into a matched antenna.
+
+**v0.3, 25 W.** Without the tuner speech keeps 25 W PEP up to SWR 3: the drain stays below 69 V, and speech averages
+an eighth of the carrier. A long carrier is held by the heat of the transistor; at the worst phase and the worst
+frequency of each band (`sim/pa/results/limits25.json`, [firmware limits](../pa/README.md#firmware-limits-at-25-w)):
+
+| Band | SWR 1 | SWR 1.2 | SWR 1.5 | SWR 2 | SWR 3 |
+|---|---|---|---|---|---|
+| 80 m | 24.8 W | 14.3 W | 7.8 W | 4.0 W | 1.7 W |
+| 40 m | 25 W | 22.8 W | 16.7 W | 7.2 W | 2.7 W |
+| 20 m | 25 W | 21.9 W | 18.0 W | 9.1 W | 3.0 W |
+| 11 m and 10 m | 20.0 W | 15.2 W | 8.4 W | 4.3 W | 1.8 W |
+
+With the tuner the stage sees SWR 1.1 or better (the tuning run ends at a median of 1.08): speech keeps 25 W PEP, a
+long carrier comes close to the column of SWR 1, and the network loses about 0.1 dB into a matched antenna and up to
+0.8 dB into SWR 10 (previous section). `tuner.py` has not been run for the 25 W stage; its figure shows 5 W.
 
 ## The tuning run
 
@@ -174,8 +194,8 @@ about 2 mA for the logic while tuning (18, 22 and 38 mA for the coils); in betwe
   TQ2-L2 as the fallback.
 - **Logic at 3.3 V:** the accessory bus runs at 3.3 V (pull-ups R913/R914 to +3V3 in the radio). The TCA9555 in the
   tuner need a supply close to it, from a small LDO on ACC_5V; at 5 V their inputs would want 3.5 V.
-- **Under a PA25:** the PA25 has its own supply and regulator; its second box header passes I²C and TR on and feeds the
-  tuner's 5 V itself, so J903 sees only the logic of the PA25.
+- **Under a PA25** (planned before v0.3, dropped with it): the PA25 would have had its own supply and regulator; its
+  second box header would have passed I²C and TR on and fed the tuner's 5 V itself.
 
 ## What the tuner cannot do: the coax
 

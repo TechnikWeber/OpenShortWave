@@ -155,6 +155,10 @@ models the Si5351 phase path, the PWM envelope path and a switching PA with AM-A
 checked against limiting cases and a closed-form result. The full report with all tables is
 [docs/02-polar-simulation.md](docs/02-polar-simulation.md).
 
+This research was done for 5 W with three BS170 in class E, the stage of v0.1 and v0.2. The board of today, OSW v0.3,
+keeps its result, polar with the Si5351, and its method, but transmits 25 W with one EPC2052 per band under one heat
+sink ([the board](#the-board-osw-v03)).
+
 ### Three ways to an SSB signal
 
 ![Three ways to an SSB signal](docs/figures/three-ways.svg)
@@ -183,7 +187,8 @@ checked against limiting cases and a closed-form result. The full report with al
 | The tricky part | oscillation, heat | the Si5351 updates | I/Q balance, feedback into the limiter |
 
 IMD3 of linear from the research, without predistortion; polar and hybrid simulated with predistortion and assumed PA
-data (S3 and S4 below).
+data (S3 and S4 below). All at 5 W: at 25 W the polar stages of v0.3 need a heat sink too, one for the four, for at
+most 7 W of heat at a 25 W carrier; a linear PA at 50 % would make about 25 W.
 
 ### The phase path and its bottleneck
 
@@ -310,13 +315,13 @@ to ≈ 43–58 € with the chosen variant; with the four-band bank, the front p
 
 ### The decision
 
-**Polar, with the Si5351 as the phase source.** Fewer parts, no heat sink, less winding and less RF routing than a
-linear transmitter, and a battery lasts longer. Instead of a breadboard prototype, the next step was a development
-board with test points and cut points (3 December 2026), with the hybrid parts as an assembly option. The product
-board OSW v0.2 (10 December 2026) leaves them out: with real speech the calibrated Si5351 path ends up where the
-hybrid does (≈ −42 dB, above), and the DAC is free for the audio. If the Si5351 disappoints on the assembled board,
-the tag `devboard-v0.1` has the hybrid. OSW v0.3 (21 December 2026) takes the transmitter to 25 W, still polar: one
-GaN transistor per band, and now one heat sink for the four ([the board](#the-board-osw-v03)).
+**Polar, with the Si5351 as the phase source.** Fewer parts, no heat sink at 5 W, less winding and less RF routing than
+a linear transmitter, and a battery lasts longer. Instead of a breadboard prototype, the next step was a development
+board with test points and cut points (3 December 2026), with the hybrid parts as an assembly option. The product board
+OSW v0.2 (10 December 2026) leaves them out: with real speech the calibrated Si5351 path ends up where the hybrid does
+(≈ −42 dB, above), and the DAC is free for the audio. If the Si5351 disappoints on the assembled board, the tag
+`devboard-v0.1` has the hybrid. OSW v0.3 (21 December 2026) takes the transmitter to 25 W, still polar: one GaN
+transistor per band, and now one heat sink for the four ([the board](#the-board-osw-v03)).
 
 ## Getting started: the Si5351 quick test
 
@@ -720,7 +725,7 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - [x] OSW v0.3 at 25 W: decided in 36 numbered points, every stage, the converter, the heat path and the firmware
       limits computed, the board placed (21–22 December 2026); v0.2 archived as the release `osw-v0.2`, not built
 - [ ] OSW v0.3: routing, expert review, first build (transmitting on 20 m and 11+10 m first)
-- [ ] Envelope stage on the bench: into an 18–22 Ω load first, then the two-tone test with the PA
+- [ ] Envelope stage on the bench: into a load of about 4 Ω (≥ 50 W) first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board
 - [ ] Receiver: DSP skeleton, SSB reception
 - [ ] Transmitter: PA measurements, self-calibration
