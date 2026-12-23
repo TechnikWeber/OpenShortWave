@@ -6,13 +6,17 @@ program (or Claude, with the radio on USB and a dummy load) can work through the
 
 Licence: [MIT](../../LICENSE). Only permissive libraries: pico-sdk (BSD-3), TinyUSB (MIT), LVGL (MIT, in
 [`lib/lvgl`](lib/lvgl/README.md)); later FreeRTOS (MIT), ft8_lib (MIT) and CMSIS-DSP (Apache-2.0). Code from GPL
-projects is not taken over.
+projects is not taken over. The fonts of the display are converted from DejaVu (its free licence:
+[`src/gui/LICENSE_DEJAVU`](src/gui/LICENSE_DEJAVU)).
+
+**[→ The firmware in the browser](https://technikweber.github.io/OpenShortWave/sim/)**: the receive screen on an
+invented band, with the console ([Simulator](#simulator)).
 
 ## Milestones
 
 | | Content | Status |
 |---|---|---|
-| **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic, simulator on the PC | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
+| **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic; the receive screen with spectrum and waterfall; simulator on the PC and in the browser | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
 | M1 | bring-up of the board without transmitting; receiver: codec, I/Q DSP, SSB, S-meter, display and touch, USB audio | |
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | |
@@ -28,14 +32,17 @@ high, both inputs of the envelope half bridge low) until M2.
 | Folder | What |
 |---|---|
 | `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection, controls, console, settings, event log, radio state, CAT |
-| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands |
+| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum and S-meter (`rx.c`) |
+| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum so far |
+| `src/gui/` | the display: the screens (LVGL), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
 | `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores |
-| `platform/host/` | `hal.h` with simulated devices: the tests and the console simulator `osw_sim` |
-| `src/gui/` | the display; so far `lv_conf.h`, the settings of LVGL |
+| `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`) |
+| `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
 | `lib/lvgl/` | LVGL 9.6.1, the parts OSW uses ([what was left out, and how to update it](lib/lvgl/README.md)) |
 | `test/` | the PC tests |
 | `tools/gen_limits.py` | writes `src/core/limits25_tab.c` from `sim/pa/results/limits25.json`; the CI checks that it is current |
-| `tools/ui_mockup.py` | the mockup of the planned screens in `docs/ui` ([The display](#the-display-planned)) |
+| `tools/ui_mockup.py` | the mockup of the planned screens in `docs/ui` ([The display](#the-display)) |
+| `tools/gen_fonts.py` | writes `src/gui/fonts.c` from the DejaVu fonts of matplotlib (Pillow): the sizes and characters the screens use |
 
 Core 0 runs USB, the console, CAT, the housekeeping and the settings; core 1 runs the 1 kHz tick of the transmit
 protection and reads the encoder. The watchdog (1 s) is fed only while core 1 ticks.
@@ -63,6 +70,15 @@ cmake -S firmware/osw -B build/osw-host -G Ninja -DOSW_HOST=ON
 cmake --build build/osw-host
 build/osw-host/osw_tests            # or: ctest --test-dir build/osw-host; osw_tests <group> runs one group
 build/osw-host/osw_sim              # the console with simulated devices; --bench: only the Si5351
+build/osw-host/osw_sim --gui        # with the display: gui commands, gui shot writes a PNG
+```
+
+The simulator for the browser needs [Emscripten](https://emscripten.org/) (the CI uses 7.0.5):
+
+```sh
+emcmake cmake -S firmware/osw -B build/osw-web -DOSW_HOST=ON -DOSW_WEB=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build/osw-web         # osw_web.js and osw_web.wasm: copy them into web/sim
+python3 -m http.server -d web       # then http://localhost:8000/sim/
 ```
 
 On Windows, Smart App Control blocks programs it does not know, and with them freshly built test programs; then the
@@ -107,7 +123,9 @@ need.
 
 | Group | Commands |
 |---|---|
-| (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `events` |
+| (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
+| `rx` | `status` (S-meter in dBm, filter, DSP), `filter [<Hz>]`, `agc`, `nr`, `nb`, `anf` (switches for M1), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
+| `gui` | `status`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>`, `pick <n>` (an item of the open sheet), `close`, `shot [file=]` (screenshot) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
 | `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
 | `i2c` | `scan [bus=main\|si]`, `read a= r= [n=]`, `write a= r= d=` (not the port expander: its relays belong to the protection) |
@@ -141,21 +159,44 @@ times across 20 m without a PLL reset, reads the sensors at rest, clicks the rel
 protection for its refusals and tries CAT and the encoder. It writes `report.md` and `results.json` with every command
 and answer. The CI runs it against `osw_sim` for the board and the bench (artifact `osw-sim-report`).
 
-## The display (planned)
+## The display
 
 The 4″ display (480 × 320, ST7796S on SPI, the resistive touch through the XPT2046 on the module) gets its screens
-from LVGL in M1. Until then, a mockup shows the plan the owner approved on 23 December 2026: six screens at the real
-size, drawn by [`tools/ui_mockup.py`](tools/ui_mockup.py) into [`docs/ui`](docs/ui) (Pillow and the DejaVu fonts of
-matplotlib; the signals, call signs and values are invented). The 3D image at the top of the
-[README](../../README.md) shows the first of them on the display, and the
+from LVGL; the spectrum and the waterfall OSW draws itself, pixel by pixel. The plan is the mockup the owner approved
+on 23 December 2026: six screens at the real size, drawn by [`tools/ui_mockup.py`](tools/ui_mockup.py) into
+[`docs/ui`](docs/ui) (Pillow and the DejaVu fonts of matplotlib; the signals, call signs and values are invented).
+The 3D image at the top of the [README](../../README.md) shows the first of them on the display, and the
 [3D view](https://technikweber.github.io/OpenShortWave/3d/) switches between all six.
+
+The first screen exists in the firmware (23 December 2026): receive, as in the mockup. The status line; the frequency
+(a tap on a digit makes it the tuning step); the S-meter; spectrum and waterfall over 48 kHz with the band plan and the
+passband, where a tap tunes to the signal and a drag moves the band under the finger; six keys whose sheets slide in
+from below: band, mode, filter, DSP (TX and MENU say what comes). Until the display driver of M1 it runs in the
+[simulator](#simulator); the other five screens are still the mockup.
 
 ![Six planned screens of the firmware: receive, transmit, FT8, CW, bands and the self-test](docs/ui/osw-ui-mockup.png)
 
 Each screen has a status line at the top and six soft keys of 44 px at the bottom; everything works with the knob
 and the two buttons as well. A dark theme: green marks receive and red transmit, cyan the spectrum, the passband and
-what is selected, amber the tuned frequency and warnings. The spectrum and the waterfall come from the receiver's own FFT; on transmit they show the own signal
-through the tap of the coupler.
+what is selected, amber the tuned frequency and warnings. The spectrum and the waterfall come from the receiver's own
+FFT; on transmit they show the own signal through the tap of the coupler.
+
+## Simulator
+
+The firmware also runs on simulated devices: the same application, console and screens, with a simulated codec whose
+receiver hears an invented band ([`platform/host/simband.c`](platform/host/simband.c)). SSB stations talk in overs,
+CW sends real Morse, FT8 keeps its 15 s slots by the clock, broadcasters fill 41 m in AM, 11 m has FM and AM; the
+call signs (Q…) belong to no country, and the levels on 20 m follow the mockup. No audio yet: that comes with the
+receive DSP of M1.
+
+- **In the browser:** [technikweber.github.io/OpenShortWave/sim](https://technikweber.github.io/OpenShortWave/sim/),
+  compiled to WebAssembly by the workflow `web page and release` on every push and published with the 3D view. The
+  mouse is the touch, the wheel or the arrow keys the encoder; BTN1, BTN2 and the encoder's push are buttons below the
+  screen, and a console takes every command.
+- **On the PC:** `osw_sim --gui`, then for example `gui tap x=340 y=200` (tunes 10 kHz up), `gui key 1` and
+  `gui pick 3` (40 m), `gui shot file=screen.png`.
+- **In the tests:** `osw_tests gui` draws the screen and checks it pixel by pixel, tunes by tapping and dragging and
+  works through the sheets; the CI keeps the screenshots (artifact `osw-sim-report`, folder `screens`).
 
 ## The controls
 

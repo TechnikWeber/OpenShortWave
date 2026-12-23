@@ -307,6 +307,7 @@ void simband_init(uint32_t seed) {
         float a = (float)TWO_PI * uni(&s->rng);
         s->ph.re = cosf(a);
         s->ph.im = sinf(a);
+        s->rot.re = 1.0f;   // no rotation until set_rot: an FT8 station turns its phasor before its first symbol
         s->mph.re = 1.0f;
         s->rot_for = 1e12;   // not made yet
         for (int k = 0; k < NFORM; k++) {
@@ -433,6 +434,17 @@ static void gen_ft8(st_run *s, const st_def *d, uint32_t lo_hz, double t_s, cpx 
     }
 }
 
+static void unit(cpx *p) {
+    float m = sqrtf(p->re * p->re + p->im * p->im);
+    if (m > 1e-6f) {
+        p->re /= m;
+        p->im /= m;
+    } else {   // lost: start again at 1
+        p->re = 1.0f;
+        p->im = 0.0f;
+    }
+}
+
 void simband_gen(uint32_t lo_hz, double t_s, cpx *out, int n) {
     float n0 = simband_noise_dbm_hz(lo_hz) - SIM_DBM_FS;   // dBFS/Hz
     float sigma = sqrtf(powf(10.0f, n0 / 10.0f) * (float)FS * 0.5f);
@@ -476,13 +488,8 @@ void simband_gen(uint32_t lo_hz, double t_s, cpx *out, int n) {
             }
             break;
         }
-        float m = sqrtf(s->ph.re * s->ph.re + s->ph.im * s->ph.im);   // keep the phasors on the unit circle
-        s->ph.re /= m;
-        s->ph.im /= m;
-        if (d->kind == 'M') {
-            m = sqrtf(s->mph.re * s->mph.re + s->mph.im * s->mph.im);
-            s->mph.re /= m;
-            s->mph.im /= m;
-        }
+        unit(&s->ph);   // keep the phasors on the unit circle
+        if (d->kind == 'M')
+            unit(&s->mph);
     }
 }

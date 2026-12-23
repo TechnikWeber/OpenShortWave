@@ -205,7 +205,12 @@ static void draw_scale(void) {
         char t[16];
         snprintf(t, sizeof t, "%lu.%03lu", (unsigned long)(f / 1000000u), (unsigned long)(f / 1000u % 1000u));
         bool at = x == XC;
-        canvas_text(&layer, t, at ? &osw_font_sans_bold_9 : &osw_font_sans_9, at ? COL(K_AMBER) : COL(K_DIM), x, 7);
+        const lv_font_t *font = at ? &osw_font_sans_bold_9 : &osw_font_sans_9;
+        lv_point_t sz;
+        lv_text_get_size(&sz, t, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+        if (x - sz.x / 2 < 1 || x + (sz.x + 1) / 2 > WF_W - 1)   // only whole labels
+            continue;
+        canvas_text(&layer, t, font, at ? COL(K_AMBER) : COL(K_DIM), x, 7);
     }
     lv_canvas_finish_layer(o_scale, &layer);
 }

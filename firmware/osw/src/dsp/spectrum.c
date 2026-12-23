@@ -60,6 +60,8 @@ bool spec_push(spectrum_t *s, const cpx *iq, int n) {
             float k = s->norm / (float)s->nacc;
             for (int i = 0; i < SPEC_N; i++) {
                 float p = s->acc[i] * k + 1e-15f;   // 1e-15: -150 dBFS, below anything real
+                if (!(p >= 1e-15f))                  // NaN from a bad input: the floor
+                    p = 1e-15f;
                 s->pw[i] = p;
                 s->db[i] = 10.0f * log10f(p);
                 s->acc[i] = 0.0f;

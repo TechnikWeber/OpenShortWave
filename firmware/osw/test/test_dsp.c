@@ -143,6 +143,25 @@ static void test_simband(void) {
     double floor_db = 10.0 * log10(sum / n) + SIM_DBM_FS;
     double want = simband_noise_dbm_hz(14200000u) + 10.0 * log10(bin * g_sp.enbw);
     CHECK(NEAR(floor_db, want, 1.0), "noise floor per bin %.1f dBm, %.1f expected", floor_db, want);
+
+    // every kind of station (FT8 before, at and after the start of its slot, CW, SSB, AM, FM, carriers): finite
+    static const uint32_t los[] = {3573000, 3700000, 7030000, 7074000, 7230000, 14074000, 14200000, 27185000,
+                                   28074000, 28400000};
+    for (unsigned j = 0; j < sizeof los / sizeof los[0]; j++) {
+        simband_init(1);
+        int bad = 0;
+        double p = 0.0;
+        for (int b = 0; b < 8; b++) {   // 3600.45 s: FT8 starts at 0.5 s into the slot
+            simband_gen(los[j], 3600.45 + b * SPEC_N / FS, x, SPEC_N);
+            for (int i = 0; i < SPEC_N; i++) {
+                bad += !isfinite(x[i].re) || !isfinite(x[i].im);
+                p += (double)x[i].re * x[i].re + (double)x[i].im * x[i].im;
+            }
+        }
+        double dbm = 10.0 * log10(p / (8.0 * SPEC_N) + 1e-30) + SIM_DBM_FS;
+        CHECK(bad == 0 && dbm > -100.0 && dbm < -30.0, "the band at %.3f MHz: %d bad samples, %.1f dBm in all",
+              los[j] / 1e6, bad, dbm);
+    }
 }
 
 void test_dsp(void) {

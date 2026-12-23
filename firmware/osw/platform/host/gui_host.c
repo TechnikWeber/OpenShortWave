@@ -111,7 +111,7 @@ static bool chunk(FILE *f, const char *type, const uint8_t *data, uint32_t n) {
     uint32_t c = crc(crc(0, h + 4, 4), data, n);
     uint8_t t[4];
     be32(t, c);
-    return fwrite(h, 1, 8, f) == 8 && fwrite(data, 1, n, f) == n && fwrite(t, 1, 4, f) == 4;
+    return fwrite(h, 1, 8, f) == 8 && (n == 0 || fwrite(data, 1, n, f) == n) && fwrite(t, 1, 4, f) == 4;
 }
 
 bool gui_host_png(const char *path) {

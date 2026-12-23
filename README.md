@@ -45,8 +45,9 @@
 toroids for a flat front plate, and the heat sink of the 25 W stages at the front right; routed (23 December
 2026). The first build leaves out the transmitter stages of 80 and 40 m and the accessory port
 ([osw-3d.png](hardware/images/osw-3d.png)). From above, with every part and without the display:
-[hardware](hardware/README.md). The display shows the planned receive screen, a mockup: the firmware does not draw
-its screens yet ([the six planned screens](firmware/osw/README.md#the-display-planned)).*
+[hardware](hardware/README.md). The display shows the planned receive screen, a mockup
+([the six planned screens](firmware/osw/README.md#the-display)); the firmware draws the first of them in its
+[simulator](https://technikweber.github.io/OpenShortWave/sim/).*
 
 **[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
 in, show or hide the bare board, its parts, the display, the heat sink over the four stages, the parts the first

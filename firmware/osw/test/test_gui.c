@@ -70,6 +70,8 @@ void test_gui(void) {
     cons_exec(&g_app.con, "json on");
     app_set_utc_ms(1798036327000LL);   // 23 December 2026, 14:32:07 UTC
     simrx_start(true);
+    run("rx status", 500);   // at the default frequency, FT8 on 20 m
+    CHECK(g_rx.s_dbm > -125.0f && g_rx.s_dbm < -60.0f, "S-meter on 14.074 MHz: %.1f dBm", g_rx.s_dbm);
     run("freq 14.2M", 0);
     run("mode usb", 1500);
     CHECK(g_rx.lines >= 20, "spectrum lines in 1.5 s: %lu", (unsigned long)g_rx.lines);

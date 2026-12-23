@@ -32,7 +32,7 @@ build leaves out ([osw-3d.png](images/osw-3d.png) shows the first build); the bo
 bottom. At the front right the heat sink lies on the four transistors, its fins up; behind it the four networks with
 their lying T106 inductors and standing T68 chokes, at the rear right the low-pass bank. The 4″ display is left out
 here so that the parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them, showing
-the planned receive screen (a mockup, [firmware](../firmware/osw/README.md#the-display-planned)):
+the planned receive screen (a mockup, [firmware](../firmware/osw/README.md#the-display)):
 [osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
 ([Front and accessory port](#front-and-accessory-port)). Every 3D model is in the repository, so the 3D viewer shows
 the whole board, the display included, from a fresh clone ([Libraries](#libraries)). To turn in the browser, without

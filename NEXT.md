@@ -17,7 +17,9 @@ review):
      `tools/osw.py check` 26 of 26 ([measurements/osw-check-20261223-1716](measurements/README.md)); flash store,
      reboot and the update over USB (1200 baud) tried by hand. It found one fault (a self-test detail printed
      with the wrong format), fixed. The CI runs the same check against `osw_sim` for the board and the bench.
-   - b. Next firmware on the bench Pico: `tools/osw.py flash` (each CI artifact downloaded with the owner's yes).
+   - b. Done 23 December 2026: the bench build of commit ab6367b on the bench Pico, check 26 of 26
+     ([measurements/osw-check-20261223-1803](measurements/README.md)). Later firmware the same way: `tools/osw.py
+     flash` (each CI artifact downloaded with the owner's yes).
    - c. Libraries for M1 and later, each download to be approved by the owner. Done 23 December 2026: LVGL 9.6.1
      (MIT) in `firmware/osw/lib/lvgl`, only the parts OSW uses (9.7 MB; frogfs, MPL-2.0, left out), with
      `src/gui/lv_conf.h`; it compiles in the CI for the board and on the PC with the sanitizers, and is not linked
@@ -31,6 +33,16 @@ review):
      (`firmware/osw/tools/ui_mockup.py`, `firmware/osw/docs/ui`), on the display of osw-3d-display.png (render3d.py
      with screen3d.py) and in the 3D view (buttons for the six screens), and in the blog. The firmware's own screens
      (LVGL, M1) replace it once they exist: then screenshots of the simulator instead of the mockup.
+   - f. Done 23 December 2026 (plan points 5, 20, 27, 28 and 30): the receive screen of the mockup in the firmware,
+     in LVGL (status line, frequency with tap-to-step digits, S-meter, keys and sheets for band, mode, filter and
+     DSP), spectrum and waterfall drawn by OSW itself (48 kHz, band plan, passband; tap and drag tune), on an FFT with
+     averaging and an S-meter in dBm (`src/dsp`, `src/app/rx.c`); fonts from DejaVu (`tools/gen_fonts.py`). The
+     simulator runs it on the PC (`osw_sim --gui`) and in the browser
+     ([sim](https://technikweber.github.io/OpenShortWave/sim/), Emscripten 7.0.5 in the Pages workflow), its receiver
+     on an invented band (`platform/host/simband.c`: SSB, CW, FT8, AM, FM, carriers on 80–10 m). The GUI tests check
+     the drawn screen pixel by pixel and keep screenshots in the CI. Next: the other five screens; the receive DSP
+     (I/Q correction, filters, AGC, SSB/CW/AM/FM demodulation, then audio in the browser too); the drivers of M1
+     (codec over PIO and DMA, the ST7796S, the touch: the XPT2046 through the SC18IS606).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

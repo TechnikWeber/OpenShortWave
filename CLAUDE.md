@@ -93,8 +93,8 @@ the next tasks.
   (gzip-compressed GLB files, one per object, and `models.json`; not in the repository). `models.json` also gives the
   corners of the display's active area and the six planned screens (copied from `firmware/osw/docs/ui` to
   `models/ui`), which the viewer lays onto the display, with buttons to switch them. The workflow flasher.yml
-  exports and publishes them on every push to main that changes the board, `hardware/lib`, `web/` or those
-  screens; such runs keep
+  exports and publishes them on every push to main that changes the board, `hardware/lib`, `web/` or
+  `firmware/osw` (it also builds the simulator, below); such runs keep
   the firmware of the latest release in the web flasher. To look at the page locally:
   `python3 -m http.server -d web`, then http://localhost:8000/3d/. A new object (the enclosure, say) is a new entry
   in `OBJECTS` of `export3d.py`, in the frame of the board.
@@ -102,6 +102,12 @@ the next tasks.
 - The planned screens of the firmware: `.venv/bin/python firmware/osw/tools/ui_mockup.py` (Pillow and matplotlib's
   DejaVu fonts) writes `firmware/osw/docs/ui` (screen1–6.png, 480 × 320, and the overview osw-ui-mockup.png);
   `--blog FILE` also the overview with German captions. After a change: `render3d.py --only osw-3d-display.png`.
+- The fonts of the firmware's display: `.venv/bin/python firmware/osw/tools/gen_fonts.py` (the same fonts) writes
+  `firmware/osw/src/gui/fonts.c` and `fonts.h`; rerun it after adding a size or a character to it.
+- The firmware simulator (firmware/osw/README.md, Simulator): `osw_sim --gui` in the host build; the browser
+  version at https://technikweber.github.io/OpenShortWave/sim/ (`web/sim`, built with Emscripten 7.0.5 and published
+  by flasher.yml). `osw_tests gui` checks the drawn screen and writes PNG screenshots when `OSW_SHOT_DIR` is set; the
+  CI keeps them in the artifact `osw-sim-report`.
 - Layout check: `python3 layoutcheck.py` like `board.py` (container or KiCad's Python on Windows), after every
   placement change; the workflow hardware.yml runs it as well. `--strict` once the board is routed; the workflow
   takes it, and fails on unconnected items, once `ROUTED` in hardware.yml is set to `"true"` (so since v0.3 was
