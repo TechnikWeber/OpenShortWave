@@ -4,7 +4,20 @@
 review):
 
 1. **The software of v0.3** (`firmware/` holds only the Si5351 quick test so far): the owner wants to start it before
-   the board is closed.
+   the board is closed. **Proposed on 23 December 2026, waiting for the owner** (30 numbered points in the chat and a
+   mockup of six screens at 480 × 320, not in the repository): one firmware for operation, tests, calibration and
+   diagnosis; core 1 for the DSP, the transmitter and its protection (the rules of sim/pa in one module that every
+   transmit command passes, the test commands too), core 0 with FreeRTOS for the display (LVGL), USB, FT8 and the
+   settings; only permissive libraries (pico-sdk, TinyUSB, LVGL, FreeRTOS, ft8_lib, CMSIS-DSP); the firmware as a
+   simulator on the PC and in the browser; USB with a console (text or JSON, input injection, screenshots), CAT like
+   a TS-480 and a sound card; a Python test program that writes reports into `measurements/`, a workshop page next
+   to the web flasher (Web Serial) and a guided self-test on the radio; a black box of the last seconds before a
+   trip; calibrations of the touch, the frequency (against a standard-frequency station), the receive I/Q, the polar
+   transmitter, the S-meter (through the tap), power and SWR, the ADS1115 and V_ENV; a check of the windings and a
+   helper for tuning the class E stages; USB, LSB, CW, AM, FM, FT8/FT4 without a PC and digital modes over USB (no
+   WFM: the filters end at 33 MHz, the codec gives about ±46 kHz); milestones M0 (skeleton, console and simulator,
+   on the bench Pico with the Si5351 module) to M5. From the software side the board needs no change: a USB keyboard
+   on OTG would need 5 V at the Pico's USB socket (VBUS is not connected), Bluetooth a Pico 2 W.
 2. **The owner's own review of the board** in KiCad; then the board is closed.
 3. **S1** (below, open): the silkscreen outlines in the gate loops, 58 DRC warnings. Recommended: the copies of the
    footprints without the colliding outlines, so that the DRC is clean for the expert review; the copper stays.
