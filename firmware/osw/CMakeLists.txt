@@ -120,8 +120,8 @@ target_include_directories(osw PRIVATE src/core src/app platform/rp2350)
 target_compile_options(osw PRIVATE -Wall -Wextra)
 target_compile_definitions(osw PRIVATE
     ${OSW_DEFS}
-    PICO_STACK_SIZE=0x2000
-    PICO_CORE1_STACK_SIZE=0x1000
+    PICO_STACK_SIZE=0x1000          # the whole of SCRATCH_Y; large buffers are static
+    PICO_CORE1_STACK_SIZE=0x1000    # the whole of SCRATCH_X
 )
 if(OSW_BENCH)
     target_compile_definitions(osw PRIVATE OSW_BENCH=1)

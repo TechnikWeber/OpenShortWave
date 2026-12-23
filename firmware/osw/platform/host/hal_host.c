@@ -275,7 +275,7 @@ void hal_get_info(hal_info *i) {
     memset(i, 0, sizeof *i);
     i->platform = "host";
     i->board_id = "0000000000000000";
-    i->sys_hz = SYS_CLK_HZ;
+    i->sys_hz = OSW_SYS_HZ;
     i->flash_size = 4u << 20;
     i->store_offset = i->flash_size - 64u * 1024u;
     i->flash_used = 256u * 1024u;

@@ -38,7 +38,7 @@
 #define ADC_CODES 4096
 
 // ---------------------------------------------------------------- clocks
-#define SYS_CLK_HZ 150000000u   // fixed: the envelope PWM and the front buck depend on it
+#define OSW_SYS_HZ 150000000u   // fixed: the envelope PWM and the front buck depend on it
 #define ENV_PWM_TOP 194u        // phase-correct: 150 MHz / (2 x 195) = 384.6 kHz, 195 steps
 #define CLK_5VF_TOP 69u         // 150 MHz / 70 = 2.1429 MHz
 #define CODEC_FS_HZ 93750.0     // 24 MHz / 256
