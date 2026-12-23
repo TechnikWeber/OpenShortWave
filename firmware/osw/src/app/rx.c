@@ -154,7 +154,15 @@ static void audio_out(const cpx *iq, int n, uint32_t lo_hz) {
     }
 }
 
+float rx_dbm_fs(int bank) {
+    float d = RX_DBM_FS + g_app.cal.smeter_offset_db;
+    if (bank >= 0 && bank < OSW_BANK_COUNT)
+        d += g_app.cal.smeter_db[bank];
+    return d;
+}
+
 void rx_iq(const cpx *iq, int n, uint32_t lo_hz) {
+    g_rx.dbm_fs = rx_dbm_fs(g_app.radio.rx_bank);
     if (g_rx.iqc_state == RX_IQC_RUN) {
         if (lo_hz != g_rx.iqc_lo) {
             g_rx.iqc_state = RX_IQC_LOST;
@@ -393,47 +401,56 @@ static int c_iq(out_t *o, int argc, char **argv) {
     return 0;
 }
 
-// The I/Q balance measured on a steady carrier, f= or the strongest RX_IQC_MIN_HZ to RX_IQC_MAX_HZ from the receive
-// LO; with apply the band in use takes the correction if the measurement is good. Waits for it, about a second.
-static int c_iqcal(out_t *o, int argc, char **argv) {
-    static const char u[] = "rx iqcal [f=<carrier Hz>] [apply]";
+// The measurement of rx iqcal and rx smcal on a steady carrier, f= or the strongest RX_IQC_MIN_HZ to RX_IQC_MAX_HZ
+// from the receive LO; waits for it, about a second. 1 after an error (answered), -1 for the usage.
+static int measure(out_t *o, int argc, char **argv, const char *name, uint32_t *f, iqcal_result *r) {
     int b = g_app.radio.rx_bank;
     if (b < 0 || b >= OSW_BANK_COUNT) {
-        out_errorf(o, "rx iqcal: no receive bank");
+        out_errorf(o, "%s: no receive bank", name);
         return 1;
     }
     if (app_transmitting()) {
-        out_errorf(o, "rx iqcal: not while transmitting");
+        out_errorf(o, "%s: not while transmitting", name);
         return 1;
     }
     const char *s = arg_kv(argc, argv, "f");
-    uint32_t f;
     float lvl;
     double fd;
     if (s) {
         if (!parse_freq(s, &fd) || fd < 1e5 || fd > 6e7)
-            return usage(o, u);
-        f = (uint32_t)llround(fd);
-    } else if (!rx_strongest(&f, &lvl)) {
-        out_errorf(o, "rx iqcal: no carrier %d-%d kHz from the receive LO (%lu Hz); give f=", RX_IQC_MIN_HZ / 1000,
+            return -1;
+        *f = (uint32_t)llround(fd);
+    } else if (!rx_strongest(f, &lvl)) {
+        out_errorf(o, "%s: no carrier %d-%d kHz from the receive LO (%lu Hz); give f=", name, RX_IQC_MIN_HZ / 1000,
                    RX_IQC_MAX_HZ / 1000, (unsigned long)app_rx_lo_hz());
         return 1;
     }
-    if (!rx_iqcal_start(f)) {
-        out_errorf(o, "rx iqcal: the carrier must lie %.1f-%d kHz from the receive LO (%lu Hz)",
+    if (!rx_iqcal_start(*f)) {
+        out_errorf(o, "%s: the carrier must lie %.1f-%d kHz from the receive LO (%lu Hz)", name,
                    RX_IQC_MIN_HZ / 1000.0, RX_IQC_MAX_HZ / 1000, (unsigned long)app_rx_lo_hz());
         return 1;
     }
     uint32_t t0 = hal_ms();
     while (rx_iqcal_state() == RX_IQC_RUN && hal_ms() - t0 < 3000u)
         hal_delay_ms(10);
-    iqcal_result r;
-    if (!rx_iqcal_result(&r)) {
+    if (!rx_iqcal_result(r)) {
         bool lost = rx_iqcal_state() == RX_IQC_LOST;
         g_rx.iqc_state = RX_IQC_IDLE;
-        out_errorf(o, lost ? "rx iqcal: the receive LO moved" : "rx iqcal: no samples in 3 s (the codec?)");
+        out_errorf(o, "%s: %s", name, lost ? "the receive LO moved" : "no samples in 3 s (the codec?)");
         return 1;
     }
+    return 0;
+}
+
+// The I/Q balance measured on a steady carrier; with apply the band in use takes the correction if the measurement
+// is good.
+static int c_iqcal(out_t *o, int argc, char **argv) {
+    uint32_t f;
+    iqcal_result r;
+    int e = measure(o, argc, argv, "rx iqcal", &f, &r);
+    if (e)
+        return e < 0 ? usage(o, "rx iqcal [f=<carrier Hz>] [apply]") : 1;
+    int b = g_app.radio.rx_bank;
     const char *why = r.peak >= 0.9f            ? "the ADC is overloaded"
                       : r.level_dbfs < -100.0f  ? "the carrier is too weak"
                       : r.scatter_db > -35.0f   ? "the carrier is not steady, or too weak"
@@ -463,6 +480,41 @@ static int c_iqcal(out_t *o, int argc, char **argv) {
     out_bool(o, "applied", done);
     if (done)
         out_str(o, "save", "cal save keeps it");
+    return 0;
+}
+
+// The S-meter of the band in use on a carrier of known level (a signal generator at the antenna): the band takes the
+// receive level that makes it read the carrier's dBm.
+static int c_smcal(out_t *o, int argc, char **argv) {
+    static const char u[] = "rx smcal <carrier dBm> [f=<carrier Hz>]";
+    double dbm = 1.0;
+    for (int i = 1; i < argc; i++)
+        if (!strchr(argv[i], '=') && (!parse_double(argv[i], &dbm) || dbm < -130.0 || dbm > -10.0))
+            return usage(o, u);
+    if (dbm > 0.0)
+        return usage(o, u);
+    uint32_t f;
+    iqcal_result r;
+    int e = measure(o, argc, argv, "rx smcal", &f, &r);
+    if (e)
+        return e < 0 ? usage(o, u) : 1;
+    int b = g_app.radio.rx_bank;
+    float before = rx_dbm_fs(b), fs = (float)dbm - r.level_dbfs, off = fs - RX_DBM_FS - g_app.cal.smeter_offset_db;
+    const char *why = r.peak >= 0.9f           ? "the ADC is overloaded"
+                      : r.scatter_db > -25.0f  ? "the carrier is not steady, or too weak"
+                      : fabsf(off) > 30.0f     ? "more than 30 dB from the design: the level, or the carrier?"
+                                               : NULL;
+    if (!why)
+        g_app.cal.smeter_db[b] = off;
+    out_str(o, "bank", bank_name((osw_bank)b));
+    out_uint(o, "f_hz", f);
+    out_float(o, "level_dbfs", r.level_dbfs, 2);
+    out_float(o, "dbm", dbm, 1);
+    out_float(o, "dbm_fs_before", before, 2);
+    out_float(o, "dbm_fs", rx_dbm_fs(b), 2);
+    out_float(o, "smeter_db", g_app.cal.smeter_db[b], 2);
+    out_bool(o, "applied", why == NULL);
+    out_str(o, why ? "why" : "save", why ? why : "cal save keeps it");
     return 0;
 }
 
@@ -551,6 +603,7 @@ static const cons_cmd k_rx[] = {
     {"pitch", "[<hz>]", "CW: the tone of a signal on the dial", c_pitch},
     {"iq", "[gain=] [phase=]", "I/Q correction of the band in use (calibration)", c_iq},
     {"iqcal", "[f=<Hz>] [apply]", "measure the I/Q correction on a steady carrier", c_iqcal},
+    {"smcal", "<dBm> [f=<Hz>]", "the S-meter of the band on a carrier of known level", c_smcal},
     {"audio", "[ms=<10-262>]", "the audio: level and its strongest tone", c_audio},
     {"avg", "[<n>]", "FFTs averaged per spectrum line", c_avg},
     {"spec", "[n=<points>] [span=<Hz>]", "the spectrum around the receive frequency", c_spec},
@@ -561,7 +614,7 @@ static const cons_group g_rx_group = {"rx", "receiver: spectrum, S-meter, filter
 void rx_init(void) {
     memset(&g_rx, 0, sizeof g_rx);
     spec_init(&g_rx.spec, 3);
-    g_rx.dbm_fs = -10.0f;
+    g_rx.dbm_fs = RX_DBM_FS;
     g_rx.s_dbm = g_rx.s_peak = -140.0f;
     static const uint16_t widths[MODE_COUNT] = {2700, 2700, 500, 500, 9000, 12000, 3000, 3000};
     memcpy(g_rx.width_hz, widths, sizeof widths);

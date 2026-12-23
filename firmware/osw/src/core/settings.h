@@ -65,8 +65,9 @@ typedef struct {
     float fwd_gain[OSW_BANK_COUNT];   // power reading per band, 1 = as coupler25.py computed
     float fwd_zero_v, ref_zero_v;     // detector offsets at the ADC
     float ads_gain[4], ads_offset[4];
-    float smeter_offset_db;
+    float smeter_offset_db;           // the receive level, all bands [dB] (a preamplifier, say) ...
     float venv_gain;
+    float smeter_db[OSW_BANK_COUNT];  // ... and per band, from rx smcal: full scale at -10 dBm + both
 } osw_cal;
 
 void settings_default(osw_settings *s);

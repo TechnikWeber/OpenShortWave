@@ -26,6 +26,7 @@ typedef enum { AGC_OFF = 0, AGC_FAST, AGC_MID, AGC_SLOW, AGC_COUNT } rx_agc;
 typedef enum { RX_IQC_IDLE, RX_IQC_RUN, RX_IQC_DONE, RX_IQC_LOST } rx_iqc_state;
 
 #define RX_S9_DBM (-73.0f)       // S9 on HF; 6 dB per S unit below it
+#define RX_DBM_FS (-10.0f)        // the antenna level that reaches the codec's full scale, as designed [dBm]
 #define RX_IF_HZ 12000            // the receive LO above the dial [Hz]
 #define RX_AGC_THR_DBM (-95.0f)   // the AGC's threshold: weaker peaks are not lifted further
 #define RX_AUDIO_N 4096           // audio ring: 0.26 s at 15.625 kHz
@@ -37,7 +38,7 @@ typedef enum { RX_IQC_IDLE, RX_IQC_RUN, RX_IQC_DONE, RX_IQC_LOST } rx_iqc_state;
 typedef struct {
     spectrum_t spec;
     uint32_t spec_lo_hz;       // the receive LO of the last spectrum line
-    float dbm_fs;              // the antenna level that reaches full scale [dBm]; calibration (later: cal)
+    float dbm_fs;              // the antenna level that reaches full scale [dBm]: rx_dbm_fs of the band
     float s_dbm;               // S-meter: the power in the passband [dBm], quick up, slow down
     float s_peak;              // its peak, held for 1.5 s
     uint32_t t_peak;
@@ -85,6 +86,9 @@ float rx_out_gain(void);    // for the loudspeaker: (vol / 100)^2, 0 when muted
 bool rx_iqcal_start(uint32_t f_hz);
 rx_iqc_state rx_iqcal_state(void);
 bool rx_iqcal_result(iqcal_result *r);   // false unless done
+// The antenna level that reaches full scale on bank b [dBm]: RX_DBM_FS with the calibration (rx smcal).
+float rx_dbm_fs(int bank);
+
 // The strongest carrier RX_IQC_MIN_HZ to RX_IQC_MAX_HZ from the LO in the last spectrum line, 20 dB above the
 // average there [Hz, dBFS]; false without one.
 bool rx_strongest(uint32_t *f_hz, float *dbfs);

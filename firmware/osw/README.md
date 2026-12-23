@@ -136,7 +136,7 @@ need.
 | Group | Commands |
 |---|---|
 | (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
-| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr`, `nb`, `anf` (switches; their processing follows), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
+| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr`, `nb`, `anf` (switches; their processing follows), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
 | `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
 | `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
@@ -144,7 +144,7 @@ need.
 | `relay` | `show`, `test` (clicks every relay once with readback, receive only) |
 | `keys` | `show`, `map <control> <gesture> <action>`, `actions`, `inject`, `turn` (the knob, for what it does), `defaults` |
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
-| `cal` | `show`, `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults` |
+| `cal` | `show` (with the I/Q correction and the receive level per band), `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults` |
 | `codec` | the board: `status` (peaks of I and Q at the ADC, the load of core 1, overruns), `swap on\|off` (I and Q swapped: the spectrum mirrored), `tone <Hz>\|off` (a test tone to the headphones and the loudspeaker) |
 | `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna) |
 | `usb` | the board: `status` (both streams, the ring's fill, the PC's clock against the radio's in ppm, the PC's level and strongest tone), `tone <Hz>\|off` (a test tone to the PC), `monitor on\|off` (the PC's audio to the loudspeaker) |
@@ -264,7 +264,9 @@ its 1/f noise; the I/Q correction keeps the image 24 kHz above the dial out. Fro
 2. A shift that brings the middle of the passband to 0 Hz, and decimation by 6 to 15.625 kHz (133 taps: flat to
    6 kHz, 80 dB from 9.6 kHz, where aliases would land in the channel).
 3. The channel filter: a Kaiser lowpass of half the filter width, 70 dB, up to 511 taps (a 250 Hz CW filter is
-   down 100 dB 400 Hz off the dial, the other sideband of SSB 70 dB and more).
+   down 100 dB 400 Hz off the dial, the other sideband of SSB 70 dB and more). A new width designs it on core 1 in
+   single precision, half the taps (they are symmetric): a fraction of a millisecond, where double arithmetic,
+   which core 1 has no unit for, would take milliseconds and a click.
 4. The AGC with a look-ahead of 4 ms, so a loud start does not click: fast, mid and slow hang 0.1, 0.3 and 1 s and
    then recover at 60, 25 and 10 dB/s; it brings a signal to −12 dBFS, but lifts nothing weaker than −95 dBm further,
    so the noise of an empty band stays quiet. Off: a fixed gain that puts S9 at −12 dBFS.
@@ -288,6 +290,11 @@ the image's frequency looks like an error of I and Q; one a few hertz from it tu
 itself away by the scatter, one within a fraction of a hertz does not: measure on two carriers, or on the radio's
 own, if in doubt. The simulator has `sim iq` and `sim carrier` to try it.
 
+**The S-meter** reads the power in the passband against the level that reaches the codec's full scale, −10 dBm at
+the antenna as designed. `rx smcal <dBm>` corrects that per band on a carrier of known level (a signal generator,
+or from M2 the own transmitter through the tap, whose level coupler25.py gives): the same measurement as `rx iqcal`
+gives the carrier's level at the ADC, and the band takes the difference (`cal show`: `smeter_db`; `cal save`).
+
 On the board (`platform/rp2350/codec.c`) the codec's ADC is the I2S master; one PIO state machine reads I and Q and
 writes the DAC's samples in the same frame, and DMA keeps both in rings without end. Core 1 takes the new frames
 between its 1 ms ticks, in chunks of 1 ms, through steps 1–6, interpolates the audio by 6 back to 93.75 kHz
@@ -300,7 +307,8 @@ up and down, the I/Q correction (an error of 10 % and 5° leaves an image at −
 measurement (gain to 0.001 and phase to 0.02° on either side of the LO, with a DC offset and noise; a station 7 Hz
 from the image is caught by the scatter), and then the receiver on the simulated band through the console: the
 carrier on 14.2198 MHz in CW sounds at 600 Hz (`rx audio`), the knob sets volume, filter and RIT, and `rx iqcal`
-finds the simulator's detector error of 8 % and 4° and takes the image out of the spectrum.
+finds the simulator's detector error of 8 % and 4° and takes the image out of the spectrum, and `rx smcal` sets
+the S-meter of the band on a carrier 10 dB stronger than claimed.
 
 ## Simulator
 

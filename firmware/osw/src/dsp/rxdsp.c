@@ -57,6 +57,39 @@ double rxd_kaiser_win(double r, double atten_db) {
     return bessel_i0(beta * sqrt(1.0 - r * r)) / bessel_i0(beta);
 }
 
+static float bessel_i0_f(float x) {
+    static float inv_k2[32];   // 1 / k^2
+    if (inv_k2[1] == 0.0f)
+        for (int k = 1; k < 32; k++)
+            inv_k2[k] = 1.0f / (float)(k * k);
+    float s = 1.0f, t = 1.0f, q = 0.25f * x * x;
+    for (int k = 1; k < 32; k++) {
+        t *= q * inv_k2[k];
+        s += t;
+        if (t < 1e-8f * s)
+            break;
+    }
+    return s;
+}
+
+void rxd_lowpass_f(float *h, int n, double fc_norm, double atten_db) {
+    int m = (n - 1) / 2;
+    float beta = (float)kaiser_beta(atten_db), i0b = bessel_i0_f(beta), fc = (float)fc_norm, sum = 0.0f;
+    const float pi = 3.14159265f;
+    for (int k = 0; k <= m; k++) {   // k taps from the middle
+        float r = m > 0 ? (float)k / (float)m : 0.0f;
+        float ph = fc * (float)k;
+        ph -= floorf(ph);   // sin(2 pi fc k) from the fraction of a turn: the argument stays small
+        float s = k == 0 ? 2.0f * fc : sinf(2.0f * pi * ph) / (pi * (float)k);
+        float v = s * bessel_i0_f(beta * sqrtf(fmaxf(0.0f, 1.0f - r * r))) / i0b;
+        h[m + k] = h[m - k] = v;
+        sum += k == 0 ? v : 2.0f * v;
+    }
+    float g = 1.0f / sum;
+    for (int i = 0; i < n; i++)   // DC gain 1
+        h[i] *= g;
+}
+
 int rxd_kaiser_taps(double atten_db, double transition_norm) {
     int n = (int)ceil((atten_db - 7.95) / (14.36 * transition_norm)) + 1;
     return n | 1;
@@ -109,7 +142,7 @@ void rxd_set(rxdsp_t *d, const rxd_config *c) {
         double tw = fmin(fmax(0.12 * w, 100.0), 600.0);
         int n = rxd_kaiser_taps(70.0, tw / RXD_FS);
         n = n > RXD_CH_TAPS_MAX ? RXD_CH_TAPS_MAX : n < 15 ? 15 : n;
-        rxd_lowpass(d->ch_h, n, 0.5 * w / RXD_FS, 70.0);
+        rxd_lowpass_f(d->ch_h, n, 0.5 * w / RXD_FS, 70.0);   // on core 1: quick
         if (n != d->ch_n) {
             memset(d->ch_buf, 0, sizeof d->ch_buf);
             d->ch_pos = 0;

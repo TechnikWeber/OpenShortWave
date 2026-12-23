@@ -928,7 +928,19 @@ static int cmd_cal_show(out_t *o, int argc, char **argv) {
         out_float(o, NULL, c->ads_offset[i], 5);
     out_close(o);
     out_float(o, "venv_gain", c->venv_gain, 4);
+    out_arr(o, "rx_iq_gain");
+    for (int i = 0; i < OSW_BANK_COUNT; i++)
+        out_float(o, NULL, c->rx_iq_gain[i], 4);
+    out_close(o);
+    out_arr(o, "rx_iq_phase");
+    for (int i = 0; i < OSW_BANK_COUNT; i++)
+        out_float(o, NULL, c->rx_iq_phase[i], 3);
+    out_close(o);
     out_float(o, "smeter_offset_db", c->smeter_offset_db, 1);
+    out_arr(o, "smeter_db");
+    for (int i = 0; i < OSW_BANK_COUNT; i++)
+        out_float(o, NULL, c->smeter_db[i], 2);
+    out_close(o);
     out_str(o, "stored", g_app.cal_loaded == STORE_LOADED ? "loaded" : "defaults");
     return 0;
 }

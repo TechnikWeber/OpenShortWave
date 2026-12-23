@@ -91,6 +91,10 @@ float rxd_gain_db(const rxdsp_t *d);
 
 // Lowpass by the window method with a Kaiser window: n taps (odd), cutoff fc/fs (-6 dB), DC gain 1.
 void rxd_lowpass(float *h, int n, double fc_norm, double atten_db);
+// The same in single precision, half the taps (they are symmetric): a fraction of a millisecond, where the double
+// arithmetic takes milliseconds on core 1 (it has no double unit). The channel filter of a new width; the taps
+// differ from rxd_lowpass's by less than 1e-6.
+void rxd_lowpass_f(float *h, int n, double fc_norm, double atten_db);
 
 // Taps a Kaiser lowpass needs for an attenuation and a transition (both as fractions of fs); odd.
 int rxd_kaiser_taps(double atten_db, double transition_norm);

@@ -126,6 +126,20 @@ static void test_filters(void) {
     config(RXD_CW, -125.0f, 125.0f, 600.0f, RXD_AGC_OFF);
     CHECK(g_d.ch_n == RXD_CH_TAPS_MAX && response_db(g_d.ch_h, g_d.ch_n, 400.0, FS_A) < -65.0,
           "CW 250 Hz: %d taps, %.1f dB 400 Hz off the dial", g_d.ch_n, response_db(g_d.ch_h, g_d.ch_n, 400.0, FS_A));
+    // the design in single precision, as core 1 makes the channel filter, against the double one
+    static float hd[RXD_CH_TAPS_MAX], hf[RXD_CH_TAPS_MAX];
+    static const struct {
+        int n;
+        double fc;
+    } k[] = {{RXD_CH_TAPS_MAX, 125.0 / FS_A}, {201, 1350.0 / FS_A}, {15, 6500.0 / FS_A}};
+    double worst = 0.0;
+    for (size_t i = 0; i < sizeof k / sizeof k[0]; i++) {
+        rxd_lowpass(hd, k[i].n, k[i].fc, 70.0);
+        rxd_lowpass_f(hf, k[i].n, k[i].fc, 70.0);
+        for (int j = 0; j < k[i].n; j++)
+            worst = fmax(worst, fabs((double)hd[j] - (double)hf[j]));
+    }
+    CHECK(worst < 1e-6, "the channel filter in single precision: the taps within %.2g of the double design", worst);
 }
 
 static void test_demod(void) {
@@ -420,6 +434,15 @@ static void test_app_iqcal(void) {
           field("image_now_db"));
     cmd("rx iqcal f=14.1115M", 0);   // 500 Hz under the LO
     CHECK(strstr(g_con, "\"ok\":false"), "rx iqcal refuses a carrier within 1.5 kHz of the LO: %s", g_con);
+    // the S-meter: the generator claims -73 dBm, the antenna has -63: the band takes 10 dB less
+    cmd("sim carrier 14.1015M dbm=-63", 400);   // 1.5 kHz above the dial, in the passband
+    cmd("rx smcal -73", 0);
+    CHECK(strstr(g_con, "\"applied\":true") && NEAR(field("smeter_db"), -10.0, 0.3) &&
+              NEAR(field("dbm_fs"), -20.0, 0.3),
+          "rx smcal -73 on a carrier of -63 dBm: %s", g_con);
+    cmd("rx status", 600);
+    cmd("rx status", 0);
+    CHECK(NEAR(field("s_dbm"), -73.0, 1.5), "the S-meter then reads %.1f dBm (-73)", field("s_dbm"));
     simrx_stop();
 }
 
