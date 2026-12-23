@@ -278,18 +278,21 @@ call signs (Q…) belong to no country, and the levels on 20 m follow the mockup
 The two buttons and the push of the encoder are freely assignable (the owner's wish of 23 December 2026): each has an
 action for a short, a long and a double press, from 33 actions (`keys actions`), PTT included, so the radio can be
 used portable without a microphone switch. A control with `ptt_hold` on its short press is a momentary switch: it
-transmits while held and has no other gestures. `ptt_toggle` switches on and off with each press.
+transmits while held and has no other gestures. `ptt_toggle` switches on and off with each press, at once (a double
+press on that control is ignored).
 
 | | short | long | double |
 |---|---|---|---|
 | BTN1 | band sheet | mode sheet | — |
 | BTN2 | next filter | tuning carrier | — |
-| encoder push | tuning step | menu | — |
+| encoder push | tuning step | menu | knob function |
 
 For example `keys map btn2 short ptt_hold`, then `set save`. Turning the encoder tunes by the step, faster when
 turned fast (×2, ×5, ×10). The action `knob_fn` changes what it does: frequency, volume (2 % per detent), filter, RIT
 (10 Hz per detent), and back; the line under the frequency says it while it is not the frequency. The transmit power
-joins in M2.
+joins in M2. As the encoder push has a double press, its short press acts 300 ms after the release (a second push
+within that is the double press); a radio with saved settings from before keeps its old map until `keys defaults`
+and `set save`.
 
 ## Settings
 

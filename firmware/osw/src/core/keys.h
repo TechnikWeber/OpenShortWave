@@ -1,7 +1,7 @@
 // The controls of the front: two buttons and the push of the encoder, freely assignable (the owner's wish of
 // 23 December 2026), PTT included for portable use. Each control has an action for a short press, a long press
 // and a double press. A control whose short press is PTT_HOLD works as a momentary switch: it transmits while
-// held and has no other gestures.
+// held and has no other gestures. One with PTT_TOGGLE switches at each release at once, without a double press.
 //
 // The turning of the encoder stays tuning (or whatever the knob function selects); keys_accel speeds it up.
 // SPDX-License-Identifier: MIT

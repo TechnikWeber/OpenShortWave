@@ -269,8 +269,7 @@ static void test_app_rx(void) {
     cmd("keys inject btn2 short", 50);   // filter_next: 2.7 kHz -> 3 kHz
     CHECK(g_rx.width_hz[MODE_USB] == 3000, "BTN2: the next filter (%d)", g_rx.width_hz[MODE_USB]);
 
-    // the knob's functions, from a double push of the encoder
-    cmd("keys map enc double knob_fn", 0);
+    // the knob's functions, from a double push of the encoder (its default)
     cmd("keys inject enc double", 0);
     cmd("keys turn 5", 0);
     CHECK(g_app.knob == KNOB_VOL && g_rx.vol == 60, "knob: volume 50 + 5 detents = %d", g_rx.vol);

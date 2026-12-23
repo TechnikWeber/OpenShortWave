@@ -55,6 +55,11 @@ void test_keys(void) {
     CHECK(r.n == 2 && r.a[1] == ACT_MENU, "long push of the encoder: menu");
     t = press(&k, KEY_ENC, t, 1500, 50);
     CHECK(r.n == 3, "a long press fires once");
+    t = press(&k, KEY_ENC, t, 60, 60);
+    t = press(&k, KEY_ENC, t, 60, 400);
+    CHECK(r.n == 4 && r.a[3] == ACT_KNOB_FN, "double push of the encoder: the knob's function");
+    t = press(&k, KEY_ENC, t, 60, 400);
+    CHECK(r.n == 5 && r.a[4] == ACT_STEP, "a single push: the tuning step, after the double window");
 
     // double press where one is assigned
     cfg.map[KEY_BTN2][KEY_G_DOUBLE] = ACT_SPLIT;

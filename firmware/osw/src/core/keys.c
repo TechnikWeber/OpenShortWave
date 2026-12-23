@@ -21,6 +21,7 @@ void keys_default_config(key_config *cfg) {
     memset(cfg, 0, sizeof *cfg);
     cfg->map[KEY_ENC][KEY_G_SHORT] = ACT_STEP;
     cfg->map[KEY_ENC][KEY_G_LONG] = ACT_MENU;
+    cfg->map[KEY_ENC][KEY_G_DOUBLE] = ACT_KNOB_FN;   // the owner's choice of 23 December 2026: the short push waits 300 ms
     cfg->map[KEY_BTN1][KEY_G_SHORT] = ACT_BAND_SHEET;
     cfg->map[KEY_BTN1][KEY_G_LONG] = ACT_MODE_SHEET;
     cfg->map[KEY_BTN2][KEY_G_SHORT] = ACT_FILTER_NEXT;
@@ -65,7 +66,7 @@ static void released_edge(keys *k, key_ctrl c, uint32_t now) {
     if (s->long_fired)
         return;
     const uint8_t *m = k->cfg.map[c];
-    if (m[KEY_G_DOUBLE] == ACT_NONE) {
+    if (m[KEY_G_DOUBLE] == ACT_NONE || m[KEY_G_SHORT] == ACT_PTT_TOGGLE) {   // PTT does not wait for a second press
         fire(k, c, (key_action)m[KEY_G_SHORT], true);
     } else if (s->pending) {
         s->pending = false;
