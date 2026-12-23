@@ -107,7 +107,41 @@ void rx_set_vol(int vol) {
 
 float rx_out_gain(void) {
     float v = g_rx.mute ? 0.0f : (float)g_rx.vol / 100.0f;
+    float r = (float)(hal_ms() - g_rx.t_sql) / 20.0f;   // the squelch's ramp of 20 ms, no click
+    r = r > 1.0f ? 1.0f : r;
+    v *= g_rx.sql_open ? r : 1.0f - r;
     return v * v;
+}
+
+void rx_sql_next(void) {
+    static const int16_t k[] = {0, -121, -109, -97, -85, -73};   // off, S1, S3, S5, S7, S9
+    int i = 0;
+    while (i < (int)(sizeof k / sizeof k[0]) - 1 && k[i] != g_rx.sql_dbm)
+        i++;
+    g_rx.sql_dbm = k[(i + 1) % (int)(sizeof k / sizeof k[0])];
+}
+
+// The squelch from the S-meter: open at its level, closed 3 dB under it after 300 ms.
+static void squelch(uint32_t now) {
+    if (!g_rx.sql_dbm) {   // off: open (with the ramp, if it was closed)
+        if (!g_rx.sql_open) {
+            g_rx.sql_open = true;
+            g_rx.t_sql = now;
+        }
+        g_rx.t_sql_ok = now;   // switched on, it starts with the hang
+        return;
+    }
+    float lvl = (float)g_rx.sql_dbm - (g_rx.sql_open ? 3.0f : 0.0f);
+    if (g_rx.s_dbm >= lvl) {
+        g_rx.t_sql_ok = now;
+        if (!g_rx.sql_open) {
+            g_rx.sql_open = true;
+            g_rx.t_sql = now;
+        }
+    } else if (g_rx.sql_open && now - g_rx.t_sql_ok > 300u) {
+        g_rx.sql_open = false;
+        g_rx.t_sql = now;
+    }
 }
 
 // The I/Q correction of bank b from the calibration; none if it is not plausible.
@@ -129,6 +163,9 @@ static void dsp_config(rxd_config *c, uint32_t lo_hz) {
     c->pitch_hz = (float)(m == MODE_CWR ? -g_rx.pitch_hz : g_rx.pitch_hz);
     c->offset_hz = (float)((int64_t)radio_rx_hz(&g_app.radio) - (int64_t)lo_hz);
     band_iq(g_app.radio.rx_bank, &c->iq_gain, &c->iq_phase_deg);
+    c->nr = g_rx.nr;
+    c->nb = g_rx.nb;
+    c->anf = g_rx.anf;
     c->agc = (rxd_agc)g_rx.agc;
     // the largest gain lifts a peak at the threshold to the target; with the AGC off, S9 reaches the target
     c->agc_max_db = 20.0f * log10f(RXD_TARGET) - (RX_AGC_THR_DBM - g_rx.dbm_fs);
@@ -189,6 +226,7 @@ void rx_iq(const cpx *iq, int n, uint32_t lo_hz) {
     } else if (now - g_rx.t_peak > 1500u) {
         g_rx.s_peak -= 1.0f;   // held, then down by 15 dB/s
     }
+    squelch(now);
     g_rx.lines++;
 }
 
@@ -276,6 +314,12 @@ static void out_rx(out_t *o) {
     out_int(o, "nr", g_rx.nr);
     out_bool(o, "nb", g_rx.nb);
     out_bool(o, "anf", g_rx.anf);
+    out_uint(o, "nb_pulses", rxd_nb_pulses(&g_rx.dsp));
+    if (g_rx.sql_dbm)
+        out_int(o, "sql_dbm", g_rx.sql_dbm);
+    else
+        out_str(o, "sql_dbm", "off");
+    out_bool(o, "sql_open", g_rx.sql_open);
     out_int(o, "vol", g_rx.vol);
     out_bool(o, "mute", g_rx.mute);
     out_int(o, "pitch_hz", g_rx.pitch_hz);
@@ -349,6 +393,20 @@ static int c_nb(out_t *o, int argc, char **argv) {
 
 static int c_anf(out_t *o, int argc, char **argv) {
     return c_flag(o, argc, argv, &g_rx.anf, "rx anf on|off");
+}
+
+static int c_sql(out_t *o, int argc, char **argv) {
+    if (argc > 1) {
+        long v;
+        bool on;
+        if (parse_onoff(argv[1], &on) && !on)
+            v = 0;
+        else if (!parse_long(argv[1], &v) || v < RX_SQL_MIN || v > RX_SQL_MAX)
+            return usage(o, "rx sql off|<dBm, -140..-20>");
+        g_rx.sql_dbm = (int16_t)v;
+    }
+    out_rx(o);
+    return 0;
 }
 
 static int c_vol(out_t *o, int argc, char **argv) {
@@ -594,10 +652,11 @@ static int c_spec(out_t *o, int argc, char **argv) {
 static const cons_cmd k_rx[] = {
     {"status", "", "S-meter, filter and the settings of the receive DSP", c_status},
     {"filter", "[<hz>]", "filter width of the mode in use", c_filter},
-    {"agc", "[off|fast|mid|slow]", "AGC (milestone M1)", c_agc},
-    {"nr", "[0-3]", "noise reduction (M1)", c_nr},
-    {"nb", "[on|off]", "noise blanker (M1)", c_nb},
-    {"anf", "[on|off]", "automatic notch (M1)", c_anf},
+    {"agc", "[off|fast|mid|slow]", "AGC", c_agc},
+    {"nr", "[0-3]", "noise reduction", c_nr},
+    {"nb", "[on|off]", "noise blanker", c_nb},
+    {"anf", "[on|off]", "automatic notch (not in CW)", c_anf},
+    {"sql", "[off|<dBm>]", "squelch: the loudspeaker opens at this S-meter level", c_sql},
     {"vol", "[<0-100>]", "volume", c_vol},
     {"mute", "[on|off]", "mute the audio", c_mute},
     {"pitch", "[<hz>]", "CW: the tone of a signal on the dial", c_pitch},
@@ -620,6 +679,7 @@ void rx_init(void) {
     memcpy(g_rx.width_hz, widths, sizeof widths);
     g_rx.agc = AGC_MID;
     g_rx.vol = 50;
+    g_rx.sql_open = true;
     g_rx.pitch_hz = 600;
     rxd_init(&g_rx.dsp);
     rxd_set_tap(&g_rx.dsp, g_rx.zoom, RX_ZOOM_N, &g_rx.zoom_w);

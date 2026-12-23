@@ -48,7 +48,7 @@ review):
      it in the browser (WebAudio, the button Sound). Console: `rx vol`, `mute`, `pitch`, `iq`, `audio` (level and
      strongest tone, so the PC can check what the radio sounds like). The key actions filter_next, agc_next, nr, nb,
      notch, mute and knob_fn work; knob_fn makes the knob set the volume, the filter or the RIT. Noise reduction,
-     noise blanker, notch and squelch are settings only so far. On the Cortex-M33 the CW filter (511 taps) may cost
+     noise blanker, notch and squelch: item o. On the Cortex-M33 the CW filter (511 taps) may cost
      too much: then CMSIS-DSP, or fold the symmetric taps.
    - h. Done 23 December 2026 (the same go): the other five screens in LVGL, as in the mockup (firmware README, The
      display): bands as tiles with a keypad for any frequency, transmit (PWR sets the band's limit; the verdict of
@@ -111,6 +111,12 @@ review):
      (`smeter_db` in the calibration). The simulator got `sim iq` and `sim carrier`, and its receiver now runs as
      core 1 would, also while core 0 waits. To do on the board: `rx iqcal` and `rx smcal` per band with a signal
      generator, then with the own transmitter through the tap once M2 can transmit (the guided calibration of M3).
+   - o. Written 24 December 2026: the noise blanker (on the band's I/Q before the filters), noise reduction in three
+     steps and the automatic notch (`src/dsp/anr.c`, on the audio's spectrum: minimum-statistics noise, a
+     decision-directed Wiener gain; the notch on steady peaks, not in CW) and the squelch (`rx sql`, the
+     loudspeaker only; SQL in the DSP sheet). First tried in Python: the pauses of speech-like bursts 10, 14 and
+     18 dB quieter, the speech 0.3 dB; a carrier −40 dB, also under speech. RAM about 7 kB more. To do on the board:
+     the load of core 1 with all of it on (`codec status`), and listening.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

@@ -57,7 +57,7 @@ static const gk_sheet k_filter = {"FILTER", filter_count, filter_item, filter_pi
 
 // DSP: toggles
 static int dsp_count(void) {
-    return 4;
+    return 5;
 }
 static void dsp_item(int i, char *buf, size_t n, bool *on) {
     switch (i) {
@@ -76,9 +76,19 @@ static void dsp_item(int i, char *buf, size_t n, bool *on) {
         snprintf(buf, n, "Notch");
         *on = g_rx.anf;
         break;
-    default:
+    case 3:
         snprintf(buf, n, "AGC %s", rx_agc_name(g_rx.agc));
         *on = g_rx.agc != AGC_OFF;
+        break;
+    default:
+        if (g_rx.sql_dbm) {
+            char s[12];
+            rx_s_text((float)g_rx.sql_dbm, s, sizeof s);
+            snprintf(buf, n, "SQL %s", s);
+        } else {
+            snprintf(buf, n, "SQL off");
+        }
+        *on = g_rx.sql_dbm != 0;
         break;
     }
 }
@@ -89,12 +99,14 @@ static void dsp_pick(int i) {
         g_rx.nb = !g_rx.nb;
     else if (i == 2)
         g_rx.anf = !g_rx.anf;
-    else
+    else if (i == 3)
         rx_agc_next();
+    else
+        rx_sql_next();
 }
 static const gk_sheet k_dsp = {"DSP", dsp_count, dsp_item, dsp_pick, true,
-                               "The AGC works; noise reduction, noise blanker and notch follow. Their settings are "
-                               "kept already.",
+                               "NR 1-3 take more noise away; the notch takes steady whistles (not in CW); SQL opens "
+                               "the loudspeaker from that S-meter level.",
                                NULL, NULL};
 
 static void key(int i) {
@@ -237,13 +249,23 @@ static void update_keys(void) {
     gk_keys_value(&R.k, 1, t);
     gk_width_text(g_rx.width_hz[r->mode], t, sizeof t, false);
     gk_keys_value(&R.k, 2, t);
-    t[0] = '\0';
+    // what is on: two with dots between, more in short (the key is 76 px wide)
+    const char *on[4];
+    int n_on = 0;
     if (g_rx.nr)
-        strcat(t, "NR");
+        on[n_on++] = "NR";
     if (g_rx.nb)
-        strcat(t, t[0] ? " \xc2\xb7 NB" : "NB");
+        on[n_on++] = "NB";
     if (g_rx.anf)
-        strcat(t, t[0] ? " \xc2\xb7 notch" : "notch");
+        on[n_on++] = "notch";
+    if (g_rx.sql_dbm)
+        on[n_on++] = "SQL";
+    t[0] = '\0';
+    for (int i = 0; i < n_on; i++) {
+        if (i)
+            strcat(t, n_on > 2 ? " " : " \xc2\xb7 ");
+        strcat(t, n_on > 2 && on[i][0] == 'n' ? "NF" : on[i]);
+    }
     gk_keys_value(&R.k, 3, t[0] ? t : "off");
     gk_keys_style(&R.k, 3, t[0] ? KEY_ON : KEY_PLAIN);
     const osw_band *ob = bands_get(b);

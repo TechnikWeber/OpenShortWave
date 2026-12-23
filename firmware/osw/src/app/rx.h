@@ -1,8 +1,8 @@
 // The receive chain on the codec's I/Q: the spectrum for the display (spectrum and waterfall), the S-meter
 // measured in the passband of the filter, and the audio from the DSP of rxdsp.c (filters, AGC, SSB, CW, AM and FM)
 // at 15.625 kHz. The ring holds the audio before the volume, as FT8 and the USB sound card want it; the loudspeaker
-// takes it times rx_out_gain (volume and mute). Noise reduction, noise blanker and notch are kept as settings;
-// their processing follows.
+// takes it times rx_out_gain (volume, mute and the squelch). Noise blanker, noise reduction and notch are steps of
+// rxdsp.c and anr.c; the squelch closes only the loudspeaker, so that FT8 and the PC keep hearing the band.
 //
 // The receive LO sits RX_IF_HZ above the dial, so that the signal heard stays clear of the DC offset and the
 // 1/f noise of the detector at the LO itself. The image of the dial, RX_IF_HZ above the LO, is kept out by the I/Q
@@ -49,6 +49,9 @@ typedef struct {
     bool nb, anf;              // noise blanker, automatic notch
     uint8_t vol;               // volume 0..100: the audio x (vol / 100)^2
     bool mute;
+    int16_t sql_dbm;           // squelch: the S-meter level that opens the loudspeaker [dBm]; 0: off
+    bool sql_open;
+    uint32_t t_sql, t_sql_ok;  // the squelch's last change, and when the level was last above it
     int16_t pitch_hz;          // CW: the tone of a signal on the dial
     rxdsp_t dsp;
     float audio[RX_AUDIO_N];   // the audio before the volume, a ring: sample i at i & (RX_AUDIO_N - 1)
@@ -78,7 +81,10 @@ const uint16_t *rx_filter_widths(osw_mode m, int *n);
 void rx_filter_step(int dir, bool wrap);
 void rx_agc_next(void);
 void rx_set_vol(int vol);   // 0..100
-float rx_out_gain(void);    // for the loudspeaker: (vol / 100)^2, 0 when muted
+float rx_out_gain(void);    // for the loudspeaker: (vol / 100)^2, 0 when muted, ramped by the squelch (20 ms)
+void rx_sql_next(void);     // the squelch's steps for the display: off, S1, S3, S5, S7, S9
+#define RX_SQL_MIN (-140)
+#define RX_SQL_MAX (-20)
 
 // The I/Q measurement on a steady carrier at f_hz, RX_IQC_MIN_HZ to RX_IQC_MAX_HZ from the receive LO (false if
 // not): core 0 starts it, rx_iq runs it on the next IQC_BLOCKS blocks; it is lost if the receive LO moves. The

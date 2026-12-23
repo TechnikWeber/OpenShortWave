@@ -9,6 +9,10 @@
 #define AM_COEF 6.4e-4f      // the carrier of AM: 0.1 s
 #define HP_POLE 0.995f       // DC blocker of the audio: 12 Hz
 #define FM_REF_HZ 2500.0f    // FM: this deviation gives RXD_TARGET
+#define NB_THR 20.0f         // the noise blanker: a pulse 13 dB over the band's average power ...
+#define NB_PRE 12            // ... blanks the samples from 12 before it ...
+#define NB_POST 20           // ... to 20 after it
+#define NB_COEF 1.07e-3f     // the average over 10 ms
 
 static inline cpx cmul(cpx a, cpx b) {
     return (cpx){a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re};
@@ -121,6 +125,9 @@ void rxd_init(rxdsp_t *d) {
     d->fm_prev = (cpx){1.0f, 0.0f};
     d->qa = 1.0f;
     d->agc_gain = 1.0f;
+    d->nb_avg = 1e-12f;
+    d->nb_to = d->nb_from - 1u;   // nothing to blank
+    anr_init(&d->anr);
     // decimation by 6: flat to 6.0 kHz, 80 dB from 9.6 kHz, where aliases would fold into +-6 kHz
     rxd_lowpass(d->dec_h, RXD_DEC_TAPS, (RXD_FS / 2.0) / RXD_IN_FS, 80.0);
 }
@@ -132,6 +139,10 @@ void rxd_set(rxdsp_t *d, const rxd_config *c) {
     d->have_cfg = true;
 
     rxd_iq_coeffs(c->iq_gain, c->iq_phase_deg, &d->qa, &d->qb);
+    bool was = anr_active(&d->anr);
+    anr_set(&d->anr, c->nr, c->anf && c->kind != RXD_CW);   // a notch would take CW's own tone
+    if (!was && anr_active(&d->anr))
+        anr_flush(&d->anr);   // no old audio from the last time it was on
 
     float centre = 0.5f * (c->lo_hz + c->hi_hz);
     d->nco_rot = phasor(-((double)c->offset_hz + centre), RXD_IN_FS);
@@ -218,10 +229,35 @@ static float demod(rxdsp_t *d, cpx z) {
     return hp;
 }
 
+// The noise blanker: the sample RXD_NB_D before (x, q), or nothing if it lies in a pulse's window.
+static inline void blank(rxdsp_t *d, float *x, float *q) {
+    float m = *x * *x + *q * *q, lim = NB_THR * d->nb_avg;
+    uint32_t n = d->nb_n++;
+    if (m > lim) {   // a pulse: blank from NB_PRE before it to NB_POST after, or longer the window still open
+        if ((int32_t)(n - RXD_NB_D - d->nb_to) > 0) {   // the last window has gone out: a new one
+            d->nb_from = n - NB_PRE;
+            d->nb_pulses++;
+        }
+        d->nb_to = n + NB_POST;
+        m = lim;   // the average without the pulse, but free to follow a stronger band
+    }
+    d->nb_avg += (m - d->nb_avg) * NB_COEF;
+    if (d->nb_avg < 1e-12f)
+        d->nb_avg = 1e-12f;
+    cpx old = d->nb_dl[d->nb_pos];
+    d->nb_dl[d->nb_pos] = (cpx){*x, *q};
+    d->nb_pos = d->nb_pos + 1 == RXD_NB_D ? 0 : d->nb_pos + 1;
+    uint32_t o = n - RXD_NB_D;   // the sample going out now
+    bool b = (int32_t)(o - d->nb_from) >= 0 && (int32_t)(d->nb_to - o) >= 0;
+    *x = b ? 0.0f : old.re;
+    *q = b ? 0.0f : old.im;
+}
+
 int rxd_process(rxdsp_t *d, const cpx *in, int n, float *audio) {
     if (!d->have_cfg)
         return 0;
     int na = 0;
+    bool nb = d->cfg.nb, nr = anr_active(&d->anr);
     for (int i = 0; i < n; i++) {
         float x = in[i].re, y = in[i].im;
         d->dc_i += (x - d->dc_i) * DC_COEF;
@@ -229,6 +265,8 @@ int rxd_process(rxdsp_t *d, const cpx *in, int n, float *audio) {
         x -= d->dc_i;
         y -= d->dc_q;
         float q = d->qa * y + d->qb * x;
+        if (nb)
+            blank(d, &x, &q);
         cpx s = {x * d->nco.re - q * d->nco.im, x * d->nco.im + q * d->nco.re};
         d->nco = cmul(d->nco, d->nco_rot);
         if (++d->nco_n >= 1024) {
@@ -247,7 +285,8 @@ int rxd_process(rxdsp_t *d, const cpx *in, int n, float *audio) {
         d->ch_pos = d->ch_pos ? d->ch_pos - 1 : nc - 1;
         d->ch_buf[d->ch_pos] = d->ch_buf[d->ch_pos + nc] = z;
         z = fir(d->ch_h, &d->ch_buf[d->ch_pos], nc);
-        audio[na++] = demod(d, z);
+        float a = demod(d, z);
+        audio[na++] = nr ? anr_push(&d->anr, a) : a;
     }
     return na;
 }

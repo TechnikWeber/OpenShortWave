@@ -1,6 +1,7 @@
 // The receive DSP of rxdsp.c: its filters, the demodulators (SSB, CW, AM, FM) with their levels and sidebands,
-// the AGC, the I/Q correction and its measurement (iqcal.c); then the receiver of the application on the simulated
-// band, through the console, with rx iqcal on a carrier of the simulator.
+// the AGC, the I/Q correction and its measurement (iqcal.c), the noise blanker, noise reduction and notch (anr.c);
+// then the receiver of the application on the simulated band, through the console, with rx iqcal, rx smcal and
+// the squelch on a carrier of the simulator.
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -304,6 +305,172 @@ static void test_iqcal(void) {
     CHECK(r.scatter_db > -35.0, "a station 7 Hz from the image: the scatter %.1f dB gives it away", r.scatter_db);
 }
 
+// Speech-like bursts: a pitch of 110-200 Hz with its harmonics up to 3.4 kHz under two formants, 300 ms on with
+// ramps of 20 ms, 150 ms off; a new voice in each burst.
+#define SP_PERIOD 7031   // 0.45 s
+#define SP_ON 4688       // 0.3 s
+typedef struct {
+    uint32_t rng;
+    double f0, ph[32], amp[32];
+    int nh;
+} speech_t;
+
+static double urand(uint32_t *s) {
+    *s ^= *s << 13;
+    *s ^= *s >> 17;
+    *s ^= *s << 5;
+    return (double)(*s >> 8) / 16777216.0;
+}
+
+static float speech(speech_t *s, int i) {
+    int p = i % SP_PERIOD;
+    if (p == 0) {
+        s->f0 = 110.0 + 90.0 * urand(&s->rng);
+        double fa = 500.0 + 400.0 * urand(&s->rng), fb = 1200.0 + 1000.0 * urand(&s->rng);
+        s->nh = (int)(3400.0 / s->f0);
+        s->nh = s->nh > 31 ? 31 : s->nh;
+        for (int h = 1; h <= s->nh; h++) {
+            double fh = h * s->f0, a = (fh - fa) / 250.0, b = (fh - fb) / 350.0;
+            s->amp[h] = exp(-a * a) + 0.6 * exp(-b * b) + 0.02;
+            s->ph[h] = 2.0 * PI_D * urand(&s->rng);
+        }
+    }
+    if (p >= SP_ON)
+        return 0.0f;
+    double t = p / FS_A, env = fmin(1.0, fmin(t / 0.02, (SP_ON / FS_A - t) / 0.02)), v = 0.0;
+    for (int h = 1; h <= s->nh; h++)
+        v += s->amp[h] * sin(2.0 * PI_D * h * s->f0 * t + s->ph[h]);
+    return (float)(0.05 * v * env);
+}
+
+static bool speech_on(int i) {
+    return i >= 0 && i % SP_PERIOD < SP_ON;
+}
+
+typedef struct {
+    double pause_in, pause_out, burst_in, burst_out;   // powers, after 1.5 s
+    double tc, ts, tw;                                  // the carrier's DFT over the last 2 s
+} anr_meas;
+
+// 4 s through anr at a level, with or without the notch: speech (or not), noise of 0.01, a carrier of 0.05 at fc
+// (0 for none).
+static void anr_run(int level, bool notch, bool talk, double fc, anr_meas *m) {
+    static anr_t a;
+    static float ring[ANR_N];   // the inputs, to compare with the output ANR_N samples later
+    static float clean[ANR_N];
+    anr_init(&a);
+    anr_set(&a, level, notch);
+    speech_t sp = {.rng = 99};
+    uint32_t rng = 7;
+    memset(m, 0, sizeof *m);
+    const int n = (int)(4.0 * FS_A), m0 = (int)(2.0 * FS_A);
+    for (int i = 0; i < n; i++) {
+        float s = talk ? speech(&sp, i) : 0.0f, nz = 0.01f * noise(&rng);
+        float c = fc > 0.0 ? (float)(0.05 * sin(2.0 * PI_D * fc * i / FS_A)) : 0.0f;
+        float x = s + nz + c, y = anr_push(&a, x);
+        int j = i - ANR_N;   // the input y belongs to
+        float xj = ring[i % ANR_N], nj = xj - clean[i % ANR_N];
+        ring[i % ANR_N] = x;
+        clean[i % ANR_N] = s + c;
+        if (j < (int)(1.5 * FS_A))
+            continue;
+        if (talk && speech_on(j)) {
+            m->burst_in += (double)xj * xj;
+            m->burst_out += (double)y * y;
+        } else if (!speech_on(j) || !talk) {
+            m->pause_in += (double)nj * nj;
+            m->pause_out += (double)y * y;
+        }
+        if (fc > 0.0 && j >= m0 && j < m0 + (int)(1.5 * FS_A)) {   // the carrier, Hann window
+            int k = j - m0, len = (int)(1.5 * FS_A);
+            double w = 0.5 - 0.5 * cos(2.0 * PI_D * k / len), ph = 2.0 * PI_D * fc * j / FS_A;
+            m->tc += w * y * cos(ph);
+            m->ts += w * y * sin(ph);
+            m->tw += w;
+        }
+    }
+}
+
+static void test_anr(void) {
+    static const double k_pause[4] = {0.0, -7.0, -10.0, -13.0};
+    anr_meas m;
+    for (int lv = 1; lv <= 3; lv++) {
+        anr_run(lv, false, true, 0.0, &m);
+        double p = 10.0 * log10(m.pause_out / m.pause_in), b = 10.0 * log10(m.burst_out / m.burst_in);
+        CHECK(p < k_pause[lv] && b > -1.0, "NR %d on speech in noise: the pauses %+.1f dB, the speech %+.2f dB", lv, p,
+              b);
+    }
+    anr_run(0, false, true, 0.0, &m);
+    double off = 10.0 * log10(m.burst_out / m.burst_in);
+    CHECK(NEAR(off, 0.0, 0.05), "NR off: the audio as it was, 16 ms later (%+.3f dB)", off);
+    for (int t = 0; t < 2; t++) {   // a carrier of 1500 Hz, alone and under speech with NR 2
+        anr_run(t ? 2 : 0, true, t == 1, 1500.0, &m);
+        double c = db(2.0 * hypot(m.tc, m.ts) / m.tw / 0.05);
+        CHECK(c < -30.0, "notch: a steady carrier %s goes to %.1f dB", t ? "under speech, NR 2," : "alone", c);
+    }
+    anr_run(0, true, true, 0.0, &m);
+    CHECK(NEAR(10.0 * log10(m.burst_out / m.burst_in), 0.0, 0.5), "notch on speech: it stays (%+.2f dB)",
+          10.0 * log10(m.burst_out / m.burst_in));
+}
+
+// The noise blanker: pulses every 10 ms on a weak SSB tone; blanked, the clicks go and the tone stays (the gaps
+// cost it 3.5 % of its samples: sidebands 15 dB down, which is what is left).
+static void test_nb(void) {
+    double resid[2], amp[2];
+    uint32_t pulses = 0;
+    for (int nb = 0; nb < 2; nb++) {
+        rxd_config c;
+        memset(&c, 0, sizeof c);
+        c.kind = RXD_SSB;
+        c.lo_hz = 300.0f;
+        c.hi_hz = 3000.0f;
+        c.offset_hz = (float)IF_HZ;
+        c.iq_gain = 1.0f;
+        c.agc = RXD_AGC_OFF;
+        c.nb = nb == 1;
+        rxd_init(&g_d);
+        rxd_set(&g_d, &c);
+        sigdef s = {.f = IF_HZ + 1000.0, .amp = 0.001};
+        uint32_t rng = 5;
+        int na = 0, total = (int)(0.6 * FS_IN);
+        for (int done = 0; done < total; done += 4096) {
+            int k = total - done > 4096 ? 4096 : total - done;
+            gen(&s, g_x, k);
+            for (int i = 0; i < k; i++) {
+                g_x[i].re += 1e-4f * noise(&rng);
+                g_x[i].im += 1e-4f * noise(&rng);
+                if ((done + i) % 938 < 2) {   // a pulse of two samples, 54 dB over the tone
+                    g_x[i].re += 0.5f;
+                    g_x[i].im += 0.5f;
+                }
+            }
+            na += rxd_process(&g_d, g_x, k, g_y + na);
+        }
+        int n0 = na / 3, n = na - n0;   // after the filters have settled
+        double a, snr;
+        double cr = 0.0, si = 0.0;
+        for (int i = 0; i < n; i++) {
+            cr += g_y[n0 + i] * cos(2.0 * PI_D * 1000.0 * i / FS_A);
+            si += g_y[n0 + i] * sin(2.0 * PI_D * 1000.0 * i / FS_A);
+        }
+        double ar = 2.0 * cr / n, ai = 2.0 * si / n, pe = 0.0;
+        for (int i = 0; i < n; i++) {
+            double v = ar * cos(2.0 * PI_D * 1000.0 * i / FS_A) + ai * sin(2.0 * PI_D * 1000.0 * i / FS_A);
+            pe += (g_y[n0 + i] - v) * (g_y[n0 + i] - v);
+        }
+        a = hypot(ar, ai);
+        snr = 10.0 * log10(a * a / 2.0 / (pe / n));
+        resid[nb] = snr;
+        amp[nb] = a;
+        if (nb)
+            pulses = rxd_nb_pulses(&g_d);
+    }
+    CHECK(resid[1] - resid[0] > 15.0 && NEAR(db(amp[1] / 0.001), 0.0, 1.0) && pulses >= 55 && pulses <= 65,
+          "noise blanker: pulses every 10 ms, the tone %.1f dB over the rest, blanked %.1f dB (%u pulses), the tone "
+          "%+.2f dB",
+          resid[0], resid[1], pulses, db(amp[1] / 0.001));
+}
+
 // ---------------------------------------------------------------- the application on the simulated band
 static char g_con[8192];
 static size_t g_con_n;
@@ -443,6 +610,17 @@ static void test_app_iqcal(void) {
     cmd("rx status", 600);
     cmd("rx status", 0);
     CHECK(NEAR(field("s_dbm"), -73.0, 1.5), "the S-meter then reads %.1f dBm (-73)", field("s_dbm"));
+    // the squelch on that carrier: closed above it, open below it; the loudspeaker only
+    cmd("rx vol 50", 0);
+    cmd("rx mute off", 0);
+    cmd("rx sql -60", 800);
+    float shut = rx_out_gain();
+    cmd("rx sql -90", 100);
+    float open = rx_out_gain();
+    cmd("rx sql off", 0);
+    CHECK(shut == 0.0f && NEAR(open, 0.25, 0.001) && NEAR(rx_out_gain(), 0.25, 0.001),
+          "squelch at -60 dBm on a carrier of -73: %.3f; at -90: %.3f; off: %.3f (volume 50: 0.25)", shut, open,
+          rx_out_gain());
     simrx_stop();
 }
 
@@ -480,6 +658,8 @@ void test_rxdsp(void) {
     test_agc();
     test_iq();
     test_iqcal();
+    test_anr();
+    test_nb();
     test_app_rx();
     test_app_iqcal();
 }

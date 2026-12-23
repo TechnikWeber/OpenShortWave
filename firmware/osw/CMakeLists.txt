@@ -61,6 +61,7 @@ set(OSW_CORE_SRC
 
 # signal processing without hardware: the same code on core 1 and on the PC
 set(OSW_DSP_SRC
+    src/dsp/anr.c
     src/dsp/fft.c
     src/dsp/interp.c
     src/dsp/iqcal.c

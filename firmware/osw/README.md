@@ -136,7 +136,7 @@ need.
 | Group | Commands |
 |---|---|
 | (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
-| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr`, `nb`, `anf` (switches; their processing follows), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
+| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr [0-3]`, `nb`, `anf` (noise reduction, noise blanker, automatic notch), `sql [off|<dBm>]` (the squelch, the loudspeaker only), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
 | `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
 | `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
@@ -261,6 +261,10 @@ its 1/f noise; the I/Q correction keeps the image 24 kHz above the dial out. Fro
 (`src/dsp/rxdsp.c`, core 1 on the board):
 
 1. DC removal, then the I/Q correction of the band (gain and phase from the calibration, `rx iq`).
+   The noise blanker (`rx nb`) works here, on the whole band before any narrow filter, which would stretch a
+   pulse: a sample 13 dB over the band's average power (10 ms, the pulses left out) blanks itself, the 12 samples
+   before it (a delay of 16 samples gives that look-ahead) and the 20 after, 0.35 ms per pulse; `rx status`
+   counts the pulses.
 2. A shift that brings the middle of the passband to 0 Hz, and decimation by 6 to 15.625 kHz (133 taps: flat to
    6 kHz, 80 dB from 9.6 kHz, where aliases would land in the channel).
 3. The channel filter: a Kaiser lowpass of half the filter width, 70 dB, up to 511 taps (a 250 Hz CW filter is
@@ -272,8 +276,16 @@ its 1/f noise; the I/Q correction keeps the image 24 kHz above the dial out. Fro
    so the noise of an empty band stays quiet. Off: a fixed gain that puts S9 at −12 dBFS.
 5. The demodulator: SSB and CW take the real part after a shift back (CW to its pitch, 600 Hz, `rx pitch`; CWR the
    other way), AM the envelope without its carrier, FM the change of phase (2.5 kHz deviation gives −12 dBFS).
-6. A DC blocker, into a ring of the audio: the loudspeaker gets it times the volume (`rx vol`, the square of
-   0..100 %), FT8 and the USB sound card take it as it is.
+6. Noise reduction and the automatic notch (`src/dsp/anr.c`, `rx nr 1-3`, `rx anf`) on the audio's spectrum:
+   frames of 256 samples (61 Hz per bin), half overlapping, under a square-root Hann window both ways. The noise
+   per bin is the minimum of the smoothed power, rising by 6 dB/s; the gain a Wiener gain from the a priori SNR,
+   decision-directed (Ephraim and Malah), so that the noise left does not warble; steps 1 to 3 let it fall to
+   −10, −15 and −20 dB. The notch takes a bin that stays a peak 15 dB over the band's noise, steady within 3 dB,
+   for a third of a second: a carrier, which goes with two bins either side (−40 dB, 300 Hz) while it lasts;
+   speech moves on sooner, and CW keeps its tone (no notch in CW). Either costs 16 ms of delay.
+7. A DC blocker, into a ring of the audio: the loudspeaker gets it times the volume (`rx vol`, the square of
+   0..100 %) and the squelch (`rx sql`: open at that S-meter level, closed 3 dB under it after 300 ms, a ramp of
+   20 ms either way); FT8 and the USB sound card take it as it is, so they keep hearing the band.
 
 The spectrum and the waterfall get the same I/Q correction, so the images of strong stations leave them as well.
 
@@ -297,18 +309,20 @@ gives the carrier's level at the ADC, and the band takes the difference (`cal sh
 
 On the board (`platform/rp2350/codec.c`) the codec's ADC is the I2S master; one PIO state machine reads I and Q and
 writes the DAC's samples in the same frame, and DMA keeps both in rings without end. Core 1 takes the new frames
-between its 1 ms ticks, in chunks of 1 ms, through steps 1–6, interpolates the audio by 6 back to 93.75 kHz
+between its 1 ms ticks, in chunks of 1 ms, through steps 1–7, interpolates the audio by 6 back to 93.75 kHz
 (`src/dsp/interp.c`: 48 taps, the images 60 dB down) and writes it into the DAC's ring 5.5 ms after the frames it
 came from. `codec status` shows the peaks at the ADC and the load of core 1; how much of core 1 the DSP takes is the
 first thing to measure on the board (the channel filter of up to 511 taps is the largest part).
 
 `osw_tests rxdsp` checks the filters, both sidebands, the levels of SSB, CW, AM and FM, the AGC on a jump of 60 dB
-up and down, the I/Q correction (an error of 10 % and 5° leaves an image at −24 dB; corrected, under −60 dB) and its
-measurement (gain to 0.001 and phase to 0.02° on either side of the LO, with a DC offset and noise; a station 7 Hz
+up and down, noise reduction on speech-like bursts in noise (the pauses at least 7, 10 and 13 dB quieter, the speech
+within 1 dB), the notch on a steady carrier alone and under speech (−30 dB or more) and not on speech, the noise
+blanker on pulses every 10 ms, the I/Q correction (an error of 10 % and 5° leaves an image at −24 dB; corrected,
+under −60 dB) and its measurement (gain to 0.001 and phase to 0.02° on either side of the LO, with a DC offset and noise; a station 7 Hz
 from the image is caught by the scatter), and then the receiver on the simulated band through the console: the
 carrier on 14.2198 MHz in CW sounds at 600 Hz (`rx audio`), the knob sets volume, filter and RIT, and `rx iqcal`
-finds the simulator's detector error of 8 % and 4° and takes the image out of the spectrum, and `rx smcal` sets
-the S-meter of the band on a carrier 10 dB stronger than claimed.
+finds the simulator's detector error of 8 % and 4° and takes the image out of the spectrum, `rx smcal` sets the
+S-meter of the band on a carrier 10 dB stronger than claimed, and the squelch closes and opens on it.
 
 ## Simulator
 

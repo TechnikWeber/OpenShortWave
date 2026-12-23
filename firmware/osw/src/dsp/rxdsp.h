@@ -1,8 +1,12 @@
 // The receive chain from the codec's I/Q to audio, the same on core 1 and on the PC:
 //
-//   I/Q at 93.75 kHz -> DC removal and I/Q correction -> mixer: the centre of the passband to 0 Hz
+//   I/Q at 93.75 kHz -> DC removal and I/Q correction -> noise blanker -> mixer: the centre of the passband to 0 Hz
 //   -> lowpass and decimation by 6 to 15.625 kHz -> channel filter: a lowpass of half the passband
-//   -> AGC with a look-ahead of 4 ms -> demodulation -> audio at 15.625 kHz
+//   -> AGC with a look-ahead of 4 ms -> demodulation -> noise reduction and notch (anr.c) -> audio at 15.625 kHz
+//
+// The noise blanker works on the whole band before any narrow filter, which would stretch a pulse: a sample whose
+// power is 13 dB over the band's average (10 ms, the pulses left out) blanks itself, the 12 samples before it
+// (a delay of 16 samples gives that look-ahead) and the 20 after: 0.35 ms per pulse.
 //
 // Demodulation: SSB shifts the passband back and takes the real part; CW the same with the tone (pitch) of a
 // carrier on the dial; AM takes the envelope, FM the change of phase. The passband [lo, hi] is given from the
@@ -19,6 +23,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "anr.h"
 #include "fft.h"
 
 #define RXD_IN_FS 93750.0f
@@ -28,6 +33,7 @@
 #define RXD_CH_TAPS_MAX 511
 #define RXD_AGC_DELAY 64                // the look-ahead of the AGC: 4.1 ms
 #define RXD_TARGET 0.25f                // -12 dBFS
+#define RXD_NB_D 16                     // the noise blanker's delay: its look-ahead
 
 typedef enum { RXD_SSB, RXD_CW, RXD_AM, RXD_FM } rxd_kind;
 typedef enum { RXD_AGC_OFF, RXD_AGC_FAST, RXD_AGC_MID, RXD_AGC_SLOW } rxd_agc;
@@ -42,6 +48,9 @@ typedef struct {
     rxd_agc agc;
     float agc_max_db;      // the AGC's largest gain [dB]; weaker signals stay linear below the target
     float gain_db;         // the gain with the AGC off [dB]
+    uint8_t nr;            // noise reduction 0 (off) to 3
+    bool nb;               // noise blanker
+    bool anf;              // automatic notch (not in CW)
 } rxd_config;
 
 typedef struct {
@@ -69,6 +78,12 @@ typedef struct {
     cpx fm_prev;
     float am_dc;                       // the carrier of AM
     float hp_x, hp_y;                  // DC blocker of the audio
+    cpx nb_dl[RXD_NB_D];               // the noise blanker: its delay line ...
+    int nb_pos;
+    float nb_avg;                      // ... the band's average power ...
+    uint32_t nb_n, nb_from, nb_to;     // ... the samples in, and the ones to blank
+    uint32_t nb_pulses;
+    anr_t anr;                         // noise reduction and notch
     cpx *tap;                          // the decimated I/Q, centred on the passband, before the channel filter
     uint32_t *tap_w;
     uint32_t tap_mask;
@@ -88,6 +103,11 @@ int rxd_process(rxdsp_t *d, const cpx *in, int n, float *audio);
 
 // The AGC's gain now [dB] (with the AGC off: the fixed gain).
 float rxd_gain_db(const rxdsp_t *d);
+
+// Pulses the noise blanker has blanked so far.
+static inline uint32_t rxd_nb_pulses(const rxdsp_t *d) {
+    return d->nb_pulses;
+}
 
 // Lowpass by the window method with a Kaiser window: n taps (odd), cutoff fc/fs (-6 dB), DC gain 1.
 void rxd_lowpass(float *h, int n, double fc_norm, double atten_db);
