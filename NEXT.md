@@ -13,10 +13,11 @@ review):
    (the outputs stay safe). The CI builds the firmware for the board and for the bench Pico 2 and runs the PC tests;
    on this Windows PC Smart App Control blocks the freshly built test programs (and the pico-sdk's own helpers
    picotool and pioasm, which it builds itself), so the CI runs the tests and builds the firmware. Next:
-   - a. On the bench Pico 2 of the quick test: flash `osw-bench.uf2` (CI artifact `osw-firmware-uf2`) and run `post`,
-     `si status`, `freq`, `i2c scan bus=si` (the Si5351 module on 0x60) over the console.
-   - b. Then `tools/osw.py check` on the bench Pico (the test program over the JSON console, with a report in
-     `measurements/`); the CI already runs it against `osw_sim` for the board and the bench.
+   - a. Done 23 December 2026: the bench build on the bench Pico 2 (the quick test's, with the Si5351 module),
+     `tools/osw.py check` 26 of 26 ([measurements/osw-check-20261223-1716](measurements/README.md)); flash store,
+     reboot and the update over USB (1200 baud) tried by hand. It found one fault (a self-test detail printed
+     with the wrong format), fixed. The CI runs the same check against `osw_sim` for the board and the bench.
+   - b. Next firmware on the bench Pico: `tools/osw.py flash` (each CI artifact downloaded with the owner's yes).
    - c. Libraries for M1 and later, each download to be approved by the owner: LVGL (M1, the display), CMSIS-DSP
      (if the own DSP code is too slow), FreeRTOS-Kernel (M4, with FT8; its RP2350 port is in Raspberry Pi's fork),
      ft8_lib (M4). No local Arm toolchain or pico-sdk while Smart App Control blocks their helpers; SDL2 and

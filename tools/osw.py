@@ -4,6 +4,7 @@
   osw.py cmd "si status"          one command, the answer as JSON
   osw.py shell                    type commands, answers as JSON
   osw.py check                    the bring-up checks of milestone M0, with a report in measurements/
+  osw.py flash FILE.uf2           boot loader over USB (1200 baud), copy the firmware, wait for it to answer
   osw.py ... --sim PATH           against the console simulator osw_sim instead of a radio (--bench: bench build)
   osw.py ... --port COM5          a given serial port (otherwise the console of the first OSW found)
 
@@ -13,9 +14,13 @@ SPDX-License-Identifier: MIT
 """
 import argparse
 import datetime
+import glob
 import json
 import os
 import pathlib
+import shutil
+import string
+import struct
 import subprocess
 import sys
 import time
@@ -43,14 +48,29 @@ def find_port():
         if (getattr(p, "interface", None) or "") == "OSW console":
             return p.device
 
-    def itf(p):   # the console is interface 0, CAT interface 2 (location ends in "x.0" or "1.0")
+    def itf(p):   # the console is interface 0, CAT interface 2 (location "...:x.0"); Windows often omits it for 0
         loc = p.location or ""
         try:
             return int(loc.rsplit(".", 1)[1])
         except (IndexError, ValueError):
-            return 99
-    ports.sort(key=lambda p: (itf(p), p.device))
-    return ports[0].device
+            return None
+    first = [p for p in ports if itf(p) == 0]
+    if first:
+        return first[0].device
+    rest = [p for p in ports if itf(p) != 2]
+    if len(rest) == 1:
+        return rest[0].device
+    for p in ports:   # ask: the console answers "json on" in JSON, CAT with "?;"
+        try:
+            import serial
+            with serial.Serial(p.device, 115200, timeout=0.3) as s:
+                s.dtr = True
+                s.write(b"\r\njson on\r\n")
+                if b'"cmd":"json"' in s.read(512):
+                    return p.device
+        except OSError:
+            continue
+    raise SystemExit("Found the OSW, but not its console; choose it with --port: " + ", ".join(p.device for p in ports))
 
 
 class Lines:
@@ -276,6 +296,93 @@ class Check:
         return self.results
 
 
+# --------------------------------------------------------------------------
+# flashing
+# --------------------------------------------------------------------------
+
+UF2_RP2350_ARM_S, UF2_ABSOLUTE = 0xE48BFF59, 0xE48BFF57
+
+
+def uf2_check(path):
+    data = pathlib.Path(path).read_bytes()
+    if not data or len(data) % 512:
+        raise SystemExit(f"{path}: not a UF2 file")
+    fams = set()
+    for off in range(0, len(data), 512):
+        m0, m1, _flags, _addr, _size, _blk, _n, fam = struct.unpack_from("<8I", data, off)
+        if m0 != 0x0A324655 or m1 != 0x9E5D5157:
+            raise SystemExit(f"{path}: not a UF2 file")
+        fams.add(fam)
+    if UF2_RP2350_ARM_S not in fams or fams - {UF2_RP2350_ARM_S, UF2_ABSOLUTE}:
+        raise SystemExit(f"{path}: not a firmware for the RP2350 (Arm) (families {sorted(hex(f) for f in fams)})")
+    return len(data) // 512
+
+
+def boot_drives():
+    """Mounted RP2350 boot loaders: the folders with an INFO_UF2.TXT that names the RP2350."""
+    if os.name == "nt":
+        cands = [f"{d}:\\" for d in string.ascii_uppercase]
+    else:
+        cands = glob.glob("/media/*/*/") + glob.glob("/media/*/") + glob.glob("/run/media/*/*/") + glob.glob("/Volumes/*/")
+    found = []
+    for c in cands:
+        try:
+            info = pathlib.Path(c, "INFO_UF2.TXT")
+            if info.is_file() and "RP2350" in info.read_text(errors="replace"):
+                found.append(c)
+        except OSError:
+            continue
+    return found
+
+
+def wait_for(fn, seconds):
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < seconds:
+        r = fn()
+        if r:
+            return r
+        time.sleep(0.25)
+    return None
+
+
+def flash(path, port):
+    from serial.tools import list_ports
+    blocks = uf2_check(path)
+    drives = boot_drives()
+    if not drives:
+        if not port:   # this firmware, or another one with a pico-sdk serial port (the quick test)
+            osw = [p for p in list_ports.comports() if (p.serial_number or "").startswith("OSW-")]
+            pico = [p for p in list_ports.comports() if p.vid == 0x2E8A]
+            if not (osw or pico):
+                raise SystemExit("No Pico found: plug it in holding BOOTSEL, or give --port")
+            port = (osw or pico)[0].device
+        import serial
+        s = serial.Serial()
+        s.port, s.baudrate = port, 1200
+        try:   # setting 1200 baud is the request; the Pico drops off the bus at once
+            s.open()
+            s.close()
+        except serial.SerialException:
+            pass
+        print(f"{port}: boot loader requested")
+        drives = wait_for(boot_drives, 20)
+        if not drives:
+            raise SystemExit("No boot drive appeared; hold BOOTSEL while plugging the Pico in, then run this again")
+    dest = pathlib.Path(drives[0], pathlib.Path(path).name)
+    shutil.copyfile(path, dest)
+    print(f"{blocks} blocks copied to {drives[0]}")
+    up = wait_for(lambda: [p for p in list_ports.comports() if (p.serial_number or "").startswith("OSW-")], 20)
+    if not up:
+        print("The firmware did not show up as an OSW (a firmware other than firmware/osw?)")
+        return
+    time.sleep(0.5)
+    con = Console(SerialLink(find_port()))
+    info = con.cmd("info")["data"]
+    print(f"OSW {info['firmware']} ({info.get('git', '')}) on {info['platform']}, settings {info['settings']}, "
+          f"self-test {'passed' if not info['post_fail'] else 'failed: 0x%X' % info['post_fail']}")
+    con.link.close()
+
+
 def report(chk, con, out, args):
     out.mkdir(parents=True, exist_ok=True)
     info = chk.data.get("info", {})
@@ -302,13 +409,18 @@ def report(chk, con, out, args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["cmd", "shell", "check"])
-    ap.add_argument("command", nargs="?", help="for cmd: the command line")
+    ap.add_argument("action", choices=["cmd", "shell", "check", "flash"])
+    ap.add_argument("command", nargs="?", help="for cmd: the command line; for flash: the .uf2 file")
     ap.add_argument("--port")
     ap.add_argument("--sim", help="path of osw_sim")
     ap.add_argument("--bench", action="store_true", help="with --sim: the bench build")
     ap.add_argument("--out", help="report folder (default measurements/osw-check-<date>)")
     args = ap.parse_args()
+    if args.action == "flash":
+        if not args.command:
+            ap.error("flash needs a .uf2 file")
+        flash(args.command, args.port)
+        return
     try:
         con = connect(args)
         if args.action == "cmd":

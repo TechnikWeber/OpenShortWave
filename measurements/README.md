@@ -3,3 +3,13 @@
 Reports of bench measurements, one folder per run. `tools/osw_quicktest.py` writes them: `report.md` with figures,
 `results.json` with every number, and `raw.npz` with the raw captures and their schedules, so a later analysis can
 start from the same data. Demo runs (`--demo`) are not measurements and stay out of the repository.
+
+`osw-check-*` folders come from `tools/osw.py check`, the bring-up checks of the transceiver firmware
+([firmware/osw](../firmware/osw/README.md)): `report.md` and `results.json` with every command and its answer.
+
+- `osw-check-20261223-1716`: the first run on hardware, the bench Pico 2 with the Si5351 module and the bench build
+  of commit de3319b; 26 of 26 checks passed. The detail "status 0x20081DD8" of the self-test is a formatting fault of
+  that firmware (an unsigned printed from a double, which the PC printed as 0), fixed in the next commit; the Si5351
+  itself reported status 0x01 (`si status`). Also tried by hand on that day: settings saved to flash, kept across a
+  reboot and written to the other copy on the next save; the firmware's own boot loader request at 1200 baud and a
+  new copy of the firmware in 1 s, the settings kept.

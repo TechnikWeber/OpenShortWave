@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 #include "app.h"
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -398,22 +399,30 @@ bool app_band_step(int dir) {
 }
 
 // ---------------------------------------------------------------- power-on self-test
-static void post_item(out_t *o, const char *name, int result, const char *fmt, double v) {
+// The detail text of a check. The format is a literal at every call, so the compiler checks its arguments (an
+// unsigned printed with %X from a double gave nonsense on the RP2350 while the PC happened to print 0).
+__attribute__((format(printf, 3, 4))) static const char *detail(char *buf, size_t n, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf, n, fmt, ap);
+    va_end(ap);
+    return buf;
+}
+
+// One line of the self-test: result 1 pass, 0 fail, -1 skip.
+static void post_item(out_t *o, const char *name, int result, const char *text) {
     if (!o)
         return;
-    char detail[64] = "";
-    if (fmt)
-        snprintf(detail, sizeof detail, fmt, v);
     out_obj(o, NULL);
     out_str(o, "check", name);
     out_str(o, "result", result > 0 ? "pass" : result < 0 ? "skip" : "fail");
-    if (detail[0])
-        out_str(o, "detail", detail);
+    if (text && text[0])
+        out_str(o, "detail", text);
     out_close(o);
 }
 
-static uint32_t post_check(out_t *o, const char *name, int result, uint32_t bit, const char *fmt, double v) {
-    post_item(o, name, result, fmt, v);
+static uint32_t post_check(out_t *o, const char *name, int result, uint32_t bit, const char *text) {
+    post_item(o, name, result, text);
     if (result == 0) {
         if (!o)
             evlog_add(&g_app.nv->log, hal_ms(), EV_POST, (uint16_t)bit, 0);
@@ -437,29 +446,33 @@ uint32_t app_post(out_t *o) {
     if (o)
         out_arr(o, "checks");
 
+    char d[48];
     bool si = g_app.synth.present && synth_poll_status(&g_app.synth) && synth_locked(&g_app.synth);
-    fail |= post_check(o, "si5351", si ? 1 : 0, POST_SI5351, "status 0x%02X", g_app.synth.status);
+    fail |= post_check(o, "si5351", si ? 1 : 0, POST_SI5351,
+                       detail(d, sizeof d, "status 0x%02X", (unsigned)g_app.synth.status));
 
-    fail |= post_check(o, "tca9555", board ? (h->tca ? 1 : 0) : -1, POST_TCA9555, NULL, 0);
+    fail |= post_check(o, "tca9555", board ? (h->tca ? 1 : 0) : -1, POST_TCA9555, NULL);
     fail |= post_check(o, "relays", h->tca ? ((h->inputs & TCA_RELAYS) == h->relays ? 1 : 0) : -1, POST_RELAYS,
-                       "read back 0x%04X", (double)(h->inputs & TCA_RELAYS));
-    fail |= post_check(o, "ads1115", board ? (h->ads ? 1 : 0) : -1, POST_ADS1115, NULL, 0);
+                       detail(d, sizeof d, "read back 0x%04X", (unsigned)(h->inputs & TCA_RELAYS)));
+    fail |= post_check(o, "ads1115", board ? (h->ads ? 1 : 0) : -1, POST_ADS1115, NULL);
     fail |= post_check(o, "supply", h->ads ? (h->vin >= 9.0f && h->vin <= 17.0f ? 1 : 0) : -1, POST_SUPPLY,
-                       "%.2f V", h->vin);
-    fail |= post_check(o, "venv_off", h->ads ? (h->venv < 0.5f ? 1 : 0) : -1, POST_SUPPLY, "%.2f V", h->venv);
+                       detail(d, sizeof d, "%.2f V", (double)h->vin));
+    fail |= post_check(o, "venv_off", h->ads ? (h->venv < 0.5f ? 1 : 0) : -1, POST_SUPPLY,
+                       detail(d, sizeof d, "%.2f V", (double)h->venv));
     fail |= post_check(o, "pa_temp", h->ads ? (h->t_pa > -20.0f && h->t_pa < 90.0f ? 1 : 0) : -1, POST_TEMP,
-                       "%.1f C", h->t_pa);
-    fail |= post_check(o, "codec", board ? (h->codec ? 1 : 0) : -1, POST_CODEC, NULL, 0);
-    fail |= post_check(o, "touch_bridge", board ? (h->bridge ? 1 : 0) : -1, POST_BRIDGE, NULL, 0);
+                       detail(d, sizeof d, "%.1f C", (double)h->t_pa));
+    fail |= post_check(o, "codec", board ? (h->codec ? 1 : 0) : -1, POST_CODEC, NULL);
+    fail |= post_check(o, "touch_bridge", board ? (h->bridge ? 1 : 0) : -1, POST_BRIDGE, NULL);
 
     uint32_t c0 = hal_core1_ticks();
     hal_delay_ms(5);
     uint32_t dc = hal_core1_ticks() - c0;
-    fail |= post_check(o, "core1", dc >= 3 ? 1 : 0, POST_CORE1, "%.0f ticks in 5 ms", dc);
-    fail |= post_check(o, "flash_layout", hi.flash_used <= hi.store_offset ? 1 : 0, POST_FLASH, "%.0f kB used",
-                       hi.flash_used / 1024.0);
+    fail |= post_check(o, "core1", dc >= 3 ? 1 : 0, POST_CORE1, detail(d, sizeof d, "%lu ticks in 5 ms", (unsigned long)dc));
+    fail |= post_check(o, "flash_layout", hi.flash_used <= hi.store_offset ? 1 : 0, POST_FLASH,
+                       detail(d, sizeof d, "%lu kB used", (unsigned long)(hi.flash_used / 1024u)));
     float tc = hal_chip_temp_c();
-    fail |= post_check(o, "chip_temp", tc > -20.0f && tc < 90.0f ? 1 : 0, POST_TEMP, "%.1f C", tc);
+    fail |= post_check(o, "chip_temp", tc > -20.0f && tc < 90.0f ? 1 : 0, POST_TEMP,
+                       detail(d, sizeof d, "%.1f C", (double)tc));
     if (o) {
         out_close(o);
         out_hex(o, "fail", fail, 4);

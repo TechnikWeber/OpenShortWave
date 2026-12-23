@@ -69,7 +69,8 @@ local build of the firmware: the pico-sdk builds its helpers picotool and pioasm
 
 Hold BOOTSEL while plugging the Pico in and copy the `.uf2` onto the drive that appears. A Pico that runs this
 firmware (or the quick test) goes into its boot loader by itself when a program opens one of its serial ports at
-1200 baud, or after `reboot bootsel`.
+1200 baud, or after `reboot bootsel`; `python tools/osw.py flash osw-bench.uf2` does all of it (it checks that the
+file is for the RP2350, waits for the drive, copies, and asks the new firmware for its version and self-test).
 
 The settings and the calibration stay when a new firmware is flashed: they live in four flash sectors 64 KiB below
 the end of the flash, each block twice (the newer valid copy is loaded, a save overwrites the older one).
@@ -126,6 +127,7 @@ the flash layout and the chip temperature. On the bench build the devices of the
 python tools/osw.py check                    # the bring-up checks, report in measurements/osw-check-<date>/
 python tools/osw.py cmd "si status"          # one command and its answer
 python tools/osw.py shell                    # type commands, answers in JSON
+python tools/osw.py flash build/osw.uf2      # boot loader over USB, copy, wait for the firmware
 python tools/osw.py check --sim build/osw-host/osw_sim [--bench]
 ```
 
