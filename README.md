@@ -33,9 +33,10 @@
 > **Featured on Hackaday:** [An SSB Transceiver Using Polar Modulation](https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/) by Jenny List,
 > 8 December 2026: "perhaps one to watch".
 
-> **OSW v0.3, 22 December 2026: 25 W in the radio, placed, routing next.** One EPC2052 GaN transistor with an LMG1020
-> driver per band under one heat sink, an envelope converter for 3 A, a board of 275 × 150 mm
-> ([the board](#the-board-osw-v03)). v0.2, the 5 W board, was routed but never built; the release
+> **OSW v0.3, 23 December 2026: 25 W in the radio, routed; the firmware has begun.** One EPC2052 GaN transistor with
+> an LMG1020 driver per band under one heat sink, an envelope converter for 3 A, a board of 275 × 150 mm
+> ([the board](#the-board-osw-v03)); the first milestone of the firmware runs on a Pico 2
+> ([firmware/osw](firmware/osw/README.md)). v0.2, the 5 W board, was routed but never built; the release
 > [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) keeps its files.
 
 ![The board in 3D with every band fitted and its 4″ display on four standoffs over the front left, showing the planned receive screen](hardware/images/osw-3d-display.png)

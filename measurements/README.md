@@ -13,3 +13,6 @@ start from the same data. Demo runs (`--demo`) are not measurements and stay out
   itself reported status 0x01 (`si status`). Also tried by hand on that day: settings saved to flash, kept across a
   reboot and written to the other copy on the next save; the firmware's own boot loader request at 1200 baud and a
   new copy of the firmware in 1 s, the settings kept.
+- `osw-check-20261223-1803`: the same bench Pico 2 with the bench build of commit ab6367b (the CI's artifact,
+  flashed with `tools/osw.py flash` through the firmware's boot loader request); 26 of 26 checks passed, and the
+  self-test now shows the Si5351's status as it is, 0x01 (no flags, revision 1).

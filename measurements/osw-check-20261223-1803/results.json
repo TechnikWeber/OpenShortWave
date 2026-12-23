@@ -1,0 +1,1857 @@
+{
+ "results": [
+  {
+   "group": "system",
+   "check": "firmware answers",
+   "ok": true,
+   "detail": "0.1.0 ab6367bf"
+  },
+  {
+   "group": "system",
+   "check": "clock 150 MHz",
+   "ok": true,
+   "detail": "150000000 Hz"
+  },
+  {
+   "group": "system",
+   "check": "program below the settings",
+   "ok": true,
+   "detail": "115 kB"
+  },
+  {
+   "group": "self-test",
+   "check": "si5351",
+   "ok": true,
+   "detail": "status 0x01"
+  },
+  {
+   "group": "self-test",
+   "check": "core1",
+   "ok": true,
+   "detail": "4 ticks in 5 ms"
+  },
+  {
+   "group": "self-test",
+   "check": "flash_layout",
+   "ok": true,
+   "detail": "115 kB used"
+  },
+  {
+   "group": "self-test",
+   "check": "chip_temp",
+   "ok": true,
+   "detail": "21.1 C"
+  },
+  {
+   "group": "si5351",
+   "check": "answers on its bus at 0x60",
+   "ok": true,
+   "detail": "0x60"
+  },
+  {
+   "group": "si5351",
+   "check": "3.600 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 52, VCO 748.8 MHz, step 0.46 Hz, bank 80m"
+  },
+  {
+   "group": "si5351",
+   "check": "5.360 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 34, VCO 729.0 MHz, step 0.70 Hz, bank 40m"
+  },
+  {
+   "group": "si5351",
+   "check": "7.100 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 26, VCO 738.4 MHz, step 0.92 Hz, bank 40m"
+  },
+  {
+   "group": "si5351",
+   "check": "10.120 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 18, VCO 728.6 MHz, step 1.32 Hz, bank 20m"
+  },
+  {
+   "group": "si5351",
+   "check": "14.200 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 12, VCO 681.6 MHz, step 1.99 Hz, bank 20m"
+  },
+  {
+   "group": "si5351",
+   "check": "18.100 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 12, VCO 868.8 MHz, step 1.99 Hz, bank 10m"
+  },
+  {
+   "group": "si5351",
+   "check": "21.200 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 8, VCO 678.4 MHz, step 2.98 Hz, bank 10m"
+  },
+  {
+   "group": "si5351",
+   "check": "24.950 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 8, VCO 798.4 MHz, step 2.98 Hz, bank 10m"
+  },
+  {
+   "group": "si5351",
+   "check": "27.185 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 8, VCO 869.9 MHz, step 2.98 Hz, bank 10m"
+  },
+  {
+   "group": "si5351",
+   "check": "28.500 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 6, VCO 684.0 MHz, step 3.97 Hz, bank 10m"
+  },
+  {
+   "group": "si5351",
+   "check": "29.600 MHz locked, plan in range",
+   "ok": true,
+   "detail": "MS 6, VCO 710.4 MHz, step 3.97 Hz, bank 10m"
+  },
+  {
+   "group": "si5351",
+   "check": "20 steps across 20 m without a PLL reset",
+   "ok": true,
+   "detail": "resets 17 -> 17"
+  },
+  {
+   "group": "si5351",
+   "check": "no loss of lock latched",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "group": "transmit",
+   "check": "outputs safe",
+   "ok": true,
+   "detail": "state rx"
+  },
+  {
+   "group": "transmit",
+   "check": "30 m is receive only",
+   "ok": true,
+   "detail": "receive only: the board transmits on 80, 40, 20 and 10 m"
+  },
+  {
+   "group": "cat",
+   "check": "FA answers the dial",
+   "ok": true,
+   "detail": "FA00014074000;"
+  },
+  {
+   "group": "cat",
+   "check": "identifies as a TS-480",
+   "ok": true,
+   "detail": "ID020;"
+  },
+  {
+   "group": "controls",
+   "check": "five detents of 100 Hz",
+   "ok": true,
+   "detail": "14074000 -> 14074500"
+  }
+ ],
+ "data": {
+  "info": {
+   "firmware": "0.1.0",
+   "git": "ab6367bf",
+   "built": "Dec 23 2026 16:29:52",
+   "platform": "rp2350-bench",
+   "bench": true,
+   "board_id": "D458DE14BB8005D1",
+   "sys_hz": 150000000,
+   "uptime_s": 31.0,
+   "reset": "power-on or reset",
+   "core1_ticks": 30990,
+   "flash_used": 118032,
+   "store_offset": 4128768,
+   "flash_size": 4194304,
+   "settings": "loaded",
+   "calibration": "defaults",
+   "post_fail": 0,
+   "transmit": false
+  },
+  "post": {
+   "checks": [
+    {
+     "check": "si5351",
+     "result": "pass",
+     "detail": "status 0x01"
+    },
+    {
+     "check": "tca9555",
+     "result": "skip"
+    },
+    {
+     "check": "relays",
+     "result": "skip",
+     "detail": "read back 0x0000"
+    },
+    {
+     "check": "ads1115",
+     "result": "skip"
+    },
+    {
+     "check": "supply",
+     "result": "skip",
+     "detail": "0.00 V"
+    },
+    {
+     "check": "venv_off",
+     "result": "skip",
+     "detail": "0.00 V"
+    },
+    {
+     "check": "pa_temp",
+     "result": "skip",
+     "detail": "0.0 C"
+    },
+    {
+     "check": "codec",
+     "result": "skip"
+    },
+    {
+     "check": "touch_bridge",
+     "result": "skip"
+    },
+    {
+     "check": "core1",
+     "result": "pass",
+     "detail": "4 ticks in 5 ms"
+    },
+    {
+     "check": "flash_layout",
+     "result": "pass",
+     "detail": "115 kB used"
+    },
+    {
+     "check": "chip_temp",
+     "result": "pass",
+     "detail": "21.1 C"
+    }
+   ],
+   "fail": 0
+  },
+  "tuning": [
+   {
+    "f": 3600000.0,
+    "bank": "80m",
+    "band": "80m",
+    "ms": 52,
+    "vco_mhz": 748.8,
+    "step_hz": 0.458,
+    "locked": true,
+    "status": 1
+   },
+   {
+    "f": 5360000.0,
+    "bank": "40m",
+    "band": "60m",
+    "ms": 34,
+    "vco_mhz": 728.96,
+    "step_hz": 0.701,
+    "locked": true,
+    "status": 1
+   },
+   {
+    "f": 7100000.0,
+    "bank": "40m",
+    "band": "40m",
+    "ms": 26,
+    "vco_mhz": 738.4,
+    "step_hz": 0.917,
+    "locked": true,
+    "status": 1
+   },
+   {
+    "f": 10120000.0,
+    "bank": "20m",
+    "band": "30m",
+    "ms": 18,
+    "vco_mhz": 728.64,
+    "step_hz": 1.325,
+    "locked": true,
+    "status": 1
+   },
+   {
+    "f": 14200000.0,
+    "bank": "20m",
+    "band": "20m",
+    "ms": 12,
+    "vco_mhz": 681.6,
+    "step_hz": 1.987,
+    "locked": true,
+    "status": 1
+   },
+   {
+    "f": 18100000.0,
+    "bank": "10m",
+    "band": "17m",
+    "ms": 12,
+    "vco_mhz": 868.8,
+    "step_hz": 1.987,
+    "locked": true,
+    "status": 1
+   },
+   {
+    "f": 21200000.0,
+    "bank": "10m",
+    "band": "15m",
+    "ms": 8,
+    "vco_mhz": 678.4,
+    "step_hz": 2.98,
+    "locked": true,
+    "status": 1
+   },
+   {
+    "f": 24950000.0,
+    "bank": "10m",
+    "band": "12m",
+    "ms": 8,
+    "vco_mhz": 798.4,
+    "step_hz": 2.98,
+    "locked": true,
+    "status": 1
+   },
+   {
+    "f": 27185000.0,
+    "bank": "10m",
+    "band": "11m",
+    "ms": 8,
+    "vco_mhz": 869.92,
+    "step_hz": 2.98,
+    "locked": true,
+    "status": 1
+   },
+   {
+    "f": 28500000.0,
+    "bank": "10m",
+    "band": "10m",
+    "ms": 6,
+    "vco_mhz": 684.0,
+    "step_hz": 3.974,
+    "locked": true,
+    "status": 1
+   },
+   {
+    "f": 29600000.0,
+    "bank": "10m",
+    "band": "10m",
+    "ms": 6,
+    "vco_mhz": 710.4,
+    "step_hz": 3.974,
+    "locked": true,
+    "status": 1
+   }
+  ],
+  "log": {
+   "events": 2,
+   "log": [
+    {
+     "t_ms": 3,
+     "event": "boot",
+     "a": 0,
+     "b": 100
+    },
+    {
+     "t_ms": 3,
+     "event": "settings",
+     "a": 0,
+     "b": 1
+    }
+   ]
+  }
+ },
+ "log": [
+  {
+   "cmd": "json on",
+   "reply": {
+    "cmd": "json",
+    "data": {
+     "json": true
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "echo off",
+   "reply": {
+    "cmd": "echo",
+    "data": {
+     "echo": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "ab6367bf",
+     "built": "Dec 23 2026 16:29:52",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 31.0,
+     "reset": "power-on or reset",
+     "core1_ticks": 30990,
+     "flash_used": 118032,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "post",
+   "reply": {
+    "cmd": "post",
+    "data": {
+     "checks": [
+      {
+       "check": "si5351",
+       "result": "pass",
+       "detail": "status 0x01"
+      },
+      {
+       "check": "tca9555",
+       "result": "skip"
+      },
+      {
+       "check": "relays",
+       "result": "skip",
+       "detail": "read back 0x0000"
+      },
+      {
+       "check": "ads1115",
+       "result": "skip"
+      },
+      {
+       "check": "supply",
+       "result": "skip",
+       "detail": "0.00 V"
+      },
+      {
+       "check": "venv_off",
+       "result": "skip",
+       "detail": "0.00 V"
+      },
+      {
+       "check": "pa_temp",
+       "result": "skip",
+       "detail": "0.0 C"
+      },
+      {
+       "check": "codec",
+       "result": "skip"
+      },
+      {
+       "check": "touch_bridge",
+       "result": "skip"
+      },
+      {
+       "check": "core1",
+       "result": "pass",
+       "detail": "4 ticks in 5 ms"
+      },
+      {
+       "check": "flash_layout",
+       "result": "pass",
+       "detail": "115 kB used"
+      },
+      {
+       "check": "chip_temp",
+       "result": "pass",
+       "detail": "21.1 C"
+      }
+     ],
+     "fail": 0
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "i2c scan bus=si",
+   "reply": {
+    "cmd": "i2c.scan",
+    "data": {
+     "bus": "si",
+     "found": [
+      96
+     ]
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 3600000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 3600000,
+     "tx_hz": 3600000,
+     "vfo_a_hz": 3600000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "80m",
+     "band": "80m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 224,
+     "sticky_text": "SYS_INIT LOL_B LOL_A",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 3599999.95,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 14399999.817,
+      "ms": 52,
+      "a": 29,
+      "b": 998243,
+      "vco_mhz": 748.8,
+      "step_hz": 0.458,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 3599999.977,
+      "ms": 204,
+      "a": 29,
+      "b": 394264,
+      "vco_mhz": 734.4,
+      "step_hz": 0.117,
+      "on": false
+     },
+     "writes": 59,
+     "errors": 0,
+     "pll_resets": 2
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 5360000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 5360000,
+     "tx_hz": 5360000,
+     "vfo_a_hz": 5360000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "40m",
+     "band": "60m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 224,
+     "sticky_text": "SYS_INIT LOL_B LOL_A",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 5359999.95,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 21439999.804,
+      "ms": 34,
+      "a": 29,
+      "b": 166094,
+      "vco_mhz": 728.96,
+      "step_hz": 0.701,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 5359999.959,
+      "ms": 138,
+      "a": 29,
+      "b": 615723,
+      "vco_mhz": 739.68,
+      "step_hz": 0.173,
+      "on": false
+     },
+     "writes": 66,
+     "errors": 0,
+     "pll_resets": 4
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 7100000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 7100000,
+     "tx_hz": 7100000,
+     "vfo_a_hz": 7100000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "40m",
+     "band": "40m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 224,
+     "sticky_text": "SYS_INIT LOL_B LOL_A",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 7099999.95,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 28399999.817,
+      "ms": 26,
+      "a": 29,
+      "b": 562036,
+      "vco_mhz": 738.4,
+      "step_hz": 0.917,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 7099999.954,
+      "ms": 104,
+      "a": 29,
+      "b": 562036,
+      "vco_mhz": 738.4,
+      "step_hz": 0.229,
+      "on": false
+     },
+     "writes": 73,
+     "errors": 0,
+     "pll_resets": 6
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 10120000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 10120000,
+     "tx_hz": 10120000,
+     "vfo_a_hz": 10120000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "30m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 224,
+     "sticky_text": "SYS_INIT LOL_B LOL_A",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 10120000.16,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 40480000.636,
+      "ms": 18,
+      "a": 29,
+      "b": 152673,
+      "vco_mhz": 728.64,
+      "step_hz": 1.325,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 10120000.159,
+      "ms": 72,
+      "a": 29,
+      "b": 152673,
+      "vco_mhz": 728.64,
+      "step_hz": 0.331,
+      "on": false
+     },
+     "writes": 80,
+     "errors": 0,
+     "pll_resets": 8
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14200000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14200000,
+     "tx_hz": 14200000,
+     "vfo_a_hz": 14200000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 224,
+     "sticky_text": "SYS_INIT LOL_B LOL_A",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 14200000.1,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 56800000.397,
+      "ms": 12,
+      "a": 27,
+      "b": 276824,
+      "vco_mhz": 681.6,
+      "step_hz": 1.987,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 14199999.908,
+      "ms": 52,
+      "a": 29,
+      "b": 562036,
+      "vco_mhz": 738.4,
+      "step_hz": 0.458,
+      "on": false
+     },
+     "writes": 87,
+     "errors": 0,
+     "pll_resets": 10
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 18100000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 18100000,
+     "tx_hz": 18100000,
+     "vfo_a_hz": 18100000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "10m",
+     "band": "17m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 192,
+     "sticky_text": "SYS_INIT LOL_B",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 18099999.8,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 72399999.205,
+      "ms": 12,
+      "a": 34,
+      "b": 788528,
+      "vco_mhz": 868.8,
+      "step_hz": 1.987,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 18100000.0,
+      "ms": 40,
+      "a": 28,
+      "b": 1006632,
+      "vco_mhz": 724.0,
+      "step_hz": 0.596,
+      "on": false
+     },
+     "writes": 92,
+     "errors": 0,
+     "pll_resets": 11
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 21200000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 21200000,
+     "tx_hz": 21200000,
+     "vfo_a_hz": 21200000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "10m",
+     "band": "15m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 160,
+     "sticky_text": "SYS_INIT LOL_A",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 21199999.85,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 84799999.404,
+      "ms": 8,
+      "a": 27,
+      "b": 142606,
+      "vco_mhz": 678.4,
+      "step_hz": 2.98,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 21200000.0,
+      "ms": 40,
+      "a": 33,
+      "b": 964689,
+      "vco_mhz": 848.0,
+      "step_hz": 0.596,
+      "on": false
+     },
+     "writes": 97,
+     "errors": 0,
+     "pll_resets": 12
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 24950000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 24950000,
+     "tx_hz": 24950000,
+     "vfo_a_hz": 24950000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "10m",
+     "band": "12m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 192,
+     "sticky_text": "SYS_INIT LOL_B",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 24949999.85,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 99799999.404,
+      "ms": 8,
+      "a": 31,
+      "b": 981466,
+      "vco_mhz": 798.4,
+      "step_hz": 2.98,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 24950000.397,
+      "ms": 30,
+      "a": 29,
+      "b": 985661,
+      "vco_mhz": 748.5,
+      "step_hz": 0.795,
+      "on": false
+     },
+     "writes": 102,
+     "errors": 0,
+     "pll_resets": 13
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 27185000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 27185000,
+     "tx_hz": 27185000,
+     "vfo_a_hz": 27185000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "10m",
+     "band": "11m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 0,
+     "sticky_text": "ok",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 27185000.33,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 108740001.311,
+      "ms": 8,
+      "a": 34,
+      "b": 835505,
+      "vco_mhz": 869.92,
+      "step_hz": 2.98,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 27185000.278,
+      "ms": 30,
+      "a": 32,
+      "b": 652214,
+      "vco_mhz": 815.55,
+      "step_hz": 0.795,
+      "on": false
+     },
+     "writes": 104,
+     "errors": 0,
+     "pll_resets": 13
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 28500000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 28500000,
+     "tx_hz": 28500000,
+     "vfo_a_hz": 28500000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "10m",
+     "band": "10m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 160,
+     "sticky_text": "SYS_INIT LOL_A",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 28500000.0,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 114000000.0,
+      "ms": 6,
+      "a": 27,
+      "b": 377487,
+      "vco_mhz": 684.0,
+      "step_hz": 3.974,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 28500000.0,
+      "ms": 30,
+      "a": 34,
+      "b": 209715,
+      "vco_mhz": 855.0,
+      "step_hz": 0.795,
+      "on": false
+     },
+     "writes": 109,
+     "errors": 0,
+     "pll_resets": 14
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 29600000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 29600000,
+     "tx_hz": 29600000,
+     "vfo_a_hz": 29600000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "10m",
+     "band": "10m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 192,
+     "sticky_text": "SYS_INIT LOL_B",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 29599999.8,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 118399999.205,
+      "ms": 6,
+      "a": 28,
+      "b": 436207,
+      "vco_mhz": 710.4,
+      "step_hz": 3.974,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 29599999.801,
+      "ms": 24,
+      "a": 28,
+      "b": 436207,
+      "vco_mhz": 710.4,
+      "step_hz": 0.993,
+      "on": false
+     },
+     "writes": 114,
+     "errors": 0,
+     "pll_resets": 15
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14.0M",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14000000,
+     "tx_hz": 14000000,
+     "vfo_a_hz": 14000000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 224,
+     "sticky_text": "SYS_INIT LOL_B LOL_A",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 14000000.0,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 56000000.0,
+      "ms": 14,
+      "a": 31,
+      "b": 377487,
+      "vco_mhz": 784.0,
+      "step_hz": 1.703,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 14000000.0,
+      "ms": 52,
+      "a": 29,
+      "b": 125829,
+      "vco_mhz": 728.0,
+      "step_hz": 0.458,
+      "on": false
+     },
+     "writes": 121,
+     "errors": 0,
+     "pll_resets": 17
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14000000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14000000,
+     "tx_hz": 14000000,
+     "vfo_a_hz": 14000000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14017500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14017500,
+     "tx_hz": 14017500,
+     "vfo_a_hz": 14017500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14035000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14035000,
+     "tx_hz": 14035000,
+     "vfo_a_hz": 14035000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14052500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14052500,
+     "tx_hz": 14052500,
+     "vfo_a_hz": 14052500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14070000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14070000,
+     "tx_hz": 14070000,
+     "vfo_a_hz": 14070000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14087500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14087500,
+     "tx_hz": 14087500,
+     "vfo_a_hz": 14087500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14105000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14105000,
+     "tx_hz": 14105000,
+     "vfo_a_hz": 14105000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14122500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14122500,
+     "tx_hz": 14122500,
+     "vfo_a_hz": 14122500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14140000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14140000,
+     "tx_hz": 14140000,
+     "vfo_a_hz": 14140000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14157500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14157500,
+     "tx_hz": 14157500,
+     "vfo_a_hz": 14157500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14175000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14175000,
+     "tx_hz": 14175000,
+     "vfo_a_hz": 14175000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14192500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14192500,
+     "tx_hz": 14192500,
+     "vfo_a_hz": 14192500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14210000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14210000,
+     "tx_hz": 14210000,
+     "vfo_a_hz": 14210000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14227500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14227500,
+     "tx_hz": 14227500,
+     "vfo_a_hz": 14227500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14245000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14245000,
+     "tx_hz": 14245000,
+     "vfo_a_hz": 14245000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14262500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14262500,
+     "tx_hz": 14262500,
+     "vfo_a_hz": 14262500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14280000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14280000,
+     "tx_hz": 14280000,
+     "vfo_a_hz": 14280000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14297500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14297500,
+     "tx_hz": 14297500,
+     "vfo_a_hz": 14297500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14315000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14315000,
+     "tx_hz": 14315000,
+     "vfo_a_hz": 14315000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14332500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14332500,
+     "tx_hz": 14332500,
+     "vfo_a_hz": 14332500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 0,
+     "sticky_text": "ok",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 14332500.14,
+     "lo_offset_hz": 0,
+     "clk0": {
+      "f_hz": 57330000.579,
+      "ms": 14,
+      "a": 32,
+      "b": 109891,
+      "vco_mhz": 802.62,
+      "step_hz": 1.703,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 14332499.785,
+      "ms": 52,
+      "a": 29,
+      "b": 851023,
+      "vco_mhz": 745.29,
+      "step_hz": 0.458,
+      "on": false
+     },
+     "writes": 159,
+     "errors": 0,
+     "pll_resets": 17
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "tx status",
+   "reply": {
+    "cmd": "tx.status",
+    "data": {
+     "state": "rx",
+     "source": "none",
+     "fault": "none",
+     "last": "ok",
+     "limit": "",
+     "tj_c": 85.0,
+     "swr": 0.0,
+     "out": {
+      "relays": 64,
+      "clk2": false,
+      "drive": false,
+      "env": false,
+      "env_peak_v": 0.0
+     },
+     "firmware_tx": false,
+     "refused": 0
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "tx check f=10.12M",
+   "reply": {
+    "cmd": "tx.check",
+    "data": {
+     "f_hz": 10120000,
+     "source": "ptt",
+     "allowed": false,
+     "reason": "receive only: the board transmits on 80, 40, 20 and 10 m"
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14.074M",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14074000,
+     "tx_hz": 14074000,
+     "vfo_a_hz": 14074000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "cat send FA;",
+   "reply": {
+    "cmd": "cat.send",
+    "data": {
+     "sent": "FA;",
+     "reply": "FA00014074000;"
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "cat send ID;",
+   "reply": {
+    "cmd": "cat.send",
+    "data": {
+     "sent": "ID;",
+     "reply": "ID020;"
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "step 100",
+   "reply": {
+    "cmd": "step",
+    "data": {
+     "step_hz": 100
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14074000,
+     "tx_hz": 14074000,
+     "vfo_a_hz": 14074000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 100,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "keys turn 5",
+   "reply": {
+    "cmd": "keys.turn",
+    "data": {
+     "rx_hz": 14074500,
+     "tx_hz": 14074500,
+     "vfo_a_hz": 14074500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 100,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14.074M",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14074000,
+     "tx_hz": 14074000,
+     "vfo_a_hz": 14074000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 100,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "log show",
+   "reply": {
+    "cmd": "log.show",
+    "data": {
+     "events": 2,
+     "log": [
+      {
+       "t_ms": 3,
+       "event": "boot",
+       "a": 0,
+       "b": 100
+      },
+      {
+       "t_ms": 3,
+       "event": "settings",
+       "a": 0,
+       "b": 1
+      }
+     ]
+    },
+    "ok": true
+   }
+  }
+ ]
+}
