@@ -34,3 +34,4 @@ void test_dsp(void);
 void test_rxdsp(void);
 void test_gui(void);
 void test_touchcal(void);
+void test_uac(void);

@@ -50,6 +50,13 @@ static double kaiser_beta(double a) {
     return 0.0;
 }
 
+double rxd_kaiser_win(double r, double atten_db) {
+    if (r <= -1.0 || r >= 1.0)
+        return 0.0;
+    double beta = kaiser_beta(atten_db);
+    return bessel_i0(beta * sqrt(1.0 - r * r)) / bessel_i0(beta);
+}
+
 int rxd_kaiser_taps(double atten_db, double transition_norm) {
     int n = (int)ceil((atten_db - 7.95) / (14.36 * transition_norm)) + 1;
     return n | 1;

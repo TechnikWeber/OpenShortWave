@@ -8,6 +8,7 @@
 #include "app.h"
 #include "board.h"
 #include "hal.h"
+#include "meter.h"
 
 rx_t g_rx;
 
@@ -318,9 +319,17 @@ static int c_iq(out_t *o, int argc, char **argv) {
 
 // The audio of the last ms milliseconds as the loudspeaker gets it (after the volume): its level, and the frequency
 // and level of its strongest tone.
+typedef struct {
+    uint32_t first;
+    float g;
+} audio_view;
+
+static float audio_at(void *ctx, uint32_t i) {   // the loudspeaker's audio, sample i of the stretch
+    const audio_view *v = ctx;
+    return rx_audio_at(v->first + i) * v->g;
+}
+
 static int c_audio(out_t *o, int argc, char **argv) {
-    enum { N = 1024 };   // 65.5 ms at 15.625 kHz: bins of 15.3 Hz, the peak interpolated
-    static cpx x[N];     // not on the stack
     long ms = 200, max_ms = (long)(1000.0f * (RX_AUDIO_N - 1) / RX_AUDIO_FS);
     const char *s = arg_kv(argc, argv, "ms");
     if (s && (!parse_long(s, &ms) || ms < 10 || ms > max_ms))
@@ -328,37 +337,14 @@ static int c_audio(out_t *o, int argc, char **argv) {
     uint32_t n = (uint32_t)((float)ms * RX_AUDIO_FS / 1000.0f), end = g_rx.audio_w;
     if (end < n)
         n = end;
-    double sum = 0.0;
-    float peak = 0.0f, g = rx_out_gain();
-    for (uint32_t i = end - n; i != end; i++) {
-        float y = rx_audio_at(i) * g;
-        sum += (double)y * y;
-        peak = fabsf(y) > peak ? fabsf(y) : peak;
-    }
-    uint32_t nf = n < N ? n : N;
-    for (uint32_t i = 0; i < N; i++) {   // Hann window over the newest nf samples
-        float w = i < nf ? 0.5f - 0.5f * cosf(2.0f * 3.14159265f * (float)i / (float)nf) : 0.0f;
-        x[i].re = i < nf ? rx_audio_at(end - nf + i) * g * w : 0.0f;
-        x[i].im = 0.0f;
-    }
-    fft(x, 10);
-    int kp = 1;
-    float pk = 0.0f;
-    for (int k = 1; k < N / 2 - 1; k++) {
-        float p = x[k].re * x[k].re + x[k].im * x[k].im;
-        if (p > pk) {
-            pk = p;
-            kp = k;
-        }
-    }
-    float a = sqrtf(x[kp - 1].re * x[kp - 1].re + x[kp - 1].im * x[kp - 1].im);
-    float b = sqrtf(pk), c = sqrtf(x[kp + 1].re * x[kp + 1].re + x[kp + 1].im * x[kp + 1].im);
-    float den = a - 2.0f * b + c, d = den != 0.0f ? 0.5f * (a - c) / den : 0.0f;   // between the bins
-    out_uint(o, "samples", n);
-    out_float(o, "rms_dbfs", n ? 10.0 * log10(sum / n + 1e-20) : -200.0, 1);
-    out_float(o, "peak", peak, 4);
-    out_float(o, "tone_hz", (kp + d) * RX_AUDIO_FS / N, 1);
-    out_float(o, "tone_dbfs", nf ? 20.0f * log10f(b * 4.0f / (float)nf + 1e-10f) : -200.0f, 1);   // Hann: x 2 x 2
+    audio_view v = {end - n, rx_out_gain()};
+    meter_t m;
+    meter_measure(audio_at, &v, n, RX_AUDIO_FS, &m);
+    out_uint(o, "samples", m.n);
+    out_float(o, "rms_dbfs", m.rms_dbfs, 1);
+    out_float(o, "peak", m.peak, 4);
+    out_float(o, "tone_hz", m.tone_hz, 1);
+    out_float(o, "tone_dbfs", m.tone_dbfs, 1);
     out_float(o, "agc_gain_db", rxd_gain_db(&g_rx.dsp), 1);
     return 0;
 }

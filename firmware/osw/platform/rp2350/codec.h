@@ -16,4 +16,5 @@
 
 bool codec_init(void);   // core 0, after app_init; false if the codec does not answer (the bench: none)
 bool codec_work(void);   // core 1, between its ticks; true if there was work
+bool codec_running(void);   // the codec clocks: the receiver's audio comes (otherwise the USB sound card goes by time)
 void codec_quiet(void);  // the DAC ring to silence: before a reboot and a flash write (core 1 parked)

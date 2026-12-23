@@ -67,8 +67,8 @@ review):
      SC18IS606, polled), with the console groups `codec`, `lcd` and `touch` for the first start. To do on the board:
      measure the load of core 1 (`codec status`; if the 511-tap CW filter is too slow: CMSIS-DSP or folded taps),
      check the picture's orientation and colours (`lcd`), calibrate the touch (MENU, Touch; step k), I and Q the
-     right way round (`codec swap`), the test tone (`codec tone`). Still to come in M1: USB audio, the I/Q
-     calibration; a new filter width designs the channel filter on core 1 in double precision (some ms: a click),
+     right way round (`codec swap`), the test tone (`codec tone`). Still to come in M1: the I/Q calibration;
+     a new filter width designs the channel filter on core 1 in double precision (some ms: a click),
      better in float or on core 0. RAM: 490 of 512 kB (the bench build 452 kB), after the screens were made to share
      one memory (`gk_pool`, 181 kB; with the drivers the firmware first needed 576 kB). FT8 decoding (M4) runs
      whatever the screen and needs its own memory; the reserves then: the display's bands (38 kB, half with 10 rows),
@@ -95,6 +95,15 @@ review):
      at each press of the control with the action screenshot (an event while `events on`). Not while transmitting
      (core 0 would read PTT only afterwards), at most 8 s. The simulator sends the same with `gui shot stream`; the
      CI checks one band against the frame buffer and keeps the picture of `osw.py shot` (folder `screens`).
+   - m. Written 23 December 2026: the USB sound card (firmware README, USB), UAC2 with TinyUSB 0.18 of the pico-sdk
+     (no download): the PC's microphone is the receiver's audio, its speaker the radio's transmit audio, 48 kHz,
+     16 bits, one channel each way; the serial ports keep interfaces 0 and 2, bcdDevice 1.01. The rate converters
+     (`src/dsp/resamp.c`: by 3 and 128/125, flat to 4 kHz, spurs 60 dB down; tested with tones both ways) and the
+     loop that follows the PC's clock (`src/app/uac.c`, tested with the PC 300 ppm fast and 500 ppm slow) run on
+     core 0; core 1 takes the PC's samples at the codec's pace. `usb status`, `usb tone`, `usb monitor`. RAM about
+     7 kB more. To do on the bench or the board: the PC finds the sound card (Windows, Linux), WSJT-X records the
+     tone of `usb tone 1000` and plays into `usb status`; then whether a slow loop of core 0 (the display) leaves
+     gaps towards the PC.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

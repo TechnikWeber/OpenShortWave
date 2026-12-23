@@ -63,6 +63,8 @@ set(OSW_CORE_SRC
 set(OSW_DSP_SRC
     src/dsp/fft.c
     src/dsp/interp.c
+    src/dsp/meter.c
+    src/dsp/resamp.c
     src/dsp/rxdsp.c
     src/dsp/spectrum.c
 )
@@ -74,6 +76,7 @@ set(OSW_APP_SRC
     src/app/rx.c
     src/app/store.c
     src/app/synth.c
+    src/app/uac.c
 )
 
 # the display: the screens (LVGL) and the spectrum and waterfall OSW draws itself; fonts.c from tools/gen_fonts.py
@@ -154,6 +157,7 @@ if(OSW_HOST)
         test/test_rxdsp.c
         test/test_gui.c
         test/test_touchcal.c
+        test/test_uac.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)
@@ -178,6 +182,7 @@ add_executable(osw
     platform/rp2350/main.c
     platform/rp2350/hal_rp2350.c
     platform/rp2350/usb_descriptors.c
+    platform/rp2350/usb_audio.c
     platform/rp2350/codec.c
     platform/rp2350/lcd.c
     platform/rp2350/touch.c

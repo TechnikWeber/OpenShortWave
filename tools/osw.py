@@ -298,6 +298,15 @@ class Check:
         after = c.cmd("keys turn 5")["data"]["rx_hz"]
         self.item("controls", "five detents of 100 Hz", after - before == 500, f"{before} -> {after}")
         c.cmd("freq 14.074M")
+
+        # the USB sound card: the board's console has it, the simulator not
+        usb = c.cmd("usb status", check=False)
+        if usb.get("ok"):
+            u = usb["data"]
+            self.data["usb"] = u
+            self.item("usb", "sound card answers", True,
+                      f"to the PC {'streaming' if u['to_pc']['streaming'] else 'idle'}, "
+                      f"from the PC {'streaming' if u['from_pc']['streaming'] else 'idle'}")
         self.data["log"] = c.cmd("log show")["data"]
         return self.results
 

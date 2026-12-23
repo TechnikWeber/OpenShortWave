@@ -94,3 +94,6 @@ void rxd_lowpass(float *h, int n, double fc_norm, double atten_db);
 
 // Taps a Kaiser lowpass needs for an attenuation and a transition (both as fractions of fs); odd.
 int rxd_kaiser_taps(double atten_db, double transition_norm);
+
+// The Kaiser window for an attenuation [dB] at r = -1..1 across it (1 in the middle, 0 at and beyond the ends).
+double rxd_kaiser_win(double r, double atten_db);

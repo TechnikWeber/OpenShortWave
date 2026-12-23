@@ -32,6 +32,7 @@
 #include "hal.h"
 #include "lcd.h"
 #include "platform.h"
+#include "usb_audio.h"
 
 #ifdef OSW_BENCH
 #define SI_SDA 2
@@ -143,6 +144,7 @@ void plat_init(void) {
 }
 
 void plat_start(void) {
+    usb_audio_init();   // the bench too: a test tone to the PC, the PC's level (usb status)
 #ifndef OSW_BENCH
     codec_init();
     plat_gui_start();
@@ -191,6 +193,7 @@ static void cdc_write(uint8_t itf, const char *s, size_t n) {
             if (!listening || time_us_32() - t0 > 200000u)   // nobody reads: drop the rest
                 return;
             tud_cdc_n_write_flush(itf);
+            usb_audio_task();
             tud_task();
             watchdog_feed();
         }
@@ -209,6 +212,7 @@ void tud_cdc_line_state_cb(uint8_t itf, bool dtr, bool rts) {
 
 void plat_usb_poll(void) {
     char buf[64];
+    usb_audio_task();
     if (g_con_hello) {
         g_con_hello = false;
         if (!cons_json(&g_app.con)) {
@@ -281,6 +285,7 @@ void hal_delay_ms(uint32_t ms) {
 }
 
 void plat_idle(void) {
+    usb_audio_task();
     tud_task();
     watchdog_feed();
 }

@@ -14,6 +14,7 @@
 #include "interp.h"
 #include "i2s.pio.h"
 #include "rx.h"
+#include "uac.h"
 
 _Static_assert(osw_i2s_BCK == GP_I2S_BCK && osw_i2s_LRCK == GP_I2S_LRCK, "i2s.pio names the pins of board.h");
 
@@ -85,7 +86,9 @@ static void audio_out(void) {
     float g = OUT_GAIN * rx_out_gain();
     float tone = C.tone_hz;
     while (C.aud_r != aw) {
-        float a = rx_audio_at(C.aud_r++);
+        float a = rx_audio_at(C.aud_r++), pc;
+        if (uac_tx_take(&pc) && uac_monitor())   // the PC's audio at the codec's pace; on the loudspeaker if asked
+            a = pc;
         if (tone > 0.0f) {
             a = TONE_AMP * sinf(C.tone_ph);
             C.tone_ph += 6.2831853f * tone / (float)RX_AUDIO_FS;
@@ -157,6 +160,10 @@ bool codec_work(void) {
     if (t1 - C.t_sec >= 1000000u)
         second_done(t1);
     return true;
+}
+
+bool codec_running(void) {
+    return C.running;
 }
 
 void codec_quiet(void) {

@@ -17,7 +17,7 @@ invented band, with the console ([Simulator](#simulator)).
 | | Content | Status |
 |---|---|---|
 | **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic; the six screens (receive with spectrum and waterfall, bands, transmit, FT8, CW, self-test); the receive DSP (filters, AGC, SSB, CW, AM, FM); simulator on the PC and in the browser, with sound | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
-| M1 | bring-up of the board without transmitting; receiver: the codec driver, the receive DSP on the board, I/Q calibration, S-meter, display and touch, USB audio | the drivers for codec, display and touch are written and compiled by the CI; the test on the board comes when it is built |
+| M1 | bring-up of the board without transmitting; receiver: the codec driver, the receive DSP on the board, I/Q calibration, S-meter, display and touch, USB audio | the drivers for codec, display and touch and the USB sound card are written and compiled by the CI; the test on the board comes when it is built |
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | |
 | M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | |
@@ -32,10 +32,10 @@ high, both inputs of the envelope half bridge low) until M2.
 | Folder | What |
 |---|---|
 | `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection, controls, console, settings, event log, radio state, CAT |
-| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`) |
-| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`) |
+| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the USB sound card without the USB stack (`uac.c`) |
+| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`) |
 | `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
-| `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`) |
+| `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`), the sound card on TinyUSB (`usb_audio.c`) |
 | `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`) |
 | `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
 | `lib/lvgl/` | LVGL 9.6.1, the parts OSW uses ([what was left out, and how to update it](lib/lvgl/README.md)) |
@@ -104,6 +104,18 @@ CAT speaks a subset of the Kenwood TS-480 protocol (ID FA FB FR FT MD IF TX RX P
 WSJT-X or flrig choose the TS-480 on the second port. Transmitting over CAT passes the protection like any other
 source.
 
+A **sound card** (USB Audio Class 2; Windows 10 and 11, Linux and macOS have the driver): the PC's microphone "OSW
+transceiver" is the receiver's audio before the volume, as WSJT-X wants it, its speaker the radio's transmit audio,
+both at 48 kHz, 16 bits, one channel. The radio converts between its 15.625 kHz and 48 kHz (`src/dsp/resamp.c`: flat
+to 4 kHz within 0.1 dB, every spur of a tone 60 dB down) and follows the PC's clock in the direction to the radio:
+the PC's 48 kHz may be some hundred ppm off the radio's, so a slow loop (about 10 s) trims the converter to hold
+16 ms in a ring (`src/app/uac.c`). Towards the PC the radio's clock leads, and TinyUSB sends 47, 48 or 49 samples a
+millisecond. `usb status` shows both streams, the PC's clock against the radio's, the level of the PC's audio and its
+strongest tone; `usb tone 1000` sends a tone to the PC instead of the receiver (-12 dBFS, the receiver's level with
+the AGC: for setting the PC's input), `usb monitor on` plays the PC's audio on the loudspeaker. The bench build has
+the sound card as well, without a codec: silence or the tone to the PC, the PC's audio measured. Transmitting the
+PC's audio comes with M2, with the PTT watchdog.
+
 ## The console
 
 One command per line; `help` lists everything, `help` with a group name (or the group name alone) its commands.
@@ -134,6 +146,7 @@ need.
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
 | `cal` | `show`, `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults` |
 | `codec` | the board: `status` (peaks of I and Q at the ADC, the load of core 1, overruns), `swap on\|off` (I and Q swapped: the spectrum mirrored), `tone <Hz>\|off` (a test tone to the headphones and the loudspeaker) |
+| `usb` | the board: `status` (both streams, the ring's fill, the PC's clock against the radio's in ppm, the PC's level and strongest tone), `tone <Hz>\|off` (a test tone to the PC), `monitor on\|off` (the PC's audio to the loudspeaker) |
 | `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`, `reset` (the controller's reset through GPIO1 of U1003, its start and the picture again); `set save` keeps the first three |
 | `touch` | the board: `status` (raw values, pressure, the point on the screen), `cal x0= x1= y0= y1= [swap]` (from the raw values at the left, right, top and bottom edge; `cal save` keeps it) |
 | `tx` | `status`, `check [f=] [src=]` (would the protection allow it, and if not why), `clear` |
