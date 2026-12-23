@@ -173,6 +173,13 @@ void test_gui(void) {
     run("gui tap x=25 y=203", 250);    // Q
     run("gui status", 0);
     CHECK(has("\"to_send\":\"CQ\""), "CW: typed CQ: %s", g_con);
+    gui_plat_touch(121, 267, true);   // two clicks between two readings of the touch (a slow browser tab)
+    gui_plat_touch(121, 267, false);
+    gui_plat_touch(25, 203, true);
+    gui_plat_touch(25, 203, false);
+    sim_run(200);
+    run("gui status", 0);
+    CHECK(has("\"to_send\":\"CQCQ\""), "CW: two quick clicks count twice: %s", g_con);
     int b_k = bright(241, 62, 108), b_n = bright(225, 62, 108);
     CHECK(b_k > b_n + 20, "CW: the carrier in the middle of the spectrum (%d against %d)", b_k, b_n);
     shot("gui-cw.png");

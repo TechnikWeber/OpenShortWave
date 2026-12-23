@@ -144,8 +144,9 @@ static void build(lv_obj_t *scr) {
                  k_steps[i].state);
     }
     lv_obj_t *h = box(scr, 4, 259, W - 8, 12, COL(K_WARN_BG), 4);
-    al_fixed(h, &osw_font_sans_bold_9, COL(K_WARN_TEXT), (W - 8) / 2 - 1, 6, 'm', 'm',
-             "REPEAT runs the checks again  \xc2\xb7  the console's post writes them for the PC");
+    l = label(h, &osw_font_sans_bold_9, COL(K_WARN_TEXT));   // longer than an alabel holds
+    lv_label_set_text(l, "REPEAT runs the checks again  \xc2\xb7  the console's post writes them for the PC");
+    lv_obj_center(l);
     static const char *const names[NKEYS] = {"START", "SKIP", "REPEAT", "REPORT", "CALIB.", "BACK"};
     gk_keys_build(scr, &S.k, NKEYS, KEYS_Y, names);
     static const char *const vals[NKEYS] = {"TX test", "step", "checks", "\xe2\x86\x92 PC", "menu", ""};

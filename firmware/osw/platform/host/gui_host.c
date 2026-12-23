@@ -12,10 +12,18 @@
 static uint16_t g_fb[GUI_W * GUI_H];
 static uint16_t g_draw[GUI_W * 40];   // LVGL renders in bands of 40 rows
 static lv_display_t *g_disp;
+#define TQ_N 16
 static struct {
-    int x, y;
+    int x, y;   // what LVGL has read last
     bool down;
-    bool held;   // a touch LVGL has not read yet: a click shorter than one reading still counts
+    // Touches LVGL has not read yet, oldest first: a click shorter than one reading, or several clicks between
+    // two readings (a slow or hidden browser tab), still count, each of them. A move while held replaces the
+    // place of the newest move instead of queueing.
+    struct {
+        int16_t x, y;
+        bool down;
+    } q[TQ_N];
+    int n;
 } g_t;
 static uint32_t g_frames;
 
@@ -32,19 +40,44 @@ static void flush(lv_display_t *d, const lv_area_t *a, uint8_t *px) {
 
 static void touch_read(lv_indev_t *i, lv_indev_data_t *d) {
     (void)i;
+    if (g_t.n) {
+        g_t.x = g_t.q[0].x;
+        g_t.y = g_t.q[0].y;
+        g_t.down = g_t.q[0].down;
+        g_t.n--;
+        memmove(&g_t.q[0], &g_t.q[1], sizeof g_t.q[0] * (size_t)g_t.n);
+        d->continue_reading = g_t.n > 0;   // LVGL reads the next one at once
+    }
     d->point.x = g_t.x;
     d->point.y = g_t.y;
-    d->state = g_t.down || g_t.held ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
-    g_t.held = false;
+    d->state = g_t.down ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
 }
 
 void gui_plat_touch(int x, int y, bool down) {
-    if (down) {   // letting go keeps the place of the touch
-        g_t.x = x < 0 ? 0 : x >= GUI_W ? GUI_W - 1 : x;
-        g_t.y = y < 0 ? 0 : y >= GUI_H ? GUI_H - 1 : y;
-        g_t.held = true;
+    bool last_down = g_t.n ? g_t.q[g_t.n - 1].down : g_t.down;
+    if (down) {
+        x = x < 0 ? 0 : x >= GUI_W ? GUI_W - 1 : x;
+        y = y < 0 ? 0 : y >= GUI_H ? GUI_H - 1 : y;
+    } else {   // letting go keeps the place of the touch
+        x = g_t.n ? g_t.q[g_t.n - 1].x : g_t.x;
+        y = g_t.n ? g_t.q[g_t.n - 1].y : g_t.y;
+        if (!last_down)
+            return;
     }
-    g_t.down = down;
+    bool prev_down = g_t.n >= 2 ? g_t.q[g_t.n - 2].down : g_t.down;
+    if (down && last_down && prev_down && g_t.n) {   // a move while held: the press itself stays
+        g_t.q[g_t.n - 1].x = (int16_t)x;
+        g_t.q[g_t.n - 1].y = (int16_t)y;
+        return;
+    }
+    if (g_t.n == TQ_N) {   // LVGL does not read at all: keep the newest
+        g_t.n--;
+        memmove(&g_t.q[0], &g_t.q[1], sizeof g_t.q[0] * (size_t)g_t.n);
+    }
+    g_t.q[g_t.n].x = (int16_t)x;
+    g_t.q[g_t.n].y = (int16_t)y;
+    g_t.q[g_t.n].down = down;
+    g_t.n++;
 }
 
 uint32_t gui_plat_frames(void) {
