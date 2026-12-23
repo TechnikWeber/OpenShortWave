@@ -1,6 +1,7 @@
 // The display on simulated devices with the invented band: the receive screen as drawn, tuning by touch, the
 // sheets of the keys, the menu and the other screens (transmit, FT8, CW with its keyboard, self-test), the
-// guided touch calibration, the frequency keypad. With OSW_SHOT_DIR set, the screens are written there as PNG files (the CI keeps them).
+// guided touch calibration, the frequency keypad, a screenshot as the board sends it. With OSW_SHOT_DIR set, the
+// screens are written there as PNG files (the CI keeps them).
 // SPDX-License-Identifier: MIT
 #include <stdio.h>
 #include <stdlib.h>
@@ -52,6 +53,74 @@ static int bright(int x, int y0, int y1) {   // mean of r + g + b over a column
         s += ((c >> 11) & 31) * 8 + ((c >> 5) & 63) * 4 + (c & 31) * 8;
     }
     return (int)(s / (y1 - y0 + 1));
+}
+
+// ---------------------------------------------------------------- the screenshot over the console
+static char *g_cap;
+static size_t g_cap_n, g_cap_max;
+
+static void cap_sink(void *ctx, const char *s, size_t n) {
+    (void)ctx;
+    if (g_cap_n + n < g_cap_max) {
+        memcpy(g_cap + g_cap_n, s, n);
+        g_cap_n += n;
+        g_cap[g_cap_n] = '\0';
+    }
+}
+
+static int b64v(char c) {
+    if (c >= 'A' && c <= 'Z')
+        return c - 'A';
+    if (c >= 'a' && c <= 'z')
+        return c - 'a' + 26;
+    if (c >= '0' && c <= '9')
+        return c - '0' + 52;
+    return c == '+' ? 62 : c == '/' ? 63 : -1;
+}
+
+static size_t b64_decode(const char *s, uint8_t *out, size_t max) {   // up to the closing quote
+    size_t k = 0;
+    for (; s[0] && s[0] != '"'; s += 4) {
+        int a = b64v(s[0]), b = b64v(s[1]), c = b64v(s[2]), d = b64v(s[3]);
+        if (a < 0 || b < 0)
+            break;
+        uint32_t v = (uint32_t)a << 18 | (uint32_t)b << 12;
+        v |= (c >= 0 ? (uint32_t)c << 6 : 0u) | (d >= 0 ? (uint32_t)d : 0u);
+        if (k < max)
+            out[k++] = (uint8_t)(v >> 16);
+        if (c >= 0 && k < max)
+            out[k++] = (uint8_t)(v >> 8);
+        if (d >= 0 && k < max)
+            out[k++] = (uint8_t)v;
+    }
+    return k;
+}
+
+// One band of the screen as the board sends it (gui_shot_band), decoded again and compared with the frame buffer.
+static void shot_stream(void) {
+    g_cap_max = 64 * 1024;
+    g_cap = malloc(g_cap_max);
+    g_cap_n = 0;
+    out_t o;
+    out_init(&o, cap_sink, NULL, true);
+    out_begin(&o, "gui.shot");
+    gui_shot_begin(&o);
+    gui_shot_band(&o, 0, 40, GUI_W, 20, gui_host_fb() + 40 * GUI_W);
+    gui_shot_end(&o);
+    out_end(&o, 0);
+    const char *head = "{\"cmd\":\"gui.shot\",\"data\":{\"w\":480,\"h\":320,\"format\":\"rgb565le\",\"bands\":"
+                       "[{\"x\":0,\"y\":40,\"w\":480,\"h\":20,\"px\":\"";
+    bool framed = !strncmp(g_cap, head, strlen(head)) && strstr(g_cap, "\"}]},\"ok\":true}\n");
+    static uint8_t raw[GUI_W * 20 * 2 + 4];
+    size_t n = framed ? b64_decode(g_cap + strlen(head), raw, sizeof raw) : 0;
+    int bad = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        uint16_t v = (uint16_t)(raw[i] | raw[i + 1] << 8);
+        bad += v != gui_host_fb()[40 * GUI_W + i / 2];
+    }
+    CHECK(framed && n == (size_t)GUI_W * 20 * 2 && bad == 0,
+          "screenshot over the console: framed %d, %u bytes, %d pixels differ", framed, (unsigned)n, bad);
+    free(g_cap);
 }
 
 static void shot(const char *name) {
@@ -200,6 +269,9 @@ void test_gui(void) {
     CHECK(has("\"screen\":\"selftest\"") && has("\"checks\":12") && has("\"runs\":1"), "self-test: %s",
           g_con);
     shot("gui-selftest.png");
+
+    lv_refr_now(NULL);
+    shot_stream();
 
     // the guided touch calibration: four crosses, tapped a little beside their centres; the simulator's panel reads
     // turned against the screen (gui_host.c)

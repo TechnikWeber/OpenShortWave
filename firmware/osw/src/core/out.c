@@ -204,6 +204,22 @@ void out_str(out_t *o, const char *key, const char *v) {
     end_field(o);
 }
 
+void out_str_open(out_t *o, const char *key) {
+    key_(o, key);
+    if (o->json)
+        put(o, "\"", 1);
+}
+
+void out_str_part(out_t *o, const char *s, size_t n) {
+    put(o, s, n);
+}
+
+void out_str_close(out_t *o) {
+    if (o->json)
+        put(o, "\"", 1);
+    end_field(o);
+}
+
 void out_bool(out_t *o, const char *key, bool v) {
     key_(o, key);
     if (o->json)

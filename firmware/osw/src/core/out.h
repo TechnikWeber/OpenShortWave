@@ -54,6 +54,12 @@ void out_obj(out_t *o, const char *key);   // begin a nested object
 void out_arr(out_t *o, const char *key);   // begin an array
 void out_close(out_t *o);                  // end the innermost object or array
 
+// A string too long to hold at once (a screenshot's pixels), written in parts. The parts go out as they are: they
+// must need no escaping (base64, say).
+void out_str_open(out_t *o, const char *key);
+void out_str_part(out_t *o, const char *s, size_t n);
+void out_str_close(out_t *o);
+
 // Error message of the current command (the last one counts).
 void out_errorf(out_t *o, const char *fmt, ...);
 

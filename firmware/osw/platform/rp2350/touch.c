@@ -14,6 +14,11 @@
 
 #define F_SPI_SS0 0x01   // SC18IS606 function: an SPI transfer with SS0 low, the bytes follow; read the answer after
 #define F_CONFIG 0xF0    // configure its SPI
+#define F_GPIO_WRITE 0xF4    // the levels of the pins that are GPIO: bit 0 SS0, 1 SS1, 2 SS2
+#define F_GPIO_ENABLE 0xF6   // which pins are GPIO (1) instead of chip selects; a new GPIO is input only
+#define F_GPIO_CONFIG 0xF7   // two bits a pin: 01 push-pull, 11 open drain, 00 and 10 input only
+#define GPIO_LCD_RST 0x02    // SS1/GPIO1: the display's reset through R1032
+#define GPIO1_OPEN_DRAIN 0x0C
 #define SPI_CFG 0x01     // MSB first, mode 0, 455 kHz
 #define XPT_X 0xD1       // XPT2046: 12 bits, differential, the ADC stays on between conversions
 #define XPT_Y 0x91
@@ -209,6 +214,28 @@ static const cons_group g_touch = {"touch", "the touch panel (XPT2046 behind the
                                    (int)(sizeof k_touch / sizeof k_touch[0])};
 
 // ---------------------------------------------------------------- set-up
+static bool fn2(uint8_t f, uint8_t v) {   // a function of the bridge with one byte
+    uint8_t b[2] = {f, v};
+    for (int i = 0; i < 3; i++) {   // it does not answer until it has done the one before
+        if (i2c_write_timeout_us(i2c1, I2C_ADDR_SC18IS606, b, 2, false, I2C_US) == 2)
+            return true;
+        busy_wait_us(50);
+    }
+    return false;
+}
+
+bool touch_lcd_reset(void) {
+    // GPIO1 a GPIO (input only at first, R1022 holds RESET high), its latch low, then open drain: RESET low. SS0 stays
+    // the touch's chip select. Open drain, so that GPIO1 never feeds the module while +3V3F is off.
+    if (!fn2(F_GPIO_ENABLE, GPIO_LCD_RST) || !fn2(F_GPIO_WRITE, 0) || !fn2(F_GPIO_CONFIG, GPIO1_OPEN_DRAIN))
+        return false;
+    hal_delay_ms(10);   // C1021 falls below 1 V within 1.3 ms through R1032; the controller needs 10 us
+    if (!fn2(F_GPIO_WRITE, GPIO_LCD_RST))   // let go: R1022 charges C1021 (10 ms)
+        return false;
+    hal_delay_ms(130);  // 2.3 V after 11 ms, then 120 ms before the controller takes commands
+    return true;
+}
+
 bool touch_init(void) {
     static const uint8_t cfg[2] = {F_CONFIG, SPI_CFG};
     T.present = i2c_write_timeout_us(i2c1, I2C_ADDR_SC18IS606, cfg, 2, false, I2C_US) == 2;

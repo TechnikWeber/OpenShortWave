@@ -5,6 +5,8 @@
   osw.py shell                    type commands, answers as JSON
   osw.py check                    the bring-up checks of milestone M0, with a report in measurements/
   osw.py flash FILE.uf2           boot loader over USB (1200 baud), copy the firmware, wait for it to answer
+  osw.py shot [FILE.png]          a screenshot of the display (gui shot); --wait: one at each press of the button
+                                  with the action screenshot, FILE-001.png, FILE-002.png, ... until Ctrl+C
   osw.py ... --sim PATH           against the console simulator osw_sim instead of a radio (--bench: bench build)
   osw.py ... --port COM5          a given serial port (otherwise the console of the first OSW found)
 
@@ -13,6 +15,7 @@ Requires pyserial for a radio; the simulator needs nothing but Python.
 SPDX-License-Identifier: MIT
 """
 import argparse
+import base64
 import datetime
 import glob
 import json
@@ -24,6 +27,7 @@ import struct
 import subprocess
 import sys
 import time
+import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -83,12 +87,14 @@ class Lines:
         raise NotImplementedError
 
     def line(self, deadline):
+        start = 0   # where the search for the end of the line goes on: a screenshot is one line of 400 kB
         while True:
-            i = self.buf.find(b"\n")
+            i = self.buf.find(b"\n", start)
             if i >= 0:
                 ln = bytes(self.buf[:i]).decode(errors="replace").strip("\r")
                 del self.buf[:i + 1]
                 return ln
+            start = len(self.buf)
             if time.monotonic() > deadline:
                 raise DeviceError("no answer (timeout)")
             self.buf += self._read(min(0.05, max(0.0, deadline - time.monotonic())))
@@ -117,11 +123,11 @@ class SerialLink(Lines):
 class SimLink(Lines):
     """osw_sim --quiet: one command per line on stdin, its answer on stdout."""
 
-    def __init__(self, path, bench):
+    def __init__(self, path, bench, gui=False):
         super().__init__()
         import queue
         import threading
-        args = [path, "--quiet"] + (["--bench"] if bench else [])
+        args = [path, "--quiet"] + (["--bench"] if bench else []) + (["--gui"] if gui else [])
         self.p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.q = queue.Queue()
 
@@ -187,7 +193,7 @@ class Console:
 
 def connect(args):
     if args.sim:
-        return Console(SimLink(args.sim, args.bench))
+        return Console(SimLink(args.sim, args.bench, gui=args.action == "shot"))
     return Console(SerialLink(args.port or find_port()))
 
 
@@ -407,10 +413,86 @@ def report(chk, con, out, args):
     return ok == len(chk.results)
 
 
+# ---------------------------------------------------------------- screenshots
+def shot_image(data):
+    """Width, height and RGB bytes of the picture in a gui shot answer or a shot event (firmware/osw/src/gui/gui.c,
+    gui_shot_band: bands of RGB565, the low byte first, in base64)."""
+    if data.get("format") != "rgb565le":
+        raise DeviceError(f"unknown picture format {data.get('format')!r}")
+    w, h = data["w"], data["h"]
+    rgb = bytearray(w * h * 3)
+    for b in data["bands"]:
+        bw = b["w"]
+        try:
+            px = base64.b64decode(b["px"], validate=True)
+        except ValueError:
+            px = b""
+        if len(px) != 2 * bw * b["h"]:   # the radio drops what the PC does not take within 0.2 s
+            raise DeviceError(f"the band at y={b['y']} came incomplete: read the port without pauses")
+        for i in range(bw * b["h"]):
+            x, y = b["x"] + i % bw, b["y"] + i // bw
+            if x < w and y < h:
+                v, o = px[2 * i] | px[2 * i + 1] << 8, (y * w + x) * 3
+                rgb[o], rgb[o + 1], rgb[o + 2] = (v >> 11) * 255 // 31, (v >> 5 & 63) * 255 // 63, (v & 31) * 255 // 31
+    return w, h, rgb
+
+
+def png_write(path, w, h, rgb):
+    def chunk(kind, d):
+        return struct.pack(">I", len(d)) + kind + d + struct.pack(">I", zlib.crc32(kind + d) & 0xFFFFFFFF)
+    rows = b"".join(b"\x00" + bytes(rgb[y * w * 3:(y + 1) * w * 3]) for y in range(h))
+    pathlib.Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                                   + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+
+
+def save_shot(data, path):
+    if "file" in data:   # the simulator without stream wrote the file itself
+        print(f"the simulator wrote {data['file']}")
+        return
+    w, h, rgb = shot_image(data)
+    colours = len({bytes(rgb[i:i + 3]) for i in range(0, len(rgb), 3 * 7)})
+    if colours < 8:
+        raise DeviceError(f"the picture is blank ({colours} colours)")
+    png_write(path, w, h, rgb)
+    print(f"{path}: {w} x {h}, {colours} colours or more")
+
+
+def shot(con, path, wait):
+    if not wait:
+        save_shot(con.cmd("gui shot stream", timeout=30.0)["data"], path)
+        return
+    con.cmd("events on")
+    stem, n = pathlib.Path(path), 0
+    print("waiting for the button with the action screenshot; Ctrl+C ends")
+    try:
+        while True:
+            try:
+                ln = con.link.line(time.monotonic() + 3600.0)
+            except DeviceError:
+                continue
+            if not ln.startswith("{"):
+                continue
+            try:
+                rep = json.loads(ln)
+            except json.JSONDecodeError:
+                continue
+            if rep.get("event") != "shot":
+                continue
+            if "error" in rep.get("data", {}):
+                print("no screenshot:", rep["data"]["error"])
+                continue
+            n += 1
+            save_shot(rep["data"], stem.with_name(f"{stem.stem}-{n:03d}{stem.suffix or '.png'}"))
+    except KeyboardInterrupt:
+        print(f"{n} screenshots")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["cmd", "shell", "check", "flash"])
-    ap.add_argument("command", nargs="?", help="for cmd: the command line; for flash: the .uf2 file")
+    ap.add_argument("action", choices=["cmd", "shell", "check", "flash", "shot"])
+    ap.add_argument("command", nargs="?", help="for cmd: the command line; for flash: the .uf2 file; for shot: the "
+                                               "PNG file (osw-screen.png)")
+    ap.add_argument("--wait", action="store_true", help="for shot: one at each press of the screenshot button")
     ap.add_argument("--port")
     ap.add_argument("--sim", help="path of osw_sim")
     ap.add_argument("--bench", action="store_true", help="with --sim: the bench build")
@@ -427,6 +509,8 @@ def main():
             if not args.command:
                 ap.error("cmd needs a command")
             print(json.dumps(con.cmd(args.command, check=False), indent=1))
+        elif args.action == "shot":
+            shot(con, args.command or "osw-screen.png", args.wait)
         elif args.action == "shell":
             print(f"connected to {con.link.name}; empty line ends")
             for line in iter(lambda: input("osw> "), ""):

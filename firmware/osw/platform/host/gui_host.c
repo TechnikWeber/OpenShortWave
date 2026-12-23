@@ -92,8 +92,22 @@ bool gui_plat_touch_raw(int *rx, int *ry) {
     return true;
 }
 
-bool gui_plat_shot(const char *file) {
-    return gui_host_png(file);
+const char *gui_plat_shot(out_t *o, const char *file, bool stream) {
+    if (stream) {   // as the board sends it, from the frame buffer in bands of 20 rows
+        if (!o)
+            return "a stream needs an answer to go into";
+        gui_shot_begin(o);
+        for (int y = 0; y < GUI_H; y += 20)
+            gui_shot_band(o, 0, y, GUI_W, GUI_H - y < 20 ? GUI_H - y : 20, gui_host_fb() + y * GUI_W);
+        gui_shot_end(o);
+        return NULL;
+    }
+    const char *f = file ? file : "osw-screen.png";
+    if (!gui_host_png(f))
+        return "the PNG file could not be written";
+    if (o)
+        out_str(o, "file", f);
+    return NULL;
 }
 
 void gui_host_init(void) {

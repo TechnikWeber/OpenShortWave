@@ -13,6 +13,7 @@
 #include "board.h"
 #include "hal.h"
 #include "platform.h"
+#include "touch.h"
 
 #define LCD_SPI spi0
 #define LCD_HZ 37500000u   // clk_peri 150 MHz / 4; lcd clock lowers it (the data sheet's limit is 15 MHz)
@@ -28,6 +29,8 @@ static struct {
     uint32_t hz;
     uint32_t flushes;
     int light;
+    uint16_t win[4];        // the window LVGL's driver set for the next band: x0, x1, y0, y1 (CASET, RASET)
+    lcd_band_fn capture;    // a screenshot: each band goes here as well
 } L;
 
 void lcd_idle(void) {
@@ -55,6 +58,11 @@ static void send_cmd(lv_display_t *d, const uint8_t *cmd, size_t cmd_size, const
     command(cmd, cmd_size);
     if (param_size)
         spi_write_blocking(LCD_SPI, param, param_size);
+    if (cmd_size == 1 && param_size == 4 && (cmd[0] == 0x2A || cmd[0] == 0x2B)) {   // CASET, RASET
+        int k = cmd[0] == 0x2A ? 0 : 2;
+        L.win[k] = (uint16_t)(param[0] << 8 | param[1]);
+        L.win[k + 1] = (uint16_t)(param[2] << 8 | param[3]);
+    }
 }
 
 static void send_color(lv_display_t *d, const uint8_t *cmd, size_t cmd_size, uint8_t *px, size_t n) {
@@ -64,6 +72,12 @@ static void send_color(lv_display_t *d, const uint8_t *cmd, size_t cmd_size, uin
     spi_set_format(LCD_SPI, 16, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);   // RGB565, the high byte first
     dma_channel_transfer_from_buffer_now(L.dma, px, dma_encode_transfer_count((uint)(n / 2)));
     L.flushes++;
+    if (L.capture)   // a screenshot: the band to the PC as well, while DMA sends it to the display (both only read it)
+        L.capture(L.win[0], L.win[2], L.win[1], L.win[3], (const uint16_t *)(const void *)px);
+}
+
+void lcd_capture(lcd_band_fn fn) {
+    L.capture = fn;
 }
 
 static void flush_wait(lv_display_t *d) {   // LVGL waits here for the band before it reuses it
@@ -80,6 +94,33 @@ void lcd_backlight(int percent) {
 
 uint32_t lcd_flushes(void) {
     return L.flushes;
+}
+
+// What lv_st7796_create sends after the generic start of LVGL's MIPI driver (its lv_st7796.c, MIT): for the start
+// again after a reset of the controller.
+static const uint8_t k_st7796_init[] = {
+    0xF0, 1, 0xC3, 0xF0, 1, 0x96, 0xB4, 1, 0x01, 0xB6, 3, 0x80, 0x22, 0x3B,
+    0xE8, 8, 0x40, 0x8A, 0x00, 0x00, 0x29, 0x19, 0xA5, 0x33,
+    0xC1, 1, 0x06, 0xC2, 1, 0xA7, 0xC5, 1, 0x18, LV_LCD_CMD_DELAY_MS, 12,
+    0xE0, 14, 0xF0, 0x09, 0x0B, 0x06, 0x04, 0x15, 0x2F, 0x54, 0x42, 0x3C, 0x17, 0x14, 0x18, 0x1B,
+    0xE1, 14, 0xE0, 0x09, 0x0B, 0x06, 0x04, 0x03, 0x2B, 0x43, 0x42, 0x3B, 0x16, 0x14, 0x17, 0x1B,
+    LV_LCD_CMD_DELAY_MS, 12, 0xF0, 1, 0x3C, 0xF0, 1, 0x69, LV_LCD_CMD_DELAY_MS, LV_LCD_CMD_EOF};
+
+static void apply_flags(void);
+
+bool lcd_reset(void) {
+    if (!L.disp || !touch_lcd_reset())
+        return false;
+    static const uint8_t slpout = 0x11, noron = 0x13, colmod = 0x3A, rgb565 = 0x55, dispon = 0x29;
+    send_cmd(L.disp, &slpout, 1, NULL, 0);
+    hal_delay_ms(120);
+    send_cmd(L.disp, &noron, 1, NULL, 0);
+    send_cmd(L.disp, &colmod, 1, &rgb565, 1);
+    send_cmd(L.disp, &dispon, 1, NULL, 0);
+    lv_lcd_generic_mipi_send_cmd_list(L.disp, k_st7796_init);
+    apply_flags();   // MADCTL (turn, mirror, BGR) and the inversion
+    lv_obj_invalidate(lv_screen_active());
+    return true;
 }
 
 static void apply_flags(void) {
@@ -110,6 +151,17 @@ static int c_status(out_t *o, int argc, char **argv) {
     (void)argc;
     (void)argv;
     out_lcd(o);
+    return 0;
+}
+
+static int c_reset(out_t *o, int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+    if (!lcd_reset()) {
+        out_errorf(o, "the touch bridge U1003 does not answer: no reset");
+        return -1;
+    }
+    out_str(o, "reset", "done, the picture follows");
     return 0;
 }
 
@@ -164,6 +216,7 @@ static const cons_cmd k_lcd[] = {
     {"invert", "on|off", "the colours inverted", c_invert},
     {"clock", "<MHz>", "the SPI clock", c_clock},
     {"light", "<0-100>", "the backlight now", c_light},
+    {"reset", "", "reset the controller (GPIO1 of U1003) and start it again", c_reset},
 };
 static const cons_group g_lcd = {"lcd", "the display controller ST7796S", k_lcd, (int)(sizeof k_lcd / sizeof k_lcd[0])};
 

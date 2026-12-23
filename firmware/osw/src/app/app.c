@@ -45,6 +45,10 @@ static bool event_begin(const char *name) {
     return true;
 }
 
+out_t *app_event_begin(const char *name) {
+    return event_begin(name) ? &g_app.con.out : NULL;
+}
+
 static int fw_code(void) {
     int a = 0, b = 0, c = 0;
     sscanf(OSW_FW_VERSION, "%d.%d.%d", &a, &b, &c);
@@ -105,11 +109,15 @@ bool app_set_xtal(void) {
     return synth_set_xtal(&g_app.synth, cal_xtal_hz(&g_app.cal));
 }
 
-const char *app_save_cal(void) {
+bool app_transmitting(void) {
     hal_lock();
     bool tx = txg_transmitting(&g_app.txg);
     hal_unlock();
-    if (tx)   // a flash write parks core 1, and with it the protection's tick
+    return tx;
+}
+
+const char *app_save_cal(void) {
+    if (app_transmitting())   // a flash write parks core 1, and with it the protection's tick
         return "not while transmitting";
     if (!store_save_cal(&g_app.cal))
         return "flash write failed";

@@ -67,8 +67,8 @@ review):
      SC18IS606, polled), with the console groups `codec`, `lcd` and `touch` for the first start. To do on the board:
      measure the load of core 1 (`codec status`; if the 511-tap CW filter is too slow: CMSIS-DSP or folded taps),
      check the picture's orientation and colours (`lcd`), calibrate the touch (MENU, Touch; step k), I and Q the
-     right way round (`codec swap`), the test tone (`codec tone`). Still to come in M1: the screenshot over USB
-     (`gui shot` answers "no screenshot" on the board), USB audio, the I/Q calibration; a new filter width designs the channel filter on core 1 in double precision (some ms: a click),
+     right way round (`codec swap`), the test tone (`codec tone`). Still to come in M1: USB audio, the I/Q
+     calibration; a new filter width designs the channel filter on core 1 in double precision (some ms: a click),
      better in float or on core 0. RAM: 490 of 512 kB (the bench build 452 kB), after the screens were made to share
      one memory (`gk_pool`, 181 kB; with the drivers the firmware first needed 576 kB). FT8 decoding (M4) runs
      whatever the screen and needs its own memory; the reserves then: the display's bands (38 kB, half with 10 rows),
@@ -78,17 +78,23 @@ review):
      for the console and CAT, the radio's USB sound card, a headset on the PC, the space bar as PTT; Chrome and
      Edge); (2) a PTT watchdog with M2: a transmission keyed from the PC ends when the PC has sent nothing for about
      1 s; (3) done: the double push of the encoder switches the knob's function by default (a control with
-     ptt_toggle acts at once); (4) the display's reset under the firmware's control instead of only R1022/C1021
-     (the controller has no CS, so a reset in the middle of a transfer leaves it out of step until its power goes):
-     approved on a free pin of the TCA9555 (U203, at the other end of the board: a track of about 150 mm through the
-     routed board); the alternative is with the owner: GPIO1 of U1003, the touch bridge next to the display, through
-     1 kΩ as T_CS (a track of about 25 mm and one resistor); (5) done: the Arm compiler's packages from GitHub's cache
-     (`.github/actions/arm-gcc`).
+     ptt_toggle acts at once); (4) done, the owner's choice of 23 December 2026 (of a pin of the TCA9555 at the
+     other end of the board and GPIO1 of the touch bridge): the display's reset under the firmware's control instead
+     of only R1022/C1021 (the controller has no CS, so a reset in the middle of a transfer leaves it out of step),
+     from GPIO1 of U1003 through the new R1032 (1 kΩ, like R1031 in T_CS), routed on B.Cu (21 mm, two vias); DRC
+     and parity clean, the layout check passes; the firmware pulses it at every start (`lcd reset`); (5) done: the
+     Arm compiler's packages from GitHub's cache (`.github/actions/arm-gcc`).
    - k. Written 23 December 2026: the guided touch calibration (firmware README, The display): four crosses, the
      panel's mean raw reading of each tap, an affine map by least squares (`src/core/touchcal.c`, tested with a
      panel turned and askew, with and without a shaky finger), SAVE, REPEAT, BACK; from MENU (Touch), from CALIB. on
      the self-test screen and by `gui screen touchcal`. On the board it needs real taps and runs with the default
      map of `touch.c` even when that is far off (every tap counts while the crosses are shown).
+   - l. Written 23 December 2026: the screenshot over USB (firmware README, Test program). The board has no frame
+     buffer, so `gui shot` has the screen drawn once more and sends each band of 20 rows as it goes to the display
+     (RGB565 in base64, one line of JSON of about 410 kB); `tools/osw.py shot` makes a PNG of it, `--wait` saves one
+     at each press of the control with the action screenshot (an event while `events on`). Not while transmitting
+     (core 0 would read PTT only afterwards), at most 8 s. The simulator sends the same with `gui shot stream`; the
+     CI checks one band against the frame buffer and keeps the picture of `osw.py shot` (folder `screens`).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
@@ -124,7 +130,8 @@ power distribution (the input, +VIN and its branches), the supplies, the envelop
 remaining signals (item 12), the ground stitching (item 13) and the owner's decisions P1–P5 (item 14; all five
 approved by the owner on 23 December 2026). 2939 tracks (12.3 m) and 1370 vias, 840 of them ground. DRC without
 errors and without unconnected items, the schematic parity clean; `layoutcheck.py --strict` passes, and
-`ROUTED: "true"` in hardware.yml makes the workflow hold that. Since then: the silkscreen (routing item 15; 58
+`ROUTED: "true"` in hardware.yml makes the workflow hold that. Since then: R1032, the display's reset from GPIO1
+of U1003 (step j above), the silkscreen (routing item 15; 58
 warnings left in the gate loops, S1 below), the layer pictures (`hardware/images/osw-layer*.png`), the floor plan
 and the schematic PDF, P3: the PA computed with the inductances of its copper as routed (below), the 3D images and
 the blog; the 3D view on the web page has switches of its own for the bare board, its parts and the accessory port,

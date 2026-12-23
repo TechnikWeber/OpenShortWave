@@ -125,7 +125,7 @@ need.
 |---|---|
 | (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
 | `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr`, `nb`, `anf` (switches; their processing follows), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
-| `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=]` (screenshot) |
+| `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
 | `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
 | `i2c` | `scan [bus=main\|si]`, `read a= r= [n=]`, `write a= r= d=` (not the port expander: its relays belong to the protection) |
@@ -134,7 +134,7 @@ need.
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
 | `cal` | `show`, `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults` |
 | `codec` | the board: `status` (peaks of I and Q at the ADC, the load of core 1, overruns), `swap on\|off` (I and Q swapped: the spectrum mirrored), `tone <Hz>\|off` (a test tone to the headphones and the loudspeaker) |
-| `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`; `set save` keeps the first three |
+| `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`, `reset` (the controller's reset through GPIO1 of U1003, its start and the picture again); `set save` keeps the first three |
 | `touch` | the board: `status` (raw values, pressure, the point on the screen), `cal x0= x1= y0= y1= [swap]` (from the raw values at the left, right, top and bottom edge; `cal save` keeps it) |
 | `tx` | `status`, `check [f=] [src=]` (would the protection allow it, and if not why), `clear` |
 | `log` | `show` (event log, kept across resets), `clear`, `bb [dump] [release]` (black box) |
@@ -153,6 +153,8 @@ python tools/osw.py check                    # the bring-up checks, report in me
 python tools/osw.py cmd "si status"          # one command and its answer
 python tools/osw.py shell                    # type commands, answers in JSON
 python tools/osw.py flash build/osw.uf2      # boot loader over USB, copy, wait for the firmware
+python tools/osw.py shot [screen.png]        # a screenshot of the display as a PNG; --wait: one at each press of
+                                             # the control with the action screenshot (screen-001.png, ...)
 python tools/osw.py check --sim build/osw-host/osw_sim [--bench]
 ```
 
@@ -161,6 +163,11 @@ frequencies across the receive range (each locked, with an even divider and the 
 times across 20 m without a PLL reset, reads the sensors at rest, clicks the relays with readback, asks the transmit
 protection for its refusals and tries CAT and the encoder. It writes `report.md` and `results.json` with every command
 and answer. The CI runs it against `osw_sim` for the board and the bench (artifact `osw-sim-report`).
+
+`shot` needs no frame buffer on the board: it has the screen drawn once more and sends each band of 20 rows as it
+goes to the display, in RGB565 and base64 (`gui shot`, one line of JSON of about 410 kB, a few seconds over USB). The control with the action screenshot does the same as an event when the PC has switched them on
+(`events on`); `shot --wait` does that and saves each. A PC that keeps the port open without reading holds the display
+for at most 8 s.
 
 ## The display
 
@@ -216,9 +223,10 @@ may need setting:
 - The touch: the guided calibration (MENU, Touch; the knob's long push opens the menu). If the panel is too far off
   even for that: `touch status` while touching the four edges, then `touch cal x0= x1= y0= y1=` with the raw values
   (with `swap` if raw X follows the screen's y), then `cal save`.
-- The display controller has no CS line: a reset in the middle of a transfer leaves it some bits out of step until
-  its power goes. The firmware lets each transfer finish before it reboots itself; after a watchdog reset the display
-  may need the power off once.
+- The display controller has no CS line: a reset in the middle of a transfer leaves it some bits out of step. So
+  the firmware resets it at every start, through GPIO1 of the touch bridge U1003 (open drain, 10 ms low, then
+  120 ms for the controller), and lets each transfer finish before it reboots itself. `lcd reset` does it again
+  and redraws the screen.
 
 ![The receive screen as the firmware draws it, in the simulator in the browser: 14.200 MHz at S9, spectrum and waterfall with SSB stations, a CW station and a carrier](docs/ui/sim-receive.png)
 

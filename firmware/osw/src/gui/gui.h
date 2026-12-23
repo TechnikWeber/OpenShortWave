@@ -18,6 +18,15 @@ void gui_poll(void);   // follows the radio, then LVGL's timers
 
 // What the platform provides (platform/host/gui_host.c on the PC; the display driver on the board, later).
 void gui_plat_touch(int x, int y, bool down);   // a touch as the touch controller would report it
-bool gui_plat_shot(const char *file);           // a screenshot; the PC writes a PNG file
+// A screenshot (gui shot, the screenshot button). o: the answer or the event it goes into (NULL: none); file: the
+// PNG file of the simulator (NULL: its default; the board has no files). NULL when done, else why not.
+const char *gui_plat_shot(out_t *o, const char *file, bool stream);
 uint32_t gui_plat_frames(void);                 // areas sent to the display so far
 bool gui_plat_touch_raw(int *rx, int *ry);       // the panel's raw reading of the last touch (its mean while held)
+
+// A screenshot over the console, for the board (no frame buffer: each band as the display gets it) and for
+// gui shot stream in the simulator: the size, then the bands, each with its place and its pixels (RGB565, low byte
+// first) in base64. tools/osw.py shot makes a PNG of it.
+void gui_shot_begin(out_t *o);
+void gui_shot_band(out_t *o, int x, int y, int w, int h, const uint16_t *px);
+void gui_shot_end(out_t *o);

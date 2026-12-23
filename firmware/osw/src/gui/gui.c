@@ -849,9 +849,18 @@ static void ui_action(key_action a) {
     case ACT_VOICE_MEM2:
         gk_toast("Memories to send come with transmitting (milestone M2).");
         break;
-    case ACT_SCREENSHOT:
-        gui_plat_shot("osw-screen.png");
+    case ACT_SCREENSHOT: {   // to the PC as an event: the picture (the board) or the file written (the simulator)
+        lv_refr_now(NULL);
+        out_t *o = app_event_begin("shot");
+        const char *why = gui_plat_shot(o, NULL, false);
+        if (o) {
+            if (why)
+                out_str(o, "error", why);
+            out_end(o, 0);
+        }
+        gk_toast(why ? why : "Screenshot taken.");
         break;
+    }
     default:
         break;
     }
@@ -959,15 +968,66 @@ static int c_close(out_t *o, int argc, char **argv) {
 }
 
 static int c_shot(out_t *o, int argc, char **argv) {
-    const char *f = arg_kv(argc, argv, "file");
-    f = f ? f : "osw-screen.png";
+    bool stream = arg_flag(argc, argv, "stream");
     lv_refr_now(NULL);   // the screen as it is now
-    if (!gui_plat_shot(f)) {
-        out_errorf(o, "no screenshot (%s)", f);
+    const char *why = gui_plat_shot(o, arg_kv(argc, argv, "file"), stream);
+    if (why) {
+        out_errorf(o, "no screenshot: %s", why);
         return -1;
     }
-    out_str(o, "file", f);
     return 0;
+}
+
+// ---------------------------------------------------------------- screenshots over the console
+static const char k_b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+static size_t b64(const uint8_t *in, size_t n, char *out) {
+    size_t k = 0;
+    for (size_t i = 0; i < n; i += 3) {
+        uint32_t v = (uint32_t)in[i] << 16;
+        if (i + 1 < n)
+            v |= (uint32_t)in[i + 1] << 8;
+        if (i + 2 < n)
+            v |= in[i + 2];
+        out[k++] = k_b64[v >> 18 & 63];
+        out[k++] = k_b64[v >> 12 & 63];
+        out[k++] = i + 1 < n ? k_b64[v >> 6 & 63] : '=';
+        out[k++] = i + 2 < n ? k_b64[v & 63] : '=';
+    }
+    return k;
+}
+
+void gui_shot_begin(out_t *o) {
+    out_int(o, "w", W);
+    out_int(o, "h", H);
+    out_str(o, "format", "rgb565le");
+    out_arr(o, "bands");
+}
+
+void gui_shot_band(out_t *o, int x, int y, int w, int h, const uint16_t *px) {
+    out_obj(o, NULL);
+    out_int(o, "x", x);
+    out_int(o, "y", y);
+    out_int(o, "w", w);
+    out_int(o, "h", h);
+    out_str_open(o, "px");
+    size_t n = (size_t)w * (size_t)h;
+    uint8_t b[96];   // 48 pixels: a multiple of 3 bytes, so the parts join into one base64 text
+    char t[128];
+    for (size_t i = 0; i < n; i += 48) {
+        size_t m = n - i < 48 ? n - i : 48;
+        for (size_t j = 0; j < m; j++) {
+            b[2 * j] = (uint8_t)(px[i + j] & 0xff);
+            b[2 * j + 1] = (uint8_t)(px[i + j] >> 8);
+        }
+        out_str_part(o, t, b64(b, 2 * m, t));
+    }
+    out_str_close(o);
+    out_close(o);
+}
+
+void gui_shot_end(out_t *o) {
+    out_close(o);
 }
 
 static const cons_cmd k_gui[] = {
@@ -978,7 +1038,8 @@ static const cons_cmd k_gui[] = {
     {"key", "<1-6>", "a soft key of the screen, from the left", c_key},
     {"pick", "<n>", "an item of the open sheet", c_pick},
     {"close", "", "close the sheet", c_close},
-    {"shot", "[file=<name>]", "screenshot (the simulator: a PNG file)", c_shot},
+    {"shot", "[file=<name>] [stream]", "screenshot: the board sends it (tools/osw.py shot), the simulator writes a PNG",
+     c_shot},
 };
 static const cons_group g_gui = {"gui", "the display: screens, touch, keys, screenshots", k_gui,
                                  (int)(sizeof k_gui / sizeof k_gui[0])};
