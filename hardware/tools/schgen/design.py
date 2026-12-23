@@ -766,8 +766,9 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
              {"1": "SPK_O1", "2": "SPK_O2"}, fields=src("691214110002", alt=("Phoenix Contact", "1751248"))),
     ]),
     ("Display connector", "SPI TFT with resistive touch, in the 14-pin order of the common red boards: 4 inch ST7796S\n"
-     "(MSP4021, planned) or 3.5 inch ILI9488 (MSP3520). CS is tied low (the only device on these lines), RESET comes\n"
-     "from R1022/C1021 (the firmware also sends a soft reset). Q1001 switches the backlight from +3V3F, GP1 low = on,\n"
+     "(MSP4021, planned) or 3.5 inch ILI9488 (MSP3520). CS is tied low (the only device on these lines). RESET comes\n"
+     "from R1022/C1021 at power-on and from GPIO1 of U1003 (group Touch): without CS only a reset brings the\n"
+     "controller back in step after a transfer cut short. Q1001 switches the backlight from +3V3F, GP1 low = on,\n"
      "PWM for dimming; R1024 keeps it off during reset. R209–R211 (sheet MCU) at the Pico damp the edges.\n"
      "Pins 10–14: the touch controller (XPT2046) on the SPI of U1003; R1027 pulls T_IRQ up.\n"
      "J1005: elevated socket, 13.59 mm high; the module plugs in and stands on 17 mm standoffs, above the toroids.", [
@@ -785,16 +786,20 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
     ("Touch, resistive", "XPT2046 on the module. U1003 bridges I2C1 (0x28) to an SPI of its own at 455 kHz, so the\n"
      "display SPI and the Pico pins stay as they are. The firmware polls the touch; T_IRQ is not needed. R1028/R1029\n"
      "damp the edges towards the module; R1030 is the pull-up the data sheet asks for on INT. U1003 drives T_CS high\n"
-     "from its reset on: R1031 keeps that current small while USB alone supplies the Pico and the module is off.", [
+     "from its reset on: R1031 keeps that current small while USB alone supplies the Pico and the module is off.\n"
+     "GPIO1 resets the display: open drain, low for 10 ms pulls LCD_RST to 0.3 V against R1022. Until the firmware\n"
+     "sets it up it drives high like T_CS, so R1032 limits that current as R1031 does.", [
         Part("Interface_Expansion:SC18IS606PW", "U1003", "SC18IS606PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", {
             "SDA": "I2C_SDA", "SCL": "I2C_SCL", "~{INT}": "RTP_INT", "~{RESET}": "+3V3", "A0": "GND", "A1": "GND",
-            "A2": "GND", "~{SS0}/GPIO0": "RTP_CS", "~{SS1}/GPIO1": None, "~{SS2}/GPIO2": None, "MOSI": "RTP_MOSI",
+            "A2": "GND", "~{SS0}/GPIO0": "RTP_CS", "~{SS1}/GPIO1": "LCD_RST_IO", "~{SS2}/GPIO2": None,
+            "MOSI": "RTP_MOSI",
             "SPICLK": "RTP_CLK", "MISO": "T_DO", "V_{DD}": "+3V3", "VREFP": "+3V3", "V_{SS}": "GND"},
              fields=src("SC18IS606PWJ", "NXP Semiconductors")),
         C("C1024", "100n", "+3V3", "GND"),
         R("R1030", "10k", "+3V3", "RTP_INT"),
         R("R1028", "100", "RTP_CLK", "T_CLK"), R("R1029", "100", "RTP_MOSI", "T_DIN"),
         R("R1031", "1k", "RTP_CS", "T_CS"),
+        R("R1032", "1k", "LCD_RST_IO", "LCD_RST"),
     ]),
     ("Mechanical", "Mounting holes on GND (case ground). H5 and H7 sit under the rear corners of the display, H6 in\n"
                    "front of the encoder; the display stands on H3, H5, H7 and H8, and H8 holds only the display. H4\n"

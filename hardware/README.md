@@ -235,8 +235,8 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
   then ends 0.91 mm above the socket, and the pins, 5.84 mm below the plastic, go 4.9 mm deep into it; Samtec allows
   3.68 to 6.35 mm for the ESW. The socket's tails stick out 3.2 mm under the board.
 - **Display socket J1005:** 1 × 14 pins in the order of the common red SPI TFT boards: 1 VCC (+3V3F), 2 GND, 3 CS
-  (tied to GND), 4 RESET (from R1022/C1021), 5 D/C, 6 MOSI, 7 SCK, 8 backlight, 9 MISO (not connected), 10–14 the
-  touch (next item). Planned is the 4″ module with the ST7796S (480 × 320, MSP4021); the 3.5″ module with the
+  (tied to GND), 4 RESET (from R1022/C1021, and from GPIO1 of U1003, next item), 5 D/C, 6 MOSI, 7 SCK, 8 backlight,
+  9 MISO (not connected), 10–14 the touch (next item). Planned is the 4″ module with the ST7796S (480 × 320, MSP4021); the 3.5″ module with the
   ILI9488 (MSP3520) fits the same socket. SPI0 on GP2/GP3, D/C on GP5, the backlight on GP1 through the P-MOSFET
   Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the ≈ 33 mm to the socket; if
   the display clock shows up in the receiver, raise them to ≈ 100 Ω. Before buying a module, check its pins 10–14
@@ -245,7 +245,11 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
   SC18IS606, at 0x28 on I2C1) makes an SPI of its own at 455 kHz: 10 T_CLK comes through R1028, 12 T_DIN through
   R1029, 13 T_DO goes to its MISO and 11 T_CS comes from its chip select SS0 through R1031 (1 kΩ, since
   22 December 2026: SS0 is high from the reset of U1003 on, also while USB alone supplies the Pico and the module
-  has no supply). The firmware polls the touch, so
+  has no supply). GPIO1 of U1003 (its SS1) resets the display through R1032 (1 kΩ, since 23 December 2026): the
+  controller has no CS, so after a transfer cut short (a reset of the Pico in the middle of one) only a reset brings
+  it back in step. The firmware sets GPIO1 to open drain and pulls it low for 10 ms at every start (0.3 V on RESET
+  against R1022); until then it is high like SS0, and R1032 limits that current as R1031 does. The firmware polls
+  the touch, so
   14 T_IRQ is not needed; R1027 pulls it up. R1030 is the pull-up the data sheet asks for on INT. The display SPI
   and the Pico pins stay as they are. Modules with capacitive touch (on I²C) are no longer provided for; modules
   without touch work.

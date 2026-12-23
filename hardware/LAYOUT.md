@@ -751,7 +751,9 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Touch:** the I²C-SPI bridge U1003 sits with C1024 and R1028–R1031 next to the end of J1005 (group Touch) and
   takes I2C_SCL and I2C_SDA from the bus. T_CLK (from R1028), T_DIN (from R1029), T_CS (from R1031) and T_DO run the few
   centimetres to pins 10–13 of J1005; R1027 pulls T_IRQ up at pin 14. C1024 right at VDD and VREFP of U1003.
-  Default width.
+  Default width. Added after the routing (23 December 2026): LCD_RST_IO from GPIO1 of U1003 (pin 16) runs on B.Cu,
+  about 21 mm with two vias, to R1032 next to C1021, whose other end joins LCD_RST (the display's reset under the
+  firmware's control).
 - **Loudspeaker amplifier:** C1019 and C1020 at the VDD pin of U1002, C1018 at BYPASS. SPK_O1 and SPK_O2 side by
   side to J1006 (they carry opposite currents), 0.5 mm. J1006 sits right of the display, ≈ 55 mm from U1002: run the
   pair along the front, below the envelope buck, not through its hot loop. SPK_IN comes from the break contact of
