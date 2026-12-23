@@ -1,5 +1,23 @@
 # Next session
 
+**Next, as of 23 December 2026** (the owner's order: the software first; the owner closes the board after their own
+review):
+
+1. **The software of v0.3** (`firmware/` holds only the Si5351 quick test so far): the owner wants to start it before
+   the board is closed.
+2. **The owner's own review of the board** in KiCad; then the board is closed.
+3. **S1** (below, open): the silkscreen outlines in the gate loops, 58 DRC warnings. Recommended: the copies of the
+   footprints without the colliding outlines, so that the DRC is clean for the expert review; the copper stays.
+4. **Expert review** of the schematic and the board.
+5. **Before ordering:** print the own footprints at 1:1 and put the parts on them, the heat sink on its standoffs as
+   well, and measure the first display module against its drawing ([LAYOUT.md](hardware/LAYOUT.md), the owner's
+   checks).
+6. **Tag `osw-v0.3`** when the owner asks: `release.yml` then publishes the fabrication files.
+7. **At the bench, when 80 and 40 m are built** (not in the first build; P3 below): the four shunt capacitors of 80 m
+   (C1101, C1104–C1106: 12.6 A rms, 0.3 W each in the model, an upper estimate) by touch or with a thermal camera at
+   the first long carrier on 80 m; and the ringing at the drain of 40 m (into an open line up to 122 V in the model,
+   2 V above the pulse rating, an upper estimate) at a low V_ENV before 40 m runs into a mismatch at full power.
+
 **Routed, 23 December 2026.** Steps 1–14 of
 [Routing of v0.3](hardware/LAYOUT.md#routing-of-v03-from-22-december-2026) are done: the four stages, the drivers'
 supply, the PA networks with PA_OUT and V_ENV, the copper taken over from v0.2, RF out, the envelope converter, the
@@ -10,10 +28,11 @@ errors and without unconnected items, the schematic parity clean; `layoutcheck.p
 `ROUTED: "true"` in hardware.yml makes the workflow hold that. Since then: the silkscreen (routing item 15; 58
 warnings left in the gate loops, S1 below), the layer pictures (`hardware/images/osw-layer*.png`), the floor plan
 and the schematic PDF, P3: the PA computed with the inductances of its copper as routed (below), the 3D images and
-the blog. The 80 m network searched again with the stage as routed (`pa25.design`, 23 December 2026) comes out as it
-is (2.7 nF, 33 nF, 680 nH, 3.3 nF). Next: the owner looks over the board; S1; the expert review and the footprint
-printouts (hardware/LAYOUT.md); the fabrication files come with the tag `osw-v0.3`, when the owner asks. Found while
-routing and decided (P1–P3 below, all three done):
+the blog; the 3D view on the web page has switches of its own for the bare board, its parts and the accessory port,
+which is hidden at the start (asked by the owner, 23 December 2026: hiding the board took the fitted parts with it).
+The 80 m network searched again with the stage as routed (`pa25.design`, 23 December 2026) comes out as it is
+(2.7 nF, 33 nF, 680 nH, 3.3 nF). Next: the list above. Found while routing and decided (P1–P3 below, all three
+done):
 
 - **S1, the silkscreen outlines in the gate loops (proposal, open):** the parts of each gate loop sit 0.15–0.2 mm
   apart, closer than the silkscreen outlines of their footprints allow, and the outline of the heat sink HS801 crosses

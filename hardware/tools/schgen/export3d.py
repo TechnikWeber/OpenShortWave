@@ -3,11 +3,16 @@ shows or hides, and models.json, which lists them.
 
     python3 export3d.py         # in the KiCad container; writes web/3d/models/
 
-- board.glb.gz: the board as fitted, with solder mask and silkscreen, every part but the display module;
+- board.glb.gz: the bare board with solder mask and silkscreen, without any part;
+- parts.glb.gz: the parts of the first build, but the display module and the heat sink;
 - display.glb.gz: the 4" display module;
 - heatsink.glb.gz: the heat sink of the PA, so that the viewer can show the four stages under it;
-- allbands.glb.gz: the parts that the first build leaves out (DNP), above all the transmitter stages of 80 and 40 m
-  with their networks and relays, and the accessory port, so that the viewer shows the board with every band.
+- allbands.glb.gz: the parts that the first build leaves out (DNP), but the accessory port: the transmitter stages of
+  80 and 40 m with their networks and relays, and the few fallbacks (U105, U202, the snubber R709 and C712), so that
+  the viewer shows the board with every band;
+- accessory.glb.gz: the accessory port, J903 on the bottom with its parts, which the first build leaves out
+  (ACC_FITTED in design.py): the parts of the sheet RF out that are not fitted. Hidden at the start. Once the port is
+  fitted, its parts belong to parts.glb.gz, and this object is left out.
 
 kicad-cli exports each object from a temporary copy of the board in which only its 3D models are shown (a model hidden
 in KiCad, such as the variants of the Pico's model, stays hidden), saved next to the board so that ${KIPRJMOD} stays the
@@ -45,15 +50,27 @@ PCB = HW / "osw" / "osw.kicad_pcb"
 OUT = HW.parent / "web" / "3d" / "models"
 DISPLAY = "/" + parts3d.DISPLAY
 HEATSINK = "/" + parts3d.SK04
+ACCESSORY = "rfout.kicad_sch"   # the sheet of the accessory port; the parts it leaves out there are the port's
+
+
+def accessory(f):
+    """A part of the accessory port that the first build leaves out."""
+    return f.IsDNP() and f.GetSheetfile() == ACCESSORY
+
+
 OBJECTS = (                 # file, name in English and German, shown at the start, the 3D models it takes
-                            # (footprint, model file), kicad-cli options
-    ("board.glb.gz", "Board", "Platine", True, lambda f, model: not model.endswith((DISPLAY, HEATSINK)),
-     ["--no-dnp", "--include-soldermask", "--include-silkscreen"]),
+                            # (footprint, model file), kicad-cli options; in this order in the viewer
+    ("board.glb.gz", "Board", "Platine", True, lambda f, model: False,
+     ["--no-components", "--include-soldermask", "--include-silkscreen"]),
+    ("parts.glb.gz", "Parts", "Bauteile", True, lambda f, model: not model.endswith((DISPLAY, HEATSINK)),
+     ["--no-dnp", "--no-board-body"]),
     ("display.glb.gz", "Display", "Display", True, lambda f, model: model.endswith(DISPLAY),
      ["--no-dnp", "--no-board-body"]),
     ("heatsink.glb.gz", "Heat sink", "Kühlkörper", True, lambda f, model: model.endswith(HEATSINK),
      ["--no-dnp", "--no-board-body"]),
-    ("allbands.glb.gz", "All bands", "Alle Bänder", True, lambda f, model: f.IsDNP() and not model.endswith(DISPLAY),
+    ("allbands.glb.gz", "All bands", "Alle Bänder", True,
+     lambda f, model: f.IsDNP() and not accessory(f) and not model.endswith(DISPLAY), ["--no-board-body"]),
+    ("accessory.glb.gz", "Accessory port", "Zubehörbuchse", False, lambda f, model: accessory(f),
      ["--no-board-body"]),
 )
 ROUGHNESS = 0.6             # of the plastic materials
@@ -310,10 +327,15 @@ def main():
     try:
         for file, en, de, shown, show, options in OBJECTS:
             b = pcbnew.LoadBoard(str(PCB))
+            models = 0
             for f in b.GetFootprints():
                 ms = f.Models()
                 for i in range(len(ms)):                    # by index: iterating would change copies
                     ms[i].m_Show = ms[i].m_Show and show(f, ms[i].m_Filename)    # hidden in KiCad: stays hidden
+                    models += ms[i].m_Show
+            if not models and "--no-board-body" in options:
+                print(f"{file}: no 3D model, left out")    # the accessory port, say, once it is fitted
+                continue
             pcbnew.SaveBoard(str(tmp), b)
             run = subprocess.run([k.KICAD_CLI, "pcb", "export", "glb", "-f", *options, "-o", str(raw), str(tmp)],
                                  capture_output=True, text=True)

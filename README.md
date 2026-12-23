@@ -47,8 +47,9 @@ toroids for a flat front plate, and the heat sink of the 25 W stages at the fron
 [hardware](hardware/README.md).*
 
 **[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
-in, hide the display, the heat sink over the four stages or the parts the first build leaves out; on a phone as
-well.
+in, show or hide the bare board, its parts, the display, the heat sink over the four stages, the parts the first
+build leaves out (above all the stages of 80 and 40 m) and the accessory port, which is hidden at the start; on a
+phone as well.
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
