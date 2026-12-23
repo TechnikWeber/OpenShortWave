@@ -30,6 +30,26 @@ static void fit(const float *y, int n, double f, double *amp, double *snr_db) {
     *snr_db = 10.0 * log10(ps / (pe + 1e-30));
 }
 
+// The same at the frequency within +-10 ppm of f that fits best (returned): after a minute the loop may still hold
+// the PC's clock a few ppm off, which moves the tone, not its purity.
+static double fit_near(const float *y, int n, double f, double *amp, double *snr_db) {
+    double fb = f, best = -1e30;
+    for (int pass = 0; pass < 2; pass++) {
+        double c = fb, step = pass ? 0.1e-6 : 1e-6;
+        for (int k = -10; k <= 10; k++) {
+            double ff = c * (1.0 + k * step), a, s;
+            fit(y, n, ff, &a, &s);
+            if (s > best) {
+                best = s;
+                fb = ff;
+                *amp = a;
+                *snr_db = s;
+            }
+        }
+    }
+    return fb;
+}
+
 static float g_buf[48000 + 8];
 
 static void up_tones(void) {
@@ -106,15 +126,15 @@ static void follow_clock(double ppm) {
     }
     uac_state end;
     uac_get(&end, 0);
-    double amp, snr;
-    fit(g_buf, n_last, 1000.0 * (1.0 + ppm * 1e-6) / RS_FS_LOW, &amp, &snr);
+    double amp, snr, f0 = 1000.0 * (1.0 + ppm * 1e-6) / RS_FS_LOW;
+    double off = (fit_near(g_buf, n_last, f0, &amp, &snr) / f0 - 1.0) * 1e6;
     CHECK(NEAR(end.ppm, ppm, 10.0) && abs(end.fill - UAC_TARGET) <= 24 && end.tx_over == 0 &&
               end.tx_under == st.tx_under,
           "the PC %+.0f ppm: the loop finds %+.1f ppm, the ring %d (%d), dropped %u, missing %u after 30 s %u",
           ppm, end.ppm, end.fill, UAC_TARGET, end.tx_over, end.tx_under, st.tx_under);
-    CHECK(n_last > 15000 && NEAR(20.0 * log10(amp / 0.5), 0.0, 0.2) && snr >= 55.0,
-          "the PC %+.0f ppm: its 1 kHz tone at the radio %+.2f dB, %.1f dB clean (%d samples)", ppm,
-          20.0 * log10(amp / 0.5), snr, n_last);
+    CHECK(n_last > 15000 && NEAR(20.0 * log10(amp / 0.5), 0.0, 0.2) && snr >= 55.0 && fabs(off) <= 10.0,
+          "the PC %+.0f ppm: its 1 kHz tone at the radio %+.2f dB, %.1f dB clean, %+.1f ppm off (%d samples)", ppm,
+          20.0 * log10(amp / 0.5), snr, off, n_last);
     uac_tx_start(false);
 }
 

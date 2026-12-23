@@ -1,10 +1,12 @@
 // The rate converters of the USB sound card: the radio's audio at 15.625 kHz to 48 kHz for the PC, and the PC's
 // 48 kHz to 15.625 kHz for the radio. Two stages each way:
-//   - by 3 to and from 46.875 kHz, a polyphase lowpass of 23 taps (Kaiser, 60 dB), cut off at 7.8 kHz;
+//   - by 3 to and from 46.875 kHz, a polyphase lowpass of 35 taps (Kaiser, 70 dB), cut off at 7.8 kHz (down a
+//     little lower, so that what folds into 0-4 kHz is in its stopband);
 //   - between 46.875 and 48 kHz (125/128), a windowed sinc of 8 taps (Kaiser, 70 dB) tabulated in 32 phases,
 //     interpolated between them.
-// Flat to 4 kHz within 0.1 dB; a tone up to 4 kHz comes out with its spurs 60 dB down or more, and noise above
-// 9 kHz from the PC folds into 0-4 kHz 70 dB down. Tones above 4 kHz keep weaker images (AM and FM only).
+// Flat to 4 kHz within 0.01 dB; a tone up to 4 kHz comes out with its spurs 70 dB down (the image of 4 kHz at
+// 11.6 kHz 78 dB), and what the PC sends between 11.6 and 24 kHz folds into 0-4 kHz 73 dB down. Tones above 4 kHz
+// keep weaker images (AM and FM only).
 //
 // Up runs at exactly 384/125 (32.32 fixed point holds 125/128 exactly): the PC takes the radio's samples as they
 // come (an asynchronous USB endpoint). Down follows the PC's clock: rs_down_trim sets by how much the PC's 48 kHz
@@ -16,7 +18,7 @@
 #define RS_FS_LOW 15625.0
 #define RS_FS_USB 48000.0
 #define RS_L 3          // the integer stage
-#define RS_LK 8         // its taps per phase (the 24th is zero)
+#define RS_LK 12        // its taps per phase (the 36th is zero)
 #define RS_K 8          // taps of the fractional stage
 #define RS_P 32         // its phases
 #define RS_UP_MAX 4     // outputs at most per input of rs_up_push

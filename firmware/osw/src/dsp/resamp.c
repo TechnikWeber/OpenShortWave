@@ -22,14 +22,14 @@ void rs_init(void) {
     if (g_ready)
         return;
     float proto[LK];
-    // 23 taps, odd and symmetric, the 24th zero; cut off at the low rate's Nyquist (-6 dB), as interp.c
+    // 35 taps, odd and symmetric, the 36th zero; cut off at the low rate's Nyquist (-6 dB), as interp.c
     proto[LK - 1] = 0.0f;
-    rxd_lowpass(proto, LK - 1, (RS_FS_LOW / 2.0) / (RS_L * RS_FS_LOW), 60.0);
+    rxd_lowpass(proto, LK - 1, (RS_FS_LOW / 2.0) / (RS_L * RS_FS_LOW), 70.0);
     for (int p = 0; p < RS_L; p++)
         for (int k = 0; k < RS_LK; k++)
             g_up[p][k] = proto[k * RS_L + p] * (float)RS_L;   // zero stuffing keeps 1 sample in L
     g_dn[LK - 1] = 0.0f;
-    rxd_lowpass(g_dn, LK - 1, 0.95 * (RS_FS_LOW / 2.0) / (RS_L * RS_FS_LOW), 60.0);
+    rxd_lowpass(g_dn, LK - 1, 0.95 * (RS_FS_LOW / 2.0) / (RS_L * RS_FS_LOW), 70.0);
     // the fractional stage: a sinc cut off a little below the Nyquist of 46.875 kHz, each phase with DC gain 1
     double fc = 0.98 * 0.5 * (RS_L * RS_FS_LOW) / RS_FS_USB;
     for (int p = 0; p <= RS_P; p++) {
