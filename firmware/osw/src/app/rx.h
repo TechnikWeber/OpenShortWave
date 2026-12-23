@@ -5,7 +5,8 @@
 // their processing follows.
 //
 // The receive LO sits RX_IF_HZ above the dial, so that the signal heard stays clear of the DC offset and the
-// 1/f noise of the detector at the LO itself.
+// 1/f noise of the detector at the LO itself. The image of the dial, RX_IF_HZ above the LO, is kept out by the I/Q
+// correction of the band, which `rx iqcal` measures on a steady carrier (iqcal.h); the spectrum is corrected too.
 //
 // Threads: rx_iq runs where the samples arrive (core 1 on the board, the simulator's loop on the PC); the display
 // reads the last spectrum line when `lines` has advanced, the audio output the ring after `audio_w`.
@@ -16,17 +17,21 @@
 #include <stdint.h>
 
 #include "console.h"
+#include "iqcal.h"
 #include "radio.h"
 #include "rxdsp.h"
 #include "spectrum.h"
 
 typedef enum { AGC_OFF = 0, AGC_FAST, AGC_MID, AGC_SLOW, AGC_COUNT } rx_agc;
+typedef enum { RX_IQC_IDLE, RX_IQC_RUN, RX_IQC_DONE, RX_IQC_LOST } rx_iqc_state;
 
 #define RX_S9_DBM (-73.0f)       // S9 on HF; 6 dB per S unit below it
 #define RX_IF_HZ 12000            // the receive LO above the dial [Hz]
 #define RX_AGC_THR_DBM (-95.0f)   // the AGC's threshold: weaker peaks are not lifted further
 #define RX_AUDIO_N 4096           // audio ring: 0.26 s at 15.625 kHz
 #define RX_ZOOM_N 1024            // ring of the decimated I/Q: 65 ms
+#define RX_IQC_MIN_HZ 1500        // the I/Q measurement's carrier: this far from the receive LO at least ...
+#define RX_IQC_MAX_HZ 40000       // ... and at most (the codec's filter)
 #define RX_AUDIO_FS RXD_FS
 
 typedef struct {
@@ -49,6 +54,10 @@ typedef struct {
     uint32_t audio_w;          // audio samples written so far
     cpx zoom[RX_ZOOM_N];       // the decimated I/Q around the middle of the passband (rxd_set_tap)
     uint32_t zoom_w;
+    iqcal_t iqc;               // the I/Q measurement: core 0 starts it, rx_iq runs it
+    volatile uint8_t iqc_state;   // rx_iqc_state
+    uint32_t iqc_lo, iqc_f;    // the receive LO it runs at, the carrier [Hz]
+    int8_t iqc_bank;
 } rx_t;
 
 extern rx_t g_rx;
@@ -69,6 +78,16 @@ void rx_filter_step(int dir, bool wrap);
 void rx_agc_next(void);
 void rx_set_vol(int vol);   // 0..100
 float rx_out_gain(void);    // for the loudspeaker: (vol / 100)^2, 0 when muted
+
+// The I/Q measurement on a steady carrier at f_hz, RX_IQC_MIN_HZ to RX_IQC_MAX_HZ from the receive LO (false if
+// not): core 0 starts it, rx_iq runs it on the next IQC_BLOCKS blocks; it is lost if the receive LO moves. The
+// result comes with the image under the correction the band uses now.
+bool rx_iqcal_start(uint32_t f_hz);
+rx_iqc_state rx_iqcal_state(void);
+bool rx_iqcal_result(iqcal_result *r);   // false unless done
+// The strongest carrier RX_IQC_MIN_HZ to RX_IQC_MAX_HZ from the LO in the last spectrum line, 20 dB above the
+// average there [Hz, dBFS]; false without one.
+bool rx_strongest(uint32_t *f_hz, float *dbfs);
 
 static inline float rx_audio_at(uint32_t i) {
     return g_rx.audio[i & (RX_AUDIO_N - 1)];

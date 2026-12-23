@@ -153,6 +153,15 @@ typedef struct {
 static st_run g_s[NST];
 static uint32_t g_rng = 1;
 
+static struct {
+    float g, c, s;         // I/Q error: 1 / gain, cos and sin of the phase
+    bool iq;
+    uint32_t f_hz;         // the test carrier, 0 for none
+    float amp;
+    cpx ph, rot;
+    double rot_for;
+} g_x = {.g = 1.0f, .c = 1.0f};
+
 static inline uint32_t xs(uint32_t *s) {
     uint32_t x = *s;
     x ^= x << 13;
@@ -295,7 +304,24 @@ static void cw_next(st_run *s, const st_def *d, int32_t unit) {
 }
 
 // ---------------------------------------------------------------- the band
+void simband_set_iq(float gain, float phase_deg) {
+    double ph = (double)phase_deg * TWO_PI / 360.0;
+    g_x.g = gain > 0.0f ? 1.0f / gain : 1.0f;
+    g_x.c = (float)cos(ph);
+    g_x.s = (float)sin(ph);
+    g_x.iq = gain != 1.0f || phase_deg != 0.0f;
+}
+
+void simband_set_carrier(uint32_t f_hz, float dbm) {
+    g_x.f_hz = f_hz;
+    g_x.amp = powf(10.0f, (dbm - SIM_DBM_FS) / 20.0f);
+    g_x.ph = (cpx){1.0f, 0.0f};
+    g_x.rot_for = 1e12;
+}
+
 void simband_init(uint32_t seed) {
+    simband_set_iq(1.0f, 0.0f);
+    simband_set_carrier(0, -200.0f);
     memset(g_s, 0, sizeof g_s);
     g_rng = seed ? seed : 1;
     for (int i = 0; i < NST; i++) {
@@ -492,4 +518,20 @@ void simband_gen(uint32_t lo_hz, double t_s, cpx *out, int n) {
         if (d->kind == 'M')
             unit(&s->mph);
     }
+    double dx = (double)g_x.f_hz - (double)lo_hz;
+    if (g_x.f_hz && fabs(dx) < FS / 2.0) {   // the test carrier
+        if (dx != g_x.rot_for) {
+            g_x.rot = (cpx){(float)cos(TWO_PI * dx / FS), (float)sin(TWO_PI * dx / FS)};
+            g_x.rot_for = dx;
+        }
+        for (int i = 0; i < n; i++) {
+            g_x.ph = turn(g_x.ph, g_x.rot);
+            out[i].re += g_x.amp * g_x.ph.re;
+            out[i].im += g_x.amp * g_x.ph.im;
+        }
+        unit(&g_x.ph);
+    }
+    if (g_x.iq)   // the detector's error: Q = (Q cos ph + I sin ph) / gain
+        for (int i = 0; i < n; i++)
+            out[i].im = (out[i].im * g_x.c + out[i].re * g_x.s) * g_x.g;
 }

@@ -110,6 +110,13 @@ float rx_out_gain(void) {
     return v * v;
 }
 
+// The I/Q correction of bank b from the calibration; none if it is not plausible.
+static void band_iq(int b, float *gain, float *phase_deg) {
+    bool cal = b >= 0 && b < OSW_BANK_COUNT && g_app.cal.rx_iq_gain[b] > 0.5f && g_app.cal.rx_iq_gain[b] < 2.0f;
+    *gain = cal ? g_app.cal.rx_iq_gain[b] : 1.0f;
+    *phase_deg = cal ? g_app.cal.rx_iq_phase[b] : 0.0f;
+}
+
 // The DSP's configuration from the radio and the settings of the receiver.
 static void dsp_config(rxd_config *c, uint32_t lo_hz) {
     memset(c, 0, sizeof *c);   // compared with memcmp
@@ -121,10 +128,7 @@ static void dsp_config(rxd_config *c, uint32_t lo_hz) {
     c->hi_hz = (float)hi;
     c->pitch_hz = (float)(m == MODE_CWR ? -g_rx.pitch_hz : g_rx.pitch_hz);
     c->offset_hz = (float)((int64_t)radio_rx_hz(&g_app.radio) - (int64_t)lo_hz);
-    int b = g_app.radio.rx_bank;
-    bool cal = b >= 0 && b < OSW_BANK_COUNT && g_app.cal.rx_iq_gain[b] > 0.5f && g_app.cal.rx_iq_gain[b] < 2.0f;
-    c->iq_gain = cal ? g_app.cal.rx_iq_gain[b] : 1.0f;
-    c->iq_phase_deg = cal ? g_app.cal.rx_iq_phase[b] : 0.0f;
+    band_iq(g_app.radio.rx_bank, &c->iq_gain, &c->iq_phase_deg);
     c->agc = (rxd_agc)g_rx.agc;
     // the largest gain lifts a peak at the threshold to the target; with the AGC off, S9 reaches the target
     c->agc_max_db = 20.0f * log10f(RXD_TARGET) - (RX_AGC_THR_DBM - g_rx.dbm_fs);
@@ -151,7 +155,17 @@ static void audio_out(const cpx *iq, int n, uint32_t lo_hz) {
 }
 
 void rx_iq(const cpx *iq, int n, uint32_t lo_hz) {
+    if (g_rx.iqc_state == RX_IQC_RUN) {
+        if (lo_hz != g_rx.iqc_lo) {
+            g_rx.iqc_state = RX_IQC_LOST;
+        } else if (iqcal_push(&g_rx.iqc, iq, n)) {
+            __atomic_thread_fence(__ATOMIC_SEQ_CST);   // the sums before the state
+            if (g_rx.iqc_state == RX_IQC_RUN)
+                g_rx.iqc_state = RX_IQC_DONE;
+        }
+    }
     audio_out(iq, n, lo_hz);
+    spec_set_iq(&g_rx.spec, g_rx.dsp.qa, g_rx.dsp.qb);   // the correction audio_out has just set
     if (!spec_push(&g_rx.spec, iq, n))
         return;
     g_rx.spec_lo_hz = lo_hz;
@@ -168,6 +182,68 @@ void rx_iq(const cpx *iq, int n, uint32_t lo_hz) {
         g_rx.s_peak -= 1.0f;   // held, then down by 15 dB/s
     }
     g_rx.lines++;
+}
+
+// ---------------------------------------------------------------- the I/Q measurement
+bool rx_iqcal_start(uint32_t f_hz) {
+    uint32_t lo = app_rx_lo_hz();
+    int64_t off = (int64_t)f_hz - (int64_t)lo, a = off < 0 ? -off : off;
+    if (a < RX_IQC_MIN_HZ || a > RX_IQC_MAX_HZ)
+        return false;
+    if (g_rx.iqc_state == RX_IQC_RUN) {   // let core 1 leave a block it may be in
+        g_rx.iqc_state = RX_IQC_IDLE;
+        hal_delay_ms(5);
+    }
+    g_rx.iqc_state = RX_IQC_IDLE;
+    iqcal_start(&g_rx.iqc, (double)off, (double)CODEC_FS_HZ, IQC_BLOCKS);
+    g_rx.iqc_lo = lo;
+    g_rx.iqc_f = f_hz;
+    g_rx.iqc_bank = (int8_t)g_app.radio.rx_bank;
+    __atomic_thread_fence(__ATOMIC_SEQ_CST);   // all of it before the state
+    g_rx.iqc_state = RX_IQC_RUN;
+    return true;
+}
+
+rx_iqc_state rx_iqcal_state(void) {
+    return (rx_iqc_state)g_rx.iqc_state;
+}
+
+bool rx_iqcal_result(iqcal_result *r) {
+    if (g_rx.iqc_state != RX_IQC_DONE)
+        return false;
+    __atomic_thread_fence(__ATOMIC_SEQ_CST);
+    float g, ph, qa, qb;
+    band_iq(g_rx.iqc_bank, &g, &ph);
+    rxd_iq_coeffs(g, ph, &qa, &qb);
+    iqcal_result_get(&g_rx.iqc, qa, qb, r);
+    return true;
+}
+
+bool rx_strongest(uint32_t *f_hz, float *dbfs) {
+    if (!g_rx.lines)
+        return false;
+    float hz = spec_bin_hz((float)CODEC_FS_HZ), sum = 0.0f, bv = -1e30f;
+    int k0 = (int)ceilf((float)RX_IQC_MIN_HZ / hz), k1 = (int)floorf((float)RX_IQC_MAX_HZ / hz), best = -1, cnt = 0;
+    for (int k = k0; k <= k1 && k < SPEC_N / 2 - 1; k++) {
+        for (int side = -1; side <= 1; side += 2) {
+            int i = SPEC_N / 2 + side * k;
+            float v = g_rx.spec.db[i];
+            sum += v;
+            cnt++;
+            if (v > bv) {
+                bv = v;
+                best = i;
+            }
+        }
+    }
+    if (best < 1 || bv < sum / (float)cnt + 20.0f)
+        return false;
+    float l = g_rx.spec.db[best - 1], r = g_rx.spec.db[best + 1], d = l - 2.0f * bv + r;
+    float off = d < 0.0f ? 0.5f * (l - r) / d : 0.0f;   // the peak between the bins, from a parabola
+    off = off > 0.5f ? 0.5f : off < -0.5f ? -0.5f : off;
+    *f_hz = (uint32_t)llround((double)g_rx.spec_lo_hz + ((double)(best - SPEC_N / 2) + (double)off) * (double)hz);
+    *dbfs = bv;
+    return true;
 }
 
 // ---------------------------------------------------------------- console
@@ -317,6 +393,79 @@ static int c_iq(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+// The I/Q balance measured on a steady carrier, f= or the strongest RX_IQC_MIN_HZ to RX_IQC_MAX_HZ from the receive
+// LO; with apply the band in use takes the correction if the measurement is good. Waits for it, about a second.
+static int c_iqcal(out_t *o, int argc, char **argv) {
+    static const char u[] = "rx iqcal [f=<carrier Hz>] [apply]";
+    int b = g_app.radio.rx_bank;
+    if (b < 0 || b >= OSW_BANK_COUNT) {
+        out_errorf(o, "rx iqcal: no receive bank");
+        return 1;
+    }
+    if (app_transmitting()) {
+        out_errorf(o, "rx iqcal: not while transmitting");
+        return 1;
+    }
+    const char *s = arg_kv(argc, argv, "f");
+    uint32_t f;
+    float lvl;
+    double fd;
+    if (s) {
+        if (!parse_freq(s, &fd) || fd < 1e5 || fd > 6e7)
+            return usage(o, u);
+        f = (uint32_t)llround(fd);
+    } else if (!rx_strongest(&f, &lvl)) {
+        out_errorf(o, "rx iqcal: no carrier %d-%d kHz from the receive LO (%lu Hz); give f=", RX_IQC_MIN_HZ / 1000,
+                   RX_IQC_MAX_HZ / 1000, (unsigned long)app_rx_lo_hz());
+        return 1;
+    }
+    if (!rx_iqcal_start(f)) {
+        out_errorf(o, "rx iqcal: the carrier must lie %.1f-%d kHz from the receive LO (%lu Hz)",
+                   RX_IQC_MIN_HZ / 1000.0, RX_IQC_MAX_HZ / 1000, (unsigned long)app_rx_lo_hz());
+        return 1;
+    }
+    uint32_t t0 = hal_ms();
+    while (rx_iqcal_state() == RX_IQC_RUN && hal_ms() - t0 < 3000u)
+        hal_delay_ms(10);
+    iqcal_result r;
+    if (!rx_iqcal_result(&r)) {
+        bool lost = rx_iqcal_state() == RX_IQC_LOST;
+        g_rx.iqc_state = RX_IQC_IDLE;
+        out_errorf(o, lost ? "rx iqcal: the receive LO moved" : "rx iqcal: no samples in 3 s (the codec?)");
+        return 1;
+    }
+    const char *why = r.peak >= 0.9f            ? "the ADC is overloaded"
+                      : r.level_dbfs < -100.0f  ? "the carrier is too weak"
+                      : r.scatter_db > -35.0f   ? "the carrier is not steady, or too weak"
+                      : r.gain < 0.8f || r.gain > 1.25f || fabsf(r.phase_deg) > 10.0f
+                          ? "out of range: a station at the image, or I and Q swapped (codec swap)?"
+                      : r.image_new_db > -45.0f ? "the image stays: a station at the image?"
+                                                : NULL;
+    bool done = false;
+    if (arg_flag(argc, argv, "apply") && !why) {
+        g_app.cal.rx_iq_gain[b] = r.gain;
+        g_app.cal.rx_iq_phase[b] = r.phase_deg;
+        done = true;
+    }
+    out_str(o, "bank", bank_name((osw_bank)b));
+    out_uint(o, "f_hz", f);
+    out_int(o, "offset_hz", (int64_t)f - (int64_t)g_rx.iqc_lo);
+    out_float(o, "level_dbfs", r.level_dbfs, 1);
+    out_float(o, "gain", r.gain, 4);
+    out_float(o, "phase_deg", r.phase_deg, 3);
+    out_float(o, "image_raw_db", r.image_raw_db, 1);
+    out_float(o, "image_now_db", r.image_now_db, 1);
+    out_float(o, "image_new_db", r.image_new_db, 1);
+    out_float(o, "scatter_db", r.scatter_db, 1);
+    out_bool(o, "good", why == NULL);
+    if (why)
+        out_str(o, "why", why);
+    out_bool(o, "applied", done);
+    if (done)
+        out_str(o, "save", "cal save keeps it");
+    return 0;
+}
+
 // The audio of the last ms milliseconds as the loudspeaker gets it (after the volume): its level, and the frequency
 // and level of its strongest tone.
 typedef struct {
@@ -401,6 +550,7 @@ static const cons_cmd k_rx[] = {
     {"mute", "[on|off]", "mute the audio", c_mute},
     {"pitch", "[<hz>]", "CW: the tone of a signal on the dial", c_pitch},
     {"iq", "[gain=] [phase=]", "I/Q correction of the band in use (calibration)", c_iq},
+    {"iqcal", "[f=<Hz>] [apply]", "measure the I/Q correction on a steady carrier", c_iqcal},
     {"audio", "[ms=<10-262>]", "the audio: level and its strongest tone", c_audio},
     {"avg", "[<n>]", "FFTs averaged per spectrum line", c_avg},
     {"spec", "[n=<points>] [span=<Hz>]", "the spectrum around the receive frequency", c_spec},

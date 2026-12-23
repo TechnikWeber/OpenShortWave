@@ -1,5 +1,6 @@
 // The receive DSP of rxdsp.c: its filters, the demodulators (SSB, CW, AM, FM) with their levels and sidebands,
-// the AGC, the I/Q correction; then the receiver of the application on the simulated band, through the console.
+// the AGC, the I/Q correction and its measurement (iqcal.c); then the receiver of the application on the simulated
+// band, through the console, with rx iqcal on a carrier of the simulator.
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -7,7 +8,9 @@
 #include <string.h>
 
 #include "app.h"
+#include "board.h"
 #include "interp.h"
+#include "iqcal.h"
 #include "rx.h"
 #include "rxdsp.h"
 #include "sim.h"
@@ -206,6 +209,87 @@ static void test_iq(void) {
     }
 }
 
+// The I/Q measurement on a carrier with I and Q off: either side of the LO, a DC offset and noise, a station 7 Hz
+// from the image's frequency; the correction it finds takes the image out of the audio.
+static float noise(uint32_t *s) {   // about normal, variance 1
+    float a = 0.0f;
+    for (int k = 0; k < 4; k++) {
+        *s ^= *s << 13;
+        *s ^= *s >> 17;
+        *s ^= *s << 5;
+        a += (float)(*s >> 8) * (1.0f / 16777216.0f);
+    }
+    return (a - 2.0f) * 1.7320508f;
+}
+
+static void iqc_run(iqcal_t *m, sigdef *s, double dc, double sigma, const sigdef *other, iqcal_result *r) {
+    iqcal_start(m, s->f, FS_IN, IQC_BLOCKS);
+    uint32_t rng = 12345;
+    static cpx o[4096];
+    bool done = false;
+    while (!done) {
+        gen(s, g_x, 4096);
+        if (other) {   // another station, through the same detector
+            sigdef t = *other;
+            gen(&t, o, 4096);
+            for (int i = 0; i < 4096; i++) {
+                g_x[i].re += o[i].re;
+                g_x[i].im += o[i].im;
+            }
+            ((sigdef *)other)->t = t.t;
+        }
+        for (int i = 0; i < 4096; i++) {
+            g_x[i].re += (float)(dc + sigma * noise(&rng));
+            g_x[i].im += (float)(dc + sigma * noise(&rng));
+        }
+        done = iqcal_push(m, g_x, 4096);
+    }
+    iqcal_result_get(m, 1.0f, 0.0f, r);
+}
+
+static void test_iqcal(void) {
+    static const struct {
+        double f, g, ph, dc, sigma;
+    } k[] = {{IF_HZ, 1.1, 5.0, 0.0, 0.0}, {20000.0, 0.95, -3.0, 0.02, 3e-5}};
+    static iqcal_t m;
+    iqcal_result r;
+    for (size_t t = 0; t < sizeof k / sizeof k[0]; t++) {
+        sigdef s = {.f = k[t].f, .amp = 0.01, .iq_g = k[t].g, .iq_ph = k[t].ph};
+        iqc_run(&m, &s, k[t].dc, k[t].sigma, NULL, &r);
+        // the image without a correction: |1 - e^(-j ph) / g|^2 / |1 + e^(j ph) / g|^2
+        double ph = k[t].ph * PI_D / 180.0, g = k[t].g, c = cos(ph) / g, sn = sin(ph) / g;
+        double raw = 10.0 * log10(((1.0 - c) * (1.0 - c) + sn * sn) / ((1.0 + c) * (1.0 + c) + sn * sn));
+        CHECK(NEAR(r.gain, g, 0.001) && NEAR(r.phase_deg, k[t].ph, 0.02) && NEAR(r.image_raw_db, raw, 0.3) &&
+                  r.image_new_db < -70.0 && NEAR(r.level_dbfs, -40.0, 0.1) && r.scatter_db < -60.0 &&
+                  r.blocks == IQC_BLOCKS,
+              "I/Q measured on %+.0f Hz: gain %.4f (%.2f), phase %.3f (%.1f), image %.1f dB (%.1f), with the new "
+              "correction %.1f dB, carrier %.2f dBFS, scatter %.1f dB",
+              k[t].f, r.gain, g, r.phase_deg, k[t].ph, r.image_raw_db, raw, r.image_new_db, r.level_dbfs,
+              r.scatter_db);
+        // the correction found, in the DSP: a tone at the image's frequency is gone from the audio
+        rxd_config c2;
+        memset(&c2, 0, sizeof c2);
+        c2.kind = RXD_SSB;
+        c2.lo_hz = 300.0f;
+        c2.hi_hz = 3000.0f;
+        c2.offset_hz = (float)IF_HZ;
+        c2.iq_gain = r.gain;
+        c2.iq_phase_deg = r.phase_deg;
+        c2.agc = RXD_AGC_OFF;
+        rxd_init(&g_d);
+        rxd_set(&g_d, &c2);
+        sigdef img = {.f = -(IF_HZ + 1000.0), .amp = 0.01, .iq_g = g, .iq_ph = k[t].ph};
+        int n = run(&img, 0.5);
+        double a = db(amp_at(g_y + n / 2, n / 2, 1000.0) / 0.01);
+        CHECK(a < -60.0, "with the measured correction the image of 1 kHz is %.1f dB", a);
+    }
+    // a station 7 Hz from the image's frequency, 20 dB under the carrier: it turns between the blocks
+    sigdef s = {.f = IF_HZ, .amp = 0.01, .iq_g = 1.08, .iq_ph = 4.0};
+    sigdef st = {.f = -IF_HZ + 7.0, .amp = 0.001, .iq_g = 1.08, .iq_ph = 4.0};
+    iqc_run(&m, &s, 0.0, 0.0, &st, &r);
+    CHECK(r.scatter_db > -35.0, "a station 7 Hz from the image: the scatter %.1f dB gives it away", r.scatter_db);
+}
+
 // ---------------------------------------------------------------- the application on the simulated band
 static char g_con[8192];
 static size_t g_con_n;
@@ -293,6 +377,52 @@ static void test_app_rx(void) {
     simrx_stop();
 }
 
+// rx iqcal on the simulator's carrier with the detector off by 8 % and 4 degrees: the measurement, apply, the image
+// gone from the spectrum, and a second measurement with the correction in use.
+static void test_app_iqcal(void) {
+    sim_erase_flash();
+    sim_reset(true);
+    sim_set_sinks(con_sink, NULL);
+    app_init(false);
+    sim_run(30);
+    cons_exec(&g_app.con, "json on");
+    simrx_start(false);
+    cmd("mode usb", 0);
+    cmd("freq 14.1M", 0);   // the LO 12 kHz above: the image of 14.100 at 14.124 MHz, where the band is quiet
+    cmd("sim iq gain=1.08 phase=4", 0);
+    cmd("sim carrier 14.1M dbm=-50", 400);
+    float hz = spec_bin_hz((float)CODEC_FS_HZ);
+    int kc = SPEC_N / 2 - (int)lroundf(12000.0f / hz), ki = SPEC_N / 2 + (int)lroundf(12000.0f / hz);
+    float before = -200.0f;
+    for (int k = ki - 3; k <= ki + 3; k++)
+        before = g_rx.spec.db[k] > before ? g_rx.spec.db[k] : before;
+    before -= g_rx.spec.db[kc];
+    cmd("rx iqcal", 0);
+    CHECK(strstr(g_con, "\"ok\":true") && NEAR(field("gain"), 1.08, 0.003) && NEAR(field("phase_deg"), 4.0, 0.1) &&
+              NEAR(field("f_hz"), 14100000.0, 30.0) && strstr(g_con, "\"good\":true") &&
+              strstr(g_con, "\"applied\":false"),
+          "rx iqcal finds the carrier of 14.100 MHz and the detector's error: %s", g_con);
+    CHECK(NEAR(field("image_raw_db"), -25.7, 1.0) && field("image_new_db") < -55.0,
+          "rx iqcal: the image %.1f dB, %.1f dB with the new correction", field("image_raw_db"),
+          field("image_new_db"));
+    cmd("rx iqcal apply", 300);
+    CHECK(strstr(g_con, "\"applied\":true") && NEAR(g_app.cal.rx_iq_gain[g_app.radio.rx_bank], 1.08, 0.003),
+          "rx iqcal apply: the 20 m bank takes gain %.4f, phase %.3f", g_app.cal.rx_iq_gain[g_app.radio.rx_bank],
+          g_app.cal.rx_iq_phase[g_app.radio.rx_bank]);
+    float after = -200.0f;
+    for (int k = ki - 3; k <= ki + 3; k++)
+        after = g_rx.spec.db[k] > after ? g_rx.spec.db[k] : after;
+    after -= g_rx.spec.db[kc];
+    CHECK(before > -30.0f && before < -22.0f && after < -55.0f,
+          "the image in the spectrum: %.1f dB under the carrier, with the correction %.1f dB", before, after);
+    cmd("rx iqcal", 0);
+    CHECK(field("image_now_db") < -50.0, "measured again: the image %.1f dB with the correction in use",
+          field("image_now_db"));
+    cmd("rx iqcal f=14.1115M", 0);   // 500 Hz under the LO
+    CHECK(strstr(g_con, "\"ok\":false"), "rx iqcal refuses a carrier within 1.5 kHz of the LO: %s", g_con);
+    simrx_stop();
+}
+
 // The interpolation to the DAC's rate: a tone keeps its level, its images are 60 dB down.
 static double tone_level(const float *y, int n, double f, double fs) {   // amplitude, Hann window
     double re = 0.0, im = 0.0, wsum = 0.0;
@@ -326,5 +456,7 @@ void test_rxdsp(void) {
     test_demod();
     test_agc();
     test_iq();
+    test_iqcal();
     test_app_rx();
+    test_app_iqcal();
 }

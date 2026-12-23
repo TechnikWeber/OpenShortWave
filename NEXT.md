@@ -67,9 +67,9 @@ review):
      SC18IS606, polled), with the console groups `codec`, `lcd` and `touch` for the first start. To do on the board:
      measure the load of core 1 (`codec status`; if the 511-tap CW filter is too slow: CMSIS-DSP or folded taps),
      check the picture's orientation and colours (`lcd`), calibrate the touch (MENU, Touch; step k), I and Q the
-     right way round (`codec swap`), the test tone (`codec tone`). Still to come in M1: the I/Q calibration;
-     a new filter width designs the channel filter on core 1 in double precision (some ms: a click),
-     better in float or on core 0. RAM: 490 of 512 kB (the bench build 452 kB), after the screens were made to share
+     right way round (`codec swap`), the test tone (`codec tone`). Still to come in M1: a new filter width designs
+     the channel filter on core 1 in double precision (some ms: a click), better in float or on core 0. RAM: 490 of
+     512 kB (the bench build 452 kB; 498 kB with the USB sound card of item m), after the screens were made to share
      one memory (`gk_pool`, 181 kB; with the drivers the firmware first needed 576 kB). FT8 decoding (M4) runs
      whatever the screen and needs its own memory; the reserves then: the display's bands (38 kB, half with 10 rows),
      the waterfall's depth, the spectrum drawn without a canvas of its own (63 kB).
@@ -104,6 +104,12 @@ review):
      7 kB more. To do on the bench or the board: the PC finds the sound card (Windows, Linux), WSJT-X records the
      tone of `usb tone 1000` and plays into `usb status`; then whether a slow loop of core 0 (the display) leaves
      gaps towards the PC.
+   - n. Written 24 December 2026: the measurement of the receive I/Q correction (firmware README, The receiver):
+     `rx iqcal [f=] [apply]` on a steady carrier 1.5-40 kHz from the LO (`src/dsp/iqcal.c`: DFTs of I and Q at the
+     carrier in 40 Hann blocks), with the image before and after and the checks that refuse a bad one; the spectrum
+     and the waterfall are corrected too. The simulator got `sim iq` and `sim carrier`, and its receiver now runs as
+     core 1 would, also while core 0 waits. To do on the board: `rx iqcal` per band with a signal generator, then
+     with the own transmitter through the tap once M2 can transmit (the guided calibration of M3).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

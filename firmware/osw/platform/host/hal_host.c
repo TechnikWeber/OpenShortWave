@@ -62,12 +62,20 @@ void sim_set_sinks(sim_sink con, sim_sink cat) {
     S.cat = cat;
 }
 
+static void (*g_core1)(void);
+
+void sim_set_core1(void (*fn)(void)) {
+    g_core1 = fn;
+}
+
 static void tick(void) {
     S.now++;
     S.core1++;
     if (!S.in_tick) {
         S.in_tick = true;
         app_fast_tick();
+        if (g_core1)
+            g_core1();
         S.in_tick = false;
     }
 }

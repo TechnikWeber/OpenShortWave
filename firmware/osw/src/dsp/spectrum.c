@@ -16,6 +16,7 @@ void spec_init(spectrum_t *s, int avg) {
         sum += w;
         sum2 += w * w;
     }
+    s->qa = 1.0f;
     s->norm = (float)(1.0 / (sum * sum));
     s->enbw = (float)(SPEC_N * sum2 / (sum * sum));
     for (int i = 0; i < SPEC_N; i++) {
@@ -29,10 +30,16 @@ void spec_set_avg(spectrum_t *s, int avg) {
     s->avg = avg < 1 ? 1 : avg > 32 ? 32 : avg;
 }
 
+void spec_set_iq(spectrum_t *s, float qa, float qb) {
+    s->qa = qa;
+    s->qb = qb;
+}
+
 static void finish_fft(spectrum_t *s) {
     for (int i = 0; i < SPEC_N; i++) {
-        s->buf[i].re *= s->win[i];
-        s->buf[i].im *= s->win[i];
+        float x = s->buf[i].re, y = s->buf[i].im;
+        s->buf[i].re = x * s->win[i];
+        s->buf[i].im = (s->qa * y + s->qb * x) * s->win[i];
     }
     fft(s->buf, SPEC_LOG2);
     for (int k = 0; k < SPEC_N; k++) {   // fftshift: 0 Hz to the middle

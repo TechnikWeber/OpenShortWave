@@ -97,3 +97,6 @@ int rxd_kaiser_taps(double atten_db, double transition_norm);
 
 // The Kaiser window for an attenuation [dB] at r = -1..1 across it (1 in the middle, 0 at and beyond the ends).
 double rxd_kaiser_win(double r, double atten_db);
+
+// The I/Q correction's coefficients: Q' = qa Q + qb I (iq_gain and iq_phase_deg of rxd_config).
+void rxd_iq_coeffs(float gain, float phase_deg, float *qa, float *qb);

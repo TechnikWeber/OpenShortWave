@@ -18,3 +18,9 @@ void simband_gen(uint32_t lo_hz, double t_s, cpx *out, int n);
 
 // The level of band noise at f_hz [dBm/Hz].
 float simband_noise_dbm_hz(uint32_t f_hz);
+
+// The detector's I and Q off as a real one's are: Q = A / gain sin(wt + phase) for I = A cos(wt), as rxdsp.c
+// corrects it; 1, 0 for none (simband_init sets none).
+void simband_set_iq(float gain, float phase_deg);
+// A steady carrier at f_hz with the level dbm at the antenna, as from a signal generator; f_hz 0 for none.
+void simband_set_carrier(uint32_t f_hz, float dbm);

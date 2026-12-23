@@ -75,6 +75,12 @@ void rxd_lowpass(float *h, int n, double fc_norm, double atten_db) {
         h[i] = (float)((double)h[i] / sum);
 }
 
+void rxd_iq_coeffs(float gain, float phase_deg, float *qa, float *qb) {
+    double ph = (double)phase_deg * PI_D / 180.0;
+    *qa = (float)((double)gain / cos(ph));
+    *qb = (float)-tan(ph);
+}
+
 // ---------------------------------------------------------------- the chain
 void rxd_init(rxdsp_t *d) {
     memset(d, 0, sizeof *d);
@@ -92,9 +98,7 @@ void rxd_set(rxdsp_t *d, const rxd_config *c) {
     d->cfg = *c;
     d->have_cfg = true;
 
-    double ph = (double)c->iq_phase_deg * PI_D / 180.0;
-    d->qa = (float)((double)c->iq_gain / cos(ph));
-    d->qb = (float)-tan(ph);
+    rxd_iq_coeffs(c->iq_gain, c->iq_phase_deg, &d->qa, &d->qb);
 
     float centre = 0.5f * (c->lo_hz + c->hi_hz);
     d->nco_rot = phasor(-((double)c->offset_hz + centre), RXD_IN_FS);

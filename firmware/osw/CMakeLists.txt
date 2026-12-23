@@ -63,6 +63,7 @@ set(OSW_CORE_SRC
 set(OSW_DSP_SRC
     src/dsp/fft.c
     src/dsp/interp.c
+    src/dsp/iqcal.c
     src/dsp/meter.c
     src/dsp/resamp.c
     src/dsp/rxdsp.c

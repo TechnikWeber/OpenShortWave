@@ -136,7 +136,7 @@ need.
 | Group | Commands |
 |---|---|
 | (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
-| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr`, `nb`, `anf` (switches; their processing follows), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
+| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr`, `nb`, `anf` (switches; their processing follows), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
 | `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
 | `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
@@ -146,6 +146,7 @@ need.
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
 | `cal` | `show`, `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults` |
 | `codec` | the board: `status` (peaks of I and Q at the ADC, the load of core 1, overruns), `swap on\|off` (I and Q swapped: the spectrum mirrored), `tone <Hz>\|off` (a test tone to the headphones and the loudspeaker) |
+| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna) |
 | `usb` | the board: `status` (both streams, the ring's fill, the PC's clock against the radio's in ppm, the PC's level and strongest tone), `tone <Hz>\|off` (a test tone to the PC), `monitor on\|off` (the PC's audio to the loudspeaker) |
 | `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`, `reset` (the controller's reset through GPIO1 of U1003, its start and the picture again); `set save` keeps the first three |
 | `touch` | the board: `status` (raw values, pressure, the point on the screen), `cal x0= x1= y0= y1= [swap]` (from the raw values at the left, right, top and bottom edge; `cal save` keeps it) |
@@ -272,6 +273,21 @@ its 1/f noise; the I/Q correction keeps the image 24 kHz above the dial out. Fro
 6. A DC blocker, into a ring of the audio: the loudspeaker gets it times the volume (`rx vol`, the square of
    0..100 %), FT8 and the USB sound card take it as it is.
 
+The spectrum and the waterfall get the same I/Q correction, so the images of strong stations leave them as well.
+
+**Measuring the I/Q correction** (`src/dsp/iqcal.c`): a steady carrier 1.5 to 40 kHz from the receive LO, best on
+the dial (12 kHz under the LO), so that its image falls where the dial's image does: a signal generator at the
+antenna, a broadcast carrier, or, from M2, the radio's own transmitter at low power through the tap (the guided
+calibration then measures each band without help). `rx iqcal` takes the strongest carrier in that range, or the one
+given with `f=`, and measures for 0.9 s: the DFTs of I and of Q at the carrier, in 40 blocks of 2048 samples with a
+Hann window, give Q's gain and phase against I, and with them the correction. It answers with the image without a
+correction, with the one in use and with the new one, the carrier's level and the scatter between the blocks;
+`rx iqcal apply` takes the correction for the band in use if the measurement is good (no overload, the carrier
+steady and 35 dB clear of the noise, the values plausible, the image gone), and `cal save` keeps it. A station at
+the image's frequency looks like an error of I and Q; one a few hertz from it turns between the blocks and gives
+itself away by the scatter, one within a fraction of a hertz does not: measure on two carriers, or on the radio's
+own, if in doubt. The simulator has `sim iq` and `sim carrier` to try it.
+
 On the board (`platform/rp2350/codec.c`) the codec's ADC is the I2S master; one PIO state machine reads I and Q and
 writes the DAC's samples in the same frame, and DMA keeps both in rings without end. Core 1 takes the new frames
 between its 1 ms ticks, in chunks of 1 ms, through steps 1–6, interpolates the audio by 6 back to 93.75 kHz
@@ -280,9 +296,11 @@ came from. `codec status` shows the peaks at the ADC and the load of core 1; how
 first thing to measure on the board (the channel filter of up to 511 taps is the largest part).
 
 `osw_tests rxdsp` checks the filters, both sidebands, the levels of SSB, CW, AM and FM, the AGC on a jump of 60 dB
-up and down, the I/Q correction (an error of 10 % and 5° leaves an image at −24 dB; corrected, under −60 dB), and then
-the receiver on the simulated band through the console: the carrier on 14.2198 MHz in CW sounds at 600 Hz
-(`rx audio`), the knob sets volume, filter and RIT.
+up and down, the I/Q correction (an error of 10 % and 5° leaves an image at −24 dB; corrected, under −60 dB) and its
+measurement (gain to 0.001 and phase to 0.02° on either side of the LO, with a DC offset and noise; a station 7 Hz
+from the image is caught by the scatter), and then the receiver on the simulated band through the console: the
+carrier on 14.2198 MHz in CW sounds at 600 Hz (`rx audio`), the knob sets volume, filter and RIT, and `rx iqcal`
+finds the simulator's detector error of 8 % and 4° and takes the image out of the spectrum.
 
 ## Simulator
 
