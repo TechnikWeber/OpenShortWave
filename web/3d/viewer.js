@@ -1,6 +1,8 @@
 // The 3D viewer of the OpenShortWave board. models/models.json lists the objects that
 // hardware/tools/schgen/export3d.py exports from KiCad, one GLB file each (gzip compressed), all in the frame of the
 // board: x to the right, y up from its bottom, z towards its front edge, in metres. Each object has a check box.
+// The display object also gives the corners of its active area and the screens of the planned GUI, which the viewer
+// lays onto it; buttons switch between them.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -11,6 +13,7 @@ const query = new URLSearchParams(location.search);
 const DE = (query.get('lang') || navigator.language || '').toLowerCase().startsWith('de');
 const TEXT = DE ? {
   views: { slanted: 'Schräg', top: 'Oben', front: 'Vorn' }, view: 'Ansicht', canvas: '3D-Ansicht der Platine',
+  screen: 'Bildschirm (Entwurf)', off: 'Aus',
   hint: 'Ziehen dreht, Spreizen oder das Mausrad zoomt, zwei Finger oder die rechte Maustaste verschieben.',
   loading: (name, pct) => `Lade ${name} … ${pct} %`, start: 'Lade …',
   webgl: 'Dieser Browser kann keine 3D-Grafik zeigen (WebGL 2 fehlt).',
@@ -18,6 +21,7 @@ const TEXT = DE ? {
   source: (commit, date) => `Stand ${date}, Commit ${commit}`,
 } : {
   views: { slanted: 'Slanted', top: 'Top', front: 'Front' }, view: 'View', canvas: '3D view of the board',
+  screen: 'Screen (planned)', off: 'Off',
   hint: 'Drag to turn, pinch or scroll to zoom, drag with two fingers or the right button to move.',
   loading: (name, pct) => `Loading ${name} … ${pct} %`, start: 'Loading …',
   webgl: 'This browser cannot show 3D graphics (no WebGL 2).',
@@ -184,12 +188,73 @@ function load(o) {
     o.group = gltf.scene;
     o.group.visible = o.box.checked;
     scene.add(o.group);
+    if (o.screen) addScreen(o);
     dirty = true;
   })().catch((e) => {
     say(TEXT.failed(o.file, e.message), true);
     throw e;
   });
   return o.loading;
+}
+
+// ------------------------------------------------------------------------------------------------------ the screen
+// a rectangle just above the glass of the display with one of the planned screens; it glows by itself, so the lights
+// of the scene do not change it
+const textures = new Map();
+function addScreen(o) {
+  const [bl, br, fr, fl] = o.screen.corners;            // back left, back right, front right, front left
+  const lift = 0.00003;                                 // 0.03 mm above the glass
+  const pos = [fl, fr, br, bl].flatMap(([x, y, z]) => [x, y + lift, z]);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));   // the top at the back
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  const material = new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geometry, material);
+  o.group.add(mesh);
+
+  const row = document.createElement('div');
+  row.className = 'row views';
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', TEXT.screen);
+  const label = document.createElement('span');
+  label.textContent = TEXT.screen;
+  row.append(label);
+  const buttons = [];
+  const pick = async (i) => {
+    for (const [j, b] of buttons.entries()) b.setAttribute('aria-pressed', i === j);
+    if (i === buttons.length - 1) {                     // off: the dark glass of the model shows
+      mesh.visible = false;
+      dirty = true;
+      return;
+    }
+    const file = o.screen.images[i].file;
+    if (!textures.has(file)) {
+      textures.set(file, new THREE.TextureLoader().loadAsync(`models/${file}?v=${o.version}`).then((t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return t;
+      }));
+    }
+    material.map = await textures.get(file);
+    material.needsUpdate = true;
+    mesh.visible = true;
+    dirty = true;
+  };
+  for (const image of [...o.screen.images, { en: TEXT.off, de: TEXT.off }]) {
+    const b = document.createElement('button');
+    b.textContent = image[DE ? 'de' : 'en'];
+    b.setAttribute('aria-pressed', false);
+    const i = buttons.length;
+    b.addEventListener('click', () => pick(i).catch((e) => say(TEXT.failed(image.file, e.message), true)));
+    buttons.push(b);
+    row.append(b);
+  }
+  $('panel').append(row);
+  const follow = () => { row.style.display = o.box.checked ? '' : 'none'; };   // only with the display
+  o.box.addEventListener('change', follow);
+  follow();
+  pick(0).catch((e) => say(TEXT.failed(o.screen.images[0].file, e.message), true));
 }
 
 async function main() {

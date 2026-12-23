@@ -31,7 +31,8 @@ the next tasks.
   `hardware/tools/schgen/`:
   `design.py` (parts, nets, sheet notes), `sheets.py` (drawing), `board.py` (outline, rules, net classes,
   placement, 3D model paths), `footprints.py` (own footprints in `hardware/lib/osw.pretty`, and the 3D models of
-  `toroid3d.py` and `parts3d.py` in `hardware/lib/osw.3dshapes`), `render3d.py` (the four 3D images),
+  `toroid3d.py` and `parts3d.py` in `hardware/lib/osw.3dshapes`), `render3d.py` (the four 3D images) with `screen3d.py`
+  (the planned screen on the display),
   `export3d.py` (the models of the 3D view on the web page), `floorplan.py` (floor plan figure), `layoutcheck.py`
   (the critical ways against their targets, the distance from the front buck to the receiver, the heights under the
   display, the heat sink and the front plate), `route.py` with `routeio.py` (a grid router that helps with the
@@ -79,7 +80,9 @@ the next tasks.
 - 3D images: `python3 render3d.py` in the container (with `HOME=/tmp/home`), or with KiCad's Python on Windows, writes
   `hardware/images/osw-3d.png` (as fitted; KiCad leaves DNP parts out) and `osw-3d-allbands.png` (a temporary copy
   without DNP marks), both from above without the display module, `osw-3d-display.png` (with every part, as
-  `osw-3d-allbands.png`, and the display on its standoffs, from the front left; the picture at the top of the README)
+  `osw-3d-allbands.png`, and the display on its standoffs, from the front left; the picture at the top of the README;
+  the display shows screen 1 of the planned GUI, `firmware/osw/docs/ui/screen1.png`: `screen3d.py` finds the screen in
+  a second render with the active area pure green, `parts3d.display(key=True)`; `--only NAME` renders one image)
   and `osw-3d-front.png` (as fitted, the right part straight from the front without perspective, with lines at the top
   of the display glass and of the tallest toroid). `--blog FILE` also writes the front view with German labels, for the
   blog post (its 08-platine-3d-von-vorn.jpg). KiCad's raytracer is not deterministic: every run changes the pixels of
@@ -87,12 +90,18 @@ the next tasks.
   `parts3d.py` that `board.py` stands on J1005 and on H3, H5, H7 and H8 (`MOUNTED3D`).
 - 3D view on the web page (https://technikweber.github.io/OpenShortWave/3d/, `web/3d`, three.js 0.187.0 in
   `web/3d/lib/three`, no CDN): `python3 export3d.py` like `render3d.py` writes the models to `web/3d/models`
-  (gzip-compressed GLB files, one per object, and `models.json`; not in the repository). The workflow flasher.yml
-  exports and publishes them on every push to main that changes the board, `hardware/lib` or `web/`; such runs keep
+  (gzip-compressed GLB files, one per object, and `models.json`; not in the repository). `models.json` also gives the
+  corners of the display's active area and the six planned screens (copied from `firmware/osw/docs/ui` to
+  `models/ui`), which the viewer lays onto the display, with buttons to switch them. The workflow flasher.yml
+  exports and publishes them on every push to main that changes the board, `hardware/lib`, `web/` or those
+  screens; such runs keep
   the firmware of the latest release in the web flasher. To look at the page locally:
   `python3 -m http.server -d web`, then http://localhost:8000/3d/. A new object (the enclosure, say) is a new entry
   in `OBJECTS` of `export3d.py`, in the frame of the board.
 - Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py` (matplotlib, no container).
+- The planned screens of the firmware: `.venv/bin/python firmware/osw/tools/ui_mockup.py` (Pillow and matplotlib's
+  DejaVu fonts) writes `firmware/osw/docs/ui` (screen1–6.png, 480 × 320, and the overview osw-ui-mockup.png);
+  `--blog FILE` also the overview with German captions. After a change: `render3d.py --only osw-3d-display.png`.
 - Layout check: `python3 layoutcheck.py` like `board.py` (container or KiCad's Python on Windows), after every
   placement change; the workflow hardware.yml runs it as well. `--strict` once the board is routed; the workflow
   takes it, and fails on unconnected items, once `ROUTED` in hardware.yml is set to `"true"` (so since v0.3 was

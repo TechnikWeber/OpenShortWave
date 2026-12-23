@@ -4,8 +4,9 @@ The firmware of OSW v0.3 on its Raspberry Pi Pico 2 (RP2350): operation, tests, 
 firmware. Everything the radio can check about itself can be started from a computer over USB, so that a test
 program (or Claude, with the radio on USB and a dummy load) can work through the bring-up from the command line.
 
-Licence: [MIT](../../LICENSE). Only permissive libraries: pico-sdk (BSD-3), TinyUSB (MIT); later LVGL (MIT),
-FreeRTOS (MIT), ft8_lib (MIT) and CMSIS-DSP (Apache-2.0). Code from GPL projects is not taken over.
+Licence: [MIT](../../LICENSE). Only permissive libraries: pico-sdk (BSD-3), TinyUSB (MIT), LVGL (MIT, in
+[`lib/lvgl`](lib/lvgl/README.md)); later FreeRTOS (MIT), ft8_lib (MIT) and CMSIS-DSP (Apache-2.0). Code from GPL
+projects is not taken over.
 
 ## Milestones
 
@@ -30,8 +31,11 @@ high, both inputs of the envelope half bridge low) until M2.
 | `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands |
 | `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores |
 | `platform/host/` | `hal.h` with simulated devices: the tests and the console simulator `osw_sim` |
+| `src/gui/` | the display; so far `lv_conf.h`, the settings of LVGL |
+| `lib/lvgl/` | LVGL 9.6.1, the parts OSW uses ([what was left out, and how to update it](lib/lvgl/README.md)) |
 | `test/` | the PC tests |
 | `tools/gen_limits.py` | writes `src/core/limits25_tab.c` from `sim/pa/results/limits25.json`; the CI checks that it is current |
+| `tools/ui_mockup.py` | the mockup of the planned screens in `docs/ui` ([The display](#the-display-planned)) |
 
 Core 0 runs USB, the console, CAT, the housekeeping and the settings; core 1 runs the 1 kHz tick of the transmit
 protection and reads the encoder. The watchdog (1 s) is fed only while core 1 ticks.
@@ -136,6 +140,22 @@ frequencies across the receive range (each locked, with an even divider and the 
 times across 20 m without a PLL reset, reads the sensors at rest, clicks the relays with readback, asks the transmit
 protection for its refusals and tries CAT and the encoder. It writes `report.md` and `results.json` with every command
 and answer. The CI runs it against `osw_sim` for the board and the bench (artifact `osw-sim-report`).
+
+## The display (planned)
+
+The 4″ display (480 × 320, ST7796S on SPI, the resistive touch through the XPT2046 on the module) gets its screens
+from LVGL in M1. Until then, a mockup shows the plan the owner approved on 23 December 2026: six screens at the real
+size, drawn by [`tools/ui_mockup.py`](tools/ui_mockup.py) into [`docs/ui`](docs/ui) (Pillow and the DejaVu fonts of
+matplotlib; the signals, call signs and values are invented). The 3D image at the top of the
+[README](../../README.md) shows the first of them on the display, and the
+[3D view](https://technikweber.github.io/OpenShortWave/3d/) switches between all six.
+
+![Six planned screens of the firmware: receive, transmit, FT8, CW, bands and the self-test](docs/ui/osw-ui-mockup.png)
+
+Each screen has a status line at the top and six soft keys of 44 px at the bottom; everything works with the knob
+and the two buttons as well. A dark theme: green marks receive and red transmit, cyan the spectrum, the passband and
+what is selected, amber the tuned frequency and warnings. The spectrum and the waterfall come from the receiver's own FFT; on transmit they show the own signal
+through the tap of the coupler.
 
 ## The controls
 

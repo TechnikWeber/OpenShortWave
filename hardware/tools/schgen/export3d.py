@@ -5,7 +5,9 @@ shows or hides, and models.json, which lists them.
 
 - board.glb.gz: the bare board with solder mask and silkscreen, without any part;
 - parts.glb.gz: the parts of the first build, but the display module and the heat sink;
-- display.glb.gz: the 4" display module;
+- display.glb.gz: the 4" display module; models.json gives the corners of its active area and the six screens of the
+  planned GUI (firmware/osw/docs/ui, from firmware/osw/tools/ui_mockup.py), which this script copies to ui/ and the
+  viewer shows on the display;
 - heatsink.glb.gz: the heat sink of the PA, so that the viewer can show the four stages under it;
 - allbands.glb.gz: the parts that the first build leaves out (DNP), but the accessory port: the transmitter stages of
   80 and 40 m with their networks and relays, and the few fallbacks (U105, U202, the snubber R709 and C712), so that
@@ -35,6 +37,7 @@ import array
 import gzip
 import json
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -49,6 +52,9 @@ HW = Path(__file__).resolve().parents[2]
 PCB = HW / "osw" / "osw.kicad_pcb"
 OUT = HW.parent / "web" / "3d" / "models"
 DISPLAY = "/" + parts3d.DISPLAY
+UI = HW.parent / "firmware" / "osw" / "docs" / "ui"
+SCREENS = (("screen1.png", "Receive", "Empfang"), ("screen2.png", "Transmit", "Senden"), ("screen3.png", "FT8", "FT8"),
+           ("screen4.png", "CW", "CW"), ("screen5.png", "Bands", "Bänder"), ("screen6.png", "Self-test", "Selbsttest"))
 HEATSINK = "/" + parts3d.SK04
 ACCESSORY = "rfout.kicad_sch"   # the sheet of the accessory port; the parts it leaves out there are the port's
 
@@ -232,6 +238,23 @@ def merge(gltf, binary, centre, refs):
     return {col: [p for p in pieces if p.index] for col, pieces in colours.items()}
 
 
+def screen_corners(colours):
+    """The face of the display's active area in the frame of the board, its corners from the back left clockwise
+    (seen from above), as the screen is read from the front edge: the colour whose extent is that of the active area
+    (parts3d.LCM_AA), at its highest points."""
+    a0, a1, b0, b1 = parts3d.LCM_AA
+    long, short = (a1 - a0) / 1000, (b1 - b0) / 1000
+    for pieces in colours.values():
+        xs = [v for p in pieces for v in p.points[0::3]]
+        ys = [v for p in pieces for v in p.points[1::3]]
+        zs = [v for p in pieces for v in p.points[2::3]]
+        if abs(max(xs) - min(xs) - long) < 3e-4 and abs(max(zs) - min(zs) - short) < 3e-4:
+            y = max(ys)
+            x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+            return [[round(x, 6), round(y, 6), round(z, 6)] for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+    sys.exit("export3d: the active area of the display is not in its model")
+
+
 # -------------------------------------------------------------------------------------------------------- writing
 def write_glb(path, name, colours):
     """One mesh with a piece of each colour; points as 16-bit integers that the node scales back to metres."""
@@ -349,7 +372,14 @@ def main():
                   f"{triangles} triangles in {sum(len(p) for p in colours.values())} pieces of {len(colours)} "
                   f"colours (kicad-cli: {raw.stat().st_size / 1e6:.1f} MB, "
                   f"{sum(len(m['primitives']) for m in gltf['meshes'])} parts)")
-            listed.append({"file": file, "en": en, "de": de, "shown": shown, "bytes": size, "triangles": triangles})
+            entry = {"file": file, "en": en, "de": de, "shown": shown, "bytes": size, "triangles": triangles}
+            if file == "display.glb.gz":            # the planned screens on its active area
+                (OUT / "ui").mkdir(exist_ok=True)
+                for png, _, _ in SCREENS:
+                    shutil.copyfile(UI / png, OUT / "ui" / png)
+                entry["screen"] = {"corners": screen_corners(colours),
+                                   "images": [{"file": "ui/" + png, "en": s_en, "de": s_de} for png, s_en, s_de in SCREENS]}
+            listed.append(entry)
     finally:
         for f in PCB.parent.glob("osw-export.*"):
             f.unlink()

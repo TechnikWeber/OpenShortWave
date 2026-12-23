@@ -38,18 +38,19 @@
 > ([the board](#the-board-osw-v03)). v0.2, the 5 W board, was routed but never built; the release
 > [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) keeps its files.
 
-![The board in 3D with every band fitted and its 4″ display on four standoffs over the front left](hardware/images/osw-3d-display.png)
+![The board in 3D with every band fitted and its 4″ display on four standoffs over the front left, showing the planned receive screen](hardware/images/osw-3d-display.png)
 
 *OSW v0.3 with every band fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
 toroids for a flat front plate, and the heat sink of the 25 W stages at the front right; routed (23 December
 2026). The first build leaves out the transmitter stages of 80 and 40 m and the accessory port
 ([osw-3d.png](hardware/images/osw-3d.png)). From above, with every part and without the display:
-[hardware](hardware/README.md).*
+[hardware](hardware/README.md). The display shows the planned receive screen, a mockup: the firmware does not draw
+its screens yet ([the six planned screens](firmware/osw/README.md#the-display-planned)).*
 
 **[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
 in, show or hide the bare board, its parts, the display, the heat sink over the four stages, the parts the first
-build leaves out (above all the stages of 80 and 40 m) and the accessory port, which is hidden at the start; on a
-phone as well.
+build leaves out (above all the stages of 80 and 40 m) and the accessory port, which is hidden at the start, and switch
+the display between the six planned screens; on a phone as well.
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 

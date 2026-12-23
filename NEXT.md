@@ -18,16 +18,22 @@ review):
      reboot and the update over USB (1200 baud) tried by hand. It found one fault (a self-test detail printed
      with the wrong format), fixed. The CI runs the same check against `osw_sim` for the board and the bench.
    - b. Next firmware on the bench Pico: `tools/osw.py flash` (each CI artifact downloaded with the owner's yes).
-   - c. Libraries for M1 and later, each download to be approved by the owner: LVGL (M1, the display), CMSIS-DSP
-     (if the own DSP code is too slow), FreeRTOS-Kernel (M4, with FT8; its RP2350 port is in Raspberry Pi's fork),
-     ft8_lib (M4). No local Arm toolchain or pico-sdk while Smart App Control blocks their helpers; SDL2 and
-     Emscripten for the simulator with the display can run in the CI.
+   - c. Libraries for M1 and later, each download to be approved by the owner. Done 23 December 2026: LVGL 9.6.1
+     (MIT) in `firmware/osw/lib/lvgl`, only the parts OSW uses (9.7 MB; frogfs, MPL-2.0, left out), with
+     `src/gui/lv_conf.h`; it compiles in the CI for the board and on the PC with the sanitizers, and is not linked
+     yet. Still to come: CMSIS-DSP (if the own DSP code is too slow), FreeRTOS-Kernel (M4, with FT8; its RP2350 port
+     is in Raspberry Pi's fork), ft8_lib (M4). No local Arm toolchain or pico-sdk while Smart App Control blocks
+     their helpers; SDL2 and Emscripten for the simulator with the display can run in the CI.
    - d. Still open from the plan: the general-coverage receive range (2.5–33 MHz, provisional in `bands.h`) and the
      bank limits against `sim/filters` (point 24); a USB product id from Raspberry Pi (the owner applies; until then
      the pico-sdk's id with the serial number `OSW-…`).
+   - e. Done 23 December 2026 (the owner's wish): the mockup of the six screens is in the repository
+     (`firmware/osw/tools/ui_mockup.py`, `firmware/osw/docs/ui`), on the display of osw-3d-display.png (render3d.py
+     with screen3d.py) and in the 3D view (buttons for the six screens), and in the blog. The firmware's own screens
+     (LVGL, M1) replace it once they exist: then screenshots of the simulator instead of the mockup.
 
-   The approved plan, for reference (30 points in the chat and a mockup of six screens at 480 × 320, not in the
-   repository): one firmware for operation, tests, calibration and
+   The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
+   `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
    diagnosis; core 1 for the DSP, the transmitter and its protection (the rules of sim/pa in one module that every
    transmit command passes, the test commands too), core 0 with FreeRTOS for the display (LVGL), USB, FT8 and the
    settings; only permissive libraries (pico-sdk, TinyUSB, LVGL, FreeRTOS, ft8_lib, CMSIS-DSP); the firmware as a

@@ -223,9 +223,10 @@ def socket_esw():
             t3.shape(*tails, GOLD, spec=0.6, shine=0.5)]
 
 
-def display():
+def display(key=False):
     """Origin at pin 1 of the header, on the back of the module's board; VRML y points up the footprint, towards the
-    long edge at pin 1. board.py lifts it by STANDOFF_H onto the standoffs."""
+    long edge at pin 1. board.py lifts it by STANDOFF_H onto the standoffs. key: the active area pure green and
+    without highlights, for render3d.py, which finds the screen in its image by that."""
     px, py = LCM_PIN1
 
     def lbox(x0, x1, y0, y1, z0, z1):                   # a box in the frame of the module
@@ -250,7 +251,8 @@ def display():
             t3.shape(*lbox(*LCM_BL, th, z_lcd - 0.6), BACKLIGHT, spec=0.3, shine=0.3),
             t3.shape(*t3.merge([lbox(*LCM_BL, z_lcd - 0.6, z_lcd), lbox(*LCM_RTP, z_lcd, skin), border]), GLASS,
                      spec=0.5, shine=0.8),
-            t3.shape(*lbox(*LCM_AA, skin, z_top), SCREEN, spec=0.5, shine=0.8),
+            t3.shape(*lbox(*LCM_AA, skin, z_top), (0.0, 1.0, 0.0) if key else SCREEN, spec=0.0 if key else 0.5,
+                     shine=0.0 if key else 0.8),
             t3.shape(*heads, STEEL, spec=0.4, shine=0.5), t3.shape(*cross, DARK, spec=0.1, shine=0.1),
             t3.shape(*box(-1.27, 1.27, -13 * 2.54 - 1.27, 1.27, -plastic, 0.0), DARK, spec=0.1, shine=0.2),
             t3.shape(*pins, GOLD, spec=0.6, shine=0.5),

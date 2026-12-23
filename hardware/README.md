@@ -31,13 +31,15 @@ OSW v0.3 with every part, the stages of 80 and 40 m and the parts of the accesso
 build leaves out ([osw-3d.png](images/osw-3d.png) shows the first build); the box header of the port sits on the
 bottom. At the front right the heat sink lies on the four transistors, its fins up; behind it the four networks with
 their lying T106 inductors and standing T68 chokes, at the rear right the low-pass bank. The 4″ display is left out
-here so that the parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them:
+here so that the parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them, showing
+the planned receive screen (a mockup, [firmware](../firmware/osw/README.md#the-display-planned)):
 [osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
 ([Front and accessory port](#front-and-accessory-port)). Every 3D model is in the repository, so the 3D viewer shows
 the whole board, the display included, from a fresh clone ([Libraries](#libraries)). To turn in the browser, without
 KiCad: the [3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with switches for the
 bare board, its parts, the display, the heat sink (to see the four stages under it), the parts the first build leaves
-out and the accessory port (hidden at the start). It is published
+out and the accessory port (hidden at the start), and buttons that put one of the six planned screens on the display.
+It is published
 from `main`; to see a change before it is merged, run `export3d.py` and `python3 -m http.server -d web`, then open
 http://localhost:8000/3d/.
 
@@ -547,9 +549,10 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `footprints.py` | draws the toroid footprints (standing, and the T106 lying flat), the EPC2052, the outline of the heat sink, the Würth BNC jack, encoder and screw terminals, the Samtec display socket and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
 | `parts3d.py` | 3D models of the fuse, the two TCXOs and the DSBGA of the LMG1020, which the KiCad library has none for, of the EPC2052 and the heat sink, of the WR-TBL terminal and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
-| `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, as fitted with the display from the front left, and its right part straight from the front with the heights of the display glass, the tallest toroid and the heat sink |
+| `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, with every part and the display from the front left, the planned receive screen on it, and the right part as fitted straight from the front with the heights of the display glass, the tallest toroid and the heat sink |
+| `screen3d.py` | the screen on the display for `render3d.py`: a second render of the view, with the active area of the display pure green, shows where it is; the picture goes into its four corners through a homography |
 | `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`), for the README and the blog |
-| `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the bare board, its parts as fitted, the display module, the heat sink, the parts the first build leaves out ("all bands") and the accessory port, each a GLB file of its own that the viewer shows or hides. It merges the parts of KiCad's export into one mesh per colour and compresses it, 2 MB for the parts and 1 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board; they are not in the repository |
+| `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the bare board, its parts as fitted, the display module, the heat sink, the parts the first build leaves out ("all bands") and the accessory port, each a GLB file of its own that the viewer shows or hides; with the display go the corners of its active area and the six planned screens of the firmware, which the viewer lays onto it. It merges the parts of KiCad's export into one mesh per colour and compresses it, 2 MB for the parts and 1 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board or of the planned screens; they are not in the repository |
 
 The scripts are the source: changes go into them, and the files are written again. They refuse to overwrite edits
 made in KiCad, except the designators: `board.py` keeps those, relative to their footprint. They also refuse while

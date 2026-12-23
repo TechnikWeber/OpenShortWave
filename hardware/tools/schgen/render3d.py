@@ -3,7 +3,8 @@
 - osw-3d.png: as fitted, from above (KiCad leaves DNP parts out);
 - osw-3d-allbands.png: with every part, the options that are not fitted included, from above;
 - osw-3d-display.png: with every part, as osw-3d-allbands.png, and the 4" display on its standoffs, from the front left
-  (the picture at the top of the README);
+  (the picture at the top of the README); the display shows screen 1 of the planned GUI
+  (firmware/osw/docs/ui/screen1.png, from firmware/osw/tools/ui_mockup.py);
 - osw-3d-front.png: as fitted, with the display, the right part of the board straight from the front and without
   perspective; two lines mark the top of the display glass and of the tallest toroid, under the flat front plate.
   The heat sink of the PA is left out of this view, so that the parts behind it show; a third line marks its top,
@@ -11,6 +12,7 @@
 
     python3 render3d.py                     # in the KiCad container
     python3 render3d.py --blog FILE.jpg     # also the front view with German labels, for the blog post
+    python3 render3d.py --only osw-3d-display.png        # one of the images
 
 The views from above leave the display module out, so that the parts below it show; its four standoffs stay. Every
 3D model the board uses is in hardware/lib (kicad-3dmodels, osw.3dshapes), so neither the KiCad 3D library nor
@@ -20,6 +22,12 @@ display, saved next to the board so that ${KIPRJMOD} stays the same.
 The front view takes its scale from the board's front edge in the render (the board's width and thickness), the
 heights it marks from the 3D models (layoutcheck.height), and warns if the outline of the render disagrees with
 them. Its labels go where the render leaves room.
+
+The screen on the display: KiCad cannot put a picture on a 3D model, so the display view is rendered twice, the
+second time with the active area of the module pure green (parts3d.display(key=True)). Where the green appears, the
+screen is seen; the four edges of that area, fitted as straight lines, give its corners, and a homography maps the
+480 x 320 pixels of the screen into them. The screen glows by itself; the highlights of the glass from the first
+render stay on it.
 """
 import argparse
 import subprocess
@@ -32,10 +40,13 @@ import layoutcheck as lc
 import parts3d
 import pcbnew
 from PIL import Image, ImageDraw, ImageFont
+from screen3d import put_screen
 
 HW = Path(__file__).resolve().parents[2]
 PCB = HW / "osw" / "osw.kicad_pcb"
 IMG = HW / "images"
+UI = HW.parent / "firmware" / "osw" / "docs" / "ui" / "screen1.png"   # what the display shows
+KEY = "osw-render.key.wrl"  # the display model with the green active area, next to the board while rendering
 WIDTH = 1600                # px of the images in the documents
 TOP = ["--side", "top", "--zoom", "1.1"]
 SLANT = ["--side", "top", "--rotate", "-60,0,20", "--perspective", "--zoom", "1.0"]
@@ -68,9 +79,12 @@ def kicad_render(pcb, camera, size):
             return im.convert("RGBA")
 
 
-def render(pcb, png, camera):
-    """Cropped to the board with its soft shadow (± 8 px) and scaled to WIDTH."""
+def render(pcb, png, camera, key=None):
+    """Cropped to the board with its soft shadow (± 8 px) and scaled to WIDTH; with key (the board with the green
+    active area) the display shows UI."""
     im = kicad_render(pcb, camera, (2600, 1500))
+    if key is not None:
+        im = put_screen(im, kicad_render(key, camera, (2600, 1500)), Image.open(UI))
     x0, y0, x1, y1 = im.getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox()
     if x0 == 0 or y0 == 0 or x1 == im.width or y1 == im.height:
         print("warning: the shadow touches the frame, lower --zoom")
@@ -209,10 +223,13 @@ def front(b, pcb, png, blog):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--blog", type=Path, metavar="FILE", help="also write the front view with German labels to FILE")
+    ap.add_argument("--only", choices=list(VIEWS), help="only this image")
     args = ap.parse_args()
     tmp = PCB.with_name("osw-render.kicad_pcb")
     try:
         for name, (every, display, camera) in VIEWS.items():
+            if args.only and name != args.only:
+                continue
             b = pcbnew.LoadBoard(str(PCB))
             for f in b.GetFootprints():
                 if every:
@@ -226,6 +243,16 @@ def main():
             pcbnew.SaveBoard(str(tmp), b)
             if camera is FRONT:
                 front(b, tmp, IMG / name, args.blog)
+            elif display:                             # the same board once more, the screen green
+                (PCB.parent / KEY).write_text("".join(parts3d.display(key=True)), encoding="utf-8", newline="\n")
+                for f in b.GetFootprints():
+                    ms = f.Models()
+                    for i in range(len(ms)):
+                        if ms[i].m_Filename.endswith("/" + parts3d.DISPLAY):
+                            ms[i].m_Filename = "${KIPRJMOD}/" + KEY
+                key = PCB.with_name("osw-render.key.kicad_pcb")
+                pcbnew.SaveBoard(str(key), b)
+                render(tmp, IMG / name, camera, key)
             else:
                 render(tmp, IMG / name, camera)
     finally:
