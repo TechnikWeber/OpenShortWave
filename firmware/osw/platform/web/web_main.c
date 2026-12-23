@@ -49,8 +49,9 @@ EMSCRIPTEN_KEEPALIVE int web_audio_take(void) {
         g_audio_r = w - RX_AUDIO_N;
         n = RX_AUDIO_N;
     }
+    float g = rx_out_gain();
     for (uint32_t i = 0; i < n; i++)
-        g_audio[i] = rx_audio_at(g_audio_r + i);
+        g_audio[i] = rx_audio_at(g_audio_r + i) * g;
     g_audio_r = w;
     return (int)n;
 }

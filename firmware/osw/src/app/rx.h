@@ -1,7 +1,8 @@
 // The receive chain on the codec's I/Q: the spectrum for the display (spectrum and waterfall), the S-meter
 // measured in the passband of the filter, and the audio from the DSP of rxdsp.c (filters, AGC, SSB, CW, AM and FM)
-// at 15.625 kHz, with volume and mute. Noise reduction, noise blanker and notch are kept as settings; their
-// processing follows.
+// at 15.625 kHz. The ring holds the audio before the volume, as FT8 and the USB sound card want it; the loudspeaker
+// takes it times rx_out_gain (volume and mute). Noise reduction, noise blanker and notch are kept as settings;
+// their processing follows.
 //
 // The receive LO sits RX_IF_HZ above the dial, so that the signal heard stays clear of the DC offset and the
 // 1/f noise of the detector at the LO itself.
@@ -43,7 +44,7 @@ typedef struct {
     bool mute;
     int16_t pitch_hz;          // CW: the tone of a signal on the dial
     rxdsp_t dsp;
-    float audio[RX_AUDIO_N];   // the audio, a ring: sample i at i & (RX_AUDIO_N - 1)
+    float audio[RX_AUDIO_N];   // the audio before the volume, a ring: sample i at i & (RX_AUDIO_N - 1)
     uint32_t audio_w;          // audio samples written so far
 } rx_t;
 
@@ -64,6 +65,7 @@ const uint16_t *rx_filter_widths(osw_mode m, int *n);
 void rx_filter_step(int dir, bool wrap);
 void rx_agc_next(void);
 void rx_set_vol(int vol);   // 0..100
+float rx_out_gain(void);    // for the loudspeaker: (vol / 100)^2, 0 when muted
 
 static inline float rx_audio_at(uint32_t i) {
     return g_rx.audio[i & (RX_AUDIO_N - 1)];

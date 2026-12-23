@@ -202,7 +202,8 @@ its 1/f noise; the I/Q correction keeps the image 24 kHz above the dial out. Fro
    so the noise of an empty band stays quiet. Off: a fixed gain that puts S9 at −12 dBFS.
 5. The demodulator: SSB and CW take the real part after a shift back (CW to its pitch, 600 Hz, `rx pitch`; CWR the
    other way), AM the envelope without its carrier, FM the change of phase (2.5 kHz deviation gives −12 dBFS).
-6. A DC blocker and the volume (`rx vol`, the square of 0..100 %), into a ring for the audio output.
+6. A DC blocker, into a ring of the audio: the loudspeaker gets it times the volume (`rx vol`, the square of
+   0..100 %), FT8 and the USB sound card take it as it is.
 
 `osw_tests rxdsp` checks the filters, both sidebands, the levels of SSB, CW, AM and FM, the AGC on a jump of 60 dB
 up and down, the I/Q correction (an error of 10 % and 5° leaves an image at −24 dB; corrected, under −60 dB), and then

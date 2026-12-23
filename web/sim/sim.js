@@ -38,7 +38,11 @@ var simStart, simMissing;   // called by the script tag of osw_web.js
   soundBtn.addEventListener('click', () => {
     if (!M) return;
     if (!actx) {   // browsers allow sound only after a click
-      actx = new AudioContext();
+      try {   // at the radio's own rate: the browser resamples once, not every piece on its own
+        actx = new AudioContext({ sampleRate: rate });
+      } catch (e) {
+        actx = new AudioContext();
+      }
       gain = actx.createGain();
       gain.connect(actx.destination);
     }

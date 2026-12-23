@@ -104,6 +104,11 @@ void rx_set_vol(int vol) {
     g_rx.vol = (uint8_t)(vol < 0 ? 0 : vol > 100 ? 100 : vol);
 }
 
+float rx_out_gain(void) {
+    float v = g_rx.mute ? 0.0f : (float)g_rx.vol / 100.0f;
+    return v * v;
+}
+
 // The DSP's configuration from the radio and the settings of the receiver.
 static void dsp_config(rxd_config *c, uint32_t lo_hz) {
     memset(c, 0, sizeof *c);   // compared with memcmp
@@ -130,15 +135,13 @@ static void audio_out(const cpx *iq, int n, uint32_t lo_hz) {
     dsp_config(&c, lo_hz);
     if (!g_rx.dsp.have_cfg || memcmp(&c, &g_rx.dsp.cfg, sizeof c))
         rxd_set(&g_rx.dsp, &c);
-    float v = g_rx.mute ? 0.0f : (float)g_rx.vol / 100.0f;
-    v *= v;
     enum { CHUNK = 64 };   // audio samples at a time: a small buffer on the stack of core 1
     float a[CHUNK];
     while (n > 0) {
         int k = n > CHUNK * RXD_DEC ? CHUNK * RXD_DEC : n;
         int na = rxd_process(&g_rx.dsp, iq, k, a);
         for (int i = 0; i < na; i++) {
-            float y = a[i] * v;
+            float y = a[i];
             g_rx.audio[g_rx.audio_w++ & (RX_AUDIO_N - 1)] = y > 1.0f ? 1.0f : y < -1.0f ? -1.0f : y;
         }
         iq += k;
@@ -313,7 +316,8 @@ static int c_iq(out_t *o, int argc, char **argv) {
     return 0;
 }
 
-// The audio of the last ms milliseconds: its level, and the frequency and level of its strongest tone.
+// The audio of the last ms milliseconds as the loudspeaker gets it (after the volume): its level, and the frequency
+// and level of its strongest tone.
 static int c_audio(out_t *o, int argc, char **argv) {
     enum { N = 1024 };   // 65.5 ms at 15.625 kHz: bins of 15.3 Hz, the peak interpolated
     static cpx x[N];     // not on the stack
@@ -325,16 +329,16 @@ static int c_audio(out_t *o, int argc, char **argv) {
     if (end < n)
         n = end;
     double sum = 0.0;
-    float peak = 0.0f;
+    float peak = 0.0f, g = rx_out_gain();
     for (uint32_t i = end - n; i != end; i++) {
-        float y = rx_audio_at(i);
+        float y = rx_audio_at(i) * g;
         sum += (double)y * y;
         peak = fabsf(y) > peak ? fabsf(y) : peak;
     }
     uint32_t nf = n < N ? n : N;
     for (uint32_t i = 0; i < N; i++) {   // Hann window over the newest nf samples
         float w = i < nf ? 0.5f - 0.5f * cosf(2.0f * 3.14159265f * (float)i / (float)nf) : 0.0f;
-        x[i].re = i < nf ? rx_audio_at(end - nf + i) * w : 0.0f;
+        x[i].re = i < nf ? rx_audio_at(end - nf + i) * g * w : 0.0f;
         x[i].im = 0.0f;
     }
     fft(x, 10);
