@@ -17,7 +17,7 @@ invented band, with the console ([Simulator](#simulator)).
 | | Content | Status |
 |---|---|---|
 | **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic; the six screens (receive with spectrum and waterfall, bands, transmit, FT8, CW, self-test); the receive DSP (filters, AGC, SSB, CW, AM, FM); simulator on the PC and in the browser, with sound | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
-| M1 | bring-up of the board without transmitting; receiver: the codec driver, the receive DSP on the board, I/Q calibration, S-meter, display and touch, USB audio | |
+| M1 | bring-up of the board without transmitting; receiver: the codec driver, the receive DSP on the board, I/Q calibration, S-meter, display and touch, USB audio | the drivers for codec, display and touch are written and compiled by the CI; the test on the board comes when it is built |
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | |
 | M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | |
@@ -35,7 +35,7 @@ high, both inputs of the envelope half bridge low) until M2.
 | `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`) |
 | `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`) |
 | `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
-| `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores |
+| `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`) |
 | `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`) |
 | `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
 | `lib/lvgl/` | LVGL 9.6.1, the parts OSW uses ([what was left out, and how to update it](lib/lvgl/README.md)) |
@@ -133,6 +133,9 @@ need.
 | `keys` | `show`, `map <control> <gesture> <action>`, `actions`, `inject`, `turn` (the knob, for what it does), `defaults` |
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
 | `cal` | `show`, `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults` |
+| `codec` | the board: `status` (peaks of I and Q at the ADC, the load of core 1, overruns), `swap on\|off` (I and Q swapped: the spectrum mirrored), `tone <Hz>\|off` (a test tone to the headphones and the loudspeaker) |
+| `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`; `set save` keeps the first three |
+| `touch` | the board: `status` (raw values, pressure, the point on the screen), `cal x0= x1= y0= y1= [swap]` (from the raw values at the left, right, top and bottom edge; `cal save` keeps it) |
 | `tx` | `status`, `check [f=] [src=]` (would the protection allow it, and if not why), `clear` |
 | `log` | `show` (event log, kept across resets), `clear`, `bb [dump] [release]` (black box) |
 | `cat` | `status`, `send <commands>` (runs CAT commands here and shows the reply) |
@@ -190,8 +193,21 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   guided steps after assembly with what each needs; REPEAT runs the checks again.
 
 MENU (also the knob's long press) switches between them. A key whose function comes later says what and when, for
-2.5 s. Until the display driver of M1 the screens run in the [simulator](#simulator); `gui screen <name>` shows one,
-and the CI keeps a screenshot of each (artifact `osw-sim-report`).
+2.5 s. `gui screen <name>` shows one, and the CI keeps a screenshot of each from the [simulator](#simulator)
+(artifact `osw-sim-report`).
+
+On the board LVGL draws into two bands of 20 rows, which DMA sends to the ST7796S on SPI0 at 37.5 MHz (16-bit frames,
+the high byte first) while the next one is drawn; the touch (XPT2046 behind the SC18IS606) is read 30 times a second.
+LVGL's own heap is 64 kB: in the browser, which has 32-bit pointers as the RP2350, the receive screen takes 21 kB and
+37 kB with the band sheet open (`gui status`). For the first start of a board, the console has what may need setting:
+
+- `lcd turn on`, `lcd rgb on`, `lcd invert on` if the picture is upside down, red and blue are swapped or the colours
+  are negative; `lcd clock 25` if the picture shows errors (the data sheet's limit is 15 MHz); then `set save`.
+- `touch status` while touching the four edges, then `touch cal x0= x1= y0= y1=` with the raw values (with `swap` if
+  raw X follows the screen's y), then `cal save`. The guided calibration with crosses on the screen follows.
+- The display controller has no CS line: a reset in the middle of a transfer leaves it some bits out of step until
+  its power goes. The firmware lets each transfer finish before it reboots itself; after a watchdog reset the display
+  may need the power off once.
 
 ![The receive screen as the firmware draws it, in the simulator in the browser: 14.200 MHz at S9, spectrum and waterfall with SSB stations, a CW station and a carrier](docs/ui/sim-receive.png)
 
@@ -223,6 +239,13 @@ its 1/f noise; the I/Q correction keeps the image 24 kHz above the dial out. Fro
    other way), AM the envelope without its carrier, FM the change of phase (2.5 kHz deviation gives −12 dBFS).
 6. A DC blocker, into a ring of the audio: the loudspeaker gets it times the volume (`rx vol`, the square of
    0..100 %), FT8 and the USB sound card take it as it is.
+
+On the board (`platform/rp2350/codec.c`) the codec's ADC is the I2S master; one PIO state machine reads I and Q and
+writes the DAC's samples in the same frame, and DMA keeps both in rings without end. Core 1 takes the new frames
+between its 1 ms ticks, in chunks of 1 ms, through steps 1–6, interpolates the audio by 6 back to 93.75 kHz
+(`src/dsp/interp.c`: 48 taps, the images 60 dB down) and writes it into the DAC's ring 5.5 ms after the frames it
+came from. `codec status` shows the peaks at the ADC and the load of core 1; how much of core 1 the DSP takes is the
+first thing to measure on the board (the channel filter of up to 511 taps is the largest part).
 
 `osw_tests rxdsp` checks the filters, both sidebands, the levels of SSB, CW, AM and FM, the AGC on a jump of 60 dB
 up and down, the I/Q correction (an error of 10 % and 5° leaves an image at −24 dB; corrected, under −60 dB), and then

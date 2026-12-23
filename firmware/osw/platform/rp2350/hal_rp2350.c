@@ -463,6 +463,9 @@ typedef struct {
 
 static void flash_do(void *p) {
     const flash_job *j = p;
+#ifndef OSW_BENCH
+    codec_quiet();   // core 1 is parked now: the DAC's ring would play its last 11 ms over and over
+#endif
     flash_range_erase(j->off, FLASH_SECTOR_SIZE);
     flash_range_program(j->off, j->data, FLASH_SECTOR_SIZE);
 }

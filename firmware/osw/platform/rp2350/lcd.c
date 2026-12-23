@@ -169,14 +169,14 @@ static const cons_group g_lcd = {"lcd", "the display controller ST7796S", k_lcd,
 
 // ---------------------------------------------------------------- set-up
 lv_display_t *lcd_init(void) {
-    // backlight off until the first picture is out (plat_init holds GP1 high meanwhile)
-    gpio_set_function(GP_LCD_BL, GPIO_FUNC_PWM);
+    // backlight off until the first picture is out (plat_init holds GP1 high meanwhile): the PWM first, then the pin
     uint slice = pwm_gpio_to_slice_num(GP_LCD_BL);
     pwm_set_wrap(slice, BL_TOP);
     pwm_set_output_polarity(slice, pwm_gpio_to_channel(GP_LCD_BL) == PWM_CHAN_A,
                             pwm_gpio_to_channel(GP_LCD_BL) == PWM_CHAN_B);   // low = on
     pwm_set_chan_level(slice, pwm_gpio_to_channel(GP_LCD_BL), 0);
     pwm_set_enabled(slice, true);
+    gpio_set_function(GP_LCD_BL, GPIO_FUNC_PWM);
 
     L.hz = spi_init(LCD_SPI, LCD_HZ);
     spi_set_format(LCD_SPI, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);

@@ -54,9 +54,23 @@ review):
      display): bands as tiles with a keypad for any frequency, transmit (PWR sets the band's limit; the verdict of
      the protection), FT8 (the slot by UTC, a real waterfall of the audio), CW (a zoomed spectrum from the receiver's
      I/Q, the keyboard), the self-test (the checks of the start, REPEAT); the menu switches them, and the controls'
-     menu and sheet actions reach the display. What comes later says which milestone brings it. Next: the drivers of
-     M1 (codec over PIO and DMA, the ST7796S, the touch: the XPT2046 through the SC18IS606). Later: the screens'
+     menu and sheet actions reach the display. What comes later says which milestone brings it. Later: the screens'
      pixel buffer (`gk_pool`, 60 kB) can share the receive waterfall's memory if FT8 decoding (M4) needs the RAM.
+     The PC tests hung after this step: LVGL's 64 kB heap ran out on the 64-bit test machine with the band sheet
+     open, and LVGL's assertion looped forever. Fixed: 128 kB on 64 bits, an assertion aborts, `gui status` shows the
+     heap (32 bits, as on the RP2350: 21 kB for the receive screen, 37 kB at most with the band sheet, of 62 kB);
+     the CI now ends a hang after five minutes and prints its stack.
+   - i. Written 23 December 2026 (the same go): the drivers of M1, compiled by the CI, not yet run on hardware
+     (firmware README, The display and The receiver): the codec (registers over I2C, I2S both ways by one PIO state
+     machine, endless DMA rings, core 1 runs the receiver between its ticks and writes the audio, interpolated to
+     93.75 kHz, to the DAC), the ST7796S (LVGL's driver, SPI0 with DMA, two bands), the touch (XPT2046 through the
+     SC18IS606, polled), with the console groups `codec`, `lcd` and `touch` for the first start. To do on the board:
+     measure the load of core 1 (`codec status`; if the 511-tap CW filter is too slow: CMSIS-DSP or folded taps),
+     check the picture's orientation and colours (`lcd`), calibrate the touch (`touch cal`), I and Q the right way
+     round (`codec swap`), the test tone (`codec tone`). Still to come in M1: the screenshot over USB (`gui shot`
+     answers "no screenshot" on the board), the guided touch calibration with crosses, USB audio, the I/Q
+     calibration; a new filter width designs the channel filter on core 1 in double precision (some ms: a click),
+     better in float or on core 0.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
