@@ -24,22 +24,22 @@ public start:
     mov x, null
     pull noblock            ; the left word for the DAC, or X = 0
     set x, 31
-left:
+bit_l:
     wait 0 gpio BCK
     out pins, 1
     wait 1 gpio BCK
     in pins, 1
-    jmp x-- left
+    jmp x-- bit_l
     push noblock
     mov x, null
     pull noblock            ; the right word
     set x, 31
-right:
+bit_r:
     wait 0 gpio BCK
     out pins, 1
     wait 1 gpio BCK
     in pins, 1
-    jmp x-- right
+    jmp x-- bit_r
     push noblock
     jmp pin start           ; LRCK high here: out of step, wait for the next frame
 .wrap
