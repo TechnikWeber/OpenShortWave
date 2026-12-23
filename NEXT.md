@@ -1,25 +1,29 @@
 # Next session
 
-**Routed but for P2, 23 December 2026.** Steps 1–13 of
+**Routed, 23 December 2026.** Steps 1–14 of
 [Routing of v0.3](hardware/LAYOUT.md#routing-of-v03-from-22-december-2026) are done: the four stages, the drivers'
 supply, the PA networks with PA_OUT and V_ENV, the copper taken over from v0.2, RF out, the envelope converter, the
 power distribution (the input, +VIN and its branches), the supplies, the envelope PWM, CLK_TX (129.5 of 135 mm), the
-remaining signals (item 12) and the ground stitching (257 vias, item 13). DRC without errors; 4 connections open,
-the bump 3 of each EPC2052 (P2); `layoutcheck.py --strict` passes. Next: the owner's answers to P1–P5. P2 closes the
-last four connections, then `ROUTED: "true"` in hardware.yml; P1 changes only values, P3 is a calculation, P4 and P5
-would change copper. Then the silkscreen, the 3D images, the 3D view of the web page, the floor plan, the layer
-pictures, the fabrication files and the blog. Found while routing, for the owner to decide (P1–P3 below):
+remaining signals (item 12), the ground stitching (item 13) and the owner's decisions P1–P5 (item 14; all five
+approved by the owner on 23 December 2026). 2939 tracks (12.3 m) and 1370 vias, 840 of them ground. DRC without
+errors and without unconnected items, the schematic parity clean; `layoutcheck.py --strict` passes, and
+`ROUTED: "true"` in hardware.yml makes the workflow hold that. Next: the silkscreen, the 3D images, the 3D view of
+the web page, the floor plan, the layer pictures, the fabrication files and the blog. Found while routing and
+decided (P1–P3 below; P1 and P2 are done, P3 is being computed):
 
 - **P4, the width of PA_OUT:** the bus from the PA relays to K901 (0.8 mm on B.Cu over the In2 ground, about 165 mm)
   has about 32 Ω instead of 50 Ω. Over its length it turns the 50 Ω of the low-pass filter into about SWR 1.24 on
   10 m, 1.22 on 11 m and 1.10 on 20 m at the stages, which detunes them a little. 0.4 mm would give about 50 Ω but
   warms up by about 16 K more at 25 W; 2 mm over a cut-out in In2 (In1 is then its ground) gives about 49 Ω.
-  Proposal: 2 mm over the cut-out, or 0.5 mm as a compromise; it stays at 0.8 mm until decided.
+  Proposal: 2 mm over the cut-out, or 0.5 mm as a compromise; it stays at 0.8 mm until decided. **Done** (2 mm
+  over the cut-out, routing item 14): a two-dimensional field solution with the solder mask gives 46 Ω instead of
+  the 49 Ω estimated (1.7 mm would give 50 Ω); on 10 m that is SWR 1.03 at the stages instead of 1.24.
 - **P5, VIN_RAW before the fuse:** the placement planned VIN_RAW about 20 mm on B.Cu under U101, but the rule area
   `U101 thermal copper` forbids tracks there. It now runs on B.Cu around the U101 copper (routing step 8): about
   76 mm from J102 to F101 and 12 mm from J101, 2 mm wide (1.1 mm over 5 mm), 0.25 mm or more from ground. A short
   there is protected only by the fuse of the supply lead. Proposal: keep it so, as the lead needs its fuse anyway;
-  the alternative is to move F101 next to J101 and J102, a change of the placement at the input.
+  the alternative is to move F101 next to J101 and J102, a change of the placement at the input. **Decided:** it
+  stays so.
 
 **Placed for routing, 22 December 2026 (evening).** E1–E3 and W1 of the review below are done (approved by the
 owner that day): R806 1 kΩ, R1031 1 kΩ in T_CS, HighCurrent 2.0 mm and the class Switch (1.2 mm) for SW_ENV and
@@ -37,12 +41,14 @@ for the owner to decide:
   the transistor's loss rises by only 0.06 W: in class E the transistor turns on at zero volts, so a slower edge
   costs almost nothing. 40 m with 2.7 Ω: 5.33/5.73 V, with 3.9 Ω 5.28/5.52 V; 20 and 11+10 m stay at 5.4 V or
   below. Proposal: 4.7 Ω in R811/R812, 3.9 Ω in R821/R822; same footprint, so the placement stays. Then give
-  `pa25.py` a gate resistance per band.
+  `pa25.py` a gate resistance per band. **Done** (`design.py`, the board's values; `pa25.py`, see P3).
 - **P2, bump 3 of the EPC2052:** it is a source bump between the drain strip, the Kelvin bump 2 and C8x1, and no
   ground track reaches it without narrowing the drain strip or widening the gate loop. Left without a track, the
   bump is soldered but unconnected in KiCad's eyes, which DRC would report. Proposal: bump 3 joins SKb in the symbol
   (`symbols.py`, stacked on SK). C8x1 then returns straight into bump 3, which shortens the turn-on loop a little, and
-  the drain current keeps the three bumps 7–9. SKb still meets ground only inside the die.
+  the drain current keeps the three bumps 7–9. SKb still meets ground only inside the die. **Done** (routing item
+  14): a link of 0.48 mm on F.Cu from bump 3 to the SK track at C8x1. The loop does not get shorter after all: bump 3
+  lies farther from the G track, 3.14 nH through it against 3.08 nH through bump 2, about 3.1 nH with both.
 - **P3, the firmware limits with the layout's drain inductance:** with 1.1 nH at the drain the peak into SWR 3 at
   full V_ENV rises from 67–69 V to 77–81 V on 80 m and up to 93 V on 40 m (7.0 MHz). That is still below the 100 V
   rating, but `limits25.py` derived the V_ENV limits from 0.3 nH. Proposal: once the PA is routed, extract the

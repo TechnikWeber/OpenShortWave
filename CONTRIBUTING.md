@@ -1,6 +1,6 @@
 # Contributing to OpenShortWave
 
-OpenShortWave is designed and its board, OSW v0.3, is placed; the routing comes next, and nothing is built yet.
+OpenShortWave is designed and its board, OSW v0.3, is placed and routed; nothing is built yet.
 Comments on the architecture, the simulation, the schematic and the layout are worth more right now than code. Open an
 issue.
 

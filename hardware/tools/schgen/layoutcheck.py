@@ -117,9 +117,12 @@ def length(b, net):
     return sum(pcbnew.ToMM(t.GetLength()) for t in tracks), "tracks" if joined else "partly routed"
 
 
-def routed_reference(b, nets_and_widths, net_clearance, front_only=(), inner_ok=()):
+def routed_reference(b, nets_and_widths, net_clearance, front_only=(), inner_ok=(), over_cutout=None):
     """Check widths and connectivity and project the tracks onto the adjoining ground plane: F.Cu onto In1, B.Cu
-    onto In2; the nets of inner_ok may cross on In2, over the ground fill of B.Cu."""
+    onto In2; the nets of inner_ok may cross on In2, over the ground fill of B.Cu. over_cutout (net, width): within
+    the rule area `PA_OUT cut-out` (no fill in In2) that net's B.Cu tracks take In1 as their plane, and its B.Cu
+    tracks of that width (the trunk) must lie inside the cut-out, over no copper of another net in In2 (PA_OUT, P4
+    of 23 December 2026)."""
     failed = []
     tracks = list(b.GetTracks())
     pads = [p for f in b.GetFootprints() for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
@@ -131,6 +134,25 @@ def routed_reference(b, nets_and_widths, net_clearance, front_only=(), inner_ok=
         for z in zones:
             ground.BooleanAdd(z.GetFilledPolysList(plane))
         planes[layer] = ground, max((z.GetLocalClearance() for z in zones), default=0)
+    cut, in1, in2 = pcbnew.SHAPE_POLY_SET(), pcbnew.SHAPE_POLY_SET(), {}
+    if over_cutout:
+        for z in b.Zones():
+            if z.GetIsRuleArea() and z.GetZoneName() == "PA_OUT cut-out":
+                cut.BooleanAdd(z.Outline())
+            elif z.GetNetname() == "GND" and z.GetLayerSet().Contains(pcbnew.In1_Cu):
+                in1.BooleanAdd(z.GetFilledPolysList(pcbnew.In1_Cu))
+        in1.BooleanIntersection(cut)
+        # grown by four tolerances: where the openings of two lands of the net overlap (the two vias at K901), the
+        # fill loses the thin wedge between them to its minimum width, about 0.0005 mm² beside each
+        tol = b.GetDesignSettings().m_MaxError
+        in1.Inflate(4 * tol, pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, tol)
+        for z in b.Zones():                             # the copper of In2 by net: fills, tracks, pads
+            if not z.GetIsRuleArea() and z.GetLayerSet().Contains(pcbnew.In2_Cu):
+                in2.setdefault(z.GetNetname(), pcbnew.SHAPE_POLY_SET()).BooleanAdd(z.GetFilledPolysList(pcbnew.In2_Cu))
+        for item in [t for t in tracks if t.IsOnLayer(pcbnew.In2_Cu)] + [
+                p for f in b.GetFootprints() for p in f.Pads() if p.IsOnLayer(pcbnew.In2_Cu)]:
+            item.TransformShapeToPolygon(in2.setdefault(item.GetNetname(), pcbnew.SHAPE_POLY_SET()), pcbnew.In2_Cu,
+                                         0, 1000, pcbnew.ERROR_OUTSIDE)
 
     tolerance = b.GetDesignSettings().m_MaxError
     for short, width in nets_and_widths:
@@ -138,11 +160,17 @@ def routed_reference(b, nets_and_widths, net_clearance, front_only=(), inner_ok=
         copper = [t for t in tracks if t.GetNetname() == net and t.GetClass() != "PCB_VIA"]
         allowed = ((pcbnew.F_Cu,) if short in front_only else
                    (pcbnew.F_Cu, pcbnew.B_Cu) + ((pcbnew.In2_Cu,) if short in inner_ok else ()))
-        route_ok = all(t.GetLayer() in allowed and t.GetWidth() == pcbnew.FromMM(width) for t in copper)
+        wide = pcbnew.FromMM(over_cutout[1]) if over_cutout and short == over_cutout[0] else None
+        trunk = [t for t in copper if wide and t.GetLayer() == pcbnew.B_Cu and t.GetWidth() == wide]
+        route_ok = all(t.GetLayer() in allowed and t.GetWidth() == pcbnew.FromMM(width) for t in copper
+                       if t not in trunk)
         if short in front_only and any(v.GetNetname() == net for v in vias):
             route_ok = False
         missing_area = 0
         for layer, (ground, clearance) in planes.items():
+            if wide and layer == pcbnew.B_Cu:               # over the cut-out In1 is the plane
+                ground = pcbnew.SHAPE_POLY_SET(ground)
+                ground.BooleanAdd(in1)
             projection = pcbnew.SHAPE_POLY_SET()
             for t in copper:
                 if t.GetLayer() == layer:
@@ -159,10 +187,25 @@ def routed_reference(b, nets_and_widths, net_clearance, front_only=(), inner_ok=
                     item.TransformShapeToPolygon(opening, layer, opening_clearance, 1000, pcbnew.ERROR_OUTSIDE)
                     projection.BooleanSubtract(opening)
             missing_area += projection.Area()
+        outside = under = 0
+        if trunk:
+            projection = pcbnew.SHAPE_POLY_SET()
+            for t in trunk:
+                t.TransformShapeToPolygon(projection, pcbnew.B_Cu, 0, 1000, pcbnew.ERROR_OUTSIDE)
+            rest = pcbnew.SHAPE_POLY_SET(projection)
+            rest.BooleanSubtract(cut)
+            outside = rest.Area()
+            for name, copper_in2 in in2.items():
+                if name != net:
+                    hit = pcbnew.SHAPE_POLY_SET(projection)
+                    hit.BooleanIntersection(copper_in2)
+                    under += hit.Area()
         _, status = length(b, net)
-        ok = status == "tracks" and route_ok and missing_area == 0
+        ok = status == "tracks" and route_ok and missing_area == 0 and (not wide or trunk and outside == under == 0)
         layers = "F.Cu" if short in front_only else "outer" + (" (In2 to cross)" if short in inner_ok else "")
-        print(f"  {short}: {status}, {width:g} mm {layers} tracks: {route_ok},"
+        extra = (f", {len(trunk)} tracks of {over_cutout[1]:g} mm over the In2 cut-out (outside it"
+                 f" {outside / 1e12:.5f} mm², over In2 copper {under / 1e12:.5f} mm²)" if wide else "")
+        print(f"  {short}: {status}, {width:g} mm {layers} tracks: {route_ok}{extra},"
               f" missing reference {missing_area / 1e12:.5f} mm²: {'ok' if ok else 'CHECK'}")
         if not ok:
             failed.append(short)
@@ -704,7 +747,7 @@ def main():
         print("PA matching networks and PA_OUT to K901")
         # the drain nodes PAb_D are the PA drain node ways above (their copper, not a width)
         nets = [(f"PA{band}_{suffix}", width) for band in bd.BANDS for suffix, width in (("S", .6), ("O", .8))]
-        issues = routed_reference(b, nets + [("PA_OUT", .8)], .6, inner_ok=("PA_OUT",))
+        issues = routed_reference(b, nets + [("PA_OUT", .8)], .6, inner_ok=("PA_OUT",), over_cutout=("PA_OUT", 2.0))
         if matching_required:
             failed.extend(issues)
 

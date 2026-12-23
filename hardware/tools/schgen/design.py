@@ -453,7 +453,8 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
 # IPC level C (dense): the same lands as level B with the courtyard 0.5 mm tighter, so that the supply
 # capacitors and gate resistors can sit right at the balls (board.py, pa_stages)
 LMG1020_FP = "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
-GATE_R = {"80": "2.7", "40": "2.7", "20": "2.7", "10": "5.6"}       # in OUTH and in OUTL; 10 m: two in parallel
+GATE_R = {"80": "4.7", "40": "3.9", "20": "2.7", "10": "5.6"}       # in OUTH and in OUTL; 10 m: two in parallel
+# 80 and 40 m: slower edges keep the gate below 6 V with the loop inductances of the layout (sim/pa/pa25.py)
 VENV_BYPASS = {"80": "47n C0G 50V", "40": "22n C0G 50V", "20": "10n C0G 50V", "10": "10n C0G 50V"}
 BAND_NAME = {"80": "80 m", "40": "40 m", "20": "20 m", "10": "11 m and 10 m"}
 AND_PINS = (("1", "2", "3"), ("4", "5", "6"), ("9", "10", "8"), ("12", "13", "11"))   # units 1-4 of the 74AHCT08
@@ -483,9 +484,11 @@ def stage(i, b):
         C(f"C{n}3", VENV_BYPASS[b], "VENV", "GND", C1206, dnp=x),
         TP(f"TP{n}1", f"PA{b}_D"),
     ]
-    note = (f"Kelvin source: the driver and its capacitors return on SK{b} to bump 2 of Q{n}1, next to the gate; SK{b}\n"
-            f"meets GND only inside the die. {'Two 5.6 Ω in parallel' if b == '10' else '2.7 Ω'} in OUTH and in OUTL"
-            f"{' (0.14 W of gate drive at 29.7 MHz)' if b == '10' else ' (data sheet: at least 2 Ω)'}. L{n}1 feeds V_ENV\n"
+    drive = {"10": "Two 5.6 Ω in parallel in OUTH and in OUTL (0.14 W of gate drive at 29.7 MHz)",
+             "20": "2.7 Ω in OUTH and in OUTL (data sheet: at least 2 Ω)"}.get(
+        b, f"{GATE_R[b]} Ω in OUTH and in OUTL keep the gate below 6 V")
+    note = (f"Kelvin source: driver and capacitors return on SK{b} to bumps 2 and 3 of Q{n}1, next to the gate; SK{b}\n"
+            f"meets GND only inside the die. {drive}. L{n}1 feeds V_ENV\n"
             f"to the drain PA{b}_D, C{n}3 is its RF bypass and part of the envelope filter. Only parts below 1.06 mm\n"
             f"under the heat sink: 0402 and 0603, the bare dies." + ("" if b in TX_FITTED else
                                                                      " Not fitted in the first build (DNP)."))

@@ -95,8 +95,8 @@ the next tasks.
 - Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py` (matplotlib, no container).
 - Layout check: `python3 layoutcheck.py` like `board.py` (container or KiCad's Python on Windows), after every
   placement change; the workflow hardware.yml runs it as well. `--strict` once the board is routed; the workflow
-  takes it, and fails on unconnected items, once `ROUTED` in hardware.yml is set to `"true"` (v0.3 is placed, not
-  routed, 22 December 2026).
+  takes it, and fails on unconnected items, once `ROUTED` in hardware.yml is set to `"true"` (so since v0.3 was
+  routed, 23 December 2026).
 - Archive and releases: v0.2 (5 W, routed, never built) is the branch `osw-5w` and the tag and release `osw-v0.2`;
   change nothing there. A board that is ready gets an annotated tag `osw-vX.Y` (first line the title, one line per
   paragraph, as GitHub keeps line breaks), matching its revision `X.Y` or `X.Y-…`; the workflow release.yml then

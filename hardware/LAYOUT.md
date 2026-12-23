@@ -163,7 +163,7 @@ workflow is set to `"true"`).
      about 3.1 nH (10 m: 3.0/3.8 and 3.8/4.5 nH for its two branches). The first placement gave 6.2 and 4.5 nH. The
      bodies keep 0.2 mm apart, the pads 0.15 mm; the courtyards overlap, which a rule of `osw.kicad_dru` allows for
      the parts of one stage.
-   - Watch: SKb meets GND only inside the die, at bump 2 next to the gate. No via and no copper from SKb to the
+   - Watch: SKb meets GND only inside the die, at bumps 2 and 3 next to the gate (bump 3 since P2). No via and no copper from SKb to the
      ground plane, or the drain current's di/dt enters the gate loop. Keep each loop small, over solid ground on In1.
      The model of `sim/pa` assumes 1 nH. With 3.3 nH, and the 1.1 nH at the drain of item 2, the gate of the 80 m
      stage reaches 5.74 V into 50 Ω and 6.10 V into SWR 3 at a 5.2 V supply; the gate is rated 6 V at most
@@ -466,7 +466,7 @@ Analog copper. On v0.3 keep that distance by hand (Tier 2, item 8).
 Spots 1 to 4 decide whether the transmitter works cleanly and the front stays quiet. Spots 5 to 9 decide how well
 the receiver and the self-calibration work. The rules hold for v0.3. The paragraphs that give measured lengths,
 areas, via distances or coupling of routed copper (in spots 5 to 9, and the steps 19 and 20 in spot 8) describe v0.2
-as routed on 15 December 2026: v0.3 is not routed yet, and its routing should reach the same.
+as routed on 15 December 2026; the routing of v0.3 (23 December 2026, below) reaches the same.
 
 ### 1. Front buck: a switcher between the bands
 
@@ -1128,6 +1128,24 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     fill farther than 10 mm from a ground via (F.Cu 324 mm², B.Cu 323 mm², In2 375 mm²) lies under courtyards that
     keep vias out, above all those of the toroids L1101–L1131 and of the Pico; beside L1121 the board edge has no via
     for more than 10 mm. The board now has 2935 tracks (12.3 m) and 1366 vias, 836 of them ground. DRC without
-    errors and 4 unconnected items, the bump 3 of each EPC2052 (P2 in [NEXT.md](../NEXT.md)); `layoutcheck.py
-    --strict` passes. `ROUTED` in hardware.yml waits for P2. The silkscreen warnings of the placement (designators
+    errors and 4 unconnected items, the bump 3 of each EPC2052 (P2 in [NEXT.md](../NEXT.md), closed in item 14);
+    `layoutcheck.py --strict` passes. The silkscreen warnings of the placement (designators
     over copper and outlines) are left for the clean-up at the end.
+14. **The owner's decisions P1–P5** (23 December 2026, [NEXT.md](../NEXT.md)). P1: R811 and R812 4.7 Ω, R821 and
+    R822 3.9 Ω, values only. P2: bump 3 of each EPC2052 belongs to SKb (`symbols.py`: pin 3 stacked on SK) and joins
+    the SK track at C8x1 through a link of 0.25 mm on F.Cu, 0.48 mm long (on 80 m from (208.67, 109.55) to
+    (209.15, 109.55); the same on every stage). That closes the last four connections. The turn-on loop computes to
+    3.08 nH through bump 2 and to 3.14 nH through bump 3, which lies farther from the G track; the two together keep
+    about 3.1 nH, as does the turn-off loop (3.09 nH). P4: the trunk of PA_OUT on B.Cu, along y 89.2 from x 270.45 to
+    168 and up x 168 to the vias at y 58.5, is 2.0 mm wide and 0.1 mm farther south than before, 0.6 mm from the pads
+    of L1101–L1131. The rule area `PA_OUT cut-out` keeps tracks and the ground fill out of In2 within 1.6 mm of its
+    centre line, so its plane is In1, 1.29 mm away, with the B.Cu fill 0.6 mm beside it. A two-dimensional field
+    solution (quasi-static, with the solder mask) gives 46 Ω, against 32 Ω for the 0.8 mm over In2 before; 1.7 mm
+    would give 50 Ω, but on 10 m the difference is SWR 1.03 against 1.00. The stubs to the relays and the links
+    between their vias stay 0.8 mm (2 mm each), and so does the run on F.Cu to K901 (10 mm). The ground via beside
+    the vias at the K901 end moved 0.4 mm west, to (166.05, 59.75). `layoutcheck.py` checks the trunk against In1 and
+    finds no copper of In2 under it. P5: VIN_RAW stays as routed in step 8. The stitching ran again after these
+    changes: 261 vias, 4 beside signal vias, 43 along the edge, 73 along the clock and RF tracks and 141 in the fill;
+    beside L1121 and K1121 the board edge has no via for more than 10 mm, as beside L1121 before. The board now has 2939 tracks
+    (12.3 m) and 1370 vias, 840 of them ground. DRC without errors and without unconnected items, the schematic parity
+    clean; `layoutcheck.py --strict` passes, and `ROUTED` in hardware.yml is `"true"`.

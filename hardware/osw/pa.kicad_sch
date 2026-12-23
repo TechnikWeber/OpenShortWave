@@ -2883,7 +2883,7 @@
 					(justify left)
 				)
 			)
-			(property "Description" "100 V enhancement-mode GaN transistor, 13.5 mOhm, 8.2 A, die of 1.5 x 1.5 mm with nine solder bumps, bump 2 as the Kelvin source"
+			(property "Description" "100 V enhancement-mode GaN transistor, 13.5 mOhm, 8.2 A, die of 1.5 x 1.5 mm with nine solder bumps, bumps 2 and 3 as the Kelvin source"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3087,9 +3087,10 @@
 					)
 				)
 				(pin passive line
-					(at 2.54 -5.08 90)
+					(at 0 -5.08 90)
 					(length 2.54)
-					(name "S"
+					(hide yes)
+					(name "SK"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3163,7 +3164,6 @@
 				(pin passive line
 					(at 2.54 -5.08 90)
 					(length 2.54)
-					(hide yes)
 					(name "S"
 						(effects
 							(font
@@ -3764,7 +3764,7 @@
 		)
 		(uuid "336fa41c-ba46-53f4-8782-809e8cba6b17")
 	)
-	(text "Kelvin source: the driver and its capacitors return on SK10 to bump 2 of Q841, next to the gate; SK10 meets GND only\ninside the die. Two 5.6 Ω in parallel in OUTH and in OUTL (0.14 W of gate drive at 29.7 MHz). L841 feeds V_ENV to the\ndrain PA10_D, C843 is its RF bypass and part of the envelope filter. Only parts below 1.06 mm under the heat sink:\n0402 and 0603, the bare dies."
+	(text "Kelvin source: driver and capacitors return on SK10 to bumps 2 and 3 of Q841, next to the gate; SK10 meets GND only\ninside the die. Two 5.6 Ω in parallel in OUTH and in OUTL (0.14 W of gate drive at 29.7 MHz). L841 feeds V_ENV to the\ndrain PA10_D, C843 is its RF bypass and part of the envelope filter. Only parts below 1.06 mm under the heat sink:\n0402 and 0603, the bare dies."
 		(exclude_from_sim no)
 		(at 273.05 110.49 0)
 		(effects
@@ -3787,7 +3787,7 @@
 		)
 		(uuid "56388d61-3717-5b5f-a3ac-2928230ce0eb")
 	)
-	(text "Kelvin source: the driver and its capacitors return on SK40 to bump 2 of Q821, next to the gate; SK40 meets GND only\ninside the die. 2.7 Ω in OUTH and in OUTL (data sheet: at least 2 Ω). L821 feeds V_ENV to the drain PA40_D, C823 is\nits RF bypass and part of the envelope filter. Only parts below 1.06 mm under the heat sink: 0402 and 0603, the bare\ndies. Not fitted in the first build (DNP)."
+	(text "Kelvin source: driver and capacitors return on SK40 to bumps 2 and 3 of Q821, next to the gate; SK40 meets GND only\ninside the die. 3.9 Ω in OUTH and in OUTL keep the gate below 6 V. L821 feeds V_ENV to the drain PA40_D, C823 is its\nRF bypass and part of the envelope filter. Only parts below 1.06 mm under the heat sink: 0402 and 0603, the bare dies.\nNot fitted in the first build (DNP)."
 		(exclude_from_sim no)
 		(at 273.05 21.59 0)
 		(effects
@@ -3833,7 +3833,7 @@
 		)
 		(uuid "a09935fe-8fe2-5da7-8f28-61e92403310d")
 	)
-	(text "Kelvin source: the driver and its capacitors return on SK20 to bump 2 of Q831, next to the gate; SK20 meets GND only\ninside the die. 2.7 Ω in OUTH and in OUTL (data sheet: at least 2 Ω). L831 feeds V_ENV to the drain PA20_D, C833 is\nits RF bypass and part of the envelope filter. Only parts below 1.06 mm under the heat sink: 0402 and 0603, the bare\ndies."
+	(text "Kelvin source: driver and capacitors return on SK20 to bumps 2 and 3 of Q831, next to the gate; SK20 meets GND only\ninside the die. 2.7 Ω in OUTH and in OUTL (data sheet: at least 2 Ω). L831 feeds V_ENV to the drain PA20_D, C833 is\nits RF bypass and part of the envelope filter. Only parts below 1.06 mm under the heat sink: 0402 and 0603, the bare\ndies."
 		(exclude_from_sim no)
 		(at 138.43 110.49 0)
 		(effects
@@ -3879,7 +3879,7 @@
 		)
 		(uuid "d98cffcd-685b-502d-9017-d77b07f55b08")
 	)
-	(text "Kelvin source: the driver and its capacitors return on SK80 to bump 2 of Q811, next to the gate; SK80 meets GND only\ninside the die. 2.7 Ω in OUTH and in OUTL (data sheet: at least 2 Ω). L811 feeds V_ENV to the drain PA80_D, C813 is\nits RF bypass and part of the envelope filter. Only parts below 1.06 mm under the heat sink: 0402 and 0603, the bare\ndies. Not fitted in the first build (DNP)."
+	(text "Kelvin source: driver and capacitors return on SK80 to bumps 2 and 3 of Q811, next to the gate; SK80 meets GND only\ninside the die. 4.7 Ω in OUTH and in OUTL keep the gate below 6 V. L811 feeds V_ENV to the drain PA80_D, C813 is its\nRF bypass and part of the envelope filter. Only parts below 1.06 mm under the heat sink: 0402 and 0603, the bare dies.\nNot fitted in the first build (DNP)."
 		(exclude_from_sim no)
 		(at 138.43 21.59 0)
 		(effects
@@ -7299,7 +7299,7 @@
 				)
 			)
 		)
-		(property "Value" "2.7"
+		(property "Value" "3.9"
 			(at 336.55 66.04 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11937,7 +11937,7 @@
 				)
 			)
 		)
-		(property "Value" "2.7"
+		(property "Value" "3.9"
 			(at 336.55 76.2 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15265,7 +15265,7 @@
 				)
 			)
 		)
-		(property "Value" "2.7"
+		(property "Value" "4.7"
 			(at 201.93 66.04 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17569,7 +17569,7 @@
 				)
 			)
 		)
-		(property "Value" "2.7"
+		(property "Value" "4.7"
 			(at 201.93 76.2 270)
 			(show_name no)
 			(do_not_autoplace no)

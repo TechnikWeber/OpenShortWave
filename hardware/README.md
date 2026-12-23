@@ -1,6 +1,6 @@
 # Hardware
 
-**OSW v0.3: schematic of 21 December 2026, PCB placed on 22 December 2026, not routed yet.** v0.3 makes the radio a 25 W
+**OSW v0.3: schematic of 21 December 2026, PCB placed on 22 December 2026 and routed on 23 December 2026.** v0.3 makes the radio a 25 W
 transceiver: the polar transmitter stays inside the board, with one EPC2052 GaN transistor and one LMG1020 driver per
 band under one heat sink, the class E networks behind it with a relay at each output, and an envelope converter for 3 A.
 The receiver, the clocks, the MCU, the display and the front stay as on v0.2 ([what changed](#what-changed-from-v02)).
@@ -426,9 +426,10 @@ kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
 ## PCB
 
 Four layers, 275 × 150 mm, net classes and design rules set up (the net class Gate, 0.3 mm, for the gate loops of
-the stages); placed on 22 December 2026, **not routed**. The DRC finds no errors, only silkscreen warnings, and the
-schematic parity is clean; `layoutcheck.py` passes on the placed board, with every critical way measured straight
-from pad to pad within its target. The parts sit in the floor plan of v0.3: the display over the front left, the
+the stages); placed on 22 December 2026 and routed on 23 December 2026 (2939 tracks, 12.3 m, 1370 vias, 840 of
+them ground; [routing](LAYOUT.md#routing-of-v03-from-22-december-2026)). The DRC finds no errors and no unconnected
+items, only silkscreen warnings, and the schematic parity is clean; `layoutcheck.py --strict` passes, with every
+critical way measured on the routed copper within its target. The parts sit in the floor plan of v0.3: the display over the front left, the
 Pico behind it and the receiver at the rear edge as on v0.2 (114 mm from the front buck), the four stages under the
 heat sink at the front right, their networks behind it and the low-pass bank at the rear right, the envelope
 converter between the relay driver and the controls
@@ -467,10 +468,10 @@ and the clock lines.
 
 - The workflow [`hardware.yml`](../.github/workflows/hardware.yml) runs the ERC, the DRC and `layoutcheck.py` on
   every push that touches `hardware/`. ERC errors and warnings fail it, and so do DRC errors, parity differences, the
-  distance from the front buck to the receiver mixer and the heights under the display. While v0.3 is not routed,
-  `ROUTED` in the workflow is `"false"`: the 499 unconnected items of the placed board do not fail it, and the layout
-  check runs without `--strict`. Once the board is routed, set it to `"true"`: then unconnected items and a critical
-  way over its target fail it as well (on v0.2 since 15 December 2026). The schematic PDF comes out as an artifact.
+  distance from the front buck to the receiver mixer and the heights under the display. Since v0.3 is routed
+  (23 December 2026), `ROUTED` in the workflow is `"true"`: unconnected items and a critical way over its target fail
+  it as well, and the layout check runs with `--strict` (on v0.2 since 15 December 2026). For a board that is placed
+  but not routed yet, `"false"` lets the unconnected items pass. The schematic PDF comes out as an artifact.
 
 ## Fabrication files
 

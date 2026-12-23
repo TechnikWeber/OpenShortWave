@@ -803,8 +803,8 @@ drops the PA25; it is not estimated yet.
    prototype and a transmitter test board? Proposal: yes, as a testable development board v0.1 (break points between
    the blocks, test points, hybrid option), preceded by one evening of Si5351 quick test with a Pico 2 and a Si5351
    module; plan a second board round v0.2 from the start.
-10. **Schematic review:** an expert reviews the schematic of v0.3; still open (the board is placed since
-    22 December 2026; v0.2 went into the archive without one).
+10. **Schematic review:** an expert reviews the schematic of v0.3; still open (the board is placed and routed
+    since 23 December 2026; v0.2 went into the archive without one).
 11. ~~TCXO X301~~ → decided (5 December 2026): X301 in 2.0 × 1.6 mm with Würth 830410004801 (IQD IQXT-602),
     second source Epson TG2016SMN; X302 in 3.2 × 2.5 mm as the not-fitted option, R306/R309 at pin 1. Since
     8 December 2026 X302 is Würth 830410011101 (IQD IQXT-604), second source CTS, and C304 is 100 nF (Si5351

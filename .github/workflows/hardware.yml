@@ -13,10 +13,10 @@ jobs:
     container:
       image: kicad/kicad:10.0.8
       options: --user root
-    # OSW v0.3 is placed, not routed (22 December 2026): until it is routed, unconnected items and the checks of the
-    # layout that need tracks do not fail the job. Set ROUTED to "true" once the board is routed.
+    # OSW v0.3 is routed (23 December 2026): unconnected items and the checks of the layout that need tracks fail the
+    # job. ROUTED "false" is for a board that is placed but not routed yet.
     env:
-      ROUTED: "false"
+      ROUTED: "true"
     steps:
       - uses: actions/checkout@v7
 
@@ -35,7 +35,7 @@ jobs:
         run: cat erc.rpt
 
       # Design rules check of the board, with parity against the schematic. Errors and parity differences fail the
-      # job, unconnected items once ROUTED is "true" (v0.2 was routed on 15 December 2026, v0.3 is placed).
+      # job, unconnected items once ROUTED is "true" (v0.2 was routed on 15 December 2026, v0.3 on 23 December 2026).
       - name: DRC, OSW v0.3
         if: always()
         run: |

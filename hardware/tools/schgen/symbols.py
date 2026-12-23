@@ -24,9 +24,10 @@ Both are boxes made from the eight-pin symbol of Memory_EEPROM:24LC02 (box8).
   Inputs left, switch node and outputs right, grounds at the bottom. Pins 13, 2, 16 and the pad are hidden and
   passive, stacked on 12, 1 and 15; NC is hidden as no_connect.
 - EPC2052 (21 December 2026, board v0.3): EPC 100 V GaN transistor of the class E stages, nine solder bumps: 1 gate,
-  4-6 drain, 2, 3 and 7-9 source (EPC data sheet, land pattern). Drawn from Transistor_FET:EPC2035. The source bump
-  next to the gate has a pin of its own, SK: the gate driver returns there on a net of its own (Kelvin source), which
-  meets ground only inside the die.
+  4-6 drain, 2, 3 and 7-9 source (EPC data sheet, land pattern). Drawn from Transistor_FET:EPC2035. The source bumps
+  next to the gate and the drain, 2 and 3, have a pin of their own, SK (3 stacked on 2, since 23 December 2026): the
+  gate driver returns there on a net of its own (Kelvin source), which meets ground only inside the die; the drain
+  current returns through 7-9.
 - UCC27282 (21 December 2026, board v0.3): TI half-bridge driver of the envelope converter, bootstrap diode on chip,
   SOIC-8 (D): 1 VDD, 2 HB, 3 HO, 4 HS, 5 HI, 6 LI, 7 VSS, 8 LO (TI data sheet SNVSAQ5B, table 5-1). Inputs left, the
   outputs right.
@@ -193,7 +194,8 @@ def _texts(s, keywords, fp_filter):
 
 def epc2052():
     """The enhancement-mode symbol of the KiCad library with the bumps of the EPC2052: the drain bumps stacked on one
-    pin, the source bumps on another, the Kelvin source SK (bump 2) as a pin of its own to the left of the source."""
+    pin, the source bumps 7-9 on another, the Kelvin source SK (bumps 2 and 3) as a pin of its own to the left of the
+    source."""
     s = copy.deepcopy(k.flat_symbol("Transistor_FET:EPC2035"))
     rename(s, "EPC2052")
     drawing, sub = k.find(s, "symbol")
@@ -204,15 +206,15 @@ def epc2052():
     drawing.append(line)
     for pin in (("1", "G", "input", -5.08, 0, 0), ("2", "SK", "passive", 0, -5.08, 90),
                 ("4", "D", "passive", 2.54, 5.08, 270), ("5", "D", "passive", 2.54, 5.08, 270, True),
-                ("6", "D", "passive", 2.54, 5.08, 270, True), ("3", "S", "passive", 2.54, -5.08, 90),
-                ("7", "S", "passive", 2.54, -5.08, 90, True), ("8", "S", "passive", 2.54, -5.08, 90, True),
+                ("6", "D", "passive", 2.54, 5.08, 270, True), ("3", "SK", "passive", 0, -5.08, 90, True),
+                ("7", "S", "passive", 2.54, -5.08, 90), ("8", "S", "passive", 2.54, -5.08, 90, True),
                 ("9", "S", "passive", 2.54, -5.08, 90, True)):
         sub.append(_pin(tpl, *pin))
     prop(s, "Value", "EPC2052")
     prop(s, "Footprint", "osw:EPC2052")
     prop(s, "Datasheet", "https://epc-co.com/epc/Portals/0/epc/documents/datasheets/EPC2052_datasheet.pdf")
     prop(s, "Description", "100 V enhancement-mode GaN transistor, 13.5 mOhm, 8.2 A, die of 1.5 x 1.5 mm with nine "
-                           "solder bumps, bump 2 as the Kelvin source")
+                           "solder bumps, bumps 2 and 3 as the Kelvin source")
     _texts(s, "GaN HEMT enhancement Kelvin source", "EPC2052*")
     return s
 
