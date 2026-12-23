@@ -15,6 +15,7 @@ static lv_display_t *g_disp;
 static struct {
     int x, y;
     bool down;
+    bool held;   // a touch LVGL has not read yet: a click shorter than one reading still counts
 } g_t;
 static uint32_t g_frames;
 
@@ -33,13 +34,15 @@ static void touch_read(lv_indev_t *i, lv_indev_data_t *d) {
     (void)i;
     d->point.x = g_t.x;
     d->point.y = g_t.y;
-    d->state = g_t.down ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
+    d->state = g_t.down || g_t.held ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
+    g_t.held = false;
 }
 
 void gui_plat_touch(int x, int y, bool down) {
     if (down) {   // letting go keeps the place of the touch
         g_t.x = x < 0 ? 0 : x >= GUI_W ? GUI_W - 1 : x;
         g_t.y = y < 0 ? 0 : y >= GUI_H ? GUI_H - 1 : y;
+        g_t.held = true;
     }
     g_t.down = down;
 }

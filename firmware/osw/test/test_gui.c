@@ -98,8 +98,11 @@ void test_gui(void) {
     run("gui touch up", 60);
     CHECK(g_app.radio.vfo[0] == 14205000u, "drag in the waterfall (%lu)", (unsigned long)g_app.radio.vfo[0]);
 
-    run("gui key 1", 300);
-    CHECK(has("\"sheet\":\"BAND\""), "BAND opens its sheet: %s", g_con);
+    gui_plat_touch(40, 296, true);   // a click quicker than LVGL reads the touch, as a mouse in the browser
+    gui_plat_touch(40, 296, false);
+    sim_run(300);
+    run("gui status", 0);
+    CHECK(has("\"sheet\":\"BAND\""), "a quick click on BAND opens its sheet: %s", g_con);
     shot("gui-band.png");
     run("gui pick 3", 300);   // 80 m, 60 m, 40 m
     CHECK(g_app.radio.vfo[0] == 7150000u && g_app.radio.mode == MODE_LSB, "40 m, lower sideband (%lu, %s)",
