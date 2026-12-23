@@ -1,0 +1,26 @@
+// The display on the RP2350: MSP4021 (4.0", 480 x 320, ST7796S) on SPI0, write only (SCK GP2, MOSI GP3, D/C GP5,
+// CS tied low, RESET from R1022/C1021), the backlight by GP1 (low = on; PWM below 100 %). LVGL's ST7796 driver (its
+// generic MIPI driver) sends the controller's commands and pixels through the two callbacks of lcd.c: commands in
+// 8-bit frames, pixels by DMA in 16-bit frames, RGB565 with the high byte first as the controller wants it. LVGL
+// draws into two bands of 20 rows: one is drawn while the other goes out.
+//
+// Without CS the controller cannot find the start of a byte again: a reset in the middle of a transfer leaves it
+// some bits out of step until its power goes. So the firmware lets the last transfer finish (lcd_idle) before each
+// reboot it makes itself; after a watchdog reset in the middle of a transfer the display may need the power off.
+//
+// The console group "lcd" turns the picture by 180 degrees, swaps red and blue, inverts the colours (the settings'
+// lcd bits, set save keeps them), sets the SPI clock and the backlight.
+// SPDX-License-Identifier: MIT
+#pragma once
+#include <stdint.h>
+
+#include "lvgl.h"
+
+#define LCD_TURNED 0x01   // osw_settings.lcd: the picture turned by 180 degrees
+#define LCD_RGB 0x02      // red and blue in RGB order (the MSP4021 wants BGR)
+#define LCD_INVERT 0x04   // colours inverted (INVON)
+
+lv_display_t *lcd_init(void);   // after lv_init and lv_tick_set_cb: the display, landscape 480 x 320
+void lcd_backlight(int percent);
+void lcd_idle(void);            // wait until the last pixels are out
+uint32_t lcd_flushes(void);     // bands sent so far

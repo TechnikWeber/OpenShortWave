@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "app.h"
+#include "interp.h"
 #include "rx.h"
 #include "rxdsp.h"
 #include "sim.h"
@@ -293,7 +294,35 @@ static void test_app_rx(void) {
     simrx_stop();
 }
 
+// The interpolation to the DAC's rate: a tone keeps its level, its images are 60 dB down.
+static double tone_level(const float *y, int n, double f, double fs) {   // amplitude, Hann window
+    double re = 0.0, im = 0.0, wsum = 0.0;
+    for (int i = 0; i < n; i++) {
+        double w = 0.5 - 0.5 * cos(2.0 * PI_D * i / n), ph = 2.0 * PI_D * f * i / fs;
+        re += w * y[i] * cos(ph);
+        im += w * y[i] * sin(ph);
+        wsum += w;
+    }
+    return 2.0 * sqrt(re * re + im * im) / wsum;
+}
+
+static void test_interp(void) {
+    static interp_t ip;
+    static float out[1000 * INTERP_L];
+    interp_init(&ip);
+    for (int n = 0; n < 1000; n++)
+        interp_push(&ip, (float)(0.5 * sin(2.0 * PI_D * 1000.0 * n / FS_A)), &out[n * INTERP_L]);
+    const float *y = out + 600;   // after the filter has filled
+    double a = tone_level(y, 4800, 1000.0, FS_IN);
+    double i1 = tone_level(y, 4800, FS_A - 1000.0, FS_IN), i2 = tone_level(y, 4800, FS_A + 1000.0, FS_IN);
+    double i3 = tone_level(y, 4800, 2.0 * FS_A + 1000.0, FS_IN);
+    CHECK(NEAR(a, 0.5, 0.005), "interpolation: 1 kHz keeps its level (%.4f)", a);
+    CHECK(i1 < 1e-3 && i2 < 1e-3 && i3 < 1e-3, "interpolation: the images 54 dB or more down (%.2g %.2g %.2g)", i1,
+          i2, i3);
+}
+
 void test_rxdsp(void) {
+    test_interp();
     test_filters();
     test_demod();
     test_agc();

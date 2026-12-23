@@ -46,7 +46,7 @@ typedef struct {
     int8_t enc_dir;       // +1 or -1
     uint8_t enc_div;      // encoder transitions per detent
     uint8_t key_as_ptt;   // the key jack keys the voice modes (foot switch)
-    uint8_t pad0;
+    uint8_t lcd;          // the display: turned, RGB, inverted (LCD_* in platform/rp2350/lcd.h); 0 for the MSP4021
     // radio
     uint32_t vfo_hz[2];
     uint8_t vfo;          // 0 = A, 1 = B

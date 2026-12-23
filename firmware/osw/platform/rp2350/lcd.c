@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: MIT
+#include "lcd.h"
+
+#include <string.h>
+
+#include "hardware/dma.h"
+#include "hardware/gpio.h"
+#include "hardware/pwm.h"
+#include "hardware/spi.h"
+#include "pico/stdlib.h"
+
+#include "app.h"
+#include "board.h"
+#include "hal.h"
+#include "platform.h"
+
+#define LCD_SPI spi0
+#define LCD_HZ 37500000u   // clk_peri 150 MHz / 4; lcd clock lowers it (the data sheet's limit is 15 MHz)
+#define BAND_ROWS 20
+#define BL_TOP 5999u       // 150 MHz / 6000 = 25 kHz
+
+static uint16_t g_band[2][480 * BAND_ROWS];   // LVGL draws into one while DMA sends the other
+
+static struct {
+    bool ready;   // SPI and DMA set up
+    lv_display_t *disp;
+    uint dma;
+    uint32_t hz;
+    uint32_t flushes;
+    int light;
+} L;
+
+void lcd_idle(void) {
+    if (!L.ready)
+        return;
+    while (dma_channel_is_busy(L.dma))
+        plat_idle();
+    while (spi_is_busy(LCD_SPI))
+        tight_loop_contents();
+    while (spi_is_readable(LCD_SPI))   // what came back on the missing MISO
+        (void)spi_get_hw(LCD_SPI)->dr;
+    spi_get_hw(LCD_SPI)->icr = SPI_SSPICR_RORIC_BITS;
+}
+
+static void command(const uint8_t *cmd, size_t n) {
+    spi_set_format(LCD_SPI, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
+    gpio_put(GP_LCD_DC, 0);
+    spi_write_blocking(LCD_SPI, cmd, n);
+    gpio_put(GP_LCD_DC, 1);
+}
+
+static void send_cmd(lv_display_t *d, const uint8_t *cmd, size_t cmd_size, const uint8_t *param, size_t param_size) {
+    (void)d;
+    lcd_idle();
+    command(cmd, cmd_size);
+    if (param_size)
+        spi_write_blocking(LCD_SPI, param, param_size);
+}
+
+static void send_color(lv_display_t *d, const uint8_t *cmd, size_t cmd_size, uint8_t *px, size_t n) {
+    (void)d;
+    lcd_idle();
+    command(cmd, cmd_size);
+    spi_set_format(LCD_SPI, 16, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);   // RGB565, the high byte first
+    dma_channel_transfer_from_buffer_now(L.dma, px, dma_encode_transfer_count((uint)(n / 2)));
+    L.flushes++;
+}
+
+static void flush_wait(lv_display_t *d) {   // LVGL waits here for the band before it reuses it
+    (void)d;
+    lcd_idle();
+}
+
+void lcd_backlight(int percent) {
+    percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
+    L.light = percent;
+    uint slice = pwm_gpio_to_slice_num(GP_LCD_BL);
+    pwm_set_chan_level(slice, pwm_gpio_to_channel(GP_LCD_BL), (uint16_t)((BL_TOP + 1u) * (uint32_t)percent / 100u));
+}
+
+uint32_t lcd_flushes(void) {
+    return L.flushes;
+}
+
+static void apply_flags(void) {
+    uint8_t f = g_app.set.lcd;
+    // The MSP4021 as LCDwiki drives it: BGR, columns mirrored in portrait (MADCTL 0x48); landscape is that turned
+    // by 270 degrees (MADCTL 0x28), or by 90 (0xE8) for a picture turned by 180.
+    lv_lcd_generic_mipi_set_address_mode(L.disp, true, false, false, !(f & LCD_RGB));
+    lv_display_set_rotation(L.disp, (f & LCD_TURNED) ? LV_DISPLAY_ROTATION_90 : LV_DISPLAY_ROTATION_270);
+    lv_st7796_set_invert(L.disp, (f & LCD_INVERT) != 0);
+}
+
+// ---------------------------------------------------------------- console
+static int usage(out_t *o, const char *u) {
+    out_errorf(o, "usage: %s", u);
+    return -1;
+}
+
+static void out_lcd(out_t *o) {
+    out_uint(o, "spi_hz", L.hz);
+    out_uint(o, "flushes", L.flushes);
+    out_bool(o, "turned", (g_app.set.lcd & LCD_TURNED) != 0);
+    out_bool(o, "rgb", (g_app.set.lcd & LCD_RGB) != 0);
+    out_bool(o, "invert", (g_app.set.lcd & LCD_INVERT) != 0);
+    out_int(o, "backlight", L.light);
+}
+
+static int c_status(out_t *o, int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+    out_lcd(o);
+    return 0;
+}
+
+static int set_flag(out_t *o, int argc, char **argv, uint8_t bit, const char *u) {
+    bool v;
+    if (argc < 2 || !parse_onoff(argv[1], &v))
+        return usage(o, u);
+    g_app.set.lcd = (uint8_t)(v ? g_app.set.lcd | bit : g_app.set.lcd & ~bit);
+    apply_flags();
+    lv_obj_invalidate(lv_screen_active());
+    out_lcd(o);
+    out_str(o, "save", "set save keeps it");
+    return 0;
+}
+
+static int c_turn(out_t *o, int argc, char **argv) {
+    return set_flag(o, argc, argv, LCD_TURNED, "lcd turn on|off   the picture turned by 180 degrees");
+}
+
+static int c_rgb(out_t *o, int argc, char **argv) {
+    return set_flag(o, argc, argv, LCD_RGB, "lcd rgb on|off   red and blue swapped");
+}
+
+static int c_invert(out_t *o, int argc, char **argv) {
+    return set_flag(o, argc, argv, LCD_INVERT, "lcd invert on|off   the colours inverted");
+}
+
+static int c_clock(out_t *o, int argc, char **argv) {
+    double mhz;
+    if (argc < 2 || !parse_double(argv[1], &mhz) || mhz < 1.0 || mhz > 75.0)
+        return usage(o, "lcd clock <MHz>   the SPI clock, 1-75 (150 MHz divided by an even number)");
+    lcd_idle();
+    L.hz = spi_set_baudrate(LCD_SPI, (uint)(mhz * 1e6));
+    lv_obj_invalidate(lv_screen_active());
+    out_lcd(o);
+    return 0;
+}
+
+static int c_light(out_t *o, int argc, char **argv) {
+    long p;
+    if (argc < 2 || !parse_long(argv[1], &p) || p < 0 || p > 100)
+        return usage(o, "lcd light <0-100>   the backlight in percent (set backlight keeps it)");
+    lcd_backlight((int)p);
+    out_lcd(o);
+    return 0;
+}
+
+static const cons_cmd k_lcd[] = {
+    {"status", "", "SPI clock, bands sent, picture settings", c_status},
+    {"turn", "on|off", "the picture turned by 180 degrees", c_turn},
+    {"rgb", "on|off", "red and blue swapped", c_rgb},
+    {"invert", "on|off", "the colours inverted", c_invert},
+    {"clock", "<MHz>", "the SPI clock", c_clock},
+    {"light", "<0-100>", "the backlight now", c_light},
+};
+static const cons_group g_lcd = {"lcd", "the display controller ST7796S", k_lcd, (int)(sizeof k_lcd / sizeof k_lcd[0])};
+
+// ---------------------------------------------------------------- set-up
+lv_display_t *lcd_init(void) {
+    // backlight off until the first picture is out (plat_init holds GP1 high meanwhile)
+    gpio_set_function(GP_LCD_BL, GPIO_FUNC_PWM);
+    uint slice = pwm_gpio_to_slice_num(GP_LCD_BL);
+    pwm_set_wrap(slice, BL_TOP);
+    pwm_set_output_polarity(slice, pwm_gpio_to_channel(GP_LCD_BL) == PWM_CHAN_A,
+                            pwm_gpio_to_channel(GP_LCD_BL) == PWM_CHAN_B);   // low = on
+    pwm_set_chan_level(slice, pwm_gpio_to_channel(GP_LCD_BL), 0);
+    pwm_set_enabled(slice, true);
+
+    L.hz = spi_init(LCD_SPI, LCD_HZ);
+    spi_set_format(LCD_SPI, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
+    gpio_set_function(GP_LCD_SCK, GPIO_FUNC_SPI);
+    gpio_set_function(GP_LCD_MOSI, GPIO_FUNC_SPI);
+    gpio_init(GP_LCD_DC);
+    gpio_put(GP_LCD_DC, 1);
+    gpio_set_dir(GP_LCD_DC, GPIO_OUT);
+
+    L.dma = (uint)dma_claim_unused_channel(true);
+    dma_channel_config_t c = dma_channel_get_default_config(L.dma);
+    channel_config_set_transfer_data_size(&c, DMA_SIZE_16);
+    channel_config_set_read_increment(&c, true);
+    channel_config_set_write_increment(&c, false);
+    channel_config_set_dreq(&c, spi_get_dreq(LCD_SPI, true));
+    dma_channel_configure(L.dma, &c, &spi_get_hw(LCD_SPI)->dr, g_band[0], dma_encode_transfer_count(0), false);
+    L.ready = true;
+
+    // the controller in its native portrait (320 x 480); LVGL turns it to landscape by MADCTL
+    L.disp = lv_st7796_create(320, 480, LV_LCD_FLAG_BGR | LV_LCD_FLAG_MIRROR_X, send_cmd, send_color);
+    lv_display_set_buffers(L.disp, g_band[0], g_band[1], sizeof g_band[0], LV_DISPLAY_RENDER_MODE_PARTIAL);
+    lv_display_set_flush_wait_cb(L.disp, flush_wait);
+    apply_flags();
+    cons_add(&g_app.con, &g_lcd);
+    return L.disp;
+}

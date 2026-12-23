@@ -1,0 +1,45 @@
+; I2S to the codec PCM3060, both ways at once: its ADC is the master and drives BCK and LRCK, the Pico is the
+; slave. Each LRCK frame takes 32 bits of the left channel and 32 of the right from DOUT (the receiver's I and Q,
+; 24 bits MSB first, then 8 zeros) and gives two words to DIN (the DAC's left and right channel, the same way).
+; I2S starts each word one BCK after the edge of LRCK; the codec changes DOUT after a falling edge of BCK and takes
+; DIN at a rising edge, so the program sets DIN after the falling edge and reads DOUT after the rising edge.
+;
+; No autopush or autopull, and never a stall: an empty TX FIFO sends zeros, a full RX FIFO drops the word, so the
+; timing never slips. At the end of each frame LRCK must be low again; if it is not, the program waits for the next
+; frame start.
+;
+; IN pin 0 = DOUT (GP13), OUT pin 0 = DIN (GP12), JMP pin = LRCK (GP11); shift left; clock divider 1 (150 MHz,
+; 25 cycles per bit at BCK = 6 MHz).
+; SPDX-License-Identifier: MIT
+
+.program osw_i2s
+.define PUBLIC BCK 10
+.define PUBLIC LRCK 11
+
+public start:
+    wait 1 gpio LRCK
+    wait 0 gpio LRCK        ; the left channel begins
+    wait 1 gpio BCK         ; the last bit of the word before
+.wrap_target
+    mov x, null
+    pull noblock            ; the left word for the DAC, or X = 0
+    set x, 31
+left:
+    wait 0 gpio BCK
+    out pins, 1
+    wait 1 gpio BCK
+    in pins, 1
+    jmp x-- left
+    push noblock
+    mov x, null
+    pull noblock            ; the right word
+    set x, 31
+right:
+    wait 0 gpio BCK
+    out pins, 1
+    wait 1 gpio BCK
+    in pins, 1
+    jmp x-- right
+    push noblock
+    jmp pin start           ; LRCK high here: out of step, wait for the next frame
+.wrap

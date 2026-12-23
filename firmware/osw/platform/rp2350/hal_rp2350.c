@@ -5,6 +5,8 @@
 //                The fast phase updates of the transmitter (milestone M2) move to a PIO.
 //   main bus     I2C1 on GP6/GP7 at 400 kHz: TCA9555, ADS1115, PCM3060, SC18IS606
 //   encoder      GP16/GP17, polled every millisecond by core 1
+//   codec        PCM3060 over I2C1, its I/Q and audio by a PIO and DMA (codec.c); core 1 runs the receiver
+//   display      ST7796S on SPI0 with DMA (lcd.c), its touch through the SC18IS606 (touch.c), LVGL (gui_rp2350.c)
 //   flash        settings and calibration in four sectors 64 KiB below the end of the flash; the last 48 KiB stay
 //                free (the RP2350-E10 workaround block of UF2 files can land in the last page)
 // SPDX-License-Identifier: MIT
@@ -26,7 +28,9 @@
 
 #include "app.h"
 #include "board.h"
+#include "codec.h"
 #include "hal.h"
+#include "lcd.h"
 #include "platform.h"
 
 #ifdef OSW_BENCH
@@ -138,6 +142,17 @@ void plat_init(void) {
 #endif
 }
 
+void plat_start(void) {
+#ifndef OSW_BENCH
+    codec_init();
+    plat_gui_start();
+#endif
+}
+
+bool plat_core1_work(void) {
+    return codec_work();
+}
+
 void plat_watchdog_start(void) {
     g_wd_seen = g_core1_ticks;
     watchdog_enable(1000, true);
@@ -233,6 +248,10 @@ void plat_service(void) {
     }
     if (g_reboot_at && (int32_t)(now - g_reboot_at) >= 0) {
         hal_tx_safe();
+#ifndef OSW_BENCH
+        lcd_idle();      // the display has no CS: never reset it in the middle of a byte
+        codec_quiet();
+#endif
         if (g_reboot_bootsel)
             reset_usb_boot(0, 0);
         watchdog_reboot(0, 0, 0);
@@ -252,10 +271,13 @@ uint64_t hal_us(void) {
 
 void hal_delay_ms(uint32_t ms) {
     uint32_t t0 = hal_ms();
-    while (hal_ms() - t0 < ms) {
-        tud_task();
-        watchdog_feed();
-    }
+    while (hal_ms() - t0 < ms)
+        plat_idle();
+}
+
+void plat_idle(void) {
+    tud_task();
+    watchdog_feed();
 }
 
 // ---------------------------------------------------------------- Si5351 bus, bit-banged

@@ -61,6 +61,7 @@ set(OSW_CORE_SRC
 # signal processing without hardware: the same code on core 1 and on the PC
 set(OSW_DSP_SRC
     src/dsp/fft.c
+    src/dsp/interp.c
     src/dsp/rxdsp.c
     src/dsp/spectrum.c
 )
@@ -174,8 +175,13 @@ add_executable(osw
     platform/rp2350/main.c
     platform/rp2350/hal_rp2350.c
     platform/rp2350/usb_descriptors.c
+    platform/rp2350/codec.c
+    platform/rp2350/lcd.c
+    platform/rp2350/touch.c
+    platform/rp2350/gui_rp2350.c
 )
-target_include_directories(osw PRIVATE src/core src/dsp src/app platform/rp2350)
+pico_generate_pio_header(osw ${CMAKE_CURRENT_LIST_DIR}/platform/rp2350/i2s.pio)
+target_include_directories(osw PRIVATE src/core src/dsp src/app src/gui platform/rp2350)
 target_compile_options(osw PRIVATE -Wall -Wextra)
 target_compile_definitions(osw PRIVATE
     ${OSW_DEFS}
@@ -198,15 +204,20 @@ target_link_libraries(osw
     hardware_clocks
     hardware_watchdog
     hardware_flash
+    hardware_pio
+    hardware_dma
+    hardware_spi
     tinyusb_device
+    osw_gui
     osw_lvgl
 )
+target_link_options(osw PRIVATE -Wl,--print-memory-usage)   # RAM and flash in the build log
 # the firmware owns TinyUSB (two serial ports, later USB audio); no stdio on UART0, whose pins are GP0/GP1
 pico_enable_stdio_usb(osw 0)
 pico_enable_stdio_uart(osw 0)
 pico_add_extra_outputs(osw)
 
-# The screens, compiled for the RP2350 already; linked once the display driver exists (milestone M1).
+# The screens (src/gui), linked into the firmware with the display driver of platform/rp2350.
 add_library(osw_gui STATIC ${OSW_GUI_SRC})
 target_include_directories(osw_gui PRIVATE src/gui src/core src/dsp src/app)
 target_compile_options(osw_gui PRIVATE -Wall -Wextra)

@@ -1,5 +1,6 @@
-// OSW firmware on the RP2350: core 0 runs USB, the console, CAT and housekeeping; core 1 runs the 1 kHz tick of
-// the transmit protection and the encoder.
+// OSW firmware on the RP2350: core 0 runs USB, the console, CAT, housekeeping and the display; core 1 runs the
+// 1 kHz tick of the transmit protection and the encoder, and between the ticks the receiver (the codec's I/Q to
+// rx_iq, the audio back to the codec).
 // SPDX-License-Identifier: MIT
 #include "pico/flash.h"
 #include "pico/multicore.h"
@@ -13,14 +14,16 @@ static volatile bool g_ready;   // core 1 starts the protection's tick once app_
 
 static void core1_main(void) {
     flash_safe_execute_core_init();   // a flash write on core 0 parks this core in RAM meanwhile
-    uint64_t next = time_us_64();
+    uint64_t next = time_us_64() + 1000u;
     for (;;) {
-        next += 1000u;
-        while ((int64_t)(time_us_64() - next) < 0)
+        if ((int64_t)(time_us_64() - next) >= 0) {   // the tick first; a late one runs at once
+            next += 1000u;
+            if (g_ready)
+                app_fast_tick();
+            plat_core1_tick();
+        } else if (!g_ready || !plat_core1_work()) {   // the receiver works in chunks of 1 ms at most
             tight_loop_contents();
-        if (g_ready)
-            app_fast_tick();
-        plat_core1_tick();
+        }
     }
 }
 
@@ -30,12 +33,14 @@ int main(void) {
     multicore_launch_core1(core1_main);
     tusb_init();
     app_init(PLAT_BENCH);
+    plat_start();
     g_ready = true;
     plat_watchdog_start();
     for (;;) {
         tud_task();
         plat_usb_poll();
         app_poll();
+        plat_gui_poll();
         plat_service();
     }
 }
