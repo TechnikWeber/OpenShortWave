@@ -1,0 +1,35 @@
+# The Arm compiler for the Pico 2 from Ubuntu's packages (607 MB), which GitHub's cache keeps: on 23 December 2026 a
+# slow mirror (100 kB/s) made two builds run out of their 30 minutes. The key is the list of the package files, so a
+# new version of one is fetched once and then kept as well.
+name: Arm GCC
+description: gcc-arm-none-eabi, newlib and ninja from Ubuntu, the packages from GitHub's cache when it has them
+runs:
+  using: composite
+  steps:
+    - id: pkgs
+      shell: bash
+      run: |
+        pkgs="gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib ninja-build"
+        sudo apt-get update -qq
+        files=$(sudo apt-get install -qq -y --print-uris $pkgs | awk '{print $2}' | sort)
+        echo "$files"
+        echo "pkgs=$pkgs" >> "$GITHUB_OUTPUT"
+        echo "key=arm-gcc-debs-$(echo "$files" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+    - id: restore
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/arm-gcc-debs
+        key: ${{ steps.pkgs.outputs.key }}
+    - shell: bash
+      run: |
+        sudo mkdir -p ~/arm-gcc-debs/partial
+        sudo chown _apt ~/arm-gcc-debs/partial
+        sudo apt-get install -y -qq -o Dir::Cache::Archives="$HOME/arm-gcc-debs" ${{ steps.pkgs.outputs.pkgs }}
+        sudo rm -rf ~/arm-gcc-debs/partial ~/arm-gcc-debs/lock
+        sudo chown -R "$(id -u):$(id -g)" ~/arm-gcc-debs
+        du -sh ~/arm-gcc-debs
+    - if: steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/arm-gcc-debs
+        key: ${{ steps.pkgs.outputs.key }}

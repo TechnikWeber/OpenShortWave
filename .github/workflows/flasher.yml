@@ -65,7 +65,7 @@ jobs:
 
       - name: toolchain
         if: github.ref_type == 'tag'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib ninja-build
+        uses: ./.github/actions/arm-gcc
 
       - name: pico-sdk 2.3.1
         if: github.ref_type == 'tag'
