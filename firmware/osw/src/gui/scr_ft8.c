@@ -37,7 +37,10 @@ static struct {
     int tx_hz;
 } F;
 
-static cpx g_fx[NFFT];
+// the FFT's input and output, in the screen's memory after the waterfall's pixels
+static cpx *const g_fx = (cpx *)(void *)(gk_pool + W * WF_ROWS);
+_Static_assert(W * WF_ROWS * 2 % 8 == 0 && W * WF_ROWS * 2 + NFFT * sizeof(cpx) <= sizeof gk_pool,
+               "the FT8 screen's FFT fits into gk_pool");
 
 static uint16_t *wf_px(void) {
     return gk_pool;

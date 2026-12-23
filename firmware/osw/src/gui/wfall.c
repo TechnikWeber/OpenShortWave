@@ -7,14 +7,19 @@
 
 #include "board.h"
 #include "fonts.h"
+#include "gui_kit.h"
 #include "theme.h"
 
 #define XC (WF_W / 2)   // the tuning mark
 
-static uint16_t g_spec[WF_W * WF_SPEC_H];
-static uint16_t g_scale[WF_W * WF_SCALE_H];
-static uint16_t g_wf[WF_W * WF_WF_H];
-static uint16_t g_plan[WF_W * WF_PLAN_H];
+// The pixels of the four canvases are in the memory of the screen that is shown (gk_pool): another screen uses it
+// while it is up, and wf_create draws them anew when the receive screen is built again.
+static uint16_t *const g_spec = gk_pool;
+static uint16_t *const g_scale = gk_pool + WF_W * WF_SPEC_H;
+static uint16_t *const g_wf = gk_pool + WF_W * (WF_SPEC_H + WF_SCALE_H);
+static uint16_t *const g_plan = gk_pool + WF_W * (WF_SPEC_H + WF_SCALE_H + WF_WF_H);
+_Static_assert(WF_W == W && WF_SPEC_H + WF_SCALE_H + WF_WF_H + WF_PLAN_H <= GK_POOL_PX / W,
+               "the receive screen's canvases fit into gk_pool");
 static uint16_t g_col[WF_WF_H];   // the waterfall's own pixels under the dotted centre line
 static uint16_t g_lut[256];        // waterfall colours
 static float g_trace[WF_W];        // the spectrum, dBm per pixel, smoothed
@@ -347,6 +352,12 @@ void wf_create(lv_obj_t *parent, int y) {
     make_lut();
     for (int i = 0; i < WF_W * WF_WF_H; i++)
         g_wf[i] = g_lut[0];
+    for (int i = 0; i < WF_W * WF_SPEC_H; i++)   // until the first wf_update draws them
+        g_spec[i] = RGB565(K_BG);
+    for (int i = 0; i < WF_W * WF_SCALE_H; i++)
+        g_scale[i] = RGB565(K_PANEL);
+    for (int i = 0; i < WF_W * WF_PLAN_H; i++)
+        g_plan[i] = RGB565(K_BG);
     for (int i = 0; i < WF_WF_H; i++)
         g_col[i] = g_lut[0];
     o_spec = canvas(parent, g_spec, WF_SPEC_H, y);

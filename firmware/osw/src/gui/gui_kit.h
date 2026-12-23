@@ -276,6 +276,8 @@ void gk_upper(char *dst, const char *src, size_t n);
 void gk_width_text(int hz, char *buf, size_t n, bool unit_k);   // "2.7 kHz", or "2.7k"
 void gk_tx_reason(char *buf, size_t n, bool *ok);       // why a transmission on the dial would be refused now
 
-// A pixel buffer for the canvases of the screens other than the receive screen (one at a time).
-#define GK_POOL_PX (W * 64)
+// The memory of the screen that is shown. There is one screen at a time, and a change builds the new one from nothing,
+// so they all share it: the receive screen its spectrum, scale, waterfall and band plan (wfall.c, 189 rows), the
+// others their canvases and FFTs. 8-byte aligned, for the FFTs' complex numbers.
+#define GK_POOL_PX (W * 189)
 extern uint16_t gk_pool[GK_POOL_PX];

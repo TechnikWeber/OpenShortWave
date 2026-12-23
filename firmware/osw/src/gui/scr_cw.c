@@ -36,7 +36,10 @@ static struct {
     bool have;
 } C;
 
-static cpx g_z[ZN];
+// the FFT's input and output, in the screen's memory after the spectrum's pixels
+static cpx *const g_z = (cpx *)(void *)(gk_pool + W * SP_H);
+_Static_assert(W * SP_H * 2 % 8 == 0 && W * SP_H * 2 + ZN * sizeof(cpx) <= sizeof gk_pool,
+               "the CW screen's FFT fits into gk_pool");
 
 static const char *const k_rows[3] = {"QWERTYUIOP", "ASDFGHJKL\x08", "ZXCVBNM/?."};
 static const char k_digits[] = "1234567890";
