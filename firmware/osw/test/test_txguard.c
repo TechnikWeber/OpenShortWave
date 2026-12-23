@@ -1,0 +1,386 @@
+// Transmit protection: the sequence, the refusals, the stops and trips, and the limits, against a small model
+// of the hardware. After every millisecond the invariants of docs/01-architecture.md 4.6 are checked: the
+// drive never stops while V_ENV is up, relays switch only with the drive off and V_ENV down, and the envelope
+// runs only with the drive on and the transmit relays read back.
+// SPDX-License-Identifier: MIT
+#include <string.h>
+
+#include "board.h"
+#include "coupler.h"
+#include "limits25_tab.h"
+#include "test.h"
+#include "txguard.h"
+#include "util.h"
+
+#define FIT_20_10 ((1u << OSW_BANK_20) | (1u << OSW_BANK_10))
+
+typedef struct {
+    txg g;
+    txg_meas m;
+    uint32_t now;
+    float venv;         // the envelope as the converter makes it
+    bool stuck;         // V_ENV does not fall
+    bool freeze_rb;     // the port expander does not answer the new outputs
+    bool rf_auto;       // feed FWD and REF of a matched load
+    float ref_ratio;
+    bool prev_drive;
+    uint16_t prev_relays;
+    int violations;
+} env_t;
+
+static void env_init(env_t *e, uint8_t fitted) {
+    memset(e, 0, sizeof *e);
+    txg_config c;
+    txg_default_config(&c);
+    c.stages_fitted = fitted;
+    txg_init(&e->g, &c);
+    e->now = 1000;
+    e->m.vin = 13.8f;
+    e->m.t_pa = 40.0f;
+    e->m.si_locked = true;
+    e->m.valid = true;
+    e->m.t_ms = e->now;
+    e->rf_auto = true;
+    e->ref_ratio = 0.003f;
+    txg_set_rx_bank(&e->g, OSW_BANK_20);
+    txg_tick(&e->g, &e->m, e->now);
+    e->prev_relays = e->g.out.relays;
+}
+
+static void env_step(env_t *e) {
+    const txg_out *o = &e->g.out;
+    e->now++;
+    float target = (o->env && o->drive) ? o->env_peak_v : 0.0f;
+    if (!e->stuck || target > e->venv)
+        e->venv += 0.5f * (target - e->venv);
+    if (!e->freeze_rb)
+        e->m.relays_rb = o->relays;
+    e->m.venv = e->venv;
+    e->m.ipa = e->venv / 3.97f;
+    e->m.t_ms = e->now;
+    if (e->rf_auto) {
+        int b = e->g.bank >= 0 ? e->g.bank : 0;
+        float k = e->venv / lim_bands[b].v_env_25w;
+        float fwd = coupler_fwd_v(25.0f * k * k);
+        txg_rf(&e->g, fwd, e->ref_ratio * fwd, e->venv * e->venv);
+    }
+    txg_tick(&e->g, &e->m, e->now);
+    // invariants
+    if (e->prev_drive && !o->drive && e->venv >= 0.5f)
+        e->violations++, printf("drive stopped with V_ENV %.2f V at %u\n", e->venv, e->now);
+    if (o->relays != e->prev_relays && (e->prev_drive || o->drive || e->venv >= 0.5f))
+        e->violations++, printf("relays switched under drive or V_ENV at %u\n", e->now);
+    if (o->env && (!o->drive || e->m.relays_rb != o->relays || o->relays != bands_relays_tx(e->g.bank)))
+        e->violations++, printf("envelope without drive or relays at %u\n", e->now);
+    if (o->drive && !o->clk2)
+        e->violations++, printf("drive without carrier at %u\n", e->now);
+    e->prev_drive = o->drive;
+    e->prev_relays = o->relays;
+}
+
+static void run(env_t *e, int ms) {
+    for (int i = 0; i < ms; i++)
+        env_step(e);
+}
+
+static int run_until(env_t *e, txg_state s, int max_ms) {
+    for (int i = 0; i < max_ms; i++) {
+        if (e->g.state == s)
+            return i;
+        env_step(e);
+    }
+    return e->g.state == s ? max_ms : -1;
+}
+
+static void test_sequence(void) {
+    env_t e;
+    env_init(&e, FIT_20_10);
+    CHECK(e.g.out.relays == TCA_BAND(OSW_BANK_20) && !e.g.out.drive && !e.g.out.clk2, "receive on bank 20");
+    CHECK(txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f) == TXR_OK, "PTT on 20 m accepted");
+    CHECK(e.g.state == TXS_RELAYS && e.g.out.relays == bands_relays_tx(OSW_BANK_20) && e.g.out.clk2 &&
+              !e.g.out.drive,
+          "relays first, carrier enabled, drive off");
+    uint32_t t0 = e.now;
+    CHECK(txg_request(&e.g, TXSRC_CAT, 14074000, 25.0f) == TXR_BUSY, "second source refused while busy");
+    int n = run_until(&e, TXS_DRIVE, 100);
+    uint32_t t_drive = e.now;
+    CHECK(n >= 6, "drive on at least 5 ms after the relays read back (%d ms)", n);
+    run_until(&e, TXS_ON, 100);
+    CHECK(e.now - t_drive >= 2, "envelope at least 1.5 ms after the drive (%u ms)", e.now - t_drive);
+    CHECK(e.now - t0 < 20, "on the air within 20 ms (%u ms)", e.now - t0);
+    run(&e, 20);
+    CHECK(NEAR(e.g.out.env_peak_v, lim_bands[OSW_BANK_20].v_env_25w, 0.01) && e.g.limit == TXL_NONE,
+          "25 W asks %.2f V, no limit (%.2f, %s)", lim_bands[OSW_BANK_20].v_env_25w, e.g.out.env_peak_v,
+          txg_limit_text(e.g.limit));
+    CHECK(e.g.swr < 1.3f && e.g.swr > 0.9f, "matched load seen (%.2f)", e.g.swr);
+    txg_release(&e.g, TXSRC_CAT);
+    run(&e, 2);
+    CHECK(e.g.state == TXS_ON, "release by another source ignored");
+    txg_release(&e.g, TXSRC_PTT);
+    env_step(&e);
+    CHECK(e.g.state == TXS_RAMPDOWN && !e.g.out.env && e.g.out.drive, "release: envelope off, drive on");
+    run_until(&e, TXS_DRIVE_OFF, 100);
+    CHECK(!e.g.out.drive && e.venv < 0.5f, "drive off only below 0.5 V");
+    run_until(&e, TXS_RX, 100);
+    CHECK(e.g.out.relays == TCA_BAND(OSW_BANK_20) && !e.g.out.clk2, "back to receive");
+    CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+
+    // release while the relays still switch: the drive never runs
+    CHECK(txg_request(&e.g, TXSRC_KEY, 14030000, 25.0f) == TXR_OK, "key on 20 m");
+    env_step(&e);
+    txg_release(&e.g, TXSRC_KEY);
+    env_step(&e);
+    CHECK(e.g.state == TXS_DRIVE_OFF && !e.g.out.drive, "short tap: no drive");
+    run_until(&e, TXS_RX, 50);
+    CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+
+    // split across banks: receive on 30 m (bank 20), transmit on 10 m
+    txg_set_rx_bank(&e.g, OSW_BANK_20);
+    CHECK(txg_request(&e.g, TXSRC_PTT, 28400000, 25.0f) == TXR_OK, "transmit on 10 m");
+    CHECK(e.g.out.relays == bands_relays_tx(OSW_BANK_10), "relays of the transmit bank");
+    run_until(&e, TXS_ON, 100);
+    txg_release(&e.g, TXSRC_PTT);
+    run_until(&e, TXS_RX, 100);
+    CHECK(e.g.out.relays == TCA_BAND(OSW_BANK_20), "back to the receive bank");
+    CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+}
+
+static void test_refusals(void) {
+    env_t e;
+    env_init(&e, 0);
+    CHECK(txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f) == TXR_NOT_FITTED, "no stage fitted by default");
+    env_init(&e, FIT_20_10);
+    CHECK(txg_check(&e.g, TXSRC_PTT, 3700000) == TXR_NOT_FITTED, "80 m not fitted");
+    CHECK(txg_check(&e.g, TXSRC_PTT, 10136000) == TXR_RX_ONLY, "30 m receive only");
+    CHECK(txg_check(&e.g, TXSRC_PTT, 13000000) == TXR_RX_ONLY, "outside the bands");
+    CHECK(txg_check(&e.g, TXSRC_PTT, 27185000) == TXR_11M_JUMPER, "11 m with JP203 closed");
+    e.m.tx11_cut = true;
+    run(&e, 1);
+    CHECK(txg_check(&e.g, TXSRC_PTT, 27185000) == TXR_11M_SETTING, "11 m without the setting");
+    e.g.cfg.tx11_enabled = true;
+    CHECK(txg_check(&e.g, TXSRC_PTT, 27185000) == TXR_OK, "11 m with both");
+    e.g.cfg.max_pep_w[OSW_BANK_COUNT] = 0.0f;
+    CHECK(txg_check(&e.g, TXSRC_PTT, 27185000) == TXR_NOT_ALLOWED, "11 m with no power allowed");
+    CHECK(txg_check(&e.g, TXSRC_TEST, 14074000) == TXR_NOT_ARMED, "console test needs arming");
+    txg_arm(&e.g, true);
+    CHECK(txg_check(&e.g, TXSRC_TEST, 14074000) == TXR_OK, "armed console test");
+    e.m.vin = 10.2f;
+    run(&e, 1);
+    CHECK(txg_check(&e.g, TXSRC_PTT, 14074000) == TXR_VIN_LOW, "supply below 10.5 V");
+    e.m.vin = 16.4f;
+    run(&e, 1);
+    CHECK(txg_check(&e.g, TXSRC_PTT, 14074000) == TXR_VIN_HIGH, "supply above 16 V");
+    e.m.vin = 13.8f;
+    e.m.si_locked = false;
+    run(&e, 1);
+    CHECK(txg_check(&e.g, TXSRC_PTT, 14074000) == TXR_SI5351, "synthesizer unlocked");
+    e.m.si_locked = true;
+    e.m.valid = false;
+    run(&e, 1);
+    CHECK(txg_check(&e.g, TXSRC_PTT, 14074000) == TXR_NO_SENSORS, "no readings");
+    e.m.valid = true;
+    run(&e, 1);
+    txg_tick(&e.g, NULL, e.now + 60);   // readings 60 ms old
+    CHECK(txg_check(&e.g, TXSRC_PTT, 14074000) == TXR_NO_SENSORS, "stale readings");
+}
+
+static void test_stops(void) {
+    env_t e;
+    env_init(&e, FIT_20_10);
+    // console test: heartbeat and its own time limit
+    txg_arm(&e.g, true);
+    CHECK(txg_request(&e.g, TXSRC_TEST, 14074000, 25.0f) == TXR_OK, "console test");
+    run_until(&e, TXS_ON, 50);
+    CHECK(e.g.out.env_peak_v < 5.2f && e.g.limit == TXL_SOURCE, "console test capped at 5 W (%.2f V)",
+          e.g.out.env_peak_v);
+    run(&e, 1400);
+    CHECK(e.g.state == TXS_ON, "still on within the heartbeat");
+    run(&e, 200);
+    CHECK(e.g.state != TXS_ON && e.g.last == TXR_HEARTBEAT, "heartbeat lost stops it");
+    run_until(&e, TXS_RX, 100);
+    CHECK(txg_request(&e.g, TXSRC_TEST, 14074000, 5.0f) == TXR_OK, "again");
+    for (int i = 0; i < 31000 && e.g.state != TXS_RAMPDOWN; i++) {
+        if (i % 500 == 0)
+            txg_heartbeat(&e.g);
+        env_step(&e);
+    }
+    CHECK(e.g.last == TXR_TIMEOUT, "console test stops after 30 s (%s)", txg_reason_text(e.g.last));
+    run_until(&e, TXS_RX, 100);
+
+    // trips: one is forgiven at the next press, three in 10 s latch
+    for (int k = 0; k < 3; k++) {
+        CHECK(txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f) == TXR_OK, "PTT %d", k);
+        run_until(&e, TXS_ON, 50);
+        txg_trip(&e.g, TXR_SWR);
+        CHECK(e.g.state == TXS_RAMPDOWN && !e.g.out.env && e.g.out.drive, "trip: envelope off, drive on");
+        run_until(&e, TXS_RX, 100);
+        CHECK(e.g.last == TXR_SWR || e.g.last == TXR_REPEATED, "trip reason kept");
+    }
+    CHECK(e.g.fault == TXR_REPEATED, "three trips latch");
+    CHECK(txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f) == TXR_FAULT, "latched fault refuses");
+    txg_clear_fault(&e.g);
+    CHECK(txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f) == TXR_OK, "cleared");
+    run_until(&e, TXS_ON, 50);
+
+    // forward power missing (lost drive, shorted transistor, open relay)
+    e.rf_auto = false;
+    for (int i = 0; i < 5 && e.g.state == TXS_ON; i++) {
+        txg_rf(&e.g, 0.05f, 0.0f, 100.0f);
+        txg_tick(&e.g, &e.m, ++e.now);
+    }
+    CHECK(e.g.last == TXR_FWD_LOW && e.g.state == TXS_RAMPDOWN, "forward power missing trips (%s)",
+          txg_reason_text(e.g.last));
+    e.rf_auto = true;
+    run_until(&e, TXS_RX, 100);
+    CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+
+    // relays do not read back
+    env_init(&e, FIT_20_10);
+    e.freeze_rb = true;
+    CHECK(txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f) == TXR_OK, "PTT");
+    run(&e, 60);
+    CHECK(e.g.fault == TXR_RELAY && !e.g.out.drive, "relay readback wrong: latched, drive never on");
+    e.freeze_rb = false;
+    run_until(&e, TXS_RX, 50);
+    CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+
+    // V_ENV does not fall: the drive stays on for good
+    env_init(&e, FIT_20_10);
+    CHECK(txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f) == TXR_OK, "PTT");
+    run_until(&e, TXS_ON, 50);
+    run(&e, 20);
+    e.stuck = true;
+    txg_release(&e.g, TXSRC_PTT);
+    run(&e, 100);
+    CHECK(e.g.state == TXS_STUCK && e.g.out.drive && e.g.fault == TXR_VENV_STUCK, "stuck: drive stays on");
+    txg_clear_fault(&e.g);
+    CHECK(e.g.fault == TXR_VENV_STUCK && txg_check(&e.g, TXSRC_PTT, 14074000) == TXR_FAULT, "stuck stays");
+    CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+
+    // a supply that sags below 10.5 V for longer than 100 ms
+    env_init(&e, FIT_20_10);
+    txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f);
+    run_until(&e, TXS_ON, 50);
+    e.m.vin = 10.3f;
+    run(&e, 50);
+    CHECK(e.g.state == TXS_ON, "a short sag is tolerated");
+    run(&e, 80);
+    CHECK(e.g.last == TXR_VIN_LOW && e.g.state != TXS_ON, "a long sag stops (%s)", txg_reason_text(e.g.last));
+    e.m.vin = 13.8f;
+    run_until(&e, TXS_RX, 100);
+    CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+}
+
+static void test_limits(void) {
+    env_t e;
+    env_init(&e, FIT_20_10);
+    e.g.cfg.max_pep_w[OSW_BANK_20] = 10.0f;
+    txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f);
+    run_until(&e, TXS_ON, 50);
+    run(&e, 5);
+    float v10 = lim_bands[OSW_BANK_20].v_env_25w * sqrtf(10.0f / 25.0f);
+    CHECK(NEAR(e.g.out.env_peak_v, v10, 0.01) && e.g.limit == TXL_SETTING, "band limit 10 W: %.2f V (%s)",
+          e.g.out.env_peak_v, txg_limit_text(e.g.limit));
+    txg_release(&e.g, TXSRC_PTT);
+    run_until(&e, TXS_RX, 100);
+
+    e.g.cfg.max_pep_w[OSW_BANK_20] = 25.0f;
+    e.m.vin = 11.0f;
+    run(&e, 1);
+    txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f);
+    run_until(&e, TXS_ON, 50);
+    run(&e, 20);
+    CHECK(e.g.limit == TXL_SUPPLY && e.g.out.env_peak_v < 10.4f, "11 V supply limits V_ENV to %.2f V",
+          e.g.out.env_peak_v);
+    txg_release(&e.g, TXSRC_PTT);
+    run_until(&e, TXS_RX, 100);
+    e.m.vin = 13.8f;
+
+    // an open line: V_ENV down to the drain limit of SWR 30 (the fast trip is core 1's)
+    txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f);
+    run_until(&e, TXS_ON, 50);
+    e.ref_ratio = 0.9f;
+    run(&e, 1);
+    CHECK(e.g.swr == 30.0f && e.g.limit == TXL_SWR &&
+              NEAR(e.g.out.env_peak_v, lim_bands[OSW_BANK_20].v_env_drain[LIM_NSWR - 1], 0.01),
+          "open line: V_ENV at the drain limit (%.2f V, %s)", e.g.out.env_peak_v, txg_limit_text(e.g.limit));
+    float vmax = 0.0f;
+    for (int i = 0; i < 50; i++) {
+        env_step(&e);
+        vmax = osw_maxf(vmax, e.g.out.env_peak_v);
+    }
+    CHECK(vmax <= lim_bands[OSW_BANK_20].v_env_drain[LIM_NSWR - 1] + 1e-3f && e.g.limit == TXL_HEAT,
+          "then the heat takes it further back (%.2f V, %s)", e.g.out.env_peak_v, txg_limit_text(e.g.limit));
+    txg_release(&e.g, TXSRC_PTT);
+    run_until(&e, TXS_RX, 100);
+    e.ref_ratio = 0.003f;
+
+    // heat: a hot sensor and a long carrier into a bad load; the estimate is held at tj_max
+    env_init(&e, FIT_20_10);
+    e.m.t_pa = 95.0f;
+    e.ref_ratio = 0.3f;   // SWR about 2 at 25 W
+    e.g.cfg.timeout_s = 600;
+    txg_request(&e.g, TXSRC_PTT, 14000000, 25.0f);
+    run_until(&e, TXS_ON, 50);
+    float tj_max = 0.0f;
+    bool limited = false;
+    for (int i = 0; i < 20000; i++) {
+        env_step(&e);
+        if (e.g.tj > tj_max)
+            tj_max = e.g.tj;
+        if (e.g.limit == TXL_HEAT)
+            limited = true;
+    }
+    CHECK(limited, "the heat regulator takes V_ENV back");
+    CHECK(tj_max < e.g.cfg.tj_max + 1.0f, "estimate held below %.0f C (max %.1f)", e.g.cfg.tj_max, tj_max);
+    CHECK(e.g.tj > e.g.cfg.tj_max - 6.0f, "and close to it, not far below (%.1f)", e.g.tj);
+    CHECK(e.g.state == TXS_ON, "still transmitting, with less power");
+    txg_release(&e.g, TXSRC_PTT);
+    run_until(&e, TXS_RX, 100);
+    CHECK(txg_check(&e.g, TXSRC_PTT, 14000000) == TXR_HOT || e.g.tj <= e.g.cfg.tj_max - 5.0f,
+          "a hot transistor refuses a new transmission");
+    CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+
+    // trip levels of the tuning carrier
+    env_init(&e, FIT_20_10);
+    txg_request(&e.g, TXSRC_TUNE, 14100000, 1.0f);
+    CHECK(e.g.out.trip_level == CPL_TRIP_OFF, "tuning at 1 W: no REF trip");
+    txg_release(&e.g, TXSRC_TUNE);
+    run_until(&e, TXS_RX, 50);
+    txg_request(&e.g, TXSRC_TUNE, 14100000, 5.0f);
+    CHECK(e.g.out.trip_level == CPL_TRIP_RELAXED, "tuning at 5 W: relaxed");
+    txg_release(&e.g, TXSRC_TUNE);
+    run_until(&e, TXS_RX, 50);
+    txg_request(&e.g, TXSRC_PTT, 14100000, 5.0f);
+    CHECK(e.g.out.trip_level == CPL_TRIP_NORMAL, "voice: normal");
+    txg_release(&e.g, TXSRC_PTT);
+    run_until(&e, TXS_RX, 50);
+}
+
+static void test_fast(void) {
+    txg_fast f;
+    txg_fast_build(&f, CPL_TRIP_NORMAL);
+    const float vpc = ADC_VREF / ADC_CODES;
+    uint16_t fwd = (uint16_t)(coupler_fwd_v(25.0f) / vpc);
+    CHECK(!txg_fast_trip(&f, fwd, (uint16_t)(0.36f * fwd)), "25 W, ratio 0.36: runs");
+    CHECK(txg_fast_trip(&f, fwd, (uint16_t)(0.40f * fwd)), "25 W, ratio 0.40: trips");
+    CHECK(txg_fast_trip(&f, fwd, fwd), "25 W into an open line: trips");
+    CHECK(!txg_fast_trip(&f, 0, (uint16_t)(0.09f / vpc)) && txg_fast_trip(&f, 0, (uint16_t)(0.12f / vpc)),
+          "floor of 0.1 V at no forward power");
+    txg_fast_build(&f, CPL_TRIP_RELAXED);
+    CHECK(!txg_fast_trip(&f, fwd, (uint16_t)(0.45f * fwd)) && txg_fast_trip(&f, fwd, (uint16_t)(0.6f * fwd)),
+          "relaxed: SWR 3 runs, an open line trips");
+    txg_fast_build(&f, CPL_TRIP_OFF);
+    CHECK(!txg_fast_trip(&f, fwd, 4095), "off: never");
+}
+
+void test_txguard(void) {
+    test_sequence();
+    test_refusals();
+    test_stops();
+    test_limits();
+    test_fast();
+    CHECK(!strcmp(txg_state_name(TXS_ON), "on") && !strcmp(txg_source_name(TXSRC_TUNE), "tune"), "names");
+    for (int r = 0; r < TXR_COUNT; r++)
+        CHECK(txg_reason_text((txg_reason)r)[0] != '?', "text of reason %d", r);
+}

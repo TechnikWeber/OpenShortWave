@@ -1,0 +1,496 @@
+// hal.h on the RP2350 (OSW v0.3, or the bench Pico 2 with OSW_BENCH).
+//
+//   Si5351 bus   bit-banged on GP18/GP19 (bench: GP2/GP3); the board's pull-ups R201/R202, the module's on the bench.
+//                Both pin pairs belong to I2C1, as do GP6/GP7, so the hardware block serves only the main bus.
+//                The fast phase updates of the transmitter (milestone M2) move to a PIO.
+//   main bus     I2C1 on GP6/GP7 at 400 kHz: TCA9555, ADS1115, PCM3060, SC18IS606
+//   encoder      GP16/GP17, polled every millisecond by core 1
+//   flash        settings and calibration in four sectors 64 KiB below the end of the flash; the last 48 KiB stay
+//                free (the RP2350-E10 workaround block of UF2 files can land in the last page)
+// SPDX-License-Identifier: MIT
+#include <string.h>
+
+#include "hardware/adc.h"
+#include "hardware/clocks.h"
+#include "hardware/flash.h"
+#include "hardware/gpio.h"
+#include "hardware/i2c.h"
+#include "hardware/pwm.h"
+#include "hardware/watchdog.h"
+#include "pico/bootrom.h"
+#include "pico/critical_section.h"
+#include "pico/flash.h"
+#include "pico/stdlib.h"
+#include "pico/unique_id.h"
+#include "tusb.h"
+
+#include "app.h"
+#include "board.h"
+#include "hal.h"
+#include "platform.h"
+
+#ifdef OSW_BENCH
+#define SI_SDA 2
+#define SI_SCL 3
+#else
+#define SI_SDA GP_SI_SDA
+#define SI_SCL GP_SI_SCL
+#endif
+
+#ifndef ADC_TEMPERATURE_CHANNEL_NUM
+#define ADC_TEMPERATURE_CHANNEL_NUM 4
+#endif
+
+#define I2C_HZ 400000u
+#define I2C_TIMEOUT_US 3000u
+#define SI_HALF_CYCLES 190u   // 1.3 us at 150 MHz: about 300 kHz with the edges
+#define STORE_OFFSET (PICO_FLASH_SIZE_BYTES - 64u * 1024u)
+#define CON_ITF 0
+#define CAT_ITF 1
+
+extern char __flash_binary_end;
+
+static critical_section_t g_cs;
+static volatile uint32_t g_core1_ticks;
+static volatile int32_t g_enc;
+static uint8_t g_enc_state;
+static uint32_t g_wd_seen;
+static bool g_wd_on;
+static bool g_watchdog_reset;
+static uint32_t g_reboot_at;
+static bool g_reboot_bootsel;
+static bool g_con_dtr, g_con_hello;
+static uint32_t g_led_t;
+static app_noinit __uninitialized_ram(g_noinit);
+
+// ---------------------------------------------------------------- set-up
+void plat_init_safe(void) {
+    gpio_init(GP_PA_EN_N);   // R205 holds it high through reset; keep it there
+    gpio_put(GP_PA_EN_N, 1);
+    gpio_set_dir(GP_PA_EN_N, GPIO_OUT);
+    gpio_init(GP_ENV_PWM_H);
+    gpio_put(GP_ENV_PWM_H, 0);
+    gpio_set_dir(GP_ENV_PWM_H, GPIO_OUT);
+    gpio_init(GP_ENV_PWM_L);
+    gpio_put(GP_ENV_PWM_L, 0);
+    gpio_set_dir(GP_ENV_PWM_L, GPIO_OUT);
+}
+
+static void input_pullup(uint pin) {
+    gpio_init(pin);
+    gpio_set_dir(pin, GPIO_IN);
+    gpio_pull_up(pin);
+}
+
+static void si_bus_recover(void);
+
+void plat_init(void) {
+    g_watchdog_reset = watchdog_enable_caused_reboot();
+    critical_section_init(&g_cs);
+
+    // heartbeat LED of the Pico 2 module
+    gpio_init(PICO_DEFAULT_LED_PIN);
+    gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
+
+    // jacks and encoder
+    input_pullup(GP_PTT_N);
+    input_pullup(GP_KEY_N);
+    input_pullup(GP_KEY2_N);
+    input_pullup(GP_ENC_A);
+    input_pullup(GP_ENC_B);
+
+    // main bus
+    i2c_init(i2c1, I2C_HZ);
+    gpio_set_function(GP_I2C_SDA, GPIO_FUNC_I2C);
+    gpio_set_function(GP_I2C_SCL, GPIO_FUNC_I2C);
+    gpio_pull_up(GP_I2C_SDA);
+    gpio_pull_up(GP_I2C_SCL);
+
+    // Si5351 bus: SIO, output latch low; direction out pulls a line low, direction in releases it
+    gpio_init(SI_SDA);
+    gpio_init(SI_SCL);
+    gpio_pull_up(SI_SDA);
+    gpio_pull_up(SI_SCL);
+    si_bus_recover();
+
+    // ADC: microphone, forward and reflected detector, chip temperature
+    adc_init();
+    adc_gpio_init(GP_MIC_ADC);
+    adc_gpio_init(GP_FWD_ADC);
+    adc_gpio_init(GP_REF_ADC);
+    adc_set_temp_sensor_enabled(true);
+
+#ifndef OSW_BENCH
+    // backlight off until the display has something to show (low = on)
+    gpio_init(GP_LCD_BL);
+    gpio_put(GP_LCD_BL, 1);
+    gpio_set_dir(GP_LCD_BL, GPIO_OUT);
+
+    // clock of the front buck U107: 150 MHz / 70 = 2.1429 MHz, its harmonics fall between the bands
+    gpio_set_function(GP_CLK_5VF, GPIO_FUNC_PWM);
+    uint slice = pwm_gpio_to_slice_num(GP_CLK_5VF);
+    pwm_set_wrap(slice, CLK_5VF_TOP);
+    pwm_set_chan_level(slice, pwm_gpio_to_channel(GP_CLK_5VF), (CLK_5VF_TOP + 1) / 2);
+    pwm_set_enabled(slice, true);
+
+    // system clock of the codec: USB PLL 48 MHz / 2 = 24 MHz on GPOUT0
+    clock_gpio_init(GP_CODEC_SCKI, CLOCKS_CLK_GPOUT0_CTRL_AUXSRC_VALUE_CLKSRC_PLL_USB, 2);
+#endif
+}
+
+void plat_watchdog_start(void) {
+    g_wd_seen = g_core1_ticks;
+    watchdog_enable(1000, true);
+    g_wd_on = true;
+}
+
+// Feed the watchdog only while core 1 keeps ticking: a hung core 1 (the transmit protection) resets the radio.
+static void watchdog_feed(void) {
+    uint32_t t = g_core1_ticks;
+    if (g_wd_on && t != g_wd_seen) {
+        g_wd_seen = t;
+        watchdog_update();
+    }
+}
+
+static const int8_t k_qdec[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
+
+void plat_core1_tick(void) {
+    uint8_t s = (uint8_t)((gpio_get(GP_ENC_A) ? 2u : 0u) | (gpio_get(GP_ENC_B) ? 1u : 0u));
+    g_enc += k_qdec[(g_enc_state << 2) | s];
+    g_enc_state = s;
+    g_core1_ticks++;
+}
+
+// ---------------------------------------------------------------- USB serial ports
+static void cdc_write(uint8_t itf, const char *s, size_t n) {
+    if (!tud_mounted())
+        return;
+    bool listening = tud_cdc_n_connected(itf);
+    uint32_t t0 = time_us_32();
+    while (n) {
+        uint32_t w = tud_cdc_n_write(itf, s, (uint32_t)n);
+        s += w;
+        n -= w;
+        if (n) {
+            if (!listening || time_us_32() - t0 > 200000u)   // nobody reads: drop the rest
+                return;
+            tud_cdc_n_write_flush(itf);
+            tud_task();
+            watchdog_feed();
+        }
+    }
+    tud_cdc_n_write_flush(itf);
+}
+
+void tud_cdc_line_state_cb(uint8_t itf, bool dtr, bool rts) {
+    (void)rts;
+    if (itf == CON_ITF) {
+        if (dtr && !g_con_dtr)
+            g_con_hello = true;   // greet from the main loop, not from inside the USB stack
+        g_con_dtr = dtr;
+    }
+}
+
+void plat_usb_poll(void) {
+    char buf[64];
+    if (g_con_hello) {
+        g_con_hello = false;
+        if (!cons_json(&g_app.con)) {
+            static const char hello[] = "\r\nOpenShortWave " OSW_FW_VERSION " - help lists the commands\r\n";
+            cdc_write(CON_ITF, hello, sizeof hello - 1);
+            cons_prompt(&g_app.con);
+        }
+    }
+    if (tud_cdc_n_available(CON_ITF)) {
+        uint32_t n = tud_cdc_n_read(CON_ITF, buf, sizeof buf);
+        app_con_input(buf, n);
+    }
+    if (tud_cdc_n_available(CAT_ITF)) {
+        uint32_t n = tud_cdc_n_read(CAT_ITF, buf, sizeof buf);
+        app_cat_input(buf, n);
+    }
+}
+
+void hal_con_write(const char *s, size_t n) {
+    cdc_write(CON_ITF, s, n);
+}
+
+void hal_cat_write(const char *s, size_t n) {
+    cdc_write(CAT_ITF, s, n);
+}
+
+bool hal_con_connected(void) {
+    return tud_mounted() && tud_cdc_n_connected(CON_ITF);
+}
+
+void plat_service(void) {
+    watchdog_feed();
+    uint32_t now = hal_ms();
+    if (now - g_led_t >= 500u) {   // heartbeat
+        g_led_t = now;
+        gpio_xor_mask(1u << PICO_DEFAULT_LED_PIN);
+    }
+    if (g_reboot_at && (int32_t)(now - g_reboot_at) >= 0) {
+        hal_tx_safe();
+        if (g_reboot_bootsel)
+            reset_usb_boot(0, 0);
+        watchdog_reboot(0, 0, 0);
+        for (;;)
+            tight_loop_contents();
+    }
+}
+
+// ---------------------------------------------------------------- time
+uint32_t hal_ms(void) {
+    return to_ms_since_boot(get_absolute_time());
+}
+
+uint64_t hal_us(void) {
+    return time_us_64();
+}
+
+void hal_delay_ms(uint32_t ms) {
+    uint32_t t0 = hal_ms();
+    while (hal_ms() - t0 < ms) {
+        tud_task();
+        watchdog_feed();
+    }
+}
+
+// ---------------------------------------------------------------- Si5351 bus, bit-banged
+static inline void si_delay(void) {
+    busy_wait_at_least_cycles(SI_HALF_CYCLES);
+}
+
+static inline void sda_low(void) {
+    gpio_set_dir(SI_SDA, GPIO_OUT);
+}
+
+static inline void sda_release(void) {
+    gpio_set_dir(SI_SDA, GPIO_IN);
+}
+
+static inline void scl_low(void) {
+    gpio_set_dir(SI_SCL, GPIO_OUT);
+}
+
+static inline void scl_release(void) {
+    gpio_set_dir(SI_SCL, GPIO_IN);
+    for (int i = 0; i < 200 && !gpio_get(SI_SCL); i++)   // let the pull-up finish the edge
+        busy_wait_at_least_cycles(15);
+}
+
+static void si_start(void) {
+    sda_release();
+    scl_release();
+    si_delay();
+    sda_low();
+    si_delay();
+    scl_low();
+    si_delay();
+}
+
+static void si_stop(void) {
+    sda_low();
+    si_delay();
+    scl_release();
+    si_delay();
+    sda_release();
+    si_delay();
+}
+
+static bool si_out(uint8_t b) {
+    for (int i = 7; i >= 0; i--) {
+        if (b & (1u << i))
+            sda_release();
+        else
+            sda_low();
+        si_delay();
+        scl_release();
+        si_delay();
+        scl_low();
+    }
+    sda_release();
+    si_delay();
+    scl_release();
+    si_delay();
+    bool ack = !gpio_get(SI_SDA);
+    scl_low();
+    si_delay();
+    return ack;
+}
+
+static uint8_t si_in(bool ack) {
+    uint8_t b = 0;
+    sda_release();
+    for (int i = 0; i < 8; i++) {
+        si_delay();
+        scl_release();
+        si_delay();
+        b = (uint8_t)((b << 1) | (gpio_get(SI_SDA) ? 1u : 0u));
+        scl_low();
+    }
+    if (ack)
+        sda_low();
+    si_delay();
+    scl_release();
+    si_delay();
+    scl_low();
+    sda_release();
+    si_delay();
+    return b;
+}
+
+// Nine clocks free a slave that holds SDA low after an interrupted transfer, then a STOP.
+static void si_bus_recover(void) {
+    sda_release();
+    for (int i = 0; i < 9; i++) {
+        scl_low();
+        si_delay();
+        scl_release();
+        si_delay();
+    }
+    si_stop();
+}
+
+bool hal_si_write(uint8_t reg, const uint8_t *data, int n) {
+    si_start();
+    bool ok = si_out((uint8_t)(SI5351_ADDR << 1)) && si_out(reg);
+    for (int i = 0; ok && i < n; i++)
+        ok = si_out(data[i]);
+    si_stop();
+    return ok;
+}
+
+bool hal_si_read(uint8_t reg, uint8_t *data, int n) {
+    si_start();
+    bool ok = si_out((uint8_t)(SI5351_ADDR << 1)) && si_out(reg);
+    if (ok) {
+        si_start();   // repeated start
+        ok = si_out((uint8_t)((SI5351_ADDR << 1) | 1u));
+        for (int i = 0; ok && i < n; i++)
+            data[i] = si_in(i < n - 1);
+    }
+    si_stop();
+    return ok;
+}
+
+bool hal_si_probe(uint8_t addr) {
+    si_start();
+    bool ack = si_out((uint8_t)(addr << 1));
+    si_stop();
+    return ack;
+}
+
+// ---------------------------------------------------------------- main bus
+bool hal_i2c_write(uint8_t addr, const uint8_t *data, int n) {
+    return i2c_write_timeout_us(i2c1, addr, data, (size_t)n, false, I2C_TIMEOUT_US) == n;
+}
+
+bool hal_i2c_write_read(uint8_t addr, const uint8_t *w, int wn, uint8_t *r, int rn) {
+    if (i2c_write_timeout_us(i2c1, addr, w, (size_t)wn, true, I2C_TIMEOUT_US) != wn)
+        return false;
+    return i2c_read_timeout_us(i2c1, addr, r, (size_t)rn, false, I2C_TIMEOUT_US) == rn;
+}
+
+bool hal_i2c_probe(uint8_t addr) {
+    uint8_t d;
+    return i2c_read_timeout_us(i2c1, addr, &d, 1, false, I2C_TIMEOUT_US) == 1;
+}
+
+// ---------------------------------------------------------------- inputs
+float hal_adc_v(int ch) {
+    adc_select_input((uint)ch);
+    return adc_read() * (ADC_VREF / ADC_CODES);
+}
+
+float hal_chip_temp_c(void) {
+    adc_select_input(ADC_TEMPERATURE_CHANNEL_NUM);
+    float v = adc_read() * (ADC_VREF / ADC_CODES);
+    return 27.0f - (v - 0.706f) / 0.001721f;
+}
+
+bool hal_ptt(void) {
+    return !gpio_get(GP_PTT_N);
+}
+
+bool hal_key(int n) {
+    return !gpio_get(n ? GP_KEY2_N : GP_KEY_N);
+}
+
+int32_t hal_enc_count(void) {
+    return g_enc;
+}
+
+void hal_tx_safe(void) {
+    gpio_put(GP_ENV_PWM_H, 0);
+    gpio_put(GP_ENV_PWM_L, 0);
+    gpio_put(GP_PA_EN_N, 1);
+}
+
+// ---------------------------------------------------------------- storage
+const void *hal_slot(int slot) {
+    return (const void *)(XIP_BASE + STORE_OFFSET + (uint32_t)(slot & 3) * FLASH_SECTOR_SIZE);
+}
+
+typedef struct {
+    uint32_t off;
+    const uint8_t *data;
+} flash_job;
+
+static void flash_do(void *p) {
+    const flash_job *j = p;
+    flash_range_erase(j->off, FLASH_SECTOR_SIZE);
+    flash_range_program(j->off, j->data, FLASH_SECTOR_SIZE);
+}
+
+bool hal_slot_write(int slot, const void *data, size_t n) {
+    static uint8_t buf[FLASH_SECTOR_SIZE];
+    if (slot < 0 || slot > 3 || n > sizeof buf)
+        return false;
+    memset(buf, 0xFF, sizeof buf);
+    memcpy(buf, data, n);
+    flash_job j = {STORE_OFFSET + (uint32_t)slot * FLASH_SECTOR_SIZE, buf};
+    hal_tx_safe();
+    watchdog_feed();
+    return flash_safe_execute(flash_do, &j, 500) == PICO_OK;
+}
+
+// ---------------------------------------------------------------- system
+void hal_get_info(hal_info *i) {
+    static char id[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
+    if (!id[0])
+        pico_get_unique_board_id_string(id, sizeof id);
+    memset(i, 0, sizeof *i);
+    i->platform = PLAT_BENCH ? "rp2350-bench" : "rp2350";
+    i->board_id = id;
+    i->sys_hz = clock_get_hz(clk_sys);
+    i->flash_used = (uint32_t)((uintptr_t)&__flash_binary_end - XIP_BASE);
+    i->store_offset = STORE_OFFSET;
+    i->flash_size = PICO_FLASH_SIZE_BYTES;
+    i->watchdog_reset = g_watchdog_reset;
+}
+
+uint32_t hal_core1_ticks(void) {
+    return g_core1_ticks;
+}
+
+void hal_reboot(bool bootsel) {
+    g_reboot_bootsel = bootsel;
+    g_reboot_at = hal_ms() + 100u;
+    if (!g_reboot_at)
+        g_reboot_at = 1;
+}
+
+void hal_lock(void) {
+    critical_section_enter_blocking(&g_cs);
+}
+
+void hal_unlock(void) {
+    critical_section_exit(&g_cs);
+}
+
+void *hal_noinit(size_t size) {
+    return size <= sizeof g_noinit ? (void *)&g_noinit : NULL;
+}

@@ -1,0 +1,468 @@
+// The application, see app.h.
+// SPDX-License-Identifier: MIT
+#include "app.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "board.h"
+#include "cmds.h"
+#include "hal.h"
+
+osw_app g_app;
+
+static const uint32_t k_steps[] = {10, 100, 1000, 10000};
+
+static void con_write(void *ctx, const char *s, size_t n) {
+    (void)ctx;
+    hal_con_write(s, n);
+}
+
+static void cat_write(void *ctx, const char *s, size_t n) {
+    (void)ctx;
+    hal_cat_write(s, n);
+}
+
+static void on_line(void *ctx) {
+    (void)ctx;
+    hal_lock();
+    txg_heartbeat(&g_app.txg);
+    hal_unlock();
+}
+
+static void on_key(void *ctx, key_ctrl c, key_action a, bool down) {
+    (void)ctx;
+    app_key_action(c, a, down);
+}
+
+// Asynchronous events: only between commands, so that they never land inside an answer.
+static bool event_begin(const char *name) {
+    if (!g_app.events || g_app.con.out.open)
+        return false;
+    out_event(&g_app.con.out, name);
+    return true;
+}
+
+static int fw_code(void) {
+    int a = 0, b = 0, c = 0;
+    sscanf(OSW_FW_VERSION, "%d.%d.%d", &a, &b, &c);
+    return a * 10000 + b * 100 + c;
+}
+
+// ---------------------------------------------------------------- CAT hooks
+static bool cat_tx(void *ctx, bool on) {
+    (void)ctx;
+    bool fw;
+    txg_reason r = app_tx_request(TXSRC_CAT, on, &fw);
+    return !on || (r == TXR_OK && !fw);
+}
+
+static bool cat_transmitting(void *ctx) {
+    (void)ctx;
+    hal_lock();
+    bool t = txg_transmitting(&g_app.txg);
+    hal_unlock();
+    return t;
+}
+
+static int cat_power(void *ctx) {
+    (void)ctx;
+    osw_bank b = g_app.radio.rx_bank;
+    return b >= 0 ? (g_app.set.max_pep_dw[b] + 5) / 10 : 0;
+}
+
+// ---------------------------------------------------------------- set-up
+static void keys_from_settings(key_config *kc) {
+    keys_default_config(kc);
+    for (int c = 0; c < KEY_CTRL_COUNT; c++)
+        for (int g = 0; g < KEY_G_COUNT; g++)
+            kc->map[c][g] = g_app.set.key_map[c][g] < ACT_COUNT ? g_app.set.key_map[c][g] : ACT_NONE;
+    if (g_app.set.key_long_ms >= 200 && g_app.set.key_long_ms <= 3000)
+        kc->long_ms = g_app.set.key_long_ms;
+    if (g_app.set.key_double_ms >= 100 && g_app.set.key_double_ms <= 1000)
+        kc->double_ms = g_app.set.key_double_ms;
+}
+
+void app_apply_txg_config(void) {
+    txg_config c;
+    txg_default_config(&c);
+    c.stages_fitted = g_app.set.stages_fitted;
+    c.tx11_enabled = g_app.set.tx11_enabled != 0;
+    for (int i = 0; i <= OSW_BANK_COUNT; i++)
+        c.max_pep_w[i] = g_app.set.max_pep_dw[i] * 0.1f;
+    c.tune_max_w = g_app.set.tune_dw * 0.1f;
+    if (g_app.set.tx_timeout_s)
+        c.timeout_s = g_app.set.tx_timeout_s;
+    c.region = g_app.set.region;
+    hal_lock();
+    g_app.txg.cfg = c;
+    hal_unlock();
+}
+
+bool app_set_xtal(void) {
+    return synth_set_xtal(&g_app.synth, cal_xtal_hz(&g_app.cal));
+}
+
+uint32_t app_rx_lo_hz(void) {
+    int64_t f = (int64_t)radio_rx_hz(&g_app.radio) + g_app.lo_offset_hz;
+    return f > 0 ? (uint32_t)f : 0u;
+}
+
+void app_init(bool bench) {
+    memset(&g_app, 0, sizeof g_app);
+    g_app.bench = bench;
+    g_app.t_boot = hal_ms();
+    g_app.nv = hal_noinit(sizeof(app_noinit));
+    evlog_init(&g_app.nv->log, true);
+    bb_init(&g_app.nv->bb, true);
+    hal_info hi;
+    hal_get_info(&hi);
+    evlog_add(&g_app.nv->log, hal_ms(), EV_BOOT, hi.watchdog_reset ? 1 : 0, fw_code());
+    if (hi.watchdog_reset)
+        evlog_add(&g_app.nv->log, hal_ms(), EV_WATCHDOG, 0, 0);
+
+    g_app.set_loaded = store_load_settings(&g_app.set);
+    g_app.cal_loaded = store_load_cal(&g_app.cal);
+    evlog_add(&g_app.nv->log, hal_ms(), EV_SETTINGS, g_app.set_loaded == STORE_LOADED ? 0 : 1,
+              g_app.cal_loaded == STORE_LOADED ? 0 : 1);
+
+    // the transmit protection first: it holds the relays at receive
+    txg_config tc;
+    txg_default_config(&tc);
+    txg_init(&g_app.txg, &tc);
+    app_apply_txg_config();
+
+    radio_init(&g_app.radio, g_app.set.vfo_hz[0], g_app.set.vfo_hz[1], (osw_mode)g_app.set.mode, g_app.set.region);
+    if (g_app.set.vfo)
+        radio_swap(&g_app.radio);
+    txg_set_rx_bank(&g_app.txg, g_app.radio.rx_bank);
+
+    hk_init(&g_app.hk);
+    synth_init(&g_app.synth, cal_xtal_hz(&g_app.cal), app_rx_lo_hz(), radio_tx_hz(&g_app.radio));
+    if (!synth_locked(&g_app.synth))
+        evlog_add(&g_app.nv->log, hal_ms(), EV_SI5351, g_app.synth.status, g_app.synth.present);
+    g_app.radio.changed = 0;
+
+    key_config kc;
+    keys_from_settings(&kc);
+    keys_init(&g_app.keys, &kc, on_key, NULL);
+    g_app.enc_used = hal_enc_count();
+
+    cat_init(&g_app.cat, &g_app.radio, cat_write, NULL);
+    g_app.cat.tx = cat_tx;
+    g_app.cat.transmitting = cat_transmitting;
+    g_app.cat.power_w = cat_power;
+
+    cons_init(&g_app.con, con_write, NULL);
+    cons_on_line(&g_app.con, on_line, NULL);
+    cmds_register(&g_app.con);
+
+    g_app.post_fail = app_post(NULL);
+}
+
+void app_keys_reload(void) {
+    key_config kc;
+    keys_from_settings(&kc);
+    keys_release_all(&g_app.keys);
+    g_app.keys.cfg = kc;
+}
+
+// ---------------------------------------------------------------- running
+static void encoder(uint32_t now) {
+    int div = g_app.set.enc_div ? g_app.set.enc_div : 4;
+    int32_t c = hal_enc_count();
+    int32_t d = (c - g_app.enc_used) / div;
+    if (!d)
+        return;
+    g_app.enc_used += d * div;
+    if (g_app.locked)
+        return;
+    int steps = keys_accel_apply(&g_app.accel, (int)d * (g_app.set.enc_dir < 0 ? -1 : 1), now, 10);
+    radio_tune(&g_app.radio, steps);
+}
+
+void app_event_radio(void) {
+    if (!event_begin("radio"))
+        return;
+    out_t *o = &g_app.con.out;
+    out_uint(o, "rx_hz", radio_rx_hz(&g_app.radio));
+    out_uint(o, "tx_hz", radio_tx_hz(&g_app.radio));
+    out_str(o, "mode", mode_name(g_app.radio.mode));
+    out_str(o, "vfo", g_app.radio.cur ? "b" : "a");
+    out_bool(o, "split", g_app.radio.split);
+    out_str(o, "bank", bank_name(g_app.radio.rx_bank));
+    out_end(o, 0);
+}
+
+static void apply_radio(void) {
+    osw_radio *r = &g_app.radio;
+    uint32_t ch = r->changed;
+    if (!ch)
+        return;
+    r->changed = 0;
+    if (ch & (RADIO_CH_FREQ | RADIO_CH_BANK | RADIO_CH_SPLIT)) {
+        if (g_app.synth.present) {
+            synth_set_rx(&g_app.synth, app_rx_lo_hz());
+            synth_set_tx(&g_app.synth, radio_tx_hz(r));   // PLL B follows, so a transmission needs no reset
+        }
+        hal_lock();
+        txg_set_rx_bank(&g_app.txg, r->rx_bank);
+        hal_unlock();
+    }
+    g_app.set.vfo_hz[0] = r->vfo[0];
+    g_app.set.vfo_hz[1] = r->vfo[1];
+    g_app.set.vfo = r->cur;
+    g_app.set.mode = (uint8_t)r->mode;
+    app_event_radio();
+}
+
+void app_poll(void) {
+    uint32_t now = hal_ms();
+    hk_poll(&g_app.hk, &g_app.cal, now);
+    if (g_app.synth.present && now - g_app.t_si >= 100) {
+        uint8_t before = g_app.synth.sticky;
+        synth_poll_status(&g_app.synth);
+        if (g_app.synth.sticky != before)
+            evlog_add(&g_app.nv->log, now, EV_SI5351, g_app.synth.sticky, g_app.synth.status);
+        g_app.t_si = now;
+    }
+    txg_meas m;
+    hk_meas(&g_app.hk, &m, synth_locked(&g_app.synth), now);
+    hal_lock();
+    g_app.meas = m;
+    txg_out out = g_app.txg.out;
+    hal_unlock();
+    if (g_app.hk.tca && out.relays != g_app.hk.relays)
+        hk_set_relays(&g_app.hk, out.relays);
+    if (g_app.hk.tca && g_app.hk.t_inputs != g_app.t_keys) {   // a new read of the buttons
+        g_app.t_keys = g_app.hk.t_inputs;
+        keys_sample(&g_app.keys, KEY_BTN1, hk_pressed(&g_app.hk, TCA_BTN1_N), now);
+        keys_sample(&g_app.keys, KEY_BTN2, hk_pressed(&g_app.hk, TCA_BTN2_N), now);
+        keys_sample(&g_app.keys, KEY_ENC, hk_pressed(&g_app.hk, TCA_ENC_SW_N), now);
+    }
+    keys_tick(&g_app.keys, now);
+    encoder(now);
+    apply_radio();
+}
+
+void app_fast_tick(void) {
+    uint32_t now = hal_ms();
+    hal_lock();
+    txg_tick(&g_app.txg, &g_app.meas, now);
+    hal_unlock();
+    hal_tx_safe();   // M0: the transmit outputs stay safe, whatever the protection would allow
+}
+
+void app_con_input(const char *s, size_t n) {
+    cons_input(&g_app.con, s, n);
+    apply_radio();
+}
+
+void app_cat_input(const char *s, size_t n) {
+    cat_input(&g_app.cat, s, n);
+    apply_radio();
+}
+
+// ---------------------------------------------------------------- transmit requests
+txg_reason app_tx_request(txg_source src, bool on, bool *fw) {
+    uint32_t f = radio_tx_hz(&g_app.radio);
+    *fw = false;
+    if (!on) {
+        hal_lock();
+        txg_release(&g_app.txg, src);
+        hal_unlock();
+        return TXR_OK;
+    }
+    hal_lock();
+    txg_reason r = txg_check(&g_app.txg, src, f);
+    hal_unlock();
+    if (r == TXR_OK && !APP_TX_ENABLED)
+        *fw = true;
+    if (r != TXR_OK || *fw) {
+        g_app.tx_refused++;
+        evlog_add(&g_app.nv->log, hal_ms(), EV_REFUSED, (uint16_t)(*fw ? TXR_COUNT : r), (int32_t)(f / 100));
+        if (event_begin("tx_refused")) {
+            out_str(&g_app.con.out, "source", txg_source_name(src));
+            out_str(&g_app.con.out, "reason", *fw ? "transmitting comes with milestone M2" : txg_reason_text(r));
+            out_end(&g_app.con.out, 0);
+        }
+        return r;
+    }
+#if APP_TX_ENABLED
+    hal_lock();
+    r = txg_request(&g_app.txg, src, f, g_app.set.max_pep_dw[g_app.radio.rx_bank] * 0.1f);
+    hal_unlock();
+#endif
+    return r;
+}
+
+// ---------------------------------------------------------------- controls
+static bool tune_active(void) {
+    hal_lock();
+    bool on = g_app.txg.src == TXSRC_TUNE && txg_transmitting(&g_app.txg);
+    hal_unlock();
+    return on;
+}
+
+void app_key_action(key_ctrl c, key_action a, bool down) {
+    bool fw;
+    if (event_begin("key")) {
+        out_str(&g_app.con.out, "control", key_ctrl_name(c));
+        out_str(&g_app.con.out, "action", key_action_name(a));
+        out_bool(&g_app.con.out, "down", down);
+        out_end(&g_app.con.out, 0);
+    }
+    osw_radio *r = &g_app.radio;
+    switch (a) {
+    case ACT_PTT_HOLD:
+        app_tx_request(TXSRC_PTT, down, &fw);
+        break;
+    case ACT_PTT_TOGGLE:
+        g_app.ptt_toggled = !g_app.ptt_toggled;
+        if (app_tx_request(TXSRC_PTT, g_app.ptt_toggled, &fw) != TXR_OK || fw)
+            g_app.ptt_toggled = false;
+        break;
+    case ACT_TUNE:
+        app_tx_request(TXSRC_TUNE, !tune_active(), &fw);
+        break;
+    case ACT_BAND_UP:
+        app_band_step(1);
+        break;
+    case ACT_BAND_DOWN:
+        app_band_step(-1);
+        break;
+    case ACT_MODE_NEXT:
+        radio_set_mode(r, (osw_mode)((r->mode + 1) % MODE_COUNT));
+        break;
+    case ACT_STEP: {
+        int n = (int)(sizeof k_steps / sizeof k_steps[0]), i = 0;
+        while (i < n && k_steps[i] != r->step_hz)
+            i++;
+        r->step_hz = k_steps[(i + 1) % n];
+        break;
+    }
+    case ACT_VFO_AB:
+        radio_swap(r);
+        break;
+    case ACT_A_EQ_B:
+        radio_equalize(r);
+        break;
+    case ACT_SPLIT:
+        radio_set_split(r, !r->split);
+        break;
+    case ACT_RIT:
+        radio_set_rit(r, !r->rit_on, r->rit_hz);
+        break;
+    case ACT_LOCK:
+        g_app.locked = !g_app.locked;
+        break;
+    default:   // menus, sheets, memories and the rest come with the display
+        break;
+    }
+    apply_radio();
+}
+
+bool app_band_step(int dir) {
+    osw_radio *r = &g_app.radio;
+    int n = bands_count(), reg = (r->region >= 1 && r->region <= 3) ? r->region - 1 : 0;
+    uint32_t f = r->vfo[r->cur];
+    int i = bands_find(r->region, f), next = -1;
+    if (i >= 0) {
+        next = (i + (dir > 0 ? 1 : n - 1)) % n;
+    } else if (dir > 0) {   // between bands: the next one above, or the lowest
+        for (int k = 0; k < n && next < 0; k++)
+            if (bands_get(k)->lo_hz[reg] > f)
+                next = k;
+        if (next < 0)
+            next = 0;
+    } else {
+        for (int k = n - 1; k >= 0 && next < 0; k--)
+            if (bands_get(k)->hi_hz[reg] < f)
+                next = k;
+        if (next < 0)
+            next = n - 1;
+    }
+    const osw_band *b = bands_get(next);
+    uint32_t nf = b->ssb_hz;
+    if ((r->mode == MODE_CW || r->mode == MODE_CWR) && b->cw_hz)
+        nf = b->cw_hz;
+    if ((r->mode == MODE_DIGU || r->mode == MODE_DIGL) && b->ft8_hz)
+        nf = b->ft8_hz;
+    if (!nf)
+        nf = b->lo_hz[reg];
+    if (!radio_set_vfo(r, r->cur, nf))
+        return false;
+    if (r->mode == MODE_LSB || r->mode == MODE_USB)
+        radio_set_mode(r, b->usb ? MODE_USB : MODE_LSB);
+    return true;
+}
+
+// ---------------------------------------------------------------- power-on self-test
+static void post_item(out_t *o, const char *name, int result, const char *fmt, double v) {
+    if (!o)
+        return;
+    char detail[64] = "";
+    if (fmt)
+        snprintf(detail, sizeof detail, fmt, v);
+    out_obj(o, NULL);
+    out_str(o, "check", name);
+    out_str(o, "result", result > 0 ? "pass" : result < 0 ? "skip" : "fail");
+    if (detail[0])
+        out_str(o, "detail", detail);
+    out_close(o);
+}
+
+static uint32_t post_check(out_t *o, const char *name, int result, uint32_t bit, const char *fmt, double v) {
+    post_item(o, name, result, fmt, v);
+    if (result == 0) {
+        if (!o)
+            evlog_add(&g_app.nv->log, hal_ms(), EV_POST, (uint16_t)bit, 0);
+        return bit;
+    }
+    return 0;
+}
+
+uint32_t app_post(out_t *o) {
+    uint32_t fail = 0;
+    hal_info hi;
+    hal_get_info(&hi);
+    // fresh readings first: one round of every housekeeping channel
+    uint32_t t0 = hal_ms();
+    while (hal_ms() - t0 < 15) {
+        hk_poll(&g_app.hk, &g_app.cal, hal_ms());
+        hal_delay_ms(1);
+    }
+    hk_t *h = &g_app.hk;
+    bool board = !g_app.bench;
+    if (o)
+        out_arr(o, "checks");
+
+    bool si = g_app.synth.present && synth_poll_status(&g_app.synth) && synth_locked(&g_app.synth);
+    fail |= post_check(o, "si5351", si ? 1 : 0, POST_SI5351, "status 0x%02X", g_app.synth.status);
+
+    fail |= post_check(o, "tca9555", board ? (h->tca ? 1 : 0) : -1, POST_TCA9555, NULL, 0);
+    fail |= post_check(o, "relays", h->tca ? ((h->inputs & TCA_RELAYS) == h->relays ? 1 : 0) : -1, POST_RELAYS,
+                       "read back 0x%04X", (double)(h->inputs & TCA_RELAYS));
+    fail |= post_check(o, "ads1115", board ? (h->ads ? 1 : 0) : -1, POST_ADS1115, NULL, 0);
+    fail |= post_check(o, "supply", h->ads ? (h->vin >= 9.0f && h->vin <= 17.0f ? 1 : 0) : -1, POST_SUPPLY,
+                       "%.2f V", h->vin);
+    fail |= post_check(o, "venv_off", h->ads ? (h->venv < 0.5f ? 1 : 0) : -1, POST_SUPPLY, "%.2f V", h->venv);
+    fail |= post_check(o, "pa_temp", h->ads ? (h->t_pa > -20.0f && h->t_pa < 90.0f ? 1 : 0) : -1, POST_TEMP,
+                       "%.1f C", h->t_pa);
+    fail |= post_check(o, "codec", board ? (h->codec ? 1 : 0) : -1, POST_CODEC, NULL, 0);
+    fail |= post_check(o, "touch_bridge", board ? (h->bridge ? 1 : 0) : -1, POST_BRIDGE, NULL, 0);
+
+    uint32_t c0 = hal_core1_ticks();
+    hal_delay_ms(5);
+    uint32_t dc = hal_core1_ticks() - c0;
+    fail |= post_check(o, "core1", dc >= 3 ? 1 : 0, POST_CORE1, "%.0f ticks in 5 ms", dc);
+    fail |= post_check(o, "flash_layout", hi.flash_used <= hi.store_offset ? 1 : 0, POST_FLASH, "%.0f kB used",
+                       hi.flash_used / 1024.0);
+    float tc = hal_chip_temp_c();
+    fail |= post_check(o, "chip_temp", tc > -20.0f && tc < 90.0f ? 1 : 0, POST_TEMP, "%.1f C", tc);
+    if (o) {
+        out_close(o);
+        out_hex(o, "fail", fail, 4);
+    }
+    return fail;
+}

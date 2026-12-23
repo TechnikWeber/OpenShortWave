@@ -1,0 +1,478 @@
+// Transmit protection, see txguard.h.
+// SPDX-License-Identifier: MIT
+#include "txguard.h"
+
+#include <math.h>
+#include <string.h>
+
+#include "board.h"
+#include "limits25_tab.h"
+#include "util.h"
+
+#define T_RELAY_MS 5         // relays settle before the drive (the G6K-2 operates within 3 ms)
+#define T_RELAY_RB_MS 50     // the readback must match within this
+#define T_DRIVE_MS 2         // drive before the envelope: with millisecond ticks at least 2 ms (>= 1.5 ms)
+#define T_RAMP_MIN_MS 1      // envelope at D = 0 at least this long
+#define T_RAMP_READ_MS 2     // the V_ENV reading must be taken this long after the ramp began
+#define T_RAMP_MAX_MS 50     // V_ENV must fall within this
+#define T_DRIVE_OFF_MS 2     // relays switch this long after the drive stops
+#define T_STALE_MS 50        // readings older than this do not count
+#define T_VIN_LOW_MS 100     // the supply may sag below the limit this long while transmitting
+#define V_ENV_SAFE 0.5f      // the drive may stop below this
+#define V_ENV_MAX 11.0f      // the stages are computed up to 11 V
+#define TRIP_WINDOW_MS 10000u
+#define HEAT_MARGIN_K 2.0f   // the regulator aims this far below tj_max
+#define HEAT_REFUSE_K 5.0f   // a new transmission needs this much room
+
+void txg_default_config(txg_config *c) {
+    memset(c, 0, sizeof *c);
+    c->stages_fitted = 0;
+    c->tx11_enabled = false;
+    for (int i = 0; i <= OSW_BANK_COUNT; i++)
+        c->max_pep_w[i] = 25.0f;
+    c->tune_max_w = 10.0f;
+    c->test_max_w = 5.0f;
+    c->timeout_s = 180;
+    c->test_timeout_s = 30;
+    c->heartbeat_ms = 1500;
+    c->vin_min = 10.5f;
+    c->vin_max = 16.0f;
+    c->ipa_max = 6.0f;
+    c->tj_max = lim_tj_max;
+    c->region = 1;
+}
+
+static void enter(txg *g, txg_state s) {
+    g->state = s;
+    g->t_state = g->now;
+}
+
+static void receive_outputs(txg *g) {
+    g->out.relays = bands_relays_rx(g->rx_bank);
+    g->out.clk2 = false;
+    g->out.drive = false;
+    g->out.env = false;
+    g->out.env_peak_v = 0.0f;
+    g->out.trip_level = CPL_TRIP_NORMAL;
+}
+
+void txg_init(txg *g, const txg_config *cfg) {
+    memset(g, 0, sizeof *g);
+    g->cfg = *cfg;
+    g->rx_bank = OSW_BANK_NONE;
+    g->bank = OSW_BANK_NONE;
+    g->p_allow = 1e9f;
+    paheat_reset(&g->heat);
+    receive_outputs(g);
+    enter(g, TXS_RX);
+}
+
+void txg_set_rx_bank(txg *g, osw_bank b) {
+    g->rx_bank = b;
+    if (g->state == TXS_RX)
+        g->out.relays = bands_relays_rx(b);
+}
+
+static bool fresh(const txg *g) {
+    return g->meas.valid && (uint32_t)(g->now - g->meas.t_ms) <= T_STALE_MS;
+}
+
+txg_reason txg_check(const txg *g, txg_source src, uint32_t f_hz) {
+    if (g->state == TXS_STUCK || g->fault)
+        return TXR_FAULT;
+    if (g->state != TXS_RX)
+        return TXR_BUSY;
+    const osw_band *b = bands_get(bands_find(g->cfg.region, f_hz));
+    if (!b || b->tx_bank < 0)
+        return TXR_RX_ONLY;
+    bool cb = b->flags & BAND_F_CB;
+    if (cb && !g->meas.tx11_cut)
+        return TXR_11M_JUMPER;
+    if (cb && !g->cfg.tx11_enabled)
+        return TXR_11M_SETTING;
+    if (!(g->cfg.stages_fitted & (1u << b->tx_bank)))
+        return TXR_NOT_FITTED;
+    if (!(g->cfg.max_pep_w[cb ? OSW_BANK_COUNT : b->tx_bank] > 0.0f))
+        return TXR_NOT_ALLOWED;
+    if (src == TXSRC_TEST && !g->armed)
+        return TXR_NOT_ARMED;
+    if (!fresh(g))
+        return TXR_NO_SENSORS;
+    if (g->meas.vin < g->cfg.vin_min)
+        return TXR_VIN_LOW;
+    if (g->meas.vin > g->cfg.vin_max)
+        return TXR_VIN_HIGH;
+    if (g->tj > g->cfg.tj_max - HEAT_REFUSE_K)
+        return TXR_HOT;
+    if (!g->meas.si_locked)
+        return TXR_SI5351;
+    return TXR_OK;
+}
+
+static float source_cap_w(const txg *g) {
+    if (g->src == TXSRC_TUNE)
+        return g->cfg.tune_max_w;
+    if (g->src == TXSRC_TEST)
+        return g->cfg.test_max_w;
+    return 1e9f;
+}
+
+txg_reason txg_request(txg *g, txg_source src, uint32_t f_hz, float pep_w) {
+    txg_reason r = txg_check(g, src, f_hz);
+    if (r != TXR_OK) {
+        g->last = r;
+        return r;
+    }
+    const osw_band *b = bands_get(bands_find(g->cfg.region, f_hz));
+    g->bank = (osw_bank)b->tx_bank;
+    g->cb = b->flags & BAND_F_CB;
+    g->src = src;
+    g->f_hz = f_hz;
+    g->pep_w = pep_w > 0.0f ? pep_w : 0.0f;
+    g->release = false;
+    g->rb_ok = false;
+    g->fwd_low_n = 0;
+    g->t_start = g->now;
+    g->t_hb = g->now;
+    g->t_vin_low = 0;
+    g->started = false;
+    g->swr = 0.0f;
+    g->out.relays = bands_relays_tx(g->bank);
+    g->out.clk2 = true;
+    g->out.drive = false;
+    g->out.env = false;
+    g->out.env_peak_v = 0.0f;
+    float w = osw_minf(g->pep_w, source_cap_w(g));
+    if (src == TXSRC_TUNE && w <= 1.2f)
+        g->out.trip_level = CPL_TRIP_OFF;
+    else if (src == TXSRC_TUNE && w <= 5.5f)
+        g->out.trip_level = CPL_TRIP_RELAXED;
+    else
+        g->out.trip_level = CPL_TRIP_NORMAL;
+    g->last = TXR_OK;
+    enter(g, TXS_RELAYS);
+    return TXR_OK;
+}
+
+void txg_release(txg *g, txg_source src) {
+    if (src == g->src && (g->state == TXS_RELAYS || g->state == TXS_DRIVE || g->state == TXS_ON))
+        g->release = true;
+}
+
+void txg_arm(txg *g, bool on) {
+    g->armed = on;
+}
+
+void txg_heartbeat(txg *g) {
+    g->t_hb = g->now;
+}
+
+static void begin_off(txg *g, txg_reason why) {
+    if (why != TXR_OK)
+        g->last = why;
+    g->out.env = false;
+    g->out.env_peak_v = 0.0f;
+    if (g->state == TXS_RELAYS) {   // the drive never ran, V_ENV never rose
+        g->out.drive = false;
+        g->out.clk2 = false;
+        enter(g, TXS_DRIVE_OFF);
+    } else if (g->state == TXS_DRIVE || g->state == TXS_ON) {
+        enter(g, TXS_RAMPDOWN);
+    }
+}
+
+static void latch(txg *g, txg_reason why) {
+    g->fault = why;
+    g->last = why;
+}
+
+void txg_trip(txg *g, txg_reason why) {
+    if (g->state != TXS_RELAYS && g->state != TXS_DRIVE && g->state != TXS_ON)
+        return;
+    g->trips[0] = g->trips[1];
+    g->trips[1] = g->trips[2];
+    g->trips[2] = g->now | 1u;   // never 0, so an empty slot stays recognisable
+    begin_off(g, why);
+    if (why == TXR_RELAY || why == TXR_IPA_HIGH)
+        latch(g, why);
+    else if (g->trips[0] && (uint32_t)(g->now - g->trips[0]) < TRIP_WINDOW_MS)
+        latch(g, TXR_REPEATED);
+}
+
+void txg_rf(txg *g, float fwd_v, float ref_v, float venv_ms) {
+    g->fwd_v = fwd_v;
+    g->ref_v = ref_v;
+    g->venv_ms = venv_ms > 0.0f ? venv_ms : 0.0f;
+}
+
+void txg_clear_fault(txg *g) {
+    if (g->state != TXS_STUCK && g->fault != TXR_VENV_STUCK) {
+        g->fault = TXR_OK;
+        memset(g->trips, 0, sizeof g->trips);   // acknowledged: count the trips anew
+    }
+}
+
+bool txg_transmitting(const txg *g) {
+    return g->state != TXS_RX;
+}
+
+bool txg_relays_free(const txg *g) {
+    return g->state == TXS_RX;
+}
+
+float txg_fwd_expected_v(const txg *g, float venv) {
+    if (g->bank < 0 || g->bank >= OSW_BANK_COUNT)
+        return 0.0f;
+    float k = venv / lim_bands[g->bank].v_env_25w;
+    return coupler_fwd_v(25.0f * k * k);
+}
+
+// Highest V_ENV now, and what sets it.
+static float peak_limit(txg *g) {
+    const lim_band *lb = &lim_bands[g->bank];
+    txg_limit why = TXL_NONE;
+    float w = g->pep_w;
+    float maxw = g->cfg.max_pep_w[g->cb ? OSW_BANK_COUNT : g->bank];
+    if (w > maxw) {
+        w = maxw;
+        why = TXL_SETTING;
+    }
+    float cap = source_cap_w(g);
+    if (w > cap) {
+        w = cap;
+        why = TXL_SOURCE;
+    }
+    float v = osw_minf(lb->v_env_25w * sqrtf(w / 25.0f), V_ENV_MAX);
+    float vin = g->meas.vin, ipa = g->meas.ipa;
+    float iin = 0.4f + (vin > 1.0f ? ipa * g->meas.venv / (0.95f * vin) : 0.0f);
+    float vs = lim_sup_d_max * (vin - iin * lim_sup_r_input) - ipa * lim_sup_r_series;
+    if (vs < v) {
+        v = vs;
+        why = TXL_SUPPLY;
+    }
+    float swr = g->swr > 0.0f ? g->swr : 30.0f;   // no reading yet: assume an open or shorted line
+    float vd = paheat_venv_drain(g->bank, swr);
+    if (vd < v) {
+        v = vd;
+        why = TXL_SWR;
+    }
+    // heat: the loss that keeps the junction estimate at its limit one tick ahead, as V_ENV
+    float p11 = paheat_loss_w(g->bank, g->f_hz * 1e-6f, swr, V_ENV_MAX * V_ENV_MAX);
+    if (p11 > 0.0f) {
+        float vh = V_ENV_MAX * sqrtf(g->p_allow / p11);
+        if (vh < v) {
+            v = vh;
+            why = TXL_HEAT;
+        }
+    }
+    g->limit = why;
+    return v > 0.0f ? v : 0.0f;
+}
+
+// Highest loss for the next dt that keeps the estimate at or below target: T(t + dt) = T_sensor +
+// sum k_i (LP_i + a_i (P - LP_i)), a_i = 1 - exp(-dt / tau_i). P = 0 always satisfies it, so the estimate
+// never overshoots the target while the sensor holds still.
+static float heat_allow(const paheat *h, float t_sensor, float target, float dt_s) {
+    float num = target - t_sensor, den = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        float a = 1.0f - expf(-dt_s / lim_tau_s[i]);
+        num -= lim_k_per_w[i] * (1.0f - a) * h->lp[i];
+        den += lim_k_per_w[i] * a;
+    }
+    return num > 0.0f ? num / den : 0.0f;
+}
+
+static void update_swr(txg *g) {
+    float s = coupler_swr_max(g->fwd_v, g->ref_v);
+    if (s <= 0.0f)
+        return;   // too little forward power to tell: keep the last estimate
+    if (s >= g->swr)
+        g->swr = s;
+    else
+        g->swr += 0.05f * (s - g->swr);   // decays with about 20 ms
+}
+
+static void on_checks(txg *g) {
+    const txg_meas *m = &g->meas;
+    uint32_t limit_ms = 1000u * (g->src == TXSRC_TEST ? g->cfg.test_timeout_s : g->cfg.timeout_s);
+    if (g->release) {
+        begin_off(g, TXR_OK);
+    } else if (!fresh(g)) {
+        begin_off(g, TXR_NO_SENSORS);
+    } else if ((uint32_t)(g->now - g->t_start) > limit_ms) {
+        begin_off(g, TXR_TIMEOUT);
+    } else if (g->src == TXSRC_TEST && (uint32_t)(g->now - g->t_hb) > g->cfg.heartbeat_ms) {
+        begin_off(g, TXR_HEARTBEAT);
+    } else if (m->ipa > g->cfg.ipa_max) {
+        txg_trip(g, TXR_IPA_HIGH);
+    } else if (m->relays_rb != g->out.relays) {
+        txg_trip(g, TXR_RELAY);
+    } else if (!m->si_locked) {
+        begin_off(g, TXR_SI5351);
+    } else if (m->vin > g->cfg.vin_max) {
+        begin_off(g, TXR_VIN_HIGH);
+    } else if (m->vin < g->cfg.vin_min && g->t_vin_low && (uint32_t)(g->now - g->t_vin_low) > T_VIN_LOW_MS) {
+        begin_off(g, TXR_VIN_LOW);
+    } else {
+        if (m->vin < g->cfg.vin_min) {
+            if (!g->t_vin_low)
+                g->t_vin_low = g->now | 1u;
+        } else {
+            g->t_vin_low = 0;
+        }
+        // forward power far below what V_ENV gives (rule 36), on the means of a millisecond; core 1 checks it
+        // per sample as well
+        float venv = sqrtf(g->venv_ms);
+        if (venv > 2.0f && g->fwd_v < 0.35f * txg_fwd_expected_v(g, venv)) {
+            if (++g->fwd_low_n >= 3)
+                txg_trip(g, TXR_FWD_LOW);
+        } else {
+            g->fwd_low_n = 0;
+        }
+    }
+}
+
+void txg_tick(txg *g, const txg_meas *m, uint32_t now_ms) {
+    uint32_t dt_ms = g->started ? now_ms - g->now : 1u;
+    g->started = true;
+    g->now = now_ms;
+    if (m)
+        g->meas = *m;
+    if (dt_ms > 1000u)
+        dt_ms = 1000u;
+
+    // junction estimate, also in receive so that it cools down
+    bool driven = g->state == TXS_DRIVE || g->state == TXS_ON || g->state == TXS_RAMPDOWN || g->state == TXS_STUCK;
+    if (driven)
+        update_swr(g);
+    float swr = g->swr > 0.0f ? g->swr : 30.0f;   // no reading yet: assume the worst
+    float p = driven ? paheat_loss_w(g->bank, g->f_hz * 1e-6f, swr, g->venv_ms) : 0.0f;
+    paheat_step(&g->heat, p, dt_ms * 1e-3f);
+    float t_sensor = fresh(g) ? g->meas.t_pa : 85.0f;
+    g->tj = paheat_tj(&g->heat, t_sensor);
+    g->p_allow = heat_allow(&g->heat, t_sensor, g->cfg.tj_max - HEAT_MARGIN_K, 1e-3f);
+
+    switch (g->state) {
+    case TXS_RX:
+        g->out.relays = bands_relays_rx(g->rx_bank);
+        break;
+    case TXS_RELAYS:
+        if (g->release) {
+            begin_off(g, TXR_OK);
+        } else if (!fresh(g)) {
+            begin_off(g, TXR_NO_SENSORS);
+        } else if (g->meas.relays_rb != g->out.relays) {
+            if ((uint32_t)(g->now - g->t_state) > T_RELAY_RB_MS)
+                txg_trip(g, TXR_RELAY);
+        } else {
+            if (!g->rb_ok) {
+                g->rb_ok = true;
+                g->t_rb = g->now;
+            }
+            if ((uint32_t)(g->now - g->t_rb) > T_RELAY_MS) {
+                g->out.drive = true;
+                enter(g, TXS_DRIVE);
+            }
+        }
+        break;
+    case TXS_DRIVE:
+        if (g->release) {
+            begin_off(g, TXR_OK);
+        } else if ((uint32_t)(g->now - g->t_state) > T_DRIVE_MS) {
+            enter(g, TXS_ON);
+            g->out.env = true;
+            g->out.env_peak_v = peak_limit(g);
+        }
+        break;
+    case TXS_ON:
+        on_checks(g);
+        if (g->state == TXS_ON)
+            g->out.env_peak_v = peak_limit(g);
+        break;
+    case TXS_RAMPDOWN:
+        if ((uint32_t)(g->now - g->t_state) > T_RAMP_MIN_MS && fresh(g) &&
+            (int32_t)(g->meas.t_ms - g->t_state) >= T_RAMP_READ_MS && g->meas.venv < V_ENV_SAFE) {
+            g->out.drive = false;
+            g->out.clk2 = false;
+            enter(g, TXS_DRIVE_OFF);
+        } else if ((uint32_t)(g->now - g->t_state) > T_RAMP_MAX_MS) {
+            latch(g, TXR_VENV_STUCK);
+            enter(g, TXS_STUCK);
+        }
+        break;
+    case TXS_STUCK:
+        // the drive stays on; should V_ENV fall after all, finish the sequence and keep the fault
+        if (fresh(g) && (int32_t)(g->meas.t_ms - g->t_state) > 0 && g->meas.venv < V_ENV_SAFE) {
+            g->out.drive = false;
+            g->out.clk2 = false;
+            enter(g, TXS_DRIVE_OFF);
+        }
+        break;
+    case TXS_DRIVE_OFF:
+        if ((uint32_t)(g->now - g->t_state) > T_DRIVE_OFF_MS) {
+            g->src = TXSRC_NONE;
+            receive_outputs(g);
+            enter(g, TXS_RX);
+        }
+        break;
+    }
+}
+
+const char *txg_state_name(txg_state s) {
+    static const char *n[] = {"rx", "relays", "drive", "on", "rampdown", "drive_off", "stuck"};
+    return (unsigned)s < sizeof n / sizeof n[0] ? n[s] : "?";
+}
+
+const char *txg_source_name(txg_source s) {
+    static const char *n[] = {"none", "ptt", "key", "cat", "vox", "tune", "test", "digi", "beacon"};
+    return (unsigned)s < sizeof n / sizeof n[0] ? n[s] : "?";
+}
+
+const char *txg_reason_text(txg_reason r) {
+    static const char *t[TXR_COUNT] = {
+        [TXR_OK] = "ok",
+        [TXR_BUSY] = "transmitter busy",
+        [TXR_RX_ONLY] = "receive only: the board transmits on 80, 40, 20 and 10 m",
+        [TXR_11M_JUMPER] = "11 m locked: JP203 is closed",
+        [TXR_11M_SETTING] = "11 m not enabled in the settings",
+        [TXR_NOT_FITTED] = "the stage of this band is not fitted",
+        [TXR_NOT_ALLOWED] = "no transmit power allowed on this band",
+        [TXR_VIN_LOW] = "supply voltage too low",
+        [TXR_VIN_HIGH] = "supply voltage too high",
+        [TXR_HOT] = "transistor too hot, wait",
+        [TXR_NO_SENSORS] = "no readings from the housekeeping ADC",
+        [TXR_NOT_ARMED] = "test transmission not armed",
+        [TXR_FAULT] = "a fault is latched",
+        [TXR_TIMEOUT] = "transmit time limit reached",
+        [TXR_HEARTBEAT] = "host heartbeat lost",
+        [TXR_SWR] = "SWR too high, tripped",
+        [TXR_FWD_LOW] = "forward power missing: drive, stage or relay fault",
+        [TXR_IPA_HIGH] = "PA current too high",
+        [TXR_RELAY] = "relay readback wrong",
+        [TXR_VENV_STUCK] = "envelope voltage does not fall: disconnect the supply",
+        [TXR_SI5351] = "synthesizer not locked",
+        [TXR_REPEATED] = "three trips within 10 s",
+    };
+    return (unsigned)r < TXR_COUNT && t[r] ? t[r] : "?";
+}
+
+const char *txg_limit_text(txg_limit l) {
+    static const char *t[TXL_COUNT] = {"", "band limit in the settings", "tune or test limit", "supply voltage",
+                                       "transistor temperature", "SWR"};
+    return (unsigned)l < TXL_COUNT ? t[l] : "?";
+}
+
+void txg_fast_build(txg_fast *f, cpl_trip_level level) {
+    const float v_per_code = ADC_VREF / ADC_CODES;
+    const float floor_v = 0.10f;   // below about 1 W into SWR 3 nothing can be harmed
+    for (int i = 0; i < TXG_FWD_BUCKETS; i++) {
+        if (level == CPL_TRIP_OFF) {
+            f->ref_max[i] = 0xFFFFu;
+            continue;
+        }
+        float fwd = (float)(i << TXG_FWD_SHIFT) * v_per_code;   // lower edge of the bucket: trips sooner
+        float ref = osw_maxf(coupler_trip_ratio(fwd, level) * fwd, floor_v);
+        float code = ref / v_per_code;
+        f->ref_max[i] = code >= 65535.0f ? 0xFFFFu : (uint16_t)code;
+    }
+}

@@ -1,0 +1,223 @@
+// The application on simulated devices: the console commands end to end, settings in flash, controls, CAT.
+// SPDX-License-Identifier: MIT
+#include <stdio.h>
+#include <string.h>
+
+#include "app.h"
+#include "board.h"
+#include "sim.h"
+#include "test.h"
+
+static char g_con[16384];
+static size_t g_con_n;
+static char g_cat[256];
+static size_t g_cat_n;
+
+static void con_sink(const char *s, size_t n) {
+    if (g_con_n + n < sizeof g_con) {
+        memcpy(g_con + g_con_n, s, n);
+        g_con_n += n;
+        g_con[g_con_n] = '\0';
+    }
+}
+
+static void cat_sink(const char *s, size_t n) {
+    if (g_cat_n + n < sizeof g_cat) {
+        memcpy(g_cat + g_cat_n, s, n);
+        g_cat_n += n;
+        g_cat[g_cat_n] = '\0';
+    }
+}
+
+static const char *run(const char *line) {
+    g_con_n = 0;
+    g_con[0] = '\0';
+    cons_exec(&g_app.con, line);
+    sim_run(5);
+    return g_con;
+}
+
+static bool has(const char *s) {
+    return strstr(g_con, s) != NULL;
+}
+
+static void boot(bool board) {
+    sim_reset(board);
+    sim_set_sinks(con_sink, cat_sink);
+    app_init(!board);
+    sim_run(30);
+    cons_exec(&g_app.con, "json on");
+}
+
+void test_app(void) {
+    sim_erase_flash();
+    boot(true);
+    CHECK(g_app.post_fail == 0, "POST passes on the simulated board (0x%04X)", g_app.post_fail);
+    CHECK(g_app.set_loaded == STORE_DEFAULTS, "erased flash: default settings");
+    CHECK(sim_tca_outputs() == TCA_BAND(OSW_BANK_20), "the receive relay of 20 m (0x%04X)", sim_tca_outputs());
+
+    run("info");
+    CHECK(has("\"platform\":\"host\"") && has("\"ok\":true"), "info: %s", g_con);
+    run("post");
+    CHECK(has("\"check\":\"si5351\",\"result\":\"pass\"") && has("\"fail\":0"), "post: %.300s", g_con);
+
+    // tuning: a new band changes the output divider and the receive relay
+    uint8_t ms0_before = sim_si_reg(SI_REG_MS0 + 2);
+    run("freq 7.1M");
+    CHECK(has("\"rx_hz\":7100000") && has("\"bank\":\"40m\""), "freq: %s", g_con);
+    CHECK(g_app.synth.rx.ms == 26 && sim_si_reg(SI_REG_MS0 + 2) != ms0_before, "MultiSynth 0 for 40 m (%u)",
+          g_app.synth.rx.ms);
+    CHECK(sim_tca_outputs() == TCA_BAND(OSW_BANK_40), "receive relay of 40 m (0x%04X)", sim_tca_outputs());
+    CHECK(NEAR(g_app.synth.rx.f_hz, 4 * 7.1e6, 0.5), "CLK0 = 4 x 7.1 MHz (%.2f)", g_app.synth.rx.f_hz);
+    run("freq 99M");
+    CHECK(has("\"ok\":false") && has("outside the receive range"), "out of range: %s", g_con);
+    run("band 15m");
+    CHECK(has("\"rx_hz\":21") && has("\"mode\":\"usb\""), "band 15m: %s", g_con);
+    run("band down");
+    CHECK(has("\"band\":\"17m\""), "band down: %s", g_con);
+    run("mode lsb");
+    run("band 80m");
+    CHECK(has("\"mode\":\"lsb\"") && g_app.synth.rx.ms == 50, "80 m: LSB, MultiSynth 50 (%u)", g_app.synth.rx.ms);
+    run("step 1000");
+    uint32_t f0 = g_app.radio.vfo[0];
+    sim_turn(8);   // two detents
+    sim_run(5);
+    CHECK(g_app.radio.vfo[0] == f0 + 2000, "two detents of 1 kHz (%u -> %u)", f0, g_app.radio.vfo[0]);
+    run("lock on");
+    sim_turn(8);
+    sim_run(5);
+    CHECK(g_app.radio.vfo[0] == f0 + 2000, "locked: no tuning");
+    run("lock off");
+    run("vfo b");
+    CHECK(has("\"vfo\":\"b\"") && has("\"rx_hz\":7074000"), "vfo b: %s", g_con);
+    run("vfo a");
+    run("split on");
+    CHECK(has("\"split\":true") && has("\"tx_hz\":7074000"), "split: %s", g_con);
+    run("split off");
+    run("rit -500");
+    CHECK(has("\"rit_hz\":-500") && radio_rx_hz(&g_app.radio) == g_app.radio.vfo[0] - 500, "rit: %s", g_con);
+    run("rit off");
+
+    // synthesizer
+    run("si status");
+    CHECK(has("\"locked\":true") && has("\"clk0\":{") && has("\"on\":false"), "si status: %.200s", g_con);
+    run("si clk2 on");
+    CHECK(sim_si_reg(SI_REG_OE) == SI_OE_RXTX, "CLK2 on for the bench");
+    run("si clk2 off");
+    CHECK(sim_si_reg(SI_REG_OE) == SI_OE_RX, "CLK2 off");
+    run("si reg r=3");
+    CHECK(has("\"value\":254"), "register read: %s", g_con);
+    sim_set_si_status(0x21);   // PLL A lost lock
+    run("si status");
+    CHECK(has("\"locked\":false") && has("LOL_A"), "loss of lock seen: %.200s", g_con);
+    sim_set_si_status(0x01);
+
+    // sensors, buses, relays
+    run("hk read");
+    CHECK(has("\"vin_v\":13.8") && has("\"pa_c\":25.0") && has("\"jp203_cut\":false"), "hk: %.300s", g_con);
+    run("i2c scan");
+    CHECK(has("\"found\":[32,40,70,72]"), "scan: %s", g_con);
+    run("i2c scan bus=si");
+    CHECK(has("\"found\":[96]"), "scan si: %s", g_con);
+    run("i2c write a=0x20 r=2 d=255");
+    CHECK(has("\"ok\":false"), "raw writes to the relays refused");
+    run("relay test");
+    CHECK(has("\"ok\":true}") && !has("\"ok\":false"), "relay test: %.200s", g_con);
+
+    // controls: the defaults, then PTT on a button
+    run("events on");
+    g_con_n = 0;
+    sim_button(KEY_BTN2, true);
+    sim_run(800);
+    sim_button(KEY_BTN2, false);
+    sim_run(50);
+    CHECK(strstr(g_con, "\"action\":\"tune\"") && strstr(g_con, "\"event\":\"tx_refused\""),
+          "long press of BTN2: tune, refused: %.300s", g_con);
+    CHECK(strstr(g_con, "stage of this band is not fitted") || strstr(g_con, "not fitted"), "reason: %.300s", g_con);
+    run("keys map btn2 short ptt_hold");
+    CHECK(has("momentary"), "PTT on a button: %s", g_con);
+    g_con_n = 0;
+    sim_button(KEY_BTN2, true);
+    sim_run(100);
+    CHECK(strstr(g_con, "\"action\":\"ptt_hold\",\"down\":true"), "PTT pressed: %.300s", g_con);
+    sim_button(KEY_BTN2, false);
+    sim_run(100);
+    CHECK(strstr(g_con, "\"down\":false"), "PTT released: %.300s", g_con);
+    run("keys inject btn1 long");
+    CHECK(has("\"action\":\"mode_sheet\""), "inject: %.200s", g_con);
+    run("events off");
+
+    // transmit protection: refusals until set up, then allowed (the firmware still refuses before M2)
+    run("tx check f=14.2M");
+    CHECK(has("\"allowed\":false") && has("not fitted"), "not fitted: %s", g_con);
+    run("set stages 15");
+    run("tx check f=14.2M");
+    CHECK(has("\"allowed\":true") && has("milestone M2"), "allowed by the protection: %s", g_con);
+    run("tx check f=27.185M");
+    CHECK(has("\"allowed\":false") && has("JP203"), "11 m with JP203 closed: %s", g_con);
+    run("tx check f=10.1M");
+    CHECK(has("\"allowed\":false"), "30 m: receive only: %s", g_con);
+    sim_set_vin(9.5f);
+    sim_run(20);
+    run("tx check f=14.2M");
+    CHECK(has("\"allowed\":false") && has("input voltage"), "low supply: %s", g_con);
+    sim_set_vin(13.8f);
+    sim_run(20);
+
+    // settings in flash survive a restart; the calibration is kept apart
+    run("set callsign DL0OSW");
+    run("set pep20 12.5");
+    CHECK(has("\"pep20\":12.5"), "power limit: %s", g_con);
+    run("set pep20 30");
+    CHECK(has("\"ok\":false"), "above 25 W refused");
+    run("set save");
+    CHECK(has("\"slot\":0") && has("\"ok\":true"), "saved: %s", g_con);
+    run("cal xtal 1500");
+    run("cal save");
+    CHECK(has("\"slot\":2"), "calibration saved: %s", g_con);
+    run("set save");
+    CHECK(has("\"slot\":1"), "the next save takes the other copy: %s", g_con);
+    boot(true);
+    CHECK(g_app.set_loaded == STORE_LOADED && !strcmp(g_app.set.callsign, "DL0OSW") && g_app.set.stages_fitted == 15 &&
+              g_app.set.max_pep_dw[OSW_BANK_20] == 125,
+          "settings back after a restart");
+    CHECK(g_app.cal.xtal_ppb == 1500 && NEAR(g_app.synth.xtal_hz, 25e6 * (1 + 1.5e-6), 0.01), "calibration back");
+    CHECK(g_app.keys.cfg.map[KEY_BTN2][KEY_G_SHORT] == ACT_PTT_HOLD, "PTT assignment back");
+    run("set defaults");
+    CHECK(!strcmp(g_app.set.callsign, "N0CALL") && g_app.cal.xtal_ppb == 1500, "defaults keep the calibration");
+
+    // CAT on the second port
+    g_cat_n = 0;
+    app_cat_input("FA00014074000;FA;", 17);
+    CHECK(!strcmp(g_cat, "FA00014074000;") && g_app.radio.vfo[0] == 14074000, "CAT: %s", g_cat);
+    sim_run(5);
+    CHECK(g_app.synth.rx.ms == 14, "CAT retunes the synthesizer (%u)", g_app.synth.rx.ms);
+    run("cat send ID;");
+    CHECK(has("\"reply\":\"ID020;\""), "cat send: %s", g_con);
+    g_cat_n = 0;
+    app_cat_input("TX;", 3);
+    CHECK(!strcmp(g_cat, "?;"), "CAT TX refused before M2: %s", g_cat);
+
+    // log and reboot
+    run("log show");
+    CHECK(has("\"event\":\"boot\"") && has("\"event\":\"refused\""), "log: %.300s", g_con);
+    run("reboot bootsel");
+    CHECK(sim_reboots() == 1 && has("\"reboot\":\"bootsel\""), "reboot after the answer");
+
+    // the bench: only the Si5351
+    boot(false);
+    CHECK(g_app.post_fail == 0, "POST on the bench (0x%04X)", g_app.post_fail);
+    run("post");
+    CHECK(has("\"check\":\"tca9555\",\"result\":\"skip\""), "board devices skipped: %.300s", g_con);
+    run("status");
+    CHECK(has("\"ok\":true") && !has("vin_v"), "status without housekeeping: %.300s", g_con);
+    run("tx check");
+    CHECK(has("\"allowed\":false"), "no transmit without sensors: %s", g_con);
+    run("relay test");
+    CHECK(has("\"ok\":false") && has("no TCA9555"), "no relays on the bench");
+
+    // text mode reads well
+    cons_exec(&g_app.con, "json off");
+    run("si status");
+    CHECK(has("locked: yes") && has("clk0:\n  f_hz: "), "text: %.200s", g_con);
+}

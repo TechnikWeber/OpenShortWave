@@ -1,0 +1,32 @@
+// Minimal test framework of the PC tests.
+// SPDX-License-Identifier: MIT
+#pragma once
+#include <math.h>
+#include <stdio.h>
+
+extern int t_fails, t_checks;
+
+#define CHECK(cond, ...)                                     \
+    do {                                                     \
+        t_checks++;                                          \
+        if (!(cond)) {                                       \
+            t_fails++;                                       \
+            printf("FAIL %s:%d: ", __FILE__, __LINE__);      \
+            printf(__VA_ARGS__);                             \
+            printf("\n");                                    \
+        }                                                    \
+    } while (0)
+
+#define NEAR(a, b, tol) (fabs((double)(a) - (double)(b)) <= (double)(tol))
+
+void test_si5351(void);
+void test_bands(void);
+void test_coupler(void);
+void test_paheat(void);
+void test_txguard(void);
+void test_keys(void);
+void test_console(void);
+void test_settings(void);
+void test_evlog(void);
+void test_radio(void);
+void test_app(void);

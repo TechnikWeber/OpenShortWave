@@ -1,0 +1,32 @@
+// PC tests of the hardware-independent firmware: run all, print a summary, fail on any failed check.
+//   cmake -S firmware/osw -B build/osw-host -G Ninja -DOSW_HOST=ON && cmake --build build/osw-host
+//   ctest --test-dir build/osw-host --output-on-failure
+// SPDX-License-Identifier: MIT
+#include <stdio.h>
+#include <string.h>
+
+#include "test.h"
+
+int t_fails, t_checks;
+
+static const struct {
+    const char *name;
+    void (*fn)(void);
+} k_tests[] = {
+    {"si5351", test_si5351},     {"bands", test_bands}, {"coupler", test_coupler},
+    {"paheat", test_paheat},     {"txguard", test_txguard}, {"keys", test_keys},
+    {"console", test_console},   {"settings", test_settings}, {"evlog", test_evlog},
+    {"radio", test_radio},       {"app", test_app},
+};
+
+int main(int argc, char **argv) {
+    for (unsigned i = 0; i < sizeof k_tests / sizeof k_tests[0]; i++) {
+        if (argc > 1 && strcmp(argv[1], k_tests[i].name))
+            continue;
+        int f0 = t_fails, c0 = t_checks;
+        k_tests[i].fn();
+        printf("%-10s %4d checks, %d failed\n", k_tests[i].name, t_checks - c0, t_fails - f0);
+    }
+    printf("%d checks, %d failed\n", t_checks, t_fails);
+    return t_fails ? 1 : 0;
+}

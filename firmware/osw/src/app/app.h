@@ -1,0 +1,83 @@
+// The application: one state for the whole radio, the glue between the operating state (radio.h), the
+// synthesizer, the relays, the controls, the console, CAT and the transmit protection.
+//
+// Milestone M0: everything but the transmitter. Transmit requests go to the protection for its verdict and are
+// then refused ("transmitting comes with milestone M2"); the transmit outputs stay in their safe state.
+// SPDX-License-Identifier: MIT
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "cat.h"
+#include "console.h"
+#include "evlog.h"
+#include "hk.h"
+#include "keys.h"
+#include "radio.h"
+#include "settings.h"
+#include "store.h"
+#include "synth.h"
+#include "txguard.h"
+
+#define APP_TX_ENABLED 0   // milestone M2 turns this on, together with the transmit outputs
+
+// POST results, one bit per check that failed
+#define POST_SI5351 0x01u
+#define POST_TCA9555 0x02u
+#define POST_ADS1115 0x04u
+#define POST_SUPPLY 0x08u
+#define POST_TEMP 0x10u
+#define POST_CODEC 0x20u
+#define POST_CORE1 0x40u
+#define POST_FLASH 0x80u
+#define POST_RELAYS 0x100u
+#define POST_BRIDGE 0x200u
+
+typedef struct {
+    evlog log;
+    blackbox bb;
+} app_noinit;
+
+typedef struct {
+    osw_settings set;
+    osw_cal cal;
+    osw_radio radio;
+    synth_t synth;
+    hk_t hk;
+    keys keys;
+    cat_t cat;
+    cons con;
+    txg txg;              // core 1 runs it; core 0 touches it only under hal_lock
+    txg_meas meas;        // core 0 -> core 1, under hal_lock
+    app_noinit *nv;       // event log and black box
+    bool bench;           // bench build: no board devices expected
+    bool events;          // asynchronous events on the console
+    bool locked;          // tuning locked
+    bool ptt_toggled;
+    int32_t enc_used;     // encoder transitions turned into steps
+    keys_accel accel;
+    int32_t lo_offset_hz; // receive LO above the dial (the DSP of milestone M1 sets it)
+    uint32_t t_keys, t_si, t_boot;
+    store_result set_loaded, cal_loaded;
+    uint32_t post_fail;
+    uint32_t tx_refused;
+} osw_app;
+
+extern osw_app g_app;
+
+void app_init(bool bench);
+void app_poll(void);        // core 0, as often as it can
+void app_fast_tick(void);   // core 1, every millisecond
+void app_con_input(const char *s, size_t n);
+void app_cat_input(const char *s, size_t n);
+
+// Helpers for the commands.
+void app_apply_txg_config(void);       // settings -> transmit protection
+void app_keys_reload(void);            // settings -> controls
+bool app_set_xtal(void);               // calibration -> synthesizer
+uint32_t app_rx_lo_hz(void);
+txg_reason app_tx_request(txg_source src, bool on, bool *refused_by_firmware);
+uint32_t app_post(out_t *o);           // run the self-test; writes results when o is not NULL
+void app_key_action(key_ctrl c, key_action a, bool down);
+bool app_band_step(int dir);
+void app_event_radio(void);

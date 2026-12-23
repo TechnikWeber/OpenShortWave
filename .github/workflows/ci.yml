@@ -66,3 +66,45 @@ jobs:
         with:
           name: quicktest-demo-report
           path: demo-report
+
+  transceiver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib ninja-build
+
+      # The limit tables of the transmit protection come from sim/pa/results/limits25.json and must be current.
+      - name: limit tables up to date
+        run: |
+          python3 firmware/osw/tools/gen_limits.py
+          git diff --exit-code firmware/osw/src/core/limits25_tab.c
+
+      # The core and the application on simulated devices, with the address and undefined-behaviour sanitizers.
+      - name: PC tests
+        run: |
+          cmake -S firmware/osw -B build-host -G Ninja -DOSW_HOST=ON -DOSW_SANITIZE=ON
+          cmake --build build-host
+          ctest --test-dir build-host --output-on-failure
+          build-host/osw_tests
+
+      - name: pico-sdk 2.3.1
+        run: |
+          git clone --depth 1 --branch 2.3.1 https://github.com/raspberrypi/pico-sdk.git "$RUNNER_TEMP/pico-sdk"
+          git -C "$RUNNER_TEMP/pico-sdk" submodule update --init --depth 1 lib/tinyusb
+      - name: build for the Pico 2, board and bench
+        run: |
+          cmake -S firmware/osw -B build -G Ninja -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk"
+          cmake --build build
+          cmake -S firmware/osw -B build-bench -G Ninja -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" -DOSW_BENCH=ON
+          cmake --build build-bench
+          arm-none-eabi-size build/osw.elf build-bench/osw-bench.elf
+      - uses: actions/upload-artifact@v7
+        with:
+          name: osw-firmware-uf2
+          path: |
+            build/osw.uf2
+            build-bench/osw-bench.uf2

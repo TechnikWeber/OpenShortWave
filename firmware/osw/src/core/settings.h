@@ -1,0 +1,89 @@
+// Settings and calibration, stored apart: a reset of the settings keeps the calibration. Each is a block with
+// a header (magic, version, size, sequence number, CRC-32); two copies in two flash sectors, written in turn,
+// so a power cut during a write leaves the older copy. New fields are only appended: a block written by an
+// older firmware loads over the defaults, and the new fields keep their defaults.
+// SPDX-License-Identifier: MIT
+#pragma once
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "bands.h"
+#include "keys.h"
+
+#define SET_MAGIC 0x5357534Fu   // "OSWS"
+#define CAL_MAGIC 0x4C43534Fu   // "OSCL"
+#define SET_VERSION 1
+#define CAL_VERSION 1
+#define SET_SLOT_SIZE 4096u     // one flash sector per copy
+
+typedef struct {
+    uint32_t magic;
+    uint16_t version;
+    uint16_t size;   // bytes of the whole block as written
+    uint32_t seq;    // higher is newer
+    uint32_t crc;    // CRC-32 of the bytes after this field, up to size
+} set_header;
+
+typedef struct {
+    set_header h;
+    // operator
+    char callsign[12];
+    char locator[8];
+    uint8_t language;    // 0 English, 1 German
+    uint8_t region;      // ITU region 1..3
+    uint8_t theme;       // 0 dark, 1 light
+    uint8_t backlight;   // percent
+    // transmitter
+    uint8_t stages_fitted;                    // bit per bank, none until the first setup
+    uint8_t tx11_enabled;
+    uint16_t tx_timeout_s;
+    uint16_t max_pep_dw[OSW_BANK_COUNT + 1];  // 0.1 W per bank, [OSW_BANK_COUNT] = 11 m
+    uint16_t tune_dw;                         // tuning carrier, 0.1 W
+    // controls
+    uint8_t key_map[KEY_CTRL_COUNT][KEY_G_COUNT];
+    uint16_t key_long_ms, key_double_ms;
+    int8_t enc_dir;       // +1 or -1
+    uint8_t enc_div;      // encoder transitions per detent
+    uint8_t key_as_ptt;   // the key jack keys the voice modes (foot switch)
+    uint8_t pad0;
+    // radio
+    uint32_t vfo_hz[2];
+    uint8_t vfo;          // 0 = A, 1 = B
+    uint8_t mode;
+    uint8_t pad1[2];
+} osw_settings;
+
+typedef struct {
+    set_header h;
+    int32_t xtal_ppb;      // crystal of the Si5351: f = 25 MHz x (1 + ppb / 1e9)
+    int32_t touch[6];      // raw to screen: x = (t0 rx + t1 ry + t2) / 65536, y = (t3 rx + t4 ry + t5) / 65536
+    uint8_t touch_valid;
+    uint8_t pad[3];
+    float rx_iq_gain[OSW_BANK_COUNT];
+    float rx_iq_phase[OSW_BANK_COUNT];
+    float fwd_gain[OSW_BANK_COUNT];   // power reading per band, 1 = as coupler25.py computed
+    float fwd_zero_v, ref_zero_v;     // detector offsets at the ADC
+    float ads_gain[4], ads_offset[4];
+    float smeter_offset_db;
+    float venv_gain;
+} osw_cal;
+
+void settings_default(osw_settings *s);
+void cal_default(osw_cal *c);
+
+// Fill in the header and the CRC of a block.
+void set_seal(void *blob, uint32_t magic, uint16_t version, size_t size, uint32_t seq);
+
+// Is a stored block valid (magic, size, CRC)? avail: bytes readable at blob.
+bool set_valid(const void *blob, size_t avail, uint32_t magic);
+
+// Load a stored block over dst, which holds the defaults: fields the stored version lacks keep them.
+// false (dst unchanged) if the block is not valid.
+bool set_load(void *dst, size_t dst_size, const void *stored, size_t avail, uint32_t magic);
+
+// The newer valid one of two stored copies: 0 = a, 1 = b, -1 = neither.
+int set_pick(const void *a, const void *b, size_t avail, uint32_t magic);
+
+// The crystal frequency the calibration gives.
+double cal_xtal_hz(const osw_cal *c);

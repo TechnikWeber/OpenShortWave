@@ -1,0 +1,28 @@
+// The Bruene coupler of the sheet RF out as the firmware sees it: FWD and REF at the ADC of the RP2350
+// (sim/pa/README.md, "Coupler at 25 W" and "Firmware limits at 25 W").
+//
+// The diodes compress small signals, and the phase of the load moves REF/FWD within a range for each SWR. The
+// firmware does not know the phase, so for its limits it takes the worst SWR that a reading allows; for the
+// display it takes the middle of the ranges.
+// SPDX-License-Identifier: MIT
+#pragma once
+
+// Forward power into 50 ohm [W] from FWD at the ADC [V], and the inverse.
+float coupler_power_w(float fwd_v);
+float coupler_fwd_v(float p_w);
+
+// Worst SWR consistent with a reading: 1..3, or 30 (an open or shorted line) when REF/FWD is beyond every
+// ratio that SWR 3 gives. 0 when FWD is too small to tell (below 0.05 V, about 0.1 W).
+float coupler_swr_max(float fwd_v, float ref_v);
+
+// SWR for the display, from the middle of the ranges; 0 when FWD is too small to tell.
+float coupler_swr_typ(float fwd_v, float ref_v);
+
+typedef enum {
+    CPL_TRIP_NORMAL = 0,    // trip when REF/FWD passes the threshold between SWR 2 and 3
+    CPL_TRIP_RELAXED = 1,   // trip only beyond every ratio of SWR 3 (tuning at 5 W or less)
+    CPL_TRIP_OFF = 2,       // no trip on REF (tuning at about 1 W: even an open line is safe there)
+} cpl_trip_level;
+
+// REF/FWD above which the transmitter trips at this FWD; a large number for CPL_TRIP_OFF.
+float coupler_trip_ratio(float fwd_v, cpl_trip_level level);

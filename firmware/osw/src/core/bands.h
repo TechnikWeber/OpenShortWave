@@ -1,0 +1,55 @@
+// Amateur bands, the filter banks of the board and the relays that select them.
+//
+// The board has four banks (docs/01-architecture.md, section 4.7): each a class E stage with its network, a
+// low-pass and a receive band-pass, for 80, 40, 20 and 10 m. 11 m uses the 10 m bank and is locked for
+// transmitting unless JP203 is cut and the settings allow it. The band-passes are broad (Q of about 2), so the
+// receiver also hears between the bands through the nearest bank.
+// SPDX-License-Identifier: MIT
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef enum {
+    OSW_BANK_NONE = -1,
+    OSW_BANK_80 = 0,
+    OSW_BANK_40 = 1,
+    OSW_BANK_20 = 2,
+    OSW_BANK_10 = 3,
+    OSW_BANK_COUNT = 4,
+} osw_bank;
+
+#define BAND_F_CB 0x01   // 11 m: transmit only into a dummy load, JP203 cut and enabled in the settings
+
+typedef struct {
+    const char *name;
+    uint32_t lo_hz[3], hi_hz[3];   // edges in ITU regions 1, 2 and 3
+    int8_t tx_bank;                // bank that transmits here, OSW_BANK_NONE = receive only
+    uint8_t flags;
+    uint32_t ft8_hz, ft4_hz;       // dial frequencies of FT8 and FT4, 0 = none
+    uint32_t cw_hz, ssb_hz;        // default dial frequencies
+    bool usb;                      // sideband by convention
+} osw_band;
+
+// Receive range of the board, provisional until checked with sim/filters (point 24 of the firmware plan).
+#define OSW_RX_MIN_HZ 2500000u
+#define OSW_RX_MAX_HZ 33000000u
+
+int bands_count(void);
+const osw_band *bands_get(int i);
+
+// Index of the band that contains f in the region (1..3), or -1.
+int bands_find(int region, uint32_t f_hz);
+
+// Index of a band by name ("40m"), or -1.
+int bands_by_name(const char *name);
+
+// Bank whose filters receive f best.
+osw_bank bands_rx_bank(uint32_t f_hz);
+
+bool bands_rx_ok(uint32_t f_hz);
+
+const char *bank_name(osw_bank b);
+
+// TCA9555 outputs for receiving through rx_bank, or for transmitting through tx_bank.
+uint16_t bands_relays_rx(osw_bank rx_bank);
+uint16_t bands_relays_tx(osw_bank tx_bank);

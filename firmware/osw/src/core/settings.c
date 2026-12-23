@@ -1,0 +1,107 @@
+// Settings and calibration blocks, see settings.h.
+// SPDX-License-Identifier: MIT
+#include "settings.h"
+
+#include <stddef.h>
+#include <string.h>
+
+#include "si5351.h"
+#include "util.h"
+
+#define HDR_CRC_END (offsetof(set_header, crc) + sizeof(uint32_t))
+
+void settings_default(osw_settings *s) {
+    memset(s, 0, sizeof *s);
+    osw_strlcpy(s->callsign, "N0CALL", sizeof s->callsign);
+    s->language = 0;
+    s->region = 1;
+    s->theme = 0;
+    s->backlight = 80;
+    s->stages_fitted = 0;
+    s->tx11_enabled = 0;
+    s->tx_timeout_s = 180;
+    for (int i = 0; i <= OSW_BANK_COUNT; i++)
+        s->max_pep_dw[i] = 250;
+    s->tune_dw = 50;
+    key_config kc;
+    keys_default_config(&kc);
+    memcpy(s->key_map, kc.map, sizeof s->key_map);
+    s->key_long_ms = kc.long_ms;
+    s->key_double_ms = kc.double_ms;
+    s->enc_dir = 1;
+    s->enc_div = 4;
+    s->key_as_ptt = 0;
+    s->vfo_hz[0] = 14074000;
+    s->vfo_hz[1] = 7074000;
+    s->vfo = 0;
+    s->mode = 1;   // USB, as FT8 on 20 m
+}
+
+void cal_default(osw_cal *c) {
+    memset(c, 0, sizeof *c);
+    c->xtal_ppb = 0;
+    c->touch_valid = 0;
+    for (int i = 0; i < OSW_BANK_COUNT; i++) {
+        c->rx_iq_gain[i] = 1.0f;
+        c->rx_iq_phase[i] = 0.0f;
+        c->fwd_gain[i] = 1.0f;
+    }
+    for (int i = 0; i < 4; i++) {
+        c->ads_gain[i] = 1.0f;
+        c->ads_offset[i] = 0.0f;
+    }
+    c->venv_gain = 1.0f;
+}
+
+static uint32_t block_crc(const void *blob, size_t size) {
+    const uint8_t *p = blob;
+    return osw_crc32(0, p + HDR_CRC_END, size - HDR_CRC_END);
+}
+
+void set_seal(void *blob, uint32_t magic, uint16_t version, size_t size, uint32_t seq) {
+    set_header *h = blob;
+    h->magic = magic;
+    h->version = version;
+    h->size = (uint16_t)size;
+    h->seq = seq;
+    h->crc = block_crc(blob, size);
+}
+
+bool set_valid(const void *blob, size_t avail, uint32_t magic) {
+    if (!blob || avail < sizeof(set_header))
+        return false;
+    set_header h;
+    memcpy(&h, blob, sizeof h);
+    if (h.magic != magic || h.size < sizeof(set_header) || h.size > avail)
+        return false;
+    return block_crc(blob, h.size) == h.crc;
+}
+
+bool set_load(void *dst, size_t dst_size, const void *stored, size_t avail, uint32_t magic) {
+    if (!set_valid(stored, avail, magic))
+        return false;
+    set_header h;
+    memcpy(&h, stored, sizeof h);
+    size_t n = h.size < dst_size ? h.size : dst_size;
+    memcpy(dst, stored, n);
+    // the header now describes the stored block; make it describe dst
+    set_header *d = dst;
+    d->size = (uint16_t)dst_size;
+    return true;
+}
+
+int set_pick(const void *a, const void *b, size_t avail, uint32_t magic) {
+    bool va = set_valid(a, avail, magic), vb = set_valid(b, avail, magic);
+    if (!va && !vb)
+        return -1;
+    if (va != vb)
+        return va ? 0 : 1;
+    set_header ha, hb;
+    memcpy(&ha, a, sizeof ha);
+    memcpy(&hb, b, sizeof hb);
+    return (int32_t)(hb.seq - ha.seq) > 0 ? 1 : 0;   // wraps safely
+}
+
+double cal_xtal_hz(const osw_cal *c) {
+    return SI_XTAL_HZ * (1.0 + c->xtal_ppb * 1e-9);
+}
