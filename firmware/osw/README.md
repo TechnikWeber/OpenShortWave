@@ -47,7 +47,7 @@ cmake -S firmware/osw -B build/osw-bench -G Ninja -DPICO_SDK_PATH=/path/to/pico-
 cmake --build build/osw-bench               # build/osw-bench/osw-bench.uf2
 ```
 
-The CI builds both on every push (workflow `tests`, job `transceiver`; artifact `osw-firmware-uf2`).
+The CI builds both on every push (workflow `tests`, job `transceiver-pico`; artifact `osw-firmware-uf2`).
 
 The bench build is for the Pico 2 of the [Si5351 quick test](../si5351-quicktest/): the Si5351 module on GP2 (SDA) and
 GP3 (SCL), nothing else. GP2 and GP3 are the display pins of the board, so the board needs the normal build.
@@ -62,7 +62,8 @@ build/osw-host/osw_sim              # the console with simulated devices; --benc
 ```
 
 On Windows, Smart App Control blocks programs it does not know, and with them freshly built test programs; then the
-CI runs them (with the address and undefined-behaviour sanitizers as well).
+CI runs them (job `transceiver`, with the address and undefined-behaviour sanitizers as well). The same goes for a
+local build of the firmware: the pico-sdk builds its helpers picotool and pioasm itself.
 
 ## Flashing
 
@@ -116,6 +117,23 @@ need.
 The power-on self-test (`post`) checks the Si5351 and its lock, the port expander and the relay readback, the
 housekeeping ADC, the supply (9–17 V), V_ENV (below 0.5 V), the PA temperature, the codec, the touch bridge, core 1,
 the flash layout and the chip temperature. On the bench build the devices of the board are skipped.
+
+## Test program
+
+`tools/osw.py` drives the console in JSON; a radio needs pyserial, the simulator nothing but Python:
+
+```sh
+python tools/osw.py check                    # the bring-up checks, report in measurements/osw-check-<date>/
+python tools/osw.py cmd "si status"          # one command and its answer
+python tools/osw.py shell                    # type commands, answers in JSON
+python tools/osw.py check --sim build/osw-host/osw_sim [--bench]
+```
+
+`check` asks for the firmware and runs the self-test, scans both I²C buses, tunes the synthesizer to eleven
+frequencies across the receive range (each locked, with an even divider and the VCO within 600–875 MHz), steps twenty
+times across 20 m without a PLL reset, reads the sensors at rest, clicks the relays with readback, asks the transmit
+protection for its refusals and tries CAT and the encoder. It writes `report.md` and `results.json` with every command
+and answer. The CI runs it against `osw_sim` for the board and the bench (artifact `osw-sim-report`).
 
 ## The controls
 

@@ -11,13 +11,16 @@ review):
    black box, radio state, CAT as a TS-480); about 50 console commands and one per setting with text or JSON answers, a power-on
    self-test, the console simulator `osw_sim`; transmit requests get the protection's verdict and are refused until M2
    (the outputs stay safe). The CI builds the firmware for the board and for the bench Pico 2 and runs the PC tests;
-   on this Windows PC Smart App Control blocks the freshly built test programs, so the CI runs them. Next:
+   on this Windows PC Smart App Control blocks the freshly built test programs (and the pico-sdk's own helpers
+   picotool and pioasm, which it builds itself), so the CI runs the tests and builds the firmware. Next:
    - a. On the bench Pico 2 of the quick test: flash `osw-bench.uf2` (CI artifact `osw-firmware-uf2`) and run `post`,
      `si status`, `freq`, `i2c scan bus=si` (the Si5351 module on 0x60) over the console.
-   - b. `tools/osw.py`: the test program over the JSON console, with reports in `measurements/`; first against
-     `osw_sim`.
-   - c. Downloads for M1 on this PC, each to be approved by the owner: the Arm GNU toolchain, pico-sdk 2.3.1 with
-     TinyUSB, LVGL, FreeRTOS-Kernel, ft8_lib, CMSIS-DSP; SDL2 and Emscripten for the simulator with the display.
+   - b. Then `tools/osw.py check` on the bench Pico (the test program over the JSON console, with a report in
+     `measurements/`); the CI already runs it against `osw_sim` for the board and the bench.
+   - c. Libraries for M1 and later, each download to be approved by the owner: LVGL (M1, the display), CMSIS-DSP
+     (if the own DSP code is too slow), FreeRTOS-Kernel (M4, with FT8; its RP2350 port is in Raspberry Pi's fork),
+     ft8_lib (M4). No local Arm toolchain or pico-sdk while Smart App Control blocks their helpers; SDL2 and
+     Emscripten for the simulator with the display can run in the CI.
    - d. Still open from the plan: the general-coverage receive range (2.5–33 MHz, provisional in `bands.h`) and the
      bank limits against `sim/filters` (point 24); a USB product id from Raspberry Pi (the owner applies; until then
      the pico-sdk's id with the serial number `OSW-…`).
