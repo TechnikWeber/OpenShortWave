@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: MIT
+#include "rxdsp.h"
+
+#include <math.h>
+#include <string.h>
+
+#define PI_D 3.14159265358979323846
+#define DC_COEF 2e-4f        // DC removal at the input: about 3 Hz
+#define AM_COEF 6.4e-4f      // the carrier of AM: 0.1 s
+#define HP_POLE 0.995f       // DC blocker of the audio: 12 Hz
+#define FM_REF_HZ 2500.0f    // FM: this deviation gives RXD_TARGET
+
+static inline cpx cmul(cpx a, cpx b) {
+    return (cpx){a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re};
+}
+
+static cpx phasor(double hz, double fs) {
+    double a = 2.0 * PI_D * hz / fs;
+    return (cpx){(float)cos(a), (float)sin(a)};
+}
+
+static void unit(cpx *p) {
+    float m = sqrtf(p->re * p->re + p->im * p->im);
+    if (m > 1e-6f) {
+        p->re /= m;
+        p->im /= m;
+    } else {
+        p->re = 1.0f;
+        p->im = 0.0f;
+    }
+}
+
+// ---------------------------------------------------------------- filter design
+static double bessel_i0(double x) {
+    double s = 1.0, t = 1.0, q = x * x / 4.0;
+    for (int k = 1; k < 50; k++) {
+        t *= q / ((double)k * (double)k);
+        s += t;
+        if (t < 1e-12 * s)
+            break;
+    }
+    return s;
+}
+
+static double kaiser_beta(double a) {
+    if (a > 50.0)
+        return 0.1102 * (a - 8.7);
+    if (a >= 21.0)
+        return 0.5842 * pow(a - 21.0, 0.4) + 0.07886 * (a - 21.0);
+    return 0.0;
+}
+
+int rxd_kaiser_taps(double atten_db, double transition_norm) {
+    int n = (int)ceil((atten_db - 7.95) / (14.36 * transition_norm)) + 1;
+    return n | 1;
+}
+
+void rxd_lowpass(float *h, int n, double fc_norm, double atten_db) {
+    double beta = kaiser_beta(atten_db), i0b = bessel_i0(beta), m = (n - 1) / 2.0, sum = 0.0;
+    for (int i = 0; i < n; i++) {
+        double x = i - m, r = m > 0.0 ? x / m : 0.0;
+        double s = x == 0.0 ? 2.0 * fc_norm : sin(2.0 * PI_D * fc_norm * x) / (PI_D * x);
+        double v = s * bessel_i0(beta * sqrt(fmax(0.0, 1.0 - r * r))) / i0b;
+        h[i] = (float)v;
+        sum += v;
+    }
+    for (int i = 0; i < n; i++)   // DC gain 1
+        h[i] = (float)((double)h[i] / sum);
+}
+
+// ---------------------------------------------------------------- the chain
+void rxd_init(rxdsp_t *d) {
+    memset(d, 0, sizeof *d);
+    d->nco = d->nco_rot = d->bfo = d->bfo_rot = (cpx){1.0f, 0.0f};
+    d->fm_prev = (cpx){1.0f, 0.0f};
+    d->qa = 1.0f;
+    d->agc_gain = 1.0f;
+    // decimation by 6: flat to 6.0 kHz, 80 dB from 9.6 kHz, where aliases would fold into +-6 kHz
+    rxd_lowpass(d->dec_h, RXD_DEC_TAPS, (RXD_FS / 2.0) / RXD_IN_FS, 80.0);
+}
+
+void rxd_set(rxdsp_t *d, const rxd_config *c) {
+    bool first = !d->have_cfg;
+    bool pass = first || c->lo_hz != d->cfg.lo_hz || c->hi_hz != d->cfg.hi_hz;
+    d->cfg = *c;
+    d->have_cfg = true;
+
+    double ph = (double)c->iq_phase_deg * PI_D / 180.0;
+    d->qa = (float)((double)c->iq_gain / cos(ph));
+    d->qb = (float)-tan(ph);
+
+    float centre = 0.5f * (c->lo_hz + c->hi_hz);
+    d->nco_rot = phasor(-((double)c->offset_hz + centre), RXD_IN_FS);
+    d->bfo_rot = phasor(centre + (c->kind == RXD_CW ? c->pitch_hz : 0.0f), RXD_FS);
+
+    if (pass) {   // the channel filter: a lowpass of half the passband, 70 dB
+        double w = fmin(fmax((double)(c->hi_hz - c->lo_hz), 50.0), 13000.0);
+        double tw = fmin(fmax(0.12 * w, 100.0), 600.0);
+        int n = rxd_kaiser_taps(70.0, tw / RXD_FS);
+        n = n > RXD_CH_TAPS_MAX ? RXD_CH_TAPS_MAX : n < 15 ? 15 : n;
+        rxd_lowpass(d->ch_h, n, 0.5 * w / RXD_FS, 70.0);
+        if (n != d->ch_n) {
+            memset(d->ch_buf, 0, sizeof d->ch_buf);
+            d->ch_pos = 0;
+            d->ch_n = n;
+        }
+    }
+
+    static const float hang_s[4] = {0.0f, 0.1f, 0.3f, 1.0f}, decay_dbs[4] = {0.0f, 60.0f, 25.0f, 10.0f};
+    int a = (unsigned)c->agc < 4 ? (int)c->agc : RXD_AGC_MID;
+    d->agc_att = 1.0f - expf(-1.0f / (RXD_FS * 0.0005f));   // 0.5 ms: done within the look-ahead
+    d->agc_hang_n = (int)(hang_s[a] * RXD_FS);
+    d->agc_dec = powf(10.0f, -decay_dbs[a] / 20.0f / RXD_FS);
+    d->agc_lowest = RXD_TARGET / powf(10.0f, c->agc_max_db / 20.0f);
+    d->man_gain = powf(10.0f, c->gain_db / 20.0f);
+}
+
+static inline cpx fir(const float *h, const cpx *x, int n) {
+    float re = 0.0f, im = 0.0f;
+    for (int k = 0; k < n; k++) {
+        re += h[k] * x[k].re;
+        im += h[k] * x[k].im;
+    }
+    return (cpx){re, im};
+}
+
+static float agc(rxdsp_t *d, float env) {
+    if (d->cfg.agc == RXD_AGC_OFF)
+        return d->man_gain;
+    if (env > d->agc_peak) {
+        d->agc_peak += (env - d->agc_peak) * d->agc_att;
+        d->agc_hang = d->agc_hang_n;
+    } else if (d->agc_hang > 0) {
+        d->agc_hang--;
+    } else {
+        d->agc_peak *= d->agc_dec;
+    }
+    return RXD_TARGET / (d->agc_peak > d->agc_lowest ? d->agc_peak : d->agc_lowest);
+}
+
+static float demod(rxdsp_t *d, cpx z) {
+    float env = sqrtf(z.re * z.re + z.im * z.im);
+    cpx zd = d->agc_dl[d->agc_pos];   // the sample of 4 ms ago gets the gain of now: no clicks on a rise
+    d->agc_dl[d->agc_pos] = z;
+    if (++d->agc_pos >= RXD_AGC_DELAY)
+        d->agc_pos = 0;
+    float y;
+    if (d->cfg.kind == RXD_FM) {   // the change of phase; no AGC needed
+        cpx p = d->fm_prev;
+        d->fm_prev = zd;
+        float re = zd.re * p.re + zd.im * p.im, im = zd.im * p.re - zd.re * p.im;
+        y = atan2f(im, re) * (RXD_FS / (2.0f * (float)PI_D * FM_REF_HZ)) * RXD_TARGET;
+        d->agc_gain = 1.0f;
+    } else {
+        float g = agc(d, env);
+        d->agc_gain = g;
+        cpx a = {zd.re * g, zd.im * g};
+        if (d->cfg.kind == RXD_AM) {   // the envelope without its carrier
+            float e = sqrtf(a.re * a.re + a.im * a.im);
+            d->am_dc += (e - d->am_dc) * AM_COEF;
+            y = e - d->am_dc;
+        } else {   // SSB and CW: back to the passband, or to the tone, and the real part
+            y = a.re * d->bfo.re - a.im * d->bfo.im;
+        }
+    }
+    d->bfo = cmul(d->bfo, d->bfo_rot);
+    if (++d->bfo_n >= 1024) {
+        d->bfo_n = 0;
+        unit(&d->bfo);
+    }
+    float hp = y - d->hp_x + HP_POLE * d->hp_y;
+    d->hp_x = y;
+    d->hp_y = hp;
+    return hp;
+}
+
+int rxd_process(rxdsp_t *d, const cpx *in, int n, float *audio) {
+    if (!d->have_cfg)
+        return 0;
+    int na = 0;
+    for (int i = 0; i < n; i++) {
+        float x = in[i].re, y = in[i].im;
+        d->dc_i += (x - d->dc_i) * DC_COEF;
+        d->dc_q += (y - d->dc_q) * DC_COEF;
+        x -= d->dc_i;
+        y -= d->dc_q;
+        float q = d->qa * y + d->qb * x;
+        cpx s = {x * d->nco.re - q * d->nco.im, x * d->nco.im + q * d->nco.re};
+        d->nco = cmul(d->nco, d->nco_rot);
+        if (++d->nco_n >= 1024) {
+            d->nco_n = 0;
+            unit(&d->nco);
+        }
+        d->dec_pos = d->dec_pos ? d->dec_pos - 1 : RXD_DEC_TAPS - 1;
+        d->dec_buf[d->dec_pos] = d->dec_buf[d->dec_pos + RXD_DEC_TAPS] = s;
+        if (++d->dec_ph < RXD_DEC)
+            continue;
+        d->dec_ph = 0;
+        cpx z = fir(d->dec_h, &d->dec_buf[d->dec_pos], RXD_DEC_TAPS);
+        int nc = d->ch_n;
+        d->ch_pos = d->ch_pos ? d->ch_pos - 1 : nc - 1;
+        d->ch_buf[d->ch_pos] = d->ch_buf[d->ch_pos + nc] = z;
+        z = fir(d->ch_h, &d->ch_buf[d->ch_pos], nc);
+        audio[na++] = demod(d, z);
+    }
+    return na;
+}
+
+float rxd_gain_db(const rxdsp_t *d) {
+    return 20.0f * log10f(d->agc_gain > 1e-9f ? d->agc_gain : 1e-9f);
+}

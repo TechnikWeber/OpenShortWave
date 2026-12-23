@@ -16,8 +16,8 @@ invented band, with the console ([Simulator](#simulator)).
 
 | | Content | Status |
 |---|---|---|
-| **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic; the receive screen with spectrum and waterfall; simulator on the PC and in the browser | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
-| M1 | bring-up of the board without transmitting; receiver: codec, I/Q DSP, SSB, S-meter, display and touch, USB audio | |
+| **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic; the receive screen with spectrum and waterfall; the receive DSP (filters, AGC, SSB, CW, AM, FM); simulator on the PC and in the browser, with sound | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
+| M1 | bring-up of the board without transmitting; receiver: the codec driver, the receive DSP on the board, I/Q calibration, S-meter, display and touch, USB audio | |
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | |
 | M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | |
@@ -32,8 +32,8 @@ high, both inputs of the envelope half bridge low) until M2.
 | Folder | What |
 |---|---|
 | `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection, controls, console, settings, event log, radio state, CAT |
-| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum and S-meter (`rx.c`) |
-| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum so far |
+| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`) |
+| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`) |
 | `src/gui/` | the display: the screens (LVGL), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
 | `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores |
 | `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`) |
@@ -124,13 +124,13 @@ need.
 | Group | Commands |
 |---|---|
 | (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
-| `rx` | `status` (S-meter in dBm, filter, DSP), `filter [<Hz>]`, `agc`, `nr`, `nb`, `anf` (switches for M1), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
+| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr`, `nb`, `anf` (switches; their processing follows), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
 | `gui` | `status`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>`, `pick <n>` (an item of the open sheet), `close`, `shot [file=]` (screenshot) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
 | `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
 | `i2c` | `scan [bus=main\|si]`, `read a= r= [n=]`, `write a= r= d=` (not the port expander: its relays belong to the protection) |
 | `relay` | `show`, `test` (clicks every relay once with readback, receive only) |
-| `keys` | `show`, `map <control> <gesture> <action>`, `actions`, `inject`, `turn`, `defaults` |
+| `keys` | `show`, `map <control> <gesture> <action>`, `actions`, `inject`, `turn` (the knob, for what it does), `defaults` |
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
 | `cal` | `show`, `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults` |
 | `tx` | `status`, `check [f=] [src=]` (would the protection allow it, and if not why), `clear` |
@@ -186,18 +186,42 @@ and the two buttons as well. A dark theme: green marks receive and red transmit,
 what is selected, amber the tuned frequency and warnings. The spectrum and the waterfall come from the receiver's own
 FFT; on transmit they show the own signal through the tap of the coupler.
 
+## The receiver
+
+The receive LO runs 12 kHz above the dial (a low IF), so the signal heard stays clear of the detector's DC offset and
+its 1/f noise; the I/Q correction keeps the image 24 kHz above the dial out. From the codec's I/Q at 93.75 kHz
+(`src/dsp/rxdsp.c`, core 1 on the board):
+
+1. DC removal, then the I/Q correction of the band (gain and phase from the calibration, `rx iq`).
+2. A shift that brings the middle of the passband to 0 Hz, and decimation by 6 to 15.625 kHz (133 taps: flat to
+   6 kHz, 80 dB from 9.6 kHz, where aliases would land in the channel).
+3. The channel filter: a Kaiser lowpass of half the filter width, 70 dB, up to 511 taps (a 250 Hz CW filter is
+   down 100 dB 400 Hz off the dial, the other sideband of SSB 70 dB and more).
+4. The AGC with a look-ahead of 4 ms, so a loud start does not click: fast, mid and slow hang 0.1, 0.3 and 1 s and
+   then recover at 60, 25 and 10 dB/s; it brings a signal to −12 dBFS, but lifts nothing weaker than −95 dBm further,
+   so the noise of an empty band stays quiet. Off: a fixed gain that puts S9 at −12 dBFS.
+5. The demodulator: SSB and CW take the real part after a shift back (CW to its pitch, 600 Hz, `rx pitch`; CWR the
+   other way), AM the envelope without its carrier, FM the change of phase (2.5 kHz deviation gives −12 dBFS).
+6. A DC blocker and the volume (`rx vol`, the square of 0..100 %), into a ring for the audio output.
+
+`osw_tests rxdsp` checks the filters, both sidebands, the levels of SSB, CW, AM and FM, the AGC on a jump of 60 dB
+up and down, the I/Q correction (an error of 10 % and 5° leaves an image at −24 dB; corrected, under −60 dB), and then
+the receiver on the simulated band through the console: the carrier on 14.2198 MHz in CW sounds at 600 Hz
+(`rx audio`), the knob sets volume, filter and RIT.
+
 ## Simulator
 
 The firmware also runs on simulated devices: the same application, console and screens, with a simulated codec whose
 receiver hears an invented band ([`platform/host/simband.c`](platform/host/simband.c)). SSB stations talk in overs,
 CW sends real Morse, FT8 keeps its 15 s slots by the clock, broadcasters fill 41 m in AM, 11 m has FM and AM; the
-call signs (Q…) belong to no country, and the levels on 20 m follow the mockup. No audio yet: that comes with the
-receive DSP of M1.
+call signs (Q…) belong to no country, and the levels on 20 m follow the mockup. What you hear is the firmware's own
+[receiver](#the-receiver).
 
 - **In the browser:** [technikweber.github.io/OpenShortWave/sim](https://technikweber.github.io/OpenShortWave/sim/),
   compiled to WebAssembly by the workflow `web page and release` on every push and published with the 3D view. The
   mouse is the touch, the wheel or the arrow keys the encoder; BTN1, BTN2 and the encoder's push are buttons below the
-  screen, and a console takes every command.
+  screen, and a console takes every command. The button Sound plays the receiver through the PC's loudspeakers
+  (WebAudio, 15.625 kHz), with the radio's volume next to it.
 - **On the PC:** `osw_sim --gui`, then for example `gui tap x=340 y=200` (tunes 10 kHz up), `gui key 1` and
   `gui pick 3` (40 m), `gui shot file=screen.png`.
 - **In the tests:** `osw_tests gui` draws the screen and checks it pixel by pixel, tunes by tapping and dragging and
@@ -217,7 +241,9 @@ transmits while held and has no other gestures. `ptt_toggle` switches on and off
 | encoder push | tuning step | menu | — |
 
 For example `keys map btn2 short ptt_hold`, then `set save`. Turning the encoder tunes by the step, faster when
-turned fast (×2, ×5, ×10).
+turned fast (×2, ×5, ×10). The action `knob_fn` changes what it does: frequency, volume (2 % per detent), filter, RIT
+(10 Hz per detent), and back; the line under the frequency says it while it is not the frequency. The transmit power
+joins in M2.
 
 ## Settings
 

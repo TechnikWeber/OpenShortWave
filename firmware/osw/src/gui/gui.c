@@ -450,23 +450,7 @@ static const sheet_def k_mode = {"MODE", mode_count, mode_item, mode_pick, false
 
 // FILTER: the widths of the mode in use
 static const uint16_t *filter_widths(int *n) {
-    static const uint16_t ssb[] = {1800, 2100, 2400, 2700, 3000, 3600}, cw[] = {150, 250, 500, 800, 1200, 2400},
-                          am[] = {4000, 6000, 8000, 9000, 10000}, fm[] = {8000, 10000, 12000, 15000};
-    switch (radio()->mode) {
-    case MODE_CW:
-    case MODE_CWR:
-        *n = (int)(sizeof cw / sizeof cw[0]);
-        return cw;
-    case MODE_AM:
-        *n = (int)(sizeof am / sizeof am[0]);
-        return am;
-    case MODE_FM:
-        *n = (int)(sizeof fm / sizeof fm[0]);
-        return fm;
-    default:
-        *n = (int)(sizeof ssb / sizeof ssb[0]);
-        return ssb;
-    }
+    return rx_filter_widths(radio()->mode, n);
 }
 static int filter_count(void) {
     int n;
@@ -523,8 +507,8 @@ static void dsp_pick(int i) {
         g_rx.agc = (rx_agc)((g_rx.agc + 1) % AGC_COUNT);
 }
 static const sheet_def k_dsp = {"DSP", dsp_count, dsp_item, dsp_pick, true,
-                                "Noise reduction, noise blanker, notch and AGC work from milestone M1 on; the "
-                                "settings are kept already."};
+                                "The AGC works; noise reduction, noise blanker and notch follow. Their settings are "
+                                "kept already."};
 
 // TX and MENU: what comes later
 static const sheet_def k_tx = {"TX", NULL, NULL, NULL, false,
@@ -714,7 +698,21 @@ static void update_freq(void) {
         snprintf(rit, sizeof rit, "RIT %+.2f", r->rit_hz / 1000.0);
     else
         snprintf(rit, sizeof rit, "RIT off");
-    snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   split %s", rit, st, r->split ? "on" : "off");
+    switch (g_app.knob) {   // the knob does something else than tuning: say so where the step is
+    case KNOB_VOL:
+        snprintf(t, sizeof t, "%s   \xc2\xb7   knob: volume %d%s", rit, g_rx.vol, g_rx.mute ? " (muted)" : "");
+        break;
+    case KNOB_FILTER:
+        width_text(g_rx.width_hz[r->mode], st, sizeof st, false);
+        snprintf(t, sizeof t, "%s   \xc2\xb7   knob: filter %s", rit, st);
+        break;
+    case KNOB_RIT:
+        snprintf(t, sizeof t, "knob: %s   \xc2\xb7   step %s", rit, st);
+        break;
+    default:
+        snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   split %s", rit, st, r->split ? "on" : "off");
+        break;
+    }
     al_set(&G.info, t);
 }
 

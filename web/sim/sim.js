@@ -16,6 +16,38 @@ var simStart, simMissing;   // called by the script tag of osw_web.js
   const dec = new TextDecoder(), enc = new TextEncoder();
   const history = [];
   let M = null, last = 0, acc = 0, wheel = 0, hpos = 0, synced = 0;
+  const soundBtn = document.getElementById('sound'), volume = document.getElementById('vol');
+  let actx = null, gain = null, playAt = 0, sound = false, rate = 15625, volSeen = -1;
+
+  // The radio's audio, as it comes: each frame's samples are scheduled right after the last ones, 0.12 s ahead.
+  function audio() {
+    const n = M._web_audio_take();
+    if (!sound || !n || actx.state !== 'running') return;
+    const p = M._web_audio_buf() >> 2;
+    const buf = actx.createBuffer(1, n, rate);
+    buf.copyToChannel(M.HEAPF32.subarray(p, p + n), 0);
+    const src = actx.createBufferSource();
+    src.buffer = buf;
+    src.connect(gain);
+    const now = actx.currentTime;
+    if (playAt < now + 0.03 || playAt > now + 0.5) playAt = now + 0.12;   // start, or after a gap
+    src.start(playAt);
+    playAt += n / rate;
+  }
+
+  soundBtn.addEventListener('click', () => {
+    if (!M) return;
+    if (!actx) {   // browsers allow sound only after a click
+      actx = new AudioContext();
+      gain = actx.createGain();
+      gain.connect(actx.destination);
+    }
+    sound = !sound;
+    if (sound) actx.resume(); else actx.suspend();   // off at once, not after what is queued
+    soundBtn.setAttribute('aria-pressed', sound);
+    soundBtn.textContent = sound ? 'Sound on' : 'Sound off';
+  });
+  volume.addEventListener('input', () => { if (M) M._web_volume(+volume.value); });
 
   function say(text, bad) {
     status.textContent = text;
@@ -43,6 +75,9 @@ var simStart, simMissing;   // called by the script tag of osw_web.js
       img.data.set(M.HEAPU8.subarray(p, p + W * H * 4));
       ctx.putImageData(img, 0, 0);
     }
+    audio();
+    const v = M._web_get_volume();   // the console or the knob may change it too
+    if (v !== volSeen) { volSeen = v; volume.value = v; }
     const n = M._web_out_len();
     if (n) {
       const q = M._web_out();
@@ -117,6 +152,7 @@ var simStart, simMissing;   // called by the script tag of osw_web.js
     createOSW({ print: t => console.log(t), printErr: t => console.warn(t) }).then(m => {
       M = m;
       M._web_init(Date.now());
+      rate = M._web_audio_rate();
       say('Running. Tap the keys at the bottom of the screen; tap or drag the spectrum to tune.');
       requestAnimationFrame(frame);
     }, err => say('The simulator did not start: ' + err, true));

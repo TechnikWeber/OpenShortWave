@@ -40,9 +40,18 @@ review):
      simulator runs it on the PC (`osw_sim --gui`) and in the browser
      ([sim](https://technikweber.github.io/OpenShortWave/sim/), Emscripten 7.0.5 in the Pages workflow), its receiver
      on an invented band (`platform/host/simband.c`: SSB, CW, FT8, AM, FM, carriers on 80–10 m). The GUI tests check
-     the drawn screen pixel by pixel and keep screenshots in the CI. Next: the other five screens; the receive DSP
-     (I/Q correction, filters, AGC, SSB/CW/AM/FM demodulation, then audio in the browser too); the drivers of M1
-     (codec over PIO and DMA, the ST7796S, the touch: the XPT2046 through the SC18IS606).
+     the drawn screen pixel by pixel and keep screenshots in the CI.
+   - g. Done 23 December 2026 (plan point 19, the owner's go of the same day, "with sound"): the receive DSP
+     (`src/dsp/rxdsp.c`): the LO 12 kHz above the dial (low IF), DC removal, I/Q correction per band from the
+     calibration, decimation by 6 to 15.625 kHz, the channel filter of the filter width (Kaiser, 70 dB), the AGC in
+     four steps with a look-ahead of 4 ms, SSB, CW (pitch 600 Hz), AM and FM, volume and mute. The simulator plays
+     it in the browser (WebAudio, the button Sound). Console: `rx vol`, `mute`, `pitch`, `iq`, `audio` (level and
+     strongest tone, so the PC can check what the radio sounds like). The key actions filter_next, agc_next, nr, nb,
+     notch, mute and knob_fn work; knob_fn makes the knob set the volume, the filter or the RIT. Next: the other five
+     screens (TX, FT8, CW, bands, self-test) in LVGL; the drivers of M1 (codec over PIO and DMA, the ST7796S, the
+     touch: the XPT2046 through the SC18IS606). Noise reduction, noise blanker, notch and squelch are settings only
+     so far. On the Cortex-M33 the CW filter (511 taps) may cost too much: then CMSIS-DSP, or fold the symmetric
+     taps.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

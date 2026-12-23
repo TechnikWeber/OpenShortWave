@@ -18,7 +18,8 @@ h1 span{color:var(--dim);font-weight:400}
 .row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.6rem 0 0}
 button{font:inherit;font-size:.9rem;padding:.35rem .8rem;min-height:2.1rem;border-radius:7px;cursor:pointer;
   border:1px solid var(--edge);background:var(--panel);color:inherit;touch-action:none;user-select:none}
-button:active,button.down{background:#123040;border-color:var(--accent)}
+button:active,button.down,button[aria-pressed=true]{background:#123040;border-color:var(--accent)}
+input[type=range]{vertical-align:middle;accent-color:var(--accent);width:7rem}
 .hint{color:var(--dim);font-size:.85rem}
 #console{margin-top:.8rem;background:var(--panel);border:1px solid var(--edge);border-radius:8px}
 #out{margin:0;padding:.5rem .7rem;height:13rem;overflow:auto;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;
@@ -38,6 +39,8 @@ a{color:inherit}
     <button data-btn=0 title="BTN1 on the front panel">BTN1</button>
     <button data-btn=1 title="BTN2 on the front panel">BTN2</button>
     <button data-btn=2 title="Pushing the tuning knob">Knob push</button>
+    <button id=sound aria-pressed=false title="The radio's loudspeaker, on this computer">Sound off</button>
+    <label class=hint>Volume <input id=vol type=range min=0 max=100 value=50 aria-label="Volume"></label>
     <span class=hint>Mouse: the touch screen. Wheel or arrow keys: the tuning knob.</span>
   </div>
   <div id=console>
@@ -48,7 +51,8 @@ a{color:inherit}
   <p id=status role=status>Loading …</p>
   <p class=hint>The firmware of the radio, compiled to WebAssembly, on simulated devices. Its receiver hears an
     invented band: SSB, CW and FT8 on 80, 40, 20 and 10 m, broadcasters above 7.2 MHz, FM and AM on 11 m; the call
-    signs belong to no country. Milestone M0: spectrum and waterfall, no audio yet.
+    signs belong to no country. Switch the sound on to hear it through the receiver of the firmware: its filters,
+    AGC and the demodulators for SSB, CW, AM and FM.
     <a href="https://github.com/TechnikWeber/OpenShortWave/tree/main/firmware/osw">Source</a> ·
     <a href="../3d/">3D model of the board</a></p>
 </main>

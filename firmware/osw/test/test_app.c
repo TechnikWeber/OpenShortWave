@@ -68,7 +68,8 @@ void test_app(void) {
     CHECK(g_app.synth.rx.ms == 26 && sim_si_reg(SI_REG_MS0 + 3) != ms0_before, "MultiSynth 0 for 40 m (%u)",
           g_app.synth.rx.ms);
     CHECK(sim_tca_outputs() == TCA_BAND(OSW_BANK_40), "receive relay of 40 m (0x%04X)", sim_tca_outputs());
-    CHECK(NEAR(g_app.synth.rx.f_hz, 4 * 7.1e6, 0.5), "CLK0 = 4 x 7.1 MHz (%.2f)", g_app.synth.rx.f_hz);
+    CHECK(NEAR(g_app.synth.rx.f_hz, 4 * (7.1e6 + g_app.lo_offset_hz), 0.5), "CLK0 = 4 x (7.1 MHz + the IF) (%.2f)",
+          g_app.synth.rx.f_hz);
     run("freq 99M");
     CHECK(has("\"ok\":false") && has("outside the receive range"), "out of range: %s", g_con);
     run("band 15m");

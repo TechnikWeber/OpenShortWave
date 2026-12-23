@@ -54,9 +54,10 @@ typedef struct {
     bool events;          // asynchronous events on the console
     bool locked;          // tuning locked
     bool ptt_toggled;
+    uint8_t knob;         // app_knob
     int32_t enc_used;     // encoder transitions turned into steps
     keys_accel accel;
-    int32_t lo_offset_hz; // receive LO above the dial (the DSP of milestone M1 sets it)
+    int32_t lo_offset_hz; // receive LO above the dial: RX_IF_HZ, or what si offset set
     int64_t utc_ms0;      // UTC [ms since 1970] at hal_ms() = 0; 0 while nobody has set the clock
     uint32_t t_keys, t_si, t_boot;
     store_result set_loaded, cal_loaded;
@@ -65,6 +66,9 @@ typedef struct {
 } osw_app;
 
 extern osw_app g_app;
+
+// What turning the knob does (the action knob_fn steps through them). The transmit power joins with milestone M2.
+typedef enum { KNOB_FREQ, KNOB_VOL, KNOB_FILTER, KNOB_RIT, KNOB_COUNT } app_knob;
 
 void app_init(bool bench);
 void app_poll(void);        // core 0, as often as it can
@@ -82,6 +86,9 @@ uint32_t app_post(out_t *o);           // run the self-test; writes results when
 void app_key_action(key_ctrl c, key_action a, bool down);
 bool app_band_step(int dir);
 bool app_band_select(int band);        // a band of bands.h, on its usual frequency for the mode
+// The knob turned by d detents, for what it does now; accel: the encoder's acceleration when it tunes.
+void app_knob_turn(int d, uint32_t now, bool accel);
+const char *app_knob_name(int k);      // "frequency", "volume", "filter", "rit"
 // The clock: the PC (time command), the simulator or, later, FT8 set it; false while it is unknown.
 bool app_utc_ms(int64_t *ms);
 void app_set_utc_ms(int64_t ms);

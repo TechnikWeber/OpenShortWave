@@ -61,6 +61,7 @@ set(OSW_CORE_SRC
 # signal processing without hardware: the same code on core 1 and on the PC
 set(OSW_DSP_SRC
     src/dsp/fft.c
+    src/dsp/rxdsp.c
     src/dsp/spectrum.c
 )
 
@@ -124,7 +125,7 @@ if(OSW_HOST)
         target_compile_options(osw_web PRIVATE -Wall -Wextra -Werror)
         target_link_libraries(osw_web osw_gui)
         target_link_options(osw_web PRIVATE -sMODULARIZE=1 -sEXPORT_NAME=createOSW -sENVIRONMENT=web
-                            -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_RUNTIME_METHODS=HEAPU8 -sSTACK_SIZE=262144)
+                            -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAPF32 -sSTACK_SIZE=262144)
         return()
     endif()
 
@@ -142,6 +143,7 @@ if(OSW_HOST)
         test/test_radio.c
         test/test_app.c
         test/test_dsp.c
+        test/test_rxdsp.c
         test/test_gui.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)

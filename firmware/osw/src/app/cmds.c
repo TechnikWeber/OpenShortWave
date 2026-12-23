@@ -656,6 +656,7 @@ static int cmd_keys_show(out_t *o, int argc, char **argv) {
         out_bool(o, key_ctrl_name((key_ctrl)c), g_app.keys.s[c].stable);
     out_close(o);
     out_int(o, "encoder", hal_enc_count());
+    out_str(o, "knob", app_knob_name(g_app.knob));
     return 0;
 }
 
@@ -705,9 +706,9 @@ static int cmd_keys_inject(out_t *o, int argc, char **argv) {
 static int cmd_keys_turn(out_t *o, int argc, char **argv) {
     long n;
     if (argc < 2 || !parse_long(argv[1], &n) || n < -1000 || n > 1000)
-        return usage(o, "keys turn <detents>   tune as the encoder would, without acceleration");
-    if (!g_app.locked)
-        radio_tune(&g_app.radio, (int32_t)n);
+        return usage(o, "keys turn <detents>   turn the knob as the encoder would, without acceleration");
+    app_knob_turn((int)n, 0, false);
+    out_str(o, "knob", app_knob_name(g_app.knob));
     out_radio(o);
     return 0;
 }
@@ -727,7 +728,7 @@ static const cons_cmd k_keys[] = {
     {"map", "<control> <gesture> <action>", "assign an action, e.g. keys map btn2 short ptt_hold", cmd_keys_map},
     {"actions", "", "the actions a control can have", cmd_keys_actions},
     {"inject", "<control> <gesture>", "act as if the control had been used", cmd_keys_inject},
-    {"turn", "<detents>", "turn the tuning as the encoder would", cmd_keys_turn},
+    {"turn", "<detents>", "turn the knob as the encoder would (keys show: what it does)", cmd_keys_turn},
     {"defaults", "", "the default assignments", cmd_keys_defaults},
 };
 static const cons_group g_keys = {"keys", "buttons and encoder", k_keys, (int)(sizeof k_keys / sizeof k_keys[0])};

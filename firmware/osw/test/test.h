@@ -31,4 +31,5 @@ void test_evlog(void);
 void test_radio(void);
 void test_app(void);
 void test_dsp(void);
+void test_rxdsp(void);
 void test_gui(void);

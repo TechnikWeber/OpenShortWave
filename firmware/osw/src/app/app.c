@@ -140,6 +140,7 @@ void app_init(bool bench) {
     txg_set_rx_bank(&g_app.txg, g_app.radio.rx_bank);
 
     hk_init(&g_app.hk);
+    g_app.lo_offset_hz = RX_IF_HZ;   // the signal heard clear of the detector's DC and 1/f noise
     synth_init(&g_app.synth, cal_xtal_hz(&g_app.cal), app_rx_lo_hz(), radio_tx_hz(&g_app.radio));
     if (!synth_locked(&g_app.synth))
         evlog_add(&g_app.nv->log, hal_ms(), EV_SI5351, g_app.synth.status, g_app.synth.present);
@@ -184,6 +185,31 @@ void app_keys_reload(void) {
 }
 
 // ---------------------------------------------------------------- running
+const char *app_knob_name(int k) {
+    static const char *const names[KNOB_COUNT] = {"frequency", "volume", "filter", "rit"};
+    return k >= 0 && k < KNOB_COUNT ? names[k] : "?";
+}
+
+void app_knob_turn(int d, uint32_t now, bool accel) {
+    osw_radio *r = &g_app.radio;
+    switch (g_app.knob) {
+    case KNOB_VOL:   // 2 per detent: from 0 to 100 in 50 detents
+        rx_set_vol(g_rx.vol + 2 * d);
+        break;
+    case KNOB_FILTER:
+        rx_filter_step(d, false);
+        break;
+    case KNOB_RIT:   // the lock holds it as it holds the frequency
+        if (!g_app.locked)
+            radio_set_rit(r, true, r->rit_hz + 10 * d);
+        break;
+    default:
+        if (!g_app.locked)
+            radio_tune(r, accel ? keys_accel_apply(&g_app.accel, d, now, 10) : d);
+        break;
+    }
+}
+
 static void encoder(uint32_t now) {
     int div = g_app.set.enc_div ? g_app.set.enc_div : 4;
     int32_t c = hal_enc_count();
@@ -191,10 +217,7 @@ static void encoder(uint32_t now) {
     if (!d)
         return;
     g_app.enc_used += d * div;
-    if (g_app.locked)
-        return;
-    int steps = keys_accel_apply(&g_app.accel, (int)d * (g_app.set.enc_dir < 0 ? -1 : 1), now, 10);
-    radio_tune(&g_app.radio, steps);
+    app_knob_turn((int)d * (g_app.set.enc_dir < 0 ? -1 : 1), now, true);
 }
 
 void app_event_radio(void) {
@@ -371,6 +394,27 @@ void app_key_action(key_ctrl c, key_action a, bool down) {
         break;
     case ACT_LOCK:
         g_app.locked = !g_app.locked;
+        break;
+    case ACT_FILTER_NEXT:
+        rx_filter_step(1, true);
+        break;
+    case ACT_KNOB_FN:
+        g_app.knob = (uint8_t)((g_app.knob + 1) % KNOB_COUNT);
+        break;
+    case ACT_AGC_NEXT:
+        rx_agc_next();
+        break;
+    case ACT_NR:
+        g_rx.nr = g_rx.nr ? 0 : 2;
+        break;
+    case ACT_NB:
+        g_rx.nb = !g_rx.nb;
+        break;
+    case ACT_NOTCH:
+        g_rx.anf = !g_rx.anf;
+        break;
+    case ACT_MUTE:
+        g_rx.mute = !g_rx.mute;
         break;
     default:   // menus, sheets, memories and the rest come with the display
         break;

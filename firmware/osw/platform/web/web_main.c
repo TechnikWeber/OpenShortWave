@@ -1,7 +1,7 @@
 // The radio in the browser (web/sim): the firmware on simulated devices, the receiver on the invented band of
 // simband.c, the display in a frame buffer. The page calls web_step with the time that passed, draws the frame
-// that web_rgba returns, and hands over mouse, wheel, keys and console lines. Built with Emscripten
-// (CMakeLists.txt, OSW_WEB).
+// that web_rgba returns, plays the audio that web_audio_take hands over, and passes on mouse, wheel, keys and
+// console lines. Built with Emscripten (CMakeLists.txt, OSW_WEB).
 // SPDX-License-Identifier: MIT
 #include <emscripten.h>
 #include <stdint.h>
@@ -10,6 +10,7 @@
 #include "app.h"
 #include "gui.h"
 #include "gui_host.h"
+#include "rx.h"
 #include "sim.h"
 #include "simrx.h"
 
@@ -18,6 +19,8 @@ static char g_out[32768];   // console output that the page has not fetched yet
 static int g_out_n;
 static char g_line[CONS_LINE_MAX + 1];
 static uint32_t g_frames_drawn = 0xFFFFFFFFu;
+static float g_audio[RX_AUDIO_N];
+static uint32_t g_audio_r;   // audio samples handed over so far
 
 static void con_sink(const char *s, size_t n) {
     if (g_out_n + (int)n > (int)sizeof g_out)
@@ -36,6 +39,37 @@ EMSCRIPTEN_KEEPALIVE void web_init(double unix_ms) {
     app_set_utc_ms((int64_t)unix_ms);
     simrx_start(true);
     sim_run(20);
+    g_audio_r = g_rx.audio_w;
+}
+
+// The audio since the last call: the number of samples now in web_audio_buf, at web_audio_rate.
+EMSCRIPTEN_KEEPALIVE int web_audio_take(void) {
+    uint32_t w = g_rx.audio_w, n = w - g_audio_r;
+    if (n > RX_AUDIO_N) {   // the page fell behind: the newest only
+        g_audio_r = w - RX_AUDIO_N;
+        n = RX_AUDIO_N;
+    }
+    for (uint32_t i = 0; i < n; i++)
+        g_audio[i] = rx_audio_at(g_audio_r + i);
+    g_audio_r = w;
+    return (int)n;
+}
+
+EMSCRIPTEN_KEEPALIVE float *web_audio_buf(void) {
+    return g_audio;
+}
+
+EMSCRIPTEN_KEEPALIVE double web_audio_rate(void) {
+    return RX_AUDIO_FS;
+}
+
+// The radio's volume, 0..100 (also rx vol, and later the knob).
+EMSCRIPTEN_KEEPALIVE void web_volume(int v) {
+    rx_set_vol(v);
+}
+
+EMSCRIPTEN_KEEPALIVE int web_get_volume(void) {
+    return g_rx.vol;
 }
 
 // The page's clock (UTC) again: the browser stops the frames of a hidden page, and with them the radio's time.

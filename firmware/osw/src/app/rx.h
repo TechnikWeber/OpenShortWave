@@ -1,10 +1,13 @@
-// The receive chain on the codec's I/Q. Milestone M0: the spectrum for the display (spectrum and waterfall) and
-// the S-meter, measured in the passband of the filter. The settings of the receive DSP (filter widths, AGC, noise
-// reduction, noise blanker, notch) are kept here already, so that the display and the console show them; the
-// demodulators, filters, AGC and noise reduction follow with milestone M1.
+// The receive chain on the codec's I/Q: the spectrum for the display (spectrum and waterfall), the S-meter
+// measured in the passband of the filter, and the audio from the DSP of rxdsp.c (filters, AGC, SSB, CW, AM and FM)
+// at 15.625 kHz, with volume and mute. Noise reduction, noise blanker and notch are kept as settings; their
+// processing follows.
+//
+// The receive LO sits RX_IF_HZ above the dial, so that the signal heard stays clear of the DC offset and the
+// 1/f noise of the detector at the LO itself.
 //
 // Threads: rx_iq runs where the samples arrive (core 1 on the board, the simulator's loop on the PC); the display
-// reads the last spectrum line when `lines` has advanced.
+// reads the last spectrum line when `lines` has advanced, the audio output the ring after `audio_w`.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>
@@ -13,11 +16,16 @@
 
 #include "console.h"
 #include "radio.h"
+#include "rxdsp.h"
 #include "spectrum.h"
 
 typedef enum { AGC_OFF = 0, AGC_FAST, AGC_MID, AGC_SLOW, AGC_COUNT } rx_agc;
 
-#define RX_S9_DBM (-73.0f)   // S9 on HF; 6 dB per S unit below it
+#define RX_S9_DBM (-73.0f)       // S9 on HF; 6 dB per S unit below it
+#define RX_IF_HZ 12000            // the receive LO above the dial [Hz]
+#define RX_AGC_THR_DBM (-95.0f)   // the AGC's threshold: weaker peaks are not lifted further
+#define RX_AUDIO_N 4096           // audio ring: 0.26 s at 15.625 kHz
+#define RX_AUDIO_FS RXD_FS
 
 typedef struct {
     spectrum_t spec;
@@ -31,6 +39,12 @@ typedef struct {
     rx_agc agc;
     uint8_t nr;                // noise reduction: 0 (off) to 3
     bool nb, anf;              // noise blanker, automatic notch
+    uint8_t vol;               // volume 0..100: the audio x (vol / 100)^2
+    bool mute;
+    int16_t pitch_hz;          // CW: the tone of a signal on the dial
+    rxdsp_t dsp;
+    float audio[RX_AUDIO_N];   // the audio, a ring: sample i at i & (RX_AUDIO_N - 1)
+    uint32_t audio_w;          // audio samples written so far
 } rx_t;
 
 extern rx_t g_rx;
@@ -43,3 +57,14 @@ void rx_passband(osw_mode m, int32_t *lo_hz, int32_t *hi_hz);
 
 const char *rx_agc_name(rx_agc a);                   // "off", "fast", "mid", "slow"
 void rx_s_text(float dbm, char *buf, size_t n);      // "S7", "S9+10"
+
+// The filter widths offered for a mode, narrow to wide; and a step through them, dir > 0 wider: with wrap, after the
+// widest comes the narrowest (the key action filter_next), without, the ends hold (the knob).
+const uint16_t *rx_filter_widths(osw_mode m, int *n);
+void rx_filter_step(int dir, bool wrap);
+void rx_agc_next(void);
+void rx_set_vol(int vol);   // 0..100
+
+static inline float rx_audio_at(uint32_t i) {
+    return g_rx.audio[i & (RX_AUDIO_N - 1)];
+}
