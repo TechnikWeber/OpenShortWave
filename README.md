@@ -41,8 +41,8 @@
 ![The board in 3D with every band fitted and its 4″ display on four standoffs over the front left](hardware/images/osw-3d-display.png)
 
 *OSW v0.3 with every band fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
-toroids for a flat front plate, and the heat sink of the 25 W stages at the front right; placed, not routed
-(22 December 2026). The first build leaves out the transmitter stages of 80 and 40 m and the accessory port
+toroids for a flat front plate, and the heat sink of the 25 W stages at the front right; routed (23 December
+2026). The first build leaves out the transmitter stages of 80 and 40 m and the accessory port
 ([osw-3d.png](hardware/images/osw-3d.png)). From above, with every part and without the display:
 [hardware](hardware/README.md).*
 

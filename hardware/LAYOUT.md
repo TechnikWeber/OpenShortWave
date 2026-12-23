@@ -326,7 +326,7 @@ workflow is set to `"true"`).
 | Placement | 439 footprints (61 not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 87.7–149.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the layout check finds 5.4 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | v0.3, placed (22 December 2026): DRC without errors (silkscreen warnings only), parity clean, 499 connections to route; `layoutcheck.py` passes. v0.2 was routed without errors, warnings and unconnected items (15 December 2026). Run `layoutcheck.py --strict` once the board is routed |
+| Checks | v0.3, routed (23 December 2026): DRC without errors and without unconnected items (58 silkscreen warnings, all in the gate loops), parity clean; `layoutcheck.py --strict` passes, and the workflow holds it. v0.2 was routed without errors, warnings and unconnected items (15 December 2026) |
 
 The board grew from the 225 × 120 mm of v0.1 and v0.2 to 275 × 150 mm for the four 25 W stages, their heat sink and
 the converter for 3 A; the tuner of the stack gets the same outline and holes.

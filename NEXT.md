@@ -9,8 +9,10 @@ approved by the owner on 23 December 2026). 2939 tracks (12.3 m) and 1370 vias, 
 errors and without unconnected items, the schematic parity clean; `layoutcheck.py --strict` passes, and
 `ROUTED: "true"` in hardware.yml makes the workflow hold that. Since then: the silkscreen (routing item 15; 58
 warnings left in the gate loops, S1 below), the layer pictures (`hardware/images/osw-layer*.png`), the floor plan
-and the schematic PDF, and P3: the PA computed with the inductances of its copper as routed (below). Next: the 3D
-images, the blog; the 3D view of the web page follows the push by itself, the fabrication files the tag. Found while
+and the schematic PDF, P3: the PA computed with the inductances of its copper as routed (below), the 3D images and
+the blog. The 80 m network searched again with the stage as routed (`pa25.design`, 23 December 2026) comes out as it
+is (2.7 nF, 33 nF, 680 nH, 3.3 nF). Next: the owner looks over the board; S1; the expert review and the footprint
+printouts (hardware/LAYOUT.md); the fabrication files come with the tag `osw-v0.3`, when the owner asks. Found while
 routing and decided (P1–P3 below, all three done):
 
 - **S1, the silkscreen outlines in the gate loops (proposal, open):** the parts of each gate loop sit 0.15–0.2 mm
