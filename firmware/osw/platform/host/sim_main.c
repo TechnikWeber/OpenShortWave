@@ -2,12 +2,16 @@
 // answers to stdout; CAT answers go to stdout as well, prefixed "cat: ". Options:
 //   --bench   only the Si5351, as on the bench Pico 2
 //   --quiet   no prompt and no echo (for programs such as tools/osw.py --sim)
+//   --gui     the display as well: gui commands, screenshots with gui shot
+// The board's receiver hears the invented band of simband.c; the clock is the PC's.
 // SPDX-License-Identifier: MIT
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #include "app.h"
 #include "sim.h"
+#include "simrx.h"
 
 static void con_out(const char *s, size_t n) {
     fwrite(s, 1, n, stdout);
@@ -22,17 +26,22 @@ static void cat_out(const char *s, size_t n) {
 }
 
 int main(int argc, char **argv) {
-    bool bench = false, quiet = false;
+    bool bench = false, quiet = false, gui = false;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--bench"))
             bench = true;
         else if (!strcmp(argv[i], "--quiet"))
             quiet = true;
+        else if (!strcmp(argv[i], "--gui"))
+            gui = true;
     }
     sim_erase_flash();
     sim_reset(!bench);
     sim_set_sinks(con_out, cat_out);
     app_init(bench);
+    app_set_utc_ms((int64_t)time(NULL) * 1000);
+    if (!bench || gui)   // the bench has no codec
+        simrx_start(gui);
     sim_run(20);
     g_app.con.echo = false;   // the terminal echoes already
     if (!quiet)

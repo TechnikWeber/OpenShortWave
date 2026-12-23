@@ -1,7 +1,8 @@
 name: web page and release
 
 # Publishes web/ to GitHub Pages (https://technikweber.github.io/OpenShortWave/): the web flasher of the quick test
-# (flash/) and the 3D view of the board (3d/), whose models export3d.py exports from KiCad on every run.
+# (flash/), the 3D view of the board (3d/), whose models export3d.py exports from KiCad on every run, and the
+# simulator of the firmware (sim/), which Emscripten builds from firmware/osw on every run.
 # A tag si5351-quicktest-vX.Y.Z builds the firmware, puts it on the page and attaches it to a GitHub release. Any
 # other run (a change of the page or of the board on main, or by hand) takes the UF2 of the latest release, so that
 # the flasher keeps offering the released firmware. The page carries its own copy of the UF2 because release assets
@@ -17,6 +18,7 @@ on:
       - "hardware/lib/**"
       - "hardware/tools/schgen/export3d.py"
       - "firmware/osw/docs/ui/**"          # the planned screens on the display of the 3D view
+      - "firmware/osw/**"                  # the simulator
       - ".github/workflows/flasher.yml"
   workflow_dispatch:
 
@@ -138,8 +140,30 @@ jobs:
           name: models
           path: web/3d/models/
 
+  # The firmware in the browser: the radio on simulated devices, compiled to WebAssembly (firmware/osw, OSW_WEB).
+  simulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Emscripten 7.0.5
+        run: |
+          git clone -q --depth 1 --branch 7.0.5 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 7.0.5
+          "$RUNNER_TEMP/emsdk/emsdk" activate 7.0.5
+      - name: build
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          emcmake cmake -S firmware/osw -B build-web -DOSW_HOST=ON -DOSW_WEB=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-web -j 4
+          mkdir -p sim && cp build-web/osw_web.js build-web/osw_web.wasm sim/
+          ls -l sim
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sim
+          path: sim/
+
   site:
-    needs: [firmware, models]
+    needs: [firmware, models, simulator]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -148,6 +172,8 @@ jobs:
         with: { name: flash, path: site/flash }
       - uses: actions/download-artifact@v8
         with: { name: models, path: site/3d/models }
+      - uses: actions/download-artifact@v8
+        with: { name: sim, path: site/sim }
       - run: find site -type f -not -path '*/lib/*' | sort | xargs ls -l
       - uses: actions/upload-pages-artifact@v5
         with: { path: site }

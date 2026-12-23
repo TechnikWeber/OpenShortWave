@@ -9,6 +9,7 @@
 #include "board.h"
 #include "cmds.h"
 #include "hal.h"
+#include "rx.h"
 
 osw_app g_app;
 
@@ -157,8 +158,22 @@ void app_init(bool bench) {
     cons_init(&g_app.con, con_write, NULL);
     cons_on_line(&g_app.con, on_line, NULL);
     cmds_register(&g_app.con);
+    rx_init();
 
     g_app.post_fail = app_post(NULL);
+}
+
+bool app_utc_ms(int64_t *ms) {
+    if (g_app.utc_ms0 == 0)
+        return false;
+    *ms = g_app.utc_ms0 + hal_ms();
+    return true;
+}
+
+void app_set_utc_ms(int64_t ms) {
+    g_app.utc_ms0 = ms - hal_ms();
+    if (g_app.utc_ms0 == 0)
+        g_app.utc_ms0 = 1;
 }
 
 void app_keys_reload(void) {
@@ -383,7 +398,15 @@ bool app_band_step(int dir) {
         if (next < 0)
             next = n - 1;
     }
-    const osw_band *b = bands_get(next);
+    return app_band_select(next);
+}
+
+bool app_band_select(int band) {
+    osw_radio *r = &g_app.radio;
+    int reg = (r->region >= 1 && r->region <= 3) ? r->region - 1 : 0;
+    const osw_band *b = bands_get(band);
+    if (!b)
+        return false;
     uint32_t nf = b->ssb_hz;
     if ((r->mode == MODE_CW || r->mode == MODE_CWR) && b->cw_hz)
         nf = b->cw_hz;

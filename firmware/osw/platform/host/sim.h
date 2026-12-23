@@ -13,6 +13,8 @@ void sim_reset(bool board);    // devices at power-on; board = false: only the S
 void sim_erase_flash(void);
 void sim_run(uint32_t ms);
 void sim_set_sinks(sim_sink con, sim_sink cat);
+// Called in sim_run after app_poll, every simulated millisecond: the receiver's samples and the display.
+void sim_set_idle(void (*fn)(void));
 
 // inputs
 void sim_button(int ctrl, bool pressed);   // key_ctrl: 0 BTN1, 1 BTN2, 2 encoder push

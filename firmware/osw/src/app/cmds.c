@@ -272,6 +272,35 @@ static int c_lock(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+// UTC: seconds since 1970 (the PC sends them) or a time of day (hh:mm or hh:mm:ss, the date then unknown).
+static int c_time(out_t *o, int argc, char **argv) {
+    if (argc > 1) {
+        int h, m, s = 0;
+        double unix_s;
+        if (strchr(argv[1], ':')) {
+            if (sscanf(argv[1], "%d:%d:%d", &h, &m, &s) < 2 || h < 0 || h > 23 || m < 0 || m > 59 || s < 0 ||
+                s > 59)
+                return usage(o, "time <unix seconds>|hh:mm[:ss]   UTC");
+            app_set_utc_ms(((int64_t)h * 3600 + m * 60 + s) * 1000);
+        } else if (parse_double(argv[1], &unix_s) && unix_s >= 0 && unix_s < 1e10) {
+            app_set_utc_ms((int64_t)(unix_s * 1000.0));
+        } else {
+            return usage(o, "time <unix seconds>|hh:mm[:ss]   UTC");
+        }
+    }
+    int64_t ms;
+    bool set = app_utc_ms(&ms);
+    out_bool(o, "set", set);
+    if (set) {
+        long sod = (long)((ms / 1000) % 86400);
+        char t[12];
+        snprintf(t, sizeof t, "%02ld:%02ld:%02ld", sod / 3600, sod / 60 % 60, sod % 60);
+        out_str(o, "utc", t);
+        out_float(o, "unix_s", (double)ms / 1000.0, 3);
+    }
+    return 0;
+}
+
 static const cons_cmd k_top[] = {
     {"info", "", "firmware, chip, uptime, storage", c_info},
     {"status", "", "radio, synthesizer, transmitter and sensors at a glance", c_status},
@@ -286,6 +315,7 @@ static const cons_cmd k_top[] = {
     {"rit", "[<hz>|off]", "receive offset", c_rit},
     {"lock", "[on|off]", "lock the tuning", c_lock},
     {"events", "[on|off]", "report controls, tuning and refusals as they happen", c_events},
+    {"time", "[<unix s>|hh:mm[:ss]]", "UTC for the clock and FT8; the PC sets it", c_time},
 };
 static const cons_group g_top = {NULL, NULL, k_top, (int)(sizeof k_top / sizeof k_top[0])};
 

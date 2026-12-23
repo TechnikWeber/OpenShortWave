@@ -1,0 +1,488 @@
+// SPDX-License-Identifier: MIT
+#include "simband.h"
+
+#include <math.h>
+#include <stdbool.h>
+#include <string.h>
+
+#include "board.h"
+
+#define FS ((double)CODEC_FS_HZ)
+#define TWO_PI 6.283185307179586
+#define NFORM 3
+#define ODD 0x80   // FT8: transmits in the odd slots
+
+typedef struct {
+    uint32_t f_hz;      // carrier; SSB: the suppressed carrier; FT8: the lowest tone
+    char kind;          // U, L: SSB upper, lower sideband; C: CW; F: FT8; A: AM; M: FM; K: a carrier
+    int8_t dbm;         // level: the carrier; SSB: the loudest syllables; CW and FT8: key down
+    uint8_t p;          // SSB, AM, FM: per cent of the time on the air; CW: words per minute;
+                        // FT8: per cent of its slots (| ODD for the odd slots)
+    const char *text;   // CW: the message, letters, digits and single spaces
+} st_def;
+
+// Invented stations. The levels of the SSB stations are those of the mockup (tools/ui_mockup.py) on 20 m.
+static const st_def k_st[] = {
+    // 80 m: CW, FT8 on 3.573, SSB on the lower sideband
+    {3512000, 'C', -88, 22, "CQ CQ DE Q1RAB Q1RAB K"},
+    {3527300, 'C', -95, 18, "Q2DF DE Q3HG UR RST 579 579 BK"},
+    {3548100, 'C', -101, 15, "CQ DE Q4KL Q4KL K"},
+    {3573480, 'F', -97, 70, NULL},
+    {3573910, 'F', -104, 60 | ODD, NULL},
+    {3574240, 'F', -92, 70, NULL},
+    {3574660, 'F', -110, 50 | ODD, NULL},
+    {3575050, 'F', -101, 70, NULL},
+    {3575430, 'F', -107, 60 | ODD, NULL},
+    {3615000, 'L', -78, 60, NULL},
+    {3640000, 'L', -70, 85, NULL},
+    {3665000, 'L', -86, 50, NULL},
+    {3690000, 'L', -66, 80, NULL},
+    {3720000, 'L', -83, 60, NULL},
+    {3745000, 'L', -75, 70, NULL},
+    {3775000, 'L', -89, 40, NULL},
+    // 40 m: CW, FT8 on 7.074, SSB on the lower sideband, broadcasters above 7.2 MHz
+    {7004500, 'C', -84, 26, "CQ DX CQ DX DE Q1DX Q1DX K"},
+    {7012800, 'C', -97, 20, "Q8AA DE Q6BB R R FB OM 73 TU"},
+    {7021500, 'C', -90, 24, "TEST Q5TT TEST"},
+    {7030200, 'C', -106, 13, "CQ QRP DE Q2PP Q2PP K"},
+    {7074350, 'F', -90, 70, NULL},
+    {7074720, 'F', -98, 70 | ODD, NULL},
+    {7075080, 'F', -86, 60, NULL},
+    {7075460, 'F', -104, 70 | ODD, NULL},
+    {7075810, 'F', -95, 70, NULL},
+    {7076190, 'F', -109, 50 | ODD, NULL},
+    {7076530, 'F', -100, 70, NULL},
+    {7076880, 'F', -93, 60 | ODD, NULL},
+    {7064000, 'L', -79, 60, NULL},
+    {7088000, 'L', -73, 70, NULL},
+    {7105000, 'L', -86, 50, NULL},
+    {7121000, 'L', -64, 80, NULL},
+    {7136000, 'L', -92, 40, NULL},
+    {7153000, 'L', -77, 60, NULL},
+    {7165000, 'L', -70, 70, NULL},
+    {7182000, 'L', -88, 50, NULL},
+    {7195000, 'L', -82, 40, NULL},
+    {7205000, 'A', -55, 100, NULL},
+    {7215000, 'A', -62, 100, NULL},
+    {7235000, 'A', -50, 100, NULL},
+    {7265000, 'A', -58, 100, NULL},
+    {7280000, 'A', -66, 100, NULL},
+    // 20 m: CW, FT8 on 14.074, SSB on the upper sideband (around 14.2 MHz as in the mockup)
+    {14010500, 'C', -95, 28, "CQ CQ DE Q1ABC Q1ABC K"},
+    {14023500, 'C', -86, 22, "Q7XY DE Q2KLM TNX FER CALL UR RST 599 599 NAME JO BK"},
+    {14031200, 'C', -104, 16, "CQ DE Q3DEF Q3DEF K"},
+    {14044800, 'C', -98, 25, "TEST Q4GH TEST"},
+    {14056700, 'C', -110, 14, "CQ CQ CQ DE Q5QRP Q5QRP PSE K"},
+    {14074420, 'F', -96, 70, NULL},
+    {14074760, 'F', -108, 70 | ODD, NULL},
+    {14075130, 'F', -101, 60, NULL},
+    {14075490, 'F', -112, 70 | ODD, NULL},
+    {14075715, 'F', -99, 70, NULL},
+    {14076040, 'F', -115, 50 | ODD, NULL},
+    {14076380, 'F', -104, 70, NULL},
+    {14076610, 'F', -97, 60 | ODD, NULL},
+    {14145000, 'U', -86, 50, NULL},
+    {14155000, 'U', -95, 40, NULL},
+    {14179000, 'U', -76, 70, NULL},
+    {14185500, 'U', -90, 60, NULL},
+    {14192500, 'C', -91, 18, "CQ CQ DE Q6CW Q6CW K"},
+    {14200000, 'U', -60, 95, NULL},
+    {14210500, 'U', -82, 50, NULL},
+    {14216000, 'U', -98, 55, NULL},
+    {14219800, 'K', -109, 100, NULL},
+    {14225000, 'U', -91, 60, NULL},
+    {14243000, 'U', -82, 50, NULL},
+    {14260000, 'U', -88, 40, NULL},
+    {14285000, 'U', -74, 60, NULL},
+    {14300000, 'U', -98, 30, NULL},
+    {14325000, 'U', -84, 50, NULL},
+    // 11 m: CB channels, FM and AM, SSB on channels 35 and 38
+    {27065000, 'A', -80, 30, NULL},
+    {27125000, 'M', -74, 40, NULL},
+    {27185000, 'M', -68, 60, NULL},
+    {27205000, 'M', -90, 30, NULL},
+    {27255000, 'M', -85, 30, NULL},
+    {27355000, 'U', -86, 40, NULL},
+    {27385000, 'L', -80, 50, NULL},
+    // 10 m: CW, FT8 on 28.074, beacons, SSB, AM and FM
+    {28018000, 'C', -102, 20, "CQ CQ DE Q3TEN Q3TEN K"},
+    {28035000, 'C', -97, 24, "Q1AB DE Q9ZZ GM UR 559 559 BK"},
+    {28074550, 'F', -104, 60, NULL},
+    {28075020, 'F', -112, 60 | ODD, NULL},
+    {28075600, 'F', -100, 50, NULL},
+    {28076150, 'F', -116, 60 | ODD, NULL},
+    {28076500, 'F', -108, 50, NULL},
+    {28200000, 'C', -105, 15, "VVV DE Q1BCN Q1BCN"},
+    {28222500, 'C', -112, 12, "VVV DE Q2BCN"},
+    {28390000, 'U', -89, 40, NULL},
+    {28455000, 'U', -82, 50, NULL},
+    {28495000, 'U', -93, 30, NULL},
+    {28560000, 'U', -87, 40, NULL},
+    {29000000, 'A', -90, 30, NULL},
+    {29600000, 'M', -86, 25, NULL},
+    {29640000, 'M', -94, 20, NULL},
+};
+#define NST ((int)(sizeof k_st / sizeof k_st[0]))
+
+typedef struct {
+    cpx ph, rot;            // carrier phasor and its turn per sample
+    double rot_for;         // the offset from the LO the turn was made for [Hz]
+    uint32_t rng;
+    float amp;              // amplitude at full level
+    float mscale;           // AM, FM: formants() to a modulation of about 0.5 rms
+    float env;              // envelope now
+    // voice: over (on the air or not), phrase (talking or a pause), syllable (a sound or a gap); samples left
+    int32_t over, phrase, syl;
+    bool in_over, in_phrase, in_syl;
+    float syl_amp;
+    float r[NFORM], g1[NFORM], g2[NFORM];
+    cpx pole[NFORM], z1[NFORM], z2[NFORM];
+    cpx mph;                // FM: the modulation phasor
+    // CW
+    int ci, ei;             // character and element of the message
+    int32_t key_left;
+    bool key;
+    // FT8
+    long slot;
+    bool tx;
+    uint8_t sym[79];
+    // fading
+    float fade_ph, fade_rate;
+} st_run;
+
+static st_run g_s[NST];
+static uint32_t g_rng = 1;
+
+static inline uint32_t xs(uint32_t *s) {
+    uint32_t x = *s;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    return *s = x;
+}
+
+static inline float uni(uint32_t *s) {   // [0, 1)
+    return (float)(xs(s) >> 8) * (1.0f / 16777216.0f);
+}
+
+static inline float gauss(uint32_t *s) {   // about normal, variance 1
+    return (uni(s) + uni(s) + uni(s) + uni(s) - 2.0f) * 1.7320508f;
+}
+
+static int32_t secs(float s) {
+    return (int32_t)(s * (float)FS) + 1;
+}
+
+static float expo(uint32_t *s, float mean) {
+    return -mean * logf(1.0f - uni(s));
+}
+
+float simband_noise_dbm_hz(uint32_t f_hz) {
+    // galactic and man-made noise of a quiet site, rising towards the lower bands
+    return -141.0f - 20.0f * log10f((float)f_hz / 14.2e6f);
+}
+
+// ---------------------------------------------------------------- voices
+static const float k_fc[NFORM] = {600.0f, 1300.0f, 2200.0f};   // formants [Hz from the carrier]
+static const float k_fsd[NFORM] = {90.0f, 160.0f, 200.0f};     // their spread from syllable to syllable
+static const float k_fbw[NFORM] = {330.0f, 480.0f, 380.0f};    // their bandwidths
+static const float k_fw[NFORM] = {1.0f, 0.71f, 0.47f};         // their amplitudes
+
+static void set_formants(st_run *s, float sign) {
+    for (int k = 0; k < NFORM; k++) {
+        float f = k_fc[k] + k_fsd[k] * gauss(&s->rng);
+        float th = (float)(TWO_PI * f / FS) * sign;
+        s->pole[k].re = s->r[k] * cosf(th);
+        s->pole[k].im = s->r[k] * sinf(th);
+    }
+}
+
+// Two one-pole resonators per formant on complex noise: the spectrum of a voice on one side of the carrier.
+static inline cpx formants(st_run *s) {
+    cpx x = {uni(&s->rng) * 2.0f - 1.0f, uni(&s->rng) * 2.0f - 1.0f}, y = {0.0f, 0.0f};
+    for (int k = 0; k < NFORM; k++) {
+        cpx p = s->pole[k], *a = &s->z1[k], *b = &s->z2[k];
+        float ar = s->g1[k] * x.re + p.re * a->re - p.im * a->im;
+        float ai = s->g1[k] * x.im + p.re * a->im + p.im * a->re;
+        a->re = ar;
+        a->im = ai;
+        float br = s->g2[k] * ar + p.re * b->re - p.im * b->im;
+        float bi = s->g2[k] * ai + p.re * b->im + p.im * b->re;
+        b->re = br;
+        b->im = bi;
+        y.re += br;
+        y.im += bi;
+    }
+    return y;
+}
+
+// Power of formants() for the noise it draws: (2/3) sum w^2 E2(r), E2 the energy of the two-stage response.
+static float formant_power(const st_run *s) {
+    double p = 0.0;
+    for (int k = 0; k < NFORM; k++) {
+        double r = s->r[k], q = r * r;
+        double e2 = pow(1.0 - r, 4) * (1.0 + q) / pow(1.0 - q, 3);
+        p += (double)k_fw[k] * k_fw[k] * e2;
+    }
+    return (float)(p * 2.0 / 3.0);
+}
+
+// One sample of the talk rhythm: overs, phrases, syllables. busy: share of the time in overs (1 = always).
+static void voice_tick(st_run *s, float busy, float sign) {
+    if (--s->over <= 0) {
+        s->in_over = busy >= 1.0f || !s->in_over;
+        s->over = secs(s->in_over ? 8.0f + expo(&s->rng, 20.0f) : 4.0f + expo(&s->rng, 25.0f * (1.0f - busy) / busy));
+        s->phrase = 0;
+    }
+    if (--s->phrase <= 0) {
+        s->in_phrase = !s->in_phrase;
+        s->phrase = secs(s->in_phrase ? 1.2f + expo(&s->rng, 1.8f) : 0.15f + expo(&s->rng, 0.35f));
+        s->syl = 0;
+    }
+    if (--s->syl <= 0) {
+        s->in_syl = s->in_over && s->in_phrase && !s->in_syl;
+        s->syl = secs(s->in_syl ? 0.07f + expo(&s->rng, 0.12f) : 0.03f + expo(&s->rng, 0.06f));
+        if (s->in_syl) {
+            s->syl_amp = 0.35f + 0.65f * uni(&s->rng);
+            set_formants(s, sign);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Morse
+static const char *morse(char c) {
+    static const char *const az[26] = {".-",   "-...", "-.-.", "-..",  ".",   "..-.", "--.",  "....", "..",
+                                       ".---", "-.-",  ".-..", "--",   "-.",  "---",  ".--.", "--.-", ".-.",
+                                       "...",  "-",    "..-",  "...-", ".--", "-..-", "-.--", "--.."};
+    static const char *const d09[10] = {"-----", ".----", "..---", "...--", "....-",
+                                        ".....", "-....", "--...", "---..", "----."};
+    if (c >= 'A' && c <= 'Z')
+        return az[c - 'A'];
+    if (c >= '0' && c <= '9')
+        return d09[c - '0'];
+    if (c == '/')
+        return "-..-.";
+    if (c == '?')
+        return "..--..";
+    return ".";
+}
+
+// The key changes: the next element, or the gap after the one that ended.
+static void cw_next(st_run *s, const st_def *d, int32_t unit) {
+    const char *t = d->text;
+    if (s->key) {   // an element ended
+        s->key = false;
+        if (morse(t[s->ci])[s->ei + 1]) {
+            s->ei++;
+            s->key_left = unit;
+            return;
+        }
+        s->ei = 0;
+        s->ci++;
+        if (t[s->ci] == '\0') {   // the message is out: a pause before the next call
+            s->ci = 0;
+            s->key_left = secs(2.0f + expo(&s->rng, 5.0f));
+        } else if (t[s->ci] == ' ') {
+            s->ci++;
+            s->key_left = 7 * unit;
+        } else {
+            s->key_left = 3 * unit;
+        }
+        return;
+    }
+    s->key = true;
+    s->key_left = (morse(t[s->ci])[s->ei] == '-' ? 3 : 1) * unit;
+}
+
+// ---------------------------------------------------------------- the band
+void simband_init(uint32_t seed) {
+    memset(g_s, 0, sizeof g_s);
+    g_rng = seed ? seed : 1;
+    for (int i = 0; i < NST; i++) {
+        st_run *s = &g_s[i];
+        const st_def *d = &k_st[i];
+        s->rng = (seed + 1u) * 2654435761u ^ (uint32_t)(i + 1) * 40503u;
+        if (s->rng == 0)
+            s->rng = 1;
+        float a = (float)TWO_PI * uni(&s->rng);
+        s->ph.re = cosf(a);
+        s->ph.im = sinf(a);
+        s->mph.re = 1.0f;
+        s->rot_for = 1e12;   // not made yet
+        for (int k = 0; k < NFORM; k++) {
+            s->r[k] = expf(-3.14159265f * k_fbw[k] / (float)FS);
+            s->g1[k] = k_fw[k] * (1.0f - s->r[k]);
+            s->g2[k] = 1.0f - s->r[k];
+        }
+        float p = powf(10.0f, ((float)d->dbm - SIM_DBM_FS) / 10.0f);   // full level, in full-scale units
+        bool voice = d->kind == 'U' || d->kind == 'L' || d->kind == 'A' || d->kind == 'M';
+        s->amp = sqrtf(p);
+        if (d->kind == 'U' || d->kind == 'L')
+            s->amp = sqrtf(p / formant_power(s));
+        if (voice) {
+            s->mscale = 0.5f / sqrtf(formant_power(s) * 0.5f);
+            set_formants(s, d->kind == 'L' ? -1.0f : 1.0f);
+            s->over = secs(uni(&s->rng) * 20.0f);   // the stations do not all start together
+            s->in_over = uni(&s->rng) * 100.0f < (float)d->p;
+        }
+        if (d->kind == 'C')
+            s->key_left = secs(uni(&s->rng) * 4.0f);
+        s->slot = -1;
+        s->fade_ph = (float)TWO_PI * uni(&s->rng);
+        s->fade_rate = (float)(TWO_PI / (FS * (6.0 + (i * 37 % 11))));
+    }
+}
+
+static void set_rot(st_run *s, double df) {
+    double a = TWO_PI * df / FS;
+    s->rot.re = (float)cos(a);
+    s->rot.im = (float)sin(a);
+    s->rot_for = df;
+}
+
+static inline cpx turn(cpx a, cpx b) {
+    cpx r = {a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re};
+    return r;
+}
+
+static void gen_voice(st_run *s, const st_def *d, cpx *out, int n, float fade) {
+    float busy = (float)d->p / 100.0f, sign = d->kind == 'L' ? -1.0f : 1.0f;
+    const float k = 1.0f / (0.006f * (float)FS);   // 6 ms
+    for (int i = 0; i < n; i++) {
+        voice_tick(s, busy, sign);
+        cpx v = formants(s);
+        s->ph = turn(s->ph, s->rot);
+        if (d->kind == 'U' || d->kind == 'L') {
+            s->env += ((s->in_syl ? s->syl_amp : 0.0f) - s->env) * k;
+            float a = s->amp * s->env * fade;
+            out[i].re += a * (v.re * s->ph.re - v.im * s->ph.im);
+            out[i].im += a * (v.re * s->ph.im + v.im * s->ph.re);
+        } else if (d->kind == 'A') {   // carrier and both sidebands; the voice never stops quite
+            s->env += ((s->in_syl ? s->syl_amp : 0.3f) - s->env) * k;
+            float m = v.re * s->mscale * s->env;
+            m = m > 1.0f ? 1.0f : m < -1.0f ? -1.0f : m;
+            float a = s->amp * fade * (1.0f + 0.5f * m) * (s->in_over ? 1.0f : 0.0f);
+            out[i].re += a * s->ph.re;
+            out[i].im += a * s->ph.im;
+        } else {   // FM: 2.5 kHz peak deviation, the carrier on while in an over
+            s->env += ((s->in_over ? 1.0f : 0.0f) - s->env) * k * 0.3f;
+            float m = v.re * s->mscale * (s->in_syl ? s->syl_amp : 0.1f);
+            m = m > 1.0f ? 1.0f : m < -1.0f ? -1.0f : m;
+            float dl = (float)(TWO_PI * 2500.0 / FS) * m;
+            cpx r = {1.0f - 0.5f * dl * dl, dl - dl * dl * dl / 6.0f};
+            s->mph = turn(s->mph, r);
+            cpx c = turn(s->ph, s->mph);
+            float a = s->amp * s->env;
+            out[i].re += a * c.re;
+            out[i].im += a * c.im;
+        }
+    }
+}
+
+static void gen_cw(st_run *s, const st_def *d, cpx *out, int n, float fade) {
+    int32_t unit = secs(1.2f / (float)d->p);
+    const float ramp = 1.0f / (0.005f * (float)FS);   // 5 ms edges
+    for (int i = 0; i < n; i++) {
+        if (--s->key_left <= 0)
+            cw_next(s, d, unit);
+        if (s->key)
+            s->env = s->env + ramp > 1.0f ? 1.0f : s->env + ramp;
+        else
+            s->env = s->env - ramp < 0.0f ? 0.0f : s->env - ramp;
+        s->ph = turn(s->ph, s->rot);
+        float a = s->amp * s->env * fade;
+        out[i].re += a * s->ph.re;
+        out[i].im += a * s->ph.im;
+    }
+}
+
+static void gen_ft8(st_run *s, const st_def *d, uint32_t lo_hz, double t_s, cpx *out, int n, float fade) {
+    static const uint8_t costas[7] = {3, 1, 4, 0, 6, 5, 2};
+    long slot = (long)floor(t_s / 15.0);
+    double pos = t_s - 15.0 * (double)slot, dt = 1.0 / FS;
+    const float ramp = 1.0f / (0.01f * (float)FS);
+    bool odd = (d->p & ODD) != 0;
+    for (int i = 0; i < n; i++, pos += dt) {
+        if (pos >= 15.0) {
+            pos -= 15.0;
+            slot++;
+        }
+        if (slot != s->slot) {   // a new slot: transmit in it?
+            s->slot = slot;
+            s->tx = ((slot & 1) != 0) == odd && uni(&s->rng) * 100.0f < (float)(d->p & 0x7F);
+            for (int k = 0; k < 79; k++)
+                s->sym[k] = (uint8_t)(xs(&s->rng) & 7);
+            for (int k = 0; k < 7; k++)
+                s->sym[k] = s->sym[36 + k] = s->sym[72 + k] = costas[k];
+        }
+        int k = (int)floor((pos - 0.5) / 0.16);
+        bool on = s->tx && k >= 0 && k < 79;
+        if (on) {   // the tone of this symbol, continuous in phase
+            double df = (double)d->f_hz + 6.25 * s->sym[k] - (double)lo_hz;
+            if (df != s->rot_for)
+                set_rot(s, df);
+        }
+        if (on)
+            s->env = s->env + ramp > 1.0f ? 1.0f : s->env + ramp;
+        else
+            s->env = s->env - ramp < 0.0f ? 0.0f : s->env - ramp;
+        s->ph = turn(s->ph, s->rot);
+        float a = s->amp * s->env * fade;
+        out[i].re += a * s->ph.re;
+        out[i].im += a * s->ph.im;
+    }
+}
+
+void simband_gen(uint32_t lo_hz, double t_s, cpx *out, int n) {
+    float n0 = simband_noise_dbm_hz(lo_hz) - SIM_DBM_FS;   // dBFS/Hz
+    float sigma = sqrtf(powf(10.0f, n0 / 10.0f) * (float)FS * 0.5f);
+    for (int i = 0; i < n; i++) {
+        out[i].re = gauss(&g_rng) * sigma;
+        out[i].im = gauss(&g_rng) * sigma;
+    }
+    for (int j = 0; j < NST; j++) {
+        const st_def *d = &k_st[j];
+        st_run *s = &g_s[j];
+        double df = (double)d->f_hz - (double)lo_hz;
+        if (fabs(df) > FS / 2.0 + 5000.0)
+            continue;
+        if (d->kind != 'F' && df != s->rot_for)
+            set_rot(s, df);
+        float fade = 1.0f;
+        if (d->kind != 'A' && d->kind != 'K') {   // slow fading of the distant stations
+            fade = 1.0f - 0.35f * (0.5f + 0.5f * sinf(s->fade_ph));
+            s->fade_ph += s->fade_rate * (float)n;
+            if (s->fade_ph > (float)TWO_PI)
+                s->fade_ph -= (float)TWO_PI;
+        }
+        switch (d->kind) {
+        case 'U':
+        case 'L':
+        case 'A':
+        case 'M':
+            gen_voice(s, d, out, n, fade);
+            break;
+        case 'C':
+            gen_cw(s, d, out, n, fade);
+            break;
+        case 'F':
+            gen_ft8(s, d, lo_hz, t_s, out, n, fade);
+            break;
+        default:   // a carrier
+            for (int i = 0; i < n; i++) {
+                s->ph = turn(s->ph, s->rot);
+                out[i].re += s->amp * s->ph.re;
+                out[i].im += s->amp * s->ph.im;
+            }
+            break;
+        }
+        float m = sqrtf(s->ph.re * s->ph.re + s->ph.im * s->ph.im);   // keep the phasors on the unit circle
+        s->ph.re /= m;
+        s->ph.im /= m;
+        if (d->kind == 'M') {
+            m = sqrtf(s->mph.re * s->mph.re + s->mph.im * s->mph.im);
+            s->mph.re /= m;
+            s->mph.im /= m;
+        }
+    }
+}

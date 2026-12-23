@@ -16,7 +16,8 @@ static const struct {
     {"si5351", test_si5351},     {"bands", test_bands}, {"coupler", test_coupler},
     {"paheat", test_paheat},     {"txguard", test_txguard}, {"keys", test_keys},
     {"console", test_console},   {"settings", test_settings}, {"evlog", test_evlog},
-    {"radio", test_radio},       {"app", test_app},
+    {"radio", test_radio},       {"app", test_app}, {"dsp", test_dsp},
+    {"gui", test_gui},
 };
 
 int main(int argc, char **argv) {

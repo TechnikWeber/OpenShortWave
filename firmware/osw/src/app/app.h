@@ -57,6 +57,7 @@ typedef struct {
     int32_t enc_used;     // encoder transitions turned into steps
     keys_accel accel;
     int32_t lo_offset_hz; // receive LO above the dial (the DSP of milestone M1 sets it)
+    int64_t utc_ms0;      // UTC [ms since 1970] at hal_ms() = 0; 0 while nobody has set the clock
     uint32_t t_keys, t_si, t_boot;
     store_result set_loaded, cal_loaded;
     uint32_t post_fail;
@@ -80,4 +81,8 @@ txg_reason app_tx_request(txg_source src, bool on, bool *refused_by_firmware);
 uint32_t app_post(out_t *o);           // run the self-test; writes results when o is not NULL
 void app_key_action(key_ctrl c, key_action a, bool down);
 bool app_band_step(int dir);
+bool app_band_select(int band);        // a band of bands.h, on its usual frequency for the mode
+// The clock: the PC (time command), the simulator or, later, FT8 set it; false while it is unknown.
+bool app_utc_ms(int64_t *ms);
+void app_set_utc_ms(int64_t ms);
 void app_event_radio(void);

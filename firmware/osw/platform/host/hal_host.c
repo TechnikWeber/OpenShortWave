@@ -72,10 +72,18 @@ static void tick(void) {
     }
 }
 
+static void (*g_idle)(void);
+
+void sim_set_idle(void (*fn)(void)) {
+    g_idle = fn;
+}
+
 void sim_run(uint32_t ms) {
     for (uint32_t i = 0; i < ms; i++) {
         tick();
         app_poll();
+        if (g_idle)
+            g_idle();
     }
 }
 

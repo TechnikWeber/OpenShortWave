@@ -87,7 +87,8 @@ jobs:
           cmake -S firmware/osw -B build-host -DOSW_HOST=ON -DOSW_SANITIZE=ON
           cmake --build build-host -j 4
           ctest --test-dir build-host --output-on-failure
-          build-host/osw_tests
+          mkdir -p screens
+          OSW_SHOT_DIR=screens build-host/osw_tests
       # The test program against the console simulator, board and bench.
       - name: test program against the simulator
         run: |
@@ -101,6 +102,7 @@ jobs:
           path: |
             sim-report
             sim-report-bench
+            screens
 
   transceiver-pico:
     runs-on: ubuntu-latest
