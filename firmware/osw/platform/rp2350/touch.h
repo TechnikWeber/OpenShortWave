@@ -14,3 +14,4 @@
 
 bool touch_init(void);                  // after lcd_init; false if the bridge does not answer
 void touch_inject(int x, int y, bool down);   // a touch from the console (gui tap): it wins over the panel
+bool touch_raw_last(int *rx, int *ry);        // the mean raw reading of the press that runs or ran last

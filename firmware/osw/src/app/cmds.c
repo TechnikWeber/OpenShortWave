@@ -973,18 +973,11 @@ static int cmd_cal_zero(out_t *o, int argc, char **argv) {
 static int cmd_cal_save(out_t *o, int argc, char **argv) {
     (void)argc;
     (void)argv;
-    hal_lock();
-    bool rx = !txg_transmitting(&g_app.txg);
-    hal_unlock();
-    if (!rx) {
-        out_errorf(o, "not while transmitting");
+    const char *why = app_save_cal();
+    if (why) {
+        out_errorf(o, "%s", why);
         return -1;
     }
-    if (!store_save_cal(&g_app.cal)) {
-        out_errorf(o, "flash write failed");
-        return -1;
-    }
-    g_app.cal_loaded = STORE_LOADED;
     out_int(o, "slot", store_slot_used(true));
     out_uint(o, "seq", g_app.cal.h.seq);
     return 0;

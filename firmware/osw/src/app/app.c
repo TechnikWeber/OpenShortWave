@@ -105,6 +105,18 @@ bool app_set_xtal(void) {
     return synth_set_xtal(&g_app.synth, cal_xtal_hz(&g_app.cal));
 }
 
+const char *app_save_cal(void) {
+    hal_lock();
+    bool tx = txg_transmitting(&g_app.txg);
+    hal_unlock();
+    if (tx)   // a flash write parks core 1, and with it the protection's tick
+        return "not while transmitting";
+    if (!store_save_cal(&g_app.cal))
+        return "flash write failed";
+    g_app.cal_loaded = STORE_LOADED;
+    return NULL;
+}
+
 uint32_t app_rx_lo_hz(void) {
     int64_t f = (int64_t)radio_rx_hz(&g_app.radio) + g_app.lo_offset_hz;
     return f > 0 ? (uint32_t)f : 0u;

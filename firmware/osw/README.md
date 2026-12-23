@@ -190,7 +190,14 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   the filter on it (from the receiver's I/Q before the channel filter, ten times a second), the text to send and a
   keyboard with CQ, 599 and TU; ESC clears the text, then goes back. The decoder comes with M4, sending with M2.
 - **Self-test** (`scr_test.c`): the checks of the start (as the console's `post`), each with its reading, and the
-  guided steps after assembly with what each needs; REPEAT runs the checks again.
+  guided steps after assembly with what each needs; REPEAT runs the checks again, CALIB. calibrates the touch.
+- **Touch calibration** (`scr_cal.c`, also MENU: Touch): four crosses near the corners, one after the other. The
+  panel's mean raw reading of each tap and the place of its cross give the map by least squares (`touchcal.c`, an
+  affine map: it takes a panel turned, mirrored or a little askew); when all taps lie within 8 px of their crosses
+  the map holds at once and a tap shows a dot where it lands. SAVE writes it with the calibration, REPEAT starts
+  again, BACK goes back to the screen before; leaving without SAVE keeps the calibration as it was. The knob and the
+  buttons work as everywhere, so a panel that does not work cannot lock the radio. On the board it needs real taps:
+  one from the console (`gui tap`) has no raw reading of the panel.
 
 MENU (also the knob's long press) switches between them. A key whose function comes later says what and when, for
 2.5 s. `gui screen <name>` shows one, and the CI keeps a screenshot of each from the [simulator](#simulator)
@@ -206,8 +213,9 @@ may need setting:
 
 - `lcd turn on`, `lcd rgb on`, `lcd invert on` if the picture is upside down, red and blue are swapped or the colours
   are negative; `lcd clock 25` if the picture shows errors (the data sheet's limit is 15 MHz); then `set save`.
-- `touch status` while touching the four edges, then `touch cal x0= x1= y0= y1=` with the raw values (with `swap` if
-  raw X follows the screen's y), then `cal save`. The guided calibration with crosses on the screen follows.
+- The touch: the guided calibration (MENU, Touch; the knob's long push opens the menu). If the panel is too far off
+  even for that: `touch status` while touching the four edges, then `touch cal x0= x1= y0= y1=` with the raw values
+  (with `swap` if raw X follows the screen's y), then `cal save`.
 - The display controller has no CS line: a reset in the middle of a transfer leaves it some bits out of step until
   its power goes. The firmware lets each transfer finish before it reboots itself; after a watchdog reset the display
   may need the power off once.

@@ -23,8 +23,9 @@ runs:
     - shell: bash
       run: |
         sudo mkdir -p ~/arm-gcc-debs/partial
-        sudo chown _apt ~/arm-gcc-debs/partial
-        sudo apt-get install -y -qq -o Dir::Cache::Archives="$HOME/arm-gcc-debs" ${{ steps.pkgs.outputs.pkgs }}
+        # root fetches the files: apt's own user _apt may not enter the runner's home
+        sudo apt-get install -y -qq -o Dir::Cache::Archives="$HOME/arm-gcc-debs" -o APT::Sandbox::User=root \
+          ${{ steps.pkgs.outputs.pkgs }}
         sudo rm -rf ~/arm-gcc-debs/partial ~/arm-gcc-debs/lock
         sudo chown -R "$(id -u):$(id -g)" ~/arm-gcc-debs
         du -sh ~/arm-gcc-debs

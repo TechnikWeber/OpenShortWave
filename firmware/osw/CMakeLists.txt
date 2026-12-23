@@ -56,6 +56,7 @@ set(OSW_CORE_SRC
     src/core/evlog.c
     src/core/radio.c
     src/core/cat.c
+    src/core/touchcal.c
 )
 
 # signal processing without hardware: the same code on core 1 and on the PC
@@ -83,6 +84,7 @@ set(OSW_GUI_SRC
     src/gui/scr_ft8.c
     src/gui/scr_cw.c
     src/gui/scr_test.c
+    src/gui/scr_cal.c
     src/gui/wfall.c
     src/gui/fonts.c
 )
@@ -151,6 +153,7 @@ if(OSW_HOST)
         test/test_dsp.c
         test/test_rxdsp.c
         test/test_gui.c
+        test/test_touchcal.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)

@@ -14,13 +14,13 @@
 
 uint16_t gk_pool[GK_POOL_PX] __attribute__((aligned(8)));
 
-static const gk_screen *const k_scr[SCR_COUNT] = {&scr_rx, &scr_tx, &scr_ft8, &scr_cw, &scr_test};
+static const gk_screen *const k_scr[SCR_COUNT] = {&scr_rx, &scr_tx, &scr_ft8, &scr_cw, &scr_test, &scr_cal};
 
 static struct {
     bool ready;
     lv_obj_t *scr;
-    gk_scr cur;
-    int want;   // the screen to build at the next gui_poll, -1 none
+    gk_scr cur, prev;   // prev: the screen before, for a screen's BACK
+    int want;           // the screen to build at the next gui_poll, -1 none
     uint32_t t_upd, release_at;
     lv_obj_t *toast, *toast_l;
     uint32_t toast_until;
@@ -767,7 +767,7 @@ static const struct {
     {"Band", -2, NULL},
     {"Frequency", -3, NULL},
     {"Settings", -1, "A settings screen comes with version 1.0; until then the console has them all (set show)."},
-    {"Touch", -1, "Calibrating the touch comes with the display driver (milestone M1)."},
+    {"Touch", SCR_CAL, NULL},
 };
 
 static int menu_count(void) {
@@ -803,12 +803,18 @@ gk_scr gk_current(void) {
     return G.cur;
 }
 
+gk_scr gk_previous(void) {
+    return G.prev;
+}
+
 static void build_screen(gk_scr s) {
     if (G.ready && k_scr[G.cur]->leave)
         k_scr[G.cur]->leave();
     sheet_drop();
     g_freq_tapped = NULL;
     lv_obj_clean(G.scr);
+    if (G.ready && s != G.cur)
+        G.prev = G.cur;
     G.cur = s;
     k_scr[s]->build(G.scr);
     k_scr[s]->update();
@@ -966,7 +972,7 @@ static int c_shot(out_t *o, int argc, char **argv) {
 
 static const cons_cmd k_gui[] = {
     {"status", "", "screen, open sheet, frames", c_status},
-    {"screen", "[receive|transmit|ft8|cw|selftest]", "show a screen", c_screen},
+    {"screen", "[receive|transmit|ft8|cw|selftest|touchcal]", "show a screen", c_screen},
     {"tap", "x=<x> y=<y>", "touch and let go, as a finger would", c_tap},
     {"touch", "x=<x> y=<y> | up", "hold a touch there, or let go", c_touch},
     {"key", "<1-6>", "a soft key of the screen, from the left", c_key},

@@ -66,14 +66,29 @@ review):
      93.75 kHz, to the DAC), the ST7796S (LVGL's driver, SPI0 with DMA, two bands), the touch (XPT2046 through the
      SC18IS606, polled), with the console groups `codec`, `lcd` and `touch` for the first start. To do on the board:
      measure the load of core 1 (`codec status`; if the 511-tap CW filter is too slow: CMSIS-DSP or folded taps),
-     check the picture's orientation and colours (`lcd`), calibrate the touch (`touch cal`), I and Q the right way
-     round (`codec swap`), the test tone (`codec tone`). Still to come in M1: the screenshot over USB (`gui shot`
-     answers "no screenshot" on the board), the guided touch calibration with crosses, USB audio, the I/Q
-     calibration; a new filter width designs the channel filter on core 1 in double precision (some ms: a click),
+     check the picture's orientation and colours (`lcd`), calibrate the touch (MENU, Touch; step k), I and Q the
+     right way round (`codec swap`), the test tone (`codec tone`). Still to come in M1: the screenshot over USB
+     (`gui shot` answers "no screenshot" on the board), USB audio, the I/Q calibration; a new filter width designs the channel filter on core 1 in double precision (some ms: a click),
      better in float or on core 0. RAM: 490 of 512 kB (the bench build 452 kB), after the screens were made to share
      one memory (`gk_pool`, 181 kB; with the drivers the firmware first needed 576 kB). FT8 decoding (M4) runs
      whatever the screen and needs its own memory; the reserves then: the display's bands (38 kB, half with 10 rows),
      the waterfall's depth, the spectrum drawn without a canvas of its own (63 kB).
+   - j. The owner's decisions of 23 December 2026 on the proposals after step i: (1) a front panel in the browser
+     for the real radio after M2, a static page on GitHub Pages next to the flasher and the simulator (Web Serial
+     for the console and CAT, the radio's USB sound card, a headset on the PC, the space bar as PTT; Chrome and
+     Edge); (2) a PTT watchdog with M2: a transmission keyed from the PC ends when the PC has sent nothing for about
+     1 s; (3) done: the double push of the encoder switches the knob's function by default (a control with
+     ptt_toggle acts at once); (4) the display's reset under the firmware's control instead of only R1022/C1021
+     (the controller has no CS, so a reset in the middle of a transfer leaves it out of step until its power goes):
+     approved on a free pin of the TCA9555 (U203, at the other end of the board: a track of about 150 mm through the
+     routed board); the alternative is with the owner: GPIO1 of U1003, the touch bridge next to the display, through
+     1 kΩ as T_CS (a track of about 25 mm and one resistor); (5) done: the Arm compiler's packages from GitHub's cache
+     (`.github/actions/arm-gcc`).
+   - k. Written 23 December 2026: the guided touch calibration (firmware README, The display): four crosses, the
+     panel's mean raw reading of each tap, an affine map by least squares (`src/core/touchcal.c`, tested with a
+     panel turned and askew, with and without a shaky finger), SAVE, REPEAT, BACK; from MENU (Touch), from CALIB. on
+     the self-test screen and by `gui screen touchcal`. On the board it needs real taps and runs with the default
+     map of `touch.c` even when that is far off (every tap counts while the crosses are shown).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

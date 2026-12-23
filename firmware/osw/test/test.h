@@ -33,3 +33,4 @@ void test_app(void);
 void test_dsp(void);
 void test_rxdsp(void);
 void test_gui(void);
+void test_touchcal(void);

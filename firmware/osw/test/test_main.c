@@ -17,7 +17,7 @@ static const struct {
     {"paheat", test_paheat},     {"txguard", test_txguard}, {"keys", test_keys},
     {"console", test_console},   {"settings", test_settings}, {"evlog", test_evlog},
     {"radio", test_radio},       {"app", test_app}, {"dsp", test_dsp},
-    {"rxdsp", test_rxdsp},       {"gui", test_gui},
+    {"rxdsp", test_rxdsp},       {"gui", test_gui},         {"touchcal", test_touchcal},
 };
 
 int main(int argc, char **argv) {

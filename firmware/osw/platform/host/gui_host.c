@@ -84,6 +84,14 @@ uint32_t gui_plat_frames(void) {
     return g_frames;
 }
 
+// The panel of the simulator, for the touch calibration: raw X runs down the screen from 3900, raw Y across it from
+// 300, as a panel mounted turned would read.
+bool gui_plat_touch_raw(int *rx, int *ry) {
+    *rx = 3900 - g_t.y * 3500 / (GUI_H - 1);
+    *ry = 300 + g_t.x * 3400 / (GUI_W - 1);
+    return true;
+}
+
 bool gui_plat_shot(const char *file) {
     return gui_host_png(file);
 }

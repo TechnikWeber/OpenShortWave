@@ -1,6 +1,6 @@
 // The display on simulated devices with the invented band: the receive screen as drawn, tuning by touch, the
 // sheets of the keys, the menu and the other screens (transmit, FT8, CW with its keyboard, self-test), the
-// frequency keypad. With OSW_SHOT_DIR set, the screens are written there as PNG files (the CI keeps them).
+// guided touch calibration, the frequency keypad. With OSW_SHOT_DIR set, the screens are written there as PNG files (the CI keeps them).
 // SPDX-License-Identifier: MIT
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,6 +16,7 @@
 #include "simrx.h"
 #include "test.h"
 #include "theme.h"
+#include "touchcal.h"
 
 static char g_con[8192];
 static size_t g_con_n;
@@ -199,6 +200,40 @@ void test_gui(void) {
     CHECK(has("\"screen\":\"selftest\"") && has("\"checks\":12") && has("\"runs\":1"), "self-test: %s",
           g_con);
     shot("gui-selftest.png");
+
+    // the guided touch calibration: four crosses, tapped a little beside their centres; the simulator's panel reads
+    // turned against the screen (gui_host.c)
+    static const int k_cross[4][2] = {{41, 39}, {439, 41}, {441, 281}, {39, 279}};
+    uint8_t valid0 = g_app.cal.touch_valid;
+    run("gui screen touchcal", 300);
+    shot("gui-touchcal.png");
+    for (int i = 0; i < 4; i++) {
+        char c[40];
+        snprintf(c, sizeof c, "gui tap x=%d y=%d", k_cross[i][0], k_cross[i][1]);
+        run(c, 250);
+    }
+    run("gui status", 0);
+    CHECK(has("\"point\":4") && has("\"good\":true"), "touch calibration, four taps: %s", g_con);
+    int tx, ty;
+    touchcal_map(g_app.cal.touch, 3900 - 160 * 3500 / 319, 300 + 240 * 3400 / 479, &tx, &ty);
+    CHECK(g_app.cal.touch_valid && abs(tx - 240) <= 2 && abs(ty - 160) <= 2,
+          "touch calibration: the middle of the screen maps to %d, %d", tx, ty);
+    run("gui tap x=240 y=160", 250);   // a dot where it lands
+    shot("gui-touchcal-done.png");
+    run("gui key 3", 300);   // BACK: without it
+    run("gui status", 0);
+    CHECK(g_app.cal.touch_valid == valid0 && has("\"screen\":\"selftest\""),
+          "touch calibration: BACK goes to the self-test without it: %s", g_con);
+    run("gui key 5", 300);   // CALIB. on the self-test screen
+    for (int i = 0; i < 4; i++) {
+        char c[40];
+        snprintf(c, sizeof c, "gui tap x=%d y=%d", k_cross[i][0], k_cross[i][1]);
+        run(c, 250);
+    }
+    run("gui key 1", 300);   // SAVE
+    run("gui status", 0);
+    CHECK(has("\"screen\":\"touchcal\"") && has("\"saved\":true") && g_app.cal_loaded == STORE_LOADED,
+          "touch calibration from CALIB., saved: %s", g_con);
 
     // the keypad from the menu: 14.2 MHz
     run("gui screen receive", 300);

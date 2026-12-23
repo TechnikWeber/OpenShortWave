@@ -20,3 +20,4 @@ void gui_poll(void);   // follows the radio, then LVGL's timers
 void gui_plat_touch(int x, int y, bool down);   // a touch as the touch controller would report it
 bool gui_plat_shot(const char *file);           // a screenshot; the PC writes a PNG file
 uint32_t gui_plat_frames(void);                 // areas sent to the display so far
+bool gui_plat_touch_raw(int *rx, int *ry);       // the panel's raw reading of the last touch (its mean while held)

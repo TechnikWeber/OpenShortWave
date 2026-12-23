@@ -10,6 +10,7 @@
 #include "app.h"
 #include "board.h"
 #include "hal.h"
+#include "touchcal.h"
 
 #define F_SPI_SS0 0x01   // SC18IS606 function: an SPI transfer with SS0 low, the bytes follow; read the answer after
 #define F_CONFIG 0xF0    // configure its SPI
@@ -35,6 +36,8 @@ static struct {
     int rx, ry, z;   // the last raw reading
     bool pressed;
     int x, y;        // on the screen
+    int32_t sx, sy;  // the raw readings of the press that runs or ran last, summed, for the calibration
+    int sn;
     struct {
         int x, y;
         bool down, active;
@@ -73,11 +76,10 @@ static int median3(int a, int b, int c) {
 }
 
 static void map(int rx, int ry, int *x, int *y) {
-    const int32_t *t = g_app.cal.touch_valid ? g_app.cal.touch : k_default;
-    int64_t sx = ((int64_t)t[0] * rx + (int64_t)t[1] * ry + t[2]) / 65536;
-    int64_t sy = ((int64_t)t[3] * rx + (int64_t)t[4] * ry + t[5]) / 65536;
-    *x = sx < 0 ? 0 : sx >= W ? W - 1 : (int)sx;
-    *y = sy < 0 ? 0 : sy >= H ? H - 1 : (int)sy;
+    int sx, sy;
+    touchcal_map(g_app.cal.touch_valid ? g_app.cal.touch : k_default, rx, ry, &sx, &sy);
+    *x = sx < 0 ? 0 : sx >= W ? W - 1 : sx;
+    *y = sy < 0 ? 0 : sy >= H ? H - 1 : sy;
 }
 
 static void poll(void) {
@@ -86,6 +88,7 @@ static void poll(void) {
     static const uint8_t qp[24] = {XPT_X, 0, 0, XPT_X, 0, 0, XPT_Y, 0, 0, XPT_Y, 0, 0,
                                    XPT_X, 0, 0, XPT_Y, 0, 0, XPT_X, 0, 0, XPT_Y_END, 0, 0};
     uint8_t r[24];
+    bool was = T.pressed;
     T.polls++;
     T.pressed = false;
     if (!xfer(qz, r, 6)) {
@@ -104,6 +107,21 @@ static void poll(void) {
     T.ry = median3(val(r, 9), val(r, 15), val(r, 21));
     map(T.rx, T.ry, &T.x, &T.y);
     T.pressed = true;
+    if (!was)   // a new press: its own mean
+        T.sx = T.sy = T.sn = 0;
+    if (T.sn < 1024) {   // the first 34 s of it
+        T.sx += T.rx;
+        T.sy += T.ry;
+        T.sn++;
+    }
+}
+
+bool touch_raw_last(int *rx, int *ry) {
+    if (T.sn == 0)
+        return false;
+    *rx = (int)(T.sx / T.sn);
+    *ry = (int)(T.sy / T.sn);
+    return true;
 }
 
 static void read_cb(lv_indev_t *i, lv_indev_data_t *d) {
@@ -125,6 +143,7 @@ static void read_cb(lv_indev_t *i, lv_indev_data_t *d) {
 
 void touch_inject(int x, int y, bool down) {
     if (down) {
+        T.sn = 0;   // the panel has no raw reading of this touch: none for the calibration
         T.inj.x = x;
         T.inj.y = y;
         T.inj.down = T.inj.active = true;

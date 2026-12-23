@@ -25,7 +25,7 @@ static const struct {
     const char *name, *state;
     bool need;   // needs the owner (amber), else waits for its milestone
 } k_steps[] = {
-    {"Display, touch, knob and buttons", "with the display driver (M1)", false},
+    {"Display, touch, knob and buttons", "the touch: CALIB.", false},
     {"Receivers 80, 40, 20 and 10 m: noise floor", "with the codec driver (M1)", false},
     {"Transmitter, 1 W into a dummy load", "needs your OK (M2)", true},
     {"Frequency calibration", "needs a reference station", true},
@@ -96,8 +96,8 @@ static void key(int i) {
     case 3:
         gk_toast("On the PC: the console's post gives the full report.");
         break;
-    case 4:
-        gk_toast("Calibrating: the console's cal commands; a screen for them comes with version 1.0.");
+    case 4:   // the touch now; the others have the console's cal commands until version 1.0
+        gk_show(SCR_CAL);
         break;
     default:
         gk_show(SCR_RX);
@@ -149,7 +149,7 @@ static void build(lv_obj_t *scr) {
     lv_obj_center(l);
     static const char *const names[NKEYS] = {"START", "SKIP", "REPEAT", "REPORT", "CALIB.", "BACK"};
     gk_keys_build(scr, &S.k, NKEYS, KEYS_Y, names);
-    static const char *const vals[NKEYS] = {"TX test", "step", "checks", "\xe2\x86\x92 PC", "menu", ""};
+    static const char *const vals[NKEYS] = {"TX test", "step", "checks", "\xe2\x86\x92 PC", "touch", ""};
     for (int i = 0; i < NKEYS; i++)
         gk_keys_value(&S.k, i, vals[i]);
     gk_keys_style(&S.k, 0, KEY_ON);

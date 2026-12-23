@@ -40,3 +40,7 @@ bool gui_plat_shot(const char *file) {   // the picture over USB comes later
 uint32_t gui_plat_frames(void) {
     return lcd_flushes();
 }
+
+bool gui_plat_touch_raw(int *rx, int *ry) {
+    return touch_raw_last(rx, ry);
+}

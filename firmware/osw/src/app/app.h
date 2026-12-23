@@ -81,6 +81,7 @@ void app_cat_input(const char *s, size_t n);
 void app_apply_txg_config(void);       // settings -> transmit protection
 void app_keys_reload(void);            // settings -> controls
 bool app_set_xtal(void);               // calibration -> synthesizer
+const char *app_save_cal(void);        // the calibration to flash: NULL when written, else why not
 uint32_t app_rx_lo_hz(void);
 txg_reason app_tx_request(txg_source src, bool on, bool *refused_by_firmware);
 uint32_t app_post(out_t *o);           // run the self-test; writes results when o is not NULL
