@@ -3,9 +3,27 @@
 **Next, as of 23 December 2026** (the owner's order: the software first; the owner closes the board after their own
 review):
 
-1. **The software of v0.3** (`firmware/` holds only the Si5351 quick test so far): the owner wants to start it before
-   the board is closed. **Proposed on 23 December 2026, waiting for the owner** (30 numbered points in the chat and a
-   mockup of six screens at 480 × 320, not in the repository): one firmware for operation, tests, calibration and
+1. **The software of v0.3: milestone M0 done, 23 December 2026** ([firmware/osw](firmware/osw/README.md)). The owner
+   approved all 30 points of the proposal on 23 December 2026 and added one wish: the two buttons and the push of the
+   encoder are freely assignable, PTT included, so the radio can be used portable (in M0: `keys map`, a control with
+   `ptt_hold` is a momentary switch). M0: the core without hardware, tested on the PC (Si5351 plans, bands, the 25 W
+   limits of `sim/pa`, the transmit protection, controls, settings and calibration in two flash copies, event log and
+   black box, radio state, CAT as a TS-480); about 50 console commands and one per setting with text or JSON answers, a power-on
+   self-test, the console simulator `osw_sim`; transmit requests get the protection's verdict and are refused until M2
+   (the outputs stay safe). The CI builds the firmware for the board and for the bench Pico 2 and runs the PC tests;
+   on this Windows PC Smart App Control blocks the freshly built test programs, so the CI runs them. Next:
+   - a. On the bench Pico 2 of the quick test: flash `osw-bench.uf2` (CI artifact `osw-firmware-uf2`) and run `post`,
+     `si status`, `freq`, `i2c scan bus=si` (the Si5351 module on 0x60) over the console.
+   - b. `tools/osw.py`: the test program over the JSON console, with reports in `measurements/`; first against
+     `osw_sim`.
+   - c. Downloads for M1 on this PC, each to be approved by the owner: the Arm GNU toolchain, pico-sdk 2.3.1 with
+     TinyUSB, LVGL, FreeRTOS-Kernel, ft8_lib, CMSIS-DSP; SDL2 and Emscripten for the simulator with the display.
+   - d. Still open from the plan: the general-coverage receive range (2.5–33 MHz, provisional in `bands.h`) and the
+     bank limits against `sim/filters` (point 24); a USB product id from Raspberry Pi (the owner applies; until then
+     the pico-sdk's id with the serial number `OSW-…`).
+
+   The approved plan, for reference (30 points in the chat and a mockup of six screens at 480 × 320, not in the
+   repository): one firmware for operation, tests, calibration and
    diagnosis; core 1 for the DSP, the transmitter and its protection (the rules of sim/pa in one module that every
    transmit command passes, the test commands too), core 0 with FreeRTOS for the display (LVGL), USB, FT8 and the
    settings; only permissive libraries (pico-sdk, TinyUSB, LVGL, FreeRTOS, ft8_lib, CMSIS-DSP); the firmware as a

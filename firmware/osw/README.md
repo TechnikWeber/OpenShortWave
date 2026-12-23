@@ -1,0 +1,141 @@
+# OSW transceiver firmware
+
+The firmware of OSW v0.3 on its Raspberry Pi Pico 2 (RP2350): operation, tests, calibration and diagnosis in one
+firmware. Everything the radio can check about itself can be started from a computer over USB, so that a test
+program (or Claude, with the radio on USB and a dummy load) can work through the bring-up from the command line.
+
+Licence: [MIT](../../LICENSE). Only permissive libraries: pico-sdk (BSD-3), TinyUSB (MIT); later LVGL (MIT),
+FreeRTOS (MIT), ft8_lib (MIT) and CMSIS-DSP (Apache-2.0). Code from GPL projects is not taken over.
+
+## Milestones
+
+| | Content | Status |
+|---|---|---|
+| **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic, simulator on the PC | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
+| M1 | bring-up of the board without transmitting; receiver: codec, I/Q DSP, SSB, S-meter, display and touch, USB audio | |
+| M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | |
+| M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | |
+| M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | |
+| M5 | the ideas list (WSPR, antenna analyser, …) | |
+
+In M0 every transmit request (PTT, a button with PTT, CAT, the tuning carrier) goes to the transmit protection, which
+gives its verdict (`tx check` shows it), and is then refused: the transmit outputs stay in their safe state (PA_EN_N
+high, both inputs of the envelope half bridge low) until M2.
+
+## Layout
+
+| Folder | What |
+|---|---|
+| `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection, controls, console, settings, event log, radio state, CAT |
+| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands |
+| `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores |
+| `platform/host/` | `hal.h` with simulated devices: the tests and the console simulator `osw_sim` |
+| `test/` | the PC tests |
+| `tools/gen_limits.py` | writes `src/core/limits25_tab.c` from `sim/pa/results/limits25.json`; the CI checks that it is current |
+
+Core 0 runs USB, the console, CAT, the housekeeping and the settings; core 1 runs the 1 kHz tick of the transmit
+protection and reads the encoder. The watchdog (1 s) is fed only while core 1 ticks.
+
+## Building
+
+The firmware, with pico-sdk 2.3.1 and the Arm GNU toolchain:
+
+```sh
+cmake -S firmware/osw -B build/osw -G Ninja -DPICO_SDK_PATH=/path/to/pico-sdk
+cmake --build build/osw                     # build/osw/osw.uf2
+cmake -S firmware/osw -B build/osw-bench -G Ninja -DPICO_SDK_PATH=/path/to/pico-sdk -DOSW_BENCH=ON
+cmake --build build/osw-bench               # build/osw-bench/osw-bench.uf2
+```
+
+The CI builds both on every push (workflow `tests`, job `transceiver`; artifact `osw-firmware-uf2`).
+
+The bench build is for the Pico 2 of the [Si5351 quick test](../si5351-quicktest/): the Si5351 module on GP2 (SDA) and
+GP3 (SCL), nothing else. GP2 and GP3 are the display pins of the board, so the board needs the normal build.
+
+The tests and the simulator on the PC need only a C compiler and CMake:
+
+```sh
+cmake -S firmware/osw -B build/osw-host -G Ninja -DOSW_HOST=ON
+cmake --build build/osw-host
+build/osw-host/osw_tests            # or: ctest --test-dir build/osw-host; osw_tests <group> runs one group
+build/osw-host/osw_sim              # the console with simulated devices; --bench: only the Si5351
+```
+
+On Windows, Smart App Control blocks programs it does not know, and with them freshly built test programs; then the
+CI runs them (with the address and undefined-behaviour sanitizers as well).
+
+## Flashing
+
+Hold BOOTSEL while plugging the Pico in and copy the `.uf2` onto the drive that appears. A Pico that runs this
+firmware (or the quick test) goes into its boot loader by itself when a program opens one of its serial ports at
+1200 baud, or after `reboot bootsel`.
+
+The settings and the calibration stay when a new firmware is flashed: they live in four flash sectors 64 KiB below
+the end of the flash, each block twice (the newer valid copy is loaded, a save overwrites the older one).
+
+## USB
+
+Two serial ports: the **console** (the first, e.g. COM5 or /dev/ttyACM0) and **CAT** (the second). The serial
+number starts with `OSW-`. Any terminal works; the baud rate does not matter, except 1200.
+
+CAT speaks a subset of the Kenwood TS-480 protocol (ID FA FB FR FT MD IF TX RX PS AI PC KS SM FW NB NR RA PA): in
+WSJT-X or flrig choose the TS-480 on the second port. Transmitting over CAT passes the protection like any other
+source.
+
+## The console
+
+One command per line; `help` lists everything, `help` with a group name (or the group name alone) its commands.
+Arguments are words or `key=value`; double quotes keep spaces together.
+
+```text
+osw> freq 7.074M
+osw> si status
+osw> json on
+{"cmd":"si.status","data":{"present":true,"status":1,...},"ok":true}
+```
+
+After `json on` every answer is one line of JSON (`{"cmd":…,"data":{…},"ok":true}`, or `"ok":false` with
+`"error"`), and `events on` adds lines such as `{"event":"key","data":{…}}` when a control is used, the tuning changes
+or a transmission is refused. Every received line counts as the host's heartbeat, which the test transmissions of M2
+need.
+
+| Group | Commands |
+|---|---|
+| (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `events` |
+| `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
+| `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
+| `i2c` | `scan [bus=main\|si]`, `read a= r= [n=]`, `write a= r= d=` (not the port expander: its relays belong to the protection) |
+| `relay` | `show`, `test` (clicks every relay once with readback, receive only) |
+| `keys` | `show`, `map <control> <gesture> <action>`, `actions`, `inject`, `turn`, `defaults` |
+| `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
+| `cal` | `show`, `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults` |
+| `tx` | `status`, `check [f=] [src=]` (would the protection allow it, and if not why), `clear` |
+| `log` | `show` (event log, kept across resets), `clear`, `bb [dump] [release]` (black box) |
+| `cat` | `status`, `send <commands>` (runs CAT commands here and shows the reply) |
+
+The power-on self-test (`post`) checks the Si5351 and its lock, the port expander and the relay readback, the
+housekeeping ADC, the supply (9–17 V), V_ENV (below 0.5 V), the PA temperature, the codec, the touch bridge, core 1,
+the flash layout and the chip temperature. On the bench build the devices of the board are skipped.
+
+## The controls
+
+The two buttons and the push of the encoder are freely assignable (the owner's wish of 23 December 2026): each has an
+action for a short, a long and a double press, from 33 actions (`keys actions`), PTT included, so the radio can be
+used portable without a microphone switch. A control with `ptt_hold` on its short press is a momentary switch: it
+transmits while held and has no other gestures. `ptt_toggle` switches on and off with each press.
+
+| | short | long | double |
+|---|---|---|---|
+| BTN1 | band sheet | mode sheet | — |
+| BTN2 | next filter | tuning carrier | — |
+| encoder push | tuning step | menu | — |
+
+For example `keys map btn2 short ptt_hold`, then `set save`. Turning the encoder tunes by the step, faster when
+turned fast (×2, ×5, ×10).
+
+## Settings
+
+`set show` lists them: callsign, locator, language, ITU region, theme, backlight, the fitted PA stages (bit 0 80 m to
+bit 3 10/11 m; none until set: no transmitting before that), 11 m (JP203 must be cut as well), the longest
+transmission, the power limit per band (25 W at most, 11 m included), the tuning carrier, the controls, the encoder.
+The VFOs and the mode are kept with `set save` too. The calibration is kept apart: `set defaults` leaves it alone.

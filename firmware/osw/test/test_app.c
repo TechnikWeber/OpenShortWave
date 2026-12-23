@@ -62,10 +62,10 @@ void test_app(void) {
     CHECK(has("\"check\":\"si5351\",\"result\":\"pass\"") && has("\"fail\":0"), "post: %.300s", g_con);
 
     // tuning: a new band changes the output divider and the receive relay
-    uint8_t ms0_before = sim_si_reg(SI_REG_MS0 + 2);
+    uint8_t ms0_before = sim_si_reg(SI_REG_MS0 + 3);   // P1[15:8]
     run("freq 7.1M");
     CHECK(has("\"rx_hz\":7100000") && has("\"bank\":\"40m\""), "freq: %s", g_con);
-    CHECK(g_app.synth.rx.ms == 26 && sim_si_reg(SI_REG_MS0 + 2) != ms0_before, "MultiSynth 0 for 40 m (%u)",
+    CHECK(g_app.synth.rx.ms == 26 && sim_si_reg(SI_REG_MS0 + 3) != ms0_before, "MultiSynth 0 for 40 m (%u)",
           g_app.synth.rx.ms);
     CHECK(sim_tca_outputs() == TCA_BAND(OSW_BANK_40), "receive relay of 40 m (0x%04X)", sim_tca_outputs());
     CHECK(NEAR(g_app.synth.rx.f_hz, 4 * 7.1e6, 0.5), "CLK0 = 4 x 7.1 MHz (%.2f)", g_app.synth.rx.f_hz);
@@ -160,7 +160,7 @@ void test_app(void) {
     sim_set_vin(9.5f);
     sim_run(20);
     run("tx check f=14.2M");
-    CHECK(has("\"allowed\":false") && has("input voltage"), "low supply: %s", g_con);
+    CHECK(has("\"allowed\":false") && has("supply voltage"), "low supply: %s", g_con);
     sim_set_vin(13.8f);
     sim_run(20);
 

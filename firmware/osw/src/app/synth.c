@@ -49,8 +49,10 @@ bool synth_init(synth_t *s, double xtal_hz, double rx_lo_hz, double tx_hz) {
         return false;
     if (!s->present)
         return false;
-    uint8_t pairs[40][2];
-    int n = si_init_pairs(&s->rx, &s->tx, DRIVE_RX, DRIVE_TX, XTAL_LOAD, pairs, 40);
+    uint8_t pairs[64][2];
+    int n = si_init_pairs(&s->rx, &s->tx, DRIVE_RX, DRIVE_TX, XTAL_LOAD, pairs, 64);
+    if (n > 64)
+        return false;
     s->ok = true;
     for (int i = 0; i < n; i++)
         if (!wr1(s, pairs[i][0], pairs[i][1]))

@@ -82,6 +82,7 @@ static int c_info(out_t *o, int argc, char **argv) {
 #endif
     out_str(o, "built", __DATE__ " " __TIME__);
     out_str(o, "platform", hi.platform);
+    out_bool(o, "bench", g_app.bench);
     out_str(o, "board_id", hi.board_id);
     out_uint(o, "sys_hz", hi.sys_hz);
     out_float(o, "uptime_s", (hal_ms() - g_app.t_boot) * 1e-3, 1);
