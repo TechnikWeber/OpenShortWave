@@ -61,11 +61,22 @@ set(OSW_APP_SRC
     src/app/synth.c
 )
 
+# LVGL 9.6.1 (MIT), the parts OSW uses (lib/lvgl/README.md), configured by src/gui/lv_conf.h. Third-party code:
+# compiled without our warnings.
+file(GLOB_RECURSE OSW_LVGL_SRC CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/lib/lvgl/src/*.c)
+function(osw_add_lvgl)
+    add_library(osw_lvgl STATIC ${OSW_LVGL_SRC})
+    target_include_directories(osw_lvgl PUBLIC lib/lvgl src/gui)
+    target_compile_definitions(osw_lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE)
+    target_compile_options(osw_lvgl PRIVATE -w)
+endfunction()
+
 if(OSW_HOST)
     if(OSW_SANITIZE)
         add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all)
         add_link_options(-fsanitize=address,undefined)
     endif()
+    osw_add_lvgl()
     add_library(osw_core STATIC ${OSW_CORE_SRC})
     target_include_directories(osw_core PUBLIC src/core)
     target_compile_options(osw_core PRIVATE -Wall -Wextra -Werror -Wshadow)
@@ -108,6 +119,7 @@ if(OSW_HOST)
 endif()
 
 pico_sdk_init()
+osw_add_lvgl()
 
 add_executable(osw
     ${OSW_CORE_SRC}
@@ -140,6 +152,7 @@ target_link_libraries(osw
     hardware_watchdog
     hardware_flash
     tinyusb_device
+    osw_lvgl
 )
 # the firmware owns TinyUSB (two serial ports, later USB audio); no stdio on UART0, whose pins are GP0/GP1
 pico_enable_stdio_usb(osw 0)
