@@ -174,6 +174,11 @@ passband, where a tap tunes to the signal and a drag moves the band under the fi
 from below: band, mode, filter, DSP (TX and MENU say what comes). Until the display driver of M1 it runs in the
 [simulator](#simulator); the other five screens are still the mockup.
 
+![The receive screen as the firmware draws it, in the simulator in the browser: 14.200 MHz at S9, spectrum and waterfall with SSB stations, a CW station and a carrier](docs/ui/sim-receive.png)
+
+*The receive screen as the firmware draws it, at its real size: a screenshot of the
+[simulator in the browser](https://technikweber.github.io/OpenShortWave/sim/) on the invented 20 m band.*
+
 ![Six planned screens of the firmware: receive, transmit, FT8, CW, bands and the self-test](docs/ui/osw-ui-mockup.png)
 
 Each screen has a status line at the top and six soft keys of 44 px at the bottom; everything works with the knob

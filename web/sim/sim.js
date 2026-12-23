@@ -15,7 +15,7 @@ var simStart, simMissing;   // called by the script tag of osw_web.js
   const status = document.getElementById('status');
   const dec = new TextDecoder(), enc = new TextEncoder();
   const history = [];
-  let M = null, last = 0, acc = 0, wheel = 0, hpos = 0;
+  let M = null, last = 0, acc = 0, wheel = 0, hpos = 0, synced = 0;
 
   function say(text, bad) {
     status.textContent = text;
@@ -28,7 +28,12 @@ var simStart, simMissing;   // called by the script tag of osw_web.js
   }
 
   function frame(t) {
-    acc += last ? Math.min(200, t - last) : 16;
+    const dt = last ? t - last : 16;
+    if (dt > 200 || t - synced > 10000) {   // hidden for a while, or every 10 s: the radio's clock to the page's
+      M._web_utc(Date.now());
+      synced = t;
+    }
+    acc += Math.min(200, dt);
     last = t;
     const ms = Math.floor(acc);
     acc -= ms;

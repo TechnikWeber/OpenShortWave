@@ -38,6 +38,11 @@ EMSCRIPTEN_KEEPALIVE void web_init(double unix_ms) {
     sim_run(20);
 }
 
+// The page's clock (UTC) again: the browser stops the frames of a hidden page, and with them the radio's time.
+EMSCRIPTEN_KEEPALIVE void web_utc(double unix_ms) {
+    app_set_utc_ms((int64_t)unix_ms);
+}
+
 // Let ms milliseconds pass (at most 200 at a time).
 EMSCRIPTEN_KEEPALIVE void web_step(int ms) {
     sim_run((uint32_t)(ms < 0 ? 0 : ms > 200 ? 200 : ms));
