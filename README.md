@@ -731,6 +731,9 @@ their own `results/` folders. Voice recordings are not part of the repository.
       limits computed, the board placed (21–22 December 2026); v0.2 archived as the release `osw-v0.2`, not built
 - [x] OSW v0.3: routed, ground stitching, DRC and layout check clean, the PA computed with the inductances of its
       copper, the four layers as pictures (23 December 2026)
+- [x] Firmware of v0.3, milestone M0: console and CAT over USB, the transmit protection as tested logic, freely
+      assignable buttons with PTT, settings in flash, a simulator on the PC and a test program
+      ([firmware/osw](firmware/osw/), 23 December 2026)
 - [ ] OSW v0.3: expert review, first build (transmitting on 20 m and 11+10 m first)
 - [ ] Envelope stage on the bench: into a load of about 4 Ω (≥ 50 W) first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board

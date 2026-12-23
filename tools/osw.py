@@ -14,6 +14,7 @@ SPDX-License-Identifier: MIT
 import argparse
 import datetime
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -101,11 +102,15 @@ class SimLink(Lines):
         import queue
         import threading
         args = [path, "--quiet"] + (["--bench"] if bench else [])
-        self.p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
+        self.p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.q = queue.Queue()
 
-        def pump():
-            for chunk in iter(lambda: self.p.stdout.read1(4096), b""):
+        def pump():   # whatever the simulator writes, as soon as it writes it
+            fd = self.p.stdout.fileno()
+            while True:
+                chunk = os.read(fd, 4096)
+                if not chunk:
+                    break
                 self.q.put(chunk)
         threading.Thread(target=pump, daemon=True).start()
         self.name = f"simulator {path}"
@@ -132,13 +137,14 @@ class Console:
         self.log = []   # every command and answer, for the report
         link.write(b"\r\n")
         time.sleep(0.05)
-        self.cmd("echo off", check=False)
-        self.cmd("json on")
+        self.cmd("json on")    # the answers in JSON from here on (before, they are text)
+        self.cmd("echo off")   # in JSON the console echoes nothing anyway; this keeps a terminal quiet afterwards
 
     def cmd(self, line, timeout=10.0, check=True):
         self.link.write((line + "\n").encode())
         deadline = time.monotonic() + timeout
-        name = ".".join(line.split()[:2]) if line.split() else ""
+        words = line.replace(".", " ", 1).split() if "." in line.split(" ", 1)[0] else line.split()
+        names = {words[0], ".".join(words[:2])} if words else {""}   # "freq", or "si.status" for a group
         while True:
             ln = self.link.line(deadline)
             if not ln.startswith("{"):
@@ -150,11 +156,13 @@ class Console:
             if "event" in rep:
                 self.log.append({"event": rep})
                 continue
+            if rep.get("cmd") not in names:
+                self.log.append({"stale": rep})   # the late answer to an earlier command
+                continue
             self.log.append({"cmd": line, "reply": rep})
             if check and not rep.get("ok"):
                 raise DeviceError(f"{line}: {rep.get('error', 'failed')}")
             return rep
-        _ = name
 
 
 def connect(args):
@@ -212,8 +220,9 @@ class Check:
             r = c.cmd(f"freq {f:.0f}")["data"]
             s = c.cmd("si status")["data"]
             clk = s["clk0"]
+            lo = f + s["lo_offset_hz"]
             ok = (s["locked"] and clk["ms"] % 2 == 0 and 600 <= clk["vco_mhz"] <= 875
-                  and abs(clk["f_hz"] - 4 * f) <= clk["step_hz"])
+                  and abs(clk["f_hz"] - 4 * lo) <= clk["step_hz"])
             tune.append({"f": f, "bank": r["bank"], "band": r["band"], "ms": clk["ms"], "vco_mhz": clk["vco_mhz"],
                          "step_hz": clk["step_hz"], "locked": s["locked"], "status": s["status"]})
             self.item("si5351", f"{f / 1e6:.3f} MHz locked, plan in range", ok,
