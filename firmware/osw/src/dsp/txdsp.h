@@ -1,0 +1,152 @@
+// The transmit chain of the polar transmitter, the same on core 1 and on the PC (docs/02-polar-simulation.md, the
+// method "S3": null-synchronous updates and the projection of the envelope):
+//
+//   audio at 15.625 kHz -> SSB: a complex bandpass of the passband (AM: carrier and audio; FM: the phase; CW and the
+//   tuning carrier: a carrier shaped by the key) -> limiter with a look-ahead of 2 ms (ALC: never above full scale)
+//   -> x5 to 78.125 kHz: the complex envelope z ->
+//     phase:    updates of the Si5351's PLL B, every 25 PWM periods (64 us: 15.625 kS/s) or centred on the nulls of
+//               the envelope (SSB); each sets the frequency that reaches the phase of z at the next update, in a frame
+//               of 6 bytes for the PIO (sipio.h). Every update has its frame, so the PIO's time runs on with the
+//               PWM's (AM and the carrier have none: the PLL stays at the carrier).
+//     envelope: |z|, or z projected on the phase the Si5351 runs (piecewise linear between the updates), at
+//               78.125 kHz -> x5 linear to the PWM (390.625 kHz) -> duty (times d_peak) -> noise-shaped (first
+//               order) to the 192 steps of the PWM, with 20 ns of dead time at each edge.
+//
+// Time: the air time A counts PWM periods (2.56 us) from the start; z at 78.125 kHz is sample A / 5. The RF of air
+// time A leaves the stage at PWM period A + lag of the hardware (txd_lag(): the look-ahead of the scheduler, 72
+// periods at the uniform rate, and 19 more): the PWM word of period n carries the envelope of air time
+// n + env_lead - lag (the converter's filter delays it by env_lead), and the frame of an update at A starts si_lat
+// PIO cycles before period A + lag. PWM and PIO start together; every call takes one sample of audio and writes 25 PWM
+// words, and a frame when there is one.
+// SPDX-License-Identifier: MIT
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "fft.h"
+#include "sipio.h"
+
+#define TXD_FS 15625.0f
+#define TXD_PER_BB 25                      // PWM periods a sample of audio
+#define TXD_PWM_FS (TXD_FS * TXD_PER_BB)   // 390.625 kHz: 150 MHz / 384, phase-correct with TOP 191
+#define TXD_STEPS 192                      // levels of the PWM
+#define TXD_DEAD 3                         // dead time at each edge [cycles of 6.7 ns]: 20 ns
+#define TXD_Q_MAX 180                      // highest level: D = 0.94 (sim/pa lim_sup_d_max); the low side 120 ns on
+#define TXD_PWM_OFF ((uint32_t)(TXD_STEPS + 1) << 16)   // both transistors off (receive)
+#define TXD_PWM_ZERO 0u                    // D = 0: the low side on (V_ENV pulled down, the bootstrap charged)
+#define TXD_SSB_MAX 255                    // taps of the sideband filter
+#define TXD_ALC_LA 32                      // look-ahead of the limiter: 2 ms
+#define TXD_L1 5                           // 15.625 -> 78.125 kHz
+#define TXD_IP 13                          // taps a phase of that interpolator
+#define TXD_ZN 64                          // ring of z at 78.125 kHz
+#define TXD_QN 8                           // ring of updates
+#define TXD_EN 32                          // ring of the envelope at 78.125 kHz
+#define TXD_MIN_INTERVAL 25                // a frame takes 289 PIO cycles: 24.1 PWM periods
+
+typedef enum {
+    TXD_SSB = 0,   // lo_hz..hi_hz: USB 300..2700, LSB -2700..-300
+    TXD_AM,        // carrier at half the peak amplitude, the audio to 3 kHz
+    TXD_FM,        // the phase: fm_dev_hz at full scale
+    TXD_CARRIER,   // CW and the tuning carrier: the key, with edges of edge_ms
+} txd_kind;
+
+typedef struct {
+    txd_kind kind;
+    float lo_hz, hi_hz;    // SSB passband from the carrier; AM and FM: hi_hz is the audio's bandwidth
+    float am_depth;        // 0..1
+    float fm_dev_hz;
+    float edge_ms;         // CW: rise and fall (raised cosine)
+    bool alc;              // the limiter (off: the audio as it comes, clipped at full scale)
+    bool project;          // the envelope projected on the phase the Si5351 runs
+    bool nullsync;         // updates centred on the envelope's nulls
+    float null_thr;        // a null: the envelope below this, of full scale
+    int interval;          // PWM periods between updates, >= TXD_MIN_INTERVAL
+    int env_lead;          // PWM periods the envelope leads the phase: the converter's filter (10-12 us)
+    int si_lat;            // PIO cycles from a frame's START to when the Si5351 takes it
+} txd_config;
+
+typedef struct {   // PLL B at the carrier (si5351.h)
+    uint32_t p1, p2, p3;
+    float k_hz;            // numerator steps (of P2) a hertz at the output: ms 128 c / f_xtal
+} txd_si;
+
+typedef struct {   // where the words go; the caller makes room for 25 PWM words and 2 frames before each call
+    uint32_t *pwm;         // CC of the PWM: the low side's level << 16 | the high side's (its output inverted)
+    uint32_t pwm_mask;     // ring size - 1, a power of two
+    uint32_t *pio;         // the PIO's words
+    uint32_t pio_mask;
+} txd_rings;
+
+typedef struct {
+    uint32_t t;            // air time [PWM periods]
+    float ph;              // the phase the Si5351 runs at t [rad, -pi..pi]
+    float f_hz;            // its frequency from t on, from the carrier
+    int32_t df;            // the same in numerator steps
+} txd_upd;
+
+typedef struct {
+    txd_config cfg;
+    txd_si si;
+    txd_rings ring;
+    volatile float d_peak;     // duty at full envelope: V_ENV allowed now / V_IN (the protection, each ms)
+    volatile bool key;         // CW: key down
+    // modulator at 15.625 kHz
+    float sb_re[TXD_SSB_MAX], sb_im[TXD_SSB_MAX];   // the complex bandpass (AM and FM: a lowpass)
+    int sb_n;
+    float u_buf[2 * TXD_SSB_MAX];
+    int u_pos;
+    float fm_ph, key_s;
+    // limiter
+    cpx alc_dl[TXD_ALC_LA];
+    float alc_mag[TXD_ALC_LA];
+    int alc_pos;
+    float alc_g;
+    // x5
+    float ip_h[TXD_L1 * TXD_IP];
+    cpx ip_buf[2 * TXD_IP];
+    int ip_pos;
+    // z at 78.125 kHz: sample j at air time 5 j
+    cpx z[TXD_ZN];
+    uint32_t zj;               // samples written
+    // the updates: q[(qn - 1) & mask] is the newest
+    txd_upd q[TXD_QN];
+    uint32_t qn, qe;           // updates made; the oldest the envelope still needs
+    int32_t df_min, df_max;    // the numerator's window (P1 above bit 8 must not change)
+    // envelope
+    uint32_t ej;               // the next envelope sample (at 78.125 kHz)
+    float e_hist[TXD_EN];
+    float e_last;              // the last one
+    float ns_err;              // noise shaping
+    uint32_t n_out;            // the next PWM period to write
+    // frames
+    uint32_t pio_w;            // PIO words written
+    uint32_t start_last;       // START of the last frame [PIO cycles]
+    bool framed;
+    int32_t df_sent;
+    // for the console
+    uint32_t frames, clamps, late;
+    float pk_e, pk_in, alc_gmin;
+} txd_t;
+
+void txd_default_config(txd_config *c);
+
+// The plan of PLL B at the carrier: c from synth.h's si_clk (ms, a, b with c = SI_C_MAX) and the calibrated crystal.
+void txd_si_from_plan(txd_si *s, uint32_t ms, uint32_t a, uint32_t b, uint32_t c, double xtal_hz);
+
+// Start: everything empty, the PLL at the carrier, time 0 at the first PWM word and the first PIO cycle.
+void txd_start(txd_t *t, const txd_config *c, const txd_si *si, const txd_rings *r);
+
+// One sample of audio (full scale 1): 25 PWM words, and 0..2 frames. Returns the number of PIO words written.
+int txd_push(txd_t *t, float u);
+
+// The end: a last frame puts the PLL back at the carrier (if it is not there). Returns the PIO words written.
+int txd_finish(txd_t *t);
+
+// The PWM word of a duty, with the noise shaping of the stream (for tests and the tuning carrier).
+uint32_t txd_pwm_word(float d, float *err);
+
+// PWM periods from an air time to the hardware (the air time A leaves the stage at PWM period A + lag).
+uint32_t txd_lag(const txd_t *t);
+
+// The registers 38..41 of PLL B for a numerator offset (for tests).
+void txd_si_regs(const txd_si *s, int32_t df, uint8_t r[4]);
