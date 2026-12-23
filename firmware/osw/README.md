@@ -199,7 +199,10 @@ MENU (also the knob's long press) switches between them. A key whose function co
 On the board LVGL draws into two bands of 20 rows, which DMA sends to the ST7796S on SPI0 at 37.5 MHz (16-bit frames,
 the high byte first) while the next one is drawn; the touch (XPT2046 behind the SC18IS606) is read 30 times a second.
 LVGL's own heap is 64 kB: in the browser, which has 32-bit pointers as the RP2350, the receive screen takes 21 kB and
-37 kB with the band sheet open (`gui status`). For the first start of a board, the console has what may need setting:
+37 kB with the band sheet open (`gui status`). A change of screen builds the new one from nothing, so all screens share
+one memory for their pixels and FFTs (`gk_pool`, 181 kB, the receive screen's spectrum and waterfall being the
+largest); the firmware takes 490 of the RP2350's 512 kB of RAM. For the first start of a board, the console has what
+may need setting:
 
 - `lcd turn on`, `lcd rgb on`, `lcd invert on` if the picture is upside down, red and blue are swapped or the colours
   are negative; `lcd clock 25` if the picture shows errors (the data sheet's limit is 15 MHz); then `set save`.

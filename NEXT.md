@@ -70,7 +70,10 @@ review):
      round (`codec swap`), the test tone (`codec tone`). Still to come in M1: the screenshot over USB (`gui shot`
      answers "no screenshot" on the board), the guided touch calibration with crosses, USB audio, the I/Q
      calibration; a new filter width designs the channel filter on core 1 in double precision (some ms: a click),
-     better in float or on core 0.
+     better in float or on core 0. RAM: 490 of 512 kB (the bench build 452 kB), after the screens were made to share
+     one memory (`gk_pool`, 181 kB; with the drivers the firmware first needed 576 kB). FT8 decoding (M4) runs
+     whatever the screen and needs its own memory; the reserves then: the display's bands (38 kB, half with 10 rows),
+     the waterfall's depth, the spectrum drawn without a canvas of its own (63 kB).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

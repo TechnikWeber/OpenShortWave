@@ -271,8 +271,13 @@ uint64_t hal_us(void) {
 
 void hal_delay_ms(uint32_t ms) {
     uint32_t t0 = hal_ms();
-    while (hal_ms() - t0 < ms)
-        plat_idle();
+    bool core0 = get_core_num() == 0;   // USB belongs to core 0
+    while (hal_ms() - t0 < ms) {
+        if (core0)
+            plat_idle();
+        else
+            tight_loop_contents();
+    }
 }
 
 void plat_idle(void) {
