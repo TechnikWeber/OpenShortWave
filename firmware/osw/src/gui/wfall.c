@@ -62,6 +62,16 @@ static void make_lut(void) {
     }
 }
 
+uint16_t wf_lut(int i) {
+    if (!g_lut[255])
+        make_lut();
+    return g_lut[i < 0 ? 0 : i > 255 ? 255 : i];
+}
+
+uint16_t wf_blend(int r, int g, int b, uint16_t under, int a) {
+    return blend(r, g, b, under, a);
+}
+
 // ---------------------------------------------------------------- levels
 static int x_of(uint32_t f_hz) {   // screen x of a frequency, may be outside
     return XC + (int)lroundf((float)((int64_t)f_hz - (int64_t)V.centre_hz) / V.hz_px);

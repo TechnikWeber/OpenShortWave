@@ -18,10 +18,14 @@ extern const lv_font_t osw_font_sans_bold_12;   // DejaVuSans-Bold.ttf 12 px
 extern const lv_font_t osw_font_sans_bold_13;   // DejaVuSans-Bold.ttf 13 px
 extern const lv_font_t osw_font_sans_bold_14;   // DejaVuSans-Bold.ttf 14 px
 extern const lv_font_t osw_font_sans_bold_15;   // DejaVuSans-Bold.ttf 15 px
+extern const lv_font_t osw_font_sans_bold_17;   // DejaVuSans-Bold.ttf 17 px
 extern const lv_font_t osw_font_mono_10;   // DejaVuSansMono.ttf 10 px
 extern const lv_font_t osw_font_mono_11;   // DejaVuSansMono.ttf 11 px
 extern const lv_font_t osw_font_mono_12;   // DejaVuSansMono.ttf 12 px
 extern const lv_font_t osw_font_mono_14;   // DejaVuSansMono.ttf 14 px
 extern const lv_font_t osw_font_mono_bold_11;   // DejaVuSansMono-Bold.ttf 11 px
+extern const lv_font_t osw_font_mono_bold_12;   // DejaVuSansMono-Bold.ttf 12 px
+extern const lv_font_t osw_font_freq_20;   // DejaVuSans-Bold.ttf 20 px
 extern const lv_font_t osw_font_freq_26;   // DejaVuSans-Bold.ttf 26 px
+extern const lv_font_t osw_font_freq_34;   // DejaVuSans-Bold.ttf 34 px
 extern const lv_font_t osw_font_freq_44;   // DejaVuSans-Bold.ttf 44 px

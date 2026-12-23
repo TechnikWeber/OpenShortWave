@@ -77,6 +77,11 @@ set(OSW_APP_SRC
 # the display: the screens (LVGL) and the spectrum and waterfall OSW draws itself; fonts.c from tools/gen_fonts.py
 set(OSW_GUI_SRC
     src/gui/gui.c
+    src/gui/scr_rx.c
+    src/gui/scr_tx.c
+    src/gui/scr_ft8.c
+    src/gui/scr_cw.c
+    src/gui/scr_test.c
     src/gui/wfall.c
     src/gui/fonts.c
 )

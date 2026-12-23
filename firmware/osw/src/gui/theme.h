@@ -24,6 +24,12 @@
 #define K_DARK 10, 14, 20
 #define K_ON_BG 18, 46, 64      // a key that is on
 #define K_PRESSED 36, 50, 66    // a key while pressed
+#define K_TX_BG 60, 20, 20      // a key that transmits
+#define K_TX_TEXT 255, 150, 140
+#define K_WARN_BG 58, 42, 6     // a warning line
+#define K_WARN_TEXT 255, 214, 120
+#define K_CQ_BG 14, 44, 26      // FT8: a CQ in the list
+#define K_KEY_MACRO 40, 32, 10  // CW: a key that sends a text
 
 #define COL_(r, g, b) lv_color_make((r), (g), (b))
 #define COL(c) COL_(c)

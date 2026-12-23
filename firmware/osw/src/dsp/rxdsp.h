@@ -69,6 +69,9 @@ typedef struct {
     cpx fm_prev;
     float am_dc;                       // the carrier of AM
     float hp_x, hp_y;                  // DC blocker of the audio
+    cpx *tap;                          // the decimated I/Q, centred on the passband, before the channel filter
+    uint32_t *tap_w;
+    uint32_t tap_mask;
 } rxdsp_t;
 
 void rxd_init(rxdsp_t *d);
@@ -77,6 +80,10 @@ void rxd_init(rxdsp_t *d);
 void rxd_set(rxdsp_t *d, const rxd_config *c);
 
 // Process n codec samples; returns the number of audio samples written (n / 6, give or take one).
+// Also hand over the decimated I/Q (15.625 kHz, the middle of the passband at 0 Hz, before the channel filter):
+// sample i to ring[i & (n - 1)], n a power of two, *w counting them. For a zoomed spectrum.
+void rxd_set_tap(rxdsp_t *d, cpx *ring, int n, uint32_t *w);
+
 int rxd_process(rxdsp_t *d, const cpx *in, int n, float *audio);
 
 // The AGC's gain now [dB] (with the AGC off: the fixed gain).

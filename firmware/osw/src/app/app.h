@@ -55,6 +55,7 @@ typedef struct {
     bool locked;          // tuning locked
     bool ptt_toggled;
     uint8_t knob;         // app_knob
+    void (*ui_action)(key_action a);   // the display takes the actions of menus and sheets (gui.c)
     int32_t enc_used;     // encoder transitions turned into steps
     keys_accel accel;
     int32_t lo_offset_hz; // receive LO above the dial: RX_IF_HZ, or what si offset set
@@ -83,6 +84,13 @@ bool app_set_xtal(void);               // calibration -> synthesizer
 uint32_t app_rx_lo_hz(void);
 txg_reason app_tx_request(txg_source src, bool on, bool *refused_by_firmware);
 uint32_t app_post(out_t *o);           // run the self-test; writes results when o is not NULL
+#define APP_POST_MAX 16
+typedef struct {
+    const char *name;   // "si5351", as the console's post names it
+    int8_t result;      // 1 pass, 0 fail, -1 skipped (not on this hardware)
+    char detail[40];
+} app_post_item;
+int app_post_items(const app_post_item **items);   // the checks of the last app_post
 void app_key_action(key_ctrl c, key_action a, bool down);
 bool app_band_step(int dir);
 bool app_band_select(int band);        // a band of bands.h, on its usual frequency for the mode

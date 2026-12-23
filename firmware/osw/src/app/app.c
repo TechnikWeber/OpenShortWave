@@ -416,7 +416,9 @@ void app_key_action(key_ctrl c, key_action a, bool down) {
     case ACT_MUTE:
         g_rx.mute = !g_rx.mute;
         break;
-    default:   // menus, sheets, memories and the rest come with the display
+    default:   // menus, sheets, memories: the display's, when there is one
+        if (g_app.ui_action && down)
+            g_app.ui_action(a);
         break;
     }
     apply_radio();
@@ -477,7 +479,21 @@ __attribute__((format(printf, 3, 4))) static const char *detail(char *buf, size_
 }
 
 // One line of the self-test: result 1 pass, 0 fail, -1 skip.
+static app_post_item g_post[APP_POST_MAX];   // the results of the last self-test, for the display
+static int g_post_n;
+
+int app_post_items(const app_post_item **items) {
+    *items = g_post;
+    return g_post_n;
+}
+
 static void post_item(out_t *o, const char *name, int result, const char *text) {
+    if (g_post_n < APP_POST_MAX) {
+        app_post_item *p = &g_post[g_post_n++];
+        p->name = name;
+        p->result = (int8_t)result;
+        snprintf(p->detail, sizeof p->detail, "%s", text ? text : "");
+    }
     if (!o)
         return;
     out_obj(o, NULL);
@@ -510,6 +526,7 @@ uint32_t app_post(out_t *o) {
     }
     hk_t *h = &g_app.hk;
     bool board = !g_app.bench;
+    g_post_n = 0;
     if (o)
         out_arr(o, "checks");
 

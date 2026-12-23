@@ -37,3 +37,8 @@ const wf_view *wf_view_get(void);
 int32_t wf_offset_hz(int x);   // the frequency at x [screen pixel] from the centre
 lv_obj_t *wf_spectrum_obj(void);
 lv_obj_t *wf_waterfall_obj(void);
+
+// The colours of the waterfall (0..255, dark navy to white), for the other screens' waterfalls; and a colour
+// blended over a pixel (a: 0..255).
+uint16_t wf_lut(int i);
+uint16_t wf_blend(int r, int g, int b, uint16_t under, int a);

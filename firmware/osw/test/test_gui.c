@@ -1,11 +1,13 @@
 // The display on simulated devices with the invented band: the receive screen as drawn, tuning by touch, the
-// sheets of the keys. With OSW_SHOT_DIR set, the screens are written there as PNG files (the CI keeps them).
+// sheets of the keys, the menu and the other screens (transmit, FT8, CW with its keyboard, self-test), the
+// frequency keypad. With OSW_SHOT_DIR set, the screens are written there as PNG files (the CI keeps them).
 // SPDX-License-Identifier: MIT
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "app.h"
+#include "bands.h"
 #include "fonts.h"
 #include "gui.h"
 #include "gui_host.h"
@@ -133,5 +135,73 @@ void test_gui(void) {
     CHECK(has("\"nr\":1") && has("\"filter_hz\":2700"), "rx status: %s", g_con);
     run("time", 0);
     CHECK(has("\"set\":true") && has("\"utc\":\"14:3"), "time: %s", g_con);
+
+    // the menu (the knob's long press) and the transmit screen
+    run("keys inject enc long", 300);
+    run("gui status", 0);
+    CHECK(has("\"sheet\":\"MENU\""), "the knob's long press opens the menu: %s", g_con);
+    run("gui pick 2", 300);   // Receive, Transmit
+    run("gui status", 0);
+    CHECK(has("\"screen\":\"transmit\"") && has("\"sheet\":\"none\"") && has("\"verdict\":\""),
+          "MENU, Transmit: %s", g_con);
+    CHECK(px(240, 1) == RGB565(K_PANEL), "the transmit screen's status line (0x%04X)", px(240, 1));
+    shot("gui-transmit.png");
+    run("gui key 4", 300);   // PWR, on 40 m
+    run("gui pick 2", 300);   // 1 W, 5 W
+    const osw_band *b40 = bands_get(bands_find(g_app.radio.region, g_app.radio.vfo[0]));
+    CHECK(b40 && b40->tx_bank >= 0 && g_app.set.max_pep_dw[b40->tx_bank] == 50, "PWR: 5 W on 40 m (%d)",
+          b40 && b40->tx_bank >= 0 ? g_app.set.max_pep_dw[b40->tx_bank] : -1);
+
+    // FT8: DIGU on the band's FT8 frequency, a waterfall row a second, a tap sets the transmit offset
+    run("gui screen ft8", 2600);
+    CHECK(g_app.radio.mode == MODE_DIGU && g_app.radio.vfo[0] == 7074000u, "FT8: DIGU on 7.074 MHz (%s, %lu)",
+          mode_name(g_app.radio.mode), (unsigned long)g_app.radio.vfo[0]);
+    int kinds = 0;
+    for (int xx = 1; xx < GUI_W; xx++)
+        kinds += px(xx, 24) != px(xx - 1, 24);
+    CHECK(kinds > 20, "FT8: the waterfall's newest row (%d changes)", kinds);
+    run("gui tap x=200 y=50", 250);
+    run("gui status", 0);
+    CHECK(has("\"screen\":\"ft8\"") && has("\"tx_hz\":1250"), "FT8: a tap sets the transmit offset: %s", g_con);
+    shot("gui-ft8.png");
+
+    // CW: the keyboard, and the carrier of 14.2198 MHz in the middle of the zoomed spectrum
+    run("gui screen cw", 100);
+    run("freq 14.2198M", 800);
+    CHECK(g_app.radio.mode == MODE_CW, "CW screen: mode CW (%s)", mode_name(g_app.radio.mode));
+    run("gui tap x=121 y=267", 250);   // C
+    run("gui tap x=25 y=203", 250);    // Q
+    run("gui status", 0);
+    CHECK(has("\"to_send\":\"CQ\""), "CW: typed CQ: %s", g_con);
+    int b_k = bright(241, 62, 108), b_n = bright(225, 62, 108);
+    CHECK(b_k > b_n + 20, "CW: the carrier in the middle of the spectrum (%d against %d)", b_k, b_n);
+    shot("gui-cw.png");
+    run("gui tap x=455 y=299", 250);   // ESC: clears the text
+    run("gui tap x=455 y=299", 250);   // ESC: back to receive
+    run("gui status", 0);
+    CHECK(has("\"screen\":\"receive\""), "CW: ESC twice goes back: %s", g_con);
+
+    // the self-test: the checks of the start, and REPEAT
+    run("gui screen selftest", 300);
+    run("gui key 3", 300);
+    run("gui status", 0);
+    CHECK(has("\"screen\":\"selftest\"") && has("\"checks\":12") && has("\"runs\":1"), "self-test: %s",
+          g_con);
+    shot("gui-selftest.png");
+
+    // the keypad from the menu: 14.2 MHz
+    run("gui screen receive", 300);
+    run("gui key 6", 300);
+    run("gui pick 7", 300);   // Frequency
+    run("gui status", 0);
+    CHECK(has("\"sheet\":\"FREQUENCY\""), "MENU, Frequency: %s", g_con);
+    static const char *const digits[] = {"gui pick 1", "gui pick 4", "gui pick 12", "gui pick 2"};
+    for (int i = 0; i < 4; i++)
+        run(digits[i], 50);
+    shot("gui-keypad.png");
+    run("gui pick 14", 300);   // MHz
+    CHECK(g_app.radio.vfo[0] == 14200000u, "the keypad: 14.2 MHz (%lu)", (unsigned long)g_app.radio.vfo[0]);
+    run("gui status", 0);
+    CHECK(has("\"sheet\":\"none\""), "the keypad closes: %s", g_con);
     simrx_stop();
 }

@@ -6,304 +6,396 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "app.h"
 #include "bands.h"
-#include "fonts.h"
+#include "gui_kit.h"
 #include "hal.h"
 #include "rx.h"
-#include "theme.h"
 #include "wfall.h"
 
-#define W 480
-#define H 320
-#define SPEC_Y 84
-#define KEYS_Y 274
-#define NKEYS 6
-#define SM_X0 296   // the S-meter
-#define SM_X1 474
-#define SM_W (SM_X1 - SM_X0 + 1)
-#define SM_H 10
+uint16_t gk_pool[GK_POOL_PX];
 
-// ---------------------------------------------------------------- labels placed as the mockup places text
-typedef struct {
-    lv_obj_t *o;
-    const lv_font_t *f;
-    int16_t x, y;   // the anchor
-    char ha, va;    // l m r; t m s (top, middle, baseline)
-    char text[64];
-} alabel;
+static const gk_screen *const k_scr[SCR_COUNT] = {&scr_rx, &scr_tx, &scr_ft8, &scr_cw, &scr_test};
 
-static int text_w(const lv_font_t *f, const char *s) {
-    lv_point_t p;
-    lv_text_get_size(&p, s, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-    return p.x;
-}
-
-static void al_place(alabel *a) {
-    int w = text_w(a->f, a->text), lh = lv_font_get_line_height(a->f), asc = lh - a->f->base_line;
-    int x = a->ha == 'm' ? a->x - w / 2 : a->ha == 'r' ? a->x - w : a->x;
-    int y = a->va == 'm' ? a->y - lh / 2 : a->va == 's' ? a->y - asc : a->y;
-    lv_obj_set_pos(a->o, x, y);
-}
-
-static void al_set(alabel *a, const char *s) {
-    if (!strcmp(a->text, s))
-        return;
-    size_t n = strlen(s);
-    n = n < sizeof a->text ? n : sizeof a->text - 1;
-    memcpy(a->text, s, n);
-    a->text[n] = '\0';
-    lv_label_set_text(a->o, a->text);
-    al_place(a);
-}
-
-static void al_move(alabel *a, int x) {
-    if (a->x != x) {
-        a->x = (int16_t)x;
-        al_place(a);
-    }
-}
-
-static lv_obj_t *label(lv_obj_t *parent, const lv_font_t *f, lv_color_t c) {
-    lv_obj_t *l = lv_label_create(parent);
-    lv_obj_remove_style_all(l);
-    lv_obj_set_style_text_font(l, f, 0);
-    lv_obj_set_style_text_color(l, c, 0);
-    lv_label_set_text(l, "");
-    return l;
-}
-
-static void al_init(alabel *a, lv_obj_t *parent, const lv_font_t *f, lv_color_t c, int x, int y, char ha, char va,
-                    const char *s) {
-    memset(a, 0, sizeof *a);
-    a->o = label(parent, f, c);
-    a->f = f;
-    a->x = (int16_t)x;
-    a->y = (int16_t)y;
-    a->ha = ha;
-    a->va = va;
-    a->text[0] = '\x01';   // differs from any text: the first al_set places the label
-    al_set(a, s);
-}
-
-static void set_text(lv_obj_t *l, const char *s) {
-    if (strcmp(lv_label_get_text(l), s))
-        lv_label_set_text(l, s);
-}
-
-static void set_color(lv_obj_t *l, lv_color_t c) {
-    if (!lv_color_eq(lv_obj_get_style_text_color(l, 0), c))
-        lv_obj_set_style_text_color(l, c, 0);
-}
-
-static void show(lv_obj_t *o, bool on) {
-    if (lv_obj_is_hidden(o) == on)
-        lv_obj_set_hidden(o, !on);
-}
-
-static lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h, lv_color_t bg, int radius) {
-    lv_obj_t *o = lv_obj_create(parent);
-    lv_obj_remove_style_all(o);
-    lv_obj_set_pos(o, x, y);
-    lv_obj_set_size(o, w, h);
-    lv_obj_set_style_bg_color(o, bg, 0);
-    lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
-    lv_obj_set_style_radius(o, radius, 0);
-    lv_obj_set_clickable(o, false);
-    lv_obj_set_scrollable(o, false);
-    return o;
-}
-
-static void outline(lv_obj_t *o, lv_color_t c, int w) {
-    lv_obj_set_style_border_color(o, c, 0);
-    lv_obj_set_style_border_width(o, w, 0);
-    lv_obj_set_style_border_opa(o, LV_OPA_COVER, 0);
-}
-
-static lv_obj_t *flex_row(lv_obj_t *parent) {
-    lv_obj_t *o = lv_obj_create(parent);
-    lv_obj_remove_style_all(o);
-    lv_obj_set_size(o, LV_SIZE_CONTENT, 21);
-    lv_obj_set_layout(o, LV_LAYOUT_FLEX);
-    lv_obj_set_flex_flow(o, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(o, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_clickable(o, false);
-    lv_obj_set_scrollable(o, false);
-    return o;
-}
-
-// ---------------------------------------------------------------- the screen
 static struct {
     bool ready;
     lv_obj_t *scr;
-    lv_obj_t *bar, *left, *right;
-    lv_obj_t *rx_pill, *rx_l, *band, *mode_pill, *mode_l, *filt, *agc, *nr, *nb;
-    lv_obj_t *volt, *temp, *pc, *clock;
-    lv_obj_t *f_hit, *step_ul;
-    alabel vfo, f_big, f_small, info;
-    lv_obj_t *s_cv;
-    alabel s_text, s_dbm;
-    int s_shown, s_peak_shown;   // what the bar shows, in half dB
-    lv_obj_t *key[NKEYS];
-    alabel key_l[NKEYS], key_v[NKEYS];
-    int key_on[NKEYS];
-    int drag_x0;
-    uint32_t drag_f0;
-    bool dragging;
+    gk_scr cur;
+    int want;   // the screen to build at the next gui_poll, -1 none
     uint32_t t_upd, release_at;
+    lv_obj_t *toast, *toast_l;
+    uint32_t toast_until;
 } G;
 
-static uint16_t g_sbuf[SM_W * SM_H];
-
-static lv_obj_t *pill(lv_obj_t *parent, lv_color_t bg, lv_obj_t **text) {
-    lv_obj_t *p = lv_obj_create(parent);
-    lv_obj_remove_style_all(p);
-    lv_obj_set_size(p, LV_SIZE_CONTENT, 16);
-    lv_obj_set_style_bg_color(p, bg, 0);
-    lv_obj_set_style_bg_opa(p, LV_OPA_COVER, 0);
-    lv_obj_set_style_radius(p, 8, 0);
-    lv_obj_set_style_pad_left(p, 6, 0);
-    lv_obj_set_style_pad_right(p, 6, 0);
-    lv_obj_set_style_margin_right(p, 7, 0);
-    lv_obj_set_clickable(p, false);
-    lv_obj_set_scrollable(p, false);
-    *text = label(p, &osw_font_sans_bold_10, COL(K_DARK));
-    lv_obj_align(*text, LV_ALIGN_LEFT_MID, 0, 0);
-    return p;
+// ---------------------------------------------------------------- the radio, as the screens show it
+int gk_band_now(void) {
+    const osw_radio *r = gk_radio();
+    return bands_find(r->region, r->vfo[r->cur]);
 }
 
-static lv_obj_t *bar_text(lv_obj_t *parent, const lv_font_t *f, lv_color_t c, int margin) {
-    lv_obj_t *l = label(parent, f, c);
-    lv_obj_set_style_margin_right(l, margin, 0);
-    return l;
+void gk_band_label(int i, char *buf, size_t n) {
+    const osw_band *b = bands_get(i);
+    if (!b) {
+        snprintf(buf, n, "\xe2\x80\x93");   // en dash: between the bands
+        return;
+    }
+    size_t k = strcspn(b->name, "m");   // "20m" -> "20 m"
+    snprintf(buf, n, "%.*s m", (int)k, b->name);
 }
 
-static void build_status(void) {
-    G.bar = box(G.scr, 0, 0, W, 21, COL(K_PANEL), 0);
-    lv_obj_set_style_border_side(G.bar, LV_BORDER_SIDE_BOTTOM, 0);
-    outline(G.bar, COL(K_BORDER), 1);
-    G.left = flex_row(G.bar);
-    lv_obj_set_pos(G.left, 5, 0);
-    G.rx_pill = pill(G.left, COL(K_GREEN), &G.rx_l);
-    G.band = bar_text(G.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
-    G.mode_pill = pill(G.left, COL(K_CYAN), &G.mode_l);
-    G.filt = bar_text(G.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
-    G.agc = bar_text(G.left, &osw_font_sans_11, COL(K_DIM), 9);
-    G.nr = bar_text(G.left, &osw_font_sans_11, COL(K_DIM), 9);
-    G.nb = bar_text(G.left, &osw_font_sans_11, COL(K_FAINT), 9);
-    G.right = flex_row(G.bar);
-    lv_obj_align(G.right, LV_ALIGN_TOP_RIGHT, -6, 0);
-    G.volt = bar_text(G.right, &osw_font_sans_11, COL(K_DIM), 9);
-    G.temp = bar_text(G.right, &osw_font_sans_11, COL(K_DIM), 9);
-    G.pc = lv_obj_create(G.right);
-    lv_obj_remove_style_all(G.pc);
-    lv_obj_set_size(G.pc, LV_SIZE_CONTENT, 12);
-    lv_obj_set_style_pad_left(G.pc, 3, 0);
-    lv_obj_set_style_pad_right(G.pc, 3, 0);
-    lv_obj_set_style_radius(G.pc, 3, 0);
-    outline(G.pc, COL(K_CYAN), 1);
-    lv_obj_set_style_margin_right(G.pc, 10, 0);
-    lv_obj_set_clickable(G.pc, false);
-    lv_obj_t *pc = label(G.pc, &osw_font_sans_bold_8, COL(K_CYAN));
+void gk_upper(char *dst, const char *src, size_t n) {
+    size_t i = 0;
+    for (; src[i] && i + 1 < n; i++)
+        dst[i] = (char)(src[i] >= 'a' && src[i] <= 'z' ? src[i] - 32 : src[i]);
+    dst[i] = '\0';
+}
+
+void gk_width_text(int hz, char *buf, size_t n, bool unit_k) {
+    if (hz >= 1000)
+        snprintf(buf, n, unit_k ? "%d.%dk" : "%d.%d kHz", hz / 1000, hz / 100 % 10);
+    else
+        snprintf(buf, n, unit_k ? "%d" : "%d Hz", hz);
+}
+
+void gk_tx_reason(char *buf, size_t n, bool *ok) {
+    hal_lock();
+    txg_reason r = txg_check(&g_app.txg, TXSRC_PTT, radio_tx_hz(gk_radio()));
+    hal_unlock();
+    *ok = r == TXR_OK && APP_TX_ENABLED;
+    if (r == TXR_OK && !APP_TX_ENABLED)
+        snprintf(buf, n, "allowed by the protection; transmitting comes with M2");
+    else
+        snprintf(buf, n, "%s", txg_reason_text(r));
+}
+
+// ---------------------------------------------------------------- the status line
+void gk_status_build(lv_obj_t *scr, gk_status *s, bool tx) {
+    s->bar = box(scr, 0, 0, W, 21, COL(K_PANEL), 0);
+    lv_obj_set_style_border_side(s->bar, LV_BORDER_SIDE_BOTTOM, 0);
+    outline(s->bar, tx ? COL(K_RED) : COL(K_BORDER), tx ? 2 : 1);
+    s->left = flex_row(s->bar);
+    lv_obj_set_pos(s->left, 5, 0);
+    s->right = flex_row(s->bar);
+    lv_obj_align(s->right, LV_ALIGN_TOP_RIGHT, -6, 0);
+    s->volt = bar_text(s->right, &osw_font_sans_11, COL(K_DIM), 9);
+    s->temp = bar_text(s->right, &osw_font_sans_11, COL(K_DIM), 9);
+    s->pc = lv_obj_create(s->right);
+    lv_obj_remove_style_all(s->pc);
+    lv_obj_set_size(s->pc, LV_SIZE_CONTENT, 12);
+    lv_obj_set_style_pad_left(s->pc, 3, 0);
+    lv_obj_set_style_pad_right(s->pc, 3, 0);
+    lv_obj_set_style_radius(s->pc, 3, 0);
+    outline(s->pc, COL(K_CYAN), 1);
+    lv_obj_set_style_margin_right(s->pc, 10, 0);
+    lv_obj_set_clickable(s->pc, false);
+    lv_obj_t *pc = label(s->pc, &osw_font_sans_bold_8, COL(K_CYAN));
     lv_label_set_text(pc, "PC");
     lv_obj_align(pc, LV_ALIGN_LEFT_MID, 0, 0);
-    G.clock = bar_text(G.right, &osw_font_sans_bold_11, COL(K_TEXT), 3);
-    lv_obj_t *utc = label(G.right, &osw_font_sans_8, COL(K_DIM));
+    s->clock = bar_text(s->right, &osw_font_sans_bold_11, COL(K_TEXT), 3);
+    lv_obj_t *utc = label(s->right, &osw_font_sans_8, COL(K_DIM));
     lv_label_set_text(utc, "UTC");
 }
 
-static void on_freq_tap(lv_event_t *e);
-static void on_spectrum(lv_event_t *e);
-static void on_key(lv_event_t *e);
-
-static void build_freq(void) {
-    lv_obj_t *vb = box(G.scr, 6, 34, 21, 18, COL(K_PANEL2), 4);
-    outline(vb, COL(K_BORDER), 1);
-    al_init(&G.vfo, G.scr, &osw_font_sans_bold_11, COL(K_CYAN), 16, 43, 'm', 'm', "A");
-    alabel t;
-    al_init(&t, G.scr, &osw_font_sans_7, COL(K_DIM), 16, 60, 'm', 'm', "VFO");
-    al_init(&G.f_big, G.scr, &osw_font_freq_44, COL(K_TEXT), 34, 64, 'l', 's', "");
-    al_init(&G.f_small, G.scr, &osw_font_freq_26, COL(K_TEXT), 34, 64, 'l', 's', "");
-    G.step_ul = box(G.scr, 0, 67, 10, 2, COL(K_CYAN), 0);
-    al_init(&G.info, G.scr, &osw_font_sans_10, COL(K_DIM), 34, 79, 'l', 's', "");
-    G.f_hit = lv_obj_create(G.scr);   // over the digits: a tap makes the digit the tuning step
-    lv_obj_remove_style_all(G.f_hit);
-    lv_obj_set_pos(G.f_hit, 30, 22);
-    lv_obj_set_size(G.f_hit, 260, 48);
-    lv_obj_set_clickable(G.f_hit, true);
-    lv_obj_add_event_cb(G.f_hit, on_freq_tap, LV_EVENT_CLICKED, NULL);
+void gk_status_update(gk_status *s) {
+    char t[32];
+    const hk_t *h = &g_app.hk;
+    if (h->ads) {
+        snprintf(t, sizeof t, "%.1f V", (double)h->vin);
+        set_text(s->volt, t);
+        snprintf(t, sizeof t, "%d\xc2\xb0" "C", (int)lroundf(h->t_pa));
+        set_text(s->temp, t);
+        set_color(s->temp, h->t_pa >= 60.0f ? COL(K_AMBER) : COL(K_DIM));
+        show(s->volt, true);
+    } else {   // the bench: no sensors but the chip's own
+        snprintf(t, sizeof t, "%d\xc2\xb0" "C", (int)lroundf(h->chip_c));
+        set_text(s->temp, t);
+        show(s->volt, false);
+    }
+    show(s->pc, hal_con_connected());
+    int64_t ms;
+    if (app_utc_ms(&ms)) {
+        long sec = (long)((ms / 1000) % 86400);
+        snprintf(t, sizeof t, "%02ld:%02ld:%02ld", sec / 3600, sec / 60 % 60, sec % 60);
+        set_text(s->clock, t);
+    } else {
+        set_text(s->clock, "--:--:--");
+    }
 }
 
+// ---------------------------------------------------------------- the soft keys
+static void on_softkey(lv_event_t *e) {
+    if (k_scr[G.cur]->key)
+        k_scr[G.cur]->key(event_ud(e));
+}
+
+void gk_keys_build(lv_obj_t *scr, gk_keys *k, int n, int y, const char *const *names) {
+    memset(k, 0, sizeof *k);
+    k->n = n;
+    float kw = (float)(W - 4 - 4 * (n - 1)) / (float)n;
+    for (int i = 0; i < n; i++) {
+        int x0 = (int)lroundf(2.0f + (float)i * (kw + 4.0f)), w = (int)kw + 1;
+        lv_obj_t *b = button(scr, x0, y, w, 45, on_softkey, i);
+        // the children sit inside the border: one pixel less than in the mockup
+        int cx = (int)(kw / 2.0f) - 1;
+        al_init(&k->l[i], b, &osw_font_sans_bold_12, COL(K_TEXT), cx, 14, 'm', 'm', names[i]);
+        al_init(&k->v[i], b, &osw_font_sans_10, COL(K_DIM), cx, 31, 'm', 'm', "");
+        k->key[i] = b;
+        k->style[i] = -1;
+    }
+}
+
+void gk_keys_style(gk_keys *k, int i, int style) {
+    if (k->style[i] == style)
+        return;
+    k->style[i] = (int8_t)style;
+    lv_color_t bg = style == KEY_ON ? COL(K_ON_BG) : style == KEY_TX ? COL(K_TX_BG) : COL(K_PANEL2);
+    lv_color_t bd = style == KEY_ON ? COL(K_CYAN) : style == KEY_TX ? COL(K_RED) : COL(K_BORDER);
+    lv_color_t tc = style == KEY_ON ? COL(K_CYAN) : style == KEY_TX ? COL(K_TX_TEXT) : COL(K_DIM);
+    lv_obj_set_style_bg_color(k->key[i], bg, 0);
+    lv_obj_set_style_border_color(k->key[i], bd, 0);
+    lv_obj_set_style_text_color(k->v[i].o, tc, 0);
+}
+
+// ---------------------------------------------------------------- the frequency
+static gk_freq *g_freq_tapped;   // the frequency a tap goes to (one per screen)
+
+// The place value of the digit at screen x, 0 if none.
+static uint32_t digit_at(const gk_freq *f, int x) {
+    const char *b = f->big.text, *s = f->small.text;
+    int nmhz = (int)strcspn(b, ".");
+    uint32_t place = 1;
+    for (int i = 0; i < nmhz; i++)
+        place *= 10;
+    int x0 = f->big.x;
+    for (int i = 0; b[i]; i++) {
+        char pre[16];
+        snprintf(pre, sizeof pre, "%.*s", i + 1, b);
+        int x1 = f->big.x + text_w(f->big.f, pre);
+        if (b[i] != '.') {
+            place /= 10;   // 10 MHz, 1 MHz, then 100 kHz ...
+            if (x >= x0 && x < x1)
+                return i < nmhz ? place * 1000000u : place;
+        } else {
+            place = 1000000u;   // the kHz digits: 100 kHz, 10 kHz, 1 kHz
+        }
+        x0 = x1;
+    }
+    static const uint32_t hz[3] = {100, 10, 1};
+    for (int i = 0, d = 0; s[i]; i++) {
+        char pre[16];
+        snprintf(pre, sizeof pre, "%.*s", i + 1, s);
+        int x1 = f->small.x + text_w(f->small.f, pre);
+        if (s[i] != '.') {
+            if (x >= x0 && x < x1 && d < 3)
+                return hz[d];
+            d++;
+        }
+        x0 = x1;
+    }
+    return 0;
+}
+
+static void on_freq_tap(lv_event_t *e) {
+    (void)e;
+    if (!g_freq_tapped)
+        return;
+    lv_point_t p;
+    lv_indev_get_point(lv_indev_active(), &p);
+    uint32_t step = digit_at(g_freq_tapped, p.x);
+    if (step)
+        gk_radio()->step_hz = step > 1000000u ? 1000000u : step;
+}
+
+void gk_freq_build(lv_obj_t *scr, gk_freq *f, int y, bool large, bool info) {
+    memset(f, 0, sizeof *f);
+    f->y = y;
+    lv_obj_t *vb = box(scr, 6, y - 30, 21, 18, COL(K_PANEL2), 4);
+    outline(vb, COL(K_BORDER), 1);
+    al_init(&f->vfo, scr, &osw_font_sans_bold_11, COL(K_CYAN), 16, y - 21, 'm', 'm', "A");
+    al_fixed(scr, &osw_font_sans_7, COL(K_DIM), 16, y - 4, 'm', 'm', "VFO");
+    al_init(&f->big, scr, large ? &osw_font_freq_44 : &osw_font_freq_34, COL(K_TEXT), 34, y, 'l', 's', "");
+    al_init(&f->small, scr, large ? &osw_font_freq_26 : &osw_font_freq_20, COL(K_TEXT), 34, y, 'l', 's', "");
+    f->ul = box(scr, 0, y + 3, 10, 2, COL(K_CYAN), 0);
+    if (info)
+        al_init(&f->info, scr, &osw_font_sans_10, COL(K_DIM), 34, y + 15, 'l', 's', "");
+    f->hit = lv_obj_create(scr);   // over the digits: a tap makes the digit the tuning step
+    lv_obj_remove_style_all(f->hit);
+    lv_obj_set_pos(f->hit, 30, large ? y - 42 : y - 32);
+    lv_obj_set_size(f->hit, 260, large ? 48 : 38);
+    lv_obj_set_clickable(f->hit, true);
+    lv_obj_add_event_cb(f->hit, on_freq_tap, LV_EVENT_CLICKED, NULL);
+    g_freq_tapped = f;
+}
+
+void gk_freq_update(gk_freq *f, const osw_radio *r) {
+    uint32_t hz = r->vfo[r->cur];
+    char big[16], small[8], pre[16];
+    snprintf(big, sizeof big, "%lu.%03lu", (unsigned long)(hz / 1000000u), (unsigned long)(hz / 1000u % 1000u));
+    snprintf(small, sizeof small, ".%03lu", (unsigned long)(hz % 1000u));
+    al_set(&f->vfo, r->cur ? "B" : "A");
+    al_set(&f->big, big);
+    al_move(&f->small, f->big.x + text_w(f->big.f, big));
+    al_set(&f->small, small);
+    // the underline: the digit of the largest power of ten in the step
+    uint32_t p = 1;
+    while (p * 10 <= r->step_hz && p < 1000000u)
+        p *= 10;
+    int nmhz = (int)strcspn(big, "."), xs, wd;
+    if (p >= 1000) {   // a digit of the big part
+        int idx = p >= 1000000u ? nmhz - 1 : nmhz + (p == 100000u ? 1 : p == 10000u ? 2 : 3);
+        snprintf(pre, sizeof pre, "%.*s", idx, big);
+        xs = f->big.x + text_w(f->big.f, pre);
+        wd = text_w(f->big.f, "0");
+    } else {
+        int idx = p == 100 ? 1 : p == 10 ? 2 : 3;
+        snprintf(pre, sizeof pre, "%.*s", idx, small);
+        xs = f->small.x + text_w(f->small.f, pre);
+        wd = text_w(f->small.f, "0");
+    }
+    lv_obj_set_pos(f->ul, xs + 1, f->y + 3);
+    lv_obj_set_width(f->ul, wd - 1);
+}
+
+// ---------------------------------------------------------------- the S-meter
+#define SM_H 10
+#define SM_WMAX 200
+
+static struct {
+    int x0, x1, y0;
+    lv_obj_t *cv;
+    alabel text, dbm;
+    int shown, peak_shown;   // what the bar shows, in half dB
+} SM;
+static uint16_t g_sbuf[SM_WMAX * SM_H];
+
 static int sm_x(float v) {   // v: dB above S0 (S9 = 54 dB)
-    const float s9x = SM_X0 + (SM_X1 - SM_X0) * 0.6f;
-    float x = v <= 54.0f ? SM_X0 + v / 54.0f * (s9x - SM_X0) : s9x + (v - 54.0f) / 40.0f * (SM_X1 - s9x);
+    const float s9x = (float)SM.x0 + (float)(SM.x1 - SM.x0) * 0.6f;
+    float x = v <= 54.0f ? (float)SM.x0 + v / 54.0f * (s9x - (float)SM.x0)
+                         : s9x + (v - 54.0f) / 40.0f * ((float)SM.x1 - s9x);
     return (int)lroundf(x);
 }
 
-static void build_smeter(void) {
+void gk_smeter_build(lv_obj_t *scr, int x0, int x1, int y0) {
     static const struct {
         int v;
         const char *t;
     } sc[] = {{6, "1"}, {18, "3"}, {30, "5"}, {42, "7"}, {54, "9"}, {74, "+20"}, {94, "+40"}};
-    for (unsigned i = 0; i < sizeof sc / sizeof sc[0]; i++) {
-        alabel t;
-        al_init(&t, G.scr, &osw_font_sans_bold_9, sc[i].v > 54 ? COL(K_AMBER) : COL(K_DIM),
-                sc[i].v < 94 ? sm_x((float)sc[i].v) : SM_X1, 30, sc[i].v < 94 ? 'm' : 'r', 'm', sc[i].t);
-    }
-    G.s_cv = lv_canvas_create(G.scr);
-    lv_canvas_set_buffer(G.s_cv, g_sbuf, SM_W, SM_H, LV_COLOR_FORMAT_RGB565);
-    lv_obj_set_pos(G.s_cv, SM_X0, 38);
-    al_init(&G.s_text, G.scr, &osw_font_sans_bold_15, COL(K_TEXT), SM_X0, 62, 'l', 's', "S0");
-    al_init(&G.s_dbm, G.scr, &osw_font_sans_11, COL(K_DIM), SM_X1, 62, 'r', 's', "");
-    G.s_shown = G.s_peak_shown = -100000;
+    memset(&SM, 0, sizeof SM);
+    SM.x0 = x0;
+    SM.x1 = x1 - x0 + 1 > SM_WMAX ? x0 + SM_WMAX - 1 : x1;
+    SM.y0 = y0;
+    for (unsigned i = 0; i < sizeof sc / sizeof sc[0]; i++)
+        al_fixed(scr, &osw_font_sans_bold_9, sc[i].v > 54 ? COL(K_AMBER) : COL(K_DIM),
+                 sc[i].v < 94 ? sm_x((float)sc[i].v) : SM.x1, y0 + 4, sc[i].v < 94 ? 'm' : 'r', 'm', sc[i].t);
+    SM.cv = lv_canvas_create(scr);
+    lv_canvas_set_buffer(SM.cv, g_sbuf, SM.x1 - SM.x0 + 1, SM_H, LV_COLOR_FORMAT_RGB565);
+    lv_obj_set_pos(SM.cv, SM.x0, y0 + 12);
+    al_init(&SM.text, scr, &osw_font_sans_bold_15, COL(K_TEXT), SM.x0, y0 + 36, 'l', 's', "S0");
+    al_init(&SM.dbm, scr, &osw_font_sans_11, COL(K_DIM), SM.x1, y0 + 36, 'r', 's', "");
+    SM.shown = SM.peak_shown = -100000;
 }
 
-static void build_keys(void) {
-    static const char *const names[NKEYS] = {"BAND", "MODE", "FILTER", "DSP", "TX", "MENU"};
-    for (int i = 0; i < NKEYS; i++) {
-        lv_obj_t *k = box(G.scr, 2 + i * 80, KEYS_Y, 77, 45, COL(K_PANEL2), 7);
-        outline(k, COL(K_BORDER), 1);
-        lv_obj_set_style_bg_color(k, COL(K_PRESSED), LV_STATE_PRESSED);
-        lv_obj_set_clickable(k, true);
-        lv_obj_add_event_cb(k, on_key, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-        // the children sit inside the border: one pixel less than in the mockup
-        al_init(&G.key_l[i], k, &osw_font_sans_bold_12, COL(K_TEXT), 37, 14, 'm', 'm', names[i]);
-        al_init(&G.key_v[i], k, &osw_font_sans_10, COL(K_DIM), 37, 31, 'm', 'm', "");
-        G.key[i] = k;
-        G.key_on[i] = -1;
+static void draw_smeter(int s2, int pk2) {   // in half dB above S0
+    const int w = SM.x1 - SM.x0 + 1;
+    const uint16_t bg = RGB565(K_PANEL2);
+    for (int i = 0; i < w * SM_H; i++)
+        g_sbuf[i] = bg;
+    const float s9x = (float)SM.x0 + (float)(SM.x1 - SM.x0) * 0.6f, s = (float)s2 * 0.5f;
+    for (int x = SM.x0; x < SM.x1 - 2; x += 4) {
+        float v = (float)x <= s9x ? (float)(x - SM.x0) / (s9x - (float)SM.x0) * 54.0f
+                                  : 54.0f + ((float)x - s9x) / ((float)SM.x1 - s9x) * 40.0f;
+        if (v > s)
+            break;
+        uint16_t c = v <= 54.0f ? RGB565(K_CYAN) : v < 80.0f ? RGB565(K_AMBER) : RGB565(K_RED);
+        for (int y = 1; y <= 8; y++)
+            for (int k = 0; k < 3; k++)
+                g_sbuf[y * w + x - SM.x0 + k] = c;
     }
+    float pk = (float)pk2 * 0.5f;
+    int px = sm_x(pk > 94.0f ? 94.0f : pk < 0.0f ? 0.0f : pk) - SM.x0;
+    if (px >= w)
+        px = w - 1;
+    for (int y = 0; y < SM_H; y++)
+        g_sbuf[y * w + px] = RGB565(K_TEXT);
+    lv_obj_invalidate(SM.cv);
+}
+
+void gk_smeter_update(void) {
+    const float s0 = RX_S9_DBM - 54.0f;
+    int s2 = (int)lroundf((g_rx.s_dbm - s0) * 2.0f), pk2 = (int)lroundf((g_rx.s_peak - s0) * 2.0f);
+    s2 = s2 < 0 ? 0 : s2;
+    pk2 = pk2 < 0 ? 0 : pk2;
+    if (s2 != SM.shown || pk2 != SM.peak_shown) {
+        SM.shown = s2;
+        SM.peak_shown = pk2;
+        draw_smeter(s2, pk2);
+        char t[24];
+        rx_s_text(g_rx.s_dbm, t, sizeof t);
+        al_set(&SM.text, t);
+        snprintf(t, sizeof t, "\xe2\x88\x92%d dBm", (int)lroundf(-g_rx.s_dbm));
+        al_set(&SM.dbm, g_rx.s_dbm < 0.0f ? t : "0 dBm");
+    }
+}
+
+const char *gk_smeter_text(void) {
+    return SM.text.text;
+}
+
+// ---------------------------------------------------------------- a note for a moment
+void gk_toast(const char *text) {
+    if (!G.ready)
+        return;
+    if (!G.toast) {   // over every screen, and over the sheets
+        G.toast = box(lv_layer_top(), 20, 222, W - 40, 44, COL(K_PANEL2), 8);
+        outline(G.toast, COL(K_AMBER), 1);
+        G.toast_l = label(G.toast, &osw_font_sans_bold_10, COL(K_AMBER));
+        lv_obj_set_width(G.toast_l, W - 64);
+        lv_label_set_long_mode(G.toast_l, LV_LABEL_LONG_MODE_WRAP);
+        lv_obj_set_style_text_align(G.toast_l, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_center(G.toast_l);
+    }
+    set_text(G.toast_l, text);
+    show(G.toast, true);
+    lv_obj_move_foreground(G.toast);
+    G.toast_until = hal_ms() + 2500u;
+    if (G.toast_until == 0)
+        G.toast_until = 1;
 }
 
 // ---------------------------------------------------------------- sheets that slide in from below
-typedef struct {
-    const char *title;
-    int (*count)(void);
-    void (*item)(int i, char *buf, size_t n, bool *on);   // the label of item i, and whether it is selected
-    void (*pick)(int i);
-    bool stay;              // stays open after a pick (toggles)
-    const char *note;
-} sheet_def;
-
-#define SHEET_MAX 12
+#define SHEET_MAX 18
 
 static struct {
-    const sheet_def *d;
+    const gk_sheet *d;
     lv_obj_t *back, *panel;
+    lv_obj_t *dead;   // a closed sheet, deleted at the next gui_poll
     lv_obj_t *btn[SHEET_MAX], *lab[SHEET_MAX];
     int8_t on[SHEET_MAX];   // what each button shows: -1 not yet
     int n;
 } SH;
 
-static void sheet_close(void) {
+void gk_sheet_close(void) {
     if (SH.back) {
-        lv_obj_delete_async(SH.back);
+        lv_obj_set_hidden(SH.back, true);   // gone at once; deleted later, outside its own events
+        if (SH.dead)
+            lv_obj_delete(SH.dead);
+        SH.dead = SH.back;
         SH.back = SH.panel = NULL;
     }
     SH.d = NULL;
     SH.n = 0;
 }
 
+static void sheet_drop(void) {   // the screen goes, and its sheet with it
+    SH.back = SH.panel = SH.dead = NULL;
+    SH.d = NULL;
+    SH.n = 0;
+}
+
 static void sheet_refresh(void) {
+    if (SH.d->refresh) {
+        SH.d->refresh();
+        return;
+    }
     for (int i = 0; i < SH.n; i++) {
         char t[24];
         bool on = false;
@@ -318,66 +410,71 @@ static void sheet_refresh(void) {
     }
 }
 
-static void sheet_pick(int i) {
-    const sheet_def *d = SH.d;
+void gk_sheet_pick(int i) {
+    const gk_sheet *d = SH.d;
     if (!d || i < 0 || i >= SH.n)
         return;
     if (d->pick)
         d->pick(i);
+    if (SH.d != d)   // the pick closed it, or opened another
+        return;
     if (d->stay)
         sheet_refresh();
     else
-        sheet_close();
+        gk_sheet_close();
 }
 
 static void on_sheet_btn(lv_event_t *e) {
-    sheet_pick((int)(intptr_t)lv_event_get_user_data(e));
+    gk_sheet_pick(event_ud(e));
 }
 
 static void on_backdrop(lv_event_t *e) {
-    (void)e;
-    sheet_close();
+    if (lv_event_get_target(e) == lv_event_get_current_target(e))
+        gk_sheet_close();
 }
 
 static void anim_y(void *o, int32_t v) {
     lv_obj_set_y((lv_obj_t *)o, v);
 }
 
-static void sheet_open(const sheet_def *d) {
-    sheet_close();
+void gk_sheet_open(const gk_sheet *d) {
+    gk_sheet_close();
     SH.d = d;
     SH.n = d->count ? d->count() : 0;
     if (SH.n > SHEET_MAX)
         SH.n = SHEET_MAX;
-    int rows = (SH.n + 5) / 6, h = 34 + rows * 44 + (d->note ? 36 : 0) + 4;
     SH.back = box(G.scr, 0, 0, W, H, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(SH.back, LV_OPA_50, 0);
     lv_obj_set_clickable(SH.back, true);
     lv_obj_add_event_cb(SH.back, on_backdrop, LV_EVENT_CLICKED, NULL);
-    SH.panel = box(SH.back, 0, H, W, h + 12, COL(K_PANEL), 12);   // the rounded bottom stays below the screen
+    SH.panel = box(SH.back, 0, H, W, 40, COL(K_PANEL), 12);   // the rounded bottom stays below the screen
     outline(SH.panel, COL(K_BORDER), 1);
-    lv_obj_set_clickable(SH.panel, true);              // taps on the sheet stay on it
-    lv_obj_t *t = label(SH.panel, &osw_font_sans_bold_12, COL(K_DIM));
-    lv_label_set_text(t, d->title);
-    lv_obj_set_pos(t, 11, 8);
-    for (int i = 0; i < SH.n; i++) {
-        lv_obj_t *b = box(SH.panel, 5 + (i % 6) * 78, 31 + (i / 6) * 44, 74, 38, COL(K_PANEL2), 7);
-        outline(b, COL(K_BORDER), 1);
-        lv_obj_set_style_bg_color(b, COL(K_PRESSED), LV_STATE_PRESSED);
-        lv_obj_set_clickable(b, true);
-        lv_obj_add_event_cb(b, on_sheet_btn, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-        SH.btn[i] = b;
-        SH.on[i] = -1;
-        SH.lab[i] = label(b, &osw_font_sans_bold_12, COL(K_TEXT));
-        lv_obj_center(SH.lab[i]);
+    lv_obj_set_clickable(SH.panel, true);   // taps on the sheet stay on it
+    int h;
+    if (d->build) {
+        h = d->build(SH.panel);
+    } else {
+        int rows = (SH.n + 5) / 6;
+        h = 34 + rows * 44 + (d->note ? 36 : 0) + 4;
+        lv_obj_t *t = label(SH.panel, &osw_font_sans_bold_12, COL(K_DIM));
+        lv_label_set_text(t, d->title);
+        lv_obj_set_pos(t, 11, 8);
+        for (int i = 0; i < SH.n; i++) {
+            lv_obj_t *b = button(SH.panel, 5 + (i % 6) * 78, 31 + (i / 6) * 44, 74, 38, on_sheet_btn, i);
+            SH.btn[i] = b;
+            SH.on[i] = -1;
+            SH.lab[i] = label(b, &osw_font_sans_bold_12, COL(K_TEXT));
+            lv_obj_center(SH.lab[i]);
+        }
+        if (d->note) {
+            lv_obj_t *n = label(SH.panel, &osw_font_sans_10, COL(K_DIM));
+            lv_obj_set_width(n, W - 24);
+            lv_label_set_long_mode(n, LV_LABEL_LONG_MODE_WRAP);
+            lv_label_set_text(n, d->note);
+            lv_obj_set_pos(n, 11, 31 + rows * 44 + 2);
+        }
     }
-    if (d->note) {
-        lv_obj_t *n = label(SH.panel, &osw_font_sans_10, COL(K_DIM));
-        lv_obj_set_width(n, W - 24);
-        lv_label_set_long_mode(n, LV_LABEL_LONG_MODE_WRAP);
-        lv_label_set_text(n, d->note);
-        lv_obj_set_pos(n, 11, 31 + rows * 44 + 2);
-    }
+    lv_obj_set_height(SH.panel, h + 12);
     sheet_refresh();
     lv_anim_t a;
     lv_anim_init(&a);
@@ -389,423 +486,369 @@ static void sheet_open(const sheet_def *d) {
     lv_anim_start(&a);
 }
 
-static osw_radio *radio(void) {
-    return &g_app.radio;
+void gk_sheet_toggle(const gk_sheet *d) {
+    if (SH.d == d)
+        gk_sheet_close();
+    else
+        gk_sheet_open(d);
 }
 
-static int band_now(void) {
-    return bands_find(radio()->region, radio()->vfo[radio()->cur]);
+const gk_sheet *gk_sheet_now(void) {
+    return SH.d;
 }
 
-static void band_label(int i, char *buf, size_t n) {
+// ---------------------------------------------------------------- the band sheet: a tile per band
+#define BT_COLS 4
+#define BT_W 107
+#define BT_H 46
+#define BT_TOP 34
+#define SWL_DEFAULT_HZ 7235000u   // 41 m broadcast
+
+static struct {
+    lv_obj_t *tile[SHEET_MAX];
+    alabel name[SHEET_MAX], freq[SHEET_MAX], state[SHEET_MAX];
+    int8_t on[SHEET_MAX];
+    uint32_t swl_hz;   // the last frequency outside the amateur bands
+} BT;
+
+static int bt_count(void) {
+    return bands_count() + 1;   // and SWL
+}
+
+static void bt_state(int i, char *buf, size_t n, lv_color_t *c) {
     const osw_band *b = bands_get(i);
-    if (!b) {
-        snprintf(buf, n, "\xe2\x80\x93");   // en dash: between the bands
+    if (!b) {   // SWL
+        snprintf(buf, n, "receive 2.5\xe2\x80\x93" "33 MHz");
+        *c = COL(K_DIM);
         return;
     }
-    size_t k = strcspn(b->name, "m");   // "20m" -> "20 m"
-    snprintf(buf, n, "%.*s m", (int)k, b->name);
+    if (b->tx_bank < 0) {
+        snprintf(buf, n, "receive only");
+        *c = COL(K_DIM);
+    } else if ((b->flags & BAND_F_CB) && !(g_app.set.tx11_enabled && hk_tx11_cut(&g_app.hk))) {
+        snprintf(buf, n, "TX locked (JP203)");
+        *c = COL(K_AMBER);
+    } else if (!(g_app.set.stages_fitted & (1u << b->tx_bank))) {
+        snprintf(buf, n, "RX \xc2\xb7 no PA stage");
+        *c = COL(K_DIM);
+    } else {
+        int k = (b->flags & BAND_F_CB) ? OSW_BANK_COUNT : b->tx_bank;
+        snprintf(buf, n, "TX %d W", (g_app.set.max_pep_dw[k] + 5) / 10);
+        *c = COL(K_GREEN);
+    }
 }
 
-static void upper(char *dst, const char *src, size_t n) {
-    size_t i = 0;
-    for (; src[i] && i + 1 < n; i++)
-        dst[i] = (char)(src[i] >= 'a' && src[i] <= 'z' ? src[i] - 32 : src[i]);
-    dst[i] = '\0';
+// Where a tap on tile i goes: the dial now if it is in that band, else the band's usual frequency for the mode.
+static void bt_freq(int i, char *buf, size_t n) {
+    const osw_radio *r = gk_radio();
+    const osw_band *b = bands_get(i);
+    uint32_t f;
+    const char *m;
+    char mu[8];
+    if (!b) {
+        f = BT.swl_hz;
+        m = "AM";
+    } else if (i == gk_band_now()) {
+        f = r->vfo[r->cur];
+        gk_upper(mu, mode_name(r->mode), sizeof mu);
+        m = mu;
+    } else {
+        bool cw = r->mode == MODE_CW || r->mode == MODE_CWR, dig = r->mode == MODE_DIGU || r->mode == MODE_DIGL;
+        int reg = (r->region >= 1 && r->region <= 3) ? r->region - 1 : 0;
+        f = cw && b->cw_hz ? b->cw_hz : dig && b->ft8_hz ? b->ft8_hz : b->ssb_hz ? b->ssb_hz : b->lo_hz[reg];
+        if (r->mode == MODE_LSB || r->mode == MODE_USB)
+            m = b->usb ? "USB" : "LSB";
+        else {
+            gk_upper(mu, mode_name(r->mode), sizeof mu);
+            m = mu;
+        }
+    }
+    snprintf(buf, n, "%lu.%03lu  %s", (unsigned long)(f / 1000000u), (unsigned long)(f / 1000u % 1000u), m);
 }
 
-static void width_text(int hz, char *buf, size_t n, bool unit_k) {
-    if (hz >= 1000)
-        snprintf(buf, n, unit_k ? "%d.%dk" : "%d.%d kHz", hz / 1000, hz / 100 % 10);
-    else
-        snprintf(buf, n, unit_k ? "%d" : "%d Hz", hz);
-}
-
-// BAND
-static int band_count(void) {
-    return bands_count();
-}
-static void band_item(int i, char *buf, size_t n, bool *on) {
-    band_label(i, buf, n);
-    *on = i == band_now();
-}
-static void band_pick(int i) {
-    if (!g_app.locked)
+static void bt_pick(int i) {
+    osw_radio *r = gk_radio();
+    if (g_app.locked) {
+        gk_toast("The tuning is locked.");
+        return;
+    }
+    if (i < bands_count()) {
         app_band_select(i);
+    } else if (radio_set_vfo(r, r->cur, BT.swl_hz)) {
+        radio_set_mode(r, MODE_AM);
+    }
 }
-static const sheet_def k_band = {"BAND", band_count, band_item, band_pick, false, NULL};
 
-// MODE
-static int mode_count(void) {
-    return MODE_COUNT;
+static void on_tile(lv_event_t *e) {
+    gk_sheet_pick(event_ud(e));
 }
-static void mode_item(int i, char *buf, size_t n, bool *on) {
-    upper(buf, mode_name((osw_mode)i), n);
-    *on = radio()->mode == (osw_mode)i;
-}
-static void mode_pick(int i) {
-    radio_set_mode(radio(), (osw_mode)i);
-}
-static const sheet_def k_mode = {"MODE", mode_count, mode_item, mode_pick, false, NULL};
 
-// FILTER: the widths of the mode in use
-static const uint16_t *filter_widths(int *n) {
-    return rx_filter_widths(radio()->mode, n);
+static void bt_refresh(void) {
+    int now = gk_band_now();
+    const osw_radio *r = gk_radio();
+    if (now < 0 && bands_rx_ok(r->vfo[r->cur]))
+        BT.swl_hz = r->vfo[r->cur];
+    for (int i = 0; i < SH.n; i++) {
+        char t[32];
+        lv_color_t c;
+        bt_freq(i, t, sizeof t);
+        al_set(&BT.freq[i], t);
+        bt_state(i, t, sizeof t, &c);
+        al_set(&BT.state[i], t);
+        set_color(BT.state[i].o, c);
+        bool on = i < bands_count() ? i == now : now < 0;
+        if (BT.on[i] != (int8_t)on) {
+            BT.on[i] = (int8_t)on;
+            lv_obj_set_style_bg_color(BT.tile[i], on ? COL(K_ON_BG) : COL(K_PANEL2), 0);
+            outline(BT.tile[i], on ? COL(K_CYAN) : COL(K_BORDER), on ? 2 : 1);
+            set_color(BT.name[i].o, on ? COL(K_CYAN) : COL(K_TEXT));
+        }
+    }
 }
-static int filter_count(void) {
-    int n;
-    filter_widths(&n);
-    return n;
-}
-static void filter_item(int i, char *buf, size_t n, bool *on) {
-    int k;
-    const uint16_t *w = filter_widths(&k);
-    width_text(w[i], buf, n, false);
-    *on = g_rx.width_hz[radio()->mode] == w[i];
-}
-static void filter_pick(int i) {
-    int k;
-    g_rx.width_hz[radio()->mode] = filter_widths(&k)[i];
-}
-static const sheet_def k_filter = {"FILTER", filter_count, filter_item, filter_pick, false, NULL};
 
-// DSP: toggles; the processing itself comes with milestone M1
-static int dsp_count(void) {
-    return 4;
-}
-static void dsp_item(int i, char *buf, size_t n, bool *on) {
-    switch (i) {
+static void on_bt_key(lv_event_t *e) {
+    switch (event_ud(e)) {
     case 0:
-        if (g_rx.nr)
-            snprintf(buf, n, "NR %d", g_rx.nr);
-        else
-            snprintf(buf, n, "NR off");
-        *on = g_rx.nr > 0;
+        gk_toast("Memories come with version 1.0.");
         break;
     case 1:
-        snprintf(buf, n, "NB");
-        *on = g_rx.nb;
+        gk_toast("Scanning comes with version 1.0.");
         break;
     case 2:
-        snprintf(buf, n, "Notch");
-        *on = g_rx.anf;
+        gk_sheet_open(&gk_keypad_sheet);
         break;
     default:
-        snprintf(buf, n, "AGC %s", rx_agc_name(g_rx.agc));
-        *on = g_rx.agc != AGC_OFF;
+        gk_sheet_close();
         break;
     }
 }
-static void dsp_pick(int i) {
-    if (i == 0)
-        g_rx.nr = (uint8_t)((g_rx.nr + 1) % 4);
-    else if (i == 1)
-        g_rx.nb = !g_rx.nb;
-    else if (i == 2)
-        g_rx.anf = !g_rx.anf;
-    else
-        g_rx.agc = (rx_agc)((g_rx.agc + 1) % AGC_COUNT);
-}
-static const sheet_def k_dsp = {"DSP", dsp_count, dsp_item, dsp_pick, true,
-                                "The AGC works; noise reduction, noise blanker and notch follow. Their settings are "
-                                "kept already."};
 
-// TX and MENU: what comes later
-static const sheet_def k_tx = {"TX", NULL, NULL, NULL, false,
-                               "Transmitting comes with milestone M2. The protection runs already: the console "
-                               "command tx check tells why a transmission would be refused."};
+static int bt_build(lv_obj_t *p) {
+    if (!BT.swl_hz)
+        BT.swl_hz = SWL_DEFAULT_HZ;
+    lv_obj_t *grip = box(p, W / 2 - 18, 5, 36, 3, COL(K_FAINT), 2);
+    (void)grip;
+    al_fixed(p, &osw_font_sans_bold_15, COL(K_TEXT), 16, 20, 'l', 'm', "Band");
+    al_fixed(p, &osw_font_sans_9, COL(K_DIM), W - 16, 20, 'r', 'm', "tap to switch  \xc2\xb7  ENTER: any frequency");
+    for (int i = 0; i < SH.n; i++) {
+        int cx = i % BT_COLS, cy = i / BT_COLS;
+        lv_obj_t *t = button(p, 15 + cx * (BT_W + 7), BT_TOP + cy * (BT_H + 6), BT_W, BT_H, on_tile, i);
+        lv_obj_set_style_radius(t, 8, 0);
+        BT.tile[i] = t;
+        BT.on[i] = -1;
+        char nm[16];
+        if (i < bands_count())
+            gk_band_label(i, nm, sizeof nm);
+        else
+            snprintf(nm, sizeof nm, "SWL");
+        al_init(&BT.name[i], t, &osw_font_sans_bold_15, COL(K_TEXT), 9, 11, 'l', 'm', nm);
+        al_init(&BT.freq[i], t, &osw_font_sans_bold_11, COL(K_TEXT), 9, 26, 'l', 'm', "");
+        al_init(&BT.state[i], t, &osw_font_sans_9, COL(K_DIM), 9, 37, 'l', 'm', "");
+    }
+    int rows = (SH.n + BT_COLS - 1) / BT_COLS, ky = BT_TOP + rows * (BT_H + 6) + 2;
+    static const char *const names[4] = {"MEMORY", "SCAN", "ENTER", "CLOSE"};
+    static const char *const vals[4] = {"later", "later", "frequency", ""};
+    float kw = (float)(W - 4 - 12) / 4.0f;
+    for (int i = 0; i < 4; i++) {
+        lv_obj_t *b = button(p, (int)lroundf(2.0f + (float)i * (kw + 4.0f)), ky, (int)kw + 1, 45, on_bt_key, i);
+        int cx = (int)(kw / 2.0f) - 1;
+        al_fixed(b, &osw_font_sans_bold_12, COL(K_TEXT), cx, 14, 'm', 'm', names[i]);
+        al_fixed(b, &osw_font_sans_10, COL(K_DIM), cx, 31, 'm', 'm', vals[i]);
+    }
+    return ky + 45 + 3;
+}
+
+const gk_sheet gk_band_sheet = {"BAND", bt_count, NULL, bt_pick, false, NULL, bt_build, bt_refresh};
+
+// ---------------------------------------------------------------- ENTER: a frequency by its digits
+static struct {
+    char s[12];
+    alabel text;
+} KP;
+
+#define KP_N 16
+static const char *const k_kp[KP_N] = {"1", "2", "3", "4",   "5",   "\xe2\x8c\xab", "6",     "7",
+                                       "8", "9", "0", ".",   "kHz", "MHz",          "Clear", "Cancel"};
+
+static int kp_count(void) {
+    return KP_N;
+}
+
+static void kp_show(void) {
+    char t[24];
+    snprintf(t, sizeof t, "%s", KP.s[0] ? KP.s : "0");
+    al_set(&KP.text, t);
+}
+
+static void kp_enter(double mult) {
+    double v = 0.0;
+    if (KP.s[0])
+        sscanf(KP.s, "%lf", &v);
+    double hz = v * mult;
+    osw_radio *r = gk_radio();
+    if (!(hz >= OSW_RX_MIN_HZ && hz <= OSW_RX_MAX_HZ)) {
+        gk_toast("The receiver covers 2.5 to 33 MHz.");
+        return;
+    }
+    if (g_app.locked) {
+        gk_toast("The tuning is locked.");
+        return;
+    }
+    radio_set_vfo(r, r->cur, (uint32_t)lround(hz));
+    KP.s[0] = '\0';
+    gk_sheet_close();
+}
+
+static void kp_pick(int i) {
+    size_t n = strlen(KP.s);
+    if (i <= 4 || (i >= 6 && i <= 10)) {   // a digit
+        if (n + 1 < sizeof KP.s)
+            KP.s[n] = k_kp[i][0], KP.s[n + 1] = '\0';
+    } else if (i == 5) {
+        if (n)
+            KP.s[n - 1] = '\0';
+    } else if (i == 11) {
+        if (!strchr(KP.s, '.') && n + 1 < sizeof KP.s)
+            KP.s[n] = '.', KP.s[n + 1] = '\0';
+    } else if (i == 12) {
+        kp_enter(1e3);
+        return;
+    } else if (i == 13) {
+        kp_enter(1e6);
+        return;
+    } else if (i == 14) {
+        KP.s[0] = '\0';
+    } else {
+        KP.s[0] = '\0';
+        gk_sheet_close();
+        return;
+    }
+    kp_show();
+}
+
+static void on_kp(lv_event_t *e) {
+    gk_sheet_pick(event_ud(e));
+}
+
+static int kp_build(lv_obj_t *p) {
+    al_fixed(p, &osw_font_sans_bold_15, COL(K_TEXT), 16, 20, 'l', 'm', "Frequency");
+    lv_obj_t *f = box(p, 150, 8, W - 166, 26, COL(K_BG), 5);
+    outline(f, COL(K_BORDER), 1);
+    al_init(&KP.text, f, &osw_font_sans_bold_15, COL(K_AMBER), W - 166 - 10, 12, 'r', 'm', "0");
+    KP.s[0] = '\0';
+    for (int i = 0; i < KP_N; i++) {
+        lv_obj_t *b = button(p, 5 + (i % 6) * 78, 42 + (i / 6) * 44, 74, 38, on_kp, i);
+        lv_obj_t *l = label(b, &osw_font_sans_bold_13, i >= 12 ? COL(K_CYAN) : COL(K_TEXT));
+        lv_label_set_text(l, k_kp[i]);
+        lv_obj_center(l);
+    }
+    al_fixed(p, &osw_font_sans_9, COL(K_DIM), 5 + 4 * 78 + 4, 42 + 2 * 44 + 19, 'l', 'm',
+             "the digits, then kHz or MHz");
+    kp_show();
+    return 42 + 3 * 44 + 16;
+}
+
+static void kp_refresh(void) {
+}
+
+const gk_sheet gk_keypad_sheet = {"FREQUENCY", kp_count, NULL, kp_pick, true, NULL, kp_build, kp_refresh};
+
+// ---------------------------------------------------------------- MENU: the screens
+static const struct {
+    const char *name;
+    int scr;   // gk_scr, or -1: a note
+    const char *note;
+} k_menu[] = {
+    {"Receive", SCR_RX, NULL},
+    {"Transmit", SCR_TX, NULL},
+    {"FT8", SCR_FT8, NULL},
+    {"CW", SCR_CW, NULL},
+    {"Self-test", SCR_TEST, NULL},
+    {"Band", -2, NULL},
+    {"Frequency", -3, NULL},
+    {"Settings", -1, "A settings screen comes with version 1.0; until then the console has them all (set show)."},
+    {"Touch", -1, "Calibrating the touch comes with the display driver (milestone M1)."},
+};
+
 static int menu_count(void) {
-    return 6;
+    return (int)(sizeof k_menu / sizeof k_menu[0]);
 }
+
 static void menu_item(int i, char *buf, size_t n, bool *on) {
-    static const char *const k[6] = {"FT8", "CW", "Bands", "Self-test", "Settings", "Touch"};
-    snprintf(buf, n, "%s", k[i]);
-    *on = false;
-}
-static const sheet_def k_menu = {"MENU", menu_count, menu_item, NULL, true,
-                                 "The other screens follow: the self-test, settings and touch calibration with "
-                                 "milestone M1, FT8 and CW with M4."};
-
-static const sheet_def *const k_sheets[NKEYS] = {&k_band, &k_mode, &k_filter, &k_dsp, &k_tx, &k_menu};
-
-static void on_key(lv_event_t *e) {
-    int i = (int)(intptr_t)lv_event_get_user_data(e);
-    if (SH.d == k_sheets[i])
-        sheet_close();
-    else
-        sheet_open(k_sheets[i]);
+    snprintf(buf, n, "%s", k_menu[i].name);
+    *on = k_menu[i].scr == (int)G.cur;
 }
 
-// ---------------------------------------------------------------- tuning by touch
-static void tune_to(int64_t f, int64_t round_hz) {
-    osw_radio *r = radio();
-    if (g_app.locked || f <= 0)
-        return;
-    f = (f + round_hz / 2) / round_hz * round_hz;
-    radio_set_vfo(r, r->cur, (uint32_t)f);
-}
-
-static void on_spectrum(lv_event_t *e) {
-    lv_event_code_t c = lv_event_get_code(e);
-    if (c != LV_EVENT_PRESSED && c != LV_EVENT_PRESSING && c != LV_EVENT_CLICKED)
-        return;
-    lv_point_t p;
-    lv_indev_get_point(lv_indev_active(), &p);
-    osw_radio *r = radio();
-    if (c == LV_EVENT_PRESSED) {
-        G.drag_x0 = p.x;
-        G.drag_f0 = r->vfo[r->cur];
-        G.dragging = false;
-    } else if (c == LV_EVENT_PRESSING) {
-        int dx = p.x - G.drag_x0;
-        if (!G.dragging && (dx > 6 || dx < -6))
-            G.dragging = true;
-        if (G.dragging)   // the spectrum moves with the finger
-            tune_to((int64_t)G.drag_f0 - (int64_t)lroundf((float)dx * wf_view_get()->hz_px), 10);
-    } else if (c == LV_EVENT_CLICKED && !G.dragging) {
-        tune_to((int64_t)r->vfo[r->cur] + wf_offset_hz(p.x), 100);
-    }
-}
-
-// The place value of the digit at screen x, 0 if none.
-static uint32_t digit_at(int x) {
-    const char *b = G.f_big.text, *s = G.f_small.text;
-    int nmhz = (int)strcspn(b, ".");
-    uint32_t place = 1;
-    for (int i = 0; i < nmhz; i++)
-        place *= 10;
-    int x0 = G.f_big.x;
-    for (int i = 0; b[i]; i++) {
-        char pre[16];
-        snprintf(pre, sizeof pre, "%.*s", i + 1, b);
-        int x1 = G.f_big.x + text_w(G.f_big.f, pre);
-        if (b[i] != '.') {
-            place /= 10;   // 10 MHz, 1 MHz, then 100 kHz ...
-            if (x >= x0 && x < x1)
-                return i < nmhz ? place * 1000000u : place;
-        } else {
-            place = 1000000u;   // the kHz digits: 100 kHz, 10 kHz, 1 kHz
-        }
-        x0 = x1;
-    }
-    static const uint32_t hz[3] = {100, 10, 1};
-    for (int i = 0, d = 0; s[i]; i++) {
-        char pre[16];
-        snprintf(pre, sizeof pre, "%.*s", i + 1, s);
-        int x1 = G.f_small.x + text_w(G.f_small.f, pre);
-        if (s[i] != '.') {
-            if (x >= x0 && x < x1 && d < 3)
-                return hz[d];
-            d++;
-        }
-        x0 = x1;
-    }
-    return 0;
-}
-
-static void on_freq_tap(lv_event_t *e) {
-    (void)e;
-    lv_point_t p;
-    lv_indev_get_point(lv_indev_active(), &p);
-    uint32_t step = digit_at(p.x);
-    if (step)
-        radio()->step_hz = step > 1000000u ? 1000000u : step;
-}
-
-// ---------------------------------------------------------------- following the radio
-static void update_status(void) {
-    char t[32];
-    osw_radio *r = radio();
-    set_text(G.rx_l, "RX");
-    int b = band_now();
-    band_label(b, t, sizeof t);
-    set_text(G.band, b >= 0 ? t : "");
-    upper(t, mode_name(r->mode), sizeof t);
-    set_text(G.mode_l, t);
-    width_text(g_rx.width_hz[r->mode], t, sizeof t, true);
-    set_text(G.filt, t);
-    snprintf(t, sizeof t, "AGC %c", g_rx.agc == AGC_OFF ? '-' : rx_agc_name(g_rx.agc)[0] - 32);
-    set_text(G.agc, g_rx.agc == AGC_OFF ? "AGC off" : t);
-    set_color(G.agc, g_rx.agc == AGC_OFF ? COL(K_FAINT) : COL(K_DIM));
-    snprintf(t, sizeof t, "NR %d", g_rx.nr);
-    set_text(G.nr, g_rx.nr ? t : "NR");
-    set_color(G.nr, g_rx.nr ? COL(K_DIM) : COL(K_FAINT));
-    set_text(G.nb, "NB");
-    set_color(G.nb, g_rx.nb ? COL(K_DIM) : COL(K_FAINT));
-
-    const hk_t *h = &g_app.hk;
-    if (h->ads) {
-        snprintf(t, sizeof t, "%.1f V", (double)h->vin);
-        set_text(G.volt, t);
-        snprintf(t, sizeof t, "%d\xc2\xb0" "C", (int)lroundf(h->t_pa));
-        set_text(G.temp, t);
-        show(G.volt, true);
-    } else {   // the bench: no sensors but the chip's own
-        snprintf(t, sizeof t, "%d\xc2\xb0" "C", (int)lroundf(h->chip_c));
-        set_text(G.temp, t);
-        show(G.volt, false);
-    }
-    show(G.pc, hal_con_connected());
-    int64_t ms;
-    if (app_utc_ms(&ms)) {
-        long s = (long)((ms / 1000) % 86400);
-        snprintf(t, sizeof t, "%02ld:%02ld:%02ld", s / 3600, s / 60 % 60, s % 60);
-        set_text(G.clock, t);
+static void menu_pick(int i) {
+    if (k_menu[i].scr >= 0) {
+        gk_show((gk_scr)k_menu[i].scr);
+    } else if (k_menu[i].scr == -2) {
+        gk_sheet_open(&gk_band_sheet);
+    } else if (k_menu[i].scr == -3) {
+        gk_sheet_open(&gk_keypad_sheet);
     } else {
-        set_text(G.clock, "--:--:--");
+        gk_toast(k_menu[i].note);
     }
 }
 
-static void step_text(uint32_t hz, char *buf, size_t n) {
-    if (hz >= 1000 && hz % 1000 == 0)
-        snprintf(buf, n, "%lu kHz", (unsigned long)(hz / 1000));
-    else
-        snprintf(buf, n, "%lu Hz", (unsigned long)hz);
+const gk_sheet gk_menu_sheet = {"MENU", menu_count, menu_item, menu_pick, false, NULL, NULL, NULL};
+
+// ---------------------------------------------------------------- screens
+void gk_show(gk_scr s) {
+    if ((unsigned)s < SCR_COUNT)
+        G.want = (int)s;
 }
 
-static void update_freq(void) {
-    osw_radio *r = radio();
-    uint32_t f = r->vfo[r->cur];
-    char big[16], small[8], t[96], st[16];
-    snprintf(big, sizeof big, "%lu.%03lu", (unsigned long)(f / 1000000u), (unsigned long)(f / 1000u % 1000u));
-    snprintf(small, sizeof small, ".%03lu", (unsigned long)(f % 1000u));
-    al_set(&G.vfo, r->cur ? "B" : "A");
-    al_set(&G.f_big, big);
-    al_move(&G.f_small, G.f_big.x + text_w(G.f_big.f, big));
-    al_set(&G.f_small, small);
-    // the underline: the digit of the largest power of ten in the step
-    uint32_t p = 1;
-    while (p * 10 <= r->step_hz && p < 1000000u)
-        p *= 10;
-    int nmhz = (int)strcspn(big, "."), xs, wd;
-    char pre[16];
-    if (p >= 1000) {   // a digit of the big part
-        int idx = p >= 1000000u ? nmhz - 1 : nmhz + (p == 100000u ? 1 : p == 10000u ? 2 : 3);
-        snprintf(pre, sizeof pre, "%.*s", idx, big);
-        xs = G.f_big.x + text_w(G.f_big.f, pre);
-        wd = text_w(G.f_big.f, "0");
-    } else {
-        int idx = p == 100 ? 1 : p == 10 ? 2 : 3;
-        snprintf(pre, sizeof pre, "%.*s", idx, small);
-        xs = G.f_small.x + text_w(G.f_small.f, pre);
-        wd = text_w(G.f_small.f, "0");
-    }
-    lv_obj_set_pos(G.step_ul, xs + 1, 67);
-    lv_obj_set_width(G.step_ul, wd - 1);
-    step_text(r->step_hz, st, sizeof st);
-    char rit[24];
-    if (r->rit_on)
-        snprintf(rit, sizeof rit, "RIT %+.2f", r->rit_hz / 1000.0);
-    else
-        snprintf(rit, sizeof rit, "RIT off");
-    switch (g_app.knob) {   // the knob does something else than tuning: say so where the step is
-    case KNOB_VOL:
-        snprintf(t, sizeof t, "%s   \xc2\xb7   knob: volume %d%s", rit, g_rx.vol, g_rx.mute ? " (muted)" : "");
+gk_scr gk_current(void) {
+    return G.cur;
+}
+
+static void build_screen(gk_scr s) {
+    if (G.ready && k_scr[G.cur]->leave)
+        k_scr[G.cur]->leave();
+    sheet_drop();
+    g_freq_tapped = NULL;
+    lv_obj_clean(G.scr);
+    G.cur = s;
+    k_scr[s]->build(G.scr);
+    k_scr[s]->update();
+}
+
+// The controls' actions that belong to the display (app.c hands them over).
+static void ui_action(key_action a) {
+    if (!G.ready)
+        return;
+    switch (a) {
+    case ACT_MENU:
+        gk_sheet_toggle(&gk_menu_sheet);
         break;
-    case KNOB_FILTER:
-        width_text(g_rx.width_hz[r->mode], st, sizeof st, false);
-        snprintf(t, sizeof t, "%s   \xc2\xb7   knob: filter %s", rit, st);
+    case ACT_BAND_SHEET:
+        gk_sheet_toggle(&gk_band_sheet);
         break;
-    case KNOB_RIT:
-        snprintf(t, sizeof t, "knob: %s   \xc2\xb7   step %s", rit, st);
+    case ACT_MODE_SHEET:
+        gk_sheet_toggle(&gk_mode_sheet);
+        break;
+    case ACT_FREQ_ENTRY:
+        gk_sheet_toggle(&gk_keypad_sheet);
+        break;
+    case ACT_MEMORY:
+    case ACT_SCAN:
+        gk_toast("Memories and scanning come with version 1.0.");
+        break;
+    case ACT_CW_MEM1:
+    case ACT_CW_MEM2:
+    case ACT_CW_MEM3:
+    case ACT_CW_MEM4:
+    case ACT_VOICE_MEM1:
+    case ACT_VOICE_MEM2:
+        gk_toast("Memories to send come with transmitting (milestone M2).");
+        break;
+    case ACT_SCREENSHOT:
+        gui_plat_shot("osw-screen.png");
         break;
     default:
-        snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   split %s", rit, st, r->split ? "on" : "off");
         break;
     }
-    al_set(&G.info, t);
-}
-
-static void draw_smeter(int s2, int pk2) {   // in half dB above S0
-    const uint16_t bg = RGB565(K_PANEL2);
-    for (int i = 0; i < SM_W * SM_H; i++)
-        g_sbuf[i] = bg;
-    const float s9x = SM_X0 + (SM_X1 - SM_X0) * 0.6f, s = (float)s2 * 0.5f;
-    for (int x = SM_X0; x < SM_X1 - 2; x += 4) {
-        float v = x <= s9x ? (float)(x - SM_X0) / (s9x - SM_X0) * 54.0f : 54.0f + ((float)x - s9x) / (SM_X1 - s9x) * 40.0f;
-        if (v > s)
-            break;
-        uint16_t c = v <= 54.0f ? RGB565(K_CYAN) : v < 80.0f ? RGB565(K_AMBER) : RGB565(K_RED);
-        for (int y = 1; y <= 8; y++)
-            for (int k = 0; k < 3; k++)
-                g_sbuf[y * SM_W + x - SM_X0 + k] = c;
-    }
-    float pk = (float)pk2 * 0.5f;
-    int px = sm_x(pk > 94.0f ? 94.0f : pk < 0.0f ? 0.0f : pk) - SM_X0;
-    if (px >= SM_W)
-        px = SM_W - 1;
-    for (int y = 0; y < SM_H; y++)
-        g_sbuf[y * SM_W + px] = RGB565(K_TEXT);
-    lv_obj_invalidate(G.s_cv);
-}
-
-static void update_smeter(void) {
-    const float s0 = RX_S9_DBM - 54.0f;
-    int s2 = (int)lroundf((g_rx.s_dbm - s0) * 2.0f), pk2 = (int)lroundf((g_rx.s_peak - s0) * 2.0f);
-    s2 = s2 < 0 ? 0 : s2;
-    pk2 = pk2 < 0 ? 0 : pk2;
-    if (s2 != G.s_shown || pk2 != G.s_peak_shown) {
-        G.s_shown = s2;
-        G.s_peak_shown = pk2;
-        draw_smeter(s2, pk2);
-        char t[24];
-        rx_s_text(g_rx.s_dbm, t, sizeof t);
-        al_set(&G.s_text, t);
-        snprintf(t, sizeof t, "\xe2\x88\x92%d dBm", (int)lroundf(-g_rx.s_dbm));
-        al_set(&G.s_dbm, g_rx.s_dbm < 0.0f ? t : "0 dBm");
-    }
-}
-
-static void key_style(int i, bool on) {
-    if (G.key_on[i] == (int)on)
-        return;
-    G.key_on[i] = on;
-    lv_obj_set_style_bg_color(G.key[i], on ? COL(K_ON_BG) : COL(K_PANEL2), 0);
-    lv_obj_set_style_border_color(G.key[i], on ? COL(K_CYAN) : COL(K_BORDER), 0);
-    lv_obj_set_style_text_color(G.key_v[i].o, on ? COL(K_CYAN) : COL(K_DIM), 0);
-}
-
-static void update_keys(void) {
-    char t[32];
-    osw_radio *r = radio();
-    int b = band_now();
-    band_label(b, t, sizeof t);
-    al_set(&G.key_v[0], t);
-    upper(t, mode_name(r->mode), sizeof t);
-    al_set(&G.key_v[1], t);
-    width_text(g_rx.width_hz[r->mode], t, sizeof t, false);
-    al_set(&G.key_v[2], t);
-    t[0] = '\0';
-    if (g_rx.nr)
-        strcat(t, "NR");
-    if (g_rx.nb)
-        strcat(t, t[0] ? " \xc2\xb7 NB" : "NB");
-    if (g_rx.anf)
-        strcat(t, t[0] ? " \xc2\xb7 notch" : "notch");
-    al_set(&G.key_v[3], t[0] ? t : "off");
-    key_style(3, t[0] != '\0');
-    const osw_band *ob = bands_get(b);
-    if (ob && ob->tx_bank >= 0) {
-        int k = (ob->flags & BAND_F_CB) ? OSW_BANK_COUNT : ob->tx_bank;
-        snprintf(t, sizeof t, "%d W", (g_app.set.max_pep_dw[k] + 5) / 10);
-        al_set(&G.key_v[4], t);
-    } else {
-        al_set(&G.key_v[4], "RX only");
-    }
-    al_set(&G.key_v[5], "\xe2\x89\xa1");   // U+2261
-}
-
-static void update(void) {
-    osw_radio *r = radio();
-    int32_t lo, hi;
-    rx_passband(r->mode, &lo, &hi);
-    wf_update(&g_rx.spec, g_rx.spec_lo_hz, g_rx.lines, g_rx.dbm_fs, radio_rx_hz(r), lo, hi, g_rx.spec.avg);
-    update_status();
-    update_freq();
-    update_smeter();
-    update_keys();
-    if (SH.d && SH.n)
-        sheet_refresh();
 }
 
 // ---------------------------------------------------------------- console
@@ -815,18 +858,33 @@ static int usage(out_t *o, const char *u) {
 }
 
 static void out_gui(out_t *o) {
-    out_str(o, "screen", "receive");
+    out_str(o, "screen", k_scr[G.cur]->name);
     out_str(o, "sheet", SH.d ? SH.d->title : "none");
     out_uint(o, "frames", gui_plat_frames());
-    char f[sizeof G.f_big.text + sizeof G.f_small.text];
-    snprintf(f, sizeof f, "%s%s", G.f_big.text, G.f_small.text);
-    out_str(o, "frequency", f);
-    out_str(o, "s_meter", G.s_text.text);
+    if (k_scr[G.cur]->status)
+        k_scr[G.cur]->status(o);
+    if (G.toast && !lv_obj_is_hidden(G.toast))
+        out_str(o, "note", lv_label_get_text(G.toast_l));
 }
 
 static int c_status(out_t *o, int argc, char **argv) {
     (void)argc;
     (void)argv;
+    out_gui(o);
+    return 0;
+}
+
+static int c_screen(out_t *o, int argc, char **argv) {
+    if (argc > 1) {
+        int s;
+        for (s = 0; s < SCR_COUNT; s++)
+            if (!strcmp(argv[1], k_scr[s]->name))
+                break;
+        if (s == SCR_COUNT)
+            return usage(o, "gui screen receive|transmit|ft8|cw|selftest");
+        gk_show((gk_scr)s);
+        out_str(o, "next", k_scr[s]->name);
+    }
     out_gui(o);
     return 0;
 }
@@ -863,11 +921,9 @@ static int c_touch(out_t *o, int argc, char **argv) {
 static int c_key(out_t *o, int argc, char **argv) {
     long k;
     if (argc < 2 || !parse_long(argv[1], &k) || k < 1 || k > NKEYS)
-        return usage(o, "gui key <1-6>   BAND MODE FILTER DSP TX MENU");
-    if (SH.d == k_sheets[k - 1])
-        sheet_close();
-    else
-        sheet_open(k_sheets[k - 1]);
+        return usage(o, "gui key <1-6>   the soft keys of the screen, from the left");
+    if (k_scr[G.cur]->key)
+        k_scr[G.cur]->key((int)k - 1);
     out_gui(o);
     return 0;
 }
@@ -878,7 +934,7 @@ static int c_pick(out_t *o, int argc, char **argv) {
         return usage(o, "gui pick <n>   (no sheet is open: gui key <1-6> first)");
     if (argc < 2 || !parse_long(argv[1], &i) || i < 1 || i > SH.n)
         return usage(o, "gui pick <n>   an item of the open sheet, from 1");
-    sheet_pick((int)i - 1);
+    gk_sheet_pick((int)i - 1);
     out_gui(o);
     return 0;
 }
@@ -886,7 +942,7 @@ static int c_pick(out_t *o, int argc, char **argv) {
 static int c_close(out_t *o, int argc, char **argv) {
     (void)argc;
     (void)argv;
-    sheet_close();
+    gk_sheet_close();
     out_gui(o);
     return 0;
 }
@@ -905,51 +961,63 @@ static int c_shot(out_t *o, int argc, char **argv) {
 
 static const cons_cmd k_gui[] = {
     {"status", "", "screen, open sheet, frames", c_status},
+    {"screen", "[receive|transmit|ft8|cw|selftest]", "show a screen", c_screen},
     {"tap", "x=<x> y=<y>", "touch and let go, as a finger would", c_tap},
     {"touch", "x=<x> y=<y> | up", "hold a touch there, or let go", c_touch},
-    {"key", "<1-6>", "the keys at the bottom: BAND MODE FILTER DSP TX MENU", c_key},
+    {"key", "<1-6>", "a soft key of the screen, from the left", c_key},
     {"pick", "<n>", "an item of the open sheet", c_pick},
     {"close", "", "close the sheet", c_close},
     {"shot", "[file=<name>]", "screenshot (the simulator: a PNG file)", c_shot},
 };
-static const cons_group g_gui = {"gui", "the display: touch, keys, screenshots", k_gui,
+static const cons_group g_gui = {"gui", "the display: screens, touch, keys, screenshots", k_gui,
                                  (int)(sizeof k_gui / sizeof k_gui[0])};
 
 // ---------------------------------------------------------------- setup and loop
 void gui_init(void) {
     memset(&G, 0, sizeof G);
     memset(&SH, 0, sizeof SH);
+    G.want = -1;
     G.scr = lv_screen_active();
     lv_obj_clean(G.scr);   // when the screens are built again
+    lv_obj_clean(lv_layer_top());
     lv_obj_remove_style_all(G.scr);
     lv_obj_set_style_bg_color(G.scr, COL(K_BG), 0);
     lv_obj_set_style_bg_opa(G.scr, LV_OPA_COVER, 0);
     lv_obj_set_style_text_color(G.scr, COL(K_TEXT), 0);
     lv_obj_set_style_text_font(G.scr, &osw_font_sans_11, 0);
     lv_obj_set_scrollable(G.scr, false);
-    build_status();
-    build_freq();
-    build_smeter();
-    wf_create(G.scr, SPEC_Y);
-    lv_obj_add_event_cb(wf_spectrum_obj(), on_spectrum, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(wf_waterfall_obj(), on_spectrum, LV_EVENT_ALL, NULL);
-    build_keys();
     cons_add(&g_app.con, &g_gui);
+    g_app.ui_action = ui_action;
+    build_screen(SCR_RX);
     G.ready = true;
-    update();
 }
 
 void gui_poll(void) {
     if (!G.ready)
         return;
     uint32_t now = hal_ms();
+    if (SH.dead) {   // a sheet closed in its own event
+        lv_obj_delete(SH.dead);
+        SH.dead = NULL;
+    }
+    if (G.want >= 0) {
+        gk_scr s = (gk_scr)G.want;
+        G.want = -1;
+        build_screen(s);
+    }
     if (G.release_at && (int32_t)(now - G.release_at) >= 0) {
         gui_plat_touch(0, 0, false);
         G.release_at = 0;
     }
+    if (G.toast_until && (int32_t)(now - G.toast_until) >= 0) {
+        show(G.toast, false);
+        G.toast_until = 0;
+    }
     if (now - G.t_upd >= 20u) {
         G.t_upd = now;
-        update();
+        k_scr[G.cur]->update();
+        if (SH.d)
+            sheet_refresh();
     }
     lv_timer_handler();
 }

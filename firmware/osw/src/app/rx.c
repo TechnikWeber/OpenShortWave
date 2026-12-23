@@ -433,5 +433,6 @@ void rx_init(void) {
     g_rx.vol = 50;
     g_rx.pitch_hz = 600;
     rxd_init(&g_rx.dsp);
+    rxd_set_tap(&g_rx.dsp, g_rx.zoom, RX_ZOOM_N, &g_rx.zoom_w);
     cons_add(&g_app.con, &g_rx_group);
 }

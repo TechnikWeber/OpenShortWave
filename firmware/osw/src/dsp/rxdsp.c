@@ -197,6 +197,8 @@ int rxd_process(rxdsp_t *d, const cpx *in, int n, float *audio) {
             continue;
         d->dec_ph = 0;
         cpx z = fir(d->dec_h, &d->dec_buf[d->dec_pos], RXD_DEC_TAPS);
+        if (d->tap)
+            d->tap[(*d->tap_w)++ & d->tap_mask] = z;
         int nc = d->ch_n;
         d->ch_pos = d->ch_pos ? d->ch_pos - 1 : nc - 1;
         d->ch_buf[d->ch_pos] = d->ch_buf[d->ch_pos + nc] = z;
@@ -204,6 +206,12 @@ int rxd_process(rxdsp_t *d, const cpx *in, int n, float *audio) {
         audio[na++] = demod(d, z);
     }
     return na;
+}
+
+void rxd_set_tap(rxdsp_t *d, cpx *ring, int n, uint32_t *w) {
+    d->tap = ring;
+    d->tap_w = w;
+    d->tap_mask = (uint32_t)n - 1u;
 }
 
 float rxd_gain_db(const rxdsp_t *d) {

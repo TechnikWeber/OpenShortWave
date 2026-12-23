@@ -24,10 +24,10 @@ FACES = {"sans": "DejaVuSans.ttf", "sans_bold": "DejaVuSans-Bold.ttf", "mono": "
          "mono_bold": "DejaVuSansMono-Bold.ttf"}
 # name: face, size in px, characters. The sizes are those of the mockup; freq: the digits of the frequency.
 FONTS = [(f"sans_{s}", "sans", s, ASCII + EXTRA) for s in (7, 8, 9, 10, 11, 12)] + \
-        [(f"sans_bold_{s}", "sans_bold", s, ASCII + EXTRA) for s in (8, 9, 10, 11, 12, 13, 14, 15)] + \
+        [(f"sans_bold_{s}", "sans_bold", s, ASCII + EXTRA) for s in (8, 9, 10, 11, 12, 13, 14, 15, 17)] + \
         [(f"mono_{s}", "mono", s, ASCII + EXTRA) for s in (10, 11, 12, 14)] + \
-        [("mono_bold_11", "mono_bold", 11, ASCII + EXTRA),
-         ("freq_26", "sans_bold", 26, DIGITS), ("freq_44", "sans_bold", 44, DIGITS)]
+        [(f"mono_bold_{s}", "mono_bold", s, ASCII + EXTRA) for s in (11, 12)] + \
+        [(f"freq_{s}", "sans_bold", s, DIGITS) for s in (20, 26, 34, 44)]
 
 
 def glyph(font, ch):

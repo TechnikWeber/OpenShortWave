@@ -26,6 +26,7 @@ typedef enum { AGC_OFF = 0, AGC_FAST, AGC_MID, AGC_SLOW, AGC_COUNT } rx_agc;
 #define RX_IF_HZ 12000            // the receive LO above the dial [Hz]
 #define RX_AGC_THR_DBM (-95.0f)   // the AGC's threshold: weaker peaks are not lifted further
 #define RX_AUDIO_N 4096           // audio ring: 0.26 s at 15.625 kHz
+#define RX_ZOOM_N 1024            // ring of the decimated I/Q: 65 ms
 #define RX_AUDIO_FS RXD_FS
 
 typedef struct {
@@ -46,6 +47,8 @@ typedef struct {
     rxdsp_t dsp;
     float audio[RX_AUDIO_N];   // the audio before the volume, a ring: sample i at i & (RX_AUDIO_N - 1)
     uint32_t audio_w;          // audio samples written so far
+    cpx zoom[RX_ZOOM_N];       // the decimated I/Q around the middle of the passband (rxd_set_tap)
+    uint32_t zoom_w;
 } rx_t;
 
 extern rx_t g_rx;
