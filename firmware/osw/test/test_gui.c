@@ -105,6 +105,10 @@ void test_gui(void) {
     sim_run(300);
     run("gui status", 0);
     CHECK(has("\"sheet\":\"BAND\""), "a quick click on BAND opens its sheet: %s", g_con);
+    lv_mem_monitor_t mm;   // the largest sheet over the receive screen
+    lv_mem_monitor(&mm);
+    CHECK(mm.total_size - mm.free_size < mm.total_size * 3 / 4, "LVGL's memory with the band sheet: %lu of %lu bytes",
+          (unsigned long)(mm.total_size - mm.free_size), (unsigned long)mm.total_size);
     shot("gui-band.png");
     run("gui pick 3", 300);   // 80 m, 60 m, 40 m
     CHECK(g_app.radio.vfo[0] == 7150000u && g_app.radio.mode == MODE_LSB, "40 m, lower sideband (%lu, %s)",

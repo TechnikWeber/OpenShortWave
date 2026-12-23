@@ -861,6 +861,11 @@ static void out_gui(out_t *o) {
     out_str(o, "screen", k_scr[G.cur]->name);
     out_str(o, "sheet", SH.d ? SH.d->title : "none");
     out_uint(o, "frames", gui_plat_frames());
+    lv_mem_monitor_t m;
+    lv_mem_monitor(&m);
+    out_uint(o, "lv_mem_used", m.total_size - m.free_size);   // LVGL's own heap (LV_MEM_SIZE): objects, styles, texts
+    out_uint(o, "lv_mem_max", m.max_used);
+    out_uint(o, "lv_mem_size", m.total_size);
     if (k_scr[G.cur]->status)
         k_scr[G.cur]->status(o);
     if (G.toast && !lv_obj_is_hidden(G.toast))

@@ -4,9 +4,16 @@
 #ifndef LV_CONF_H
 #define LV_CONF_H
 
+#include <stdint.h>
+#include <stdlib.h>
+
 #define LV_COLOR_FORMAT_DEFAULT LV_COLOR_FORMAT_RGB565   // LVGL derives LV_COLOR_DEPTH (16) from it
 #define LV_USE_STDLIB_MALLOC LV_STDLIB_BUILTIN
-#define LV_MEM_SIZE (64u * 1024u)
+#if UINTPTR_MAX > 0xFFFFFFFFu
+#define LV_MEM_SIZE (128u * 1024u)   // the PC tests on 64 bits: pointers, and with them the objects, are larger
+#else
+#define LV_MEM_SIZE (64u * 1024u)    // the RP2350 and the browser (32 bits); gui status shows the use
+#endif
 #define LV_USE_STDLIB_STRING LV_STDLIB_BUILTIN
 #define LV_USE_STDLIB_SPRINTF LV_STDLIB_BUILTIN
 #define LV_USE_OS LV_OS_NONE   // core 0 runs LVGL in its loop; FreeRTOS comes with FT8 (M4)
@@ -31,6 +38,9 @@
 #define LV_USE_LOG 0
 #define LV_USE_ASSERT_NULL 1
 #define LV_USE_ASSERT_MALLOC 1
+// A failed assertion (LVGL's memory used up, say) aborts instead of LVGL's endless loop: the PC tests stop with the
+// place, the browser shows the error, the board's watchdog restarts it.
+#define LV_ASSERT_HANDLER abort();
 
 #define LV_FONT_MONTSERRAT_12 1
 #define LV_FONT_MONTSERRAT_14 1
