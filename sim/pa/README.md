@@ -50,10 +50,10 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/thermal.py --plot       # figure again from results/thermal_raw.json
 .venv/bin/python sim/pa/polar_check.py          # after classe.py and bands_pa.py, a few minutes
 # board v0.3, 25 W with one EPC2052 per band
-.venv/bin/python sim/pa/pa25.py                 # 25 W for board v0.3, about 2.5 minutes on 10 cores
+.venv/bin/python sim/pa/pa25.py                 # 25 W for board v0.3, about 4.5 minutes on 10 cores
 .venv/bin/python sim/pa/pa25.py --plot          # figures again from results/pa25.json
 .venv/bin/python sim/pa/pa25.py --design        # search the 80 m and 11+10 m networks again, about 10 minutes
-.venv/bin/python sim/pa/parts25.py              # after pa25.py: the parts at 25 W, about 3.5 minutes on 10 cores
+.venv/bin/python sim/pa/parts25.py              # after pa25.py: the parts at 25 W, about 7 minutes on 10 cores
 .venv/bin/python sim/pa/coupler25.py            # the coupler at 25 W, about a minute on 10 cores (ngspice)
 .venv/bin/python sim/pa/coupler25.py --plot     # figure again from results/coupler25.json
 .venv/bin/python sim/pa/supply25.py             # after parts25.py: converter and supply at 25 W, a second
@@ -304,12 +304,13 @@ At the centre of every band (`bands_pa.py`), each with the envelope filter loade
 came from [NEXT.md](../../NEXT.md) (15 December 2026); on 21 December 2026 the owner chose the transistor, the driver
 and the heat sink. Board v0.2 has none of this.
 
-**Result:** one EPC2052 (EPC, gallium nitride) with one LMG1020 (TI) per band gives at least 25.7 W at V_ENV = 11 V on
-80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 20 W at 29.7 MHz, at 82–91 % drain efficiency. The networks of
-80 m and of 11 m and 10 m are weighted to the segments used most ([below](#where-the-bands-are-used)). With a 25 W
-carrier the transmitter makes at most 7.0 W of heat on 80 m, 4.7 W on 40 m, 4.2 W on 20 m and 7.1 W on 11 m and 10 m,
-each at the lower edge of the band; of it the transistor itself loses 3.5, 1.0, 0.6 and 3.4 W. It draws 2.1–2.3 A at
-13.8 V. IMD3 after predistortion: −61, −57, −51 and −50 dBc. At 5 W, the power of the first tests, the heat is
+**Result:** one EPC2052 (EPC, gallium nitride) with one LMG1020 (TI) per band gives at least 25.2 W at V_ENV = 11 V on
+80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at 29.7 MHz, at 81–91 % drain efficiency, with the
+stages as routed ([below](#transistor-and-driver)). The networks of 80 m and of 11 m and 10 m are weighted to the
+segments used most ([below](#where-the-bands-are-used)). With a 25 W carrier the transmitter makes at most 7.4 W of
+heat on 80 m, 4.7 W on 40 m, 4.1 W on 20 m and 7.1 W on 11 m and 10 m, each at the lower edge of the band; of it the
+transistor itself loses 3.7, 1.1, 0.5 and 3.4 W. It draws 2.1–2.3 A at 13.8 V. IMD3 after predistortion: −62, −57,
+−51 and −50 dBc. At 5 W, the power of the first tests, the heat is
 1.2–2.2 W. Two CSD19538Q3A per band, the proposal of 20 December, make more heat on every band (8.4, 5.7, 5.7 and
 9.8 W) and more distortion.
 
@@ -325,7 +326,8 @@ each at the lower edge of the band; of it the transistor itself loses 3.5, 1.0, 
   of Q_oss at 50 V, its datasheet 13 nC.
 - **Gate drive:** a voltage source with edges of 1 ns (LMG1020) or 1.5 ns (ISL55110) behind the resistance of the
   gate loop; the source inductance is common to the gate and the drain loop. So the model shows when a gate no longer
-  follows and when the drain current kicks it.
+  follows and when the drain current kicks it. For the EPC2052 the gate loop, the gate resistance and the inductance
+  from the drain to the shunt capacitors are those of the routed board (`LAYOUT`, [below](#transistor-and-driver)).
 - **Steady state:** found directly with Newton's method on a single RF period; `classe.py` and `bands_pa.py` integrate
   60 periods and more. The EPC2052 takes steps of 0.05 ns at the edges.
 - **Networks:** 80 m and 11 m + 10 m weighted to the segments used most ([below](#where-the-bands-are-used));
@@ -342,10 +344,10 @@ each at the lower edge of the band; of it the transistor itself loses 3.5, 1.0, 
 | Transistor: maker, package | EPC, bumped die 1.5 × 1.5 mm | TI, SON 3.3 × 3.3 mm |
 | Each: R_DS(on) at 25 °C; C_iss, C_oss at 50 V | 10 mΩ at 5 V; 441, 195 pF | 51 mΩ at 10 V; 346, 71 pF |
 | Driver | TI LMG1020, 5 V, WCSP 0.8 × 1.2 mm | Renesas ISL55110, 8 V |
-| Heat at a 25 W carrier, 80 / 40 / 20 / 11+10 m | **7.0 / 4.7 / 4.2 / 7.1 W** | 8.4 / 5.7 / 5.7 / 9.8 W |
-| of it the transistors | 3.5 / 1.0 / 0.6 / 3.4 W | 4.7 / 1.7 / 1.4 / 5.0 W |
+| Heat at a 25 W carrier, 80 / 40 / 20 / 11+10 m | **7.4 / 4.7 / 4.1 / 7.1 W** | 8.4 / 5.7 / 5.7 / 9.8 W |
+| of it the transistors | 3.7 / 1.1 / 0.5 / 3.4 W | 4.7 / 1.7 / 1.4 / 5.0 W |
 | of it the gate drive | 0.1 / 0.2 / 0.3 / 0.6 W | 0.3 / 0.5 / 1.0 / 1.9 W |
-| IMD3 at 25 W PEP, predistorted | −61 / −57 / −51 / −50 dBc | −61 / −54 / −49 / −47 dBc |
+| IMD3 at 25 W PEP, predistorted | −62 / −57 / −51 / −50 dBc | −61 / −54 / −49 / −47 dBc |
 
 With TO-220 transistors 10 m is the problem (computed on 20 December 2026): four IRF510 make 17.7 W of heat
 there, and an IRF530N does not work at all.
@@ -356,54 +358,64 @@ there, and an IRF530N does not work at all.
 
 The heat is that of the whole transmitter (transistors, driver, network with low-pass, envelope converter) at the
 least favourable of the segments in the table [below](#where-the-bands-are-used): on every band its lower edge, on the
-fourth band that of 11 m. At the centre of each band the stage with the EPC2052 makes 4.5, 4.1, 4.0 and 4.7 W.
+fourth band that of 11 m. At the centre of each band the stage with the EPC2052 makes 4.4, 4.2, 3.9 and 4.7 W.
 
-- **Gate loop with a Kelvin source:** the return of the driver goes to the source bump next to the gate on a track of
-  its own, so the gate loop shares only 0.05 nH with the drain current (0.2 nH without it, an assumption). 2.7 Ω in
-  OUTH and in OUTL of the LMG1020 bring the loop to 3.3 Ω with the driver's outputs and the tracks. Without the Kelvin
-  source and with 2.5 Ω, the gate overshot to 7.1 V on 80 m (the EPC2052 is rated for 6 V), and into SWR 3 the drain
-  peaked at 115 V (with the 80 m network before the weighting). With it the gate stays at 5.4 V and the drain below
-  69 V on every band; the transistor loses as much as without it.
+- **Gate loop with a Kelvin source:** the return of the driver goes to the source bumps 2 and 3 next to the gate on a
+  track of its own, so the gate loop shares only 0.05 nH with the drain current (0.2 nH without it, an assumption).
+  Without the Kelvin source and with 2.5 Ω, the gate overshot to 7.1 V on 80 m (the EPC2052 is rated for 6 V), and
+  into SWR 3 the drain peaked at 115 V (with the 80 m network before the weighting).
+- **The stages as routed** (`LAYOUT` in `pa25.py`, 23 December 2026; before, the model assumed 1 nH in the gate loop
+  and 0.3 nH from the drain to the shunt capacitors): 3.1 nH in the gate loop (11+10 m 4.1 nH, the mean of its two
+  branches), 1.1 nH from the drain to the first row of shunt capacitors, and in OUTH and in OUTL 4.7, 3.9, 2.7 Ω and
+  two 5.6 Ω in parallel, 5.3, 4.5, 3.3 and 3.4 Ω with the driver's outputs and the tracks. 11+10 m has no shunt
+  capacitors and keeps 0.3 nH: its 1.1 nH add to the series inductor, which is tuned on the bench. The gate peaks at
+  5.25 V on 80 m and at 5.1 V on the other bands with the driver at 5 V (5.6 V into SWR 3 on 80 m at 5.2 V, the most
+  the L78M05 gives; rated 6 V). The drain rings with the 1.1 nH: 56, 64, 51 and 48 V into 50 Ω, 77, 89, 75 and 68 V
+  into SWR 3 at 11 V, against 48–52 and 67–69 V before. At the bottom of 80 m the transistor loses 3.73 W at a 25 W
+  carrier instead of 3.49 W, 0.06 W of it from the slower edges of 4.7 Ω. Newton's method settles these stages less
+  well: residuals up to 8 × 10⁻³ (20 m, into SWR), against at most 3 × 10⁻³ before, so the peaks there are
+  uncertain by about 1 %.
 - **Driver:** the speed of the driver hardly matters, the gate loop sets the edges. The UCC27611 would do as well on
   80 to 20 m, but its 5 V regulator is rated for 50 mA and the gate takes about 90 mA on 10 m. The LMG1025-Q1 works
   like the LMG1020 at twice the price.
-- **Relays:** not at the drain. At the bottom of 80 m the transistor switches on before the drain has swung down to
-  zero and discharges the shunt capacitor: 9.4 A rms flow between the drain and the network. A relay there (8 nH with
-  both contacts in parallel, an assumption) would raise the drain peak with a matched load from 50 to 69 V on 80 m and
-  40 m. So every band has its own transistor, driver and network, and the relays sit on the 50 Ω side.
+- **Relays:** not at the drain. At the bottom of 80 m the transistor switches on before the drain has swung down to zero
+  and discharges the shunt capacitor: 12.9 A rms flow between the drain and the network. A relay there (8 nH with both
+  contacts in parallel, an assumption) would raise the drain peak with a matched load from 56 to 69 V on 80 m and from
+  64 to 68 V on 40 m. So every band has its own transistor, driver and network, and the relays sit on the 50 Ω side.
 - **Envelope converter:** 22 µH / 1.5 µF / 15 µH / 330 nF with film capacitors, and the 89 nF of RF bypass at the chokes
   (20 nF in the first build). It reaches 42.5 kHz (−3 dB) and takes 82–83 dB off the 384 kHz (80–81 dB in the first
-  build); up to 20 kHz its gain stays between −1.7 and +0.1 dB. It delivers up to 3.5 A and loses 1.1–1.3 W with 30 V
+  build); up to 20 kHz its gain stays between −1.3 and +0.2 dB. It delivers up to 3.5 A and loses 1.1–1.3 W with 30 V
   transistors of 15 mΩ (an assumption). F101 of v0.2 holds 1.5 A, too little.
-- **Heat path:** with a 25 W carrier the transistor loses up to 3.5 W at the bottom of 80 m and 3.4 W at the lower
-  edge of 11 m. To stay at 125 °C in 40 °C of ambient it may have 24 and 25 K/W to the air; EPC gives 74 K/W on 1 in²
-  of copper. So the board gets a heat sink on top of the four transistors: 20.7–21.5 K/W, 117–118 °C at the junction
-  on the placed board ([heat path](#heat-path-at-25-w)).
-- **Mismatch:** heat is the limit, not voltage. Even at 11 V into SWR 3 the drain peaks stay below 69 V of the rated
-  100 V, but the transistor loses up to 25 W on 80 m and 21 W on 11 m and 10 m. As it may lose 3.5 W in a long
-  carrier ([heat path](#heat-path-at-25-w)), V_ENV goes down to 6.6–11 V at SWR 1.5 and to 5.3–8.4 V at SWR 2
+- **Heat path:** with a 25 W carrier the transistor loses up to 3.7 W at the bottom of 80 m and 3.4 W at the lower
+  edge of 11 m. To stay at 125 °C in 40 °C of ambient it may have 23 and 25 K/W to the air; EPC gives 74 K/W on 1 in²
+  of copper. So the board gets a heat sink on top of the four transistors: 20.7–21.5 K/W, 122 and 118 °C at the
+  junction on the routed board ([heat path](#heat-path-at-25-w)).
+- **Mismatch:** heat is the limit, not voltage. Even at 11 V into SWR 3 the drain peaks stay below 89 V of the rated
+  100 V (and the 90 V `limits25.py` allows), but the transistor loses up to 23 W on 80 m and 21 W on 11 m and 10 m.
+  As it may lose 3.5 W in a long carrier ([heat path](#heat-path-at-25-w)), V_ENV goes down to 6.6–11 V at SWR 1.5
+  and to 5.3–8.8 V at SWR 2
   ([firmware limits](#firmware-limits-at-25-w)).
 - **Tolerances** (one at a time, at 11 V; on the fourth band at the lower edge of 11 m and at the centre, as 29.7 MHz
   gives 20 W anyway): the series inductor sets the power, as on v0.2, and is tuned on the bench: 5 % more leave
-  18.8–20.2 W at the upper edge of 80, 40 and 20 m and 24.1 W at the centre of 10 m; 5 % less raise the loss of the
-  transistor at the lower edge to 7.0 W on 80 m and 5.8 W on 11 m. C_oss at the maximum of the datasheet (1.5 times)
-  leaves the untuned stage 23.3 W at the upper edge of 20 m and raises the loss at the lower edge of 11 m from 3.7 to
-  4.6 W. A threshold at the maximum of the datasheet (1.1 V above the typical value) leaves 22.2 W at the lower edge of
-  11 m and raises the loss there to 4.7 W; on the other bands it costs less than 0.5 W. Inductors with Q 100 instead
-  of 150: 24.3–25.0 W at the upper edges. The supply of the driver (4.75–5.25 V), the gate loop (2–4.5 Ω) and edges of
-  2 ns change the power by 1.1 W at most.
+  18.7–20.0 W at the upper edge of 80, 40 and 20 m and 24.1 W at the centre of 10 m; 5 % less raise the loss of the
+  transistor at the lower edge to 6.9 W on 80 m and 5.8 W on 11 m. C_oss at the maximum of the datasheet (1.5 times)
+  leaves the untuned stage 22.9 W at the upper edge of 20 m and raises the loss at the lower edge of 11 m from 3.7 to
+  4.6 W. A threshold at the maximum of the datasheet (1.1 V above the typical value) leaves 22.9 W at the lower edge of
+  11 m and raises the loss there to 4.6 W; on the other bands it costs less than 0.5 W and leaves 24.7 W at the upper
+  edge of 20 m. Inductors with Q 100 instead of 150: 23.9–24.7 W at the upper edges. The supply of the driver
+  (4.75–5.25 V), the gate resistors (±25 %) and edges of 2 ns change the power by 0.8 W at most.
 
 ### The stage with one EPC2052
 
 | Band | Output power at 11 V | Drain efficiency | Drain peak, 50 Ω / SWR 3 | DC load | AM-PM at 1 V | IMD3 uncorrected / predistorted | Predistorted, v0.2 at 5 W |
 |---|---|---|---|---|---|---|---|
-| 80 m | 26.1–34.0 W | 81.6–90.1 % | 50.4 / 67.7 V | 3.2 Ω | −2.2° | −44.3 / −61.2 dBc | −62.9 dBc |
-| 40 m | 26.4–29.2 W | 88.0–90.1 % | 51.7 / 68.8 V | 3.8 Ω | −5.1° | −37.3 / −57.2 dBc | −61.0 dBc |
-| 20 m | 25.7–29.2 W | 90.0–90.6 % | 49.4 / 67.3 V | 3.9 Ω | −9.2° | −31.1 / −51.1 dBc | −52.1 dBc |
-| 11 m and 10 m | 20.0–30.1 W | 82.7–91.1 % | 48.0 / 67.6 V | 3.5 Ω | −10.1° | −30.7 / −50.4 dBc | −47.2 dBc |
+| 80 m | 25.9–34.4 W | 80.6–90.1 % | 56.0 / 77.4 V | 3.3 Ω | −0.7° | −44.8 / −62.4 dBc | −62.9 dBc |
+| 40 m | 26.1–28.6 W | 87.9–90.0 % | 63.6 / 88.5 V | 3.9 Ω | −5.8° | −37.4 / −57.3 dBc | −61.0 dBc |
+| 20 m | 25.2–28.9 W | 90.3–90.7 % | 50.8 / 74.5 V | 4.0 Ω | −10.2° | −31.0 / −51.0 dBc | −52.1 dBc |
+| 11 m and 10 m | 19.5–30.0 W | 82.7–90.3 % | 47.6 / 67.6 V | 3.5 Ω | −10.6° | −30.4 / −50.1 dBc | −47.2 dBc |
 
-AM-PM and IMD at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz IMD3 is −27.4 / −47.4 dBc. The output power on the
-fourth band runs from 20.0 W at 29.7 MHz to 30.1 W near 28 MHz.
+AM-PM and IMD at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz IMD3 is −27.1 / −47.2 dBc. The output power on the
+fourth band runs from 19.5 W at 29.7 MHz to 30.0 W near 28 MHz.
 
 | Band | Shunt C | Series C (blocks DC) | Series L | Output C |
 |---|---|---|---|---|
@@ -427,40 +439,41 @@ of the weight. 40 m and 20 m are narrow; their networks of 20 December stay.
 
 | Band | MHz | Weight | Output power at 11 V | Transistor at 25 W | Heat at 25 W | Transistor at 5 W | Heat at 5 W | Junction at 25 W, room at 40 °C |
 |---|---|---|---|---|---|---|---|---|
-| 80 m | 3.5 | 2 | 30.6 W | 3.49 W | 7.04 W | 0.65 W | 1.67 W | 117 °C |
-| | 3.55 | 3 | 32.1 W | 2.50 W | 6.14 W | 0.47 W | 1.48 W | 96 °C |
-| | 3.6 | 2 | 33.2 W | 1.62 W | 5.29 W | 0.31 W | 1.31 W | 78 °C |
-| | 3.65 | 1 | 34.0 W | 0.86 W | 4.52 W | 0.16 W | 1.16 W | 63 °C |
-| | 3.7 | 1 | 33.2 W | 0.41 W | 4.08 W | 0.08 W | 1.06 W | 53 °C |
-| | 3.8 | 1 | 26.1 W | 0.37 W | 4.06 W | 0.11 W | 1.08 W | 52 °C |
-| 40 m | 7.0 | | 29.0 W | 1.04 W | 4.68 W | 0.18 W | 1.21 W | 68 °C |
-| | 7.1 | | 28.9 W | 0.42 W | 4.08 W | 0.07 W | 1.09 W | 55 °C |
-| | 7.2 | | 26.4 W | 0.28 W | 3.97 W | 0.04 W | 1.08 W | 52 °C |
-| 20 m | 14.0 | | 29.2 W | 0.57 W | 4.18 W | 0.11 W | 1.23 W | 58 °C |
-| | 14.175 | | 27.9 W | 0.30 W | 3.96 W | 0.06 W | 1.17 W | 53 °C |
-| | 14.35 | | 25.7 W | 0.25 W | 3.95 W | 0.04 W | 1.16 W | 52 °C |
-| 11 m | 26.965 | 2 | 28.0 W | 3.36 W | 7.09 W | 0.80 W | 2.21 W | 118 °C |
-| | 27.185 | 2 | 28.8 W | 2.84 W | 6.62 W | 0.67 W | 2.08 W | 107 °C |
-| | 27.405 | 2 | 29.4 W | 2.33 W | 6.15 W | 0.55 W | 1.97 W | 97 °C |
-| 10 m | 28.0 | 2 | 30.0 W | 1.15 W | 5.06 W | 0.29 W | 1.70 W | 72 °C |
-| | 28.25 | 2 | 29.4 W | 0.79 W | 4.74 W | 0.22 W | 1.62 W | 65 °C |
-| | 28.5 | 2 | 28.4 W | 0.53 W | 4.51 W | 0.16 W | 1.57 W | 59 °C |
-| | 29.0 | 0.5 | 25.1 W | 0.28 W | 4.32 W | 0.09 W | 1.50 W | 54 °C |
-| | 29.7 | 0.5 | 20.0 W | 0.49 W at 20 W | 3.29 W at 20 W | 0.06 W | 1.47 W | 59 °C at 20 W |
+| 80 m | 3.5 | 2 | 29.2 W | 3.73 W | 7.42 W | 0.73 W | 1.74 W | 122 °C |
+| | 3.55 | 3 | 30.5 W | 2.62 W | 6.31 W | 0.52 W | 1.54 W | 99 °C |
+| | 3.6 | 2 | 32.9 W | 1.49 W | 5.15 W | 0.30 W | 1.29 W | 76 °C |
+| | 3.65 | 1 | 34.4 W | 0.71 W | 4.36 W | 0.14 W | 1.13 W | 59 °C |
+| | 3.7 | 1 | 33.3 W | 0.36 W | 4.03 W | 0.07 W | 1.06 W | 52 °C |
+| | 3.8 | 1 | 25.9 W | 0.42 W | 4.06 W | 0.10 W | 1.08 W | 53 °C |
+| 40 m | 7.0 | | 28.6 W | 1.07 W | 4.70 W | 0.20 W | 1.24 W | 69 °C |
+| | 7.1 | | 28.1 W | 0.49 W | 4.16 W | 0.09 W | 1.13 W | 56 °C |
+| | 7.2 | | 26.1 W | 0.28 W | 3.96 W | 0.05 W | 1.08 W | 52 °C |
+| 20 m | 14.0 | | 28.9 W | 0.49 W | 4.07 W | 0.09 W | 1.20 W | 57 °C |
+| | 14.175 | | 27.7 W | 0.28 W | 3.92 W | 0.05 W | 1.16 W | 52 °C |
+| | 14.35 | | 25.2 W | 0.25 W | 3.95 W | 0.04 W | 1.17 W | 52 °C |
+| 11 m | 26.965 | 2 | 27.9 W | 3.38 W | 7.11 W | 0.79 W | 2.22 W | 118 °C |
+| | 27.185 | 2 | 28.7 W | 2.85 W | 6.64 W | 0.67 W | 2.10 W | 108 °C |
+| | 27.405 | 2 | 29.4 W | 2.34 W | 6.17 W | 0.55 W | 1.98 W | 97 °C |
+| 10 m | 28.0 | 2 | 29.9 W | 1.15 W | 5.07 W | 0.29 W | 1.72 W | 72 °C |
+| | 28.25 | 2 | 29.4 W | 0.79 W | 4.74 W | 0.21 W | 1.64 W | 65 °C |
+| | 28.5 | 2 | 28.3 W | 0.52 W | 4.51 W | 0.15 W | 1.58 W | 59 °C |
+| | 29.0 | 0.5 | 25.1 W | 0.26 W | 4.32 W | 0.09 W | 1.51 W | 54 °C |
+| | 29.7 | 0.5 | 19.5 W | 0.43 W at 19.5 W | 3.58 W at 19.5 W | 0.05 W | 1.50 W | 57 °C at 19.5 W |
 
 ![11 m and 10 m: the carrier the heat allows; the loss of the transistor at 25 W across each band](results/fig12_pa25_segments.png)
 
 - **11 m and 10 m:** with a 25 W carrier the transistor loses 3.4 W at the lower edge of 11 m, against 5.7 W with the
-  network searched for 25 W from edge to edge; in exchange 29.0 MHz gives 25 W at 11 V and 29.7 MHz 20 W. The heat
+  network searched for 25 W from edge to edge; in exchange 29.0 MHz gives 25 W at 11 V and 29.7 MHz 19.5 W. The heat
   path allows 3.5 W in a long carrier with the room at 40 °C ([heat path](#heat-path-at-25-w)): 25 W everywhere up
   to 29.0 MHz, on 11 m as well.
 - **80 m:** the network must give 25 W up to 3.8 MHz, so its best point stays near the top of the band. At 3.5 MHz
-  the transistor still switches on before the drain has swung down to zero and loses 3.5 W at a 25 W carrier.
-- **At 5 W** (the first tests, and the power of board v0.2) the whole transmitter makes at most 1.7, 1.2, 1.2 and
-  2.2 W of heat on 80, 40, 20 and 11+10 m, of it the transistor at most 0.8 W (lower edge of 11 m). The driver loses
-  as much as at 25 W, as it switches the same gate: 0.6 W on 11 m and 10 m. IMD3 after predistortion at 5 W PEP is
-  2.5–7 dB lower than at 25 W: −64 dBc on 80 m, −60 dBc on 40 m, −55 dBc on 20 m, −57 dBc on 11 m and −53 dBc at
-  28.25 MHz.
+  the transistor still switches on before the drain has swung down to zero and loses 3.7 W at a 25 W carrier, more
+  than the 3.5 W of a long carrier with the room at 40 °C: there a long carrier keeps 23.3 W (25 W with the room at
+  25 °C, and speech is not affected).
+- **At 5 W** (the first tests, and the power of board v0.2) the whole transmitter makes at most 1.7, 1.2, 1.2 and 2.2 W
+  of heat on 80, 40, 20 and 11+10 m, of it the transistor at most 0.8 W (lower edge of 11 m). The driver loses as much
+  as at 25 W, as it switches the same gate: 0.6 W on 11 m and 10 m. IMD3 after predistortion at 5 W PEP is 3.5–7 dB
+  lower than at 25 W: −66 dBc on 80 m, −61 dBc on 40 m, −55 dBc on 20 m, −57 dBc on 11 m and −53 dBc at 28.25 MHz.
 
 ### Parts at 25 W
 
@@ -476,38 +489,42 @@ capacitor in 1206 (an assumption).
 
 | Part, at a 25 W carrier | 80 m | 40 m | 20 m | 11 m and 10 m |
 |---|---|---|---|---|
-| RF choke, 3 µH: direct current, 50 Ω / SWR 3 | 3.1 / 6.8 A | 2.8 / 5.5 A | 2.7 / 5.9 A | 2.9 / 7.0 A |
+| RF choke, 3 µH: direct current, 50 Ω / SWR 3 | 3.1 / 6.6 A | 2.7 / 5.2 A | 2.7 / 5.4 A | 2.9 / 7.0 A |
 | RF choke: flux | 0.91 µVs | 0.49 µVs | 0.24 µVs | 0.12 µVs |
-| Shunt C: value, current | 2.7 nF, 8.7 A | 820 pF, 4.7 A | 330 pF, 2.4 A | 4.7 pF, 0.04 A |
-| Shunt C: peak voltage, 50 Ω / SWR 3 | 45 / 58 V | 48 / 62 V | 47 / 62 V | 48 / 65 V |
-| Series C: current, 50 Ω / SWR 3 | 3.4 / 6.9 A | 3.0 / 6.1 A | 3.1 / 6.2 A | 3.0 / 6.6 A |
+| Shunt C: value, current | 2.7 nF, 12.6 A | 820 pF, 6.5 A | 330 pF, 1.5 A | 4.7 pF, 0.05 A |
+| Shunt C: peak voltage, 50 Ω / SWR 3 | 45 / 61 V | 48 / 63 V | 48 / 64 V | 47 / 65 V |
+| Series C: current, 50 Ω / SWR 3 | 3.4 / 6.9 A | 3.0 / 6.1 A | 3.1 / 6.2 A | 3.0 / 6.7 A |
 | Series L: reactive power, loss | 186 VA, 1.24 W | 158 VA, 1.05 W | 163 VA, 1.09 W | 154 VA, 1.03 W |
-| Output C: value, current 50 Ω / SWR 3 | 3.3 nF, 3.2 / 6.9 A | 1.5 nF, 2.8 / 5.9 A | 820 pF, 3.0 / 6.5 A | 390 pF, 2.8 / 6.7 A |
-| Low-pass L2, L4, L6: reactive power, loss each | 56–64 VA, 0.38–0.42 W | 59–70 VA, 0.39–0.47 W | 58–60 VA, 0.38–0.40 W | 58–67 VA, 0.39–0.45 W |
+| Output C: value, current 50 Ω / SWR 3 | 3.3 nF, 3.2 / 7.0 A | 1.5 nF, 2.8 / 5.9 A | 820 pF, 3.0 / 6.5 A | 390 pF, 2.8 / 6.7 A |
+| Low-pass L2, L4, L6: reactive power, loss each | 56–64 VA, 0.38–0.42 W | 59–71 VA, 0.39–0.47 W | 58–60 VA, 0.38–0.40 W | 58–68 VA, 0.39–0.45 W |
 | Low-pass C1, C3, C5, C7: current | 0.7–1.6 A | 0.8–1.7 A | 0.7–1.5 A | 0.7–1.6 A |
-| Low-pass and output C: peak voltage, 50 Ω / SWR 3 | 63 / 139 V | 65 / 160 V | 62 / 132 V | 63 / 149 V |
+| Low-pass and output C: peak voltage, 50 Ω / SWR 3 | 63 / 137 V | 65 / 133 V | 62 / 128 V | 63 / 150 V |
 
 ![Loss of each inductor and current in each capacitor at a 25 W carrier](results/fig13_parts25.png)
 
 - **Inductors:** every series inductor of the networks carries 154–186 VA and loses 1.0–1.2 W. On the T68 of v0.2 it
-  would rise by 43–50 K; it needs a core the size of a T106 (1.4 W for 25 K). The low-pass inductors carry 56–70 VA and
+  would rise by 43–50 K; it needs a core the size of a T106 (1.4 W for 25 K). The low-pass inductors carry 56–71 VA and
   lose 0.38–0.47 W each: the T37 of v0.2 would rise by 46–54 K, to 86–94 °C in 40 °C of air, the T50 of 80 m by
   28–31 K. A T68 keeps them below 25 K. The note's "power rating" for 25 K of core loss agrees (material 2 at 1 MHz:
   26 VA for a T37, 49 for a T50, 88 for a T68, 160 for a T94, 236 for a T106).
-- **Capacitors:** into 50 Ω the low-pass sees up to 65 V, but into SWR 3 at the same V_ENV up to 160 V on the
-  output capacitor and C1 of 40 m and 149 V on C5 of 10 m: the C0G 100 V of v0.2 are too little there, 200 V are
-  needed. The series and output capacitors carry 2.8–3.4 A rms (6–7 A into SWR 3), 0.3 W in one 1206: two in parallel.
-  The shunt capacitor of 80 m carries 8.7 A rms at the bottom of the band and that of 40 m 4.7 A, from the discharge
-  at turn-on ([above](#where-the-bands-are-used)); there the transistor sees peaks of 45 and 19 A, within its 74 A
-  for 300 µs pulses. One 1206 would lose 2.3 W on 80 m: four in parallel there, three on 40 m.
+- **Capacitors:** into 50 Ω the low-pass sees up to 65 V, but into SWR 3 at the same V_ENV up to 150 V on C5 of
+  10 m and 128–137 V on C5 of the other bands: the C0G 100 V of v0.2 are too little there, 200 V are needed. (With a
+  load of R and C nothing in the model sets the DC level of the network behind the series capacitor, and Newton's
+  method left offsets of up to 110 V there; on the board it is 0, and `parts25.py` takes it out since 23 December
+  2026. Before, it had given up to 160 V on the output capacitor of 40 m.) The series and output capacitors carry
+  2.8–3.4 A rms (6–7 A into SWR 3), 0.3 W in one 1206: two in parallel. The shunt capacitor of 80 m carries 12.6 A rms
+  at the bottom of the band and that of 40 m 6.5 A, from the discharge at turn-on ([above](#where-the-bands-are-used))
+  and the ringing of the 1.1 nH of the routed strip after it (8.7 and 4.7 A with the 0.3 nH assumed before); there
+  the transistor sees peaks of 39 and 17 A, within its 74 A for 300 µs pulses. One 1206 would lose 4.8 W on 80 m: the
+  four in parallel there lose 0.30 W each, the three of 40 m 0.14 W each.
 - **RF choke:** 2.7–3.1 A of direct current with a 25 W carrier, up to 7.0 A into SWR 3 at the same V_ENV. The
   FT50-61 of v0.2 (15 turns, made for 0.7 A) would see 19 Oe at 3.1 A, beyond the 15 Oe at which Fair-Rite gives
   61 material 2500 G ([data sheet](https://fair-rite.com/61-material-data-sheet/)). Iron powder takes it: carbonyl iron reaches its highest
   permeability at about 3000 G (the note above), and a T68-2 with 23 turns (3.0 µH) carries 480 G of direct flux at
   7 A and 20 G of RF flux on 80 m.
 - **Limits:** Q 150 for every inductor; a larger core has a higher Q, so the losses are upper estimates. The discharge
-  of the shunt capacitor rings with 0.3 nH of track (an assumption) and the 2 mΩ of the model; real capacitors and
-  tracks damp it more.
+  of the shunt capacitor rings with the 1.1 nH of the routed strip (0.3 nH on 11+10 m) and the 2 mΩ of the model;
+  real capacitors and tracks damp it more, so the currents of the shunt capacitors are upper estimates as well.
 
 ### Air-core series inductors at 25 W
 
@@ -605,7 +622,7 @@ At 25 W over every phase and the five frequencies; at 1 and 5 W at 3.5 and 29.7 
 
 The converter of v0.2 is made for 0.5 A: SOT-23 transistors, 1 A inductors, a shunt of 0.1 Ω that the INA180A1 turns
 into 2 V/A (full scale 1.65 A), a 1.5 A fuse and an SS34 against reverse polarity. At a 25 W carrier the stage draws
-2.7–3.1 A ([parts](#parts-at-25-w), the RF choke), into SWR 3 at the same V_ENV 5.5–7.0 A until the firmware takes
+2.7–3.1 A ([parts](#parts-at-25-w), the RF choke), into SWR 3 at the same V_ENV 5.2–7.0 A until the firmware takes
 V_ENV back. `supply25.py` computes the buck with the parts of v0.3, at 12, 13.8 and 16 V of input:
 
 | Place | On v0.3 | Data sheet |
@@ -620,26 +637,26 @@ V_ENV back. `supply25.py` computes the buck with the parts of v0.3, at 12, 13.8 
 
 | At a 25 W carrier | 12 V | 13.8 V | 16 V |
 |---|---|---|---|
-| Loss of the converter: transistors, driver, inductors, shunt | 0.78 W | 0.84 W | 0.93 W |
-| Input current, with 0.4 A for the rest of the radio | 2.98 A | 2.64 A | 2.34 A |
-| Ripple current into the input capacitors | 1.2 A | 1.4 A | 1.5 A |
-| Into SWR 3 at the same V_ENV, briefly: converter loss, input current | 2.8 W, 6.6 A | 2.9 W, 5.8 A | 3.0 W, 5.1 A |
+| Loss of the converter: transistors, driver, inductors, shunt | 0.77 W | 0.83 W | 0.92 W |
+| Input current, with 0.4 A for the rest of the radio | 3.03 A | 2.69 A | 2.38 A |
+| Ripple current into the input capacitors | 1.1 A | 1.4 A | 1.5 A |
+| Into SWR 3 at the same V_ENV, briefly: converter loss, input current | 2.9 W, 6.7 A | 2.9 W, 5.9 A | 3.0 W, 5.1 A |
 
-- **Converter:** 0.73–0.84 W on every band at 25 W from 13.8 V (0.66–0.93 W from 12 to 16 V), less than the 1.1–1.3 W
-  that the [stage](#the-stage-with-one-epc2052) assumes, so its heat stays an upper estimate. On 80 m at 13.8 V (9.8 V,
-  3.1 A): 0.19 W in the shunt, 0.17 W in the inductors, 0.15 W of gate drive, 0.11 W of conduction in the transistors,
-  0.11 W for their output charge and recovery, 0.08 W in the edges, 0.04 W in the dead time. The ripple of L701 is
-  0.29–0.34 A peak to peak, C704 carries 0.06–0.13 A rms. The input needs ceramic capacitors right at the half-bridge
-  for 1.5 A rms (3.3 A for the moments into SWR 3): four of 10 µF 25 V X7R in 1210, C101 behind them.
+- **Converter:** 0.72–0.83 W on every band at 25 W from 13.8 V (0.66–0.92 W from 12 to 16 V), less than the 1.1–1.3 W
+  that the [stage](#the-stage-with-one-epc2052) assumes, so its heat stays an upper estimate. On 80 m at 13.8 V
+  (10.1 V, 3.1 A): 0.19 W in the shunt, 0.16 W in the inductors, 0.15 W of gate drive, 0.11 W of conduction in the
+  transistors, 0.11 W for their output charge and recovery, 0.08 W in the edges, 0.04 W in the dead time. The ripple
+  of L701 is 0.29–0.32 A peak to peak, C704 carries 0.04–0.13 A rms. The input needs ceramic capacitors right at the
+  half-bridge for 1.5 A rms (3.4 A for the moments into SWR 3): four of 10 µF 25 V X7R in 1210, C101 behind them.
 - **Inductors:** at 7 A L701 lies between its 10 % point (5.5 A) and its 30 % point (18 A); the soft saturation of
   the core takes a little more than a tenth of its inductance for the milliseconds into SWR 3.
-- **Current measurement:** 0.4 V/A; the SWR 3 current gives 2.79 V. R703 dissipates 0.19 W at 25 W and 0.97 W for
+- **Current measurement:** 0.4 V/A; the SWR 3 current gives 2.81 V. R703 dissipates 0.19 W at 25 W and 0.98 W for
   the moments into SWR 3. The ADS1115 reads I_PA every few milliseconds; the fast protection is FWD and REF at the
   ADC of the RP2350 ([coupler](#coupler-at-25-w)). A trip in hardware would need the EN pin, which the UCC27282 has
   only in its VSON-10 package, or gates in HI and LI.
 - **Input path:** at 3 A the SS34 would lose 1.5 W in its SMA case and F101 (1.5 A) would trip. The P-channel MOSFET
-  loses 0.11 W hot at 13.8 V, the polyfuse 0.18 W, the contact of the DC jack J101 0.21 W (Würth 694106301002: rated
-  5 A, 30 mΩ; the screw terminal J102 is rated 10 A). Into SWR 3 the input draws 5–6.6 A for milliseconds, far below the
+  loses 0.12 W hot at 13.8 V, the polyfuse 0.18 W, the contact of the DC jack J101 0.22 W (Würth 694106301002: rated
+  5 A, 30 mΩ; the screw terminal J102 is rated 10 A). Into SWR 3 the input draws 5–6.7 A for milliseconds, far below the
   10 A at which F101 trips. Its 16 V equal the top of the input range; the TVS D102 clamps above that. The driver gets a
   clamp of its own because D102 lets a surge reach 26 V and the UCC27282 is rated 20 V: through R706 (47 Ω) such a surge
   drives about 0.2 A into the TVS D702, which holds it below 19 V.
@@ -674,9 +691,9 @@ corners of the heat sink.
 | | 80 m | 40 m | 20 m | 11 m and 10 m |
 |---|---|---|---|---|
 | Junction to room, per watt in the transistor | 20.7 K/W | 21.5 K/W | 20.8 K/W | 20.7 K/W |
-| Junction at a 25 W carrier, room at 25 / 40 °C | 102 / 117 °C | 53 / 68 °C | 43 / 58 °C | 103 / 118 °C |
+| Junction at a 25 W carrier, room at 25 / 40 °C | 107 / 122 °C | 54 / 69 °C | 42 / 57 °C | 103 / 118 °C |
 | Loss for 125 °C at the junction, room at 25 / 40 °C | 4.6 / 3.9 W | 4.4 / 3.7 W | 4.5 / 3.8 W | 4.4 / 3.7 W |
-| Board beside the driver, room at 40 °C | 72 °C | 57 °C | 56 °C | 82 °C |
+| Board beside the driver, room at 40 °C | 74 °C | 58 °C | 55 °C | 82 °C |
 
 Before the placement, with the dies 24.25 mm apart and the drivers 4.5 mm in front of them, the model gave 20.6–21.0
 K/W and 116 °C on 80 m and 11+10 m; the placed board is 0.2–1.6 K warmer at a 25 W carrier, and the drivers, now
@@ -693,18 +710,19 @@ beside their dies, run 6–8 K warmer.
 - **What else matters little:** a heat sink of 50 mm gains 0.3 K/W, 2 oz outer copper 1.3 K/W; spacers only at the
   corners change it by −0.7 K/W (40 m, next to a corner) to +0.1 K/W.
 - **Limit for the firmware:** in a long carrier the transistor may lose 3.5 W with the room at 40 °C (`P_LIMIT` of
-  `pa25.py`), 4 W at 25 °C, for 125 °C at the junction (rated 150 °C). A 25 W carrier stays below it on every band:
-  at the lower edges of 80 m and 11 m the transistor loses 3.5 and 3.4 W and reaches 117 and 118 °C with the room at
-  40 °C.
+  `pa25.py`), 4 W at 25 °C, for 125 °C at the junction (rated 150 °C). A 25 W carrier stays below it on every band
+  but the bottom of 80 m: at the lower edges of 80 m and 11 m the transistor loses 3.7 and 3.4 W and reaches 122 and
+  118 °C with the room at 40 °C. At 3.5 MHz the heat path itself allows 3.9 W there; the limit of 3.5 W, set by the
+  position that allows the least, keeps a long carrier at 23.3 W when the room is at 40 °C.
   This assumes the air in the case 15 K above the room and the fins in the room air; with the fins inside a closed
   case the junction runs 11 K hotter. The fins therefore stand in the cutout of the lid, and vent slots in the front
   wall of the case right in front of the heat sink feed their channels with room air (decided on 22 December 2026,
   [layout guide](../../hardware/LAYOUT.md#placement-of-v03-22-december-2026)).
 - **Over time:** after a step of the loss the junction rises by 1.1 K per watt within 1 ms, 5.1 K/W within 10 ms and
   15 K/W within 0.1 s, as die, pad and the copper around them warm up; the heat sink adds about 3.7 K/W with a time
-  constant of about 3 minutes. Into SWR 3 the transistor loses about 20 W at the V_ENV of a 25 W carrier on 80 m
-  (25 W at 11 V): 23 K in the first millisecond, 34 K in two. From 117 °C the firmware must take V_ENV back within a
-  millisecond; an open or shorted line leaves it 0.13–0.15 ms, and a trip through the converter needs about 35 µs
+  constant of about 3 minutes. Into SWR 3 the transistor loses about 22 W at the V_ENV of a 25 W carrier on 80 m
+  (23 W at 11 V): 25 K in the first millisecond, 38 K in two. From 122 °C the firmware must take V_ENV back within a
+  millisecond; an open or shorted line leaves it 0.12–0.13 ms, and a trip through the converter needs about 35 µs
   ([firmware limits](#firmware-limits-at-25-w)).
 - **Sensor:** U803 sits on the ground copper 2 mm beyond the front edge of the heat sink, in the middle of the row
   (x 223.5, y 147.5 mm on the board). It rises 1.9–2.1 K per watt of whichever transistor, so the firmware estimates
@@ -715,11 +733,11 @@ beside their dies, run 6–8 K warmer.
   window (10 % compression, or three times the contact resistance) adds 2.3–3.0 K/W, up to 10.5 K at 3.5 W, which
   the estimate does not see; that stays within the 25 K between the design limit and the rating. Between the
   networks, at the rear edge of the heat sink, the sensor would read 2.2–3.2 K/W depending on the band.
-- **Driver:** on 11 m and 10 m the drive takes 0.6 W: 0.24 W in the LMG1020, 0.14 W in each 2.7 Ω resistor, 0.07 W
+- **Driver:** on 11 m and 10 m the drive takes 0.6 W: 0.25 W in the LMG1020, 0.15 W in each 2.7 Ω resistor, 0.08 W
   in the gate inside the transistor. The board beside the driver reaches 82 °C with the room at 40 °C, the LMG1020
   about 9 K more (Ψ_JB 38 K/W, [data sheet](https://www.ti.com/lit/ds/symlink/lmg1020.pdf)), below its 125 °C. A
-  2.7 Ω resistor in 0402 (0.063 W) or 0603 (0.1 W) does not stand 0.14 W: in OUTH and in OUTL two 5.6 Ω 0603 in
-  parallel (0.07 W each, and half the inductance), or one 0805 of 0.25 W.
+  2.7 Ω resistor in 0402 (0.063 W) or 0603 (0.1 W) does not stand 0.15 W: in OUTH and in OUTL two 5.6 Ω 0603 in
+  parallel (0.075 W each, and half the inductance), or one 0805 of 0.25 W.
 - **Assembly:** measure the spacers before soldering and use those of 0.95–1.05 mm. Before the heat sink goes on,
   measure the height of every spacer and every die above the board: the difference must be 0.35–0.45 mm. Below
   0.35 mm an M3 shim washer of 0.1 mm (DIN 988, 3 × 6 mm) on the spacer corrects it; above 30 % compression the pad
@@ -751,44 +769,48 @@ samples a second for all four.
 
 | | 80 m | 40 m | 20 m | 11 m and 10 m |
 |---|---|---|---|---|
-| Long carrier at SWR 1 / 1.2 / 1.5 / 2 / 3, worst frequency of the band | 25 / 14 / 7.8 / 4.0 / 1.7 W | 25 / 23 / 17 / 7.2 / 2.7 W | 25 / 22 / 18 / 9.1 / 3.0 W | 20 / 15 / 8.4 / 4.3 / 1.8 W |
-| The same at the centre of the band | 25 / 25 / 19 / 7.7 / 2.7 W | 25 / 25 / 21 / 11 / 3.7 W | 25 / 24 / 20 / 12 / 3.7 W | 25 / 25 / 21 / 8.8 / 3.0 W |
-| Open or shorted line at 11 V: loss, drain peak | 81 W, 105 V | 58 W, 104 V | 61 W, 100 V | 79 W, 116 V |
-| Sudden mismatch in a long 25 W carrier: junction at 150 °C after, at SWR 2 / 3 / 30 | 4.6 / 1.9 / 0.15 ms | 52 / 14 / 1.7 ms | 1.9 s / 19 / 1.8 ms | 5.6 / 2.2 / 0.13 ms |
-| Trip from an open or shorted line, D = 0 after 2 / 35 / 100 µs: junction at most | 125 / 134 / 144 °C | 74 / 80 / 88 °C | 64 / 72 / 80 °C | 126 / 135 / 146 °C |
-| V_ENV after D = 0 there: half / 2 V / 0.5 V after | 30 / 60 / 107 µs | 16 / 39 / 81 µs | 16 / 42 / 83 µs | 28 / 59 / 105 µs |
-| The drive stops: drain from 25 W into 50 Ω / from SWR 30 at 11, 2 and 0.5 V | 110 / 426 / 85 / 21 V | 142 / 385 / 70 / 16 V | 160 / 406 / 66 / 17 V | 203 / 702 / 156 / 42 V |
-| Tuning: loss at 1 W into SWR 30, at 5 W into SWR 3 | 3.1 W, 4.7 W | 2.2 W, 2.7 W | 2.4 W, 2.5 W | 3.9 W, 5.2 W |
+| Long carrier at SWR 1 / 1.2 / 1.5 / 2 / 3, worst frequency of the band | 23 / 13 / 7.4 / 3.8 / 1.7 W | 25 / 22.5 / 17 / 7.4 / 2.9 W | 25 / 22 / 18 / 10 / 3.4 W | 19.5 / 15 / 8.4 / 4.3 / 1.8 W |
+| The same at the centre of the band | 25 / 25 / 22 / 8.4 / 2.9 W | 25 / 24 / 20 / 12 / 4.1 W | 25 / 24 / 19 / 14 / 5.3 W | 25 / 25 / 21 / 8.7 / 3.0 W |
+| Open or shorted line at 11 V: loss, drain peak | 75 W, 118 V | 51 W, 122 V | 51 W, 104 V | 78 W, 115 V |
+| Sudden mismatch in a long 25 W carrier: junction at 150 °C after, at SWR 2 / 3 / 30 | 3.9 / 1.7 / 0.12 ms | 64 / 17 / 2.0 ms | 69 s / 24 / 2.3 ms | 5.5 / 2.2 / 0.13 ms |
+| Trip from an open or shorted line, D = 0 after 2 / 35 / 100 µs: junction at most | 129 / 138 / 148 °C | 74 / 80 / 86 °C | 62 / 68 / 75 °C | 126 / 136 / 146 °C |
+| V_ENV after D = 0 there: half / 2 V / 0.5 V after | 28 / 59 / 105 µs | 16 / 40 / 82 µs | 16 / 40 / 81 µs | 28 / 59 / 105 µs |
+| The drive stops: drain from 25 W into 50 Ω / from SWR 30 at 11, 2 and 0.5 V | 119 / 542 / 119 / 32 V | 142 / 662 / 122 / 30 V | 159 / 749 / 160 / 47 V | 203 / 698 / 156 / 42 V |
+| Tuning: loss at 1 W into SWR 30, at 5 W into SWR 3 | 2.9 W, 4.5 W | 1.9 W, 2.4 W | 2.0 W, 2.2 W | 4.0 W, 5.4 W |
 
-- **Long carriers:** up to SWR 3 the drain stays below 69 V; the heat sets the limit, and it takes power back as soon
-  as the load is not matched. At the lower edges of 80 m and 11 m, where the stage runs hottest, a long carrier keeps
-  at least 14–15 W at SWR 1.2, 8 W at SWR 1.5 and 4 W at SWR 2, at the worst phase; in the middle of the bands
-  19–21 W at SWR 1.5. Speech averages an eighth of the carrier and keeps 25 W PEP. 29.7 MHz gives 20 W at most
-  anyway. The loss falls with V_ENV to the power 1.9–2.0: at the limit of SWR 3 the transistor loses 3.2–3.8 W
-  instead of 3.5 W.
-- **An open or shorted line:** at 11 V the transistor loses 58–81 W at the worst phase, and its drain swings to
-  100–116 V (11 m: 116 V at 26.965 MHz), above the 100 V of the data sheet and within the 120 V it allows in pulses of
-  up to 5 ms, 10,000 of them at 150 °C. From a long 25 W carrier with the room at 40 °C the junction reaches 150 °C
-  after 0.13–0.15 ms on 11 m and 80 m and after 1.7–1.8 ms on 40 m and 20 m; at SWR 3 after 1.9–19 ms. The gate stays
-  between −0.9 and 5.7 V (rated −4 and 6 V). At some phases of 40, 20 and 11+10 m (5, 13 and 11 of 54–57) the stage
-  does not settle into the period of the drive, not even after 150 periods; there the drain reaches at most 92 V and
-  the loss 47 W, less than at the worst phases that settle.
+- **Long carriers:** up to SWR 3 the drain stays at 89 V or below (88.5 V on 40 m, within the 90 V that
+  `limits25.py` allows); the heat sets the limit, and it takes power back as soon as the load is not matched. At the
+  lower edges of 80 m and 11 m, where the stage runs hottest, a long carrier keeps at least 13–15 W at SWR 1.2,
+  7.4–8.4 W at SWR 1.5 and 3.8–4.3 W at SWR 2, at the worst phase; in the middle of the bands 19–22 W at SWR 1.5. At
+  3.5 MHz even a matched load keeps only 23 W with the room at 40 °C ([heat path](#heat-path-at-25-w)). Speech
+  averages an eighth of the carrier and keeps 25 W PEP. 29.7 MHz gives 19.5 W at most anyway. The loss falls with
+  V_ENV to the power 1.9–2.0: at the limit of SWR 3 the transistor loses 3.1–3.8 W instead of 3.5 W.
+- **An open or shorted line:** at 11 V the transistor loses 51–78 W at the worst phase, and its drain swings to
+  104–122 V (40 m: 122 V at 7.0 MHz, 80 m 118 V, 11 m 115 V), above the 100 V of the data sheet. The EPC2052 allows
+  120 V in pulses of up to 5 ms, 10,000 of them at 150 °C: at 11 V the 40 m stage passes that by 2 V, at the V_ENV of
+  a 25 W carrier (10.8 V) it stays at 119 V. The ringing at the drain is damped in the model only by its 2 mΩ and the
+  transistor, so these peaks are upper estimates; the trip ends them within about 45 µs (below). From a long 25 W
+  carrier with the room at 40 °C the junction reaches 150 °C after 0.12–0.13 ms on 80 m and 11 m and after 2.0–2.3 ms
+  on 40 m and 20 m; at SWR 3 after 1.7–24 ms. The gate stays between −1.1 and 5.4 V (rated −4 and 6 V). At some
+  phases (8, 12, 33 and 16 of 54–66 on 80, 40, 20 and 11+10 m) the stage does not settle into the period of the
+  drive, not even after 150 periods; there the drain reaches at most 106 V, and on 80 m and 20 m the loss reaches its
+  worst there (75 and 51 W over the 3 µs after the run-in), which the numbers above include.
 - **The drive must not stop while V_ENV is up.** GaN has no avalanche, and when the transistor stays off, the RF
-  choke drives its current on into the drain. From a 25 W carrier into 50 Ω the drain then reaches 110 V on 80 m,
-  142 V on 40 m, 160 V on 20 m and 203 V on 11 m (the worst of four points in the period at which the drive stops);
-  from an open or shorted line at 11 V 385–702 V, at 2 V still 66–156 V, at 0.5 V 16–42 V. So the drive stops only
+  choke drives its current on into the drain. From a 25 W carrier into 50 Ω the drain then reaches 119 V on 80 m,
+  142 V on 40 m, 159 V on 20 m and 203 V on 11 m (the worst of four points in the period at which the drive stops);
+  from an open or shorted line at 11 V 542–749 V, at 2 V still 119–160 V, at 0.5 V 30–47 V. So the drive stops only
   once V_ENV is below 0.5 V: at the end of every transmission, in a trip, before a band relay or a relay of the tuner
   switches, and before the Si5351 is set anew.
 - **Trip:** through the converter, not through the drive. The firmware sets the converter to D = 0 (its low-side
   transistor on), and the stage, still driven, draws V_ENV down through the filter: at an open or shorted line to half
-  in 16–30 µs, to 0.5 V in 81–107 µs; then the drive stops. If D = 0 comes 2, 35 or 100 µs after the fault, the junction
-  reaches at most 125–126, 134–135 or 144–146 °C on 80 m and 11 m, from a long 25 W carrier at 40 °C of room, and the
-  drain stays above 100 V for that time plus 4.3 µs (80 m) or 8.5 µs (11 m). The firmware is fast enough if it checks
-  every sample of REF, not blocks of audio: behind the RC filters of the detectors (about 50 µs, C909 and C910) REF
-  passes 0.38 of FWD (SWR 3 at 25 W) about 26 µs after the line opens; with the sampling and the PWM about 35 µs. A
-  comparator is not needed.
+  in 16–28 µs, to 0.5 V in 81–105 µs; then the drive stops. If D = 0 comes 2, 35 or 100 µs after the fault, the junction
+  reaches at most 126–129, 136–138 or 146–148 °C on 80 m and 11 m, from a long 25 W carrier at 40 °C of room, and the
+  drain stays above 100 V for that time plus 4.3 µs (20 m) to 8.5 µs (80 m, 40 m and 11 m). The firmware is fast enough
+  if it checks every sample of REF, not blocks of audio: behind the RC filters of the detectors (about 50 µs, C909 and
+  C910) REF passes 0.38 of FWD (SWR 3 at 25 W) about 26 µs after the line opens; with the sampling and the PWM about 35
+  µs. A comparator is not needed.
 - **Reset of the RP2350:** R205 pulls PA_EN_N high at once and stops the drive, while R701 and R702 stop the converter:
-  V_ENV is still up, and from a 25 W carrier the drain reaches 110–203 V. So on v0.3 the drive runs at least 0.38 ms
+  V_ENV is still up, and from a 25 W carrier the drain reaches 119–203 V. So on v0.3 the drive runs at least 0.38 ms
   longer than the converter (0.8 ms typical, 1.9 ms at most): PA_EN_N reaches the drivers through R805, C806 and the
   Schmitt trigger U804. A clamp at the drain (a fast diode and a TVS to V_ENV) would also cover a drive that fails, such
   as the 5 V of the drivers, but only into a matched load ([below](#clamp-at-the-drain-at-25-w)); the owner decided
@@ -808,7 +830,7 @@ samples a second for all four.
   FWD reads 0.25–0.27 V at 1 W, 0.77–0.80 V at 5 W and 1.97–2.02 V at 25 W; full scale at 63–65 W.
 - **Supply:** the converter gives at most 0.94 × (V_in − I_in × 71 mΩ) − I × 49 mΩ (the low-side transistor on for
   100 ns of each period to refill the bootstrap capacitor, an assumption). 25 W on every band from 12.5 V on,
-  24.6–25 W at 12.0 V, 22.6–23.9 W at 11.5 V, 20.6–21.9 W at 11 V and 18.8–19.9 W at 10.5 V. The firmware reads
+  24.6–25 W at 12.0 V, 22.6–23.7 W at 11.5 V, 20.6–21.7 W at 11 V and 18.8–19.8 W at 10.5 V. The firmware reads
   VIN_SENSE while transmitting and caps V_ENV by it; below 10.5 V and above 16 V (F101) it does not transmit.
 - **Tuning:** at 1 W the transistor loses at most 3.9 W even into an open or a short, with at most 26 V at the
   drain, so the coarse search may meet any load. At 5 W it loses up to 5.2 W into SWR 3 but 11–20 W into SWR 30:
@@ -835,33 +857,34 @@ from the same worst loads as in `limits25.py`; the drain over the 3 µs after.
 
 | Drain after the drive stops, the worst of four points | 80 m | 40 m | 20 m | 11 m and 10 m |
 |---|---|---|---|---|
-| Carrier of 25–30 W into 50 Ω at 11 V: no clamp / SMB / SMC / SMC at 10 nH | 110 / 93 / 92 / 93 V | 142 / 107 / 104 / 107 V | 160 / 102 / 99 / 102 V | 203 / 105 / 100 / 104 V |
-| Open or shorted line at 11 V: the same | 426 / 168 / 137 / 150 V | 385 / 140 / 130 / 141 V | 406 / 143 / 137 / 147 V | 702 / 189 / 177 / 204 V |
-| Open or shorted line at 2 V: no clamp / SMB / SMC | 85 / 79 / 77 V | 70 / 68 / 68 V | 66 / 71 / 71 V | 156 / 94 / 92 V |
-| Energy into the clamp per stop at 11 V, at most: 50 Ω / open or shorted line | 13 / 420 µJ | 10 / 154 µJ | 10 / 104 µJ | 11 / 212 µJ |
-| Loss in the clamp while running into an open or shorted line at 11 V | 5–13 W | 7–14 W | 2–4 W | 11–17 W |
+| Carrier of 25–30 W into 50 Ω at 11 V: no clamp / SMB / SMC / SMC at 10 nH | 119 / 104 / 102 / 105 V | 142 / 105 / 102 / 105 V | 159 / 101 / 97 / 100 V | 203 / 105 / 100 / 104 V |
+| Open or shorted line at 11 V: the same | 542 / 215 / 173 / 194 V | 648 / 191 / 156 / 184 V | 749 / 220 / 170 / 223 V | 697 / 188 / 176 / 203 V |
+| Open or shorted line at 2 V: no clamp / SMB / SMC | 119 / 96 / 94 V | 122 / 92 / 90 V | 160 / 94 / 87 V | 156 / 94 / 92 V |
+| Energy into the clamp per stop at 11 V, at most: 50 Ω / open or shorted line | 13 / 655 µJ | 10 / 387 µJ | 9.5 / 293 µJ | 11 / 208 µJ |
+| Loss in the clamp while running into an open or shorted line at 11 V | 10–49 W | 4–12 W | 0.6–10 W | 11–16 W |
 
 - **Normal operation:** the clamp adds the 5 pF of its diode at the drain. With the shunt capacitor smaller by as
-  much (on 11+10 m its 4.7 pF go away), power and efficiency at 11 V change by at most 0.3 W and 0.4 points. Up to
-  SWR 3 at 11 V the drain reaches 67–69 V, and the clamp does not conduct.
-- **From a carrier into 50 Ω** the clamp holds the drain at 92–107 V instead of 110–203 V, within the 120 V that the
+  much (on 11+10 m its 4.7 pF go away), power and efficiency at 11 V change by at most 0.5 W and 0.9 points (at
+  29.7 MHz). Up to SWR 3 at 11 V the drain reaches 67–89 V with the stages as routed (67–69 V with the 0.3 nH assumed
+  before): on 40 m a TVS at the lowest breakdown of its range then conducts at the worst phase and takes 1.0 W, on the
+  other bands it does not.
+- **From a carrier into 50 Ω** the clamp holds the drain at 97–105 V instead of 119–203 V, within the 120 V that the
   EPC2052 takes in pulses.
-- **From an open or shorted line** it does not protect the transistor: 130–204 V instead of 385–702 V. Its loop lets
+- **From an open or shorted line** it does not protect the transistor: 156–223 V instead of 542–749 V. Its loop lets
   the current through only once the drain has risen further, and while the stage runs into such a line the clamp takes
-  2–17 W and leaves the peaks at 95–118 V. (At 2 V on 20 m it does not conduct; the slightly different network moves
-  the peak there.)
-- **The TVS** takes at most 0.4 mJ per stop, far below its rating (600 W or 3 kW for a pulse of 10/1000 µs).
+  0.6–49 W and leaves the peaks at 89–124 V.
+- **The TVS** takes at most 0.7 mJ per stop, far below its rating (600 W or 3 kW for a pulse of 10/1000 µs).
 - **A transistor that turns into a short** while V_ENV is up, a common result of too much voltage, is no case for a
   clamp: the converter drives its current into the short. From a carrier into 50 Ω (3 A) or SWR 3 (7 A), at 13.8 V
   from a battery (supply path and inductors of `supply25.py`), L701 and L702 carry at most 45–47 A if the firmware
   sets D = 0 once FWD has fallen to half (106 µs behind its detector, plus 10 µs for the sampling and the PWM), and
   about 73 A if it waits for I_PA from the ADS1115 (1 ms).
-- **Decision (the owner, 21 December 2026):** no clamp. The delay of PA_EN_N (26) and the rules of the firmware (24,
-  25) keep the drain at 16–42 V after the drive stops in every planned case; the clamp would add protection only when
-  the drive fails during a transmission into a matched load, for two parts per band right at the drain. Instead a
-  rule for the firmware that costs nothing, approved with it: if FWD falls below half of what V_ENV gives into 50 Ω
-  (up to SWR 3 it stays above 0.68 of it), the transistor is shorted or the drive is gone, and the converter goes to
-  D = 0 at once, as in a trip ([firmware limits](#firmware-limits-at-25-w)).
+- **Decision (the owner, 21 December 2026):** no clamp. The delay of PA_EN_N (26) and the rules of the firmware (24, 25)
+  keep the drain at 30–47 V after the drive stops in every planned case (16–42 V with the 0.3 nH assumed before); the
+  clamp would add protection only when the drive fails during a transmission into a matched load, for two parts per band
+  right at the drain. Instead a rule for the firmware that costs nothing, approved with it: if FWD falls below half of
+  what V_ENV gives into 50 Ω (up to SWR 3 it stays above 0.68 of it), the transistor is shorted or the drive is gone,
+  and the converter goes to D = 0 at once, as in a trip ([firmware limits](#firmware-limits-at-25-w)).
 
 ### Class AB for comparison
 
@@ -871,9 +894,9 @@ IMD3 and IMD5 are −33.9 and −30.7 dBc, −58 and −50 dBc predistorted.
 
 | Signal at 25 W PEP | Mean output power | Heat, class AB, best case | Heat, class E with the EPC2052, depending on the band |
 |---|---|---|---|
-| Carrier (FT8, FM) | 25 W | 11.9 W | 4.2–7.1 W |
+| Carrier (FT8, FM) | 25 W | 11.9 W | 4.1–7.4 W |
 | Two tones | 12.5 W | 11.3 W | 2.2–3.9 W |
-| Speech | 3.2 W | 9.4 W | 0.7–1.4 W |
+| Speech | 3.2 W | 9.4 W | 0.7–1.5 W |
 
 With the 55 % that [docs/02](../../docs/02-polar-simulation.md) assumes for a real class AB stage, the carrier makes
 20 W of heat.
@@ -884,11 +907,11 @@ With the 55 % that [docs/02](../../docs/02-polar-simulation.md) assumes for a re
   EPC2052 is a knee at 2.05 V with 0.03 Ω; the body diode of the CSD19538Q3A has no reverse recovery.
 - The low-passes have the values of v0.2 and constant Q. Their T37 cores and their 100 V capacitors do not stand 25 W
   ([parts](#parts-at-25-w)); the values stay, the parts grow.
-- Only 0.3 nH between drain and network and 20 pF of strays at the drain. On 10 m the transistor must sit right at its
-  network. The networks of the idle bands, which hang on V_ENV through their chokes, are not in the model.
-- The shunt capacitors sit at the rear edge of the heat sink, about 2.5 mm from the drain (some 0.6 nH instead of
-  the 0.3 nH of the model).
-- Not looked at yet: the receiver next to 25 W and the layout. The measurement path:
+- Between drain and network the inductance of the routed copper, 1.1 nH (0.3 nH on 11+10 m,
+  [above](#transistor-and-driver)), and 20 pF of strays at the drain. Only the 2 mΩ of the model and the transistor damp
+  the ringing they leave; real capacitors and copper damp it more, so the drain peaks are upper estimates. The networks
+  of the idle bands, which hang on V_ENV through their chokes, are not in the model.
+- Not looked at yet: the receiver next to 25 W. The measurement path:
   [filters](../filters/README.md#board-v03-at-25-w).
 
 Licence: MIT (see the file headers and [LICENSE](../../LICENSE)).

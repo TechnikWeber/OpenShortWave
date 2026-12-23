@@ -99,6 +99,13 @@ def job(args):
     frac = np.diff(np.concatenate([w["t"], [1.0]]))[:, None]        # the steps as fractions of the period
     mean = lambda x: np.sum(x * frac, axis=0)
     ind, cap = z.imag > 1e-9, z.imag < -1e-9                         # the load as in steady(): R with L or C
+    # A load of R with a series C leaves the network behind the series capacitor without a path for direct current:
+    # the model does not set its DC level, and Newton's method may leave an offset there (110 V at 7.0 MHz into SWR 2,
+    # 23 December 2026). On the board it is 0; it moves no current, so take it out of the voltages behind the series
+    # capacitor (the output node, the low-pass, the load's own capacitor) and put it back into the series capacitor.
+    off = mean(w["vo"])
+    w = {**w, **{k: w[k] - off for k in ("vo", "v2", "v3", "vout")}, "vcs": w["vcs"] + off,
+         "yl": w["yl"] - np.where(cap, off, 0.0)}
     w = {**w, "v_env": v, "i_load": np.where(ind, w["yl"], np.where(cap, (w["vout"] - w["yl"]) / z.real,
                                                                      w["vout"] / z.real))}
     out = {}

@@ -82,17 +82,33 @@ IRF510 = Fet("IRF510", 1.5, 4.0, 0.5, 0.374, 167,                               
              (140, 92, 62, 38, 25, 17, 15, 12, 10), 350,
              5.0, 4.5, 7.5, 7.5, 10.0, 2.9, 1, 100, 3.5)
 # EPC2052 (EPC, bumped die 1.5 x 1.5 mm, 100 V), its gate driven through a Kelvin source connection: the return of
-# the driver goes to the source bump next to the gate, so the gate loop shares only 0.05 nH with the drain current.
-# r_drv: 2.7 ohm in OUTH and in OUTL of the LMG1020 with its own outputs (0.5 and 0.36 ohm) and the tracks.
+# the driver goes to the source bumps 2 and 3 next to the gate, so the gate loop shares only 0.05 nH with the drain
+# current. lg and r_drv here are generic; solve() takes those of each band from LAYOUT.
 # GaN has no body diode: the channel conducts backwards from about 2 V on (V_SD 2.0 V at 0.5 A, typical).
 EPC2052 = Fet("EPC2052", 87.7, 2.0, 1.92, 0.0081, 455,
               (0, 5, 10, 12.5, 15, 17.5, 20, 25, 30, 40, 50, 60, 75, 100),
               (470, 450, 395, 340, 285, 258, 245, 230, 221, 207, 196, 190, 187, 185),
               (38, 27, 17, 12, 8, 6.2, 5.4, 4.7, 4.1, 3.4, 3.15, 3.1, 3.1, 3.1), 210,
               0.7, 0.15, 0.05, 1.0, 5.0, 3.3, 1, 100, 2.0, v_rev=2.05, r_rev=0.03, tr=1.0e-9, driver="LMG1020")
+# The stages as routed on board v0.3 (23 December 2026, hardware/LAYOUT.md, Tier 1, and NEXT.md, P1-P3): lg the gate
+# loop through the gate resistors, from the copper (3.08 nH turn-on, 3.09 nH turn-off; 11+10 m: the mean of its two
+# branches each way, 3.0/3.8 and 3.8/4.5 nH, without credit for their sharing), lr the drain to the first row of
+# shunt capacitors with their mounted inductance, r_drv the gate resistors in OUTH and in OUTL (R8x1, R8x2; 11+10 m
+# two 5.6 ohm in parallel each way) with the outputs of the LMG1020 (0.5 and 0.36 ohm) and the tracks. 11+10 m has
+# no shunt capacitors: its 1.1 nH to the series capacitors add to the series inductor, whose turns are tuned on the
+# bench, so it keeps the 0.3 nH of the design (with 1.1 nH the drain peaks come out within 1.2 V of these, but the
+# 4.7 pF of C1131 add a resonance near 2.4 GHz that the copper and the capacitor damp and the 2 mohm of the model do
+# not, and Newton's method no longer settles).
+LAYOUT = {"80m": dict(lg=3.1, lr=1.1e-9, r_drv=4.7 + 0.6), "40m": dict(lg=3.1, lr=1.1e-9, r_drv=3.9 + 0.6),
+          "20m": dict(lg=3.1, lr=1.1e-9, r_drv=2.7 + 0.6), "10m": dict(lg=4.1, lr=0.3e-9, r_drv=2.8 + 0.6)}
 HOT = 1.6                   # R_DS(on) of a warm channel (about 100 degC) over 25 degC
 VARIANTS = {"1 x EPC2052": (EPC2052, 1), "2 x CSD19538Q3A": (CSD, 2)}
 BEST = "1 x EPC2052"
+
+
+def layout(variant, band):
+    """The values of the routed stage (LAYOUT) for the EPC2052; none for the comparison."""
+    return LAYOUT[band] if VARIANTS[variant][0] is EPC2052 else {}
 
 
 def steps(variant):
@@ -345,7 +361,10 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
             ok = np.flatnonzero(e < e_best)
             if ok.size:
                 best[ok], e_best[ok] = y[ok], e[ok]
-                d = np.linalg.solve(eye - S[ok], res[ok][:, :, None])[:, :, 0]
+                try:
+                    d = np.linalg.solve(eye - S[ok], res[ok][:, :, None])[:, :, 0]
+                except np.linalg.LinAlgError:           # an exactly singular point: least squares, one at a time
+                    d = np.array([np.linalg.lstsq(a, x, rcond=None)[0] for a, x in zip(eye - S[ok], res[ok])])
                 d = np.where(np.isfinite(d).all(axis=1)[:, None], d, res[ok])
                 step[ok] = d * np.minimum(1.0, 8.0 * scale[ok] / np.maximum(np.abs(d).max(axis=1), 1e-12))[:, None]
             k = np.where(e <= e_best, 1.0, k / 4)
@@ -410,9 +429,13 @@ def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, wave=False, 
     and V_MAX). Points that Newton does not settle from a cold start get 60 periods of run-in. wave: also the
     waveforms of the states over one period."""
     fet, n = VARIANTS[variant]
+    lay = layout(variant, band)
+    if lay:
+        fet = dc.replace(fet, lg=lay["lg"])
     b = BANDS[band]
     net = NET[variant][band] if net is None else net
-    base = dict(f=(b.lo + b.hi) / 2, v=V_MAX, csh=net[0] * 1e-9, cs=net[1] * 1e-9, ls=net[2] * 1e-9, cp=net[3] * 1e-9)
+    base = dict(f=(b.lo + b.hi) / 2, v=V_MAX, csh=net[0] * 1e-9, cs=net[1] * 1e-9, ls=net[2] * 1e-9, cp=net[3] * 1e-9,
+                **{k: lay[k] for k in ("lr", "r_drv") if k in lay})    # in base: steady() gets them for every point
     keys = {k for p in pts for k in p}
     default = {**dict(lr=0.3e-9, rr=0.002, c_drain=20e-12, ql=150.0, z=50.0 + 0j, tr=fet.tr, hot=HOT, coss=1.0,
                       vg=fet.v_drive, vth=fet.vth, r_drv=fet.r_drv, clamp_v=np.inf, clamp_r=1.0, clamp_l=5e-9,
@@ -537,7 +560,7 @@ TOLERANCES = {              # recommended stage: changes one at a time
     "threshold +1.1 V (maximum of the datasheet)": dict(vth=EPC2052.vth + 1.1),
     "threshold −0.6 V (minimum of the datasheet)": dict(vth=EPC2052.vth - 0.6),
     "C_oss × 1.5 (maximum of the datasheet)": dict(coss=1.5), "edges 2 ns instead of 1 ns": dict(tr=2e-9),
-    "gate loop 2 ohm": dict(r_drv=2.0), "gate loop 4.5 ohm": dict(r_drv=4.5),
+    "gate resistance −25 %": dict(k_rdrv=0.75), "gate resistance +25 %": dict(k_rdrv=1.25),
     "inductor Q 100 instead of 150": dict(ql=100.0),
     "series L −5 %": dict(k_ls=0.95), "series L +5 %": dict(k_ls=1.05), "shunt C +10 %": dict(k_csh=1.1)}
 RELAY = dict(lr=8e-9, rr=0.03, c_drain=35e-12)          # both contacts of a telecom relay, and four relays of strays
@@ -569,6 +592,8 @@ def sweep(job):
         for c in TOLERANCES.values():
             c = dict(c)
             c.update(ls=ls * 1e-9 * c.pop("k_ls", 1.0), csh=csh * 1e-9 * c.pop("k_csh", 1.0))
+            if "k_rdrv" in c:
+                c["r_drv"] = layout(variant, band).get("r_drv", fet.r_drv) * c.pop("k_rdrv")
             pts += [dict(f=f, **c) for f in f3]
         r = solve(variant, band, pts, **steps(variant))
         out = {"tolerances": {c: {"p_out_min": float(r["p_out"][3 * k:3 * k + 3].min()),

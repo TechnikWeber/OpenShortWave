@@ -1156,7 +1156,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "From the drain PA40_D (sheet PA) to the relay K1111, whose two contacts in parallel (2 A) join the output to PA_OUT. At least 25.7 W at V_ENV = 11 V across the band. Series C 20 nF instead of the computed 22 nF, which the turns of L1111 take up when the power is tuned. Not fitted in the first build (DNP)."
+	(text "From the drain PA40_D (sheet PA) to the relay K1111, whose two contacts in parallel (2 A) join the output to PA_OUT. At least 26.1 W at V_ENV = 11 V across the band. Series C 20 nF instead of the computed 22 nF, which the turns of L1111 take up when the power is tuned. Not fitted in the first build (DNP)."
 		(exclude_from_sim no)
 		(at 15.24 77.47 0)
 		(effects
@@ -1179,7 +1179,7 @@
 		)
 		(uuid "27deae8d-d4cc-5233-b0eb-42ba9128e985")
 	)
-	(text "From the drain PA80_D (sheet PA) to the relay K1101, whose two contacts in parallel (2 A) join the output to PA_OUT. Weighted to the bottom of the band (CW, FT8): at least 25.7 W at V_ENV = 11 V across 3.5–3.8 MHz. Series C 30 nF instead of the computed 33 nF, which the turns of L1101 take up when the power is tuned. Not fitted in the first\nbuild (DNP)."
+	(text "From the drain PA80_D (sheet PA) to the relay K1101, whose two contacts in parallel (2 A) join the output to PA_OUT. Weighted to the bottom of the band (CW, FT8): at least 25.9 W at V_ENV = 11 V across 3.5–3.8 MHz. Series C 30 nF instead of the computed 33 nF, which the turns of L1101 take up when the power is tuned. Not fitted in the first\nbuild (DNP)."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects
@@ -1214,7 +1214,7 @@
 		)
 		(uuid "9eede970-a100-5d28-9bad-9e93cb52437b")
 	)
-	(text "From the drain PA10_D (sheet PA) to the relay K1131, whose two contacts in parallel (2 A) join the output to PA_OUT. Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–30 W up to 29.0 MHz, 20 W at 29.7 MHz. The transistor, its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only into a dummy load (JP203)."
+	(text "From the drain PA10_D (sheet PA) to the relay K1131, whose two contacts in parallel (2 A) join the output to PA_OUT. Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–30 W up to 29.0 MHz, 19.5 W at 29.7 MHz. The transistor, its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only into a dummy load (JP203)."
 		(exclude_from_sim no)
 		(at 15.24 189.23 0)
 		(effects
@@ -1225,7 +1225,7 @@
 		)
 		(uuid "e79806df-11f0-5735-920b-b05877361c9a")
 	)
-	(text "From the drain PA20_D (sheet PA) to the relay K1121, whose two contacts in parallel (2 A) join the output to PA_OUT. At least 25.7 W at V_ENV = 11 V across the band. Tune the power with the turns of L1121."
+	(text "From the drain PA20_D (sheet PA) to the relay K1121, whose two contacts in parallel (2 A) join the output to PA_OUT. At least 25.2 W at V_ENV = 11 V across the band. Tune the power with the turns of L1121."
 		(exclude_from_sim no)
 		(at 15.24 133.35 0)
 		(effects

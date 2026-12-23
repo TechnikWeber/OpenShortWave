@@ -1156,7 +1156,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 45 dB, 3rd ≥ 76 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 160 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
+	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 45 dB, 3rd ≥ 76 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 150 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
 		(exclude_from_sim no)
 		(at 15.24 156.21 0)
 		(effects
@@ -1179,7 +1179,7 @@
 		)
 		(uuid "5aae80a3-c230-5217-88bb-7bf5d020bb13")
 	)
-	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 40 dB, 3rd ≥ 70 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 160 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
+	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 40 dB, 3rd ≥ 70 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 150 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects
@@ -1214,7 +1214,7 @@
 		)
 		(uuid "7d6b8a97-7216-502f-b650-e222ba846f5b")
 	)
-	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 48 dB, 3rd ≥ 81 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 160 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
+	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 48 dB, 3rd ≥ 81 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 150 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
 		(exclude_from_sim no)
 		(at 215.9 156.21 0)
 		(effects
@@ -1225,7 +1225,7 @@
 		)
 		(uuid "8a4579cb-298d-5986-9c4f-744a53815719")
 	)
-	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 48 dB, 3rd ≥ 77 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 160 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
+	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 48 dB, 3rd ≥ 77 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f. Up to 150 V at its capacitors into SWR 3 at 25 W: C0G 200 V."
 		(exclude_from_sim no)
 		(at 215.9 21.59 0)
 		(effects

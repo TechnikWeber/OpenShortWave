@@ -163,11 +163,11 @@ workflow is set to `"true"`).
      about 3.1 nH (10 m: 3.0/3.8 and 3.8/4.5 nH for its two branches). The first placement gave 6.2 and 4.5 nH. The
      bodies keep 0.2 mm apart, the pads 0.15 mm; the courtyards overlap, which a rule of `osw.kicad_dru` allows for
      the parts of one stage.
-   - Watch: SKb meets GND only inside the die, at bumps 2 and 3 next to the gate (bump 3 since P2). No via and no copper from SKb to the
-     ground plane, or the drain current's di/dt enters the gate loop. Keep each loop small, over solid ground on In1.
-     The model of `sim/pa` assumes 1 nH. With 3.3 nH, and the 1.1 nH at the drain of item 2, the gate of the 80 m
-     stage reaches 5.74 V into 50 Ω and 6.10 V into SWR 3 at a 5.2 V supply; the gate is rated 6 V at most
-     ([NEXT.md](../NEXT.md), P1).
+   - Watch: SKb meets GND only inside the die, at bumps 2 and 3 next to the gate (bump 3 since P2). No via and no
+     copper from SKb to the ground plane, or the drain current's di/dt enters the gate loop. Keep each loop small, over
+     solid ground on In1. `sim/pa` computes each stage with its loops as routed (`LAYOUT` in `pa25.py`): with 3.1 nH,
+     the 1.1 nH at the drain of item 2 and 4.7 Ω in OUTH and OUTL, the gate of the 80 m stage peaks at 5.25 V into
+     50 Ω and at 5.6 V into SWR 3 at a 5.2 V supply; the gate is rated 6 V at most ([NEXT.md](../NEXT.md), P1).
 2. **Drain node of each band (PA_HV: PA80_D…PA10_D):** from the three drain bumps of the die to the shunt
    capacitors C11x1 and C11x4–C11x6, the series capacitors C11x2 and C11x7, the choke L8x1 and TP8x1.
    - How (routed): the three drain bumps join on a neck of 0.3 mm, 0.6 mm from the SKb pad of C8x1. It widens left
@@ -178,15 +178,18 @@ workflow is set to `"true"`).
      planes, within the 20 pF of strays of the model. The series node PAb_S runs on F.Cu, 0.6 mm, from the series
      capacitors between the test point and C11x8 to L11x1 (on 20 m straight up). The series capacitors are a few ohms
      at the band, so its 3.6–4.7 pF act at the drain as well: 13–15 pF of strays in all.
-   - Watch: up to 69 V of RF up to SWR 3. The model allows 20 pF of strays and 0.3 nH between drain and network;
-     every 10 mm² of copper over In1 adds ≈ 2 pF. A layout gets to about 1 nH: the neck between the bumps, the strip
-     to the first row of capacitors and the mounted inductance of a 1206. With 1.1 nH the drain reaches 77–93 V into
-     SWR 3 at full V_ENV instead of 67–69 V ([NEXT.md](../NEXT.md), P3). So the shunt capacitors take the row at the
-     die first (`pa_networks` in `board.py`), and the strip widens as soon as it leaves the die. On 11+10 m the transistor's own capacitance is the whole shunt
-     capacitance (C1131, 4.7 pF, trims): no areas, no detours. Targets of the layout check: 50 mm on 80 and 40 m,
+   - Watch: into SWR 3 at full V_ENV the drain swings to 77, 89 and 75 V on 80, 40 and 20 m and to 68 V on 11+10 m,
+     of the 100 V of the EPC2052 (48–64 V into 50 Ω). The routed strip puts 1.1 nH between the drain and the first
+     row of shunt capacitors: the neck between the bumps, the strip and the mounted inductance of a 1206. `sim/pa`
+     computes with it (`LAYOUT` in `pa25.py`; with the 0.3 nH assumed before routing it gave 67–69 V,
+     [NEXT.md](../NEXT.md), P3) and allows 20 pF of strays; every 10 mm² of copper over In1 adds ≈ 2 pF. So the shunt
+     capacitors take the row at the die first (`pa_networks` in `board.py`), and the strip widens as soon as it leaves
+     the die. On 11+10 m the transistor's own capacitance is the whole shunt capacitance (C1131, 4.7 pF, trims): no
+     areas, no detours. Targets of the layout check: 50 mm on 80 and 40 m,
      40 mm on 20 and 11+10 m (33.3, 33.3, 33.1 and 33.3 mm as routed), and at most 50 mm² of copper.
-3. **Switching loop and sources:** drain bumps → shunt capacitors → ground → source bumps 3, 7, 8 and 9 of the die.
-   Bump 3 lies between the drain strip, SKb and C8x1, so no ground track reaches it ([NEXT.md](../NEXT.md), P2).
+3. **Switching loop and sources:** drain bumps → shunt capacitors → ground → source bumps 7, 8 and 9 of the die.
+   Bump 3 lies between the drain strip, SKb and C8x1, where no ground track reaches it; it belongs to SKb
+   ([NEXT.md](../NEXT.md), P2).
    - How: the ground ends of the shunt capacitors next to the die; the source bumps on a solid F.Cu area with a row of
      ground vias right beside the die, down into the plane. Under the heat sink only parts below 0.9 mm.
    - Watch: the drain current, about 3 A on average with peaks of several amperes, closes through this loop; every
@@ -435,7 +438,7 @@ What follows from it:
 
 | Class | Track / clearance | Nets | Why |
 |---|---|---|---|
-| PA_HV | 0.6 / 0.6 mm | the drain of each stage and the series node of its network (PA80_D…PA10_D, PA80_S…PA10_S) | about 50 V peak into 50 Ω, up to 69 V up to SWR 3 at 25 W; IPC-2221 B2 asks for 0.6 mm from 31 to 150 V. Narrow tracks keep the drain capacitance small (spot 2) |
+| PA_HV | 0.6 / 0.6 mm | the drain of each stage and the series node of its network (PA80_D…PA10_D, PA80_S…PA10_S) | 48–64 V peak into 50 Ω, up to 89 V into SWR 3 at 25 W; IPC-2221 B2 asks for 0.6 mm from 31 to 150 V. Narrow tracks keep the drain capacitance small (spot 2) |
 | RF_PWR | 0.8 / 0.6 mm | PA output, outputs of the band networks, low-pass bank, antenna | 50 V peak and 0.71 A at 25 W into 50 Ω, up to 75 V or 1.2 A into SWR 3 |
 | HighCurrent | 2.0 / 0.25 mm | input (VIN_RAW, VIN_F, +VIN), envelope supply (ENV1, VENV_F, VENV) | up to ≈ 3 A (7 A for milliseconds into SWR 3); outer layers only (since 22 December 2026; 1.2 mm before) |
 | Switch | 1.2 / 0.25 mm | the switch nodes of both bucks, SW_ENV and SW_5VF | the same current, but their copper radiates: short and small |
@@ -491,7 +494,7 @@ to a receiver that hears microvolts.
 
 Each band has its own stage under the heat sink: an EPC2052 (Q811–Q841) with its LMG1020 (U811–U841) 2.3 mm beside
 it, the choke L8x1 and the network in a lane of 30.5 mm behind it, the relay K11x1 on the 50 Ω side of the network.
-The drain swings to about 50 V into 50 Ω (69 V up to SWR 3), and its current averages about 3 A at 25 W. Only one
+The drain swings to 48–64 V into 50 Ω (up to 89 V into SWR 3), and its current averages about 3 A at 25 W. Only one
 stage runs at a time: U802 passes the clock only to the band whose relay is on.
 
 - **The gate loop:** LMG1020 → R8x1/R8x2 → gate bump → Kelvin source bump 2 → SKb → the driver's GND ball, with
@@ -783,7 +786,7 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Jack lines:** the RF bypass capacitors C1012–C1015 sit at the tip and ring pads of the microphone and key jacks.
   Connect them to the pads with short tracks, each with its own ground via. RF from the cables then never reaches
   the board.
-- **Test points** must stay reachable with a probe. TP811–TP841 carry the drain voltage: up to 69 V of RF.
+- **Test points** must stay reachable with a probe. TP811–TP841 carry the drain voltage: up to 89 V of RF.
 - **Toroids** stand on the board, both winding ends on the pads under the core. A dab of neutral-cure silicone holds
   each core; silicone that cures with acetic acid attacks the copper.
 - **Relay coils:** BAND80_N…BAND10_N and PAN80_N…PAN10_N from U205 are slow DC lines. Route them on In2 or B.Cu,
@@ -1146,13 +1149,16 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     the vias at the K901 end moved 0.4 mm west, to (166.05, 59.75). `layoutcheck.py` checks the trunk against In1 and
     finds no copper of In2 under it. P5: VIN_RAW stays as routed in step 8. The stitching ran again after these
     changes: 261 vias, 4 beside signal vias, 43 along the edge, 73 along the clock and RF tracks and 141 in the fill;
-    beside L1121 and K1121 the board edge has no via for more than 10 mm, as beside L1121 before. The board now has 2939 tracks
-    (12.3 m) and 1370 vias, 840 of them ground. DRC without errors and without unconnected items, the schematic parity
-    clean; `layoutcheck.py --strict` passes, and `ROUTED` in hardware.yml is `"true"`.
+    beside L1121 and K1121 the board edge has no via for more than 10 mm, as beside L1121 before. The board now has
+    2939 tracks (12.3 m) and 1370 vias, 840 of them ground. DRC without errors and without unconnected items, the
+    schematic parity clean; `layoutcheck.py --strict` passes, and `ROUTED` in hardware.yml is `"true"`.
 15. **Silkscreen** (23 December 2026). The 122 designators that lay on pads, on other silkscreen or over the edge
-    (325 of the 369 warnings) moved to the nearest free spot beside their part: upright, or turned by 90° where that
-    is closer, under another part's body only where nothing else is free; the others stay where the owner placed them
-    on v0.2. That of C824, between C821, C822 and U821, found no spot within 3.2 mm and is hidden on the silkscreen;
-    it stays on F.Fab, in the assembly drawing. 58 warnings remain, all in the four gate loops: the parts there sit
-    0.15–0.2 mm apart, closer than their silkscreen outlines allow (U8x1, Q8x1, C8x1, C8x2, R8x1–R8x4), and the outline
-    of the heat sink HS801 crosses the pads of C8x2. The board house leaves silkscreen off the pads anyway.
+    (325 of the 369 warnings) moved to the nearest free spot beside their part, at least 0.2 mm from every other
+    text: upright, or turned by 90° where that is closer, under another part's body only where nothing else is free.
+    17 designators that still had their default place came as close to a neighbour's (Q821 and R825 read as
+    "Q821R825") and moved the same way; the others stay where the owner placed them on v0.2. C821 keeps only 0.05 mm
+    to the next text. That of C824, between C821, C822 and U821, found no spot within 3.2 mm and is hidden on the
+    silkscreen; it stays on F.Fab, in the assembly drawing. 58 warnings remain, all in the four gate loops: the parts
+    there sit 0.15–0.2 mm apart, closer than their silkscreen outlines allow (U8x1, Q8x1, C8x1, C8x2, R8x1–R8x4), and
+    the outline of the heat sink HS801 crosses the pads of C8x2. The board house leaves silkscreen off the pads
+    anyway.

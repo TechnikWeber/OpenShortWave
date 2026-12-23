@@ -6,14 +6,15 @@
 A fast diode (ES1D) from the drain to a 58 V TVS whose other end sits on V_ENV. The diode keeps the capacitance of
 the TVS off the drain; its node charges to the peak of the drain and stays there, so the TVS conducts only once the
 drain rises above V_ENV plus the breakdown of the TVS (64.4-71.2 V at 1 mA) plus a diode drop. Up to SWR 3 the drain
-reaches 69 V at V_ENV = 11 V (limits25.py), 58 V above V_ENV, the standoff voltage of the TVS. The TVS as a knee with
+reaches 89 V at V_ENV = 11 V with the stages as routed (limits25.py), 78 V above V_ENV: on 40 m more than the lowest
+breakdown (with the 0.3 nH assumed before routing, 69 V, the standoff voltage of 58 V). The TVS as a knee with
 a resistance (V_C - V_BR,max) / I_PP from the data sheet; two parts of Würth: 824520581 (SMB, 600 W) and 824551581
 (SMC, 3 kW, bidirectional, which in series with the diode does the same). The diode adds C_DIODE at the drain.
 
 1. normal: 50 ohm across the segments of the band at 11 V, without the clamp, with the diode as built and with the
    shunt capacitor smaller by C_DIODE.
-2. swr3: SWR 3 at 11 V, 12 phases at the edges and the centre of the band, with the TVS at its lowest breakdown: the
-   clamp must not conduct.
+2. swr3: SWR 3 at 11 V, 12 phases at the edges and the centre of the band, with the TVS at its lowest breakdown:
+   whether the clamp conducts, and what it takes then.
 3. stop: the drive stops for good at four points of the period (as in limits25.py) from SWR 1 and SWR 30 at 11 V and
    from SWR 30 at 2 V, the worst phases of limits25.py, without and with both clamps: the drain over 3 µs and the
    energy into the clamp. The steady state before the stop gives what the clamp takes while the stage runs into an

@@ -128,16 +128,17 @@ tuner the stage sees 50 Ω, and the network loses what the last section gives.
 
 At SWR 2 the tuner brings 2–3 dB, at SWR 3 4–5 dB and above 6 dB, at a cost of 0.1 dB into a matched antenna.
 
-**v0.3, 25 W.** Without the tuner speech keeps 25 W PEP up to SWR 3: the drain stays below 69 V, and speech averages
-an eighth of the carrier. A long carrier is held by the heat of the transistor; at the worst phase and the worst
-frequency of each band (`sim/pa/results/limits25.json`, [firmware limits](../pa/README.md#firmware-limits-at-25-w)):
+**v0.3, 25 W.** Without the tuner speech keeps 25 W PEP up to SWR 3: the drain stays at 89 V or below, and speech
+averages an eighth of the carrier. A long carrier is held by the heat of the transistor; at the worst phase and the
+worst frequency of each band, with the room at 40 °C (`sim/pa/results/limits25.json`,
+[firmware limits](../pa/README.md#firmware-limits-at-25-w)):
 
 | Band | SWR 1 | SWR 1.2 | SWR 1.5 | SWR 2 | SWR 3 |
 |---|---|---|---|---|---|
-| 80 m | 24.8 W | 14.3 W | 7.8 W | 4.0 W | 1.7 W |
-| 40 m | 25 W | 22.8 W | 16.7 W | 7.2 W | 2.7 W |
-| 20 m | 25 W | 21.9 W | 18.0 W | 9.1 W | 3.0 W |
-| 11 m and 10 m | 20.0 W | 15.2 W | 8.4 W | 4.3 W | 1.8 W |
+| 80 m | 23.1 W | 13.4 W | 7.4 W | 3.8 W | 1.7 W |
+| 40 m | 25 W | 22.5 W | 16.6 W | 7.4 W | 2.9 W |
+| 20 m | 25 W | 21.6 W | 17.7 W | 10.0 W | 3.4 W |
+| 11 m and 10 m | 19.5 W | 15.1 W | 8.4 W | 4.3 W | 1.8 W |
 
 With the tuner the stage sees SWR 1.1 or better (the tuning run ends at a median of 1.08): speech keeps 25 W PEP, a
 long carrier comes close to the column of SWR 1, and the network loses about 0.1 dB into a matched antenna and up to

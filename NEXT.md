@@ -9,9 +9,9 @@ approved by the owner on 23 December 2026). 2939 tracks (12.3 m) and 1370 vias, 
 errors and without unconnected items, the schematic parity clean; `layoutcheck.py --strict` passes, and
 `ROUTED: "true"` in hardware.yml makes the workflow hold that. Since then: the silkscreen (routing item 15; 58
 warnings left in the gate loops, S1 below), the layer pictures (`hardware/images/osw-layer*.png`), the floor plan
-and the schematic PDF. Next: the 3D images, the blog; the 3D view of the web page follows the push by itself, the
-fabrication files the tag. Found while routing and decided (P1–P3 below; P1 and P2 are done, P3 is being
-computed):
+and the schematic PDF, and P3: the PA computed with the inductances of its copper as routed (below). Next: the 3D
+images, the blog; the 3D view of the web page follows the push by itself, the fabrication files the tag. Found while
+routing and decided (P1–P3 below, all three done):
 
 - **S1, the silkscreen outlines in the gate loops (proposal, open):** the parts of each gate loop sit 0.15–0.2 mm
   apart, closer than the silkscreen outlines of their footprints allow, and the outline of the heat sink HS801 crosses
@@ -57,11 +57,27 @@ for the owner to decide:
   the drain current keeps the three bumps 7–9. SKb still meets ground only inside the die. **Done** (routing item
   14): a link of 0.48 mm on F.Cu from bump 3 to the SK track at C8x1. The loop does not get shorter after all: bump 3
   lies farther from the G track, 3.14 nH through it against 3.08 nH through bump 2, about 3.1 nH with both.
-- **P3, the firmware limits with the layout's drain inductance:** with 1.1 nH at the drain the peak into SWR 3 at
-  full V_ENV rises from 67–69 V to 77–81 V on 80 m and up to 93 V on 40 m (7.0 MHz). That is still below the 100 V
-  rating, but `limits25.py` derived the V_ENV limits from 0.3 nH. Proposal: once the PA is routed, extract the
-  gate-loop and drain inductances from the copper and rerun `pa25.py`, `limits25.py --summary` and `clamp25.py` with
-  them.
+- **P3, the firmware limits with the layout's drain inductance:** with 1.1 nH at the drain the peak into SWR 3 at full
+  V_ENV rises from 67–69 V to 77–81 V on 80 m and up to 93 V on 40 m (7.0 MHz). That is still below the 100 V rating,
+  but `limits25.py` derived the V_ENV limits from 0.3 nH. Proposal: once the PA is routed, extract the gate-loop and
+  drain inductances from the copper and rerun `pa25.py`, `limits25.py --summary` and `clamp25.py` with them. **Done**
+  (23 December 2026; [sim/pa](sim/pa/README.md#transistor-and-driver), [firmware
+  limits](sim/pa/README.md#firmware-limits-at-25-w)): `LAYOUT` in `pa25.py` holds each stage as routed, 3.1 nH in the
+  gate loop (11+10 m 4.1 nH), 1.1 nH from the drain to the first row of shunt capacitors and the gate resistors of P1
+  (11+10 m keeps 0.3 nH: there the 1.1 nH add to the series inductor, which is tuned on the bench), and the whole chain
+  from `pa25.py` to `clamp25.py` ran again. Into SWR 3 at 11 V the drain reaches 77, 89, 75 and 68 V, within the 90 V
+  that `limits25.py` allows, so the heat still sets the limits; the gate peaks at 5.25 V (5.6 V into SWR 3 at a 5.2 V
+  supply). At the bottom of 80 m the transistor loses 3.73 W instead of 3.49 W at 25 W, and with the room at 40 °C a
+  long carrier there keeps 23 W instead of 25 W; speech is not affected. Into an open or shorted line at 11 V the drain
+  reaches 104–122 V (before 100–116 V), on 40 m 2 V above the 120 V that the EPC2052 allows in pulses (at the V_ENV of
+  25 W 119 V); the model damps the ringing at the drain only with 2 mΩ, so these are upper estimates, and the trip ends
+  them within about 45 µs. When the drive stops, the drain reaches 119–203 V from a carrier and 30–47 V from SWR 30 at
+  0.5 V (before 16–42 V): the rule to stop the drive only below 0.5 V holds. `parts25.py` now takes out the DC level
+  that a capacitive load leaves undetermined behind the series capacitor (it had put up to 110 V on the output capacitor
+  of 40 m into SWR 2; on the board it is 0). The shunt capacitor of 80 m now carries 12.6 A rms instead of 8.7 A, 0.30 W
+  in each of its four 1206 instead of 0.14 W (an upper estimate, as the model hardly damps the ringing; 80 m is not
+  fitted in the first build), that of 40 m 6.5 A instead of 4.7 A (0.14 W each); the low-pass and output capacitors see
+  at most 150 V into SWR 3, so C0G 200 V stays.
 
 **Review before the routing, 22 December 2026** (asked by the owner that day: the electrical side above all, and every
 document, the blog included). The four findings, approved by the owner that day and done (above):
@@ -237,12 +253,12 @@ polar inside the board; v0.3 replaces v0.2:
    much as the heat allows, 18 W or more welcome.
 6. **Networks:** weighted to the segments used most: the bottom of 80 m (CW, FT8), 28.0–28.5 MHz, and 11 m.
 
-The 25 W model has the EPC2052 and the weighted networks now ([results](sim/pa/README.md#25-w-for-board-v03)): at
-least 25.7 W at V_ENV = 11 V on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 20 W at 29.7 MHz; with a 25 W
-carrier at most 7.0, 4.7, 4.2 and 7.1 W of heat on 80, 40, 20 and 11+10 m (in the transistor 3.5, 1.0, 0.6 and 3.4 W,
-each at the lower edge of the band), 2.1–2.3 A at 13.8 V, IMD3 after predistortion −62 to −51 dBc; at 5 W 1.2–2.2 W of
-heat. The Kelvin source keeps the gate at 5.4 V on 80 m (7.1 V without it, rated 6 V) and the drain below 69 V into
-SWR 3 (115 V without it).
+The 25 W model has the EPC2052 and the weighted networks now ([results](sim/pa/README.md#25-w-for-board-v03); since
+23 December with the stages as routed, P3 above): at least 25.2 W at V_ENV = 11 V on 80, 40 and 20 m, 25–30 W from
+26.965 to 29.0 MHz and 19.5 W at 29.7 MHz; with a 25 W carrier at most 7.4, 4.7, 4.1 and 7.1 W of heat on 80, 40, 20
+and 11+10 m (in the transistor 3.7, 1.1, 0.5 and 3.4 W, each at the lower edge of the band), 2.1–2.3 A at 13.8 V, IMD3
+after predistortion −62 to −50 dBc; at 5 W 1.2–2.2 W of heat. The Kelvin source keeps the gate at 5.25 V on 80 m
+(7.1 V without it, rated 6 V); into SWR 3 the drain reaches 89 V at most.
 
 **Next, in this order** (commit and push after each, the owner's wish):
 

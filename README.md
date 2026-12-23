@@ -1,7 +1,7 @@
 # OpenShortWave — an open SSB transceiver for 80, 40, 20 and 10 m
 
 <p>
-  <img alt="Status: PCB placed, not routed yet" src="https://img.shields.io/badge/status-PCB%20placed%2C%20not%20routed-orange">
+  <img alt="Status: PCB routed, not built yet" src="https://img.shields.io/badge/status-PCB%20routed%2C%20not%20built-orange">
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/ci.yml?branch=main&label=tests"></a>
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/hardware.yml"><img alt="ERC and DRC" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/hardware.yml?branch=main&label=ERC%20%2B%20DRC"></a>
   <img alt="Platform: RP2350 (Pico 2)" src="https://img.shields.io/badge/platform-RP2350%20%28Pico%202%29-blue">
@@ -64,13 +64,14 @@ switching PA produces the phase and its supply voltage follows the envelope. Tha
 but it only gets clean with careful timing and a self-calibration, so the radio measures its own transmitter through
 its own receiver. Most of the quality is in the firmware.
 
-> **Status: designed and simulated, the phase source measured on the bench; the board is placed, not built yet.** The
+> **Status: designed and simulated, the phase source measured on the bench; the board is routed, not built yet.** The
 > transmitter principle was chosen by simulation on 2 December 2026. Every curve below is computed and can be re-run:
 > in [`sim/polar/`](sim/polar/) with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with
 > the component values of the board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
 > [`sim/mech/`](sim/mech/). The schematic of OSW v0.3 is complete for all four bands at 25 W (ERC clean, 21 December
-> 2026), and the board is placed and checked (22 December 2026: DRC without errors, every critical way within its
-> target); the routing comes next ([the PCB](#the-pcb)). v0.2, the 5 W board before it, was routed and ready to
+> 2026), and the board is placed and routed (22 and 23 December 2026: DRC without errors and without unconnected
+> items, the schematic parity clean, every critical way within its target; [the PCB](#the-pcb)). The PA is computed
+> with the inductances of its copper as routed. v0.2, the 5 W board before it, was routed and ready to
 > order on 15 December 2026, but the owner chose to order v0.3 directly. The biggest risk of the polar transmitter
 > is checked on the bench: in the [Si5351 quick test](#getting-started-the-si5351-quick-test) a module followed the
 > phase updates on all four bands (18–20 December 2026). The next step is the first board — see
@@ -394,13 +395,13 @@ there is locked by the solder jumper JP203 and in the firmware.
 
 - **One stage per band:** an EPC2052 (EPC, gallium nitride, 100 V) with its own LMG1020 driver switches in class E,
   and its own network turns the square wave back into a sine. The relay of the band sits at the network's output, on
-  the 50 Ω side: at the drain it would carry 9.4 A rms at the bottom of 80 m and raise the drain peak from 50 to
+  the 50 Ω side: at the drain it would carry 12.9 A rms at the bottom of 80 m and raise the drain peak from 56 to
   69 V.
 - **Kelvin source:** the driver's return runs on a track of its own to the source bump next to the gate, so the gate
   loop shares almost no inductance with the drain current. Without it the gate overshot to 7.1 V on 80 m (rated
-  6 V); with it the gate stays at 5.4 V.
-- **Power:** at V_ENV = 11 V at least 25.7 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 20 W at
-  29.7 MHz, at 82–91 % drain efficiency. The networks of 80 m and of 11+10 m are weighted to the segments used most:
+  6 V); with it, as routed, the gate peaks at 5.25 V.
+- **Power:** at V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at
+  29.7 MHz, at 81–91 % drain efficiency. The networks of 80 m and of 11+10 m are weighted to the segments used most:
   the bottom of 80 m with CW and FT8, 11 m, and 28.0–28.5 MHz
   ([where the bands are used](sim/pa/README.md#where-the-bands-are-used)).
 
@@ -442,27 +443,29 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
 - **Heat sink:** a Fischer SK 04, 37.5 mm long, lies on the four dies over pieces of Würth WE-TGF gap pad, on five
   Würth WA-SMST spacers of 1 mm; its fins go up through a cutout in the lid. On a square inch of copper alone EPC
   gives 74 K/W; the stage may have 24–25 K/W, and with the heat sink the board reaches 20.7–21.5 K/W. With a 25 W
-  carrier and the room at 40 °C the junction stays at 117 °C on 80 m and 118 °C on 11 m, at the lower edges, and at
-  68 and 58 °C on 40 and 20 m ([heat path](sim/pa/README.md#heat-path-at-25-w)).
-- **Mismatch:** heat is the limit, not voltage. Up to SWR 3 the drain stays below 69 V of the rated 100 V, but the
-  transistor loses more. The firmware estimates the junction from the sensor U803 in front of the heat sink and from
-  the loss, and holds it at 125 °C by taking V_ENV back: a long carrier keeps 25 W into a matched load and, at the
-  worst frequency and phase, 8–18 W at SWR 1.5 and 4–9 W at SWR 2. Speech averages an eighth of the carrier and
+  carrier and the room at 40 °C the junction would reach 122 °C at the bottom of 80 m, so the firmware holds a long
+  carrier there at 23 W; at the lower edge of 11 m it reaches 118 °C, on 40 and 20 m 69 and 57 °C
+  ([heat path](sim/pa/README.md#heat-path-at-25-w)).
+- **Mismatch:** heat is the limit, not voltage. Up to SWR 3 the drain stays at 89 V or below, of the rated 100 V,
+  but the transistor loses more. The firmware estimates the junction from the sensor U803 in front of the heat sink
+  and from the loss, and holds it at 125 °C by taking V_ENV back: a long carrier keeps 25 W into a matched load (23 W
+  at the bottom of 80 m with the room at 40 °C) and, at the worst frequency and phase, 7–18 W at SWR 1.5 and 4–10 W
+  at SWR 2. Speech averages an eighth of the carrier and
   keeps 25 W PEP.
 
 ![Long carrier against SWR, time to 150 °C after a sudden mismatch, the junction during a trip, and the drain when the drive stops](sim/pa/results/fig16_limits25.png)
 
-- **An open or shorted antenna line:** at full drive the transistor would lose 58–81 W, and from a long 25 W carrier
-  its junction reaches 150 °C after 0.13–0.15 ms on 80 m and 11 m. So the firmware checks every sample of the
+- **An open or shorted antenna line:** at full drive the transistor would lose 51–78 W, and from a long 25 W carrier
+  its junction reaches 150 °C after 0.12–0.13 ms on 80 m and 11 m. So the firmware checks every sample of the
   reflected power and trips through the converter: about 35 µs after the line opens it sets D = 0, V_ENV falls to
-  half in 16–30 µs, and the junction stays at 135 °C at most. A comparator is not needed
+  half in 16–28 µs, and the junction stays at 138 °C at most. A comparator is not needed
   ([firmware limits](sim/pa/README.md#firmware-limits-at-25-w)).
 - **The drive must not stop while V_ENV is up:** GaN has no avalanche, and the RF choke drives its current on into a
-  transistor that stays off: 110–203 V at the drain from a 25 W carrier, against the rated 100 V. So the drive stops
+  transistor that stays off: 119–203 V at the drain from a 25 W carrier, against the rated 100 V. So the drive stops
   only below 0.5 V of V_ENV, and at a reset of the RP2350 the delay U804 keeps it running for at least 0.38 ms while
   V_ENV decays.
 - **Supply:** a power supply of 13.8 V and 5 A. 25 W on every band from 12.5 V on; below 10.5 V and above 16 V the radio
-  does not transmit. Against reverse polarity the P-channel MOSFET Q101 loses 0.11 W at 3 A, where a diode would lose
+  does not transmit. Against reverse polarity the P-channel MOSFET Q101 loses 0.12 W at 3 A, where a diode would lose
   1.5 W; the polyfuse F101 holds 5 A.
 
 ### Band filters
@@ -472,7 +475,7 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
 - **Harmonics:** each band has a 7th-order low-pass with 40–53 dB on the 2nd and 70–86 dB on the 3rd harmonic. With
   the stage and its network in front of it, the simulated 2nd harmonic at the load lies 71 dB or more below the
   carrier on every band, the 3rd 79 dB or more. The limit is 50 dB, the project aims at 60 dB. At 25 W the toroids
-  are T68 and the capacitors C0G 200 V: the inductors lose 0.4–0.5 W, and up to 160 V stand on the capacitors into
+  are T68 and the capacitors C0G 200 V: the inductors lose 0.4–0.5 W, and up to 150 V stand on the capacitors into
   SWR 3. On a real board, the coupling around a filter decides more than the filter itself
   ([sim/filters](sim/filters/README.md)).
 
@@ -571,7 +574,7 @@ where the layout decides whether the circuit works as simulated
 1. **Front buck:** it switches the input voltage at 2.1429 MHz with steep edges, next to a receiver that hears
    microvolts. The clock puts its harmonics between the bands; a tight hot loop, 114 mm from the receiver mixer,
    keeps their level down.
-2. **Class E stages:** each EPC2052 switches with edges of about a nanosecond, and at the bottom of 80 m 9.4 A rms
+2. **Class E stages:** each EPC2052 switches with edges of about a nanosecond, and at the bottom of 80 m 12.9 A rms
    flow between its drain and its network. Its gate loop with the Kelvin source and its drain node with the shunt
    capacitors and the choke must be small: on 11+10 m the output capacitance of the transistor, its tracks and the
    heat sink are the whole shunt capacitance.
@@ -657,8 +660,8 @@ firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of t
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher and the 3D view of the board (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: OSW v0.3 schematic, PCB (placed, not routed), BOM, the library lib/; fab/ gets the files
-                 to order the board once it is routed — CERN-OHL-P-2.0
+hardware/        KiCad 10: OSW v0.3 schematic, PCB (routed), BOM, the library lib/; fab/ gets the files to order
+                 the board when it is tagged — CERN-OHL-P-2.0
 ```
 
 ## Running the simulation
@@ -725,7 +728,9 @@ their own `results/` folders. Voice recordings are not part of the repository.
       layers as pictures (15 December 2026)
 - [x] OSW v0.3 at 25 W: decided in 36 numbered points, every stage, the converter, the heat path and the firmware
       limits computed, the board placed (21–22 December 2026); v0.2 archived as the release `osw-v0.2`, not built
-- [ ] OSW v0.3: routing, expert review, first build (transmitting on 20 m and 11+10 m first)
+- [x] OSW v0.3: routed, ground stitching, DRC and layout check clean, the PA computed with the inductances of its
+      copper, the four layers as pictures (23 December 2026)
+- [ ] OSW v0.3: expert review, first build (transmitting on 20 m and 11+10 m first)
 - [ ] Envelope stage on the bench: into a load of about 4 Ω (≥ 50 W) first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board
 - [ ] Receiver: DSP skeleton, SSB reception
@@ -763,8 +768,8 @@ Meinzer, Vasić and the Polar Explorer.
 
 ## Contributing
 
-The board is placed, the routing comes next, and nothing is built yet. Comments on the simulation, the schematic
-and the layout are worth more right now than code. Open an issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The board is routed, and nothing is built yet. Comments on the simulation, the schematic and the layout are worth
+more right now than code. Open an issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

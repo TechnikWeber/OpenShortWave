@@ -618,14 +618,14 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
 # --------------------------------------------------------------------------- band filters
 # Class E output network of each band at 25 W (sim/pa/pa25.py, NET["1 x EPC2052"]): shunt C at the drain, series C,
 # series L, output C; the relay at the output joins the band to PA_OUT. Every capacitor C0G 200 V in 1206, the series
-# and output capacitors two in parallel (3 A), the shunt capacitor of 80 m four and of 40 m three (8.7 A on 80 m).
+# and output capacitors two in parallel (3 A), the shunt capacitor of 80 m four and of 40 m three (12.6 A on 80 m).
 PA_NOTE = {
-    "80": "Weighted to the bottom of the band (CW, FT8): at least 25.7 W at V_ENV = 11 V across 3.5–3.8 MHz. Series C "
+    "80": "Weighted to the bottom of the band (CW, FT8): at least 25.9 W at V_ENV = 11 V across 3.5–3.8 MHz. Series C "
           "30 nF instead of the computed 33 nF, which the turns of L1101 take up when the power is tuned.",
-    "40": "At least 25.7 W at V_ENV = 11 V across the band. Series C 20 nF instead of the computed 22 nF, which the "
+    "40": "At least 26.1 W at V_ENV = 11 V across the band. Series C 20 nF instead of the computed 22 nF, which the "
           "turns of L1111 take up when the power is tuned.",
-    "20": "At least 25.7 W at V_ENV = 11 V across the band. Tune the power with the turns of L1121.",
-    "10": "Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–30 W up to 29.0 MHz, 20 W at 29.7 MHz. The transistor, "
+    "20": "At least 25.2 W at V_ENV = 11 V across the band. Tune the power with the turns of L1121.",
+    "10": "Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–30 W up to 29.0 MHz, 19.5 W at 29.7 MHz. The transistor, "
           "its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only into a dummy load (JP203).",
 }
 PA_NET = {   # band: shunt C (each), series C (each), (series L: tuned value and winding, core), output C
@@ -679,7 +679,7 @@ def _lpf(i, b):
 
 lowpass = Sheet("Low-pass", "lowpass.kicad_sch", "7th-order low-pass of each band, in transmit and receive", [
     (f"{b} m: fc {LPF[b][0]} MHz", f"Chebyshev 0.1 dB, 50 Ω (sim/filters): {LPF_ATT[b]}. Also in the receive path,\n"
-     "where it suppresses the responses of the Tayloe detector at 3f and 5f. Up to 160 V at its capacitors into SWR 3\n"
+     "where it suppresses the responses of the Tayloe detector at 3f and 5f. Up to 150 V at its capacitors into SWR 3\n"
      "at 25 W: C0G 200 V.", _lpf(i, b)) for i, b in enumerate(BANDS)])
 
 # Receive band-pass: series LC and shunt LC at the band (10 m: 26.9-29.7 MHz, 11 m included); broad, because the

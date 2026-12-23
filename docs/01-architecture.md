@@ -56,7 +56,7 @@
 | Repository | **OpenShortWave**, [github.com/TechnikWeber/OpenShortWave](https://github.com/TechnikWeber/OpenShortWave) | 2 December 2026 |
 | Next bands, display, battery, form factor | proposals from §13 accepted: 40 m and 10 m as the next bands (since 4 December 2026: 80, 40, 20 and 10 m on the board), TFT, battery as a later module (main board battery-ready), form factor as in §8 | accepted as a whole on 2 December 2026 |
 | Band switching | **relays** (G6K-2), one each for the class E network (on v0.3 at its output, on the 50 Ω side), the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
-| PA cooling and protection | **one heat sink** on the four dies (v0.3, 21 December 2026). The firmware estimates the junction from U803 and the loss and holds it at 125 °C; a trip sets the converter to D = 0; the drive stops only below 0.5 V of V_ENV, and U804 keeps it running through a reset (22 December 2026) | up to SWR 3 the drain stays below 69 V of the rated 100 V: heat sets the limit (§4.5, §4.6). v0.2 had no heat sink: three BS170 at 5 W, the drain peak ≤ 54 V and the stage loss ≤ 1.5 W (4 December 2026) |
+| PA cooling and protection | **one heat sink** on the four dies (v0.3, 21 December 2026). The firmware estimates the junction from U803 and the loss and holds it at 125 °C; a trip sets the converter to D = 0; the drive stops only below 0.5 V of V_ENV, and U804 keeps it running through a reset (22 December 2026) | up to SWR 3 the drain stays at 89 V or below, of the rated 100 V: heat sets the limit (§4.5, §4.6). v0.2 had no heat sink: three BS170 at 5 W, the drain peak ≤ 54 V and the stage loss ≤ 1.5 W (4 December 2026) |
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core (4 December 2026); on v0.3 T68 in the low-pass bank and the series inductors of the networks on T106 lying flat; board 275 × 150 mm (v0.2: 225 × 120 mm) | the bank fits behind the stages; the drain node of each stage stays small: on 11+10 m the output capacitance of the transistor is the whole shunt capacitance |
 | Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, has the window for the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, an internal electret. Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) with resistive touch through an I²C-SPI bridge, since 11 December 2026 on 17 mm standoffs and an elevated socket: its glass lies above the toroids, the plate is flat | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
 | Accessory port | **2 × 5 box header for a ribbon cable: I²C behind a TCA4307, +5 V and TR, every signal between two ground wires**, on the bottom behind the controls on v0.3, not fitted in the first build (at the front right on v0.2, 14 December 2026; until then an RCA jack for keying and a 4-pin terminal at the rear edge) | one cable to the antenna tuner or an external PA, the RF on its own BNC cable; the band data over I²C is our own (§4.11, §5) |
@@ -231,16 +231,17 @@ whenever the codec does.
 - **One class E stage per band** (OSW v0.3, 21 December 2026): an EPC2052 (EPC, GaN, 100 V, a bumped die of
   1.5 × 1.5 mm) with its own LMG1020 driver, its own RF choke on a T68-2 and its own network (§4.7). The 74AHCT08
   U802 passes the carrier only to the stage whose network relay is on; U805 makes +5VP for the drivers. At
-  V_ENV = 11 V at least 25.7 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 20 W at 29.7 MHz, at 82–91 %
-  drain efficiency ([sim/pa](../sim/pa/README.md#25-w-for-board-v03)).
+  V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at 29.7 MHz, at
+  81–91 % drain efficiency, with the stages as routed ([sim/pa](../sim/pa/README.md#25-w-for-board-v03)).
 - **Kelvin source:** each driver returns on a track of its own to the source bump next to the gate. The gate then
-  stays at 5.4 V (rated 6 V); with the source shared with the drain current it overshot to 7.1 V on 80 m.
+  peaks at 5.25 V as routed (rated 6 V); with the source shared with the drain current it overshot to 7.1 V on 80 m.
 - **Relays on the 50 Ω side:** the relay of each band sits at the output of its network, not at the drain, where
-  9.4 A rms flow at the bottom of 80 m; there it would raise the drain peak from 50 to 69 V.
+  12.9 A rms flow at the bottom of 80 m; there it would raise the drain peak from 56 to 69 V.
 - **Heat sink:** a Fischer SK 04, 37.5 mm long, on the four dies over Würth WE-TGF gap pads, on five WA-SMST
   spacers of 1 mm; its fins go up through the lid. 20.7–21.5 K/W from the junction to the air: with a 25 W carrier
-  at 40 °C the junction reaches 117 °C on 80 m and 118 °C on 11 m, at the lower edges, where the transistor loses
-  3.5 and 3.4 W ([heat path](../sim/pa/README.md#heat-path-at-25-w)).
+  at 40 °C the junction reaches 122 °C on 80 m and 118 °C on 11 m, at the lower edges, where the transistor loses
+  3.7 and 3.4 W; at 3.5 MHz the firmware therefore holds a long carrier at 23 W when the room is that warm
+  ([heat path](../sim/pa/README.md#heat-path-at-25-w)).
 - **First build:** the stages of 20 m and 11+10 m; those of 80 and 40 m are placed but not fitted
   ([build options](../hardware/BUILD-OPTIONS.md)).
 - **OSW v0.2** had one stage of three BS170 (TO-92) in parallel for all bands, driven by a 74ACT244, behind
@@ -265,16 +266,18 @@ whenever the codec does.
 - Receiver protection while transmitting (relay and limiter diodes).
 - **Limits at 25 W** (OSW v0.3, 21 and 22 December 2026, [sim/pa](../sim/pa/README.md#firmware-limits-at-25-w)):
   - *Heat:* the firmware estimates the junction as T(U803) plus three low-passes of the loss of the transistor and
-    holds it at 125 °C by taking V_ENV back. A long carrier keeps the full power into a matched load and, at the worst
-    frequency and phase, 8–18 W at SWR 1.5 and 4–9 W at SWR 2. Speech averages an eighth of the carrier and keeps
+    holds it at 125 °C by taking V_ENV back. A long carrier keeps the full power into a matched load (23 W at the
+    bottom of 80 m with the room at 40 °C) and, at the worst frequency and phase, 7–18 W at SWR 1.5 and 4–10 W at
+    SWR 2. Speech averages an eighth of the carrier and keeps
     25 W PEP.
-  - *Voltage:* up to SWR 3 the drain stays below 69 V of the rated 100 V. An open or shorted line at 11 V drives it
-    to 100–116 V, within the 120 V the EPC2052 allows in pulses, while the transistor loses 58–81 W.
+  - *Voltage:* up to SWR 3 the drain stays at 89 V or below, of the rated 100 V. An open or shorted line at 11 V
+    drives it to 104–122 V, about the 120 V the EPC2052 allows in pulses (upper estimates: the model hardly damps the
+    ringing at the drain), while the transistor loses 51–78 W.
   - *Trip:* the firmware checks every sample of REF; about 35 µs after a line opens it sets the converter to D = 0,
-    V_ENV falls to half in 16–30 µs, and the junction stays at 135 °C at most. If FWD falls below half of what V_ENV
+    V_ENV falls to half in 16–28 µs, and the junction stays at 138 °C at most. If FWD falls below half of what V_ENV
     gives into 50 Ω (a lost drive, a shorted transistor), it trips as well.
   - *The drive and V_ENV:* GaN has no avalanche, and a transistor that stops switching takes the current of the RF
-    choke into its drain: 110–203 V from a 25 W carrier. The drive therefore stops only below 0.5 V of V_ENV: at the
+    choke into its drain: 119–203 V from a 25 W carrier. The drive therefore stops only below 0.5 V of V_ENV: at the
     end of every transmission, in a trip, before a relay switches and before the Si5351 is set anew. At a reset of
     the RP2350, U804 (a Schmitt trigger behind R805/C806) keeps the drive running 0.38–1.9 ms longer than the
     converter.
@@ -352,7 +355,7 @@ harmonics (384 kHz) fall into 20, 10 and 11 m, not into 80 or 40 m.
 ![Long carrier against SWR, time to 150 °C after a sudden mismatch, the junction during a trip, and the drain when the drive stops](../sim/pa/results/fig16_limits25.png)
 
 **Mismatch and heat:** the loss of the transistor depends on the phase of the reflection, that is on the cable
-length; the drain stays below 69 V up to SWR 3. The firmware therefore limits V_ENV by the estimated junction
+length; the drain stays at 89 V or below up to SWR 3. The firmware therefore limits V_ENV by the estimated junction
 (§4.6).
 
 Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.md).

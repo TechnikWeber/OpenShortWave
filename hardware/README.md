@@ -53,7 +53,7 @@ needs:
   74AHCT08 U802 passes the clock CLK_TX only to the stage whose network relay is on; U805 makes +5VP for the drivers.
 - **Drive that outlasts a reset:** U804 (74LVC1G17 with R805/C806) delays the drive's disable by 0.38–1.9 ms, so at
   a reset the drive runs on until V_ENV has fallen below 0.5 V. A drive that stops while V_ENV is up would drive the
-  current of the chokes into the drain: 110–203 V from a 25 W carrier, against the 100 V of the EPC2052. R806 (1 kΩ
+  current of the chokes into the drain: 119–203 V from a 25 W carrier, against the 100 V of the EPC2052. R806 (1 kΩ
   since 22 December 2026) keeps the current into the inputs of the drivers below 2.7 mA while USB alone supplies the
   Pico and +5VP is off.
 - **Heat sink:** a Fischer SK 04, 37.5 mm long, lies on the four dies over pieces of Würth WE-TGF gap pad, on five
@@ -62,7 +62,7 @@ needs:
 - **Networks:** every band has its own network at its drain, and the relay K11x1 sits at the network's output
   (both contacts in parallel) and joins it to PA_OUT, instead of at the drain. Series inductors on T106 cores lying
   flat, RF chokes on T68-2 with 23 turns, every capacitor C0G 200 V.
-- **Low-pass:** T68 cores instead of T37 and T50, C0G 200 V: at 25 W the inductors lose 0.4–0.5 W, and up to 160 V
+- **Low-pass:** T68 cores instead of T37 and T50, C0G 200 V: at 25 W the inductors lose 0.4–0.5 W, and up to 150 V
   stand on the capacitors into SWR 3.
 - **Coupler and measurement tap:** R901/R902 24 Ω in 2512, C906 200 pF, R904/R906 10 kΩ with R918/R919 10 kΩ to
   ground (FWD 2.0 V at 25 W, full scale at 63–65 W); R908 4.7 kΩ in 2512 with R909 120 Ω, R911 1.2 Ω.
@@ -167,7 +167,7 @@ How to read it:
 | 11 m (26.965–27.405 MHz) | those of 10 m | the 10 m network; transmit locked (JP203), only into a dummy load | 10 m filters |
 
 The networks are weighted to the segments used most: the bottom of 80 m, 11 m and 28.0–28.5 MHz. At V_ENV = 11 V
-they give at least 25.7 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 20 W at 29.7 MHz
+they give at least 25.2 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at 29.7 MHz
 ([sim/pa](../sim/pa/README.md#where-the-bands-are-used)).
 
 - **Switching:** the TCA9555 drives a TBD62083A (U205, eight DMOS low-side switches), which switches monostable
@@ -192,13 +192,13 @@ they give at least 25.7 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz 
   is allowed, or for tests into a dummy load: cut JP203 (it can be soldered closed again), and enable 11 m in the
   firmware settings as well. The 10 m network gives 25–30 W there ([sim/pa](../sim/pa/README.md)); the owner
   transmits on 11 m only into a dummy load.
-- **SWR and heat:** up to SWR 3 the heat sets the limit, not the drain: at V_ENV = 11 V the drain stays below 69 V,
-  against the 100 V of the EPC2052. The firmware estimates the junction as T(U803) + 19 K/W × the loss of the
-  transistor and holds it at 125 °C in a long carrier: at the lower edges of 80 m and 11 m that leaves at least
-  14–15 W at SWR 1.2, 8 W at SWR 1.5 and 4 W at SWR 2, in the middle of the bands 19–21 W at SWR 1.5. SSB never
-  reaches it. A trip sets the converter to D = 0 (within about 35 µs) and keeps the drive running until V_ENV is
-  below 0.5 V; FWD below half of what V_ENV gives into 50 Ω trips as well (a failed transistor or a lost drive). No
-  transmission below 10.5 V or above 16 V ([firmware limits](../sim/pa/README.md#firmware-limits-at-25-w)).
+- **SWR and heat:** up to SWR 3 the heat sets the limit, not the drain: at V_ENV = 11 V the drain stays at 89 V or
+  below, against the 100 V of the EPC2052. The firmware estimates the junction as T(U803) + 19 K/W × the loss of the
+  transistor and holds it at 125 °C in a long carrier: at the lower edges of 80 m and 11 m that leaves at least 13–15 W
+  at SWR 1.2, 7–8 W at SWR 1.5 and 4 W at SWR 2, in the middle of the bands 19–22 W at SWR 1.5. SSB never reaches it. A
+  trip sets the converter to D = 0 (within about 35 µs) and keeps the drive running until V_ENV is below 0.5 V; FWD
+  below half of what V_ENV gives into 50 Ω trips as well (a failed transistor or a lost drive). No transmission below
+  10.5 V or above 16 V ([firmware limits](../sim/pa/README.md#firmware-limits-at-25-w)).
 - **Tuning:** tune the series inductor of each band (L1121 and L1131 in the first build) to 25 W at V_ENV = 11 V
   across the band by spreading the turns; tune with 1 W into any load, with 5 W only below SWR 3.
 
