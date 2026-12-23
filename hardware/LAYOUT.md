@@ -1149,3 +1149,10 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     beside L1121 and K1121 the board edge has no via for more than 10 mm, as beside L1121 before. The board now has 2939 tracks
     (12.3 m) and 1370 vias, 840 of them ground. DRC without errors and without unconnected items, the schematic parity
     clean; `layoutcheck.py --strict` passes, and `ROUTED` in hardware.yml is `"true"`.
+15. **Silkscreen** (23 December 2026). The 122 designators that lay on pads, on other silkscreen or over the edge
+    (325 of the 369 warnings) moved to the nearest free spot beside their part: upright, or turned by 90° where that
+    is closer, under another part's body only where nothing else is free; the others stay where the owner placed them
+    on v0.2. That of C824, between C821, C822 and U821, found no spot within 3.2 mm and is hidden on the silkscreen;
+    it stays on F.Fab, in the assembly drawing. 58 warnings remain, all in the four gate loops: the parts there sit
+    0.15–0.2 mm apart, closer than their silkscreen outlines allow (U8x1, Q8x1, C8x1, C8x2, R8x1–R8x4), and the outline
+    of the heat sink HS801 crosses the pads of C8x2. The board house leaves silkscreen off the pads anyway.

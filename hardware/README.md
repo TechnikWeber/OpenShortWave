@@ -524,10 +524,9 @@ schematic and the assembly drawing as PDFs, the 3D model as STEP and GLB, and `S
 pre-releases. [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) is the first.
 
 [`tools/schgen/layers.py`](tools/schgen/layers.py) draws the four copper layers as pictures for a look over the routing
-without KiCad (`images/osw-layer-*.png`, the overview `images/osw-layers.png`; with KiCad's Python like `fab.py`); those
-of v0.2 are on its tag
-([`osw-layers.png`](https://github.com/TechnikWeber/OpenShortWave/blob/osw-v0.2/hardware/images/osw-layers.png)),
-v0.3 gets its own once it is routed.
+without KiCad (`images/osw-layer-*.png`, the overview [`images/osw-layers.png`](images/osw-layers.png); with KiCad's
+Python like `fab.py`): those of v0.3 since it is routed (23 December 2026), those of v0.2 on its tag
+([`osw-layers.png`](https://github.com/TechnikWeber/OpenShortWave/blob/osw-v0.2/hardware/images/osw-layers.png)).
 
 ## How the draft was made
 

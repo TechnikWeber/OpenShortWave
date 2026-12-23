@@ -7,10 +7,18 @@ power distribution (the input, +VIN and its branches), the supplies, the envelop
 remaining signals (item 12), the ground stitching (item 13) and the owner's decisions P1–P5 (item 14; all five
 approved by the owner on 23 December 2026). 2939 tracks (12.3 m) and 1370 vias, 840 of them ground. DRC without
 errors and without unconnected items, the schematic parity clean; `layoutcheck.py --strict` passes, and
-`ROUTED: "true"` in hardware.yml makes the workflow hold that. Next: the silkscreen, the 3D images, the 3D view of
-the web page, the floor plan, the layer pictures, the fabrication files and the blog. Found while routing and
-decided (P1–P3 below; P1 and P2 are done, P3 is being computed):
+`ROUTED: "true"` in hardware.yml makes the workflow hold that. Since then: the silkscreen (routing item 15; 58
+warnings left in the gate loops, S1 below), the layer pictures (`hardware/images/osw-layer*.png`), the floor plan
+and the schematic PDF. Next: the 3D images, the blog; the 3D view of the web page follows the push by itself, the
+fabrication files the tag. Found while routing and decided (P1–P3 below; P1 and P2 are done, P3 is being
+computed):
 
+- **S1, the silkscreen outlines in the gate loops (proposal, open):** the parts of each gate loop sit 0.15–0.2 mm
+  apart, closer than the silkscreen outlines of their footprints allow, and the outline of the heat sink HS801 crosses
+  the pads of C8x2: 58 DRC warnings, no errors. The board house leaves silkscreen off the pads, so nothing breaks.
+  Proposal: copies of these footprints in `lib/osw.pretty` without the outlines that collide (U8x1, Q8x1, C8x1,
+  C8x2, R8x1–R8x4: the pin-1 marks stay) and the heat sink's outline broken at C8x2, like the jacks at the edge on
+  v0.2; or leave them.
 - **P4, the width of PA_OUT:** the bus from the PA relays to K901 (0.8 mm on B.Cu over the In2 ground, about 165 mm)
   has about 32 Ω instead of 50 Ω. Over its length it turns the 50 Ω of the low-pass filter into about SWR 1.24 on
   10 m, 1.22 on 11 m and 1.10 on 20 m at the stages, which detunes them a little. 0.4 mm would give about 50 Ω but

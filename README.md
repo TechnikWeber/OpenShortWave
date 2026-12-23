@@ -20,6 +20,7 @@
   <a href="hardware/osw/osw.pdf"><b>Schematic</b></a> &nbsp;·&nbsp;
   <a href="hardware/osw/osw-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
   <a href="hardware/LAYOUT.md"><b>Layout</b></a> &nbsp;·&nbsp;
+  <a href="hardware/images/osw-layers.png"><b>Layers</b></a> &nbsp;·&nbsp;
   <a href="#production-data"><b>Production data</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/"><b>Blog post (German)</b></a> &nbsp;·&nbsp;
@@ -600,10 +601,10 @@ targets and the heights under the display and the heat sink.
 
 ### Production data
 
-v0.3 gets its Gerbers once it is routed. A tag `osw-v0.3` then publishes them as a release, with the BOM, the
-position file, the schematic, the assembly drawing and the 3D model
-([fabrication files](hardware/README.md#fabrication-files)). Until then the [schematic](hardware/osw/osw.pdf) and the
-[BOM](hardware/osw/osw-bom.csv) of v0.3 are those of the placed board.
+v0.3 is routed (23 December 2026; [the four layers](hardware/images/osw-layers.png)). A tag `osw-v0.3`, set once
+the board is ready to order, publishes its Gerbers as a release, with the BOM, the position file, the schematic, the
+assembly drawing and the 3D model ([fabrication files](hardware/README.md#fabrication-files)). Until then the
+[schematic](hardware/osw/osw.pdf) and the [BOM](hardware/osw/osw-bom.csv) are in the repository.
 
 <p>
   <b>OSW v0.2 (5 W, archived, never built):</b> &nbsp;
