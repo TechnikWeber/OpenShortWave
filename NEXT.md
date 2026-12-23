@@ -47,11 +47,16 @@ review):
      four steps with a look-ahead of 4 ms, SSB, CW (pitch 600 Hz), AM and FM, volume and mute. The simulator plays
      it in the browser (WebAudio, the button Sound). Console: `rx vol`, `mute`, `pitch`, `iq`, `audio` (level and
      strongest tone, so the PC can check what the radio sounds like). The key actions filter_next, agc_next, nr, nb,
-     notch, mute and knob_fn work; knob_fn makes the knob set the volume, the filter or the RIT. Next: the other five
-     screens (TX, FT8, CW, bands, self-test) in LVGL; the drivers of M1 (codec over PIO and DMA, the ST7796S, the
-     touch: the XPT2046 through the SC18IS606). Noise reduction, noise blanker, notch and squelch are settings only
-     so far. On the Cortex-M33 the CW filter (511 taps) may cost too much: then CMSIS-DSP, or fold the symmetric
-     taps.
+     notch, mute and knob_fn work; knob_fn makes the knob set the volume, the filter or the RIT. Noise reduction,
+     noise blanker, notch and squelch are settings only so far. On the Cortex-M33 the CW filter (511 taps) may cost
+     too much: then CMSIS-DSP, or fold the symmetric taps.
+   - h. Done 23 December 2026 (the same go): the other five screens in LVGL, as in the mockup (firmware README, The
+     display): bands as tiles with a keypad for any frequency, transmit (PWR sets the band's limit; the verdict of
+     the protection), FT8 (the slot by UTC, a real waterfall of the audio), CW (a zoomed spectrum from the receiver's
+     I/Q, the keyboard), the self-test (the checks of the start, REPEAT); the menu switches them, and the controls'
+     menu and sheet actions reach the display. What comes later says which milestone brings it. Next: the drivers of
+     M1 (codec over PIO and DMA, the ST7796S, the touch: the XPT2046 through the SC18IS606). Later: the screens'
+     pixel buffer (`gk_pool`, 60 kB) can share the receive waterfall's memory if FT8 decoding (M4) needs the RAM.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

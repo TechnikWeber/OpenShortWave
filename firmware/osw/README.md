@@ -16,7 +16,7 @@ invented band, with the console ([Simulator](#simulator)).
 
 | | Content | Status |
 |---|---|---|
-| **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic; the receive screen with spectrum and waterfall; the receive DSP (filters, AGC, SSB, CW, AM, FM); simulator on the PC and in the browser, with sound | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
+| **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic; the six screens (receive with spectrum and waterfall, bands, transmit, FT8, CW, self-test); the receive DSP (filters, AGC, SSB, CW, AM, FM); simulator on the PC and in the browser, with sound | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
 | M1 | bring-up of the board without transmitting; receiver: the codec driver, the receive DSP on the board, I/Q calibration, S-meter, display and touch, USB audio | |
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | |
@@ -34,7 +34,7 @@ high, both inputs of the envelope half bridge low) until M2.
 | `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection, controls, console, settings, event log, radio state, CAT |
 | `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`) |
 | `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`) |
-| `src/gui/` | the display: the screens (LVGL), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
+| `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
 | `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores |
 | `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`) |
 | `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
@@ -125,7 +125,7 @@ need.
 |---|---|
 | (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
 | `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr`, `nb`, `anf` (switches; their processing follows), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
-| `gui` | `status`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>`, `pick <n>` (an item of the open sheet), `close`, `shot [file=]` (screenshot) |
+| `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=]` (screenshot) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
 | `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
 | `i2c` | `scan [bus=main\|si]`, `read a= r= [n=]`, `write a= r= d=` (not the port expander: its relays belong to the protection) |
@@ -168,11 +168,30 @@ on 23 December 2026: six screens at the real size, drawn by [`tools/ui_mockup.py
 The 3D image at the top of the [README](../../README.md) shows the first of them on the display, and the
 [3D view](https://technikweber.github.io/OpenShortWave/3d/) switches between all six.
 
-The first screen exists in the firmware (23 December 2026): receive, as in the mockup. The status line; the frequency
-(a tap on a digit makes it the tuning step); the S-meter; spectrum and waterfall over 48 kHz with the band plan and the
-passband, where a tap tunes to the signal and a drag moves the band under the finger; six keys whose sheets slide in
-from below: band, mode, filter, DSP (TX and MENU say what comes). Until the display driver of M1 it runs in the
-[simulator](#simulator); the other five screens are still the mockup.
+The six screens exist in the firmware (23 December 2026), as in the mockup, with what milestone M0 has behind them:
+
+- **Receive** (`scr_rx.c`): the status line; the frequency (a tap on a digit makes it the tuning step); the S-meter;
+  spectrum and waterfall over 48 kHz with the band plan and the passband, where a tap tunes to the signal and a drag
+  moves the band under the finger; the keys BAND, MODE, FILTER and DSP, whose sheets slide in from below, TX (the
+  transmit screen) and MENU.
+- **Bands** (the key BAND, a button, or the menu): a tile per band and one for the broadcast bands (SWL), each with
+  where a tap goes and what the band allows: receive only, the stage not fitted, 11 m locked by JP203, or the power.
+  ENTER opens a keypad for any frequency from 2.5 to 33 MHz.
+- **Transmit** (`scr_tx.c`): the transmit frequency; meters for power, SWR and compression; the monitor of the own
+  signal; the readings of the PA and the protection's verdict on the dial (as `tx check`). PWR sets the power limit
+  of the band. Meters and monitor stay at rest until M2.
+- **FT8** (`scr_ft8.c`): puts the radio in DIGU on the band's FT8 frequency; the slot of 15 s by the UTC clock and a
+  waterfall of 0 to 3 kHz of the receiver's audio (a row a second, a dotted line where a slot begins), where a tap
+  sets the transmit offset. Decoding (ft8_lib) comes with M4, transmitting with M2.
+- **CW** (`scr_cw.c`): puts the receiver in CW; the frequency, the S-meter, a spectrum of ±1.5 kHz around the dial with
+  the filter on it (from the receiver's I/Q before the channel filter, ten times a second), the text to send and a
+  keyboard with CQ, 599 and TU; ESC clears the text, then goes back. The decoder comes with M4, sending with M2.
+- **Self-test** (`scr_test.c`): the checks of the start (as the console's `post`), each with its reading, and the
+  guided steps after assembly with what each needs; REPEAT runs the checks again.
+
+MENU (also the knob's long press) switches between them. A key whose function comes later says what and when, for
+2.5 s. Until the display driver of M1 the screens run in the [simulator](#simulator); `gui screen <name>` shows one,
+and the CI keeps a screenshot of each (artifact `osw-sim-report`).
 
 ![The receive screen as the firmware draws it, in the simulator in the browser: 14.200 MHz at S9, spectrum and waterfall with SSB stations, a CW station and a carrier](docs/ui/sim-receive.png)
 
@@ -181,8 +200,8 @@ from below: band, mode, filter, DSP (TX and MENU say what comes). Until the disp
 
 ![Six planned screens of the firmware: receive, transmit, FT8, CW, bands and the self-test](docs/ui/osw-ui-mockup.png)
 
-Each screen has a status line at the top and six soft keys of 44 px at the bottom; everything works with the knob
-and the two buttons as well. A dark theme: green marks receive and red transmit, cyan the spectrum, the passband and
+Each screen has a status line at the top and six soft keys of 44 px at the bottom (CW: the keyboard); everything works
+with the knob and the two buttons as well. A dark theme: green marks receive and red transmit, cyan the spectrum, the passband and
 what is selected, amber the tuned frequency and warnings. The spectrum and the waterfall come from the receiver's own
 FFT; on transmit they show the own signal through the tap of the coupler.
 

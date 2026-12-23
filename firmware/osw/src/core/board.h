@@ -16,8 +16,8 @@
 #define GP_KEY_N 9        // key jack tip (dit, or a straight key)
 #define GP_I2S_BCK 10     // PCM3060: its ADC is the I2S master and drives BCK and LRCK
 #define GP_I2S_LRCK 11
-#define GP_I2S_DIN 12     // ADC data (I/Q) into the Pico
-#define GP_I2S_DOUT 13    // DAC data (audio) out of the Pico
+#define GP_I2S_DIN 12     // DIN of the PCM3060 (the nets have its pin names): DAC data (audio) from the Pico
+#define GP_I2S_DOUT 13    // DOUT of the PCM3060, ADC data (I/Q) into the Pico
 #define GP_ENV_PWM_H 14   // PWM7 A: high side of the envelope half bridge (UCC27282 HI)
 #define GP_ENV_PWM_L 15   // PWM7 B: low side (LI); never both high
 #define GP_ENC_A 16       // encoder SW1001, quadrature through a PIO
