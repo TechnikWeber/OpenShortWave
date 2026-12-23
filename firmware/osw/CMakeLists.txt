@@ -101,7 +101,7 @@ endfunction()
 
 if(OSW_HOST)
     if(OSW_SANITIZE)
-        add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all)
+        add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g)
         add_link_options(-fsanitize=address,undefined)
     endif()
     osw_add_lvgl()

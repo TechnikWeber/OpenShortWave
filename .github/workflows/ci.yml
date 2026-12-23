@@ -82,13 +82,13 @@ jobs:
           git diff --exit-code firmware/osw/src/core/limits25_tab.c
 
       # The core and the application on simulated devices, with the address and undefined-behaviour sanitizers.
+      # The tests take seconds: a hang ends after five minutes, and the address sanitizer prints where it hung.
       - name: PC tests
         run: |
           cmake -S firmware/osw -B build-host -DOSW_HOST=ON -DOSW_SANITIZE=ON
           cmake --build build-host -j 4
-          ctest --test-dir build-host --output-on-failure
           mkdir -p screens
-          OSW_SHOT_DIR=screens build-host/osw_tests
+          ASAN_OPTIONS=handle_abort=1 OSW_SHOT_DIR=screens timeout -s ABRT 300 build-host/osw_tests
       # The test program against the console simulator, board and bench.
       - name: test program against the simulator
         run: |
