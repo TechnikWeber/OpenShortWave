@@ -49,7 +49,11 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 
 Core 0 runs USB, the console, CAT, the housekeeping, the settings and the display; core 1 runs the 1 kHz tick of the
 transmit protection and reads the encoder, and between the ticks the transmit chain and the receiver; the
-transmitter's fast checks interrupt it every 8 µs. The watchdog (1 s) is fed only while core 1 ticks.
+transmitter's fast checks interrupt it every 8 µs. The watchdog (1 s) is fed only while core 1 ticks. Each core
+marks the step it is in (`hal_mark`, in the watchdog's scratch registers, which a reset keeps): after a watchdog
+reset `info` says in `before_reset` where core 0 and core 1 were. On the PC, `hal_lock` counts where the RP2350
+could not take it (taken again by the core that holds it, or held by core 0 when core 1's tick comes), and the tests
+fail on it.
 
 ## Building
 
@@ -140,7 +144,7 @@ test transmissions need.
 
 | Group | Commands |
 |---|---|
-| (top) | `info`, `licences` (the notices of the libraries and fonts in the firmware), `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
+| (top) | `info` (with `before_reset` after a watchdog reset: where the cores hung), `licences` (the notices of the libraries and fonts in the firmware), `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
 | `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr [0-3]`, `nb`, `anf` (noise reduction, noise blanker, automatic notch), `sql [off|<dBm>]` (the squelch, the loudspeaker only), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `cw [clear]` (the CW decoder's text, speed and SNR), `sam` (AM through the synchronous detector), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level; between the bands it reads right too), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
 | `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest\|touchcal\|settings]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |

@@ -303,7 +303,9 @@ static void apply_radio(void) {
 
 void app_poll(void) {
     uint32_t now = hal_ms();
+    hal_mark(0, MARK_C0_HK);
     hk_poll(&g_app.hk, &g_app.cal, now);
+    hal_mark(0, MARK_C0_SYNTH);
     if (g_app.synth.present && now - g_app.t_si >= 100 && tx_bus_free()) {
         uint8_t before = g_app.synth.sticky;
         synth_poll_status(&g_app.synth);
@@ -314,18 +316,26 @@ void app_poll(void) {
     txg_meas m;
     hk_meas(&g_app.hk, &m, synth_locked(&g_app.synth), now);
     m.clk2_on = tx_clk2_ready();
+    hal_mark(0, MARK_C0_LOCK);
     hal_lock();
     g_app.meas = m;
     txg_out out = g_app.txg.out;
     txg_state st = g_app.txg.state;
     hal_unlock();
+    hal_mark(0, MARK_C0_RELAYS);
     if (g_app.hk.tca && out.relays != g_app.hk.relays)
         hk_set_relays(&g_app.hk, out.relays);
+    hal_mark(0, MARK_C0_TX);
     tx_poll(&out, st);
+    hal_mark(0, MARK_C0_TXCAL);
     txcal_poll();
+    hal_mark(0, MARK_C0_VMEM);
     vmem_poll();
+    hal_mark(0, MARK_C0_MEM);
     mem_poll();
+    hal_mark(0, MARK_C0_CW);
     rx_cw_poll();
+    hal_mark(0, MARK_C0_KEYS);
     if (g_app.hk.tca && g_app.hk.t_inputs != g_app.t_keys) {   // a new read of the buttons
         g_app.t_keys = g_app.hk.t_inputs;
         keys_sample(&g_app.keys, KEY_BTN1, hk_pressed(&g_app.hk, TCA_BTN1_N), now);
@@ -333,15 +343,21 @@ void app_poll(void) {
         keys_sample(&g_app.keys, KEY_ENC, hk_pressed(&g_app.hk, TCA_ENC_SW_N), now);
     }
     keys_tick(&g_app.keys, now);
+    hal_mark(0, MARK_C0_ENC);
     encoder(now);
+    hal_mark(0, MARK_C0_RADIO);
     apply_radio();
 }
 
 void app_fast_tick(void) {
     uint32_t now = hal_ms();
+    hal_mark(1, MARK_C1_LOCK);
     hal_lock();
+    hal_mark(1, MARK_C1_FEED);
     tx_feed(&g_app.txg);   // what the fast checks found, FWD and REF of the last millisecond
+    hal_mark(1, MARK_C1_GUARD);
     txg_tick(&g_app.txg, &g_app.meas, now);
+    hal_mark(1, MARK_C1_TX);
     tx_tick(&g_app.txg, now);   // the chain, the drive and the jacks follow
     hal_unlock();
 }

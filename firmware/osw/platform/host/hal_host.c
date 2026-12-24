@@ -115,7 +115,10 @@ static void m_default(void) {
 
 static uint8_t g_noinit[sizeof(app_noinit) + 64];
 
+static void lock_reset(void);
+
 void sim_reset(bool board) {
+    lock_reset();
     uint8_t flash[4][HAL_SLOT_SIZE];
     memcpy(flash, S.flash, sizeof flash);
     sim_sink con = S.con, cat = S.cat;
@@ -858,8 +861,52 @@ void hal_reboot(bool bootsel) {
     S.reboots++;
 }
 
-void hal_lock(void) {}
-void hal_unlock(void) {}
+void hal_mark(int core, uint8_t where) {
+    (void)core;
+    (void)where;
+}
+
+// hal_lock as the RP2350 takes it, a spin lock: the core that holds it must not take it again (it would spin for
+// ever), and core 1's tick must not find it held by core 0 (core 0 waited or slept inside it: on the board core 1
+// would spin meanwhile and its tick, which feeds the watchdog, stop).
+static struct {
+    int depth[2];
+    uint32_t errors;
+    char last[96];
+} L;
+
+static void lock_reset(void) {   // a new start: nobody holds it (the count of errors stays)
+    L.depth[0] = L.depth[1] = 0;
+}
+
+static void lock_error(const char *what) {
+    L.errors++;
+    snprintf(L.last, sizeof L.last, "%s, at %lu ms", what, (unsigned long)S.now);
+}
+
+void hal_lock(void) {
+    int c = S.in_tick ? 1 : 0;
+    if (L.depth[c])
+        lock_error(c ? "core 1 took hal_lock it held" : "core 0 took hal_lock it held");
+    else if (c && L.depth[0])
+        lock_error("core 1's tick found hal_lock held by core 0");
+    L.depth[c]++;
+}
+
+void hal_unlock(void) {
+    int c = S.in_tick ? 1 : 0;
+    if (!L.depth[c]) {
+        lock_error(c ? "core 1 released hal_lock it did not hold" : "core 0 released hal_lock it did not hold");
+        return;
+    }
+    L.depth[c]--;
+}
+
+uint32_t sim_lock_errors(const char **last) {
+    if (last)
+        *last = L.last;
+    return L.errors;
+}
 
 void hal_con_write(const char *s, size_t n) {
     if (S.con)

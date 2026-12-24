@@ -60,6 +60,7 @@ static uint8_t g_enc_state;
 static uint32_t g_wd_seen;
 static bool g_wd_on;
 static bool g_watchdog_reset;
+static uint32_t g_last[2];   // the watchdog's scratch registers 0 and 1 as the last reset left them (hal_mark)
 static uint32_t g_reboot_at;
 static bool g_reboot_bootsel;
 static bool g_con_dtr, g_con_hello;
@@ -68,6 +69,9 @@ static app_noinit __uninitialized_ram(g_noinit);
 
 // ---------------------------------------------------------------- set-up
 void plat_init_safe(void) {
+    g_last[0] = watchdog_hw->scratch[0];   // where the cores were when the reset came (hal_mark)
+    g_last[1] = watchdog_hw->scratch[1];
+    watchdog_hw->scratch[0] = watchdog_hw->scratch[1] = 0;
     gpio_init(GP_PA_EN_N);   // R205 holds it high through reset; keep it there
     gpio_put(GP_PA_EN_N, 1);
     gpio_set_dir(GP_PA_EN_N, GPIO_OUT);
@@ -182,6 +186,7 @@ void plat_core1_tick(void) {
     g_enc += k_qdec[(g_enc_state << 2) | s];
     g_enc_state = s;
     g_core1_ticks++;
+    watchdog_hw->scratch[1] = (watchdog_hw->scratch[1] & 0xFF000000u) | (g_core1_ticks & 0xFFFFFFu);
     txhw_tick();
 }
 
@@ -540,6 +545,19 @@ void hal_get_info(hal_info *i) {
     i->store_offset = STORE_OFFSET;
     i->flash_size = PICO_FLASH_SIZE_BYTES;
     i->watchdog_reset = g_watchdog_reset;
+    i->last_valid = (g_last[0] >> 24) != 0 || (g_last[1] >> 24) != 0;
+    i->last_at[0] = (uint8_t)(g_last[0] >> 24);
+    i->last_at[1] = (uint8_t)(g_last[1] >> 24);
+    i->last_ms = g_last[0] & 0xFFFFFFu;
+    i->last_ticks = g_last[1] & 0xFFFFFFu;
+}
+
+// Scratch registers 0 and 1 only: the boot ROM's reboot (BOOTSEL) takes 2 and 3 for its parameters, the SDK 4 to 7.
+void hal_mark(int core, uint8_t where) {
+    if (core == 0)
+        watchdog_hw->scratch[0] = (uint32_t)where << 24 | ((time_us_32() / 1000u) & 0xFFFFFFu);
+    else
+        watchdog_hw->scratch[1] = (uint32_t)where << 24 | (g_core1_ticks & 0xFFFFFFu);
 }
 
 uint32_t hal_core1_ticks(void) {

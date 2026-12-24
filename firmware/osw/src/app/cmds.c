@@ -57,6 +57,20 @@ static void out_tx(out_t *o) {
 }
 
 // ---------------------------------------------------------------- top level
+static const char *mark_name(uint8_t m) {
+    static const char *const c0[] = {"?", "usb", "usb_poll", "app", "gui", "service"};
+    static const char *const a0[] = {"hk", "synth", "lock", "relays", "tx", "txcal", "vmem", "mem", "cw", "keys",
+                                     "encoder", "radio"};
+    static const char *const c1[] = {"tick", "lock", "feed", "guard", "tx", "plat", "work", "idle"};
+    if (m < sizeof c0 / sizeof c0[0])
+        return c0[m];
+    if (m >= MARK_C0_HK && m < MARK_C0_HK + sizeof a0 / sizeof a0[0])
+        return a0[m - MARK_C0_HK];
+    if (m >= MARK_C1_TICK && m < MARK_C1_TICK + sizeof c1 / sizeof c1[0])
+        return c1[m - MARK_C1_TICK];
+    return "?";
+}
+
 static int c_info(out_t *o, int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -81,6 +95,14 @@ static int c_info(out_t *o, int argc, char **argv) {
     out_str(o, "calibration", g_app.cal_loaded == STORE_LOADED ? "loaded" : "defaults");
     out_hex(o, "post_fail", g_app.post_fail, 4);
     out_bool(o, "transmit", APP_TX_ENABLED);
+    if (hi.last_valid) {   // the steps the cores were in when the last reset came (hal_mark)
+        out_obj(o, "before_reset");
+        out_str(o, "core0", mark_name(hi.last_at[0]));
+        out_uint(o, "core0_ms", hi.last_ms);
+        out_str(o, "core1", mark_name(hi.last_at[1]));
+        out_uint(o, "core1_ticks", hi.last_ticks);
+        out_close(o);
+    }
     return 0;
 }
 

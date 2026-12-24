@@ -9,6 +9,7 @@
 #include "tusb.h"
 
 #include "app.h"
+#include "hal.h"
 #include "platform.h"
 
 static volatile bool g_ready;   // core 1 starts the protection's tick once app_init is done
@@ -19,9 +20,12 @@ static void core1_main(void) {
     for (;;) {
         if ((int64_t)(time_us_64() - next) >= 0) {   // the tick first; a late one runs at once
             next += 1000u;
+            hal_mark(1, MARK_C1_TICK);
             if (g_ready)
                 app_fast_tick();
+            hal_mark(1, MARK_C1_PLAT);
             plat_core1_tick();
+            hal_mark(1, MARK_C1_WORK);
         } else if (!g_ready || !plat_core1_work()) {   // the receiver works in chunks of 1 ms at most
             tight_loop_contents();
         }
@@ -37,11 +41,16 @@ int main(void) {
     plat_start();
     g_ready = true;
     plat_watchdog_start();
-    for (;;) {
+    for (;;) {   // the marks say where it was if the watchdog resets it (info: before_reset)
+        hal_mark(0, MARK_C0_USB);
         tud_task();
+        hal_mark(0, MARK_C0_USB_POLL);
         plat_usb_poll();
+        hal_mark(0, MARK_C0_APP);
         app_poll();
+        hal_mark(0, MARK_C0_GUI);
         plat_gui_poll();
+        hal_mark(0, MARK_C0_SERVICE);
         plat_service();
     }
 }

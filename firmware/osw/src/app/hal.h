@@ -109,7 +109,23 @@ typedef struct {
     uint32_t sys_hz;
     uint32_t flash_used, store_offset, flash_size;
     bool watchdog_reset;
+    bool last_valid;         // the marks the last reset left (hal_mark), none after power-on
+    uint8_t last_at[2];      // the last step of core 0 and of core 1 then
+    uint32_t last_ms;        // core 0's time of its mark [ms since that start, 24 bits]
+    uint32_t last_ticks;     // core 1's ticks then [24 bits]
 } hal_info;
+
+// Where each core is: core 0 marks the steps of its loop, core 1 those of its tick. The RP2350 keeps the marks across
+// a reset (in the watchdog's scratch registers 0 and 1), so after a watchdog reset hal_get_info says where a core
+// hung. Nothing on the PC.
+enum {
+    MARK_C0_USB = 0x01, MARK_C0_USB_POLL, MARK_C0_APP, MARK_C0_GUI, MARK_C0_SERVICE,
+    MARK_C0_HK = 0x10, MARK_C0_SYNTH, MARK_C0_LOCK, MARK_C0_RELAYS, MARK_C0_TX, MARK_C0_TXCAL, MARK_C0_VMEM,
+    MARK_C0_MEM, MARK_C0_CW, MARK_C0_KEYS, MARK_C0_ENC, MARK_C0_RADIO,
+    MARK_C1_TICK = 0x80, MARK_C1_LOCK, MARK_C1_FEED, MARK_C1_GUARD, MARK_C1_TX, MARK_C1_PLAT, MARK_C1_WORK,
+    MARK_C1_IDLE,
+};
+void hal_mark(int core, uint8_t where);
 
 void hal_get_info(hal_info *i);
 uint32_t hal_core1_ticks(void);   // advances every millisecond while core 1 runs

@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "sim.h"
 #include "test.h"
 
 int t_fails, t_checks;
@@ -30,7 +31,12 @@ int main(int argc, char **argv) {
         if (argc > 1 && strcmp(argv[1], k_tests[i].name))
             continue;
         int f0 = t_fails, c0 = t_checks;
+        uint32_t l0 = sim_lock_errors(NULL);
         k_tests[i].fn();
+        const char *lw;
+        uint32_t l1 = sim_lock_errors(&lw);
+        CHECK(l1 == l0, "hal_lock in %s: %u times where the RP2350 could not take it; the last: %s", k_tests[i].name,
+              (unsigned)(l1 - l0), lw);
         printf("%-10s %4d checks, %d failed\n", k_tests[i].name, t_checks - c0, t_fails - f0);
     }
     printf("%d checks, %d failed\n", t_checks, t_fails);
