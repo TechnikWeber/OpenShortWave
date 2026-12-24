@@ -180,12 +180,15 @@ function drawAna(s, pts) {
   if (s.swr2_mid_hz)
     el('line', {x1: x(s.swr2_mid_hz), x2: x(s.swr2_mid_hz), y1: Y1, y2: Y0, stroke: '#3ccf7a',
       'stroke-dasharray': '4 3'});
+  const low = s.best_hz ? `The lowest reading ${s.best_swr} at ${mhz(s.best_hz)} MHz.` : '';
   $('anaRes').textContent = s.state === 'sweeping' ? 'Sweeping …' :
+    !s.best_hz ? 'No reading: too little forward power.' :
     s.swr2_mid_hz ? `SWR below 2 from ${mhz(s.swr2_lo_hz)} to ${mhz(s.swr2_hi_hz)} MHz, the middle ` +
-      `${mhz(s.swr2_mid_hz)} MHz (the antenna's resonance). The lowest reading ${s.best_swr} at ` +
-      `${mhz(s.best_hz)} MHz.` :
-    s.best_hz ? `The lowest SWR ${s.best_swr} at ${mhz(s.best_hz)} MHz; it does not fall below 2 within the sweep.` :
-      'No reading.';
+      `${mhz(s.swr2_mid_hz)} MHz (the antenna's resonance). ${low}` :
+    s.best_swr >= 2 ? `SWR 2 or more over the whole sweep. ${low}` :
+    s.swr2_lo_hz ? `SWR below 2 from ${mhz(s.swr2_lo_hz)} MHz to the top of the sweep. ${low}` :
+    s.swr2_hi_hz ? `SWR below 2 up to ${mhz(s.swr2_hi_hz)} MHz. ${low}` :
+      `SWR below 2 over the whole sweep. ${low}`;
 }
 
 async function anaClick() {
@@ -207,8 +210,11 @@ function showWspr(w) {
   $('wsprBtn').textContent = w.state === 'off' ? 'Start the beacon' : 'Stop the beacon';
   $('wsprBtn').classList.toggle('on', w.state !== 'off');
   const f = w.f_hz ? ` on ${fmtHz(w.f_hz)} Hz` : '';
+  const t = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min` :
+    s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`;
+  const next = w.next_s >= 0 ? `the next transmission in ${t(w.next_s)}` : 'no slot picked within 12 h';
   $('wsprState').textContent = w.state === 'sending' ? `sending${f}, symbol ${w.symbol} of 162` :
-    w.state === 'waiting' ? `waiting${f}: the next slot in ${w.next_s} s, ${w.sent} sent` :
+    w.state === 'waiting' ? `waiting${f}: ${next}, ${w.sent} sent` :
     `${w.callsign} ${w.locator} ${w.dbm} dBm` + (w.why ? ` · last stopped: ${w.why}` : '');
 }
 

@@ -24,8 +24,9 @@ static int count(void) {
 }
 
 static void item(int i, char *buf, size_t n, bool *on) {
-    bcn_status s;
-    beacon_get(&s);
+    static bcn_status s;   // read once for the six buttons, which the sheet asks for in order
+    if (i == 0)
+        beacon_get(&s);
     if (g_band < 0) {   // the band of the dial when it has WSPR, else 20 m
         const osw_band *b = bands_get(gk_band_now());
         g_band = b && b->wspr_hz ? band_index(b->name) : 2;
@@ -37,8 +38,12 @@ static void item(int i, char *buf, size_t n, bool *on) {
     } else if (i == 1) {
         if (s.state == BCN_SEND)
             snprintf(buf, n, "TX\n%d / 162", s.symbol < 0 ? 0 : s.symbol);
+        else if (s.state == BCN_WAIT && s.next_s >= 3600)
+            snprintf(buf, n, "next TX\nin %d h %02d", (int)(s.next_s / 3600), (int)(s.next_s / 60 % 60));
+        else if (s.state == BCN_WAIT && s.next_s >= 60)
+            snprintf(buf, n, "next TX\nin %d:%02d", (int)(s.next_s / 60), (int)(s.next_s % 60));
         else if (s.state == BCN_WAIT && s.next_s >= 0)
-            snprintf(buf, n, "next\nin %d s", (int)s.next_s);
+            snprintf(buf, n, "next TX\nin %d s", (int)s.next_s);
         else
             snprintf(buf, n, "sent\n%u", (unsigned)s.sent);
         *on = s.state == BCN_SEND;

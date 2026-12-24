@@ -100,17 +100,15 @@ void test_ana(void) {
         uint32_t want_f = 14000000u + (uint32_t)i * 10000u;
         if (p[i].f_hz < want_f - 2u || p[i].f_hz > want_f + 2u)
             order++;
-        float g2 = (sim_antenna_swr(p[i].f_hz) - 1.0f) / (sim_antenna_swr(p[i].f_hz) + 1.0f);
-        g2 *= g2;
-        // what the coupler's tables make of the simulated detectors at this forward power
-        float want = coupler_swr_typ(coupler_fwd_v(p[i].fwd_w), coupler_fwd_v(g2 * p[i].fwd_w));
+        // the simulated REF follows the coupler's tables, so the reading is the antenna's SWR there
+        float want = sim_antenna_swr(p[i].f_hz);
         double e = fabs(p[i].swr - want) / want;
         worst = e > worst ? e : worst;
-        off += e > 0.05;
+        off += e > 0.03;
         low += !(p[i].fwd_w > 0.8f && p[i].fwd_w < 1.2f);
     }
     CHECK(order == 0, "the points 10 kHz apart from 14.0 MHz: %d out of place", order);
-    CHECK(off == 0, "each reading as the tables give it: %d off by more than 5 %% (the worst %.1f %%)", off,
+    CHECK(off == 0, "each reading the antenna's SWR: %d off by more than 3 %% (the worst %.1f %%)", off,
           worst * 100.0);
     CHECK(low == 0, "the carrier at 1 W: %d points outside 0.8 to 1.2 W (the first %.2f W)", low,
           (double)p[0].fwd_w);

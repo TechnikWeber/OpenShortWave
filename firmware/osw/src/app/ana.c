@@ -17,7 +17,6 @@
 #define ON_MAX_MS 300        // the carrier on within this
 #define OFF_MAX_MS 300       // and off again
 #define BUSY_MAX_MS 1000     // the transmitter busy at most (the last point handing the bus back)
-#define EDGE_HZ 1000u        // the default sweep stays this far inside the band's edges
 
 typedef enum { P_REQ = 0, P_ON, P_MEAS, P_OFF } phase;
 
@@ -96,9 +95,9 @@ const char *ana_start(int band, uint32_t from, uint32_t to, int n, float w) {
     int reg = (r->region >= 1 && r->region <= 3) ? r->region - 1 : 0;
     uint32_t lo = b->lo_hz[reg], hi = b->hi_hz[reg];
     if (!from)
-        from = lo + EDGE_HZ;
+        from = lo + ANA_EDGE_HZ;
     if (!to)
-        to = hi - EDGE_HZ;
+        to = hi - ANA_EDGE_HZ;
     if (from < lo || to > hi || from >= to) {
         static char m[96];
         snprintf(m, sizeof m, "from and to inside %s, %lu to %lu Hz, from below to", b->name, (unsigned long)lo,

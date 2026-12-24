@@ -20,7 +20,7 @@ typedef struct {
     float audio_hz;            // the middle of the four tones above it
     int dbm;
     int symbol;                // sending: the symbol on the air (tx_beacon_symbol)
-    int32_t next_s;            // waiting: seconds to the next slot's start (picked or not), -1 without UTC
+    int32_t next_s;            // seconds to the next transmission (the next slot it picks), -1: no UTC, none in 12 h
     uint32_t sent, max;        // transmissions done, and the most (0: until stopped)
     const char *why;           // why it stopped or skipped a slot last, NULL for none
 } bcn_status;

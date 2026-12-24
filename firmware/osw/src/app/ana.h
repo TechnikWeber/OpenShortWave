@@ -16,6 +16,7 @@
 #define ANA_MAX 101          // points of a sweep at most
 #define ANA_W_MIN 0.5f       // the carrier's power [W]
 #define ANA_W_MAX 1.2f       // ... at most this: no trip on REF (CPL_TRIP_OFF)
+#define ANA_EDGE_HZ 1000u    // the default sweep stays this far inside the band's edges
 
 typedef enum { ANA_IDLE = 0, ANA_RUN, ANA_DONE, ANA_STOPPED } ana_state;
 

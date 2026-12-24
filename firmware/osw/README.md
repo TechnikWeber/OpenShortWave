@@ -293,7 +293,7 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   line, and the window in the line above the plot. SWEEP again stops it, BAND picks the band, POINTS 21, 41 or 81.
   Leaving the screen ends a sweep.
 - **WSPR** (`sh_wspr.c`, MENU: WSPR, a sheet): START and STOP the beacon ([The WSPR beacon](#the-wspr-beacon)),
-  what it does (the seconds to the next slot, the symbol on the air, or how many it sent) and the band it sends on;
+  what it does (the time to its next transmission, the symbol on the air, or how many it sent) and the band it sends on;
   a refusal (no callsign, no clock) comes as a note.
 
 MENU (also the knob's long press) switches between them. A key whose function comes later says what and when, for
@@ -547,13 +547,15 @@ it themselves), and a `tx_timeout` of 116 s at least. In a chosen slot it asks t
 of full scale, so the plan's PEP is the power over 0.95²), and after 162 symbols it fades out. A busy transmitter or
 a hot transistor skips a slot; any other refusal or trip stops the beacon, as do `wspr stop`, tuning away, a change
 of mode and the operator's PTT, which takes over at once (as from a voice memory). `n=` stops it after that many
-transmissions. `wspr status` gives the message, the frequency, the next slot or the symbol on the air, and what it
+transmissions. `wspr status` gives the message, the frequency, the seconds to the next transmission (`next_s`: the
+next slot it picks, which it knows ahead, as the choice is a hash of the slot) or the symbol on the air, and what it
 sent, skipped or was refused.
 
 The PC tests run a whole transmission on the simulated board: the refusals, the start 1.0 to 1.15 s into the even
 minute, the frequency of the first 15 symbols at the RF (from the phase the Si5351's CLK2 runs ahead of the receive
 LO, over 403 ms in each symbol's middle: within 0.3 Hz), the power, the end after 110.6 s, `wspr stop`, the PTT
-taking over and tuning away.
+taking over, tuning away, and with a quarter of the slots the look-ahead: the slots before the one it names pass
+without a transmission, and it sends in that one.
 
 ## The antenna analyser
 
@@ -573,11 +575,13 @@ other transmission (CAT, VOX, a voice memory), tuning, a trip or `ana stop` end 
 back on the operator's frequency before a transmission of theirs begins. The analyser does not run with the WSPR
 beacon, with the tuning locked or while transmitting.
 
-The PC tests sweep 20 m into a simulated antenna resonant at 14.150 MHz (`sim_set_antenna_res`, in the simulator's
-console `sim antenna res=14.15M q=40`: SWR 1 there, the reactance rising as a dipole's, SWR 2 about f/(1.4 q) either
-side): the points in order, each reading as the coupler's tables give it for the simulated
-detectors, the power, the lowest point at the resonance and the window of SWR 2 around it, the radio as before, and
-the sweep ended by `ana stop`, the PTT and a CAT transmission.
+The simulator's REF detector gives the middle of the ratio ranges the tables hold for the antenna's SWR at the forward
+power (`coupler_ref_ratio_typ`), so that a sweep in it reads the simulated antenna's SWR; on the board the phase of
+the load adds the spread of those ranges, which `swr_max` shows. The PC tests sweep 20 m into a simulated antenna
+resonant at 14.150 MHz (`sim_set_antenna_res`, in the simulator's console `sim antenna res=14.15M q=40`: SWR 1 there,
+the reactance rising as a dipole's, SWR 2 about f/(1.4 q) either side): the points in order, each reading within 3 %
+of the antenna's SWR at its frequency, the power, the lowest point at the resonance and the window of SWR 2 around
+it, the radio as before, and the sweep ended by `ana stop`, the PTT and a CAT transmission.
 
 ## Calibration
 

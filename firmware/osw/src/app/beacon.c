@@ -211,11 +211,15 @@ void beacon_get(bcn_status *s) {
     s->dbm = B.dbm;
     s->symbol = B.st == BCN_SEND ? tx_beacon_symbol() : -1;
     int64_t utc;
-    if (app_utc_ms(&utc)) {
-        int64_t t = utc % SLOT_MS, to = (int64_t)WSPR_START_MS - t;
-        if (to < 0)
-            to += SLOT_MS;
-        s->next_s = (int32_t)((to + 999) / 1000);
+    if (app_utc_ms(&utc)) {   // the next slot the beacon picks (pick() is a function of the slot): 12 h ahead at most
+        int64_t slot = utc / SLOT_MS;
+        if (utc % SLOT_MS >= (int64_t)WSPR_START_MS)
+            slot++;   // this slot's decision is made
+        for (int k = 0; k < 360; k++, slot++)
+            if (pick(slot)) {
+                s->next_s = (int32_t)((slot * (int64_t)SLOT_MS + WSPR_START_MS - utc + 999) / 1000);
+                break;
+            }
     }
 }
 

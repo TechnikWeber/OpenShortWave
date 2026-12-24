@@ -40,6 +40,23 @@ void test_coupler(void) {
     CHECK(NEAR(t, 2.0, 0.01), "display SWR at the middle of the SWR 2 range (%.3f)", t);
     CHECK(coupler_swr_typ(fwd25, 0.9f * fwd25) > 5.0f, "display SWR of an open line is high");
 
+    // the simulator's REF: the ratio of an SWR and back, at any power and SWR
+    const float rt_w[] = {0.5f, 1.0f, 2.0f, 5.0f, 12.0f, 25.0f, 40.0f};
+    const float rt_swr[] = {1.05f, 1.2f, 1.35f, 1.5f, 2.0f, 2.5f, 3.0f, 4.0f, 8.0f, 30.0f};
+    int bad = 0;
+    for (unsigned i = 0; i < sizeof rt_w / sizeof rt_w[0]; i++)
+        for (unsigned j = 0; j < sizeof rt_swr / sizeof rt_swr[0]; j++) {
+            float fv = coupler_fwd_v(rt_w[i]), back = coupler_swr_typ(fv, fv * coupler_ref_ratio_typ(fv, rt_swr[j]));
+            if (!NEAR(back, rt_swr[j], 0.002 * rt_swr[j])) {
+                if (!bad)
+                    CHECK(0, "%.1f W, SWR %.2f: the ratio reads %.3f", rt_w[i], rt_swr[j], back);
+                bad++;
+            }
+        }
+    CHECK(bad == 0, "the ratio of an SWR reads as that SWR: %d off", bad);
+    CHECK(coupler_ref_ratio_typ(fwd25, 1.0f) == 0.0f, "a matched load: no REF");
+    CHECK(NEAR(coupler_ref_ratio_typ(coupler_fwd_v(1.0f), 2.0f), 0.103, 1e-3), "SWR 2 at 1 W: REF/FWD 0.10");
+
     CHECK(NEAR(coupler_trip_ratio(fwd25, CPL_TRIP_NORMAL), 0.384, 1e-3), "trip at 0.38 at 25 W");
     CHECK(NEAR(coupler_trip_ratio(coupler_fwd_v(1.0f), CPL_TRIP_NORMAL), 0.184, 1e-3), "trip at 0.18 at 1 W");
     CHECK(NEAR(coupler_trip_ratio(fwd25, CPL_TRIP_RELAXED), 0.541, 1e-3), "relaxed trip beyond SWR 3");

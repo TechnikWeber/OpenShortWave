@@ -265,6 +265,26 @@ static void test_beacon(void) {
     CHECK(b.state == BCN_OFF && b.why && strstr(b.why, "dial"), "tuned away: off (%s)", b.why ? b.why : "-");
     run("wspr status");
     CHECK(has("\"state\":\"off\"") && has("\"callsign\":\"k1abc\""), "wspr status: %s", g_con);
+
+    // a quarter of the slots: next_s names the slot the beacon picks; the slots before it pass, it sends in it
+    run("set wspr_pct 25");
+    clock_before_slot(10, 5000);
+    run("wspr start band=20m");
+    beacon_get(&b);
+    int k = (b.next_s - 6) / 120;
+    CHECK(b.state == BCN_WAIT && b.next_s >= 6 && (b.next_s - 6) % 120 == 0 && k < 360,
+          "the next transmission in %d s: in slot 10 + %d", (int)b.next_s, k);
+    if (k > 0) {
+        clock_before_slot(10 + k - 1, 300);
+        sim_run(1800);
+        CHECK(state() == TXS_RX, "slot %d, not picked: no transmission (%s)", 10 + k - 1, txg_state_name(state()));
+        beacon_get(&b);
+        CHECK(b.next_s >= 119 && b.next_s <= 120, "then 120 s to the picked one (%d)", (int)b.next_s);
+    }
+    clock_before_slot(10 + k, 300);
+    CHECK(wait_state(TXS_ON, 1500), "slot %d, picked: on", 10 + k);
+    run("wspr stop");
+    CHECK(wait_state(TXS_RX, 100), "off again");
 }
 
 void test_wspr(void) {

@@ -18,6 +18,10 @@ float coupler_swr_max(float fwd_v, float ref_v);
 // SWR for the display, from the middle of the ranges; 0 when FWD is too small to tell.
 float coupler_swr_typ(float fwd_v, float ref_v);
 
+// The inverse of coupler_swr_typ: REF/FWD at this FWD into a load of this SWR, the middle of the tables' ranges
+// (the REF detector of the simulator, so that the firmware reads the simulated load as its SWR at any power).
+float coupler_ref_ratio_typ(float fwd_v, float swr);
+
 typedef enum {
     CPL_TRIP_NORMAL = 0,    // trip when REF/FWD passes the threshold between SWR 2 and 3
     CPL_TRIP_RELAXED = 1,   // trip only beyond every ratio of SWR 3 (tuning at 5 W or less)

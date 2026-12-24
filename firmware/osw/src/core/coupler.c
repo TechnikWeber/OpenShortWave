@@ -75,26 +75,43 @@ float coupler_swr_max(float fwd_v, float ref_v) {
     return osw_interp(m, swr, 5, r);
 }
 
-float coupler_swr_typ(float fwd_v, float ref_v) {
-    if (!(fwd_v >= FWD_MIN_V))
-        return 0.0f;
+// The middle of each SWR's range of REF/FWD at fwd_v, between the classes: SWR 1 (0), 1.2, 1.5, 2 and 3.
+static void mid_ratios(float fwd_v, float mid[5]) {
     int lo, hi;
     float t;
     classes(fwd_v, &lo, &hi, &t);
-    float mid[5] = {0.0f};
+    mid[0] = 0.0f;
     for (int s = 0; s < 4; s++) {
         float a = 0.5f * (lim_cls_min[lo][s] + lim_cls_max[lo][s]);
         float b = 0.5f * (lim_cls_min[hi][s] + lim_cls_max[hi][s]);
         mid[s + 1] = a + t * (b - a);
     }
+}
+
+static const float k_swr5[5] = {1.0f, 1.2f, 1.5f, 2.0f, 3.0f};
+
+float coupler_swr_typ(float fwd_v, float ref_v) {
+    if (!(fwd_v >= FWD_MIN_V))
+        return 0.0f;
+    float mid[5];
+    mid_ratios(fwd_v, mid);
     float r = ref_v > 0.0f ? ref_v / fwd_v : 0.0f;
     if (r >= mid[4]) {
         // beyond the computed range: the textbook SWR of the ratio, scaled to meet SWR 3 at mid[4]
         float g = osw_minf(0.5f * r / mid[4], 0.97f);
         return (1.0f + g) / (1.0f - g);
     }
-    static const float swr[5] = {1.0f, 1.2f, 1.5f, 2.0f, 3.0f};
-    return osw_interp(mid, swr, 5, r);
+    return osw_interp(mid, k_swr5, 5, r);
+}
+
+float coupler_ref_ratio_typ(float fwd_v, float swr) {
+    if (!(swr > 1.0f))
+        return 0.0f;
+    float mid[5];
+    mid_ratios(fwd_v, mid);
+    if (swr >= 3.0f)   // beyond the tables, as coupler_swr_typ reads it: 0.5 r / mid[4] is the reflection
+        return 2.0f * mid[4] * osw_minf((swr - 1.0f) / (swr + 1.0f), 0.97f);
+    return osw_interp(k_swr5, mid, 5, swr);
 }
 
 float coupler_trip_ratio(float fwd_v, cpl_trip_level level) {

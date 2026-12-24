@@ -4,8 +4,10 @@
 //
 // The transmitter's hardware as well: the PWM takes its words at 384.6 kHz and the PIO its frames by their delays
 // (the frames' registers land in the simulated Si5351), the stage of the bank whose network relay is in gives the
-// power of V_ENV into the antenna (sim_set_antenna), the detectors pass an RC of 50 us, and the fast checks run on
-// every pair of FWD and REF every 8 us, as on the RP2350. V_ENV and the PA current reach the ADS1115.
+// power of V_ENV into the antenna (sim_set_antenna), FWD follows the coupler's table of its voltage over the power
+// and REF the middle of the tables' REF/FWD ranges for the antenna's SWR at that FWD (coupler_ref_ratio_typ), the
+// detectors pass an RC of 50 us, and the fast checks run on every pair of FWD and REF every 8 us, as on the RP2350.
+// V_ENV and the PA current reach the ADS1115.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>

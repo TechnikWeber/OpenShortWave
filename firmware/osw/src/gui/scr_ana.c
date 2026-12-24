@@ -176,8 +176,7 @@ static void build(lv_obj_t *scr) {
     lv_obj_t *n = label(scr, &osw_font_sans_10, COL(K_DIM));
     lv_obj_set_width(n, W - 16);
     lv_label_set_long_mode(n, LV_LABEL_LONG_MODE_WRAP);
-    lv_label_set_text(n, "1 W per point: safe into any antenna. PTT, the key or tuning end a sweep; the radio "
-                         "returns to its frequency.");
+    lv_label_set_text(n, "1 W per point, safe into any antenna. PTT, the key or tuning end a sweep.");
     lv_obj_set_pos(n, 8, 248);
 
     static const char *const names[4] = {"SWEEP", "BAND", "POINTS", "MENU"};
@@ -209,20 +208,41 @@ static void update(void) {
         mhz(b, sizeof b, s.hi2_hz);
         mhz(c, sizeof c, s.lo2_hz + (s.hi2_hz - s.lo2_hz) / 2u);
         snprintf(t, sizeof t, "SWR below 2 from %s to %s MHz, the middle %s MHz", a, b, c);
-    } else if (s.best >= 0) {
-        mhz(a, sizeof a, p[s.best].f_hz);
-        snprintf(t, sizeof t, "the lowest SWR %.1f at %s MHz", (double)p[s.best].swr, a);
+    } else if (s.best >= 0) {   // no window with both edges in the sweep
+        double sw = p[s.best].swr;
+        mhz(a, sizeof a, s.lo2_hz);
+        mhz(b, sizeof b, s.hi2_hz);
+        mhz(c, sizeof c, p[s.best].f_hz);
+        if (sw >= 2.0)
+            snprintf(t, sizeof t, "SWR 2 or more over the whole sweep; the lowest %.1f at %s MHz", sw, c);
+        else if (s.lo2_hz)
+            snprintf(t, sizeof t, "SWR below 2 from %s MHz to the top; the lowest %.1f at %s MHz", a, sw, c);
+        else if (s.hi2_hz)
+            snprintf(t, sizeof t, "SWR below 2 up to %s MHz; the lowest %.1f at %s MHz", b, sw, c);
+        else
+            snprintf(t, sizeof t, "SWR below 2 over the whole sweep; the lowest %.1f at %s MHz", sw, c);
     } else {
         snprintf(t, sizeof t, "no reading: too little forward power");
     }
     al_set(&A.info, t);
-    if (s.state != ANA_IDLE) {
-        mhz(t, sizeof t, s.from_hz);
+    uint32_t lo = s.from_hz, hi = s.to_hz;
+    const osw_band *bd = bands_get(band);
+    if (s.state == ANA_IDLE && bd && bd->tx_bank >= 0) {   // the sweep SWEEP would make
+        int reg = gk_radio()->region >= 1 && gk_radio()->region <= 3 ? gk_radio()->region - 1 : 0;
+        lo = bd->lo_hz[reg] + ANA_EDGE_HZ;
+        hi = bd->hi_hz[reg] - ANA_EDGE_HZ;
+    }
+    if (hi > lo) {
+        mhz(t, sizeof t, lo);
         al_set(&A.f_lo, t);
-        mhz(t, sizeof t, s.from_hz + (s.to_hz - s.from_hz) / 2u);
+        mhz(t, sizeof t, lo + (hi - lo) / 2u);
         al_set(&A.f_mid, t);
-        mhz(t, sizeof t, s.to_hz);
+        mhz(t, sizeof t, hi);
         al_set(&A.f_hi, t);
+    } else {
+        al_set(&A.f_lo, "");
+        al_set(&A.f_mid, "");
+        al_set(&A.f_hi, "");
     }
     if (n != A.drawn || (int)s.state != A.drawn_state || s.from_hz != A.drawn_from || s.to_hz != A.drawn_to)
         draw();

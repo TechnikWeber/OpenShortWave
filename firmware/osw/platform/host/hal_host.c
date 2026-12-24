@@ -71,7 +71,7 @@ static struct {
     float det_f, det_r;         // the detectors behind their RC [V]
     float venv_ms, venv_last, fwd_w, ref_w, pep_w;
     uint32_t q_max;
-    float gamma2;               // |reflection|^2 of the antenna
+    float gamma2, swr;          // |reflection|^2 of the antenna, and its SWR
     double ant_f0, ant_q;       // ... from a series resonance at the carrier (sim_set_antenna_res), f0 0: fixed
     bool drive_lost;
     uint32_t stall_until;
@@ -236,9 +236,15 @@ void sim_set_key(int n, bool on) {
     S.key[n & 1] = on;
 }
 
+static float swr_of(float gamma2) {
+    float g = sqrtf(gamma2);
+    return g < 0.999f ? (1.0f + g) / (1.0f - g) : 999.0f;
+}
+
 void sim_set_antenna(float swr) {
     float g = swr <= 1.0f ? 0.0f : (swr - 1.0f) / (swr + 1.0f);
     T.gamma2 = g * g;
+    T.swr = swr_of(T.gamma2);
     T.ant_f0 = 0.0;
 }
 
@@ -261,8 +267,7 @@ double sim_antenna_res(double *q) {
 }
 
 float sim_antenna_swr(double f_hz) {
-    float g = T.ant_f0 > 0.0 ? sqrtf(ant_gamma2(f_hz)) : sqrtf(T.gamma2);
-    return g < 0.999f ? (1.0f + g) / (1.0f - g) : 999.0f;
+    return swr_of(T.ant_f0 > 0.0 ? ant_gamma2(f_hz) : T.gamma2);
 }
 
 void sim_set_drive_lost(bool lost) {
@@ -720,8 +725,10 @@ static void tx_hw_ms(void) {
     float v25 = bank >= 0 ? lim_bands[bank].v_env_25w : 1.0f, gain = 1.0f;
     float a_tap = bank >= 0 ? powf(10.0f, (43.98f - k_tap_db[bank] - SIM_DBM_FS) / 20.0f) : 0.0f;
     bool clk2 = !(S.si[SI_REG_OE] & 0x04u);
-    if (T.ant_f0 > 0.0)
+    if (T.ant_f0 > 0.0) {
         T.gamma2 = ant_gamma2(si_out_hz(2));
+        T.swr = swr_of(T.gamma2);
+    }
     double dph = 6.283185307179586 * T.f_off * (390.0 / 150e6);
     double s_venv2 = 0.0, s_fwd = 0.0, s_ref = 0.0;
     int s = 0, ns = 0;
@@ -794,7 +801,9 @@ static void tx_hw_ms(void) {
             s++;
             uint32_t qi = (uint32_t)(q + 0.5f);
             T.q_max = qi > T.q_max ? qi : T.q_max;
-            float fv = coupler_fwd_v(p / gain), rv = coupler_fwd_v(T.gamma2 * p / gain);
+            // REF as the coupler's tables give it for this SWR at this FWD (coupler25.py: the diodes compress the
+            // small REF of a low power far more than FWD, so REF is not FWD's curve at the reflected power)
+            float fv = coupler_fwd_v(p / gain), rv = fv * coupler_ref_ratio_typ(fv, T.swr);
             T.det_f += (fv - T.det_f) * 0.148f;   // RC 50 us at 8 us a sample
             T.det_r += (rv - T.det_r) * 0.148f;
             uint16_t fc = (uint16_t)osw_clampi((int32_t)(T.det_f * (ADC_CODES / ADC_VREF)), 0, 4095);
