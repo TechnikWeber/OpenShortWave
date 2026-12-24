@@ -13,6 +13,7 @@
 #include "notices.h"
 #include "tx.h"
 #include "txcal.h"
+#include "wspr.h"
 
 
 #define ARG(i) ((i) < argc ? argv[i] : NULL)
@@ -60,7 +61,7 @@ static void out_tx(out_t *o) {
 static const char *mark_name(uint8_t m) {
     static const char *const c0[] = {"?", "usb", "usb_poll", "app", "gui", "service"};
     static const char *const a0[] = {"hk", "synth", "lock", "relays", "tx", "txcal", "vmem", "mem", "cw", "keys",
-                                     "encoder", "radio"};
+                                     "encoder", "radio", "beacon"};
     static const char *const c1[] = {"tick", "lock", "feed", "guard", "tx", "plat", "work", "idle"};
     if (m < sizeof c0 / sizeof c0[0])
         return c0[m];
@@ -798,6 +799,8 @@ static const field k_fields[] = {
     FLD("vox_level", F_U8, vox_db, 0, 5, 60, "VOX: the microphone's level that keys, dB below full scale"),
     FLD("anti_vox", F_U8, anti_vox_db, 0, 0, 40, "VOX: margin above the receiver's audio, dB (0 off)"),
     FLD("vox_hang", F_U16, vox_hang_ms, 0, 100, 3000, "VOX: on after the speech, ms"),
+    FLD("wspr_dbm", F_U8, wspr_dbm, 0, 0, 60, "WSPR beacon: its power, dBm ending in 0, 3 or 7 (37: 5 W)"),
+    FLD("wspr_pct", F_U8, wspr_pct, 0, 1, 100, "WSPR beacon: per cent of the two-minute slots it sends in"),
 };
 #define NFIELDS ((int)(sizeof k_fields / sizeof k_fields[0]))
 
@@ -886,12 +889,18 @@ void set_field_text(int i, char *buf, size_t n) {
     }
 }
 
+static bool is_wspr_dbm(const field *f) {   // WSPR reports 0 to 60 dBm ending in 0, 3 or 7 only
+    return f->off == offsetof(osw_settings, wspr_dbm);
+}
+
 bool set_field_step(int i, int steps) {
     if (!set_field_numeric(i))
         return false;
     const field *f = &k_fields[i];
     long unit = f->type == F_DW ? 5 : f->max - f->min > 1000 ? 50 : f->max - f->min > 200 ? 10 : 1;
     long v0 = field_get(f), v = v0 + steps * unit;
+    while (is_wspr_dbm(f) && v > f->min && v < f->max && !wspr_dbm_ok((int)v))   // on to the next power WSPR has
+        v += steps > 0 ? 1 : -1;
     v = v < f->min ? f->min : v > f->max ? f->max : v;
     if (v == v0)
         return false;
@@ -960,6 +969,10 @@ static int cmd_set_field(out_t *o, int argc, char **argv) {
                     out_errorf(o, "%s: %ld..%ld (%s)", f->name, f->min, f->max, f->help);
                 return -1;
             }
+            if (is_wspr_dbm(f) && !wspr_dbm_ok((int)v)) {
+                out_errorf(o, "%s: %s", f->name, wspr_err_text(WSPR_BAD_DBM));
+                return -1;
+            }
             if (f->type == F_U8)
                 *p = (uint8_t)v;
             else if (f->type == F_S8)
@@ -1017,7 +1030,7 @@ static const cons_cmd k_set[] = {
     SETFLD("key_long"), SETFLD("key_double"), SETFLD("enc_dir"), SETFLD("enc_div"), SETFLD("key_as_ptt"),
     SETFLD("keyer"), SETFLD("wpm"), SETFLD("tx_audio"), SETFLD("mic_gain"), SETFLD("cw_hang"), SETFLD("sidetone"),
     SETFLD("monitor"), SETFLD("comp"), SETFLD("eq_low"), SETFLD("eq_mid"), SETFLD("eq_high"), SETFLD("vox"),
-    SETFLD("vox_level"), SETFLD("anti_vox"), SETFLD("vox_hang"),
+    SETFLD("vox_level"), SETFLD("anti_vox"), SETFLD("vox_hang"), SETFLD("wspr_dbm"), SETFLD("wspr_pct"),
 };
 static const cons_group g_set = {"set", "settings (set <name> <value>, then set save)", k_set,
                                  (int)(sizeof k_set / sizeof k_set[0])};

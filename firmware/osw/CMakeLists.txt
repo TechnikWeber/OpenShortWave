@@ -60,6 +60,7 @@ set(OSW_CORE_SRC
     src/core/radio.c
     src/core/cat.c
     src/core/touchcal.c
+    src/core/wspr.c
 )
 
 # signal processing without hardware: the same code on core 1 and on the PC
@@ -81,6 +82,7 @@ set(OSW_DSP_SRC
 
 set(OSW_APP_SRC
     src/app/app.c
+    src/app/beacon.c
     src/app/cmds.c
     src/app/hk.c
     src/app/rx.c
@@ -192,6 +194,7 @@ if(OSW_HOST)
         test/test_speech.c
         test/test_mem.c
         test/test_cwdec.c
+        test/test_wspr.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)

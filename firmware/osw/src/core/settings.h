@@ -82,6 +82,9 @@ typedef struct {
                           // to that audio's level minus this many dB (0: no anti-VOX)
     uint16_t vox_hang_ms; // the transmitter stays on this long after the speech
     osw_memch mem[OSW_MEMS];   // the memory channels (src/app/mem.h)
+    uint8_t wspr_dbm;     // the WSPR beacon (src/app/beacon.h): the power it sends and reports [dBm, 0 to 60 ending
+                          // in 0, 3 or 7]
+    uint8_t wspr_pct;     // ... and the share of the two-minute slots it sends in [%]
 } osw_settings;
 
 typedef struct {

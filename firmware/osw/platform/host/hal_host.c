@@ -79,6 +79,7 @@ static struct {
     uint32_t mic_w, mic_r;
     // the RF at the stage against the receive LO, for the receiver on the measurement tap
     double ph;                  // the carrier's phase [rad]
+    double cyc;                 // ... unwrapped: the cycles CLK2 ran ahead of the receive LO since the start
     double f_off;               // CLK2 - the receive LO [Hz], from the Si5351's registers
     cpx tap[TAP_N];
     uint32_t tap_w, tap_r;
@@ -608,6 +609,10 @@ static double si_out_hz(int x) {
     return d > 0.0 ? SI_XTAL_HZ * (1.0 + M.xtal_ppb * 1e-9) * pll / d : 0.0;
 }
 
+double sim_tx_cycles(void) {
+    return T.cyc;
+}
+
 double sim_lo_hz(void) {   // CLK0 is 4 x the receive LO
     return si_out_hz(0) / 4.0;
 }
@@ -753,6 +758,7 @@ static void tx_hw_ms(void) {
             y = (cpx){a_tap * (c.re * cs - c.im * sn), a_tap * (c.re * sn + c.im * cs)};
         }
         T.ph += dph + adj;
+        T.cyc += (dph + adj) * (1.0 / 6.283185307179586);
         if (T.ph > 3.141592653589793 || T.ph < -3.141592653589793)
             T.ph -= 6.283185307179586 * floor(T.ph / 6.283185307179586 + 0.5);
         tap_push(y);

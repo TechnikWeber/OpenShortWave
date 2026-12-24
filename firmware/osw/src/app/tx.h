@@ -44,7 +44,7 @@
 #define TX_CW_MEMS 4         // CW memories (settings cw_mem)
 #define TX_CW_QUEUE 256      // characters of text waiting to be keyed
 
-typedef enum { TXA_MIC = 0, TXA_USB, TXA_TONE, TXA_TWOTONE, TXA_VMEM, TXA_COUNT } tx_audio;
+typedef enum { TXA_MIC = 0, TXA_USB, TXA_TONE, TXA_TWOTONE, TXA_VMEM, TXA_WSPR, TXA_COUNT } tx_audio;
 typedef enum { TXK_STRAIGHT = 0, TXK_IAMBIC_A, TXK_IAMBIC_B, TXK_COUNT } tx_keyer;
 
 typedef struct {   // the meters (core 1 writes them each millisecond)
@@ -74,6 +74,10 @@ void tx_poll(const txg_out *out, txg_state st);   // the Si5351's bus, the reque
 // The plan of a request (app_tx_request, after the synthesizer has the dial): the carrier and the power.
 void tx_publish(uint32_t *f_hz, float *pep_w, txg_source src);
 void tx_release(txg_source src);         // end a source's transmission: it fades out over 5 ms, then releases
+// The WSPR beacon (beacon.c): its 162 symbols (the caller keeps them while it sends), the audio frequency of tone 0
+// above the dial and the power, for its next request (TXSRC_BEACON); any other source's request forgets them.
+void tx_beacon_set(const uint8_t *sym, float tone0_hz, float w);
+int tx_beacon_symbol(void);              // the symbol on the air (0..161; 162 once all are out), -1 without the beacon
 void tx_pc_alive(void);                  // the computer said something (CAT, a console line)
 bool tx_clk2_ready(void);                // txg_meas.clk2_on
 bool tx_bus_free(void);                  // core 0 may use the Si5351's bus (synth, the si commands)

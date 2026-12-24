@@ -389,7 +389,7 @@ void test_gui(void) {
     run("set vox 0", 1200);
     CHECK(!txg_transmitting(&g_app.txg), "VOX off: receive");
 
-    // the settings: from the menu; the last one (vox_hang) up by its unit, then saved
+    // the settings: from the menu; the last one (wspr_pct) up by its unit, then saved
     run("keys inject enc long", 300);
     run("gui pick 8", 300);   // Settings
     run("gui status", 0);
@@ -397,8 +397,11 @@ void test_gui(void) {
     run("gui key 1", 200);   // up: from the first to the last
     run("gui key 4", 200);   // +
     run("gui status", 0);
-    CHECK(g_app.set.vox_hang_ms == 750 && has("\"setting\":\"vox_hang\"") && has("\"changed\":true"),
-          "settings: vox_hang 700 -> 750 ms: %s", g_con);
+    CHECK(g_app.set.wspr_pct == 21 && has("\"setting\":\"wspr_pct\"") && has("\"changed\":true"),
+          "settings: wspr_pct 20 -> 21 %%: %s", g_con);
+    run("gui key 1", 200);   // up to wspr_dbm, and + to the next power WSPR has
+    run("gui key 4", 200);
+    CHECK(g_app.set.wspr_dbm == 40, "settings: wspr_dbm 37 -> 40 dBm (%u)", g_app.set.wspr_dbm);
     shot("gui-settings.png");
     run("gui key 5", 300);   // SAVE
     run("gui status", 0);

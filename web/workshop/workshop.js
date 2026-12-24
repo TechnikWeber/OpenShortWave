@@ -53,6 +53,8 @@ async function connect(kind) {
     con = c;
     link = l;
     c.events.add(ev => print('event ' + JSON.stringify(ev)));
+    // the radio keeps no time when it is off: UTC from this computer, for FT8, the WSPR beacon and the clock
+    await cmd(`time ${(Date.now() / 1000).toFixed(3)}`);
     if (l.kind === 'sim') {   // a fresh simulated radio, like a new board, has no stage fitted
       await cmd('set stages 15');
       print('the simulator: all four PA stages fitted (set stages 15)');

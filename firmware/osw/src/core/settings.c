@@ -51,6 +51,8 @@ void settings_default(osw_settings *s) {
     s->vox_db = 30;
     s->anti_vox_db = 10;
     s->vox_hang_ms = 700;
+    s->wspr_dbm = 37;   // 5 W
+    s->wspr_pct = 20;
 }
 
 void cal_default(osw_cal *c) {

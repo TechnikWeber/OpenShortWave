@@ -54,6 +54,9 @@ typedef struct {
 } sim_model;
 void sim_get_model(sim_model *m);
 double sim_lo_hz(void);                    // the receive LO as the Si5351 runs it (CLK0 / 4) [Hz]
+// The cycles CLK2 ran ahead of the receive LO while the transmitter ran, since sim_reset: their change over a time
+// is the mean frequency of the RF then, less the LO.
+double sim_tx_cycles(void);
 bool sim_tr(void);                         // K901 transmits: the receiver hangs on the measurement tap
 int sim_band_bank(void);                   // the bank whose low-pass and band-pass relays are in, -1 for none
 // hal_lock used where the RP2350 could not take it (taken again by its holder, or held by core 0 when core 1's

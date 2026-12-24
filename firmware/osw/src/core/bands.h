@@ -28,6 +28,7 @@ typedef struct {
     uint32_t ft8_hz, ft4_hz;       // dial frequencies of FT8 and FT4, 0 = none
     uint32_t cw_hz, ssb_hz;        // default dial frequencies
     bool usb;                      // sideband by convention
+    uint32_t wspr_hz;              // dial frequency of WSPR (USB, the signals 1400 to 1600 Hz above), 0 = none
 } osw_band;
 
 // Receive range of the board (point 24 of the firmware plan; sim/filters, rx_coverage): through its best bank the

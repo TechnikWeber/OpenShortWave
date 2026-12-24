@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "beacon.h"
 #include "board.h"
 #include "cmds.h"
 #include "hal.h"
@@ -201,6 +202,7 @@ void app_init(bool bench) {
     txcal_init();
     vmem_init(&g_app.con);
     mem_init(&g_app.con);
+    beacon_init(&g_app.con);
 
     g_app.post_fail = app_post(NULL);
 }
@@ -333,6 +335,8 @@ void app_poll(void) {
     vmem_poll();
     hal_mark(0, MARK_C0_MEM);
     mem_poll();
+    hal_mark(0, MARK_C0_BEACON);
+    beacon_poll();
     hal_mark(0, MARK_C0_CW);
     rx_cw_poll();
     hal_mark(0, MARK_C0_KEYS);

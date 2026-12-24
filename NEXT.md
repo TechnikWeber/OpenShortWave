@@ -207,6 +207,23 @@ review):
      licence of the Pico SDK, TLSF's and the fonts' ask a binary to carry their notices; the web flasher and the
      simulator are such binaries. A new library (ft8_lib with KISS FFT, FreeRTOS) adds its notice there, and a
      release of the radio's firmware attaches the file as the quick test's does.
+   - y. **Open, found 24 December 2026 on the bench Pico:** the bench build of commit 37b7538 (CI artifact
+     osw-firmware-uf2, the owner's yes) boots, answers `info` once (git 37b7538d, transmit true, flash_used 781792,
+     self-test passed) and then the watchdog resets it every one or two seconds (`info` caught twice: uptime 1.0 and
+     0.5 s, reset watchdog). The firmware of ab6367b ran four hours. So since then core 1 stops ticking, or core 0
+     hangs in a lock, or a fault restarts it. Commit 7f6fd16 adds the diagnosis: each core marks the step it is in, in
+     the watchdog's scratch registers 0 and 1, which a reset keeps; `info` shows them as `before_reset` (core 0's step
+     and time, core 1's step and tick count). On the PC `hal_lock` now fails the tests where the RP2350 could not
+     take it (taken twice by one core, or held by core 0 when core 1's tick comes); the CI found no such case. Next:
+     flash the bench build of the newest artifact (the owner's yes), read `before_reset`, fix the cause.
+   - z. Written 24 December 2026, **M5: the WSPR beacon** (firmware README, The WSPR beacon): the encoder
+     (`src/core/wspr.c`, checked against wsprcode's symbols of K1ABC FN42 37), the beacon (`src/app/beacon.c`,
+     console group `wspr`, settings wspr_dbm and wspr_pct, the WSPR dials in the band table) and its source in the
+     transmit chain (4-FSK with a continuous phase, the PEP set so that the tone has the power it reports, the end
+     after 162 symbols, the operator's PTT takes over). The PC tests run a whole transmission on the simulated board
+     and measure the tones at the RF. The front panel and the workshop now set the radio's clock when they connect
+     (the radio keeps no time while it is off). To do: a WSPR entry on the display (it needs UTC first; a beacon
+     screen or a line in the transmit screen), and a first beacon on the air once the board transmits.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

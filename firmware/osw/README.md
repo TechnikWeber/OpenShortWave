@@ -24,7 +24,7 @@ invented band, with the console ([Simulator](#simulator)).
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | written 24 December 2026 ([The transmitter](#the-transmitter)): the PC tests transmit end to end on the simulated board, the CI compiles it for the board; the bench test of the PIO's frames and the first transmission on the board come next |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | written 24 December 2026: the calibrations through the coupler's tap and with meters, the check of the windings ([Calibration](#calibration)), the guided self-test on the radio, the monitor, compressor, equaliser and VOX, four voice memories ([The transmitter](#the-transmitter)), sixteen memory channels with a scan, the settings screen ([The display](#the-display)); the PC tests run all of it on the simulated board; the workshop page and a front panel in the browser ([In the browser](#in-the-browser-the-front-panel-and-the-workshop)), tried on the simulator |
 | M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | the CW decoder and SAM written 24 December 2026 ([The receiver](#the-receiver)); FT8/FT4 in the radio waits for ft8_lib |
-| M5 | the ideas list (WSPR, antenna analyser, …) | |
+| M5 | the ideas list (WSPR, antenna analyser, …) | the WSPR beacon written 24 December 2026 ([The WSPR beacon](#the-wspr-beacon)) |
 
 Every transmit request (PTT, a button with PTT, the key, CAT, the tuning carrier, a test from the console) goes to
 the transmit protection, which gives its verdict (`tx check` shows it) and owns the sequence; in receive the transmit
@@ -163,6 +163,7 @@ test transmissions need.
 | `cw` | `send <text>` (# the callsign, `<AR>` a prosign), `stop`, `status`, `mem [<1-4> [<text>]]`, `play <1-4>` |
 | `vmem` | the voice memories: `status`, `rec <1-4>`, `play <1-4> [repeat=<s>]`, `listen <1-4>`, `stop`, `erase <1-4>` |
 | `mem` | the memory channels: `list`, `store <1-16>`, `recall <1-16>`, `clear <1-16>`, `scan [band]`, `stop` |
+| `wspr` | the WSPR beacon: `status`, `start [band=<name>] [n=<count>] [hz=<1420-1580>]`, `stop` |
 | `log` | `show` (event log, kept across resets), `clear`, `bb [dump] [release]` (black box) |
 | `cat` | `status`, `send <commands>` (runs CAT commands here and shows the reply) |
 
@@ -515,6 +516,35 @@ the I²C at 923 kHz within the Si5351's margin; the receiver or a counter sees t
 word's latency (one period or two), si_lat and env_lead against the opposite sideband and the IMD of two tones
 through the tap (`cal polar`, [Calibration](#calibration)), the load of core 1 with the chain and the interrupt, then
 the first transmissions into a dummy load at rising power.
+
+## The WSPR beacon
+
+WSPR (K1JT's Weak Signal Propagation Reporter) sends a callsign, a locator of four characters and the power in 110.6 s
+of slow 4-FSK, from second 1 of an even UTC minute; receivers around the world decode it far below the noise and
+report it to wsprnet.org, so a beacon shows where the antenna reaches. `src/core/wspr.c` codes the message as the
+protocol describes it (50 bits, a convolutional code of constraint length 32, interleaving by bit reversal, the sync
+vector: 162 symbols, the tones 1.4648 Hz apart), written anew; the PC tests check it against the symbols of WSJT's
+`wsprcode` for the protocol's example, K1ABC FN42 37.
+
+`src/app/beacon.c` (`wspr start`) takes the callsign and locator of the settings (`set callsign`, `set locator`; a
+callsign with / needs WSPR's two-message form and is refused, as is N0CALL), `set wspr_dbm` (37, 5 W: 0 to 60 dBm
+ending in 0, 3 or 7, at most the band's power limit) and `set wspr_pct` (20: the share of the two-minute slots it
+sends in, picked at random as WSPR beacons do). It tunes to the band's WSPR dial in DIGU (80 m 3.5686, 40 m 7.0386,
+20 m 14.0956, 10 m 28.1246 MHz; none on 11 m) and picks an audio frequency of 1420 to 1580 Hz above it (`hz=`), so
+the four tones stay inside WSPR's 200 Hz. It needs UTC: the radio keeps no time while it is off, so `time` sets it
+(the front panel and the workshop in the browser send the computer's clock when they connect, the simulators take
+it themselves), and a `tx_timeout` of 116 s at least. In a chosen slot it asks the protection for a transmission of its own source,
+`beacon`, at second 1: the chain plays the symbols with a continuous phase at the power it reports (the tone at 0.95
+of full scale, so the plan's PEP is the power over 0.95²), and after 162 symbols it fades out. A busy transmitter or
+a hot transistor skips a slot; any other refusal or trip stops the beacon, as do `wspr stop`, tuning away, a change
+of mode and the operator's PTT, which takes over at once (as from a voice memory). `n=` stops it after that many
+transmissions. `wspr status` gives the message, the frequency, the next slot or the symbol on the air, and what it
+sent, skipped or was refused.
+
+The PC tests run a whole transmission on the simulated board: the refusals, the start 1.0 to 1.15 s into the even
+minute, the frequency of the first 15 symbols at the RF (from the phase the Si5351's CLK2 runs ahead of the receive
+LO, over 403 ms in each symbol's middle: within 0.3 Hz), the power, the end after 110.6 s, `wspr stop`, the PTT
+taking over and tuning away.
 
 ## Calibration
 

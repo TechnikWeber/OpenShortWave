@@ -41,3 +41,4 @@ void test_txcal(void);
 void test_speech(void);
 void test_mem(void);
 void test_cwdec(void);
+void test_wspr(void);
