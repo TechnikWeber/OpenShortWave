@@ -46,13 +46,15 @@ int bands_by_name(const char *name) {
     return -1;
 }
 
-// Boundaries below the cut-off of each low-pass (4.45, 8.1, 17 and 33 MHz); provisional, see bands.h.
+// The limits are where the losses of two neighbouring banks, low-pass and band-pass together, cross (sim/filters,
+// rx_coverage): 10.1, 12.0 and 9.2 dB there. The lower bank's low-pass cuts off below each limit (at 4.45, 8.1 and
+// 17 MHz), but the band-pass above it falls off faster; and the low-pass still keeps 3f out, by 130 dB and more.
 osw_bank bands_rx_bank(uint32_t f_hz) {
-    if (f_hz < 4400000u)
+    if (f_hz < 5244000u)
         return OSW_BANK_80;
-    if (f_hz < 8000000u)
+    if (f_hz < 9651000u)
         return OSW_BANK_40;
-    if (f_hz < 16800000u)
+    if (f_hz < 19791000u)
         return OSW_BANK_20;
     return OSW_BANK_10;
 }

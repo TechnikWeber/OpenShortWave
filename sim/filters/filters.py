@@ -15,6 +15,8 @@ that reach the antenna, with the harmonics at the output of the class E network 
 compares what the T/R relay lets through from the PA into the receiver with the measurement tap, cal_level() gives
 the level the Tayloe detector sees during the self-calibration at 5 W, against the codec's full scale; and the same
 for the tap proposed for board v0.3 at 25 W (TAP_V03), on 10 m from 26.965 MHz, as 11 m transmits there.
+rx_coverage() gives the bank that receives each frequency between the bands best, and with it the firmware's bank
+limits.
 
 Run:  python3 sim/filters/filters.py      (figures and results.json go to sim/filters/results/)
 """
@@ -107,6 +109,36 @@ def tx_att(b, f):
 def rx_att(b, f):
     w = 2 * np.pi * np.atleast_1d(np.asarray(f, float))
     return -db(s21(cascade(lowpass(b, w), contact(w), contact(w), bandpass(b, w))))
+
+
+# --------------------------------------------------------------------------- general-coverage reception
+RX_RANGE = (2.5e6, 33.0e6)      # the receiver's range in the firmware (OSW_RX_MIN_HZ, OSW_RX_MAX_HZ in bands.h)
+
+
+def rx_coverage(step=1e3):
+    """Reception between the bands: each frequency of RX_RANGE through the bank whose low-pass and band-pass lose
+    least there. Gives the frequencies where that bank changes (the firmware's bank limits, bands_rx_bank in
+    firmware/osw/src/core/bands.c), the loss there and at the ends of the range, and how far the filters of the
+    chosen bank put the detector's response at 3f below the wanted signal."""
+    banks = list(BANDS.values())
+    f = np.arange(RX_RANGE[0], RX_RANGE[1] + step / 2, step)
+    att = np.array([rx_att(b, f) for b in banks])
+    best = att.argmin(axis=0)
+
+    def h3(k, x):       # the response at 3x below the signal at x, through bank k
+        return round(float(rx_att(banks[k], 3 * x)[0] - rx_att(banks[k], x)[0]), 1)
+
+    limits = []
+    for i in np.flatnonzero(np.diff(best)):
+        k, n, x = best[i], best[i + 1], f[i + 1]
+        limits.append({"MHz": round(x / 1e6, 3), "below": banks[k].name, "above": banks[n].name,
+                       "loss_db": round(float(att[n, i + 1]), 1),
+                       "response_3f_below_db": [h3(k, f[i]), h3(n, x)]})
+    loss = att[best, np.arange(len(f))]
+    ends = {f"{x / 1e6:g} MHz": {"bank": banks[best[i]].name, "loss_db": round(float(loss[i]), 1),
+                                 "response_3f_below_db": h3(best[i], x)} for i, x in ((0, f[0]), (-1, f[-1]))}
+    return {"range_MHz": [RX_RANGE[0] / 1e6, RX_RANGE[1] / 1e6], "bank_limits": limits, "ends": ends,
+            "max_loss_db": round(float(loss.max()), 1), "max_loss_MHz": round(float(f[loss.argmax()]) / 1e6, 3)}
 
 
 # --------------------------------------------------------------------------- coupling around the low-pass
@@ -310,6 +342,7 @@ def main():
                                          2) for swr in (1, 2, 3)},
         "r908_W_v02_tap": {f"SWR {swr:g}": round(float(((1 + (swr - 1) / (swr + 1)) * v_ant) ** 2 / (TAP[0] + TAP[1])),
                                                  2) for swr in (1, 2, 3)}}
+    res["rx_coverage"] = rx_coverage()
     (OUT / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
     for fn, title, att, name in (
@@ -364,6 +397,7 @@ def main():
     plt.close(fig)
     print(json.dumps(res["bands"], indent=1, ensure_ascii=False))
     print(json.dumps(res["board_coupling"], indent=1, ensure_ascii=False))
+    print(json.dumps(res["rx_coverage"], indent=1, ensure_ascii=False))
     return res
 
 

@@ -167,6 +167,30 @@ the band-pass clamps anything above ±0.7 V, and the firmware keeps the envelope
 - The weakest point is medium wave on 80 m (37 dB). The detector's own response there is weak, and a strong local
   medium-wave transmitter is the case to test on the bench.
 
+### Between the bands
+
+The receiver tunes 2.5–33 MHz and takes each frequency through the bank whose low-pass and band-pass lose least
+there (`rx_coverage()`, `rx_coverage` in results.json); the firmware's `bands_rx_bank` uses these limits
+(24 December 2026, point 24 of the firmware plan; before, the limits lay below the cut-off of each low-pass, at 4.4,
+8 and 16.8 MHz, and up to 16 dB more was lost just above them).
+
+| Frequencies | Bank | Loss | The detector's response at 3f |
+|---|---|---|---|
+| 2.5–5.244 MHz | 80 m | 1.3 dB in the band, 12.2 dB at 2.5 MHz, 10.1 dB at 5.244 MHz | ≥ 58.6 dB below the signal (at 2.5 MHz) |
+| 5.244–9.651 MHz | 40 m | 1.4 dB in the band, 12.0 dB at 9.651 MHz | ≥ 75.8 dB |
+| 9.651–19.791 MHz | 20 m | 1.3 dB in the band, 9.2 dB at 19.791 MHz | ≥ 61.7 dB |
+| 19.791–33 MHz | 10 m | 0.8 dB in 11 and 10 m, 4.6 dB at 33 MHz | ≥ 72.2 dB |
+
+- Each limit lies above the cut-off of the lower bank's low-pass (4.45, 8.1 and 17 MHz): the band-pass of the bank
+  above falls off faster below its band than that low-pass above its cut-off. The low-pass still keeps 3f out of the
+  lower bank, by 130 dB and more.
+- Where two banks meet, 9–12 dB are lost. Below 20 MHz the noise from the antenna is usually well above the
+  receiver's own, so this costs less sensitivity than the number suggests.
+- Below 2.5 MHz the 80 m filters fall off fast (19 dB at 2 MHz), and the response at 3f comes close: 22 dB below
+  the signal at 2 MHz, above it at 1.8 MHz. 160 m and medium wave stay outside the range.
+- The S-meter is calibrated in each band; between the bands it reads low by the extra loss, up to 11 dB where two
+  banks meet.
+
 ## Harmonics that land in other bands
 
 | Band | Harmonics in amateur bands | Others worth a look |

@@ -27,9 +27,14 @@ review):
      yet. Still to come: CMSIS-DSP (if the own DSP code is too slow), FreeRTOS-Kernel (M4, with FT8; its RP2350 port
      is in Raspberry Pi's fork), ft8_lib (M4). No local Arm toolchain or pico-sdk while Smart App Control blocks
      their helpers; SDL2 and Emscripten for the simulator with the display can run in the CI.
-   - d. Still open from the plan: the general-coverage receive range (2.5–33 MHz, provisional in `bands.h`) and the
-     bank limits against `sim/filters` (point 24); a USB product id from Raspberry Pi (the owner applies; until then
-     the pico-sdk's id with the serial number `OSW-…`).
+   - d. Done 24 December 2026, point 24 of the plan: the general-coverage receive range and the bank limits against
+     `sim/filters` (`rx_coverage()`; sim/filters/README.md, Between the bands). The range stays 2.5–33 MHz: through
+     its best bank the receiver loses at most 12.2 dB in the filters (at 2.5 MHz), and the detector's response at 3f
+     stays at least 58.6 dB below the signal. The bank limits move from 4.4, 8 and 16.8 MHz to 5.244, 9.651 and
+     19.791 MHz, where the losses of two banks cross (10.1, 12.0 and 9.2 dB): up to 16 dB less loss just above the
+     old limits; 17 m now comes through the 20 m bank (8 dB instead of 12.6 dB). Possible next: the S-meter corrected
+     between the bands by the filters' extra loss (up to 11 dB). Still open from the plan: a USB product id from
+     Raspberry Pi (the owner applies; until then the pico-sdk's id with the serial number `OSW-…`).
    - e. Done 23 December 2026 (the owner's wish): the mockup of the six screens is in the repository
      (`firmware/osw/tools/ui_mockup.py`, `firmware/osw/docs/ui`), on the display of osw-3d-display.png (render3d.py
      with screen3d.py) and in the 3D view (buttons for the six screens), and in the blog. The firmware's own screens

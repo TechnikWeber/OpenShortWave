@@ -29,7 +29,13 @@ void test_bands(void) {
         if (x->tx_bank >= 0)
             CHECK(bands_rx_bank(x->ssb_hz) == x->tx_bank, "%s: receives through its own bank", x->name);
     }
-    CHECK(bands_rx_bank(10100000) == OSW_BANK_20 && bands_rx_bank(18100000) == OSW_BANK_10, "30 and 17 m banks");
+    CHECK(bands_rx_bank(5360000) == OSW_BANK_40 && bands_rx_bank(10100000) == OSW_BANK_20 &&
+              bands_rx_bank(18100000) == OSW_BANK_20 && bands_rx_bank(21000000) == OSW_BANK_10,
+          "60, 30, 17 and 15 m banks");
+    CHECK(bands_rx_bank(5243999) == OSW_BANK_80 && bands_rx_bank(5244000) == OSW_BANK_40 &&
+              bands_rx_bank(9650999) == OSW_BANK_40 && bands_rx_bank(9651000) == OSW_BANK_20 &&
+              bands_rx_bank(19790999) == OSW_BANK_20 && bands_rx_bank(19791000) == OSW_BANK_10,
+          "the bank limits of sim/filters");
     CHECK(!bands_rx_ok(1000000) && !bands_rx_ok(40000000), "receive range");
     CHECK(bands_relays_rx(OSW_BANK_80) == TCA_BAND(0) && bands_relays_rx(OSW_BANK_NONE) == 0, "receive relays");
     CHECK(bands_relays_tx(OSW_BANK_20) == ((1u << 6) | (1u << 10) | (1u << 14)), "transmit relays of 20 m");

@@ -737,5 +737,57 @@
    "SWR 2": 0.99,
    "SWR 3": 1.25
   }
+ },
+ "rx_coverage": {
+  "range_MHz": [
+   2.5,
+   33.0
+  ],
+  "bank_limits": [
+   {
+    "MHz": 5.244,
+    "below": "80m",
+    "above": "40m",
+    "loss_db": 10.1,
+    "response_3f_below_db": [
+     132.7,
+     75.8
+    ]
+   },
+   {
+    "MHz": 9.651,
+    "below": "40m",
+    "above": "20m",
+    "loss_db": 12.0,
+    "response_3f_below_db": [
+     135.3,
+     61.7
+    ]
+   },
+   {
+    "MHz": 19.791,
+    "below": "20m",
+    "above": "10m",
+    "loss_db": 9.2,
+    "response_3f_below_db": [
+     138.5,
+     72.2
+    ]
+   }
+  ],
+  "ends": {
+   "2.5 MHz": {
+    "bank": "80m",
+    "loss_db": 12.2,
+    "response_3f_below_db": 58.6
+   },
+   "33 MHz": {
+    "bank": "10m",
+    "loss_db": 4.6,
+    "response_3f_below_db": 133.5
+   }
+  },
+  "max_loss_db": 12.2,
+  "max_loss_MHz": 2.5
  }
 }
