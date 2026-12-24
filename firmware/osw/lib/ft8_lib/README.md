@@ -7,11 +7,15 @@ The FT8 protocol of the radio's decoder (src/app/ft8rx.c) and of the simulator's
 Only the folder `ft8/` (the constants, the CRC, the search for candidates and their decoding, the encoder, the packing
 of messages and text). `CMakeLists.txt` builds all of it into `osw_ft8lib`, without warnings (third-party code),
 except `ldpc.c`: its decoder `bp_decode` keeps 4.4 kB of messages on the stack, more than core 0 has, so ft8rx.c
-has its own copy of it with that memory in the decoder's (and `ldpc_decode`, with 120 kB, is not used).
+has its own copy of it with that memory in the decoder's (and `ldpc_decode`, with 120 kB, is not used). The search
+(`ftx_find_candidates`) is not used either: ft8rx.c keeps its waterfall in 4 bits a bin, to have two time steps a
+symbol in the memory of one, and has a copy of the search (with `ft8_sync_score` and the heap of candidates) that
+reads those values, in steps. Each candidate is then decoded by `ftx_decode_candidate`, from a small waterfall of
+its 79 symbols and 8 tones on ft8_lib's scale.
 
 Left out: `common/` (the audio, WAV files and the monitor that turns audio into the waterfall: OSW makes the waterfall
 itself, without `malloc` and with its memory given by the caller), `fft/` (KISS FFT: OSW uses the FFT of src/dsp at
 6.4 kHz), `demo/`, `test/`, `utils/` and `ft4_ft8_public/` (the protocol's reference files of WSJT-X).
 
-To update: copy `ft8/` of a newer release, check that `bp_decode` in ft8rx.c still matches its `ldpc.c`, and keep
-this list current.
+To update: copy `ft8/` of a newer release, check that `bp_decode` and the search in ft8rx.c still match its `ldpc.c`
+and `decode.c`, and keep this list current.

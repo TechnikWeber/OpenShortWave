@@ -1,8 +1,8 @@
 // FT8 in the radio (ft8rx.c): messages of ft8_lib's encoder as audio in the receiver's ring, with white noise, through
-// the decoder on the simulated clock. The text, the audio frequency, DT and SNR; the share of 20 stations decoded
-// over the SNR for the three ways of making the waterfall (printed: the default, the larger of two spectra a symbol,
-// should come close to two time steps a symbol, which needs twice the memory); a nonstandard callsign through the
-// hash table; the slot's timing and the start without a clock.
+// the decoder on the simulated clock. The text, the audio frequency, DT and SNR; a weak and a strong station in one
+// slot (the waterfall's 4 bits over their range); the share of 20 stations decoded over the SNR (printed), their
+// symbols everywhere between the decoder's time steps; a nonstandard callsign through the hash table; the slot's
+// timing and the start without a clock.
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -40,7 +40,7 @@ static struct {
     uint32_t rng;
 } G;
 
-static uint8_t g_mem[FT8RX_MEM_OSR(2) + 64] __attribute__((aligned(8)));
+static uint8_t g_mem[FT8RX_MEM + 64] __attribute__((aligned(8)));
 
 static double gauss(void) {
     double u1, u2;
@@ -139,10 +139,9 @@ static const ft8rx_msg *find(const char *text) {
     return NULL;
 }
 
-static void start(ft8rx_variant v) {
-    ft8rx_set_variant(v);
+static void start(void) {
     const char *why = ft8rx_start(g_mem, sizeof g_mem);
-    CHECK(why == NULL, "the decoder starts (variant %d): %s", (int)v, why ? why : "");
+    CHECK(why == NULL, "the decoder starts: %s", why ? why : "");
 }
 
 // 20 stations in one slot at one SNR, spread over 300 to 2700 Hz and over DT -0.25 to +0.7 s (so that their symbols
@@ -190,37 +189,32 @@ static sweep one_snr(double snr_db) {
     return r;
 }
 
+// The share decoded: with 8 bits a bin, two time steps a symbol decoded all 20 down to -16 dB and 8 at -19 dB; one
+// step a symbol lost a strong station whose symbols fell between the steps, and 5 at -16 dB.
 static void test_sensitivity(void) {
     static const double snrs[] = {-6, -10, -13, -16, -19, -22};
-    static const char *const names[] = {"larger of two (default)", "one a symbol", "two a symbol"};
-    int got[3][6];
-    for (int v = 0; v < 3; v++) {
-        start((ft8rx_variant)v);
-        printf("  ft8 waterfall: %s\n", names[v]);
-        for (int i = 0; i < 6; i++) {
-            sweep r = one_snr(snrs[i]);
-            got[v][i] = r.decoded;
-            printf("    SNR %+3.0f dB: %2d of 20 decoded, SNR read %+.1f dB off, DT within %.2f s, Hz within %.1f\n",
-                   snrs[i], r.decoded, r.snr_err, r.dt_err_max, r.hz_err_max);
-            CHECK(r.false_ == 0, "%s at %.0f dB: no false decodes (%d)", names[v], snrs[i], r.false_);
-            if (snrs[i] >= -10.0 && r.decoded) {
-                CHECK(r.dt_err_max <= 0.1, "%s at %.0f dB: DT within 0.1 s (%.2f)", names[v], snrs[i], r.dt_err_max);
-                CHECK(r.hz_err_max <= 1.6, "%s at %.0f dB: within 1.6 Hz (%.1f)", names[v], snrs[i], r.hz_err_max);
-                CHECK(fabs(r.snr_err) <= 4.0, "%s at %.0f dB: SNR within 4 dB on average (%+.1f)", names[v],
-                      snrs[i], r.snr_err);
-            }
+    static const int least[] = {20, 19, 18, 15, 3, 0};
+    start();
+    printf("  ft8: 20 stations a slot over 300 to 2700 Hz, DT -0.25 to +0.7 s\n");
+    for (int i = 0; i < 6; i++) {
+        sweep r = one_snr(snrs[i]);
+        printf("    SNR %+3.0f dB: %2d of 20 decoded, SNR read %+.1f dB off, DT within %.2f s, Hz within %.1f\n",
+               snrs[i], r.decoded, r.snr_err, r.dt_err_max, r.hz_err_max);
+        CHECK(r.false_ == 0, "at %.0f dB: no false decodes (%d)", snrs[i], r.false_);
+        CHECK(r.decoded >= least[i], "at %.0f dB: %d of 20 decoded, at least %d", snrs[i], r.decoded, least[i]);
+        if (snrs[i] >= -13.0 && r.decoded) {
+            CHECK(r.dt_err_max <= 0.08, "at %.0f dB: DT within 0.08 s (%.2f)", snrs[i], r.dt_err_max);
+            // the bins lie 3.125 Hz apart: half of it, and a little where a signal lies between two
+            CHECK(r.hz_err_max <= 2.5, "at %.0f dB: within 2.5 Hz (%.1f)", snrs[i], r.hz_err_max);
+            CHECK(fabs(r.snr_err) <= 3.0, "at %.0f dB: SNR within 3 dB on average (%+.1f)", snrs[i], r.snr_err);
         }
-        ft8rx_stop();
     }
-    CHECK(got[0][0] >= 19 && got[2][0] >= 19, "-6 dB: all but one decoded (%d, %d of 20)", got[0][0], got[2][0]);
-    CHECK(got[0][2] >= 14, "-13 dB: most decoded (%d of 20)", got[0][2]);
-    CHECK(got[0][1] >= got[1][1], "-10 dB: the larger of two at least as good as one a symbol (%d, %d)", got[0][1],
-          got[1][1]);
+    ft8rx_stop();
 }
 
 // a nonstandard callsign, sent whole after CQ, then only as its hash: the decoder's table gives it back
 static void test_hash(void) {
-    start(FT8RX_V_MAX);
+    start();
     int64_t slot = now_slot() + 1;
     if (slot % 2)
         slot++;
@@ -239,14 +233,16 @@ static void test_hash(void) {
     ft8rx_stop();
 }
 
-// one strong station on time: its decode by 14.3 s into the slot, DT 0, the frequency; the status; the console
+// a station on time and a strong one late: their decodes by 14.3 s into the slot, DT, the frequency, SNR; the status;
+// the console
 static void test_timing(void) {
-    start(FT8RX_V_MAX);
+    start();
     int64_t slot = now_slot() + 1;
     if (slot % 2)
         slot++;
     G.n = 0;
     add(slot, "CQ Q7PQR FN31", 1503.125, 0.0, -5.0, false);
+    add(slot, "Q7PQR Q5KL R-07", 2403.0, 0.62, 25.0, false);   // above the waterfall's top: +28 dB
     for (int i = 0; i < 40000 && now_slot() < slot; i++)
         sim_run(1);
     sim_run(14300);
@@ -260,6 +256,14 @@ static void test_timing(void) {
         CHECK(abs(m->dt_cs) <= 8, "on time: DT %+.2f s", m->dt_cs / 100.0);
         CHECK(NEAR(m->hz, 1503.125, 1.6), "at 1503 Hz: %.1f", (double)m->hz);
         CHECK(NEAR(m->snr_db, -5, 3), "SNR -5 dB: %d", m->snr_db);
+    }
+    m = find("Q7PQR Q5KL R-07");
+    CHECK(m != NULL, "the strong one decoded too");
+    if (m) {
+        CHECK(abs(m->dt_cs - 62) <= 8, "DT +0.62 s: %+.2f s", m->dt_cs / 100.0);
+        CHECK(NEAR(m->hz, 2403.0, 2.5), "at 2403 Hz: %.1f", (double)m->hz);
+        CHECK(m->snr_db >= 15, "SNR +25 dB: %d", m->snr_db);
+        CHECK(ft8rx_msgs(&(int){0}, NULL)[0].snr_db == m->snr_db, "the strongest first");
     }
     CHECK(s.late == 0, "no block lost (%u)", (unsigned)s.late);
     uint32_t seq;
@@ -276,7 +280,7 @@ static void test_no_clock(void) {
           (unsigned)FT8RX_MEM);
     int64_t ms;   // app_init: no clock
     bool clock = app_utc_ms(&ms);
-    start(FT8RX_V_MAX);
+    start();
     sim_run(20000);
     ft8rx_status s;
     ft8rx_get(&s);

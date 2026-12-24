@@ -5,8 +5,8 @@ firmware. Everything the radio can check about itself can be started from a comp
 program (or Claude, with the radio on USB and a dummy load) can work through the bring-up from the command line.
 
 Licence: [MIT](../../LICENSE). Only permissive libraries: pico-sdk (BSD-3), TinyUSB (MIT), LVGL (MIT, in
-[`lib/lvgl`](lib/lvgl/README.md)); later FreeRTOS (MIT), ft8_lib (MIT) and CMSIS-DSP (Apache-2.0). Code from GPL
-projects is not taken over. The fonts of the display are converted from DejaVu (its free licence:
+[`lib/lvgl`](lib/lvgl/README.md)), ft8_lib (MIT, the FT8 protocol, in [`lib/ft8_lib`](lib/ft8_lib/README.md)); later
+perhaps FreeRTOS (MIT) and CMSIS-DSP (Apache-2.0). Code from GPL projects is not taken over. The fonts of the display are converted from DejaVu (its free licence:
 [`src/gui/LICENSE_DEJAVU`](src/gui/LICENSE_DEJAVU)). Their notices, which the licences of the Pico SDK, TLSF and
 the fonts ask a binary to carry, are in [THIRD_PARTY_NOTICES.txt](../../THIRD_PARTY_NOTICES.txt): `CMakeLists.txt`
 builds the file into the firmware, the console command `licences` prints it, and the releases and the web pages carry
@@ -23,7 +23,7 @@ invented band, with the console ([Simulator](#simulator)).
 | M1 | bring-up of the board without transmitting; receiver: the codec driver, the receive DSP on the board, I/Q calibration, S-meter, display and touch, USB audio | the drivers for codec, display and touch and the USB sound card are written and compiled by the CI; the test on the board comes when it is built |
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | written 24 December 2026 ([The transmitter](#the-transmitter)): the PC tests transmit end to end on the simulated board, the CI compiles it for the board; the bench test of the PIO's frames and the first transmission on the board come next |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | written 24 December 2026: the calibrations through the coupler's tap and with meters, the check of the windings ([Calibration](#calibration)), the guided self-test on the radio, the monitor, compressor, equaliser and VOX, four voice memories ([The transmitter](#the-transmitter)), sixteen memory channels with a scan, the settings screen ([The display](#the-display)); the PC tests run all of it on the simulated board; the workshop page and a front panel in the browser ([In the browser](#in-the-browser-the-front-panel-and-the-workshop)), tried on the simulator |
-| M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | the CW decoder and SAM written 24 December 2026 ([The receiver](#the-receiver)); FT8/FT4 in the radio waits for ft8_lib |
+| M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | the CW decoder and SAM written 24 December 2026 ([The receiver](#the-receiver)); FT8 reception in the radio written 24 December 2026 ([FT8 in the radio](#ft8-in-the-radio)); FT4 and transmitting FT8 to come |
 | M5 | the ideas list (WSPR, antenna analyser, …) | the WSPR beacon and the antenna analyser written 24 December 2026 ([The WSPR beacon](#the-wspr-beacon), [The antenna analyser](#the-antenna-analyser)) |
 
 Every transmit request (PTT, a button with PTT, the key, CAT, the tuning carrier, a test from the console) goes to
@@ -35,13 +35,14 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 | Folder | What |
 |---|---|
 | `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection and its fast checks per sample (`txguard.c`, `txfast.c`), controls, console, settings, event log, radio state, CAT, the Morse code (`morse.c`) |
-| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the calibrations (`txcal.c`), the voice memories (`vmem.c`), the memory channels and the scan (`mem.c`), the USB sound card without the USB stack (`uac.c`) |
+| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the calibrations (`txcal.c`), the voice memories (`vmem.c`), the memory channels and the scan (`mem.c`), the WSPR beacon (`beacon.c`), the antenna analyser (`ana.c`), the FT8 decoder (`ft8rx.c`), the USB sound card without the USB stack (`uac.c`) |
 | `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`), the transmitter's speech processing (`speech.c`: equaliser, compressor, VOX), IMA ADPCM for the voice memories (`adpcm.c`), the CW decoder (`cwdec.c`) |
 | `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`, `scr_cal.c`, `scr_set.c`, `scr_ana.c`) and the WSPR sheet (`sh_wspr.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
 | `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the transmitter's PWM, PIO, ADC stream and trip interrupt (`txhw.c`), the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`), the sound card on TinyUSB (`usb_audio.c`) |
 | `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`), the transmitter's hardware (the PWM, the PIO's frames into the Si5351, the stage into an antenna, the detectors) |
 | `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
 | `lib/lvgl/` | LVGL 9.6.1, the parts OSW uses ([what was left out, and how to update it](lib/lvgl/README.md)) |
+| `lib/ft8_lib/` | ft8_lib 2.0, its folder `ft8` (the FT8 protocol; [what OSW takes, and how to update it](lib/ft8_lib/README.md)) |
 | `test/` | the PC tests |
 | `tools/gen_limits.py` | writes `src/core/limits25_tab.c` from `sim/pa/results/limits25.json`; the CI checks that it is current |
 | `tools/ui_mockup.py` | the mockup of the planned screens in `docs/ui` ([The display](#the-display)) |
@@ -165,6 +166,7 @@ test transmissions need.
 | `mem` | the memory channels: `list`, `store <1-16>`, `recall <1-16>`, `clear <1-16>`, `scan [band]`, `stop` |
 | `wspr` | the WSPR beacon: `status`, `start [band=<name>] [n=<count>] [hz=<1420-1580>]`, `stop` |
 | `ana` | the antenna analyser: `sweep [band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<0.5-1.2>]`, `status`, `points`, `stop` |
+| `ft8` | the FT8 decoder of the FT8 screen: `status` (the slot's block, the slots decoded, blocks lost), `decodes` (the last slot's messages: SNR, DT, Hz, text) |
 | `log` | `show` (event log, kept across resets), `clear`, `bb [dump] [release]` (black box) |
 | `cat` | `status`, `send <commands>` (runs CAT commands here and shows the reply) |
 
@@ -259,10 +261,12 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   what limits its power. MIC picks the transmit audio and opens the voice memories (play, record), COMP the
   compressor (off, 6 to 20 dB), EQ the equaliser's presets (flat, clear, DX, warm), PWR the power limit of the band,
   VOX its level (off, 20 to 50 dB below full scale).
-- **FT8** (`scr_ft8.c`): puts the radio in DIGU on the band's FT8 frequency; the slot of 15 s by the UTC clock and a
-  waterfall of 0 to 3 kHz of the receiver's audio (a row a second, a dotted line where a slot begins), where a tap
-  sets the transmit offset. Decoding and transmitting FT8 in the radio (ft8_lib) come with M4; WSJT-X on the PC
-  works over CAT and the sound card.
+- **FT8** (`scr_ft8.c`): puts the radio in DIGU on the band's FT8 frequency and runs the decoder
+  ([FT8 in the radio](#ft8-in-the-radio)); the slot of 15 s by the UTC clock, a waterfall of 0 to 3 kHz from the
+  decoder's spectra (a row a second, a dotted line where a slot begins), where a tap sets the transmit offset, and the
+  last slot's messages as in the mockup (UTC, SNR, DT, audio frequency, text; CQ on green, the own callsign on
+  amber), strongest first. Transmitting FT8 in the radio (the keys CQ, REPLY, AUTO and LOG, the QSO line) comes in a
+  later step; WSJT-X on the PC works over CAT and the sound card.
 - **CW** (`scr_cw.c`): puts the receiver in CW; the frequency, the S-meter, a spectrum of ±1.5 kHz around the dial with
   the filter on it (from the receiver's I/Q before the channel filter, ten times a second), the text to send and a
   keyboard with CQ, 599 and TU; SEND keys the text (the line then shows what is still to key), ESC clears the text,
@@ -582,6 +586,46 @@ resonant at 14.150 MHz (`sim_set_antenna_res`, in the simulator's console `sim a
 the reactance rising as a dipole's, SWR 2 about f/(1.4 q) either side): the points in order, each reading within 3 %
 of the antenna's SWR at its frequency, the power, the lowest point at the resonance and the window of SWR 2 around
 it, the radio as before, and the sweep ended by `ana stop`, the PTT and a CAT transmission.
+
+## FT8 in the radio
+
+The FT8 screen decodes FT8 without a PC (`src/app/ft8rx.c`, with the protocol of
+[ft8_lib](lib/ft8_lib/README.md): its search for the Costas arrays, the LDPC code, the CRC and the messages). The
+receiver's audio (15.625 kHz, before the volume) is resampled to 6.4 kHz (64 taps in 32 phases, flat to 2.8 kHz,
+what would fold onto the band 54 dB down), where two symbols of 0.16 s are 2048 samples: the FFT of `src/dsp` then
+gives bins of 3.125 Hz, two a tone, as ft8_lib's waterfall wants them. Every 0.16 s, in step with the UTC slots, one
+complex FFT takes two windows of two symbols, the last and the one 80 ms before it: two time steps a symbol, as
+ft8_lib's demo has them. With one step a symbol, a signal whose symbols fall between the steps shows two symbols in
+every spectrum and is lost however strong it is (the first version, which kept the larger of the two spectra in each
+bin, mixed in the neighbouring symbol the same way). With two, every signal has a step that its symbol fills. The
+waterfall keeps 200 to 2800 Hz of both steps and both sub-bins, in 4 bits a bin (78 kB for the 93 blocks of a slot;
+with ft8_lib's 8 bits it would need 155 kB): the level against the spectrum's noise (the level 30 % of its bins lie
+below), in steps of 2 dB from 2 dB under it to 14.5 dB over it, where weak signals are decided, then wider steps up
+to 49 dB. No step is wider than 8 dB, so a signal's tone stays apart from what its neighbouring symbols and tones
+leave in the other bins, up to some +28 dB in 2500 Hz; a stronger one starts to lose bits. At 14.24 s into the slot
+(a signal up to 1 s late is whole by then) the search (ft8_lib's, on these levels) looks for the Costas arrays in
+120 steps (some 1.5 ms each on the RP2350) and keeps the best 120 candidates. They are decoded one after the other,
+3 ms of core 0 a call of the loop, while the next slot begins: its first blocks overwrite only blocks the decoding
+no longer needs. A candidate beside a message decoded already is the same signal and is skipped. ft8_lib decodes a
+candidate (`ftx_decode_candidate`) from a small waterfall of its 79 symbols and 8 tones; its LDPC decoder is
+`bp_decode` of ft8_lib, with its 4.4 kB of messages in the decoder's memory instead of on core 0's stack (4 kB), and
+a stop when it gets no closer (after 8 iterations, more than 12 checks failing and none fewer for 4). Each message
+gets its SNR in 2500 Hz (its tones over the noise of their spectra), DT (against 0.5 s into the slot), the audio
+frequency of its lowest tone (to some 2 Hz: the bins are 3.125 Hz apart), and its text; callsigns are kept for the hashed ones of
+nonstandard messages (128, for 10 minutes). With `events on` each comes as an event `ft8`; `ft8 decodes` lists the
+last slot's, strongest first.
+
+The memory, 123 kB, is the part of the screens' memory (`gk_pool`) the FT8 screen's waterfall leaves free, so the
+decoder runs only while the FT8 screen is shown. It needs UTC (`time`, or the front panel when it connects); without
+it the screen still shows the waterfall.
+
+`osw_tests ft8` sends messages of ft8_lib's encoder as audio into the receiver's ring, with white noise, through the
+decoder on the simulated clock: a station on time and a strong one (+25 dB) late in the same slot (decoded by 14.3 s
+into the slot, DT, frequency and SNR), a nonstandard callsign whole after CQ and then only as its hash (the decoder
+gives it back from its table), the start without a clock, and 20 stations a slot over 300 to 2700 Hz and DT −0.25 to
++0.7 s at SNRs from −6 to −22 dB (the share decoded and the errors printed in the test's output). The simulated
+band's FT8 stations send real messages (Q calls, which no country has), each with a DT of its own, and
+`osw_tests gui` checks that the FT8 screen lists them.
 
 ## Calibration
 
