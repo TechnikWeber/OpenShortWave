@@ -5,13 +5,15 @@
 #include "test.h"
 
 void test_coupler(void) {
-    const float pw[] = {0.5f, 1.0f, 5.0f, 10.0f, 25.0f, 50.0f};
+    const float pw[] = {0.1f, 0.25f, 0.5f, 1.0f, 5.0f, 10.0f, 25.0f, 50.0f};
     for (unsigned i = 0; i < sizeof pw / sizeof pw[0]; i++) {
         float v = coupler_fwd_v(pw[i]);
         CHECK(NEAR(coupler_power_w(v), pw[i], 0.01 * pw[i]), "power round trip at %.1f W", pw[i]);
     }
     CHECK(NEAR(coupler_power_w(1.993f), 25.0, 0.05), "2.0 V at the ADC is 25 W");
     CHECK(NEAR(coupler_fwd_v(1.0f), 0.2625, 1e-4), "1 W gives 0.26 V");
+    CHECK(NEAR(coupler_fwd_v(0.25f), 0.073, 1e-4) && NEAR(coupler_power_w(0.073f), 0.25, 1e-3),
+          "0.25 W gives 73 mV: below 1 W the diodes' knee");
     CHECK(coupler_power_w(0.0f) == 0.0f && coupler_fwd_v(0.0f) == 0.0f, "nothing in, nothing out");
 
     // the worst SWR a reading allows is never below the SWR that produced it, at any phase

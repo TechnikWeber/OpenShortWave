@@ -46,8 +46,8 @@ const float lim_tj_max = 125.0f;
 const float lim_p_limit_w = 3.5f;
 const float lim_vds_limit = 90.0f;
 
-const float lim_fwd_w[LIM_NFWD] = {0.0f, 1.0f, 5.0f, 10.0f, 25.0f, 34.0f, 50.0f, 70.0f};
-const float lim_fwd_v[LIM_NFWD] = {0.0f, 0.2625f, 0.786f, 1.188f, 1.993f, 2.3585f, 2.9035f, 3.475f};
+const float lim_fwd_w[LIM_NFWD] = {0.0f, 0.1f, 0.25f, 0.5f, 1.0f, 5.0f, 10.0f, 25.0f, 34.0f, 50.0f, 70.0f};
+const float lim_fwd_v[LIM_NFWD] = {0.0f, 0.0225f, 0.073f, 0.1465f, 0.2625f, 0.786f, 1.188f, 1.993f, 2.3585f, 2.9035f, 3.475f};
 const float lim_cls_w[3] = {1.0f, 5.0f, 25.0f};
 const float lim_cls_min[3][4] = {{0.001f, 0.011f, 0.065f, 0.228f}, {0.002f, 0.036f, 0.157f, 0.35f}, {0.006f, 0.086f, 0.225f, 0.411f}};
 const float lim_cls_max[3][4] = {{0.007f, 0.039f, 0.141f, 0.336f}, {0.035f, 0.132f, 0.278f, 0.476f}, {0.097f, 0.212f, 0.357f, 0.541f}};

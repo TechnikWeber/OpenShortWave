@@ -10,6 +10,7 @@ up to date.
     python3 firmware/osw/tools/gen_limits.py
 """
 import json
+import re
 import pathlib
 import sys
 
@@ -84,7 +85,9 @@ def main():
     w(f"const float lim_sup_r_series = {f(s['r_series_ohm'])};")
     w(f"const float lim_sup_r_input = {f(s['r_input_ohm'])};")
     text = "\n".join(out) + "\n"
-    if len(pw) + 1 != 8:
+    hdr = DST.with_suffix(".h").read_text(encoding="utf-8")
+    nfwd = int(re.search(r"#define LIM_NFWD (\d+)", hdr).group(1))
+    if len(pw) + 1 != nfwd:
         sys.exit("LIM_NFWD in limits25_tab.h must be %d" % (len(pw) + 1))
     DST.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {DST.relative_to(ROOT)}")

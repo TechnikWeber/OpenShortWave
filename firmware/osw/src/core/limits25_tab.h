@@ -5,7 +5,7 @@
 
 #define LIM_NSWR 6   // SWR 1, 1.2, 1.5, 2, 3 and 30 (an open or shorted line)
 #define LIM_NF 3     // lower edge, centre and upper edge of the band
-#define LIM_NFWD 8
+#define LIM_NFWD 11
 
 typedef struct {
     float f_mhz[LIM_NF];

@@ -27,7 +27,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "results"
 FREQS = (3.5e6, 7.1e6, 14.175e6, 27.185e6, 29.7e6)  # the lower edge of 80 m, 40 m, 20 m, 11 m, the top of 10 m
-POWERS = (1, 5, 10, 25, 34, 50, 70)                 # forward power into 50 ohm [W]
+POWERS = (0.1, 0.25, 0.5, 1, 5, 10, 25, 34, 50, 70)  # forward power into 50 ohm [W]; below 1 W the diodes' knee
 TUNE_FREQS = (3.5e6, 29.7e6)  # the ends: 40 and 20 m lie between them (better directivity); 11 m has a dummy load
 SWR = (1.2, 1.5, 2.0, 3.0)
 ANG = np.arange(0, 360, 45)

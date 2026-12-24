@@ -568,10 +568,14 @@ effect times the proximity factor of R. G. Medhurst (H.F. resistance and self-ca
 and the filters to the ADC. A source of 50 Ω gives the forward power; the load sets the reflection, SWR 1.2–3 at
 eight phases. A run lasts 400 µs, by then the detectors have settled within 0.1 %.
 
-| FWD at the ADC into 50 Ω, 3.5–29.7 MHz | 1 W | 5 W | 25 W | 34 W | 3.3 V at |
-|---|---|---|---|---|---|
-| v0.2: R904/R906 4.7 kΩ straight to the ADC | 0.57–0.62 V | 1.68–1.77 V | 4.23–4.40 V | 5.01–5.19 V | 16–17 W |
-| v0.3: R904/R906 10 kΩ, 10 kΩ to ground at the ADC, C906 200 pF | 0.25–0.27 V | 0.77–0.80 V | 1.97–2.02 V | 2.33–2.38 V | 63–65 W |
+| FWD at the ADC into 50 Ω, 3.5–29.7 MHz | 0.1 W | 0.25 W | 0.5 W | 1 W | 5 W | 25 W | 34 W | 3.3 V at |
+|---|---|---|---|---|---|---|---|---|
+| v0.2: R904/R906 4.7 kΩ straight to the ADC | 0.06–0.07 V | 0.17–0.19 V | 0.33–0.36 V | 0.57–0.62 V | 1.68–1.77 V | 4.23–4.40 V | 5.01–5.19 V | 16–17 W |
+| v0.3: R904/R906 10 kΩ, 10 kΩ to ground at the ADC, C906 200 pF | 0.021–0.024 V | 0.069–0.077 V | 0.14–0.15 V | 0.25–0.27 V | 0.77–0.80 V | 1.97–2.02 V | 2.33–2.38 V | 63–65 W |
+
+Below 1 W the diodes' knee takes most of the voltage: a quarter of a watt gives 0.07 V, not the 0.13 V that the
+square root of the power would give from 1 W. The firmware's table (`lim_fwd_w`, `lim_fwd_v`) has these points too,
+for the analyser (0.5 to 1.2 W) and FT8 at low power.
 
 | The bridge at 25 W | 80 m, 3.5 MHz | 40 m, 7.1 MHz | 20 m, 14.175 MHz | 11 m, 27.185 MHz | 10 m, 29.7 MHz |
 |---|---|---|---|---|---|
@@ -827,7 +831,8 @@ samples a second for all four.
   by more than its error of about 2 W.
 - **SWR from the coupler:** REF/FWD at the ADC tells SWR 1.5, 2 and 3 apart: thresholds 0.22 and 0.38 at 25 W, 0.15
   and 0.31 at 5 W, 0.05 and 0.18 at 1 W, between them by FWD. Below 0.086 at 25 W the load is better than SWR 1.5.
-  FWD reads 0.25–0.27 V at 1 W, 0.77–0.80 V at 5 W and 1.97–2.02 V at 25 W; full scale at 63–65 W.
+  FWD reads 0.07 V at 0.25 W, 0.14–0.15 V at 0.5 W, 0.25–0.27 V at 1 W, 0.77–0.80 V at 5 W and 1.97–2.02 V at 25 W;
+  full scale at 63–65 W.
 - **Supply:** the converter gives at most 0.94 × (V_in − I_in × 71 mΩ) − I × 49 mΩ (the low-side transistor on for
   100 ns of each period to refill the bootstrap capacitor, an assumption). 25 W on every band from 12.5 V on,
   24.6–25 W at 12.0 V, 22.6–23.7 W at 11.5 V, 20.6–21.7 W at 11 V and 18.8–19.8 W at 10.5 V. The firmware reads
