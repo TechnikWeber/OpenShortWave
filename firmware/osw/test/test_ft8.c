@@ -140,7 +140,7 @@ static const ft8rx_msg *find(const char *text) {
 }
 
 static void start(void) {
-    const char *why = ft8rx_start(g_mem, sizeof g_mem);
+    const char *why = ft8rx_start(g_mem, sizeof g_mem, FT8RX_FT8);
     CHECK(why == NULL, "the decoder starts: %s", why ? why : "");
 }
 
@@ -274,7 +274,7 @@ static void test_timing(void) {
 }
 
 static void test_no_clock(void) {
-    CHECK(ft8rx_start(g_mem, 1000) != NULL, "too little memory: refused");
+    CHECK(ft8rx_start(g_mem, 1000, FT8RX_FT8) != NULL, "too little memory: refused");
     CHECK(!ft8rx_running(), "and not running");
     CHECK(FT8RX_MEM <= 125760u, "the decoder fits beside the FT8 screen's waterfall (%u bytes)",
           (unsigned)FT8RX_MEM);

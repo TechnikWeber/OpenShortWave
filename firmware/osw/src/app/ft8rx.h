@@ -1,6 +1,7 @@
-// FT8 reception in the radio, with the protocol of ft8_lib (lib/ft8_lib). The receiver's audio (15.625 kHz, before
-// the volume) is resampled to 6.4 kHz, where two symbols of 0.16 s are 2048 samples: the FFT of src/dsp then gives
-// bins of 3.125 Hz, two a tone, as ft8_lib's waterfall wants them. Every 0.16 s, in step with the UTC slots of 15 s,
+// FT8 and FT4 reception in the radio, with the protocols of ft8_lib (lib/ft8_lib). The receiver's audio (15.625 kHz,
+// before the volume) is resampled to 6.4 kHz, where two symbols of 0.16 s are 2048 samples: the FFT of src/dsp then
+// gives bins of 3.125 Hz, two a tone, as ft8_lib's waterfall wants them (FT4: 10.67 kHz, two symbols of 48 ms in 1024
+// samples, bins of 10.4 Hz, two a tone of its 20.8 Hz; slots of 7.5 s, the search 6.58 s into them). Every 0.16 s, in step with the UTC slots of 15 s,
 // one complex FFT takes the last two symbols (frame B) and those of 80 ms before (frame A): two time steps a symbol,
 // so that every signal has a step whose spectrum its symbol fills (with one step a symbol, a signal whose symbols
 // fall between the steps shows two symbols in every spectrum, and is lost however strong it is). The waterfall keeps
@@ -39,6 +40,8 @@
 #define FT8RX_RING 4096        // the 6.4 kHz samples kept (0.64 s)
 #define FT8RX_RS_TAPS 64       // the resampler: taps, and phases between two input samples
 #define FT8RX_RS_PHASES 16
+#define FT8RX_FT8 0            // the protocols of ft8rx_start
+#define FT8RX_FT4 1
 
 typedef struct {
     char text[FT8RX_TEXT];   // "CQ Q1ABC JO62"
@@ -71,18 +74,25 @@ typedef struct {
     uint32_t late;       // blocks lost: the loop came too late for the audio
     uint32_t skipped;    // candidates the next slot had overwritten before their turn
     uint32_t tx_slots;   // slots left out: the radio transmitted in them (the receiver rests), the list stays
+    uint8_t proto;       // FT8RX_FT8, FT8RX_FT4
 } ft8rx_status;
 
 void ft8rx_init(void);
-const char *ft8rx_start(void *mem, size_t len);   // NULL when it runs; the memory is its own until ft8rx_stop
+// NULL when it runs (proto: FT8RX_FT8, FT8RX_FT4); the memory is its own until ft8rx_stop
+const char *ft8rx_start(void *mem, size_t len, int proto);
 void ft8rx_stop(void);
 bool ft8rx_running(void);
+int ft8rx_proto(void);          // the protocol of the last ft8rx_start
+const char *ft8rx_name(void);   // "FT8", "FT4"
+int ft8rx_slot_ms(void);        // 15000, 7500
 void ft8rx_poll(void);   // core 0's loop (app_poll): the audio, the spectra, the decoding
 void ft8rx_get(ft8rx_status *s);
 const ft8rx_msg *ft8rx_msgs(int *n, int64_t *slot);   // the last decoded slot's messages, strongest first
-// The spectrum of the last block (frame B): the power of the bins of FT8RX_BIN_HZ from 0 Hz (FT8RX_BINS), a tone at
-// the receiver's full scale 1.0; `seq` counts the spectra. NULL before the first.
+// The spectrum of the last block (frame B): the power of the bins of ft8rx_bin_hz from 0 Hz (FT8: FT8RX_BINS of
+// FT8RX_BIN_HZ; FT4: 513 of 10.4 Hz), a tone at the receiver's full scale 1.0; `seq` counts the spectra. NULL before
+// the first.
 const float *ft8rx_power(uint32_t *seq);
+float ft8rx_bin_hz(void);
 // For the console group "ft8" (ft8tx.c): the decoder's status, and the last slot's messages.
 void ft8rx_out_status(out_t *o);
 void ft8rx_out_decodes(out_t *o);

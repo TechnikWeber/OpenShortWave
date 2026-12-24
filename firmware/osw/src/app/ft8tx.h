@@ -1,6 +1,6 @@
-// FT8 in the radio, transmitting (milestone M4, core 0): CQ, the answer to a station and the QSO that follows,
-// message by message in the slots the other station leaves free, as the FT8 screen and the console's ft8 group start
-// them. The decoder (ft8rx.h) must run: the FT8 screen runs it.
+// FT8 and FT4 in the radio, transmitting (milestone M4, core 0): CQ, the answer to a station and the QSO that follows,
+// message by message in the slots the other station leaves free, as the FT8 screen (FT4 the same) and the console's
+// ft8 group start them. The decoder (ft8rx.h) must run: the FT8 and the FT4 screen run it, each in its protocol.
 //
 // The messages are the protocol's standard ones, packed and coded by ft8_lib:
 //   CQ       CQ <me> <grid>          the call
@@ -19,7 +19,9 @@
 // A transmission begins 0.5 s into its slot of 15 s with the message's first symbol (tx_digi's t0_ms), so the others
 // read a DT of 0. It needs the decodes of the slot before: on the PC they are in at 14.3 s, on the RP2350 later; the
 // answer then goes out late, up to 2 s into its slot (the first symbols left out: FT8's code fills in a few), else a
-// slot later. The decoder leaves out the slots the radio transmits in (ft8rx.c).
+// slot later. The decoder leaves out the slots the radio transmits in (ft8rx.c). FT4, when the decoder runs it: the
+// same messages and sequence in slots of 7.5 s, its ramp symbol 0.452 s into the slot (the first Costas array at
+// 0.5 s), late answers up to 1 s into the slot.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>
@@ -52,10 +54,11 @@ typedef struct {
     int parity;                // our slots: 0 even (0 and 30 s past the minute), 1 odd
     int tries, max;            // transmissions of this message so far, and the most
     int tx_hz;                 // the audio frequency of the lowest tone (settings ft8_hz)
-    int symbol;                // on the air: the symbol (0..79), else -1
+    int symbol;                // on the air: the symbol (FT8 0..79, FT4 0..105), else -1
     int next_s;                // seconds to its next transmission, -1: none planned
     uint32_t sent, qsos;       // transmissions and QSOs logged since the radio started
     const char *why;           // why it stopped last, NULL: it did not
+    int proto;                 // FT8RX_FT8, FT8RX_FT4: of the QSO, else the decoder's
 } ft8tx_status;
 
 void ft8tx_init(cons *con);    // the console group "ft8", the decoder's commands with it
@@ -67,5 +70,7 @@ void ft8tx_stop(const char *why);   // a transmission fades out
 bool ft8tx_busy(void);         // calling CQ or in a QSO
 void ft8tx_get(ft8tx_status *s);
 const char *ft8tx_step_name(ft8q_step s);
-// The message our transmitter sends now, NULL when it sends none (the simulator's answering station listens).
+// The message our transmitter sends now, NULL when it sends none (the simulator's answering station listens), and
+// its protocol (FT8RX_FT8, FT8RX_FT4).
 const char *ft8tx_on_air(void);
+int ft8tx_proto(void);

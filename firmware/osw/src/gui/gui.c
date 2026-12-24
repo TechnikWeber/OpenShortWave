@@ -17,8 +17,8 @@
 uint16_t gk_pool[GK_POOL_PX] __attribute__((aligned(8)));
 uint8_t gk_state[GK_STATE_BYTES] __attribute__((aligned(8)));
 
-static const gk_screen *const k_scr[SCR_COUNT] = {&scr_rx,   &scr_tx,  &scr_ft8, &scr_cw,
-                                                  &scr_test, &scr_cal, &scr_set, &scr_ana};
+static const gk_screen *const k_scr[SCR_COUNT] = {&scr_rx,   &scr_tx,  &scr_ft8, &scr_cw, &scr_test,
+                                                  &scr_cal,  &scr_set, &scr_ana, &scr_ft4};
 
 static struct {
     bool ready;
@@ -866,6 +866,7 @@ static const struct {
     {"Receive", SCR_RX, NULL},
     {"Transmit", SCR_TX, NULL},
     {"FT8", SCR_FT8, NULL},
+    {"FT4", SCR_FT4, NULL},
     {"CW", SCR_CW, NULL},
     {"Self-test", SCR_TEST, NULL},
     {"Band", -2, NULL},
@@ -1020,7 +1021,7 @@ static int c_screen(out_t *o, int argc, char **argv) {
             if (!strcmp(argv[1], k_scr[s]->name))
                 break;
         if (s == SCR_COUNT)
-            return usage(o, "gui screen receive|transmit|ft8|cw|selftest|touchcal|settings");
+            return usage(o, "gui screen receive|transmit|ft8|ft4|cw|selftest|touchcal|settings|analyser");
         gk_show((gk_scr)s);
         out_str(o, "next", k_scr[s]->name);
     }
@@ -1151,7 +1152,7 @@ void gui_shot_end(out_t *o) {
 
 static const cons_cmd k_gui[] = {
     {"status", "", "screen, open sheet, frames", c_status},
-    {"screen", "[receive|transmit|ft8|cw|selftest|touchcal|settings]", "show a screen", c_screen},
+    {"screen", "[receive|transmit|ft8|ft4|cw|selftest|touchcal|settings|analyser]", "show a screen", c_screen},
     {"tap", "x=<x> y=<y>", "touch and let go, as a finger would", c_tap},
     {"touch", "x=<x> y=<y> | up", "hold a touch there, or let go", c_touch},
     {"key", "<1-6>", "a soft key of the screen, from the left", c_key},

@@ -21,9 +21,47 @@
 #include "rx.h"
 #include "tx.h"
 
-#define SLOT_MS 15000
-#define BLOCK_MS 160
-#define MIN_BIN (FT8RX_F_MIN * 4 / 25)   // the waterfall's lowest bin of 6.25 Hz
+// The two protocols: FT8 at 6.4 kHz, where two symbols of 0.16 s are 2048 samples; FT4 at 10.67 kHz (256 outputs for
+// 375 inputs), where two symbols of 48 ms are 1024. Each waterfall has bins of the tone spacing (6.25 and 20.83 Hz),
+// two sub-bins each, from 200 Hz (its lowest whole bin) to 3000 Hz.
+typedef struct {
+    const char *name, *event;
+    ftx_protocol_t proto;
+    int slot_ms, block_ms;   // the slot, and a block: a symbol
+    int block, nfft_log2;    // samples a symbol, and the spectrum's FFT (two symbols)
+    int den;                 // the resampler: 256 outputs for `den` inputs of 15.625 kHz
+    int fs_num, fs_den;      // the decoder's rate [Hz]
+    int blocks, decode_at;   // blocks of a slot, and the blocks in when the search begins
+    int min_bin, wf_bins;    // the waterfall's lowest bin and its bins
+    float tone_hz;
+    int tones, nn, first_data;   // tones, symbols, the first data symbol
+    int to_min, to_n;        // the search's time offsets [blocks]
+    float mid0;              // the middle of symbol 0 of a signal on time [s into the slot]
+    float snr_bw_db, k_snr;  // 10 log10(2500 Hz / a bin's noise bandwidth); what the tests found besides
+} proto_def;
+
+#define FT4_WF_BINS 135   // 208 (bin 10) to 3000 Hz (bin 144)
+#define FT4_BLOCKS 156    // 7.5 s over 48 ms
+static const proto_def k_proto[2] = {
+    // FT8: the search at 14.24 s (a signal up to 1 s late is whole), the offsets of ft8_lib (DT -2.2 to +2.5 s)
+    {"FT8", "ft8", FTX_PROTOCOL_FT8, 15000, 160, 1024, 11, 625, 6400, 1, FT8RX_BLOCKS, FT8RX_DECODE_AT,
+     FT8RX_F_MIN * 4 / 25, FT8RX_WF_BINS, 6.25f, 8, FT8_NN, 7, -10, 30, 0.58f, 27.27f, 0.2f},
+    // FT4: the ramp symbol R 0.452 s into the slot, the first Costas array at 0.5 s; the search at 6.58 s (a signal
+    // up to 1 s late is whole), the offsets for DT -0.6 to +1.0 s
+    {"FT4", "ft4", FTX_PROTOCOL_FT4, 7500, 48, 512, 10, 375, 32000, 3, FT4_BLOCKS, 137, 10, FT4_WF_BINS,
+     20.833333f, 4, FT4_NN, 5, -2, 34, 0.476f, 22.04f, 0.0f},
+};
+static const proto_def *P = &k_proto[0];
+
+#define SLOT_MS (P->slot_ms)
+#define BLOCK_MS (P->block_ms)
+#define MIN_BIN (P->min_bin)
+#define WF_BINS (P->wf_bins)
+#define ROW_BYTES ((P->wf_bins + 1) / 2)
+#define NBLOCKS (P->blocks)
+#define DECODE_AT (P->decode_at)
+#define NFFT (1 << P->nfft_log2)
+#define NN (P->nn)
 #define MIN_SCORE 10                      // ft8_lib's demo: the least sync score worth a decoding [0.5 dB]
 #define LDPC_ITER 25                      // ... and the LDPC decoder's iterations
 #define SCALE 8192.0f                     // the 6.4 kHz samples as int16: the receiver's full scale 1.0
@@ -31,25 +69,24 @@
 #define RS_FC 3200.0f                     // the resampler's cutoff [Hz]: flat to 2.8 kHz, -1.1 dB at 3 kHz; what
 #define RS_BETA 5.0f                      // would fold onto the waterfall, from 3.36 kHz on, is 31 dB down here and
                                           // 70 dB in the receiver's channel filter of DIGU before
-#define FIRST_DATA 7                      // the first data symbol (after the first Costas array)
-#define TO_MIN (-10)                      // the search's time offsets [blocks], as ft8_lib's
-#define TO_N 30
-#define STEPS (4 * TO_N)                  // the search's steps: four planes (time step, sub-bin) x the offsets
-#define NF (FT8RX_WF_BINS - 7)            // the frequency offsets that have all eight tones in the waterfall
+#define STEPS (4 * P->to_n)               // the search's steps: four planes (time step, sub-bin) x the offsets
+#define NF (WF_BINS - (P->tones - 1))     // the frequency offsets that have all tones in the waterfall
 #define ROWI 452                          // an unpacked row in the scratch (FT8RX_WF_BINS and a little)
 #define FLAT 128                          // ft8_lib's scale: a symbol without information has all tones at this
-#define BLOCK_BYTES (4u * FT8RX_ROW_BYTES)
+#define BLOCK_BYTES (4u * (unsigned)ROW_BYTES)
 #define SCRATCH (4u * (FTX_LDPC_N * 3u + FTX_LDPC_M * 7u))   // bp_decode's messages
-// SNR: a bin holds the noise of 4.69 Hz (Hann over 2048 points of 6.4 kHz), and the symbol of a tone fills the
+// SNR: a bin holds the noise of 1.5 bins (Hann; FT8: 4.69 Hz, FT4: 15.6 Hz), and the symbol of a tone fills the
 // middle of the two symbols of a spectrum (1.8 dB less than a steady tone; up to 2.8 dB less when it lies a quarter
-// symbol off). K_SNR: what the tests found besides.
-#define SNR_BW_DB 27.27f   // 10 log10(2500 / 4.6875)
+// symbol off).
 #define SNR_FILL_DB 1.76f
-#define K_SNR 0.2f
-#define TX_BLOCKS 8        // a slot the transmitter was on in for this many blocks (1.3 s) is not decoded
+#define TX_BLOCKS 8        // a slot the transmitter was on in for this many blocks (FT8 1.3 s, FT4 0.4 s) is not decoded
 
-_Static_assert(SCRATCH >= 4u * FT8RX_WF_BINS + 1024u && SCRATCH >= 3u * ROWI + 2u * NF && ROWI >= 2 * FT8RX_ROW_BYTES,
+_Static_assert(SCRATCH >= 4u * FT8RX_WF_BINS + 1024u && SCRATCH >= 3u * ROWI + 2u * (FT8RX_WF_BINS - 7) &&
+                   ROWI >= 2 * FT8RX_ROW_BYTES,
                "the scratch of the spectra and of the search fits into bp_decode's messages");
+_Static_assert(FT4_WF_BINS <= FT8RX_WF_BINS && FT4_BLOCKS * (FT4_WF_BINS + 1) / 2 <= FT8RX_BLOCKS * FT8RX_ROW_BYTES &&
+                   4 * FT4_NN <= 8 * FT8_NN,
+               "FT4 needs no more of the memory than FT8");
 
 // The waterfall's 4 bits: the level against the spectrum's noise (the level 30 % of its 898 bins lie below, 4.5 dB
 // under the noise's mean), in steps of 2 dB from 2 dB below it to 14.5 dB above, where weak signals are decided,
@@ -244,9 +281,9 @@ static void *carve(uint8_t **p, uint8_t *end, size_t n, size_t *need) {
 static bool layout(uint8_t *base, size_t len) {
     uint8_t *p = base, *end = base + len;
     size_t need = 0;
-    R.wf = carve(&p, end, (size_t)FT8RX_BLOCKS * BLOCK_BYTES, &need);
+    R.wf = carve(&p, end, (size_t)NBLOCKS * BLOCK_BYTES, &need);
     R.ring = carve(&p, end, 2u * FT8RX_RING, &need);
-    R.fft = carve(&p, end, sizeof(cpx) * FT8RX_NFFT, &need);
+    R.fft = carve(&p, end, sizeof(cpx) * NFFT, &need);
     R.rs = carve(&p, end, sizeof(float) * (FT8RX_RS_PHASES + 1u) * FT8RX_RS_TAPS, &need);
     R.scratch = carve(&p, end, SCRATCH, &need);
     R.mini = carve(&p, end, 8u * FT8_NN, &need);
@@ -286,9 +323,10 @@ static void rs_design(float *h) {
         }
 }
 
-const char *ft8rx_start(void *mem, size_t len) {
+const char *ft8rx_start(void *mem, size_t len, int proto) {
     memset(&R, 0, sizeof R);
     R.last_slot = -1;
+    P = &k_proto[proto == FT8RX_FT4 ? 1 : 0];
     if (!mem || !layout((uint8_t *)mem, len))
         return "too little memory for the FT8 decoder";
     memset(R.ring, 0, 2u * FT8RX_RING);
@@ -308,6 +346,22 @@ bool ft8rx_running(void) {
     return R.on;
 }
 
+int ft8rx_proto(void) {
+    return P->proto == FTX_PROTOCOL_FT4 ? FT8RX_FT4 : FT8RX_FT8;
+}
+
+const char *ft8rx_name(void) {
+    return P->name;
+}
+
+int ft8rx_slot_ms(void) {
+    return SLOT_MS;
+}
+
+float ft8rx_bin_hz(void) {
+    return (float)P->fs_num / (float)P->fs_den / (float)NFFT;
+}
+
 // ---------------------------------------------------------------- the audio at 6.4 kHz
 static void take_audio(void) {
     uint32_t w = g_rx.audio_w;
@@ -318,7 +372,7 @@ static void take_audio(void) {
     for (; R.rd != w; R.rd++) {
         R.hi = R.hi == 0 ? FT8RX_RS_TAPS - 1 : R.hi - 1;
         R.hist[R.hi] = R.hist[R.hi + FT8RX_RS_TAPS] = rx_audio_at(R.rd);   // the newest FT8RX_RS_TAPS in a row
-        if (R.rem < 256) {   // an output between this input and the next: 6400 / 15625 = 256 / 625
+        if (R.rem < 256) {   // an output between this input and the next: 6400 / 15625 = 256 / 625 (FT4: / 375)
             const float *x = &R.hist[R.hi];
             float mu = (float)R.rem * ((float)FT8RX_RS_PHASES / 256.0f);
             int p = (int)mu;
@@ -331,7 +385,7 @@ static void take_audio(void) {
             float v = ((1.0f - a) * y0 + a * y1) * SCALE;
             R.ring[R.dw & (FT8RX_RING - 1u)] = (int16_t)(v > 32767.0f ? 32767 : v < -32768.0f ? -32768 : (int)v);
             R.dw++;
-            R.rem += 625;
+            R.rem += P->den;
         }
         R.rem -= 256;
     }
@@ -362,30 +416,30 @@ static uint8_t quant(int d) {   // a level against the noise [0.5 dB] in the wat
 // the display in the FFT's memory (over the bins already read).
 static void spectra(uint32_t end, int b) {
     cpx *z = R.fft;
-    const uint32_t m = FT8RX_RING - 1u, a0 = end - FT8RX_NFFT - FT8RX_BLOCK / 2u, b0 = end - FT8RX_NFFT;
-    const float cr = cosf(2.0f * 3.14159265f / (float)FT8RX_NFFT), sr = sinf(2.0f * 3.14159265f / (float)FT8RX_NFFT);
+    const uint32_t m = FT8RX_RING - 1u, a0 = end - NFFT - (uint32_t)P->block / 2u, b0 = end - NFFT;
+    const float cr = cosf(2.0f * 3.14159265f / (float)NFFT), sr = sinf(2.0f * 3.14159265f / (float)NFFT);
     float c = 1.0f, s = 0.0f;   // the Hann window (1 - cos) / 2, the cosine by a rotation
-    for (int i = 0; i < FT8RX_NFFT; i++) {
+    for (int i = 0; i < NFFT; i++) {
         float win = 0.5f - 0.5f * c, t = c * cr - s * sr;
         z[i].re = win * (float)R.ring[(a0 + (uint32_t)i) & m];
         z[i].im = win * (float)R.ring[(b0 + (uint32_t)i) & m];
         s = s * cr + c * sr;
         c = t;
     }
-    fft(z, 11);
-    const float norm = 1.0f / (4.0f * SCALE * SCALE * 512.0f * 512.0f);   // a tone at full scale: 1
+    fft(z, P->nfft_log2);
+    const float q = (float)(NFFT / 4), norm = 1.0f / (4.0f * SCALE * SCALE * q * q);   // a tone at full scale: 1
     float *pw = (float *)(void *)z;
-    uint8_t *va = R.scratch, *vb = va + 2 * FT8RX_WF_BINS;   // the levels of both frames [0.5 dB], j = 2 bin + sub
-    uint16_t *ha = (uint16_t *)(void *)(vb + 2 * FT8RX_WF_BINS), *hb = ha + 256;
+    uint8_t *va = R.scratch, *vb = va + 2 * WF_BINS;   // the levels of both frames [0.5 dB], j = 2 bin + sub
+    uint16_t *ha = (uint16_t *)(void *)(vb + 2 * WF_BINS), *hb = ha + 256;
     if (b >= 0)
         memset(ha, 0, 2u * 256u * sizeof(uint16_t));
-    for (int k = 0; k <= FT8RX_NFFT / 2; k++) {
-        cpx zk = z[k], zn = z[(FT8RX_NFFT - k) & (FT8RX_NFFT - 1)];
+    for (int k = 0; k <= NFFT / 2; k++) {
+        cpx zk = z[k], zn = z[(NFFT - k) & (NFFT - 1)];
         float pa = ((zk.re + zn.re) * (zk.re + zn.re) + (zk.im - zn.im) * (zk.im - zn.im)) * norm;
         float pb = ((zk.im + zn.im) * (zk.im + zn.im) + (zk.re - zn.re) * (zk.re - zn.re)) * norm;
         pw[k] = pb;
         int j = k - 2 * MIN_BIN;   // the waterfall's bin j / 2, its sub-bin j % 2
-        if (b >= 0 && j >= 0 && j < 2 * FT8RX_WF_BINS) {
+        if (b >= 0 && j >= 0 && j < 2 * WF_BINS) {
             va[j] = wf_value(pa);
             vb[j] = wf_value(pb);
             ha[va[j]]++;
@@ -398,12 +452,12 @@ static void spectra(uint32_t end, int b) {
     uint8_t *blk = R.wf + (size_t)b * BLOCK_BYTES;
     for (int t = 0; t < 2; t++) {   // frame A, the earlier time step, then frame B
         const uint8_t *v = t ? vb : va;
-        int fl = floor_of(t ? hb : ha, 2 * FT8RX_WF_BINS);
+        int fl = floor_of(t ? hb : ha, 2 * WF_BINS);
         for (int fs = 0; fs < 2; fs++) {
-            uint8_t *row = blk + (t * 2 + fs) * FT8RX_ROW_BYTES;
-            for (int i = 0; i < FT8RX_WF_BINS; i += 2) {
+            uint8_t *row = blk + (t * 2 + fs) * ROW_BYTES;
+            for (int i = 0; i < WF_BINS; i += 2) {
                 uint8_t lo = quant(v[2 * i + fs] - fl);
-                uint8_t hi = i + 1 < FT8RX_WF_BINS ? quant(v[2 * i + 2 + fs] - fl) : 0;
+                uint8_t hi = i + 1 < WF_BINS ? quant(v[2 * i + 2 + fs] - fl) : 0;
                 row[i >> 1] = (uint8_t)(lo | hi << 4);
             }
         }
@@ -416,12 +470,12 @@ static inline int nib(const uint8_t *row, int i) {
 }
 
 static const uint8_t *plane_row(int b, int plane) {   // plane: time step x 2 + sub-bin
-    return R.wf + (size_t)b * BLOCK_BYTES + (size_t)plane * FT8RX_ROW_BYTES;
+    return R.wf + (size_t)b * BLOCK_BYTES + (size_t)plane * ROW_BYTES;
 }
 
 static void unpack(int b, int plane, int8_t *out) {   // a row's levels [0.5 dB]
     const uint8_t *row = plane_row(b, plane);
-    for (int i = 0; i < FT8RX_ROW_BYTES; i++) {
+    for (int i = 0; i < ROW_BYTES; i++) {
         out[2 * i] = k_level[row[i] & 15];
         out[2 * i + 1] = k_level[row[i] >> 4];
     }
@@ -433,7 +487,7 @@ static int overwritten(void) {
         return 0;
     if (R.slot == R.dec_slot + 1)
         return R.collect ? R.blocks : 0;
-    return FT8RX_BLOCKS;
+    return NBLOCKS;
 }
 
 // ft8_lib's heap of the best candidates, the worst at its top
@@ -486,34 +540,38 @@ static void heap_sort(void) {   // the best first
 
 // One step of ft8_lib's search: every frequency of one time offset in one plane, scored by how far each Costas tone
 // stands above its neighbours in frequency and in time (the mean of those steps [0.5 dB]); the rows of a Costas
-// symbol are unpacked once for all frequencies.
+// symbol are unpacked once for all frequencies. FT8: three arrays of seven at 0, 36, 72; FT4: four arrays of four,
+// each its own, at 1, 34, 67, 100 (after the ramp symbol).
 static void search_step(int step) {
-    const int plane = step / TO_N, to = TO_MIN + step % TO_N, over = overwritten();
+    const int plane = step / P->to_n, to = P->to_min + step % P->to_n, over = overwritten();
+    const bool ft4 = P->proto == FTX_PROTOCOL_FT4;
+    const int nsync = ft4 ? FT4_NUM_SYNC : FT8_NUM_SYNC, lsync = ft4 ? FT4_LENGTH_SYNC : FT8_LENGTH_SYNC;
+    const int soff = ft4 ? FT4_SYNC_OFFSET : FT8_SYNC_OFFSET, s0 = ft4 ? 1 : 0, top = P->tones - 1;
     int8_t *cur = (int8_t *)R.scratch, *prev = cur + ROWI, *next = prev + ROWI;
     int16_t *score = (int16_t *)(void *)(next + ROWI);
     memset(score, 0, sizeof(int16_t) * NF);
     int count = 0;
-    for (int m = 0; m < FT8_NUM_SYNC; m++)
-        for (int k = 0; k < FT8_LENGTH_SYNC; k++) {
-            int b = to + FT8_SYNC_OFFSET * m + k;
+    for (int m = 0; m < nsync; m++)
+        for (int k = 0; k < lsync; k++) {
+            int b = to + s0 + soff * m + k;
             if (b < 0 || b < over)
                 continue;
             if (b >= R.nblk)
                 break;
-            const int sm = kFT8_Costas_pattern[k];
-            const bool back = k > 0 && b > over, fwd = k + 1 < FT8_LENGTH_SYNC && b + 1 < R.nblk;
+            const int sm = ft4 ? kFT4_Costas_pattern[m][k] : kFT8_Costas_pattern[k];
+            const bool back = k > 0 && b > over, fwd = k + 1 < lsync && b + 1 < R.nblk;
             unpack(b, plane, cur);
             if (back)
                 unpack(b - 1, plane, prev);
             if (fwd)
                 unpack(b + 1, plane, next);
-            count += (sm > 0) + (sm < 7) + back + fwd;
+            count += (sm > 0) + (sm < top) + back + fwd;
             for (int f = 0; f < NF; f++) {
                 const int i = f + sm, v = cur[i];
                 int d = 0;
                 if (sm > 0)
                     d += v - cur[i - 1];
-                if (sm < 7)
+                if (sm < top)
                     d += v - cur[i + 1];
                 if (back)
                     d += v - prev[i];
@@ -537,12 +595,15 @@ static void search_step(int step) {
 // ---------------------------------------------------------------- decoding
 // SNR in 2500 Hz: the message's tones over the noise of their spectra.
 static int8_t snr_of(const ftx_candidate_t *c, const ftx_message_t *msg) {
-    uint8_t tones[FT8_NN];
-    ft8_encode(msg->payload, tones);
+    uint8_t tones[FT4_NN > FT8_NN ? FT4_NN : FT8_NN];
+    if (P->proto == FTX_PROTOCOL_FT4)
+        ft4_encode(msg->payload, tones);
+    else
+        ft8_encode(msg->payload, tones);
     const int plane = c->time_sub * 2 + c->freq_sub, over = overwritten();
     float sig = 0.0f;
     int n = 0;
-    for (int k = 0; k < FT8_NN; k++) {
+    for (int k = 0; k < NN; k++) {
         int b = c->time_offset + k;
         if (b < over || b < 0 || b >= R.nblk)
             continue;
@@ -553,14 +614,14 @@ static int8_t snr_of(const ftx_candidate_t *c, const ftx_message_t *msg) {
         return -30;
     // over the noise's mean: 30 % of an exponential distribution lie below 0.357 of its mean
     float r = sig / (float)n * 0.357f - 1.0f;
-    float db = 10.0f * log10f(r > 1e-3f ? r : 1e-3f) - SNR_BW_DB + SNR_FILL_DB + K_SNR;
+    float db = 10.0f * log10f(r > 1e-3f ? r : 1e-3f) - P->snr_bw_db + SNR_FILL_DB + P->k_snr;
     return (int8_t)(db < -30.0f ? -30 : db > 40.0f ? 40 : lroundf(db));
 }
 
 static void decode_one(void) {
     const ftx_candidate_t *c = &R.cand[R.tried++];
     const int over = overwritten();
-    if (c->time_offset + FIRST_DATA < over) {
+    if (c->time_offset + P->first_data < over) {
         R.skipped++;
         return;
     }
@@ -570,20 +631,20 @@ static void decode_one(void) {
             return;
     // the candidate's symbols on ft8_lib's scale, for its ftx_decode_candidate; a symbol outside the waterfall, or
     // written over by the next slot, has all its tones alike
-    const int plane = c->time_sub * 2 + c->freq_sub;
-    for (int s = 0; s < FT8_NN; s++) {
+    const int plane = c->time_sub * 2 + c->freq_sub, nt = P->tones;
+    for (int s = 0; s < NN; s++) {
         int b = c->time_offset + s;
-        uint8_t *o = R.mini + 8 * s;
+        uint8_t *o = R.mini + nt * s;
         if (b < 0 || b < over || b >= R.nblk) {
-            memset(o, FLAT, 8);
+            memset(o, FLAT, (size_t)nt);
             continue;
         }
         const uint8_t *row = plane_row(b, plane);
-        for (int t = 0; t < 8; t++)
+        for (int t = 0; t < nt; t++)
             o[t] = (uint8_t)(FLAT + k_level[nib(row, c->freq_offset + t)]);
     }
-    ftx_waterfall_t wf = {.max_blocks = FT8_NN, .num_blocks = FT8_NN, .num_bins = 8, .time_osr = 1, .freq_osr = 1,
-                          .mag = R.mini, .block_stride = 8, .protocol = FTX_PROTOCOL_FT8};
+    ftx_waterfall_t wf = {.max_blocks = NN, .num_blocks = NN, .num_bins = nt, .time_osr = 1, .freq_osr = 1,
+                          .mag = R.mini, .block_stride = nt, .protocol = P->proto};
     ftx_candidate_t one = {.score = c->score};
     ftx_message_t m;
     ftx_decode_status_t st;
@@ -604,16 +665,17 @@ static void decode_one(void) {
     R.msg_pos[2 * R.n_new + 1] = (int16_t)f2;
     R.n_new++;
     snprintf(o->text, sizeof o->text, "%s", text);
-    o->hz = (float)(MIN_BIN + c->freq_offset) * 6.25f + (float)c->freq_sub * 3.125f;
-    // the middle of frame B lies 0.16 s before its block's end, frame A 80 ms before it; the middle of a symbol that
-    // starts on time is 0.58 s into the slot
-    float mid = (float)c->time_offset * 0.16f + (float)c->time_sub * 0.08f - 0.08f;
-    o->dt_cs = (int16_t)lroundf((mid - 0.58f) * 100.0f);
+    o->hz = ((float)(MIN_BIN + c->freq_offset) + 0.5f * (float)c->freq_sub) * P->tone_hz;
+    // the middle of frame B lies a symbol before its block's end, frame A half a symbol before it; the middle of
+    // symbol 0 of a signal on time: FT8 0.58 s, FT4 0.476 s into the slot
+    const float t = (float)BLOCK_MS * 0.001f;
+    float mid = ((float)c->time_offset + 0.5f * (float)c->time_sub - 0.5f) * t;
+    o->dt_cs = (int16_t)lroundf((mid - P->mid0) * 100.0f);
     o->snr_db = snr_of(c, &m);
     o->score = (uint8_t)(c->score > 255 ? 255 : c->score < 0 ? 0 : c->score);
-    out_t *e = app_event_begin("ft8");
+    out_t *e = app_event_begin(P->event);
     if (e) {
-        out_int(e, "slot_s", (int)(R.dec_slot * (SLOT_MS / 1000) % 86400));
+        out_float(e, "slot_s", (double)(R.dec_slot * SLOT_MS % 86400000) / 1000.0, 1);
         out_int(e, "snr", o->snr_db);
         out_float(e, "dt", o->dt_cs / 100.0, 2);
         out_int(e, "hz", (int)lroundf(o->hz));
@@ -642,7 +704,7 @@ static void new_base(bool clock, int64_t now) {   // the clock came, went or jum
     R.clock = clock;
     R.slot = now / SLOT_MS;
     R.blocks = (int)((now - R.slot * SLOT_MS) / BLOCK_MS);
-    if (R.blocks >= FT8RX_BLOCKS) {
+    if (R.blocks >= NBLOCKS) {
         R.slot++;
         R.blocks = 0;
     }
@@ -653,11 +715,11 @@ static void new_base(bool clock, int64_t now) {   // the clock came, went or jum
 }
 
 static void block(int64_t now) {
-    uint32_t back = (uint32_t)((now - R.next_ms) * FT8RX_FS / 1000);   // the newest sample stands for now
+    uint32_t back = (uint32_t)((now - R.next_ms) * P->fs_num / (1000 * P->fs_den));   // the newest sample is now
     int b = R.blocks;
     if (tx_active())   // the receiver rests: the slot is the radio's own
         R.tx_blocks++;
-    if (back + FT8RX_NFFT + FT8RX_BLOCK / 2u <= FT8RX_RING)
+    if (back + NFFT + (uint32_t)P->block / 2u <= FT8RX_RING)
         spectra(R.dw - back, R.collect ? b : -1);
     else {
         R.late++;
@@ -666,19 +728,19 @@ static void block(int64_t now) {
     }
     R.blocks++;
     R.next_ms += BLOCK_MS;
-    if (R.collect && R.blocks == FT8RX_DECODE_AT) {   // the slot is in: search it
+    if (R.collect && R.blocks == DECODE_AT) {   // the slot is in: search it
         if (R.dec != DEC_IDLE)
             finish();   // the slot before is still being decoded: what it has is its list
         if (R.tx_blocks >= TX_BLOCKS) {   // the radio transmitted: nothing to hear, the list stays
             R.tx_slots++;
         } else {
-            R.nblk = FT8RX_DECODE_AT;
+            R.nblk = DECODE_AT;
             R.dec_slot = R.slot;
             R.step = R.cands = 0;
             R.dec = DEC_SEARCH;
         }
     }
-    if (R.blocks >= FT8RX_BLOCKS) {   // the next slot, its first block ending 0.16 s after its start
+    if (R.blocks >= NBLOCKS) {   // the next slot, its first block ending 0.16 s after its start
         R.slot++;
         R.blocks = 0;
         R.tx_blocks = 0;
@@ -735,6 +797,7 @@ void ft8rx_get(ft8rx_status *s) {
     s->late = R.late;
     s->skipped = R.skipped;
     s->tx_slots = R.tx_slots;
+    s->proto = (uint8_t)ft8rx_proto();
 }
 
 const ft8rx_msg *ft8rx_msgs(int *n, int64_t *slot) {
@@ -755,8 +818,9 @@ void ft8rx_out_status(out_t *o) {
     ft8rx_status s;
     ft8rx_get(&s);
     out_str(o, "state", ph[s.phase]);
+    out_str(o, "mode", P->name);
     if (s.phase == FT8RX_OFF) {
-        out_str(o, "note", "the FT8 screen runs the decoder");
+        out_str(o, "note", "the FT8 and the FT4 screen run the decoder");
         return;
     }
     out_bool(o, "decoding", s.decoding);
@@ -774,7 +838,7 @@ void ft8rx_out_decodes(out_t *o) {
     int64_t slot;
     const ft8rx_msg *m = ft8rx_msgs(&n, &slot);
     if (slot >= 0)
-        out_int(o, "slot_s", (int)(slot * (SLOT_MS / 1000) % 86400));
+        out_float(o, "slot_s", (double)(slot * SLOT_MS % 86400000) / 1000.0, 1);
     out_arr(o, "decodes");
     for (int i = 0; i < n; i++) {
         out_obj(o, NULL);

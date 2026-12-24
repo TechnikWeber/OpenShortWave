@@ -443,7 +443,8 @@ static float next_audio(void) {
         X.ph1 += TWO_PI * (d->tone0_hz + tone * d->step_hz) / TXD_FS;
         if (X.ph1 > TWO_PI)
             X.ph1 -= TWO_PI;
-        return TONE_AMP * gfsk_ramp(X.dig_sent++, len - 1u - (uint32_t)k, d->sps / 8u) * sinf(X.ph1);
+        return TONE_AMP * gfsk_ramp(X.dig_sent++, len - 1u - (uint32_t)k, d->ramp ? d->ramp : d->sps / 8u) *
+               sinf(X.ph1);
     }
     case TXA_TWOTONE: {   // 700 and 1900 Hz, each at half: the PEP of the band
         X.ph1 += TWO_PI * 700.0f / TXD_FS;

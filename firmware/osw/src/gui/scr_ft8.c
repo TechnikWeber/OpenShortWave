@@ -5,7 +5,8 @@
 // stops it), AUTO (the automatic sequence, settings ft8_auto), TX Hz, the log and the menu. A tap on a message answers
 // it (ft8tx.h), a tap on the waterfall sets the transmit frequency (settings ft8_hz). Showing it puts the radio on the
 // band's FT8 frequency in DIGU and runs the decoder in the part of gk_pool the waterfall leaves free; its spectra make
-// the waterfall. Leaving it ends FT8 transmitting.
+// the waterfall. Leaving it ends FT8 transmitting. The menu's FT4 shows the same screen for FT4: the band's FT4
+// frequency, slots of 7.5 s, the decoder and the transmitter in FT4.
 // SPDX-License-Identifier: MIT
 #include <ctype.h>
 #include <math.h>
@@ -33,6 +34,8 @@
 #define ROW_NONE (-2)
 
 typedef struct {
+    int proto;          // FT8RX_FT8, FT8RX_FT4
+    int slot_ms;
     gk_status st;
     lv_obj_t *rx_p, *rx_l, *band, *dial, *slot;
     lv_obj_t *bar, *cv, *txm;
@@ -216,7 +219,8 @@ static void push_row(bool slot_start) {
     uint16_t *px = wf_px();
     memmove(px + W, px, sizeof(uint16_t) * W * (WF_ROWS - 1));
     if (F.tx_sec) {   // the receiver rested: our own signal, the eight tones at the transmit frequency
-        int x0 = (int)lroundf((float)tx_hz() / HZ_PX), x1 = (int)lroundf(((float)tx_hz() + 50.0f) / HZ_PX);
+        float bw = F.proto == FT8RX_FT4 ? 4.0f * 20.833f : 8.0f * 6.25f;
+        int x0 = (int)lroundf((float)tx_hz() / HZ_PX), x1 = (int)lroundf(((float)tx_hz() + bw) / HZ_PX);
         for (int x = 0; x < W; x++)
             px[x] = x >= x0 && x <= x1 ? wf_lut(235) : wf_lut(6);
     } else {
@@ -249,8 +253,14 @@ static void take_spectrum(void) {   // the decoder's newest spectrum, when it ha
     if (!p || seq == F.seq)
         return;
     F.seq = seq;
-    for (int x = 0; x < W; x++)   // the stronger of the two bins under each pixel
-        F.acc[x] += p[2 * x] > p[2 * x + 1] ? p[2 * x] : p[2 * x + 1];
+    if (F.proto == FT8RX_FT4) {   // bins of 10.4 Hz: the one under each pixel
+        const float k = HZ_PX / ft8rx_bin_hz();
+        for (int x = 0; x < W; x++)
+            F.acc[x] += p[(int)(((float)x + 0.5f) * k)];
+    } else {
+        for (int x = 0; x < W; x++)   // the stronger of the two bins under each pixel
+            F.acc[x] += p[2 * x] > p[2 * x + 1] ? p[2 * x] : p[2 * x + 1];
+    }
     F.acc_n++;
 }
 
@@ -264,8 +274,8 @@ static lv_obj_t *cell(lv_obj_t *scr, const lv_font_t *f, int x, int y, int w, lv
     return l;
 }
 
-static void hhmmss(int64_t slot, char *t, size_t n) {
-    int sec = slot >= 0 ? (int)(slot * 15 % 86400) : 0;
+static void hhmmss(int64_t slot, char *t, size_t n) {   // the slot's start, in whole seconds
+    int sec = slot >= 0 ? (int)(slot * F.slot_ms / 1000 % 86400) : 0;
     snprintf(t, n, "%02d%02d%02d", sec / 3600, sec / 60 % 60, sec % 60);
 }
 
@@ -283,7 +293,7 @@ static void row_tx(int i, const ft8tx_status *s) {   // our message, red, at the
     char t[16];
     int64_t utc, slot = -1;
     if (app_utc_ms(&utc))
-        slot = s->on_air ? utc / 15000 : (utc + (int64_t)(s->next_s > 0 ? s->next_s : 0) * 1000) / 15000;
+        slot = s->on_air ? utc / F.slot_ms : (utc + (int64_t)(s->next_s > 0 ? s->next_s : 0) * 1000) / F.slot_ms;
     hhmmss(slot, t, sizeof t);
     set_text(F.c_utc[i], t);
     set_text(F.c_db[i], "TX");
@@ -372,16 +382,19 @@ static void show_qso(const ft8tx_status *s) {
 }
 
 // ---------------------------------------------------------------- the screen
-static void build(lv_obj_t *scr) {
+static void build_proto(lv_obj_t *scr, int proto) {
     memset(&F, 0, sizeof F);
+    F.proto = proto;
+    F.slot_ms = proto == FT8RX_FT4 ? 7500 : 15000;
     F.sec = -1;
     F.tx_shown = -1;
-    osw_radio *r = gk_radio();   // FT8: DIGU on the band's FT8 frequency
+    osw_radio *r = gk_radio();   // DIGU on the band's FT8 or FT4 frequency
     if (r->mode != MODE_DIGU)
         radio_set_mode(r, MODE_DIGU);
     const osw_band *b = bands_get(gk_band_now());
-    if (b && b->ft8_hz && !g_app.locked)
-        radio_set_vfo(r, r->cur, b->ft8_hz);
+    uint32_t dial = b ? (proto == FT8RX_FT4 ? b->ft4_hz : b->ft8_hz) : 0;
+    if (dial && !g_app.locked)
+        radio_set_vfo(r, r->cur, dial);
 
     gk_status_build(scr, &F.st, false);
     F.rx_p = pill(F.st.left, COL(K_GREEN), &F.rx_l);
@@ -389,7 +402,7 @@ static void build(lv_obj_t *scr) {
     F.band = bar_text(F.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
     lv_obj_t *m;
     pill(F.st.left, COL(K_PURPLE), &m);
-    lv_label_set_text(m, "FT8");
+    lv_label_set_text(m, proto == FT8RX_FT4 ? "FT4" : "FT8");
     F.dial = bar_text(F.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
     F.slot = bar_text(F.st.left, &osw_font_sans_11, COL(K_DIM), 9);
     F.bar = box(scr, 0, 21, 0, 2, COL(K_PURPLE), 0);
@@ -461,11 +474,19 @@ static void build(lv_obj_t *scr) {
     static const char *const names[NKEYS] = {"CQ", "REPLY", "AUTO", "TX Hz", "LOG", "MENU"};
     gk_keys_build(scr, &F.k, NKEYS, KEYS_Y, names);
     F.t_row = hal_ms();
-    F.why = ft8rx_start(gk_pool + W * WF_ROWS, DEC_BYTES);
+    F.why = ft8rx_start(gk_pool + W * WF_ROWS, DEC_BYTES, proto);
+}
+
+static void build(lv_obj_t *scr) {
+    build_proto(scr, FT8RX_FT8);
+}
+
+static void build_ft4(lv_obj_t *scr) {
+    build_proto(scr, FT8RX_FT4);
 }
 
 static void leave(void) {
-    ft8tx_stop("the FT8 screen was left");
+    ft8tx_stop(F.proto == FT8RX_FT4 ? "the FT4 screen was left" : "the FT8 screen was left");
     ft8rx_stop();
 }
 
@@ -510,20 +531,20 @@ static void update(void) {
     else if (!clock)
         snprintf(t, sizeof t, "No decoding without the UTC clock: the console's time sets it.");
     else if (!s.slots)
-        snprintf(t, sizeof t, "Listening: a slot's decodes come 14 s into it.");
+        snprintf(t, sizeof t, "Listening: a slot's decodes come %s s into it.", F.proto == FT8RX_FT4 ? "6.6" : "14");
     else
         snprintf(t, sizeof t, "Nothing decoded in the last slot.");
     set_text(F.note, t);
     if (clock) {
         int64_t sec = ms / 1000;
-        float in_slot = (float)(ms % 15000) / 1000.0f;
-        snprintf(t, sizeof t, "slot %.1f / 15 s", (double)in_slot);
+        float in_slot = (float)(ms % F.slot_ms) / 1000.0f, len = (float)F.slot_ms / 1000.0f;
+        snprintf(t, sizeof t, "slot %.1f / %g s", (double)in_slot, (double)len);
         set_text(F.slot, t);
-        lv_obj_set_width(F.bar, (int)lroundf(in_slot / 15.0f * (float)W));
+        lv_obj_set_width(F.bar, (int)lroundf(in_slot / len * (float)W));
         set_bg(F.bar, tx ? COL(K_RED) : COL(K_PURPLE));
         if (sec != F.sec) {
             if (F.sec >= 0)
-                push_row(sec % 15 == 0);
+                push_row(sec * 1000 % F.slot_ms < 1000);   // a slot began in this second
             F.sec = sec;
         }
     } else {
@@ -555,6 +576,7 @@ static void status(out_t *o) {
     ft8rx_get(&s);
     ft8tx_status q;
     ft8tx_get(&q);
+    out_str(o, "mode", F.proto == FT8RX_FT4 ? "FT4" : "FT8");
     out_int(o, "tx_hz", tx_hz());
     out_str(o, "slot", lv_label_get_text(F.slot));
     out_str(o, "pill", lv_label_get_text(F.rx_l));
@@ -575,3 +597,4 @@ static void status(out_t *o) {
 }
 
 const gk_screen scr_ft8 = {"ft8", build, update, key, status, leave};
+const gk_screen scr_ft4 = {"ft4", build_ft4, update, key, status, leave};

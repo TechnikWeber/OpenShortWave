@@ -1,8 +1,9 @@
 // Invented signals for the simulator: what the codec would deliver at the receive LO, complex, CODEC_FS_HZ samples
 // per second, in full-scale units (amplitude 1 = 0 dBFS). Stations at fixed frequencies on 80, 40, 20, 11 and 10 m
 // and a few broadcasters: SSB voices (noise shaped by two formants and band-limited, switched by syllables and
-// phrases), CW calls, FT8 in its 15 s slots, AM, FM and carriers, over band noise that rises towards 80 m; through the
-// filters of the bank in use (simband_set_bank), with the receiver's own noise behind them.
+// phrases), CW calls, FT8 in its 15 s slots (FT4 in its 7.5 s slots on 40 and 20 m), AM, FM and carriers, over band
+// noise that rises towards 80 m; through the filters of the bank in use (simband_set_bank), with the receiver's own
+// noise behind them.
 // The call signs use Q prefixes, which belong to no country. Only the host build has this file.
 // SPDX-License-Identifier: MIT
 #pragma once
@@ -28,13 +29,14 @@ void simband_tap(cpx *out, int n);
 // The level of band noise at f_hz [dBm/Hz].
 float simband_noise_dbm_hz(uint32_t f_hz);
 
-// The FT8 stations send real messages (ft8_lib's encoder): the text of a station's n-th transmission; false if the
-// station (its index in the band's list) is no FT8 station. Each starts its slots late by -0.2 to +0.6 s.
+// The FT8 and FT4 stations send real messages (ft8_lib's encoder): the text of a station's n-th transmission; false if
+// the station (its index in the band's list) is no FT8 or FT4 station. Each starts its slots late by -0.2 to +0.6 s
+// (FT4: -0.1 to +0.3 s).
 bool simband_ft8_text(int station, uint32_t n, char *text, size_t len);
-// Q1SIM (JN48), the station that answers the radio's FT8: simrx.c tells it each slot what the radio sends (slot: UTC
-// of the day / 15 s); it answers in the next slot, 1234 Hz above the band's FT8 dial, and calls CQ once a minute
-// when it has nobody to answer.
-void simband_heard(const char *text, long slot);
+// Q1SIM (JN48), the station that answers the radio's FT8 and FT4: simrx.c tells it each slot what the radio sends
+// (slot: UTC of the day / the slot of the protocol; proto FT8RX_FT8 or FT8RX_FT4); it answers in the next slot,
+// 1234 Hz above the band's FT8 or FT4 dial, and calls CQ in every fourth slot when it has nobody to answer.
+void simband_heard(const char *text, long slot, int proto);
 
 // The detector's I and Q off as a real one's are: Q = A / gain sin(wt + phase) for I = A cos(wt), as rxdsp.c
 // corrects it; 1, 0 for none (simband_init sets none).

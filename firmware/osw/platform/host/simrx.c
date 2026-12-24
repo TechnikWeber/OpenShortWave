@@ -37,9 +37,11 @@ static void core1(void) {
     bool clock = app_utc_ms(&utc);
     double t = clock ? (double)(utc % 86400000) / 1000.0 : hal_ms() / 1000.0;   // FT8 follows UTC
     uint32_t lo = app_rx_lo_hz();
-    const char *ft8 = ft8tx_on_air();   // the answering station hears the radio's FT8
-    if (ft8 && clock)
-        simband_heard(ft8, (long)(utc % 86400000 / 15000));
+    const char *ft8 = ft8tx_on_air();   // the answering station hears the radio's FT8 and FT4
+    if (ft8 && clock) {
+        int pr = ft8tx_proto();
+        simband_heard(ft8, (long)(utc % 86400000 / (pr == FT8RX_FT4 ? 7500 : 15000)), pr);
+    }
     if (sim_tr()) {
         int got = sim_tap_take(buf, n);
         for (int i = got; i < n; i++)

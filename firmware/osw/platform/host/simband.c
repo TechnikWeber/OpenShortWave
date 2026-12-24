@@ -8,8 +8,10 @@
 
 #include "bands.h"
 #include "board.h"
+#include "ft8/constants.h"
 #include "ft8/encode.h"
 #include "ft8/message.h"
+#include "ft8rx.h"
 
 #define FS ((double)CODEC_FS_HZ)
 #define TWO_PI 6.283185307179586
@@ -17,11 +19,11 @@
 #define ODD 0x80   // FT8: transmits in the odd slots
 
 typedef struct {
-    uint32_t f_hz;      // carrier; SSB: the suppressed carrier; FT8: the lowest tone
-    char kind;          // U, L: SSB upper, lower sideband; C: CW; F: FT8; A: AM; M: FM; K: a carrier
-    int8_t dbm;         // level: the carrier; SSB: the loudest syllables; CW and FT8: key down
+    uint32_t f_hz;      // carrier; SSB: the suppressed carrier; FT8, FT4: the lowest tone
+    char kind;          // U, L: SSB upper, lower sideband; C: CW; F: FT8; G: FT4; A: AM; M: FM; K: a carrier
+    int8_t dbm;         // level: the carrier; SSB: the loudest syllables; CW, FT8 and FT4: key down
     uint8_t p;          // SSB, AM, FM: per cent of the time on the air; CW: words per minute;
-                        // FT8: per cent of its slots (| ODD for the odd slots)
+                        // FT8, FT4: per cent of its slots (| ODD for the odd slots)
     const char *text;   // CW: the message, letters, digits and single spaces
 } st_def;
 
@@ -125,6 +127,17 @@ static const st_def k_st[] = {
     {29000000, 'A', -90, 30, NULL},
     {29600000, 'M', -86, 25, NULL},
     {29640000, 'M', -94, 20, NULL},
+    // FT4 on 7.0475 and 14.080 MHz (at the end, so that the stations before keep their numbers)
+    {7048120, 'G', -92, 70, NULL},
+    {7048560, 'G', -100, 70 | ODD, NULL},
+    {7048930, 'G', -88, 60, NULL},
+    {7049370, 'G', -104, 70 | ODD, NULL},
+    {7049810, 'G', -96, 60, NULL},
+    {7050240, 'G', -98, 50 | ODD, NULL},
+    {14080640, 'G', -100, 70, NULL},
+    {14081050, 'G', -94, 60 | ODD, NULL},
+    {14081720, 'G', -106, 70, NULL},
+    {14082290, 'G', -98, 60 | ODD, NULL},
 };
 #define NST ((int)(sizeof k_st / sizeof k_st[0]))
 
@@ -146,10 +159,10 @@ typedef struct {
     int ci, ei;             // character and element of the message
     int32_t key_left;
     bool key;
-    // FT8
+    // FT8, FT4
     long slot;
     bool tx;
-    uint8_t sym[79];
+    uint8_t sym[FT4_NN];
     uint32_t ft8_n;         // its transmissions so far
     // fading
     float fade_ph, fade_rate;
@@ -477,23 +490,30 @@ static void ft8_text(int i, uint32_t n, char *t, size_t len) {
 }
 
 bool simband_ft8_text(int station, uint32_t n, char *text, size_t len) {
-    if (station < 0 || station >= (int)(sizeof k_st / sizeof k_st[0]) || k_st[station].kind != 'F')
+    if (station < 0 || station >= (int)(sizeof k_st / sizeof k_st[0]) ||
+        (k_st[station].kind != 'F' && k_st[station].kind != 'G'))
         return false;
     ft8_text(station, n, text, len);
     return true;
 }
 
+// FT8 in slots of 15 s, symbol 0 0.5 s into them; FT4 (kind G) in slots of 7.5 s, its ramp symbol 0.452 s into them.
+// The tones switch at the symbols' edges, continuous in phase (no GFSK); the amplitude rises and falls in 10 ms.
 static void gen_ft8(st_run *s, const st_def *d, double lo_hz, double t_s, cpx *out, int n, float fade) {
     static const uint8_t costas[7] = {3, 1, 4, 0, 6, 5, 2};
+    const bool ft4 = d->kind == 'G';
+    const double slot_s = ft4 ? 7.5 : 15.0, sym_s = ft4 ? 0.048 : 0.16, t0 = ft4 ? 0.452 : 0.5;
+    const double step = ft4 ? 20.833333 : 6.25;
+    const int nn = ft4 ? FT4_NN : FT8_NN;
     const int si = (int)(d - k_st);
-    const double late = (double)(si * 37 % 9 - 2) * 0.1;   // its DT: -0.2 to +0.6 s
-    long slot = (long)floor(t_s / 15.0);
-    double pos = t_s - 15.0 * (double)slot, dt = 1.0 / FS;
+    const double late = (double)(si * 37 % 9 - 2) * (ft4 ? 0.05 : 0.1);   // its DT: FT8 -0.2 to +0.6 s, FT4 half
+    long slot = (long)floor(t_s / slot_s);
+    double pos = t_s - slot_s * (double)slot, dt = 1.0 / FS;
     const float ramp = 1.0f / (0.01f * (float)FS);
     bool odd = (d->p & ODD) != 0;
     for (int i = 0; i < n; i++, pos += dt) {
-        if (pos >= 15.0) {
-            pos -= 15.0;
+        if (pos >= slot_s) {
+            pos -= slot_s;
             slot++;
         }
         if (slot != s->slot) {   // a new slot: transmit in it?
@@ -504,8 +524,13 @@ static void gen_ft8(st_run *s, const st_def *d, double lo_hz, double t_s, cpx *o
             ftx_message_init(&m);
             ft8_text(si, s->ft8_n, text, sizeof text);
             if (s->tx && ftx_message_encode(&m, NULL, text) == FTX_MESSAGE_RC_OK) {
-                ft8_encode(m.payload, s->sym);   // a real message (ft8_lib)
+                if (ft4)
+                    ft4_encode(m.payload, s->sym);
+                else
+                    ft8_encode(m.payload, s->sym);   // a real message (ft8_lib)
                 s->ft8_n++;
+            } else if (ft4) {
+                s->tx = false;
             } else {
                 for (int k = 0; k < 79; k++)
                     s->sym[k] = (uint8_t)(xs(&s->rng) & 7);
@@ -513,10 +538,10 @@ static void gen_ft8(st_run *s, const st_def *d, double lo_hz, double t_s, cpx *o
                     s->sym[k] = s->sym[36 + k] = s->sym[72 + k] = costas[k];
             }
         }
-        int k = (int)floor((pos - 0.5 - late) / 0.16);
-        bool on = s->tx && k >= 0 && k < 79;
+        int k = (int)floor((pos - t0 - late) / sym_s);
+        bool on = s->tx && k >= 0 && k < nn;
         if (on) {   // the tone of this symbol, continuous in phase
-            double df = (double)d->f_hz + 6.25 * s->sym[k] - lo_hz;
+            double df = (double)d->f_hz + step * s->sym[k] - lo_hz;
             if (df != s->rot_for)
                 set_rot(s, df);
         }
@@ -531,44 +556,50 @@ static void gen_ft8(st_run *s, const st_def *d, double lo_hz, double t_s, cpx *o
     }
 }
 
-// ---------------------------------------------------------------- FT8: the station that answers the radio
-// Q1SIM in JN48 hears the radio's own FT8 messages (simband_heard) and answers in the next slot as an operator would:
-// a call to its CQ, a report to its call, R and a report to its report, RR73 to R and a report, 73 to RR73; with none
-// to answer it calls CQ itself once a minute (every fourth slot). It sends 1234 Hz above the FT8 dial of the band the
-// receiver is on, at -98 dBm (some +3 dB SNR on 40 m), 0.1 s late, without fading.
+// ---------------------------------------------------------------- FT8 and FT4: the station that answers the radio
+// Q1SIM in JN48 hears the radio's own FT8 and FT4 messages (simband_heard) and answers in the next slot as an operator
+// would: a call to its CQ, a report to its call, R and a report to its report, RR73 to R and a report, 73 to RR73; with
+// none to answer it calls CQ itself in every fourth slot (FT8 once a minute, FT4 every 30 s). It sends 1234 Hz above
+// the FT8 and the FT4 dial of the band the receiver is on, both at once, at -98 dBm (some +3 dB SNR on 40 m), 0.1 s
+// late, without fading.
 #define SIM_CALL "Q1SIM"
 #define SIM_GRID "JN48"
 #define SIM_AUDIO_HZ 1234.0
 #define SIM_DBM (-98.0f)
 #define SIM_LATE 0.1
 
-static struct {
+typedef struct {
     st_run s;
     char next[40];     // its answer, "" none
     long next_slot;    // ... and the slot it goes out in
     long heard;        // the radio's last slot heard
     long busy_until;   // in a QSO with the radio up to this slot: no CQ meanwhile
     uint32_t sent;
-} g_r;
+} resp_t;
+static resp_t g_r[2];   // FT8RX_FT8, FT8RX_FT4
 
 static void resp_init(void) {
-    memset(&g_r, 0, sizeof g_r);
-    g_r.s.ph.re = g_r.s.rot.re = 1.0f;
-    g_r.s.rot_for = 1e12;
-    g_r.s.slot = -1;
-    g_r.s.amp = powf(10.0f, (SIM_DBM - SIM_DBM_FS) / 20.0f);
-    g_r.next_slot = g_r.heard = g_r.busy_until = -1;
+    memset(g_r, 0, sizeof g_r);
+    for (int p = 0; p < 2; p++) {
+        resp_t *r = &g_r[p];
+        r->s.ph.re = r->s.rot.re = 1.0f;
+        r->s.rot_for = 1e12;
+        r->s.slot = -1;
+        r->s.amp = powf(10.0f, (SIM_DBM - SIM_DBM_FS) / 20.0f);
+        r->next_slot = r->heard = r->busy_until = -1;
+    }
 }
 
-void simband_heard(const char *text, long slot) {
-    if (slot == g_r.heard)
+void simband_heard(const char *text, long slot, int proto) {
+    resp_t *r = &g_r[proto == FT8RX_FT4];
+    if (slot == r->heard)
         return;
-    g_r.heard = slot;
+    r->heard = slot;
     char w[4][16] = {{0}};
     int n = sscanf(text, "%15s %15s %15s %15s", w[0], w[1], w[2], w[3]);
     const char *x = n >= 3 ? w[2] : "";
-    char *t = g_r.next;
-    size_t len = sizeof g_r.next;
+    char *t = r->next;
+    size_t len = sizeof r->next;
     t[0] = '\0';
     if (n >= 2 && !strcmp(w[0], "CQ")) {   // a CQ: the call, with the locator
         snprintf(t, len, "%s %s %s", w[1], SIM_CALL, SIM_GRID);
@@ -583,46 +614,55 @@ void simband_heard(const char *text, long slot) {
         else if (strcmp(x, "73"))   // its call, with or without the locator
             snprintf(t, len, "%s %s -07", them, SIM_CALL);
     }
-    g_r.next_slot = t[0] ? slot + 1 : -1;
-    g_r.busy_until = slot + 2;
+    r->next_slot = t[0] ? slot + 1 : -1;
+    r->busy_until = slot + 2;
 }
 
-static void gen_resp(double lo_hz, double t_s, cpx *out, int n) {
+static void gen_resp(int proto, double lo_hz, double t_s, cpx *out, int n) {
     const osw_band *b = bands_get(bands_find(1, (uint32_t)lo_hz));
-    if (!b || !b->ft8_hz)
+    const bool ft4 = proto == FT8RX_FT4;
+    uint32_t dial = b ? (ft4 ? b->ft4_hz : b->ft8_hz) : 0;
+    if (!dial)
         return;
-    st_run *s = &g_r.s;
-    double f0 = (double)b->ft8_hz + SIM_AUDIO_HZ - lo_hz;
+    resp_t *r = &g_r[ft4];
+    st_run *s = &r->s;
+    double f0 = (double)dial + SIM_AUDIO_HZ - lo_hz;
     if (fabs(f0) > FS / 2.0)
         return;
-    float fade = filt((double)b->ft8_hz + SIM_AUDIO_HZ);
-    long slot = (long)floor(t_s / 15.0);
-    double pos = t_s - 15.0 * (double)slot, dt = 1.0 / FS;
+    const double slot_s = ft4 ? 7.5 : 15.0, sym_s = ft4 ? 0.048 : 0.16, t0 = ft4 ? 0.452 : 0.5;
+    const double step = ft4 ? 20.833333 : 6.25;
+    const int nn = ft4 ? FT4_NN : FT8_NN;
+    float fade = filt((double)dial + SIM_AUDIO_HZ);
+    long slot = (long)floor(t_s / slot_s);
+    double pos = t_s - slot_s * (double)slot, dt = 1.0 / FS;
     const float ramp = 1.0f / (0.01f * (float)FS);
     for (int i = 0; i < n; i++, pos += dt) {
-        if (pos >= 15.0) {
-            pos -= 15.0;
+        if (pos >= slot_s) {
+            pos -= slot_s;
             slot++;
         }
         if (slot != s->slot) {   // a new slot: its answer, or a CQ of its own
             s->slot = slot;
             char text[40] = "";
-            if (slot == g_r.next_slot)
-                snprintf(text, sizeof text, "%s", g_r.next);
-            else if (slot > g_r.busy_until && slot % 4 == 0)
+            if (slot == r->next_slot)
+                snprintf(text, sizeof text, "%s", r->next);
+            else if (slot > r->busy_until && slot % 4 == 0)
                 snprintf(text, sizeof text, "CQ %s %s", SIM_CALL, SIM_GRID);
             ftx_message_t m;
             ftx_message_init(&m);
             s->tx = text[0] && ftx_message_encode(&m, NULL, text) == FTX_MESSAGE_RC_OK;
             if (s->tx) {
-                ft8_encode(m.payload, s->sym);
-                g_r.sent++;
+                if (ft4)
+                    ft4_encode(m.payload, s->sym);
+                else
+                    ft8_encode(m.payload, s->sym);
+                r->sent++;
             }
         }
-        int k = (int)floor((pos - 0.5 - SIM_LATE) / 0.16);
-        bool on = s->tx && k >= 0 && k < 79;
+        int k = (int)floor((pos - t0 - SIM_LATE) / sym_s);
+        bool on = s->tx && k >= 0 && k < nn;
         if (on) {
-            double df = f0 + 6.25 * s->sym[k];
+            double df = f0 + step * s->sym[k];
             if (df != s->rot_for)
                 set_rot(s, df);
         }
@@ -675,7 +715,7 @@ void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
         double df = (double)d->f_hz - lo_hz;
         if (fabs(df) > FS / 2.0 + 5000.0)
             continue;
-        if (d->kind != 'F' && df != s->rot_for)
+        if (d->kind != 'F' && d->kind != 'G' && df != s->rot_for)
             set_rot(s, df);
         float fade = filt((double)d->f_hz);   // through the filters
         if (d->kind != 'A' && d->kind != 'K') {   // slow fading of the distant stations
@@ -695,6 +735,7 @@ void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
             gen_cw(s, d, out, n, fade);
             break;
         case 'F':
+        case 'G':
             gen_ft8(s, d, lo_hz, t_s, out, n, fade);
             break;
         default: {   // a carrier
@@ -711,8 +752,10 @@ void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
         if (d->kind == 'M')
             unit(&s->mph);
     }
-    gen_resp(lo_hz, t_s, out, n);
-    unit(&g_r.s.ph);
+    for (int p = 0; p < 2; p++) {
+        gen_resp(p, lo_hz, t_s, out, n);
+        unit(&g_r[p].s.ph);
+    }
     double dx = (double)g_x.f_hz - lo_hz;
     if (g_x.f_hz && fabs(dx) < FS / 2.0) {   // the test carrier
         if (dx != g_x.rot_for) {

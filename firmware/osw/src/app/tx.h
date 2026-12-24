@@ -93,6 +93,7 @@ typedef struct {
     float bt;                  // the Gaussian filter: 2 (FT8), 1 (FT4)
     uint32_t t0_ms;            // hal_ms when symbol 0 begins
     float w;                   // the power [W], below the band's limit
+    uint16_t ramp;             // samples of the amplitude's rise and fall at both ends; 0: sps / 8
 } tx_digi;
 void tx_digi_set(const tx_digi *d);
 int tx_digi_symbol(void);                // the symbol on the air (0..n-1, n once all are out), -1 without

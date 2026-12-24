@@ -21,13 +21,29 @@
 #include "tx.h"
 #include "util.h"
 
-#define SLOT_MS 15000
-#define START_MS 500                 // symbol 0, 0.5 s into the slot
 #define LEAD_MS 100                  // the request this much before: the relays and the drive take some 10 ms
-#define LATE_MS 2000                 // a transmission begins at most this far into its slot
-#define WAIT_MS (LATE_MS - 300)      // ... and waits for the decodes of the slot before up to here
-#define MSG_MS (FT8_NN * 160)        // 12.64 s
-#define SPS 2500u                    // samples a symbol at the transmitter's 15625 Hz
+
+// FT8: symbol 0 0.5 s into the slot of 15 s, 79 symbols of 0.16 s (12.64 s), GFSK with BT 2, ramps of 20 ms. FT4:
+// its first symbol, the ramp R, 0.452 s into the slot of 7.5 s (the first Costas array at 0.5 s), 105 symbols of
+// 48 ms (5.04 s), BT 1, the amplitude rising over R and falling over the last R. A transmission begins at most
+// late_ms into its slot, and waits for the decodes of the slot before up to 0.3 s before that.
+typedef struct {
+    int slot_ms, start_ms, msg_ms, late_ms;
+    uint16_t nn, sps, ramp;   // symbols; samples a symbol and of each ramp at the transmitter's 15625 Hz
+    float step_hz, bt;
+    uint8_t log_mode;
+} txp_def;
+static const txp_def k_txp[2] = {
+    {15000, 500, FT8_NN * 160, 2000, FT8_NN, 2500, 2500 / 8, 6.25f, 2.0f, QLOG_FT8},
+    {7500, 452, FT4_NN * 48, 1000, FT4_NN, 750, 750, 20.833333f, 1.0f, QLOG_FT4},
+};
+#define TP (&k_txp[T.proto])
+#define SLOT_MS (TP->slot_ms)
+#define START_MS (TP->start_ms)
+#define MSG_MS (TP->msg_ms)
+#define LATE_MS (TP->late_ms)
+#define WAIT_MS (TP->late_ms - 300)
+#define NN_MAX (FT4_NN > FT8_NN ? FT4_NN : FT8_NN)
 #define MAX_CQ 12
 #define MAX_MSG 5
 #define MAX_END 3
@@ -47,12 +63,13 @@ typedef struct {   // a decoded message, word by word
 static struct {
     ft8q_step step;
     engine st;
+    int proto;                   // FT8RX_FT8, FT8RX_FT4: the decoder's when it began
     char their[12], grid[5];
     int report_sent, report_rcvd;
     char msg[FT8RX_TEXT];        // the next message, or the one on the air
     char air[FT8RX_TEXT];        // the one on the air
-    uint8_t tones[FT8_NN];       // the next message's tones
-    uint8_t air_tones[FT8_NN];   // the tones on the air: core 1 reads them
+    uint8_t tones[NN_MAX];       // the next message's tones
+    uint8_t air_tones[NN_MAX];   // the tones on the air: core 1 reads them
     int parity;
     int tries;
     bool again;                  // RR73, 73: the other station repeated its message, ours goes out once more
@@ -217,12 +234,15 @@ static void compose(ft8q_step st, char *out, size_t n) {
     }
 }
 
-static bool encode(const char *text, uint8_t tones[FT8_NN]) {
+static bool encode(const char *text, uint8_t tones[NN_MAX]) {
     ftx_message_t m;
     ftx_message_init(&m);
     if (ftx_message_encode(&m, NULL, text) != FTX_MESSAGE_RC_OK)
         return false;
-    ft8_encode(m.payload, tones);
+    if (T.proto == FT8RX_FT4)
+        ft4_encode(m.payload, tones);
+    else
+        ft8_encode(m.payload, tones);
     return true;
 }
 
@@ -301,7 +321,7 @@ static void log_qso(void) {
         return;
     qlog_rec r;
     memset(&r, 0, sizeof r);
-    r.mode = QLOG_FT8;
+    r.mode = TP->log_mode;
     r.pwr_w = (uint8_t)lroundf(osw_clampf(power_w(), 0.0f, 255.0f));
     r.t_on = (uint32_t)(T.t_on / 1000);
     r.f_hz = T.dial_hz + g_app.set.ft8_hz;
@@ -399,7 +419,7 @@ static const char *can_start(void) {
     osw_radio *r = &g_app.radio;
     int64_t utc;
     if (!ft8rx_running())
-        return "the FT8 screen runs the decoder: show it first";
+        return "the FT8 or the FT4 screen runs the decoder: show one first";
     if (!app_utc_ms(&utc))
         return "the clock is not set (time, or the PC sets it)";
     if (!me()[0] || !strcmp(me(), "N0CALL"))
@@ -407,9 +427,10 @@ static const char *can_start(void) {
     if (beacon_running())
         return "the WSPR beacon runs (wspr stop)";
     if (r->mode != MODE_DIGU)
-        return "FT8 transmits in DIGU";
-    if (g_app.set.tx_timeout_s * 1000u < (unsigned)(MSG_MS + LEAD_MS + 1000))
-        return "tx_timeout is shorter than an FT8 transmission: 14 s at least";
+        return "FT8 and FT4 transmit in DIGU";
+    if (g_app.set.tx_timeout_s * 1000u < (unsigned)(k_txp[ft8rx_proto()].msg_ms + LEAD_MS + 1000))
+        return ft8rx_proto() == FT8RX_FT4 ? "tx_timeout is shorter than an FT4 transmission: 7 s at least"
+                                          : "tx_timeout is shorter than an FT8 transmission: 14 s at least";
     hal_lock();
     txg_reason why = txg_check(&g_app.txg, TXSRC_DIGI, radio_tx_hz(r) + g_app.set.ft8_hz);
     hal_unlock();
@@ -428,6 +449,7 @@ static void begin(void) {   // the radio as FT8 transmits: no split, no XIT; a t
     radio_set_xit(r, false, 0);
     T.dial_hz = radio_tx_hz(r);
     T.mode = r->mode;
+    T.proto = ft8rx_proto();
     T.why = NULL;
     T.st = E_WAIT;
     ft8rx_status s;
@@ -481,8 +503,8 @@ static void send(int64_t slot, int64_t utc) {
     memcpy(T.air, T.msg, sizeof T.air);
     int64_t t0 = slot * SLOT_MS + START_MS;
     uint32_t now = hal_ms();
-    tx_digi d = {T.air_tones, FT8_NN, SPS, (float)g_app.set.ft8_hz, 6.25f, 2.0f,
-                 now + (uint32_t)(int32_t)(t0 - utc), power_w()};
+    tx_digi d = {T.air_tones, TP->nn, TP->sps, (float)g_app.set.ft8_hz, TP->step_hz, TP->bt,
+                 now + (uint32_t)(int32_t)(t0 - utc), power_w(), TP->ramp};
     T.w = d.w;
     tx_digi_set(&d);
     bool fw;
@@ -547,7 +569,11 @@ void ft8tx_poll(void) {
         return;
     }
     if (!ft8rx_running()) {
-        ft8tx_stop("the FT8 screen was left");
+        ft8tx_stop("the FT8 or FT4 screen was left");
+        return;
+    }
+    if (ft8rx_proto() != T.proto) {
+        ft8tx_stop("the decoder changed between FT8 and FT4");
         return;
     }
     if (tuned_away()) {
@@ -595,6 +621,10 @@ bool ft8tx_busy(void) {
     return T.st != E_IDLE;
 }
 
+int ft8tx_proto(void) {
+    return T.proto;
+}
+
 const char *ft8tx_on_air(void) {
     if (T.st != E_SEND)
         return NULL;
@@ -631,6 +661,7 @@ void ft8tx_get(ft8tx_status *s) {
     s->sent = T.sent;
     s->qsos = T.qsos;
     s->why = T.why;
+    s->proto = T.step != FT8Q_IDLE || T.st != E_IDLE ? T.proto : ft8rx_proto();
 }
 
 // ---------------------------------------------------------------- console
@@ -638,6 +669,7 @@ static void out_tx(out_t *o) {
     ft8tx_status s;
     ft8tx_get(&s);
     out_obj(o, "tx");
+    out_str(o, "mode", s.proto == FT8RX_FT4 ? "FT4" : "FT8");
     out_str(o, "step", ft8tx_step_name(s.step));
     if (s.their[0])
         out_str(o, "their", s.their);

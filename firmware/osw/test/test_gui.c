@@ -274,6 +274,26 @@ void test_gui(void) {
     run("gui status", 0);
     CHECK(has("No QSO in the log yet") && has("\"key_log\":\"0 QSOs\""), "FT8: LOG: %s", g_con);
 
+    // FT4 from the menu: the same screen on the band's FT4 frequency, slots of 7.5 s, its decodes
+    run("keys inject enc long", 300);
+    run("gui pick 4", 300);   // Receive, Transmit, FT8, FT4
+    run("gui status", 0);
+    CHECK(has("\"screen\":\"ft4\"") && has("\"mode\":\"FT4\"") && has(" / 7.5 s"), "MENU, FT4: %s", g_con);
+    CHECK(g_app.radio.mode == MODE_DIGU && g_app.radio.vfo[0] == 7047500u, "FT4: DIGU on 7.0475 MHz (%s, %lu)",
+          mode_name(g_app.radio.mode), (unsigned long)g_app.radio.vfo[0]);
+    for (int i = 0; i < 40; i++) {
+        ft8rx_get(&fs);
+        if (fs.slots)
+            break;
+        sim_run(500);
+    }
+    run("gui status", 100);
+    CHECK(fs.proto == FT8RX_FT4 && fs.slots >= 1 && fs.n >= 1 && (has("\"top\":\"CQ Q") || has("\"top\":\"Q")),
+          "FT4: the simulated stations decoded (%u slots, %d messages): %s", (unsigned)fs.slots, fs.n, g_con);
+    run("ft8 decodes", 0);
+    printf("  ft4 on the simulated 40 m: %s\n", g_con);
+    shot("gui-ft4.png");
+
     // CW: the keyboard, and the carrier of 14.2198 MHz in the middle of the zoomed spectrum
     run("gui screen cw", 100);
     run("freq 14.2198M", 800);
@@ -375,7 +395,7 @@ void test_gui(void) {
     // the keypad from the menu: 14.2 MHz
     run("gui screen receive", 300);
     run("gui key 6", 300);
-    run("gui pick 7", 300);   // Frequency
+    run("gui pick 8", 300);   // Frequency
     run("gui status", 0);
     CHECK(has("\"sheet\":\"FREQUENCY\""), "MENU, Frequency: %s", g_con);
     static const char *const digits[] = {"gui pick 1", "gui pick 4", "gui pick 12", "gui pick 2"};
@@ -422,7 +442,7 @@ void test_gui(void) {
 
     // the settings: from the menu; the last one (wspr_pct) up by its unit, then saved
     run("keys inject enc long", 300);
-    run("gui pick 8", 300);   // Settings
+    run("gui pick 9", 300);   // Settings
     run("gui status", 0);
     CHECK(has("\"screen\":\"settings\"") && has("\"setting\":\"callsign\""), "MENU, Settings: %s", g_con);
     run("gui key 1", 200);   // up: from the first to the last
@@ -446,7 +466,7 @@ void test_gui(void) {
     CHECK(has("\"res_hz\":14150000") && has("\"swr2_width_hz\":250137"), "sim antenna: %s", g_con);
     run("freq 14.2M", 100);
     run("keys inject enc long", 300);
-    run("gui pick 10", 300);   // Analyser
+    run("gui pick 11", 300);   // Analyser
     run("gui status", 0);
     CHECK(has("\"screen\":\"analyser\"") && has("SWEEP measures"), "MENU, Analyser: %s", g_con);
     run("gui key 1", 3500);   // SWEEP: 41 points
@@ -464,7 +484,7 @@ void test_gui(void) {
 
     // the WSPR beacon's sheet: START without a callsign says why not; with one it waits for the even minute
     run("keys inject enc long", 300);
-    run("gui pick 11", 300);   // WSPR
+    run("gui pick 12", 300);   // WSPR
     run("gui status", 0);
     CHECK(has("\"sheet\":\"WSPR BEACON\""), "MENU, WSPR: %s", g_con);
     run("gui pick 1", 300);   // START
