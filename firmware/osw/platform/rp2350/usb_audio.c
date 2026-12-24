@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT
 #include "usb_audio.h"
 
+#include "hardware/structs/usb.h"
 #include "tusb.h"
 
 #include "app.h"
@@ -128,9 +129,23 @@ bool tud_audio_set_itf_cb(uint8_t rhport, tusb_control_request_t const *p_reques
     return true;
 }
 
+// TinyUSB 0.18.0 (pico-sdk 2.3.1) leaves an isochronous endpoint's buffer as it was when the PC leaves the streaming
+// alternate: a packet the PC never fetched stays marked available, and when the PC selects the alternate again, the
+// first transfer finds it so and panics ("ep 85 was already available"; dcd_edpt_iso_activate does not clear it).
+// Windows does that while it starts the sound card, and the bench Pico restarted every second or two. TinyUSB calls
+// this before it arms the endpoint again, and the PC polls no endpoint of alternate 0: the buffer is free here.
+static void ep_free(uint8_t itf) {
+    if (itf == ITF_AUDIO_MIC)
+        usb_dpram->ep_buf_ctrl[UAC_EP_IN & 0x0Fu].in = 0;
+    else if (itf == ITF_AUDIO_SPK)
+        usb_dpram->ep_buf_ctrl[UAC_EP_OUT & 0x0Fu].out = 0;
+}
+
 bool tud_audio_set_itf_close_EP_cb(uint8_t rhport, tusb_control_request_t const *p_request) {
     (void)rhport;
-    stream(tu_u16_low(tu_le16toh(p_request->wIndex)), false);
+    uint8_t itf = tu_u16_low(tu_le16toh(p_request->wIndex));
+    ep_free(itf);
+    stream(itf, false);
     return true;
 }
 

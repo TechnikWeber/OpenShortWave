@@ -7,6 +7,9 @@
 #define ITF_AUDIO_MIC 6   // the PC's microphone: the receiver's audio
 #define ITF_TOTAL 7
 
+#define UAC_EP_OUT 0x05   // the speaker's isochronous endpoint ...
+#define UAC_EP_IN 0x85    // ... and the microphone's
+
 #define UAC_CLOCK 0x04
 #define UAC_SPK_IT 0x01   // the PC's audio comes in over USB ...
 #define UAC_SPK_FU 0x02   // ... through the PC's volume control ...
