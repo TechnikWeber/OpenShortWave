@@ -1,10 +1,10 @@
 # Layout of OSW v0.3
 
-**v0.3 placed on 22 December 2026, routing in progress** ([routing of v0.3](#routing-of-v03-from-22-december-2026),
-at the end of this page). `board.py` placed the 25 W board of 275 × 150 mm in the floor plan the
+**v0.3 placed on 22 December 2026 and routed on 23 December 2026** ([routing of
+v0.3](#routing-of-v03-from-22-december-2026), at the end of this page). `board.py` placed the 25 W board of 275 × 150 mm in the floor plan the
 owner approved on 21 December 2026: the four stages under the heat sink at the front right, their networks in lanes
 behind it, the low-pass bank at the rear right, the envelope converter between the relay driver and the controls. DRC
-without errors (silkscreen warnings only), parity clean, `layoutcheck.py` passes with every way straight from pad to
+without errors (silkscreen warnings only, all gone since 24 December 2026), parity clean, `layoutcheck.py` passes with every way straight from pad to
 pad. What was placed where, what to watch when routing, and the targets of the layout check:
 [placement of v0.3](#placement-of-v03-22-december-2026), at the end of this page. The quick guide, the rules and the
 critical spots below describe v0.3 (brought up to date in the review of 22 December 2026); the next paragraph and the
@@ -326,7 +326,7 @@ workflow is set to `"true"`).
 | Placement | 439 footprints (61 not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 87.7–149.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the layout check finds 5.4 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | v0.3, routed (23 December 2026): DRC without errors and without unconnected items (58 silkscreen warnings, all in the gate loops), parity clean; `layoutcheck.py --strict` passes, and the workflow holds it. v0.2 was routed without errors, warnings and unconnected items (15 December 2026) |
+| Checks | v0.3, routed (23 December 2026): DRC without errors, warnings and unconnected items (the last 58 silkscreen warnings, in the gate loops, went on 24 December 2026), parity clean; `layoutcheck.py --strict` passes, and the workflow holds it. v0.2 was routed without errors, warnings and unconnected items (15 December 2026) |
 
 The board grew from the 225 × 120 mm of v0.1 and v0.2 to 275 × 150 mm for the four 25 W stages, their heat sink and
 the converter for 3 A; the tuner of the stack gets the same outline and holes.
@@ -1164,3 +1164,19 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     there sit 0.15–0.2 mm apart, closer than their silkscreen outlines allow (U8x1, Q8x1, C8x1, C8x2, R8x1–R8x4), and
     the outline of the heat sink HS801 crosses the pads of C8x2. The board house leaves silkscreen off the pads
     anyway.
+16. **The gate loops' outlines and the labels** (24 December 2026, S1 in [NEXT.md](../NEXT.md), asked by the owner).
+    The parts of the gate loops use copies of their footprints without the silkscreen outlines
+    (`footprints.py`, `GATE_LOOP_PARTS`: U8x1, C8x1, C8x2 and R8x1–R8x4, `..._NoOutline` in `lib/osw.pretty`; the
+    schematic regenerated with `redraw.py`, only these 22 footprint fields changed). The LMG1020 keeps a pin-1 mark,
+    smaller than KiCad's and beside ball A1, where C8x1 leaves room; the EPC2052 keeps its pin-1 corner and the two
+    sides away from the driver; the outline of HS801 leaves 1.05 mm free on either side of each C8x2. On the board
+    only the silkscreen, the library links and the descriptions of these footprints changed, not their pads or the
+    copper. The labels of v0.2 came over as well, for the owner's fine placement: each at the same offset from the
+    part it labels, which mostly sits where it sat on v0.2 or 30 mm farther front (the jacks, the buttons, the
+    loudspeaker, the display socket, the github line at the front edge). Four found their old place taken by new
+    parts and went to the nearest free spot: the info block (now "OSW v0.3" and "25 W") between the Pico and the
+    display, "11m TX lock" upright beside JP203, "TFT" lower beside J1005 and "Low-pass" between the inductors;
+    "ADDONS" went to the bottom side with J903, mirrored. New: the band of each stage next to its drain test point
+    (40 m, 80 m, 10 m, 20 m; the stage of 10 m sends 11 m as well). The DRC finds nothing at all, not even a warning:
+    no errors, no warnings, no unconnected items, the schematic parity clean; `layoutcheck.py --strict` and
+    `check.py` pass.

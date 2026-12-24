@@ -6979,7 +6979,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
+		(property "Footprint" "osw:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC_NoOutline"
 			(at 313.69 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -7097,7 +7097,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "osw:R_0603_1608Metric_NoOutline"
 			(at 336.55 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -7309,7 +7309,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "osw:R_0603_1608Metric_NoOutline"
 			(at 336.55 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -8555,7 +8555,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "osw:C_0402_1005Metric_NoOutline"
 			(at 306.07 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -8768,7 +8768,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
+		(property "Footprint" "osw:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC_NoOutline"
 			(at 313.69 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -10192,7 +10192,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "osw:C_0402_1005Metric_NoOutline"
 			(at 290.83 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -10624,7 +10624,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
+		(property "Footprint" "osw:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC_NoOutline"
 			(at 179.07 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -11156,7 +11156,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
+		(property "Footprint" "osw:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC_NoOutline"
 			(at 179.07 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -11817,7 +11817,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "osw:C_0402_1005Metric_NoOutline"
 			(at 156.21 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -11947,7 +11947,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "osw:R_0603_1608Metric_NoOutline"
 			(at 336.55 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -12967,7 +12967,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "osw:R_0603_1608Metric_NoOutline"
 			(at 336.55 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -13183,7 +13183,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "osw:C_0402_1005Metric_NoOutline"
 			(at 171.45 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -13313,7 +13313,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "osw:R_0603_1608Metric_NoOutline"
 			(at 336.55 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -14192,7 +14192,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "osw:C_0402_1005Metric_NoOutline"
 			(at 306.07 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -14981,7 +14981,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "osw:R_0603_1608Metric_NoOutline"
 			(at 336.55 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -15275,7 +15275,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "osw:R_0603_1608Metric_NoOutline"
 			(at 201.93 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -15854,7 +15854,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "osw:R_0603_1608Metric_NoOutline"
 			(at 201.93 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -16626,7 +16626,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "osw:R_0603_1608Metric_NoOutline"
 			(at 201.93 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -16842,7 +16842,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "osw:C_0402_1005Metric_NoOutline"
 			(at 171.45 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -16974,7 +16974,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "osw:C_0402_1005Metric_NoOutline"
 			(at 290.83 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -17579,7 +17579,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "osw:R_0603_1608Metric_NoOutline"
 			(at 201.93 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -17663,7 +17663,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "osw:C_0402_1005Metric_NoOutline"
 			(at 156.21 44.45 0)
 			(hide yes)
 			(show_name no)

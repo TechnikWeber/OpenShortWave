@@ -751,11 +751,11 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:C_0402_1005Metric"
+	(footprint "osw:C_0402_1005Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "0118253c-3a9f-4f14-a9b4-7d6e57f89f57")
 		(at 311.09 153.1 180)
-		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "capacitor")
 		(property "Reference" "C832"
 			(at 2.5068 1.3748 0)
@@ -866,26 +866,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "dc2fb8b7-58a0-475a-8f01-0a0503769b9a")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "647f1507-fb23-4672-8ab2-bd760d34ec96")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -2553,11 +2533,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "osw:R_0603_1608Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "03de6f4a-4be5-40fc-ab77-f666082be5d3")
 		(at 241.82 155.825 -90)
-		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "resistor")
 		(property "Reference" "R822"
 			(at 0 -2.3268 0)
@@ -2620,26 +2600,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ce080bf2-4229-41f0-9cd4-8d9c5a165223")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "cd23d4ae-64f8-4cd9-93b5-4da433f2d7e6")
-		)
 		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
@@ -5500,11 +5460,11 @@
 			)
 		)
 	)
-	(footprint "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
+	(footprint "osw:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC_NoOutline"
 		(layer "F.Cu")
 		(uuid "0e8ac978-f675-4272-8ee4-a9a1b6f7cffa")
 		(at 239.67 155)
-		(descr "Texas Instruments, DSBGA, area grid, YBG pad definition, 0.95x1.488mm, 6 Ball, 2x3 Layout, 0.4mm Pitch, YFF0006, NSMD pad definition,  https://www.ti.com/lit/ds/symlink/lmg1020.pdf, https://www.ti.com/lit/ml/mxbg078z/mxbg078z.pdf")
+		(descr "Texas Instruments, DSBGA, area grid, YBG pad definition, 0.95x1.488mm, 6 Ball, 2x3 Layout, 0.4mm Pitch, YFF0006, NSMD pad definition,  https://www.ti.com/lit/ds/symlink/lmg1020.pdf, https://www.ti.com/lit/ml/mxbg078z/mxbg078z.pdf (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "BGA 6 0.4 YFF0006")
 		(property "Reference" "U821"
 			(at 0 5.0624 0)
@@ -5583,49 +5543,9 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.55 0.75)
-			(end -0.55 -0.43)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2a2865ff-3f1e-4043-b101-c936ba7de7e8")
-		)
-		(fp_line
-			(start 0.55 -0.75)
-			(end -0.23 -0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "69117ac5-1b4d-444d-ae69-d07d4997f460")
-		)
-		(fp_line
-			(start 0.55 -0.75)
-			(end 0.55 0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "7c3014ce-cc5a-420d-924e-d002b36081f5")
-		)
-		(fp_line
-			(start 0.55 0.75)
-			(end -0.55 0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a8c2ec76-8a22-47d7-8c4e-375ca253d8c1")
-		)
 		(fp_poly
 			(pts
-				(xy -0.55 -0.75) (xy -1.05 -0.75) (xy -0.55 -1.25) (xy -0.55 -0.75)
+				(xy -0.55 -0.6) (xy -0.85 -0.6) (xy -0.55 -0.3)
 			)
 			(stroke
 				(width 0.12)
@@ -5633,7 +5553,7 @@
 			)
 			(fill yes)
 			(layer "F.SilkS")
-			(uuid "8c7b7bc0-c9fe-4c78-8528-59715ff74e12")
+			(uuid "d446cb42-b6d2-4a7f-a592-c173e45f6af0")
 		)
 		(fp_rect
 			(start -0.275 -0.475)
@@ -8445,11 +8365,11 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:C_0402_1005Metric"
+	(footprint "osw:C_0402_1005Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "11ba5ca7-9a7b-4dcf-8de0-3be2fc9c9801")
 		(at 269.63 153.9 180)
-		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "capacitor")
 		(property "Reference" "C811"
 			(at 3.5424 -2.2036 90)
@@ -8560,26 +8480,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ecbd34e6-823e-43a9-a203-d200521e50b6")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "8c84be4d-2a9e-4935-954d-f72e6fbe3c46")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -9522,11 +9422,11 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:C_0402_1005Metric"
+	(footprint "osw:C_0402_1005Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "12899916-1980-4761-a6f5-17610e070efe")
 		(at 239.13 153.9 180)
-		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "capacitor")
 		(property "Reference" "C821"
 			(at -5.2568 0 0)
@@ -9637,26 +9537,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "120e09e0-7ea9-452e-a0e5-e8b9ed1d3a72")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "758b91e7-c112-4738-bc17-8dacea63f8d4")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -16661,11 +16541,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "osw:R_0603_1608Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "24171028-b4c5-407d-a65b-6fe590026b94")
 		(at 312.679999 155 -90)
-		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "resistor")
 		(property "Reference" "R831"
 			(at 3.2124 -2.203601 0)
@@ -16728,26 +16608,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "5275b44a-f798-407e-ac59-84e63d1598b8")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "8e40b3d3-cffe-4656-af64-4ec7f16fca30")
-		)
 		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
@@ -30047,11 +29907,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "osw:R_0603_1608Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "449454ad-1dc7-4744-8147-5604b0cc5875")
 		(at 303.92 155.825 -90)
-		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "resistor")
 		(property "Reference" "R842"
 			(at 4.1124 0 0)
@@ -30162,26 +30022,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ea0c76ef-1f5b-463b-afbd-0e48de0db410")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1abba638-03b7-4cc8-8a9d-8e9e23db776f")
-		)
 		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
@@ -30393,11 +30233,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "osw:R_0603_1608Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "4556917d-4b2e-43b5-9c18-5522178109df")
 		(at 302.82 155 -90)
-		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "resistor")
 		(property "Reference" "R843"
 			(at 3.2124 -1.1018 0)
@@ -30508,26 +30348,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "cf8afb0a-cd00-4927-8a42-487bcabcb719")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6029009c-284a-47eb-8493-6721be854851")
-		)
 		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
@@ -33176,11 +32996,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "osw:R_0603_1608Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "4cc694cd-7334-4535-924d-dd71531f4740")
 		(at 272.32 155.825 -90)
-		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "resistor")
 		(property "Reference" "R812"
 			(at 0 -1.9124 90)
@@ -33243,26 +33063,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0cdd7a89-869f-4fe6-8ac2-949dc8c33de8")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "561574d9-eeb3-47b7-9ca5-4e9956250d86")
-		)
 		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
@@ -34157,11 +33957,11 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:C_0402_1005Metric"
+	(footprint "osw:C_0402_1005Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "4f9aa290-6969-4231-8814-5ad1f5a32888")
 		(at 300.13 153.1 180)
-		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "capacitor")
 		(property "Reference" "C842"
 			(at 0 2.1924 0)
@@ -34272,26 +34072,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "114ca140-d64c-4bdf-a768-85848fd77122")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f6143c0a-579a-4aa8-ab75-b1176d65ab92")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -35568,16 +35348,6 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 0.87 0.87)
-			(end -0.87 0.87)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "88ba98b3-3be6-4df8-9c86-4d3e2c56e2f3")
-		)
-		(fp_line
 			(start 0.87 -0.87)
 			(end 0.87 0.87)
 			(stroke
@@ -35585,7 +35355,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "22ff25b4-19e5-450d-a5ee-8e97ee3469ec")
+			(uuid "e60118bb-71d7-42a0-b7bc-fe852c240a9b")
 		)
 		(fp_line
 			(start -0.45 -0.87)
@@ -35595,17 +35365,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "a1b154fa-2bba-4b5f-9888-8f394f760d49")
-		)
-		(fp_line
-			(start -0.87 0.87)
-			(end -0.87 -0.45)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "dc28335d-260c-4b2f-aa1b-77e6e07634a6")
+			(uuid "6dfdbbc9-8bb2-4b66-914d-9e41c1e96396")
 		)
 		(fp_line
 			(start -1.12 -0.72)
@@ -35615,7 +35375,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "734f10bc-70e1-4180-bb71-0f5664f7cf30")
+			(uuid "78b45c9c-109b-4d99-ab8d-510682d1a461")
 		)
 		(fp_rect
 			(start -0.88 -0.88)
@@ -47909,11 +47669,11 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Capacitor_SMD:C_0402_1005Metric"
+	(footprint "osw:C_0402_1005Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "75803a7b-6ba8-4723-87c8-3f7d3b975449")
 		(at 300.13 153.9 180)
-		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "capacitor")
 		(property "Reference" "C841"
 			(at 3.9568 0 0)
@@ -48024,26 +47784,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "d0169d23-5717-4664-8fe7-c7443240d8f9")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "44f38208-5860-4137-ad27-94b7ac7a397b")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -48106,11 +47846,11 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:C_0402_1005Metric"
+	(footprint "osw:C_0402_1005Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "763d6fc5-272c-456c-9139-42a07fa87296")
 		(at 239.13 153.1 180)
-		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "capacitor")
 		(property "Reference" "C822"
 			(at -4.5568 1.3748 0)
@@ -48221,26 +47961,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a0565534-3740-406b-a891-5cc2ef09a00a")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0fe4a572-3be1-4703-a4e0-7bc4f6c573d1")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -48383,16 +48103,6 @@
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 0.87 0.87)
-			(end -0.87 0.87)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c33a1c73-f834-4278-b5a7-9e7f0468bf55")
-		)
-		(fp_line
 			(start 0.87 -0.87)
 			(end 0.87 0.87)
 			(stroke
@@ -48400,7 +48110,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "ba885950-6d3e-4f43-b9c3-4d2931378607")
+			(uuid "baacf866-5d58-40c9-a5ea-e0ab8e9d1733")
 		)
 		(fp_line
 			(start -0.45 -0.87)
@@ -48410,17 +48120,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "ad831c3a-d6de-4e9f-8537-02202dfbb2bd")
-		)
-		(fp_line
-			(start -0.87 0.87)
-			(end -0.87 -0.45)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "403f32c1-e641-441e-8a17-a1b0d4a52df8")
+			(uuid "11febfca-895e-4691-9acc-53df4aac2590")
 		)
 		(fp_line
 			(start -1.12 -0.72)
@@ -48430,7 +48130,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "c16063e1-0671-44d2-aa6b-c87823e8b067")
+			(uuid "ab270140-373b-4ff7-b800-c2380c0c7491")
 		)
 		(fp_rect
 			(start -0.88 -0.88)
@@ -50985,16 +50685,6 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 0.87 0.87)
-			(end -0.87 0.87)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "29ce9423-c9b6-4d7b-a4f6-69d158d14cdc")
-		)
-		(fp_line
 			(start 0.87 -0.87)
 			(end 0.87 0.87)
 			(stroke
@@ -51002,7 +50692,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "2312c68c-3c00-479e-a6e8-9ce60c913de0")
+			(uuid "4c9a371f-959c-40a9-870d-da35298dae0f")
 		)
 		(fp_line
 			(start -0.45 -0.87)
@@ -51012,17 +50702,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "bd9f6d8c-c39c-4272-8516-43f6b95ea9e2")
-		)
-		(fp_line
-			(start -0.87 0.87)
-			(end -0.87 -0.45)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "39ef7675-3ab7-4826-93a8-1e923fbaef92")
+			(uuid "29b1fabe-2dd9-4af0-8012-5deb94264b8a")
 		)
 		(fp_line
 			(start -1.12 -0.72)
@@ -51032,7 +50712,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "0789c38f-1c2a-44d4-aced-90eb5b431084")
+			(uuid "dd301502-65b0-43f0-a95c-a160064423e5")
 		)
 		(fp_rect
 			(start -0.88 -0.88)
@@ -53082,11 +52762,11 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:C_0402_1005Metric"
+	(footprint "osw:C_0402_1005Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "86e11d42-dbab-4952-9614-1a44b38a2aa3")
 		(at 311.09 153.9 180)
-		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "capacitor")
 		(property "Reference" "C831"
 			(at 2.2036 4.3924 0)
@@ -53197,26 +52877,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "35672da4-4f53-4a5c-9d02-0de03d07963a")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "09a0f01e-a151-47a4-a210-02d395847807")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -62855,11 +62515,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "osw:R_0603_1608Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "a32d9a5f-84c4-4dc1-865a-8e4fd92989bd")
 		(at 271.22 155 -90)
-		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "resistor")
 		(property "Reference" "R811"
 			(at 3.2124 -2.2036 0)
@@ -62922,26 +62582,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b3e51925-d9f2-425c-a4ca-ab7ae9ef6f2c")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "73e657c4-63f8-4901-9906-085d0d73e53b")
-		)
 		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
@@ -63084,16 +62724,6 @@
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 0.87 0.87)
-			(end -0.87 0.87)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "8cff511f-03a5-44c3-9023-63e098742386")
-		)
-		(fp_line
 			(start 0.87 -0.87)
 			(end 0.87 0.87)
 			(stroke
@@ -63101,7 +62731,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "dfcb673e-e9bc-48ce-bc4e-e97cbe909204")
+			(uuid "f4df7e0d-7f60-4078-8a72-5bd17e2db17c")
 		)
 		(fp_line
 			(start -0.45 -0.87)
@@ -63111,17 +62741,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "91c9f100-3067-4485-ace2-1a2631ef8301")
-		)
-		(fp_line
-			(start -0.87 0.87)
-			(end -0.87 -0.45)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "84ec61c9-da03-4355-85ca-28d474a83575")
+			(uuid "3853d4b9-e5d1-45cb-8455-7cf02d3565c4")
 		)
 		(fp_line
 			(start -1.12 -0.72)
@@ -63131,7 +62751,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "5f54bdcf-baaf-4e87-bdf0-734678be414e")
+			(uuid "082074ec-9595-4b32-b7bd-58880d80528e")
 		)
 		(fp_rect
 			(start -0.88 -0.88)
@@ -65623,11 +65243,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "osw:R_0603_1608Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "a9025d28-10d2-4e6f-a0e0-925e2443da02")
 		(at 240.72 155 -90)
-		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "resistor")
 		(property "Reference" "R821"
 			(at 3.2124 -2.2036 0)
@@ -65690,26 +65310,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f0b776b0-d5ea-478c-8f62-4e33d46a57cd")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c2245a99-3444-47f0-9b30-23668d53011d")
-		)
 		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
@@ -67580,13 +67180,13 @@
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -48.6 -18.85)
-			(end 48.6 -18.85)
+			(end -45.42 -18.85)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "105c6744-bce7-4139-a309-3798ea70e4f5")
+			(uuid "e8f4d7ef-f351-40c6-8ed0-55207baf5b48")
 		)
 		(fp_line
 			(start -48.6 16.75)
@@ -67596,7 +67196,47 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "c772edbf-794c-41d5-ae72-8494a07aa36c")
+			(uuid "0e3079b7-ebf7-49a0-b6a6-d1cedf833d88")
+		)
+		(fp_line
+			(start -43.32 -18.85)
+			(end -14.92 -18.85)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "7ab6defd-0f6e-4a93-9d88-b6e92ff82231")
+		)
+		(fp_line
+			(start -12.82 -18.85)
+			(end 15.58 -18.85)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "7c18e958-a73a-4583-9275-de637d6a5655")
+		)
+		(fp_line
+			(start 17.68 -18.85)
+			(end 26.54 -18.85)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "f0d0c652-ac3f-4214-ba83-da4f2b7ae4b7")
+		)
+		(fp_line
+			(start 28.64 -18.85)
+			(end 48.6 -18.85)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "afec0769-bb9a-4f5b-8afa-182373ad7199")
 		)
 		(fp_line
 			(start 48.6 -18.85)
@@ -67606,7 +67246,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "7e299eff-d6d4-4cb1-8ac5-73f6a8821300")
+			(uuid "9bcf54e4-3975-4634-9e9b-5e87b28c1550")
 		)
 		(fp_rect
 			(start -48.5 -18.75)
@@ -71529,11 +71169,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "osw:R_0603_1608Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "b662c668-d090-436e-a6ab-4f6715291d68")
 		(at 305.02 155.825 -90)
-		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "resistor")
 		(property "Reference" "R844"
 			(at -1.3747 -2.3268 0)
@@ -71644,26 +71284,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2c13c184-3c4c-407c-b2a0-f1e238f1a93e")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "5fcedf08-c5fc-43ca-8ee7-0361aa1ab804")
-		)
 		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
@@ -75634,11 +75254,11 @@
 			)
 		)
 	)
-	(footprint "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
+	(footprint "osw:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC_NoOutline"
 		(layer "F.Cu")
 		(uuid "c30a61aa-b189-4e1c-bfbc-7eb5a2d9b90a")
 		(at 311.63 155)
-		(descr "Texas Instruments, DSBGA, area grid, YBG pad definition, 0.95x1.488mm, 6 Ball, 2x3 Layout, 0.4mm Pitch, YFF0006, NSMD pad definition,  https://www.ti.com/lit/ds/symlink/lmg1020.pdf, https://www.ti.com/lit/ml/mxbg078z/mxbg078z.pdf")
+		(descr "Texas Instruments, DSBGA, area grid, YBG pad definition, 0.95x1.488mm, 6 Ball, 2x3 Layout, 0.4mm Pitch, YFF0006, NSMD pad definition,  https://www.ti.com/lit/ds/symlink/lmg1020.pdf, https://www.ti.com/lit/ml/mxbg078z/mxbg078z.pdf (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "BGA 6 0.4 YFF0006")
 		(property "Reference" "U831"
 			(at 0 5.0624 0)
@@ -75717,49 +75337,9 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.55 0.75)
-			(end -0.55 -0.43)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "45620a34-5b22-4c34-878f-01a185c5cc50")
-		)
-		(fp_line
-			(start 0.55 -0.75)
-			(end -0.23 -0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "96cd853d-1ff3-4fcf-9110-ebb6e73f0ee9")
-		)
-		(fp_line
-			(start 0.55 -0.75)
-			(end 0.55 0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2c901727-ce17-429e-afc5-4e466e645229")
-		)
-		(fp_line
-			(start 0.55 0.75)
-			(end -0.55 0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6e4dd1bf-17e1-4188-91b0-bb790094558d")
-		)
 		(fp_poly
 			(pts
-				(xy -0.55 -0.75) (xy -1.05 -0.75) (xy -0.55 -1.25) (xy -0.55 -0.75)
+				(xy -0.55 -0.6) (xy -0.85 -0.6) (xy -0.55 -0.3)
 			)
 			(stroke
 				(width 0.12)
@@ -75767,7 +75347,7 @@
 			)
 			(fill yes)
 			(layer "F.SilkS")
-			(uuid "5461f29d-880f-4568-9178-fe3a4ea450d2")
+			(uuid "b45b396c-3352-4f94-b002-3bf6e9c59f5b")
 		)
 		(fp_rect
 			(start -0.275 -0.475)
@@ -77127,11 +76707,11 @@
 			)
 		)
 	)
-	(footprint "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
+	(footprint "osw:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC_NoOutline"
 		(layer "F.Cu")
 		(uuid "c66fdccb-e465-468e-9ee1-037eaee58045")
 		(at 300.67 155)
-		(descr "Texas Instruments, DSBGA, area grid, YBG pad definition, 0.95x1.488mm, 6 Ball, 2x3 Layout, 0.4mm Pitch, YFF0006, NSMD pad definition,  https://www.ti.com/lit/ds/symlink/lmg1020.pdf, https://www.ti.com/lit/ml/mxbg078z/mxbg078z.pdf")
+		(descr "Texas Instruments, DSBGA, area grid, YBG pad definition, 0.95x1.488mm, 6 Ball, 2x3 Layout, 0.4mm Pitch, YFF0006, NSMD pad definition,  https://www.ti.com/lit/ds/symlink/lmg1020.pdf, https://www.ti.com/lit/ml/mxbg078z/mxbg078z.pdf (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "BGA 6 0.4 YFF0006")
 		(property "Reference" "U841"
 			(at -4.5887 0.6874 0)
@@ -77210,49 +76790,9 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.55 0.75)
-			(end -0.55 -0.43)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "26a13d0e-d2fb-4a84-9f53-00e95c838bca")
-		)
-		(fp_line
-			(start 0.55 -0.75)
-			(end -0.23 -0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "eec5edff-afca-4af3-84ef-0b35c0fb6684")
-		)
-		(fp_line
-			(start 0.55 -0.75)
-			(end 0.55 0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "4c464acb-1c84-4fa5-aec7-32d88a413e73")
-		)
-		(fp_line
-			(start 0.55 0.75)
-			(end -0.55 0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f260f63d-59ec-47c7-826c-a9ef56b3c224")
-		)
 		(fp_poly
 			(pts
-				(xy -0.55 -0.75) (xy -1.05 -0.75) (xy -0.55 -1.25) (xy -0.55 -0.75)
+				(xy -0.55 -0.6) (xy -0.85 -0.6) (xy -0.55 -0.3)
 			)
 			(stroke
 				(width 0.12)
@@ -77260,7 +76800,7 @@
 			)
 			(fill yes)
 			(layer "F.SilkS")
-			(uuid "22b4b074-3b5e-4a34-b76a-4fece6e3584a")
+			(uuid "2d67c7bb-31c8-461a-9d76-a617b9346261")
 		)
 		(fp_rect
 			(start -0.275 -0.475)
@@ -87494,11 +87034,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "osw:R_0603_1608Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "e4484ef1-ae16-4957-8803-b559fe4001c1")
 		(at 301.72 155 -90)
-		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "resistor")
 		(property "Reference" "R841"
 			(at 5.4124 1.1018 0)
@@ -87609,26 +87149,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "8bfa4f6c-0023-4055-9577-a172dea74f8e")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ac123001-c35f-483f-8425-c06a85b5d462")
-		)
 		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
@@ -88287,11 +87807,11 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
+	(footprint "osw:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC_NoOutline"
 		(layer "F.Cu")
 		(uuid "e7bd4de3-1da4-4fee-ae8c-770589df65c1")
 		(at 270.17 155)
-		(descr "Texas Instruments, DSBGA, area grid, YBG pad definition, 0.95x1.488mm, 6 Ball, 2x3 Layout, 0.4mm Pitch, YFF0006, NSMD pad definition,  https://www.ti.com/lit/ds/symlink/lmg1020.pdf, https://www.ti.com/lit/ml/mxbg078z/mxbg078z.pdf")
+		(descr "Texas Instruments, DSBGA, area grid, YBG pad definition, 0.95x1.488mm, 6 Ball, 2x3 Layout, 0.4mm Pitch, YFF0006, NSMD pad definition,  https://www.ti.com/lit/ds/symlink/lmg1020.pdf, https://www.ti.com/lit/ml/mxbg078z/mxbg078z.pdf (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "BGA 6 0.4 YFF0006")
 		(property "Reference" "U811"
 			(at 0 5.0624 0)
@@ -88370,49 +87890,9 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.55 0.75)
-			(end -0.55 -0.43)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e8ddb214-42db-46c6-9229-fb7566d5ac98")
-		)
-		(fp_line
-			(start 0.55 -0.75)
-			(end -0.23 -0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "69038940-3796-425e-b1c9-0b181bbb063e")
-		)
-		(fp_line
-			(start 0.55 -0.75)
-			(end 0.55 0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "974ea3b7-9488-4191-8392-928662ccf25e")
-		)
-		(fp_line
-			(start 0.55 0.75)
-			(end -0.55 0.75)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e99cbad9-a635-4df3-a7c6-167700f18cf9")
-		)
 		(fp_poly
 			(pts
-				(xy -0.55 -0.75) (xy -1.05 -0.75) (xy -0.55 -1.25) (xy -0.55 -0.75)
+				(xy -0.55 -0.6) (xy -0.85 -0.6) (xy -0.55 -0.3)
 			)
 			(stroke
 				(width 0.12)
@@ -88420,7 +87900,7 @@
 			)
 			(fill yes)
 			(layer "F.SilkS")
-			(uuid "84947f75-d956-44e4-bd77-7cae31b7817d")
+			(uuid "9306f8d1-0986-448a-92c4-fd15828d1e68")
 		)
 		(fp_rect
 			(start -0.275 -0.475)
@@ -94565,11 +94045,11 @@
 			)
 		)
 	)
-	(footprint "Resistor_SMD:R_0603_1608Metric"
+	(footprint "osw:R_0603_1608Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "fc634e94-acea-46b5-bb44-c3d2e58ff958")
 		(at 313.78 155.825 -90)
-		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "resistor")
 		(property "Reference" "R832"
 			(at 0 -1.9124 90)
@@ -94632,26 +94112,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "52ee0e5b-2f0c-43e8-960a-f13f1aa6a61f")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b381f2f3-9a6a-4761-a33b-9d59fa42e080")
-		)
 		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
@@ -95405,11 +94865,11 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:C_0402_1005Metric"
+	(footprint "osw:C_0402_1005Metric_NoOutline"
 		(layer "F.Cu")
 		(uuid "fe185487-63f9-44d6-93c8-89d7495dc8c6")
 		(at 269.63 153.1 180)
-		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf) (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")
 		(tags "capacitor")
 		(property "Reference" "C812"
 			(at 3.9568 -0.6874 0)
@@ -95520,26 +94980,6 @@
 		(sheetfile "pa.kicad_sch")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c2fbcf84-64d6-4f54-9daa-8af4e6520452")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "89b5177a-ff52-4de3-913d-a3e70d852ff5")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -97284,6 +96724,416 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "062de89f-1a05-4efc-a175-db153de5a6c7")
+	)
+	(gr_text "SMPS off"
+		(at 61.25 78.5 0)
+		(layer "F.SilkS")
+		(uuid "5b61751d-7d58-45c8-8a76-fe0b2e735147")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "3V3 ext"
+		(at 114.5 72 0)
+		(layer "F.SilkS")
+		(uuid "cefe66c9-1609-4eaa-bf0d-46d85cc16d71")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "TUNE + BTN"
+		(at 192.5 174 0)
+		(layer "F.SilkS")
+		(uuid "aaddf452-4ec7-4083-83ee-2c189d9135c2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "11m TX lock"
+		(at 161.2 105.22143 90)
+		(layer "F.SilkS")
+		(uuid "f71a95f1-ca4e-4e94-bc66-3e588b047ebb")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "+3V3"
+		(at 64.75 145.000001 270)
+		(layer "F.SilkS")
+		(uuid "26d779a3-2564-4b41-87bc-f7185e1c6f04")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "T_IRQ"
+		(at 64.75 178.250001 270)
+		(layer "F.SilkS")
+		(uuid "4c23efa4-6c62-4fdc-b972-72a5ffbe5256")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "github.com/TechnikWeber/OpenShortWave · CERN-OHL-P-2.0"
+		(at 229 193.5 0)
+		(layer "F.SilkS")
+		(uuid "9b59c0b0-a902-4e46-907f-4c920924dd48")
+		(effects
+			(font
+				(size 2 1)
+				(thickness 0.25)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "40 m"
+		(at 223.4 138.34 0)
+		(layer "F.SilkS")
+		(uuid "25fe652e-cb7c-43d8-be9a-beec398fb830")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "80 m"
+		(at 252.4 138.34 0)
+		(layer "F.SilkS")
+		(uuid "7cd39dc1-3ca2-4efd-b991-a7f90e578fe5")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "10 m"
+		(at 281.4 135.84 0)
+		(layer "F.SilkS")
+		(uuid "c9b3f73e-9dcf-4ed3-a9f5-8fa00bedd1f5")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "20 m"
+		(at 314.65 142.34 0)
+		(layer "F.SilkS")
+		(uuid "c0793849-398c-4ffc-964d-600122386921")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "OpenShortWave · OSW v0.3\n25 W HF transceiver 80/40/20/10 m\n\nSSB · CW · AM · FM · FT8\nTechnikWeber · DL4PW · 2026"
+		(at 88 120.267507 0)
+		(layer "F.SilkS")
+		(uuid "25dbd418-a370-4ed0-abbb-ea44ce091ca7")
+		(effects
+			(font
+				(size 2.2 1.2)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "Receiver"
+		(at 150.25 71.25 0)
+		(layer "F.SilkS")
+		(uuid "78e9e786-6189-44fa-b960-0d09b0f0b1f2")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "SPK 8Ω"
+		(at 172.25 191 0)
+		(layer "F.SilkS")
+		(uuid "1dd6db9b-e950-44f1-b450-ba01c0a6f972")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "+"
+		(at 174.25 188.5 0)
+		(layer "F.SilkS")
+		(uuid "f4f5e61a-5850-48bb-9d4c-318f7cb9880f")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "-"
+		(at 177 188.5 0)
+		(layer "F.SilkS")
+		(uuid "19bd52df-c43e-44d1-aa68-faa9d4ab58ec")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "BTN1"
+		(at 210.5 191.25 0)
+		(layer "F.SilkS")
+		(uuid "754f4f05-d7c4-49fa-9720-9f327669e0c4")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "BTN2"
+		(at 222.638778 191.227525 0)
+		(layer "F.SilkS")
+		(uuid "965a3a1b-3dfa-4b5a-8278-9b5362294cca")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "RF OUT"
+		(at 228.5 47.75 0)
+		(layer "F.SilkS")
+		(uuid "6cf322fb-5dd2-41c1-a69a-dbd38f4da4ee")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "50Ω"
+		(at 238.3 47.75 0)
+		(layer "F.SilkS")
+		(uuid "aa87ca29-bfd3-4962-bb6b-e6f2ace4eb57")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "Low-pass"
+		(at 258.899999 91.25 0)
+		(layer "F.SilkS")
+		(uuid "6b5ec87f-551f-4dc4-bfe8-e2c43fa94660")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "MIC INT"
+		(at 85 194.25 90)
+		(layer "F.SilkS")
+		(uuid "f4ae2e57-edf8-481d-b1ff-04d986c882d4")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "MIC/PTT"
+		(at 107.25 194.25 90)
+		(layer "F.SilkS")
+		(uuid "7cfb0cd4-8628-4bac-a3bc-e2445e899624")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "PHONES"
+		(at 116.5 194.25 90)
+		(layer "F.SilkS")
+		(uuid "1b5529ed-3eed-47f7-abca-b22de5302f8d")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "KEY"
+		(at 137.5 194.25 90)
+		(layer "F.SilkS")
+		(uuid "3ea3a8ea-e590-442b-8f62-ee2b6c1f47cf")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "-"
+		(at 84 45.25 180)
+		(layer "F.SilkS")
+		(uuid "4df88bc8-6ad2-4424-b4f7-28b5f5594f5b")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "+"
+		(at 93.5 45.25 180)
+		(layer "F.SilkS")
+		(uuid "bbc1eb77-493a-4743-a170-7a578c22cc1a")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "TFT"
+		(at 65.708 166.1 270)
+		(layer "F.SilkS")
+		(uuid "34bdf737-9f84-440d-88f8-4a7dbc9b157f")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "(+)-"
+		(at 68 45.25 270)
+		(layer "F.SilkS")
+		(uuid "f0d5d0cc-8303-4a04-b154-3c6d75e9c56c")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "9-16V"
+		(at 81 47.25 270)
+		(layer "F.SilkS")
+		(uuid "957706ce-c68f-4f9b-9cfe-5e7c1b1fb201")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "RESET"
+		(at 91.75 70 270)
+		(layer "F.SilkS")
+		(uuid "232be687-1cfc-40b9-9db9-177f21ce5d79")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "ADDONS"
+		(at 187.557143 171 0)
+		(layer "B.SilkS")
+		(uuid "a0abd05d-96e6-4de6-b3b5-b541643219ce")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left bottom mirror)
+		)
 	)
 	(gr_text "Power"
 		(at 60.8 45.8 0)

@@ -51,13 +51,53 @@
 	)
 	(fp_line
 		(start -48.6 -18.85)
-		(end 48.6 -18.85)
+		(end -45.42 -18.85)
 		(stroke
 			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
 		(uuid "c789f9ea-b335-55b1-8ec0-874347ddda19")
+	)
+	(fp_line
+		(start -43.32 -18.85)
+		(end -14.92 -18.85)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "9eafba5b-7f24-5352-ad61-e7bd8694c717")
+	)
+	(fp_line
+		(start -12.82 -18.85)
+		(end 15.58 -18.85)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "2079a538-ec99-5c5c-8909-c71d8d49c563")
+	)
+	(fp_line
+		(start 17.68 -18.85)
+		(end 26.54 -18.85)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "2da7f962-a170-563a-ab0e-c2e5dd0a2287")
+	)
+	(fp_line
+		(start 28.64 -18.85)
+		(end 48.6 -18.85)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "0eaf1519-4afb-5473-8a70-de586561ec6d")
 	)
 	(fp_line
 		(start 48.6 -18.85)
@@ -67,7 +107,7 @@
 			(type solid)
 		)
 		(layer "F.SilkS")
-		(uuid "9eafba5b-7f24-5352-ad61-e7bd8694c717")
+		(uuid "29c67282-9750-56a2-9cf9-ef1f98946f73")
 	)
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/../lib/osw.3dshapes/Heatsink_Fischer_SK04_37.5mm.wrl"

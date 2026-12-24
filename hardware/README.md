@@ -434,8 +434,9 @@ kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
 
 Four layers, 275 × 150 mm, net classes and design rules set up (the net class Gate, 0.3 mm, for the gate loops of
 the stages); placed on 22 December 2026 and routed on 23 December 2026 (2939 tracks, 12.3 m, 1370 vias, 840 of
-them ground; [routing](LAYOUT.md#routing-of-v03-from-22-december-2026)). The DRC finds no errors and no unconnected
-items, only silkscreen warnings, and the schematic parity is clean; `layoutcheck.py --strict` passes, with every
+them ground; [routing](LAYOUT.md#routing-of-v03-from-22-december-2026)). The DRC finds no errors, no warnings and no
+unconnected items (since 24 December 2026, when the silkscreen of the gate loops was cleaned up and the labels of v0.2
+came over), and the schematic parity is clean; `layoutcheck.py --strict` passes, with every
 critical way measured on the routed copper within its target. The parts sit in the floor plan of v0.3: the display over the front left, the
 Pico behind it and the receiver at the rear edge as on v0.2 (114 mm from the front buck), the four stages under the
 heat sink at the front right, their networks behind it and the low-pass bank at the rear right, the envelope

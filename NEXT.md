@@ -211,8 +211,9 @@ review):
    on the bench Pico with the Si5351 module) to M5. From the software side the board needs no change: a USB keyboard
    on OTG would need 5 V at the Pico's USB socket (VBUS is not connected), Bluetooth a Pico 2 W.
 2. **The owner's own review of the board** in KiCad; then the board is closed.
-3. **S1** (below, open): the silkscreen outlines in the gate loops, 58 DRC warnings. Recommended: the copies of the
-   footprints without the colliding outlines, so that the DRC is clean for the expert review; the copper stays.
+3. **S1** (below): **done** on 24 December 2026, with the labels of v0.2: the DRC finds nothing at all. Next the
+   owner's fine placement of the labels in KiCad (`git pull` first); after it `render3d.py` again, as the 3D images
+   show the silkscreen.
 4. **Expert review** of the schematic and the board.
 5. **Before ordering:** print the own footprints at 1:1 and put the parts on them, the heat sink on its standoffs as
    well, and measure the first display module against its drawing ([LAYOUT.md](hardware/LAYOUT.md), the owner's
@@ -232,7 +233,7 @@ approved by the owner on 23 December 2026). 2939 tracks (12.3 m) and 1370 vias, 
 errors and without unconnected items, the schematic parity clean; `layoutcheck.py --strict` passes, and
 `ROUTED: "true"` in hardware.yml makes the workflow hold that. Since then: R1032, the display's reset from GPIO1
 of U1003 (step j above), the silkscreen (routing item 15; 58
-warnings left in the gate loops, S1 below), the layer pictures (`hardware/images/osw-layer*.png`), the floor plan
+warnings left in the gate loops, S1 below, done in routing item 16 with the labels of v0.2), the layer pictures (`hardware/images/osw-layer*.png`), the floor plan
 and the schematic PDF, P3: the PA computed with the inductances of its copper as routed (below), the 3D images and
 the blog; the 3D view on the web page has switches of its own for the bare board, its parts and the accessory port,
 which is hidden at the start (asked by the owner, 23 December 2026: hiding the board took the fitted parts with it).
@@ -240,12 +241,13 @@ The 80 m network searched again with the stage as routed (`pa25.design`, 23 Dece
 (2.7 nF, 33 nF, 680 nH, 3.3 nF). Next: the list above. Found while routing and decided (P1–P3 below, all three
 done):
 
-- **S1, the silkscreen outlines in the gate loops (proposal, open):** the parts of each gate loop sit 0.15–0.2 mm
+- **S1, the silkscreen outlines in the gate loops:** the parts of each gate loop sit 0.15–0.2 mm
   apart, closer than the silkscreen outlines of their footprints allow, and the outline of the heat sink HS801 crosses
   the pads of C8x2: 58 DRC warnings, no errors. The board house leaves silkscreen off the pads, so nothing breaks.
   Proposal: copies of these footprints in `lib/osw.pretty` without the outlines that collide (U8x1, Q8x1, C8x1,
   C8x2, R8x1–R8x4: the pin-1 marks stay) and the heat sink's outline broken at C8x2, like the jacks at the edge on
-  v0.2; or leave them.
+  v0.2; or leave them. **Done** (24 December 2026, asked by the owner together with the labels of v0.2, routing item
+  16 in [LAYOUT.md](hardware/LAYOUT.md)): the DRC finds no errors, no warnings and no unconnected items.
 - **P4, the width of PA_OUT:** the bus from the PA relays to K901 (0.8 mm on B.Cu over the In2 ground, about 165 mm)
   has about 32 Ω instead of 50 Ω. Over its length it turns the 50 Ω of the low-pass filter into about SWR 1.24 on
   10 m, 1.22 on 11 m and 1.10 on 20 m at the stages, which detunes them a little. 0.4 mm would give about 50 Ω but

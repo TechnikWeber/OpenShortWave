@@ -15,6 +15,9 @@ R0805, C0805, C1206, C1210 = ("Resistor_SMD:R_0805_2012Metric", "Capacitor_SMD:C
 R0603, R1206, R2512 = ("Resistor_SMD:R_0603_1608Metric", "Resistor_SMD:R_1206_3216Metric",
                        "Resistor_SMD:R_2512_6332Metric")
 C0402 = "Capacitor_SMD:C_0402_1005Metric"
+# the gate loops of the PA: copies of KiCad's footprints without their silkscreen outlines (footprints.py, NEXT.md S1)
+C0402_NO, R0603_NO = "osw:C_0402_1005Metric_NoOutline", "osw:R_0603_1608Metric_NoOutline"
+BASE_FP = {C0402_NO: C0402, R0603_NO: R0603}          # the footprint the order codes below are listed under
 FILM_L = "Capacitor_THT:C_Rect_L26.5mm_W7.0mm_P22.50mm_MKS4"          # film capacitor 26 x 7 mm, 16.5 mm high
 FILM_S = "Capacitor_THT:C_Rect_L18.0mm_W5.0mm_P15.00mm_FKS3_FKP3"     # film capacitor 18 x 5 mm, 11 mm high
 HTSSOP16 = "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm"
@@ -87,14 +90,16 @@ def two_sources(we, std):
 
 
 def R(ref, val, a, b, fp=R0805, dnp=False):
-    we = WE_R.get((fp, val))
+    base = BASE_FP.get(fp, fp)
+    we = WE_R.get((base, val))
     return Part("Device:R", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp,
-                fields=two_sources(we, ("Yageo", yageo(fp, val)) if we else None))
+                fields=two_sources(we, ("Yageo", yageo(base, val)) if we else None))
 
 
 def C(ref, val, a, b, fp=C0805, dnp=False):
+    base = BASE_FP.get(fp, fp)
     return Part("Device:C", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp,
-                fields=two_sources(WE_C.get((fp, val)), STD_C.get((fp, val))))
+                fields=two_sources(WE_C.get((base, val)), STD_C.get((base, val))))
 
 
 def CP(ref, val, plus, minus, fp="Capacitor_SMD:CP_Elec_8x10", we=None):
@@ -451,8 +456,9 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
 
 # --------------------------------------------------------------------------- PA
 # IPC level C (dense): the same lands as level B with the courtyard 0.5 mm tighter, so that the supply
-# capacitors and gate resistors can sit right at the balls (board.py, pa_stages)
-LMG1020_FP = "Package_BGA:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC"
+# capacitors and gate resistors can sit right at the balls (board.py, pa_stages); KiCad's footprint copied without its
+# silkscreen outline, like the capacitors and resistors of the gate loop (footprints.py)
+LMG1020_FP = "osw:Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC_NoOutline"
 GATE_R = {"80": "4.7", "40": "3.9", "20": "2.7", "10": "5.6"}       # in OUTH and in OUTL; 10 m: two in parallel
 # 80 and 40 m: slower edges keep the gate below 6 V with the loop inductances of the layout (sim/pa/pa25.py)
 VENV_BYPASS = {"80": "47n C0G 50V", "40": "22n C0G 50V", "20": "10n C0G 50V", "10": "10n C0G 50V"}
@@ -470,12 +476,13 @@ def stage(i, b):
         Part("Driver_FET:LMG1020YFF", f"U{n}1", "LMG1020", LMG1020_FP, {
             "V_{DD}": "+5VP", "GND": f"SK{b}", "IN+": f"IN{b}", "IN-": "DRV_DIS", "OUTH": f"OH{b}", "OUTL": f"OL{b}"},
              dnp=x, fields=src("LMG1020YFFR", TI)),
-        C(f"C{n}1", "100n 16V", "+5VP", f"SK{b}", C0402, dnp=x),
-        C(f"C{n}2", "1µ 10V", "+5VP", f"SK{b}", C0402, dnp=x),
+        C(f"C{n}1", "100n 16V", "+5VP", f"SK{b}", C0402_NO, dnp=x),
+        C(f"C{n}2", "1µ 10V", "+5VP", f"SK{b}", C0402_NO, dnp=x),
         C(f"C{n}4", "1n", "DRV_DIS", f"SK{b}", C0402, dnp=x),
-        R(f"R{n}1", GATE_R[b], f"OH{b}", f"G{b}", R0603, dnp=x),
-        R(f"R{n}2", GATE_R[b], f"OL{b}", f"G{b}", R0603, dnp=x),
-        *([R(f"R{n}3", "5.6", f"OH{b}", f"G{b}", R0603, dnp=x), R(f"R{n}4", "5.6", f"OL{b}", f"G{b}", R0603, dnp=x)]
+        R(f"R{n}1", GATE_R[b], f"OH{b}", f"G{b}", R0603_NO, dnp=x),
+        R(f"R{n}2", GATE_R[b], f"OL{b}", f"G{b}", R0603_NO, dnp=x),
+        *([R(f"R{n}3", "5.6", f"OH{b}", f"G{b}", R0603_NO, dnp=x),
+           R(f"R{n}4", "5.6", f"OL{b}", f"G{b}", R0603_NO, dnp=x)]
           if b == "10" else []),
         Part("osw:EPC2052", f"Q{n}1", "EPC2052", "osw:EPC2052",
              {"G": f"G{b}", "SK": f"SK{b}", "D": f"PA{b}_D", "S": "GND"}, dnp=x, fields=src("EPC2052", "EPC")),

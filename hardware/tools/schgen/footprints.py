@@ -1,6 +1,7 @@
 """Footprints that the project library gained after the first draft, drawn from the datasheet dimensions, copies of
-three KiCad footprints whose silkscreen ends at the board edge, of the relay K901 with smaller pads and of the
-spacer under the heat sink with a ground ring underneath, and the 3D models of the hand-wound toroids.
+three KiCad footprints whose silkscreen ends at the board edge, of three in the gate loops of the PA without their
+silkscreen outlines, of the relay K901 with smaller pads and of the spacer under the heat sink with a ground ring
+underneath, and the 3D models of the hand-wound toroids.
 
     python3 footprints.py       # writes the footprints below into hardware/lib/osw.pretty, the toroid models
                                 # (toroid3d.py) and the models of parts3d.py into hardware/lib/osw.3dshapes
@@ -141,7 +142,9 @@ def epc2052():
     pads of 0.23 mm in three columns 0.5 mm and three rows 0.45 mm apart, the solder mask 0.01 mm inside them as on
     KiCad's EPC footprints; stencil openings 0.30 x 0.25 mm with a corner radius of 0.06 mm (100 µm stencil). Pad 1
     gate at the top left, 2 and 3 source below it (2: the Kelvin source of the symbol), 4-6 drain in the middle
-    column, 7-9 source in the right column. Courtyard 0.13 mm around the die, silkscreen as on KiCad's EPC footprints."""
+    column, 7-9 source in the right column. Courtyard 0.13 mm around the die. Silkscreen as on KiCad's EPC footprints
+    without the left and the bottom side, which crossed the pads of the driver's supply capacitors in the gate loops
+    (the die sits turned by 180°, NEXT.md S1): the pin-1 corner, the top and the right side."""
     f = Fp("EPC2052", "EPC2052 eGaN transistor, die 1.5 x 1.5 mm, 9 solder bumps, land pattern of the EPC data sheet, "
            "https://epc-co.com/epc/Portals/0/epc/documents/datasheets/EPC2052_datasheet.pdf", "EPC GaN BGA-9 EPC2052")
     f.attr = "smd"
@@ -149,7 +152,7 @@ def epc2052():
     f.text("Reference", "REF**", 0, -1.8, "F.SilkS")
     f.text("Value", "EPC2052", 0, 1.8, "F.Fab")
     f.rect(-a, -a, a, a, "F.Fab", 0.1)
-    for x0, y0, x1, y1 in ((-s, s, -s, -0.45), (-0.45, -s, s, -s), (s, -s, s, s), (s, s, -s, s)):
+    for x0, y0, x1, y1 in ((-0.45, -s, s, -s), (s, -s, s, s)):
         f.line(x0, y0, x1, y1, "F.SilkS", 0.12)
     f.line(-s - 0.25, -s + 0.15, -s + 0.15, -s - 0.25, "F.SilkS", 0.12)      # pin 1 corner
     f.rect(-a - 0.13, -a - 0.13, a + 0.13, a + 0.13, "F.CrtYd", 0.05)
@@ -164,11 +167,17 @@ def epc2052():
     f.write()
 
 
+# The back edge of HS801 runs over the 1 µF capacitors C8x2 of the four stages, at these x from its middle (board.py,
+# pa_stages): the silkscreen leaves SINK_GAP free on either side of each, off their pads (NEXT.md S1).
+SINK_C2_X = (-44.37, -13.87, 16.63, 27.59)
+SINK_GAP = 1.05
+
+
 def heatsink_sk04():
     """Fischer Elektronik SK 04, 37.5 mm long (HS801 on the four EPC2052): the outline of its base, 97 x 37.5 mm, origin
     at its middle, the fins along y. No pads and no courtyard: the flat parts under it (dies, drivers, 0402, 0603)
-    would overlap a courtyard. Silkscreen on the back and the two ends only; the front (+y) lies at the board edge.
-    The base rests parts3d.SINK_Z above the board on the spacers MP801-MP805."""
+    would overlap a courtyard. Silkscreen on the back and the two ends only, the back broken at C8x2 (SINK_C2_X); the
+    front (+y) lies at the board edge. The base rests parts3d.SINK_Z above the board on the spacers MP801-MP805."""
     w, ln = parts3d.SK04_SIZE[:2]
     f = Fp("Heatsink_Fischer_SK04_37.5mm", "Fischer Elektronik SK 04 heat sink, 97 x 25 mm profile cut to 37.5 mm, on "
            "five WA-SMST spacers of 1 mm, outline only, https://katalog.fischerelektronik.de/web_fischer/en_GB/heatsinks/"
@@ -178,7 +187,9 @@ def heatsink_sk04():
     f.text("Value", f.name, 0, 0, "F.Fab")
     f.rect(-w / 2, -ln / 2, w / 2, ln / 2, "F.Fab", 0.1)
     g = 0.1
-    for x0, y0, x1, y1 in ((-w / 2 - g, ln / 2 - 2, -w / 2 - g, -ln / 2 - g), (-w / 2 - g, -ln / 2 - g, w / 2 + g, -ln / 2 - g),
+    xs = [-w / 2 - g] + [round(c + d, 4) for c in sorted(SINK_C2_X) for d in (-SINK_GAP, SINK_GAP)] + [w / 2 + g]
+    back = [(xs[i], -ln / 2 - g, xs[i + 1], -ln / 2 - g) for i in range(0, len(xs), 2)]
+    for x0, y0, x1, y1 in ((-w / 2 - g, ln / 2 - 2, -w / 2 - g, -ln / 2 - g), *back,
                            (w / 2 + g, -ln / 2 - g, w / 2 + g, ln / 2 - 2)):
         f.line(x0, y0, x1, y1, "F.SilkS", 0.12)
     f.model(parts3d.SK04)
@@ -425,6 +436,43 @@ def edge_part(lib, name, edge_y, notch, own3d):
     (LIB / f"{name}.kicad_mod").write_text(k.dump(out) + "\n", encoding="utf-8", newline="\n")
 
 
+# KiCad footprints of the gate loops, copied without their silkscreen outlines (24 December 2026, NEXT.md S1): the
+# driver, its supply capacitors and its gate resistors sit 0.15-0.2 mm apart (board.py, pa_stages), closer than their
+# outlines allow, which crossed the pads of their neighbours and each other. The LMG1020 keeps a pin-1 mark, smaller
+# than KiCad's and beside its ball A1 instead of above it, where the capacitor C8x1 leaves room. Everything else is
+# KiCad's footprint, with the 3D model board.py gives it. (library, name, the corners of the pin-1 mark or None, own
+# model of lib/osw.3dshapes or None for the copy in lib/kicad-3dmodels)
+NO_OUTLINE = "_NoOutline"
+GATE_LOOP_PARTS = (
+    ("Package_BGA", "Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelC", ((-0.55, -0.6), (-0.85, -0.6), (-0.55, -0.3)),
+     parts3d.LMG1020),
+    ("Capacitor_SMD", "C_0402_1005Metric", None, None),
+    ("Resistor_SMD", "R_0603_1608Metric", None, None),
+)
+
+
+def no_outline(lib, name, pin1, own3d):
+    """Copy of the KiCad footprint lib:name, named name + NO_OUTLINE, without its silkscreen lines and polygons; pin1
+    gives the corners of a filled triangle that takes the place of the polygon."""
+    doc = k.parse((k.FPDIR / f"{lib}.pretty" / f"{name}.kicad_mod").read_text(encoding="utf-8"))
+    new = name + NO_OUTLINE
+    out = [doc[0], Q(new)]
+    for e in doc[2:]:
+        if isinstance(e, list) and e[0] == "descr":
+            e = ["descr", Q(f"{e[1]} (without the silkscreen outline, for the gate loops of the PA, OpenShortWave)")]
+        elif isinstance(e, list) and e[0] == "property" and e[1] == "Value":
+            e = [e[0], e[1], Q(new)] + e[3:]
+        elif isinstance(e, list) and e[0] == "model":
+            e = ["model", Q(f"{t3.PATH3D}/{own3d}" if own3d else e[1].replace(KICAD3D, REPO3D))] + e[2:]
+        elif isinstance(e, list) and e[0] in ("fp_line", "fp_arc", "fp_poly", "fp_rect", "fp_circle") and \
+                k.first(e, "layer")[1] == "F.SilkS":
+            if not (pin1 and e[0] == "fp_poly"):
+                continue
+            e = [["pts", *(["xy", x, y] for x, y in pin1)] if isinstance(x, list) and x[0] == "pts" else x for x in e]
+        out.append(e)
+    (LIB / f"{new}.kicad_mod").write_text(k.dump(out) + "\n", encoding="utf-8", newline="\n")
+
+
 G6K_Y = "Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm"
 
 
@@ -474,6 +522,8 @@ def main():
         terminal_wurth(order)
     for part in EDGE_PARTS:
         edge_part(*part)
+    for part in GATE_LOOP_PARTS:
+        no_outline(*part)
     relay_g6k_y()
     for name in RETIRED:
         (LIB / f"{name}.kicad_mod").unlink(missing_ok=True)
