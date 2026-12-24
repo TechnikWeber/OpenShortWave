@@ -1015,7 +1015,7 @@ static int c_screen(out_t *o, int argc, char **argv) {
             if (!strcmp(argv[1], k_scr[s]->name))
                 break;
         if (s == SCR_COUNT)
-            return usage(o, "gui screen receive|transmit|ft8|cw|selftest");
+            return usage(o, "gui screen receive|transmit|ft8|cw|selftest|touchcal|settings");
         gk_show((gk_scr)s);
         out_str(o, "next", k_scr[s]->name);
     }
@@ -1146,7 +1146,7 @@ void gui_shot_end(out_t *o) {
 
 static const cons_cmd k_gui[] = {
     {"status", "", "screen, open sheet, frames", c_status},
-    {"screen", "[receive|transmit|ft8|cw|selftest|touchcal]", "show a screen", c_screen},
+    {"screen", "[receive|transmit|ft8|cw|selftest|touchcal|settings]", "show a screen", c_screen},
     {"tap", "x=<x> y=<y>", "touch and let go, as a finger would", c_tap},
     {"touch", "x=<x> y=<y> | up", "hold a touch there, or let go", c_touch},
     {"key", "<1-6>", "a soft key of the screen, from the left", c_key},

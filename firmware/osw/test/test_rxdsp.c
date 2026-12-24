@@ -584,13 +584,15 @@ static void test_app_rx(void) {
     CHECK(g_app.knob == KNOB_FREQ && g_app.radio.vfo[g_app.radio.cur] == f0 + 2 * g_app.radio.step_hz,
           "knob: back on the frequency, 2 steps up (%lu)", (unsigned long)g_app.radio.vfo[g_app.radio.cur]);
 
-    // SAM on the broadcast station of 7.205 MHz
+    // SAM on the broadcast station of 7.205 MHz; the RIT of 30 Hz from the knob above puts its carrier 30 Hz under the
+    // receive frequency
     cmd("mode am", 0);
     cmd("freq 7205000", 0);
     cmd("rx sam on", 1500);
     cmd("rx status", 0);
-    CHECK(strstr(g_con, "\"sam\":true") && field("sam_lock") > 0.5 && NEAR(field("sam_hz"), 0.0, 20.0),
-          "rx sam on 7.205 MHz: lock %.2f, carrier %.1f Hz: %s", field("sam_lock"), field("sam_hz"), g_con);
+    CHECK(strstr(g_con, "\"sam\":true") && field("sam_lock") > 0.5 && NEAR(field("sam_hz"), -30.0, 3.0),
+          "rx sam on 7.205 MHz with RIT +30 Hz: lock %.2f, carrier %.1f Hz: %s", field("sam_lock"), field("sam_hz"),
+          g_con);
     cmd("rx sam off", 0);
     simrx_stop();
 }

@@ -19,8 +19,8 @@ invented band, with the console ([Simulator](#simulator)).
 | **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic; the six screens (receive with spectrum and waterfall, bands, transmit, FT8, CW, self-test); the receive DSP (filters, AGC, SSB, CW, AM, FM); simulator on the PC and in the browser, with sound | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
 | M1 | bring-up of the board without transmitting; receiver: the codec driver, the receive DSP on the board, I/Q calibration, S-meter, display and touch, USB audio | the drivers for codec, display and touch and the USB sound card are written and compiled by the CI; the test on the board comes when it is built |
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | written 24 December 2026 ([The transmitter](#the-transmitter)): the PC tests transmit end to end on the simulated board, the CI compiles it for the board; the bench test of the PIO's frames and the first transmission on the board come next |
-| M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | |
-| M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | |
+| M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | written 24 December 2026: the calibrations through the coupler's tap and with meters, the check of the windings ([Calibration](#calibration)), the guided self-test on the radio, the monitor, compressor, equaliser and VOX, four voice memories ([The transmitter](#the-transmitter)), sixteen memory channels with a scan, the settings screen ([The display](#the-display)); the PC tests run all of it on the simulated board. The workshop page in the browser comes next |
+| M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | the CW decoder and SAM written 24 December 2026 ([The receiver](#the-receiver)); FT8/FT4 in the radio waits for ft8_lib |
 | M5 | the ideas list (WSPR, antenna analyser, …) | |
 
 Every transmit request (PTT, a button with PTT, the key, CAT, the tuning carrier, a test from the console) goes to
@@ -31,10 +31,10 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 
 | Folder | What |
 |---|---|
-| `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection and its fast checks per sample (`txguard.c`, `txfast.c`), controls, console, settings, event log, radio state, CAT |
-| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the USB sound card without the USB stack (`uac.c`) |
-| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`) |
-| `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
+| `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection and its fast checks per sample (`txguard.c`, `txfast.c`), controls, console, settings, event log, radio state, CAT, the Morse code (`morse.c`) |
+| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the calibrations (`txcal.c`), the voice memories (`vmem.c`), the memory channels and the scan (`mem.c`), the USB sound card without the USB stack (`uac.c`) |
+| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`), the transmitter's speech processing (`speech.c`: equaliser, compressor, VOX), IMA ADPCM for the voice memories (`adpcm.c`), the CW decoder (`cwdec.c`) |
+| `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`, `scr_cal.c`, `scr_set.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
 | `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the transmitter's PWM, PIO, ADC stream and trip interrupt (`txhw.c`), the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`), the sound card on TinyUSB (`usb_audio.c`) |
 | `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`), the transmitter's hardware (the PWM, the PIO's frames into the Si5351, the stage into an antenna, the detectors) |
 | `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
@@ -138,22 +138,24 @@ test transmissions need.
 | Group | Commands |
 |---|---|
 | (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
-| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr [0-3]`, `nb`, `anf` (noise reduction, noise blanker, automatic notch), `sql [off|<dBm>]` (the squelch, the loudspeaker only), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
-| `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
+| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr [0-3]`, `nb`, `anf` (noise reduction, noise blanker, automatic notch), `sql [off|<dBm>]` (the squelch, the loudspeaker only), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `cw [clear]` (the CW decoder's text, speed and SNR), `sam` (AM through the synchronous detector), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
+| `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest\|touchcal\|settings]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
 | `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
 | `i2c` | `scan [bus=main\|si]`, `read a= r= [n=]`, `write a= r= d=` (not the port expander: its relays belong to the protection) |
 | `relay` | `show`, `test` (clicks every relay once with readback, receive only) |
 | `keys` | `show`, `map <control> <gesture> <action>`, `actions`, `inject`, `turn` (the knob, for what it does), `defaults` |
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
-| `cal` | `show` (with the I/Q correction and the receive level per band), `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults` |
+| `cal` | `show` (with the I/Q correction and the receive level per band), `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults`; the routines of [Calibration](#calibration): `polar`, `iqtap`, `smtap`, `freq`, `hold` with `pwr` and `venv`, `vin`, `ipa`, `sweep`, `status`, `stop` |
 | `codec` | the board: `status` (peaks of I and Q at the ADC, the load of core 1, overruns), `swap on\|off` (I and Q swapped: the spectrum mirrored), `tone <Hz>\|off` (a test tone to the headphones and the loudspeaker) |
-| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna) |
+| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna), `mic [<Hz>\|off] [db=]` (a tone at the microphone), `pa [amam=] [ampm=] [v0=] [ft=] [ftdeg=]\|ideal` (the class E stage's AM-AM, AM-PM and feedthrough), `tx [env=] [si=]` (the delays `cal polar` finds), `xtal [<ppb>]` (the Si5351's crystal off, for `cal freq`) |
 | `usb` | the board: `status` (both streams, the ring's fill, the PC's clock against the radio's in ppm, the PC's level and strongest tone), `tone <Hz>\|off` (a test tone to the PC), `monitor on\|off` (the PC's audio to the loudspeaker) |
 | `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`, `reset` (the controller's reset through GPIO1 of U1003, its start and the picture again); `set save` keeps the first three |
 | `touch` | the board: `status` (raw values, pressure, the point on the screen), `cal x0= x1= y0= y1= [swap]` (from the raw values at the left, right, top and bottom edge; `cal save` keeps it) |
 | `tx` | `status` (the protection, the chain, the meters, the hardware's counters), `check [f=] [src=]` (would the protection allow it, and if not why), `clear` (a latched fault), `arm [on\|off]`, `tone [hz=] [w=]`, `twotone [w=]`, `carrier [w=]` (test transmissions, armed and with the heartbeat), `stop`, `cfg [si_lat=] [env_lead=] [interval=] [nullsync=] [project=] [alc=] [null_thr=] [edge_ms=]` (the chain's timing, for the bench) |
 | `cw` | `send <text>` (# the callsign, `<AR>` a prosign), `stop`, `status`, `mem [<1-4> [<text>]]`, `play <1-4>` |
+| `vmem` | the voice memories: `status`, `rec <1-4>`, `play <1-4> [repeat=<s>]`, `listen <1-4>`, `stop`, `erase <1-4>` |
+| `mem` | the memory channels: `list`, `store <1-16>`, `recall <1-16>`, `clear <1-16>`, `scan [band]`, `stop` |
 | `log` | `show` (event log, kept across resets), `clear`, `bb [dump] [release]` (black box) |
 | `cat` | `status`, `send <commands>` (runs CAT commands here and shows the reply) |
 
@@ -199,15 +201,21 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
 
 - **Receive** (`scr_rx.c`): the status line; the frequency (a tap on a digit makes it the tuning step); the S-meter;
   spectrum and waterfall over 48 kHz with the band plan and the passband, where a tap tunes to the signal and a drag
-  moves the band under the finger; the keys BAND, MODE, FILTER and DSP, whose sheets slide in from below, TX (the
-  transmit screen) and MENU.
+  moves the band under the finger; the keys BAND, MODE, FILTER and DSP (NR, NB, notch, AGC, SQL, SAM), whose sheets
+  slide in from below, TX (the transmit screen) and MENU. While a scan runs, the line under the frequency says what
+  it does.
 - **Bands** (the key BAND, a button, or the menu): a tile per band and one for the broadcast bands (SWL), each with
   where a tap goes and what the band allows: receive only, the stage not fitted, 11 m locked by JP203, or the power.
-  ENTER opens a keypad for any frequency from 2.5 to 33 MHz.
-- **Transmit** (`scr_tx.c`): the transmit frequency; meters for power, SWR and the limiter while transmitting; the
-  monitor of the own signal (with the calibration of M3); the readings of the PA and the protection's verdict on the
-  dial (as `tx check`), or the transmission and what limits its power. MIC picks the transmit audio, PWR the power
-  limit of the band; the compressor, the equaliser and VOX come with M3.
+  ENTER opens a keypad for any frequency from 2.5 to 33 MHz. MEMORY opens the sixteen memory channels: a channel
+  tunes to it, STORE and then a channel puts the dial into it, SCAN goes through the channels that are set and stops
+  on a signal; the key SCAN scans the channels, or the band when none is set ([The receiver](#the-receiver)).
+- **Transmit** (`scr_tx.c`): the transmit frequency; meters for power, SWR and the limiter (the compressor's gain
+  instead when it is on) while transmitting, the microphone's level while receiving (amber above VOX's level, for
+  setting the gain and VOX); the monitor of the own signal through the coupler's tap (12.5 Hz a pixel, the carrier at
+  the left); the readings of the PA and the protection's verdict on the dial (as `tx check`), or the transmission and
+  what limits its power. MIC picks the transmit audio and opens the voice memories (play, record), COMP the
+  compressor (off, 6 to 20 dB), EQ the equaliser's presets (flat, clear, DX, warm), PWR the power limit of the band,
+  VOX its level (off, 20 to 50 dB below full scale).
 - **FT8** (`scr_ft8.c`): puts the radio in DIGU on the band's FT8 frequency; the slot of 15 s by the UTC clock and a
   waterfall of 0 to 3 kHz of the receiver's audio (a row a second, a dotted line where a slot begins), where a tap
   sets the transmit offset. Decoding and transmitting FT8 in the radio (ft8_lib) come with M4; WSJT-X on the PC
@@ -215,9 +223,15 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
 - **CW** (`scr_cw.c`): puts the receiver in CW; the frequency, the S-meter, a spectrum of ±1.5 kHz around the dial with
   the filter on it (from the receiver's I/Q before the channel filter, ten times a second), the text to send and a
   keyboard with CQ, 599 and TU; SEND keys the text (the line then shows what is still to key), ESC clears the text,
-  stops the sending, then goes back. The decoder comes with M4.
+  stops the sending, then goes back. The decoder's text runs in two rows as a teleprinter writes it, with its speed
+  and the tone's SNR in its title ([The receiver](#the-receiver)).
 - **Self-test** (`scr_test.c`): the checks of the start (as the console's `post`), each with its reading, and the
-  guided steps after assembly with what each needs; REPEAT runs the checks again, CALIB. calibrates the touch.
+  guided steps after assembly: the touch, then for the band of the dial the receiver's I/Q balance, the S-meter and
+  the transmitter's self-calibration, all three through the coupler's tap into a dummy load, and once the crystal
+  against a standard-frequency station ([Calibration](#calibration)). NEXT picks a step, START runs it (a step that
+  transmits asks first and names the power; while one runs, START stops it), and a good result is saved at once; each
+  per-band step shows the four bands (80 ✓ 40 – …), so changing the band and START again calibrates them all.
+  REPEAT runs the checks again, REPORT points to the console's `post`, CALIB. opens the touch calibration.
 - **Touch calibration** (`scr_cal.c`, also MENU: Touch): four crosses near the corners, one after the other. The
   panel's mean raw reading of each tap and the place of its cross give the map by least squares (`touchcal.c`, an
   affine map: it takes a panel turned, mirrored or a little askew); when all taps lie within 8 px of their crosses
@@ -225,6 +239,10 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   again, BACK goes back to the screen before; leaving without SAVE keeps the calibration as it was. The knob and the
   buttons work as everywhere, so a panel that does not work cannot lock the radio. On the board it needs real taps:
   one from the console (`gui tap`) has no raw reading of the panel.
+- **Settings** (`scr_set.c`, MENU: Settings): the console's settings as a list with their values and the help of
+  the chosen one; a tap or the arrows choose, − and + change a number by its unit at once (as `set` does), SAVE
+  writes the settings and with them the memory channels, BACK goes back. The callsign and the locator are text and
+  stay with the console's `set`.
 
 MENU (also the knob's long press) switches between them. A key whose function comes later says what and when, for
 2.5 s. `gui screen <name>` shows one, and the CI keeps a screenshot of each from the [simulator](#simulator)
@@ -235,7 +253,9 @@ the high byte first) while the next one is drawn; the touch (XPT2046 behind the 
 LVGL's own heap is 64 kB: in the browser, which has 32-bit pointers as the RP2350, the receive screen takes 21 kB and
 37 kB with the band sheet open (`gui status`). A change of screen builds the new one from nothing, so all screens share
 one memory for their pixels and FFTs (`gk_pool`, 181 kB, the receive screen's spectrum and waterfall being the
-largest); the firmware takes 490 of the RP2350's 512 kB of RAM. For the first start of a board, the console has what
+largest) and one for their state (`gk_state`, 11 kB: the shown screen's struct lies there, and `GK_STATE` in
+`gui_kit.h` checks when compiling that each fits); the firmware takes 508,304 of the RP2350's 524,288 bytes of RAM
+(97 %, 24 December 2026). For the first start of a board, the console has what
 may need setting:
 
 - `lcd turn on`, `lcd rgb on`, `lcd invert on` if the picture is upside down, red and blue are swapped or the colours
@@ -281,7 +301,14 @@ its 1/f noise; the I/Q correction keeps the image 24 kHz above the dial out. Fro
    then recover at 60, 25 and 10 dB/s; it brings a signal to −12 dBFS, but lifts nothing weaker than −95 dBm further,
    so the noise of an empty band stays quiet. Off: a fixed gain that puts S9 at −12 dBFS.
 5. The demodulator: SSB and CW take the real part after a shift back (CW to its pitch, 600 Hz, `rx pitch`; CWR the
-   other way), AM the envelope without its carrier, FM the change of phase (2.5 kHz deviation gives −12 dBFS).
+   other way), AM the envelope without its carrier, FM the change of phase (2.5 kHz deviation gives −12 dBFS). AM
+   through the synchronous detector (`rx sam on`, SAM in the DSP sheet; the mode then shows as SAM) locks a PLL to the
+   carrier (30 Hz, damped 0.7, following it up to 300 Hz from the dial) and takes the part in phase with it: when
+   fading takes the carrier down more than the sidebands, the envelope folds over and distorts (the second harmonic at
+   −7 dBc with the carrier 12 dB under its sidebands), the part in phase does not (under −40 dBc). Its error is the
+   quadrature part over the carrier, not over the envelope, which the sidebands may take through zero; `rx status`
+   gives `sam_lock` (1 minus twice the power left in quadrature: above 0.5 it is locked) and `sam_hz`, the carrier
+   from the dial, and the receive screen says locked or searching.
 6. Noise reduction and the automatic notch (`src/dsp/anr.c`, `rx nr 1-3`, `rx anf`) on the audio's spectrum:
    frames of 256 samples (61 Hz per bin), half overlapping, under a square-root Hann window both ways. The noise
    per bin is the minimum of the smoothed power, rising by 6 dB/s; the gain a Wiener gain from the a priori SNR,
@@ -294,6 +321,29 @@ its 1/f noise; the I/Q correction keeps the image 24 kHz above the dial out. Fro
    20 ms either way); FT8 and the USB sound card take it as it is, so they keep hearing the band.
 
 The spectrum and the waterfall get the same I/Q correction, so the images of strong stations leave them as well.
+
+**The CW decoder** (`src/dsp/cwdec.c`): in CW and CW-R core 0 feeds it the receiver's audio from the ring. A Goertzel
+filter at the pitch over blocks of 6.1 ms (about 160 Hz wide) gives the tone's level; the tone is on halfway (in dB)
+between a peak follower of the tone (over two blocks, which lowers the peaks of the noise; it falls by 6 dB/s, by
+15 dB/s once a station has stopped) and the noise's average in the spaces, with 2.5 dB of hysteresis on and 1.5 dB
+off, and only with 10 dB between them, which noise alone does not reach. Marks and spaces are timed in blocks; a
+single block of the other state does not count, a mark under a quarter of the dit is noise, and one over 1.2 s is
+none (a steady carrier, or a noise estimate gone wrong: the noise then follows the level). The dit comes from a mark
+and the element space after it (2 dits for a dit, 4 for a dah, whatever the threshold makes of the edges), two marks
+2.5 times apart are a dit and a dah whatever was learned, and a mark under 0.6 dits halves the way to a faster
+station; a space is judged by the dit, or by the last mark when that suggests a station 1.5 times slower. At its end
+each character is split into dits and dahs where the step between its marks is largest. Tried on a Python copy with
+keyed tones in noise at 25 WPM: about 2 % of the characters wrong at 12 dB SNR in its 160 Hz (3 % keyed by hand, the
+elements 12 % uneven), 6 % at 10 dB, 45 % at 8 dB; 8 to 40 WPM; noise alone writes a character every one to two
+minutes. `rx cw` gives the text, the speed and the SNR, `rx cw clear` starts afresh; the CW screen shows the text.
+
+**Memory channels and the scan** (`src/app/mem.c`): sixteen channels in the settings, each a frequency and a mode
+(`mem store 3`, `mem recall 3`, `mem clear 3`; `set save` keeps them; MEMORY on the band screen). `mem scan` steps
+through the channels that are set, `mem scan band` through the band of the dial from the dial up, in steps of the mode
+(1 kHz in SSB and the data modes, 500 Hz in CW, 5 kHz in AM, 10 kHz in FM). Each frequency is measured for two
+spectrum lines after the tuning (about 130 ms), and the scan stops on a signal: above the squelch when it is set, else
+above S5 (−97 dBm in the passband); it goes on once the signal has been gone for 3 s. Tuning by hand, a transmission or
+`mem stop` ends it, and the event `scan` reports where it stopped.
 
 **Measuring the I/Q correction** (`src/dsp/iqcal.c`): a steady carrier 1.5 to 40 kHz from the receive LO, best on
 the dial (12 kHz under the LO), so that its image falls where the dial's image does: a signal generator at the
@@ -328,14 +378,20 @@ under −60 dB) and its measurement (gain to 0.001 and phase to 0.02° on either
 from the image is caught by the scatter), and then the receiver on the simulated band through the console: the
 carrier on 14.2198 MHz in CW sounds at 600 Hz (`rx audio`), the knob sets volume, filter and RIT, and `rx iqcal`
 finds the simulator's detector error of 8 % and 4° and takes the image out of the spectrum, `rx smcal` sets the
-S-meter of the band on a carrier 10 dB stronger than claimed, and the squelch closes and opens on it.
+S-meter of the band on a carrier 10 dB stronger than claimed, and the squelch closes and opens on it. SAM: the level
+and the lock on a carrier 40 Hz off, the faded carrier against the envelope detector, a tone without a carrier, and
+the broadcast station of the simulated 40 m band. `osw_tests cwdec` keys text 15 dB over the noise at 20, 35, 12, 8
+and 40 WPM, checks noise alone, a silence first and a steady carrier, and reads the call of the CW station on
+14.0105 MHz of the simulated band; `osw_tests mem` stores, recalls and clears channels, scans them and the band on a
+carrier, and keeps them across a restart.
 
 ## The transmitter
 
 Milestone M2, written 24 December 2026: [`src/app/tx.c`](src/app/tx.c) between the protection
 ([`src/core/txguard.c`](src/core/txguard.c)) and the hardware ([`platform/rp2350/txhw.c`](platform/rp2350/txhw.c)),
-with the chain of [`src/dsp/txdsp.c`](src/dsp/txdsp.c). The PC tests transmit end to end on the simulated board
-(`osw_tests tx`); on the board it waits for the first build.
+with the chain of [`src/dsp/txdsp.c`](src/dsp/txdsp.c); M3 added the speech processing, VOX, the monitor and the voice
+memories the same day. The PC tests transmit end to end on the simulated board (`osw_tests tx`, `osw_tests speech`); on
+the board it waits for the first build.
 
 **The chain** (core 1; [docs/02-polar-simulation.md](../../docs/02-polar-simulation.md), the method S3): the audio at
 15.625 kHz → SSB: a complex bandpass of the passband (255 taps; AM: the carrier and the audio; FM: the phase; CW and
@@ -374,6 +430,21 @@ on the transmit screen). A transmission keyed by CAT ends when the PC has said n
 console line, no audio): the PTT watchdog. The tuning carrier (BTN2 long) sends `set tune` (5 W), with the relaxed
 SWR trip up to 5.5 W.
 
+**Speech** (`src/dsp/speech.c`): the microphone's audio passes the equaliser (a shelf at 250 Hz, a peak at 1.2 kHz and
+a shelf at 2.5 kHz, each ±12 dB: `set eq_low`, `eq_mid`, `eq_high`, the presets on EQ) and the compressor (`set comp`,
+up to 20 dB: quiet speech is lifted towards half of full scale; well below the speech, between the words, the gain
+falls back, so the pauses do not hiss) before the limiter. **VOX** (`set vox 1`, `vox_level`, `anti_vox`,
+`vox_hang`): speech at the microphone (above a highpass at 300 Hz, so hum and handling do not key) keys the
+transmitter and holds it for the hang; anti-VOX keeps the receiver's own audio from the loudspeaker from keying it.
+**The monitor** (`set monitor`, percent of the volume): the own signal through the tap on the loudspeaker while
+transmitting, the receiver hanging on the tap as for the transmit screen's spectrum.
+
+**Voice memories** (`src/app/vmem.c`, `vmem`, MIC on the transmit screen): four of up to 33 s, recorded from the
+microphone at 7.8125 kHz in IMA ADPCM into the flash. `vmem rec 1` erases the memory (about 1.4 s) and records until
+`vmem stop`; `vmem play 1` transmits it as the microphone would (its gain, equaliser and compressor too), and with
+`repeat=<s>` calls again after s seconds of receiving until stopped (a CQ loop); `vmem listen 1` plays it on the
+loudspeaker. A recording cut short stays empty: the memory's header is written last.
+
 **CW:** the key jack takes a straight key or a paddle (`set keyer 0|1|2`: straight, iambic A, iambic B; the dit on
 the tip, the dah on the ring; `set wpm`). The first element starts the transmitter; the RF follows the key as much
 later as the relays and the drive took (about 10 ms), so no element is cut, while the sidetone follows at once (`set
@@ -392,8 +463,33 @@ converter's filter), interval, nullsync, project, alc, null_thr, edge_ms.
 **To do on the bench and the board:** the PIO's frames on the bench Pico with the Si5351 module (PLL B follows them,
 the I²C at 923 kHz within the Si5351's margin; the receiver or a counter sees the carrier move); on the board the PWM
 word's latency (one period or two), si_lat and env_lead against the opposite sideband and the IMD of two tones
-through the tap (the guided calibration of M3), the load of core 1 with the chain and the interrupt, then the first
-transmissions into a dummy load at rising power.
+through the tap (`cal polar`, [Calibration](#calibration)), the load of core 1 with the chain and the interrupt, then
+the first transmissions into a dummy load at rising power.
+
+## Calibration
+
+Milestone M3, written 24 December 2026 ([`src/app/txcal.c`](src/app/txcal.c)): the calibrations run as sequences on
+core 0, from the console's group `cal` or from the self-test screen. While transmitting, K901 hangs the receiver on
+the coupler's tap, 87 to 91 dB below the antenna line, so the radio hears its own transmitter and measures itself
+([docs/02](../../docs/02-polar-simulation.md), the self-calibration); a routine that transmits needs `tx arm` and a
+dummy load, as every test transmission, and gives the heartbeat itself.
+
+| Routine | What it does |
+|---|---|
+| `cal polar [w=]` | the polar transmitter: a two-tone with the calibration as it is; a carrier stepped from 0 to full, each step between two at full (the drift of phase and level between the transmitter's clock and the codec's drops out), which gives the stage's output over its supply, magnitude and phase; the Si5351's latency swept with that characteristic inverted (the distortion grows with the square of the latency's error, the centre of the fitted curve is the latency); the two-tone again. The band keeps the result if it is not worse. About 3 s at the band's power |
+| `cal iqtap [w=]` | the receiver's I/Q balance on the own carrier through the tap (1 W), as `rx iqcal` does on a signal generator |
+| `cal smtap [w=]` | the S-meter of the band through the tap (2 W): the tap is a known attenuator, so no signal generator is needed |
+| `cal freq <Hz> [apply]` | the crystal against a carrier of known frequency: WWV on 5, 10 or 15 MHz, CHU on 7.85 MHz, RWM on 9.996 or 14.996 MHz (receive only) |
+| `cal hold [w=]` | a carrier for the meters, up to 60 s; meanwhile `cal pwr <W>` takes a wattmeter's reading for the power reading and `cal venv [<V>]` a multimeter's reading of V_ENV |
+| `cal vin <V>`, `cal ipa` | the input voltage against a multimeter; the zero of the PA's current sensor (receive) |
+| `cal sweep [w=] [n=]` | the check of the windings and the helper for tuning a class E stage: power and efficiency at 3 to 15 frequencies across the band, with a verdict ("as designed", or "low somewhere: check the stage's windings and the low-pass filter") |
+
+Each routine reports its end as the event `cal` and in `cal status`; `cal stop` ends it and its transmission, and
+`cal save` keeps the results in the flash. The self-test screen guides through the touch, `iqtap`, `smtap` and
+`polar` per band and `freq` once, saving each good result; `cal show` gives `rx_cal`, the receive calibrations done
+per band. `osw_tests txcal` runs each routine on the simulated board, whose stage has an AM-AM and AM-PM of its own
+and whose Si5351 a latency (`sim pa`, `sim tx`, `sim xtal`), and checks that each finds them; `osw_tests gui` runs the
+S-meter step from the self-test screen.
 
 ## Simulator
 
@@ -439,7 +535,11 @@ and `set save`.
 `set show` lists them: callsign, locator, language, ITU region, theme, backlight, the fitted PA stages (bit 0 80 m to
 bit 3 10/11 m; none until set: no transmitting before that), 11 m (JP203 must be cut as well), the longest
 transmission, the power limit per band (25 W at most, 11 m included), the tuning carrier, the controls, the encoder,
-the keyer (`keyer` 0 straight, 1 iambic A, 2 iambic B; `wpm`), the transmit audio (`tx_audio`), the microphone's
-gain (`mic_gain`, dB), the CW hang (`cw_hang`, ms) and the sidetone (`sidetone`, percent of the volume); the CW
-memories with `cw mem`.
-The VFOs and the mode are kept with `set save` too. The calibration is kept apart: `set defaults` leaves it alone.
+the keyer (`keyer` 0 straight, 1 iambic A, 2 iambic B; `wpm`), the key jack as PTT in the voice modes
+(`key_as_ptt`, for a foot switch), the transmit audio (`tx_audio`), the microphone's gain (`mic_gain`, dB), the CW
+hang (`cw_hang`, ms), the sidetone (`sidetone`, percent of the volume), the monitor (`monitor`, percent of the
+volume), the compressor (`comp`, dB), the equaliser (`eq_low`, `eq_mid`, `eq_high`, dB) and VOX (`vox`, `vox_level`,
+`anti_vox`, `vox_hang`); the CW memories with `cw mem`, the memory channels with `mem store`. The settings screen
+(MENU: Settings) shows the same list.
+The VFOs, the mode and the memory channels are kept with `set save` too. The calibration is kept apart: `set
+defaults` leaves it alone.
