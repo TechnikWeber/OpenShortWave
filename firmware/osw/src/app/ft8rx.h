@@ -6,7 +6,8 @@
 // so that every signal has a step whose spectrum its symbol fills (with one step a symbol, a signal whose symbols
 // fall between the steps shows two symbols in every spectrum, and is lost however strong it is). The waterfall keeps
 // 200 to 3000 Hz in 4 bits a bin: the level against the spectrum's noise, in steps of 2 dB where weak signals are
-// decided, wider above, up to 49 dB over it (with 8 bits it would need 167 kB). At 14.24 s into the slot the search
+// decided, wider above, up to 49 dB over it (with 8 bits it would need 167 kB; they would gain about 0.1 dB, the PC
+// tests' study ft8wf). At 14.24 s into the slot the search
 // (ft8_lib's, on these values) looks for the Costas arrays, a few milliseconds a call of ft8rx_poll, and the
 // candidates are decoded one after the other by ft8_lib, while the next slot begins (its first blocks overwrite only
 // blocks the decoding no longer needs).

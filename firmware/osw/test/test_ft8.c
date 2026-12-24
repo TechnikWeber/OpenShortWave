@@ -223,7 +223,8 @@ static sweep one_slot(double snr_db, uint32_t seed, int k) {
 }
 
 // The share decoded: with 8 bits a bin, two time steps a symbol decoded all 20 down to -16 dB and 8 at -19 dB; one
-// step a symbol lost a strong station whose symbols fell between the steps, and 5 at -16 dB.
+// step a symbol lost a strong station whose symbols fell between the steps, and 5 at -16 dB. The 4 bits against 8 on
+// the same slots: test_ft8wf.
 static void test_sensitivity(void) {
     static const double snrs[] = {-6, -10, -13, -16, -19, -22};
     static const int least[] = {20, 19, 18, 15, 3, 0};

@@ -24,8 +24,8 @@ review):
    - c. Libraries for M1 and later, each download to be approved by the owner. Done 23 December 2026: LVGL 9.6.1
      (MIT) in `firmware/osw/lib/lvgl`, only the parts OSW uses (9.7 MB; frogfs, MPL-2.0, left out), with
      `src/gui/lv_conf.h`; it compiles in the CI for the board and on the PC with the sanitizers, and is not linked
-     yet. Still to come: CMSIS-DSP (if the own DSP code is too slow), FreeRTOS-Kernel (M4, with FT8; its RP2350 port
-     is in Raspberry Pi's fork), ft8_lib (M4). No local Arm toolchain or pico-sdk while Smart App Control blocks
+     yet. Still to come: CMSIS-DSP (if the own DSP code is too slow), ft8_lib (M4; done). FreeRTOS-Kernel: not
+     needed, the owner's decision of 24 December 2026 (item z7). No local Arm toolchain or pico-sdk while Smart App Control blocks
      their helpers; SDL2 and Emscripten for the simulator with the display can run in the CI.
    - d. Done 24 December 2026, point 24 of the plan: the general-coverage receive range and the bank limits against
      `sim/filters` (`rx_coverage()`; sim/filters/README.md, Between the bands). The range stays 2.5–33 MHz: through
@@ -205,30 +205,29 @@ review):
      `CMakeLists.txt` builds the file into the firmware (`osw_notices`), the console command `licences` prints it, the
      release of the quick test attaches it, the web pages link it (the workflow copies it to the site). The BSD
      licence of the Pico SDK, TLSF's and the fonts' ask a binary to carry their notices; the web flasher and the
-     simulator are such binaries. A new library (ft8_lib with KISS FFT, FreeRTOS) adds its notice there, and a
+     simulator are such binaries. A new library (ft8_lib with KISS FFT) adds its notice there, and a
      release of the radio's firmware attaches the file as the quick test's does.
-   - y. **Open, found 24 December 2026 on the bench Pico:** the bench build of commit 37b7538 (CI artifact
-     osw-firmware-uf2, the owner's yes) boots, answers `info` once and then the watchdog resets it every one or two
-     seconds (the owner heard Windows' sound for a new USB device every 1 to 3 s). The firmware of ab6367b ran four
-     hours. Commit 7f6fd16 marks each core's step in the watchdog's scratch registers 0 and 1; the bench build of
-     7a1b27e (the owner's yes) gave `before_reset` after every reset: core 0 in `usb` (inside `tud_task`) since
-     1132–1140 ms after the start, core 1 ticking on (`work`) until the watchdog came 1 s later. `usb status`, asked
-     every 80 ms in the second between two resets, found neither stream of the sound card ever open (samples 0), and
-     Windows has no audio endpoint of the OSW: the hang is not in the streams. Commit 7ce9e33 notes what stopped a core
-     in RAM that a reset leaves alone: a panic (the SDK's and TinyUSB's, `PICO_PANIC_FUNCTION`) and a fault restart at
-     once with their address; a hang (the watchdog unfed for 0.55 s) core 1 samples through a doorbell that is core
-     0's NMI, four times 0.1 s apart; `info` shows it under `before_reset` (`stop`, `pc`, `lr`, `arg`, a panic's
-     text), and the CI's log lists the code's symbols of both builds to name the addresses. Next: flash the bench
-     build of commit a442b08 or later (the owner's yes), read `before_reset`, fix the cause. The bench Pico was
-     unplugged afterwards.
-   - y2. **Watch, found 24 December 2026:** `.bss` starts with the DMA rings, aligned to 8 kB (the codec's two of
-     8 kB; 4 kB on the bench, the envelope's PWM): when the end of `.data` (RAM code and initialised data) passes an
-     8 kB boundary, the gap before `.bss` takes up to 8 kB. The stop notes' 248 bytes of RAM code did it (RAM 99.46 %);
-     commit 860a7f9 keeps them in the flash and replaces libm's `erfcf` (the link puts libm into RAM, with `erff` and
-     their helpers 3 kB) by its own: RAM 97.89 % again, and `.data` can grow by 2980 bytes before the boundary (before,
-     by 4 bytes). The CI prints that margin and warns when it falls below 256 bytes or has just jumped past the
-     boundary. A fix for good, optional: the rings at the start of RAM (a linker script override) or DMA chains that
-     need no ring alignment.
+   - y. **Found and fixed 24 December 2026, to be tried on the bench Pico:** the bench build of commit 37b7538
+     restarted every one or two seconds (the owner heard Windows' sound for a new USB device every 1 to 3 s); the
+     firmware of ab6367b, before the sound card, ran four hours. Marks of each core's step in the watchdog's scratch
+     registers (7f6fd16) put core 0 in `tud_task` 1.13 s after the start; notes of what stopped a core, in RAM a
+     reset leaves alone (7ce9e33: a panic or a fault with its address, a hang sampled through core 0's NMI; `info`
+     shows them under `before_reset`, the CI's log lists the symbols), named it with the bench build of a442b08:
+     TinyUSB's panic "ep %02X was already available" for 0x85, the microphone's isochronous endpoint, at
+     `_hw_endpoint_buffer_control_update32`. TinyUSB 0.18.0 (pico-sdk 2.3.1) leaves an iso endpoint's buffer control
+     as it was when the PC selects alternate 0; when the PC selects alternate 1 again (Windows does 1, 0, 1 while it
+     starts the sound card), `dcd_edpt_iso_activate` does not clear it and the first transfer panics. Commit 39c773e
+     clears both endpoints' buffer control in `tud_audio_set_itf_close_EP_cb`, which TinyUSB calls before it arms
+     them again. Next: the bench build of a later commit on the bench Pico (the owner's yes): it must run, and
+     Windows must list the sound card's microphone and speaker. On a TinyUSB update, check whether it still needs
+     this.
+   - y2. Done 24 December 2026, the owner's yes: the DMA rings at the start of RAM (commit e57a9c7). They are aligned
+     to their size (the codec's two of 8 kB, the envelope's PWM 4 kB, the PIO's 1 kB, the ADC's 512 bytes); at the
+     start of `.bss` the end of `.data` decided the gap before them, up to 8 kB (the stop notes' 248 bytes of RAM code
+     once took 7.9 kB, 860a7f9 got them back). `pico_add_linker_script_override_path` gives the link
+     `platform/rp2350/ld/sections_default_data.incl`, the SDK's list with the rings first; CMake stops if the SDK's
+     list changes, and the CI checks that the rings start RAM. RAM 510,272 bytes (97.33 %, before 97.89 %), the bench
+     454,512. The start-up code clears only `.bss`: codec.c and txhw.c clear their rings.
    - z. Written 24 December 2026, **M5: the WSPR beacon** (firmware README, The WSPR beacon): the encoder
      (`src/core/wspr.c`, checked against wsprcode's symbols of K1ABC FN42 37), the beacon (`src/app/beacon.c`,
      console group `wspr`, settings wspr_dbm and wspr_pct, the WSPR dials in the band table) and its source in the
@@ -257,7 +256,9 @@ review):
      frequency within 2 Hz; a +25 dB station beside a −5 dB one. Found in the CI: the first version kept the larger
      of two spectra a symbol to save memory, which mixes in the neighbouring symbol and lost signals of any strength
      (one spectrum a symbol did the same where a signal's symbols fall between the steps, and decoded 15 of 20 at
-     −16 dB); hence two steps a symbol, in 4 bits. To do: transmitting FT8 (done, item z4), FT4 (done, item z5), and on the board the
+     −16 dB); hence two steps a symbol, in 4 bits. The 4 bits against 8, measured 24 December 2026 at the owner's
+     wish (`osw_tests ft8wf`: the same slots, alike to the sample, with both, 60 stations an SNR): half decoded at
+     −18.8 dB against −18.9 dB, about 0.1 dB. To do: transmitting FT8 (done, item z4), FT4 (done, item z5), and on the board the
      decoder's time per slot (the search's 120 steps of some 1.5 ms and the decoding, against the 2.5 s before the
      next slot overwrites what it needs) and a slot of the real band beside WSJT-X.
    - z4. Written 24 December 2026, **M4: transmitting FT8 in the radio** (firmware README, FT8 in the radio,
@@ -293,15 +294,18 @@ review):
      less than 0.1 dB, and `cal polar` found the latency 364 instead of 392 (397 true): its fit used only the flat
      bottom of the distortion. Commit a442b08 sweeps on until the distortion has risen 6 dB on both sides and fits
      the parabola through the walls: 387, IMD3 after the calibration −43.3 dBc (before −38.8).
-   - z7. **Open, the owner's question of 24 December 2026:** FreeRTOS. The plan has core 0 run FreeRTOS; the firmware
-     runs without it (core 0 in short cooperative steps, the FT8 and FT4 decoder too; core 1 the tick and the DSP).
-     Pros and cons went to the owner in the chat; their decision is open.
+   - z7. **Decided 24 December 2026, the owner:** no FreeRTOS. Core 0 stays in short cooperative steps (the FT8 and
+     FT4 decoder too), core 1 the tick and the DSP. FreeRTOS would bring preemption and priorities, but each task a
+     stack for its worst case (8 to 12 kB more RAM, with about 14 kB free), races the cooperative design rules out,
+     and a port for the PC tests and the browser's simulator; nothing the firmware does needs it. To look at again if
+     something stutters (the display while FT8 decodes, say).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
    diagnosis; core 1 for the DSP, the transmitter and its protection (the rules of sim/pa in one module that every
    transmit command passes, the test commands too), core 0 with FreeRTOS for the display (LVGL), USB, FT8 and the
-   settings; only permissive libraries (pico-sdk, TinyUSB, LVGL, FreeRTOS, ft8_lib, CMSIS-DSP); the firmware as a
+   settings (written without FreeRTOS, kept so: item z7); only permissive libraries (pico-sdk, TinyUSB, LVGL,
+   FreeRTOS, ft8_lib, CMSIS-DSP); the firmware as a
    simulator on the PC and in the browser; USB with a console (text or JSON, input injection, screenshots), CAT like
    a TS-480 and a sound card; a Python test program that writes reports into `measurements/`, a workshop page next
    to the web flasher (Web Serial) and a guided self-test on the radio; a black box of the last seconds before a

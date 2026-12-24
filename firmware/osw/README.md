@@ -6,7 +6,9 @@ program (or Claude, with the radio on USB and a dummy load) can work through the
 
 Licence: [MIT](../../LICENSE). Only permissive libraries: pico-sdk (BSD-3), TinyUSB (MIT), LVGL (MIT, in
 [`lib/lvgl`](lib/lvgl/README.md)), ft8_lib (MIT, the FT8 and FT4 protocols, in [`lib/ft8_lib`](lib/ft8_lib/README.md)); later
-perhaps FreeRTOS (MIT) and CMSIS-DSP (Apache-2.0). Code from GPL projects is not taken over. The fonts of the display are converted from DejaVu (its free licence:
+perhaps CMSIS-DSP (Apache-2.0). No operating system: core 0 runs in short cooperative steps, core 1 the tick and the
+DSP (FreeRTOS would need a stack for each task and a port for the PC tests and the browser, and nothing needs it).
+Code from GPL projects is not taken over. The fonts of the display are converted from DejaVu (its free licence:
 [`src/gui/LICENSE_DEJAVU`](src/gui/LICENSE_DEJAVU)). Their notices, which the licences of the Pico SDK, TLSF and
 the fonts ask a binary to carry, are in [THIRD_PARTY_NOTICES.txt](../../THIRD_PARTY_NOTICES.txt): `CMakeLists.txt`
 builds the file into the firmware, the console command `licences` prints it, and the releases and the web pages carry
@@ -316,8 +318,10 @@ LVGL's own heap is 64 kB: in the browser, which has 32-bit pointers as the RP235
 37 kB with the band sheet open (`gui status`). A change of screen builds the new one from nothing, so all screens share
 one memory for their pixels and FFTs (`gk_pool`, 181 kB, the receive screen's spectrum and waterfall being the
 largest) and one for their state (`gk_state`, 11 kB: the shown screen's struct lies there, and `GK_STATE` in
-`gui_kit.h` checks when compiling that each fits); the firmware takes 508,304 of the RP2350's 524,288 bytes of RAM
-(97 %, 24 December 2026). For the first start of a board, the console has what
+`gui_kit.h` checks when compiling that each fits); the firmware takes 510,272 of the RP2350's 524,288 bytes of RAM
+(97 %, 24 December 2026). The DMA rings, aligned to their size (8 kB at most), lie at the start of RAM, where that
+costs nothing (`platform/rp2350/ld`; at the start of `.bss` the gap before them grew by up to 8 kB whenever `.data`
+passed a boundary). For the first start of a board, the console has what
 may need setting:
 
 - `lcd turn on`, `lcd rgb on`, `lcd invert on` if the picture is upside down, red and blue are swapped or the colours
@@ -609,7 +613,11 @@ waterfall keeps 200 to 3000 Hz of both steps and both sub-bins, in 4 bits a bin 
 with ft8_lib's 8 bits it would need 167 kB): the level against the spectrum's noise (the level 30 % of its bins lie
 below), in steps of 2 dB from 2 dB under it to 14.5 dB over it, where weak signals are decided, then wider steps up
 to 49 dB. No step is wider than 8 dB, so a signal's tone stays apart from what its neighbouring symbols and tones
-leave in the other bins, up to some +28 dB in 2500 Hz; a stronger one starts to lose bits. At 14.24 s into the slot
+leave in the other bins, up to some +28 dB in 2500 Hz; a stronger one starts to lose bits. Against 8 bits a bin (0.5 dB
+steps, as ft8_lib keeps it) the 4 bits cost about 0.1 dB: the PC tests' study `osw_tests ft8wf` decodes the same
+slots, alike to the sample, with both, 60 stations at each SNR; half are decoded at −18.8 dB with 4 bits and at
+−18.9 dB with 8 (135 against 141 from −17 to −21 dB; the CI's workflow runs it when started by hand with the study
+ft8wf). At 14.24 s into the slot
 (a signal up to 1 s late is whole by then) the search (ft8_lib's, on these levels) looks for the Costas arrays in
 120 steps (some 1.5 ms each on the RP2350) and keeps the best 120 candidates. They are decoded one after the other,
 3 ms of core 0 a call of the loop, while the next slot begins: its first blocks overwrite only blocks the decoding

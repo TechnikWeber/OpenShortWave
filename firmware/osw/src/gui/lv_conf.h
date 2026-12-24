@@ -16,7 +16,7 @@
 #endif
 #define LV_USE_STDLIB_STRING LV_STDLIB_BUILTIN
 #define LV_USE_STDLIB_SPRINTF LV_STDLIB_BUILTIN
-#define LV_USE_OS LV_OS_NONE   // core 0 runs LVGL in its loop; FreeRTOS comes with FT8 (M4)
+#define LV_USE_OS LV_OS_NONE   // core 0 runs LVGL in its loop, cooperatively (no FreeRTOS: firmware README)
 #define LV_DEF_REFR_PERIOD 20  // at most 50 frames per second
 #define LV_DPI_DEF 144         // 480 x 320 on 4.0 inches
 
