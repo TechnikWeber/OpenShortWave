@@ -123,7 +123,19 @@ typedef struct {
     uint8_t last_at[2];      // the last step of core 0 and of core 1 then
     uint32_t last_ms;        // core 0's time of its mark [ms since that start, 24 bits]
     uint32_t last_ticks;     // core 1's ticks then [24 bits]
+    // What stopped a core before the last reset, in RAM that a reset leaves alone (the RP2350; nothing on the PC): a
+    // panic of the SDK or of TinyUSB and a fault restart at once; a hang (core 0 has not fed the watchdog for 0.55 s)
+    // core 1 samples through core 0's NMI, four times 0.1 s apart, before the watchdog restarts the radio.
+    uint8_t stop;            // HAL_STOP_*
+    uint8_t stop_core;       // the core that stopped
+    uint8_t stop_n;          // the addresses in stop_pc
+    uint32_t stop_pc[4];     // the panic's caller, the faulting instruction, or where the hang was
+    uint32_t stop_lr;        // the return address there (none for a panic)
+    uint32_t stop_arg;       // a panic: its first value; a fault: HFSR (upper half) and CFSR; a hang: core 0's mark
+    const char *stop_text;   // a panic's text, when it lies in this firmware's flash
 } hal_info;
+
+enum { HAL_STOP_NONE, HAL_STOP_PANIC, HAL_STOP_FAULT, HAL_STOP_HANG };
 
 // Where each core is: core 0 marks the steps of its loop, core 1 those of its tick. The RP2350 keeps the marks across
 // a reset (in the watchdog's scratch registers 0 and 1), so after a watchdog reset hal_get_info says where a core

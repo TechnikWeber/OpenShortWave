@@ -122,6 +122,13 @@ jobs:
           cmake -S firmware/osw -B build-bench -G Ninja -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" -DOSW_BENCH=ON
           cmake --build build-bench
           arm-none-eabi-size build/osw.elf build-bench/osw-bench.elf
+      - name: the code's symbols, to name the addresses info gives after a panic, a fault or a hang
+        run: |
+          for elf in build/osw.elf build-bench/osw-bench.elf; do
+            echo "::group::symbols of $elf"
+            arm-none-eabi-nm -n --defined-only "$elf" | grep -E ' [tTwW] ' | sed "s|^|$(basename "$elf") |"
+            echo "::endgroup::"
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: osw-firmware-uf2

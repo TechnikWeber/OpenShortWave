@@ -96,12 +96,28 @@ static int c_info(out_t *o, int argc, char **argv) {
     out_str(o, "calibration", g_app.cal_loaded == STORE_LOADED ? "loaded" : "defaults");
     out_hex(o, "post_fail", g_app.post_fail, 4);
     out_bool(o, "transmit", APP_TX_ENABLED);
-    if (hi.last_valid) {   // the steps the cores were in when the last reset came (hal_mark)
-        out_obj(o, "before_reset");
-        out_str(o, "core0", mark_name(hi.last_at[0]));
-        out_uint(o, "core0_ms", hi.last_ms);
-        out_str(o, "core1", mark_name(hi.last_at[1]));
-        out_uint(o, "core1_ticks", hi.last_ticks);
+    if (hi.last_valid || hi.stop) {   // the steps the cores were in when the last reset came (hal_mark), and what
+        out_obj(o, "before_reset");    // stopped a core (a panic, a fault, a hang)
+        if (hi.last_valid) {
+            out_str(o, "core0", mark_name(hi.last_at[0]));
+            out_uint(o, "core0_ms", hi.last_ms);
+            out_str(o, "core1", mark_name(hi.last_at[1]));
+            out_uint(o, "core1_ticks", hi.last_ticks);
+        }
+        if (hi.stop) {
+            static const char *const kind[] = {"", "panic", "fault", "hang"};
+            char pc[48] = "";
+            size_t n = 0;
+            for (int i = 0; i < hi.stop_n && i < 4 && n < sizeof pc; i++)
+                n += (size_t)snprintf(pc + n, sizeof pc - n, "%s%08X", i ? " " : "", (unsigned)hi.stop_pc[i]);
+            out_str(o, "stop", hi.stop <= HAL_STOP_HANG ? kind[hi.stop] : "?");
+            out_uint(o, "stop_core", hi.stop_core);
+            out_str(o, "pc", pc);   // the addresses: the symbols of the build in the CI's log name them
+            out_hex(o, "lr", hi.stop_lr, 8);
+            out_hex(o, "arg", hi.stop_arg, 8);
+            if (hi.stop_text)
+                out_str(o, "text", hi.stop_text);
+        }
         out_close(o);
     }
     return 0;

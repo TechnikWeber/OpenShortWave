@@ -11,6 +11,7 @@
 //                free (the RP2350-E10 workaround block of UF2 files can land in the last page)
 //   transmitter  txhw.c: the envelope's PWM, the PIO, the ADC's stream and the fast checks
 // SPDX-License-Identifier: MIT
+#include <stdarg.h>
 #include <string.h>
 
 #include "hardware/adc.h"
@@ -19,10 +20,13 @@
 #include "hardware/gpio.h"
 #include "hardware/i2c.h"
 #include "hardware/pwm.h"
+#include "hardware/structs/m33_eppb.h"
+#include "hardware/structs/scb.h"
 #include "hardware/watchdog.h"
 #include "pico/bootrom.h"
 #include "hardware/sync.h"
 #include "pico/flash.h"
+#include "pico/multicore.h"
 #include "pico/stdlib.h"
 #include "pico/unique_id.h"
 #include "tusb.h"
@@ -67,8 +71,116 @@ static bool g_con_dtr, g_con_hello;
 static uint32_t g_led_t;
 static app_noinit __uninitialized_ram(g_noinit);
 
+// ---------------------------------------------------------------- what stopped a core
+// A panic (the SDK's and TinyUSB's, PICO_PANIC_FUNCTION) or a fault: the core notes where, in RAM that a reset leaves
+// alone, and restarts the radio at once. A hang: core 1 sees that core 0 has not fed the watchdog for HANG_MS and rings
+// a doorbell that is core 0's NMI, which comes even with its interrupts off or in a fault; the NMI notes where core 0
+// was, four times 0.1 s apart, before the watchdog restarts the radio. hal_get_info gives it after the restart.
+#define STOP_MAGIC 0x0573C0DEu
+#define HANG_MS 550u   // of the watchdog's 1000 ms
+typedef struct {
+    uint32_t magic, kind, core, n;
+    uint32_t pc[4], lr, arg, text;
+} stop_rec;
+static stop_rec __uninitialized_ram(g_stop);
+static stop_rec g_stop_last;   // as the last reset left it
+static int g_bell = -1;        // the doorbell of core 0's NMI
+
+void osw_panic(const char *fmt, ...) __attribute__((noreturn));
+void osw_fault(const uint32_t *frame) __attribute__((noreturn));
+void osw_nmi(const uint32_t *frame);
+
+static void __not_in_flash_func(stop_note)(uint32_t kind, uint32_t pc, uint32_t lr, uint32_t arg, uint32_t text) {
+    g_stop.kind = kind;
+    g_stop.core = get_core_num();
+    g_stop.n = 1;
+    g_stop.pc[0] = pc;
+    g_stop.lr = lr;
+    g_stop.arg = arg;
+    g_stop.text = text;
+    g_stop.magic = STOP_MAGIC;
+}
+
+static void __attribute__((noreturn)) stop_restart(void) {
+    watchdog_reboot(0, 0, 0);   // the reset leaves the transmitter off (R205 holds GP_PA_EN_N high)
+    for (;;)
+        tight_loop_contents();
+}
+
+// The SDK's panic, entered with the caller's return address in LR (PICO_PANIC_FUNCTION_DOES_NOT_RETURN).
+void osw_panic(const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    uint32_t a = va_arg(ap, uint32_t);   // its first value, if it has one
+    va_end(ap);
+    stop_note(HAL_STOP_PANIC, (uint32_t)(uintptr_t)__builtin_return_address(0), 0, a, (uint32_t)(uintptr_t)fmt);
+    stop_restart();
+}
+
+// The fault and the NMI find what they interrupted on the stack that was in use: MSP or PSP, by EXC_RETURN's bit 2.
+void __attribute__((naked)) __not_in_flash_func(isr_hardfault)(void) {
+    __asm volatile("tst lr, #4\n\t"
+                   "ite eq\n\t"
+                   "mrseq r0, msp\n\t"
+                   "mrsne r0, psp\n\t"
+                   "movw r1, #:lower16:osw_fault\n\t"
+                   "movt r1, #:upper16:osw_fault\n\t"
+                   "bx r1\n\t");
+}
+
+void __attribute__((used)) __not_in_flash_func(osw_fault)(const uint32_t *frame) {
+    stop_note(HAL_STOP_FAULT, frame[6], frame[5], (scb_hw->hfsr & 0xFFFF0000u) | (scb_hw->cfsr & 0xFFFFu), 0);
+    stop_restart();
+}
+
+void __attribute__((naked)) __not_in_flash_func(isr_nmi)(void) {
+    __asm volatile("tst lr, #4\n\t"
+                   "ite eq\n\t"
+                   "mrseq r0, msp\n\t"
+                   "mrsne r0, psp\n\t"
+                   "movw r1, #:lower16:osw_nmi\n\t"
+                   "movt r1, #:upper16:osw_nmi\n\t"
+                   "bx r1\n\t");   // LR still holds EXC_RETURN: osw_nmi returns from the NMI
+}
+
+void __attribute__((used)) __not_in_flash_func(osw_nmi)(const uint32_t *frame) {
+    if (g_bell >= 0)
+        sio_hw->doorbell_in_clr = 1u << g_bell;
+    if (g_stop.magic != STOP_MAGIC || g_stop.kind != HAL_STOP_HANG) {
+        g_stop.kind = HAL_STOP_HANG;
+        g_stop.core = 0;
+        g_stop.n = 0;
+        g_stop.lr = frame[5];
+        g_stop.arg = watchdog_hw->scratch[0];   // core 0's step and its time (hal_mark)
+        g_stop.text = 0;
+        g_stop.magic = STOP_MAGIC;
+    }
+    if (g_stop.n < 4)
+        g_stop.pc[g_stop.n++] = frame[6];
+}
+
+// Core 1, each millisecond: core 0 has not fed the watchdog for HANG_MS; its NMI notes where it is, 0.1 s apart.
+static void hang_watch(void) {
+    static uint32_t next;
+    static uint8_t rung;
+    if (!g_wd_on || g_bell < 0)
+        return;
+    if (watchdog_get_time_remaining_ms() > 1000u - HANG_MS) {
+        rung = 0;
+        return;
+    }
+    if (rung < 4 && (int32_t)(g_core1_ticks - next) >= 0) {
+        rung++;
+        next = g_core1_ticks + 100u;
+        multicore_doorbell_set_other_core((uint)g_bell);
+    }
+}
+
 // ---------------------------------------------------------------- set-up
 void plat_init_safe(void) {
+    if (g_stop.magic == STOP_MAGIC && g_stop.kind >= HAL_STOP_PANIC && g_stop.kind <= HAL_STOP_HANG && g_stop.n <= 4)
+        g_stop_last = g_stop;   // what stopped a core before this start
+    g_stop.magic = 0;
     g_last[0] = watchdog_hw->scratch[0];   // where the cores were when the reset came (hal_mark)
     g_last[1] = watchdog_hw->scratch[1];
     watchdog_hw->scratch[0] = watchdog_hw->scratch[1] = 0;
@@ -94,6 +206,13 @@ static void si_bus_recover(void);
 void plat_init(void) {
     g_watchdog_reset = watchdog_enable_caused_reboot();
     g_lock = spin_lock_init((uint)spin_lock_claim_unused(true));
+
+    // a doorbell from core 1 is core 0's NMI: where core 0 hangs (what stopped a core)
+    g_bell = multicore_doorbell_claim_unused(0x3u, false);
+    if (g_bell >= 0) {
+        multicore_doorbell_clear_current_core((uint)g_bell);
+        eppb_hw->nmi_mask[0] |= 1u << SIO_IRQ_BELL;
+    }
 
     // heartbeat LED of the Pico 2 module
     gpio_init(PICO_DEFAULT_LED_PIN);
@@ -176,6 +295,8 @@ static void watchdog_feed(void) {
     if (g_wd_on && t != g_wd_seen) {
         g_wd_seen = t;
         watchdog_update();
+        if (g_stop.kind == HAL_STOP_HANG)   // core 0 went on: no hang
+            g_stop.magic = 0;
     }
 }
 
@@ -187,6 +308,7 @@ void plat_core1_tick(void) {
     g_enc_state = s;
     g_core1_ticks++;
     watchdog_hw->scratch[1] = (watchdog_hw->scratch[1] & 0xFF000000u) | (g_core1_ticks & 0xFFFFFFu);
+    hang_watch();
     txhw_tick();
 }
 
@@ -574,6 +696,17 @@ void hal_get_info(hal_info *i) {
     i->last_at[1] = (uint8_t)(g_last[1] >> 24);
     i->last_ms = g_last[0] & 0xFFFFFFu;
     i->last_ticks = g_last[1] & 0xFFFFFFu;
+    const stop_rec *s = &g_stop_last;
+    if (s->magic == STOP_MAGIC && (s->kind != HAL_STOP_HANG || g_watchdog_reset)) {
+        i->stop = (uint8_t)s->kind;
+        i->stop_core = (uint8_t)s->core;
+        i->stop_n = (uint8_t)s->n;
+        memcpy(i->stop_pc, s->pc, sizeof i->stop_pc);
+        i->stop_lr = s->lr;
+        i->stop_arg = s->arg;
+        if (s->text >= XIP_BASE && s->text < (uint32_t)(uintptr_t)&__flash_binary_end)
+            i->stop_text = (const char *)(uintptr_t)s->text;   // the panic's text in this firmware
+    }
 }
 
 // Scratch registers 0 and 1 only: the boot ROM's reboot (BOOTSEL) takes 2 and 3 for its parameters, the SDK 4 to 7.
