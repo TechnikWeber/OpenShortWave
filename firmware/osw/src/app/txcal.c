@@ -1090,8 +1090,9 @@ static void run_smtap(void) {
             return;
         }
         C.sm_dbm = 10.0f * log10f(C.sm_fwd * 1000.0f) - tap[C.bank];   // at the receiver's input
-        // referred to the middle of the band, as rx smcal (in the band the filters' extra loss is under 0.2 dB)
-        float fs = C.sm_dbm - C.level_dbfs - bands_rx_extra_db((osw_bank)C.bank, (uint32_t)C.fc),
+        // referred to the middle of the band, as rx smcal (in the band the filters' extra loss is under 0.25 dB); C.fc
+        // is the carrier's distance from the receive LO, the band's frequency is the transmit dial's
+        float fs = C.sm_dbm - C.level_dbfs - bands_rx_extra_db((osw_bank)C.bank, radio_tx_hz(&g_app.radio)),
               off = fs - RX_DBM_FS - g_app.cal.smeter_offset_db;
         if (fabsf(off) > 30.0f) {
             fail("more than 30 dB from the design (%.1f dB): the tap, or the receiver?", off);
