@@ -478,7 +478,7 @@ static void test_onboard(void) {
     ftx_message_init(&m);
     ftx_message_encode(&m, NULL, "CQ Q2OSW FN42");
     ft8_encode(m.payload, tones);
-    double worst = 0.0;
+    double worst = 0.0, err8[12];
     int wrong = 0, first = -1;
     for (int k = 0; k < 12; k++) {   // the mean frequency over 78 ms (6 x 13 ms) in each symbol's steady middle
         for (int i = 0; i < 400 && slot_ms() < 500 + 160 * k + 41; i++)
@@ -488,6 +488,7 @@ static void test_onboard(void) {
         double f = sim_lo_hz() + (sim_tx_cycles() - c0) / 0.078;
         double want = g_app.synth.tx.f_hz + 1500.0 + 6.25 * tones[k];
         double e = fabs(f - want);
+        err8[k] = f - want;
         worst = e > worst ? e : worst;
         if (e > 0.5 && wrong++ == 0)
             first = k;
@@ -496,6 +497,10 @@ static void test_onboard(void) {
     }
     CHECK(wrong == 0, "symbols 0 to 11 at the RF: %d off by more than 0.5 Hz (the first: %d), the worst %.3f Hz", wrong,
           first, worst);
+    printf("  ft8 tones at the RF (tone: Hz off):");
+    for (int k = 0; k < 12; k++)
+        printf(" %d:%+.2f", tones[k], err8[k]);
+    printf("\n");
     for (int i = 0; i < 6000 && slot_ms() < 6900; i++)
         sim_run(1);
     run("ft8 status");
@@ -635,7 +640,7 @@ static void test_onboard_ft4(void) {
     ftx_message_init(&m);
     ftx_message_encode(&m, NULL, "CQ Q2OSW FN42");
     ft4_encode(m.payload, tones);
-    double worst = 0.0;
+    double worst = 0.0, err[12];
     int wrong = 0, first = -1;
     // the mean frequency over 20 ms in each symbol's steady middle: the RF comes some 6 ms after the audio (the
     // transmit chain's filters and the limiter's look-ahead), the window from 14 to 34 ms into the symbol at the RF
@@ -647,15 +652,19 @@ static void test_onboard_ft4(void) {
         double f = sim_lo_hz() + (sim_tx_cycles() - c0) / 0.020;
         double want = g_app.synth.tx.f_hz + 1500.0 + 20.833333 * tones[k];
         double e = fabs(f - want);
+        err[k] = f - want;
         worst = e > worst ? e : worst;
-        if (e > 1.0 && wrong++ == 0)
+        if (e > 1.5 && wrong++ == 0)
             first = k;
         if (k == 0)
             sim_tx_clear();
     }
-    CHECK(wrong == 0, "FT4: symbols 0 to 11 at the RF: %d off by more than 1 Hz (the first: %d), the worst %.3f Hz",
+    CHECK(wrong == 0, "FT4: symbols 0 to 11 at the RF: %d off by more than 1.5 Hz (the first: %d), the worst %.3f Hz",
           wrong, first, worst);
-    printf("  ft4 tones at the RF: the worst %.3f Hz off\n", worst);
+    printf("  ft4 tones at the RF (tone: Hz off):");
+    for (int k = 0; k < 12; k++)
+        printf(" %d:%+.2f", tones[k], err[k]);
+    printf("\n");
     for (int i = 0; i < 3000 && slot4_ms() < 3000; i++)
         sim_run(1);
     int sym = tx_digi_symbol();

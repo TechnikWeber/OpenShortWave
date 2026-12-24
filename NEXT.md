@@ -3,8 +3,8 @@
 **Next, as of 24 December 2026** (the owner's order: the software first; the owner closes the board after their own
 review):
 
-1. **The software of v0.3: M0 to M3 written, M4 in part, 24 December 2026** ([firmware/osw](firmware/osw/README.md);
-   items q to v). The owner
+1. **The software of v0.3: M0 to M5 written, 24 December 2026** ([firmware/osw](firmware/osw/README.md);
+   items q to z5). The owner
    approved all 30 points of the proposal on 23 December 2026 and added one wish: the two buttons and the push of the
    encoder are freely assignable, PTT included, so the radio can be used portable (in M0: `keys map`, a control with
    `ptt_hold` is a momentary switch). M0: the core without hardware, tested on the PC (Si5351 plans, bands, the 25 W
@@ -183,8 +183,8 @@ review):
      and SAM (`rx sam`: a PLL on the AM carrier, 30 Hz, up to 300 Hz off; the second harmonic under −40 dBc with the
      carrier faded 12 dB under its sidebands, where the envelope gives −7 dBc). Found on the simulated band: the
      decoder took the receiver's first silence for the noise and stuck with the key down; fixed (silence left out, a
-     mark over 1.2 s is none). FT8 reception followed (item z3), then transmitting FT8 (item z4); still to come in
-     M4: FT4.
+     mark over 1.2 s is none). FT8 reception followed (item z3), then transmitting FT8 (item z4) and FT4 (item z5):
+     M4 is written.
    - w. Written 24 December 2026, the owner's decision (1) of item j and the workshop of the plan: **the front panel
      and the workshop in the browser** (firmware README, In the browser), both on `web/lib/osw.js` (Web Serial, the
      console told from CAT by its answer to `json on`; or the firmware of `web/sim` in the page). `web/panel`: tuning
@@ -230,9 +230,9 @@ review):
      the window of SWR 2 and its middle; the radio as before afterwards; the operator's PTT, key, TUNE or any
      transmission end it at once. The simulator has a resonant antenna for it (`sim_set_antenna_res`). On the
      display: the screen Analyser (the SWR curve as the points come, the window of SWR 2 and its middle) and the
-     sheet WSPR (start, stop, the next slot or the symbol on the air), both from the menu. To do: a plot in the
-     front panel, and on the board a check of the readings at 1 W against a known load (50 ohm, 100 ohm for SWR 2)
-     and an antenna analyser of the owner's, if there is one.
+     sheet WSPR (start, stop, the next slot or the symbol on the air), both from the menu; the front panel in the
+     browser draws the curve too. To do: on the board a check of the readings at 1 W against a known load (50 ohm,
+     100 ohm for SWR 2) and an antenna analyser of the owner's, if there is one.
    - z3. Written 24 December 2026, **M4: FT8 reception in the radio** (firmware README, FT8 in the radio;
      `src/app/ft8rx.c`, console group `ft8`), with ft8_lib 2.0 (MIT, the download approved by the owner; only
      its folder `ft8`, in `firmware/osw/lib/ft8_lib`, credited in THIRD_PARTY_NOTICES.txt): the receiver's audio at
@@ -244,7 +244,7 @@ review):
      frequency within 2 Hz; a +25 dB station beside a −5 dB one. Found in the CI: the first version kept the larger
      of two spectra a symbol to save memory, which mixes in the neighbouring symbol and lost signals of any strength
      (one spectrum a symbol did the same where a signal's symbols fall between the steps, and decoded 15 of 20 at
-     −16 dB); hence two steps a symbol, in 4 bits. To do: transmitting FT8 (done, item z4), FT4, and on the board the
+     −16 dB); hence two steps a symbol, in 4 bits. To do: transmitting FT8 (done, item z4), FT4 (done, item z5), and on the board the
      decoder's time per slot (the search's 120 steps of some 1.5 ms and the decoding, against the 2.5 s before the
      next slot overwrites what it needs) and a slot of the real band beside WSJT-X.
    - z4. Written 24 December 2026, **M4: transmitting FT8 in the radio** (firmware README, FT8 in the radio,
@@ -261,6 +261,17 @@ review):
      board a CQ's timing and tones at the RF and two whole QSOs with Q1SIM into the log. To do: on the board, a QSO
      on the air beside WSJT-X (its DT and frequency as WSJT-X decodes them), and the CPU time of a slot with the
      transmitter running.
+   - z5. Written 24 December 2026, **M4: FT4 in the radio** (firmware README, FT8 in the radio, FT4): the decoder
+     takes the protocol when it starts (FT4: 10.67 kHz, bins of 10.4 Hz, a waterfall of 208 to 3000 Hz in 42 kB, the
+     search 6.58 s into the slot of 7.5 s with ft8_lib's FT4 sync score, DT −0.6 to +1.0 s); the transmitter sends
+     GFSK with BT 1, the first symbol 0.452 s into the slot (the first Costas array at 0.5 s), the amplitude over the
+     ramp symbols, late answers up to 1 s into the slot; the QSO and the log as for FT8 (ADIF: MFSK, FT4). The menu's
+     FT4 shows the FT8 screen in FT4 on the band's FT4 frequency (none on 60 and 11 m). The simulator has FT4
+     stations on 40 and 20 m, and Q1SIM answers FT4 on the FT4 dial. In the PC tests: FT4 through the decoder (on
+     time, begun 1 s into the slot, and at −14 to −18 dB), on the simulated board a CQ's timing and tones at the RF
+     and two QSOs with Q1SIM into the log. To do: on the board, beside WSJT-X on the air, the timing of the first
+     symbol (taken from a reimplementation that cites WSJT-X: WSJT-X's guide could not be read) and the DT that
+     WSJT-X reads for our FT4.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
