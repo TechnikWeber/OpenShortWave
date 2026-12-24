@@ -754,7 +754,9 @@ void tx_tick(txg *g, uint32_t now) {
     txg_state st = g->state;
     jacks(g, now);
     vox(g, now);
-    if (X.vmem_end && g->src == TXSRC_VMEM && st != TXS_RX && X.fade_src == TXSRC_NONE)
+    if (st != X.last && X.last == TXS_RX)
+        X.vmem_end = false;   // the end of the memory before is not this one's
+    if (X.vmem_end && X.running && g->src == TXSRC_VMEM && st != TXS_RX && X.fade_src == TXSRC_NONE)
         X.fade_src = TXSRC_VMEM;   // the voice memory is over
 
     // the start and the end of a transmission, for core 0's log

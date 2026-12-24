@@ -69,6 +69,7 @@ static struct {
     uint32_t t_sub, t_begin;
     uint32_t gen;            // the armed window
     bool armed;
+    bool screen_arm;         // txcal_start armed the test transmissions: disarmed at the end
     bool ending;             // waiting for receive before the end
     txcal_state end_state;
     uint32_t t_end;
@@ -166,6 +167,12 @@ static void end_now(void) {
     if (C.kind == K_SWEEP && C.dial0) {   // the dial as it was
         radio_set_vfo(&g_app.radio, g_app.radio.cur, C.dial0);
         C.dial0 = 0;
+    }
+    if (C.screen_arm) {
+        hal_lock();
+        txg_arm(&g_app.txg, false);
+        hal_unlock();
+        C.screen_arm = false;
     }
     C.ending = false;
     C.hold = false;
@@ -1090,6 +1097,7 @@ static void run_smtap(void) {
         }
         C.sm_new = off;
         g_app.cal.smeter_db[C.bank] = off;
+        g_app.cal.rx_cal[C.bank] |= CAL_RX_SM;
         finish();
         return;
     }
@@ -1143,6 +1151,7 @@ static void run_iqtap(void) {
         }
         g_app.cal.rx_iq_gain[C.bank] = r->gain;
         g_app.cal.rx_iq_phase[C.bank] = r->phase_deg;
+        g_app.cal.rx_cal[C.bank] |= CAL_RX_IQ;
         finish();
         return;
     }
@@ -1265,6 +1274,54 @@ void txcal_stop(void) {
         finish();
     else
         fail("stopped");
+}
+
+// ---------------------------------------------------------------- the screens' way in
+static void sink_none(void *ctx, const char *s, size_t n) {
+    (void)ctx;
+    (void)s;
+    (void)n;
+}
+
+const char *txcal_start(const char *name, double f_hz) {
+    static out_t o;
+    static char why[OUT_ERR_MAX];
+    char nm[8], fa[24], ap[] = "apply";
+    snprintf(nm, sizeof nm, "%s", name);
+    char *argv[3] = {nm, fa, ap};
+    bool tx = strcmp(name, "freq") != 0, was;
+    out_init(&o, sink_none, NULL, true);
+    out_begin(&o, "cal");
+    hal_lock();
+    was = g_app.txg.armed;
+    if (tx)
+        txg_arm(&g_app.txg, true);
+    hal_unlock();
+    int rc = 1;
+    if (!strcmp(name, "polar")) {
+        rc = txcal_cmd_polar(&o, 1, argv);
+    } else if (!strcmp(name, "iqtap")) {
+        rc = txcal_cmd_iqtap(&o, 1, argv);
+    } else if (!strcmp(name, "smtap")) {
+        rc = txcal_cmd_smtap(&o, 1, argv);
+    } else if (!tx) {
+        snprintf(fa, sizeof fa, "%.0f", f_hz);
+        rc = txcal_cmd_freq(&o, 3, argv);
+    } else {
+        out_errorf(&o, "no such routine");
+    }
+    snprintf(why, sizeof why, "%s", o.err[0] ? o.err : "refused");
+    out_end(&o, 0);   // into nothing
+    if (rc) {
+        if (tx && !was) {
+            hal_lock();
+            txg_arm(&g_app.txg, false);
+            hal_unlock();
+        }
+        return why;
+    }
+    C.screen_arm = tx && !was;
+    return NULL;
 }
 
 // ---------------------------------------------------------------- console

@@ -18,6 +18,7 @@
 #include "test.h"
 #include "theme.h"
 #include "touchcal.h"
+#include "txcal.h"
 
 #define MON_SIG_X 203   // the transmit screen's monitor: 1 kHz above the carrier (at 120, 80 px a kHz), beside
 #define MON_OPP_X 37    // its grid line; and 1 kHz under it, the opposite sideband
@@ -310,6 +311,36 @@ void test_gui(void) {
     CHECK(has("\"screen\":\"touchcal\"") && has("\"saved\":true") && g_app.cal_loaded == STORE_LOADED,
           "touch calibration from CALIB., saved: %s", g_con);
 
+    // the guided self-test: the S-meter through the tap on 20 m, from the screen (the touch is calibrated now)
+    run("set stages 15", 0);
+    run("mode usb", 0);
+    run("freq 14.2M", 100);
+    sim_set_antenna(1.0f);
+    run("gui screen selftest", 300);
+    run("gui status", 0);
+    CHECK(has("\"step\":\"Receiver: I/Q balance through the tap\"") && has("\"step_state\":\"80 \xe2\x80\x93"),
+          "self-test: the first step after the touch: %s", g_con);
+    run("gui key 2", 300);   // NEXT: the S-meter
+    run("gui key 1", 300);   // START: asks first
+    run("gui status", 0);
+    CHECK(has("\"sheet\":\"TRANSMIT\"") && !txg_transmitting(&g_app.txg), "START asks before it transmits: %s",
+          g_con);
+    shot("gui-selftest-confirm.png");
+    run("gui pick 1", 0);   // transmit now
+    txcal_view cv;
+    int ms = 0;
+    do {
+        sim_run(10);
+        ms += 10;
+        txcal_get(&cv);
+    } while (cv.state == TXCAL_RUN && ms < 6000);
+    run("gui status", 300);
+    run("gui status", 0);
+    CHECK(cv.state == TXCAL_DONE && (g_app.cal.rx_cal[OSW_BANK_20] & CAL_RX_SM) && has("done and saved") &&
+              has("20 \xe2\x9c\x93") && !g_app.txg.armed,
+          "the S-meter's step: done after %d ms, saved, disarmed again: %s", ms, g_con);
+    shot("gui-selftest-done.png");
+
     // the keypad from the menu: 14.2 MHz
     run("gui screen receive", 300);
     run("gui key 6", 300);
@@ -327,6 +358,7 @@ void test_gui(void) {
 
     // the transmit screen: the microphone's meter, then VOX keys and the monitor shows the own signal
     run("set stages 15", 0);
+    run("mode usb", 0);   // the CW screen left CW
     sim_set_antenna(1.0f);
     run("gui screen transmit", 300);
     run("set vox 1", 0);
@@ -340,7 +372,8 @@ void test_gui(void) {
           "COMP 10 dB, EQ clear (%d; %d %d %d)", g_app.set.comp_db, g_app.set.eq_db[0], g_app.set.eq_db[1],
           g_app.set.eq_db[2]);
     sim_set_mic(1000.0f, 0.01f);   // -40 dBFS: under VOX's level
-    run("gui status", 300);
+    sim_run(300);
+    run("gui status", 0);
     CHECK(has("\"meter0\":\"MIC\"") && has("\"meter0_value\":\"-4") && !txg_transmitting(&g_app.txg),
           "the transmit screen, receiving: the microphone's level: %s", g_con);
     sim_set_mic(1000.0f, 0.1f);   // -20 dBFS: VOX keys

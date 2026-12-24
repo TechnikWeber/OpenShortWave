@@ -46,6 +46,11 @@ void txcal_poll(void);
 void txcal_get(txcal_view *v);
 void txcal_stop(void);
 
+// The screens' way in (the guided self-test): cal polar, iqtap or smtap at their usual power, or cal freq on a carrier
+// of f_hz with apply, started as the console would start them. The screen's confirmation stands for tx arm, which
+// goes back to what it was at the routine's end. NULL, or why not.
+const char *txcal_start(const char *name, double f_hz);
+
 // The commands of the console's group cal (cmds.c).
 int txcal_cmd_polar(out_t *o, int argc, char **argv);
 int txcal_cmd_freq(out_t *o, int argc, char **argv);

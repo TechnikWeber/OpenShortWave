@@ -96,7 +96,11 @@ typedef struct {
     float pd_mag[OSW_BANK_COUNT][CAL_PD_N];   // the stage's output |c| at V = vtop k / (CAL_PD_N - 1), of the
                                               // amplitude of 25 W: c(vtop) = vtop
     float pd_ph[OSW_BANK_COUNT][CAL_PD_N];    // its phase arg c [rad], 0 at vtop
+    uint8_t rx_cal[OSW_BANK_COUNT];   // CAL_RX_*: the receiver's calibrations this band has had (the self-test's list)
 } osw_cal;
+
+#define CAL_RX_IQ 1u   // the I/Q balance: rx iqcal apply, rx iq, cal iqtap
+#define CAL_RX_SM 2u   // the S-meter: rx smcal, cal smtap
 
 void settings_default(osw_settings *s);
 void cal_default(osw_cal *c);

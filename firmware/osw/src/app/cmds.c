@@ -944,6 +944,10 @@ static int cmd_cal_show(out_t *o, int argc, char **argv) {
     for (int i = 0; i < OSW_BANK_COUNT; i++)
         out_float(o, NULL, c->smeter_db[i], 2);
     out_close(o);
+    out_arr(o, "rx_cal");   // per band: 1 the I/Q balance measured, 2 the S-meter
+    for (int i = 0; i < OSW_BANK_COUNT; i++)
+        out_uint(o, NULL, c->rx_cal[i]);
+    out_close(o);
     out_arr(o, "polar");   // cal polar per band: its table, the Si5351's latency, the table's top
     for (int i = 0; i < OSW_BANK_COUNT; i++) {
         out_obj(o, NULL);

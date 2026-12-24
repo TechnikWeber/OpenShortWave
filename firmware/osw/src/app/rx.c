@@ -505,6 +505,7 @@ static int c_iq(out_t *o, int argc, char **argv) {
         if (!parse_double(s, &v) || v < 0.8 || v > 1.25)
             return usage(o, "rx iq [gain=<0.8-1.25>] [phase=<-10..10 degrees>]");
         g_app.cal.rx_iq_gain[b] = (float)v;
+        g_app.cal.rx_cal[b] |= CAL_RX_IQ;
     }
     if ((s = arg_kv(argc, argv, "phase")) != NULL) {
         if (!parse_double(s, &v) || v < -10.0 || v > 10.0)
@@ -579,6 +580,7 @@ static int c_iqcal(out_t *o, int argc, char **argv) {
     if (arg_flag(argc, argv, "apply") && !why) {
         g_app.cal.rx_iq_gain[b] = r.gain;
         g_app.cal.rx_iq_phase[b] = r.phase_deg;
+        g_app.cal.rx_cal[b] |= CAL_RX_IQ;
         done = true;
     }
     out_str(o, "bank", bank_name((osw_bank)b));
@@ -621,8 +623,10 @@ static int c_smcal(out_t *o, int argc, char **argv) {
                       : r.scatter_db > -25.0f  ? "the carrier is not steady, or too weak"
                       : fabsf(off) > 30.0f     ? "more than 30 dB from the design: the level, or the carrier?"
                                                : NULL;
-    if (!why)
+    if (!why) {
         g_app.cal.smeter_db[b] = off;
+        g_app.cal.rx_cal[b] |= CAL_RX_SM;
+    }
     out_str(o, "bank", bank_name((osw_bank)b));
     out_uint(o, "f_hz", f);
     out_float(o, "level_dbfs", r.level_dbfs, 2);
