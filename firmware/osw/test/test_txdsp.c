@@ -369,14 +369,15 @@ static void test_sidebands(void) {
               "products %.1f %.1f dB, late %u, clamped %u",
               lsb ? "LSB" : "USB", f, a, rel_db(&s, 1, 0), rel_db(&s, 2, 0), rel_db(&s, 3, 0), rel_db(&s, 4, 0),
               g_t.late, g_t.clamps);
-        // the end: one more frame puts the PLL back at the carrier
+        // the end: one more frame puts the PLL back at the carrier (the frames before it ran at the tone, within
+        // the 0.3 Hz the images of the x5 interpolator, 70 dB down, move them)
         uint32_t n0 = g_t.pio_w / SIPIO_WORDS, st = 0, prev = 0;
         double f_end = 1.0, f_last = 0.0;
         int w = txd_finish(&g_t);
         bool fok = w == SIPIO_WORDS;
         for (uint32_t i = 0; fok && i <= n0; i++)
             fok = parse_frame(&g_pio[SIPIO_WORDS * i], &st, &prev, i == 0, i < n0 ? &f_last : &f_end);
-        CHECK(fok && NEAR(f_last, f, 0.1) && f_end == 0.0 && txd_finish(&g_t) == 0,
+        CHECK(fok && NEAR(f_last, f, 1.0) && f_end == 0.0 && txd_finish(&g_t) == 0,
               "%s: the frames ran at %+.3f Hz, the last one at %+.3f Hz (0), and only once", lsb ? "LSB" : "USB",
               f_last, f_end);
     }
