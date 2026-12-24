@@ -37,6 +37,7 @@ static struct {
     int32_t enc;
     // flash
     uint8_t flash[4][HAL_SLOT_SIZE];
+    uint32_t vmem_ops;          // erases and page programs of the voice memories
     int reboots;
     sim_sink con, cat;
     bool in_tick;
@@ -133,8 +134,11 @@ void sim_reset(bool board) {
     m_default();
 }
 
+static uint8_t g_vmem[HAL_VMEM_N][HAL_VMEM_SIZE];   // the voice memories' flash: kept by sim_reset
+
 void sim_erase_flash(void) {
     memset(S.flash, 0xFF, sizeof S.flash);
+    memset(g_vmem, 0xFF, sizeof g_vmem);
 }
 
 void sim_set_sinks(sim_sink con, sim_sink cat) {
@@ -801,6 +805,27 @@ bool hal_slot_write(int slot, const void *data, size_t n) {
         return false;
     memset(S.flash[slot], 0xFF, HAL_SLOT_SIZE);
     memcpy(S.flash[slot], data, n);
+    return true;
+}
+
+const uint8_t *hal_vmem(int i) {
+    return g_vmem[i & (HAL_VMEM_N - 1)];
+}
+
+bool hal_vmem_erase(int i, uint32_t off) {
+    if (i < 0 || i >= HAL_VMEM_N || off >= HAL_VMEM_SIZE || (off & (HAL_VMEM_SECTOR - 1u)) || T.run)
+        return false;
+    memset(&g_vmem[i][off], 0xFF, HAL_VMEM_SECTOR);
+    S.vmem_ops++;
+    return true;
+}
+
+bool hal_vmem_page(int i, uint32_t off, const uint8_t *page) {
+    if (i < 0 || i >= HAL_VMEM_N || off >= HAL_VMEM_SIZE || (off & (HAL_VMEM_PAGE - 1u)) || T.run)
+        return false;
+    for (uint32_t k = 0; k < HAL_VMEM_PAGE; k++)   // programming clears bits, never sets them
+        g_vmem[i][off + k] &= page[k];
+    S.vmem_ops++;
     return true;
 }
 

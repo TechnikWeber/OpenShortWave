@@ -44,7 +44,7 @@
 #define TX_CW_MEMS 4         // CW memories (settings cw_mem)
 #define TX_CW_QUEUE 256      // characters of text waiting to be keyed
 
-typedef enum { TXA_MIC = 0, TXA_USB, TXA_TONE, TXA_TWOTONE, TXA_COUNT } tx_audio;
+typedef enum { TXA_MIC = 0, TXA_USB, TXA_TONE, TXA_TWOTONE, TXA_VMEM, TXA_COUNT } tx_audio;
 typedef enum { TXK_STRAIGHT = 0, TXK_IAMBIC_A, TXK_IAMBIC_B, TXK_COUNT } tx_keyer;
 
 typedef struct {   // the meters (core 1 writes them each millisecond)

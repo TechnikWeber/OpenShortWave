@@ -44,6 +44,7 @@ typedef enum {
     TXSRC_TEST,      // console test commands: need "tx arm" and the heartbeat of the host
     TXSRC_DIGI,      // FT8 and FT4 in the radio
     TXSRC_BEACON,
+    TXSRC_VMEM,      // a voice memory played (vmem.c)
     TXSRC_COUNT
 } txg_source;
 

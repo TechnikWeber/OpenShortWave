@@ -91,6 +91,17 @@ const void *hal_slot(int slot);   // memory-mapped content
 // Erase and program; core 1 is parked meanwhile, so it refuses while the transmitter runs. data in RAM.
 bool hal_slot_write(int slot, const void *data, size_t n);
 
+// ---------------------------------------------------------------- storage: the voice memories (vmem.c)
+#define HAL_VMEM_N 4
+#define HAL_VMEM_SIZE (128u * 1024u)   // each: 33 s at 7.8125 kHz in IMA ADPCM
+#define HAL_VMEM_SECTOR 4096u
+#define HAL_VMEM_PAGE 256u
+const uint8_t *hal_vmem(int i);   // memory-mapped content
+// Erase the sector at off of memory i (core 1 parked for about 45 ms), or program the page at off (core 1 parked for
+// about 1 ms; data in RAM); both refuse while the transmitter runs.
+bool hal_vmem_erase(int i, uint32_t off);
+bool hal_vmem_page(int i, uint32_t off, const uint8_t *page);
+
 // ---------------------------------------------------------------- system
 typedef struct {
     const char *platform;    // "rp2350", "rp2350-bench", "host"

@@ -62,6 +62,7 @@ set(OSW_CORE_SRC
 
 # signal processing without hardware: the same code on core 1 and on the PC
 set(OSW_DSP_SRC
+    src/dsp/adpcm.c
     src/dsp/anr.c
     src/dsp/fft.c
     src/dsp/interp.c
@@ -85,6 +86,7 @@ set(OSW_APP_SRC
     src/app/tx.c
     src/app/txcal.c
     src/app/uac.c
+    src/app/vmem.c
 )
 
 # the display: the screens (LVGL) and the spectrum and waterfall OSW draws itself; fonts.c from tools/gen_fonts.py

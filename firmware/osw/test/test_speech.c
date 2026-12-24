@@ -1,11 +1,14 @@
 // The transmitter's speech processing (speech.c): the equaliser against its design, the compressor's gains, VOX's
 // detector; and VOX on the simulated board: speech keys the transmitter, its silence ends it after the hang, the
-// receiver's audio holds it back (anti-VOX), a refused request is asked once a burst, CW has none of it.
+// receiver's audio holds it back (anti-VOX), a refused request is asked once a burst, CW has none of it. The voice
+// memories (vmem.c, adpcm.c): the coding, a recording, its playing on the air and on the loudspeaker, the CQ loop and
+// the PTT that takes over.
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
+#include "adpcm.h"
 #include "app.h"
 #include "rx.h"
 #include "sim.h"
@@ -14,6 +17,7 @@
 #include "test.h"
 #include "tx.h"
 #include "txdsp.h"
+#include "vmem.h"
 
 #define FS 15625.0f
 
@@ -237,10 +241,132 @@ static void test_comp_chain(void) {
     cmd("set comp 0", 0);
 }
 
+// ---------------------------------------------------------------- the voice memories
+static void test_adpcm(void) {
+    adpcm_state e = {0, 0}, d = {0, 0};
+    double se = 0.0, ss = 0.0;
+    for (int i = 0; i < 8000; i++) {   // a second of a 440 Hz tone at 7.8125 kHz, half of full scale
+        int16_t x = (int16_t)(16000.0 * sin(6.283185307 * 440.0 * i / 7812.5));
+        int16_t y = adpcm_decode(&d, adpcm_encode(&e, x));
+        if (i > 200) {
+            se += (double)(y - x) * (y - x);
+            ss += (double)x * x;
+        }
+    }
+    double snr = 10.0 * log10(ss / se);
+    CHECK(snr > 25.0 && e.pred == d.pred && e.index == d.index,
+          "IMA ADPCM: a tone at 440 Hz with %.1f dB SNR, the decoder in step", snr);
+}
+
+static bool vm_wait(vmem_state s, int max_ms) {
+    vmem_view v;
+    for (int t = 0; t < max_ms; t++) {
+        vmem_get(&v);
+        if (v.state == s)
+            return true;
+        sim_run(1);
+    }
+    vmem_get(&v);
+    return v.state == s;
+}
+
+static void test_vmem(void) {
+    boot();
+    cmd("mode usb", 0);
+    cmd("freq 14.2M", 100);
+    cmd("vmem", 0);
+    CHECK(strstr(g_con, "\"len_s\":[0.0,0.0,0.0,0.0]"), "vmem: four empty memories: %s", g_con);
+    cmd("vmem play 1", 0);
+    CHECK(strstr(g_con, "empty"), "vmem play of an empty memory: refused: %s", g_con);
+    // a recording of 2 s: the loudspeaker silent meanwhile, VOX resting
+    cmd("set vox 1", 0);
+    cmd("rx vol 80", 0);
+    sim_set_mic(1000.0f, 0.2f);
+    cmd("vmem rec 1", 0);
+    CHECK(vm_wait(VM_REC, 200) && rx_out_gain() == 0.0f, "vmem rec 1: erased, recording, the loudspeaker silent");
+    sim_run(2000);
+    CHECK(g_app.txg.state == TXS_RX, "VOX rests while recording (%s)", txg_state_name(g_app.txg.state));
+    cmd("vmem stop", 0);
+    sim_set_mic(0.0f, 0.0f);
+    cmd("set vox 0", 0);
+    vmem_view v;
+    vmem_get(&v);
+    CHECK(v.state == VM_IDLE && NEAR(v.len_s[0], 2.0, 0.05) && v.lost == 0 && rx_out_gain() > 0.5f,
+          "vmem stop: memory 1 holds %.2f s, %u samples lost, the loudspeaker back", v.len_s[0], v.lost);
+    {   // what is in it: the 1 kHz tone at the microphone's level (the half-band filter passes it)
+        const uint8_t *mm = hal_vmem(0) + HAL_VMEM_PAGE;
+        adpcm_state d = {0, 0};
+        float pk = 0.0f;
+        int n = (int)(1.9f * VMEM_FS);
+        for (int i = 0; i < n; i++) {
+            int16_t y = adpcm_decode(&d, (i & 1) ? (uint8_t)(mm[i >> 1] >> 4) : (uint8_t)(mm[i >> 1] & 15u));
+            if (i > (int)(0.5f * VMEM_FS))
+                pk = fabsf(y / 32768.0f) > pk ? fabsf(y / 32768.0f) : pk;
+        }
+        CHECK(NEAR(pk, 0.2, 0.02), "the recording: the tone of 0.2 at the microphone comes back at %.3f", pk);
+    }
+    // on the loudspeaker
+    cmd("vmem listen 1", 0);
+    sim_run(200);
+    float af = rx_af_db();
+    CHECK(vm_wait(VM_IDLE, 2500) && af > -25.0f, "vmem listen 1: %.1f dB at the loudspeaker, then over", af);
+    // on the air: the memory's 2 s, then receive
+    cmd("vmem play 1", 0);
+    int t = 0;
+    while (t < 100 && !on_air()) {
+        sim_run(1);
+        t++;
+    }
+    CHECK(on_air() && g_app.txg.src == TXSRC_VMEM, "vmem play 1: on the air after %d ms (%s)", t,
+          txg_source_name(g_app.txg.src));
+    sim_run(800);
+    tx_meter m;
+    tx_meter_get(&m);
+    CHECK(on_air() && m.audio_dbfs > -12.0f, "the memory's audio in the chain: %.1f dBFS (the microphone's gain too)",
+          m.audio_dbfs);
+    t = 800;
+    while (t < 4000 && g_app.txg.state != TXS_RX) {
+        sim_run(1);
+        t++;
+    }
+    vmem_get(&v);
+    CHECK(g_app.txg.state == TXS_RX && t > 1900 && t < 2300 && v.state == VM_IDLE,
+          "the memory over: receive %d ms after the start", t);
+    // the CQ loop: play, listen 3 s, play again; the PTT takes over and ends it
+    cmd("vmem play 1 repeat=3", 0);
+    sim_run(2500);
+    CHECK(vm_wait(VM_WAIT, 500) && g_app.txg.state == TXS_RX, "the CQ loop listens after the call");
+    bool again = vm_wait(VM_PLAY, 3500);
+    sim_run(100);
+    CHECK(again && on_air(), "... and calls again after 3 s");
+    sim_run(400);
+    sim_set_ptt(true);   // someone answered: the operator speaks
+    t = 0;
+    while (t < 200 && !(on_air() && g_app.txg.src == TXSRC_PTT)) {
+        sim_run(1);
+        t++;
+    }
+    vmem_get(&v);
+    CHECK(on_air() && g_app.txg.src == TXSRC_PTT && v.state == VM_IDLE,
+          "the PTT during the call: the memory fades, the PTT transmits after %d ms, the loop is over", t);
+    sim_set_ptt(false);
+    sim_run(300);
+    // CW: not
+    cmd("mode cw", 50);
+    cmd("vmem play 1", 0);
+    CHECK(strstr(g_con, "SSB, AM and FM"), "vmem play in CW: refused: %s", g_con);
+    cmd("mode usb", 50);
+    cmd("vmem erase 1", 0);
+    vmem_get(&v);
+    CHECK(v.len_s[0] == 0.0f, "vmem erase 1: empty again");
+}
+
 void test_speech(void) {
     test_eq();
     test_comp();
     test_vox_level();
     test_vox();
     test_comp_chain();
+    test_adpcm();
+    test_vmem();
 }

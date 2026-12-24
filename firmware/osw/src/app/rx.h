@@ -69,6 +69,7 @@ typedef struct {
     float audio[RX_AUDIO_N];   // the audio before the volume, a ring: sample i at i & (RX_AUDIO_N - 1)
     uint32_t audio_w;          // audio samples written so far
     float af_ms;               // its mean square over about 50 ms (VOX's anti-VOX)
+    volatile bool hush;        // the loudspeaker silent: a voice memory is being recorded
     cpx zoom[RX_ZOOM_N];       // the decimated I/Q around the middle of the passband (rxd_set_tap)
     uint32_t zoom_w;
     iqcal_t iqc;               // the I/Q measurement: core 0 starts it, rx_iq runs it

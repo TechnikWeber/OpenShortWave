@@ -10,6 +10,7 @@
 #include "gui_kit.h"
 #include "hal.h"
 #include "rx.h"
+#include "vmem.h"
 #include "wfall.h"
 
 uint16_t gk_pool[GK_POOL_PX] __attribute__((aligned(8)));
@@ -856,9 +857,16 @@ static void ui_action(key_action a) {
         gk_toast("The CW memories are sent in CW and CW-R.");
         break;
     case ACT_VOICE_MEM1:
-    case ACT_VOICE_MEM2:
-        gk_toast("Voice memories come with version 1.0 (M3).");
+    case ACT_VOICE_MEM2: {
+        int i = (int)(a - ACT_VOICE_MEM1);
+        static char msg[64];
+        if (vmem_len_s(i) <= 0.0f)
+            snprintf(msg, sizeof msg, "Voice memory %d is empty.", i + 1);
+        else
+            snprintf(msg, sizeof msg, "Voice memories play in SSB, AM and FM.");
+        gk_toast(msg);
         break;
+    }
     case ACT_SCREENSHOT: {   // to the PC as an event: the picture (the board) or the file written (the simulator)
         lv_refr_now(NULL);
         out_t *o = app_event_begin("shot");

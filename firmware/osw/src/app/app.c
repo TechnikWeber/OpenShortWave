@@ -12,6 +12,7 @@
 #include "rx.h"
 #include "tx.h"
 #include "txcal.h"
+#include "vmem.h"
 #include "util.h"
 
 osw_app g_app;
@@ -197,6 +198,7 @@ void app_init(bool bench) {
     rx_init();
     tx_init(&g_app.con);
     txcal_init();
+    vmem_init(&g_app.con);
 
     g_app.post_fail = app_post(NULL);
 }
@@ -319,6 +321,7 @@ void app_poll(void) {
         hk_set_relays(&g_app.hk, out.relays);
     tx_poll(&out, st);
     txcal_poll();
+    vmem_poll();
     if (g_app.hk.tca && g_app.hk.t_inputs != g_app.t_keys) {   // a new read of the buttons
         g_app.t_keys = g_app.hk.t_inputs;
         keys_sample(&g_app.keys, KEY_BTN1, hk_pressed(&g_app.hk, TCA_BTN1_N), now);
@@ -417,6 +420,15 @@ void app_key_action(key_ctrl c, key_action a, bool down) {
     case ACT_CW_MEM4:
         if (down && tx_cw_mem((int)(a - ACT_CW_MEM1)) < 0 && g_app.ui_action)
             g_app.ui_action(a);   // not in CW: the display says so
+        break;
+    case ACT_VOICE_MEM1:
+    case ACT_VOICE_MEM2:   // play it, or stop what plays
+        if (!down)
+            break;
+        if (vmem_busy())
+            vmem_stop();
+        else if (vmem_play((int)(a - ACT_VOICE_MEM1), 0) && g_app.ui_action)
+            g_app.ui_action(a);   // the display says why not
         break;
     case ACT_BAND_UP:
         app_band_step(1);

@@ -9,6 +9,7 @@
 #include "board.h"
 #include "hal.h"
 #include "meter.h"
+#include "vmem.h"
 
 rx_t g_rx;
 tapm_t g_tapm;
@@ -107,7 +108,11 @@ void rx_set_vol(int vol) {
 }
 
 float rx_out_gain(void) {
+    if (g_rx.hush)
+        return 0.0f;
     float v = g_rx.mute ? 0.0f : (float)g_rx.vol / 100.0f;
+    if (vmem_listening())   // a voice memory: past the squelch
+        return v * v;
     float r = (float)(hal_ms() - g_rx.t_sql) / 20.0f;   // the squelch's ramp of 20 ms, no click
     r = r > 1.0f ? 1.0f : r;
     v *= g_rx.sql_open ? r : 1.0f - r;
@@ -189,8 +194,9 @@ static void audio_out(const cpx *iq, int n, uint32_t lo_hz) {
         int k = n > CHUNK * RXD_DEC ? CHUNK * RXD_DEC : n;
         int na = rxd_process(&g_rx.dsp, iq, k, a);
         float ms = g_rx.af_ms;
+        bool vm = vmem_listening(), end;
         for (int i = 0; i < na; i++) {
-            float y = a[i];
+            float y = vm ? vmem_next(&end) : a[i];   // a voice memory on the loudspeaker instead
             y = y > 1.0f ? 1.0f : y < -1.0f ? -1.0f : y;
             g_rx.audio[g_rx.audio_w++ & (RX_AUDIO_N - 1)] = y;
             ms += (y * y - ms) * 0.00128f;   // 1 / (50 ms at 15.625 kHz)

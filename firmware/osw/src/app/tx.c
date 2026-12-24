@@ -15,6 +15,7 @@
 #include "speech.h"
 #include "uac.h"
 #include "util.h"
+#include "vmem.h"
 
 #define KEY_RING 128           // the key's history, a bit a millisecond: the RF follows it this much later at most
 #define PTT_DEBOUNCE_MS 10
@@ -116,6 +117,8 @@ static struct {
     sp_comp comp;
     bool proc;                 // this transmission's speech goes through them
     bool vox_asked;            // VOX asked once for this burst of speech (refused or not)
+    volatile bool vmem_end;    // the voice memory is over: fade out (tx_tick)
+    bool ptt_after;            // the PTT was pressed during a voice memory: it transmits once that has faded
     bool speech;
     uint32_t t_speech;
     // keys
@@ -249,6 +252,8 @@ static void chain_config(txd_config *c, const tx_plan *p, txg_source src) {
 static tx_audio pick_audio(const tx_plan *p, txg_source src) {
     if (src == TXSRC_TEST)
         return p->test == TEST_TWOTONE ? TXA_TWOTONE : TXA_TONE;
+    if (src == TXSRC_VMEM)
+        return TXA_VMEM;
     bool dig = p->mode == MODE_DIGU || p->mode == MODE_DIGL;
     if (p->audio_set == 1)
         return TXA_MIC;
@@ -276,7 +281,8 @@ static void start_chain(void) {   // tx_work: the design of the filters takes a 
         X.t.pd.on = false;
     X.mic_r = X.mic_w = 0;
     X.mic_live = false;
-    X.proc = voice_mode(X.p.mode) && X.src != TXSRC_TEST && (X.audio == TXA_MIC || X.audio == TXA_USB);
+    X.proc = voice_mode(X.p.mode) && X.src != TXSRC_TEST && X.audio != TXA_TONE && X.audio != TXA_TWOTONE;
+    X.vmem_end = false;
     memset(&X.eq_s, 0, sizeof X.eq_s);
     sp_comp_init(&X.comp, X.p.comp_db);
     X.hp_x = X.hp_y = X.last_u = 0.0f;
@@ -297,6 +303,16 @@ static void stop_chain(void) {
         hal_tx_stop();
     }
     X.running = X.prefill = X.hw = false;
+}
+
+// The microphone's sample on its way to the chain (a voice memory's too): the DC out, its gain, the speech's
+// equaliser and compressor.
+static float voice_in(float x) {
+    X.hp_y = 0.961f * (X.hp_y + x - X.hp_x);   // a highpass at 100 Hz (the passband begins at 300 Hz anyway)
+    X.hp_x = x;
+    float u = X.hp_y * X.p.mic_gain;
+    X.last_u = X.proc ? sp_comp_run(&X.comp, sp_eq_run(&X.p.eq, &X.eq_s, u)) : u;
+    return X.last_u;
 }
 
 static float mic_sample(void) {
@@ -320,12 +336,7 @@ static float mic_sample(void) {
     float x = X.mic[X.mic_r];
     X.mic_r = (X.mic_r + 1) & (MIC_N - 1);
     sp_vox_feed(&X.vox, x);
-    // the DC: a highpass at 100 Hz (the passband begins at 300 Hz anyway)
-    X.hp_y = 0.961f * (X.hp_y + x - X.hp_x);
-    X.hp_x = x;
-    float u = X.hp_y * X.p.mic_gain;
-    X.last_u = X.proc ? sp_comp_run(&X.comp, sp_eq_run(&X.p.eq, &X.eq_s, u)) : u;
-    return X.last_u;
+    return voice_in(x);
 }
 
 static float next_audio(void) {
@@ -340,6 +351,13 @@ static float next_audio(void) {
         }
         X.usb_under++;
         return X.last_u;
+    }
+    case TXA_VMEM: {
+        bool end;
+        float x = vmem_next(&end);
+        if (end)
+            X.vmem_end = true;
+        return voice_in(x);
     }
     case TXA_TONE: {
         X.ph1 += TWO_PI * X.p.test_hz / TXD_FS;
@@ -598,7 +616,15 @@ static void jacks(txg *g, uint32_t now) {
     bool ptt_raw = hal_ptt() || (!cw && p->key_as_ptt && tip);
     bool was = X.ptt;
     bool ptt = debounce(ptt_raw, &X.ptt, &X.ptt_cnt, PTT_DEBOUNCE_MS);
-    if (ptt && !was) {
+    if (X.ptt_after && g->state == TXS_RX) {
+        X.ptt_after = false;
+        if (ptt)
+            X.c1_req = TXSRC_PTT;
+    }
+    if (ptt && !was && g->src == TXSRC_VMEM && g->state != TXS_RX) {   // the operator takes over
+        X.fade_src = TXSRC_VMEM;
+        X.ptt_after = true;
+    } else if (ptt && !was) {
         X.c1_req = TXSRC_PTT;
     } else if (!ptt && was) {
         if (X.c1_req == TXSRC_PTT)
@@ -638,10 +664,13 @@ static void vox(txg *g, uint32_t now) {
         float buf[24];
         int n;
         while ((n = X.running ? hal_tx_mic(buf, 24) : hal_rx_mic(buf, 24)) > 0)
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < n; i++) {
                 sp_vox_feed(&X.vox, buf[i]);
+                if (!X.running)
+                    vmem_rec_feed(buf[i]);
+            }
     }
-    bool on = p->vox && voice_mode(p->mode);
+    bool on = p->vox && voice_mode(p->mode) && !vmem_recording();
     float thr = p->vox_db;
     if (on && p->anti_vox && g->state == TXS_RX) {
         float av = rx_af_db() + p->anti_vox_db;
@@ -725,6 +754,8 @@ void tx_tick(txg *g, uint32_t now) {
     txg_state st = g->state;
     jacks(g, now);
     vox(g, now);
+    if (X.vmem_end && g->src == TXSRC_VMEM && st != TXS_RX && X.fade_src == TXSRC_NONE)
+        X.fade_src = TXSRC_VMEM;   // the voice memory is over
 
     // the start and the end of a transmission, for core 0's log
     if (st != X.last) {
@@ -1054,7 +1085,7 @@ static const char *kind_name(txd_kind k) {
 }
 
 static const char *audio_name(tx_audio a) {
-    static const char *n[] = {"mic", "usb", "tone", "twotone"};
+    static const char *n[] = {"mic", "usb", "tone", "twotone", "vmem"};
     return (unsigned)a < TXA_COUNT ? n[a] : "?";
 }
 

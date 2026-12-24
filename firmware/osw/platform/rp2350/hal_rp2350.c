@@ -470,6 +470,7 @@ typedef struct {
     const uint8_t *data;   // whole pages, from RAM
     size_t n;
     const uint8_t *tail;   // the last part of a page, padded with 0xFF
+    bool erase;            // the sector at off first
 } flash_job;
 
 static void flash_do(void *p) {
@@ -477,7 +478,8 @@ static void flash_do(void *p) {
 #ifndef OSW_BENCH
     codec_quiet();   // core 1 is parked now: the DAC's ring would play its last 11 ms over and over
 #endif
-    flash_range_erase(j->off, FLASH_SECTOR_SIZE);
+    if (j->erase)
+        flash_range_erase(j->off, FLASH_SECTOR_SIZE);
     if (j->n)
         flash_range_program(j->off, j->data, j->n);
     if (j->tail)
@@ -489,7 +491,7 @@ bool hal_slot_write(int slot, const void *data, size_t n) {
     if (slot < 0 || slot > 3 || n > FLASH_SECTOR_SIZE || hal_tx_running())   // a running transmitter needs core 1
         return false;
     size_t whole = n & ~(size_t)(FLASH_PAGE_SIZE - 1u);
-    flash_job j = {STORE_OFFSET + (uint32_t)slot * FLASH_SECTOR_SIZE, data, whole, NULL};
+    flash_job j = {STORE_OFFSET + (uint32_t)slot * FLASH_SECTOR_SIZE, data, whole, NULL, true};
     if (n > whole) {
         memset(tail, 0xFF, sizeof tail);
         memcpy(tail, (const uint8_t *)data + whole, n - whole);
@@ -498,6 +500,31 @@ bool hal_slot_write(int slot, const void *data, size_t n) {
     hal_tx_safe();
     watchdog_feed();
     return flash_safe_execute(flash_do, &j, 500) == PICO_OK;
+}
+
+// The voice memories below the store, 512 KiB.
+#define VMEM_OFFSET (STORE_OFFSET - HAL_VMEM_N * HAL_VMEM_SIZE)
+
+const uint8_t *hal_vmem(int i) {
+    return (const uint8_t *)(XIP_BASE + VMEM_OFFSET + (uint32_t)(i & (HAL_VMEM_N - 1)) * HAL_VMEM_SIZE);
+}
+
+static bool vmem_job(int i, uint32_t off, const uint8_t *page, bool erase) {
+    uint32_t at = VMEM_OFFSET + (uint32_t)i * HAL_VMEM_SIZE + off;
+    if (i < 0 || i >= HAL_VMEM_N || off >= HAL_VMEM_SIZE || hal_tx_running() ||
+        (uintptr_t)&__flash_binary_end - XIP_BASE > VMEM_OFFSET)
+        return false;
+    flash_job j = {at, page, page ? FLASH_PAGE_SIZE : 0u, NULL, erase};
+    watchdog_feed();
+    return flash_safe_execute(flash_do, &j, 500) == PICO_OK;
+}
+
+bool hal_vmem_erase(int i, uint32_t off) {
+    return !(off & (HAL_VMEM_SECTOR - 1u)) && vmem_job(i, off, NULL, true);
+}
+
+bool hal_vmem_page(int i, uint32_t off, const uint8_t *page) {
+    return !(off & (HAL_VMEM_PAGE - 1u)) && vmem_job(i, off, page, false);
 }
 
 // ---------------------------------------------------------------- system
