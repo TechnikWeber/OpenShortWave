@@ -295,6 +295,19 @@ target_link_libraries(osw
     osw_ft8lib
 )
 target_link_options(osw PRIVATE -Wl,--print-memory-usage)   # RAM and flash in the build log
+# The DMA rings at the start of RAM (platform/rp2350/ld): its sections_default_data.incl takes the place of the
+# SDK's, which must still be the same list but for the rings' line
+pico_add_linker_script_override_path(osw ${CMAKE_CURRENT_LIST_DIR}/platform/rp2350/ld GLOB_FILES)
+file(STRINGS ${PICO_SDK_PATH}/src/rp2_common/pico_standard_link/script_include/sections_default_data.incl
+     OSW_LD_SDK REGEX "^INCLUDE")
+file(STRINGS ${CMAKE_CURRENT_LIST_DIR}/platform/rp2350/ld/sections_default_data.incl OSW_LD_OURS REGEX "^INCLUDE")
+list(REMOVE_ITEM OSW_LD_OURS "INCLUDE \"section_osw_rings.incl\"")
+string(REPLACE "\r" "" OSW_LD_SDK "${OSW_LD_SDK}")
+string(REPLACE "\r" "" OSW_LD_OURS "${OSW_LD_OURS}")
+if(NOT "${OSW_LD_SDK}" STREQUAL "${OSW_LD_OURS}")
+    message(FATAL_ERROR "the pico-sdk's sections_default_data.incl has changed; bring platform/rp2350/ld up to date: "
+                        "${OSW_LD_SDK}")
+endif()
 # the firmware owns TinyUSB (two serial ports, later USB audio); no stdio on UART0, whose pins are GP0/GP1
 pico_enable_stdio_usb(osw 0)
 pico_enable_stdio_uart(osw 0)

@@ -1,0 +1,16 @@
+/* OSW: the DMA rings (PLAT_DMA_RING in platform.h) at the start of RAM. Each is aligned to its size for the DMA's
+   address wrap, 8 kB at most. At the start of .bss, where they would be otherwise, the end of .data decides the gap
+   before them (up to 8 kB); here, first and sorted by alignment, they need none. The start-up code does not clear
+   them (it clears .bss): codec.c and txhw.c clear their rings before their DMA starts. */
+SECTIONS
+{
+    .osw_rings (NOLOAD) : {
+        __osw_rings_start = .;
+        *(SORT_BY_ALIGNMENT(.bss.osw_rings.*))
+        /* the SDK's RAM vector table follows, without an alignment of its own (it relies on the start of RAM):
+           VTOR wants its 68 words on 512 bytes */
+        . = ALIGN(512);
+        __osw_rings_end = .;
+    } > RAM
+    ASSERT(__osw_rings_start == ORIGIN(RAM), "OSW: the DMA rings must be the first section in RAM")
+}

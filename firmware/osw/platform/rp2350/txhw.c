@@ -67,9 +67,9 @@ _Static_assert(HAL_TX_PWM_N == 1024u && HAL_TX_PIO_N == 256u, "the rings' sizes 
 #define START_CYCLES 780u      // two PWM periods
 #define LOW_WORDS 8            // fewer words ahead of the PWM: the chain is late
 
-static uint32_t g_pwm[HAL_TX_PWM_N] __attribute__((aligned(1u << PWM_RING_BITS)));
-static uint16_t g_adc[ADC_N] __attribute__((aligned(1u << ADC_RING_BITS)));
-static uint32_t g_pio[HAL_TX_PIO_N] __attribute__((aligned(1u << PIO_RING_BITS)));
+static uint32_t g_pwm[HAL_TX_PWM_N] PLAT_DMA_RING(g_pwm, PWM_RING_BITS);
+static uint16_t g_adc[ADC_N] PLAT_DMA_RING(g_adc, ADC_RING_BITS);
+static uint32_t g_pio[HAL_TX_PIO_N] PLAT_DMA_RING(g_pio, PIO_RING_BITS);
 
 static struct {
     bool ok;                       // claimed: the PIO's state machine and program, three DMA channels
@@ -231,6 +231,9 @@ static pio_sm_config sm_config(void) {
 
 void txhw_init(void) {
     static const pio_program_t prog = {.instructions = sipio_prog, .length = SIPIO_LEN, .origin = -1};
+    memset(g_pwm, 0, sizeof g_pwm);   // the start-up code does not clear the rings (platform.h)
+    memset(g_adc, 0, sizeof g_adc);
+    memset(g_pio, 0, sizeof g_pio);
     H.adc_lock = spin_lock_init((uint)spin_lock_claim_unused(true));
     H.temp_c = 25.0f;
     if (!pio_claim_free_sm_and_add_program(&prog, &H.pio, &H.sm, &H.off))

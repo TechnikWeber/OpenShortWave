@@ -1,0 +1,8 @@
+/* OSW: the pico-sdk 2.3.1's list of the read/write sections (pico_standard_link/script_include), with the DMA rings
+   first (section_osw_rings.incl). CMakeLists.txt checks that the rest is still the SDK's list. */
+INCLUDE "section_osw_rings.incl"
+INCLUDE "section_ram_vector_table.incl"
+INCLUDE "section_uninitialized_data.incl"
+INCLUDE "section_default_data.incl"
+INCLUDE "section_tls.incl"
+INCLUDE "section_persistent_data.incl"

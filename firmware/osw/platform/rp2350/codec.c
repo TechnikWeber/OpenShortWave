@@ -13,6 +13,7 @@
 #include "hal.h"
 #include "interp.h"
 #include "i2s.pio.h"
+#include "platform.h"
 #include "rx.h"
 #include "tx.h"
 #include "uac.h"
@@ -39,8 +40,8 @@ _Static_assert(osw_i2s_BCK == GP_I2S_BCK && osw_i2s_LRCK == GP_I2S_LRCK, "i2s.pi
 #define DAC_SLAVE 0x80    // CSEL2 = 1: SCKI1/BCK1/LRCK1, as the ADC; slave; 24-bit I2S
 #define ADC_MASTER 0x40   // CSEL1 = 0: SCKI1/BCK1/LRCK1; master at 256 fs; 24-bit I2S
 
-static uint32_t g_in[RING_W] __attribute__((aligned(1u << RING_BITS)));
-static uint32_t g_out[RING_W] __attribute__((aligned(1u << RING_BITS)));
+static uint32_t g_in[RING_W] PLAT_DMA_RING(g_in, RING_BITS);
+static uint32_t g_out[RING_W] PLAT_DMA_RING(g_out, RING_BITS);
 static cpx g_iq[CHUNK];
 
 static struct {
@@ -289,7 +290,10 @@ static bool start_pio(void) {
     sm_config_set_clkdiv_int_frac8(&c, 1, 0);
     pio_sm_init(C.pio, C.sm, off + osw_i2s_offset_start, &c);
 
-    // the rings, endless: the I/Q frames in, the DAC frames out, word for word with the state machine
+    // the rings, endless: the I/Q frames in, the DAC frames out, word for word with the state machine (silent at
+    // first: the start-up code does not clear them, platform.h)
+    memset(g_in, 0, sizeof g_in);
+    memset(g_out, 0, sizeof g_out);
     C.ch_in = (uint)dma_claim_unused_channel(true);
     dma_channel_config_t d = dma_channel_get_default_config(C.ch_in);
     channel_config_set_transfer_data_size(&d, DMA_SIZE_32);

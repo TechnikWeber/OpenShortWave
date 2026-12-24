@@ -10,6 +10,11 @@
 #define PLAT_BENCH false
 #endif
 
+// A DMA ring of 2^bits bytes, aligned to its size for the DMA's address wrap. The linker puts the rings at the start
+// of RAM (ld/section_osw_rings.incl), where the alignment costs nothing; there the start-up code does not clear them.
+// Without that script they fall into .bss.
+#define PLAT_DMA_RING(name, bits) __attribute__((section(".bss.osw_rings." #name), aligned(1u << (bits))))
+
 void plat_init_safe(void);    // first thing after reset: the transmit outputs in their safe state
 void plat_init(void);         // buses, ADC, clocks, inputs
 void plat_start(void);        // after app_init: the codec, the display with its touch, the screens (not on the bench)

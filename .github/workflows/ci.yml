@@ -125,16 +125,17 @@ jobs:
       - name: the code's symbols, to name the addresses info gives after a panic, a fault or a hang
         run: |
           for elf in build/osw.elf build-bench/osw-bench.elf; do
-            # .bss starts with the DMA rings, aligned to 8 kB (4 kB on the bench): the gap before it is what .data
-            # can still grow; past the boundary .bss moves by 8 kB, and the new gap takes nearly all of it
-            s=$(arm-none-eabi-nm "$elf" | awk '$3=="__bss_start__"{print $1}')
-            e=$(arm-none-eabi-nm "$elf" | awk '$3=="__tbss_end"{print $1}')
-            gap=$((16#$e - 16#$s))
-            echo "$(basename "$elf"): .data can grow by $gap bytes before .bss moves by the DMA rings' alignment"
-            if [ "$elf" = build/osw.elf ] && [ "$gap" -gt 6144 ]; then
-              echo "::warning::osw.elf: .data has just passed an 8 kB boundary, $gap bytes of RAM lie unused before .bss"
-            elif [ "$elf" = build/osw.elf ] && [ "$gap" -lt 256 ]; then
-              echo "::warning::osw.elf: .data is $gap bytes from an 8 kB boundary, past it .bss moves by 8 kB"
+            # the DMA rings at the start of RAM (platform/rp2350/ld), aligned to their size; .bss without a gap for
+            # an alignment: one of more than 64 bytes there costs up to that much each time .data grows past it
+            sym() { arm-none-eabi-nm "$elf" | awk -v n="$1" '$3==n{print $1}'; }
+            r0=$(sym __osw_rings_start); r1=$(sym __osw_rings_end)
+            gap=$((16#$(sym __tbss_end) - 16#$(sym __bss_start__)))
+            echo "$(basename "$elf"): the DMA rings at 0x$r0 to 0x$r1, $gap bytes before .bss"
+            if [ "$r0" != 20000000 ]; then
+              echo "::error::$(basename "$elf"): the DMA rings are not at the start of RAM"; exit 1
+            fi
+            if [ "$gap" -gt 64 ]; then
+              echo "::warning::$(basename "$elf"): $gap bytes before .bss: something in .bss is aligned to more than 64 bytes"
             fi
             echo "::group::symbols of $elf"
             arm-none-eabi-nm -n --defined-only "$elf" | grep -E ' [tTwW] ' | sed "s|^|$(basename "$elf") |"
