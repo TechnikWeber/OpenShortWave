@@ -230,6 +230,8 @@ async function wsprClick() {
 
 function onEvent(ev) {
   const d = ev.data || {};
+  // a sweep is a short transmission per point: the console says only when it ends (ana_end)
+  if (st.ana === 'sweeping' && (ev.event === 'tx_start' || ev.event === 'tx_end' || ev.event === 'ana_point')) return;
   switch (ev.event) {
   case 'radio': showRadio(d); break;
   case 'tx_start': print(`transmitting (${d.source}) on ${fmtHz(d.f_hz)} Hz`); break;
