@@ -16,6 +16,7 @@
   <a href="#getting-started-the-si5351-quick-test"><b>Si5351 quick test</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/OpenShortWave/flash/"><b>Web flasher</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/OpenShortWave/3d/"><b>3D model</b></a> &nbsp;·&nbsp;
+  <a href="https://technikweber.github.io/OpenShortWave/sim/"><b>Simulator</b></a> &nbsp;·&nbsp;
   <a href="#the-board-osw-v03"><b>The board</b></a> &nbsp;·&nbsp;
   <a href="hardware/osw/osw.pdf"><b>Schematic</b></a> &nbsp;·&nbsp;
   <a href="hardware/osw/osw-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
@@ -35,7 +36,8 @@
 
 > **OSW v0.3, 23 December 2026: 25 W in the radio, routed; the firmware has begun.** One EPC2052 GaN transistor with
 > an LMG1020 driver per band under one heat sink, an envelope converter for 3 A, a board of 275 × 150 mm
-> ([the board](#the-board-osw-v03)); the first milestone of the firmware runs on a Pico 2
+> ([the board](#the-board-osw-v03)); the firmware is written up to milestone M3 (receiving, transmitting, the
+> calibrations) and tested on a simulated board, and its first milestone runs on a Pico 2
 > ([firmware/osw](firmware/osw/README.md)). v0.2, the 5 W board, was routed but never built; the release
 > [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) keeps its files.
 
@@ -663,7 +665,8 @@ sim/bands.py     band plan and band-dependent values, shared by sim/pa, sim/filt
 firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
-web/             GitHub Pages: the web flasher and the 3D view of the board (published by .github/workflows/flasher.yml)
+web/             GitHub Pages: the web flasher, the 3D view of the board, the firmware's simulator, the front panel and
+                 the workshop (published by .github/workflows/flasher.yml)
 hardware/        KiCad 10: OSW v0.3 schematic, PCB (routed), BOM, the library lib/; fab/ gets the files to order
                  the board when it is tagged — CERN-OHL-P-2.0
 ```
@@ -737,14 +740,18 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - [x] Firmware of v0.3, milestone M0: console and CAT over USB, the transmit protection as tested logic, freely
       assignable buttons with PTT, settings in flash, a simulator on the PC and a test program
       ([firmware/osw](firmware/osw/), 23 December 2026)
+- [x] Firmware of v0.3, milestones M1 to M3 and part of M4, written and tested on a simulated board: the display,
+      the receiver with its DSP, the USB sound card, transmitting behind the protection, the calibrations through the
+      coupler's tap, the guided self-test, voice memories, memory channels, the CW decoder and SAM; a front panel and
+      a workshop in the browser ([firmware/osw](firmware/osw/), 24 December 2026)
 - [ ] OSW v0.3: expert review, first build (transmitting on 20 m and 11+10 m first)
 - [ ] Envelope stage on the bench: into a load of about 4 Ω (≥ 50 W) first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board
-- [ ] Receiver: DSP skeleton, SSB reception
-- [ ] Transmitter: PA measurements, self-calibration
-- [ ] Firmware: SSB, CW and digital modes over USB, self-test and calibration
+- [ ] Receiver on the board: the DSP's load on core 1, SSB reception
+- [ ] Transmitter on the board: PA measurements, the self-calibration
+- [ ] Firmware: M1 to M3 tried on the board; FT8/FT4 in the radio (M4, with ft8_lib)
 - [ ] v1.0: test builders, case, battery module, antenna tuner
-- [ ] Later: AM and FM, a core module others can build on
+- [ ] Later: a core module others can build on
 
 ## Prior art
 

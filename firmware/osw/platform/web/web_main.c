@@ -106,14 +106,17 @@ EMSCRIPTEN_KEEPALIVE void web_button(int ctrl, int down) {
     sim_button(ctrl, down != 0);
 }
 
-// A console line: the page writes it into web_line_buf (UTF-8), then calls web_line with its length.
+// A console line: the page writes it into web_line_buf (UTF-8), then calls web_line with its length. The line takes
+// the way of the radio's USB console (app_con_input), so that it counts as the computer's word: the heartbeat of a
+// test transmission and the PTT watchdog of one keyed by CAT (the front panel's PTT) see it.
 EMSCRIPTEN_KEEPALIVE char *web_line_buf(void) {
     return g_line;
 }
 
 EMSCRIPTEN_KEEPALIVE void web_line(int n) {
-    g_line[n < 0 ? 0 : n > CONS_LINE_MAX ? CONS_LINE_MAX : n] = '\0';
-    cons_exec(&g_app.con, g_line);
+    n = n < 0 ? 0 : n > CONS_LINE_MAX - 1 ? CONS_LINE_MAX - 1 : n;
+    g_line[n] = '\n';
+    app_con_input(g_line, (size_t)n + 1);
 }
 
 // Console output: web_out points at it, web_out_len is its length; web_out_clear when the page has it.

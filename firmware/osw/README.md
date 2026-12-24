@@ -188,6 +188,39 @@ goes to the display, in RGB565 and base64 (`gui shot`, one line of JSON of about
 (`events on`); `shot --wait` does that and saves each. A PC that keeps the port open without reading holds the display
 for at most 8 s.
 
+## In the browser: the front panel and the workshop
+
+Two pages next to the simulator talk to the radio's console over Web Serial (Chrome or Edge on a desktop), in the same
+JSON as `tools/osw.py` ([`web/lib/osw.js`](../../web/lib/osw.js)). The browser offers the Raspberry Pi devices; the
+page sends `json on` and tells the console from CAT by the answer (CAT says `?;`). Both can be tried on the simulator
+instead of a radio: they load the firmware of [`web/sim`](../../web/sim) into the page (where a fresh radio has no
+stage fitted, so the page sets `set stages 15` there).
+
+- **[Front panel](https://technikweber.github.io/OpenShortWave/panel/)** ([`web/panel`](../../web/panel)): the
+  frequency (the wheel tunes by the step, or by the digit under the pointer; a click on a digit makes it the step),
+  band, mode, filter, AGC, noise reduction, blanker, notch, SAM, squelch, the loudspeaker's volume, VFO A/B, split,
+  RIT and the band's power limit; the S-meter, power, SWR and ALC or compression, the supply and the PA's temperature;
+  the protection's verdict (`tx check src=cat`), the events and a console. The page asks `status` and `rx status` four
+  times a second. **PTT** is the space bar or a button: `cat send TX;` and `cat send RX;`, a transmission keyed by
+  CAT, so the protection decides as for any other source, and the PTT watchdog ends it when the page has said
+  nothing for a second (a lost cable, a hung browser); the page ends it itself when it loses the focus. **Audio**:
+  the radio's receive audio (its USB microphone) plays on the PC's headset, and the headset's microphone goes to the
+  radio's transmit audio (its USB loudspeaker) while PTT is held, with the receiver quiet meanwhile; the page finds
+  both by the name OSW (WebAudio with `setSinkId`). In the simulator the page plays its receiver instead, and while
+  PTT is held the simulated microphone hears a tone of 1 kHz (`sim mic`), so that the meters move.
+- **[Workshop](https://technikweber.github.io/OpenShortWave/workshop/)** ([`web/workshop`](../../web/workshop)):
+  1. the checks of `tools/osw.py check`, the same items with the same `report.md` and `results.json`, saved by the
+     browser for `measurements/osw-check-<date>/`;
+  2. the [calibrations](#calibration) step by step: the detectors and the current sensor at rest (`cal zero`,
+     `cal ipa`), the supply against a multimeter (`cal vin`), the crystal against WWV, CHU or RWM (`cal freq`, the
+     dial on the station in AM first), and for the band picked the I/Q balance, the S-meter, the polar transmitter,
+     the sweep across the band (the check of the windings, with its table) and a carrier for a wattmeter and a
+     multimeter (`cal hold`, `pwr`, `venv`); the steps that transmit wait for the box "dummy load" and are armed
+     around the routine (`tx arm on`, then off); each shows its progress (`cal status`) and its result in words, and
+     Keep writes the calibration to the flash (`cal save`);
+  3. a report of the session: every routine with its result and the calibration per band before and after, for
+     `measurements/osw-cal-<date>/`.
+
 ## The display
 
 The 4″ display (480 × 320, ST7796S on SPI, the resistive touch through the XPT2046 on the module) gets its screens
