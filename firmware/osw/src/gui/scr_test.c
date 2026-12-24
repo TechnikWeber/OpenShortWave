@@ -46,8 +46,8 @@ static const struct {
     const char *name;
     uint32_t hz;
 } k_stations[] = {
-    {"WWV 5 MHz", 5000000u},     {"WWV 10 MHz", 10000000u}, {"WWV 15 MHz", 15000000u},
-    {"CHU 7.85 MHz", 7850000u},  {"RWM 9.996", 9996000u},   {"RWM 14.996", 14996000u},
+    {"WWV\n5 MHz", 5000000u},     {"WWV\n10 MHz", 10000000u}, {"WWV\n15 MHz", 15000000u},
+    {"CHU\n7.85 MHz", 7850000u},  {"RWM\n9.996", 9996000u},   {"RWM\n14.996", 14996000u},
 };
 #define NSTATIONS ((int)(sizeof k_stations / sizeof k_stations[0]))
 #define G_Y 187   // the guided steps' first row
@@ -149,7 +149,7 @@ static int confirm_count(void) {
     return 2;
 }
 static void confirm_item(int i, char *buf, size_t n, bool *on) {
-    snprintf(buf, n, "%s", i ? "cancel" : "transmit now");
+    snprintf(buf, n, "%s", i ? "cancel" : "transmit");
     *on = false;
 }
 static void confirm_pick(int i) {

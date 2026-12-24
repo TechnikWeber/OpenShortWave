@@ -8,6 +8,7 @@
 
 #include "bands.h"
 #include "gui_kit.h"
+#include "mem.h"
 #include "rx.h"
 #include "wfall.h"
 
@@ -237,6 +238,15 @@ static void update_info(void) {
     default:
         snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   split %s", rit, st, r->split ? "on" : "off");
         break;
+    }
+    scan_view v;
+    scan_get(&v);
+    if (v.kind != SCAN_OFF) {   // the scan instead: what it does
+        char ch[32] = "";
+        if (v.ch >= 0)
+            snprintf(ch, sizeof ch, "channel %d   \xc2\xb7   ", v.ch + 1);
+        snprintf(t, sizeof t, "SCAN %s   \xc2\xb7   %s%s", v.kind == SCAN_MEM ? "channels" : "band", ch,
+                 v.hold ? "on a signal" : "the knob ends it");
     }
     al_set(&R.f.info, t);
 }

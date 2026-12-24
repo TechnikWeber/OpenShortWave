@@ -112,22 +112,22 @@ static void vm_item(int i, char *buf, size_t n, bool *on) {
     vmem_get(&v);
     int m = i / 2;
     bool here = v.mem == m;
-    if (i & 1) {
+    if (i & 1) {   // the buttons are narrow: two short lines
         bool rec = here && (v.state == VM_REC || v.state == VM_ERASE);
         *on = rec;
         if (rec)
-            snprintf(buf, n, "stop %d: %.0f s", m + 1, (double)v.s);
+            snprintf(buf, n, "stop\n%.0f s", (double)v.s);
         else
-            snprintf(buf, n, "record %d", m + 1);
+            snprintf(buf, n, "\xe2\x97\x8f %d\nrecord", m + 1);
     } else {
         bool play = here && (v.state == VM_PLAY || v.state == VM_LISTEN || v.state == VM_WAIT);
         *on = play;
         if (play)
-            snprintf(buf, n, "stop %d: %.0f s", m + 1, (double)v.s);
+            snprintf(buf, n, "stop\n%.0f s", (double)v.s);
         else if (v.len_s[m] > 0.0f)
-            snprintf(buf, n, "play %d (%.0f s)", m + 1, (double)v.len_s[m]);
+            snprintf(buf, n, "\xe2\x96\xb8 %d\n%.0f s", m + 1, (double)v.len_s[m]);
         else
-            snprintf(buf, n, "%d empty", m + 1);
+            snprintf(buf, n, "%d\nempty", m + 1);
     }
 }
 static void vm_pick(int i) {

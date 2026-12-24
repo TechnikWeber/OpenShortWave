@@ -85,6 +85,7 @@ set(OSW_APP_SRC
     src/app/synth.c
     src/app/tx.c
     src/app/txcal.c
+    src/app/mem.c
     src/app/uac.c
     src/app/vmem.c
 )
@@ -172,6 +173,7 @@ if(OSW_HOST)
         test/test_tx.c
         test/test_txcal.c
         test/test_speech.c
+        test/test_mem.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)

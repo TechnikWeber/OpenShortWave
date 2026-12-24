@@ -244,6 +244,8 @@ void gk_sheet_pick(int i);                 // as a tap on item i (also from insi
 const gk_sheet *gk_sheet_now(void);
 
 extern const gk_sheet gk_band_sheet, gk_menu_sheet, gk_keypad_sheet;
+extern const gk_sheet gk_mem_sheet;   // the memory channels
+void gk_scan_toggle(void);            // the channels' scan if one is set, else the band's; or end it
 extern const gk_sheet gk_mode_sheet;   // scr_rx.c
 
 // A note in the middle of the screen for 2.5 s (what a key will do once it exists, say).

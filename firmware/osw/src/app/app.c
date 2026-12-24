@@ -12,6 +12,7 @@
 #include "rx.h"
 #include "tx.h"
 #include "txcal.h"
+#include "mem.h"
 #include "vmem.h"
 #include "util.h"
 
@@ -199,6 +200,7 @@ void app_init(bool bench) {
     tx_init(&g_app.con);
     txcal_init();
     vmem_init(&g_app.con);
+    mem_init(&g_app.con);
 
     g_app.post_fail = app_post(NULL);
 }
@@ -322,6 +324,7 @@ void app_poll(void) {
     tx_poll(&out, st);
     txcal_poll();
     vmem_poll();
+    mem_poll();
     if (g_app.hk.tca && g_app.hk.t_inputs != g_app.t_keys) {   // a new read of the buttons
         g_app.t_keys = g_app.hk.t_inputs;
         keys_sample(&g_app.keys, KEY_BTN1, hk_pressed(&g_app.hk, TCA_BTN1_N), now);

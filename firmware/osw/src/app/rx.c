@@ -278,6 +278,7 @@ static void rx_core(const cpx *iq, int n, uint32_t lo_hz) {
     float off = (float)((int64_t)radio_rx_hz(&g_app.radio) - (int64_t)lo_hz);   // receive frequency from the LO
     float p = spec_band_dbfs(&g_rx.spec, off + (float)lo, off + (float)hi, (float)CODEC_FS_HZ) + g_rx.dbm_fs;
     uint32_t now = hal_ms();
+    g_rx.pass_dbm = p;
     g_rx.s_dbm = p > g_rx.s_dbm - 2.0f ? p : g_rx.s_dbm - 2.0f;   // about 30 dB/s down
     if (p >= g_rx.s_peak) {
         g_rx.s_peak = p;

@@ -53,6 +53,7 @@ typedef struct {
     float dbm_fs;              // the antenna level that reaches full scale [dBm]: rx_dbm_fs of the band
     float s_dbm;               // S-meter: the power in the passband [dBm], quick up, slow down
     float s_peak;              // its peak, held for 1.5 s
+    float pass_dbm;            // the passband's power in the last spectrum line [dBm], as measured (the scan)
     uint32_t t_peak;
     uint32_t lines;            // spectrum lines so far
     uint16_t width_hz[MODE_COUNT];   // filter width per mode

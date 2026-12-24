@@ -9,6 +9,7 @@
 #include "bands.h"
 #include "gui_kit.h"
 #include "hal.h"
+#include "mem.h"
 #include "rx.h"
 #include "vmem.h"
 #include "wfall.h"
@@ -474,6 +475,7 @@ void gk_sheet_open(const gk_sheet *d) {
             SH.btn[i] = b;
             SH.on[i] = -1;
             SH.lab[i] = label(b, &osw_font_sans_bold_12, COL(K_TEXT));
+            lv_obj_set_style_text_align(SH.lab[i], LV_TEXT_ALIGN_CENTER, 0);   // two lines too
             lv_obj_center(SH.lab[i]);
         }
         if (d->note) {
@@ -619,10 +621,11 @@ static void bt_refresh(void) {
 static void on_bt_key(lv_event_t *e) {
     switch (event_ud(e)) {
     case 0:
-        gk_toast("Memories come with version 1.0.");
+        gk_sheet_open(&gk_mem_sheet);
         break;
     case 1:
-        gk_toast("Scanning comes with version 1.0.");
+        gk_sheet_close();
+        gk_scan_toggle();
         break;
     case 2:
         gk_sheet_open(&gk_keypad_sheet);
@@ -669,6 +672,92 @@ static int bt_build(lv_obj_t *p) {
 }
 
 const gk_sheet gk_band_sheet = {"BAND", bt_count, NULL, bt_pick, false, NULL, bt_build, bt_refresh};
+
+// ---------------------------------------------------------------- the memory channels and the scan
+static bool g_mem_store;   // the next channel picked takes the dial
+
+void gk_scan_toggle(void) {
+    scan_view v;
+    scan_get(&v);
+    if (v.kind != SCAN_OFF) {
+        scan_stop();
+        gk_toast("The scan is over.");
+        return;
+    }
+    bool any = false;
+    for (int i = 0; i < OSW_MEMS; i++)
+        any = any || mem_used(i);
+    const char *why = scan_start(any ? SCAN_MEM : SCAN_BAND);
+    static char t[96];
+    if (why)
+        snprintf(t, sizeof t, "No scan: %s.", why);
+    else
+        snprintf(t, sizeof t, "%s; it stops on a signal, the knob ends it.",
+                 any ? "Scanning the memory channels" : "Scanning the band (no channel is set)");
+    gk_toast(t);
+}
+
+static int memsh_count(void) {
+    return 2 + OSW_MEMS;
+}
+static void memsh_item(int i, char *buf, size_t n, bool *on) {
+    const osw_radio *r = gk_radio();
+    if (i < 2) {
+        scan_view v;
+        scan_get(&v);
+        snprintf(buf, n, "%s", i ? "scan" : "store");
+        *on = i ? v.kind == SCAN_MEM : g_mem_store;
+        return;
+    }
+    uint32_t hz;
+    int m;
+    if (mem_get(i - 2, &hz, &m)) {
+        char mn[8];
+        gk_upper(mn, mode_name((osw_mode)m), sizeof mn);
+        snprintf(buf, n, "%lu.%04lu\n%s", (unsigned long)(hz / 1000000u), (unsigned long)(hz / 100u % 10000u), mn);
+        *on = hz == r->vfo[r->cur] && m == (int)r->mode;
+    } else {
+        snprintf(buf, n, "%d\n\xe2\x80\x93", i - 1);
+        *on = false;
+    }
+}
+static void memsh_pick(int i) {
+    static char t[80];
+    if (i == 0) {
+        g_mem_store = !g_mem_store;
+        return;
+    }
+    if (i == 1) {
+        scan_view v;
+        scan_get(&v);
+        if (v.kind == SCAN_MEM) {
+            scan_stop();
+        } else {
+            const char *why = scan_start(SCAN_MEM);
+            if (why) {
+                snprintf(t, sizeof t, "No scan: %s.", why);
+                gk_toast(t);
+            }
+        }
+        return;
+    }
+    if (g_mem_store) {
+        g_mem_store = false;
+        mem_store(i - 2);
+        snprintf(t, sizeof t, "Channel %d holds the dial now (SAVE in the settings keeps it).", i - 1);
+        gk_toast(t);
+        return;
+    }
+    const char *why = mem_recall(i - 2);
+    if (why) {
+        snprintf(t, sizeof t, "Channel %d: %s.", i - 1, why);
+        gk_toast(t);
+    }
+}
+const gk_sheet gk_mem_sheet = {"MEMORY", memsh_count, memsh_item, memsh_pick, true,
+                               "A channel tunes to it; STORE, then a channel, puts the dial into it. SCAN goes "
+                               "through the channels and stops on a signal (the squelch, else S5).",
+                               NULL, NULL};
 
 // ---------------------------------------------------------------- ENTER: a frequency by its digits
 static struct {
@@ -848,8 +937,10 @@ static void ui_action(key_action a) {
         gk_sheet_toggle(&gk_keypad_sheet);
         break;
     case ACT_MEMORY:
+        gk_sheet_toggle(&gk_mem_sheet);
+        break;
     case ACT_SCAN:
-        gk_toast("Memories and scanning come with version 1.0.");
+        gk_scan_toggle();
         break;
     case ACT_CW_MEM1:
     case ACT_CW_MEM2:

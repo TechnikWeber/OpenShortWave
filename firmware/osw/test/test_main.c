@@ -21,6 +21,7 @@ static const struct {
     {"uac", test_uac},           {"txdsp", test_txdsp},     {"tx", test_tx},
     {"txcal", test_txcal},
     {"speech", test_speech},
+    {"mem", test_mem},
 };
 
 int main(int argc, char **argv) {

@@ -26,6 +26,14 @@ typedef struct {
     uint32_t crc;    // CRC-32 of the bytes after this field, up to size
 } set_header;
 
+#define OSW_MEMS 16
+
+typedef struct {   // a memory channel
+    uint32_t hz;   // 0: empty
+    uint8_t mode;
+    uint8_t pad[3];
+} osw_memch;
+
 typedef struct {
     set_header h;
     // operator
@@ -73,6 +81,7 @@ typedef struct {
     uint8_t anti_vox_db;  // the loudspeaker's own sound must not key it: the level rises with the receiver's audio
                           // to that audio's level minus this many dB (0: no anti-VOX)
     uint16_t vox_hang_ms; // the transmitter stays on this long after the speech
+    osw_memch mem[OSW_MEMS];   // the memory channels (src/app/mem.h)
 } osw_settings;
 
 typedef struct {
