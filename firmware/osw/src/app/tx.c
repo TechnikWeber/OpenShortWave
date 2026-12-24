@@ -108,6 +108,14 @@ static struct {
     int ks, kleft;             // the keyer: state (0 idle, 1 element, 2 gap), ms left
     bool kdah, mem_dit, mem_dah;
     float st_ph, st_env;       // the sidetone
+    // CW from text: core 0 writes cq_w, core 1 reads and moves cq_r
+    char cq[TX_CW_QUEUE];
+    volatile uint32_t cq_w, cq_r;
+    volatile bool cq_abort;
+    const char *tk_code;       // the character being keyed: its elements, and the next of them
+    int tk_i, tk_left;
+    bool tk_on, tk_run;
+    char tk_char;
     // meters
     float pk_fwd, pk_alc, pk_in;
     uint32_t t_meter;
@@ -219,8 +227,8 @@ static void start_chain(void) {   // tx_work: the design of the filters takes a 
     X.audio = pick_audio(&X.p, X.src);
     txd_rings r = {hal_tx_pwm_ring(), HAL_TX_PWM_N - 1u, hal_tx_pio_ring(), HAL_TX_PIO_N - 1u};
     X.t.d_peak = 0.0f;
+    txd_start(&X.t, &c, &X.p.si, &r);   // clears the key
     X.t.key = X.src == TXSRC_TUNE || (X.src == TXSRC_TEST && X.p.test == TEST_CARRIER);
-    txd_start(&X.t, &c, &X.p.si, &r);
     X.mic_r = X.mic_w = 0;
     X.mic_live = false;
     X.hp_x = X.hp_y = X.last_u = 0.0f;
@@ -391,6 +399,145 @@ static bool keyer_ms(tx_keyer mode, bool dit, bool dah, int dit_ms) {
     return X.ks == 1;
 }
 
+// ---------------------------------------------------------------- CW from text
+static const char *const k_morse[64] = {   // ASCII 32..95
+    [' ' - 32] = "",        ['!' - 32] = "-.-.--", ['"' - 32] = ".-..-.", ['$' - 32] = "...-..-",
+    ['&' - 32] = ".-...",   ['\'' - 32] = ".----.", ['(' - 32] = "-.--.", [')' - 32] = "-.--.-",
+    ['+' - 32] = ".-.-.",   [',' - 32] = "--..--", ['-' - 32] = "-....-", ['.' - 32] = ".-.-.-",
+    ['/' - 32] = "-..-.",   ['0' - 32] = "-----",  ['1' - 32] = ".----",  ['2' - 32] = "..---",
+    ['3' - 32] = "...--",   ['4' - 32] = "....-",  ['5' - 32] = ".....",  ['6' - 32] = "-....",
+    ['7' - 32] = "--...",   ['8' - 32] = "---..",  ['9' - 32] = "----.",  [':' - 32] = "---...",
+    [';' - 32] = "-.-.-.",  ['=' - 32] = "-...-",  ['?' - 32] = "..--..", ['@' - 32] = ".--.-.",
+    ['A' - 32] = ".-",      ['B' - 32] = "-...",   ['C' - 32] = "-.-.",   ['D' - 32] = "-..",
+    ['E' - 32] = ".",       ['F' - 32] = "..-.",   ['G' - 32] = "--.",    ['H' - 32] = "....",
+    ['I' - 32] = "..",      ['J' - 32] = ".---",   ['K' - 32] = "-.-",    ['L' - 32] = ".-..",
+    ['M' - 32] = "--",      ['N' - 32] = "-.",     ['O' - 32] = "---",    ['P' - 32] = ".--.",
+    ['Q' - 32] = "--.-",    ['R' - 32] = ".-.",    ['S' - 32] = "...",    ['T' - 32] = "-",
+    ['U' - 32] = "..-",     ['V' - 32] = "...-",   ['W' - 32] = ".--",    ['X' - 32] = "-..-",
+    ['Y' - 32] = "-.--",    ['Z' - 32] = "--..",   ['_' - 32] = "..--.-",
+};
+
+static char cw_upper(char c) {
+    return c >= 'a' && c <= 'z' ? (char)(c - 'a' + 'A') : c;
+}
+
+static bool cw_valid(char c) {   // keyed, or a control of the text
+    return c == '<' || c == '>' || (c >= 32 && c <= 95 && k_morse[c - 32]);
+}
+
+static void text_reset(void) {   // core 1
+    X.cq_r = X.cq_w;
+    X.tk_code = NULL;
+    X.tk_i = X.tk_left = 0;
+    X.tk_on = X.tk_run = false;
+    X.tk_char = 0;
+}
+
+static bool text_busy(void) {
+    return X.tk_code || X.tk_left > 0 || X.cq_r != X.cq_w;
+}
+
+// One millisecond of the text: elements of one and three dits, a dit between them, three between letters (one
+// inside <..>), seven between words.
+static bool text_keyer(int dit_ms) {
+    if (X.tk_left > 0) {
+        X.tk_left--;
+        return X.tk_on;
+    }
+    if (X.tk_on) {   // an element ended
+        X.tk_on = false;
+        X.tk_left = (!X.tk_code[X.tk_i] && !X.tk_run ? 3 : 1) * dit_ms - 1;
+        return false;
+    }
+    while (!X.tk_code || !X.tk_code[X.tk_i]) {   // the next character
+        X.tk_code = NULL;
+        X.tk_char = 0;
+        if (X.cq_r == X.cq_w)
+            return false;
+        char c = X.cq[X.cq_r % TX_CW_QUEUE];
+        X.cq_r++;
+        if (c == '<') {
+            X.tk_run = true;
+        } else if (c == '>') {   // the rest of the gap after a letter
+            X.tk_run = false;
+            X.tk_left = 2 * dit_ms - 1;
+            return false;
+        } else if (c == ' ') {   // the rest of the gap of a word
+            X.tk_left = 4 * dit_ms - 1;
+            return false;
+        } else if (c >= 32 && c <= 95 && k_morse[c - 32] && k_morse[c - 32][0]) {
+            X.tk_code = k_morse[c - 32];
+            X.tk_i = 0;
+            X.tk_char = c;
+        }
+    }
+    X.tk_on = true;
+    X.tk_left = (X.tk_code[X.tk_i++] == '-' ? 3 : 1) * dit_ms - 1;
+    return true;
+}
+
+static int cw_put(const char *s, uint32_t *w) {   // core 0: into the queue, not yet visible to core 1
+    int n = 0;
+    for (; *s; s++) {
+        char c = cw_upper(*s);
+        if (!cw_valid(c))
+            continue;
+        if (*w - X.cq_r >= TX_CW_QUEUE - 1u)
+            break;
+        X.cq[*w % TX_CW_QUEUE] = c;
+        (*w)++;
+        n++;
+    }
+    return n;
+}
+
+int tx_cw_send(const char *text) {
+    if (!cw_mode(g_app.radio.mode))
+        return -1;
+    const char *call = g_app.set.callsign[0] ? g_app.set.callsign : "N0CALL";
+    uint32_t w = X.cq_w;
+    int n = 0;
+    char part[2] = {0, 0};
+    for (const char *s = text; *s; s++) {
+        if (*s == '#') {
+            n += cw_put(call, &w);
+        } else {
+            part[0] = *s;
+            n += cw_put(part, &w);
+        }
+    }
+    __atomic_thread_fence(__ATOMIC_RELEASE);   // the characters before the index that shows them
+    X.cq_w = w;
+    return n;
+}
+
+int tx_cw_mem(int i) {
+    if (i < 0 || i >= TX_CW_MEMS)
+        return 0;
+    char m[sizeof g_app.set.cw_mem[0] + 1];
+    memcpy(m, g_app.set.cw_mem[i], sizeof g_app.set.cw_mem[0]);
+    m[sizeof g_app.set.cw_mem[0]] = '\0';
+    int n = tx_cw_send(m);
+    return n > 0 ? tx_cw_send(" ") + n : n;   // a word's gap after it
+}
+
+void tx_cw_abort(void) {
+    X.cq_abort = true;
+}
+
+int tx_cw_pending(char *buf, size_t n) {
+    if (!n)
+        return 0;
+    size_t k = 0;
+    char c = X.tk_char;
+    if (c && k + 1 < n)
+        buf[k++] = c;
+    for (uint32_t r = X.cq_r, w = X.cq_w; r != w && k + 1 < n; r++)
+        buf[k++] = X.cq[r % TX_CW_QUEUE];
+    buf[k] = '\0';
+    return (int)k;
+}
+
 // The jacks, each millisecond. Core 0 makes the requests (app_tx_request: the synthesizer and the plan agree, and
 // the log); the release of the PTT fades out here.
 static void jacks(txg *g, uint32_t now) {
@@ -410,10 +557,16 @@ static void jacks(txg *g, uint32_t now) {
             X.fade_src = TXSRC_PTT;
     }
 
-    // CW: the key in real time for the sidetone, and its history for the RF
+    // CW: the key in real time for the sidetone, and its history for the RF; the text when the paddles rest
     bool k = cw ? keyer_ms(p->keyer, tip, ring, p->dit_ms) : false;
     if (!cw)
         X.ks = 0;
+    if (X.cq_abort || !cw || ((tip || ring) && text_busy())) {
+        X.cq_abort = false;
+        text_reset();
+    }
+    if (cw && !k && X.ks == 0)
+        k = text_keyer(p->dit_ms);
     X.key_now = k;
     X.key_hist[now % KEY_RING] = k;
     if (k && g->state == TXS_RX && !X.key_req) {   // the first element: the RF follows once the relays are in
@@ -957,6 +1110,111 @@ static int cmd_cfg(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+// ---------------------------------------------------------------- console: CW from text
+static void join(char *buf, size_t n, int argc, char **argv, int from) {
+    size_t k = 0;
+    buf[0] = '\0';
+    for (int i = from; i < argc && k + 1 < n; i++) {
+        int w = snprintf(buf + k, n - k, "%s%s", k ? " " : "", argv[i]);
+        if (w < 0)
+            break;
+        k += (size_t)w < n - k ? (size_t)w : n - k - 1;
+    }
+}
+
+static void out_cw(out_t *o) {
+    char p[TX_CW_QUEUE + 2];
+    tx_cw_pending(p, sizeof p);
+    out_str(o, "mode", mode_name(g_app.radio.mode));
+    out_str(o, "keyer", g_app.set.keyer == 0 ? "straight" : g_app.set.keyer == 1 ? "iambic_a" : "iambic_b");
+    out_uint(o, "wpm", g_app.set.cw_wpm);
+    out_str(o, "pending", p);
+}
+
+static int cmd_cw_send(out_t *o, int argc, char **argv) {
+    char text[CONS_LINE_MAX];
+    join(text, sizeof text, argc, argv, 1);
+    if (!text[0])
+        return usage(o, "cw send <text>   (# is the callsign, <..> a prosign)");
+    int n = tx_cw_send(text);
+    if (n < 0) {
+        out_errorf(o, "CW is sent in the modes cw and cwr");
+        return -1;
+    }
+    out_int(o, "queued", n);
+    out_cw(o);
+    return 0;
+}
+
+static int cmd_cw_stop(out_t *o, int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+    tx_cw_abort();
+    out_bool(o, "stopped", true);
+    return 0;
+}
+
+static int cmd_cw_status(out_t *o, int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+    out_cw(o);
+    return 0;
+}
+
+static void out_mem(out_t *o, int i) {
+    char m[sizeof g_app.set.cw_mem[0] + 1];
+    memcpy(m, g_app.set.cw_mem[i], sizeof g_app.set.cw_mem[0]);
+    m[sizeof g_app.set.cw_mem[0]] = '\0';
+    out_str(o, NULL, m);
+}
+
+static int cmd_cw_mem(out_t *o, int argc, char **argv) {
+    long i = 0;
+    if (argc >= 2 && (!parse_long(argv[1], &i) || i < 1 || i > TX_CW_MEMS))
+        return usage(o, "cw mem [<1-4> [<text>]]   show the memories, or set one (set save keeps it)");
+    if (argc >= 3) {
+        char text[CONS_LINE_MAX];
+        join(text, sizeof text, argc, argv, 2);
+        char *m = g_app.set.cw_mem[i - 1];
+        memset(m, 0, sizeof g_app.set.cw_mem[0]);
+        size_t k = 0;
+        for (const char *s = text; *s && k < sizeof g_app.set.cw_mem[0]; s++) {
+            char c = cw_upper(*s);
+            if (cw_valid(c) || c == '#')
+                m[k++] = c;
+        }
+    }
+    out_arr(o, "memories");
+    for (int k = 0; k < TX_CW_MEMS; k++)
+        out_mem(o, k);
+    out_close(o);
+    return 0;
+}
+
+static int cmd_cw_play(out_t *o, int argc, char **argv) {
+    long i;
+    if (argc < 2 || !parse_long(argv[1], &i) || i < 1 || i > TX_CW_MEMS)
+        return usage(o, "cw play <1-4>");
+    int n = tx_cw_mem((int)i - 1);
+    if (n < 0) {
+        out_errorf(o, "CW is sent in the modes cw and cwr");
+        return -1;
+    }
+    out_int(o, "queued", n);
+    out_cw(o);
+    return 0;
+}
+
+static const cons_cmd k_cw[] = {
+    {"send", "<text>", "key the text (# the callsign, <AR> a prosign); a paddle ends it", cmd_cw_send},
+    {"stop", "", "end the text", cmd_cw_stop},
+    {"status", "", "the keyer, the speed and the text still to key", cmd_cw_status},
+    {"mem", "[<1-4> [<text>]]", "the CW memories: show them, or set one", cmd_cw_mem},
+    {"play", "<1-4>", "key a memory", cmd_cw_play},
+};
+static const cons_group g_cw = {"cw", "CW from text: the keyboard and the memories", k_cw,
+                                (int)(sizeof k_cw / sizeof k_cw[0])};
+
 static const cons_cmd k_tx[] = {
     {"status", "", "the protection, the chain and the meters", cmd_status},
     {"check", "[f=<f>] [src=<source>]", "would a transmission be allowed, and if not why", cmd_check},
@@ -978,6 +1236,8 @@ void tx_init(cons *con) {
     X.t_pc = hal_ms();
     X.meter.audio_dbfs = -120.0f;
     publish();
-    if (con)
+    if (con) {
         cons_add(con, &g_tx);
+        cons_add(con, &g_cw);
+    }
 }

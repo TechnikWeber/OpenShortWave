@@ -61,6 +61,7 @@ typedef struct {
     uint16_t cw_hang_ms;  // semi break-in: the transmitter stays on this long after the last element
     uint8_t sidetone;     // the sidetone, percent of the volume
     uint8_t pad2;
+    char cw_mem[4][40];   // CW memories (tx.h: # is the callsign), not terminated when full
 } osw_settings;
 
 typedef struct {

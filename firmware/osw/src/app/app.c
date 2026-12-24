@@ -397,6 +397,13 @@ void app_key_action(key_ctrl c, key_action a, bool down) {
     case ACT_TUNE:
         app_tx_request(TXSRC_TUNE, !tune_active(), &fw);
         break;
+    case ACT_CW_MEM1:
+    case ACT_CW_MEM2:
+    case ACT_CW_MEM3:
+    case ACT_CW_MEM4:
+        if (down && tx_cw_mem((int)(a - ACT_CW_MEM1)) < 0 && g_app.ui_action)
+            g_app.ui_action(a);   // not in CW: the display says so
+        break;
     case ACT_BAND_UP:
         app_band_step(1);
         break;

@@ -21,10 +21,16 @@
 // 1.5 s. A transmission keyed by the computer (CAT) ends when the computer has said nothing for a second: no CAT,
 // no console line, no audio into the sound card (the PTT watchdog).
 //
+// CW from text (the CW screen's SEND, the controls' CW memories, the console's cw group): core 0 queues the text,
+// core 1 keys it at the keyer's speed when the paddles rest, exactly as a key would (the transmitter starts with the
+// first element and stays on through the hang). Letters, digits and . , ? ' ! / ( ) & : ; = + - _ " $ @; # is the
+// callsign; <..> runs letters together as a prosign (<AR>, <SK>). A touch of the key or a paddle ends the text.
+//
 // The receiver rests while the transmitter is on (tx_active): the loudspeaker plays the sidetone only.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "console.h"
@@ -35,6 +41,8 @@
 #define TX_FADE_MS 5         // the envelope's rise at the start and fall at a release
 #define TX_HANG_MS 500       // CW: the transmitter stays on this long after the last element (settings cw_hang)
 #define TX_PC_SILENT_MS 1000 // PTT watchdog
+#define TX_CW_MEMS 4         // CW memories (settings cw_mem)
+#define TX_CW_QUEUE 256      // characters of text waiting to be keyed
 
 typedef enum { TXA_MIC = 0, TXA_USB, TXA_TONE, TXA_TWOTONE, TXA_COUNT } tx_audio;
 typedef enum { TXK_STRAIGHT = 0, TXK_IAMBIC_A, TXK_IAMBIC_B, TXK_COUNT } tx_keyer;
@@ -65,6 +73,11 @@ void tx_release(txg_source src);         // end a source's transmission: it fade
 void tx_pc_alive(void);                  // the computer said something (CAT, a console line)
 bool tx_clk2_ready(void);                // txg_meas.clk2_on
 bool tx_bus_free(void);                  // core 0 may use the Si5351's bus (synth, the si commands)
+// CW from text: the characters queued (0: none fitted), -1 when the mode is not CW or CW-R.
+int tx_cw_send(const char *text);
+int tx_cw_mem(int i);                    // settings cw_mem[i]
+void tx_cw_abort(void);
+int tx_cw_pending(char *buf, size_t n);  // the text not keyed yet (with the character being keyed first)
 // either core
 bool tx_active(void);                    // not in receive: the receiver rests
 bool tx_sidetone(void);                  // CW: the key is down now

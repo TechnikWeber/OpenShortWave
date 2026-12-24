@@ -551,6 +551,11 @@ static void test_app_rx(void) {
     CHECK(g_app.knob == KNOB_RIT && g_app.radio.rit_on && g_app.radio.rit_hz == 30, "knob: RIT %d Hz",
           (int)g_app.radio.rit_hz);
     cmd("keys inject enc double", 0);
+    uint16_t p0 = g_app.set.max_pep_dw[OSW_BANK_20];
+    cmd("keys turn -2", 0);
+    CHECK(g_app.knob == KNOB_POWER && g_app.set.max_pep_dw[OSW_BANK_20] == p0 - 20,
+          "knob: the band's power 2 W lower (%u dW)", g_app.set.max_pep_dw[OSW_BANK_20]);
+    cmd("keys inject enc double", 0);
     uint32_t f0 = g_app.radio.vfo[g_app.radio.cur];
     cmd("keys turn 2", 0);
     CHECK(g_app.knob == KNOB_FREQ && g_app.radio.vfo[g_app.radio.cur] == f0 + 2 * g_app.radio.step_hz,

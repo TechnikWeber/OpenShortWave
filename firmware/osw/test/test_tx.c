@@ -15,6 +15,8 @@ static char g_con[32768];
 static size_t g_con_n;
 static char g_cat[256];
 static size_t g_cat_n;
+static char g_log[65536];   // everything since log_clear: the events come between the commands
+static size_t g_log_n;
 
 static void con_sink(const char *s, size_t n) {
     if (g_con_n + n < sizeof g_con) {
@@ -22,6 +24,20 @@ static void con_sink(const char *s, size_t n) {
         g_con_n += n;
         g_con[g_con_n] = '\0';
     }
+    if (g_log_n + n < sizeof g_log) {
+        memcpy(g_log + g_log_n, s, n);
+        g_log_n += n;
+        g_log[g_log_n] = '\0';
+    }
+}
+
+static void log_clear(void) {
+    g_log_n = 0;
+    g_log[0] = '\0';
+}
+
+static bool logged(const char *s) {
+    return strstr(g_log, s) != NULL;
 }
 
 static void cat_sink(const char *s, size_t n) {
@@ -88,7 +104,7 @@ static void test_tone(void) {
     CHECK(has("not armed") && state() == TXS_RX, "a test without tx arm: refused: %s", g_con);
     run("tx arm on");
     run("events on");
-    g_con_n = 0;
+    log_clear();
     run("tx tone hz=1000 w=5");
     CHECK(has("\"started\":true"), "tx tone: %s", g_con);
     CHECK(wait_state(TXS_ON, 60), "on within 60 ms (%s)", txg_state_name(state()));
@@ -124,7 +140,7 @@ static void test_tone(void) {
     CHECK((uint32_t)g_app.synth.tx.f_hz == 14100000u, "the new frequency after the transmission (%.0f)",
           g_app.synth.tx.f_hz);
     CHECK(pll_b_at_carrier(), "PLL B whole and at the carrier");
-    CHECK(has("\"event\":\"tx_start\"") && has("\"event\":\"tx_end\""), "start and end events: %.300s", g_con);
+    CHECK(logged("\"event\":\"tx_start\"") && logged("\"event\":\"tx_end\""), "start and end events");
 
     // the heartbeat: no console line for 1.5 s ends a test
     run("tx twotone w=5");
@@ -145,13 +161,13 @@ static void test_trips(void) {
     // an open line: REF trips at once
     sim_set_antenna(99.0f);
     run("events on");
-    g_con_n = 0;
+    log_clear();
     cons_exec(&g_app.con, "tx carrier w=5");
     CHECK(wait_state(TXS_RX, 300), "open line: off again");
     CHECK(g_app.txg.last == TXR_SWR, "tripped on REF (%s)", txg_reason_text(g_app.txg.last));
     sim_tx_get(&s);
     CHECK(s.pep_w < 5.0f, "before the carrier was up (%.2f W)", s.pep_w);
-    CHECK(has("\"event\":\"tx_trip\""), "the trip's event: %.400s", g_con);
+    CHECK(logged("\"event\":\"tx_trip\""), "the trip's event");
     sim_set_antenna(1.0f);
     run("tx clear");
 
@@ -258,6 +274,89 @@ static void test_cw(void) {
     run("mode usb");
 }
 
+// The sidetone over ms milliseconds: the number of elements, the first two elements' lengths and the gap between
+// them, and the time from the first element's start to the last one's end.
+typedef struct {
+    int n, on0, gap0, on1, span;
+} keying;
+
+static keying watch_key(int ms) {
+    keying k = {0, 0, 0, 0, 0};
+    bool was = false;
+    int first = -1, last = -1;
+    for (int t = 0; t < ms; t++) {
+        sim_run(1);
+        bool on = tx_sidetone();
+        if (on) {
+            if (!was)
+                k.n++;
+            if (k.n == 1)
+                k.on0++;
+            if (k.n == 2)
+                k.on1++;
+            if (first < 0)
+                first = t;
+            last = t;
+        } else if (k.n == 1) {
+            k.gap0++;
+        }
+        was = on;
+    }
+    k.span = first >= 0 ? last - first + 1 : 0;
+    if (k.n < 2)
+        k.gap0 = 0;
+    return k;
+}
+
+static void test_cw_text(void) {
+    run("mode usb");
+    run("cw send E");
+    CHECK(has("cw and cwr"), "cw send outside CW: refused: %s", g_con);
+    run("mode cw");
+    run("set keyer 2");
+    run("set wpm 20");   // a dit of 60 ms
+    g_con_n = 0;
+    cons_exec(&g_app.con, "cw send ee");
+    CHECK(has("\"queued\":2"), "cw send: %s", g_con);
+    keying k = watch_key(600);
+    CHECK(k.n == 2 && k.on0 == 60 && k.gap0 == 180 && k.on1 == 60, "E E: %d elements, %d on, %d off, %d on", k.n,
+          k.on0, k.gap0, k.on1);
+    CHECK(state() == TXS_ON && g_app.txg.src == TXSRC_KEY, "the text keys the transmitter (%s)",
+          txg_state_name(state()));
+    CHECK(wait_state(TXS_RX, 1000), "after the hang: receive");
+
+    // a prosign: the letters run together, 13 dits
+    cons_exec(&g_app.con, "cw send <AR>");
+    k = watch_key(1200);
+    CHECK(k.n == 5 && k.span == 13 * 60, "<AR>: %d elements over %d ms", k.n, k.span);
+    CHECK(wait_state(TXS_RX, 1000), "receive");
+
+    // a paddle ends the text
+    cons_exec(&g_app.con, "cw send TEST TEST TEST");
+    sim_run(200);
+    char p[64];
+    CHECK(tx_cw_pending(p, sizeof p) > 10, "the text waits: %s", p);
+    sim_set_key(0, true);
+    sim_run(10);
+    sim_set_key(0, false);
+    CHECK(tx_cw_pending(p, sizeof p) == 0, "the paddle ended it (%s)", p);
+    CHECK(wait_state(TXS_RX, 1500), "receive");
+
+    // the memories, with the callsign
+    run("set callsign DL1ABC");
+    run("cw mem 1");
+    CHECK(has("CQ CQ CQ DE # # # K"), "memory 1: %s", g_con);
+    run("cw mem 4 qrl? de #");
+    CHECK(has("QRL? DE #"), "memory 4 set: %s", g_con);
+    run("cw play 1");
+    CHECK(has("\"queued\":35") && has("DL1ABC DL1ABC"), "memory 1 queued with the callsign: %s", g_con);
+    run("cw stop");
+    sim_run(2);
+    CHECK(tx_cw_pending(p, sizeof p) == 0, "cw stop (%s)", p);
+    CHECK(wait_state(TXS_RX, 1500), "receive");
+    run("mode usb");
+}
+
 static void test_tune(void) {
     sim_tx_state s;
     run("keys inject btn2 long");   // tune
@@ -278,6 +377,7 @@ void test_tx(void) {
     test_trips();
     test_cat_ptt();
     test_cw();
+    test_cw_text();
     test_tune();
     run("tx status");
     CHECK(has("\"fault\":\"none\"") && has("\"state\":\"rx\""), "at the end: %.300s", g_con);

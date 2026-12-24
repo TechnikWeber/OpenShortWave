@@ -853,9 +853,11 @@ static void ui_action(key_action a) {
     case ACT_CW_MEM2:
     case ACT_CW_MEM3:
     case ACT_CW_MEM4:
+        gk_toast("The CW memories are sent in CW and CW-R.");
+        break;
     case ACT_VOICE_MEM1:
     case ACT_VOICE_MEM2:
-        gk_toast("Memories to send come with transmitting (milestone M2).");
+        gk_toast("Voice memories come with version 1.0 (M3).");
         break;
     case ACT_SCREENSHOT: {   // to the PC as an event: the picture (the board) or the file written (the simulator)
         lv_refr_now(NULL);

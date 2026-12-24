@@ -1,8 +1,9 @@
 // The CW screen (docs/ui/screen4.png): the frequency and the S-meter, a spectrum of ±1.5 kHz around the dial with
 // the filter on it (from the receiver's decimated I/Q, so a station sits where its tone would be heard), the
-// decoder's text, the text to send and a keyboard with the usual texts. Showing it puts the receiver in CW. The
-// spectrum and the keyboard work now; decoding comes with milestone M4 and sending with M2, and the screen says
-// so. ESC leaves (it first clears the text to send, if there is one).
+// decoder's text, the text to send and a keyboard with the usual texts. Showing it puts the receiver in CW. SEND keys
+// the text (tx_cw_send: the transmitter comes on with the first element, as with a key), and the line shows what is
+// still to key; decoding comes with milestone M4, and the screen says so. ESC leaves (it first clears the text to
+// send, if there is one, or stops the sending).
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -13,6 +14,7 @@
 #include "fft.h"
 #include "gui_kit.h"
 #include "rx.h"
+#include "tx.h"
 #include "wfall.h"
 
 #define SP_Y 62
@@ -55,9 +57,12 @@ static void txt_add(const char *s) {
     memcpy(C.txt + n, s, k + 1);
 }
 
-static void show_txt(void) {
-    char t[64];
-    snprintf(t, sizeof t, "%s_", C.txt);
+static void show_txt(void) {   // the text being typed; while it is empty, what is still to key
+    char t[64], p[TXT_MAX + 1];
+    if (!C.txt[0] && tx_cw_pending(p, sizeof p))
+        snprintf(t, sizeof t, "\xe2\x96\xb8 %s", p);
+    else
+        snprintf(t, sizeof t, "%s_", C.txt);
     al_set(&C.tx_text, t);
 }
 
@@ -106,15 +111,24 @@ static void on_special(lv_event_t *e) {
     case 4:
         txt_add(" ");
         break;
-    case 5:
-        gk_toast("Sending CW comes with transmitting (milestone M2).");
+    case 5:   // SEND
+        if (C.txt[0]) {
+            if (tx_cw_send(C.txt) < 0)
+                gk_toast("CW is sent in CW and CW-R.");
+            else
+                C.txt[0] = '\0';
+        }
         break;
-    default:   // ESC
+    default: {   // ESC
+        char p[4];
         if (C.txt[0])
             C.txt[0] = '\0';
+        else if (tx_cw_pending(p, sizeof p))
+            tx_cw_abort();
         else
             gk_show(SCR_RX);
         break;
+    }
     }
     show_txt();
 }
@@ -300,6 +314,7 @@ static void update(void) {
     al_set(&C.sp_info, t);
     snprintf(t, sizeof t, "DECODER  \xc2\xb7  pitch %d Hz", g_rx.pitch_hz);
     al_set(&C.dec_title, t);
+    show_txt();
     uint32_t now = lv_tick_get();
     if (now - C.t_fft >= 100u) {   // ten spectra a second
         C.t_fft = now;

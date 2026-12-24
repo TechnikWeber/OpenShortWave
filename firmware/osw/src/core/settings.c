@@ -41,6 +41,10 @@ void settings_default(osw_settings *s) {
     s->mic_gain_db = 10;
     s->cw_hang_ms = 500;
     s->sidetone = 30;
+    osw_strlcpy(s->cw_mem[0], "CQ CQ CQ DE # # # K", sizeof s->cw_mem[0]);
+    osw_strlcpy(s->cw_mem[1], "UR RST 599 599 BK", sizeof s->cw_mem[1]);
+    osw_strlcpy(s->cw_mem[2], "TU 73 DE # <SK>", sizeof s->cw_mem[2]);
+    osw_strlcpy(s->cw_mem[3], "QRL?", sizeof s->cw_mem[3]);
 }
 
 void cal_default(osw_cal *c) {

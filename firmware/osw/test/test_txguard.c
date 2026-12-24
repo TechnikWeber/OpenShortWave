@@ -74,7 +74,9 @@ static void env_step(env_t *e) {
         e->violations++, printf("relays switched under drive or V_ENV at %u\n", e->now);
     if (o->env && (!o->drive || e->m.relays_rb != o->relays || o->relays != bands_relays_tx(e->g.bank)))
         e->violations++, printf("envelope without drive or relays at %u\n", e->now);
-    if (o->drive && (!o->clk2 || !e->m.clk2_on))
+    // the drive never without CLK2; CLK2 lost while on can only be answered: V_ENV down at once, then the drive
+    bool stopping = e->g.state == TXS_RAMPDOWN || e->g.state == TXS_DRIVE_OFF;
+    if (o->drive && (!o->clk2 || (!e->m.clk2_on && !stopping)))
         e->violations++, printf("drive without carrier at %u\n", e->now);
     e->prev_drive = o->drive;
     e->prev_relays = o->relays;
