@@ -99,6 +99,7 @@ set(OSW_GUI_SRC
     src/gui/scr_cw.c
     src/gui/scr_test.c
     src/gui/scr_cal.c
+    src/gui/scr_set.c
     src/gui/wfall.c
     src/gui/fonts.c
 )

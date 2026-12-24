@@ -797,6 +797,99 @@ static void out_field(out_t *o, const field *f) {
     }
 }
 
+static void apply_fields(void) {   // what a changed setting acts on
+    app_apply_txg_config();
+    app_keys_reload();
+    g_app.radio.region = g_app.set.region;
+}
+
+int set_field_count(void) {
+    return NFIELDS;
+}
+
+const char *set_field_name(int i) {
+    return i >= 0 && i < NFIELDS ? k_fields[i].name : "";
+}
+
+const char *set_field_help(int i) {
+    return i >= 0 && i < NFIELDS ? k_fields[i].help : "";
+}
+
+bool set_field_numeric(int i) {
+    return i >= 0 && i < NFIELDS && k_fields[i].type != F_STR;
+}
+
+static long field_get(const field *f) {
+    const uint8_t *p = (const uint8_t *)&g_app.set + f->off;
+    uint16_t u;
+    switch (f->type) {
+    case F_U8:
+        return *p;
+    case F_S8:
+        return *(const int8_t *)p;
+    case F_U16:
+    case F_DW:
+        memcpy(&u, p, 2);
+        return u;
+    default:
+        return 0;
+    }
+}
+
+void set_field_text(int i, char *buf, size_t n) {
+    if (i < 0 || i >= NFIELDS) {
+        snprintf(buf, n, "?");
+        return;
+    }
+    const field *f = &k_fields[i];
+    if (f->type == F_STR) {
+        char s[16];
+        memcpy(s, (const uint8_t *)&g_app.set + f->off, (size_t)f->size);
+        s[f->size - 1] = '\0';
+        snprintf(buf, n, "%s", s);
+    } else if (f->type == F_DW) {
+        long v = field_get(f);
+        snprintf(buf, n, "%ld.%ld W", v / 10, v % 10);
+    } else {
+        snprintf(buf, n, "%ld", field_get(f));
+    }
+}
+
+bool set_field_step(int i, int steps) {
+    if (!set_field_numeric(i))
+        return false;
+    const field *f = &k_fields[i];
+    long unit = f->type == F_DW ? 5 : f->max - f->min > 1000 ? 50 : f->max - f->min > 200 ? 10 : 1;
+    long v0 = field_get(f), v = v0 + steps * unit;
+    v = v < f->min ? f->min : v > f->max ? f->max : v;
+    if (v == v0)
+        return false;
+    uint8_t *p = (uint8_t *)&g_app.set + f->off;
+    if (f->type == F_U8) {
+        *p = (uint8_t)v;
+    } else if (f->type == F_S8) {
+        *(int8_t *)p = (int8_t)v;
+    } else {
+        uint16_t u = (uint16_t)v;
+        memcpy(p, &u, 2);
+    }
+    apply_fields();
+    return true;
+}
+
+const char *set_save_now(void) {
+    hal_lock();
+    bool rx = !txg_transmitting(&g_app.txg);
+    hal_unlock();
+    if (!rx)   // a flash write parks core 1, and with it the transmit protection
+        return "not while transmitting";
+    if (!store_save_settings(&g_app.set))
+        return "the flash write failed";
+    g_app.set_loaded = STORE_LOADED;
+    evlog_add(&g_app.nv->log, hal_ms(), EV_SETTINGS, 2, store_slot_used(false));
+    return NULL;
+}
+
 static int cmd_set_show(out_t *o, int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -845,9 +938,7 @@ static int cmd_set_field(out_t *o, int argc, char **argv) {
                 memcpy(p, &u, 2);
             }
         }
-        app_apply_txg_config();
-        app_keys_reload();
-        g_app.radio.region = g_app.set.region;
+        apply_fields();
     }
     out_field(o, f);
     if (argc > 1)
@@ -858,19 +949,11 @@ static int cmd_set_field(out_t *o, int argc, char **argv) {
 static int cmd_set_save(out_t *o, int argc, char **argv) {
     (void)argc;
     (void)argv;
-    hal_lock();
-    bool rx = !txg_transmitting(&g_app.txg);
-    hal_unlock();
-    if (!rx) {   // a flash write parks core 1, and with it the transmit protection
-        out_errorf(o, "not while transmitting");
+    const char *why = set_save_now();
+    if (why) {
+        out_errorf(o, "%s", why);
         return -1;
     }
-    if (!store_save_settings(&g_app.set)) {
-        out_errorf(o, "flash write failed");
-        return -1;
-    }
-    g_app.set_loaded = STORE_LOADED;
-    evlog_add(&g_app.nv->log, hal_ms(), EV_SETTINGS, 2, store_slot_used(false));
     out_int(o, "slot", store_slot_used(false));
     out_uint(o, "seq", g_app.set.h.seq);
     return 0;

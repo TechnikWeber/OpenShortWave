@@ -388,5 +388,23 @@ void test_gui(void) {
     sim_set_mic(0.0f, 0.0f);
     run("set vox 0", 1200);
     CHECK(!txg_transmitting(&g_app.txg), "VOX off: receive");
+
+    // the settings: from the menu; the last one (vox_hang) up by its unit, then saved
+    run("keys inject enc long", 300);
+    run("gui pick 8", 300);   // Settings
+    run("gui status", 0);
+    CHECK(has("\"screen\":\"settings\"") && has("\"setting\":\"callsign\""), "MENU, Settings: %s", g_con);
+    run("gui key 1", 200);   // up: from the first to the last
+    run("gui key 4", 200);   // +
+    run("gui status", 0);
+    CHECK(g_app.set.vox_hang_ms == 750 && has("\"setting\":\"vox_hang\"") && has("\"changed\":true"),
+          "settings: vox_hang 700 -> 750 ms: %s", g_con);
+    shot("gui-settings.png");
+    run("gui key 5", 300);   // SAVE
+    run("gui status", 0);
+    CHECK(has("\"changed\":false") && g_app.set_loaded == STORE_LOADED, "settings: SAVE: %s", g_con);
+    run("gui key 6", 300);   // BACK
+    run("gui status", 0);
+    CHECK(has("\"screen\":\"transmit\""), "settings: BACK to the screen before: %s", g_con);
     simrx_stop();
 }

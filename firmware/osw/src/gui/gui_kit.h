@@ -252,7 +252,7 @@ extern const gk_sheet gk_mode_sheet;   // scr_rx.c
 void gk_toast(const char *text);
 
 // ---------------------------------------------------------------- screens
-typedef enum { SCR_RX, SCR_TX, SCR_FT8, SCR_CW, SCR_TEST, SCR_CAL, SCR_COUNT } gk_scr;
+typedef enum { SCR_RX, SCR_TX, SCR_FT8, SCR_CW, SCR_TEST, SCR_CAL, SCR_SET, SCR_COUNT } gk_scr;
 
 typedef struct {
     const char *name;               // on the console: gui screen <name>
@@ -263,7 +263,7 @@ typedef struct {
     void (*leave)(void);            // before the next screen is built, may be NULL
 } gk_screen;
 
-extern const gk_screen scr_rx, scr_tx, scr_ft8, scr_cw, scr_test, scr_cal;
+extern const gk_screen scr_rx, scr_tx, scr_ft8, scr_cw, scr_test, scr_cal, scr_set;
 
 void gk_show(gk_scr s);   // at the next gui_poll
 gk_scr gk_previous(void);   // the screen shown before this one
