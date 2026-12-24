@@ -27,6 +27,7 @@ static const struct {
     {"wspr", test_wspr},
     {"ana", test_ana},
     {"ft8", test_ft8},
+    {"ft8tx", test_ft8tx},
 };
 
 int main(int argc, char **argv) {

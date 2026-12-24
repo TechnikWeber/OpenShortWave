@@ -69,6 +69,7 @@ set(OSW_DSP_SRC
     src/dsp/anr.c
     src/dsp/cwdec.c
     src/dsp/fft.c
+    src/dsp/gfsk.c
     src/dsp/interp.c
     src/dsp/iqcal.c
     src/dsp/meter.c
@@ -86,6 +87,7 @@ set(OSW_APP_SRC
     src/app/beacon.c
     src/app/cmds.c
     src/app/ft8rx.c
+    src/app/ft8tx.c
     src/app/hk.c
     src/app/rx.c
     src/app/store.c
@@ -93,6 +95,7 @@ set(OSW_APP_SRC
     src/app/tx.c
     src/app/txcal.c
     src/app/mem.c
+    src/app/qlog.c
     src/app/uac.c
     src/app/vmem.c
 )
@@ -224,6 +227,7 @@ if(OSW_HOST)
         test/test_wspr.c
         test/test_ana.c
         test/test_ft8.c
+        test/test_ft8tx.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)

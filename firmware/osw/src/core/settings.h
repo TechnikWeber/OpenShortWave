@@ -85,6 +85,10 @@ typedef struct {
     uint8_t wspr_dbm;     // the WSPR beacon (src/app/beacon.h): the power it sends and reports [dBm, 0 to 60 ending
                           // in 0, 3 or 7]
     uint8_t wspr_pct;     // ... and the share of the two-minute slots it sends in [%]
+    uint16_t ft8_dw;      // FT8 in the radio (src/app/ft8tx.h): its power [0.1 W] ...
+    uint16_t ft8_hz;      // ... the audio frequency of its lowest tone above the dial [Hz] ...
+    uint8_t ft8_auto;     // ... and 1: it answers the other station's messages by itself
+    uint8_t pad3;
 } osw_settings;
 
 typedef struct {

@@ -31,6 +31,10 @@ float simband_noise_dbm_hz(uint32_t f_hz);
 // The FT8 stations send real messages (ft8_lib's encoder): the text of a station's n-th transmission; false if the
 // station (its index in the band's list) is no FT8 station. Each starts its slots late by -0.2 to +0.6 s.
 bool simband_ft8_text(int station, uint32_t n, char *text, size_t len);
+// Q1SIM (JN48), the station that answers the radio's FT8: simrx.c tells it each slot what the radio sends (slot: UTC
+// of the day / 15 s); it answers in the next slot, 1234 Hz above the band's FT8 dial, and calls CQ once a minute
+// when it has nobody to answer.
+void simband_heard(const char *text, long slot);
 
 // The detector's I and Q off as a real one's are: Q = A / gain sin(wt + phase) for I = A cos(wt), as rxdsp.c
 // corrects it; 1, 0 for none (simband_init sets none).

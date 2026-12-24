@@ -157,6 +157,7 @@ typedef struct {
 
 static st_run g_s[NST];
 static uint32_t g_rng = 1;
+static void resp_init(void);
 
 static struct {
     float g, c, s;         // I/Q error: 1 / gain, cos and sin of the phase
@@ -375,6 +376,7 @@ void simband_init(uint32_t seed) {
         s->fade_ph = (float)TWO_PI * uni(&s->rng);
         s->fade_rate = (float)(TWO_PI / (FS * (6.0 + (i * 37 % 11))));
     }
+    resp_init();
 }
 
 static void set_rot(st_run *s, double df) {
@@ -529,6 +531,109 @@ static void gen_ft8(st_run *s, const st_def *d, double lo_hz, double t_s, cpx *o
     }
 }
 
+// ---------------------------------------------------------------- FT8: the station that answers the radio
+// Q1SIM in JN48 hears the radio's own FT8 messages (simband_heard) and answers in the next slot as an operator would:
+// a call to its CQ, a report to its call, R and a report to its report, RR73 to R and a report, 73 to RR73; with none
+// to answer it calls CQ itself once a minute (every fourth slot). It sends 1234 Hz above the FT8 dial of the band the
+// receiver is on, at -98 dBm (some +3 dB SNR on 40 m), 0.1 s late, without fading.
+#define SIM_CALL "Q1SIM"
+#define SIM_GRID "JN48"
+#define SIM_AUDIO_HZ 1234.0
+#define SIM_DBM (-98.0f)
+#define SIM_LATE 0.1
+
+static struct {
+    st_run s;
+    char next[40];     // its answer, "" none
+    long next_slot;    // ... and the slot it goes out in
+    long heard;        // the radio's last slot heard
+    long busy_until;   // in a QSO with the radio up to this slot: no CQ meanwhile
+    uint32_t sent;
+} g_r;
+
+static void resp_init(void) {
+    memset(&g_r, 0, sizeof g_r);
+    g_r.s.ph.re = g_r.s.rot.re = 1.0f;
+    g_r.s.rot_for = 1e12;
+    g_r.s.slot = -1;
+    g_r.s.amp = powf(10.0f, (SIM_DBM - SIM_DBM_FS) / 20.0f);
+    g_r.next_slot = g_r.heard = g_r.busy_until = -1;
+}
+
+void simband_heard(const char *text, long slot) {
+    if (slot == g_r.heard)
+        return;
+    g_r.heard = slot;
+    char w[4][16] = {{0}};
+    int n = sscanf(text, "%15s %15s %15s %15s", w[0], w[1], w[2], w[3]);
+    const char *x = n >= 3 ? w[2] : "";
+    char *t = g_r.next;
+    size_t len = sizeof g_r.next;
+    t[0] = '\0';
+    if (n >= 2 && !strcmp(w[0], "CQ")) {   // a CQ: the call, with the locator
+        snprintf(t, len, "%s %s %s", w[1], SIM_CALL, SIM_GRID);
+    } else if (n >= 2 && !strcmp(w[0], SIM_CALL)) {   // to it
+        const char *them = w[1];
+        if (!strcmp(x, "RR73") || !strcmp(x, "RRR"))
+            snprintf(t, len, "%s %s 73", them, SIM_CALL);
+        else if (x[0] == 'R' && (x[1] == '+' || x[1] == '-'))
+            snprintf(t, len, "%s %s RR73", them, SIM_CALL);
+        else if (x[0] == '+' || x[0] == '-')
+            snprintf(t, len, "%s %s R-07", them, SIM_CALL);
+        else if (strcmp(x, "73"))   // its call, with or without the locator
+            snprintf(t, len, "%s %s -07", them, SIM_CALL);
+    }
+    g_r.next_slot = t[0] ? slot + 1 : -1;
+    g_r.busy_until = slot + 2;
+}
+
+static void gen_resp(double lo_hz, double t_s, cpx *out, int n) {
+    const osw_band *b = bands_get(bands_find(1, (uint32_t)lo_hz));
+    if (!b || !b->ft8_hz)
+        return;
+    st_run *s = &g_r.s;
+    double f0 = (double)b->ft8_hz + SIM_AUDIO_HZ - lo_hz;
+    if (fabs(f0) > FS / 2.0)
+        return;
+    float fade = filt((double)b->ft8_hz + SIM_AUDIO_HZ);
+    long slot = (long)floor(t_s / 15.0);
+    double pos = t_s - 15.0 * (double)slot, dt = 1.0 / FS;
+    const float ramp = 1.0f / (0.01f * (float)FS);
+    for (int i = 0; i < n; i++, pos += dt) {
+        if (pos >= 15.0) {
+            pos -= 15.0;
+            slot++;
+        }
+        if (slot != s->slot) {   // a new slot: its answer, or a CQ of its own
+            s->slot = slot;
+            char text[40] = "";
+            if (slot == g_r.next_slot)
+                snprintf(text, sizeof text, "%s", g_r.next);
+            else if (slot > g_r.busy_until && slot % 4 == 0)
+                snprintf(text, sizeof text, "CQ %s %s", SIM_CALL, SIM_GRID);
+            ftx_message_t m;
+            ftx_message_init(&m);
+            s->tx = text[0] && ftx_message_encode(&m, NULL, text) == FTX_MESSAGE_RC_OK;
+            if (s->tx) {
+                ft8_encode(m.payload, s->sym);
+                g_r.sent++;
+            }
+        }
+        int k = (int)floor((pos - 0.5 - SIM_LATE) / 0.16);
+        bool on = s->tx && k >= 0 && k < 79;
+        if (on) {
+            double df = f0 + 6.25 * s->sym[k];
+            if (df != s->rot_for)
+                set_rot(s, df);
+        }
+        s->env = on ? (s->env + ramp > 1.0f ? 1.0f : s->env + ramp) : (s->env - ramp < 0.0f ? 0.0f : s->env - ramp);
+        s->ph = turn(s->ph, s->rot);
+        float a = s->amp * s->env * fade;
+        out[i].re += a * s->ph.re;
+        out[i].im += a * s->ph.im;
+    }
+}
+
 static void unit(cpx *p) {
     float m = sqrtf(p->re * p->re + p->im * p->im);
     if (m > 1e-6f) {
@@ -606,6 +711,8 @@ void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
         if (d->kind == 'M')
             unit(&s->mph);
     }
+    gen_resp(lo_hz, t_s, out, n);
+    unit(&g_r.s.ph);
     double dx = (double)g_x.f_hz - lo_hz;
     if (g_x.f_hz && fabs(dx) < FS / 2.0) {   // the test carrier
         if (dx != g_x.rot_for) {

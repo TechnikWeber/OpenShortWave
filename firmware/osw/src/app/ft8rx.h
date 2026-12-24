@@ -70,9 +70,10 @@ typedef struct {
     uint32_t spectra;    // spectra since the start
     uint32_t late;       // blocks lost: the loop came too late for the audio
     uint32_t skipped;    // candidates the next slot had overwritten before their turn
+    uint32_t tx_slots;   // slots left out: the radio transmitted in them (the receiver rests), the list stays
 } ft8rx_status;
 
-void ft8rx_init(cons *con);   // the console group `ft8`
+void ft8rx_init(void);
 const char *ft8rx_start(void *mem, size_t len);   // NULL when it runs; the memory is its own until ft8rx_stop
 void ft8rx_stop(void);
 bool ft8rx_running(void);
@@ -82,3 +83,6 @@ const ft8rx_msg *ft8rx_msgs(int *n, int64_t *slot);   // the last decoded slot's
 // The spectrum of the last block (frame B): the power of the bins of FT8RX_BIN_HZ from 0 Hz (FT8RX_BINS), a tone at
 // the receiver's full scale 1.0; `seq` counts the spectra. NULL before the first.
 const float *ft8rx_power(uint32_t *seq);
+// For the console group "ft8" (ft8tx.c): the decoder's status, and the last slot's messages.
+void ft8rx_out_status(out_t *o);
+void ft8rx_out_decodes(out_t *o);

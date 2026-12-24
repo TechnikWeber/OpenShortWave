@@ -8,6 +8,7 @@
 #include "app.h"
 #include "board.h"
 #include "console.h"
+#include "ft8tx.h"
 #include "gui.h"
 #include "gui_host.h"
 #include "hal.h"
@@ -33,8 +34,12 @@ static void core1(void) {
     int n = (int)(want - g_n);
     g_n = want;
     int64_t utc;
-    double t = app_utc_ms(&utc) ? (double)(utc % 86400000) / 1000.0 : hal_ms() / 1000.0;   // FT8 follows UTC
+    bool clock = app_utc_ms(&utc);
+    double t = clock ? (double)(utc % 86400000) / 1000.0 : hal_ms() / 1000.0;   // FT8 follows UTC
     uint32_t lo = app_rx_lo_hz();
+    const char *ft8 = ft8tx_on_air();   // the answering station hears the radio's FT8
+    if (ft8 && clock)
+        simband_heard(ft8, (long)(utc % 86400000 / 15000));
     if (sim_tr()) {
         int got = sim_tap_take(buf, n);
         for (int i = got; i < n; i++)

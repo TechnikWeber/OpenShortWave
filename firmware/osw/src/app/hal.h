@@ -102,6 +102,16 @@ const uint8_t *hal_vmem(int i);   // memory-mapped content
 bool hal_vmem_erase(int i, uint32_t off);
 bool hal_vmem_page(int i, uint32_t off, const uint8_t *page);
 
+// ---------------------------------------------------------------- storage: the QSO log (qlog.c), above the slots
+#define HAL_QLOG_SIZE (32u * 1024u)
+#define HAL_QLOG_SECTOR 4096u
+#define HAL_QLOG_PAGE 256u
+const uint8_t *hal_qlog(void);   // memory-mapped content
+// As the voice memories: erase the sector at off, or program the page at off (its bytes of 0xFF leave the flash as it
+// is, so a page takes several records one after the other); both refuse while the transmitter runs.
+bool hal_qlog_erase(uint32_t off);
+bool hal_qlog_page(uint32_t off, const uint8_t *page);
+
 // ---------------------------------------------------------------- system
 typedef struct {
     const char *platform;    // "rp2350", "rp2350-bench", "host"

@@ -35,6 +35,7 @@
 _Static_assert(WSPR_SYM_DEN * WSPR_K_DEN == WSPR_SYM_NUM * (uint32_t)TXD_FS * WSPR_K_NUM,
                "WSPR's symbols at the chain's sample rate");
 #define TWO_PI 6.2831853f
+_Static_assert(TXD_FS == 15625.0f, "FT8's and FT4's samples a millisecond (start_chain)");
 
 typedef enum { BUS_CPU = 0, BUS_PIO, BUS_PARKING } bus_state;
 typedef enum { TEST_NONE = 0, TEST_TONE, TEST_TWOTONE, TEST_CARRIER } test_kind;
@@ -52,6 +53,8 @@ typedef struct {   // what core 0 hands core 1 for the next transmission (under 
     float test_hz;
     const uint8_t *wspr_sym;   // the beacon's symbols (tx_beacon_set), NULL for any other source
     float wspr_hz;             // the audio frequency of tone 0 above the dial
+    tx_digi dig;               // FT8 and FT4 (tx_digi_set): tones NULL for any other source
+    float dig_h[GFSK_H];       // ... its Gaussian filter's half step
     tx_keyer keyer;
     int dit_ms, hang_ms;
     bool key_as_ptt;
@@ -84,6 +87,8 @@ static struct {
     float test_hz, test_w;
     const uint8_t *bcn_sym;    // the beacon's next transmission (tx_beacon_set)
     float bcn_hz, bcn_w;
+    tx_digi dig;               // FT8's or FT4's next transmission (tx_digi_set)
+    float dig_h[GFSK_H];
     float tune_w;              // the analyser's tuning carrier (tx_tune_power), 0: the setting's
     txd_config cfg;            // the console's chain settings
     bool cfg_si_lat;           // tx cfg set si_lat: it overrides the band's calibration
@@ -132,6 +137,9 @@ static struct {
     volatile bool vmem_end;    // the voice memory is over: fade out (tx_tick)
     volatile uint32_t wspr_k;  // the beacon: samples since its start
     volatile bool wspr_end;    // ... all its symbols are out: fade out (tx_tick)
+    volatile int32_t dig_k;    // FT8 and FT4: the message's sample now (negative: before symbol 0)
+    uint32_t dig_sent;         // ... samples sent
+    volatile bool dig_end;     // ... the message is out: fade out (tx_tick)
     bool ptt_after;            // the PTT was pressed during a voice memory: it transmits once that has faded
     bool speech;
     uint32_t t_speech;
@@ -202,10 +210,17 @@ static void make_plan(tx_plan *p) {
         p->pep_w = X.test_w;
     p->wspr_sym = X.bcn_sym;
     p->wspr_hz = X.bcn_hz;
+    p->dig = X.dig;
+    memcpy(p->dig_h, X.dig_h, sizeof p->dig_h);
     if (X.tune_w > 0.0f && X.tune_w < p->pep_w)
         p->pep_w = X.tune_w;
     if (X.bcn_sym && X.bcn_w > 0.0f) {   // the beacon's tone at TONE_AMP: its power the one it reports
         float w = X.bcn_w / (TONE_AMP * TONE_AMP);
+        if (w < p->pep_w)
+            p->pep_w = w;
+    }
+    if (X.dig.tones && X.dig.w > 0.0f) {   // so FT8's and FT4's tones too
+        float w = X.dig.w / (TONE_AMP * TONE_AMP);
         if (w < p->pep_w)
             p->pep_w = w;
     }
@@ -279,6 +294,8 @@ static tx_audio pick_audio(const tx_plan *p, txg_source src) {
         return TXA_VMEM;
     if (src == TXSRC_BEACON)
         return TXA_WSPR;
+    if (src == TXSRC_DIGI)
+        return TXA_DIGI;
     bool dig = p->mode == MODE_DIGU || p->mode == MODE_DIGL;
     if (p->audio_set == 1)
         return TXA_MIC;
@@ -310,6 +327,10 @@ static void start_chain(void) {   // tx_work: the design of the filters takes a 
     X.vmem_end = false;
     X.wspr_k = 0;
     X.wspr_end = false;
+    int32_t late = X.p.dig.tones ? osw_clampi((int32_t)(hal_ms() - X.p.dig.t0_ms), -60000, 60000) : 0;
+    X.dig_k = late * 15 + late * 5 / 8;   // TXD_FS: 15.625 samples a millisecond
+    X.dig_sent = 0;
+    X.dig_end = false;
     memset(&X.eq_s, 0, sizeof X.eq_s);
     sp_comp_init(&X.comp, X.p.comp_db);
     X.hp_x = X.hp_y = X.last_u = 0.0f;
@@ -407,6 +428,22 @@ static float next_audio(void) {
         if (X.ph1 > TWO_PI)
             X.ph1 -= TWO_PI;
         return TONE_AMP * sinf(X.ph1);
+    }
+    case TXA_DIGI: {   // FT8 and FT4: GFSK, continuous in phase
+        const tx_digi *d = &X.p.dig;
+        int32_t k = X.dig_k++;
+        uint32_t len = d->tones ? (uint32_t)d->n * d->sps : 0u;
+        if (k >= 0 && (uint32_t)k >= len) {   // the message is out
+            X.dig_end = true;
+            return 0.0f;
+        }
+        if (k < 0)   // before its symbol 0
+            return 0.0f;
+        float tone = gfsk_tone(X.p.dig_h, d->tones, d->n, d->sps, (uint32_t)k);
+        X.ph1 += TWO_PI * (d->tone0_hz + tone * d->step_hz) / TXD_FS;
+        if (X.ph1 > TWO_PI)
+            X.ph1 -= TWO_PI;
+        return TONE_AMP * gfsk_ramp(X.dig_sent++, len - 1u - (uint32_t)k, d->sps / 8u) * sinf(X.ph1);
     }
     case TXA_TWOTONE: {   // 700 and 1900 Hz, each at half: the PEP of the band
         X.ph1 += TWO_PI * 700.0f / TXD_FS;
@@ -647,8 +684,9 @@ static void jacks(txg *g, uint32_t now) {
         if (ptt)
             X.c1_req = TXSRC_PTT;
     }
-    if (ptt && !was && (g->src == TXSRC_VMEM || g->src == TXSRC_BEACON) && g->state != TXS_RX) {   // the operator
-        X.fade_src = g->src;                                                                       // takes over
+    if (ptt && !was && (g->src == TXSRC_VMEM || g->src == TXSRC_BEACON || g->src == TXSRC_DIGI) &&
+        g->state != TXS_RX) {   // the operator takes over
+        X.fade_src = g->src;
         X.ptt_after = true;
     } else if (ptt && !was) {
         X.c1_req = TXSRC_PTT;
@@ -781,11 +819,13 @@ void tx_tick(txg *g, uint32_t now) {
     jacks(g, now);
     vox(g, now);
     if (st != X.last && X.last == TXS_RX)
-        X.vmem_end = X.wspr_end = false;   // the end of the memory or beacon before is not this one's
+        X.vmem_end = X.wspr_end = X.dig_end = false;   // the end of the memory or message before is not this one's
     if (X.vmem_end && X.running && g->src == TXSRC_VMEM && st != TXS_RX && X.fade_src == TXSRC_NONE)
         X.fade_src = TXSRC_VMEM;   // the voice memory is over
     if (X.wspr_end && X.running && g->src == TXSRC_BEACON && st != TXS_RX && X.fade_src == TXSRC_NONE)
         X.fade_src = TXSRC_BEACON;   // the beacon's message is out
+    if (X.dig_end && X.running && g->src == TXSRC_DIGI && st != TXS_RX && X.fade_src == TXSRC_NONE)
+        X.fade_src = TXSRC_DIGI;     // FT8's or FT4's message is out
 
     // the start and the end of a transmission, for core 0's log
     if (st != X.last) {
@@ -1053,6 +1093,8 @@ void tx_publish(uint32_t *f_hz, float *pep_w, txg_source src) {
         X.bcn_sym = NULL;
         X.bcn_w = 0.0f;
     }
+    if (src != TXSRC_DIGI)
+        memset(&X.dig, 0, sizeof X.dig);
     if (src != TXSRC_TUNE)
         X.tune_w = 0.0f;
     publish();
@@ -1075,6 +1117,21 @@ int tx_beacon_symbol(void) {
         return -1;
     uint32_t i = X.wspr_k * WSPR_K_NUM / WSPR_K_DEN;
     return i > WSPR_SYMBOLS ? WSPR_SYMBOLS : (int)i;
+}
+
+void tx_digi_set(const tx_digi *d) {
+    X.dig = *d;
+    gfsk_table(d->bt, X.dig_h);
+}
+
+int tx_digi_symbol(void) {
+    if (!X.running || X.audio != TXA_DIGI || !X.p.dig.tones || !X.p.dig.sps)
+        return -1;
+    int32_t k = X.dig_k;
+    if (k < 0)
+        return 0;
+    uint32_t i = (uint32_t)k / X.p.dig.sps;
+    return i > X.p.dig.n ? X.p.dig.n : (int)i;
 }
 
 // ---------------------------------------------------------------- the self-calibration's transmissions
@@ -1138,7 +1195,7 @@ static const char *kind_name(txd_kind k) {
 }
 
 static const char *audio_name(tx_audio a) {
-    static const char *n[] = {"mic", "usb", "tone", "twotone", "vmem", "wspr"};
+    static const char *n[] = {"mic", "usb", "tone", "twotone", "vmem", "wspr", "digi"};
     return (unsigned)a < TXA_COUNT ? n[a] : "?";
 }
 

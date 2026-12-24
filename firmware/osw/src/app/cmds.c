@@ -799,6 +799,9 @@ static const field k_fields[] = {
     FLD("vox_level", F_U8, vox_db, 0, 5, 60, "VOX: the microphone's level that keys, dB below full scale"),
     FLD("anti_vox", F_U8, anti_vox_db, 0, 0, 40, "VOX: margin above the receiver's audio, dB (0 off)"),
     FLD("vox_hang", F_U16, vox_hang_ms, 0, 100, 3000, "VOX: on after the speech, ms"),
+    FLD("ft8_w", F_DW, ft8_dw, 0, 1, 250, "FT8: its power, W (the band's limit caps it)"),
+    FLD("ft8_hz", F_U16, ft8_hz, 0, 200, 2950, "FT8: the audio frequency of its lowest tone, Hz"),
+    FLD("ft8_auto", F_U8, ft8_auto, 0, 0, 1, "FT8: 1 answers the other station's messages by itself"),
     FLD("wspr_dbm", F_U8, wspr_dbm, 0, 0, 60, "WSPR beacon: its power, dBm ending in 0, 3 or 7 (37: 5 W)"),
     FLD("wspr_pct", F_U8, wspr_pct, 0, 1, 100, "WSPR beacon: per cent of the two-minute slots it sends in"),
 };
@@ -1030,7 +1033,8 @@ static const cons_cmd k_set[] = {
     SETFLD("key_long"), SETFLD("key_double"), SETFLD("enc_dir"), SETFLD("enc_div"), SETFLD("key_as_ptt"),
     SETFLD("keyer"), SETFLD("wpm"), SETFLD("tx_audio"), SETFLD("mic_gain"), SETFLD("cw_hang"), SETFLD("sidetone"),
     SETFLD("monitor"), SETFLD("comp"), SETFLD("eq_low"), SETFLD("eq_mid"), SETFLD("eq_high"), SETFLD("vox"),
-    SETFLD("vox_level"), SETFLD("anti_vox"), SETFLD("vox_hang"), SETFLD("wspr_dbm"), SETFLD("wspr_pct"),
+    SETFLD("vox_level"), SETFLD("anti_vox"), SETFLD("vox_hang"), SETFLD("ft8_w"), SETFLD("ft8_hz"),
+    SETFLD("ft8_auto"), SETFLD("wspr_dbm"), SETFLD("wspr_pct"),
 };
 static const cons_group g_set = {"set", "settings (set <name> <value>, then set save)", k_set,
                                  (int)(sizeof k_set / sizeof k_set[0])};

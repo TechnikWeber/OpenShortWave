@@ -34,6 +34,7 @@
 #include <stdint.h>
 
 #include "console.h"
+#include "gfsk.h"
 #include "txdsp.h"
 #include "txguard.h"
 
@@ -44,7 +45,7 @@
 #define TX_CW_MEMS 4         // CW memories (settings cw_mem)
 #define TX_CW_QUEUE 256      // characters of text waiting to be keyed
 
-typedef enum { TXA_MIC = 0, TXA_USB, TXA_TONE, TXA_TWOTONE, TXA_VMEM, TXA_WSPR, TXA_COUNT } tx_audio;
+typedef enum { TXA_MIC = 0, TXA_USB, TXA_TONE, TXA_TWOTONE, TXA_VMEM, TXA_WSPR, TXA_DIGI, TXA_COUNT } tx_audio;
 typedef enum { TXK_STRAIGHT = 0, TXK_IAMBIC_A, TXK_IAMBIC_B, TXK_COUNT } tx_keyer;
 
 typedef struct {   // the meters (core 1 writes them each millisecond)
@@ -78,6 +79,23 @@ void tx_release(txg_source src);         // end a source's transmission: it fade
 // above the dial and the power, for its next request (TXSRC_BEACON); any other source's request forgets them.
 void tx_beacon_set(const uint8_t *sym, float tone0_hz, float w);
 int tx_beacon_symbol(void);              // the symbol on the air (0..161; 162 once all are out), -1 without the beacon
+// FT8 and FT4 in the radio (ft8tx.c): the message of its next request (TXSRC_DIGI); any other source's request forgets
+// it. GFSK (src/dsp/gfsk.h) with a continuous phase at TONE_AMP, rising over the first eighth of a symbol it sends and
+// falling over the last of the message. Symbol 0 begins when hal_ms() reaches t0_ms: a transmission that starts later
+// begins inside the message (what would have been on the air before is left out), one that starts earlier is silent
+// until then, so the message keeps to the slot whatever the relays and the drive take.
+typedef struct {
+    const uint8_t *tones;      // the caller keeps them while it sends
+    uint16_t n;                // symbols: 79 (FT8), 105 (FT4)
+    uint16_t sps;              // samples a symbol at TXD_FS: 2500 (FT8, 0.16 s), 750 (FT4, 48 ms)
+    float tone0_hz;            // the audio frequency of tone 0 above the dial
+    float step_hz;             // from one tone to the next: 6.25 (FT8), 20.833 (FT4)
+    float bt;                  // the Gaussian filter: 2 (FT8), 1 (FT4)
+    uint32_t t0_ms;            // hal_ms when symbol 0 begins
+    float w;                   // the power [W], below the band's limit
+} tx_digi;
+void tx_digi_set(const tx_digi *d);
+int tx_digi_symbol(void);                // the symbol on the air (0..n-1, n once all are out), -1 without
 // The analyser (ana.c): the power of its next tuning carrier, below the setting's (0: the setting's again); any
 // other source's request forgets it.
 void tx_tune_power(float w);

@@ -19,6 +19,7 @@
 #include "ft8/message.h"
 #include "hal.h"
 #include "rx.h"
+#include "tx.h"
 
 #define SLOT_MS 15000
 #define BLOCK_MS 160
@@ -45,6 +46,7 @@
 #define SNR_BW_DB 27.27f   // 10 log10(2500 / 4.6875)
 #define SNR_FILL_DB 1.76f
 #define K_SNR 0.2f
+#define TX_BLOCKS 8        // a slot the transmitter was on in for this many blocks (1.3 s) is not decoded
 
 _Static_assert(SCRATCH >= 4u * FT8RX_WF_BINS + 1024u && SCRATCH >= 3u * ROWI + 2u * NF && ROWI >= 2 * FT8RX_ROW_BYTES,
                "the scratch of the spectra and of the search fits into bp_decode's messages");
@@ -99,7 +101,8 @@ static struct {
     // the results
     int64_t last_slot;
     int n;
-    uint32_t slots, spectra, late, skipped;
+    uint32_t slots, spectra, late, skipped, tx_slots;
+    int tx_blocks;   // blocks of this slot the transmitter was on in
 } R;
 
 // ---------------------------------------------------------------- callsign hashes (as ft8_lib's demo keeps them)
@@ -645,12 +648,15 @@ static void new_base(bool clock, int64_t now) {   // the clock came, went or jum
     }
     R.next_ms = R.slot * SLOT_MS + (int64_t)(R.blocks + 1) * BLOCK_MS;
     R.collect = clock && R.blocks == 0;
+    R.tx_blocks = 0;
     R.dec = DEC_IDLE;
 }
 
 static void block(int64_t now) {
     uint32_t back = (uint32_t)((now - R.next_ms) * FT8RX_FS / 1000);   // the newest sample stands for now
     int b = R.blocks;
+    if (tx_active())   // the receiver rests: the slot is the radio's own
+        R.tx_blocks++;
     if (back + FT8RX_NFFT + FT8RX_BLOCK / 2u <= FT8RX_RING)
         spectra(R.dw - back, R.collect ? b : -1);
     else {
@@ -663,14 +669,19 @@ static void block(int64_t now) {
     if (R.collect && R.blocks == FT8RX_DECODE_AT) {   // the slot is in: search it
         if (R.dec != DEC_IDLE)
             finish();   // the slot before is still being decoded: what it has is its list
-        R.nblk = FT8RX_DECODE_AT;
-        R.dec_slot = R.slot;
-        R.step = R.cands = 0;
-        R.dec = DEC_SEARCH;
+        if (R.tx_blocks >= TX_BLOCKS) {   // the radio transmitted: nothing to hear, the list stays
+            R.tx_slots++;
+        } else {
+            R.nblk = FT8RX_DECODE_AT;
+            R.dec_slot = R.slot;
+            R.step = R.cands = 0;
+            R.dec = DEC_SEARCH;
+        }
     }
     if (R.blocks >= FT8RX_BLOCKS) {   // the next slot, its first block ending 0.16 s after its start
         R.slot++;
         R.blocks = 0;
+        R.tx_blocks = 0;
         R.next_ms = R.slot * SLOT_MS + BLOCK_MS;
         R.collect = R.clock;
     }
@@ -723,6 +734,7 @@ void ft8rx_get(ft8rx_status *s) {
     s->spectra = R.spectra;
     s->late = R.late;
     s->skipped = R.skipped;
+    s->tx_slots = R.tx_slots;
 }
 
 const ft8rx_msg *ft8rx_msgs(int *n, int64_t *slot) {
@@ -737,8 +749,8 @@ const float *ft8rx_power(uint32_t *seq) {
     return R.on && R.spectra ? (const float *)(const void *)R.fft : NULL;
 }
 
-// ---------------------------------------------------------------- console
-static void out_status(out_t *o) {
+// ---------------------------------------------------------------- console (ft8tx.c's group "ft8")
+void ft8rx_out_status(out_t *o) {
     static const char *const ph[] = {"off", "waiting", "collecting"};
     ft8rx_status s;
     ft8rx_get(&s);
@@ -754,18 +766,10 @@ static void out_status(out_t *o) {
     out_int(o, "candidates", s.cands);
     out_uint(o, "late", s.late);
     out_uint(o, "skipped", s.skipped);
+    out_uint(o, "tx_slots", s.tx_slots);
 }
 
-static int c_status(out_t *o, int argc, char **argv) {
-    (void)argc;
-    (void)argv;
-    out_status(o);
-    return 0;
-}
-
-static int c_decodes(out_t *o, int argc, char **argv) {
-    (void)argc;
-    (void)argv;
+void ft8rx_out_decodes(out_t *o) {
     int n;
     int64_t slot;
     const ft8rx_msg *m = ft8rx_msgs(&n, &slot);
@@ -781,19 +785,9 @@ static int c_decodes(out_t *o, int argc, char **argv) {
         out_close(o);
     }
     out_close(o);
-    return 0;
 }
 
-static const cons_cmd k_ft8[] = {
-    {"status", "", "the decoder: the slot's block, the slots decoded, blocks lost", c_status},
-    {"decodes", "", "the messages of the last slot: SNR, DT, audio frequency, text", c_decodes},
-};
-static const cons_group g_ft8 = {"ft8", "FT8 in the radio: the decoder of the FT8 screen", k_ft8,
-                                 (int)(sizeof k_ft8 / sizeof k_ft8[0])};
-
-void ft8rx_init(cons *con) {
+void ft8rx_init(void) {
     memset(&R, 0, sizeof R);
     R.last_slot = -1;
-    if (con)
-        cons_add(con, &g_ft8);
 }

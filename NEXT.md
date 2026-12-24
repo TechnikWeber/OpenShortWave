@@ -183,7 +183,8 @@ review):
      and SAM (`rx sam`: a PLL on the AM carrier, 30 Hz, up to 300 Hz off; the second harmonic under −40 dBc with the
      carrier faded 12 dB under its sidebands, where the envelope gives −7 dBc). Found on the simulated band: the
      decoder took the receiver's first silence for the noise and stuck with the key down; fixed (silence left out, a
-     mark over 1.2 s is none). FT8 reception followed (item z3); still to come in M4: transmitting FT8, and FT4.
+     mark over 1.2 s is none). FT8 reception followed (item z3), then transmitting FT8 (item z4); still to come in
+     M4: FT4.
    - w. Written 24 December 2026, the owner's decision (1) of item j and the workshop of the plan: **the front panel
      and the workshop in the browser** (firmware README, In the browser), both on `web/lib/osw.js` (Web Serial, the
      console told from CAT by its answer to `json on`; or the firmware of `web/sim` in the page). `web/panel`: tuning
@@ -243,10 +244,23 @@ review):
      frequency within 2 Hz; a +25 dB station beside a −5 dB one. Found in the CI: the first version kept the larger
      of two spectra a symbol to save memory, which mixes in the neighbouring symbol and lost signals of any strength
      (one spectrum a symbol did the same where a signal's symbols fall between the steps, and decoded 15 of 20 at
-     −16 dB); hence two steps a symbol, in 4 bits. To do: transmitting FT8 (the keys CQ, REPLY, AUTO and LOG, the QSO
-     sequence), FT4, and on the board the decoder's time per slot (the search's 120 steps of some 1.5 ms and the
-     decoding, against the 2.5 s before the next slot overwrites what it needs) and a slot of the real band beside
-     WSJT-X.
+     −16 dB); hence two steps a symbol, in 4 bits. To do: transmitting FT8 (done, item z4), FT4, and on the board the
+     decoder's time per slot (the search's 120 steps of some 1.5 ms and the decoding, against the 2.5 s before the
+     next slot overwrites what it needs) and a slot of the real band beside WSJT-X.
+   - z4. Written 24 December 2026, **M4: transmitting FT8 in the radio** (firmware README, FT8 in the radio,
+     Transmitting; `src/app/ft8tx.c`, `src/dsp/gfsk.c`, `src/app/qlog.c`, console groups `ft8` and `qso`, settings
+     `ft8_w`, `ft8_hz`, `ft8_auto`): the protocol's standard messages and its QSO sequence (CQ, the call, the reports,
+     RR73, 73), automatic with AUTO, by hand with a tap on a message; GFSK with BT 2 at the transmitter's 15.625 kHz
+     (the source `digi` of `tx.c`), symbol 0 exactly 0.5 s into the slot, a late answer cut short at its beginning
+     (DT stays 0); the decoder skips the radio's own slots. The FT8 screen got its keys CQ, REPLY, AUTO, TX Hz and
+     LOG, the QSO line and the own message on top of the list. The QSO log: 1024 QSOs in 32 kB of flash above the
+     settings, written in receive, ADIF for a logbook program; each record carries the parity of the log's round, as
+     a log whose newest record filled a sector to its end would otherwise lose its place at a restart (found while
+     writing the test). The simulator has Q1SIM, a station that answers the radio's FT8 (simband.c). In the PC tests
+     (`osw_tests ft8tx`): the GFSK through the decoder, the log through two rounds and restarts, and on the simulated
+     board a CQ's timing and tones at the RF and two whole QSOs with Q1SIM into the log. To do: on the board, a QSO
+     on the air beside WSJT-X (its DT and frequency as WSJT-X decodes them), and the CPU time of a slot with the
+     transmitter running.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

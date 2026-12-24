@@ -1,10 +1,13 @@
 // The FT8 screen (docs/ui/screen3.png): the slot of 15 s by the UTC clock, a waterfall of 0 to 3 kHz of the
-// receiver's audio (one row a second, the newest at the top, a dotted line where a slot begins), the list of the
-// messages the decoder (ft8rx.h) found in the last slot, the QSO under way, keys for CQ, reply, the automatic
-// sequence, the transmit offset and the log. Showing it puts the radio on the band's FT8 frequency in DIGU and runs
-// the decoder in the part of gk_pool the waterfall leaves free; its spectra make the waterfall. Transmitting (the
-// keys but TX Hz, the QSO line) comes in a later step. A tap on the waterfall sets the transmit offset.
+// receiver's audio (one row a second, the newest at the top, a dotted line where a slot begins; while the radio
+// transmits, its own signal), the list of the messages the decoder (ft8rx.h) found in the last slot with ours on top in
+// red, the QSO under way, and the keys: CQ, REPLY (answer the first call to us, else the strongest CQ; during a QSO it
+// stops it), AUTO (the automatic sequence, settings ft8_auto), TX Hz, the log and the menu. A tap on a message answers
+// it (ft8tx.h), a tap on the waterfall sets the transmit frequency (settings ft8_hz). Showing it puts the radio on the
+// band's FT8 frequency in DIGU and runs the decoder in the part of gk_pool the waterfall leaves free; its spectra make
+// the waterfall. Leaving it ends FT8 transmitting.
 // SPDX-License-Identifier: MIT
+#include <ctype.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,33 +15,42 @@
 
 #include "bands.h"
 #include "ft8rx.h"
+#include "ft8tx.h"
 #include "gui_kit.h"
 #include "hal.h"
+#include "qlog.h"
 #include "rx.h"
+#include "tx.h"
 #include "wfall.h"
 
 #define WF_Y 24
 #define WF_ROWS 58
 #define HZ_PX 6.25f   // 3 kHz over 480 px: two of the decoder's bins a pixel
-#define ROWS 8        // the list of decodes, as in the mockup
+#define ROWS 8        // the list, as in the mockup
 #define ROW_Y 108
 #define ROW_H 18
+#define ROW_TX (-1)   // the row of our own message
+#define ROW_NONE (-2)
 
 typedef struct {
     gk_status st;
-    lv_obj_t *rx_l, *band, *dial, *slot;
+    lv_obj_t *rx_p, *rx_l, *band, *dial, *slot;
     lv_obj_t *bar, *cv, *txm;
     alabel txm_l;
     gk_keys k;
     lv_obj_t *bg[ROWS], *c_utc[ROWS], *c_db[ROWS], *c_dt[ROWS], *c_hz[ROWS], *c_msg[ROWS], *note;
+    lv_obj_t *q_dot, *q_who, *q_text;
+    int8_t idx[ROWS];   // the decode a row shows, ROW_TX or ROW_NONE
     const char *why;    // the decoder did not start
     uint32_t seq;       // the decoder's spectra taken
     uint32_t slots;     // its slots shown
     float acc[W];       // power per pixel, summed over the spectra of this second
     int acc_n;
+    bool tx_sec;        // the transmitter was on in this second
+    int tx_shown;       // the pill: 1 TX, 0 RX
     int64_t sec;        // the second of the last row
     uint32_t t_row;     // hal_ms of the last row, while the clock is unknown
-    int tx_hz;
+    char list_key[FT8RX_TEXT + 16];   // what the list shows: redrawn when it changes
     float rdb[W], rtmp[W];   // push_row's levels and their sorting
 } ft8_screen;
 GK_STATE(ft8_screen, F);
@@ -52,10 +64,19 @@ static uint16_t *wf_px(void) {
     return gk_pool;
 }
 
+static int tx_hz(void) {
+    return g_app.set.ft8_hz;
+}
+
+static void set_bg(lv_obj_t *o, lv_color_t c) {   // only when it changes: a style set redraws the object
+    if (!lv_color_eq(lv_obj_get_style_bg_color(o, 0), c))
+        lv_obj_set_style_bg_color(o, c, 0);
+}
+
 static void set_tx_marker(void) {
-    int x = (int)lroundf((float)F.tx_hz / HZ_PX);
+    int x = (int)lroundf((float)tx_hz() / HZ_PX);
     lv_obj_set_x(F.txm, x - 4);
-    al_move(&F.txm_l, x + 7);
+    al_move(&F.txm_l, x + 11);
 }
 
 static void on_wf(lv_event_t *e) {
@@ -63,20 +84,124 @@ static void on_wf(lv_event_t *e) {
     lv_point_t p;
     lv_indev_get_point(lv_indev_active(), &p);
     int hz = (int)lroundf((float)p.x * HZ_PX / 10.0f) * 10;
-    F.tx_hz = hz < 200 ? 200 : hz > 2900 ? 2900 : hz;
+    g_app.set.ft8_hz = (uint16_t)(hz < 200 ? 200 : hz > 2900 ? 2900 : hz);
     set_tx_marker();
 }
 
+static void show_list(void);
+
+static void answer(const ft8rx_msg *m, int64_t slot) {
+    char t[96];
+    const char *why = ft8tx_reply(m->text, m->snr_db, slot);
+    if (why) {
+        snprintf(t, sizeof t, "Not answered: %s.", why);
+    } else {
+        ft8tx_status s;
+        ft8tx_get(&s);
+        snprintf(t, sizeof t, "Answering %s: %s", s.their, s.msg);
+    }
+    gk_toast(t);
+    show_list();
+}
+
+static void on_row(lv_event_t *e) {
+    int r = event_ud(e);
+    if (r < 0 || r >= ROWS || F.idx[r] < 0)
+        return;
+    int n;
+    int64_t slot;
+    const ft8rx_msg *m = ft8rx_msgs(&n, &slot);
+    if (F.idx[r] < n)
+        answer(&m[F.idx[r]], slot);
+}
+
+static bool to_me(const char *text) {   // the message names the radio's callsign
+    char me[sizeof g_app.set.callsign];
+    size_t n = 0;
+    for (; n + 1 < sizeof me && g_app.set.callsign[n]; n++)
+        me[n] = (char)toupper((unsigned char)g_app.set.callsign[n]);
+    me[n] = '\0';
+    if (!n || !strcmp(me, "N0CALL"))
+        return false;
+    for (const char *p = strstr(text, me); p; p = strstr(p + 1, me))
+        if ((p == text || p[-1] == ' ' || p[-1] == '<') && (p[n] == '\0' || p[n] == ' ' || p[n] == '>'))
+            return true;
+    return false;
+}
+
+static bool is_cq(const char *text) {
+    return !strncmp(text, "CQ ", 3);
+}
+
 static void key(int i) {
+    ft8tx_status s;
+    ft8tx_get(&s);
+    char t[120];
     switch (i) {
+    case 0: {   // CQ: call, or stop calling
+        if (s.step == FT8Q_CQ) {
+            ft8tx_stop("CQ stopped");
+            gk_toast("CQ stopped.");
+            break;
+        }
+        const char *why = ft8tx_cq();
+        if (why)
+            snprintf(t, sizeof t, "No CQ: %s.", why);
+        else
+            snprintf(t, sizeof t, "Calling CQ.");
+        gk_toast(t);
+        break;
+    }
+    case 1: {   // REPLY: stop the QSO, or answer the first call to us, else the strongest CQ
+        if (s.step > FT8Q_CQ) {
+            ft8tx_stop("REPLY stopped the QSO");
+            gk_toast("The QSO stopped.");
+            break;
+        }
+        int n;
+        int64_t slot;
+        const ft8rx_msg *m = ft8rx_msgs(&n, &slot);
+        int pick = -1;
+        for (int j = 0; j < n && pick < 0; j++)
+            if (to_me(m[j].text) && !is_cq(m[j].text))
+                pick = j;
+        for (int j = 0; j < n && pick < 0; j++)
+            if (is_cq(m[j].text))
+                pick = j;
+        if (pick < 0)
+            gk_toast("Nothing to answer in the last slot: no CQ, no call to you.");
+        else
+            answer(&m[pick], slot);
+        break;
+    }
+    case 2:   // AUTO
+        g_app.set.ft8_auto = !g_app.set.ft8_auto;
+        gk_toast(g_app.set.ft8_auto ? "The radio answers the other station by itself."
+                                    : "Tap each message of the other station to answer it.");
+        break;
     case 3:
         gk_toast("Tap the waterfall where to transmit.");
         break;
+    case 4: {   // LOG: the newest QSO
+        qlog_rec r;
+        if (qlog_get(0, &r)) {
+            char call[13], grid[5];
+            memcpy(call, r.call, sizeof r.call);
+            call[sizeof r.call] = '\0';
+            memcpy(grid, r.grid, sizeof r.grid);
+            grid[sizeof r.grid] = '\0';
+            snprintf(t, sizeof t, "%d QSOs, the last %s %s at %02u:%02u UTC; the console's qso adif gives them all.",
+                     qlog_count(), call, grid, (unsigned)(r.t_on / 3600u % 24u), (unsigned)(r.t_on / 60u % 60u));
+        } else {
+            snprintf(t, sizeof t, "No QSO in the log yet.");
+        }
+        gk_toast(t);
+        break;
+    }
     case 5:
         gk_sheet_toggle(&gk_menu_sheet);
         break;
     default:
-        gk_toast("Transmitting FT8 (CQ, replies, the sequence, the log) comes in a later step.");
         break;
     }
 }
@@ -90,17 +215,23 @@ static int cmp_float(const void *a, const void *b) {
 static void push_row(bool slot_start) {
     uint16_t *px = wf_px();
     memmove(px + W, px, sizeof(uint16_t) * W * (WF_ROWS - 1));
-    float *db = F.rdb, *tmp = F.rtmp;
-    for (int x = 0; x < W; x++) {
-        float p = F.acc_n ? F.acc[x] / (float)F.acc_n : 0.0f;
-        db[x] = 10.0f * log10f(p > 1e-20f ? p : 1e-20f);
-        tmp[x] = db[x];
-    }
-    qsort(tmp, W, sizeof tmp[0], cmp_float);
-    float nf = tmp[W * 3 / 10];   // the noise between the signals
-    for (int x = 0; x < W; x++) {
-        float v = (db[x] - nf + 6.0f) / 42.0f * 255.0f;
-        px[x] = wf_lut(v < 0.0f ? 0 : v > 255.0f ? 255 : (int)v);
+    if (F.tx_sec) {   // the receiver rested: our own signal, the eight tones at the transmit frequency
+        int x0 = (int)lroundf((float)tx_hz() / HZ_PX), x1 = (int)lroundf(((float)tx_hz() + 50.0f) / HZ_PX);
+        for (int x = 0; x < W; x++)
+            px[x] = x >= x0 && x <= x1 ? wf_lut(235) : wf_lut(6);
+    } else {
+        float *db = F.rdb, *tmp = F.rtmp;
+        for (int x = 0; x < W; x++) {
+            float p = F.acc_n ? F.acc[x] / (float)F.acc_n : 0.0f;
+            db[x] = 10.0f * log10f(p > 1e-20f ? p : 1e-20f);
+            tmp[x] = db[x];
+        }
+        qsort(tmp, W, sizeof tmp[0], cmp_float);
+        float nf = tmp[W * 3 / 10];   // the noise between the signals
+        for (int x = 0; x < W; x++) {
+            float v = (db[x] - nf + 6.0f) / 42.0f * 255.0f;
+            px[x] = wf_lut(v < 0.0f ? 0 : v > 255.0f ? 255 : (int)v);
+        }
     }
     if (slot_start)
         for (int x = 0; x < W; x += 3)
@@ -108,6 +239,7 @@ static void push_row(bool slot_start) {
     for (int x = 0; x < W; x++)
         F.acc[x] = 0.0f;
     F.acc_n = 0;
+    F.tx_sec = false;
     lv_obj_invalidate(F.cv);
 }
 
@@ -122,7 +254,7 @@ static void take_spectrum(void) {   // the decoder's newest spectrum, when it ha
     F.acc_n++;
 }
 
-// ---------------------------------------------------------------- the decodes
+// ---------------------------------------------------------------- the list
 static lv_obj_t *cell(lv_obj_t *scr, const lv_font_t *f, int x, int y, int w, lv_text_align_t align) {
     lv_obj_t *l = label(scr, f, COL(K_DIM));
     lv_obj_set_pos(l, x, y);
@@ -132,55 +264,118 @@ static lv_obj_t *cell(lv_obj_t *scr, const lv_font_t *f, int x, int y, int w, lv
     return l;
 }
 
-static bool to_me(const char *text) {   // the message names the radio's callsign
-    const char *me = g_app.set.callsign;
-    size_t n = strlen(me);
-    if (!n || !strcmp(me, "N0CALL"))
-        return false;
-    for (const char *p = strstr(text, me); p; p = strstr(p + 1, me))
-        if ((p == text || p[-1] == ' ' || p[-1] == '<') && (p[n] == '\0' || p[n] == ' ' || p[n] == '>'))
-            return true;
-    return false;
+static void hhmmss(int64_t slot, char *t, size_t n) {
+    int sec = slot >= 0 ? (int)(slot * 15 % 86400) : 0;
+    snprintf(t, n, "%02d%02d%02d", sec / 3600, sec / 60 % 60, sec % 60);
+}
+
+static void row_clear(int i) {
+    show(F.bg[i], false);
+    set_text(F.c_utc[i], "");
+    set_text(F.c_db[i], "");
+    set_text(F.c_dt[i], "");
+    set_text(F.c_hz[i], "");
+    set_text(F.c_msg[i], "");
+    F.idx[i] = ROW_NONE;
+}
+
+static void row_tx(int i, const ft8tx_status *s) {   // our message, red, at the slot of its transmission
+    char t[16];
+    int64_t utc, slot = -1;
+    if (app_utc_ms(&utc))
+        slot = s->on_air ? utc / 15000 : (utc + (int64_t)(s->next_s > 0 ? s->next_s : 0) * 1000) / 15000;
+    hhmmss(slot, t, sizeof t);
+    set_text(F.c_utc[i], t);
+    set_text(F.c_db[i], "TX");
+    set_color(F.c_db[i], COL(K_RED));
+    set_text(F.c_dt[i], "");
+    snprintf(t, sizeof t, "%d", s->tx_hz);
+    set_text(F.c_hz[i], t);
+    set_text(F.c_msg[i], s->msg);
+    set_color(F.c_msg[i], COL(K_TX_TEXT));
+    set_bg(F.bg[i], COL_(58, 20, 18));
+    show(F.bg[i], true);
+    F.idx[i] = ROW_TX;
+}
+
+static void row_msg(int i, const ft8rx_msg *m, int k, int64_t slot, const char *their) {
+    char t[24];
+    bool cq = is_cq(m->text), me = to_me(m->text);
+    bool qso = their[0] && strstr(m->text, their);
+    hhmmss(slot, t, sizeof t);
+    set_text(F.c_utc[i], t);
+    snprintf(t, sizeof t, "%s%02d", m->snr_db < 0 ? "\xe2\x88\x92" : "+", abs(m->snr_db));
+    set_text(F.c_db[i], t);
+    set_color(F.c_db[i], COL(K_DIM));
+    snprintf(t, sizeof t, "%s%.1f", m->dt_cs < 0 ? "\xe2\x88\x92" : "", (double)abs(m->dt_cs) / 100.0);
+    set_text(F.c_dt[i], t);
+    snprintf(t, sizeof t, "%d", (int)lroundf(m->hz));
+    set_text(F.c_hz[i], t);
+    set_text(F.c_msg[i], m->text);
+    set_color(F.c_msg[i], me ? COL(K_AMBER) : cq ? COL_(150, 240, 170) : COL(K_TEXT));
+    set_bg(F.bg[i], me ? COL_(58, 40, 10) : qso ? COL_(16, 58, 34) : COL_(14, 44, 26));
+    show(F.bg[i], me || cq || qso);
+    F.idx[i] = (int8_t)k;
+}
+
+static int rank(const char *text, const char *their) {   // calls to us first, then the QSO's station, CQs, the rest
+    return to_me(text) ? 0 : their[0] && strstr(text, their) ? 1 : is_cq(text) ? 2 : 3;
 }
 
 static void show_list(void) {
     int n;
     int64_t slot;
     const ft8rx_msg *m = ft8rx_msgs(&n, &slot);
-    int sec = slot >= 0 ? (int)(slot * 15 % 86400) : 0;
-    for (int i = 0; i < ROWS; i++) {
-        bool on = i < n;
-        show(F.bg[i], on && (!strncmp(m[i].text, "CQ ", 3) || to_me(m[i].text)));
-        if (!on) {
-            set_text(F.c_utc[i], "");
-            set_text(F.c_db[i], "");
-            set_text(F.c_dt[i], "");
-            set_text(F.c_hz[i], "");
-            set_text(F.c_msg[i], "");
-            continue;
-        }
-        char t[24];
-        bool cq = !strncmp(m[i].text, "CQ ", 3), me = to_me(m[i].text);
-        snprintf(t, sizeof t, "%02d%02d%02d", sec / 3600, sec / 60 % 60, sec % 60);
-        set_text(F.c_utc[i], t);
-        snprintf(t, sizeof t, "%s%02d", m[i].snr_db < 0 ? "\xe2\x88\x92" : "+", abs(m[i].snr_db));
-        set_text(F.c_db[i], t);
-        snprintf(t, sizeof t, "%s%.1f", m[i].dt_cs < 0 ? "\xe2\x88\x92" : "", (double)abs(m[i].dt_cs) / 100.0);
-        set_text(F.c_dt[i], t);
-        snprintf(t, sizeof t, "%d", (int)lroundf(m[i].hz));
-        set_text(F.c_hz[i], t);
-        set_text(F.c_msg[i], m[i].text);
-        set_color(F.c_msg[i], me ? COL(K_AMBER) : cq ? COL_(150, 240, 170) : COL(K_TEXT));
-        lv_obj_set_style_bg_color(F.bg[i], me ? COL_(58, 40, 10) : COL_(14, 44, 26), 0);
+    ft8tx_status s;
+    ft8tx_get(&s);
+    int r = 0;
+    if (s.step != FT8Q_IDLE && s.msg[0])
+        row_tx(r++, &s);
+    for (int pass = 0; pass < 4 && r < ROWS; pass++)   // the strongest first within each rank
+        for (int k = 0; k < n && r < ROWS; k++)
+            if (rank(m[k].text, s.their) == pass)
+                row_msg(r++, &m[k], k, slot, s.their);
+    while (r < ROWS)
+        row_clear(r++);
+    show(F.note, n == 0 && s.step == FT8Q_IDLE);
+}
+
+// ---------------------------------------------------------------- the QSO line
+static void show_qso(const ft8tx_status *s) {
+    static const char *const wait[FT8Q_COUNT] = {
+        "", "", "waiting for their report", "waiting for R and their report", "waiting for RR73",
+        "the QSO is logged", "the QSO is logged"};
+    char who[24], t[120];
+    set_color(F.q_dot, s->on_air ? COL(K_RED) : s->step != FT8Q_IDLE ? COL(K_GREEN) : COL(K_FAINT));
+    if (s->step == FT8Q_IDLE) {
+        snprintf(who, sizeof who, "%s", "no QSO");
+        if (s->why)
+            snprintf(t, sizeof t, "stopped: %s", s->why);
+        else
+            snprintf(t, sizeof t, "tap a CQ to answer it, or call CQ; a tap on the waterfall sets TX Hz");
+    } else if (s->step == FT8Q_CQ) {
+        snprintf(who, sizeof who, "%s", "CQ");
+        if (s->on_air)
+            snprintf(t, sizeof t, "on the air: %s   \xc2\xb7   %d of %d", s->msg, s->tries + 1, s->max);
+        else
+            snprintf(t, sizeof t, "calling CQ   \xc2\xb7   next in %d s   \xc2\xb7   %d of %d sent", s->next_s, s->tries,
+                     s->max);
+    } else {
+        snprintf(who, sizeof who, "QSO %s", s->their);
+        snprintf(t, sizeof t, "%s  %s   \xc2\xb7   %s   \xc2\xb7   auto sequence %s", s->on_air ? "sending" : "sent",
+                 s->msg, wait[s->step], s->auto_seq ? "on" : "off");
     }
-    show(F.note, n == 0);
+    set_text(F.q_who, who);
+    set_color(F.q_who, s->step != FT8Q_IDLE ? COL(K_GREEN) : COL(K_FAINT));
+    lv_obj_set_x(F.q_text, 14 + text_w(&osw_font_sans_bold_10, who) + 12);
+    set_text(F.q_text, t);
 }
 
 // ---------------------------------------------------------------- the screen
 static void build(lv_obj_t *scr) {
     memset(&F, 0, sizeof F);
-    F.tx_hz = 1500;
     F.sec = -1;
+    F.tx_shown = -1;
     osw_radio *r = gk_radio();   // FT8: DIGU on the band's FT8 frequency
     if (r->mode != MODE_DIGU)
         radio_set_mode(r, MODE_DIGU);
@@ -189,11 +384,11 @@ static void build(lv_obj_t *scr) {
         radio_set_vfo(r, r->cur, b->ft8_hz);
 
     gk_status_build(scr, &F.st, false);
-    pill(F.st.left, COL(K_GREEN), &F.rx_l);
+    F.rx_p = pill(F.st.left, COL(K_GREEN), &F.rx_l);
     lv_label_set_text(F.rx_l, "RX");
     F.band = bar_text(F.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
-    lv_obj_t *m, *p = pill(F.st.left, COL(K_PURPLE), &m);
-    (void)p;
+    lv_obj_t *m;
+    pill(F.st.left, COL(K_PURPLE), &m);
     lv_label_set_text(m, "FT8");
     F.dial = bar_text(F.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
     F.slot = bar_text(F.st.left, &osw_font_sans_11, COL(K_DIM), 9);
@@ -229,7 +424,7 @@ static void build(lv_obj_t *scr) {
     static const char *const heads[5] = {"UTC", "dB", "DT", "Hz", "Message"};
     for (int i = 0; i < 5; i++)
         al_fixed(scr, &osw_font_sans_bold_9, COL(K_FAINT), cols[i], 98, 'l', 'm', heads[i]);
-    for (int i = 0; i < ROWS; i++) {   // the rows of the mockup: CQ on green, the own callsign on amber
+    for (int i = 0; i < ROWS; i++) {   // the rows of the mockup: CQ on green, the own callsign on amber, ours red
         int y = ROW_Y + i * ROW_H, ty = y + 8 - lv_font_get_line_height(&osw_font_mono_10) / 2;
         F.bg[i] = box(scr, 2, y, W - 4, 17, COL_(14, 44, 26), 0);
         show(F.bg[i], false);
@@ -239,6 +434,11 @@ static void build(lv_obj_t *scr) {
         F.c_hz[i] = cell(scr, &osw_font_mono_10, cols[3], ty, 30, LV_TEXT_ALIGN_RIGHT);
         F.c_msg[i] = cell(scr, &osw_font_mono_11, cols[4], y + 8 - lv_font_get_line_height(&osw_font_mono_11) / 2,
                           W - cols[4] - 6, LV_TEXT_ALIGN_LEFT);
+        lv_obj_t *hit = box(scr, 2, y, W - 4, 17, COL(K_PANEL), 0);   // the row's touch area, over its cells
+        lv_obj_set_style_bg_opa(hit, LV_OPA_TRANSP, 0);
+        lv_obj_set_clickable(hit, true);
+        lv_obj_add_event_cb(hit, on_row, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+        F.idx[i] = ROW_NONE;
     }
     F.note = label(scr, &osw_font_sans_10, COL(K_DIM));
     lv_obj_set_width(F.note, 400);
@@ -248,8 +448,15 @@ static void build(lv_obj_t *scr) {
 
     lv_obj_t *q = box(scr, 4, 252, W - 8, 19, COL(K_PANEL), 5);
     outline(q, COL(K_BORDER), 1);
-    al_fixed(q, &osw_font_sans_bold_10, COL(K_FAINT), 8, 9, 'l', 'm', "\xe2\x97\x8f no QSO");
-    al_fixed(q, &osw_font_sans_10, COL(K_DIM), 84, 9, 'l', 'm', "tap the waterfall to set the transmit offset");
+    F.q_dot = label(q, &osw_font_sans_bold_10, COL(K_FAINT));
+    lv_label_set_text(F.q_dot, "\xe2\x97\x8f");
+    lv_obj_align(F.q_dot, LV_ALIGN_LEFT_MID, 4, 0);
+    F.q_who = label(q, &osw_font_sans_bold_10, COL(K_FAINT));
+    lv_obj_align(F.q_who, LV_ALIGN_LEFT_MID, 14, 0);
+    F.q_text = label(q, &osw_font_sans_10, COL(K_DIM));
+    lv_obj_set_width(F.q_text, W - 8 - 120);
+    lv_label_set_long_mode(F.q_text, LV_LABEL_LONG_MODE_CLIP);
+    lv_obj_align(F.q_text, LV_ALIGN_LEFT_MID, 84, 0);
 
     static const char *const names[NKEYS] = {"CQ", "REPLY", "AUTO", "TX Hz", "LOG", "MENU"};
     gk_keys_build(scr, &F.k, NKEYS, KEYS_Y, names);
@@ -258,6 +465,7 @@ static void build(lv_obj_t *scr) {
 }
 
 static void leave(void) {
+    ft8tx_stop("the FT8 screen was left");
     ft8rx_stop();
 }
 
@@ -271,14 +479,30 @@ static void update(void) {
     snprintf(t, sizeof t, "%lu.%03lu", (unsigned long)(f / 1000000u), (unsigned long)(f / 1000u % 1000u));
     set_text(F.dial, t);
     gk_status_update(&F.st);
+    bool tx = tx_active();
+    if ((int)tx != F.tx_shown) {
+        F.tx_shown = tx;
+        lv_obj_set_style_bg_color(F.rx_p, tx ? COL(K_RED) : COL(K_GREEN), 0);
+        set_color(F.rx_l, tx ? lv_color_white() : COL(K_DARK));
+        set_text(F.rx_l, tx ? "TX" : "RX");
+    }
+    F.tx_sec = F.tx_sec || tx;
 
     take_spectrum();
     ft8rx_status s;
     ft8rx_get(&s);
-    if (s.slots != F.slots || !F.slots) {
+    ft8tx_status q;
+    ft8tx_get(&q);
+    char lk[sizeof F.list_key];   // the list changes with the slot decoded and with our message
+    snprintf(lk, sizeof lk, "%lu %d %s", (unsigned long)s.slots, (int)q.step, q.step != FT8Q_IDLE ? q.msg : "");
+    if (strcmp(lk, F.list_key) || !F.slots) {
+        snprintf(F.list_key, sizeof F.list_key, "%s", lk);
         F.slots = s.slots;
         show_list();
     }
+    if (F.idx[0] == ROW_TX)   // its time: the slot it goes out in
+        row_tx(0, &q);
+    show_qso(&q);
     int64_t ms;
     bool clock = app_utc_ms(&ms);
     if (F.why)
@@ -296,6 +520,7 @@ static void update(void) {
         snprintf(t, sizeof t, "slot %.1f / 15 s", (double)in_slot);
         set_text(F.slot, t);
         lv_obj_set_width(F.bar, (int)lroundf(in_slot / 15.0f * (float)W));
+        set_bg(F.bar, tx ? COL(K_RED) : COL(K_PURPLE));
         if (sec != F.sec) {
             if (F.sec >= 0)
                 push_row(sec % 15 == 0);
@@ -311,27 +536,42 @@ static void update(void) {
         }
     }
 
-    snprintf(t, sizeof t, "%d", F.tx_hz);
+    set_tx_marker();
+    snprintf(t, sizeof t, "%d", tx_hz());
     gk_keys_value(&F.k, 3, t);
-    gk_keys_value(&F.k, 0, "call");
-    gk_keys_value(&F.k, 1, "\xe2\x80\x93");
-    gk_keys_value(&F.k, 2, "off");
-    gk_keys_value(&F.k, 4, "0 QSOs");
+    gk_keys_value(&F.k, 0, q.step == FT8Q_CQ ? "on" : "call");
+    gk_keys_style(&F.k, 0, q.step == FT8Q_CQ ? (q.on_air ? KEY_TX : KEY_ON) : KEY_PLAIN);
+    gk_keys_value(&F.k, 1, q.step > FT8Q_CQ ? q.their : "\xe2\x80\x93");
+    gk_keys_style(&F.k, 1, q.step > FT8Q_CQ ? (q.on_air ? KEY_TX : KEY_ON) : KEY_PLAIN);
+    gk_keys_value(&F.k, 2, q.auto_seq ? "on" : "off");
+    gk_keys_style(&F.k, 2, q.auto_seq ? KEY_ON : KEY_PLAIN);
+    snprintf(t, sizeof t, "%d QSO%s", qlog_count(), qlog_count() == 1 ? "" : "s");
+    gk_keys_value(&F.k, 4, t);
     gk_keys_value(&F.k, 5, "\xe2\x89\xa1");
 }
 
 static void status(out_t *o) {
     ft8rx_status s;
     ft8rx_get(&s);
-    out_int(o, "tx_hz", F.tx_hz);
+    ft8tx_status q;
+    ft8tx_get(&q);
+    out_int(o, "tx_hz", tx_hz());
     out_str(o, "slot", lv_label_get_text(F.slot));
+    out_str(o, "pill", lv_label_get_text(F.rx_l));
     out_bool(o, "decoder", s.phase != FT8RX_OFF);
     out_uint(o, "slots", s.slots);
     out_int(o, "decodes", s.n);
-    if (s.n)
-        out_str(o, "top", lv_label_get_text(F.c_msg[0]));
+    int first = F.idx[0] == ROW_TX ? 1 : 0;   // the first decode shown
+    if (F.idx[first] >= 0)
+        out_str(o, "top", lv_label_get_text(F.c_msg[first]));
+    if (F.idx[0] == ROW_TX)
+        out_str(o, "tx_row", lv_label_get_text(F.c_msg[0]));
+    out_str(o, "qso", ft8tx_step_name(q.step));
+    out_str(o, "qso_line", lv_label_get_text(F.q_text));
+    out_str(o, "key_reply", F.k.v[1].text);
+    out_str(o, "key_log", F.k.v[4].text);
     if (!lv_obj_is_hidden(F.note))
-        out_str(o, "note", lv_label_get_text(F.note));
+        out_str(o, "hint", lv_label_get_text(F.note));   // "note" is the toast's
 }
 
 const gk_screen scr_ft8 = {"ft8", build, update, key, status, leave};

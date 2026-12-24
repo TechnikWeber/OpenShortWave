@@ -532,6 +532,30 @@ bool hal_vmem_page(int i, uint32_t off, const uint8_t *page) {
     return !(off & (HAL_VMEM_PAGE - 1u)) && vmem_job(i, off, page, false);
 }
 
+// The QSO log above the four slots of the store, 32 KiB of its 64.
+#define QLOG_OFFSET (STORE_OFFSET + 4u * FLASH_SECTOR_SIZE)
+_Static_assert(4u * FLASH_SECTOR_SIZE + HAL_QLOG_SIZE <= 64u * 1024u, "the QSO log inside the store");
+
+const uint8_t *hal_qlog(void) {
+    return (const uint8_t *)(XIP_BASE + QLOG_OFFSET);
+}
+
+static bool qlog_job(uint32_t off, const uint8_t *page, bool erase) {
+    if (off >= HAL_QLOG_SIZE || hal_tx_running())
+        return false;
+    flash_job j = {QLOG_OFFSET + off, page, page ? FLASH_PAGE_SIZE : 0u, NULL, erase};
+    watchdog_feed();
+    return flash_safe_execute(flash_do, &j, 500) == PICO_OK;
+}
+
+bool hal_qlog_erase(uint32_t off) {
+    return !(off & (HAL_QLOG_SECTOR - 1u)) && qlog_job(off, NULL, true);
+}
+
+bool hal_qlog_page(uint32_t off, const uint8_t *page) {
+    return !(off & (HAL_QLOG_PAGE - 1u)) && qlog_job(off, page, false);
+}
+
 // ---------------------------------------------------------------- system
 void hal_get_info(hal_info *i) {
     static char id[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];

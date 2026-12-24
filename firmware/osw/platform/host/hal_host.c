@@ -140,10 +140,14 @@ void sim_reset(bool board) {
 }
 
 static uint8_t g_vmem[HAL_VMEM_N][HAL_VMEM_SIZE];   // the voice memories' flash: kept by sim_reset
+static uint8_t g_qlog[HAL_QLOG_SIZE];                 // the QSO log's: kept too
+static bool g_qlog_blank;                              // ... erased once
 
 void sim_erase_flash(void) {
     memset(S.flash, 0xFF, sizeof S.flash);
     memset(g_vmem, 0xFF, sizeof g_vmem);
+    memset(g_qlog, 0xFF, sizeof g_qlog);
+    g_qlog_blank = true;
 }
 
 void sim_set_sinks(sim_sink con, sim_sink cat) {
@@ -880,6 +884,31 @@ bool hal_vmem_page(int i, uint32_t off, const uint8_t *page) {
     for (uint32_t k = 0; k < HAL_VMEM_PAGE; k++)   // programming clears bits, never sets them
         g_vmem[i][off + k] &= page[k];
     S.vmem_ops++;
+    return true;
+}
+
+const uint8_t *hal_qlog(void) {
+    if (!g_qlog_blank) {   // a new chip
+        memset(g_qlog, 0xFF, sizeof g_qlog);
+        g_qlog_blank = true;
+    }
+    return g_qlog;
+}
+
+bool hal_qlog_erase(uint32_t off) {
+    if (off >= HAL_QLOG_SIZE || (off & (HAL_QLOG_SECTOR - 1u)) || T.run)
+        return false;
+    hal_qlog();
+    memset(&g_qlog[off], 0xFF, HAL_QLOG_SECTOR);
+    return true;
+}
+
+bool hal_qlog_page(uint32_t off, const uint8_t *page) {
+    if (off >= HAL_QLOG_SIZE || (off & (HAL_QLOG_PAGE - 1u)) || T.run)
+        return false;
+    hal_qlog();
+    for (uint32_t k = 0; k < HAL_QLOG_PAGE; k++)
+        g_qlog[off + k] &= page[k];
     return true;
 }
 

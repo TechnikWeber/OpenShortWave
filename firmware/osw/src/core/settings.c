@@ -53,6 +53,9 @@ void settings_default(osw_settings *s) {
     s->vox_hang_ms = 700;
     s->wspr_dbm = 37;   // 5 W
     s->wspr_pct = 20;
+    s->ft8_dw = 100;   // 10 W
+    s->ft8_hz = 1500;
+    s->ft8_auto = 1;
 }
 
 void cal_default(osw_cal *c) {
