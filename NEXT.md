@@ -183,8 +183,7 @@ review):
      and SAM (`rx sam`: a PLL on the AM carrier, 30 Hz, up to 300 Hz off; the second harmonic under −40 dBc with the
      carrier faded 12 dB under its sidebands, where the envelope gives −7 dBc). Found on the simulated band: the
      decoder took the receiver's first silence for the noise and stuck with the key down; fixed (silence left out, a
-     mark over 1.2 s is none). Still to come in M4: FT8/FT4 in the radio, which needs ft8_lib (a download for the
-     owner to approve), and the memory for it (item i).
+     mark over 1.2 s is none). FT8 reception followed (item z3); still to come in M4: transmitting FT8, and FT4.
    - w. Written 24 December 2026, the owner's decision (1) of item j and the workshop of the plan: **the front panel
      and the workshop in the browser** (firmware README, In the browser), both on `web/lib/osw.js` (Web Serial, the
      console told from CAT by its answer to `json on`; or the firmware of `web/sim` in the page). `web/panel`: tuning
@@ -233,6 +232,21 @@ review):
      sheet WSPR (start, stop, the next slot or the symbol on the air), both from the menu. To do: a plot in the
      front panel, and on the board a check of the readings at 1 W against a known load (50 ohm, 100 ohm for SWR 2)
      and an antenna analyser of the owner's, if there is one.
+   - z3. Written 24 December 2026, **M4: FT8 reception in the radio** (firmware README, FT8 in the radio;
+     `src/app/ft8rx.c`, console group `ft8`), with ft8_lib 2.0 (MIT, the download approved by the owner; only
+     its folder `ft8`, in `firmware/osw/lib/ft8_lib`, credited in THIRD_PARTY_NOTICES.txt): the receiver's audio at
+     6.4 kHz, two time steps a symbol, a waterfall of 200 to 3000 Hz in 4 bits a bin (84 kB; 8 bits would need
+     167 kB), ft8_lib's search in 120 steps and its decoding of each candidate, the LDPC decoder's 4.4 kB of messages
+     off core 0's stack; 125 kB in all, in the part of `gk_pool` the FT8 screen leaves free. The FT8 screen lists the
+     last slot's messages; the simulator's FT8 stations send real messages. In the PC tests, 20 stations a slot: all
+     decoded down to −16 dB SNR, 11 of 20 at −19 dB, none at −22 dB; SNR within 1 dB, DT within 0.05 s, the
+     frequency within 2 Hz; a +25 dB station beside a −5 dB one. Found in the CI: the first version kept the larger
+     of two spectra a symbol to save memory, which mixes in the neighbouring symbol and lost signals of any strength
+     (one spectrum a symbol did the same where a signal's symbols fall between the steps, and decoded 15 of 20 at
+     −16 dB); hence two steps a symbol, in 4 bits. To do: transmitting FT8 (the keys CQ, REPLY, AUTO and LOG, the QSO
+     sequence), FT4, and on the board the decoder's time per slot (the search's 120 steps of some 1.5 ms and the
+     decoding, against the 2.5 s before the next slot overwrites what it needs) and a slot of the real band beside
+     WSJT-X.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

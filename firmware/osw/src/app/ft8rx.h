@@ -4,14 +4,14 @@
 // one complex FFT takes the last two symbols (frame B) and those of 80 ms before (frame A): two time steps a symbol,
 // so that every signal has a step whose spectrum its symbol fills (with one step a symbol, a signal whose symbols
 // fall between the steps shows two symbols in every spectrum, and is lost however strong it is). The waterfall keeps
-// 200 to 2800 Hz in 4 bits a bin: the level against the spectrum's noise, in steps of 2 dB where weak signals are
-// decided, wider above, up to 49 dB over it (with 8 bits it would need 155 kB). At 14.24 s into the slot the search
+// 200 to 3000 Hz in 4 bits a bin: the level against the spectrum's noise, in steps of 2 dB where weak signals are
+// decided, wider above, up to 49 dB over it (with 8 bits it would need 167 kB). At 14.24 s into the slot the search
 // (ft8_lib's, on these values) looks for the Costas arrays, a few milliseconds a call of ft8rx_poll, and the
 // candidates are decoded one after the other by ft8_lib, while the next slot begins (its first blocks overwrite only
 // blocks the decoding no longer needs).
 //
 // The memory comes from the caller: the FT8 screen gives the part of gk_pool that its waterfall leaves free
-// (FT8RX_MEM, about 123 kB). ft8_lib's LDPC decoder would put 4.4 kB on core 0's stack of 4 kB: bp_decode here keeps
+// (FT8RX_MEM, about 125 kB). ft8_lib's LDPC decoder would put 4.4 kB on core 0's stack of 4 kB: bp_decode here keeps
 // them in that memory instead (lib/ft8_lib/README.md).
 // SPDX-License-Identifier: MIT
 #pragma once
@@ -27,7 +27,7 @@
 #define FT8RX_BINS 1025        // ft8rx_power's bins, 0 to 3200 Hz
 #define FT8RX_BIN_HZ 3.125f
 #define FT8RX_F_MIN 200        // the waterfall's range [Hz]
-#define FT8RX_F_MAX 2800
+#define FT8RX_F_MAX 3000       // DIGU passes 100 to 3100 Hz
 #define FT8RX_WF_BINS (FT8RX_F_MAX * 4 / 25 + 1 - FT8RX_F_MIN * 4 / 25)   // bins of 6.25 Hz, the tones
 #define FT8RX_ROW_BYTES ((FT8RX_WF_BINS + 1) / 2)   // a row of the waterfall: two bins a byte
 #define FT8RX_BLOCKS 93        // blocks of a slot: 15 s over 0.16 s
@@ -38,7 +38,7 @@
 #define FT8RX_TEXT 36          // a message's text with its end (ft8_lib: 35)
 #define FT8RX_RING 4096        // the 6.4 kHz samples kept (0.64 s)
 #define FT8RX_RS_TAPS 64       // the resampler: taps, and phases between two input samples
-#define FT8RX_RS_PHASES 32
+#define FT8RX_RS_PHASES 16
 
 typedef struct {
     char text[FT8RX_TEXT];   // "CQ Q1ABC JO62"

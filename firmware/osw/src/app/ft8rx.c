@@ -27,14 +27,15 @@
 #define LDPC_ITER 25                      // ... and the LDPC decoder's iterations
 #define SCALE 8192.0f                     // the 6.4 kHz samples as int16: the receiver's full scale 1.0
 #define BUDGET_US 3000u                   // searching or decoding in a call of ft8rx_poll (one step at least)
-#define RS_FC 3200.0f                     // the resampler's cutoff [Hz]: flat to 2.8 kHz, what would fold onto
-#define RS_BETA 5.0f                      // 200 to 2800 Hz 54 dB down (from 3.6 kHz on)
+#define RS_FC 3200.0f                     // the resampler's cutoff [Hz]: flat to 2.8 kHz, -1.1 dB at 3 kHz; what
+#define RS_BETA 5.0f                      // would fold onto the waterfall, from 3.36 kHz on, is 31 dB down here and
+                                          // 70 dB in the receiver's channel filter of DIGU before
 #define FIRST_DATA 7                      // the first data symbol (after the first Costas array)
 #define TO_MIN (-10)                      // the search's time offsets [blocks], as ft8_lib's
 #define TO_N 30
 #define STEPS (4 * TO_N)                  // the search's steps: four planes (time step, sub-bin) x the offsets
 #define NF (FT8RX_WF_BINS - 7)            // the frequency offsets that have all eight tones in the waterfall
-#define ROWI 420                          // an unpacked row in the scratch (FT8RX_WF_BINS and a little)
+#define ROWI 452                          // an unpacked row in the scratch (FT8RX_WF_BINS and a little)
 #define FLAT 128                          // ft8_lib's scale: a symbol without information has all tones at this
 #define BLOCK_BYTES (4u * FT8RX_ROW_BYTES)
 #define SCRATCH (4u * (FTX_LDPC_N * 3u + FTX_LDPC_M * 7u))   // bp_decode's messages
@@ -43,12 +44,12 @@
 // symbol off). K_SNR: what the tests found besides.
 #define SNR_BW_DB 27.27f   // 10 log10(2500 / 4.6875)
 #define SNR_FILL_DB 1.76f
-#define K_SNR 1.0f
+#define K_SNR 0.2f
 
 _Static_assert(SCRATCH >= 4u * FT8RX_WF_BINS + 1024u && SCRATCH >= 3u * ROWI + 2u * NF && ROWI >= 2 * FT8RX_ROW_BYTES,
                "the scratch of the spectra and of the search fits into bp_decode's messages");
 
-// The waterfall's 4 bits: the level against the spectrum's noise (the level 30 % of its 834 bins lie below, 4.5 dB
+// The waterfall's 4 bits: the level against the spectrum's noise (the level 30 % of its 898 bins lie below, 4.5 dB
 // under the noise's mean), in steps of 2 dB from 2 dB below it to 14.5 dB above, where weak signals are decided,
 // then wider, up to 49 dB above. No step is wider than 8 dB, so a signal's tone stays apart from what its
 // neighbouring symbols and tones leave in the other bins (8.8 dB down at least, in the time step and sub-bin that

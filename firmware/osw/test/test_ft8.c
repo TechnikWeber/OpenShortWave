@@ -144,7 +144,7 @@ static void start(void) {
     CHECK(why == NULL, "the decoder starts: %s", why ? why : "");
 }
 
-// 20 stations in one slot at one SNR, spread over 300 to 2700 Hz and over DT -0.25 to +0.7 s (so that their symbols
+// 20 stations in one slot at one SNR, spread over 300 to 2900 Hz and over DT -0.25 to +0.7 s (so that their symbols
 // fall everywhere between the decoder's steps); returns how many were decoded, and their errors
 typedef struct {
     int decoded, false_;
@@ -160,7 +160,7 @@ static sweep one_snr(double snr_db) {
     char text[40];
     for (int j = 0; j < 20; j++) {
         snprintf(text, sizeof text, "CQ Q%dX%c JO62", 1 + j % 9, 'A' + j);
-        add(slot, text, 300.0 + 120.0 * j + 0.73 * j, -0.25 + 0.05 * j, snr_db, false);
+        add(slot, text, 300.0 + 136.0 * j + 0.73 * j, -0.25 + 0.05 * j, snr_db, false);
     }
     if (!until_decoded(slot)) {
         r.false_ = -1;
@@ -195,7 +195,7 @@ static void test_sensitivity(void) {
     static const double snrs[] = {-6, -10, -13, -16, -19, -22};
     static const int least[] = {20, 19, 18, 15, 3, 0};
     start();
-    printf("  ft8: 20 stations a slot over 300 to 2700 Hz, DT -0.25 to +0.7 s\n");
+    printf("  ft8: 20 stations a slot over 300 to 2900 Hz, DT -0.25 to +0.7 s\n");
     for (int i = 0; i < 6; i++) {
         sweep r = one_snr(snrs[i]);
         printf("    SNR %+3.0f dB: %2d of 20 decoded, SNR read %+.1f dB off, DT within %.2f s, Hz within %.1f\n",
@@ -242,7 +242,7 @@ static void test_timing(void) {
         slot++;
     G.n = 0;
     add(slot, "CQ Q7PQR FN31", 1503.125, 0.0, -5.0, false);
-    add(slot, "Q7PQR Q5KL R-07", 2403.0, 0.62, 25.0, false);   // above the waterfall's top: +28 dB
+    add(slot, "Q7PQR Q5KL R-07", 2953.0, 0.62, 25.0, false);   // near the waterfall's top in level and in Hz
     for (int i = 0; i < 40000 && now_slot() < slot; i++)
         sim_run(1);
     sim_run(14300);
@@ -261,7 +261,7 @@ static void test_timing(void) {
     CHECK(m != NULL, "the strong one decoded too");
     if (m) {
         CHECK(abs(m->dt_cs - 62) <= 8, "DT +0.62 s: %+.2f s", m->dt_cs / 100.0);
-        CHECK(NEAR(m->hz, 2403.0, 2.5), "at 2403 Hz: %.1f", (double)m->hz);
+        CHECK(NEAR(m->hz, 2953.0, 2.5), "at 2953 Hz: %.1f", (double)m->hz);
         CHECK(m->snr_db >= 15, "SNR +25 dB: %d", m->snr_db);
         CHECK(ft8rx_msgs(&(int){0}, NULL)[0].snr_db == m->snr_db, "the strongest first");
     }

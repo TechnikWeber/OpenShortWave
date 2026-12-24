@@ -591,15 +591,16 @@ it, the radio as before, and the sweep ended by `ana stop`, the PTT and a CAT tr
 
 The FT8 screen decodes FT8 without a PC (`src/app/ft8rx.c`, with the protocol of
 [ft8_lib](lib/ft8_lib/README.md): its search for the Costas arrays, the LDPC code, the CRC and the messages). The
-receiver's audio (15.625 kHz, before the volume) is resampled to 6.4 kHz (64 taps in 32 phases, flat to 2.8 kHz,
-what would fold onto the band 54 dB down), where two symbols of 0.16 s are 2048 samples: the FFT of `src/dsp` then
+receiver's audio (15.625 kHz, before the volume) is resampled to 6.4 kHz (64 taps in 16 phases, flat to 2.8 kHz,
+−1.1 dB at 3 kHz; what would fold onto the band comes from above 3.36 kHz, where the receiver's channel filter of DIGU
+is already 70 dB down), where two symbols of 0.16 s are 2048 samples: the FFT of `src/dsp` then
 gives bins of 3.125 Hz, two a tone, as ft8_lib's waterfall wants them. Every 0.16 s, in step with the UTC slots, one
 complex FFT takes two windows of two symbols, the last and the one 80 ms before it: two time steps a symbol, as
 ft8_lib's demo has them. With one step a symbol, a signal whose symbols fall between the steps shows two symbols in
 every spectrum and is lost however strong it is (the first version, which kept the larger of the two spectra in each
 bin, mixed in the neighbouring symbol the same way). With two, every signal has a step that its symbol fills. The
-waterfall keeps 200 to 2800 Hz of both steps and both sub-bins, in 4 bits a bin (78 kB for the 93 blocks of a slot;
-with ft8_lib's 8 bits it would need 155 kB): the level against the spectrum's noise (the level 30 % of its bins lie
+waterfall keeps 200 to 3000 Hz of both steps and both sub-bins, in 4 bits a bin (84 kB for the 93 blocks of a slot;
+with ft8_lib's 8 bits it would need 167 kB): the level against the spectrum's noise (the level 30 % of its bins lie
 below), in steps of 2 dB from 2 dB under it to 14.5 dB over it, where weak signals are decided, then wider steps up
 to 49 dB. No step is wider than 8 dB, so a signal's tone stays apart from what its neighbouring symbols and tones
 leave in the other bins, up to some +28 dB in 2500 Hz; a stronger one starts to lose bits. At 14.24 s into the slot
@@ -615,14 +616,14 @@ frequency of its lowest tone (to some 2 Hz: the bins are 3.125 Hz apart), and it
 nonstandard messages (128, for 10 minutes). With `events on` each comes as an event `ft8`; `ft8 decodes` lists the
 last slot's, strongest first.
 
-The memory, 123 kB, is the part of the screens' memory (`gk_pool`) the FT8 screen's waterfall leaves free, so the
+The memory, 125 kB, is the part of the screens' memory (`gk_pool`) the FT8 screen's waterfall leaves free, so the
 decoder runs only while the FT8 screen is shown. It needs UTC (`time`, or the front panel when it connects); without
 it the screen still shows the waterfall.
 
 `osw_tests ft8` sends messages of ft8_lib's encoder as audio into the receiver's ring, with white noise, through the
 decoder on the simulated clock: a station on time and a strong one (+25 dB) late in the same slot (decoded by 14.3 s
 into the slot, DT, frequency and SNR), a nonstandard callsign whole after CQ and then only as its hash (the decoder
-gives it back from its table), the start without a clock, and 20 stations a slot over 300 to 2700 Hz and DT −0.25 to
+gives it back from its table), the start without a clock, and 20 stations a slot over 300 to 2900 Hz and DT −0.25 to
 +0.7 s at SNRs from −6 to −22 dB (the share decoded and the errors printed in the test's output). The simulated
 band's FT8 stations send real messages (Q calls, which no country has), each with a DT of its own, and
 `osw_tests gui` checks that the FT8 screen lists them.
