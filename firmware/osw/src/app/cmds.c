@@ -10,6 +10,7 @@
 #include "app.h"
 #include "board.h"
 #include "hal.h"
+#include "notices.h"
 #include "tx.h"
 #include "txcal.h"
 
@@ -286,8 +287,16 @@ static int c_time(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+static int c_licences(out_t *o, int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+    out_text(o, "notices", osw_notices);
+    return 0;
+}
+
 static const cons_cmd k_top[] = {
     {"info", "", "firmware, chip, uptime, storage", c_info},
+    {"licences", "", "the licences of the libraries and fonts in the firmware", c_licences},
     {"status", "", "radio, synthesizer, transmitter and sensors at a glance", c_status},
     {"post", "", "run the power-on self-test again", c_post},
     {"reboot", "[bootsel]", "restart, or restart into the USB boot loader", c_reboot},

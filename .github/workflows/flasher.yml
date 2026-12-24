@@ -87,6 +87,7 @@ jobs:
         run: |
           mkdir -p release
           cp build/osw_si5351_quicktest.uf2 "release/osw-si5351-quicktest-$V.uf2"
+          cp THIRD_PARTY_NOTICES.txt release/       # the licences of the Pico SDK and TinyUSB in the UF2
           (cd release && sha256sum *.uf2 > SHA256SUMS && cat SHA256SUMS)
 
       - uses: actions/upload-artifact@v7
@@ -167,7 +168,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: mkdir site && cp -r web/. site/
+      # the licences of what the pages and the firmware contain, linked from the pages
+      - run: mkdir site && cp -r web/. site/ && cp THIRD_PARTY_NOTICES.txt site/
       - uses: actions/download-artifact@v8
         with: { name: flash, path: site/flash }
       - uses: actions/download-artifact@v8
@@ -212,7 +214,8 @@ jobs:
 
           - **From the browser** (Chrome, Edge): https://technikweber.github.io/OpenShortWave/flash/
           - **By hand:** hold BOOTSEL while plugging the Pico 2 in, then copy \`osw-si5351-quicktest-$v.uf2\` onto
-            the RP2350 drive. \`SHA256SUMS\` holds the checksum.
+            the RP2350 drive. \`SHA256SUMS\` holds the checksum, \`THIRD_PARTY_NOTICES.txt\` the licences of the
+            libraries in the firmware.
           NOTES
           gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" \

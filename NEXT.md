@@ -195,6 +195,14 @@ review):
      came into effect only at the next poll (`web_main.c`; the radio's USB console was right). To do with the radio:
      Web Serial on Windows and Linux (which port the browser offers first), the sound card's names in Chrome, the
      delay of the headset's audio.
+   - x. Written 24 December 2026, asked by the owner: **the third-party notices** (`THIRD_PARTY_NOTICES.txt` at the
+     top): the licences of the Pico SDK (BSD-3-Clause), TinyUSB, LVGL with TLSF and printf, the fonts (Montserrat and
+     Font Awesome in LVGL's, OFL-1.1; DejaVu in our own), newlib, Emscripten with musl and three.js, in full.
+     `CMakeLists.txt` builds the file into the firmware (`osw_notices`), the console command `licences` prints it, the
+     release of the quick test attaches it, the web pages link it (the workflow copies it to the site). The BSD
+     licence of the Pico SDK, TLSF's and the fonts' ask a binary to carry their notices; the web flasher and the
+     simulator are such binaries. A new library (ft8_lib with KISS FFT, FreeRTOS) adds its notice there, and a
+     release of the radio's firmware attaches the file as the quick test's does.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

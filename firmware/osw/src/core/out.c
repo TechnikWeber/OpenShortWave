@@ -220,6 +220,20 @@ void out_str_close(out_t *o) {
     end_field(o);
 }
 
+void out_text(out_t *o, const char *key, const char *v) {
+    if (o->json || o->array[o->depth]) {
+        out_str(o, key, v);
+        return;
+    }
+    key_(o, key);
+    puts_(o, "\n");
+    size_t n = v ? strlen(v) : 0;
+    while (n && v[n - 1] == '\n')
+        n--;
+    put(o, v, n);
+    end_field(o);
+}
+
 void out_bool(out_t *o, const char *key, bool v) {
     key_(o, key);
     if (o->json)

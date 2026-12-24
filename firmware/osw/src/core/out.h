@@ -60,6 +60,10 @@ void out_str_open(out_t *o, const char *key);
 void out_str_part(out_t *o, const char *s, size_t n);
 void out_str_close(out_t *o);
 
+// A long text with line breaks (the licence notices): JSON a string like out_str, text the key on a line of its own
+// and the text below it as it is.
+void out_text(out_t *o, const char *key, const char *v);
+
 // Error message of the current command (the last one counts).
 void out_errorf(out_t *o, const char *fmt, ...);
 

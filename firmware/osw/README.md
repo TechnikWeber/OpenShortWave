@@ -7,7 +7,10 @@ program (or Claude, with the radio on USB and a dummy load) can work through the
 Licence: [MIT](../../LICENSE). Only permissive libraries: pico-sdk (BSD-3), TinyUSB (MIT), LVGL (MIT, in
 [`lib/lvgl`](lib/lvgl/README.md)); later FreeRTOS (MIT), ft8_lib (MIT) and CMSIS-DSP (Apache-2.0). Code from GPL
 projects is not taken over. The fonts of the display are converted from DejaVu (its free licence:
-[`src/gui/LICENSE_DEJAVU`](src/gui/LICENSE_DEJAVU)).
+[`src/gui/LICENSE_DEJAVU`](src/gui/LICENSE_DEJAVU)). Their notices, which the licences of the Pico SDK, TLSF and
+the fonts ask a binary to carry, are in [THIRD_PARTY_NOTICES.txt](../../THIRD_PARTY_NOTICES.txt): `CMakeLists.txt`
+builds the file into the firmware, the console command `licences` prints it, and the releases and the web pages carry
+it. A new library adds its notice there.
 
 **[→ The firmware in the browser](https://technikweber.github.io/OpenShortWave/sim/)**: the receive screen on an
 invented band, with the console ([Simulator](#simulator)).
@@ -137,7 +140,7 @@ test transmissions need.
 
 | Group | Commands |
 |---|---|
-| (top) | `info`, `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
+| (top) | `info`, `licences` (the notices of the libraries and fonts in the firmware), `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
 | `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr [0-3]`, `nb`, `anf` (noise reduction, noise blanker, automatic notch), `sql [off|<dBm>]` (the squelch, the loudspeaker only), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `cw [clear]` (the CW decoder's text, speed and SNR), `sam` (AM through the synchronous detector), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
 | `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest\|touchcal\|settings]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |

@@ -5,10 +5,11 @@
 
 #include "app.h"
 #include "board.h"
+#include "notices.h"
 #include "sim.h"
 #include "test.h"
 
-static char g_con[16384];
+static char g_con[32768];
 static size_t g_con_n;
 static char g_cat[256];
 static size_t g_cat_n;
@@ -58,6 +59,15 @@ void test_app(void) {
 
     run("info");
     CHECK(has("\"platform\":\"host\"") && has("\"ok\":true"), "info: %s", g_con);
+    // the third-party notices, built in from THIRD_PARTY_NOTICES.txt
+    CHECK(strncmp(osw_notices, "OpenShortWave: third-party notices\n", 35) == 0 && !strchr(osw_notices, '\r') &&
+              strstr(osw_notices, "Raspberry Pi (Trading) Ltd.") && strstr(osw_notices, "LVGL Kft") &&
+              strstr(osw_notices, "Matthew Conte") && strstr(osw_notices, "SIL OPEN FONT LICENSE Version 1.1") &&
+              strstr(osw_notices, "Bitstream Vera") && strstr(osw_notices, "Sun Microsystems"),
+          "the notices are built in (%zu bytes)", strlen(osw_notices));
+    run("licences");
+    CHECK(has("\"notices\":\"OpenShortWave: third-party notices\\n") && has("\"ok\":true"), "licences: %.200s",
+          g_con);
     run("post");
     CHECK(has("\"check\":\"si5351\",\"result\":\"pass\"") && has("\"fail\":0"), "post: %.300s", g_con);
 

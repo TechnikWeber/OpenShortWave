@@ -794,6 +794,9 @@ more right now than code. Open an issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
   covered by these licences
 - [three.js](https://threejs.org/) in [`web/3d/lib/three/`](web/3d/lib/three/), which the 3D view uses: © the
   three.js authors, [MIT](web/3d/lib/three/LICENSE)
+- The libraries and fonts in the firmware and on the web pages (the Pico SDK, TinyUSB, LVGL, the fonts, three.js
+  and others), each under its own permissive licence: [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), which
+  the releases carry and the firmware prints with the console command `licences`
 
 ## Disclaimer
 
