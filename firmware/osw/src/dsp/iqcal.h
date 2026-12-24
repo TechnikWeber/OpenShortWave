@@ -1,5 +1,5 @@
-// The receiver's I/Q balance, measured on a steady carrier (a signal generator, a broadcast carrier or, from M2,
-// the own transmitter through the tap): the DFTs of I and of Q at the carrier's frequency give Q's gain and phase
+// The receiver's I/Q balance, measured on a steady carrier (a signal generator, a broadcast carrier or the own
+// transmitter through the tap: cal iqtap): the DFTs of I and of Q at the carrier's frequency give Q's gain and phase
 // against I, and with them the correction of rxdsp.c (iq_gain, iq_phase_deg). Blocks of IQC_N samples with a Hann
 // window; the cross-spectra of the blocks are summed, so that the carrier's phase drops out. From the same sums
 // come the image (the carrier mirrored about the LO) without a correction, with the one in use and with the new

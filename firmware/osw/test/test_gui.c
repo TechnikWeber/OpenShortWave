@@ -250,7 +250,7 @@ void test_gui(void) {
     run("gui tap x=121 y=267", 250);   // C
     run("gui tap x=25 y=203", 250);    // Q
     run("gui status", 0);
-    CHECK(has("\"to_send\":\"CQ\""), "CW: typed CQ: %s", g_con);
+    CHECK(has("\"to_send\":\"CQ\"") && has("\"decoded\":\""), "CW: typed CQ: %s", g_con);
     gui_plat_touch(121, 267, true);   // two clicks between two readings of the touch (a slow browser tab)
     gui_plat_touch(121, 267, false);
     gui_plat_touch(25, 203, true);

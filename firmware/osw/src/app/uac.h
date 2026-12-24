@@ -7,8 +7,8 @@
 // samples come by the clock: silence, or the test tone (usb tone).
 //
 // PC -> radio: uac_tx_push (core 0, each packet of the PC) converts the PC's samples to 15.625 kHz into a ring that
-// core 1 empties with uac_tx_take, one sample for each sample of the receiver's audio: the transmitter takes them
-// (milestone M2), the loudspeaker with `usb monitor on`. The PC's clock is not the radio's: the ring's fill trims the
+// core 1 empties with uac_tx_take, one sample for each sample of the receiver's audio: the transmitter takes them,
+// the loudspeaker with `usb monitor on`. The PC's clock is not the radio's: the ring's fill trims the
 // converter (rs_down_trim) by a slow PI loop (about 10 s), holding 16 ms in it. Without the codec, uac_tx_drain
 // empties it by the clock.
 // SPDX-License-Identifier: MIT

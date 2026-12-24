@@ -1,9 +1,9 @@
 // The FT8 screen (docs/ui/screen3.png): the slot of 15 s by the UTC clock, a waterfall of 0 to 3 kHz of the
 // receiver's audio (one row a second, the newest at the top, a dotted line where a slot begins), the list of
 // decoded messages and the QSO under way, keys for CQ, reply, the automatic sequence, the transmit offset and the
-// log. Showing it puts the radio on the band's FT8 frequency in DIGU. The waterfall is real; decoding (ft8_lib)
-// and transmitting come with milestones M4 and M2, and the list says so until then. A tap on the waterfall sets
-// the transmit offset.
+// log. Showing it puts the radio on the band's FT8 frequency in DIGU. The waterfall is real; decoding and the
+// sequence (ft8_lib) come with milestone M4, and the list says so until then. A tap on the waterfall sets the
+// transmit offset.
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>

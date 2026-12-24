@@ -325,6 +325,7 @@ void app_poll(void) {
     txcal_poll();
     vmem_poll();
     mem_poll();
+    rx_cw_poll();
     if (g_app.hk.tca && g_app.hk.t_inputs != g_app.t_keys) {   // a new read of the buttons
         g_app.t_keys = g_app.hk.t_inputs;
         keys_sample(&g_app.keys, KEY_BTN1, hk_pressed(&g_app.hk, TCA_BTN1_N), now);
@@ -377,7 +378,7 @@ txg_reason app_tx_request(txg_source src, bool on, bool *fw) {
         evlog_add(&g_app.nv->log, hal_ms(), EV_REFUSED, (uint16_t)(*fw ? TXR_COUNT : r), (int32_t)(f / 100));
         if (event_begin("tx_refused")) {
             out_str(&g_app.con.out, "source", txg_source_name(src));
-            out_str(&g_app.con.out, "reason", *fw ? "transmitting comes with milestone M2" : txg_reason_text(r));
+            out_str(&g_app.con.out, "reason", *fw ? "this firmware does not transmit" : txg_reason_text(r));
             out_end(&g_app.con.out, 0);
         }
         return r;

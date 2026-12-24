@@ -40,3 +40,4 @@ void test_tx(void);
 void test_txcal(void);
 void test_speech(void);
 void test_mem(void);
+void test_cwdec(void);

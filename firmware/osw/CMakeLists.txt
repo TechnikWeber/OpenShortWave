@@ -55,6 +55,7 @@ set(OSW_CORE_SRC
     src/core/console.c
     src/core/settings.c
     src/core/evlog.c
+    src/core/morse.c
     src/core/radio.c
     src/core/cat.c
     src/core/touchcal.c
@@ -64,6 +65,7 @@ set(OSW_CORE_SRC
 set(OSW_DSP_SRC
     src/dsp/adpcm.c
     src/dsp/anr.c
+    src/dsp/cwdec.c
     src/dsp/fft.c
     src/dsp/interp.c
     src/dsp/iqcal.c
@@ -175,6 +177,7 @@ if(OSW_HOST)
         test/test_txcal.c
         test/test_speech.c
         test/test_mem.c
+        test/test_cwdec.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)

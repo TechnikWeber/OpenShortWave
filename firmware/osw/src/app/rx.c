@@ -3,12 +3,15 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "app.h"
 #include "board.h"
+#include "cwdec.h"
 #include "hal.h"
 #include "meter.h"
+#include "tx.h"
 #include "vmem.h"
 
 rx_t g_rx;
@@ -713,6 +716,69 @@ static int c_spec(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+// ---------------------------------------------------------------- the CW decoder (core 0)
+static cwdec g_cwd;
+static uint32_t g_cwd_r;   // the next sample of the audio ring it takes
+
+void rx_cw_poll(void) {
+    uint32_t w = *(volatile uint32_t *)&g_rx.audio_w;
+    osw_mode m = g_app.radio.mode;
+    if ((m != MODE_CW && m != MODE_CWR) || tx_active()) {
+        g_cwd_r = w;
+        return;
+    }
+    if ((float)abs(g_rx.pitch_hz) != g_cwd.pitch)
+        cwd_set_pitch(&g_cwd, (float)g_rx.pitch_hz);
+    if (w - g_cwd_r > RX_AUDIO_N - 256u)   // fell behind: from the newest quarter second on
+        g_cwd_r = w - (RX_AUDIO_N - 256u);
+    float x[64];
+    while (g_cwd_r != w) {
+        uint32_t n = w - g_cwd_r;
+        n = n > 64u ? 64u : n;
+        for (uint32_t i = 0; i < n; i++)
+            x[i] = rx_audio_at(g_cwd_r + i);
+        cwd_feed(&g_cwd, x, (int)n);
+        g_cwd_r += n;
+    }
+}
+
+void rx_cw_text(char *buf, int n) {
+    cwd_text(&g_cwd, buf, n);
+}
+
+uint32_t rx_cw_count(void) {
+    return g_cwd.w;
+}
+
+float rx_cw_wpm(void) {
+    return cwd_wpm(&g_cwd);
+}
+
+float rx_cw_snr_db(void) {
+    return cwd_snr_db(&g_cwd);
+}
+
+bool rx_cw_tone(void) {
+    return g_cwd.key;
+}
+
+static int c_cw(out_t *o, int argc, char **argv) {
+    if (argc > 1 && !strcmp(argv[1], "clear")) {
+        cwd_init(&g_cwd, RX_AUDIO_FS, (float)g_rx.pitch_hz);
+    } else if (argc > 1) {
+        out_errorf(o, "usage: rx cw [clear]");
+        return -1;
+    }
+    char t[CWD_TEXT + 1];
+    cwd_text(&g_cwd, t, sizeof t);
+    out_str(o, "text", t);
+    out_float(o, "wpm", cwd_wpm(&g_cwd), 1);
+    out_float(o, "snr_db", cwd_snr_db(&g_cwd), 1);
+    out_bool(o, "tone", g_cwd.key);
+    out_uint(o, "marks", g_cwd.marks);
+    return 0;
+}
+
 static const cons_cmd k_rx[] = {
     {"status", "", "S-meter, filter and the settings of the receive DSP", c_status},
     {"filter", "[<hz>]", "filter width of the mode in use", c_filter},
@@ -724,6 +790,7 @@ static const cons_cmd k_rx[] = {
     {"vol", "[<0-100>]", "volume", c_vol},
     {"mute", "[on|off]", "mute the audio", c_mute},
     {"pitch", "[<hz>]", "CW: the tone of a signal on the dial", c_pitch},
+    {"cw", "[clear]", "CW: the decoder's text, its speed and the tone's SNR", c_cw},
     {"iq", "[gain=] [phase=]", "I/Q correction of the band in use (calibration)", c_iq},
     {"iqcal", "[f=<Hz>] [apply]", "measure the I/Q correction on a steady carrier", c_iqcal},
     {"smcal", "<dBm> [f=<Hz>]", "the S-meter of the band on a carrier of known level", c_smcal},
@@ -736,6 +803,7 @@ static const cons_group g_rx_group = {"rx", "receiver: spectrum, S-meter, filter
 
 void rx_init(void) {
     memset(&g_rx, 0, sizeof g_rx);
+    cwd_init(&g_cwd, RX_AUDIO_FS, 600.0f);
     spec_init(&g_rx.spec, 3);
     g_rx.dbm_fs = RX_DBM_FS;
     g_rx.s_dbm = g_rx.s_peak = -140.0f;

@@ -22,6 +22,7 @@ static const struct {
     {"txcal", test_txcal},
     {"speech", test_speech},
     {"mem", test_mem},
+    {"cwdec", test_cwdec},
 };
 
 int main(int argc, char **argv) {

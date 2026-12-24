@@ -287,7 +287,7 @@ static void key(int i) {
     case 3:
         gk_toast("On the PC: the console's post gives the full report.");
         break;
-    case 4:   // the touch now; the others have the console's cal commands until version 1.0
+    case 4:   // the touch's own screen
         gk_show(SCR_CAL);
         break;
     default:

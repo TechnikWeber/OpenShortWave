@@ -1,8 +1,8 @@
 // The CW screen (docs/ui/screen4.png): the frequency and the S-meter, a spectrum of ±1.5 kHz around the dial with
 // the filter on it (from the receiver's decimated I/Q, so a station sits where its tone would be heard), the
-// decoder's text, the text to send and a keyboard with the usual texts. Showing it puts the receiver in CW. SEND keys
-// the text (tx_cw_send: the transmitter comes on with the first element, as with a key), and the line shows what is
-// still to key; decoding comes with milestone M4, and the screen says so. ESC leaves (it first clears the text to
+// decoder's text (rx_cw_text: its speed and the tone's SNR in its title), the text to send and a keyboard with the
+// usual texts. Showing it puts the receiver in CW. SEND keys the text (tx_cw_send: the transmitter comes on with the
+// first element, as with a key), and the line shows what is still to key. ESC leaves (it first clears the text to
 // send, if there is one, or stops the sending).
 // SPDX-License-Identifier: MIT
 #include <math.h>
@@ -23,6 +23,7 @@
 #define ZN_LOG2 10
 #define ZN (1 << ZN_LOG2)   // 1024 points of 15.625 kHz: 15.3 Hz per bin
 #define TXT_MAX 48
+#define DEC_COLS 64   // the decoder's rows at most
 
 typedef struct {
     gk_status st;
@@ -30,6 +31,8 @@ typedef struct {
     gk_freq f;
     lv_obj_t *cv;
     alabel sp_info, dec_title, tx_text;
+    lv_obj_t *dec;       // the decoded text: two rows of a teleprinter
+    int cols;            // characters a row
     lv_obj_t *row0[10];   // the labels of the top row: letters, or digits
     bool digits;
     char txt[TXT_MAX + 1];
@@ -285,15 +288,32 @@ static void build(lv_obj_t *scr) {
     lv_obj_t *d = box(scr, 4, 112, W - 8, 55, COL(K_PANEL), 6);
     outline(d, COL(K_BORDER), 1);
     al_init(&C.dec_title, d, &osw_font_sans_bold_9, COL(K_DIM), 7, 8, 'l', 'm', "");
-    lv_obj_t *n = label(d, &osw_font_mono_12, COL(K_FAINT));
-    lv_obj_set_width(n, W - 30);
-    lv_label_set_long_mode(n, LV_LABEL_LONG_MODE_WRAP);
-    lv_label_set_text(n, "The decoder comes with milestone M4; the spectrum above and the keyboard work now.");
-    lv_obj_set_pos(n, 7, 20);
+    C.dec = label(d, &osw_font_mono_12, COL(K_TEXT));
+    lv_obj_set_pos(C.dec, 7, 19);
+    C.cols = (W - 30) / lv_font_get_glyph_width(&osw_font_mono_12, 'M', 0);
+    if (C.cols > DEC_COLS)
+        C.cols = DEC_COLS;
 
     al_fixed(scr, &osw_font_sans_bold_10, COL(K_AMBER), 8, 177, 'l', 'm', "TX \xe2\x96\xb8");
     al_init(&C.tx_text, scr, &osw_font_mono_bold_12, COL(K_AMBER), 40, 177, 'l', 'm', "_");
     build_keyboard(scr);
+}
+
+// The decoder's text as a teleprinter writes it: the row being written under the one before, a new row every cols
+// characters (so the text stands still while it grows).
+static void show_decoded(void) {
+    uint32_t w = rx_cw_count(), cols = (uint32_t)C.cols;
+    uint32_t cur = w % cols, n = w >= cols ? cols + cur : cur;
+    char t[2 * DEC_COLS + 1], s[2 * DEC_COLS + 2];
+    rx_cw_text(t, (int)n + 1);
+    uint32_t k = 0, first = n - cur;   // the full row before, then the row being written
+    for (uint32_t i = 0; i < n; i++) {
+        if (i == first && first > 0)
+            s[k++] = '\n';
+        s[k++] = t[i];
+    }
+    s[k] = '\0';
+    set_text(C.dec, w ? s : "\xe2\x80\xa6");
 }
 
 static void update(void) {
@@ -315,8 +335,14 @@ static void update(void) {
     gk_width_text(g_rx.width_hz[r->mode], w, sizeof w, false);
     snprintf(t, sizeof t, "\xc2\xb1" "1.5 kHz  \xc2\xb7  CW filter %s  \xc2\xb7  AGC %s", w, rx_agc_name(g_rx.agc));
     al_set(&C.sp_info, t);
-    snprintf(t, sizeof t, "DECODER  \xc2\xb7  pitch %d Hz", g_rx.pitch_hz);
+    float snr = rx_cw_snr_db();
+    if (snr >= 8.0f)
+        snprintf(t, sizeof t, "DECODER  \xc2\xb7  pitch %d Hz  \xc2\xb7  %.0f WPM  \xc2\xb7  SNR %.0f dB%s", g_rx.pitch_hz,
+                 (double)rx_cw_wpm(), (double)snr, rx_cw_tone() ? "  \xe2\x97\x8f" : "");
+    else
+        snprintf(t, sizeof t, "DECODER  \xc2\xb7  pitch %d Hz  \xc2\xb7  no tone on the dial", g_rx.pitch_hz);
     al_set(&C.dec_title, t);
+    show_decoded();
     show_txt();
     uint32_t now = lv_tick_get();
     if (now - C.t_fft >= 100u) {   // ten spectra a second
@@ -331,6 +357,9 @@ static void status(out_t *o) {
     out_str(o, "frequency", f);
     out_str(o, "s_meter", gk_smeter_text());
     out_str(o, "to_send", C.txt);
+    char d[DEC_COLS + 1];
+    rx_cw_text(d, sizeof d);
+    out_str(o, "decoded", d);
 }
 
 const gk_screen scr_cw = {"cw", build, update, key, status, NULL};

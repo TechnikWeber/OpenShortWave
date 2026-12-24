@@ -95,6 +95,14 @@ extern rx_t g_rx;
 extern tapm_t g_tapm;          // measurements on the receiver's I/Q, in receive and through the tap
 
 void rx_init(void);                                   // and the console group "rx"
+// The CW decoder (cwdec.h) on the receiver's audio in CW and CW-R, while receiving: core 0 feeds it from the audio
+// ring (app_poll); the screens and rx cw read its text.
+void rx_cw_poll(void);
+void rx_cw_text(char *buf, int n);   // the last n - 1 characters
+uint32_t rx_cw_count(void);          // characters decoded so far
+float rx_cw_wpm(void);
+float rx_cw_snr_db(void);
+bool rx_cw_tone(void);   // the decoder hears the tone now
 void rx_iq(const cpx *iq, int n, uint32_t lo_hz);     // codec samples, the receive LO at lo_hz
 void rx_iq_tx(const cpx *iq, int n, uint32_t lo_hz);  // the same while transmitting: the measurement tap
 bool rx_tx_listening(void);                           // the whole receiver runs on the tap now
