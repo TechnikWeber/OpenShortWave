@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>OpenShortWave OSW v0.3 workshop</title>
+<meta name=description content="Bring-up and calibration of the OpenShortWave transceiver from the PC, over Web Serial, with reports.">
+<style>
+:root{color-scheme:light dark;--edge:#8885;--accent:#b3541e;--ok:#2a8a2a;--bad:#c33}
+body{font:16px/1.55 system-ui,-apple-system,sans-serif;margin:0 auto;padding:1.5rem 1rem 3rem;max-width:56rem}
+h1{font-size:1.5rem;margin:0 0 .25rem}
+h1 a{color:inherit;text-decoration:none}
+h1 span{opacity:.6;font-weight:400}
+h2{font-size:1.15rem;margin:0 0 .4rem}
+h3{font-size:1rem;margin:0}
+.lede{opacity:.8;margin:0 0 1.2rem}
+a{color:inherit}
+section{border:1px solid var(--edge);border-radius:10px;padding:1rem 1.1rem;margin:1rem 0}
+section.off{opacity:.45;pointer-events:none}
+.warn{background:#fd05;border:1px solid #fa08;border-radius:8px;padding:.7rem 1rem;margin:1rem 0;font-size:.95rem}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button{font:inherit;font-size:.95rem;padding:.38rem .9rem;border-radius:7px;border:1px solid var(--edge);
+  background:var(--accent);color:#fff;cursor:pointer}
+button.quiet{background:transparent;color:inherit}
+button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
+button:disabled{opacity:.45;cursor:default}
+input,select{font:inherit;font-size:.95rem;padding:.25rem .4rem;border-radius:6px;border:1px solid var(--edge);
+  background:transparent;color:inherit}
+input[type=text]{width:6.5rem}
+#status{font-size:.95rem;opacity:.85}
+.bad{color:var(--bad)}.good{color:var(--ok)}
+.hint{opacity:.7;font-size:.9rem}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.1rem 1rem;margin:.2rem 0;font-size:.92rem}
+dt{opacity:.7}dd{margin:0;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.6rem 0}
+th,td{text-align:left;padding:.25rem .45rem;border-bottom:1px solid var(--edge);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.step{border-top:1px solid var(--edge);padding:.8rem 0 .6rem}
+.step:first-of-type{border-top:0}
+.step .head{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:baseline}
+.step .tag{font-size:.8rem;padding:.05rem .45rem;border-radius:4px;border:1px solid var(--edge);opacity:.85}
+.step .tag.tx{border-color:#c33a;color:var(--bad)}
+.step p{margin:.25rem 0 .45rem;font-size:.93rem}
+.step .res{font-size:.92rem;margin-top:.4rem;white-space:pre-wrap}
+progress{width:12rem;vertical-align:middle}
+details{margin-top:1rem}
+#out{margin:.4rem 0 0;padding:.5rem .7rem;max-height:16rem;overflow:auto;font:12.5px/1.35 ui-monospace,Menlo,Consolas,monospace;
+  white-space:pre-wrap;word-break:break-word;border:1px solid var(--edge);border-radius:8px}
+footer{margin-top:2rem;font-size:.88rem;opacity:.75}
+code{background:var(--edge);padding:.05em .35em;border-radius:3px;font-size:.88em}
+</style>
+
+<h1><a href="../">OpenShortWave</a> OSW v0.3 <span>workshop</span></h1>
+<p class=lede>Bring-up and calibration of the radio from the PC: the checks of <code>tools/osw.py check</code> and
+the guided calibrations, each with a report for the repository's <code>measurements/</code>. Plug the radio in over
+USB and connect; or try the page on the simulator.</p>
+
+<div class=warn id=unsupported hidden>
+  <strong>This browser has no Web Serial.</strong> The page talks to the radio through the Web Serial API, which
+  only Chromium browsers on a desktop have: Chrome, Edge, Opera, Brave. The simulator works here as well.
+</div>
+
+<div class=row>
+  <button id=btnRadio>Connect the radio</button>
+  <button class=quiet id=btnSim>Try the simulator</button>
+  <button class=quiet id=btnOff hidden>Disconnect</button>
+  <span id=status role=status>Not connected. The radio has two serial ports: pick its console (on Linux
+    <em>OSW console</em>); the page says so if it is the other one.</span>
+</div>
+
+<section id=radio hidden>
+  <h2>The radio</h2>
+  <dl id=info></dl>
+</section>
+
+<section id=check class=off>
+  <h2>1 · Check</h2>
+  <p>The checks of the first start: the firmware and its self-test, the devices on both buses, the synthesizer on
+    every band, the sensors and the relays, the protection's refusals, CAT and the knob. Nothing transmits. The same
+    checks as <code>tools/osw.py check</code>, with the same report.</p>
+  <div class=row><button id=runCheck>Run the checks</button><span id=checkSum role=status></span></div>
+  <table id=checkTab hidden><thead><tr><th>Group<th>Check<th>Result<th>Detail</thead><tbody></tbody></table>
+  <div class=row id=checkSave hidden><button class=quiet id=checkMd>Save report.md</button>
+    <button class=quiet id=checkJson>Save results.json</button>
+    <span class=hint>both into <code>measurements/osw-check-<span class=stampC></span>/</code></span></div>
+</section>
+
+<section id=cal class=off>
+  <h2>2 · Calibrate</h2>
+  <p>While the radio transmits, its receiver hangs on the coupler's tap, about 90 dB below the antenna line: the
+    radio hears its own transmitter and measures itself, without a signal generator. The steps that transmit need a
+    dummy load on the antenna socket, and calibrate the band picked here (the radio tunes to it); change the band and
+    run them again for the others. A good result is in use at once; <em>Keep</em> writes it to the flash.</p>
+  <dl>
+    <dt>Band</dt><dd class=row id=calBands></dd>
+    <dt>Dummy load</dt><dd><label><input type=checkbox id=dummy> A 50 Ω dummy load for 25 W is on the antenna
+      socket</label></dd>
+  </dl>
+  <div id=steps></div>
+  <div class=row style="margin-top:.6rem"><button id=calSave disabled>Keep the calibration</button>
+    <button class=quiet id=calStop disabled>Stop the routine</button><span id=calState class=hint role=status></span></div>
+</section>
+
+<section id=report class=off>
+  <h2>3 · Report</h2>
+  <p>Every routine of this session with its result, and the calibration before and after.</p>
+  <div class=row><button class=quiet id=calMd>Save report.md</button><button class=quiet id=calJson>Save results.json</button>
+    <span class=hint>both into <code>measurements/osw-cal-<span class=stampK></span>/</code></span></div>
+</section>
+
+<details>
+  <summary>Console</summary>
+  <pre id=out aria-live=polite></pre>
+</details>
+
+<footer>
+  <a href="../panel/">Front panel</a> · <a href="../sim/">Simulator</a> · <a href="../flash/">Web flasher</a> ·
+  <a href="https://github.com/TechnikWeber/OpenShortWave/tree/main/firmware/osw">Firmware</a> (its README: the
+  console, the calibrations)
+</footer>
+
+<noscript><p>The workshop needs JavaScript.</p></noscript>
+<script type=module src="workshop.js"></script>

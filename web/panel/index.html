@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>OpenShortWave OSW v0.3 front panel</title>
+<meta name=description content="Operate the OpenShortWave transceiver from the PC: its console over Web Serial, its USB sound card with a headset, the space bar as PTT.">
+<style>
+:root{color-scheme:dark;--ink:#e6ebf1;--dim:#8292a2;--edge:#2a3848;--panel:#10161e;--accent:#38bdf8;--tx:#ff4d4f;
+  --ok:#3ccf7a;--warn:#f5b13d}
+html,body{margin:0;background:#06080c;color:var(--ink)}
+body{font:15px/1.45 system-ui,-apple-system,sans-serif;padding:.8rem .8rem 1.5rem}
+main{max-width:980px;margin:0 auto}
+h1{font-size:1.1rem;margin:0 0 .6rem}
+h1 a{color:inherit;text-decoration:none}
+h1 span,.hint{color:var(--dim);font-weight:400}
+h2{font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 .35rem}
+a{color:inherit}
+button,select,input{font:inherit;font-size:.9rem;color:inherit}
+button{padding:.32rem .75rem;min-height:2rem;border-radius:7px;cursor:pointer;border:1px solid var(--edge);
+  background:var(--panel);user-select:none}
+button:hover{border-color:#3d5266}
+button[aria-pressed=true],button.on{background:#123040;border-color:var(--accent)}
+button.primary{background:#0e4f6e;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=text]{background:var(--panel);border:1px solid var(--edge);border-radius:7px;padding:.3rem .45rem}
+input[type=range]{accent-color:var(--accent);vertical-align:middle;width:8rem}
+.row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.warn{background:#3a2a0a;border:1px solid #7a5a14;border-radius:8px;padding:.6rem .8rem;margin:.6rem 0}
+#status{color:var(--dim)}
+#status.bad,.bad{color:#ff7b70}
+section{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:.8rem;margin-top:.8rem}
+#rig.off{opacity:.35;pointer-events:none}
+#display{background:#080b10;border:1px solid #1d2733;border-radius:8px;padding:.6rem .8rem}
+.top{display:flex;flex-wrap:wrap;gap:.35rem .9rem;align-items:center;color:var(--dim);font-size:.9rem}
+.top b{color:var(--ink);font-weight:600}
+.lamp{margin-left:auto;font-weight:700;padding:.1rem .6rem;border-radius:5px;border:1px solid var(--edge);color:var(--ok)}
+.lamp.tx{background:var(--tx);border-color:var(--tx);color:#fff}
+#freq{font:600 3.1rem/1.15 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em;margin:.25rem 0 .35rem;
+  font-variant-numeric:tabular-nums;cursor:ns-resize;outline:none;white-space:nowrap;overflow:hidden}
+#freq:focus-visible{box-shadow:0 0 0 2px var(--accent);border-radius:6px}
+#freq span[data-p]{cursor:pointer}
+#freq span.step{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.15em}
+#freq .unit{font-size:1rem;color:var(--dim);margin-left:.4rem}
+#txf{color:var(--tx);font-size:.9rem}
+.meters{display:grid;grid-template-columns:3.2rem 1fr 5.5rem;gap:.3rem .6rem;align-items:center;font-size:.85rem}
+.bar{height:.6rem;background:#16202b;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:3px;transition:width .12s linear}
+.meters .dim{opacity:.35}
+.mval{text-align:right;font-variant-numeric:tabular-nums}
+#verdict{margin-top:.45rem;font-size:.88rem}
+#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:.8rem;margin-top:.8rem}
+.btns{display:flex;flex-wrap:wrap;gap:.3rem}
+.btns button{min-width:3.4rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.35rem .6rem;align-items:center;font-size:.9rem}
+#ptt{width:100%;min-height:4.2rem;margin-top:.6rem;font-size:1.05rem;font-weight:700;border-width:2px}
+#ptt.down{background:var(--tx);border-color:var(--tx);color:#fff}
+.levels{display:grid;grid-template-columns:auto 1fr;gap:.3rem .6rem;align-items:center;font-size:.85rem;margin-top:.5rem}
+#out{margin:0;padding:.5rem .7rem;height:11rem;overflow:auto;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;
+  white-space:pre-wrap;word-break:break-word;background:#0b1016;border:1px solid var(--edge);border-radius:8px 8px 0 0}
+#cmd{box-sizing:border-box;width:100%;border-radius:0 0 8px 8px;border-top:0;font:14px ui-monospace,Menlo,Consolas,monospace}
+p{margin:.5rem 0 0}
+</style>
+
+<main>
+  <h1><a href="../">OpenShortWave</a> OSW v0.3 <span>front panel</span></h1>
+
+  <div class=warn id=unsupported hidden>
+    <strong>This browser has no Web Serial.</strong> The front panel talks to the radio through the Web Serial API,
+    which only Chromium browsers on a desktop have: Chrome, Edge, Opera, Brave. The simulator works here as well.
+  </div>
+
+  <div class=row>
+    <button class=primary id=btnRadio>Connect the radio</button>
+    <button id=btnSim>Try the simulator</button>
+    <button id=btnOff hidden>Disconnect</button>
+    <span id=status role=status>Not connected.</span>
+  </div>
+
+  <section id=rig class=off aria-label="The radio">
+    <div id=display>
+      <div class=top>
+        <span>VFO <b id=vfo>–</b></span><span><b id=mode>–</b></span><span><b id=band>–</b></span>
+        <span>filter <b id=filt>–</b></span><span id=rit></span><span id=split></span><span id=sens></span>
+        <span id=lamp class=lamp aria-live=polite>RX</span>
+      </div>
+      <div id=freq tabindex=0 role=group aria-label="Frequency: the wheel or the arrow keys tune, a click on a digit makes it the step">–</div>
+      <div id=txf></div>
+      <div class=meters>
+        <span>S</span><div class=bar><i id=mS></i></div><span class=mval id=vS>–</span>
+        <span class=txm>PWR</span><div class="bar txm"><i id=mP style="background:var(--tx)"></i></div><span class="mval txm" id=vP>–</span>
+        <span class=txm>SWR</span><div class="bar txm"><i id=mR style="background:var(--warn)"></i></div><span class="mval txm" id=vR>–</span>
+        <span class=txm id=nA>ALC</span><div class="bar txm"><i id=mA style="background:var(--accent)"></i></div><span class="mval txm" id=vA>–</span>
+      </div>
+      <div id=verdict class=hint></div>
+    </div>
+
+    <div id=controls>
+      <div><h2>Band</h2><div id=bands class=btns></div>
+        <h2 style="margin-top:.7rem">Mode</h2><div id=modes class=btns></div>
+        <h2 style="margin-top:.7rem">Filter</h2><div id=filters class=btns></div></div>
+
+      <div><h2>Receiver</h2>
+        <div class=kv>
+          <span>AGC</span><select id=agc><option>off<option>fast<option>mid<option>slow</select>
+          <span>Noise</span><div class=btns><select id=nr aria-label="Noise reduction"><option value=0>NR off
+            <option value=1>NR 1<option value=2>NR 2<option value=3>NR 3</select>
+            <button id=nb aria-pressed=false title="Noise blanker">NB</button>
+            <button id=anf aria-pressed=false title="Automatic notch (not in CW)">Notch</button>
+            <button id=sam aria-pressed=false title="AM through the synchronous detector">SAM</button></div>
+          <span>Squelch</span><select id=sql><option value=off>off<option value=-121>S1<option value=-109>S3
+            <option value=-97>S5<option value=-85>S7<option value=-73>S9</select>
+          <span>Speaker</span><div class=row><input id=vol type=range min=0 max=100 aria-label="The radio's volume">
+            <button id=mute aria-pressed=false>Mute</button></div>
+        </div>
+        <p class=hint>The radio's own loudspeaker. The audio on this computer is below.</p>
+      </div>
+
+      <div><h2>Tuning and transmit</h2>
+        <div class=kv>
+          <span>Frequency</span><input id=fin type=text placeholder="7.074M, 14200k" aria-label="Frequency to tune to">
+          <span>Step</span><select id=step><option value=10>10 Hz<option value=100>100 Hz<option value=1000>1 kHz
+            <option value=5000>5 kHz<option value=10000>10 kHz<option value=100000>100 kHz</select>
+          <span>VFO</span><div class=btns><button id=vfoA>A</button><button id=vfoB>B</button>
+            <button id=vfoSwap title="A and B swap">A⇄B</button><button id=vfoEq title="B takes A">A=B</button>
+            <button id=splitB aria-pressed=false title="Transmit on the other VFO">Split</button></div>
+          <span>RIT</span><div class=row><input id=ritIn type=text size=6 placeholder="+120" aria-label="RIT in Hz">
+            <button id=ritOff>off</button></div>
+          <span>Power</span><div class=row><input id=pwr type=range min=1 max=25 step=1 aria-label="Power limit of the band">
+            <span id=pwrV class=hint>–</span></div>
+        </div>
+        <button id=ptt aria-pressed=false>PTT · hold, or hold the space bar</button>
+      </div>
+    </div>
+  </section>
+
+  <section id=audio aria-label="Audio">
+    <h2>Audio on this computer</h2>
+    <div id=audioRadio>
+      <p class=hint style="margin-top:0">The radio is a USB sound card as well: its receiver is a microphone of this
+        computer, its transmitter a loudspeaker. A headset keeps the receiver out of the microphone.</p>
+      <div class=kv style="margin-top:.5rem">
+        <span>Receiver</span><div class=row><select id=rxIn aria-label="The radio's receive audio"></select> →
+          <select id=rxOut aria-label="Plays on"></select></div>
+        <span>Microphone</span><div class=row><select id=txIn aria-label="The microphone of this computer"></select> →
+          <select id=txOut aria-label="The radio's transmit audio"></select></div>
+        <span>Volume</span><input id=pcVol type=range min=0 max=150 value=100 aria-label="Volume on this computer">
+      </div>
+    </div>
+    <div id=audioSim hidden>
+      <p class=hint style="margin-top:0">The simulator plays its receiver here. While you transmit, its microphone
+        hears a tone of 1 kHz, so that the meters move.</p>
+      <div class=kv style="margin-top:.5rem"><span>Volume</span><input id=simVol type=range min=0 max=150 value=100
+        aria-label="Volume on this computer"></div>
+    </div>
+    <div class=levels><span>Receiver</span><div class=bar><i id=lvRx></i></div>
+      <span>Microphone</span><div class=bar><i id=lvTx style="background:var(--tx)"></i></div></div>
+    <div class=row style="margin-top:.6rem"><button id=audioBtn>Start the audio</button>
+      <span id=audioState class=hint></span></div>
+  </section>
+
+  <section aria-label="Console">
+    <h2>Console</h2>
+    <pre id=out aria-live=polite></pre>
+    <input id=cmd type=text autocomplete=off spellcheck=false placeholder="help, freq 7.074M, rx status, tx check …"
+      aria-label="Console command">
+  </section>
+
+  <p class=hint>Transmitting from here goes through CAT, as from WSJT-X: hold the space bar or the PTT button. If
+    this page stops talking to the radio for a second, the radio ends the transmission by itself (the PTT
+    watchdog), and it stops at once when the page loses the focus. The radio's protection decides as for its own PTT.
+    <a href="https://github.com/TechnikWeber/OpenShortWave/tree/main/firmware/osw">Firmware</a> ·
+    <a href="../workshop/">Workshop</a> · <a href="../sim/">Simulator</a></p>
+</main>
+
+<noscript><p>The front panel needs JavaScript.</p></noscript>
+<script type=module src="panel.js"></script>

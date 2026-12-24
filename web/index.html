@@ -8,13 +8,19 @@
 body{font:16px/1.6 system-ui,-apple-system,sans-serif;margin:0 auto;padding:2rem 1rem;max-width:44rem}
 h1{font-size:1.6rem;margin:0 0 .25rem}
 a{color:inherit}
+li{margin:.2rem 0}
 </style>
 <h1>OpenShortWave</h1>
-<p>An open 20 m SSB transceiver: a polar transmitter around a Si5351 and a Raspberry Pi Pico 2, simulated before
-it is built.</p>
+<p>An open 25 W SSB transceiver for 80, 40, 20 and 10 m: a polar transmitter with one class E stage per band, a
+Si5351 and a Raspberry Pi Pico 2, simulated before it is built.</p>
 <ul>
+  <li><a href="sim/">Simulator</a> of the firmware: the radio's display, console and receiver in the browser</li>
+  <li><a href="panel/">Front panel</a>: operate the radio from the PC, with a headset and the space bar as PTT</li>
+  <li><a href="workshop/">Workshop</a>: the checks of the first start and the guided calibrations, with reports</li>
+  <li><a href="3d/">3D model</a> of the board OSW v0.3: turn it, zoom in, switch the screens of the display</li>
   <li><a href="flash/">Web flasher</a> for the Si5351 quick test</li>
-  <li><a href="3d/">3D model</a> of the board OSW v0.2: turn it, zoom in, hide the display</li>
   <li><a href="https://github.com/TechnikWeber/OpenShortWave">Repository</a> with the research results,
-    the simulation and the firmware</li>
+    the simulation, the hardware and the firmware</li>
 </ul>
+<p>The front panel and the workshop need Web Serial: Chrome or Edge on a desktop. Both can be tried on the
+simulator in any browser.</p>
