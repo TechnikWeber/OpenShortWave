@@ -610,7 +610,7 @@ static void test_app_iqcal(void) {
     cmd("sim carrier 14.1015M dbm=-63", 400);   // 1.5 kHz above the dial, in the passband
     cmd("rx smcal -73", 0);
     CHECK(strstr(g_con, "\"applied\":true") && NEAR(field("smeter_db"), -10.0, 0.3) &&
-              NEAR(field("dbm_fs"), -20.0, 0.3),
+              NEAR(field("dbm_fs"), RX_DBM_FS - 10.0, 0.3),
           "rx smcal -73 on a carrier of -63 dBm: %s", g_con);
     cmd("rx status", 600);
     cmd("rx status", 0);

@@ -104,8 +104,19 @@ void app_apply_txg_config(void) {
     if (g_app.set.tx_timeout_s)
         c.timeout_s = g_app.set.tx_timeout_s;
     c.region = g_app.set.region;
+    if (g_app.test_cap_w > 0.0f)
+        c.test_max_w = g_app.test_cap_w;
     hal_lock();
     g_app.txg.cfg = c;
+    hal_unlock();
+}
+
+void app_set_test_cap(float w) {
+    txg_config d;
+    txg_default_config(&d);
+    g_app.test_cap_w = w > 0.0f ? w : 0.0f;
+    hal_lock();
+    g_app.txg.cfg.test_max_w = w > 0.0f ? w : d.test_max_w;
     hal_unlock();
 }
 

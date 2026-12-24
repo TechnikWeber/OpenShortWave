@@ -192,13 +192,14 @@ static void test_cal_polar(void) {
     bool done = cal_wait(20000);
     double before = field_in("before", "imd3_dbc"), after = field_in("after", "imd3_dbc");
     double si = field("si_lat"), ampm = field("ampm_deg"), ft = field("feedthrough_db");
-    printf("cal polar: IMD3 %.1f -> %.1f dBc, si_lat %.0f, AM-PM %.1f deg, feedthrough %.1f dB\n", before, after, si,
-           ampm, ft);
+    printf("cal polar: IMD3 %.1f -> %.1f dBc, si_lat %.0f, AM-PM %.1f deg, feedthrough %.1f dB\n%s\n", before, after,
+           si, ampm, ft, g_con);
     CHECK(done, "cal polar ends done: %s", g_con);
     CHECK(NEAR(si, 397.0, 12.0), "cal polar finds the Si5351's latency: %.0f PIO cycles (397)", si);
     CHECK(after < before - 10.0 && after < -40.0, "cal polar: IMD3 %.1f dBc before, %.1f after", before, after);
-    CHECK(NEAR(ft, -40.0, 1.5) && ampm > 15.0 && ampm < 25.0,
-          "cal polar: the stage's feedthrough %.1f dB (-40), its phase over the supply %.1f deg (about 20)", ft, ampm);
+    // the stage's own phase at the first step, V = 1/15: 20 deg (e^(-1/3) - e^(-5)) = 14.2 deg
+    CHECK(NEAR(ft, -40.0, 1.5) && NEAR(ampm, 14.2, 1.5),
+          "cal polar: the stage's feedthrough %.1f dB (-40), its own phase over the supply %.1f deg (14.2)", ft, ampm);
     int b = OSW_BANK_20;
     CHECK(g_app.cal.pd_valid[b] && g_app.cal.si_lat[b] == (int16_t)si && g_app.cal.pd_vtop[b] > 0.5f,
           "cal polar: the 20 m bank keeps the table (vtop %.3f) and the latency %d", g_app.cal.pd_vtop[b],

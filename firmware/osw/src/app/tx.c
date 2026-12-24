@@ -931,6 +931,7 @@ txg_reason tx_cal_start(bool twotone, float w, bool pd) {
     X.pd_off = !pd;
     X.cal_lvl = 1.0f;
     X.cal_si_lat = -1;
+    app_set_test_cap(w);   // the band's power, not the console's 5 W: the stage is measured where it works
     bool fw;
     txg_reason r = app_tx_request(TXSRC_TEST, true, &fw);
     return r == TXR_OK && fw ? TXR_COUNT : r;
@@ -951,6 +952,7 @@ void tx_cal_reset(void) {
     X.cal_si_lat = -1;
     X.pd_off = false;
     X.test = TEST_NONE;
+    app_set_test_cap(0.0f);
 }
 
 void tx_cal_get(tx_cal_view *v) {

@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "app.h"
@@ -91,7 +92,7 @@ static struct {
     int16_t old_si;
     float old_vtop, old_mag[CAL_PD_N], old_ph[CAL_PD_N];
     int si_old, si_new;
-    int sw_pass, sw_n, sw_len, sw_i;
+    int sw_pass, sw_n, sw_len, sw_i, sw_c;
     int sw_s[SW_MAX], sw_list[SW_MAX];
     float sw_d[SW_MAX];
     tt_meas before, after;
@@ -351,77 +352,77 @@ static void tt_eval(tt_meas *m) {
     m->peak = C.acc_pk;
 }
 
-// The latency of least distortion: D(s) = A + B (s - s0)^2 + C (s - s0)^4 fitted for s0 in steps of a PIO cycle; the
-// centre s0 (a delay of the envelope against the phase spreads the spectrum alike on both sides of the right one).
-static bool fit_delay(const int *s, const float *d, int n, int *best) {
-    if (n < 5)
-        return false;
-    int lo = s[0], hi = s[0];
-    for (int k = 1; k < n; k++) {
-        lo = s[k] < lo ? s[k] : lo;
-        hi = s[k] > hi ? s[k] : hi;
-    }
-    double dmax = 0.0;
+// The latency of least distortion from the points within +-half of c: the centre of the parabola fitted to D(s)
+// (a delay of the envelope against the phase spreads the spectrum alike either way of the right latency, by its
+// square near it); the least of those points if the parabola opens downwards or has its centre outside them.
+static int fit_delay(const int *s, const float *d, int n, int c, int half) {
+    double m[3][4] = {{0}}, dmax = 0.0;
+    int best = c, nk = 0;
+    float dbest = 0.0f;
     for (int k = 0; k < n; k++)
-        dmax = d[k] > dmax ? d[k] : dmax;
-    if (!(dmax > 0.0))
-        return false;
-    double best_r = -1.0;
-    for (int s0 = lo; s0 <= hi; s0++) {
-        double m[3][4] = {{0}};
-        for (int k = 0; k < n; k++) {
-            double x = (s[k] - s0) / 100.0, x2 = x * x, f[3] = {1.0, x2, x2 * x2}, y = d[k] / dmax;
-            for (int i = 0; i < 3; i++) {
-                for (int j = 0; j < 3; j++)
-                    m[i][j] += f[i] * f[j];
-                m[i][3] += f[i] * y;
+        if (abs(s[k] - c) <= half) {
+            dmax = d[k] > dmax ? d[k] : dmax;
+            if (!nk++ || d[k] < dbest) {
+                dbest = d[k];
+                best = s[k];
             }
         }
-        for (int c = 0; c < 3; c++) {   // Gauss with the pivot of the column
-            int p = c;
-            for (int r = c + 1; r < 3; r++)
-                if (fabs(m[r][c]) > fabs(m[p][c]))
-                    p = r;
-            if (fabs(m[p][c]) < 1e-12)
-                goto next;
-            for (int j = 0; j < 4; j++) {
-                double t = m[c][j];
-                m[c][j] = m[p][j];
-                m[p][j] = t;
-            }
-            for (int r = 0; r < 3; r++) {
-                if (r == c)
-                    continue;
-                double f = m[r][c] / m[c][c];
-                for (int j = c; j < 4; j++)
-                    m[r][j] -= f * m[c][j];
-            }
+    if (nk < 4 || !(dmax > 0.0))
+        return best;
+    for (int k = 0; k < n; k++) {
+        if (abs(s[k] - c) > half)
+            continue;
+        double x = (s[k] - c) / (double)half, f[3] = {1.0, x, x * x}, y = d[k] / dmax;
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++)
+                m[i][j] += f[i] * f[j];
+            m[i][3] += f[i] * y;
         }
-        {
-            double a = m[0][3] / m[0][0], b = m[1][3] / m[1][1], cc = m[2][3] / m[2][2];
-            if (cc < 0.0 && b < 0.0)
-                goto next;   // a maximum, not a minimum
-            double r = 0.0;
-            for (int k = 0; k < n; k++) {
-                double x = (s[k] - s0) / 100.0, x2 = x * x, e = d[k] / dmax - (a + b * x2 + cc * x2 * x2);
-                r += e * e;
-            }
-            if (best_r < 0.0 || r < best_r) {
-                best_r = r;
-                *best = s0;
-            }
-        }
-    next:;
     }
-    return best_r >= 0.0;
+    for (int col = 0; col < 3; col++) {   // Gauss with the pivot of the column
+        int p = col;
+        for (int r = col + 1; r < 3; r++)
+            if (fabs(m[r][col]) > fabs(m[p][col]))
+                p = r;
+        if (fabs(m[p][col]) < 1e-12)
+            return best;
+        for (int j = 0; j < 4; j++) {
+            double tt = m[col][j];
+            m[col][j] = m[p][j];
+            m[p][j] = tt;
+        }
+        for (int r = 0; r < 3; r++) {
+            if (r == col)
+                continue;
+            double f = m[r][col] / m[col][col];
+            for (int j = col; j < 4; j++)
+                m[r][j] -= f * m[col][j];
+        }
+    }
+    double b1 = m[1][3] / m[1][1], b2 = m[2][3] / m[2][2];
+    if (!(b2 > 0.0))
+        return best;
+    double x0 = -b1 / (2.0 * b2);
+    if (x0 < -1.0 || x0 > 1.0)
+        return best;
+    return c + (int)lround(x0 * half);
 }
 
-static void sweep_plan(int centre, int span, int step) {
+// The points a, a + step, ... up to b, in the latency's range, after those measured.
+static void sweep_range(int a, int b, int step) {
     C.sw_len = 0;
     C.sw_i = 0;
-    for (int s = centre - span; s <= centre + span && C.sw_len < SW_MAX && C.sw_n + C.sw_len < SW_MAX; s += step)
+    for (int s = a; s <= b && C.sw_n + C.sw_len < SW_MAX; s += step)
         if (s >= SI_MIN && s <= SI_MAX)
             C.sw_list[C.sw_len++] = s;
+}
+
+static int sweep_least(void) {   // the latency of the least distortion measured so far
+    int b = 0;
+    for (int k = 1; k < C.sw_n; k++)
+        if (C.sw_d[k] < C.sw_d[b])
+            b = k;
+    return C.sw_s[b];
 }
 
 // ---------------------------------------------------------------- cal polar
@@ -490,24 +491,35 @@ static bool stair_eval(void) {
     }
     C.mag[n - 1] = C.vtop;
     C.ph[n - 1] = 0.0f;
-    C.ampm_deg = 0.0f;
+    float worst_deg = 0.0f;
     for (int k = n - 2; k >= 0; k--) {   // unwrapped from the top down; too little to tell: as above
         if (C.mag[k] < 0.003f * C.vtop)
             C.ph[k] = C.ph[k + 1];
         else
             C.ph[k] = C.ph[k + 1] + wrapf_(C.ph[k] - C.ph[k + 1]);
         float deg = fabsf(C.ph[k]) * (float)DEG;
-        if (C.mag[k] >= 0.003f * C.vtop && deg > C.ampm_deg)
-            C.ampm_deg = deg;
+        if (C.mag[k] >= 0.003f * C.vtop && deg > worst_deg)
+            worst_deg = deg;
     }
     C.ft_db = 20.0f * log10f(C.mag[0] > 1e-6f ? C.mag[0] : 1e-6f);   // V = 0: the feedthrough, of 25 W
+    // the stage's own phase over the supply: each step less the feedthrough, against the top less it
+    cpx z0 = {C.mag[0] * cosf(C.ph[0]), C.mag[0] * sinf(C.ph[0])}, zt = {C.vtop - z0.re, -z0.im};
+    float pt = atan2f(zt.im, zt.re);
+    C.ampm_deg = 0.0f;
+    for (int k = 1; k < n - 1; k++) {
+        cpx d = {C.mag[k] * cosf(C.ph[k]) - z0.re, C.mag[k] * sinf(C.ph[k]) - z0.im};
+        if (cabsf_(d) < 0.05f * C.vtop)
+            continue;
+        float deg = fabsf(wrapf_(atan2f(d.im, d.re) - pt)) * (float)DEG;
+        C.ampm_deg = deg > C.ampm_deg ? deg : C.ampm_deg;
+    }
     for (int k = n / 4 + 1; k < n; k++)
         if (C.mag[k] <= C.mag[k - 1]) {
             fail("the output does not rise with V_ENV (step %d of %d): the stage, or the envelope?", k, n - 1);
             return false;
         }
-    if (C.ampm_deg > 90.0f) {
-        fail("the phase moves %.0f deg over the supply: more than a stage does", C.ampm_deg);
+    if (worst_deg > 120.0f || C.ampm_deg > 90.0f) {
+        fail("the phase moves %.0f deg over the supply: more than a stage does", worst_deg);
         return false;
     }
     return true;
@@ -614,7 +626,11 @@ static void run_polar(void) {
         tt_begin();
         C.sw_n = 0;
         C.sw_pass = 0;
-        sweep_plan(C.si_old, SW_SPAN, SW_STEP);
+        sweep_range(C.si_old - SW_SPAN, C.si_old + SW_SPAN, SW_STEP);
+        if (!C.sw_len) {
+            fail("the latency %d is out of its range", C.si_old);
+            return;
+        }
         tx_cal_set(1.0f, C.sw_list[0]);
         next(P_D_SWEEP);
         return;
@@ -629,28 +645,38 @@ static void run_polar(void) {
         C.sw_s[C.sw_n] = C.sw_list[C.sw_i];
         C.sw_d[C.sw_n] = m.d;
         C.sw_n++;
-        C.percent = 55 + 35 * C.sw_n / (2 * SW_SPAN / SW_STEP + 2 * FN_SPAN / FN_STEP + 2);
+        int pc = 55 + 35 * C.sw_n / (2 * SW_SPAN / SW_STEP + 2 * FN_SPAN / FN_STEP + 2);
+        C.percent = pc < 90 ? pc : 90;
         if (++C.sw_i < C.sw_len) {
             tx_cal_set(1.0f, C.sw_list[C.sw_i]);
             return;
         }
-        int s0 = C.si_old;
-        if (!fit_delay(C.sw_s, C.sw_d, C.sw_n, &s0)) {
-            fail("no minimum of the distortion over the latency");
-            return;
+        int lo = C.sw_s[0], hi = C.sw_s[0];
+        for (int k = 1; k < C.sw_n; k++) {
+            lo = C.sw_s[k] < lo ? C.sw_s[k] : lo;
+            hi = C.sw_s[k] > hi ? C.sw_s[k] : hi;
         }
-        int lo = C.sw_list[0], hi = C.sw_list[C.sw_len - 1];
-        if (C.sw_pass == 0 && (s0 - lo < FN_SPAN || hi - s0 < FN_SPAN) && C.sw_n + 11 < SW_MAX) {
-            C.sw_pass = 1;   // at the edge: once more around the edge
-            sweep_plan(s0 - lo < FN_SPAN ? lo - SW_SPAN + SW_STEP : hi + SW_SPAN - SW_STEP, SW_SPAN - SW_STEP, SW_STEP);
-        } else if (C.sw_pass < 2) {
+        int least = sweep_least();
+        C.sw_len = 0;
+        if (C.sw_pass == 0 && (least == lo || least == hi)) {   // at an edge: once more beyond it
+            C.sw_pass = 1;
+            if (least == lo)
+                sweep_range(lo - (SW_SPAN / SW_STEP + 3) * SW_STEP, lo - SW_STEP, SW_STEP);
+            else
+                sweep_range(hi + SW_STEP, hi + (SW_SPAN / SW_STEP + 3) * SW_STEP, SW_STEP);
+        }
+        if (!C.sw_len && C.sw_pass < 2) {   // then finer around the least
             C.sw_pass = 2;
-            sweep_plan(s0, FN_SPAN, FN_STEP);
-        } else {
-            C.sw_len = 0;
+            C.sw_c = least;
+            sweep_range(least - FN_SPAN, least + FN_SPAN, FN_STEP);
         }
         if (C.sw_len > 0) {
             tx_cal_set(1.0f, C.sw_list[0]);
+            return;
+        }
+        int s0 = fit_delay(C.sw_s, C.sw_d, C.sw_n, C.sw_c, FN_SPAN);
+        if (s0 < SI_MIN || s0 > SI_MAX) {
+            fail("no minimum of the distortion over the latency");
             return;
         }
         C.si_new = s0;

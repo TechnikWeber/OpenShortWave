@@ -688,12 +688,17 @@ static void tx_hw_ms(void) {
             pio_begin(T.pio_c);
             T.pio_c += SIPIO_WORDS;
         }
+        double adj = 0.0;   // the part of the period before a change still runs at the old frequency
         while (T.fq_r != T.fq_w && T.fq[T.fq_r % FQ_N].at < c1) {
             uint32_t i = T.fq_r++ % FQ_N;
             if (T.fq[i].pll) {
+                uint64_t c0 = c1 - SIPIO_PER_PWM, at = T.fq[i].at;
+                double fr = at > c0 ? (double)(at - c0) / SIPIO_PER_PWM : 0.0;
                 memcpy(&S.si[38], T.fq[i].r, 4);
                 f_update();
-                dph = 6.283185307179586 * T.f_off * (390.0 / 150e6);
+                double d1 = 6.283185307179586 * T.f_off * (390.0 / 150e6);
+                adj += (dph - d1) * fr;
+                dph = d1;
             }
         }
         // the envelope: the word put out now, and V_ENV at the stage env_true periods later
@@ -725,7 +730,7 @@ static void tx_hw_ms(void) {
             float cs = (float)cos(T.ph), sn = (float)sin(T.ph);
             y = (cpx){a_tap * (c.re * cs - c.im * sn), a_tap * (c.re * sn + c.im * cs)};
         }
-        T.ph += dph;
+        T.ph += dph + adj;
         if (T.ph > 3.141592653589793 || T.ph < -3.141592653589793)
             T.ph -= 6.283185307179586 * floor(T.ph / 6.283185307179586 + 0.5);
         tap_push(y);

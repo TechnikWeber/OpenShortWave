@@ -56,6 +56,7 @@ typedef struct {
     void (*ui_action)(key_action a);   // the display takes the actions of menus and sheets (gui.c)
     int32_t enc_used;     // encoder transitions turned into steps
     keys_accel accel;
+    float test_cap_w;     // the self-calibration's test transmissions up to this (0: txguard's default)
     int32_t lo_offset_hz; // receive LO above the dial: RX_IF_HZ, or what si offset set
     int64_t utc_ms0;      // UTC [ms since 1970] at hal_ms() = 0; 0 while nobody has set the clock
     uint32_t t_keys, t_si, t_boot;
@@ -79,6 +80,7 @@ void app_cat_input(const char *s, size_t n);
 void app_apply_txg_config(void);       // settings -> transmit protection
 void app_keys_reload(void);            // settings -> controls
 bool app_set_xtal(void);               // calibration -> synthesizer
+void app_set_test_cap(float w);        // test transmissions up to w (the self-calibration; 0: the console's 5 W)
 const char *app_save_cal(void);        // the calibration to flash: NULL when written, else why not
 bool app_transmitting(void);            // the protection lets a source transmit now
 out_t *app_event_begin(const char *name);   // an event's frame (end it with out_end), NULL if events are off or a
