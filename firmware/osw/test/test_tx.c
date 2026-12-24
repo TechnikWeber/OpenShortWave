@@ -315,6 +315,7 @@ static void test_cw_text(void) {
     run("mode cw");
     run("set keyer 2");
     run("set wpm 20");   // a dit of 60 ms
+    sim_run(30);         // core 1 gets the speed with the plan, every 20 ms
     g_con_n = 0;
     cons_exec(&g_app.con, "cw send ee");
     CHECK(has("\"queued\":2"), "cw send: %s", g_con);

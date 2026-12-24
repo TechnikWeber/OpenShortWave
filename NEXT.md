@@ -117,6 +117,25 @@ review):
      loudspeaker only; SQL in the DSP sheet). First tried in Python: the pauses of speech-like bursts 10, 14 and
      18 dB quieter, the speech 0.3 dB; a carrier −40 dB, also under speech. RAM about 7 kB more. To do on the board:
      the load of core 1 with all of it on (`codec status`), and listening.
+   - p. Written 24 December 2026: **milestone M2, transmitting** (firmware README, The transmitter). `src/app/tx.c`
+     follows the protection: the plan of each transmission, the chain on core 1 (SSB, AM, FM, the keyed carrier),
+     the microphone, the PC's audio and the test tones, the straight key and the iambic keyer A/B with the
+     sidetone, CW from text and four CW memories (`cw` group, the CW screen's SEND), the hand-over of the
+     Si5351's bus to the PIO and back, the PTT watchdog (a CAT transmission ends after 1 s without a word from the
+     PC), events and the console groups `tx` and `cw`. `platform/rp2350/txhw.c`: the PWM ring by DMA, the PIO's
+     frames in batches, the ADC stream of the microphone, FWD and REF, and a trip interrupt every 8 µs on core 1
+     with the fast checks of `src/core/txfast.c` (REF against FWD; FWD below half of what V_ENV gives, rule 36, in
+     48 µs; the chain late). `hal_lock` no longer turns the interrupts off; no flash write while transmitting. The
+     protection now waits for CLK2 before the drive. The host simulates the PWM, the PIO's frames into the
+     Si5351, the stage into an antenna and the detectors, and `osw_tests tx` transmits end to end: tones at 5 W,
+     two tones, an open line (REF trips), a lost drive (FWD trips before V_ENV is up), core 1 stalled (late), CAT
+     with the watchdog, PTT with the microphone at 25 W, a straight key and iambic B with the hang, CW text and the
+     memories, the tuning carrier; PLL B whole at the carrier afterwards and a frequency change that waited. RAM of
+     the board build: 504 of 512 KiB (98.5 %) with M2, before the ADC's ring and the microphone's FIFO were trimmed
+     (1.9 kB); the reserves are those of item i. To do on the
+     bench Pico (with the owner's yes for the image): the PIO's frames on the Si5351 module; on the board: the PWM
+     word's latency, si_lat and env_lead (`tx cfg`) against the opposite sideband and the IMD through the tap (M3),
+     the load of core 1, then the first transmissions into a dummy load at rising power.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

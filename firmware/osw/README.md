@@ -18,25 +18,25 @@ invented band, with the console ([Simulator](#simulator)).
 |---|---|---|
 | **M0** | skeleton: console, synthesizer, relays, housekeeping, controls, settings, CAT, the transmit protection as logic; the six screens (receive with spectrum and waterfall, bands, transmit, FT8, CW, self-test); the receive DSP (filters, AGC, SSB, CW, AM, FM); simulator on the PC and in the browser, with sound | **this firmware** (23 December 2026); runs on the bench Pico 2 with the Si5351 module |
 | M1 | bring-up of the board without transmitting; receiver: the codec driver, the receive DSP on the board, I/Q calibration, S-meter, display and touch, USB audio | the drivers for codec, display and touch and the USB sound card are written and compiled by the CI; the test on the board comes when it is built |
-| M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | |
+| M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | written 24 December 2026 ([The transmitter](#the-transmitter)): the PC tests transmit end to end on the simulated board, the CI compiles it for the board; the bench test of the PIO's frames and the first transmission on the board come next |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | |
 | M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | |
 | M5 | the ideas list (WSPR, antenna analyser, …) | |
 
-In M0 every transmit request (PTT, a button with PTT, CAT, the tuning carrier) goes to the transmit protection, which
-gives its verdict (`tx check` shows it), and is then refused: the transmit outputs stay in their safe state (PA_EN_N
-high, both inputs of the envelope half bridge low) until M2.
+Every transmit request (PTT, a button with PTT, the key, CAT, the tuning carrier, a test from the console) goes to
+the transmit protection, which gives its verdict (`tx check` shows it) and owns the sequence; in receive the transmit
+outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half bridge low).
 
 ## Layout
 
 | Folder | What |
 |---|---|
-| `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection, controls, console, settings, event log, radio state, CAT |
-| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the USB sound card without the USB stack (`uac.c`) |
+| `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection and its fast checks per sample (`txguard.c`, `txfast.c`), controls, console, settings, event log, radio state, CAT |
+| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the USB sound card without the USB stack (`uac.c`) |
 | `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`) |
 | `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
-| `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`), the sound card on TinyUSB (`usb_audio.c`) |
-| `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`) |
+| `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the transmitter's PWM, PIO, ADC stream and trip interrupt (`txhw.c`), the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`), the sound card on TinyUSB (`usb_audio.c`) |
+| `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`), the transmitter's hardware (the PWM, the PIO's frames into the Si5351, the stage into an antenna, the detectors) |
 | `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
 | `lib/lvgl/` | LVGL 9.6.1, the parts OSW uses ([what was left out, and how to update it](lib/lvgl/README.md)) |
 | `test/` | the PC tests |
@@ -44,8 +44,9 @@ high, both inputs of the envelope half bridge low) until M2.
 | `tools/ui_mockup.py` | the mockup of the planned screens in `docs/ui` ([The display](#the-display)) |
 | `tools/gen_fonts.py` | writes `src/gui/fonts.c` from the DejaVu fonts of matplotlib (Pillow): the sizes and characters the screens use |
 
-Core 0 runs USB, the console, CAT, the housekeeping and the settings; core 1 runs the 1 kHz tick of the transmit
-protection and reads the encoder. The watchdog (1 s) is fed only while core 1 ticks.
+Core 0 runs USB, the console, CAT, the housekeeping, the settings and the display; core 1 runs the 1 kHz tick of the
+transmit protection and reads the encoder, and between the ticks the transmit chain and the receiver; the
+transmitter's fast checks interrupt it every 8 µs. The watchdog (1 s) is fed only while core 1 ticks.
 
 ## Building
 
@@ -113,8 +114,9 @@ the PC's 48 kHz may be some hundred ppm off the radio's, so a slow loop (about 1
 millisecond. `usb status` shows both streams, the PC's clock against the radio's, the level of the PC's audio and its
 strongest tone; `usb tone 1000` sends a tone to the PC instead of the receiver (-12 dBFS, the receiver's level with
 the AGC: for setting the PC's input), `usb monitor on` plays the PC's audio on the loudspeaker. The bench build has
-the sound card as well, without a codec: silence or the tone to the PC, the PC's audio measured. Transmitting the
-PC's audio comes with M2, with the PTT watchdog.
+the sound card as well, without a codec: silence or the tone to the PC, the PC's audio measured. A transmission
+keyed by CAT sends the PC's audio while the PC plays (and in DIGU and DIGL always), and ends when the PC has said
+nothing for a second (the PTT watchdog, [The transmitter](#the-transmitter)).
 
 ## The console
 
@@ -130,8 +132,8 @@ osw> json on
 
 After `json on` every answer is one line of JSON (`{"cmd":…,"data":{…},"ok":true}`, or `"ok":false` with
 `"error"`), and `events on` adds lines such as `{"event":"key","data":{…}}` when a control is used, the tuning changes
-or a transmission is refused. Every received line counts as the host's heartbeat, which the test transmissions of M2
-need.
+or a transmission starts, ends, trips or is refused. Every received line counts as the host's heartbeat, which the
+test transmissions need.
 
 | Group | Commands |
 |---|---|
@@ -150,7 +152,8 @@ need.
 | `usb` | the board: `status` (both streams, the ring's fill, the PC's clock against the radio's in ppm, the PC's level and strongest tone), `tone <Hz>\|off` (a test tone to the PC), `monitor on\|off` (the PC's audio to the loudspeaker) |
 | `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`, `reset` (the controller's reset through GPIO1 of U1003, its start and the picture again); `set save` keeps the first three |
 | `touch` | the board: `status` (raw values, pressure, the point on the screen), `cal x0= x1= y0= y1= [swap]` (from the raw values at the left, right, top and bottom edge; `cal save` keeps it) |
-| `tx` | `status`, `check [f=] [src=]` (would the protection allow it, and if not why), `clear` |
+| `tx` | `status` (the protection, the chain, the meters, the hardware's counters), `check [f=] [src=]` (would the protection allow it, and if not why), `clear` (a latched fault), `arm [on\|off]`, `tone [hz=] [w=]`, `twotone [w=]`, `carrier [w=]` (test transmissions, armed and with the heartbeat), `stop`, `cfg [si_lat=] [env_lead=] [interval=] [nullsync=] [project=] [alc=] [null_thr=] [edge_ms=]` (the chain's timing, for the bench) |
+| `cw` | `send <text>` (# the callsign, `<AR>` a prosign), `stop`, `status`, `mem [<1-4> [<text>]]`, `play <1-4>` |
 | `log` | `show` (event log, kept across resets), `clear`, `bb [dump] [release]` (black box) |
 | `cat` | `status`, `send <commands>` (runs CAT commands here and shows the reply) |
 
@@ -201,15 +204,18 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
 - **Bands** (the key BAND, a button, or the menu): a tile per band and one for the broadcast bands (SWL), each with
   where a tap goes and what the band allows: receive only, the stage not fitted, 11 m locked by JP203, or the power.
   ENTER opens a keypad for any frequency from 2.5 to 33 MHz.
-- **Transmit** (`scr_tx.c`): the transmit frequency; meters for power, SWR and compression; the monitor of the own
-  signal; the readings of the PA and the protection's verdict on the dial (as `tx check`). PWR sets the power limit
-  of the band. Meters and monitor stay at rest until M2.
+- **Transmit** (`scr_tx.c`): the transmit frequency; meters for power, SWR and the limiter while transmitting; the
+  monitor of the own signal (with the calibration of M3); the readings of the PA and the protection's verdict on the
+  dial (as `tx check`), or the transmission and what limits its power. MIC picks the transmit audio, PWR the power
+  limit of the band; the compressor, the equaliser and VOX come with M3.
 - **FT8** (`scr_ft8.c`): puts the radio in DIGU on the band's FT8 frequency; the slot of 15 s by the UTC clock and a
   waterfall of 0 to 3 kHz of the receiver's audio (a row a second, a dotted line where a slot begins), where a tap
-  sets the transmit offset. Decoding (ft8_lib) comes with M4, transmitting with M2.
+  sets the transmit offset. Decoding and transmitting FT8 in the radio (ft8_lib) come with M4; WSJT-X on the PC
+  works over CAT and the sound card.
 - **CW** (`scr_cw.c`): puts the receiver in CW; the frequency, the S-meter, a spectrum of ±1.5 kHz around the dial with
   the filter on it (from the receiver's I/Q before the channel filter, ten times a second), the text to send and a
-  keyboard with CQ, 599 and TU; ESC clears the text, then goes back. The decoder comes with M4, sending with M2.
+  keyboard with CQ, 599 and TU; SEND keys the text (the line then shows what is still to key), ESC clears the text,
+  stops the sending, then goes back. The decoder comes with M4.
 - **Self-test** (`scr_test.c`): the checks of the start (as the console's `post`), each with its reading, and the
   guided steps after assembly with what each needs; REPEAT runs the checks again, CALIB. calibrates the touch.
 - **Touch calibration** (`scr_cal.c`, also MENU: Touch): four crosses near the corners, one after the other. The
@@ -324,6 +330,71 @@ carrier on 14.2198 MHz in CW sounds at 600 Hz (`rx audio`), the knob sets volume
 finds the simulator's detector error of 8 % and 4° and takes the image out of the spectrum, `rx smcal` sets the
 S-meter of the band on a carrier 10 dB stronger than claimed, and the squelch closes and opens on it.
 
+## The transmitter
+
+Milestone M2, written 24 December 2026: [`src/app/tx.c`](src/app/tx.c) between the protection
+([`src/core/txguard.c`](src/core/txguard.c)) and the hardware ([`platform/rp2350/txhw.c`](platform/rp2350/txhw.c)),
+with the chain of [`src/dsp/txdsp.c`](src/dsp/txdsp.c). The PC tests transmit end to end on the simulated board
+(`osw_tests tx`); on the board it waits for the first build.
+
+**The chain** (core 1; [docs/02-polar-simulation.md](../../docs/02-polar-simulation.md), the method S3): the audio at
+15.625 kHz → SSB: a complex bandpass of the passband (255 taps; AM: the carrier and the audio; FM: the phase; CW and
+the tuning carrier: a carrier shaped by the key, edges of 5 ms) → a limiter with a look-ahead of 2 ms → ×5 to
+78.125 kHz, the complex envelope. Its phase goes to the Si5351: frames of six bytes rewrite the registers 38–41 of
+PLL B every 64 µs, or centred on the envelope's nulls, and a PIO writes them on the Si5351's own bus at 923 kHz
+([`src/dsp/sipio.h`](src/dsp/sipio.h); the synthesizer plans the carrier so that the numerator stays in a window of at
+least ±8 kHz where only these four registers change). Its magnitude, projected on the phase the Si5351 really runs,
+drives the envelope converter: a PWM word every period of 2.6 µs (384.6 kHz, 195 levels, noise-shaped, 20 ns of dead
+time at each edge). Words and frames go into two rings, 1.66 ms ahead of the hardware.
+
+**The hardware** (txhw.c): PWM7 on GP14 and GP15 takes its word from a DMA ring of 1024 every period; the PIO takes
+the frames' words in batches of what is written; the ADC samples the microphone, FWD and REF in turn at 375 kS/s; an
+interrupt every 8 µs on core 1 (PWM6, the highest priority) checks every pair of FWD and REF and sets D = 0 from the
+next PWM period when one of these trips:
+- REF above the limit for the FWD of the same sample (the protection's table);
+- FWD below half of what V_ENV gives into 50 Ω for 6 samples (48 µs), once V_ENV is above 2 V (rule 36 of the
+  design: a drive, a stage or a relay that failed);
+- the chain late: fewer than 8 PWM words written ahead, or a frame due that is not there.
+
+`hal_lock` leaves the interrupts on, so nothing holds the checks up, and the flash is not written while the
+transmitter runs (the write would park core 1).
+
+**The sequence** (the protection owns it): RELAYS: the relays switch, core 0 switches CLK2 on and hands the Si5351's
+bus to the PIO; the protection goes on only once CLK2 runs. DRIVE: PA_EN_N low, the chain starts with D = 0 (the
+bootstrap of the high side charges). ON: the envelope rises over 5 ms to at most env_peak_v / V_IN, the power the
+protection allows (the band's limit, the source's cap, the supply, the heat, the SWR). A release fades out over 5 ms.
+RAMPDOWN: D = 0. DRIVE_OFF: the PWM stops (both inputs of the half bridge low) and the last frame puts PLL B back at
+the carrier; core 0 takes the bus back once the PIO waits with the bus idle, writes PLL B whole and switches CLK2
+off. A frequency change made while transmitting waits for the end.
+
+**Sources:** the microphone's PTT (or a control with PTT) sends the microphone (a high-pass at 100 Hz, then
+`set mic_gain`, 10 dB by default); CAT sends the PC's audio while the PC plays into the sound card, otherwise the
+microphone; DIGU and DIGL always the PC's audio (`set tx_audio`: 0 so, 1 always the microphone, 2 always the PC; MIC
+on the transmit screen). A transmission keyed by CAT ends when the PC has said nothing for a second (no CAT, no
+console line, no audio): the PTT watchdog. The tuning carrier (BTN2 long) sends `set tune` (5 W), with the relaxed
+SWR trip up to 5.5 W.
+
+**CW:** the key jack takes a straight key or a paddle (`set keyer 0|1|2`: straight, iambic A, iambic B; the dit on
+the tip, the dah on the ring; `set wpm`). The first element starts the transmitter; the RF follows the key as much
+later as the relays and the drive took (about 10 ms), so no element is cut, while the sidetone follows at once (`set
+sidetone`, percent of the volume, at the receiver's pitch). Semi break-in: the transmitter stays on for `set cw_hang`
+ms (500) after the last element. PTT or CAT in CW hold it on, and the key keys it. **CW from text:** `cw send
+<text>`, the CW screen's SEND and the four memories (`cw mem`, `cw play`, the controls' actions cw_mem1–4; # is the
+callsign, `<AR>` a prosign) key at the keyer's speed while the paddles rest; a touch of a paddle ends the text.
+
+**Test transmissions** (`tx arm`, then `tx tone [hz=] [w=]`, `tx twotone [w=]` or `tx carrier [w=]`, at most 5 W)
+need a console line at least every 1.5 s and end with `tx stop`. `tx status` shows the protection, the chain (its
+kind, the audio, d_peak, FWD, REF, SWR, PEP, V_ENV, the limiter, frames, late words, clamps, trips) and the
+hardware's counters (the interrupt's longest run in cycles). `tx cfg` sets the chain's timing for the bench: si_lat
+(PIO cycles from a frame's START until the Si5351 takes it), env_lead (PWM periods the envelope leads the phase: the
+converter's filter), interval, nullsync, project, alc, null_thr, edge_ms.
+
+**To do on the bench and the board:** the PIO's frames on the bench Pico with the Si5351 module (PLL B follows them,
+the I²C at 923 kHz within the Si5351's margin; the receiver or a counter sees the carrier move); on the board the PWM
+word's latency (one period or two), si_lat and env_lead against the opposite sideband and the IMD of two tones
+through the tap (the guided calibration of M3), the load of core 1 with the chain and the interrupt, then the first
+transmissions into a dummy load at rising power.
+
 ## Simulator
 
 The firmware also runs on simulated devices: the same application, console and screens, with a simulated codec whose
@@ -358,8 +429,8 @@ press on that control is ignored).
 
 For example `keys map btn2 short ptt_hold`, then `set save`. Turning the encoder tunes by the step, faster when
 turned fast (×2, ×5, ×10). The action `knob_fn` changes what it does: frequency, volume (2 % per detent), filter, RIT
-(10 Hz per detent), and back; the line under the frequency says it while it is not the frequency. The transmit power
-joins in M2. As the encoder push has a double press, its short press acts 300 ms after the release (a second push
+(10 Hz per detent), the band's power (1 W per detent; a transmission follows at once), and back; the line under the
+frequency says it while it is not the frequency. As the encoder push has a double press, its short press acts 300 ms after the release (a second push
 within that is the double press); a radio with saved settings from before keeps its old map until `keys defaults`
 and `set save`.
 
@@ -367,5 +438,8 @@ and `set save`.
 
 `set show` lists them: callsign, locator, language, ITU region, theme, backlight, the fitted PA stages (bit 0 80 m to
 bit 3 10/11 m; none until set: no transmitting before that), 11 m (JP203 must be cut as well), the longest
-transmission, the power limit per band (25 W at most, 11 m included), the tuning carrier, the controls, the encoder.
+transmission, the power limit per band (25 W at most, 11 m included), the tuning carrier, the controls, the encoder,
+the keyer (`keyer` 0 straight, 1 iambic A, 2 iambic B; `wpm`), the transmit audio (`tx_audio`), the microphone's
+gain (`mic_gain`, dB), the CW hang (`cw_hang`, ms) and the sidetone (`sidetone`, percent of the volume); the CW
+memories with `cw mem`.
 The VFOs and the mode are kept with `set save` too. The calibration is kept apart: `set defaults` leaves it alone.

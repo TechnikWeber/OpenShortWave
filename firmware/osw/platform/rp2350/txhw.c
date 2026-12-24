@@ -5,7 +5,8 @@
 //   PIO      the program of sipio.h on the Si5351's pins at sys / 32.5. A DMA channel moves the words written into
 //            its TX FIFO in batches, so it never takes a word the chain has not written yet.
 //   ADC      round robin over the microphone, FWD and REF at 375 kS/s (125 kS/s each); a DMA channel into a ring of
-//            1024 samples, endless. Meanwhile hal_adc_v gives the latest samples and hal_chip_temp_c the last reading.
+//            256 samples (0.68 ms), endless. Meanwhile hal_adc_v gives the latest samples and hal_chip_temp_c the last
+//            reading.
 //   ISR      PWM6 wraps every 8 us and interrupts core 1 at the highest priority. Every sample of FWD and REF goes
 //            through txf_sample (txfast.h, rule 36); a trip, or a PWM word the chain has not written in time, stops
 //            the DMA and sets D = 0 from the next PWM period. It also starts the PIO's batches, takes the microphone
@@ -55,10 +56,10 @@ _Static_assert(HAL_TX_PWM_N == 1024u && HAL_TX_PIO_N == 256u, "the rings' sizes 
 #define ISR_TOP 1199u          // 8 us at 150 MHz
 #define PWM_RING_BITS 12       // 4 KiB
 #define PIO_RING_BITS 10       // 1 KiB
-#define ADC_N 1024u
-#define ADC_RING_BITS 11       // 2 KiB
+#define ADC_N 256u
+#define ADC_RING_BITS 9        // 512 bytes
 #define ADC_DIV 127.0f         // 48 MHz / 128 = 375 kS/s
-#define MIC_N 256u
+#define MIC_N 64u              // 4 ms
 #define MIC_DEC 8              // 125 kS/s / 8 = 15.625 kHz
 #define START_CYCLES 780u      // two PWM periods
 #define LOW_WORDS 8            // fewer words ahead of the PWM: the chain is late
