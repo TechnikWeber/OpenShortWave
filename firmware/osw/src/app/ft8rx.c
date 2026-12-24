@@ -49,7 +49,7 @@ static const proto_def k_proto[2] = {
     // FT4: the ramp symbol R 0.452 s into the slot, the first Costas array at 0.5 s; the search at 6.58 s (a signal
     // up to 1 s late is whole), the offsets for DT -0.6 to +1.0 s
     {"FT4", "ft4", FTX_PROTOCOL_FT4, 7500, 48, 512, 10, 375, 32000, 3, FT4_BLOCKS, 137, 10, FT4_WF_BINS,
-     20.833333f, 4, FT4_NN, 5, -2, 34, 0.476f, 22.04f, 0.0f},
+     20.833333f, 4, FT4_NN, 5, -2, 34, 0.476f, 22.04f, -1.0f},
 };
 static const proto_def *P = &k_proto[0];
 

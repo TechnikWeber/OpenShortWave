@@ -710,7 +710,7 @@ slot, cut short at its beginning. The log gives FT4 QSOs as `MODE` MFSK with `SU
 begun 1 s into the slot, 12 of 105 symbols lost: still decoded; four slots each at −14, −15 and −16 dB: all decoded
 at −14 dB, half at −15 dB, one at −16 dB, where WSJT-X is said to reach −17.5 dB), and on the simulated board with the
 receiver on 7.0475 MHz: a CQ on at 0.35 s and off at 5.49 s into its slot, the tones of its first 12 symbols at the
-RF (to 1.5 Hz; the RF comes some 8 ms after the audio), the power, the same two QSOs with Q1SIM
+RF (to 0.5 Hz), the power, the same two QSOs with Q1SIM
 (it answers FT4 on the band's FT4 dial and calls CQ there every 30 s), the second begun 0.75 s into the slot, both in
 the log as FT4 and in ADIF; and a CQ ended when the decoder changes to FT8. `osw_tests gui` opens FT4 from the menu
 and checks the dial, the slots and the simulated FT4 stations in its list.

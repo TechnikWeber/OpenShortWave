@@ -480,7 +480,7 @@ static void test_onboard(void) {
     ft8_encode(m.payload, tones);
     double worst = 0.0, err8[12];
     int wrong = 0, first = -1;
-    for (int k = 0; k < 12; k++) {   // the mean frequency over 78 ms (6 x 13 ms) in each symbol's steady middle
+    for (int k = 0; k < 12; k++) {   // the mean frequency over 78 ms (30000 PWM periods) in each symbol's middle
         for (int i = 0; i < 400 && slot_ms() < 500 + 160 * k + 41; i++)
             sim_run(1);
         double c0 = sim_tx_cycles();
@@ -642,24 +642,26 @@ static void test_onboard_ft4(void) {
     ft4_encode(m.payload, tones);
     double worst = 0.0, err[12];
     int wrong = 0, first = -1;
-    // the mean frequency over 20 ms in each symbol's steady middle: the RF comes some 6 ms after the audio (the
-    // transmit chain's filters and the limiter's look-ahead), the window from 14 to 34 ms into the symbol at the RF
+    // the mean frequency over 13 ms in each symbol's steady middle: the RF comes some 8 ms after the audio (the
+    // sideband filter's 6 ms, the limiter's look-ahead of 2 ms), the window 16 to 29 ms into the symbol at the RF.
+    // 13 ms are 5000 PWM periods: the cycles count in whole periods, and against the receive LO, some 11 kHz away, a
+    // window that is no whole number of periods (20 ms: 7692.3) reads up to 1.4 Hz off
     for (int k = 0; k < 12; k++) {
-        for (int i = 0; i < 400 && slot4_ms() < 452 + 48 * k + 20; i++)
+        for (int i = 0; i < 400 && slot4_ms() < 452 + 48 * k + 24; i++)
             sim_run(1);
         double c0 = sim_tx_cycles();
-        sim_run(20);
-        double f = sim_lo_hz() + (sim_tx_cycles() - c0) / 0.020;
+        sim_run(13);
+        double f = sim_lo_hz() + (sim_tx_cycles() - c0) / 0.013;
         double want = g_app.synth.tx.f_hz + 1500.0 + 20.833333 * tones[k];
         double e = fabs(f - want);
         err[k] = f - want;
         worst = e > worst ? e : worst;
-        if (e > 1.5 && wrong++ == 0)
+        if (e > 0.5 && wrong++ == 0)
             first = k;
         if (k == 0)
             sim_tx_clear();
     }
-    CHECK(wrong == 0, "FT4: symbols 0 to 11 at the RF: %d off by more than 1.5 Hz (the first: %d), the worst %.3f Hz",
+    CHECK(wrong == 0, "FT4: symbols 0 to 11 at the RF: %d off by more than 0.5 Hz (the first: %d), the worst %.3f Hz",
           wrong, first, worst);
     printf("  ft4 tones at the RF (tone: Hz off):");
     for (int k = 0; k < 12; k++)
