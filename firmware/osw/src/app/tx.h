@@ -78,6 +78,9 @@ void tx_release(txg_source src);         // end a source's transmission: it fade
 // above the dial and the power, for its next request (TXSRC_BEACON); any other source's request forgets them.
 void tx_beacon_set(const uint8_t *sym, float tone0_hz, float w);
 int tx_beacon_symbol(void);              // the symbol on the air (0..161; 162 once all are out), -1 without the beacon
+// The analyser (ana.c): the power of its next tuning carrier, below the setting's (0: the setting's again); any
+// other source's request forgets it.
+void tx_tune_power(float w);
 void tx_pc_alive(void);                  // the computer said something (CAT, a console line)
 bool tx_clk2_ready(void);                // txg_meas.clk2_on
 bool tx_bus_free(void);                  // core 0 may use the Si5351's bus (synth, the si commands)

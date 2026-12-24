@@ -61,7 +61,7 @@ static void out_tx(out_t *o) {
 static const char *mark_name(uint8_t m) {
     static const char *const c0[] = {"?", "usb", "usb_poll", "app", "gui", "service"};
     static const char *const a0[] = {"hk", "synth", "lock", "relays", "tx", "txcal", "vmem", "mem", "cw", "keys",
-                                     "encoder", "radio", "beacon"};
+                                     "encoder", "radio", "beacon", "ana"};
     static const char *const c1[] = {"tick", "lock", "feed", "guard", "tx", "plat", "work", "idle"};
     if (m < sizeof c0 / sizeof c0[0])
         return c0[m];

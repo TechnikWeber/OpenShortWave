@@ -84,6 +84,7 @@ static struct {
     float test_hz, test_w;
     const uint8_t *bcn_sym;    // the beacon's next transmission (tx_beacon_set)
     float bcn_hz, bcn_w;
+    float tune_w;              // the analyser's tuning carrier (tx_tune_power), 0: the setting's
     txd_config cfg;            // the console's chain settings
     bool cfg_si_lat;           // tx cfg set si_lat: it overrides the band's calibration
     bool pd_off;               // the self-calibration measures the stage as it is
@@ -201,6 +202,8 @@ static void make_plan(tx_plan *p) {
         p->pep_w = X.test_w;
     p->wspr_sym = X.bcn_sym;
     p->wspr_hz = X.bcn_hz;
+    if (X.tune_w > 0.0f && X.tune_w < p->pep_w)
+        p->pep_w = X.tune_w;
     if (X.bcn_sym && X.bcn_w > 0.0f) {   // the beacon's tone at TONE_AMP: its power the one it reports
         float w = X.bcn_w / (TONE_AMP * TONE_AMP);
         if (w < p->pep_w)
@@ -1050,9 +1053,15 @@ void tx_publish(uint32_t *f_hz, float *pep_w, txg_source src) {
         X.bcn_sym = NULL;
         X.bcn_w = 0.0f;
     }
+    if (src != TXSRC_TUNE)
+        X.tune_w = 0.0f;
     publish();
     *f_hz = X.plan.f_hz;
     *pep_w = X.plan.pep_w;
+}
+
+void tx_tune_power(float w) {
+    X.tune_w = w > 0.0f ? w : 0.0f;
 }
 
 void tx_beacon_set(const uint8_t *sym, float tone0_hz, float w) {

@@ -36,6 +36,9 @@ void sim_set_si_status(uint8_t status);
 void sim_set_ptt(bool on);                 // the microphone's PTT
 void sim_set_key(int n, bool on);          // the key jack: 0 tip (dit), 1 ring (dah)
 void sim_set_antenna(float swr);           // the load: 1 matched; 99 an open or shorted line
+// A resonant antenna instead: SWR 1 at f0, 2 where q (f/f0 - f0/f) is 0.707 (a dipole: q about 10 to 15)
+void sim_set_antenna_res(double f0_hz, double q);
+float sim_antenna_swr(double f_hz);         // the load's SWR at f
 void sim_set_drive_lost(bool lost);        // the stage does not switch: no forward power
 void sim_set_mic(float hz, float amp);     // a tone at the microphone (amp: of the ADC's full scale)
 void sim_stall_core1(uint32_t ms);         // core 1 fills the transmitter's rings not for this long

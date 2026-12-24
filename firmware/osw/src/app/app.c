@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "ana.h"
 #include "beacon.h"
 #include "board.h"
 #include "cmds.h"
@@ -203,6 +204,7 @@ void app_init(bool bench) {
     vmem_init(&g_app.con);
     mem_init(&g_app.con);
     beacon_init(&g_app.con);
+    ana_init(&g_app.con);
 
     g_app.post_fail = app_post(NULL);
 }
@@ -337,6 +339,8 @@ void app_poll(void) {
     mem_poll();
     hal_mark(0, MARK_C0_BEACON);
     beacon_poll();
+    hal_mark(0, MARK_C0_ANA);
+    ana_poll();
     hal_mark(0, MARK_C0_CW);
     rx_cw_poll();
     hal_mark(0, MARK_C0_KEYS);
@@ -380,6 +384,8 @@ void app_cat_input(const char *s, size_t n) {
 // ---------------------------------------------------------------- transmit requests
 txg_reason app_tx_request(txg_source src, bool on, bool *fw) {
     *fw = false;
+    if (on && src != TXSRC_TUNE)   // the operator transmits: the analyser's sweep ends, the radio as it was
+        ana_stop("the operator transmitted");
     if (!on) {
         tx_release(src);   // it fades out, then the protection runs the off sequence
         return TXR_OK;
@@ -436,7 +442,10 @@ void app_key_action(key_ctrl c, key_action a, bool down) {
             g_app.ptt_toggled = false;
         break;
     case ACT_TUNE:
-        app_tx_request(TXSRC_TUNE, !tune_active(), &fw);
+        if (ana_running())
+            ana_stop("the operator pressed TUNE");
+        else
+            app_tx_request(TXSRC_TUNE, !tune_active(), &fw);
         break;
     case ACT_CW_MEM1:
     case ACT_CW_MEM2:

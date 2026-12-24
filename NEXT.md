@@ -224,6 +224,13 @@ review):
      and measure the tones at the RF. The front panel and the workshop now set the radio's clock when they connect
      (the radio keeps no time while it is off). To do: a WSPR entry on the display (it needs UTC first; a beacon
      screen or a line in the transmit screen), and a first beacon on the air once the board transmits.
+   - z2. Written 24 December 2026, **M5: the antenna analyser** (firmware README, The antenna analyser;
+     `src/app/ana.c`, console group `ana`): the SWR over a band, point by point with a 1 W carrier of the tuning
+     source (no trip on REF at 1.2 W or less, so it runs into any antenna), about 50 ms a point; the lowest point,
+     the window of SWR 2 and its middle; the radio as before afterwards; the operator's PTT, key, TUNE or any
+     transmission end it at once. The simulator has a resonant antenna for it (`sim_set_antenna_res`). To do: a
+     plot on the display and in the front panel, and on the board a check of the readings at 1 W against a known
+     load (50 ohm, 100 ohm for SWR 2) and an antenna analyser of the owner's, if there is one.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

@@ -24,7 +24,7 @@ invented band, with the console ([Simulator](#simulator)).
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | written 24 December 2026 ([The transmitter](#the-transmitter)): the PC tests transmit end to end on the simulated board, the CI compiles it for the board; the bench test of the PIO's frames and the first transmission on the board come next |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | written 24 December 2026: the calibrations through the coupler's tap and with meters, the check of the windings ([Calibration](#calibration)), the guided self-test on the radio, the monitor, compressor, equaliser and VOX, four voice memories ([The transmitter](#the-transmitter)), sixteen memory channels with a scan, the settings screen ([The display](#the-display)); the PC tests run all of it on the simulated board; the workshop page and a front panel in the browser ([In the browser](#in-the-browser-the-front-panel-and-the-workshop)), tried on the simulator |
 | M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | the CW decoder and SAM written 24 December 2026 ([The receiver](#the-receiver)); FT8/FT4 in the radio waits for ft8_lib |
-| M5 | the ideas list (WSPR, antenna analyser, …) | the WSPR beacon written 24 December 2026 ([The WSPR beacon](#the-wspr-beacon)) |
+| M5 | the ideas list (WSPR, antenna analyser, …) | the WSPR beacon and the antenna analyser written 24 December 2026 ([The WSPR beacon](#the-wspr-beacon), [The antenna analyser](#the-antenna-analyser)) |
 
 Every transmit request (PTT, a button with PTT, the key, CAT, the tuning carrier, a test from the console) goes to
 the transmit protection, which gives its verdict (`tx check` shows it) and owns the sequence; in receive the transmit
@@ -164,6 +164,7 @@ test transmissions need.
 | `vmem` | the voice memories: `status`, `rec <1-4>`, `play <1-4> [repeat=<s>]`, `listen <1-4>`, `stop`, `erase <1-4>` |
 | `mem` | the memory channels: `list`, `store <1-16>`, `recall <1-16>`, `clear <1-16>`, `scan [band]`, `stop` |
 | `wspr` | the WSPR beacon: `status`, `start [band=<name>] [n=<count>] [hz=<1420-1580>]`, `stop` |
+| `ana` | the antenna analyser: `sweep [band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<0.5-1.2>]`, `status`, `points`, `stop` |
 | `log` | `show` (event log, kept across resets), `clear`, `bb [dump] [release]` (black box) |
 | `cat` | `status`, `send <commands>` (runs CAT commands here and shows the reply) |
 
@@ -545,6 +546,29 @@ The PC tests run a whole transmission on the simulated board: the refusals, the 
 minute, the frequency of the first 15 symbols at the RF (from the phase the Si5351's CLK2 runs ahead of the receive
 LO, over 403 ms in each symbol's middle: within 0.3 Hz), the power, the end after 110.6 s, `wspr stop`, the PTT
 taking over and tuning away.
+
+## The antenna analyser
+
+`ana sweep` (`src/app/ana.c`) measures the SWR of the antenna over a band the radio transmits on, point by point:
+each point is a short carrier of the tuning source at 1 W (`w=`, 0.5 to 1.2 W). At 1.2 W or less the protection
+does not trip on REF at all (`CPL_TRIP_OFF`: even an open or shorted line is safe there, sim/pa), so the sweep runs
+into any antenna, also far from its resonance. Per point the relays switch, the carrier runs 16 ms, FWD and REF are
+averaged over its last 10 ms and the relays switch back: about 50 ms a point, two seconds for the default 41 points
+over the band (1 kHz inside its edges; `from=`, `to=` and `n=` choose others within the band). Each point gives the
+SWR in the middle of the range the reading allows and the worst it allows (the coupler's tables: the phase of the
+load moves REF within a range for each SWR) and the forward power. At 1 W the diodes of the coupler cannot tell SWR
+1.0 from about 1.3, so `ana status` gives the lowest point and, more useful at 1 W, where the SWR crosses 2 on either
+side and the middle of that window: the antenna's resonance. `ana points` lists the points, and with `events on`
+each point comes as an event `ana_point` while the sweep runs. Afterwards the radio's frequency, mode, split and XIT
+are as before. The operator's PTT or key (read directly, before core 1 has debounced them), the TUNE button, any
+other transmission (CAT, VOX, a voice memory), tuning, a trip or `ana stop` end the sweep at once, and the radio is
+back on the operator's frequency before a transmission of theirs begins. The analyser does not run with the WSPR
+beacon, with the tuning locked or while transmitting.
+
+The PC tests sweep 20 m into a simulated antenna resonant at 14.150 MHz (`sim_set_antenna_res`: SWR 1 there, the
+reactance rising as a dipole's): the points in order, each reading as the coupler's tables give it for the simulated
+detectors, the power, the lowest point at the resonance and the window of SWR 2 around it, the radio as before, and
+the sweep ended by `ana stop`, the PTT and a CAT transmission.
 
 ## Calibration
 

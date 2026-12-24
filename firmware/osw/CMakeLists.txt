@@ -81,6 +81,7 @@ set(OSW_DSP_SRC
 )
 
 set(OSW_APP_SRC
+    src/app/ana.c
     src/app/app.c
     src/app/beacon.c
     src/app/cmds.c
@@ -195,6 +196,7 @@ if(OSW_HOST)
         test/test_mem.c
         test/test_cwdec.c
         test/test_wspr.c
+        test/test_ana.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)

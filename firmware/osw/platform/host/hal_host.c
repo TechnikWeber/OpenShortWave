@@ -72,6 +72,7 @@ static struct {
     float venv_ms, venv_last, fwd_w, ref_w, pep_w;
     uint32_t q_max;
     float gamma2;               // |reflection|^2 of the antenna
+    double ant_f0, ant_q;       // ... from a series resonance at the carrier (sim_set_antenna_res), f0 0: fixed
     bool drive_lost;
     uint32_t stall_until;
     float mic_hz, mic_amp, mic_ph, mic_acc;
@@ -238,6 +239,24 @@ void sim_set_key(int n, bool on) {
 void sim_set_antenna(float swr) {
     float g = swr <= 1.0f ? 0.0f : (swr - 1.0f) / (swr + 1.0f);
     T.gamma2 = g * g;
+    T.ant_f0 = 0.0;
+}
+
+// A resonant antenna: 50 ohm in series with a reactance of q (f/f0 - f0/f) times 50 ohm, so |reflection|^2 is
+// x^2 / (4 + x^2) with x = q (f/f0 - f0/f): SWR 1 at f0, SWR 2 where x is 0.707.
+static float ant_gamma2(double f_hz) {
+    double x = T.ant_q * (f_hz / T.ant_f0 - T.ant_f0 / f_hz);
+    return (float)(x * x / (4.0 + x * x));
+}
+
+void sim_set_antenna_res(double f0_hz, double q) {
+    T.ant_f0 = f0_hz;
+    T.ant_q = q;
+}
+
+float sim_antenna_swr(double f_hz) {
+    float g = T.ant_f0 > 0.0 ? sqrtf(ant_gamma2(f_hz)) : sqrtf(T.gamma2);
+    return g < 0.999f ? (1.0f + g) / (1.0f - g) : 999.0f;
 }
 
 void sim_set_drive_lost(bool lost) {
@@ -695,6 +714,8 @@ static void tx_hw_ms(void) {
     float v25 = bank >= 0 ? lim_bands[bank].v_env_25w : 1.0f, gain = 1.0f;
     float a_tap = bank >= 0 ? powf(10.0f, (43.98f - k_tap_db[bank] - SIM_DBM_FS) / 20.0f) : 0.0f;
     bool clk2 = !(S.si[SI_REG_OE] & 0x04u);
+    if (T.ant_f0 > 0.0)
+        T.gamma2 = ant_gamma2(si_out_hz(2));
     double dph = 6.283185307179586 * T.f_off * (390.0 / 150e6);
     double s_venv2 = 0.0, s_fwd = 0.0, s_ref = 0.0;
     int s = 0, ns = 0;
