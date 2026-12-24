@@ -11,6 +11,7 @@
 #include "bands.h"
 #include "beacon.h"
 #include "fonts.h"
+#include "ft8rx.h"
 #include "gui.h"
 #include "gui_host.h"
 #include "rx.h"
@@ -231,7 +232,7 @@ void test_gui(void) {
     CHECK(b40 && b40->tx_bank >= 0 && g_app.set.max_pep_dw[b40->tx_bank] == 50, "PWR: 5 W on 40 m (%d)",
           b40 && b40->tx_bank >= 0 ? g_app.set.max_pep_dw[b40->tx_bank] : -1);
 
-    // FT8: DIGU on the band's FT8 frequency, a waterfall row a second, a tap sets the transmit offset
+    // FT8: DIGU on the band's FT8 frequency, a waterfall row a second, a tap sets the transmit offset, the decodes
     run("gui screen ft8", 2600);
     CHECK(g_app.radio.mode == MODE_DIGU && g_app.radio.vfo[0] == 7074000u, "FT8: DIGU on 7.074 MHz (%s, %lu)",
           mode_name(g_app.radio.mode), (unsigned long)g_app.radio.vfo[0]);
@@ -242,6 +243,20 @@ void test_gui(void) {
     run("gui tap x=200 y=50", 250);
     run("gui status", 0);
     CHECK(has("\"screen\":\"ft8\"") && has("\"tx_hz\":1250"), "FT8: a tap sets the transmit offset: %s", g_con);
+    CHECK(has("Listening"), "FT8: listening until the first slot is decoded: %s", g_con);
+    // the decoder on the simulated band: the next whole slot's messages in the list (Q calls, simband.c)
+    ft8rx_status fs;
+    for (int i = 0; i < 70; i++) {
+        ft8rx_get(&fs);
+        if (fs.slots)
+            break;
+        sim_run(500);
+    }
+    run("gui status", 100);
+    CHECK(fs.slots >= 1 && fs.n >= 1 && has("\"top\":\"") && (has("\"top\":\"CQ Q") || has(" Q")),
+          "FT8: the simulated stations decoded (%u slots, %d messages): %s", (unsigned)fs.slots, fs.n, g_con);
+    run("ft8 decodes", 0);
+    printf("  ft8 on the simulated 40 m: %s\n", g_con);
     shot("gui-ft8.png");
 
     // CW: the keyboard, and the carrier of 14.2198 MHz in the middle of the zoomed spectrum

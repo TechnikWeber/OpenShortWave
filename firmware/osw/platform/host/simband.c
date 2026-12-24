@@ -3,10 +3,13 @@
 
 #include <math.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "bands.h"
 #include "board.h"
+#include "ft8/encode.h"
+#include "ft8/message.h"
 
 #define FS ((double)CODEC_FS_HZ)
 #define TWO_PI 6.283185307179586
@@ -147,6 +150,7 @@ typedef struct {
     long slot;
     bool tx;
     uint8_t sym[79];
+    uint32_t ft8_n;         // its transmissions so far
     // fading
     float fade_ph, fade_rate;
 } st_run;
@@ -436,8 +440,51 @@ static void gen_cw(st_run *s, const st_def *d, cpx *out, int n, float fade) {
     }
 }
 
+// FT8: invented callsigns of the Q series, which no country has (Q and a digit: ft8_lib reads Q and a letter as
+// 3X), and a QSO that goes round: CQ, the call with the locator, the report, R and the report, RR73, 73.
+static const char *const k_ft8_call[] = {"Q1ABC", "Q2XYZ", "Q3DEF", "Q4GHI", "Q5JKL", "Q6MNO", "Q7PQR",
+                                         "Q8STU", "Q9VWX", "Q1AZ",  "Q2BY",  "Q3CX",  "Q4DW",  "Q5EV"};
+static const char *const k_ft8_grid[] = {"JO62", "FN42", "IO91", "PM95", "KP20", "JN58",
+                                         "FN31", "EM12", "QF56", "GG66", "KN03"};
+#define NCALLS (int)(sizeof k_ft8_call / sizeof k_ft8_call[0])
+
+static void ft8_text(int i, uint32_t n, char *t, size_t len) {
+    const char *me = k_ft8_call[i % NCALLS], *you = k_ft8_call[(i + 3) % NCALLS];
+    const char *grid = k_ft8_grid[i % (int)(sizeof k_ft8_grid / sizeof k_ft8_grid[0])];
+    int rep = 3 + i * 7 % 18;
+    switch (n % 6u) {
+    case 0:
+        snprintf(t, len, "CQ %s %s", me, grid);
+        break;
+    case 1:
+        snprintf(t, len, "%s %s %s", you, me, grid);
+        break;
+    case 2:
+        snprintf(t, len, "%s %s -%02d", you, me, rep);
+        break;
+    case 3:
+        snprintf(t, len, "%s %s R-%02d", you, me, rep);
+        break;
+    case 4:
+        snprintf(t, len, "%s %s RR73", you, me);
+        break;
+    default:
+        snprintf(t, len, "%s %s 73", you, me);
+        break;
+    }
+}
+
+bool simband_ft8_text(int station, uint32_t n, char *text, size_t len) {
+    if (station < 0 || station >= (int)(sizeof k_st / sizeof k_st[0]) || k_st[station].kind != 'F')
+        return false;
+    ft8_text(station, n, text, len);
+    return true;
+}
+
 static void gen_ft8(st_run *s, const st_def *d, double lo_hz, double t_s, cpx *out, int n, float fade) {
     static const uint8_t costas[7] = {3, 1, 4, 0, 6, 5, 2};
+    const int si = (int)(d - k_st);
+    const double late = (double)(si * 37 % 9 - 2) * 0.1;   // its DT: -0.2 to +0.6 s
     long slot = (long)floor(t_s / 15.0);
     double pos = t_s - 15.0 * (double)slot, dt = 1.0 / FS;
     const float ramp = 1.0f / (0.01f * (float)FS);
@@ -450,12 +497,21 @@ static void gen_ft8(st_run *s, const st_def *d, double lo_hz, double t_s, cpx *o
         if (slot != s->slot) {   // a new slot: transmit in it?
             s->slot = slot;
             s->tx = ((slot & 1) != 0) == odd && uni(&s->rng) * 100.0f < (float)(d->p & 0x7F);
-            for (int k = 0; k < 79; k++)
-                s->sym[k] = (uint8_t)(xs(&s->rng) & 7);
-            for (int k = 0; k < 7; k++)
-                s->sym[k] = s->sym[36 + k] = s->sym[72 + k] = costas[k];
+            char text[40];
+            ftx_message_t m;
+            ftx_message_init(&m);
+            ft8_text(si, s->ft8_n, text, sizeof text);
+            if (s->tx && ftx_message_encode(&m, NULL, text) == FTX_MESSAGE_RC_OK) {
+                ft8_encode(m.payload, s->sym);   // a real message (ft8_lib)
+                s->ft8_n++;
+            } else {
+                for (int k = 0; k < 79; k++)
+                    s->sym[k] = (uint8_t)(xs(&s->rng) & 7);
+                for (int k = 0; k < 7; k++)
+                    s->sym[k] = s->sym[36 + k] = s->sym[72 + k] = costas[k];
+            }
         }
-        int k = (int)floor((pos - 0.5) / 0.16);
+        int k = (int)floor((pos - 0.5 - late) / 0.16);
         bool on = s->tx && k >= 0 && k < 79;
         if (on) {   // the tone of this symbol, continuous in phase
             double df = (double)d->f_hz + 6.25 * s->sym[k] - lo_hz;

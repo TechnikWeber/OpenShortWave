@@ -8,6 +8,7 @@
 
 #include "ana.h"
 #include "beacon.h"
+#include "ft8rx.h"
 #include "board.h"
 #include "cmds.h"
 #include "hal.h"
@@ -205,6 +206,7 @@ void app_init(bool bench) {
     mem_init(&g_app.con);
     beacon_init(&g_app.con);
     ana_init(&g_app.con);
+    ft8rx_init(&g_app.con);
 
     g_app.post_fail = app_post(NULL);
 }
@@ -341,6 +343,8 @@ void app_poll(void) {
     beacon_poll();
     hal_mark(0, MARK_C0_ANA);
     ana_poll();
+    hal_mark(0, MARK_C0_FT8);
+    ft8rx_poll();
     hal_mark(0, MARK_C0_CW);
     rx_cw_poll();
     hal_mark(0, MARK_C0_KEYS);

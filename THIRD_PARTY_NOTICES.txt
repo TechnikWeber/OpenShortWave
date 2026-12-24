@@ -25,6 +25,8 @@ https://github.com/TechnikWeber/OpenShortWave).
   changes in the public domain (section 5); in the firmware and the simulator.
 - newlib, the C library of the GNU Arm toolchain, https://sourceware.org/newlib/: BSD-style
   licences (section 6); in the firmware and the quick test.
+- ft8_lib 2.0, https://github.com/kgoba/ft8_lib: MIT (section 1); in the firmware and the
+  simulator, for FT8 in the radio (its protocol: the search, the LDPC code, the messages).
 - Emscripten 7.0.5 with its C library musl, https://emscripten.org: MIT (section 1); in the
   simulator.
 - three.js 0.187.0, https://threejs.org: MIT (section 1); in the 3D view.
@@ -40,6 +42,7 @@ TinyUSB: Copyright (c) 2018, hathach (tinyusb.org)
 LVGL: Copyright (c) 2025 LVGL Kft
 printf (in the Pico SDK and in LVGL): (c) Marco Paland (info@paland.com), 2014-2019, PALANDesign
   Hannover, Germany
+ft8_lib: Copyright (c) 2018 Kārlis Goba
 Emscripten: Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file
 musl: Copyright (c) 2005-2020 Rich Felker, et al.
 three.js: Copyright (c) 2010-2026 three.js authors

@@ -43,3 +43,4 @@ void test_mem(void);
 void test_cwdec(void);
 void test_wspr(void);
 void test_ana(void);
+void test_ft8(void);

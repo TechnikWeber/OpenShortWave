@@ -6,6 +6,8 @@
 // The call signs use Q prefixes, which belong to no country. Only the host build has this file.
 // SPDX-License-Identifier: MIT
 #pragma once
+#include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "fft.h"
@@ -25,6 +27,10 @@ void simband_tap(cpx *out, int n);
 
 // The level of band noise at f_hz [dBm/Hz].
 float simband_noise_dbm_hz(uint32_t f_hz);
+
+// The FT8 stations send real messages (ft8_lib's encoder): the text of a station's n-th transmission; false if the
+// station (its index in the band's list) is no FT8 station. Each starts its slots late by -0.2 to +0.6 s.
+bool simband_ft8_text(int station, uint32_t n, char *text, size_t len);
 
 // The detector's I and Q off as a real one's are: Q = A / gain sin(wt + phase) for I = A cos(wt), as rxdsp.c
 // corrects it; 1, 0 for none (simband_init sets none).

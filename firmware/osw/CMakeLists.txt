@@ -85,6 +85,7 @@ set(OSW_APP_SRC
     src/app/app.c
     src/app/beacon.c
     src/app/cmds.c
+    src/app/ft8rx.c
     src/app/hk.c
     src/app/rx.c
     src/app/store.c
@@ -138,12 +139,35 @@ function(osw_add_lvgl)
     endif()
 endfunction()
 
+# ft8_lib 2.0 (MIT), its folder ft8 without ldpc.c (lib/ft8_lib/README.md): the FT8 protocol. Third-party code:
+# compiled without our warnings.
+set(OSW_FT8LIB_SRC
+    lib/ft8_lib/ft8/constants.c
+    lib/ft8_lib/ft8/crc.c
+    lib/ft8_lib/ft8/decode.c
+    lib/ft8_lib/ft8/encode.c
+    lib/ft8_lib/ft8/message.c
+    lib/ft8_lib/ft8/text.c
+)
+function(osw_add_ft8lib)
+    add_library(osw_ft8lib STATIC ${OSW_FT8LIB_SRC})
+    target_include_directories(osw_ft8lib PUBLIC lib/ft8_lib)
+    target_compile_options(osw_ft8lib PRIVATE -w "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/src/app/ft8compat.h")
+    if(OSW_SANITIZE)
+        target_compile_options(osw_ft8lib PRIVATE -fno-sanitize=undefined)
+    endif()
+    if(NOT MSVC)
+        target_link_libraries(osw_ft8lib PUBLIC m)
+    endif()
+endfunction()
+
 if(OSW_HOST)
     if(OSW_SANITIZE)
         add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g)
         add_link_options(-fsanitize=address,undefined)
     endif()
     osw_add_lvgl()
+    osw_add_ft8lib()
     add_library(osw_core STATIC ${OSW_CORE_SRC} ${OSW_DSP_SRC})
     target_include_directories(osw_core PUBLIC src/core src/dsp)
     target_compile_options(osw_core PRIVATE -Wall -Wextra -Werror -Wshadow)
@@ -156,7 +180,7 @@ if(OSW_HOST)
     add_library(osw_app STATIC ${OSW_APP_SRC} platform/host/hal_host.c platform/host/simband.c)
     target_include_directories(osw_app PUBLIC src/app platform/host)
     target_compile_options(osw_app PRIVATE -Wall -Wextra -Werror -Wshadow)
-    target_link_libraries(osw_app PUBLIC osw_core)
+    target_link_libraries(osw_app PUBLIC osw_core osw_ft8lib)
 
     # the display in a frame buffer, and the simulated codec that feeds the receiver
     add_library(osw_gui STATIC ${OSW_GUI_SRC} platform/host/gui_host.c platform/host/simrx.c)
@@ -199,6 +223,7 @@ if(OSW_HOST)
         test/test_cwdec.c
         test/test_wspr.c
         test/test_ana.c
+        test/test_ft8.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)
@@ -215,6 +240,7 @@ endif()
 
 pico_sdk_init()
 osw_add_lvgl()
+osw_add_ft8lib()
 
 add_executable(osw
     ${OSW_CORE_SRC}
@@ -260,6 +286,7 @@ target_link_libraries(osw
     tinyusb_device
     osw_gui
     osw_lvgl
+    osw_ft8lib
 )
 target_link_options(osw PRIVATE -Wl,--print-memory-usage)   # RAM and flash in the build log
 # the firmware owns TinyUSB (two serial ports, later USB audio); no stdio on UART0, whose pins are GP0/GP1

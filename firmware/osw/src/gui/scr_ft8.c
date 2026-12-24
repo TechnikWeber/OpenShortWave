@@ -1,9 +1,9 @@
 // The FT8 screen (docs/ui/screen3.png): the slot of 15 s by the UTC clock, a waterfall of 0 to 3 kHz of the
-// receiver's audio (one row a second, the newest at the top, a dotted line where a slot begins), the list of
-// decoded messages and the QSO under way, keys for CQ, reply, the automatic sequence, the transmit offset and the
-// log. Showing it puts the radio on the band's FT8 frequency in DIGU. The waterfall is real; decoding and the
-// sequence (ft8_lib) come with milestone M4, and the list says so until then. A tap on the waterfall sets the
-// transmit offset.
+// receiver's audio (one row a second, the newest at the top, a dotted line where a slot begins), the list of the
+// messages the decoder (ft8rx.h) found in the last slot, the QSO under way, keys for CQ, reply, the automatic
+// sequence, the transmit offset and the log. Showing it puts the radio on the band's FT8 frequency in DIGU and runs
+// the decoder in the part of gk_pool the waterfall leaves free; its spectra make the waterfall. Transmitting (the
+// keys but TX Hz, the QSO line) comes in a later step. A tap on the waterfall sets the transmit offset.
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -11,7 +11,7 @@
 #include <string.h>
 
 #include "bands.h"
-#include "fft.h"
+#include "ft8rx.h"
 #include "gui_kit.h"
 #include "hal.h"
 #include "rx.h"
@@ -19,9 +19,10 @@
 
 #define WF_Y 24
 #define WF_ROWS 58
-#define HZ_PX 6.25f       // 3 kHz over 480 px
-#define NFFT_LOG2 11      // 2048 points of 15.625 kHz: 7.6 Hz per bin
-#define NFFT (1 << NFFT_LOG2)
+#define HZ_PX 6.25f   // 3 kHz over 480 px: two of the decoder's bins a pixel
+#define ROWS 8        // the list of decodes, as in the mockup
+#define ROW_Y 108
+#define ROW_H 18
 
 typedef struct {
     gk_status st;
@@ -29,8 +30,11 @@ typedef struct {
     lv_obj_t *bar, *cv, *txm;
     alabel txm_l;
     gk_keys k;
-    uint32_t audio_r;   // the next audio sample to look at
-    float acc[W];       // power per pixel, summed over the FFTs of this second
+    lv_obj_t *bg[ROWS], *c_utc[ROWS], *c_db[ROWS], *c_dt[ROWS], *c_hz[ROWS], *c_msg[ROWS], *note;
+    const char *why;    // the decoder did not start
+    uint32_t seq;       // the decoder's spectra taken
+    uint32_t slots;     // its slots shown
+    float acc[W];       // power per pixel, summed over the spectra of this second
     int acc_n;
     int64_t sec;        // the second of the last row
     uint32_t t_row;     // hal_ms of the last row, while the clock is unknown
@@ -40,10 +44,9 @@ typedef struct {
 GK_STATE(ft8_screen, F);
 #define F (*F_)
 
-// the FFT's input and output, in the screen's memory after the waterfall's pixels
-static cpx *const g_fx = (cpx *)(void *)(gk_pool + W * WF_ROWS);
-_Static_assert(W * WF_ROWS * 2 % 8 == 0 && W * WF_ROWS * 2 + NFFT * sizeof(cpx) <= sizeof gk_pool,
-               "the FT8 screen's FFT fits into gk_pool");
+// the decoder's memory: the screen's after the waterfall's pixels
+#define DEC_BYTES (sizeof gk_pool - (size_t)W * WF_ROWS * 2u)
+_Static_assert(W * WF_ROWS * 2 % 8 == 0 && DEC_BYTES >= FT8RX_MEM, "the FT8 decoder fits into gk_pool");
 
 static uint16_t *wf_px(void) {
     return gk_pool;
@@ -73,7 +76,7 @@ static void key(int i) {
         gk_sheet_toggle(&gk_menu_sheet);
         break;
     default:
-        gk_toast("CQ, replies, the automatic sequence and the log come with decoding (M4).");
+        gk_toast("Transmitting FT8 (CQ, replies, the sequence, the log) comes in a later step.");
         break;
     }
 }
@@ -108,30 +111,69 @@ static void push_row(bool slot_start) {
     lv_obj_invalidate(F.cv);
 }
 
-static void take_audio(void) {
-    uint32_t w = g_rx.audio_w;
-    if (w - F.audio_r > RX_AUDIO_N - NFFT)   // fell behind (or just came): the newest only
-        F.audio_r = w - NFFT;
-    while (w - F.audio_r >= NFFT) {
-        for (int i = 0; i < NFFT; i++) {
-            float win = 0.5f - 0.5f * cosf(2.0f * 3.14159265f * (float)i / (float)NFFT);
-            g_fx[i].re = rx_audio_at(F.audio_r + (uint32_t)i) * win;
-            g_fx[i].im = 0.0f;
+static void take_spectrum(void) {   // the decoder's newest spectrum, when it has one
+    uint32_t seq;
+    const float *p = ft8rx_power(&seq);
+    if (!p || seq == F.seq)
+        return;
+    F.seq = seq;
+    for (int x = 0; x < W; x++)   // the stronger of the two bins under each pixel
+        F.acc[x] += p[2 * x] > p[2 * x + 1] ? p[2 * x] : p[2 * x + 1];
+    F.acc_n++;
+}
+
+// ---------------------------------------------------------------- the decodes
+static lv_obj_t *cell(lv_obj_t *scr, const lv_font_t *f, int x, int y, int w, lv_text_align_t align) {
+    lv_obj_t *l = label(scr, f, COL(K_DIM));
+    lv_obj_set_pos(l, x, y);
+    lv_obj_set_width(l, w);
+    lv_label_set_long_mode(l, LV_LABEL_LONG_MODE_CLIP);
+    lv_obj_set_style_text_align(l, align, 0);
+    return l;
+}
+
+static bool to_me(const char *text) {   // the message names the radio's callsign
+    const char *me = g_app.set.callsign;
+    size_t n = strlen(me);
+    if (!n || !strcmp(me, "N0CALL"))
+        return false;
+    for (const char *p = strstr(text, me); p; p = strstr(p + 1, me))
+        if ((p == text || p[-1] == ' ' || p[-1] == '<') && (p[n] == '\0' || p[n] == ' ' || p[n] == '>'))
+            return true;
+    return false;
+}
+
+static void show_list(void) {
+    int n;
+    int64_t slot;
+    const ft8rx_msg *m = ft8rx_msgs(&n, &slot);
+    int sec = slot >= 0 ? (int)(slot * 15 % 86400) : 0;
+    for (int i = 0; i < ROWS; i++) {
+        bool on = i < n;
+        show(F.bg[i], on && (!strncmp(m[i].text, "CQ ", 3) || to_me(m[i].text)));
+        if (!on) {
+            set_text(F.c_utc[i], "");
+            set_text(F.c_db[i], "");
+            set_text(F.c_dt[i], "");
+            set_text(F.c_hz[i], "");
+            set_text(F.c_msg[i], "");
+            continue;
         }
-        fft(g_fx, NFFT_LOG2);
-        const float bin = RX_AUDIO_FS / (float)NFFT;
-        for (int x = 0; x < W; x++) {   // the strongest bin under each pixel
-            int k0 = (int)((float)x * HZ_PX / bin), k1 = (int)((float)(x + 1) * HZ_PX / bin);
-            float m = 0.0f;
-            for (int k = k0; k <= k1 && k < NFFT / 2; k++) {
-                float p = g_fx[k].re * g_fx[k].re + g_fx[k].im * g_fx[k].im;
-                m = p > m ? p : m;
-            }
-            F.acc[x] += m;
-        }
-        F.acc_n++;
-        F.audio_r += NFFT;
+        char t[24];
+        bool cq = !strncmp(m[i].text, "CQ ", 3), me = to_me(m[i].text);
+        snprintf(t, sizeof t, "%02d%02d%02d", sec / 3600, sec / 60 % 60, sec % 60);
+        set_text(F.c_utc[i], t);
+        snprintf(t, sizeof t, "%s%02d", m[i].snr_db < 0 ? "\xe2\x88\x92" : "+", abs(m[i].snr_db));
+        set_text(F.c_db[i], t);
+        snprintf(t, sizeof t, "%s%.1f", m[i].dt_cs < 0 ? "\xe2\x88\x92" : "", (double)abs(m[i].dt_cs) / 100.0);
+        set_text(F.c_dt[i], t);
+        snprintf(t, sizeof t, "%d", (int)lroundf(m[i].hz));
+        set_text(F.c_hz[i], t);
+        set_text(F.c_msg[i], m[i].text);
+        set_color(F.c_msg[i], me ? COL(K_AMBER) : cq ? COL_(150, 240, 170) : COL(K_TEXT));
+        lv_obj_set_style_bg_color(F.bg[i], me ? COL_(58, 40, 10) : COL_(14, 44, 26), 0);
     }
+    show(F.note, n == 0);
 }
 
 // ---------------------------------------------------------------- the screen
@@ -186,15 +228,23 @@ static void build(lv_obj_t *scr) {
     static const int cols[5] = {8, 64, 96, 128, 168};
     static const char *const heads[5] = {"UTC", "dB", "DT", "Hz", "Message"};
     for (int i = 0; i < 5; i++)
-        al_fixed(scr, &osw_font_sans_bold_9, COL(K_FAINT), cols[i], 102, 'l', 'm', heads[i]);
-    box(scr, 2, 109, W - 4, 1, COL(K_PANEL2), 0);
-    lv_obj_t *n = label(scr, &osw_font_sans_10, COL(K_DIM));
-    lv_obj_set_width(n, 380);
-    lv_label_set_long_mode(n, LV_LABEL_LONG_MODE_WRAP);
-    lv_obj_set_style_text_align(n, LV_TEXT_ALIGN_CENTER, 0);
-    lv_label_set_text(n, "Decoding comes with milestone M4 (ft8_lib). The waterfall above is the receiver's "
-                         "audio already, a row a second; the dotted lines are the starts of the slots.");
-    lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 160);
+        al_fixed(scr, &osw_font_sans_bold_9, COL(K_FAINT), cols[i], 98, 'l', 'm', heads[i]);
+    for (int i = 0; i < ROWS; i++) {   // the rows of the mockup: CQ on green, the own callsign on amber
+        int y = ROW_Y + i * ROW_H, ty = y + 8 - lv_font_get_line_height(&osw_font_mono_10) / 2;
+        F.bg[i] = box(scr, 2, y, W - 4, 17, COL_(14, 44, 26), 0);
+        show(F.bg[i], false);
+        F.c_utc[i] = cell(scr, &osw_font_mono_10, cols[0], ty, 50, LV_TEXT_ALIGN_LEFT);
+        F.c_db[i] = cell(scr, &osw_font_mono_10, cols[1] - 8, ty, 30, LV_TEXT_ALIGN_RIGHT);
+        F.c_dt[i] = cell(scr, &osw_font_mono_10, cols[2] - 10, ty, 30, LV_TEXT_ALIGN_RIGHT);
+        F.c_hz[i] = cell(scr, &osw_font_mono_10, cols[3], ty, 30, LV_TEXT_ALIGN_RIGHT);
+        F.c_msg[i] = cell(scr, &osw_font_mono_11, cols[4], y + 8 - lv_font_get_line_height(&osw_font_mono_11) / 2,
+                          W - cols[4] - 6, LV_TEXT_ALIGN_LEFT);
+    }
+    F.note = label(scr, &osw_font_sans_10, COL(K_DIM));
+    lv_obj_set_width(F.note, 400);
+    lv_label_set_long_mode(F.note, LV_LABEL_LONG_MODE_WRAP);
+    lv_obj_set_style_text_align(F.note, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(F.note, LV_ALIGN_TOP_MID, 0, 150);
 
     lv_obj_t *q = box(scr, 4, 252, W - 8, 19, COL(K_PANEL), 5);
     outline(q, COL(K_BORDER), 1);
@@ -203,12 +253,16 @@ static void build(lv_obj_t *scr) {
 
     static const char *const names[NKEYS] = {"CQ", "REPLY", "AUTO", "TX Hz", "LOG", "MENU"};
     gk_keys_build(scr, &F.k, NKEYS, KEYS_Y, names);
-    F.audio_r = g_rx.audio_w;
     F.t_row = hal_ms();
+    F.why = ft8rx_start(gk_pool + W * WF_ROWS, DEC_BYTES);
+}
+
+static void leave(void) {
+    ft8rx_stop();
 }
 
 static void update(void) {
-    char t[48];
+    char t[72];
     osw_radio *r = gk_radio();
     int b = gk_band_now();
     gk_band_label(b, t, sizeof t);
@@ -218,9 +272,25 @@ static void update(void) {
     set_text(F.dial, t);
     gk_status_update(&F.st);
 
-    take_audio();
+    take_spectrum();
+    ft8rx_status s;
+    ft8rx_get(&s);
+    if (s.slots != F.slots || !F.slots) {
+        F.slots = s.slots;
+        show_list();
+    }
     int64_t ms;
-    if (app_utc_ms(&ms)) {
+    bool clock = app_utc_ms(&ms);
+    if (F.why)
+        snprintf(t, sizeof t, "%s", F.why);
+    else if (!clock)
+        snprintf(t, sizeof t, "No decoding without the UTC clock: the console's time sets it.");
+    else if (!s.slots)
+        snprintf(t, sizeof t, "Listening: a slot's decodes come 14 s into it.");
+    else
+        snprintf(t, sizeof t, "Nothing decoded in the last slot.");
+    set_text(F.note, t);
+    if (clock) {
         int64_t sec = ms / 1000;
         float in_slot = (float)(ms % 15000) / 1000.0f;
         snprintf(t, sizeof t, "slot %.1f / 15 s", (double)in_slot);
@@ -251,8 +321,17 @@ static void update(void) {
 }
 
 static void status(out_t *o) {
+    ft8rx_status s;
+    ft8rx_get(&s);
     out_int(o, "tx_hz", F.tx_hz);
     out_str(o, "slot", lv_label_get_text(F.slot));
+    out_bool(o, "decoder", s.phase != FT8RX_OFF);
+    out_uint(o, "slots", s.slots);
+    out_int(o, "decodes", s.n);
+    if (s.n)
+        out_str(o, "top", lv_label_get_text(F.c_msg[0]));
+    if (!lv_obj_is_hidden(F.note))
+        out_str(o, "note", lv_label_get_text(F.note));
 }
 
-const gk_screen scr_ft8 = {"ft8", build, update, key, status, NULL};
+const gk_screen scr_ft8 = {"ft8", build, update, key, status, leave};
