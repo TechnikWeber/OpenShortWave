@@ -177,10 +177,10 @@ function drawFreq(hz) {
 
 function showRx(rx) {
   st.rx = rx;
-  const dbm = rx.s_dbm;
+  const dbm = rx.s_dbm, tx = st.tx && st.tx.state !== 'rx';   // the receiver is off the antenna while it transmits
   const x = dbm <= S9 ? (dbm - (S9 - 54)) / 54 * 0.6 : 0.6 + (dbm - S9) / 60 * 0.4;
-  $('mS').style.width = `${Math.max(0, Math.min(1, x)) * 100}%`;
-  $('vS').textContent = `${rx.s_meter} ${dbm > -200 ? Math.round(dbm) + ' dBm' : ''}`;
+  $('mS').style.width = tx ? '0%' : `${Math.max(0, Math.min(1, x)) * 100}%`;
+  $('vS').textContent = tx ? '–' : `${rx.s_meter} ${dbm > -200 ? Math.round(dbm) + ' dBm' : ''}`;
   $('filt').textContent = khz(rx.filter_hz);
   $('mode').textContent = modeLabel(rx.mode, rx.sam);
   if (document.activeElement !== $('agc')) $('agc').value = rx.agc;
@@ -203,6 +203,7 @@ function showTx(tx, sensors) {
   $('lamp').textContent = on ? 'TX' : 'RX';
   $('lamp').classList.toggle('tx', on);
   for (const e of document.querySelectorAll('.txm')) e.classList.toggle('dim', !on);
+  for (const e of document.querySelectorAll('.rxm')) e.classList.toggle('dim', on);
   const bar = (id, x) => { $(id).style.width = `${Math.max(0, Math.min(1, x)) * 100}%`; };
   bar('mP', on ? m.fwd_w / 25 : 0);
   $('vP').textContent = on ? `${m.fwd_w.toFixed(1)} W` : '–';
