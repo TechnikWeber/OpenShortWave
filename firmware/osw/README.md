@@ -690,8 +690,10 @@ brings Q1SIM's answer.
 FT4 is FT8's faster sibling: the same messages, the same code and QSO, in slots of 7.5 s; 105 symbols of 48 ms
 (4 tones 20.83 Hz apart, four Costas arrays of four, each its own, and a ramp symbol at both ends), so it is some
 3.5 dB less sensitive. The menu's FT4 shows the FT8 screen in FT4: DIGU on the band's FT4 frequency (3.575, 7.0475,
-10.140, 14.080, 18.104, 21.140, 24.919 and 28.180 MHz), the decoder and the transmitter in FT4; the keys, the list,
-AUTO, the log and the console's `ft8` group are the same.
+10.140, 14.080, 18.104, 21.140, 24.919, 27.045 and 28.180 MHz), the decoder and the transmitter in FT4; the keys, the
+list, AUTO, the log and the console's `ft8` group are the same. On 11 m FT8 is on 27.265 and FT4 on 27.045 MHz, both
+USB, as CB stations use them (JS8Call on 27.245 MHz is another mode); transmitting there needs what 11 m always needs
+(JP203 cut, enabled in the settings).
 
 The decoder takes the protocol when it starts (`ft8rx_start`). For FT4 it resamples to 10.67 kHz (256 outputs for 375
 inputs, the same filter), where two symbols of 48 ms are 1024 samples: bins of 10.4 Hz, two a tone; a waterfall of

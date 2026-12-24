@@ -26,6 +26,8 @@ void test_bands(void) {
             CHECK(x->lo_hz[r] < x->hi_hz[r], "%s: edges in order", x->name);
         if (x->ft8_hz)
             CHECK(bands_find(1, x->ft8_hz) == i, "%s: FT8 dial inside the band", x->name);
+        if (x->ft4_hz)
+            CHECK(bands_find(1, x->ft4_hz) == i, "%s: FT4 dial inside the band", x->name);
         CHECK(bands_find(1, x->ssb_hz) == i, "%s: default dial inside the band", x->name);
         CHECK(bands_rx_ok(x->lo_hz[0]) && bands_rx_ok(x->hi_hz[0]), "%s: in the receive range", x->name);
         if (x->tx_bank >= 0)
