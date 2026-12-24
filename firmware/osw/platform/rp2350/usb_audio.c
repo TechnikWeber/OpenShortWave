@@ -134,6 +134,7 @@ bool tud_audio_set_itf_cb(uint8_t rhport, tusb_control_request_t const *p_reques
 // first transfer finds it so and panics ("ep 85 was already available"; dcd_edpt_iso_activate does not clear it).
 // Windows does that while it starts the sound card, and the bench Pico restarted every second or two. TinyUSB calls
 // this before it arms the endpoint again, and the PC polls no endpoint of alternate 0: the buffer is free here.
+// Known as pico-sdk issue 2236; TinyUSB 0.19.0 fixed it (pull request 2937): with a later TinyUSB this can go.
 static void ep_free(uint8_t itf) {
     if (itf == ITF_AUDIO_MIC)
         usb_dpram->ep_buf_ctrl[UAC_EP_IN & 0x0Fu].in = 0;

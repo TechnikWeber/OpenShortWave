@@ -124,7 +124,11 @@ the PC's 48 kHz may be some hundred ppm off the radio's, so a slow loop (about 1
 millisecond. `usb status` shows both streams, the PC's clock against the radio's, the level of the PC's audio and its
 strongest tone; `usb tone 1000` sends a tone to the PC instead of the receiver (-12 dBFS, the receiver's level with
 the AGC: for setting the PC's input), `usb monitor on` plays the PC's audio on the loudspeaker. The bench build has
-the sound card as well, without a codec: silence or the tone to the PC, the PC's audio measured. A transmission
+the sound card as well, without a codec: silence or the tone to the PC, the PC's audio measured. TinyUSB 0.18.0, the
+version pico-sdk 2.3.1 ships, keeps an isochronous endpoint's last packet marked available when the PC leaves a
+stream and panics when the PC starts it again, as Windows does while it opens the sound card (pico-sdk issue 2236;
+fixed in TinyUSB 0.19.0): `platform/rp2350/usb_audio.c` frees both endpoints' buffers when the PC leaves a stream.
+A transmission
 keyed by CAT sends the PC's audio while the PC plays (and in DIGU and DIGL always), and ends when the PC has said
 nothing for a second (the PTT watchdog, [The transmitter](#the-transmitter)).
 

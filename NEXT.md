@@ -207,7 +207,7 @@ review):
      licence of the Pico SDK, TLSF's and the fonts' ask a binary to carry their notices; the web flasher and the
      simulator are such binaries. A new library (ft8_lib with KISS FFT) adds its notice there, and a
      release of the radio's firmware attaches the file as the quick test's does.
-   - y. **Found and fixed 24 December 2026, to be tried on the bench Pico:** the bench build of commit 37b7538
+   - y. **Found, fixed and tried 24 December 2026:** the bench build of commit 37b7538
      restarted every one or two seconds (the owner heard Windows' sound for a new USB device every 1 to 3 s); the
      firmware of ab6367b, before the sound card, ran four hours. Marks of each core's step in the watchdog's scratch
      registers (7f6fd16) put core 0 in `tud_task` 1.13 s after the start; notes of what stopped a core, in RAM a
@@ -218,9 +218,19 @@ review):
      as it was when the PC selects alternate 0; when the PC selects alternate 1 again (Windows does 1, 0, 1 while it
      starts the sound card), `dcd_edpt_iso_activate` does not clear it and the first transfer panics. Commit 39c773e
      clears both endpoints' buffer control in `tud_audio_set_itf_close_EP_cb`, which TinyUSB calls before it arms
-     them again. Next: the bench build of a later commit on the bench Pico (the owner's yes): it must run, and
-     Windows must list the sound card's microphone and speaker. On a TinyUSB update, check whether it still needs
-     this.
+     them again. Tried on the bench Pico (the owner's yes) with the bench build of 0101ef6: ten minutes without a
+     restart, Windows lists the sound card's microphone and speaker, five recordings from its microphone (each
+     starts and stops the stream, as Windows did when it panicked) passed without one, no skips, nothing under
+     `before_reset`; `tools/osw.py check` 27 of 27 (`measurements/osw-check-20261224-2316`). The fault is known:
+     pico-sdk issue 2236 (open since SDK 2.1.0); TinyUSB fixed it in March 2025 (pull request 2937, in 0.19.0 and
+     later: `dcd_edpt_iso_activate` aborts the endpoint). Every SDK release so far, 2.3.1 too (4 September 2026),
+     ships TinyUSB 0.18.0 (25 December 2024); Raspberry Pi plans the update for SDK 2.3.2 (issue 2756; in June 2026
+     TinyUSB's tip did not build with the SDK, 2.3.1 has fixes for it). On that update: the fix can go, and
+     0.21.0 calls `tud_audio_rx_done_isr` instead of `tud_audio_rx_done_pre_read_cb` (the PC's audio to the
+     radio; the RP2350 build would not notice, it would just stay silent), while `tud_audio_set_itf_close_EP_cb`
+     keeps an alias. 0.21.0 also fixes a hard fault of the RP2350 on unaligned copies to the USB RAM (pull request
+     3585); it cannot hit 0.18.0 here, since TinyUSB copies the audio through its own aligned buffers (RP2040
+     ports use linear buffers) and CDC and control transfers through aligned buffers as well.
    - y2. Done 24 December 2026, the owner's yes: the DMA rings at the start of RAM (commit e57a9c7). They are aligned
      to their size (the codec's two of 8 kB, the envelope's PWM 4 kB, the PIO's 1 kB, the ADC's 512 bytes); at the
      start of `.bss` the end of `.data` decided the gap before them, up to 8 kB (the stop notes' 248 bytes of RAM code
@@ -299,6 +309,18 @@ review):
      stack for its worst case (8 to 12 kB more RAM, with about 14 kB free), races the cooperative design rules out,
      and a port for the PC tests and the browser's simulator; nothing the firmware does needs it. To look at again if
      something stutters (the display while FT8 decodes, say).
+   - z8. **Found 24 December 2026 on the bench Pico, to decide (the owner):** Windows 11 hangs its voice processing
+     on the sound card's microphone: the endpoint "Mikrofon (OSW audio)" has the effect pack "VocaEffectPack"
+     (Windows' Voice Clarity, with noise suppression) as stream and mode effect. With `usb tone 1000` (-12 dBFS,
+     the Pico's peak 0.2499, 48 000 samples a second, no skips) every recording through DirectShow starts with the
+     tone at about -20 dBFS and loses it within half a second, down to -94 dBFS: a noise suppressor takes a steady
+     tone for noise. FT8 and FT4 are steady tones, so WSJT-X would decode little unless the user switches the
+     effect off for that device (Settings, System, Sound, the device, Audio enhancements: Off; hams report the same
+     with other USB sound cards). The descriptor presents the sound card as a headset (`AUDIO_FUNC_HEADSET`) with a
+     microphone (`AUDIO_TERM_TYPE_IN_GENERIC_MIC`) and a speaker; a line input (or USB audio's terminal types for a
+     radio receiver and transmitter) might keep Windows from adding voice processing; unknown, to be tried on the
+     bench. To do: confirm with the effect switched off (the tone must stay at -12 dBFS), then decide between a
+     note for Windows users and other terminal types.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
