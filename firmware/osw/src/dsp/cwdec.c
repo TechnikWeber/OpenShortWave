@@ -15,6 +15,8 @@
 #define MIN_SNR_DB 10.0f
 #define DIT_MIN 3.0f    // blocks: about 65 WPM
 #define DIT_MAX 40.0f   // about 5 WPM
+#define MARK_MAX 200    // blocks (1.2 s): longer than a dah at 5 WPM
+#define SILENCE 1e-16f  // a block's power: no audio yet
 
 void cwd_set_pitch(cwdec *d, float pitch_hz) {
     d->pitch = fabsf(pitch_hz);
@@ -107,12 +109,16 @@ static void char_end(cwdec *d) {
 }
 
 static void block(cwdec *d, float p) {
+    if (p < SILENCE)   // the receiver's filters still filling: nothing to learn from
+        return;
     float l = 10.0f * log10f(p + 1e-20f), bps = d->fs / (float)CWD_BLOCK;
     float ls = 10.0f * log10f(0.5f * (p + d->p_last) + 1e-20f);   // over two blocks: lower peaks of the noise
     d->p_last = p;
     d->level_db = l;
     if (d->noise_db > 199.0f)
         d->noise_db = d->sig_db = l;
+    if (d->key && d->run > MARK_MAX)   // no mark: a steady carrier, or the noise taken far too low; follow the level
+        d->noise_db += (l - d->noise_db) * 0.05f;
     float down = !d->key && (float)d->run > 7.0f * unit(d) ? SIG_FAST_DB_S : SIG_DOWN_DB_S;
     d->sig_db = ls > d->sig_db ? ls : d->sig_db - down / bps;
     float mid = 0.5f * (d->sig_db + d->noise_db);
@@ -131,6 +137,11 @@ static void block(cwdec *d, float p) {
             d->space_len = d->run;
             d->key = true;
             d->run = d->pend;
+        } else if (d->run > MARK_MAX) {   // no mark: forgotten
+            d->key = false;
+            d->run = d->pend;
+            d->ncode = 0;
+            d->char_done = d->word_done = true;
         } else if ((float)d->run < 0.25f * d->dit) {   // too short for a mark: it was space
             d->key = false;
             d->run += d->space_len + d->pend;

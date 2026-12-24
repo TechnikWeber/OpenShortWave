@@ -122,6 +122,28 @@ static void tones(void) {
         n += *c != ' ';
     CHECK(n <= 2 && cwd_snr_db(&k.d) < 10.0f, "noise alone, 10 s: '%s' (signal over noise %.1f dB)", text(&k),
           (double)cwd_snr_db(&k.d));
+
+    k_init(&k, 15.0f, 6u);   // silence first, as from the receiver's filters still filling
+    float zero[480] = {0};
+    for (int i = 0; i < 10; i++)
+        cwd_feed(&k.d, zero, 480);
+    cwd_feed(&k.d, (float[]){1e-5f}, 1);   // and one block 100 dB below the noise
+    for (int i = 1; i < CWD_BLOCK; i++)
+        cwd_feed(&k.d, zero, 1);
+    quiet(&k, 0.5f);
+    key_text(&k, "CQ DE Q1ABC K Q1ABC K", 25.0f);
+    quiet(&k, 1.0f);
+    CHECK(strstr(text(&k), "Q1ABC K Q1ABC K"), "silence first: '%s'", text(&k));
+
+    k_init(&k, 15.0f, 7u);   // a steady carrier on the pitch for 3 s: no characters, then the text
+    quiet(&k, 0.5f);
+    emit(&k, true, 3.0f / 0.06f, 20.0f, AMP);
+    emit(&k, false, 0.5f / 0.06f, 20.0f, AMP);
+    uint32_t w = k.d.w;
+    key_text(&k, "CQ DE Q1ABC K", 25.0f);
+    quiet(&k, 1.0f);
+    CHECK(w == 0 && strstr(text(&k), "DE Q1ABC K"), "a carrier for 3 s: %lu characters, then '%s'", (unsigned long)w,
+          text(&k));
 }
 
 // ---------------------------------------------------------------- on the simulated band

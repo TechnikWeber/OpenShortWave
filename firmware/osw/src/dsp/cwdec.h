@@ -7,7 +7,9 @@
 //    0.3 s). The tone comes on 2.5 dB above the middle of the two in dB and goes off 1.5 dB below it, and only with
 //    10 dB or more between them: noise alone keeps them 6 to 7 dB apart.
 // 3. Marks and spaces are timed in blocks. A single block of the other state does not count, and a mark shorter than
-//    a quarter of the dit is noise: it counts as space.
+//    a quarter of the dit is noise: it counts as space. A mark longer than 1.2 s is none (a steady carrier, or the
+//    noise taken far too low when the audio began): meanwhile the noise follows the level, and it is forgotten. Blocks
+//    of silence (the receiver's filters still filling) are left out.
 // 4. The dit: a mark and the element space after it take 2 dits for a dit (a mark under twice the dit), 4 for a dah,
 //    whatever the threshold makes of the edges; two marks 2.5 times apart or more are a dit and a dah whatever was
 //    learned, and a mark under 0.6 dits halves the way to it (a faster station). Its start: 20 WPM. A space is judged
