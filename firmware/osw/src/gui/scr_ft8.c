@@ -23,7 +23,7 @@
 #define NFFT_LOG2 11      // 2048 points of 15.625 kHz: 7.6 Hz per bin
 #define NFFT (1 << NFFT_LOG2)
 
-static struct {
+typedef struct {
     gk_status st;
     lv_obj_t *rx_l, *band, *dial, *slot;
     lv_obj_t *bar, *cv, *txm;
@@ -35,7 +35,10 @@ static struct {
     int64_t sec;        // the second of the last row
     uint32_t t_row;     // hal_ms of the last row, while the clock is unknown
     int tx_hz;
-} F;
+    float rdb[W], rtmp[W];   // push_row's levels and their sorting
+} ft8_screen;
+GK_STATE(ft8_screen, F);
+#define F (*F_)
 
 // the FFT's input and output, in the screen's memory after the waterfall's pixels
 static cpx *const g_fx = (cpx *)(void *)(gk_pool + W * WF_ROWS);
@@ -84,7 +87,7 @@ static int cmp_float(const void *a, const void *b) {
 static void push_row(bool slot_start) {
     uint16_t *px = wf_px();
     memmove(px + W, px, sizeof(uint16_t) * W * (WF_ROWS - 1));
-    static float db[W], tmp[W];
+    float *db = F.rdb, *tmp = F.rtmp;
     for (int x = 0; x < W; x++) {
         float p = F.acc_n ? F.acc[x] / (float)F.acc_n : 0.0f;
         db[x] = 10.0f * log10f(p > 1e-20f ? p : 1e-20f);

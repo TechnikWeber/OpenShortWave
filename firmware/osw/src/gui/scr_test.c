@@ -53,7 +53,7 @@ static const struct {
 #define G_Y 187   // the guided steps' first row
 #define G_H 14
 
-static struct {
+typedef struct {
     gk_status st;
     gk_keys k;
     alabel count;
@@ -71,7 +71,9 @@ static struct {
     uint32_t freq_hz, t_freq;   // cal freq: the station, the dial set at t_freq (the synthesizer settles first)
     char note[200];   // the confirmation's text
     char last[100];   // the last step's result
-} S;
+} test_screen;
+GK_STATE(test_screen, S);
+#define S (*S_)
 
 static const char *nice(const char *check) {
     for (unsigned i = 0; i < sizeof k_names / sizeof k_names[0]; i++)

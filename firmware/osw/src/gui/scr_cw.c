@@ -24,7 +24,7 @@
 #define ZN (1 << ZN_LOG2)   // 1024 points of 15.625 kHz: 15.3 Hz per bin
 #define TXT_MAX 48
 
-static struct {
+typedef struct {
     gk_status st;
     lv_obj_t *rx_l, *band, *mode_l, *filt, *pitch;
     gk_freq f;
@@ -36,7 +36,10 @@ static struct {
     uint32_t t_fft;
     float pw[ZN];        // averaged power per bin
     bool have;
-} C;
+    float zdb[ZN], ztmp[W];   // draw_spectrum's levels and their sorting
+} cw_screen;
+GK_STATE(cw_screen, C);
+#define C (*C_)
 
 // the FFT's input and output, in the screen's memory after the spectrum's pixels
 static cpx *const g_z = (cpx *)(void *)(gk_pool + W * SP_H);
@@ -62,7 +65,7 @@ static void show_txt(void) {   // the text being typed; while it is empty, what 
     if (!C.txt[0] && tx_cw_pending(p, sizeof p))
         snprintf(t, sizeof t, "\xe2\x96\xb8 %s", p);
     else
-        snprintf(t, sizeof t, "%s_", C.txt);
+        snprintf(t, sizeof t, "%.*s_", TXT_MAX, C.txt);
     al_set(&C.tx_text, t);
 }
 
@@ -138,7 +141,7 @@ static void draw_spectrum(void) {
     uint16_t *px = gk_pool;
     const uint16_t bg = RGB565(K_BG), grid = RGB565(K_FAINT);
     // the bins' levels [dB re full scale], and their floor
-    static float db[ZN], tmp[W];
+    float *db = C.zdb, *tmp = C.ztmp;
     for (int k = 0; k < ZN; k++)
         db[k] = 10.0f * log10f(C.pw[k] > 1e-20f ? C.pw[k] : 1e-20f);
     const float bin = RX_AUDIO_FS / (float)ZN;
@@ -324,7 +327,7 @@ static void update(void) {
 
 static void status(out_t *o) {
     char f[sizeof C.f.big.text + sizeof C.f.small.text];
-    snprintf(f, sizeof f, "%s%s", C.f.big.text, C.f.small.text);
+    snprintf(f, sizeof f, "%.63s%.63s", C.f.big.text, C.f.small.text);   // bounded: the state is in gk_state
     out_str(o, "frequency", f);
     out_str(o, "s_meter", gk_smeter_text());
     out_str(o, "to_send", C.txt);

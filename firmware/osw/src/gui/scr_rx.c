@@ -13,7 +13,7 @@
 
 #define SPEC_Y 84
 
-static struct {
+typedef struct {
     gk_status st;
     lv_obj_t *rx_l, *band, *mode_l, *filt, *agc, *nr, *nb;
     gk_freq f;
@@ -21,7 +21,9 @@ static struct {
     int drag_x0;
     uint32_t drag_f0;
     bool dragging;
-} R;
+} rx_screen;
+GK_STATE(rx_screen, R);
+#define R (*R_)
 
 // ---------------------------------------------------------------- the sheets of the keys
 // MODE
@@ -293,7 +295,7 @@ static void update(void) {
 
 static void status(out_t *o) {
     char f[sizeof R.f.big.text + sizeof R.f.small.text];
-    snprintf(f, sizeof f, "%s%s", R.f.big.text, R.f.small.text);
+    snprintf(f, sizeof f, "%.63s%.63s", R.f.big.text, R.f.small.text);   // bounded: the state is in gk_state
     out_str(o, "frequency", f);
     out_str(o, "s_meter", gk_smeter_text());
 }

@@ -26,7 +26,7 @@
 #define MB_N 3       // meters
 #define MB_W 100     // their bars
 #define MON_DB 84.0f // the monitor's range under its top
-static struct {
+typedef struct {
     gk_status st;
     lv_obj_t *txrx, *txrx_l, *band, *mode_l, *filt;
     gk_freq f;
@@ -45,7 +45,10 @@ static struct {
     lv_obj_t *vbox;
     alabel vicon;
     int tx_shown;   // -1: not drawn yet
-} T;
+    float mlv[W];                // draw_monitor's levels
+} tx_screen;
+GK_STATE(tx_screen, T);
+#define T (*T_)
 
 static uint16_t *mb_buf(int i) {
     return gk_pool + i * MB_W * 10;
@@ -320,7 +323,7 @@ static void draw_monitor(bool tx) {
     float hz = spec_bin_hz((float)CODEC_FS_HZ);
     float c = (float)((int64_t)radio_tx_hz(gk_radio()) - (int64_t)g_rx.spec_lo_hz) / hz + (float)(SPEC_N / 2);
     float step = 12.5f / hz * (float)T.mon_sign;
-    static float lv[W];
+    float *lv = T.mlv;
     float pk = -200.0f;
     for (int x = 0; x < W; x++) {
         float p = c + (float)(x - MON_X0) * step;
@@ -587,7 +590,7 @@ static void update(void) {
 
 static void status(out_t *o) {
     char f[sizeof T.f.big.text + sizeof T.f.small.text];
-    snprintf(f, sizeof f, "%s%s", T.f.big.text, T.f.small.text);
+    snprintf(f, sizeof f, "%.63s%.63s", T.f.big.text, T.f.small.text);   // bounded: the state is in gk_state
     out_str(o, "frequency", f);
     out_str(o, "verdict", T.verdict.text);
     out_str(o, "meter0", T.mb_n[0].text);

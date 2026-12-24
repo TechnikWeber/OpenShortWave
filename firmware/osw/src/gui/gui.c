@@ -14,6 +14,7 @@
 #include "wfall.h"
 
 uint16_t gk_pool[GK_POOL_PX] __attribute__((aligned(8)));
+uint8_t gk_state[GK_STATE_BYTES] __attribute__((aligned(8)));
 
 static const gk_screen *const k_scr[SCR_COUNT] = {&scr_rx, &scr_tx, &scr_ft8, &scr_cw, &scr_test, &scr_cal};
 

@@ -282,3 +282,15 @@ void gk_tx_reason(char *buf, size_t n, bool *ok);       // why a transmission on
 // others their canvases and FFTs. 8-byte aligned, for the FFTs' complex numbers.
 #define GK_POOL_PX (W * 189)
 extern uint16_t gk_pool[GK_POOL_PX];
+
+// The state of the screen that is shown (its labels, its sums), for the same reason in one memory for all: each
+// screen's build clears it. A screen declares its state with GK_STATE(type, name) and uses it as name.
+#if UINTPTR_MAX > 0xFFFFFFFFu
+#define GK_STATE_BYTES 20480u   // the PC tests on 64 bits: pointers, and with them the states, are larger
+#else
+#define GK_STATE_BYTES 11264u
+#endif
+extern uint8_t gk_state[GK_STATE_BYTES];
+#define GK_STATE(type, name)                                                                              \
+    _Static_assert(sizeof(type) <= GK_STATE_BYTES, #type " does not fit the screens' memory (gk_state)"); \
+    static type *const name##_ = (type *)(void *)gk_state

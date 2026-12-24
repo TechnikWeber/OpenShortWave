@@ -19,7 +19,7 @@
 
 static const int16_t k_pts[NPTS][2] = {{40, 40}, {W - 40, 40}, {W - 40, H - 40}, {40, H - 40}};
 
-static struct {
+typedef struct {
     gk_status st;
     gk_keys k;
     lv_obj_t *catcher;          // takes the taps everywhere but on the keys
@@ -33,7 +33,9 @@ static struct {
     uint8_t old_valid;
     bool fitted, good, saved;
     float err;
-} C;
+} touchcal_screen;
+GK_STATE(touchcal_screen, C);
+#define C (*C_)
 
 static lv_obj_t *dot(lv_obj_t *scr, lv_color_t c) {
     lv_obj_t *d = box(scr, 0, 0, 7, 7, c, 4);
