@@ -664,7 +664,7 @@ static int bt_build(lv_obj_t *p) {
     }
     int rows = (SH.n + BT_COLS - 1) / BT_COLS, ky = BT_TOP + rows * (BT_H + 6) + 2;
     static const char *const names[4] = {"MEMORY", "SCAN", "ENTER", "CLOSE"};
-    static const char *const vals[4] = {"later", "later", "frequency", ""};
+    static const char *const vals[4] = {"channels", "to a signal", "frequency", ""};
     float kw = (float)(W - 4 - 12) / 4.0f;
     for (int i = 0; i < 4; i++) {
         lv_obj_t *b = button(p, (int)lroundf(2.0f + (float)i * (kw + 4.0f)), ky, (int)kw + 1, 45, on_bt_key, i);

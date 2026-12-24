@@ -208,11 +208,12 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   where a tap goes and what the band allows: receive only, the stage not fitted, 11 m locked by JP203, or the power.
   ENTER opens a keypad for any frequency from 2.5 to 33 MHz. MEMORY opens the sixteen memory channels: a channel
   tunes to it, STORE and then a channel puts the dial into it, SCAN goes through the channels that are set and stops
-  on a signal; the key SCAN scans the channels, or the band when none is set ([The receiver](#the-receiver)).
+  on a signal. The band screen's SCAN, and a control given the action `scan`, scan the channels, or the band when no
+  channel is set; again ends it ([The receiver](#the-receiver)).
 - **Transmit** (`scr_tx.c`): the transmit frequency; meters for power, SWR and the limiter (the compressor's gain
   instead when it is on) while transmitting, the microphone's level while receiving (amber above VOX's level, for
-  setting the gain and VOX); the monitor of the own signal through the coupler's tap (12.5 Hz a pixel, the carrier at
-  the left); the readings of the PA and the protection's verdict on the dial (as `tx check`), or the transmission and
+  setting the gain and VOX); the monitor of the own signal through the coupler's tap (12.5 Hz a pixel, from 1.5 kHz
+  under the carrier to 4.5 kHz above it); the readings of the PA and the protection's verdict on the dial (as `tx check`), or the transmission and
   what limits its power. MIC picks the transmit audio and opens the voice memories (play, record), COMP the
   compressor (off, 6 to 20 dB), EQ the equaliser's presets (flat, clear, DX, warm), PWR the power limit of the band,
   VOX its level (off, 20 to 50 dB below full scale).
@@ -231,7 +232,8 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   against a standard-frequency station ([Calibration](#calibration)). NEXT picks a step, START runs it (a step that
   transmits asks first and names the power; while one runs, START stops it), and a good result is saved at once; each
   per-band step shows the four bands (80 ✓ 40 – …), so changing the band and START again calibrates them all.
-  REPEAT runs the checks again, REPORT points to the console's `post`, CALIB. opens the touch calibration.
+  REPEAT runs the checks again, REPORT says that the console's `post` gives the full report, CALIB. opens the touch
+  calibration.
 - **Touch calibration** (`scr_cal.c`, also MENU: Touch): four crosses near the corners, one after the other. The
   panel's mean raw reading of each tap and the place of its cross give the map by least squares (`touchcal.c`, an
   affine map: it takes a panel turned, mirrored or a little askew); when all taps lie within 8 px of their crosses

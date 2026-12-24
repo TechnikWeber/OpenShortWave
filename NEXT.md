@@ -1,9 +1,10 @@
 # Next session
 
-**Next, as of 23 December 2026** (the owner's order: the software first; the owner closes the board after their own
+**Next, as of 24 December 2026** (the owner's order: the software first; the owner closes the board after their own
 review):
 
-1. **The software of v0.3: milestone M0 done, 23 December 2026** ([firmware/osw](firmware/osw/README.md)). The owner
+1. **The software of v0.3: M0 to M3 written, M4 in part, 24 December 2026** ([firmware/osw](firmware/osw/README.md);
+   items q to v). The owner
    approved all 30 points of the proposal on 23 December 2026 and added one wish: the two buttons and the push of the
    encoder are freely assignable, PTT included, so the radio can be used portable (in M0: `keys map`, a control with
    `ptt_hold` is a momentary switch). M0: the core without hardware, tested on the PC (Si5351 plans, bands, the 25 W
@@ -136,6 +137,46 @@ review):
      bench Pico (with the owner's yes for the image): the PIO's frames on the Si5351 module; on the board: the PWM
      word's latency, si_lat and env_lead (`tx cfg`) against the opposite sideband and the IMD through the tap (M3),
      the load of core 1, then the first transmissions into a dummy load at rising power.
+   - q. Written 24 December 2026: **milestone M3, the calibrations** (firmware README, Calibration;
+     `src/app/txcal.c`): `cal polar` (the stage's characteristic, magnitude and phase over its supply, from a stepped
+     carrier through the tap, each step between two at full so the drift between the transmitter's and the codec's
+     clocks drops out; the Si5351's latency from a sweep of the two-tone's distortion), `cal iqtap` and `cal smtap`
+     (the receiver's I/Q balance and S-meter on the own carrier through the tap, no signal generator), `cal freq`
+     (the crystal against WWV, CHU or RWM), `cal hold` with `pwr` and `venv` (a wattmeter and a multimeter), `cal
+     vin`, `cal ipa`, and `cal sweep` (power and efficiency across the band: the check of the windings and the helper
+     for tuning a class E stage). On the simulated board, whose stage has its own AM-AM and AM-PM (`sim pa`) and
+     whose Si5351 is 115 PIO cycles late (`sim tx`): `cal polar` finds the latency (392 for 397 cycles) and takes
+     IMD3 from −29.2 to −38.8 dBc, `cal freq` finds a crystal 1.5 ppm fast as 1485 ppb, `cal smtap` corrects the
+     simulator's S-meter, which is right, by 0.23 dB. To do on the board: each routine per band into a dummy load.
+   - r. Written 24 December 2026: the transmit screen of M3 and the speech processing (`src/dsp/speech.c`): the
+     equaliser (shelves at 250 Hz and 2.5 kHz, a peak at 1.2 kHz, ±12 dB; presets flat, clear, DX, warm), the
+     compressor (up to 20 dB; the gain falls back between the words), VOX with anti-VOX and hang, the monitor of the
+     own signal through the tap (the loudspeaker, and the transmit screen's spectrum at 12.5 Hz a pixel), the meters
+     (the microphone's level in receive, the compressor's gain in transmit). The simulator got `sim mic`.
+   - s. Written 24 December 2026: four voice memories of up to 33 s (`src/app/vmem.c`, `src/dsp/adpcm.c`: 7.8125 kHz
+     IMA ADPCM in the flash; record, play on the air with a CQ loop, listen; MIC on the transmit screen). Found on
+     the way and fixed: the end of a memory's playing stayed set for the next transmission and faded it out at once
+     (it would have hit the board as well).
+   - t. Written 24 December 2026: the guided self-test on the radio (`src/gui/scr_test.c`): the touch, then per band
+     `iqtap`, `smtap` and `polar` into a dummy load (asked first, with the power) and `freq` once on a
+     standard-frequency station from a sheet; a good result is saved at once, each step shows the four bands. With
+     it the board build ran out of RAM (the link failed by 1.3 kB): the screens now share one memory for their state
+     as for their pixels (`gk_state`, 11 kB instead of 29 kB; `GK_STATE` checks the size when compiling), 507,652
+     bytes after it.
+   - u. Written 24 December 2026: sixteen memory channels and the scan (`src/app/mem.c`, `mem` group, MEMORY and SCAN
+     on the band screen; the channels' scan and the band's in steps of the mode, stopping above the squelch or S5,
+     going on 3 s after the signal), and the settings screen (`src/gui/scr_set.c`, MENU: Settings: the console's
+     settings with their help, − and +, SAVE). RAM 508,304 of 524,288 bytes (97 %).
+   - v. Written 24 December 2026, **milestone M4 without new libraries**: the CW decoder (`src/dsp/cwdec.c`: a
+     Goertzel filter at the pitch, a threshold between a peak follower and the noise in the spaces with a gate of
+     10 dB, the dit from a mark and its space, each character split at its largest step; first tried on a Python
+     copy: 2 % of the characters wrong at 12 dB SNR in 160 Hz, 6 % at 10 dB, 8 to 40 WPM, `rx cw`, the CW screen),
+     and SAM (`rx sam`: a PLL on the AM carrier, 30 Hz, up to 300 Hz off; the second harmonic under −40 dBc with the
+     carrier faded 12 dB under its sidebands, where the envelope gives −7 dBc). Found on the simulated band: the
+     decoder took the receiver's first silence for the noise and stuck with the key down; fixed (silence left out, a
+     mark over 1.2 s is none). Still to come in M4: FT8/FT4 in the radio, which needs ft8_lib (a download for the
+     owner to approve), and the memory for it (item i). Next in the software: the workshop page and the front panel
+     in the browser (item j).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
