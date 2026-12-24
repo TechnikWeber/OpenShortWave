@@ -282,7 +282,8 @@ const STEPS = [
     run: v => routine(`cal vin ${v}`), show: d => `scale ${d.vin_gain} (before ${d.before}) for ${d.reference} V`},
   {id: 'freq', title: 'Crystal', tags: ['receive', 'antenna'],
     text: 'The radio tunes to a standard-frequency station in AM, measures its carrier for some seconds and sets the ' +
-      'Si5351\'s crystal by it. Pick one you hear well, with an antenna on the socket.',
+      'Si5351\'s crystal by it. Pick one you hear well, with an antenna on the socket. (The simulator has no such ' +
+      'station: there the page puts a carrier on it.)',
     stations: true, run: hz => freqRoutine(hz),
     show: d => `crystal ${d.xtal_ppb_before} → ${d.xtal_ppb} ppb (the carrier ${d.error_hz} Hz off, ` +
       `phase ${d.phase_rms_deg}° rms)`},
@@ -358,7 +359,9 @@ function buildCal() {
     if (s.meters) buildMeters(s, row);
     else buildRun(s, row);
     row.append(s.ui.prog, s.ui.state);
-    d.append(head, p, row, s.ui.res);
+    d.append(head, p, row);
+    if (s.ui.row2) d.append(s.ui.row2);
+    d.append(s.ui.res);
     steps.append(d);
   }
   $('dummy').onchange = enableSteps;
@@ -486,10 +489,16 @@ async function follow(until) {
 }
 
 async function freqRoutine(hz) {   // as the self-test screen does: the dial on the station in AM, then the routine
-  await cmd(`freq ${hz}`);
-  await cmd('mode am');
-  await sleep(600);   // the synthesizer and the receiver settle
-  return routine(`cal freq ${hz} apply`);
+  const sim = link && link.kind === 'sim';
+  if (sim) await cmd(`sim carrier ${hz} dbm=-73`);   // the invented band has no standard station: a carrier there
+  try {
+    await cmd(`freq ${hz}`);
+    await cmd('mode am');
+    await sleep(600);   // the synthesizer and the receiver settle
+    return await routine(`cal freq ${hz} apply`);
+  } finally {
+    if (sim) await cmd('sim carrier off', {check: false}).catch(() => {});
+  }
 }
 
 function showTable(s, rows) {
@@ -538,11 +547,10 @@ function buildMeters(s, row) {
   tp.className = tv.className = 'quiet';
   tp.disabled = tv.disabled = true;
   row.append(s.ui.start, lw, s.ui.end);
-  const row2 = document.createElement('div');
+  const row2 = s.ui.row2 = document.createElement('div');   // buildCal puts it under the first row
   row2.className = 'row';
   row2.style.marginTop = '.4rem';
   row2.append(lp, tp, lv, tv);
-  row.after(row2);
   const setHold = on => {
     meterHold = on;
     s.ui.end.disabled = !on;
@@ -556,6 +564,7 @@ function buildMeters(s, row) {
     running = s;
     enableSteps();
     s.ui.res.textContent = '';
+    let ended = '';
     try {
       await cmd(`band ${calBand}`);
       await cmd('tx arm on');
@@ -563,7 +572,7 @@ function buildMeters(s, row) {
       setHold(true);
       s.ui.state.textContent = 'the carrier is on: read the meters';
       const d = await follow(x => !meterHold);   // until it ends, or the page ends it
-      if (d.state !== 'running') s.ui.state.textContent = d.why ? 'ended: ' + d.why : 'the carrier ended';
+      ended = d.state !== 'running' ? (d.why ? 'the carrier ended: ' + d.why : 'the carrier ended after 60 s') : '';
     } catch (e) {
       s.ui.res.textContent = e.message;
       s.ui.res.className = 'res bad';
@@ -573,6 +582,7 @@ function buildMeters(s, row) {
       setHold(false);
       running = null;
       enableSteps();
+      s.ui.state.textContent = ended || 'the carrier is off';
     }
   };
   s.ui.end.onclick = () => setHold(false);
@@ -615,7 +625,7 @@ function calTable(c) {
     const m = c.rx_cal ? c.rx_cal[i] : 0;
     L.push(`| ${BANKS[i]} | ${fx(c.rx_iq_gain && c.rx_iq_gain[i], 4)} | ${fx(c.rx_iq_phase && c.rx_iq_phase[i], 3)}° ` +
       `| ${fx(c.smeter_db && c.smeter_db[i], 2)} dB | ${[m & 1 ? 'I/Q' : '', m & 2 ? 'S-meter' : ''].filter(Boolean).join(', ') || '–'} ` +
-      `| ${p.valid ? 'yes' : 'no'} | ${p.si_lat ?? '–'} | ${fx(p.vtop, 3)} |`);
+      `| ${p.valid ? 'yes' : 'no'} | ${p.valid ? p.si_lat : '–'} | ${p.valid ? fx(p.vtop, 3) : '–'} |`);
   }
   L.push('', `Crystal ${c.xtal_ppb} ppb (${fx(c.xtal_hz, 1)} Hz); detectors at rest FWD ${c.fwd_zero_v} V, REF ` +
     `${c.ref_zero_v} V; V_ENV scale ${c.venv_gain}; stored: ${c.stored}.`);

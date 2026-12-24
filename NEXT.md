@@ -175,8 +175,21 @@ review):
      carrier faded 12 dB under its sidebands, where the envelope gives −7 dBc). Found on the simulated band: the
      decoder took the receiver's first silence for the noise and stuck with the key down; fixed (silence left out, a
      mark over 1.2 s is none). Still to come in M4: FT8/FT4 in the radio, which needs ft8_lib (a download for the
-     owner to approve), and the memory for it (item i). Next in the software: the workshop page and the front panel
-     in the browser (item j).
+     owner to approve), and the memory for it (item i).
+   - w. Written 24 December 2026, the owner's decision (1) of item j and the workshop of the plan: **the front panel
+     and the workshop in the browser** (firmware README, In the browser), both on `web/lib/osw.js` (Web Serial, the
+     console told from CAT by its answer to `json on`; or the firmware of `web/sim` in the page). `web/panel`: tuning
+     (the wheel, a digit as the step, typed), band, mode, filter, the receiver's DSP, VFOs, split, RIT, the band's
+     power limit, the meters, the protection's verdict, a console; PTT by the space bar through CAT (`cat send TX;`),
+     so the PTT watchdog ends it when the page goes quiet, and the page ends it when it loses the focus; the USB
+     sound card to a headset and its microphone back while PTT is held. `web/workshop`: the checks of `tools/osw.py
+     check` with the same report, and the calibrations of `cal` step by step (the transmitting ones behind the box
+     "dummy load", armed around the routine), with a report of the session. Tried in Chrome on the simulator: every
+     step of both pages. Found on the way and fixed: the browser simulator took console lines past the hook that
+     counts them as the computer's word, so the PTT watchdog ended a CAT transmission at once and a new frequency
+     came into effect only at the next poll (`web_main.c`; the radio's USB console was right). To do with the radio:
+     Web Serial on Windows and Linux (which port the browser offers first), the sound card's names in Chrome, the
+     delay of the headset's audio.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
