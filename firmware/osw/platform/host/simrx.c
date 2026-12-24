@@ -23,7 +23,8 @@ static float g_iq_gain = 1.0f, g_iq_phase, g_car_dbm = -60.0f;
 static uint32_t g_car_f;
 
 // Core 1: every simulated millisecond, in sim_run and in hal_delay_ms alike, the codec's samples to the receiver: the
-// band at the LO the Si5351 really runs, or, while K901 transmits, the measurement tap with the own transmitter.
+// band at the LO the Si5351 really runs, through the filters whose relays are in, or, while K901 transmits, the
+// measurement tap with the own transmitter.
 static void core1(void) {
     static cpx buf[128];
     g_ms++;
@@ -40,6 +41,7 @@ static void core1(void) {
         simband_tap(buf, n);
     } else {
         double lo_true = sim_lo_hz();
+        simband_set_bank(sim_band_bank());
         simband_gen(lo_true > 1e5 ? lo_true : (double)lo, t, buf, n);
     }
     if (tx_active())   // as codec.c decides it

@@ -55,6 +55,7 @@ typedef struct {
 void sim_get_model(sim_model *m);
 double sim_lo_hz(void);                    // the receive LO as the Si5351 runs it (CLK0 / 4) [Hz]
 bool sim_tr(void);                         // K901 transmits: the receiver hangs on the measurement tap
+int sim_band_bank(void);                   // the bank whose low-pass and band-pass relays are in, -1 for none
 int sim_tap_take(cpx *out, int max);       // the tap's samples at the codec's rate since the last call
 
 typedef struct {

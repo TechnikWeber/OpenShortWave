@@ -141,7 +141,7 @@ test transmissions need.
 | Group | Commands |
 |---|---|
 | (top) | `info`, `licences` (the notices of the libraries and fonts in the firmware), `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
-| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr [0-3]`, `nb`, `anf` (noise reduction, noise blanker, automatic notch), `sql [off|<dBm>]` (the squelch, the loudspeaker only), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `cw [clear]` (the CW decoder's text, speed and SNR), `sam` (AM through the synchronous detector), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
+| `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr [0-3]`, `nb`, `anf` (noise reduction, noise blanker, automatic notch), `sql [off|<dBm>]` (the squelch, the loudspeaker only), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `cw [clear]` (the CW decoder's text, speed and SNR), `sam` (AM through the synchronous detector), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level; between the bands it reads right too), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
 | `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest\|touchcal\|settings]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
 | `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
@@ -396,10 +396,16 @@ the image's frequency looks like an error of I and Q; one a few hertz from it tu
 itself away by the scatter, one within a fraction of a hertz does not: measure on two carriers, or on the radio's
 own, if in doubt. The simulator has `sim iq` and `sim carrier` to try it.
 
-**The S-meter** reads the power in the passband against the level that reaches the codec's full scale, −10 dBm at
-the antenna as designed. `rx smcal <dBm>` corrects that per band on a carrier of known level (a signal generator,
-or from M2 the own transmitter through the tap, whose level coupler25.py gives): the same measurement as `rx iqcal`
-gives the carrier's level at the ADC, and the band takes the difference (`cal show`: `smeter_db`; `cal save`).
+**The S-meter** reads the power in the passband against the level that reaches the codec's full scale, −36 dBm at
+the antenna as designed (`RX_DBM_FS`). `rx smcal <dBm>` corrects that per band on a carrier of known level (a signal
+generator, or from M2 the own transmitter through the tap, whose level coupler25.py gives): the same measurement as
+`rx iqcal` gives the carrier's level at the ADC, and the band takes the difference (`cal show`: `smeter_db`;
+`cal save`). Between the bands the filters of a bank lose up to 10.9 dB more than in the middle of its band
+(sim/filters/README.md, Between the bands): the receiver adds that back from a table of sim/filters
+(`bands_rx_extra_db`, `src/core/rxloss_tab.c` written by `tools/gen_rxloss.py`), so the S-meter, the spectrum and
+the AGC read the antenna's level everywhere (`rx status`: `extra_db`); `rx smcal` and `cal smtap` take it out, so a
+band's calibration holds for the middle of its band wherever the carrier was. The simulator puts the same loss on
+its signals, and the receiver's own noise behind the filters.
 
 On the board (`platform/rp2350/codec.c`) the codec's ADC is the I2S master; one PIO state machine reads I and Q and
 writes the DAC's samples in the same frame, and DMA keeps both in rings without end. Core 1 takes the new frames
@@ -416,7 +422,9 @@ under −60 dB) and its measurement (gain to 0.001 and phase to 0.02° on either
 from the image is caught by the scatter), and then the receiver on the simulated band through the console: the
 carrier on 14.2198 MHz in CW sounds at 600 Hz (`rx audio`), the knob sets volume, filter and RIT, and `rx iqcal`
 finds the simulator's detector error of 8 % and 4° and takes the image out of the spectrum, `rx smcal` sets the
-S-meter of the band on a carrier 10 dB stronger than claimed, and the squelch closes and opens on it. SAM: the level
+S-meter of the band on a carrier 10 dB stronger than claimed, the squelch closes and opens on it, and at 5 MHz,
+between the bands, the S-meter reads the carrier's level through the 7.9 dB the 80 m filters lose more there; the
+tables' test checks that the extra loss covers the banks' ranges and is under 0.25 dB in every band. SAM: the level
 and the lock on a carrier 40 Hz off, the faded carrier against the envelope detector, a tone without a carrier, and
 the broadcast station of the simulated 40 m band. `osw_tests cwdec` keys text 15 dB over the noise at 20, 35, 12, 8
 and 40 WPM, checks noise alone, a silence first and a steady carrier, and reads the call of the CW station on

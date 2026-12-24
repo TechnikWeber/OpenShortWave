@@ -32,8 +32,12 @@ review):
      its best bank the receiver loses at most 12.2 dB in the filters (at 2.5 MHz), and the detector's response at 3f
      stays at least 58.6 dB below the signal. The bank limits move from 4.4, 8 and 16.8 MHz to 5.244, 9.651 and
      19.791 MHz, where the losses of two banks cross (10.1, 12.0 and 9.2 dB): up to 16 dB less loss just above the
-     old limits; 17 m now comes through the 20 m bank (8 dB instead of 12.6 dB). Possible next: the S-meter corrected
-     between the bands by the filters' extra loss (up to 11 dB). Still open from the plan: a USB product id from
+     old limits; 17 m now comes through the 20 m bank (8 dB instead of 12.6 dB). Written 24 December 2026, approved
+     by the owner: the S-meter corrected between the bands by the filters' extra loss (up to 10.9 dB; `rx_extra()` in
+     sim/filters, the table `rxloss_tab.c` from `tools/gen_rxloss.py`, `bands_rx_extra_db`); the spectrum and the AGC
+     take it too, `rx smcal` and `cal smtap` refer a band's calibration to the middle of its band, the simulator has
+     the same loss and the receiver's own noise behind the filters, and the CI checks that the table is current.
+     Still open from the plan: a USB product id from
      Raspberry Pi (the owner applies; until then the pico-sdk's id with the serial number `OSW-…`).
    - e. Done 23 December 2026 (the owner's wish): the mockup of the six screens is in the repository
      (`firmware/osw/tools/ui_mockup.py`, `firmware/osw/docs/ui`), on the display of osw-3d-display.png (render3d.py

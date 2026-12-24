@@ -48,6 +48,7 @@ set(OSW_CORE_SRC
     src/core/coupler.c
     src/core/paheat.c
     src/core/limits25_tab.c
+    src/core/rxloss_tab.c
     src/core/txguard.c
     src/core/txfast.c
     src/core/keys.c

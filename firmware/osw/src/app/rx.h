@@ -50,7 +50,9 @@ typedef enum { RX_IQC_IDLE, RX_IQC_RUN, RX_IQC_DONE, RX_IQC_LOST } rx_iqc_state;
 typedef struct {
     spectrum_t spec;
     uint32_t spec_lo_hz;       // the receive LO of the last spectrum line
-    float dbm_fs;              // the antenna level that reaches full scale [dBm]: rx_dbm_fs of the band
+    float dbm_fs;              // the antenna level that reaches full scale [dBm]: rx_dbm_fs of the band and extra_db
+    float extra_db;            // what the bank's filters lose at the receive frequency over the middle of its band
+                               // [dB] (bands_rx_extra_db): up to 10.9 dB between the bands
     float s_dbm;               // S-meter: the power in the passband [dBm], quick up, slow down
     float s_peak;              // its peak, held for 1.5 s
     float pass_dbm;            // the passband's power in the last spectrum line [dBm], as measured (the scan)
@@ -133,7 +135,8 @@ void rx_sql_next(void);     // the squelch's steps for the display: off, S1, S3,
 bool rx_iqcal_start(uint32_t f_hz);
 rx_iqc_state rx_iqcal_state(void);
 bool rx_iqcal_result(iqcal_result *r);   // false unless done
-// The antenna level that reaches full scale on bank b [dBm]: RX_DBM_FS with the calibration (rx smcal).
+// The antenna level that reaches full scale on bank b in the middle of its band [dBm]: RX_DBM_FS with the
+// calibration (rx smcal, cal smtap). Away from there the receiver adds bands_rx_extra_db (g_rx.dbm_fs).
 float rx_dbm_fs(int bank);
 
 // The strongest carrier RX_IQC_MIN_HZ to RX_IQC_MAX_HZ from the LO in the last spectrum line, 20 dB above the

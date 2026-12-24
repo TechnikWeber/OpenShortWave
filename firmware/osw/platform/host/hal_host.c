@@ -579,6 +579,15 @@ static int pan_bank(void) {
     return -1;
 }
 
+int sim_band_bank(void) {
+    uint16_t out = (uint16_t)(S.tca[2] | (S.tca[3] << 8)), cfg = (uint16_t)(S.tca[6] | (S.tca[7] << 8));
+    out &= (uint16_t)~cfg;   // a relay line set as input stays low
+    for (int b = 0; b < OSW_BANK_COUNT; b++)
+        if (out & TCA_BAND(b))
+            return b;
+    return -1;
+}
+
 // ---------------------------------------------------------------- the Si5351 as it runs
 // A PLL's or MultiSynth's divider from its 8 registers (P1, P2, P3; AN619).
 static double si_ratio(const uint8_t *r) {

@@ -49,6 +49,11 @@ int bands_by_name(const char *name);
 // Bank whose filters receive f best: below 5.244 MHz 80 m, below 9.651 MHz 40 m, below 19.791 MHz 20 m, then 10 m.
 osw_bank bands_rx_bank(uint32_t f_hz);
 
+// How much more the filters of bank b lose at f than at the middle of its band, where the S-meter is calibrated [dB]:
+// up to 10.9 dB between the bands (sim/filters, rx_extra; the table rxloss_tab.c), within 0.1 dB of the model. The
+// S-meter and the spectrum add it back. 0 for OSW_BANK_NONE; outside the bank's own range the value at its end.
+float bands_rx_extra_db(osw_bank b, uint32_t f_hz);
+
 bool bands_rx_ok(uint32_t f_hz);
 
 const char *bank_name(osw_bank b);

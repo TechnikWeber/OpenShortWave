@@ -141,7 +141,8 @@ static void test_simband(void) {
     for (int k = (int)(-40000.0 / bin) + SPEC_N / 2; k < (int)(-30000.0 / bin) + SPEC_N / 2; k++, n++)
         sum += g_sp.pw[k];
     double floor_db = 10.0 * log10(sum / n) + SIM_DBM_FS;
-    double want = simband_noise_dbm_hz(14200000u) + 10.0 * log10(bin * g_sp.enbw);
+    double want = 10.0 * log10(pow(10.0, simband_noise_dbm_hz(14200000u) / 10.0) +   // the band's and the receiver's
+                               pow(10.0, SIM_RX_NOISE_DBM_HZ / 10.0)) + 10.0 * log10(bin * g_sp.enbw);
     CHECK(NEAR(floor_db, want, 1.0), "noise floor per bin %.1f dBm, %.1f expected", floor_db, want);
 
     // every kind of station (FT8 before, at and after the start of its slot, CW, SSB, AM, FM, carriers): finite

@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "board.h"
+#include "rxloss_tab.h"
 
 #define R3(a) {a, a, a}
 #define R(a, b, c) {a, b, c}
@@ -61,6 +62,21 @@ osw_bank bands_rx_bank(uint32_t f_hz) {
 
 bool bands_rx_ok(uint32_t f_hz) {
     return f_hz >= OSW_RX_MIN_HZ && f_hz <= OSW_RX_MAX_HZ;
+}
+
+float bands_rx_extra_db(osw_bank b, uint32_t f_hz) {
+    if (b < 0 || b >= OSW_BANK_COUNT)
+        return 0.0f;
+    const rxl_bank *t = &rxl_banks[b];
+    float mhz = (float)f_hz * 1e-6f;
+    if (mhz <= t->p[0].mhz)
+        return t->p[0].db;
+    for (int i = 1; i < t->n; i++)
+        if (mhz <= t->p[i].mhz) {
+            const rxl_point *a = &t->p[i - 1], *c = &t->p[i];
+            return a->db + (c->db - a->db) * (mhz - a->mhz) / (c->mhz - a->mhz);
+        }
+    return t->p[t->n - 1].db;
 }
 
 const char *bank_name(osw_bank b) {

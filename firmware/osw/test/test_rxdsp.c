@@ -1,7 +1,7 @@
 // The receive DSP of rxdsp.c: its filters, the demodulators (SSB, CW, AM, SAM, FM) with their levels and sidebands,
 // the AGC, the I/Q correction and its measurement (iqcal.c), the noise blanker, noise reduction and notch (anr.c);
-// then the receiver of the application on the simulated band, through the console, with rx iqcal, rx smcal and
-// the squelch on a carrier of the simulator.
+// then the receiver of the application on the simulated band, through the console, with rx iqcal, rx smcal, the
+// S-meter between the bands and the squelch on a carrier of the simulator.
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -660,6 +660,17 @@ static void test_app_iqcal(void) {
     CHECK(shut == 0.0f && NEAR(open, 0.25, 0.001) && NEAR(rx_out_gain(), 0.25, 0.001),
           "squelch at -60 dBm on a carrier of -73: %.3f; at -90: %.3f; off: %.3f (volume 50: 0.25)", shut, open,
           rx_out_gain());
+    // between the bands: at 5 MHz the filters of the 80 m bank lose 7.9 dB more than in its band (the simulator has
+    // them too); the S-meter puts that back
+    cmd("freq 5M", 0);
+    cmd("mode usb", 0);
+    cmd("sim carrier 5.0015M dbm=-63", 600);
+    cmd("rx status", 0);
+    float extra = bands_rx_extra_db(OSW_BANK_80, 5000000u);
+    CHECK(g_app.radio.rx_bank == OSW_BANK_80 && extra > 7.0f && NEAR(field("extra_db"), extra, 0.1) &&
+              NEAR(field("s_dbm"), -63.0, 1.5),
+          "5 MHz: the 80 m bank loses %.1f dB more (%.2f), the S-meter reads %.1f dBm (-63)", field("extra_db"), extra,
+          field("s_dbm"));
     simrx_stop();
 }
 

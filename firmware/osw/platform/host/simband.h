@@ -1,7 +1,8 @@
 // Invented signals for the simulator: what the codec would deliver at the receive LO, complex, CODEC_FS_HZ samples
 // per second, in full-scale units (amplitude 1 = 0 dBFS). Stations at fixed frequencies on 80, 40, 20, 11 and 10 m
 // and a few broadcasters: SSB voices (noise shaped by two formants and band-limited, switched by syllables and
-// phrases), CW calls, FT8 in its 15 s slots, AM, FM and carriers, over band noise that rises towards 80 m.
+// phrases), CW calls, FT8 in its 15 s slots, AM, FM and carriers, over band noise that rises towards 80 m; through the
+// filters of the bank in use (simband_set_bank), with the receiver's own noise behind them.
 // The call signs use Q prefixes, which belong to no country. Only the host build has this file.
 // SPDX-License-Identifier: MIT
 #pragma once
@@ -30,3 +31,7 @@ float simband_noise_dbm_hz(uint32_t f_hz);
 void simband_set_iq(float gain, float phase_deg);
 // A steady carrier at f_hz with the level dbm at the antenna, as from a signal generator; f_hz 0 for none.
 void simband_set_carrier(uint32_t f_hz, float dbm);
+// The bank whose low-pass and band-pass are in (osw_bank), -1 for none (simband_init sets none): the band's signals
+// and noise lose what the bank's filters lose over the middle of its band (bands_rx_extra_db; beyond the bank's own
+// range the value at its end). The receiver's own noise comes after the filters and stays.
+void simband_set_bank(int bank);

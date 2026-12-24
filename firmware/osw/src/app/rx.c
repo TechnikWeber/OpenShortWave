@@ -262,7 +262,9 @@ float rx_monitor_gain(void) {
 }
 
 static void rx_core(const cpx *iq, int n, uint32_t lo_hz) {
-    g_rx.dbm_fs = rx_dbm_fs(g_app.radio.rx_bank);
+    osw_bank bank = g_app.radio.rx_bank;
+    g_rx.extra_db = bands_rx_extra_db(bank, radio_rx_hz(&g_app.radio));   // the S-meter, spectrum and AGC take it
+    g_rx.dbm_fs = rx_dbm_fs(bank) + g_rx.extra_db;
     if (g_rx.iqc_state == RX_IQC_RUN) {
         if (lo_hz != g_rx.iqc_lo) {
             g_rx.iqc_state = RX_IQC_LOST;
@@ -397,6 +399,7 @@ static void out_rx(out_t *o) {
     out_int(o, "avg", g_rx.spec.avg);
     out_uint(o, "lines", g_rx.lines);
     out_float(o, "dbm_fs", g_rx.dbm_fs, 1);
+    out_float(o, "extra_db", g_rx.extra_db, 1);
 }
 
 static int c_status(out_t *o, int argc, char **argv) {
@@ -617,7 +620,8 @@ static int c_iqcal(out_t *o, int argc, char **argv) {
 }
 
 // The S-meter of the band in use on a carrier of known level (a signal generator at the antenna): the band takes the
-// receive level that makes it read the carrier's dBm.
+// receive level that makes it read the carrier's dBm, referred to the middle of its band (the filters' extra loss at
+// the carrier taken out, bands_rx_extra_db).
 static int c_smcal(out_t *o, int argc, char **argv) {
     static const char u[] = "rx smcal <carrier dBm> [f=<carrier Hz>]";
     double dbm = 1.0;
@@ -632,7 +636,9 @@ static int c_smcal(out_t *o, int argc, char **argv) {
     if (e)
         return e < 0 ? usage(o, u) : 1;
     int b = g_app.radio.rx_bank;
-    float before = rx_dbm_fs(b), fs = (float)dbm - r.level_dbfs, off = fs - RX_DBM_FS - g_app.cal.smeter_offset_db;
+    float extra = bands_rx_extra_db((osw_bank)b, f);
+    float before = rx_dbm_fs(b), fs = (float)dbm - r.level_dbfs - extra,
+          off = fs - RX_DBM_FS - g_app.cal.smeter_offset_db;
     const char *why = r.peak >= 0.9f           ? "the ADC is overloaded"
                       : r.scatter_db > -25.0f  ? "the carrier is not steady, or too weak"
                       : fabsf(off) > 30.0f     ? "more than 30 dB from the design: the level, or the carrier?"
@@ -645,6 +651,7 @@ static int c_smcal(out_t *o, int argc, char **argv) {
     out_uint(o, "f_hz", f);
     out_float(o, "level_dbfs", r.level_dbfs, 2);
     out_float(o, "dbm", dbm, 1);
+    out_float(o, "extra_db", extra, 2);
     out_float(o, "dbm_fs_before", before, 2);
     out_float(o, "dbm_fs", rx_dbm_fs(b), 2);
     out_float(o, "smeter_db", g_app.cal.smeter_db[b], 2);
@@ -817,6 +824,7 @@ void rx_init(void) {
     cwd_init(&g_cwd, RX_AUDIO_FS, 600.0f);
     spec_init(&g_rx.spec, 3);
     g_rx.dbm_fs = RX_DBM_FS;
+    g_rx.extra_db = 0.0f;
     g_rx.s_dbm = g_rx.s_peak = -140.0f;
     static const uint16_t widths[MODE_COUNT] = {2700, 2700, 500, 500, 9000, 12000, 3000, 3000};
     memcpy(g_rx.width_hz, widths, sizeof widths);

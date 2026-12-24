@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "bands.h"
 #include "board.h"
 
 #define FS ((double)CODEC_FS_HZ)
@@ -312,6 +313,17 @@ void simband_set_iq(float gain, float phase_deg) {
     g_x.iq = gain != 1.0f || phase_deg != 0.0f;
 }
 
+static int g_bank = -1;   // simband_set_bank
+
+void simband_set_bank(int bank) {
+    g_bank = bank >= 0 && bank < OSW_BANK_COUNT ? bank : -1;
+}
+
+// The amplitude a signal at f_hz keeps through the bank's filters, against the middle of its band.
+static float filt(double f_hz) {
+    return g_bank < 0 ? 1.0f : powf(10.0f, -bands_rx_extra_db((osw_bank)g_bank, (uint32_t)f_hz) / 20.0f);
+}
+
 void simband_set_carrier(uint32_t f_hz, float dbm) {
     g_x.f_hz = f_hz;
     g_x.amp = powf(10.0f, (dbm - SIM_DBM_FS) / 20.0f);
@@ -322,6 +334,7 @@ void simband_set_carrier(uint32_t f_hz, float dbm) {
 void simband_init(uint32_t seed) {
     simband_set_iq(1.0f, 0.0f);
     simband_set_carrier(0, -200.0f);
+    simband_set_bank(-1);
     memset(g_s, 0, sizeof g_s);
     g_rng = seed ? seed : 1;
     for (int i = 0; i < NST; i++) {
@@ -487,8 +500,10 @@ void simband_tap(cpx *out, int n) {
 }
 
 void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
-    float n0 = simband_noise_dbm_hz((uint32_t)lo_hz) - SIM_DBM_FS;   // dBFS/Hz
-    float sigma = sqrtf(powf(10.0f, n0 / 10.0f) * (float)FS * 0.5f);
+    float g = filt(lo_hz);   // the band's noise through the filters, the receiver's own behind them [full scale²/Hz]
+    float n0 = powf(10.0f, (simband_noise_dbm_hz((uint32_t)lo_hz) - SIM_DBM_FS) / 10.0f) * g * g +
+               powf(10.0f, (SIM_RX_NOISE_DBM_HZ - SIM_DBM_FS) / 10.0f);
+    float sigma = sqrtf(n0 * (float)FS * 0.5f);
     for (int i = 0; i < n; i++) {
         out[i].re = gauss(&g_rng) * sigma;
         out[i].im = gauss(&g_rng) * sigma;
@@ -501,9 +516,9 @@ void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
             continue;
         if (d->kind != 'F' && df != s->rot_for)
             set_rot(s, df);
-        float fade = 1.0f;
+        float fade = filt((double)d->f_hz);   // through the filters
         if (d->kind != 'A' && d->kind != 'K') {   // slow fading of the distant stations
-            fade = 1.0f - 0.35f * (0.5f + 0.5f * sinf(s->fade_ph));
+            fade *= 1.0f - 0.35f * (0.5f + 0.5f * sinf(s->fade_ph));
             s->fade_ph += s->fade_rate * (float)n;
             if (s->fade_ph > (float)TWO_PI)
                 s->fade_ph -= (float)TWO_PI;
@@ -521,13 +536,15 @@ void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
         case 'F':
             gen_ft8(s, d, lo_hz, t_s, out, n, fade);
             break;
-        default:   // a carrier
+        default: {   // a carrier
+            float a = s->amp * fade;
             for (int i = 0; i < n; i++) {
                 s->ph = turn(s->ph, s->rot);
-                out[i].re += s->amp * s->ph.re;
-                out[i].im += s->amp * s->ph.im;
+                out[i].re += a * s->ph.re;
+                out[i].im += a * s->ph.im;
             }
             break;
+        }
         }
         unit(&s->ph);   // keep the phasors on the unit circle
         if (d->kind == 'M')
@@ -539,10 +556,11 @@ void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
             g_x.rot = (cpx){(float)cos(TWO_PI * dx / FS), (float)sin(TWO_PI * dx / FS)};
             g_x.rot_for = dx;
         }
+        float a = g_x.amp * filt((double)g_x.f_hz);
         for (int i = 0; i < n; i++) {
             g_x.ph = turn(g_x.ph, g_x.rot);
-            out[i].re += g_x.amp * g_x.ph.re;
-            out[i].im += g_x.amp * g_x.ph.im;
+            out[i].re += a * g_x.ph.re;
+            out[i].im += a * g_x.ph.im;
         }
         unit(&g_x.ph);
     }

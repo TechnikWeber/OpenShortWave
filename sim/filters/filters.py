@@ -16,7 +16,7 @@ compares what the T/R relay lets through from the PA into the receiver with the 
 the level the Tayloe detector sees during the self-calibration at 5 W, against the codec's full scale; and the same
 for the tap proposed for board v0.3 at 25 W (TAP_V03), on 10 m from 26.965 MHz, as 11 m transmits there.
 rx_coverage() gives the bank that receives each frequency between the bands best, and with it the firmware's bank
-limits.
+limits; rx_extra() the loss each bank adds there over the middle of its band, which the firmware's S-meter puts back.
 
 Run:  python3 sim/filters/filters.py      (figures and results.json go to sim/filters/results/)
 """
@@ -139,6 +139,45 @@ def rx_coverage(step=1e3):
                                  "response_3f_below_db": h3(best[i], x)} for i, x in ((0, f[0]), (-1, f[-1]))}
     return {"range_MHz": [RX_RANGE[0] / 1e6, RX_RANGE[1] / 1e6], "bank_limits": limits, "ends": ends,
             "max_loss_db": round(float(loss.max()), 1), "max_loss_MHz": round(float(f[loss.argmax()]) / 1e6, 3)}
+
+
+def simplify(x, y, tol):
+    """The indices of the points of (x, y) that a straight line between neighbours follows within tol everywhere:
+    the ends, and recursively the point that lies farthest from the line between two kept ones."""
+    keep, todo = {0, len(x) - 1}, [(0, len(x) - 1)]
+    while todo:
+        i, j = todo.pop()
+        if j - i < 2:
+            continue
+        d = np.abs(y[i + 1:j] - (y[i] + (y[j] - y[i]) * (x[i + 1:j] - x[i]) / (x[j] - x[i])))
+        m = int(d.argmax())
+        if d[m] > tol:
+            keep.add(i + 1 + m)
+            todo += [(i, i + 1 + m), (i + 1 + m, j)]
+    return sorted(keep)
+
+
+def rx_extra(tol=0.1, step=1e3):
+    """The S-meter between the bands: for each bank, over the frequencies the receiver takes it for (rx_coverage),
+    how much more its low-pass and band-pass lose than at the middle of its band, where the S-meter is calibrated.
+    Points between which a straight line stays within tol dB; the firmware interpolates them (bands_rx_extra_db in
+    firmware/osw/src/core/bands.c, the table written by firmware/osw/tools/gen_rxloss.py)."""
+    banks = list(BANDS.values())
+    f = np.arange(RX_RANGE[0], RX_RANGE[1] + step / 2, step)
+    att = np.array([rx_att(b, f) for b in banks])
+    best = att.argmin(axis=0)
+    out = {}
+    for k, b in enumerate(banks):
+        idx = np.flatnonzero(best == k)
+        assert len(idx) and np.all(np.diff(idx) == 1), f"{b.name}: no single range of its own"
+        ref = (b.lo + b.hi) / 2
+        a0 = float(rx_att(b, ref)[0])
+        y = att[k, idx] - a0
+        keep = simplify(f[idx], y, tol)
+        out[b.name] = {"ref_MHz": round(ref / 1e6, 4), "loss_ref_db": round(a0, 2),
+                       "max_extra_db": round(float(y.max()), 2),
+                       "points": [[round(float(f[idx[i]]) / 1e6, 4), round(float(y[i]), 2)] for i in keep]}
+    return out
 
 
 # --------------------------------------------------------------------------- coupling around the low-pass
@@ -343,6 +382,7 @@ def main():
         "r908_W_v02_tap": {f"SWR {swr:g}": round(float(((1 + (swr - 1) / (swr + 1)) * v_ant) ** 2 / (TAP[0] + TAP[1])),
                                                  2) for swr in (1, 2, 3)}}
     res["rx_coverage"] = rx_coverage()
+    res["rx_extra_loss"] = rx_extra()
     (OUT / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
     for fn, title, att, name in (
@@ -398,6 +438,8 @@ def main():
     print(json.dumps(res["bands"], indent=1, ensure_ascii=False))
     print(json.dumps(res["board_coupling"], indent=1, ensure_ascii=False))
     print(json.dumps(res["rx_coverage"], indent=1, ensure_ascii=False))
+    print("extra loss between the bands over the middle of the band [dB]:",
+          {k: v["max_extra_db"] for k, v in res["rx_extra_loss"].items()})
     return res
 
 

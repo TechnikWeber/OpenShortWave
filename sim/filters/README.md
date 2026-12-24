@@ -188,8 +188,12 @@ there (`rx_coverage()`, `rx_coverage` in results.json); the firmware's `bands_rx
   receiver's own, so this costs less sensitivity than the number suggests.
 - Below 2.5 MHz the 80 m filters fall off fast (19 dB at 2 MHz), and the response at 3f comes close: 22 dB below
   the signal at 2 MHz, above it at 1.8 MHz. 160 m and medium wave stay outside the range.
-- The S-meter is calibrated in each band; between the bands it reads low by the extra loss, up to 11 dB where two
-  banks meet.
+- The S-meter is calibrated in the middle of each band, and between the bands the filters lose more: up to 10.9 dB
+  more where two banks meet. `rx_extra()` (`rx_extra_loss` in results.json) gives that extra loss for each bank over
+  its range, as points between which a straight line stays within 0.1 dB of the model (13 to 23 per bank);
+  `firmware/osw/tools/gen_rxloss.py` writes them into the firmware (`src/core/rxloss_tab.c`), which adds them back to
+  the S-meter, the spectrum and the AGC. Rerun both after a change of the filters; the CI checks that the table is
+  current.
 
 ## Harmonics that land in other bands
 
