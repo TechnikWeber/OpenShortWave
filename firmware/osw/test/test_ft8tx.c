@@ -136,8 +136,8 @@ static double amp_of(double snr_db) {   // SNR in 2500 Hz: A^2 / 2 over the nois
 static void test_gfsk(void) {
     float h[GFSK_H];
     gfsk_table(2.0f, h);
-    CHECK(NEAR(h[0], 0.5, 1e-6) && h[16] < 0.01f && h[GFSK_H - 1] < 1e-9f, "h: 1/2 at the edge, %.4f a quarter in",
-          (double)h[16]);
+    CHECK(NEAR(h[0], 0.5, 1e-6) && NEAR(h[16], 0.0296, 0.0005) && h[32] < 1e-4f && h[GFSK_H - 1] < 1e-9f,
+          "h: 1/2 at the edge, %.4f an eighth in, %.6f a quarter in", (double)h[16], (double)h[32]);
     static const uint8_t t3[3] = {0, 7, 7};
     float mid0 = gfsk_tone(h, t3, 3, 2500u, 1250u), edge = gfsk_tone(h, t3, 3, 2500u, 2500u);
     float mid1 = gfsk_tone(h, t3, 3, 2500u, 3750u), q = gfsk_tone(h, t3, 3, 2500u, 2500u - 625u);

@@ -259,18 +259,18 @@ void test_gui(void) {
     printf("  ft8 on the simulated 40 m: %s\n", g_con);
     shot("gui-ft8.png");
     // its keys and rows, with no callsign set: CQ and an answer refused, AUTO, the log
-    run("gui key 0", 250);
+    run("gui key 1", 250);   // CQ
     run("gui status", 0);
     CHECK(has("No CQ: set your callsign first") && has("\"qso\":\"idle\"") && has("\"key_reply\":\""),
           "FT8: CQ without a callsign: %s", g_con);
     run("gui tap x=300 y=116", 250);   // the first row: a decoded message
     run("gui status", 0);
     CHECK(has("Not answered: set your callsign first"), "FT8: a tap on a message answers it: %s", g_con);
-    run("gui key 2", 250);
+    run("gui key 3", 250);   // AUTO
     CHECK(g_app.set.ft8_auto == 0, "FT8: AUTO off");
-    run("gui key 2", 250);
+    run("gui key 3", 250);
     CHECK(g_app.set.ft8_auto == 1, "FT8: AUTO on again");
-    run("gui key 4", 250);
+    run("gui key 5", 250);   // LOG
     run("gui status", 0);
     CHECK(has("No QSO in the log yet") && has("\"key_log\":\"0 QSOs\""), "FT8: LOG: %s", g_con);
 
