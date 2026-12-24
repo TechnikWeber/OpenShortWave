@@ -195,7 +195,9 @@ static void test_cal_polar(void) {
     printf("cal polar: IMD3 %.1f -> %.1f dBc, si_lat %.0f, AM-PM %.1f deg, feedthrough %.1f dB\n%s\n", before, after,
            si, ampm, ft, g_con);
     CHECK(done, "cal polar ends done: %s", g_con);
-    CHECK(NEAR(si, 397.0, 12.0), "cal polar finds the Si5351's latency: %.0f PIO cycles (397)", si);
+    // the calibration looks for the least distortion: in this simulation (the stage with its AM-PM) the walls of D over
+    // the latency centre about 10 cycles before the true 397, and its bottom stays within half a dB from 354 to 426
+    CHECK(NEAR(si, 397.0, 15.0), "cal polar finds the Si5351's latency: %.0f PIO cycles (397)", si);
     // the chain itself reaches about -43 dBc with an ideal stage (sim/polar, S3); this stage's AM-PM sits where the
     // envelope passes its nulls, faster than the Si5351's updates follow: about -39 dBc
     CHECK(after < before - 8.0 && after < -37.0, "cal polar: IMD3 %.1f dBc before, %.1f after", before, after);
