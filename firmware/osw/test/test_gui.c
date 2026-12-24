@@ -412,7 +412,8 @@ void test_gui(void) {
     CHECK(has("\"screen\":\"transmit\""), "settings: BACK to the screen before: %s", g_con);
 
     // the analyser: from the menu, a sweep over 20 m into an antenna resonant at 14.150 MHz
-    sim_set_antenna_res(14.15e6, 40.0);
+    run("sim antenna res=14.15M q=40", 0);
+    CHECK(has("\"res_hz\":14150000") && has("\"swr2_width_hz\":250137"), "sim antenna: %s", g_con);
     run("freq 14.2M", 100);
     run("keys inject enc long", 300);
     run("gui pick 10", 300);   // Analyser
@@ -428,7 +429,8 @@ void test_gui(void) {
     CHECK(curve > 300, "the curve of the SWR: %d pixels", curve);
     CHECK(lround(g_app.synth.tx.f_hz) == 14200000L, "the dial back at 14.2 MHz (%.3f)", g_app.synth.tx.f_hz);
     shot("gui-analyser.png");
-    sim_set_antenna(1.0f);
+    run("sim antenna swr=1", 0);
+    CHECK(!has("res_hz") && has("\"swr\":1.00"), "sim antenna swr=1: %s", g_con);
 
     // the WSPR beacon's sheet: START without a callsign says why not; with one it waits for the even minute
     run("keys inject enc long", 300);

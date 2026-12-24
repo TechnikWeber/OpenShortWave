@@ -15,7 +15,7 @@ const S9 = -73;   // dBm (RX_S9_DBM); 6 dB an S unit below, the bar ends at S9+6
 
 let con = null, link = null, timer = null, polling = false, tick = 0;
 const st = {radio: null, rx: null, tx: null, band: null, pep: null, ptt: false, target: null, tuning: false,
-  volDrag: false};
+  volDrag: false, ana: null, anaDrawn: -1, wspr: null};
 
 function say(text, bad) {
   $('status').textContent = text;
@@ -63,6 +63,7 @@ async function connect(kind) {
     buildBands((await c.cmd('band')).data.bands);
     await poll(true);
     $('rig').classList.remove('off');
+    $('tools').classList.remove('off');
     $('btnOff').hidden = false;
     say(`Connected to ${l.name}, firmware ${info.firmware}` +
       (info.transmit ? '.' : ': this build does not transmit.'));
@@ -83,6 +84,9 @@ function offline(text, bad) {
   st.target = null;
   $('ptt').classList.remove('down');
   $('rig').classList.add('off');
+  $('tools').classList.add('off');
+  st.ana = st.wspr = null;
+  st.anaDrawn = -1;
   $('btnOff').hidden = true;
   $('lamp').textContent = 'RX';
   $('lamp').classList.remove('tx');
@@ -117,10 +121,104 @@ async function poll(first) {
     if (st.band !== s.radio.band) await bandChanged(s.radio.band);
     if ((first || ++tick % 8 === 0) && s.tx.state === 'rx')
       showVerdict((await c.cmd('tx check src=cat', {timeout: 3000})).data, s.tx);
+    if (first || st.ana === 'sweeping' || tick % 8 === 0) await pollAna(c);
+    if (first || tick % 4 === 0) showWspr((await c.cmd('wspr status', {timeout: 3000})).data);
   } catch (e) {
     if (con === c) say(e.message, true);
   } finally {
     polling = false;
+  }
+}
+
+// ---------------------------------------------------------------- the antenna analyser and the WSPR beacon
+async function pollAna(c) {
+  const s = (await c.cmd('ana status', {timeout: 3000})).data;
+  const was = st.ana;
+  st.ana = s.state;
+  $('anaBtn').textContent = s.state === 'sweeping' ? 'Stop the sweep' : 'Sweep the band';
+  $('anaBtn').classList.toggle('on', s.state === 'sweeping');
+  $('anaState').textContent = s.state === 'idle' ? '' : s.state === 'sweeping' ? `${s.done} of ${s.n} points` :
+    s.state === 'stopped' ? `stopped: ${s.why || ''}` : `${s.done} points`;
+  if (s.state !== 'idle' && (s.done !== st.anaDrawn || s.state !== was)) {
+    const p = (await c.cmd('ana points', {timeout: 3000})).data.points || [];
+    drawAna(s, p);
+    st.anaDrawn = s.done;
+  }
+}
+
+function drawAna(s, pts) {
+  const svg = $('anaPlot'), W = 600, H = 250, X0 = 44, X1 = 590, Y0 = 220, Y1 = 10, GT = 0.75;
+  const ns = 'http://www.w3.org/2000/svg';
+  const g = swr => Math.min(swr > 1 ? (swr - 1) / (swr + 1) : 0, GT);
+  const y = swr => Y0 - g(swr) / GT * (Y0 - Y1);
+  const span = Math.max(s.to_hz - s.from_hz, 1);
+  const x = f => X0 + (f - s.from_hz) / span * (X1 - X0);
+  const el = (name, attrs, text) => {
+    const e = document.createElementNS(ns, name);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e);
+    return e;
+  };
+  svg.replaceChildren();
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  for (const v of [1, 1.5, 2, 3, 5]) {
+    el('line', {x1: X0, x2: X1, y1: y(v), y2: y(v), stroke: v === 2 ? '#f5b13d' : '#2a3848',
+      'stroke-dasharray': v === 1 ? '' : '3 3'});
+    el('text', {x: X0 - 6, y: y(v) + 4, 'text-anchor': 'end'}, v.toFixed(v < 2 ? 1 : 0));
+  }
+  const mhz = f => (f / 1e6).toFixed(3);
+  for (const [f, a] of [[s.from_hz, 'start'], [s.from_hz + span / 2, 'middle'], [s.to_hz, 'end']])
+    el('text', {x: x(f), y: H - 8, 'text-anchor': a}, mhz(f));
+  const ok = pts.filter(p => p.swr > 0);
+  if (ok.length > 1)
+    el('polyline', {points: ok.map(p => `${x(p.f_hz).toFixed(1)},${y(p.swr).toFixed(1)}`).join(' '),
+      fill: 'none', stroke: '#38bdf8', 'stroke-width': 2});
+  for (const p of ok) el('circle', {cx: x(p.f_hz), cy: y(p.swr), r: 2.5, fill: '#38bdf8'}).appendChild(
+    Object.assign(document.createElementNS(ns, 'title'), {textContent: `${mhz(p.f_hz)} MHz: SWR ${p.swr} ` +
+      `(at most ${p.swr_max}), ${p.fwd_w} W`}));
+  if (s.swr2_mid_hz)
+    el('line', {x1: x(s.swr2_mid_hz), x2: x(s.swr2_mid_hz), y1: Y1, y2: Y0, stroke: '#3ccf7a',
+      'stroke-dasharray': '4 3'});
+  $('anaRes').textContent = s.state === 'sweeping' ? 'Sweeping …' :
+    s.swr2_mid_hz ? `SWR below 2 from ${mhz(s.swr2_lo_hz)} to ${mhz(s.swr2_hi_hz)} MHz, the middle ` +
+      `${mhz(s.swr2_mid_hz)} MHz (the antenna's resonance). The lowest reading ${s.best_swr} at ` +
+      `${mhz(s.best_hz)} MHz.` :
+    s.best_hz ? `The lowest SWR ${s.best_swr} at ${mhz(s.best_hz)} MHz; it does not fall below 2 within the sweep.` :
+      'No reading.';
+}
+
+async function anaClick() {
+  if (!con) return;
+  try {
+    if (st.ana === 'sweeping') await con.cmd('ana stop');
+    else {
+      await con.cmd(`ana sweep n=${$('anaN').value}`);
+      st.anaDrawn = -1;
+      st.ana = 'sweeping';
+    }
+  } catch (e) {
+    say(e.message, true);
+  }
+}
+
+function showWspr(w) {
+  st.wspr = w.state;
+  $('wsprBtn').textContent = w.state === 'off' ? 'Start the beacon' : 'Stop the beacon';
+  $('wsprBtn').classList.toggle('on', w.state !== 'off');
+  const f = w.f_hz ? ` on ${fmtHz(w.f_hz)} Hz` : '';
+  $('wsprState').textContent = w.state === 'sending' ? `sending${f}, symbol ${w.symbol} of 162` :
+    w.state === 'waiting' ? `waiting${f}: the next slot in ${w.next_s} s, ${w.sent} sent` :
+    `${w.callsign} ${w.locator} ${w.dbm} dBm` + (w.why ? ` · last stopped: ${w.why}` : '');
+}
+
+async function wsprClick() {
+  if (!con) return;
+  try {
+    await con.cmd(st.wspr && st.wspr !== 'off' ? 'wspr stop' : 'wspr start');
+    showWspr((await con.cmd('wspr status')).data);
+  } catch (e) {
+    say(e.message, true);
   }
 }
 
@@ -133,6 +231,8 @@ function onEvent(ev) {
   case 'tx_trip': print(`the protection tripped: ${d.reason}`); say('The protection tripped: ' + d.reason, true); break;
   case 'tx_refused': print(`a transmission was refused: ${d.reason}`); break;
   case 'scan': print('scan: ' + JSON.stringify(d)); break;
+  case 'ana_end': print(`the sweep is ${d.state}: ${d.points} points${d.why ? ', ' + d.why : ''}`); break;
+  case 'wspr': print(`the WSPR beacon stopped: ${d.why || ''}`); break;
   default: break;
   }
 }
@@ -382,6 +482,8 @@ function wire() {
   });
   $('step').onchange = e => act(`step ${e.target.value}`, () => poll(true));
   $('vfoA').onclick = () => act('vfo a', showRadio);
+  $('anaBtn').onclick = anaClick;
+  $('wsprBtn').onclick = wsprClick;
   $('vfoB').onclick = () => act('vfo b', showRadio);
   $('vfoSwap').onclick = () => act('vfo swap', showRadio);
   $('vfoEq').onclick = () => act('vfo equal', showRadio);

@@ -254,6 +254,12 @@ void sim_set_antenna_res(double f0_hz, double q) {
     T.ant_q = q;
 }
 
+double sim_antenna_res(double *q) {
+    if (q)
+        *q = T.ant_q;
+    return T.ant_f0;
+}
+
 float sim_antenna_swr(double f_hz) {
     float g = T.ant_f0 > 0.0 ? sqrtf(ant_gamma2(f_hz)) : sqrtf(T.gamma2);
     return g < 0.999f ? (1.0f + g) / (1.0f - g) : 999.0f;

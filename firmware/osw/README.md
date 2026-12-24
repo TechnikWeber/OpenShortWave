@@ -155,7 +155,7 @@ test transmissions need.
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
 | `cal` | `show` (with the I/Q correction and the receive level per band), `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults`; the routines of [Calibration](#calibration): `polar`, `iqtap`, `smtap`, `freq`, `hold` with `pwr` and `venv`, `vin`, `ipa`, `sweep`, `status`, `stop` |
 | `codec` | the board: `status` (peaks of I and Q at the ADC, the load of core 1, overruns), `swap on\|off` (I and Q swapped: the spectrum mirrored), `tone <Hz>\|off` (a test tone to the headphones and the loudspeaker) |
-| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna), `mic [<Hz>\|off] [db=]` (a tone at the microphone), `pa [amam=] [ampm=] [v0=] [ft=] [ftdeg=]\|ideal` (the class E stage's AM-AM, AM-PM and feedthrough), `tx [env=] [si=]` (the delays `cal polar` finds), `xtal [<ppb>]` (the Si5351's crystal off, for `cal freq`) |
+| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna), `mic [<Hz>\|off] [db=]` (a tone at the microphone), `pa [amam=] [ampm=] [v0=] [ft=] [ftdeg=]\|ideal` (the class E stage's AM-AM, AM-PM and feedthrough), `tx [env=] [si=]` (the delays `cal polar` finds), `xtal [<ppb>]` (the Si5351's crystal off, for `cal freq`), `antenna [swr=] \| [res=<Hz> q=]` (the load: a fixed SWR, or an antenna resonant at `res`, for `ana sweep`) |
 | `usb` | the board: `status` (both streams, the ring's fill, the PC's clock against the radio's in ppm, the PC's level and strongest tone), `tone <Hz>\|off` (a test tone to the PC), `monitor on\|off` (the PC's audio to the loudspeaker) |
 | `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`, `reset` (the controller's reset through GPIO1 of U1003, its start and the picture again); `set save` keeps the first three |
 | `touch` | the board: `status` (raw values, pressure, the point on the screen), `cal x0= x1= y0= y1= [swap]` (from the raw values at the left, right, top and bottom edge; `cal save` keeps it) |
@@ -573,8 +573,9 @@ other transmission (CAT, VOX, a voice memory), tuning, a trip or `ana stop` end 
 back on the operator's frequency before a transmission of theirs begins. The analyser does not run with the WSPR
 beacon, with the tuning locked or while transmitting.
 
-The PC tests sweep 20 m into a simulated antenna resonant at 14.150 MHz (`sim_set_antenna_res`: SWR 1 there, the
-reactance rising as a dipole's): the points in order, each reading as the coupler's tables give it for the simulated
+The PC tests sweep 20 m into a simulated antenna resonant at 14.150 MHz (`sim_set_antenna_res`, in the simulator's
+console `sim antenna res=14.15M q=40`: SWR 1 there, the reactance rising as a dipole's, SWR 2 about f/(1.4 q) either
+side): the points in order, each reading as the coupler's tables give it for the simulated
 detectors, the power, the lowest point at the resonance and the window of SWR 2 around it, the radio as before, and
 the sweep ended by `ana stop`, the PTT and a CAT transmission.
 

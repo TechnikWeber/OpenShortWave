@@ -11,6 +11,7 @@
 #include "gui.h"
 #include "gui_host.h"
 #include "hal.h"
+#include "radio.h"
 #include "rx.h"
 #include "sim.h"
 #include "simband.h"
@@ -227,6 +228,42 @@ static int c_xtal(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+// The load on the coupler: a fixed SWR, or an antenna resonant at a frequency (50 ohm there; q sets how fast its
+// reactance grows, so how wide its window of SWR 2 is: about f / (0.71 q)), for the antenna analyser.
+static int c_antenna(out_t *o, int argc, char **argv) {
+    static const char u[] = "sim antenna [swr=<1..99>] | [res=<Hz> q=<2..400>]";
+    double v, q = 40.0;
+    int e;
+    const char *r = arg_kv(argc, argv, "res");
+    if ((e = kv(o, argc, argv, "swr", 1.0, 99.0, &v, u)) < 0)
+        return 1;
+    if (e)
+        sim_set_antenna((float)v);
+    if ((e = kv(o, argc, argv, "q", 2.0, 400.0, &q, u)) < 0)
+        return 1;
+    if (r) {
+        if (!parse_freq(r, &v) || v < 1e6 || v > 6e7) {
+            out_errorf(o, "usage: %s", u);
+            return 1;
+        }
+        sim_set_antenna_res(v, q);
+    } else if (e) {
+        double f0 = sim_antenna_res(NULL);
+        if (f0 > 0.0)
+            sim_set_antenna_res(f0, q);
+    }
+    double q_now, f0 = sim_antenna_res(&q_now);
+    if (f0 > 0.0) {
+        out_float(o, "res_hz", (float)f0, 0);
+        out_float(o, "q", (float)q_now, 1);
+        out_float(o, "swr2_width_hz", (float)(f0 * 0.7071 / q_now), 0);
+    }
+    uint32_t f = radio_tx_hz(&g_app.radio);   // at the dial
+    out_float(o, "swr", sim_antenna_swr((double)f), 2);
+    out_uint(o, "at_hz", f);
+    return 0;
+}
+
 static const cons_cmd k_sim[] = {
     {"iq", "[gain=] [phase=]", "the detector's I/Q error (Q = A / gain sin(wt + phase))", c_iq},
     {"carrier", "[<Hz>|off] [dbm=]", "a steady carrier at the antenna, as from a signal generator", c_carrier},
@@ -234,6 +271,7 @@ static const cons_cmd k_sim[] = {
     {"pa", "[amam=] [ampm=] [v0=] [ft=] [ftdeg=] | ideal", "the class E stage: AM-AM, AM-PM and feedthrough", c_pa},
     {"tx", "[env=] [si=]", "the delays of the envelope and of the Si5351 that cal polar finds", c_txtime},
     {"xtal", "[<ppb>]", "the Si5351's crystal off by this much (cal freq finds it)", c_xtal},
+    {"antenna", "[swr=] | [res=<Hz> q=]", "the load: a fixed SWR, or an antenna resonant at res (ana sweep)", c_antenna},
 };
 static const cons_group g_sim = {"sim", "the simulated band (host only)", k_sim,
                                  (int)(sizeof k_sim / sizeof k_sim[0])};

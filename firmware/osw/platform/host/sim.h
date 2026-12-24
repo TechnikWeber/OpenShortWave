@@ -39,6 +39,7 @@ void sim_set_antenna(float swr);           // the load: 1 matched; 99 an open or
 // A resonant antenna instead: SWR 1 at f0, 2 where q (f/f0 - f0/f) is 0.707 (a dipole: q about 10 to 15)
 void sim_set_antenna_res(double f0_hz, double q);
 float sim_antenna_swr(double f_hz);         // the load's SWR at f
+double sim_antenna_res(double *q);          // the resonance of sim_set_antenna_res (and its q), 0: a fixed SWR
 void sim_set_drive_lost(bool lost);        // the stage does not switch: no forward power
 void sim_set_mic(float hz, float amp);     // a tone at the microphone (amp: of the ADC's full scale)
 void sim_stall_core1(uint32_t ms);         // core 1 fills the transmitter's rings not for this long

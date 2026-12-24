@@ -29,7 +29,11 @@ input[type=range]{accent-color:var(--accent);vertical-align:middle;width:8rem}
 #status{color:var(--dim)}
 #status.bad,.bad{color:#ff7b70}
 section{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:.8rem;margin-top:.8rem}
-#rig.off{opacity:.35;pointer-events:none}
+#rig.off,#tools.off{opacity:.35;pointer-events:none}
+#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.8rem}
+#anaPlot{width:100%;height:auto;display:block;margin-top:.5rem;background:#080b10;border:1px solid #1d2733;
+  border-radius:8px}
+#anaPlot text{fill:var(--dim);font:11px system-ui,sans-serif}
 #display{background:#080b10;border:1px solid #1d2733;border-radius:8px;padding:.6rem .8rem}
 .top{display:flex;flex-wrap:wrap;gap:.35rem .9rem;align-items:center;color:var(--dim);font-size:.9rem}
 .top b{color:var(--ink);font-weight:600}
@@ -130,6 +134,26 @@ p{margin:.5rem 0 0}
         </div>
         <button id=ptt aria-pressed=false>PTT · hold, or hold the space bar</button>
       </div>
+    </div>
+  </section>
+
+  <section id=tools class=off aria-label="Antenna analyser and WSPR beacon">
+    <div>
+      <h2>Antenna analyser</h2>
+      <div class=row><button id=anaBtn>Sweep the band</button>
+        <select id=anaN aria-label="Points"><option value=21>21 points<option value=41 selected>41 points
+          <option value=81>81 points</select><span id=anaState class=hint></span></div>
+      <svg id=anaPlot viewBox="0 0 600 250" role=img aria-label="SWR over the band"></svg>
+      <p class=hint id=anaRes>The SWR over the band of the dial, a carrier of 1 W per point: safe into any antenna.
+        The radio comes back to its frequency afterwards.</p>
+    </div>
+    <div>
+      <h2>WSPR beacon</h2>
+      <div class=row><button id=wsprBtn>Start the beacon</button><span id=wsprState class=hint></span></div>
+      <p class=hint>Sends the callsign, the locator and the power of the settings (<code>set callsign</code>,
+        <code>set locator</code>, <code>set wspr_dbm</code>) on the band's WSPR frequency, in
+        <code>wspr_pct</code> per cent of the even minutes; receivers report it to wsprnet.org. This page sets the
+        radio's clock when it connects. Tuning away or the PTT ends it.</p>
     </div>
   </section>
 
