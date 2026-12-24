@@ -58,13 +58,21 @@ void gk_width_text(int hz, char *buf, size_t n, bool unit_k) {
 
 void gk_tx_reason(char *buf, size_t n, bool *ok) {
     hal_lock();
-    txg_reason r = txg_check(&g_app.txg, TXSRC_PTT, radio_tx_hz(gk_radio()));
+    txg g = g_app.txg;
+    txg_reason r = g.state == TXS_RX ? txg_check(&g_app.txg, TXSRC_PTT, radio_tx_hz(gk_radio())) : TXR_OK;
     hal_unlock();
     *ok = r == TXR_OK && APP_TX_ENABLED;
-    if (r == TXR_OK && !APP_TX_ENABLED)
-        snprintf(buf, n, "allowed by the protection; transmitting comes with M2");
-    else
+    if (g.state != TXS_RX) {
+        snprintf(buf, n, "transmitting (%s): %s", txg_source_name(g.src),
+                 g.limit != TXL_NONE ? txg_limit_text(g.limit) : "the full power of the band");
+    } else if (r == TXR_OK && !APP_TX_ENABLED) {
+        snprintf(buf, n, "allowed by the protection; this firmware does not transmit");
+    } else if (r == TXR_OK) {
+        snprintf(buf, n, "ready to transmit%s%s", g.last != TXR_OK ? "; last: " : "",
+                 g.last != TXR_OK ? txg_reason_text(g.last) : "");
+    } else {
         snprintf(buf, n, "%s", txg_reason_text(r));
+    }
 }
 
 // ---------------------------------------------------------------- the status line

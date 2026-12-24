@@ -9,15 +9,17 @@
 //               of 6 bytes for the PIO (sipio.h). Every update has its frame, so the PIO's time runs on with the
 //               PWM's (AM and the carrier have none: the PLL stays at the carrier).
 //     envelope: |z|, or z projected on the phase the Si5351 runs (piecewise linear between the updates), at
-//               78.125 kHz -> x5 linear to the PWM (390.625 kHz) -> duty (times d_peak) -> noise-shaped (first
-//               order) to the 192 steps of the PWM, with 20 ns of dead time at each edge.
+//               78.125 kHz -> linear to the PWM (384.6 kHz) -> duty (times d_peak) -> noise-shaped (first order)
+//               to the 195 steps of the PWM, with 20 ns of dead time at each edge.
 //
-// Time: the air time A counts PWM periods (2.56 us) from the start; z at 78.125 kHz is sample A / 5. The RF of air
-// time A leaves the stage at PWM period A + lag of the hardware (txd_lag(): the look-ahead of the scheduler, 72
-// periods at the uniform rate, and 19 more): the PWM word of period n carries the envelope of air time
-// n + env_lead - lag (the converter's filter delays it by env_lead), and the frame of an update at A starts si_lat
-// PIO cycles before period A + lag. PWM and PIO start together; every call takes one sample of audio and writes 25 PWM
-// words, and a frame when there is one.
+// Time: the air time A counts PWM periods (2.6 us, 390 cycles of 150 MHz) from the start. The PWM keeps the 384.6 kHz
+// of the hardware design, whose harmonics leave 80 and 40 m free; against the audio's 15.625 kHz (150 MHz / 9600)
+// that is 24.6 PWM periods a sample: 64 PWM periods are 13 samples of z exactly, so the chain counts in ticks, 13 a
+// PWM period, 64 a sample of z, 320 a sample of audio. The RF of air time A leaves the stage at PWM period A + lag of
+// the hardware (txd_lag(): the look-ahead of the scheduler, 72 periods at the uniform rate, and 24 more): the PWM word
+// of period n carries the envelope of air time n + env_lead - lag (the converter's filter delays it by env_lead), and
+// the frame of an update at A starts si_lat PIO cycles before period A + lag. PWM and PIO start together; every call
+// takes one sample of audio and writes 24 or 25 PWM words, and a frame when there is one.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>
@@ -27,14 +29,18 @@
 #include "sipio.h"
 
 #define TXD_FS 15625.0f
-#define TXD_PER_BB 25                      // PWM periods a sample of audio
-#define TXD_PWM_FS (TXD_FS * TXD_PER_BB)   // 390.625 kHz: 150 MHz / 384, phase-correct with TOP 191
-#define TXD_STEPS 192                      // levels of the PWM
+#define TXD_PWM_FS (150e6f / 390.0f)       // 384.615 kHz: phase-correct with TOP 194 (board.h ENV_PWM_TOP)
+#define TXD_STEPS 195                      // levels of the PWM
+#define TXD_TK_PWM 13                      // ticks a PWM period
+#define TXD_TK_Z 64                        // ticks a sample of z
+#define TXD_TK_BB 320                      // ticks a sample of audio
+#define TXD_PWM_MAX 25                     // PWM words a call writes at most
 #define TXD_DEAD 3                         // dead time at each edge [cycles of 6.7 ns]: 20 ns
-#define TXD_Q_MAX 180                      // highest level: D = 0.94 (sim/pa lim_sup_d_max); the low side 120 ns on
+#define TXD_Q_MAX 183                      // highest level: D = 0.94 (sim/pa lim_sup_d_max); the low side 120 ns on
 #define TXD_PWM_OFF ((uint32_t)(TXD_STEPS + 1) << 16)   // both transistors off (receive)
 #define TXD_PWM_ZERO 0u                    // D = 0: the low side on (V_ENV pulled down, the bootstrap charged)
-#define TXD_SSB_MAX 255                    // taps of the sideband filter
+#define TXD_SSB_MAX 255                    // taps of the sideband filter (odd)
+#define TXD_SSB_HALF ((TXD_SSB_MAX + 1) / 2)   // kept: to the middle tap, the rest mirrors them
 #define TXD_ALC_LA 32                      // look-ahead of the limiter: 2 ms
 #define TXD_L1 5                           // 15.625 -> 78.125 kHz
 #define TXD_IP 13                          // taps a phase of that interpolator
@@ -70,7 +76,7 @@ typedef struct {   // PLL B at the carrier (si5351.h)
     float k_hz;            // numerator steps (of P2) a hertz at the output: ms 128 c / f_xtal
 } txd_si;
 
-typedef struct {   // where the words go; the caller makes room for 25 PWM words and 2 frames before each call
+typedef struct {   // where the words go; the caller makes room for TXD_PWM_MAX PWM words and 2 frames each call
     uint32_t *pwm;         // CC of the PWM: the low side's level << 16 | the high side's (its output inverted)
     uint32_t pwm_mask;     // ring size - 1, a power of two
     uint32_t *pio;         // the PIO's words
@@ -91,7 +97,7 @@ typedef struct {
     volatile float d_peak;     // duty at full envelope: V_ENV allowed now / V_IN (the protection, each ms)
     volatile bool key;         // CW: key down
     // modulator at 15.625 kHz
-    float sb_re[TXD_SSB_MAX], sb_im[TXD_SSB_MAX];   // the complex bandpass (AM and FM: a lowpass)
+    float sb_re[TXD_SSB_HALF], sb_im[TXD_SSB_HALF];   // the complex bandpass (AM and FM: a lowpass), first half
     int sb_n;
     float u_buf[2 * TXD_SSB_MAX];
     int u_pos;
@@ -118,6 +124,10 @@ typedef struct {
     float e_last;              // the last one
     float ns_err;              // noise shaping
     uint32_t n_out;            // the next PWM period to write
+    int acc;                   // ticks of audio not yet given to PWM words
+    int32_t p_neg;             // the next PWM word's air time while it is before the start (< 0) [PWM periods]
+    uint32_t p_j;              // otherwise its place: sample p_j of z and p_f ticks
+    int p_f;
     // frames
     uint32_t pio_w;            // PIO words written
     uint32_t start_last;       // START of the last frame [PIO cycles]
@@ -136,7 +146,7 @@ void txd_si_from_plan(txd_si *s, uint32_t ms, uint32_t a, uint32_t b, uint32_t c
 // Start: everything empty, the PLL at the carrier, time 0 at the first PWM word and the first PIO cycle.
 void txd_start(txd_t *t, const txd_config *c, const txd_si *si, const txd_rings *r);
 
-// One sample of audio (full scale 1): 25 PWM words, and 0..2 frames. Returns the number of PIO words written.
+// One sample of audio (full scale 1): 24 or 25 PWM words, and 0..2 frames. Returns the number of PIO words written.
 int txd_push(txd_t *t, float u);
 
 // The end: a last frame puts the PLL back at the carrier (if it is not there). Returns the PIO words written.

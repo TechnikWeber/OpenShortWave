@@ -49,6 +49,7 @@ set(OSW_CORE_SRC
     src/core/paheat.c
     src/core/limits25_tab.c
     src/core/txguard.c
+    src/core/txfast.c
     src/core/keys.c
     src/core/out.c
     src/core/console.c
@@ -79,6 +80,7 @@ set(OSW_APP_SRC
     src/app/rx.c
     src/app/store.c
     src/app/synth.c
+    src/app/tx.c
     src/app/uac.c
 )
 
@@ -162,6 +164,7 @@ if(OSW_HOST)
         test/test_touchcal.c
         test/test_uac.c
         test/test_txdsp.c
+        test/test_tx.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)
@@ -191,6 +194,7 @@ add_executable(osw
     platform/rp2350/lcd.c
     platform/rp2350/touch.c
     platform/rp2350/gui_rp2350.c
+    platform/rp2350/txhw.c
 )
 pico_generate_pio_header(osw ${CMAKE_CURRENT_LIST_DIR}/platform/rp2350/i2s.pio)
 target_include_directories(osw PRIVATE src/core src/dsp src/app src/gui platform/rp2350)

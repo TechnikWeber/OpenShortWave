@@ -1,8 +1,6 @@
 // The application: one state for the whole radio, the glue between the operating state (radio.h), the
-// synthesizer, the relays, the controls, the console, CAT and the transmit protection.
-//
-// Milestone M0: everything but the transmitter. Transmit requests go to the protection for its verdict and are
-// then refused ("transmitting comes with milestone M2"); the transmit outputs stay in their safe state.
+// synthesizer, the relays, the controls, the console, CAT, the transmit protection and the transmitter (tx.h).
+// Every transmit request passes app_tx_request: the synthesizer first takes the dial, then the protection decides.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>
@@ -19,7 +17,7 @@
 #include "synth.h"
 #include "txguard.h"
 
-#define APP_TX_ENABLED 0   // milestone M2 turns this on, together with the transmit outputs
+#define APP_TX_ENABLED 1   // 0: requests get the protection's verdict and are then refused (milestone M0)
 
 // POST results, one bit per check that failed
 #define POST_SI5351 0x01u
@@ -68,8 +66,8 @@ typedef struct {
 
 extern osw_app g_app;
 
-// What turning the knob does (the action knob_fn steps through them). The transmit power joins with milestone M2.
-typedef enum { KNOB_FREQ, KNOB_VOL, KNOB_FILTER, KNOB_RIT, KNOB_COUNT } app_knob;
+// What turning the knob does (the action knob_fn steps through them).
+typedef enum { KNOB_FREQ, KNOB_VOL, KNOB_FILTER, KNOB_RIT, KNOB_POWER, KNOB_COUNT } app_knob;
 
 void app_init(bool bench);
 void app_poll(void);        // core 0, as often as it can
@@ -97,10 +95,12 @@ typedef struct {
 int app_post_items(const app_post_item **items);   // the checks of the last app_post
 void app_key_action(key_ctrl c, key_action a, bool down);
 bool app_band_step(int dir);
+int app_power_index(void);             // max_pep_dw of the transmit frequency's band (11 m: OSW_BANK_COUNT), -1 none
+void app_power_step(int d);            // its power by d watts (0..25); a transmission follows at once
 bool app_band_select(int band);        // a band of bands.h, on its usual frequency for the mode
 // The knob turned by d detents, for what it does now; accel: the encoder's acceleration when it tunes.
 void app_knob_turn(int d, uint32_t now, bool accel);
-const char *app_knob_name(int k);      // "frequency", "volume", "filter", "rit"
+const char *app_knob_name(int k);      // "frequency", "volume", "filter", "rit", "power"
 // The clock: the PC (time command), the simulator or, later, FT8 set it; false while it is unknown.
 bool app_utc_ms(int64_t *ms);
 void app_set_utc_ms(int64_t ms);

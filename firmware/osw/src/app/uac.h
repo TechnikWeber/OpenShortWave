@@ -53,3 +53,4 @@ typedef struct {
 } uac_state;
 
 void uac_get(uac_state *s, uint64_t now_us);
+uint32_t uac_tx_got(void);        // samples from the PC so far (the PTT watchdog)

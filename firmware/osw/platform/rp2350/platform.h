@@ -21,3 +21,6 @@ void plat_service(void);      // watchdog, heartbeat LED, a pending reboot
 void plat_watchdog_start(void);
 void plat_idle(void);         // core 0 while it waits (a display transfer, a delay): USB and the watchdog
 void plat_gui_start(void);    // LVGL, the display, the touch, the screens (gui_rp2350.c)
+void plat_si_bus_recover(void);   // nine clocks and a STOP on the Si5351's bus
+void txhw_init(void);         // the transmitter's PIO, DMA channels and interrupt (txhw.c); before hal_adc_v
+bool txhw_bus_pio(void);      // the PIO has the Si5351's bus

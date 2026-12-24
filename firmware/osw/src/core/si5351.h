@@ -76,6 +76,17 @@ int si_clk_plan(si_clk *c, double xtal_hz, double f_hz, uint32_t keep_ms);
 // Retune with the same output divider; -1 (and c unchanged) if the VCO would leave its range.
 int si_clk_retune(si_clk *c, double f_hz);
 
+// The transmitter's phase path moves PLL B by registers 38..41 alone (P1[7:0] and P2), so P1's bits above 8 must not
+// change: the VCO must stay within the same span between two multiples of 2 x xtal (50 MHz). How far the output may
+// move either way before that happens [Hz]:
+double si_clk_window_hz(const si_clk *c);
+
+// The transmit plan: as si_clk_plan, but only with a divider that leaves the phase path SI_TX_DEV_HZ either way, and
+// SI_TX_MARGIN_HZ of VCO for the crystal's calibration. keep_ms is kept if it allows that. 0 on success, -1 if none.
+#define SI_TX_DEV_HZ 8000.0      // the largest offset of the phase path: half a turn in one update of 64 us
+#define SI_TX_MARGIN_HZ 50e3
+int si_clk_plan_tx(si_clk *c, double xtal_hz, double f_hz, uint32_t keep_ms);
+
 // Frequency step of one numerator step at the output.
 double si_clk_step_hz(const si_clk *c);
 

@@ -45,7 +45,7 @@ bool synth_init(synth_t *s, double xtal_hz, double rx_lo_hz, double tx_hz) {
     memset(s, 0, sizeof *s);
     s->xtal_hz = xtal_hz;
     s->present = hal_si_probe(SI5351_ADDR);
-    if (si_clk_plan(&s->rx, xtal_hz, 4.0 * rx_lo_hz, 0) || si_clk_plan(&s->tx, xtal_hz, tx_hz, 0))
+    if (si_clk_plan(&s->rx, xtal_hz, 4.0 * rx_lo_hz, 0) || si_clk_plan_tx(&s->tx, xtal_hz, tx_hz, 0))
         return false;
     if (!s->present)
         return false;
@@ -76,7 +76,7 @@ bool synth_set_rx(synth_t *s, double lo_hz) {
 
 bool synth_set_tx(synth_t *s, double hz) {
     si_clk c = s->tx;
-    if (si_clk_plan(&c, s->xtal_hz, hz, s->tx.ms))
+    if (si_clk_plan_tx(&c, s->xtal_hz, hz, s->tx.ms))
         return false;
     bool new_ms = c.ms != s->tx.ms;
     if (!apply(s, &c, true, new_ms))
@@ -95,7 +95,7 @@ bool synth_clk2(synth_t *s, bool on) {
 
 bool synth_set_xtal(synth_t *s, double xtal_hz) {
     si_clk rx = s->rx, tx = s->tx;
-    if (si_clk_plan(&rx, xtal_hz, s->rx.f_hz, s->rx.ms) || si_clk_plan(&tx, xtal_hz, s->tx.f_hz, s->tx.ms))
+    if (si_clk_plan(&rx, xtal_hz, s->rx.f_hz, s->rx.ms) || si_clk_plan_tx(&tx, xtal_hz, s->tx.f_hz, s->tx.ms))
         return false;
     s->xtal_hz = xtal_hz;
     bool ok = apply(s, &rx, false, rx.ms != s->rx.ms) && apply(s, &tx, true, tx.ms != s->tx.ms);

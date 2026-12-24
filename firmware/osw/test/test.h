@@ -36,3 +36,4 @@ void test_gui(void);
 void test_touchcal(void);
 void test_uac(void);
 void test_txdsp(void);
+void test_tx(void);

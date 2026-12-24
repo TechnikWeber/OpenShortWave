@@ -52,6 +52,15 @@ typedef struct {
     uint8_t vfo;          // 0 = A, 1 = B
     uint8_t mode;
     uint8_t pad1[2];
+    // transmitter (milestone M2)
+    uint8_t keyer;        // 0 straight key, 1 iambic A, 2 iambic B (dit on the tip, dah on the ring)
+    uint8_t cw_wpm;       // the keyer's speed, words per minute
+    uint8_t tx_audio;     // 0 the PC's audio for CAT (while the PC plays) and the data modes, 1 always the
+                          // microphone, 2 always the PC's audio
+    uint8_t mic_gain_db;  // the microphone's gain before the limiter
+    uint16_t cw_hang_ms;  // semi break-in: the transmitter stays on this long after the last element
+    uint8_t sidetone;     // the sidetone, percent of the volume
+    uint8_t pad2;
 } osw_settings;
 
 typedef struct {

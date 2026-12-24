@@ -165,7 +165,7 @@ static void test_pio(void) {
     CHECK(idle_at == s2 - SIPIO_START + SIPIO_FRAME && !e.sda_low && !e.scl_low,
           "PIO: then it waits for the next frame with the bus released (from cycle %u, expected %u)", idle_at,
           s2 - SIPIO_START + SIPIO_FRAME);
-    // the frame at the uniform rate: 25 PWM periods are 300 PIO cycles, a frame and its START fit in them
+    // the frame at the uniform rate: 25 PWM periods are 300 PIO cycles, a frame and its START fit in them (65 us)
     CHECK(SIPIO_FRAME <= TXD_MIN_INTERVAL * SIPIO_PER_PWM && SIPIO_STOP < SIPIO_FRAME,
           "PIO: a frame (%d cycles) fits in 25 PWM periods (%d)", SIPIO_FRAME, TXD_MIN_INTERVAL * SIPIO_PER_PWM);
 }
@@ -342,7 +342,7 @@ static void test_twotone(void) {
     printf("  two-tone, worst of IM3..IM9: %.1f dBc (|z|), %.1f (projected), %.1f (+ updates on the nulls)\n", a[0],
            b[0], d[0]);
     // the simulation at 16 kS/s (docs/02-polar-simulation.md, 4.1): -42.5, -46.7 and -50.0 dBc of IM3
-    CHECK(a[0] < -40.0, "two-tone, updates every 64 us, envelope |z|: IM3 %.1f IM5 %.1f IM7 %.1f IM9 %.1f dBc", a[1],
+    CHECK(a[0] < -40.0, "two-tone, updates every 65 us, envelope |z|: IM3 %.1f IM5 %.1f IM7 %.1f IM9 %.1f dBc", a[1],
           a[2], a[3], a[4]);
     CHECK(b[0] < -43.5, "two-tone, + the envelope projected: IM3 %.1f IM5 %.1f IM7 %.1f IM9 %.1f dBc", b[1], b[2],
           b[3], b[4]);
@@ -447,9 +447,9 @@ static void test_words(void) {
     float err = 0.0f;
     uint32_t w0 = txd_pwm_word(0.0f, &err), w1 = txd_pwm_word(1.0f, &err);
     err = 0.0f;
-    uint32_t wh = txd_pwm_word(0.5f, &err);
+    uint32_t wh = txd_pwm_word(0.5f, &err), qh = (TXD_STEPS + 1) / 2;   // 97.5 rounds up
     CHECK(w0 == TXD_PWM_ZERO && w1 == (((uint32_t)(TXD_Q_MAX + TXD_DEAD) << 16) | TXD_Q_MAX) &&
-              wh == (((uint32_t)(96 + TXD_DEAD) << 16) | 96u),
+              wh == (((qh + TXD_DEAD) << 16) | qh),
           "PWM words: D 0 -> %08x (the low side on), D 1 -> %08x (clipped at %d), D 0.5 -> %08x", w0, w1, TXD_Q_MAX,
           wh);
     // noise shaping: the mean level of a constant duty is exact

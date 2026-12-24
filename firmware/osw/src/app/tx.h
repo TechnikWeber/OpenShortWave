@@ -1,0 +1,72 @@
+// The transmitter (milestone M2): the transmit chain (src/dsp/txdsp.h) on core 1 with its sources, the hand-over of
+// the Si5351's bus to the phase path, the meters, the CW keyer, the PTT watchdog and the console group "tx".
+//
+// The protection (src/core/txguard.h) owns the sequence; this module follows its outputs:
+//   RELAYS     core 0 switches CLK2 on and hands the Si5351's bus to the PIO; clk2_on then lets the protection go on
+//   DRIVE      core 1 starts the chain with D = 0 (the bootstrap of the high side charges), PA_EN_N low
+//   ON         the envelope follows the modulation, at most env_peak_v / V_IN, rising over 5 ms
+//   RAMPDOWN   D = 0 at once (the PWM's words stop, the low side on); a fast check that tripped did that already
+//   DRIVE_OFF  core 1 stops the PWM (both inputs of the half bridge low) and sends the last frame (the PLL back at
+//              the carrier); core 0 takes the bus back once the PIO waits, writes PLL B whole and switches CLK2 off
+// A release (PTT let go, CAT, tune, tx stop) fades the envelope out over 5 ms first, so the end does not click.
+// While the bus is the PIO's, frequency changes wait (app.c) and the Si5351's status is not read.
+//
+// Sources: the microphone PTT (and a button with PTT) sends the microphone; CAT sends the PC's audio while the PC
+// plays into the radio's sound card, otherwise the microphone; the data modes always the PC's audio (settings
+// tx_audio: 0 so, 1 always the microphone, 2 always the PC). The key sends CW (straight key or iambic A/B keyer,
+// settings keyer and cw_wpm; semi break-in with cw_hang): the first element starts the transmitter, and the RF
+// follows the key as much later as the relays and the drive took, so no element is cut; the sidetone follows the key
+// at once. PTT or CAT in CW hold the transmitter on and the key keys it. The tuning carrier, and the console's test
+// transmissions (`tx tone`, `tx twotone`, `tx carrier`), which need `tx arm` and a console line at least every
+// 1.5 s. A transmission keyed by the computer (CAT) ends when the computer has said nothing for a second: no CAT,
+// no console line, no audio into the sound card (the PTT watchdog).
+//
+// The receiver rests while the transmitter is on (tx_active): the loudspeaker plays the sidetone only.
+// SPDX-License-Identifier: MIT
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "console.h"
+#include "txdsp.h"
+#include "txguard.h"
+
+#define TX_LEAD 640u         // PWM words the chain stays ahead of the hardware: 1.66 ms
+#define TX_FADE_MS 5         // the envelope's rise at the start and fall at a release
+#define TX_HANG_MS 500       // CW: the transmitter stays on this long after the last element (settings cw_hang)
+#define TX_PC_SILENT_MS 1000 // PTT watchdog
+
+typedef enum { TXA_MIC = 0, TXA_USB, TXA_TONE, TXA_TWOTONE, TXA_COUNT } tx_audio;
+typedef enum { TXK_STRAIGHT = 0, TXK_IAMBIC_A, TXK_IAMBIC_B, TXK_COUNT } tx_keyer;
+
+typedef struct {   // the meters (core 1 writes them each millisecond)
+    float fwd_w, ref_w, swr;   // forward and reflected power, SWR for the display (0: too little to tell)
+    float pep_w;               // the largest forward power of the last 300 ms (of millisecond means)
+    float d_peak;              // duty at full envelope now
+    float venv_v;              // V_ENV as commanded, rms of the last millisecond
+    float alc_db;              // the limiter's gain reduction, largest of the last 300 ms (0 = none)
+    float audio_dbfs;          // the audio's peak at the chain's input, last 300 ms
+    uint32_t frames, late, clamps, trips, starts;
+    bool running;
+    txd_kind kind;
+} tx_meter;
+
+void tx_init(cons *con);                 // after the settings are loaded; the console group "tx"
+// core 1
+void tx_feed(txg *g);                    // each ms under hal_lock, before txg_tick: the trips, FWD and REF
+void tx_tick(txg *g, uint32_t now);      // each ms under hal_lock, after txg_tick: follow the protection, the jacks
+bool tx_work(void);                      // between the ticks, before the receiver: fill the rings; true if it did
+float tx_sidetone_next(void);            // the codec: the sidetone's next sample at 15.625 kHz, with the volume
+// core 0
+void tx_poll(const txg_out *out, txg_state st);   // the Si5351's bus, the requests of the jacks, the watchdog, the log
+// The plan of a request (app_tx_request, after the synthesizer has the dial): the carrier and the power.
+void tx_publish(uint32_t *f_hz, float *pep_w, txg_source src);
+void tx_release(txg_source src);         // end a source's transmission: it fades out over 5 ms, then releases
+void tx_pc_alive(void);                  // the computer said something (CAT, a console line)
+bool tx_clk2_ready(void);                // txg_meas.clk2_on
+bool tx_bus_free(void);                  // core 0 may use the Si5351's bus (synth, the si commands)
+// either core
+bool tx_active(void);                    // not in receive: the receiver rests
+bool tx_sidetone(void);                  // CW: the key is down now
+void tx_meter_get(tx_meter *m);
+void tx_out_status(out_t *o);            // for the console's status

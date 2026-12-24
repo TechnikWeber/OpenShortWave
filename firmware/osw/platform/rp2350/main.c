@@ -1,6 +1,7 @@
 // OSW firmware on the RP2350: core 0 runs USB, the console, CAT, housekeeping and the display; core 1 runs the
-// 1 kHz tick of the transmit protection and the encoder, and between the ticks the receiver (the codec's I/Q to
-// rx_iq, the audio back to the codec).
+// 1 kHz tick of the transmit protection and the encoder, and between the ticks the transmit chain (tx_work: the PWM's
+// and the PIO's rings) and the receiver (the codec's I/Q to rx_iq, the audio back to the codec). The transmitter's
+// fast checks interrupt core 1 every 8 us (txhw.c).
 // SPDX-License-Identifier: MIT
 #include "pico/flash.h"
 #include "pico/multicore.h"

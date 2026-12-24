@@ -21,6 +21,7 @@ typedef struct {
     float venv;         // the envelope as the converter makes it
     bool stuck;         // V_ENV does not fall
     bool freeze_rb;     // the port expander does not answer the new outputs
+    bool no_clk2;       // CLK2 does not come (the Si5351's bus is not handed over)
     bool rf_auto;       // feed FWD and REF of a matched load
     float ref_ratio;
     bool prev_drive;
@@ -55,6 +56,7 @@ static void env_step(env_t *e) {
         e->venv += 0.5f * (target - e->venv);
     if (!e->freeze_rb)
         e->m.relays_rb = o->relays;
+    e->m.clk2_on = o->clk2 && !e->no_clk2;
     e->m.venv = e->venv;
     e->m.ipa = e->venv / 3.97f;
     e->m.t_ms = e->now;
@@ -72,7 +74,7 @@ static void env_step(env_t *e) {
         e->violations++, printf("relays switched under drive or V_ENV at %u\n", e->now);
     if (o->env && (!o->drive || e->m.relays_rb != o->relays || o->relays != bands_relays_tx(e->g.bank)))
         e->violations++, printf("envelope without drive or relays at %u\n", e->now);
-    if (o->drive && !o->clk2)
+    if (o->drive && (!o->clk2 || !e->m.clk2_on))
         e->violations++, printf("drive without carrier at %u\n", e->now);
     e->prev_drive = o->drive;
     e->prev_relays = o->relays;
@@ -243,6 +245,32 @@ static void test_stops(void) {
     e.freeze_rb = false;
     run_until(&e, TXS_RX, 50);
     CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+
+    // CLK2 does not come (the phase path did not get the Si5351's bus): no drive, no fault
+    env_init(&e, FIT_20_10);
+    e.no_clk2 = true;
+    CHECK(txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f) == TXR_OK, "PTT");
+    run(&e, 30);
+    CHECK(e.g.state == TXS_RELAYS && !e.g.out.drive, "waits for CLK2 with the drive off");
+    run_until(&e, TXS_RX, 60);
+    CHECK(e.g.state == TXS_RX && e.g.last == TXR_SI5351 && e.g.fault == TXR_OK && e.violations == 0,
+          "no CLK2 within 50 ms: back to receive (%s), nothing latched", txg_reason_text(e.g.last));
+    e.no_clk2 = false;
+    // CLK2 lost while transmitting: the off sequence
+    CHECK(txg_request(&e.g, TXSRC_PTT, 14074000, 25.0f) == TXR_OK, "PTT");
+    run_until(&e, TXS_ON, 50);
+    e.no_clk2 = true;
+    run_until(&e, TXS_RX, 80);
+    CHECK(e.g.last == TXR_SI5351 && e.violations == 0, "CLK2 lost: off (%s), no invariant violated (%d)",
+          txg_reason_text(e.g.last), e.violations);
+    e.no_clk2 = false;
+    // a stop for a reason that is no fault (the PTT watchdog)
+    CHECK(txg_request(&e.g, TXSRC_CAT, 14074000, 25.0f) == TXR_OK, "CAT");
+    run_until(&e, TXS_ON, 50);
+    txg_stop(&e.g, TXR_PC_SILENT);
+    run_until(&e, TXS_RX, 80);
+    CHECK(e.g.last == TXR_PC_SILENT && e.g.fault == TXR_OK && e.violations == 0, "stopped: %s, nothing latched",
+          txg_reason_text(e.g.last));
 
     // V_ENV does not fall: the drive stays on for good
     env_init(&e, FIT_20_10);

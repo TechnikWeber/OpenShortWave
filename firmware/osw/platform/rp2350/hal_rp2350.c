@@ -2,13 +2,14 @@
 //
 //   Si5351 bus   bit-banged on GP18/GP19 (bench: GP2/GP3); the board's pull-ups R201/R202, the module's on the bench.
 //                Both pin pairs belong to I2C1, as do GP6/GP7, so the hardware block serves only the main bus.
-//                The fast phase updates of the transmitter (milestone M2) move to a PIO.
+//                While the transmitter runs, a PIO has these pins for the phase updates (txhw.c).
 //   main bus     I2C1 on GP6/GP7 at 400 kHz: TCA9555, ADS1115, PCM3060, SC18IS606
 //   encoder      GP16/GP17, polled every millisecond by core 1
 //   codec        PCM3060 over I2C1, its I/Q and audio by a PIO and DMA (codec.c); core 1 runs the receiver
 //   display      ST7796S on SPI0 with DMA (lcd.c), its touch through the SC18IS606 (touch.c), LVGL (gui_rp2350.c)
 //   flash        settings and calibration in four sectors 64 KiB below the end of the flash; the last 48 KiB stay
 //                free (the RP2350-E10 workaround block of UF2 files can land in the last page)
+//   transmitter  txhw.c: the envelope's PWM, the PIO, the ADC's stream and the fast checks
 // SPDX-License-Identifier: MIT
 #include <string.h>
 
@@ -20,7 +21,7 @@
 #include "hardware/pwm.h"
 #include "hardware/watchdog.h"
 #include "pico/bootrom.h"
-#include "pico/critical_section.h"
+#include "hardware/sync.h"
 #include "pico/flash.h"
 #include "pico/stdlib.h"
 #include "pico/unique_id.h"
@@ -32,6 +33,7 @@
 #include "hal.h"
 #include "lcd.h"
 #include "platform.h"
+#include "tx.h"
 #include "usb_audio.h"
 
 #ifdef OSW_BENCH
@@ -40,10 +42,6 @@
 #else
 #define SI_SDA GP_SI_SDA
 #define SI_SCL GP_SI_SCL
-#endif
-
-#ifndef ADC_TEMPERATURE_CHANNEL_NUM
-#define ADC_TEMPERATURE_CHANNEL_NUM 4
 #endif
 
 #define I2C_HZ 400000u
@@ -55,7 +53,7 @@
 
 extern char __flash_binary_end;
 
-static critical_section_t g_cs;
+static spin_lock_t *g_lock;   // hal_lock: never with the interrupts off, the trip interrupt of core 1 must run
 static volatile uint32_t g_core1_ticks;
 static volatile int32_t g_enc;
 static uint8_t g_enc_state;
@@ -91,7 +89,7 @@ static void si_bus_recover(void);
 
 void plat_init(void) {
     g_watchdog_reset = watchdog_enable_caused_reboot();
-    critical_section_init(&g_cs);
+    g_lock = spin_lock_init((uint)spin_lock_claim_unused(true));
 
     // heartbeat LED of the Pico 2 module
     gpio_init(PICO_DEFAULT_LED_PIN);
@@ -124,6 +122,7 @@ void plat_init(void) {
     adc_gpio_init(GP_FWD_ADC);
     adc_gpio_init(GP_REF_ADC);
     adc_set_temp_sensor_enabled(true);
+    txhw_init();
 
 #ifndef OSW_BENCH
     // backlight off until the display has something to show (low = on)
@@ -151,8 +150,14 @@ void plat_start(void) {
 #endif
 }
 
-bool plat_core1_work(void) {
+bool plat_core1_work(void) {   // the transmit chain first: its PWM ring must never run dry
+    if (tx_work())
+        return true;
+#ifdef OSW_BENCH
+    return false;
+#else
     return codec_work();
+#endif
 }
 
 void plat_watchdog_start(void) {
@@ -386,7 +391,13 @@ static void si_bus_recover(void) {
     si_stop();
 }
 
+void plat_si_bus_recover(void) {
+    si_bus_recover();
+}
+
 bool hal_si_write(uint8_t reg, const uint8_t *data, int n) {
+    if (txhw_bus_pio())   // the transmitter's PIO has the bus
+        return false;
     si_start();
     bool ok = si_out((uint8_t)(SI5351_ADDR << 1)) && si_out(reg);
     for (int i = 0; ok && i < n; i++)
@@ -396,6 +407,8 @@ bool hal_si_write(uint8_t reg, const uint8_t *data, int n) {
 }
 
 bool hal_si_read(uint8_t reg, uint8_t *data, int n) {
+    if (txhw_bus_pio())
+        return false;
     si_start();
     bool ok = si_out((uint8_t)(SI5351_ADDR << 1)) && si_out(reg);
     if (ok) {
@@ -409,6 +422,8 @@ bool hal_si_read(uint8_t reg, uint8_t *data, int n) {
 }
 
 bool hal_si_probe(uint8_t addr) {
+    if (txhw_bus_pio())
+        return false;
     si_start();
     bool ack = si_out((uint8_t)(addr << 1));
     si_stop();
@@ -432,17 +447,6 @@ bool hal_i2c_probe(uint8_t addr) {
 }
 
 // ---------------------------------------------------------------- inputs
-float hal_adc_v(int ch) {
-    adc_select_input((uint)ch);
-    return adc_read() * (ADC_VREF / ADC_CODES);
-}
-
-float hal_chip_temp_c(void) {
-    adc_select_input(ADC_TEMPERATURE_CHANNEL_NUM);
-    float v = adc_read() * (ADC_VREF / ADC_CODES);
-    return 27.0f - (v - 0.706f) / 0.001721f;
-}
-
 bool hal_ptt(void) {
     return !gpio_get(GP_PTT_N);
 }
@@ -455,12 +459,6 @@ int32_t hal_enc_count(void) {
     return g_enc;
 }
 
-void hal_tx_safe(void) {
-    gpio_put(GP_ENV_PWM_H, 0);
-    gpio_put(GP_ENV_PWM_L, 0);
-    gpio_put(GP_PA_EN_N, 1);
-}
-
 // ---------------------------------------------------------------- storage
 const void *hal_slot(int slot) {
     return (const void *)(XIP_BASE + STORE_OFFSET + (uint32_t)(slot & 3) * FLASH_SECTOR_SIZE);
@@ -468,7 +466,9 @@ const void *hal_slot(int slot) {
 
 typedef struct {
     uint32_t off;
-    const uint8_t *data;
+    const uint8_t *data;   // whole pages, from RAM
+    size_t n;
+    const uint8_t *tail;   // the last part of a page, padded with 0xFF
 } flash_job;
 
 static void flash_do(void *p) {
@@ -477,16 +477,23 @@ static void flash_do(void *p) {
     codec_quiet();   // core 1 is parked now: the DAC's ring would play its last 11 ms over and over
 #endif
     flash_range_erase(j->off, FLASH_SECTOR_SIZE);
-    flash_range_program(j->off, j->data, FLASH_SECTOR_SIZE);
+    if (j->n)
+        flash_range_program(j->off, j->data, j->n);
+    if (j->tail)
+        flash_range_program(j->off + j->n, j->tail, FLASH_PAGE_SIZE);
 }
 
 bool hal_slot_write(int slot, const void *data, size_t n) {
-    static uint8_t buf[FLASH_SECTOR_SIZE];
-    if (slot < 0 || slot > 3 || n > sizeof buf)
+    static uint8_t tail[FLASH_PAGE_SIZE];
+    if (slot < 0 || slot > 3 || n > FLASH_SECTOR_SIZE || hal_tx_running())   // a running transmitter needs core 1
         return false;
-    memset(buf, 0xFF, sizeof buf);
-    memcpy(buf, data, n);
-    flash_job j = {STORE_OFFSET + (uint32_t)slot * FLASH_SECTOR_SIZE, buf};
+    size_t whole = n & ~(size_t)(FLASH_PAGE_SIZE - 1u);
+    flash_job j = {STORE_OFFSET + (uint32_t)slot * FLASH_SECTOR_SIZE, data, whole, NULL};
+    if (n > whole) {
+        memset(tail, 0xFF, sizeof tail);
+        memcpy(tail, (const uint8_t *)data + whole, n - whole);
+        j.tail = tail;
+    }
     hal_tx_safe();
     watchdog_feed();
     return flash_safe_execute(flash_do, &j, 500) == PICO_OK;
@@ -519,11 +526,11 @@ void hal_reboot(bool bootsel) {
 }
 
 void hal_lock(void) {
-    critical_section_enter_blocking(&g_cs);
+    spin_lock_unsafe_blocking(g_lock);
 }
 
 void hal_unlock(void) {
-    critical_section_exit(&g_cs);
+    spin_unlock_unsafe(g_lock);
 }
 
 void *hal_noinit(size_t size) {

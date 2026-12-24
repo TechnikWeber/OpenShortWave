@@ -2,12 +2,16 @@
 // Pico 2 with OSW_BENCH), platform/host with simulated devices for the tests and the simulator on the PC.
 //
 // Threads: core 0 runs app_poll (console, CAT, housekeeping, settings); core 1 runs app_fast_tick every
-// millisecond (transmit protection, encoder). hal_lock/hal_unlock guard what both touch; they are short.
+// millisecond (transmit protection, encoder). hal_lock/hal_unlock guard what both touch; they are short, and never
+// taken in an interrupt (on the RP2350 they leave the interrupts on: the transmitter's checks run in one).
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+
+#include "out.h"
+#include "txfast.h"
 
 // ---------------------------------------------------------------- time
 uint32_t hal_ms(void);
@@ -31,10 +35,48 @@ bool hal_ptt(void);            // microphone PTT pressed
 bool hal_key(int n);           // key jack: 0 = tip (dit, straight key), 1 = ring (dah)
 int32_t hal_enc_count(void);   // quadrature transitions of the encoder since boot, signed
 
-// ---------------------------------------------------------------- transmitter outputs (core 1)
-// The safe state: PA_EN_N high (drivers off), envelope half bridge off. Until milestone M2 the firmware
-// never leaves it.
+// ---------------------------------------------------------------- transmitter (src/app/tx.c)
+// The safe state: PA_EN_N high (drivers off), the envelope half bridge off (both inputs low), the PWM stopped.
 void hal_tx_safe(void);
+
+// The streams of the transmitter. The transmit chain (src/dsp/txdsp.h) fills two rings on core 1: a PWM word (CC:
+// the low side's level << 16 | the high side's) for every period of 2.6 us, and the PIO's words of the Si5351's
+// frames (src/dsp/sipio.h). hal_tx_start (core 1) starts both with what the rings hold: word n of the PWM is out in
+// period n, and the PIO's time 0 is the start of period 0. From then on the PWM takes a word every period and the
+// PIO its frames' words as it needs them, while the ADC samples the microphone, FWD and REF (375 kS/s in turn) and an
+// interrupt on core 1 runs the fast checks (txfast.h) on every pair of FWD and REF: on a trip, or when the PWM or the
+// PIO would take a word the chain has not written, it sets D = 0 at once (the low side on) and says why.
+#define HAL_TX_PWM_N 1024u   // the PWM's ring [words]: 2.66 ms
+#define HAL_TX_PIO_N 256u    // the PIO's ring [words]: 64 frames
+#define HAL_TRIP_SWR 1u      // TXF_TRIP_SWR: REF above the limit of the FWD sample
+#define HAL_TRIP_FWD 2u      // TXF_TRIP_FWD_LOW: FWD below half of what V_ENV gives (rule 36)
+#define HAL_TRIP_LATE 4u     // the PWM or the PIO would have taken a word the chain had not written
+uint32_t *hal_tx_pwm_ring(void);
+uint32_t *hal_tx_pio_ring(void);
+// pio: the chain writes frames (SSB, FM), so the PIO waiting for a word is late as well; env_lead: the words from the
+// PWM to the converter's output (txd_config).
+void hal_tx_start(const txf_table *checks, bool pio, int env_lead);
+void hal_tx_written(uint32_t pwm_w, uint32_t pio_w);   // words written so far
+uint32_t hal_tx_pwm_taken(void);    // PWM words the hardware has taken since the start
+uint32_t hal_tx_pio_taken(void);    // PIO words taken (up to 8 of them still wait in its FIFO)
+void hal_tx_set_checks(const txf_table *checks);   // another table (core 1: the input voltage moved)
+void hal_tx_env_off(void);          // D = 0 at once: the PWM's words stop, the low side stays on
+void hal_tx_drive(bool on);         // PA_EN_N low: the gate drivers on
+// The end (core 1): the PWM and its pins off (both inputs low), the ADC's sampling and the checks off. The PIO goes
+// on until it has sent every word written, the last frame (the PLL back at the carrier) included, then waits.
+void hal_tx_stop(void);
+bool hal_tx_running(void);          // between hal_tx_start and hal_tx_stop: the flash waits
+uint32_t hal_tx_tripped(void);      // HAL_TRIP_* since the last call
+// Since the last call: the means of FWD and REF at the ADC [V], and of D^2 of the PWM words out; false: no samples.
+bool hal_tx_rf(float *fwd_v, float *ref_v, float *d2);
+// The microphone at 15.625 kHz (full scale +-1 about the middle of the ADC): up to max of the samples since the last
+// call.
+int hal_tx_mic(float *out, int max);
+// The Si5351's bus (core 0): to the PIO once CLK2 is on, and back once the PIO waits with the bus idle.
+bool hal_tx_bus_take(void);
+bool hal_tx_bus_parked(void);
+void hal_tx_bus_give(void);
+void hal_tx_hw_status(out_t *o);    // the hardware's own counters, for tx status
 
 // ---------------------------------------------------------------- storage: four flash sectors
 #define HAL_SLOT_SET_A 0
@@ -43,7 +85,8 @@ void hal_tx_safe(void);
 #define HAL_SLOT_CAL_B 3
 #define HAL_SLOT_SIZE 4096u
 const void *hal_slot(int slot);   // memory-mapped content
-bool hal_slot_write(int slot, const void *data, size_t n);   // erase and program; core 1 is parked meanwhile
+// Erase and program; core 1 is parked meanwhile, so it refuses while the transmitter runs. data in RAM.
+bool hal_slot_write(int slot, const void *data, size_t n);
 
 // ---------------------------------------------------------------- system
 typedef struct {

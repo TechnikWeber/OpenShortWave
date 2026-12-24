@@ -68,6 +68,34 @@ void test_si5351(void) {
     CHECK(si_clk_retune(&k, 4 * 7.1e6) != 0 && !memcmp(&k, &before, sizeof k), "retune out of range refused");
     CHECK(si_clk_plan(&k, SI_XTAL_HZ, 200e6, 0) != 0, "no plan above the VCO range with MultiSynth 6");
 
+    // the transmit plan leaves the phase path its window on every transmit band (80, 40, 20, 11 and 10 m)
+    const double txb[][2] = {{3.5e6, 3.8e6}, {7.0e6, 7.2e6}, {14.0e6, 14.35e6}, {26.965e6, 27.405e6}, {28.0e6, 29.7e6}};
+    int tx_bad = 0, tx_n = 0, tx_moved = 0;
+    double tx_min = 1e9;
+    for (int b = 0; b < 5; b++) {
+        si_clk w = {0};
+        for (double f = txb[b][0]; f <= txb[b][1]; f += 500.0, tx_n++) {
+            uint32_t ms = w.ms;
+            if (si_clk_plan_tx(&w, SI_XTAL_HZ, f, w.ms) != 0 || !NEAR(w.f_hz, f, si_clk_step_hz(&w))) {
+                tx_bad++;
+                continue;
+            }
+            tx_moved += ms && w.ms != ms;
+            double win = si_clk_window_hz(&w) - SI_TX_MARGIN_HZ / w.ms;
+            tx_min = win < tx_min ? win : tx_min;
+        }
+    }
+    CHECK(tx_bad == 0 && tx_min >= SI_TX_DEV_HZ, "transmit plans on %d frequencies: %d without one, the window at "
+          "least %.0f Hz (%.0f) besides the margin, %d changes of the divider", tx_n, tx_bad, tx_min, SI_TX_DEV_HZ,
+          tx_moved);
+    // on 20 m the usual divider 52 puts the VCO on 750 MHz at 14.4231 MHz: the transmit plan takes another one
+    si_clk w = {0};
+    CHECK(si_clk_plan(&w, SI_XTAL_HZ, 750e6 / 52, 0) == 0 && w.ms == 52 && si_clk_window_hz(&w) < 1.0 &&
+              si_clk_plan_tx(&w, SI_XTAL_HZ, 750e6 / 52, 52) == 0 && w.ms != 52 &&
+              si_clk_window_hz(&w) >= SI_TX_DEV_HZ,
+          "the transmit plan avoids a VCO on a multiple of 50 MHz (divider %u, window %.0f Hz)", w.ms,
+          si_clk_window_hz(&w));
+
     // calibrated crystal: the plan still lands on the frequency
     double xtal = SI_XTAL_HZ * (1.0 + 12.5e-6);
     CHECK(si_clk_plan(&k, xtal, 4 * 14.074e6, 0) == 0 && NEAR(k.f_hz, 4 * 14.074e6, 0.51 * si_clk_step_hz(&k)),

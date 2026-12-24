@@ -4,9 +4,9 @@
 //
 // The bus is open drain: a pin's direction is the bit (1 = drive low, 0 = released, the pull-up makes it high).
 // SDA is the OUT and SET pin, SCL the side-set pin (1 bit, optional, on the direction). Five PIO cycles a bit:
-// SCL low, SDA changes one cycle later (never while SCL is high), SCL high for two cycles. At sys / 32 the PIO runs
-// at 4.6875 MHz: SCL 937.5 kHz (above the 400 kHz of the Si5351's data sheet; docs/02-polar-simulation.md, 4.1),
-// 12 PIO cycles a PWM period of the envelope.
+// SCL low, SDA changes one cycle later (never while SCL is high), SCL high for two cycles. At sys / 32.5 the PIO runs
+// at 4.615 MHz: SCL 923 kHz (above the 400 kHz of the Si5351's data sheet; docs/02-polar-simulation.md, 4.1), 12 PIO
+// cycles a PWM period of the envelope (390 cycles of 150 MHz; the fractional divider moves an edge by 3 ns at most).
 //
 // A frame in the TX FIFO, four words: the delay before START [PIO cycles], the number of data words - 1 (1), and
 // the 6 bytes in two words of 27 bits (three bytes of 9 bits: 8 data bits and the ACK slot, inverted, left-aligned).
@@ -25,8 +25,9 @@
 #define SIPIO_LAST_BIT 270   // from START to the rising SCL of the last data bit
 #define SIPIO_WORDS 4        // FIFO words a frame
 #define SIPIO_BYTES 6
-#define SIPIO_DIV 32         // the PIO's clock divider: sys / 32
-#define SIPIO_PER_PWM 12     // PIO cycles a PWM period (384 sys cycles)
+#define SIPIO_DIV_INT 32     // the PIO's clock divider: sys / 32.5
+#define SIPIO_DIV_FRAC 128   // of 256
+#define SIPIO_PER_PWM 12     // PIO cycles a PWM period (390 sys cycles)
 
 // The instructions, with jumps from address 0 (pio_add_program moves them to where it loads the program).
 // Side-set: bit 12 enables it, bit 11 is SCL's direction; bits 10..8 the delay.

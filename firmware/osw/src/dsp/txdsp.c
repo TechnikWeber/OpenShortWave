@@ -62,6 +62,8 @@ static float fatan2(float y, float x) {
     return y < 0.0f ? -r : r;
 }
 
+static int lag(const txd_t *t);
+
 // ---------------------------------------------------------------- set-up
 void txd_default_config(txd_config *c) {
     memset(c, 0, sizeof *c);
@@ -110,14 +112,15 @@ static void design(txd_t *t) {
         float half = c->kind == TXD_SSB ? 0.5f * (c->hi_hz - c->lo_hz) : c->hi_hz;
         float centre = c->kind == TXD_SSB ? 0.5f * (c->lo_hz + c->hi_hz) : 0.0f;
         rxd_lowpass_f(h, n, (half + 0.5f * tw) / TXD_FS, SB_ATT_DB);
-        // the bandpass passes one side of a real tone: twice the taps give it the tone's amplitude
+        // the bandpass passes one side of a real tone: twice the taps give it the tone's amplitude. The real part of
+        // the taps is symmetric about the middle, the imaginary part antisymmetric: the first half is enough.
         float g = c->kind == TXD_SSB ? 2.0f : 1.0f, w = TWO_PI_F * centre / TXD_FS;
         int m = (n - 1) / 2;
-        for (int k = 0; k < n; k++) {
+        for (int k = 0; k <= m; k++) {
             float s, co;
             fsincos(w * (float)(k - m), &s, &co);
             t->sb_re[k] = g * h[k] * co;
-            t->sb_im[k] = g * h[k] * s;
+            t->sb_im[k] = k < m ? g * h[k] * s : 0.0f;
         }
         t->sb_n = n;
     }
@@ -146,6 +149,7 @@ void txd_start(txd_t *t, const txd_config *c, const txd_si *si, const txd_rings 
     t->df_max = dmax > INT32_MAX ? INT32_MAX : (int32_t)dmax;
     t->q[0] = (txd_upd){0, 0.0f, 0.0f, 0};
     t->qn = 1;
+    t->p_neg = t->cfg.env_lead - lag(t);
 }
 
 // ---------------------------------------------------------------- the modulator, 15.625 kHz
@@ -159,18 +163,19 @@ static cpx modulate(txd_t *t, float u) {
         fsincos(PI_F * t->key_s, &s, &co);
         return (cpx){0.5f - 0.5f * co, 0.0f};
     }
-    int n = t->sb_n;
+    int n = t->sb_n, m = (n - 1) / 2;
     t->u_buf[t->u_pos] = t->u_buf[t->u_pos + n] = u;
-    const float *x = &t->u_buf[t->u_pos + n];   // x[-k]: the sample k ago
-    float re = 0.0f, im = 0.0f;
+    const float *x = &t->u_buf[t->u_pos + n];   // x[-k]: the sample k ago; x[-(n - 1 - k)] meets the same tap
+    float re = t->sb_re[m] * x[-m], im = 0.0f;
     if (c->kind == TXD_SSB) {
-        for (int k = 0; k < n; k++) {
-            re += t->sb_re[k] * x[-k];
-            im += t->sb_im[k] * x[-k];
+        for (int k = 0; k < m; k++) {
+            float a = x[-k], b = x[k + 1 - n];
+            re += t->sb_re[k] * (a + b);
+            im += t->sb_im[k] * (a - b);
         }
     } else {
-        for (int k = 0; k < n; k++)
-            re += t->sb_re[k] * x[-k];
+        for (int k = 0; k < m; k++)
+            re += t->sb_re[k] * (x[-k] + x[k + 1 - n]);
     }
     t->u_pos = t->u_pos + 1 == n ? 0 : t->u_pos + 1;
     if (c->kind == TXD_AM) {
@@ -234,6 +239,14 @@ static inline cpx zat(const txd_t *t, uint32_t j) {
     return t->z[j & (TXD_ZN - 1)];
 }
 
+// z at air time a [PWM periods], linear between its samples
+static cpx zat_pwm(const txd_t *t, uint32_t a) {
+    uint32_t p = a * TXD_TK_PWM, j = p / TXD_TK_Z;
+    float fr = (float)(p % TXD_TK_Z) * (1.0f / TXD_TK_Z);
+    cpx za = zat(t, j), zb = zat(t, j + 1);
+    return (cpx){za.re + fr * (zb.re - za.re), za.im + fr * (zb.im - za.im)};
+}
+
 static inline float zmag2(const txd_t *t, uint32_t j) {
     cpx z = zat(t, j);
     return z.re * z.re + z.im * z.im;
@@ -245,22 +258,23 @@ static int look(const txd_t *t) {
 }
 
 static int lag(const txd_t *t) {
-    return look(t) + t->cfg.env_lead + 15;
+    return look(t) + t->cfg.env_lead + 20;
 }
 
 static bool has_phase(const txd_t *t) {
     return t->cfg.kind == TXD_SSB || t->cfg.kind == TXD_FM;
 }
 
-// The first null of the envelope in air time (a, b], refined to a PWM period; 0 if none.
+// The first null of the envelope in air time (a, b] [PWM periods], refined to a PWM period; 0 if none.
 static uint32_t find_null(const txd_t *t, uint32_t a, uint32_t b) {
     float thr2 = t->cfg.null_thr * t->cfg.null_thr;
-    for (uint32_t j = a / 5 + 1; 5 * j <= b; j++) {
+    uint32_t j1 = b * TXD_TK_PWM / TXD_TK_Z;   // the last sample of z at or before b
+    for (uint32_t j = a * TXD_TK_PWM / TXD_TK_Z + 1; j <= j1; j++) {
         float p0 = zmag2(t, j - 1), p1 = zmag2(t, j), p2 = zmag2(t, j + 1);
         if (p1 < thr2 && p1 < p0 && p1 <= p2) {
             float den = p0 - 2.0f * p1 + p2, d = den > 0.0f ? 0.5f * (p0 - p2) / den : 0.0f;
             d = d < -0.5f ? -0.5f : d > 0.5f ? 0.5f : d;
-            uint32_t n0 = (uint32_t)lroundf(5.0f * ((float)j + d));
+            uint32_t n0 = (uint32_t)lroundf(((float)j + d) * ((float)TXD_TK_Z / TXD_TK_PWM));
             if (n0 > a)
                 return n0;
         }
@@ -293,7 +307,7 @@ static void emit_frame(txd_t *t, uint32_t t_air, int32_t df) {
 static void schedule(txd_t *t) {
     if (!has_phase(t))
         return;
-    uint32_t a_z = 5 * (t->zj - 1);   // air time of the newest z
+    uint32_t a_z = (t->zj - 1) * TXD_TK_Z / TXD_TK_PWM;   // air time of the newest z [PWM periods]
     int ts = t->cfg.interval, lk = look(t);
     for (;;) {
         txd_upd *u = &t->q[(t->qn - 1) & (TXD_QN - 1)];
@@ -310,12 +324,9 @@ static void schedule(txd_t *t) {
                 }
             }
         }
-        uint32_t j0 = tn / 5;
-        float fr = (float)(tn - 5 * j0) * 0.2f;
-        cpx za = zat(t, j0), zb = zat(t, j0 + 1);
-        float re = za.re + fr * (zb.re - za.re), im = za.im + fr * (zb.im - za.im);
+        cpx zn = zat_pwm(t, tn);
         float dt = (float)(tn - tk) * T_PWM;
-        float step = wrapf(fatan2(im, re) - u->ph);
+        float step = wrapf(fatan2(zn.im, zn.re) - u->ph);
         int32_t df = (int32_t)lroundf(step / (TWO_PI_F * dt) * t->si.k_hz);
         if (df < t->df_min || df > t->df_max) {
             df = df < t->df_min ? t->df_min : t->df_max;
@@ -333,7 +344,7 @@ static void schedule(txd_t *t) {
 // The envelope at z's samples as far as the updates reach (the projection needs the frequency of each interval).
 static void envelope(txd_t *t) {
     for (;;) {
-        uint32_t a = 5 * t->ej;
+        uint32_t a = t->ej * TXD_TK_Z;   // air time of the sample [ticks]
         if (t->ej + 1 >= t->zj)
             return;
         cpx z = zat(t, t->ej);
@@ -342,14 +353,15 @@ static void envelope(txd_t *t) {
             e = z.re > 0.0f ? z.re : 0.0f;
         } else {
             const txd_upd *nw = &t->q[(t->qn - 1) & (TXD_QN - 1)];
-            if ((int32_t)(nw->t - a) <= 0)
+            if ((int32_t)(nw->t * TXD_TK_PWM - a) <= 0)
                 return;   // the interval around a is not planned yet
-            while (t->qe + 1 < t->qn && (int32_t)(t->q[(t->qe + 1) & (TXD_QN - 1)].t - a) <= 0)
+            while (t->qe + 1 < t->qn && (int32_t)(t->q[(t->qe + 1) & (TXD_QN - 1)].t * TXD_TK_PWM - a) <= 0)
                 t->qe++;
             if (t->cfg.project) {
                 const txd_upd *u = &t->q[t->qe & (TXD_QN - 1)];
+                float da = (float)(int32_t)(a - u->t * TXD_TK_PWM) * (1.0f / TXD_TK_PWM);   // PWM periods since u
                 float s, c;
-                fsincos(u->ph + TWO_PI_F * u->f_hz * (float)(a - u->t) * T_PWM, &s, &c);
+                fsincos(u->ph + TWO_PI_F * u->f_hz * da * T_PWM, &s, &c);
                 e = z.re * c + z.im * s;   // the part of z along the phase the Si5351 runs
                 e = e > 0.0f ? e : 0.0f;
             } else {
@@ -373,25 +385,32 @@ uint32_t txd_pwm_word(float d, float *err) {
     return q == 0 ? TXD_PWM_ZERO : ((uint32_t)(q + TXD_DEAD) << 16) | (uint32_t)q;
 }
 
-// 25 PWM words: the envelope of their air time, interpolated between z's samples, times d_peak.
-static void pwm_out(txd_t *t) {
-    int lg = lag(t);
-    float dp = t->d_peak;
-    for (int i = 0; i < TXD_PER_BB; i++, t->n_out++) {
-        int32_t a = (int32_t)t->n_out + t->cfg.env_lead - lg;
-        float e = 0.0f;
-        if (a > 0) {
-            uint32_t j = ((uint32_t)a + 4u) / 5u;   // a in (5 (j - 1), 5 j]
-            if (j >= t->ej || t->ej - j >= TXD_EN - 1) {   // not there (never once running): hold
-                e = t->e_last;
-                t->late++;
-            } else {
-                float e0 = t->e_hist[(j - 1) & (TXD_EN - 1)], e1 = t->e_hist[j & (TXD_EN - 1)];
-                e = e0 + (float)((uint32_t)a - 5u * (j - 1)) * 0.2f * (e1 - e0);
-            }
-        }
-        t->ring.pwm[t->n_out & t->ring.pwm_mask] = txd_pwm_word(e * dp, &t->ns_err);
+// The envelope at the next PWM word's air time, between z's samples.
+static float env_next(txd_t *t) {
+    if (t->p_neg < 0) {   // before the start
+        t->p_neg++;
+        return 0.0f;
     }
+    uint32_t j = t->p_j;
+    int f = t->p_f;
+    t->p_f += TXD_TK_PWM;
+    if (t->p_f >= TXD_TK_Z) {
+        t->p_f -= TXD_TK_Z;
+        t->p_j++;
+    }
+    if (j + 1 >= t->ej || t->ej - j > TXD_EN) {   // not there (never once running): hold
+        t->late++;
+        return t->e_last;
+    }
+    float e0 = t->e_hist[j & (TXD_EN - 1)], e1 = t->e_hist[(j + 1) & (TXD_EN - 1)];
+    return e0 + (float)f * (1.0f / TXD_TK_Z) * (e1 - e0);
+}
+
+// The PWM words of a sample of audio (24 or 25), times d_peak.
+static void pwm_out(txd_t *t) {
+    float dp = t->d_peak;
+    for (t->acc += TXD_TK_BB; t->acc >= TXD_TK_PWM; t->acc -= TXD_TK_PWM, t->n_out++)
+        t->ring.pwm[t->n_out & t->ring.pwm_mask] = txd_pwm_word(env_next(t) * dp, &t->ns_err);
 }
 
 int txd_push(txd_t *t, float u) {

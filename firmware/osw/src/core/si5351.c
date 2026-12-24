@@ -75,6 +75,36 @@ int si_clk_retune(si_clk *c, double f_hz) {
     return fit(c, f_hz, c->ms);
 }
 
+double si_clk_window_hz(const si_clk *c) {
+    double span = 2.0 * c->xtal_hz, r = fmod(c->vco_hz, span);
+    return (r < span - r ? r : span - r) / c->ms;
+}
+
+static bool tx_window_ok(const si_clk *c) {
+    return si_clk_window_hz(c) >= SI_TX_DEV_HZ + SI_TX_MARGIN_HZ / c->ms;
+}
+
+int si_clk_plan_tx(si_clk *c, double xtal_hz, double f_hz, uint32_t keep_ms) {
+    if (xtal_hz < 10e6 || xtal_hz > 40e6 || !(f_hz > 0.0))
+        return -1;
+    si_clk t = *c;
+    t.xtal_hz = xtal_hz;
+    if (keep_ms && fit(&t, f_hz, keep_ms) == 0 && tx_window_ok(&t)) {
+        *c = t;
+        return 0;
+    }
+    // the divider nearest the middle of the VCO's range, then its neighbours outwards
+    int ms0 = 2 * (int)floor(SI_VCO_MID / f_hz / 2.0 + 0.5);
+    for (int k = 0; k <= 16; k++) {
+        int ms = ms0 + (k & 1 ? -1 : 1) * 2 * ((k + 1) / 2);
+        if (ms >= 6 && fit(&t, f_hz, (uint32_t)ms) == 0 && tx_window_ok(&t)) {
+            *c = t;
+            return 0;
+        }
+    }
+    return -1;
+}
+
 double si_clk_step_hz(const si_clk *c) {
     return c->xtal_hz / SI_C_MAX / c->ms;
 }

@@ -2,7 +2,7 @@
 // test, passes this module. It owns the order of the transmit sequence and the limits of the 25 W stages
 // (docs/01-architecture.md, section 4.6; sim/pa/README.md, "Firmware limits at 25 W"):
 //
-//   on:  relays (BANDxx, PANxx, TR), read back, 5 ms, drive on (PA_EN_N low), 1.5 ms, then the envelope
+//   on:  relays (BANDxx, PANxx, TR) and CLK2, read back, 5 ms, drive on (PA_EN_N low), 1.5 ms, then the envelope
 //   off: envelope to 0 (D = 0), the drive only once V_ENV < 0.5 V, the relays 2 ms after the drive
 //   trip: D = 0 at once (core 1 does that itself for REF), then the off sequence
 //
@@ -68,8 +68,10 @@ typedef enum {
     TXR_IPA_HIGH,      // PA current too high
     TXR_RELAY,         // relay readback wrong
     TXR_VENV_STUCK,    // V_ENV did not fall below 0.5 V
-    TXR_SI5351,        // synthesizer not locked
+    TXR_SI5351,        // synthesizer not locked, or CLK2 did not come
     TXR_REPEATED,      // three trips within 10 s
+    TXR_DSP_LATE,      // the transmit chain fell behind the PWM or the phase path
+    TXR_PC_SILENT,     // a transmission keyed by the computer: no word from it for a second (PTT watchdog)
     TXR_COUNT
 } txg_reason;
 
@@ -104,6 +106,7 @@ typedef struct {   // slow readings: housekeeping ADC, port expander, synthesize
     uint16_t relays_rb;    // TCA9555 outputs read back
     bool tx11_cut;         // TX11_EN reads high
     bool si_locked;        // PLL B locked
+    bool clk2_on;          // CLK2 runs and the phase path has the Si5351's bus
     bool valid;
 } txg_meas;
 
@@ -155,6 +158,10 @@ txg_reason txg_request(txg *g, txg_source src, uint32_t f_hz, float pep_w);
 
 // End of the transmission from this source (the off sequence runs in txg_tick).
 void txg_release(txg *g, txg_source src);
+
+// End it for a reason that is no fault (the PTT watchdog, a source that ran out): the off sequence, and the reason
+// for the display.
+void txg_stop(txg *g, txg_reason why);
 
 void txg_arm(txg *g, bool on);   // console tests
 void txg_heartbeat(txg *g);      // the host is alive

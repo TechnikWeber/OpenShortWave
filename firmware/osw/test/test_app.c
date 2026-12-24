@@ -148,12 +148,12 @@ void test_app(void) {
     CHECK(has("\"action\":\"mode_sheet\""), "inject: %.200s", g_con);
     run("events off");
 
-    // transmit protection: refusals until set up, then allowed (the firmware still refuses before M2)
+    // transmit protection: refusals until set up, then allowed (test_tx.c transmits)
     run("tx check f=14.2M");
     CHECK(has("\"allowed\":false") && has("not fitted"), "not fitted: %s", g_con);
     run("set stages 15");
     run("tx check f=14.2M");
-    CHECK(has("\"allowed\":true") && has("milestone M2"), "allowed by the protection: %s", g_con);
+    CHECK(has("\"allowed\":true"), "allowed by the protection: %s", g_con);
     run("tx check f=27.185M");
     CHECK(has("\"allowed\":false") && has("JP203"), "11 m with JP203 closed: %s", g_con);
     run("tx check f=10.1M");
@@ -197,7 +197,7 @@ void test_app(void) {
     CHECK(has("\"reply\":\"ID020;\""), "cat send: %s", g_con);
     g_cat_n = 0;
     app_cat_input("TX;", 3);
-    CHECK(!strcmp(g_cat, "?;"), "CAT TX refused before M2: %s", g_cat);
+    CHECK(!strcmp(g_cat, "?;"), "CAT TX refused: the defaults have no stage fitted: %s", g_cat);
 
     // log and reboot
     run("log show");

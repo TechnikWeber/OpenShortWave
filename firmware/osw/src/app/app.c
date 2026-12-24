@@ -10,6 +10,8 @@
 #include "cmds.h"
 #include "hal.h"
 #include "rx.h"
+#include "tx.h"
+#include "util.h"
 
 osw_app g_app;
 
@@ -30,6 +32,7 @@ static void on_line(void *ctx) {
     hal_lock();
     txg_heartbeat(&g_app.txg);
     hal_unlock();
+    tx_pc_alive();
 }
 
 static void on_key(void *ctx, key_ctrl c, key_action a, bool down) {
@@ -180,6 +183,7 @@ void app_init(bool bench) {
     cons_on_line(&g_app.con, on_line, NULL);
     cmds_register(&g_app.con);
     rx_init();
+    tx_init(&g_app.con);
 
     g_app.post_fail = app_post(NULL);
 }
@@ -206,7 +210,7 @@ void app_keys_reload(void) {
 
 // ---------------------------------------------------------------- running
 const char *app_knob_name(int k) {
-    static const char *const names[KNOB_COUNT] = {"frequency", "volume", "filter", "rit"};
+    static const char *const names[KNOB_COUNT] = {"frequency", "volume", "filter", "rit", "power"};
     return k >= 0 && k < KNOB_COUNT ? names[k] : "?";
 }
 
@@ -222,6 +226,9 @@ void app_knob_turn(int d, uint32_t now, bool accel) {
     case KNOB_RIT:   // the lock holds it as it holds the frequency
         if (!g_app.locked)
             radio_set_rit(r, true, r->rit_hz + 10 * d);
+        break;
+    case KNOB_POWER:   // the band's power, 1 W a detent; a transmission follows at once
+        app_power_step(d);
         break;
     default:
         if (!g_app.locked)
@@ -258,6 +265,8 @@ static void apply_radio(void) {
     uint32_t ch = r->changed;
     if (!ch)
         return;
+    if ((ch & (RADIO_CH_FREQ | RADIO_CH_BANK | RADIO_CH_SPLIT)) && !tx_bus_free())
+        return;   // the Si5351's bus is the transmitter's: after the transmission
     r->changed = 0;
     if (ch & (RADIO_CH_FREQ | RADIO_CH_BANK | RADIO_CH_SPLIT)) {
         if (g_app.synth.present) {
@@ -278,7 +287,7 @@ static void apply_radio(void) {
 void app_poll(void) {
     uint32_t now = hal_ms();
     hk_poll(&g_app.hk, &g_app.cal, now);
-    if (g_app.synth.present && now - g_app.t_si >= 100) {
+    if (g_app.synth.present && now - g_app.t_si >= 100 && tx_bus_free()) {
         uint8_t before = g_app.synth.sticky;
         synth_poll_status(&g_app.synth);
         if (g_app.synth.sticky != before)
@@ -287,12 +296,15 @@ void app_poll(void) {
     }
     txg_meas m;
     hk_meas(&g_app.hk, &m, synth_locked(&g_app.synth), now);
+    m.clk2_on = tx_clk2_ready();
     hal_lock();
     g_app.meas = m;
     txg_out out = g_app.txg.out;
+    txg_state st = g_app.txg.state;
     hal_unlock();
     if (g_app.hk.tca && out.relays != g_app.hk.relays)
         hk_set_relays(&g_app.hk, out.relays);
+    tx_poll(&out, st);
     if (g_app.hk.tca && g_app.hk.t_inputs != g_app.t_keys) {   // a new read of the buttons
         g_app.t_keys = g_app.hk.t_inputs;
         keys_sample(&g_app.keys, KEY_BTN1, hk_pressed(&g_app.hk, TCA_BTN1_N), now);
@@ -307,9 +319,10 @@ void app_poll(void) {
 void app_fast_tick(void) {
     uint32_t now = hal_ms();
     hal_lock();
+    tx_feed(&g_app.txg);   // what the fast checks found, FWD and REF of the last millisecond
     txg_tick(&g_app.txg, &g_app.meas, now);
+    tx_tick(&g_app.txg, now);   // the chain, the drive and the jacks follow
     hal_unlock();
-    hal_tx_safe();   // M0: the transmit outputs stay safe, whatever the protection would allow
 }
 
 void app_con_input(const char *s, size_t n) {
@@ -318,22 +331,24 @@ void app_con_input(const char *s, size_t n) {
 }
 
 void app_cat_input(const char *s, size_t n) {
+    tx_pc_alive();
     cat_input(&g_app.cat, s, n);
     apply_radio();
 }
 
 // ---------------------------------------------------------------- transmit requests
 txg_reason app_tx_request(txg_source src, bool on, bool *fw) {
-    uint32_t f = radio_tx_hz(&g_app.radio);
     *fw = false;
     if (!on) {
-        hal_lock();
-        txg_release(&g_app.txg, src);
-        hal_unlock();
+        tx_release(src);   // it fades out, then the protection runs the off sequence
         return TXR_OK;
     }
-    hal_lock();
-    txg_reason r = txg_check(&g_app.txg, src, f);
+    apply_radio();   // the synthesizer at the dial first (a CAT packet may set the frequency and key at once)
+    uint32_t f;
+    float pep;
+    tx_publish(&f, &pep, src);   // the plan core 1 starts with: PLL B as the Si5351 has it
+    hal_lock();   // while the last transmission still hands the bus back: busy
+    txg_reason r = tx_bus_free() ? txg_check(&g_app.txg, src, f) : TXR_BUSY;
     hal_unlock();
     if (r == TXR_OK && !APP_TX_ENABLED)
         *fw = true;
@@ -347,11 +362,9 @@ txg_reason app_tx_request(txg_source src, bool on, bool *fw) {
         }
         return r;
     }
-#if APP_TX_ENABLED
     hal_lock();
-    r = txg_request(&g_app.txg, src, f, g_app.set.max_pep_dw[g_app.radio.rx_bank] * 0.1f);
+    r = txg_request(&g_app.txg, src, f, pep);
     hal_unlock();
-#endif
     return r;
 }
 
@@ -442,6 +455,26 @@ void app_key_action(key_ctrl c, key_action a, bool down) {
         break;
     }
     apply_radio();
+}
+
+int app_power_index(void) {
+    const osw_band *b = bands_get(bands_find(g_app.radio.region, radio_tx_hz(&g_app.radio)));
+    if (!b || b->tx_bank < 0)
+        return -1;
+    return (b->flags & BAND_F_CB) ? OSW_BANK_COUNT : b->tx_bank;
+}
+
+void app_power_step(int d) {
+    int i = app_power_index();
+    if (i < 0)
+        return;
+    int v = osw_clampi(g_app.set.max_pep_dw[i] + 10 * d, 0, 250);
+    g_app.set.max_pep_dw[i] = (uint16_t)v;
+    app_apply_txg_config();
+    hal_lock();
+    if (txg_transmitting(&g_app.txg))
+        g_app.txg.pep_w = v * 0.1f;
+    hal_unlock();
 }
 
 bool app_band_step(int dir) {

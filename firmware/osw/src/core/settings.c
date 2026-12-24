@@ -35,6 +35,12 @@ void settings_default(osw_settings *s) {
     s->vfo_hz[1] = 7074000;
     s->vfo = 0;
     s->mode = 1;   // USB, as FT8 on 20 m
+    s->keyer = 0;
+    s->cw_wpm = 20;
+    s->tx_audio = 0;
+    s->mic_gain_db = 10;
+    s->cw_hang_ms = 500;
+    s->sidetone = 30;
 }
 
 void cal_default(osw_cal *c) {

@@ -181,6 +181,11 @@ static void begin_off(txg *g, txg_reason why) {
     }
 }
 
+void txg_stop(txg *g, txg_reason why) {
+    if (g->state == TXS_RELAYS || g->state == TXS_DRIVE || g->state == TXS_ON)
+        begin_off(g, why);
+}
+
 static void latch(txg *g, txg_reason why) {
     g->fault = why;
     g->last = why;
@@ -307,7 +312,7 @@ static void on_checks(txg *g) {
         txg_trip(g, TXR_IPA_HIGH);
     } else if (m->relays_rb != g->out.relays) {
         txg_trip(g, TXR_RELAY);
-    } else if (!m->si_locked) {
+    } else if (!m->si_locked || !m->clk2_on) {
         begin_off(g, TXR_SI5351);
     } else if (m->vin > g->cfg.vin_max) {
         begin_off(g, TXR_VIN_HIGH);
@@ -364,6 +369,9 @@ void txg_tick(txg *g, const txg_meas *m, uint32_t now_ms) {
         } else if (g->meas.relays_rb != g->out.relays) {
             if ((uint32_t)(g->now - g->t_state) > T_RELAY_RB_MS)
                 txg_trip(g, TXR_RELAY);
+        } else if (!g->meas.clk2_on) {   // the carrier and the phase path first
+            if ((uint32_t)(g->now - g->t_state) > T_RELAY_RB_MS)
+                begin_off(g, TXR_SI5351);
         } else {
             if (!g->rb_ok) {
                 g->rb_ok = true;
@@ -450,8 +458,10 @@ const char *txg_reason_text(txg_reason r) {
         [TXR_IPA_HIGH] = "PA current too high",
         [TXR_RELAY] = "relay readback wrong",
         [TXR_VENV_STUCK] = "envelope voltage does not fall: disconnect the supply",
-        [TXR_SI5351] = "synthesizer not locked",
+        [TXR_SI5351] = "synthesizer not locked, or no carrier on CLK2",
         [TXR_REPEATED] = "three trips within 10 s",
+        [TXR_DSP_LATE] = "transmit DSP fell behind",
+        [TXR_PC_SILENT] = "the computer went silent (PTT watchdog)",
     };
     return (unsigned)r < TXR_COUNT && t[r] ? t[r] : "?";
 }

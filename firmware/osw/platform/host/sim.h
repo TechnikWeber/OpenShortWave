@@ -1,6 +1,11 @@
 // The radio on the PC: hal.h with simulated devices (Si5351, TCA9555, ADS1115, codec, touch bridge, flash) and
 // simulated time, for the tests and the console simulator osw_sim. Time advances only in sim_run and
 // hal_delay_ms: every simulated millisecond runs core 1's tick and, in sim_run, app_poll.
+//
+// The transmitter's hardware as well: the PWM takes its words at 384.6 kHz and the PIO its frames by their delays
+// (the frames' registers land in the simulated Si5351), the stage of the bank whose network relay is in gives the
+// power of V_ENV into the antenna (sim_set_antenna), the detectors pass an RC of 50 us, and the fast checks run on
+// every pair of FWD and REF every 8 us, as on the RP2350. V_ENV and the PA current reach the ADS1115.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>
@@ -25,6 +30,23 @@ void sim_set_vin(float v);
 void sim_set_pa_temp(float c);
 void sim_set_jp203_cut(bool cut);
 void sim_set_si_status(uint8_t status);
+
+void sim_set_ptt(bool on);                 // the microphone's PTT
+void sim_set_key(int n, bool on);          // the key jack: 0 tip (dit), 1 ring (dah)
+void sim_set_antenna(float swr);           // the load: 1 matched; 99 an open or shorted line
+void sim_set_drive_lost(bool lost);        // the stage does not switch: no forward power
+void sim_set_mic(float hz, float amp);     // a tone at the microphone (amp: of the ADC's full scale)
+void sim_stall_core1(uint32_t ms);         // core 1 fills the transmitter's rings not for this long
+
+typedef struct {
+    bool running, drive, env_off, bus_pio;
+    uint32_t pwm_taken, pio_frames, pio_stalls;
+    float venv_v, fwd_w, ref_w;   // the last millisecond: V_ENV, forward and reflected power
+    float pep_w;                  // the largest forward power of a millisecond since sim_tx_clear
+    uint32_t q_max;               // the largest high-side level since sim_tx_clear
+} sim_tx_state;
+void sim_tx_get(sim_tx_state *s);
+void sim_tx_clear(void);
 
 // what the firmware did
 uint8_t sim_si_reg(int reg);

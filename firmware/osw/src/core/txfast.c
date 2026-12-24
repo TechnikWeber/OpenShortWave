@@ -1,0 +1,37 @@
+// The fast checks of the transmitter, see txfast.h.
+// SPDX-License-Identifier: MIT
+#include "txfast.h"
+
+#include <string.h>
+
+#include "board.h"
+#include "coupler.h"
+#include "limits25_tab.h"
+
+static uint16_t code_of(float v) {
+    float c = v * (ADC_CODES / ADC_VREF);
+    return c <= 0.0f ? 0u : c >= 4095.0f ? 4095u : (uint16_t)c;
+}
+
+// FWD at the ADC [V] that V_ENV gives into 50 ohm on this bank.
+static float fwd_of(osw_bank bank, float venv, float gain, float zero_v) {
+    if (bank < 0 || bank >= OSW_BANK_COUNT || venv <= 0.0f)
+        return zero_v;
+    float k = venv / lim_bands[bank].v_env_25w;
+    return coupler_fwd_v(25.0f * k * k / gain) + zero_v;
+}
+
+void txf_build(txf_table *t, cpl_trip_level level, osw_bank bank, float vin, float fwd_gain, float fwd_zero_v) {
+    txg_fast_build(&t->ref, level);
+    float g = fwd_gain > 0.05f ? fwd_gain : 1.0f;
+    for (int i = 0; i < TXF_NQ; i++) {
+        float d = (float)(4 * i) / (float)(ENV_PWM_TOP + 1u);   // the lower edge of the bucket: expects less
+        t->fwd_exp[i] = code_of(fwd_of(bank, d * vin, g, fwd_zero_v));
+    }
+    t->floor = code_of(fwd_of(bank, TXF_VENV_MIN, g, fwd_zero_v));
+}
+
+void txf_reset(txf_state *s, const txf_table *t) {
+    memset(s, 0, sizeof *s);
+    s->tab = t;
+}

@@ -1,9 +1,9 @@
-// The transmit screen (docs/ui/screen2.png): the transmit frequency, meters for power, SWR and compression, the
-// monitor of the own signal through the coupler's tap, the PA panel with its readings and the protection's
-// verdict, keys for the microphone, compression, equaliser, power and VOX. Until milestone M2 the radio does not
-// transmit: the meters stay at rest, the monitor says what it will show, and the verdict line says why a
-// transmission would be refused now (the same as the console's tx check). The power limit of the band is a real
-// setting already (PWR).
+// The transmit screen (docs/ui/screen2.png): the transmit frequency, meters for power, SWR and the limiter (COMP),
+// the monitor of the own signal through the coupler's tap, the PA panel with its readings and the protection's
+// verdict, keys for the microphone, compression, equaliser, power and VOX. While transmitting the meters show the
+// coupler's readings (tx.h) and the verdict line the transmission; otherwise it says whether a transmission would be
+// allowed now, and if not why (the same as the console's tx check). MIC picks the transmit audio, PWR the band's
+// power limit; the monitor, the compressor, the equaliser and VOX come with version 1.0 (M3).
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -12,6 +12,8 @@
 #include "bands.h"
 #include "gui_kit.h"
 #include "rx.h"
+#include "tx.h"
+#include "util.h"
 
 #define MON_Y 84
 #define MON_H 112
@@ -86,8 +88,30 @@ static const gk_sheet k_pwr = {"PWR", pwr_count, pwr_item, pwr_pick, false,
                                "keeps it.",
                                NULL, NULL};
 
+// ---------------------------------------------------------------- MIC: the transmit audio
+static const char *const k_audio[] = {"Auto", "Microphone", "USB (the PC)"};
+
+static int audio_count(void) {
+    return 3;
+}
+static void audio_item(int i, char *buf, size_t n, bool *on) {
+    snprintf(buf, n, "%s", k_audio[i]);
+    *on = g_app.set.tx_audio == i;
+}
+static void audio_pick(int i) {
+    g_app.set.tx_audio = (uint8_t)i;
+}
+static const gk_sheet k_mic = {"MIC", audio_count, audio_item, audio_pick, false,
+                               "The audio for SSB, AM and FM. Auto: the microphone, but the PC's sound when the PC "
+                               "keys by CAT while it plays, and always in DIGU and DIGL. set mic_gain sets the "
+                               "microphone's gain, set save keeps both.",
+                               NULL, NULL};
+
 static void key(int i) {
     switch (i) {
+    case 0:
+        gk_sheet_toggle(&k_mic);
+        break;
     case 3:
         if (pwr_bank() < 0)
             gk_toast("This band is receive only.");
@@ -98,7 +122,7 @@ static void key(int i) {
         gk_sheet_toggle(&gk_menu_sheet);
         break;
     default:
-        gk_toast("Microphone, compressor, equaliser and VOX come with transmitting (M2).");
+        gk_toast("The compressor, the equaliser and VOX come with version 1.0 (M3).");
         break;
     }
 }
@@ -137,8 +161,8 @@ static void build_monitor(lv_obj_t *scr) {
     lv_obj_set_width(n, 300);
     lv_label_set_long_mode(n, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_text_align(n, LV_TEXT_ALIGN_CENTER, 0);
-    lv_label_set_text(n, "Transmitting comes with milestone M2. Then this shows the own signal as the coupler "
-                         "sees it: its shape, the carrier, the opposite sideband and the IMD.");
+    lv_label_set_text(n, "The monitor comes with the calibration of the transmitter (M3): the own signal as the "
+                         "coupler's tap sees it, its shape, the carrier, the opposite sideband and the IMD.");
     lv_obj_align(n, LV_ALIGN_CENTER, 30, 6);
     // the scale under it: the carrier and every kHz
     box(scr, 0, MON_Y + MON_H, W, 12, COL(K_PANEL), 0);
@@ -212,13 +236,30 @@ static void update(void) {
         snprintf(t, sizeof t, "TX = RX   \xc2\xb7   split off   \xc2\xb7   VOX off");
     al_set(&T.f.info, t);
 
-    // the meters at rest until M2
-    draw_bar(0, 0.0f, COL(K_RED));
-    al_set(&T.mb_v[0], "0 W");
-    draw_bar(1, 0.0f, COL(K_AMBER));
-    al_set(&T.mb_v[1], "\xe2\x80\x93");
-    draw_bar(2, 0.0f, COL(K_CYAN));
-    al_set(&T.mb_v[2], "off");
+    // the meters: the coupler while transmitting (the bar of power to 25 W, of SWR to 3, of the limiter to 12 dB)
+    tx_meter m;
+    tx_meter_get(&m);
+    if (tx && m.running) {
+        draw_bar(0, osw_clampf(m.fwd_w / 25.0f, 0.0f, 1.0f), COL(K_RED));
+        snprintf(t, sizeof t, "%.1f W", (double)m.fwd_w);
+        al_set(&T.mb_v[0], t);
+        draw_bar(1, m.fwd_w > 0.5f ? osw_clampf((m.swr - 1.0f) / 2.0f, 0.0f, 1.0f) : 0.0f, COL(K_AMBER));
+        if (m.fwd_w > 0.5f)
+            snprintf(t, sizeof t, "%.1f", (double)m.swr);
+        else
+            snprintf(t, sizeof t, "\xe2\x80\x93");
+        al_set(&T.mb_v[1], t);
+        draw_bar(2, osw_clampf(m.alc_db / 12.0f, 0.0f, 1.0f), COL(K_CYAN));
+        snprintf(t, sizeof t, "%.0f dB", (double)m.alc_db);
+        al_set(&T.mb_v[2], t);
+    } else {
+        draw_bar(0, 0.0f, COL(K_RED));
+        al_set(&T.mb_v[0], "0 W");
+        draw_bar(1, 0.0f, COL(K_AMBER));
+        al_set(&T.mb_v[1], "\xe2\x80\x93");
+        draw_bar(2, 0.0f, COL(K_CYAN));
+        al_set(&T.mb_v[2], "\xe2\x80\x93");
+    }
 
     snprintf(t, sizeof t, "%lu.%03lu", (unsigned long)(ft / 1000000u), (unsigned long)(ft / 1000u % 1000u));
     al_set(&T.scale_c, t);
@@ -251,7 +292,8 @@ static void update(void) {
     } else {
         gk_keys_value(&T.k, 3, "RX only");
     }
-    gk_keys_value(&T.k, 0, "\xe2\x80\x93");
+    static const char *const av[] = {"auto", "mic", "usb"};
+    gk_keys_value(&T.k, 0, av[g_app.set.tx_audio < 3 ? g_app.set.tx_audio : 0]);
     gk_keys_value(&T.k, 1, "off");
     gk_keys_value(&T.k, 2, "flat");
     gk_keys_value(&T.k, 4, "off");

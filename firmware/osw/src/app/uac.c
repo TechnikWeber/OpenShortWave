@@ -227,6 +227,10 @@ void uac_set_tone(float hz) {
     U.tone_hz = hz;
 }
 
+uint32_t uac_tx_got(void) {
+    return U.tx_got;
+}
+
 void uac_get(uac_state *s, uint64_t now_us) {
     memset(s, 0, sizeof *s);
     s->rx_on = U.rx_on;

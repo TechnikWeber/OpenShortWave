@@ -14,6 +14,7 @@
 #include "interp.h"
 #include "i2s.pio.h"
 #include "rx.h"
+#include "tx.h"
 #include "uac.h"
 
 _Static_assert(osw_i2s_BCK == GP_I2S_BCK && osw_i2s_LRCK == GP_I2S_LRCK, "i2s.pio names the pins of board.h");
@@ -51,6 +52,7 @@ static struct {
     uint32_t aud_r;   // the next sample of the receiver's audio ring
     uint64_t t_last;
     interp_t ip;
+    int tx_frac;      // frames towards the next sample of the sidetone
     volatile bool swap_iq;
     volatile float tone_hz;
     float tone_ph;
@@ -79,6 +81,28 @@ static void restart_at(uint32_t w) {
     C.aud_r = g_rx.audio_w;
 }
 
+static void put_out(const float o[INTERP_L]) {
+    for (int p = 0; p < INTERP_L; p++) {
+        float v = o[p] > 0.999f ? 0.999f : o[p] < -0.999f ? -0.999f : o[p];
+        float m = fabsf(v);
+        C.pk_out = m > C.pk_out ? m : C.pk_out;
+        uint32_t s = (uint32_t)(int32_t)(v * 2147483647.0f);
+        g_out[2 * C.wr] = s;       // left: VOUTL+, headphones and loudspeaker
+        g_out[2 * C.wr + 1] = s;   // right: open
+        C.wr = (C.wr + 1) & (FRAMES - 1);
+    }
+}
+
+// While transmitting the receiver rests: the sidetone (CW), or silence, at the pace of the codec's frames. The PC's
+// audio is the transmitter's now (uac_tx_take in tx.c).
+static void tx_out(uint32_t n) {
+    for (C.tx_frac += (int)n; C.tx_frac >= INTERP_L; C.tx_frac -= INTERP_L) {
+        float o[INTERP_L];
+        interp_push(&C.ip, tx_sidetone_next(), o);
+        put_out(o);
+    }
+}
+
 static void audio_out(void) {
     uint32_t aw = g_rx.audio_w;
     if (aw - C.aud_r > RX_AUDIO_N / 2)   // fell behind: from now on
@@ -97,15 +121,7 @@ static void audio_out(void) {
         }
         float o[INTERP_L];
         interp_push(&C.ip, a * g, o);
-        for (int p = 0; p < INTERP_L; p++) {
-            float v = o[p] > 0.999f ? 0.999f : o[p] < -0.999f ? -0.999f : o[p];
-            float m = fabsf(v);
-            C.pk_out = m > C.pk_out ? m : C.pk_out;
-            uint32_t s = (uint32_t)(int32_t)(v * 2147483647.0f);
-            g_out[2 * C.wr] = s;       // left: VOUTL+, headphones and loudspeaker
-            g_out[2 * C.wr + 1] = s;   // right: open
-            C.wr = (C.wr + 1) & (FRAMES - 1);
-        }
+        put_out(o);
     }
 }
 
@@ -151,8 +167,13 @@ bool codec_work(void) {
     }
     C.rd = (C.rd + n) & (FRAMES - 1);
     C.frames += n;
-    rx_iq(g_iq, (int)n, app_rx_lo_hz());
-    audio_out();
+    if (tx_active()) {
+        tx_out(n);
+        C.aud_r = g_rx.audio_w;
+    } else {
+        rx_iq(g_iq, (int)n, app_rx_lo_hz());
+        audio_out();
+    }
     uint64_t t1 = time_us_64();
     uint32_t us = (uint32_t)(t1 - t0);
     C.busy_us += us;

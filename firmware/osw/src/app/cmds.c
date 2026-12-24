@@ -10,6 +10,7 @@
 #include "app.h"
 #include "board.h"
 #include "hal.h"
+#include "tx.h"
 
 
 #define ARG(i) ((i) < argc ? argv[i] : NULL)
@@ -50,24 +51,7 @@ static void out_clk(out_t *o, const char *key, const si_clk *c, bool on) {
 }
 
 static void out_tx(out_t *o) {
-    hal_lock();
-    txg g = g_app.txg;
-    hal_unlock();
-    out_str(o, "state", txg_state_name(g.state));
-    out_str(o, "source", txg_source_name(g.src));
-    out_str(o, "fault", g.fault ? txg_reason_text(g.fault) : "none");
-    out_str(o, "last", txg_reason_text(g.last));
-    out_str(o, "limit", txg_limit_text(g.limit));
-    out_float(o, "tj_c", g.tj, 1);
-    out_float(o, "swr", g.swr, 2);
-    out_obj(o, "out");
-    out_hex(o, "relays", g.out.relays, 4);
-    out_bool(o, "clk2", g.out.clk2);
-    out_bool(o, "drive", g.out.drive);
-    out_bool(o, "env", g.out.env);
-    out_float(o, "env_peak_v", g.out.env_peak_v, 2);
-    out_close(o);
-    out_bool(o, "firmware_tx", APP_TX_ENABLED);
+    tx_out_status(o);
 }
 
 // ---------------------------------------------------------------- top level
@@ -767,6 +751,12 @@ static const field k_fields[] = {
     FLD("enc_dir", F_S8, enc_dir, 0, -1, 1, "encoder direction, 1 or -1"),
     FLD("enc_div", F_U8, enc_div, 0, 1, 8, "encoder transitions per detent"),
     FLD("key_as_ptt", F_U8, key_as_ptt, 0, 0, 1, "the key jack keys the voice modes (foot switch)"),
+    FLD("keyer", F_U8, keyer, 0, 0, 2, "0 straight key, 1 iambic A, 2 iambic B"),
+    FLD("wpm", F_U8, cw_wpm, 0, 5, 50, "keyer speed, words per minute"),
+    FLD("tx_audio", F_U8, tx_audio, 0, 0, 2, "0 the PC's audio for CAT and data modes, 1 microphone, 2 the PC's"),
+    FLD("mic_gain", F_U8, mic_gain_db, 0, 0, 40, "microphone gain, dB"),
+    FLD("cw_hang", F_U16, cw_hang_ms, 0, 50, 3000, "semi break-in: on after the last element, ms"),
+    FLD("sidetone", F_U8, sidetone, 0, 0, 100, "sidetone, percent of the volume"),
 };
 #define NFIELDS ((int)(sizeof k_fields / sizeof k_fields[0]))
 
@@ -901,6 +891,7 @@ static const cons_cmd k_set[] = {
     SETFLD("backlight"), SETFLD("stages"), SETFLD("tx11"), SETFLD("tx_timeout"), SETFLD("pep80"),
     SETFLD("pep40"), SETFLD("pep20"), SETFLD("pep10"), SETFLD("pep11"), SETFLD("tune"),
     SETFLD("key_long"), SETFLD("key_double"), SETFLD("enc_dir"), SETFLD("enc_div"), SETFLD("key_as_ptt"),
+    SETFLD("keyer"), SETFLD("wpm"), SETFLD("tx_audio"), SETFLD("mic_gain"), SETFLD("cw_hang"), SETFLD("sidetone"),
 };
 static const cons_group g_set = {"set", "settings (set <name> <value>, then set save)", k_set,
                                  (int)(sizeof k_set / sizeof k_set[0])};
@@ -1011,58 +1002,6 @@ static const cons_cmd k_cal[] = {
 };
 static const cons_group g_cal = {"cal", "calibration, kept apart from the settings", k_cal,
                                  (int)(sizeof k_cal / sizeof k_cal[0])};
-
-// ---------------------------------------------------------------- tx
-static int cmd_tx_status(out_t *o, int argc, char **argv) {
-    (void)argc;
-    (void)argv;
-    out_tx(o);
-    out_uint(o, "refused", g_app.tx_refused);
-    return 0;
-}
-
-static int cmd_tx_check(out_t *o, int argc, char **argv) {
-    double hz = radio_tx_hz(&g_app.radio);
-    const char *fs = arg_kv(argc, argv, "f");
-    if (fs && !parse_freq(fs, &hz))
-        return usage(o, "tx check [f=<f>] [src=ptt|key|cat|tune|test|digi]");
-    txg_source src = TXSRC_PTT;
-    const char *ss = arg_kv(argc, argv, "src");
-    if (ss) {
-        int i;
-        for (i = 1; i < TXSRC_COUNT; i++)
-            if (!strcmp(ss, txg_source_name((txg_source)i)))
-                break;
-        if (i == TXSRC_COUNT)
-            return usage(o, "tx check [f=<f>] [src=ptt|key|cat|tune|test|digi]");
-        src = (txg_source)i;
-    }
-    hal_lock();
-    txg_reason r = txg_check(&g_app.txg, src, (uint32_t)hz);
-    hal_unlock();
-    out_float(o, "f_hz", hz, 0);
-    out_str(o, "source", txg_source_name(src));
-    out_bool(o, "allowed", r == TXR_OK);
-    out_str(o, "reason", txg_reason_text(r));
-    if (r == TXR_OK && !APP_TX_ENABLED)
-        out_str(o, "note", "the protection would allow it; transmitting comes with milestone M2");
-    return 0;
-}
-
-static int cmd_tx_clear(out_t *o, int argc, char **argv) {
-    hal_lock();
-    txg_clear_fault(&g_app.txg);
-    hal_unlock();
-    return cmd_tx_status(o, argc, argv);
-}
-
-static const cons_cmd k_tx[] = {
-    {"status", "", "state of the transmit protection", cmd_tx_status},
-    {"check", "[f=<f>] [src=<source>]", "would a transmission be allowed, and if not why", cmd_tx_check},
-    {"clear", "", "acknowledge a latched fault", cmd_tx_clear},
-};
-static const cons_group g_tx = {"tx", "transmitter (transmitting comes with milestone M2)", k_tx,
-                                (int)(sizeof k_tx / sizeof k_tx[0])};
 
 // ---------------------------------------------------------------- log
 static int cmd_log_show(out_t *o, int argc, char **argv) {
@@ -1176,7 +1115,6 @@ void cmds_register(cons *c) {
     cons_add(c, &g_keys);
     cons_add(c, &g_set);
     cons_add(c, &g_cal);
-    cons_add(c, &g_tx);
     cons_add(c, &g_log);
     cons_add(c, &g_cat);
 }
