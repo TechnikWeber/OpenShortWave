@@ -219,7 +219,7 @@ review):
      once with their address; a hang (the watchdog unfed for 0.55 s) core 1 samples through a doorbell that is core
      0's NMI, four times 0.1 s apart; `info` shows it under `before_reset` (`stop`, `pc`, `lr`, `arg`, a panic's
      text), and the CI's log lists the code's symbols of both builds to name the addresses. Next: flash the bench
-     build of commit 860a7f9 or later (the owner's yes), read `before_reset`, fix the cause. The bench Pico was
+     build of commit a442b08 or later (the owner's yes), read `before_reset`, fix the cause. The bench Pico was
      unplugged afterwards.
    - y2. **Watch, found 24 December 2026:** `.bss` starts with the DMA rings, aligned to 8 kB (the codec's two of
      8 kB; 4 kB on the bench, the envelope's PWM): when the end of `.data` (RAM code and initialised data) passes an
@@ -289,7 +289,10 @@ review):
    - z6. Done 24 December 2026, the owner's yes: the coupler's FWD at 0.1, 0.25 and 0.5 W (`coupler25.py`, then
      `limits25.py --summary` and `gen_limits.py`; sim/pa/README.md, Coupler at 25 W). Below 1 W the diodes' knee
      takes most of the voltage (0.25 W gives 0.07 V, not 0.13 V), so the analyser and FT8 at low power read their
-     power too low before; the firmware's table has 11 points now.
+     power too low before; the firmware's table has 11 points now. It moved the simulated two-tone's distortion by
+     less than 0.1 dB, and `cal polar` found the latency 364 instead of 392 (397 true): its fit used only the flat
+     bottom of the distortion. Commit a442b08 sweeps on until the distortion has risen 6 dB on both sides and fits
+     the parabola through the walls: 387, IMD3 after the calibration −43.3 dBc (before −38.8).
    - z7. **Open, the owner's question of 24 December 2026:** FreeRTOS. The plan has core 0 run FreeRTOS; the firmware
      runs without it (core 0 in short cooperative steps, the FT8 and FT4 decoder too; core 1 the tick and the DSP).
      Pros and cons went to the owner in the chat; their decision is open.
