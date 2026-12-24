@@ -235,16 +235,24 @@ static void test_ft4(void) {
     snr = ft4_slot(slot + 2, -10.0, 803.0, 0.548);
     d = find(text);
     CHECK(d != NULL, "FT4: begun 1 s into its slot, the first 12 of 105 symbols lost: still decoded");
-    if (d)
+    if (d) {
         CHECK(NEAR(d->hz, 803.0, 6.0) && abs(d->dt_cs) <= 3, "FT4: at %.1f Hz, DT %+.2f s, %+d dB", (double)d->hz,
               d->dt_cs / 100.0, d->snr_db);
-    // how weak: three slots each at -14, -16 and -18 dB, 2 dB apart in frequency
-    int got[3] = {0, 0, 0};
+        printf("  ft4 begun 1 s into the slot: %.1f Hz, DT %+.2f s, %+d dB (sent 803 Hz, -10 dB)\n", (double)d->hz,
+               d->dt_cs / 100.0, d->snr_db);
+    }
+    // how weak: four slots each at -14, -15 and -16 dB, 400 Hz apart in frequency (the SNRs read at -14 dB printed)
+    int got[3] = {0, 0, 0}, snr14[4];
     for (int j = 0; j < 3; j++)
-        for (int r = 0; r < 3; r++)
-            got[j] += ft4_slot(slot + 4 + 2 * (3 * j + r), -14.0 - 2.0 * j, 703.0 + 400.0 * r, 0.0) > -99;
-    printf("  ft4 decoded at -14, -16, -18 dB: %d, %d, %d of 3\n", got[0], got[1], got[2]);
-    CHECK(got[0] == 3, "FT4: decoded at -14 dB in %d of 3 slots", got[0]);
+        for (int r = 0; r < 4; r++) {
+            int v = ft4_slot(slot + 4 + 2 * (4 * j + r), -14.0 - (double)j, 703.0 + 400.0 * r, 0.0);
+            got[j] += v > -99;
+            if (j == 0)
+                snr14[r] = v;
+        }
+    printf("  ft4 decoded at -14, -15, -16 dB: %d, %d, %d of 4; read at -14 dB: %d %d %d %d dB\n", got[0], got[1],
+           got[2], snr14[0], snr14[1], snr14[2], snr14[3]);
+    CHECK(got[0] == 4, "FT4: decoded at -14 dB in %d of 4 slots", got[0]);
     G.slot = -1;
     G.ft4 = false;
 }
@@ -439,7 +447,7 @@ static void test_onboard(void) {
     run("set locator FN42");
     run("mode usb");
     run("ft8 cq");
-    CHECK(has("transmits in DIGU"), "in USB: refused: %s", g_con);
+    CHECK(has("transmit in DIGU"), "in USB: refused: %s", g_con);
     run("mode digu");
     run("set tx_timeout 10");
     run("ft8 cq");
@@ -629,12 +637,14 @@ static void test_onboard_ft4(void) {
     ft4_encode(m.payload, tones);
     double worst = 0.0;
     int wrong = 0, first = -1;
-    for (int k = 0; k < 12; k++) {   // the mean frequency over 22 ms in each symbol's steady middle
-        for (int i = 0; i < 400 && slot4_ms() < 452 + 48 * k + 13; i++)
+    // the mean frequency over 20 ms in each symbol's steady middle: the RF comes some 6 ms after the audio (the
+    // transmit chain's filters and the limiter's look-ahead), the window from 14 to 34 ms into the symbol at the RF
+    for (int k = 0; k < 12; k++) {
+        for (int i = 0; i < 400 && slot4_ms() < 452 + 48 * k + 20; i++)
             sim_run(1);
         double c0 = sim_tx_cycles();
-        sim_run(22);
-        double f = sim_lo_hz() + (sim_tx_cycles() - c0) / 0.022;
+        sim_run(20);
+        double f = sim_lo_hz() + (sim_tx_cycles() - c0) / 0.020;
         double want = g_app.synth.tx.f_hz + 1500.0 + 20.833333 * tones[k];
         double e = fabs(f - want);
         worst = e > worst ? e : worst;
@@ -645,6 +655,7 @@ static void test_onboard_ft4(void) {
     }
     CHECK(wrong == 0, "FT4: symbols 0 to 11 at the RF: %d off by more than 1 Hz (the first: %d), the worst %.3f Hz",
           wrong, first, worst);
+    printf("  ft4 tones at the RF: the worst %.3f Hz off\n", worst);
     for (int i = 0; i < 3000 && slot4_ms() < 3000; i++)
         sim_run(1);
     int sym = tx_digi_symbol();
