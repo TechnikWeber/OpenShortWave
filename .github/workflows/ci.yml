@@ -125,14 +125,16 @@ jobs:
       - name: the code's symbols, to name the addresses info gives after a panic, a fault or a hang
         run: |
           for elf in build/osw.elf build-bench/osw-bench.elf; do
-            # .bss starts with the DMA rings, aligned to 8 kB (4 kB on the bench): when .data grows past a boundary,
-            # the gap before .bss takes up to that much RAM
+            # .bss starts with the DMA rings, aligned to 8 kB (4 kB on the bench): the gap before it is what .data
+            # can still grow; past the boundary .bss moves by 8 kB, and the new gap takes nearly all of it
             s=$(arm-none-eabi-nm "$elf" | awk '$3=="__bss_start__"{print $1}')
             e=$(arm-none-eabi-nm "$elf" | awk '$3=="__tbss_end"{print $1}')
             gap=$((16#$e - 16#$s))
-            echo "$(basename "$elf"): $gap bytes before .bss for the DMA rings' alignment"
-            if [ "$gap" -gt 1024 ]; then
-              echo "::warning::$(basename "$elf"): $gap bytes of RAM before .bss for the DMA rings' alignment"
+            echo "$(basename "$elf"): .data can grow by $gap bytes before .bss moves by the DMA rings' alignment"
+            if [ "$elf" = build/osw.elf ] && [ "$gap" -gt 6144 ]; then
+              echo "::warning::osw.elf: .data has just passed an 8 kB boundary, $gap bytes of RAM lie unused before .bss"
+            elif [ "$elf" = build/osw.elf ] && [ "$gap" -lt 256 ]; then
+              echo "::warning::osw.elf: .data is $gap bytes from an 8 kB boundary, past it .bss moves by 8 kB"
             fi
             echo "::group::symbols of $elf"
             arm-none-eabi-nm -n --defined-only "$elf" | grep -E ' [tTwW] ' | sed "s|^|$(basename "$elf") |"

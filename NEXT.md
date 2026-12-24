@@ -208,14 +208,27 @@ review):
      simulator are such binaries. A new library (ft8_lib with KISS FFT, FreeRTOS) adds its notice there, and a
      release of the radio's firmware attaches the file as the quick test's does.
    - y. **Open, found 24 December 2026 on the bench Pico:** the bench build of commit 37b7538 (CI artifact
-     osw-firmware-uf2, the owner's yes) boots, answers `info` once (git 37b7538d, transmit true, flash_used 781792,
-     self-test passed) and then the watchdog resets it every one or two seconds (`info` caught twice: uptime 1.0 and
-     0.5 s, reset watchdog). The firmware of ab6367b ran four hours. So since then core 1 stops ticking, or core 0
-     hangs in a lock, or a fault restarts it. Commit 7f6fd16 adds the diagnosis: each core marks the step it is in, in
-     the watchdog's scratch registers 0 and 1, which a reset keeps; `info` shows them as `before_reset` (core 0's step
-     and time, core 1's step and tick count). On the PC `hal_lock` now fails the tests where the RP2350 could not
-     take it (taken twice by one core, or held by core 0 when core 1's tick comes); the CI found no such case. Next:
-     flash the bench build of the newest artifact (the owner's yes), read `before_reset`, fix the cause.
+     osw-firmware-uf2, the owner's yes) boots, answers `info` once and then the watchdog resets it every one or two
+     seconds (the owner heard Windows' sound for a new USB device every 1 to 3 s). The firmware of ab6367b ran four
+     hours. Commit 7f6fd16 marks each core's step in the watchdog's scratch registers 0 and 1; the bench build of
+     7a1b27e (the owner's yes) gave `before_reset` after every reset: core 0 in `usb` (inside `tud_task`) since
+     1132–1140 ms after the start, core 1 ticking on (`work`) until the watchdog came 1 s later. `usb status`, asked
+     every 80 ms in the second between two resets, found neither stream of the sound card ever open (samples 0), and
+     Windows has no audio endpoint of the OSW: the hang is not in the streams. Commit 7ce9e33 notes what stopped a core
+     in RAM that a reset leaves alone: a panic (the SDK's and TinyUSB's, `PICO_PANIC_FUNCTION`) and a fault restart at
+     once with their address; a hang (the watchdog unfed for 0.55 s) core 1 samples through a doorbell that is core
+     0's NMI, four times 0.1 s apart; `info` shows it under `before_reset` (`stop`, `pc`, `lr`, `arg`, a panic's
+     text), and the CI's log lists the code's symbols of both builds to name the addresses. Next: flash the bench
+     build of commit 860a7f9 or later (the owner's yes), read `before_reset`, fix the cause. The bench Pico was
+     unplugged afterwards.
+   - y2. **Watch, found 24 December 2026:** `.bss` starts with the DMA rings, aligned to 8 kB (the codec's two of
+     8 kB; 4 kB on the bench, the envelope's PWM): when the end of `.data` (RAM code and initialised data) passes an
+     8 kB boundary, the gap before `.bss` takes up to 8 kB. The stop notes' 248 bytes of RAM code did it (RAM 99.46 %);
+     commit 860a7f9 keeps them in the flash and replaces libm's `erfcf` (the link puts libm into RAM, with `erff` and
+     their helpers 3 kB) by its own: RAM 97.89 % again, and `.data` can grow by 2980 bytes before the boundary (before,
+     by 4 bytes). The CI prints that margin and warns when it falls below 256 bytes or has just jumped past the
+     boundary. A fix for good, optional: the rings at the start of RAM (a linker script override) or DMA chains that
+     need no ring alignment.
    - z. Written 24 December 2026, **M5: the WSPR beacon** (firmware README, The WSPR beacon): the encoder
      (`src/core/wspr.c`, checked against wsprcode's symbols of K1ABC FN42 37), the beacon (`src/app/beacon.c`,
      console group `wspr`, settings wspr_dbm and wspr_pct, the WSPR dials in the band table) and its source in the
@@ -266,12 +279,20 @@ review):
      search 6.58 s into the slot of 7.5 s with ft8_lib's FT4 sync score, DT −0.6 to +1.0 s); the transmitter sends
      GFSK with BT 1, the first symbol 0.452 s into the slot (the first Costas array at 0.5 s), the amplitude over the
      ramp symbols, late answers up to 1 s into the slot; the QSO and the log as for FT8 (ADIF: MFSK, FT4). The menu's
-     FT4 shows the FT8 screen in FT4 on the band's FT4 frequency (none on 60 and 11 m). The simulator has FT4
+     FT4 shows the FT8 screen in FT4 on the band's FT4 frequency (none on 60 m; on 11 m FT8 27.265 and FT4 27.045 MHz,
+     USB, the owner's frequencies of 24 December 2026; JS8Call on 27.245 MHz is another mode). The simulator has FT4
      stations on 40 and 20 m, and Q1SIM answers FT4 on the FT4 dial. In the PC tests: FT4 through the decoder (on
      time, begun 1 s into the slot; all decoded at −14 dB, half at −15 dB, where WSJT-X is said to reach −17.5 dB),
      on the simulated board a CQ's timing and tones at the RF (within 0.05 Hz) and two QSOs with Q1SIM into the log. To do: on the board, beside WSJT-X on the air, the timing of the first
      symbol (taken from a reimplementation that cites WSJT-X: WSJT-X's guide could not be read) and the DT that
      WSJT-X reads for our FT4.
+   - z6. Done 24 December 2026, the owner's yes: the coupler's FWD at 0.1, 0.25 and 0.5 W (`coupler25.py`, then
+     `limits25.py --summary` and `gen_limits.py`; sim/pa/README.md, Coupler at 25 W). Below 1 W the diodes' knee
+     takes most of the voltage (0.25 W gives 0.07 V, not 0.13 V), so the analyser and FT8 at low power read their
+     power too low before; the firmware's table has 11 points now.
+   - z7. **Open, the owner's question of 24 December 2026:** FreeRTOS. The plan has core 0 run FreeRTOS; the firmware
+     runs without it (core 0 in short cooperative steps, the FT8 and FT4 decoder too; core 1 the tick and the DSP).
+     Pros and cons went to the owner in the chat; their decision is open.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
