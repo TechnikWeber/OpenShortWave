@@ -16,6 +16,7 @@
 #define SET_VERSION 1
 #define CAL_VERSION 1
 #define SET_SLOT_SIZE 4096u     // one flash sector per copy
+#define CAL_PD_N 16             // points of the stage's characteristic per band
 
 typedef struct {
     uint32_t magic;
@@ -62,6 +63,16 @@ typedef struct {
     uint8_t sidetone;     // the sidetone, percent of the volume
     uint8_t pad2;
     char cw_mem[4][40];   // CW memories (tx.h: # is the callsign), not terminated when full
+    // transmitter, version 1.0 (milestone M3)
+    uint8_t monitor;      // the own signal from the tap in the headphones while transmitting, percent of the volume
+                          // (0: off; CW keeps its sidetone)
+    uint8_t comp_db;      // the speech compressor: quiet speech up to this many dB louder (0: off)
+    int8_t eq_db[3];      // the transmit equaliser: shelf at 250 Hz, peak at 1.2 kHz, shelf at 2.5 kHz [dB]
+    uint8_t vox;          // 1: speech at the microphone keys the transmitter (SSB, AM, FM)
+    uint8_t vox_db;       // the microphone's level that keys it [dB below full scale]
+    uint8_t anti_vox_db;  // the loudspeaker's own sound must not key it: the level rises with the receiver's audio
+                          // to that audio's level minus this many dB (0: no anti-VOX)
+    uint16_t vox_hang_ms; // the transmitter stays on this long after the speech
 } osw_settings;
 
 typedef struct {
@@ -77,7 +88,14 @@ typedef struct {
     float ads_gain[4], ads_offset[4];
     float smeter_offset_db;           // the receive level, all bands [dB] (a preamplifier, say) ...
     float venv_gain;
-    float smeter_db[OSW_BANK_COUNT];  // ... and per band, from rx smcal: full scale at -10 dBm + both
+    float smeter_db[OSW_BANK_COUNT];  // ... and per band, from rx smcal: full scale at RX_DBM_FS + both
+    // the polar transmitter per band, from cal polar through the measurement tap (txcal.h)
+    uint8_t pd_valid[OSW_BANK_COUNT];
+    int16_t si_lat[OSW_BANK_COUNT];   // PIO cycles from a frame's START until the Si5351 takes it; 0: the default
+    float pd_vtop[OSW_BANK_COUNT];    // the table's highest V_ENV, of V_ENV for 25 W
+    float pd_mag[OSW_BANK_COUNT][CAL_PD_N];   // the stage's output |c| at V = vtop k / (CAL_PD_N - 1), of the
+                                              // amplitude of 25 W: c(vtop) = vtop
+    float pd_ph[OSW_BANK_COUNT][CAL_PD_N];    // its phase arg c [rad], 0 at vtop
 } osw_cal;
 
 void settings_default(osw_settings *s);

@@ -12,6 +12,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "fft.h"
+
 typedef void (*sim_sink)(const char *s, size_t n);
 
 void sim_reset(bool board);    // devices at power-on; board = false: only the Si5351 (the bench)
@@ -37,6 +39,23 @@ void sim_set_antenna(float swr);           // the load: 1 matched; 99 an open or
 void sim_set_drive_lost(bool lost);        // the stage does not switch: no forward power
 void sim_set_mic(float hz, float amp);     // a tone at the microphone (amp: of the ADC's full scale)
 void sim_stall_core1(uint32_t ms);         // core 1 fills the transmitter's rings not for this long
+
+// The real hardware, against which the firmware calibrates itself; the defaults are what the chain assumes, an ideal
+// stage and an exact crystal (sim_reset sets them). The stage: y = u (g(v) e^(j theta(v)) + feedthrough) with v the
+// supply over that of 25 W, g(v) = v (1 + amam (1 - v)), theta(v) = ampm exp(-v / v0) (sim/polar/polarsim.py).
+void sim_set_tx_timing(float env_periods, int si_cycles);   // the converter's delay, the Si5351's take after START
+void sim_set_pa(float amam, float ampm_deg, float ampm_v0, float ft_db, float ft_deg);
+void sim_set_xtal_ppb(double ppb);         // the Si5351's crystal is this far off
+typedef struct {
+    float env_true;
+    int si_true;
+    float amam, ampm_deg, ampm_v0, ft_db, ft_deg;
+    double xtal_ppb;
+} sim_model;
+void sim_get_model(sim_model *m);
+double sim_lo_hz(void);                    // the receive LO as the Si5351 runs it (CLK0 / 4) [Hz]
+bool sim_tr(void);                         // K901 transmits: the receiver hangs on the measurement tap
+int sim_tap_take(cpx *out, int max);       // the tap's samples at the codec's rate since the last call
 
 typedef struct {
     bool running, drive, env_off, bus_pio;

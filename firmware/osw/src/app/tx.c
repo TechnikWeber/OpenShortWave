@@ -10,6 +10,7 @@
 #include "board.h"
 #include "coupler.h"
 #include "hal.h"
+#include "limits25_tab.h"
 #include "rx.h"
 #include "uac.h"
 #include "util.h"
@@ -46,6 +47,7 @@ typedef struct {   // what core 0 hands core 1 for the next transmission (under 
     float mic_gain;
     float sidetone;            // 0..1 of the volume
     float fwd_gain, fwd_zero_v, ref_zero_v;
+    bool pd;                   // the predistortion of the band's calibration (not while cal polar measures it)
 } tx_plan;
 
 typedef struct {
@@ -62,6 +64,8 @@ static struct {
     test_kind test;            // the console's test transmission
     float test_hz, test_w;
     txd_config cfg;            // the console's chain settings
+    bool cfg_si_lat;           // tx cfg set si_lat: it overrides the band's calibration
+    bool pd_off;               // the self-calibration measures the stage as it is
     bool park_forced;
     uint32_t park_forced_n;
     // ---- both, under hal_lock
@@ -74,6 +78,8 @@ static struct {
     txg_source fade_src;       // core 0 asks core 1 to fade out and release this source
     txg_source c1_req;         // core 1 asks core 0 to request this source (PTT, key)
     uint32_t t_pub;
+    volatile float cal_lvl;    // the self-calibration: the carrier's level (1 otherwise) ...
+    volatile int32_t cal_si_lat;   // ... and the Si5351's latency while it runs (-1 otherwise)
     // ---- core 1
     tx_plan p;                 // the plan of this transmission
     txd_t t;
@@ -170,6 +176,13 @@ static void make_plan(tx_plan *p) {
     }
     p->fwd_zero_v = g_app.cal.fwd_zero_v;
     p->ref_zero_v = g_app.cal.ref_zero_v;
+    // the band's calibration of the polar transmitter: the Si5351's latency and the stage's characteristic
+    if (p->bank >= 0) {
+        int16_t sl = g_app.cal.si_lat[p->bank];
+        if (!X.cfg_si_lat && sl > 0 && sl <= 1000)
+            p->cfg.si_lat = sl;
+        p->pd = !X.pd_off && g_app.cal.pd_valid[p->bank];
+    }
 }
 
 static void publish(void) {
@@ -229,6 +242,10 @@ static void start_chain(void) {   // tx_work: the design of the filters takes a 
     X.t.d_peak = 0.0f;
     txd_start(&X.t, &c, &X.p.si, &r);   // clears the key
     X.t.key = X.src == TXSRC_TUNE || (X.src == TXSRC_TEST && X.p.test == TEST_CARRIER);
+    int b = X.p.bank;
+    if (X.p.pd && b >= 0 && !txd_pd_build(&X.t.pd, g_app.cal.pd_mag[b], g_app.cal.pd_ph[b], CAL_PD_N,
+                                           g_app.cal.pd_vtop[b]))
+        X.t.pd.on = false;
     X.mic_r = X.mic_w = 0;
     X.mic_live = false;
     X.hp_x = X.hp_y = X.last_u = 0.0f;
@@ -695,7 +712,11 @@ void tx_tick(txg *g, uint32_t now) {
         float d = g->out.env && vin > 1.0f ? g->out.env_peak_v / vin : 0.0f;
         d = osw_clampf(d, 0.0f, (float)TXD_Q_MAX / (float)TXD_STEPS);
         float s = 0.5f - 0.5f * cosf(3.14159265f * X.ramp);   // a raised cosine
+        X.t.d25 = X.p.bank >= 0 && vin > 1.0f ? lim_bands[X.p.bank].v_env_25w / vin : 0.0f;
         X.t.d_peak = X.env_off ? 0.0f : d * s;
+        X.t.lvl = X.cal_lvl;   // the self-calibration's steps
+        if (X.cal_si_lat >= 0)
+            X.t.cfg.si_lat = (int)X.cal_si_lat;
         if (X.fading && X.ramp <= 0.0f) {
             X.fading = false;
             txg_release(g, g->src);
@@ -759,6 +780,10 @@ bool tx_active(void) {
 
 bool tx_sidetone(void) {
     return X.key_now;
+}
+
+bool tx_sidetone_mode(void) {
+    return X.kind == TXD_CARRIER;
 }
 
 float tx_sidetone_next(void) {   // core 1 (the codec)
@@ -832,6 +857,8 @@ void tx_poll(const txg_out *out, txg_state st) {
     if (now - X.t_pub >= 20u) {   // the mode, the keyer and the sidetone for core 1
         X.t_pub = now;
         publish();
+        uint8_t l = g_rx.tx_listen & (uint8_t)~RX_LISTEN_MONITOR;
+        g_rx.tx_listen = (uint8_t)(l | (g_app.set.monitor ? RX_LISTEN_MONITOR : 0u));
     }
     hal_lock();
     txg_source rq = X.c1_req;
@@ -894,6 +921,53 @@ void tx_publish(uint32_t *f_hz, float *pep_w, txg_source src) {
     publish();
     *f_hz = X.plan.f_hz;
     *pep_w = X.plan.pep_w;
+}
+
+// ---------------------------------------------------------------- the self-calibration's transmissions
+txg_reason tx_cal_start(bool twotone, float w, bool pd) {
+    X.test = twotone ? TEST_TWOTONE : TEST_CARRIER;
+    X.test_hz = 1000.0f;
+    X.test_w = w;
+    X.pd_off = !pd;
+    X.cal_lvl = 1.0f;
+    X.cal_si_lat = -1;
+    bool fw;
+    txg_reason r = app_tx_request(TXSRC_TEST, true, &fw);
+    return r == TXR_OK && fw ? TXR_COUNT : r;
+}
+
+void tx_cal_stop(void) {
+    bool fw;
+    app_tx_request(TXSRC_TEST, false, &fw);
+}
+
+void tx_cal_set(float lvl, int si_lat) {
+    X.cal_lvl = osw_clampf(lvl, 0.0f, 1.0f);
+    X.cal_si_lat = si_lat;
+}
+
+void tx_cal_reset(void) {
+    X.cal_lvl = 1.0f;
+    X.cal_si_lat = -1;
+    X.pd_off = false;
+    X.test = TEST_NONE;
+}
+
+void tx_cal_get(tx_cal_view *v) {
+    hal_lock();
+    v->state = g_app.txg.state;
+    v->on = v->state == TXS_ON && X.hw && X.ramp >= 1.0f && !X.fading && !X.env_off;
+    v->f_hz = X.p.f_hz;
+    v->bank = X.p.bank;
+    v->usb = !(X.p.mode == MODE_LSB || X.p.mode == MODE_CWR || X.p.mode == MODE_DIGL);
+    v->vtop = X.t.d25 > 1e-4f ? X.t.d_peak / X.t.d25 : 0.0f;
+    v->si_lat = X.t.cfg.si_lat;
+    v->fwd_w = X.meter.fwd_w;
+    v->venv_v = X.meter.venv_v;
+    v->vin = g_app.txg.meas.vin;
+    v->ipa = g_app.txg.meas.ipa;
+    v->venv = g_app.txg.meas.venv;
+    hal_unlock();
 }
 
 // ---------------------------------------------------------------- console
@@ -1078,8 +1152,10 @@ static int cmd_cfg(out_t *o, int argc, char **argv) {
         long l;
         double d;
         bool b;
-        if (!strcmp(key, "si_lat") && parse_long(v, &l) && l >= 0 && l <= 1000)
+        if (!strcmp(key, "si_lat") && parse_long(v, &l) && l >= 0 && l <= 1000) {
             c->si_lat = (int)l;
+            X.cfg_si_lat = true;
+        }
         else if (!strcmp(key, "env_lead") && parse_long(v, &l) && l >= 0 && l <= 20)
             c->env_lead = (int)l;
         else if (!strcmp(key, "interval") && parse_long(v, &l) && l >= TXD_MIN_INTERVAL && l <= 200)
@@ -1231,6 +1307,8 @@ static const cons_group g_tx = {"tx", "the transmitter", k_tx, (int)(sizeof k_tx
 void tx_init(cons *con) {
     memset(&X, 0, sizeof X);
     txd_default_config(&X.cfg);
+    X.cal_lvl = 1.0f;
+    X.cal_si_lat = -1;
     X.test_hz = 1000.0f;
     X.last = TXS_RX;
     X.t_pc = hal_ms();

@@ -9,12 +9,18 @@
 
 #include "fft.h"
 
-#define SIM_DBM_FS (-10.0f)   // the antenna level that would reach full scale of the codec
+#define SIM_DBM_FS (-36.0f)   // the antenna level that would reach full scale of the codec (rx.h RX_DBM_FS)
+#define SIM_RX_NOISE_DBM_HZ (-153.8f)   // the receiver's own noise at its input: -120 dBm in 2.4 kHz
 
 void simband_init(uint32_t seed);
 
-// n samples from time t_s [s, UTC of the day; FT8 and CW follow it], the receive LO at lo_hz.
-void simband_gen(uint32_t lo_hz, double t_s, cpx *out, int n);
+// n samples from time t_s [s, UTC of the day; FT8 and CW follow it], the receive LO at lo_hz (as the Si5351 really
+// runs it: with the crystal's error, sim xtal).
+void simband_gen(double lo_hz, double t_s, cpx *out, int n);
+
+// While transmitting the receiver hangs on the measurement tap: the band is 90 dB down, only the receiver's own noise
+// is left. Adds it to out, then the detector's I/Q error (simband_set_iq) as simband_gen has it.
+void simband_tap(cpx *out, int n);
 
 // The level of band noise at f_hz [dBm/Hz].
 float simband_noise_dbm_hz(uint32_t f_hz);

@@ -9,8 +9,10 @@
 #include "coupler.h"
 #include "hal.h"
 #include "limits25_tab.h"
+#include "rx.h"
 #include "si5351.h"
 #include "sim.h"
+#include "simband.h"
 #include "sipio.h"
 #include "tx.h"
 #include "util.h"
@@ -43,15 +45,24 @@ static struct {
 
 // ---------------------------------------------------------------- the transmitter's hardware
 #define TXS_SAMPLES 125   // pairs of FWD and REF a millisecond: every 8 us
+#define FQ_N 8            // frames the PIO has begun whose registers the Si5351 has not yet taken
+#define TAP_N 1024        // the measurement tap at the codec's rate, for the receiver (simrx.c): 11 ms
+#define DEG 0.017453293f
 static struct {
     uint32_t pwm[HAL_TX_PWM_N], pio[HAL_TX_PIO_N];
     bool run, env_off, drive, pio_live, bus_pio, pio_on;
     uint32_t pwm_w, pio_w;      // written
     uint32_t pwm_t, ms;         // PWM words taken; milliseconds since the start
+    uint32_t k;                 // PWM periods since the start; the PIO's time runs on after the end
     uint32_t pio_c;             // PIO words the PIO has begun
     uint64_t pio_next;          // when the next frame begins [PIO cycles]
     uint32_t pio_frames, pio_stalls;
-    int lead;
+    struct {
+        uint64_t at;            // when PLL B runs its frequency [PIO cycles]
+        uint8_t r[4];           // registers 38..41
+        bool pll;               // the frame addresses them
+    } fq[FQ_N];
+    uint32_t fq_w, fq_r;
     txf_state fs;
     uint32_t tripped;
     double sum_fwd, sum_ref, sum_d2;
@@ -65,7 +76,41 @@ static struct {
     float mic_hz, mic_amp, mic_ph, mic_acc;
     float mic[256];
     uint32_t mic_w, mic_r;
+    // the RF at the stage against the receive LO, for the receiver on the measurement tap
+    double ph;                  // the carrier's phase [rad]
+    double f_off;               // CLK2 - the receive LO [Hz], from the Si5351's registers
+    cpx tap[TAP_N];
+    uint32_t tap_w, tap_r;
+    double acc_re, acc_im;
+    int acc_n, acc_f;
 } T;
+
+// What the real hardware does, against which the firmware calibrates itself (the console's sim pa, sim tx, sim
+// xtal). The defaults: what the chain assumes (txdsp.c), an ideal stage and an exact crystal.
+static struct {
+    float env_true;             // PWM periods from a PWM word to V_ENV at the stage (the converter's filter)
+    int si_true;                // PIO cycles from a frame's START until PLL B runs its frequency
+    float amam, ampm_deg, ampm_v0, ft_db, ft_deg;   // the stage, as sim/polar/polarsim.py PA
+    double xtal_ppb;            // the crystal's real error
+    cpx ft;                     // the feedthrough as a phasor
+} M;
+
+// The measurement tap below the antenna line, with K901's leak (rx.h) [dB]
+static const float k_tap_db[OSW_BANK_COUNT] = RX_TAP_DB;
+
+static void f_update(void);
+
+static void m_default(void) {
+    M.env_true = 4.0f;   // txd_default_config: env_lead
+    M.si_true = SIPIO_STOP;
+    M.amam = 0.0f;
+    M.ampm_deg = 0.0f;
+    M.ampm_v0 = 0.2f;
+    M.ft_db = -300.0f;
+    M.ft_deg = 90.0f;
+    M.xtal_ppb = 0.0;
+    M.ft = (cpx){0.0f, 0.0f};
+}
 
 static uint8_t g_noinit[sizeof(app_noinit) + 64];
 
@@ -85,6 +130,7 @@ void sim_reset(bool board) {
     S.vin = 13.8f;
     S.t_pa = 25.0f;
     memset(&T, 0, sizeof T);
+    m_default();
 }
 
 void sim_erase_flash(void) {
@@ -194,6 +240,37 @@ void sim_set_mic(float hz, float amp) {
     T.mic_amp = amp;
 }
 
+void sim_set_tx_timing(float env_periods, int si_cycles) {
+    M.env_true = env_periods < 1.0f ? 1.0f : env_periods > 40.0f ? 40.0f : env_periods;
+    M.si_true = si_cycles < 0 ? 0 : si_cycles;
+}
+
+void sim_set_pa(float amam, float ampm_deg, float ampm_v0, float ft_db, float ft_deg) {
+    M.amam = amam;
+    M.ampm_deg = ampm_deg;
+    M.ampm_v0 = ampm_v0 > 0.01f ? ampm_v0 : 0.01f;
+    M.ft_db = ft_db;
+    M.ft_deg = ft_deg;
+    float a = ft_db > -200.0f ? powf(10.0f, ft_db / 20.0f) : 0.0f;
+    M.ft = (cpx){a * cosf(ft_deg * DEG), a * sinf(ft_deg * DEG)};
+}
+
+void sim_set_xtal_ppb(double ppb) {
+    M.xtal_ppb = ppb;
+    f_update();
+}
+
+void sim_get_model(sim_model *m) {
+    m->env_true = M.env_true;
+    m->si_true = M.si_true;
+    m->amam = M.amam;
+    m->ampm_deg = M.ampm_deg;
+    m->ampm_v0 = M.ampm_v0;
+    m->ft_db = M.ft_db;
+    m->ft_deg = M.ft_deg;
+    m->xtal_ppb = M.xtal_ppb;
+}
+
 void sim_stall_core1(uint32_t ms) {
     T.stall_until = S.now + ms;
 }
@@ -243,6 +320,7 @@ bool hal_si_write(uint8_t reg, const uint8_t *data, int n) {
             continue;
         S.si[r] = data[i];
     }
+    f_update();
     return true;
 }
 
@@ -379,20 +457,25 @@ uint32_t *hal_tx_pio_ring(void) {
 }
 
 void hal_tx_start(const txf_table *checks, bool pio, int env_lead) {
+    (void)env_lead;   // the converter delays the envelope as it does (sim tx env=), whatever the chain assumes
     T.run = true;
     T.env_off = false;
     T.pio_live = pio;
     T.pio_on = true;
-    T.lead = env_lead;
-    T.pwm_t = T.ms = 0;
+    T.pwm_t = T.ms = T.k = 0;
     T.pio_c = 0;
     T.pio_next = 0;
+    T.fq_w = T.fq_r = 0;
     T.tripped = 0;
     T.sum_fwd = T.sum_ref = T.sum_d2 = 0.0;
     T.n_rf = T.n_d2 = 0;
     T.det_f = T.det_r = 0.0f;
     T.mic_w = T.mic_r = 0;
     T.mic_acc = 0.0f;
+    T.ph = 0.0;
+    T.tap_w = T.tap_r = 0;
+    T.acc_re = T.acc_im = 0.0;
+    T.acc_n = T.acc_f = 0;
     txf_reset(&T.fs, checks);
 }
 
@@ -460,13 +543,15 @@ bool hal_tx_bus_take(void) {
     return true;
 }
 
-bool hal_tx_bus_parked(void) {
-    return !T.pio_on || T.pio_c >= T.pio_w;
+bool hal_tx_bus_parked(void) {   // every frame sent, its STOP past and its registers taken
+    return !T.pio_on ||
+           (T.pio_c >= T.pio_w && T.fq_r == T.fq_w && T.pio_next <= (uint64_t)T.k * SIPIO_PER_PWM);
 }
 
 void hal_tx_bus_give(void) {
     T.bus_pio = false;
     T.pio_on = false;
+    T.fq_r = T.fq_w;   // a frame cut short does not count
 }
 
 void hal_tx_hw_status(out_t *o) {
@@ -485,8 +570,70 @@ static int pan_bank(void) {
     return -1;
 }
 
-// One frame of the PIO: its registers into the Si5351, as at its STOP.
-static void pio_frame(uint32_t at) {
+// ---------------------------------------------------------------- the Si5351 as it runs
+// A PLL's or MultiSynth's divider from its 8 registers (P1, P2, P3; AN619).
+static double si_ratio(const uint8_t *r) {
+    uint32_t p3 = ((uint32_t)(r[5] >> 4) << 16) | ((uint32_t)r[0] << 8) | r[1];
+    uint32_t p1 = ((uint32_t)(r[2] & 3u) << 16) | ((uint32_t)r[3] << 8) | r[4];
+    uint32_t p2 = ((uint32_t)(r[5] & 15u) << 16) | ((uint32_t)r[6] << 8) | r[7];
+    return p3 ? ((double)p1 + 512.0 + (double)p2 / (double)p3) / 128.0 : 0.0;
+}
+
+// Output x [Hz] from its MultiSynth, its R divider and the PLL its control register picks, with the real crystal.
+static double si_out_hz(int x) {
+    const uint8_t *ms = &S.si[SI_REG_MS0 + 8 * x];
+    double d = si_ratio(ms) * (double)(1u << ((ms[2] >> 4) & 7u));
+    double pll = si_ratio(&S.si[(S.si[SI_REG_CLK0 + x] & 0x20u) ? SI_REG_PLLB : SI_REG_PLLA]);
+    return d > 0.0 ? SI_XTAL_HZ * (1.0 + M.xtal_ppb * 1e-9) * pll / d : 0.0;
+}
+
+double sim_lo_hz(void) {   // CLK0 is 4 x the receive LO
+    return si_out_hz(0) / 4.0;
+}
+
+static void f_update(void) {
+    T.f_off = si_out_hz(2) - sim_lo_hz();
+}
+
+// ---------------------------------------------------------------- the stage, the tap
+// The stage's output phasor for a unit drive and V_ENV of v times that of 25 W (polarsim.pa_char).
+static cpx stage(float v) {
+    float ve = v > 0.0f ? v : 0.0f;
+    float g = ve * (1.0f + M.amam * (1.0f - ve));
+    float th = M.ampm_deg != 0.0f ? M.ampm_deg * DEG * expf(-ve / M.ampm_v0) : 0.0f;
+    return (cpx){g * cosf(th) + M.ft.re, g * sinf(th) + M.ft.im};
+}
+
+// One PWM period of the RF into the codec's samples: 39 every 160 periods (93.75 kHz against 384.6 kHz).
+static void tap_push(cpx y) {
+    T.acc_re += y.re;
+    T.acc_im += y.im;
+    T.acc_n++;
+    T.acc_f += 39;
+    if (T.acc_f >= 160) {
+        T.acc_f -= 160;
+        if (T.tap_w - T.tap_r < TAP_N) {
+            T.tap[T.tap_w & (TAP_N - 1u)] = (cpx){(float)(T.acc_re / T.acc_n), (float)(T.acc_im / T.acc_n)};
+            T.tap_w++;
+        }
+        T.acc_re = T.acc_im = 0.0;
+        T.acc_n = 0;
+    }
+}
+
+int sim_tap_take(cpx *out, int max) {
+    int n = 0;
+    while (n < max && T.tap_r != T.tap_w)
+        out[n++] = T.tap[T.tap_r++ & (TAP_N - 1u)];
+    return n;
+}
+
+bool sim_tr(void) {
+    return (sim_tca_outputs() & TCA_TR) != 0;
+}
+
+// The PIO begins a frame: the Si5351 takes its registers si_true cycles after its START.
+static void pio_begin(uint32_t at) {
     const uint32_t *w = &T.pio[at & (HAL_TX_PIO_N - 1u)];
     uint8_t b[SIPIO_BYTES];
     for (int k = 0; k < 2; k++) {
@@ -494,89 +641,131 @@ static void pio_frame(uint32_t at) {
         for (int i = 0; i < 3; i++)
             b[3 * k + i] = (uint8_t)~((v >> (24 - 9 * i)) & 0xFFu);
     }
-    if (b[0] == (uint8_t)(SI5351_ADDR << 1) && b[1] == 38)
-        for (int j = 0; j < 4; j++)
-            S.si[38 + j] = b[2 + j];
+    if (T.fq_w - T.fq_r >= FQ_N)   // never: at most two are under way
+        T.fq_r++;
+    uint32_t i = T.fq_w++ % FQ_N;
+    T.fq[i].at = T.pio_next + SIPIO_START + w[0] + (uint64_t)M.si_true;
+    T.fq[i].pll = b[0] == (uint8_t)(SI5351_ADDR << 1) && b[1] == 38;
+    memcpy(T.fq[i].r, &b[2], 4);
     T.pio_next += SIPIO_FRAME + w[0];
     T.pio_frames++;
 }
 
-// A millisecond of the transmitter's hardware.
+static float word_q(uint32_t i) {
+    return (float)(T.pwm[i & (HAL_TX_PWM_N - 1u)] & 0xFFFFu);
+}
+
+// A millisecond of the transmitter's hardware, a PWM period at a time.
 static void tx_hw_ms(void) {
-    // the PIO: frames as their time comes, also after the end until it has sent every word written
-    if (T.pio_on) {
-        uint64_t now_c = (uint64_t)(T.ms + 1u) * 5000u / 13u * SIPIO_PER_PWM;
-        while (T.pio_next <= now_c) {
-            if (T.pio_c + SIPIO_WORDS > T.pio_w) {
-                if (T.run && T.pio_live) {   // the frame is due and not written: late
-                    T.pio_stalls++;
-                    T.tripped |= HAL_TRIP_LATE;
-                    T.env_off = true;
-                }
-                break;
-            }
-            pio_frame(T.pio_c);
-            T.pio_c += SIPIO_WORDS;
-        }
-    }
-    if (!T.run) {
+    if (!T.run && !T.pio_on) {
         T.venv_last = 0.0f;
         T.venv_ms = 0.0f;
         T.fwd_w = T.ref_w = 0.0f;
-        if (T.pio_on)   // the PIO's time goes on until it has sent its last frame
-            T.ms++;
         return;
     }
-    // the PWM: 5000 words in 13 ms; FWD and REF every 8 us
-    uint32_t t0 = T.pwm_t, t1 = (T.ms + 1u) * 5000u / 13u;
+    uint32_t k0 = T.k, k1 = (T.ms + 1u) * 5000u / 13u;   // 5000 PWM periods in 13 ms
     int bank = pan_bank();
     float v25 = bank >= 0 ? lim_bands[bank].v_env_25w : 1.0f, gain = 1.0f;
+    float a_tap = bank >= 0 ? powf(10.0f, (43.98f - k_tap_db[bank] - SIM_DBM_FS) / 20.0f) : 0.0f;
+    bool clk2 = !(S.si[SI_REG_OE] & 0x04u);
+    double dph = 6.283185307179586 * T.f_off * (390.0 / 150e6);
     double s_venv2 = 0.0, s_fwd = 0.0, s_ref = 0.0;
-    for (int s = 0; s < TXS_SAMPLES; s++) {
-        uint32_t k = t0 + (uint32_t)((uint64_t)(t1 - t0) * (uint32_t)s / TXS_SAMPLES);
-        if (!T.env_off && k + 2u > T.pwm_w) {   // the PWM would take a word not written
-            T.tripped |= HAL_TRIP_LATE;
-            T.env_off = true;
+    int s = 0, ns = 0;
+    bool stalled = false;
+    for (uint32_t k = k0; k < k1; k++) {
+        uint64_t c1 = (uint64_t)(k + 1u) * SIPIO_PER_PWM;
+        // the PIO begins its frames as their time comes, and the Si5351 takes them
+        while (T.pio_on && T.pio_next < c1) {
+            if (T.pio_c + SIPIO_WORDS > T.pio_w) {   // due and not written: late
+                if (T.run && T.pio_live && !stalled) {
+                    T.pio_stalls++;
+                    T.tripped |= HAL_TRIP_LATE;
+                    T.env_off = true;
+                    stalled = true;
+                }
+                break;
+            }
+            pio_begin(T.pio_c);
+            T.pio_c += SIPIO_WORDS;
         }
-        uint32_t q = 0;
-        if (!T.env_off && k >= (uint32_t)T.lead)
-            q = T.pwm[(k - (uint32_t)T.lead) & (HAL_TX_PWM_N - 1u)] & 0xFFFFu;
-        T.q_max = q > T.q_max ? q : T.q_max;
-        float venv = (float)q / (float)(ENV_PWM_TOP + 1u) * S.vin;
-        float p = 0.0f;
-        if (T.drive && !T.drive_lost && bank >= 0) {
-            float r = venv / v25;
-            p = 25.0f * r * r;
+        while (T.fq_r != T.fq_w && T.fq[T.fq_r % FQ_N].at < c1) {
+            uint32_t i = T.fq_r++ % FQ_N;
+            if (T.fq[i].pll) {
+                memcpy(&S.si[38], T.fq[i].r, 4);
+                f_update();
+                dph = 6.283185307179586 * T.f_off * (390.0 / 150e6);
+            }
         }
-        float fv = coupler_fwd_v(p / gain), rv = coupler_fwd_v(T.gamma2 * p / gain);
-        T.det_f += (fv - T.det_f) * 0.148f;   // RC 50 us at 8 us a sample
-        T.det_r += (rv - T.det_r) * 0.148f;
-        uint16_t fc = (uint16_t)osw_clampi((int32_t)(T.det_f * (ADC_CODES / ADC_VREF)), 0, 4095);
-        uint16_t rc = (uint16_t)osw_clampi((int32_t)(T.det_r * (ADC_CODES / ADC_VREF)), 0, 4095);
-        uint32_t trip = txf_sample(&T.fs, fc, rc, q);
-        if (trip && !T.env_off) {
-            T.tripped |= trip;
-            T.env_off = true;
+        // the envelope: the word put out now, and V_ENV at the stage env_true periods later
+        float v = 0.0f, q = 0.0f, p = 0.0f;
+        uint32_t q_out = 0;
+        if (T.run) {
+            if (!T.env_off && k + 2u > T.pwm_w) {   // the PWM would take a word not written
+                T.tripped |= HAL_TRIP_LATE;
+                T.env_off = true;
+            }
+            if (!T.env_off) {
+                q_out = T.pwm[k & (HAL_TX_PWM_N - 1u)] & 0xFFFFu;
+                float pos = (float)k - M.env_true;
+                if (pos >= 0.0f) {
+                    uint32_t i0 = (uint32_t)pos;
+                    float fr = pos - (float)i0;
+                    q = word_q(i0) + fr * (word_q(i0 + 1u) - word_q(i0));
+                }
+            }
+            v = q / (float)(ENV_PWM_TOP + 1u) * S.vin;
+            T.sum_d2 += (double)q_out * q_out / ((double)(ENV_PWM_TOP + 1u) * (ENV_PWM_TOP + 1u));
+            T.n_d2++;
         }
-        s_venv2 += (double)venv * venv;
-        s_fwd += T.det_f;
-        s_ref += T.det_r;
-        T.sum_fwd += T.det_f;
-        T.sum_ref += T.det_r;
-        T.n_rf++;
+        // the RF: the stage on its band, driven while CLK2 runs
+        cpx y = {0.0f, 0.0f};
+        if (T.run && T.drive && !T.drive_lost && bank >= 0 && clk2) {
+            cpx c = stage(v / v25);
+            p = 25.0f * (c.re * c.re + c.im * c.im);
+            float cs = (float)cos(T.ph), sn = (float)sin(T.ph);
+            y = (cpx){a_tap * (c.re * cs - c.im * sn), a_tap * (c.re * sn + c.im * cs)};
+        }
+        T.ph += dph;
+        if (T.ph > 3.141592653589793 || T.ph < -3.141592653589793)
+            T.ph -= 6.283185307179586 * floor(T.ph / 6.283185307179586 + 0.5);
+        tap_push(y);
+        // FWD and REF every 8 us, through their RC, and the fast checks
+        if (T.run && s < TXS_SAMPLES && k == k0 + (uint32_t)((uint64_t)(k1 - k0) * (uint32_t)s / TXS_SAMPLES)) {
+            s++;
+            uint32_t qi = (uint32_t)(q + 0.5f);
+            T.q_max = qi > T.q_max ? qi : T.q_max;
+            float fv = coupler_fwd_v(p / gain), rv = coupler_fwd_v(T.gamma2 * p / gain);
+            T.det_f += (fv - T.det_f) * 0.148f;   // RC 50 us at 8 us a sample
+            T.det_r += (rv - T.det_r) * 0.148f;
+            uint16_t fc = (uint16_t)osw_clampi((int32_t)(T.det_f * (ADC_CODES / ADC_VREF)), 0, 4095);
+            uint16_t rc = (uint16_t)osw_clampi((int32_t)(T.det_r * (ADC_CODES / ADC_VREF)), 0, 4095);
+            uint32_t trip = txf_sample(&T.fs, fc, rc, qi);
+            if (trip && !T.env_off) {
+                T.tripped |= trip;
+                T.env_off = true;
+            }
+            s_venv2 += (double)v * v;
+            s_fwd += T.det_f;
+            s_ref += T.det_r;
+            T.sum_fwd += T.det_f;
+            T.sum_ref += T.det_r;
+            T.n_rf++;
+            ns++;
+        }
     }
-    for (uint32_t k = t0; k < t1; k++) {   // D^2 of the words out
-        uint32_t q = T.env_off ? 0u : T.pwm[k & (HAL_TX_PWM_N - 1u)] & 0xFFFFu;
-        float d = (float)q / (float)(ENV_PWM_TOP + 1u);
-        T.sum_d2 += (double)d * d;
-        T.n_d2++;
-    }
-    T.pwm_t = t1;
+    T.k = k1;
     T.ms++;
-    T.venv_ms = (float)(s_venv2 / TXS_SAMPLES);
+    if (!T.run) {   // the PIO's time goes on until it has sent its last frame
+        T.venv_last = 0.0f;
+        T.venv_ms = 0.0f;
+        T.fwd_w = T.ref_w = 0.0f;
+        return;
+    }
+    T.pwm_t = k1;
+    T.venv_ms = ns ? (float)(s_venv2 / ns) : 0.0f;
     T.venv_last = sqrtf(T.venv_ms);
-    T.fwd_w = coupler_power_w((float)(s_fwd / TXS_SAMPLES));
-    T.ref_w = coupler_power_w((float)(s_ref / TXS_SAMPLES));
+    T.fwd_w = ns ? coupler_power_w((float)(s_fwd / ns)) : 0.0f;
+    T.ref_w = ns ? coupler_power_w((float)(s_ref / ns)) : 0.0f;
     T.pep_w = T.fwd_w > T.pep_w ? T.fwd_w : T.pep_w;
     // the microphone: 15.625 samples a millisecond
     for (T.mic_acc += 15.625f; T.mic_acc >= 1.0f; T.mic_acc -= 1.0f) {

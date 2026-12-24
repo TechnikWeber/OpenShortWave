@@ -11,6 +11,7 @@
 #include "hal.h"
 #include "rx.h"
 #include "tx.h"
+#include "txcal.h"
 #include "util.h"
 
 osw_app g_app;
@@ -184,6 +185,7 @@ void app_init(bool bench) {
     cmds_register(&g_app.con);
     rx_init();
     tx_init(&g_app.con);
+    txcal_init();
 
     g_app.post_fail = app_post(NULL);
 }
@@ -305,6 +307,7 @@ void app_poll(void) {
     if (g_app.hk.tca && out.relays != g_app.hk.relays)
         hk_set_relays(&g_app.hk, out.relays);
     tx_poll(&out, st);
+    txcal_poll();
     if (g_app.hk.tca && g_app.hk.t_inputs != g_app.t_keys) {   // a new read of the buttons
         g_app.t_keys = g_app.hk.t_inputs;
         keys_sample(&g_app.keys, KEY_BTN1, hk_pressed(&g_app.hk, TCA_BTN1_N), now);

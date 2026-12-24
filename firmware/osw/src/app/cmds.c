@@ -11,6 +11,7 @@
 #include "board.h"
 #include "hal.h"
 #include "tx.h"
+#include "txcal.h"
 
 
 #define ARG(i) ((i) < argc ? argv[i] : NULL)
@@ -757,6 +758,15 @@ static const field k_fields[] = {
     FLD("mic_gain", F_U8, mic_gain_db, 0, 0, 40, "microphone gain, dB"),
     FLD("cw_hang", F_U16, cw_hang_ms, 0, 50, 3000, "semi break-in: on after the last element, ms"),
     FLD("sidetone", F_U8, sidetone, 0, 0, 100, "sidetone, percent of the volume"),
+    FLD("monitor", F_U8, monitor, 0, 0, 100, "the own signal from the tap while transmitting, percent of the volume"),
+    FLD("comp", F_U8, comp_db, 0, 0, 20, "speech compressor: quiet speech up to this many dB louder, 0 off"),
+    FLD("eq_low", F_S8, eq_db[0], 0, -12, 12, "transmit equaliser, 250 Hz shelf, dB"),
+    FLD("eq_mid", F_S8, eq_db[1], 0, -12, 12, "transmit equaliser, 1.2 kHz peak, dB"),
+    FLD("eq_high", F_S8, eq_db[2], 0, -12, 12, "transmit equaliser, 2.5 kHz shelf, dB"),
+    FLD("vox", F_U8, vox, 0, 0, 1, "speech at the microphone keys the transmitter"),
+    FLD("vox_level", F_U8, vox_db, 0, 5, 60, "VOX: the microphone's level that keys, dB below full scale"),
+    FLD("anti_vox", F_U8, anti_vox_db, 0, 0, 40, "VOX: margin above the receiver's audio, dB (0 off)"),
+    FLD("vox_hang", F_U16, vox_hang_ms, 0, 100, 3000, "VOX: on after the speech, ms"),
 };
 #define NFIELDS ((int)(sizeof k_fields / sizeof k_fields[0]))
 
@@ -892,6 +902,8 @@ static const cons_cmd k_set[] = {
     SETFLD("pep40"), SETFLD("pep20"), SETFLD("pep10"), SETFLD("pep11"), SETFLD("tune"),
     SETFLD("key_long"), SETFLD("key_double"), SETFLD("enc_dir"), SETFLD("enc_div"), SETFLD("key_as_ptt"),
     SETFLD("keyer"), SETFLD("wpm"), SETFLD("tx_audio"), SETFLD("mic_gain"), SETFLD("cw_hang"), SETFLD("sidetone"),
+    SETFLD("monitor"), SETFLD("comp"), SETFLD("eq_low"), SETFLD("eq_mid"), SETFLD("eq_high"), SETFLD("vox"),
+    SETFLD("vox_level"), SETFLD("anti_vox"), SETFLD("vox_hang"),
 };
 static const cons_group g_set = {"set", "settings (set <name> <value>, then set save)", k_set,
                                  (int)(sizeof k_set / sizeof k_set[0])};
@@ -931,6 +943,16 @@ static int cmd_cal_show(out_t *o, int argc, char **argv) {
     out_arr(o, "smeter_db");
     for (int i = 0; i < OSW_BANK_COUNT; i++)
         out_float(o, NULL, c->smeter_db[i], 2);
+    out_close(o);
+    out_arr(o, "polar");   // cal polar per band: its table, the Si5351's latency, the table's top
+    for (int i = 0; i < OSW_BANK_COUNT; i++) {
+        out_obj(o, NULL);
+        out_str(o, "bank", bank_name((osw_bank)i));
+        out_bool(o, "valid", c->pd_valid[i]);
+        out_int(o, "si_lat", c->si_lat[i]);
+        out_float(o, "vtop", c->pd_vtop[i], 3);
+        out_close(o);
+    }
     out_close(o);
     out_str(o, "stored", g_app.cal_loaded == STORE_LOADED ? "loaded" : "defaults");
     return 0;
@@ -999,6 +1021,19 @@ static const cons_cmd k_cal[] = {
     {"zero", "", "measure the detector offsets (receive)", cmd_cal_zero},
     {"save", "", "write the calibration to flash", cmd_cal_save},
     {"defaults", "", "the default calibration (not saved)", cmd_cal_defaults},
+    {"polar", "[w=<W>]", "the polar transmitter through the tap: characteristic and latency (tx arm, dummy load)",
+     txcal_cmd_polar},
+    {"freq", "<carrier Hz> [apply]", "the crystal against a carrier of known frequency (WWV, CHU, RWM)", txcal_cmd_freq},
+    {"hold", "[w=<W>]", "a carrier for the meters, up to 60 s (tx arm, dummy load)", txcal_cmd_hold},
+    {"pwr", "<W>", "the wattmeter's reading during a carrier: the power reading", txcal_cmd_pwr},
+    {"venv", "[<V>]", "a multimeter's V_ENV during a carrier (without: against the command)", txcal_cmd_venv},
+    {"vin", "<V>", "the input voltage from a multimeter", txcal_cmd_vin},
+    {"ipa", "", "the zero of the PA's current sensor (receive)", txcal_cmd_ipa},
+    {"smtap", "[w=<W>]", "the S-meter of the band through the tap (tx arm, dummy load)", txcal_cmd_smtap},
+    {"iqtap", "[w=<W>]", "the receiver's I/Q balance on the own carrier (tx arm, dummy load)", txcal_cmd_iqtap},
+    {"sweep", "[w=<W>] [n=<3-15>]", "power and efficiency across the band: the stage's windings", txcal_cmd_sweep},
+    {"status", "", "the routine under way, or the last one's result", txcal_cmd_status},
+    {"stop", "", "end the routine (and its transmission)", txcal_cmd_stop},
 };
 static const cons_group g_cal = {"cal", "calibration, kept apart from the settings", k_cal,
                                  (int)(sizeof k_cal / sizeof k_cal[0])};

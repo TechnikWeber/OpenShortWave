@@ -70,6 +70,7 @@ set(OSW_DSP_SRC
     src/dsp/resamp.c
     src/dsp/rxdsp.c
     src/dsp/spectrum.c
+    src/dsp/tapm.c
     src/dsp/txdsp.c
 )
 
@@ -81,6 +82,7 @@ set(OSW_APP_SRC
     src/app/store.c
     src/app/synth.c
     src/app/tx.c
+    src/app/txcal.c
     src/app/uac.c
 )
 
@@ -165,6 +167,7 @@ if(OSW_HOST)
         test/test_uac.c
         test/test_txdsp.c
         test/test_tx.c
+        test/test_txcal.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)

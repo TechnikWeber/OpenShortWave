@@ -8,6 +8,12 @@
 // 1/f noise of the detector at the LO itself. The image of the dial, RX_IF_HZ above the LO, is kept out by the I/Q
 // correction of the band, which `rx iqcal` measures on a steady carrier (iqcal.h); the spectrum is corrected too.
 //
+// While transmitting, K901 hangs the receiver on the measurement tap, 87 to 91 dB below the antenna line: it hears
+// the own transmitter there. The platform hands those samples to rx_iq_tx instead of rx_iq: they feed the
+// measurement of g_tapm (the self-calibration, txcal.h), and run through the whole receiver only when something
+// listens (rx_tx_listen: the monitor, an I/Q measurement, a calibration); its AGC, S-meter and squelch then get their
+// state of before the transmission back once it ends.
+//
 // Threads: rx_iq runs where the samples arrive (core 1 on the board, the simulator's loop on the PC); the display
 // reads the last spectrum line when `lines` has advanced, the audio output the ring after `audio_w`.
 // SPDX-License-Identifier: MIT
@@ -21,16 +27,22 @@
 #include "radio.h"
 #include "rxdsp.h"
 #include "spectrum.h"
+#include "tapm.h"
 
 typedef enum { AGC_OFF = 0, AGC_FAST, AGC_MID, AGC_SLOW, AGC_COUNT } rx_agc;
 typedef enum { RX_IQC_IDLE, RX_IQC_RUN, RX_IQC_DONE, RX_IQC_LOST } rx_iqc_state;
 
 #define RX_S9_DBM (-73.0f)       // S9 on HF; 6 dB per S unit below it
-#define RX_DBM_FS (-10.0f)        // the antenna level that reaches the codec's full scale, as designed [dBm]
+#define RX_DBM_FS (-36.0f)        // the antenna level that reaches the codec's full scale, as designed [dBm]:
+                                  // -37.6 dBm at the detector (sim/filters/README.md) and about 1.6 dB of K901
+                                  // and the band-pass
 #define RX_IF_HZ 12000            // the receive LO above the dial [Hz]
 #define RX_AGC_THR_DBM (-95.0f)   // the AGC's threshold: weaker peaks are not lifted further
 #define RX_AUDIO_N 4096           // audio ring: 0.26 s at 15.625 kHz
 #define RX_ZOOM_N 1024            // ring of the decimated I/Q: 65 ms
+// The measurement tap below the antenna line per transmit bank, K901's leak included (sim/filters/README.md,
+// R911 = 1.2 ohm) [dB]: the receiver's level of the own transmitter, and with it cal smtap.
+#define RX_TAP_DB {90.9f, 90.2f, 88.8f, 87.05f}
 #define RX_IQC_MIN_HZ 1500        // the I/Q measurement's carrier: this far from the receive LO at least ...
 #define RX_IQC_MAX_HZ 40000       // ... and at most (the codec's filter)
 #define RX_AUDIO_FS RXD_FS
@@ -62,12 +74,28 @@ typedef struct {
     volatile uint8_t iqc_state;   // rx_iqc_state
     uint32_t iqc_lo, iqc_f;    // the receive LO it runs at, the carrier [Hz]
     int8_t iqc_bank;
+    // while transmitting
+    volatile uint8_t tx_listen;   // RX_LISTEN_*: who wants the whole receiver on the tap
+    bool in_tx;                // the receiver ran on the tap: its state of before comes back at the end
+    struct {
+        float agc_peak, agc_gain, s_dbm, s_peak;
+        int agc_hang;
+        bool sql_open;
+    } saved;
 } rx_t;
 
+#define RX_LISTEN_MONITOR 1u   // set monitor
+#define RX_LISTEN_CAL 2u       // a calibration through the tap
+#define RX_LISTEN_VIEW 4u      // the spectrum of the own signal (rx txview)
+
 extern rx_t g_rx;
+extern tapm_t g_tapm;          // measurements on the receiver's I/Q, in receive and through the tap
 
 void rx_init(void);                                   // and the console group "rx"
 void rx_iq(const cpx *iq, int n, uint32_t lo_hz);     // codec samples, the receive LO at lo_hz
+void rx_iq_tx(const cpx *iq, int n, uint32_t lo_hz);  // the same while transmitting: the measurement tap
+bool rx_tx_listening(void);                           // the whole receiver runs on the tap now
+float rx_monitor_gain(void);                          // the monitor's gain for the headphones (0: off)
 
 // The passband of mode m with its filter width, from the receive frequency [Hz]; lo < hi.
 void rx_passband(osw_mode m, int32_t *lo_hz, int32_t *hi_hz);

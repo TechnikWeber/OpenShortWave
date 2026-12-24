@@ -13,6 +13,7 @@
 #include "rx.h"
 #include "sim.h"
 #include "simband.h"
+#include "tx.h"
 
 static bool g_display;
 static uint64_t g_n;    // samples so far
@@ -20,7 +21,8 @@ static uint32_t g_ms;   // simulated milliseconds so far
 static float g_iq_gain = 1.0f, g_iq_phase, g_car_dbm = -60.0f;
 static uint32_t g_car_f;
 
-// Core 1: every simulated millisecond, in sim_run and in hal_delay_ms alike, the codec's samples to the receiver.
+// Core 1: every simulated millisecond, in sim_run and in hal_delay_ms alike, the codec's samples to the receiver: the
+// band at the LO the Si5351 really runs, or, while K901 transmits, the measurement tap with the own transmitter.
 static void core1(void) {
     static cpx buf[128];
     g_ms++;
@@ -30,8 +32,19 @@ static void core1(void) {
     int64_t utc;
     double t = app_utc_ms(&utc) ? (double)(utc % 86400000) / 1000.0 : hal_ms() / 1000.0;   // FT8 follows UTC
     uint32_t lo = app_rx_lo_hz();
-    simband_gen(lo, t, buf, n);
-    rx_iq(buf, n, lo);
+    if (sim_tr()) {
+        int got = sim_tap_take(buf, n);
+        for (int i = got; i < n; i++)
+            buf[i] = (cpx){0.0f, 0.0f};
+        simband_tap(buf, n);
+    } else {
+        double lo_true = sim_lo_hz();
+        simband_gen(lo_true > 1e5 ? lo_true : (double)lo, t, buf, n);
+    }
+    if (tx_active())   // as codec.c decides it
+        rx_iq_tx(buf, n, lo);
+    else
+        rx_iq(buf, n, lo);
 }
 
 static void idle(void) {
@@ -88,9 +101,106 @@ static int c_carrier(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+// The model of the transmitter: its stage and the delays the self-calibration finds.
+static int kv(out_t *o, int argc, char **argv, const char *key, double lo, double hi, double *v, const char *u) {
+    const char *s = arg_kv(argc, argv, key);
+    if (!s)
+        return 0;
+    if (!parse_double(s, v) || *v < lo || *v > hi) {
+        out_errorf(o, "usage: %s", u);
+        return -1;
+    }
+    return 1;
+}
+
+static void out_model(out_t *o) {
+    sim_model m;
+    sim_get_model(&m);
+    out_float(o, "env_periods", m.env_true, 2);
+    out_int(o, "si_cycles", m.si_true);
+    out_float(o, "amam", m.amam, 3);
+    out_float(o, "ampm_deg", m.ampm_deg, 1);
+    out_float(o, "ampm_v0", m.ampm_v0, 3);
+    out_float(o, "ft_db", m.ft_db, 1);
+    out_float(o, "ft_deg", m.ft_deg, 1);
+    out_float(o, "xtal_ppb", m.xtal_ppb, 0);
+}
+
+static int c_pa(out_t *o, int argc, char **argv) {
+    static const char u[] = "sim pa [amam=<0..0.5>] [ampm=<deg>] [v0=<0.02..2>] [ft=<dB>] [ftdeg=<deg>] | ideal";
+    sim_model m;
+    sim_get_model(&m);
+    double v;
+    int e;
+    if (arg_flag(argc, argv, "ideal")) {
+        m.amam = m.ampm_deg = 0.0f;
+        m.ampm_v0 = 0.2f;
+        m.ft_db = -200.0f;
+        m.ft_deg = 0.0f;
+    }
+    if ((e = kv(o, argc, argv, "amam", 0.0, 0.5, &v, u)) < 0)
+        return 1;
+    if (e)
+        m.amam = (float)v;
+    if ((e = kv(o, argc, argv, "ampm", -60.0, 60.0, &v, u)) < 0)
+        return 1;
+    if (e)
+        m.ampm_deg = (float)v;
+    if ((e = kv(o, argc, argv, "v0", 0.02, 2.0, &v, u)) < 0)
+        return 1;
+    if (e)
+        m.ampm_v0 = (float)v;
+    if ((e = kv(o, argc, argv, "ft", -200.0, -10.0, &v, u)) < 0)
+        return 1;
+    if (e)
+        m.ft_db = (float)v;
+    if ((e = kv(o, argc, argv, "ftdeg", -180.0, 180.0, &v, u)) < 0)
+        return 1;
+    if (e)
+        m.ft_deg = (float)v;
+    sim_set_pa(m.amam, m.ampm_deg, m.ampm_v0, m.ft_db, m.ft_deg);
+    out_model(o);
+    return 0;
+}
+
+static int c_txtime(out_t *o, int argc, char **argv) {
+    static const char u[] = "sim tx [env=<1..40 PWM periods>] [si=<0..1000 PIO cycles>]";
+    sim_model m;
+    sim_get_model(&m);
+    double v;
+    int e;
+    if ((e = kv(o, argc, argv, "env", 1.0, 40.0, &v, u)) < 0)
+        return 1;
+    if (e)
+        m.env_true = (float)v;
+    if ((e = kv(o, argc, argv, "si", 0.0, 1000.0, &v, u)) < 0)
+        return 1;
+    if (e)
+        m.si_true = (int)v;
+    sim_set_tx_timing(m.env_true, m.si_true);
+    out_model(o);
+    return 0;
+}
+
+static int c_xtal(out_t *o, int argc, char **argv) {
+    double v;
+    if (argc >= 2) {
+        if (!parse_double(argv[1], &v) || v < -100000.0 || v > 100000.0) {
+            out_errorf(o, "usage: sim xtal [<ppb>]   the Si5351's crystal runs this far off");
+            return 1;
+        }
+        sim_set_xtal_ppb(v);
+    }
+    out_model(o);
+    return 0;
+}
+
 static const cons_cmd k_sim[] = {
     {"iq", "[gain=] [phase=]", "the detector's I/Q error (Q = A / gain sin(wt + phase))", c_iq},
     {"carrier", "[<Hz>|off] [dbm=]", "a steady carrier at the antenna, as from a signal generator", c_carrier},
+    {"pa", "[amam=] [ampm=] [v0=] [ft=] [ftdeg=] | ideal", "the class E stage: AM-AM, AM-PM and feedthrough", c_pa},
+    {"tx", "[env=] [si=]", "the delays of the envelope and of the Si5351 that cal polar finds", c_txtime},
+    {"xtal", "[<ppb>]", "the Si5351's crystal off by this much (cal freq finds it)", c_xtal},
 };
 static const cons_group g_sim = {"sim", "the simulated band (host only)", k_sim,
                                  (int)(sizeof k_sim / sizeof k_sim[0])};

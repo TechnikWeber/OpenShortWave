@@ -423,7 +423,7 @@ static void gen_cw(st_run *s, const st_def *d, cpx *out, int n, float fade) {
     }
 }
 
-static void gen_ft8(st_run *s, const st_def *d, uint32_t lo_hz, double t_s, cpx *out, int n, float fade) {
+static void gen_ft8(st_run *s, const st_def *d, double lo_hz, double t_s, cpx *out, int n, float fade) {
     static const uint8_t costas[7] = {3, 1, 4, 0, 6, 5, 2};
     long slot = (long)floor(t_s / 15.0);
     double pos = t_s - 15.0 * (double)slot, dt = 1.0 / FS;
@@ -445,7 +445,7 @@ static void gen_ft8(st_run *s, const st_def *d, uint32_t lo_hz, double t_s, cpx 
         int k = (int)floor((pos - 0.5) / 0.16);
         bool on = s->tx && k >= 0 && k < 79;
         if (on) {   // the tone of this symbol, continuous in phase
-            double df = (double)d->f_hz + 6.25 * s->sym[k] - (double)lo_hz;
+            double df = (double)d->f_hz + 6.25 * s->sym[k] - lo_hz;
             if (df != s->rot_for)
                 set_rot(s, df);
         }
@@ -471,8 +471,23 @@ static void unit(cpx *p) {
     }
 }
 
-void simband_gen(uint32_t lo_hz, double t_s, cpx *out, int n) {
-    float n0 = simband_noise_dbm_hz(lo_hz) - SIM_DBM_FS;   // dBFS/Hz
+static void detector(cpx *out, int n) {
+    if (g_x.iq)   // the detector's error: Q = (Q cos ph + I sin ph) / gain
+        for (int i = 0; i < n; i++)
+            out[i].im = (out[i].im * g_x.c + out[i].re * g_x.s) * g_x.g;
+}
+
+void simband_tap(cpx *out, int n) {
+    float sigma = sqrtf(powf(10.0f, (SIM_RX_NOISE_DBM_HZ - SIM_DBM_FS) / 10.0f) * (float)FS * 0.5f);
+    for (int i = 0; i < n; i++) {
+        out[i].re += gauss(&g_rng) * sigma;
+        out[i].im += gauss(&g_rng) * sigma;
+    }
+    detector(out, n);
+}
+
+void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
+    float n0 = simband_noise_dbm_hz((uint32_t)lo_hz) - SIM_DBM_FS;   // dBFS/Hz
     float sigma = sqrtf(powf(10.0f, n0 / 10.0f) * (float)FS * 0.5f);
     for (int i = 0; i < n; i++) {
         out[i].re = gauss(&g_rng) * sigma;
@@ -481,7 +496,7 @@ void simband_gen(uint32_t lo_hz, double t_s, cpx *out, int n) {
     for (int j = 0; j < NST; j++) {
         const st_def *d = &k_st[j];
         st_run *s = &g_s[j];
-        double df = (double)d->f_hz - (double)lo_hz;
+        double df = (double)d->f_hz - lo_hz;
         if (fabs(df) > FS / 2.0 + 5000.0)
             continue;
         if (d->kind != 'F' && df != s->rot_for)
@@ -518,7 +533,7 @@ void simband_gen(uint32_t lo_hz, double t_s, cpx *out, int n) {
         if (d->kind == 'M')
             unit(&s->mph);
     }
-    double dx = (double)g_x.f_hz - (double)lo_hz;
+    double dx = (double)g_x.f_hz - lo_hz;
     if (g_x.f_hz && fabs(dx) < FS / 2.0) {   // the test carrier
         if (dx != g_x.rot_for) {
             g_x.rot = (cpx){(float)cos(TWO_PI * dx / FS), (float)sin(TWO_PI * dx / FS)};
@@ -531,7 +546,5 @@ void simband_gen(uint32_t lo_hz, double t_s, cpx *out, int n) {
         }
         unit(&g_x.ph);
     }
-    if (g_x.iq)   // the detector's error: Q = (Q cos ph + I sin ph) / gain
-        for (int i = 0; i < n; i++)
-            out[i].im = (out[i].im * g_x.c + out[i].re * g_x.s) * g_x.g;
+    detector(out, n);
 }

@@ -65,6 +65,7 @@ void tx_feed(txg *g);                    // each ms under hal_lock, before txg_t
 void tx_tick(txg *g, uint32_t now);      // each ms under hal_lock, after txg_tick: follow the protection, the jacks
 bool tx_work(void);                      // between the ticks, before the receiver: fill the rings; true if it did
 float tx_sidetone_next(void);            // the codec: the sidetone's next sample at 15.625 kHz, with the volume
+bool tx_sidetone_mode(void);   // a keyed carrier (CW, the tuning carrier): the sidetone, not the monitor
 // core 0
 void tx_poll(const txg_out *out, txg_state st);   // the Si5351's bus, the requests of the jacks, the watchdog, the log
 // The plan of a request (app_tx_request, after the synthesizer has the dial): the carrier and the power.
@@ -83,3 +84,25 @@ bool tx_active(void);                    // not in receive: the receiver rests
 bool tx_sidetone(void);                  // CW: the key is down now
 void tx_meter_get(tx_meter *m);
 void tx_out_status(out_t *o);            // for the console's status
+
+// The self-calibration's own test transmissions (txcal.c), core 0. tx_cal_start: a carrier or the two-tone (700 and
+// 1900 Hz, each at half) at w watts PEP at most, with or without the band's predistortion; it needs tx arm, as the
+// console's tests, and txcal keeps the heartbeat. tx_cal_set: the carrier's level 0..1 and the Si5351's latency
+// [PIO cycles, -1: the plan's], live. tx_cal_reset once the transmitter is back in receive.
+typedef struct {
+    bool on;                   // the chain puts out RF, its rise done
+    txg_state state;
+    uint32_t f_hz;             // the carrier
+    osw_bank bank;
+    bool usb;                  // the two-tone's side
+    float vtop;                // V_ENV at full scale now, of V_ENV for 25 W
+    int si_lat;                // the latency the chain uses
+    float fwd_w, venv_v;       // the meters (venv_v: as commanded)
+    float vin, ipa, venv;      // the protection's measurements (ipa: the stage's current, at V_ENV)
+} tx_cal_view;
+
+txg_reason tx_cal_start(bool twotone, float w, bool pd);
+void tx_cal_stop(void);
+void tx_cal_set(float lvl, int si_lat);
+void tx_cal_reset(void);
+void tx_cal_get(tx_cal_view *v);

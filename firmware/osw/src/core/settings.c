@@ -45,6 +45,12 @@ void settings_default(osw_settings *s) {
     osw_strlcpy(s->cw_mem[1], "UR RST 599 599 BK", sizeof s->cw_mem[1]);
     osw_strlcpy(s->cw_mem[2], "TU 73 DE # <SK>", sizeof s->cw_mem[2]);
     osw_strlcpy(s->cw_mem[3], "QRL?", sizeof s->cw_mem[3]);
+    s->monitor = 0;
+    s->comp_db = 0;
+    s->vox = 0;
+    s->vox_db = 30;
+    s->anti_vox_db = 10;
+    s->vox_hang_ms = 700;
 }
 
 void cal_default(osw_cal *c) {

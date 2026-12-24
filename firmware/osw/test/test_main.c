@@ -19,6 +19,7 @@ static const struct {
     {"radio", test_radio},       {"app", test_app}, {"dsp", test_dsp},
     {"rxdsp", test_rxdsp},       {"gui", test_gui},         {"touchcal", test_touchcal},
     {"uac", test_uac},           {"txdsp", test_txdsp},     {"tx", test_tx},
+    {"txcal", test_txcal},
 };
 
 int main(int argc, char **argv) {

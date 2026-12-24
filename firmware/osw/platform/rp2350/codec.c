@@ -93,12 +93,24 @@ static void put_out(const float o[INTERP_L]) {
     }
 }
 
-// While transmitting the receiver rests: the sidetone (CW), or silence, at the pace of the codec's frames. The PC's
-// audio is the transmitter's now (uac_tx_take in tx.c).
+// While transmitting the receiver hangs on the measurement tap (rx_iq_tx): the sidetone (CW), or silence, at the pace
+// of the codec's frames. The PC's audio is the transmitter's now (uac_tx_take in tx.c).
 static void tx_out(uint32_t n) {
     for (C.tx_frac += (int)n; C.tx_frac >= INTERP_L; C.tx_frac -= INTERP_L) {
         float o[INTERP_L];
         interp_push(&C.ip, tx_sidetone_next(), o);
+        put_out(o);
+    }
+}
+
+// The monitor: the receiver's audio from the tap, the own signal, at the monitor's level (set monitor).
+static void monitor_out(float g) {
+    uint32_t aw = g_rx.audio_w;
+    if (aw - C.aud_r > RX_AUDIO_N / 2)
+        C.aud_r = aw;
+    while (C.aud_r != aw) {
+        float o[INTERP_L];
+        interp_push(&C.ip, rx_audio_at(C.aud_r++) * g, o);
         put_out(o);
     }
 }
@@ -168,8 +180,15 @@ bool codec_work(void) {
     C.rd = (C.rd + n) & (FRAMES - 1);
     C.frames += n;
     if (tx_active()) {
-        tx_out(n);
-        C.aud_r = g_rx.audio_w;
+        uint32_t lo = app_rx_lo_hz();
+        rx_iq_tx(g_iq, (int)n, lo);
+        float mg = rx_tx_listening() && !tx_sidetone_mode() ? rx_monitor_gain() : 0.0f;
+        if (mg > 0.0f) {
+            monitor_out(OUT_GAIN * mg);
+        } else {
+            tx_out(n);
+            C.aud_r = g_rx.audio_w;
+        }
     } else {
         rx_iq(g_iq, (int)n, app_rx_lo_hz());
         audio_out();

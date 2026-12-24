@@ -11,6 +11,7 @@
 #include "meter.h"
 
 rx_t g_rx;
+tapm_t g_tapm;
 
 static const char *const k_agc[AGC_COUNT] = {"off", "fast", "mid", "slow"};
 
@@ -198,7 +199,50 @@ float rx_dbm_fs(int bank) {
     return d;
 }
 
+static void rx_core(const cpx *iq, int n, uint32_t lo_hz);
+
 void rx_iq(const cpx *iq, int n, uint32_t lo_hz) {
+    tapm_feed(&g_tapm, iq, n);
+    if (g_rx.in_tx) {   // the end of a transmission the receiver listened to: its state of before
+        g_rx.in_tx = false;
+        g_rx.dsp.agc_peak = g_rx.saved.agc_peak;
+        g_rx.dsp.agc_gain = g_rx.saved.agc_gain;
+        g_rx.dsp.agc_hang = g_rx.saved.agc_hang;
+        g_rx.s_dbm = g_rx.saved.s_dbm;
+        g_rx.s_peak = g_rx.saved.s_peak;
+        g_rx.sql_open = g_rx.saved.sql_open;
+    }
+    rx_core(iq, n, lo_hz);
+}
+
+bool rx_tx_listening(void) {
+    return g_rx.tx_listen != 0 || g_rx.iqc_state == RX_IQC_RUN;
+}
+
+void rx_iq_tx(const cpx *iq, int n, uint32_t lo_hz) {
+    tapm_feed(&g_tapm, iq, n);
+    if (!rx_tx_listening())
+        return;
+    if (!g_rx.in_tx) {
+        g_rx.in_tx = true;
+        g_rx.saved.agc_peak = g_rx.dsp.agc_peak;
+        g_rx.saved.agc_gain = g_rx.dsp.agc_gain;
+        g_rx.saved.agc_hang = g_rx.dsp.agc_hang;
+        g_rx.saved.s_dbm = g_rx.s_dbm;
+        g_rx.saved.s_peak = g_rx.s_peak;
+        g_rx.saved.sql_open = g_rx.sql_open;
+    }
+    rx_core(iq, n, lo_hz);
+}
+
+float rx_monitor_gain(void) {
+    if (!(g_rx.tx_listen & RX_LISTEN_MONITOR) || g_rx.mute)
+        return 0.0f;
+    float v = (float)g_rx.vol / 100.0f;
+    return v * v * (float)(g_app.set.monitor <= 100 ? g_app.set.monitor : 100) * 0.01f;
+}
+
+static void rx_core(const cpx *iq, int n, uint32_t lo_hz) {
     g_rx.dbm_fs = rx_dbm_fs(g_app.radio.rx_bank);
     if (g_rx.iqc_state == RX_IQC_RUN) {
         if (lo_hz != g_rx.iqc_lo) {

@@ -20,6 +20,12 @@
 // of period n carries the envelope of air time n + env_lead - lag (the converter's filter delays it by env_lead), and
 // the frame of an update at A starts si_lat PIO cycles before period A + lag. PWM and PIO start together; every call
 // takes one sample of audio and writes 24 or 25 PWM words, and a frame when there is one.
+//
+// The predistortion (txd_pd, from the self-calibration through the tap): the stage gives c(V) for a supply V (its
+// output phasor for a unit drive; ideal c = V). The envelope asks for an output a, so the supply becomes the V with
+// |c(V)| = a (AM-AM, the feedthrough's floor included), and the Si5351's phase at each update leaves out arg c(V) (AM-PM;
+// the projection then counts it in), as sim/polar/polarsim.py Predistorter does. V and a count in V_ENV and amplitude
+// of 25 W: d25 is the duty of that V_ENV now (V_ENV of 25 W / V_IN), d_peak / d25 the output at full scale.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>
@@ -48,6 +54,7 @@
 #define TXD_QN 8                           // ring of updates
 #define TXD_EN 32                          // ring of the envelope at 78.125 kHz
 #define TXD_MIN_INTERVAL 25                // a frame takes 289 PIO cycles: 24.1 PWM periods
+#define TXD_PD_N 64                        // points of the predistortion's tables
 
 typedef enum {
     TXD_SSB = 0,   // lo_hz..hi_hz: USB 300..2700, LSB -2700..-300
@@ -76,6 +83,14 @@ typedef struct {   // PLL B at the carrier (si5351.h)
     float k_hz;            // numerator steps (of P2) a hertz at the output: ms 128 c / f_xtal
 } txd_si;
 
+typedef struct {   // the stage's characteristic, inverted (txd_pd_build)
+    bool on;
+    float a_max;              // the largest output the table reaches [of the amplitude of 25 W]
+    float v_of_a[TXD_PD_N];   // the supply for output a_max i / (N - 1) [of V_ENV for 25 W]
+    float v_max;              // the highest supply of the phase table
+    float th_of_v[TXD_PD_N];  // the stage's phase at the supply v_max i / (N - 1) [rad]
+} txd_pd;
+
 typedef struct {   // where the words go; the caller makes room for TXD_PWM_MAX PWM words and 2 frames each call
     uint32_t *pwm;         // CC of the PWM: the low side's level << 16 | the high side's (its output inverted)
     uint32_t pwm_mask;     // ring size - 1, a power of two
@@ -95,7 +110,10 @@ typedef struct {
     txd_si si;
     txd_rings ring;
     volatile float d_peak;     // duty at full envelope: V_ENV allowed now / V_IN (the protection, each ms)
+    volatile float d25;        // duty of V_ENV for 25 W now (the predistortion's scale)
+    volatile float lvl;        // the carrier's level, 0..1 (the self-calibration's steps; 1 from txd_start)
     volatile bool key;         // CW: key down
+    txd_pd pd;                 // the predistortion (txd_set_pd after txd_start)
     // modulator at 15.625 kHz
     float sb_re[TXD_SSB_HALF], sb_im[TXD_SSB_HALF];   // the complex bandpass (AM and FM: a lowpass), first half
     int sb_n;
@@ -160,3 +178,11 @@ uint32_t txd_lag(const txd_t *t);
 
 // The registers 38..41 of PLL B for a numerator offset (for tests).
 void txd_si_regs(const txd_si *s, int32_t df, uint8_t r[4]);
+
+// The predistortion from a measured characteristic: n points at the supply vtop k / (n - 1) [of V_ENV for 25 W],
+// the output's magnitude mag [of the amplitude of 25 W] and phase ph [rad]. Above vtop the stage counts as ideal
+// (c(vtop) = vtop, as the calibration scales it). false (and pd off) if the table makes no sense.
+bool txd_pd_build(txd_pd *pd, const float *mag, const float *ph, int n, float vtop);
+void txd_set_pd(txd_t *t, const txd_pd *pd);   // after txd_start; NULL: none
+float txd_pd_v(const txd_pd *pd, float a);     // the supply for output a
+float txd_pd_th(const txd_pd *pd, float v);    // the stage's phase at supply v
