@@ -268,8 +268,8 @@ review):
      ramp symbols, late answers up to 1 s into the slot; the QSO and the log as for FT8 (ADIF: MFSK, FT4). The menu's
      FT4 shows the FT8 screen in FT4 on the band's FT4 frequency (none on 60 and 11 m). The simulator has FT4
      stations on 40 and 20 m, and Q1SIM answers FT4 on the FT4 dial. In the PC tests: FT4 through the decoder (on
-     time, begun 1 s into the slot, and at −14 to −18 dB), on the simulated board a CQ's timing and tones at the RF
-     and two QSOs with Q1SIM into the log. To do: on the board, beside WSJT-X on the air, the timing of the first
+     time, begun 1 s into the slot; all decoded at −14 dB, half at −15 dB, where WSJT-X is said to reach −17.5 dB),
+     on the simulated board a CQ's timing and tones at the RF (within 0.05 Hz) and two QSOs with Q1SIM into the log. To do: on the board, beside WSJT-X on the air, the timing of the first
      symbol (taken from a reimplementation that cites WSJT-X: WSJT-X's guide could not be read) and the DT that
      WSJT-X reads for our FT4.
 
