@@ -88,7 +88,7 @@ typedef struct {
 
 #define RX_LISTEN_MONITOR 1u   // set monitor
 #define RX_LISTEN_CAL 2u       // a calibration through the tap
-#define RX_LISTEN_VIEW 4u      // the spectrum of the own signal (rx txview)
+#define RX_LISTEN_VIEW 4u      // the spectrum of the own signal (the transmit screen's monitor)
 
 extern rx_t g_rx;
 extern tapm_t g_tapm;          // measurements on the receiver's I/Q, in receive and through the tap

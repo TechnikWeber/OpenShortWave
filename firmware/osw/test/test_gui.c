@@ -19,6 +19,9 @@
 #include "theme.h"
 #include "touchcal.h"
 
+#define MON_SIG_X 203   // the transmit screen's monitor: 1 kHz above the carrier (at 120, 80 px a kHz), beside
+#define MON_OPP_X 37    // its grid line; and 1 kHz under it, the opposite sideband
+
 static char g_con[8192];
 static size_t g_con_n;
 
@@ -321,5 +324,36 @@ void test_gui(void) {
     CHECK(g_app.radio.vfo[0] == 14200000u, "the keypad: 14.2 MHz (%lu)", (unsigned long)g_app.radio.vfo[0]);
     run("gui status", 0);
     CHECK(has("\"sheet\":\"none\""), "the keypad closes: %s", g_con);
+
+    // the transmit screen: the microphone's meter, then VOX keys and the monitor shows the own signal
+    run("set stages 15", 0);
+    sim_set_antenna(1.0f);
+    run("gui screen transmit", 300);
+    run("set vox 1", 0);
+    run("set vox_level 30", 0);
+    run("set anti_vox 0", 0);
+    run("gui key 2", 300);   // COMP
+    run("gui pick 3", 300);   // off, 6, 10 dB
+    run("gui key 3", 300);   // EQ
+    run("gui pick 2", 300);   // flat, clear
+    CHECK(g_app.set.comp_db == 10 && g_app.set.eq_db[0] == -3 && g_app.set.eq_db[2] == 3,
+          "COMP 10 dB, EQ clear (%d; %d %d %d)", g_app.set.comp_db, g_app.set.eq_db[0], g_app.set.eq_db[1],
+          g_app.set.eq_db[2]);
+    sim_set_mic(1000.0f, 0.01f);   // -40 dBFS: under VOX's level
+    run("gui status", 300);
+    CHECK(has("\"meter0\":\"MIC\"") && has("\"meter0_value\":\"-4") && !txg_transmitting(&g_app.txg),
+          "the transmit screen, receiving: the microphone's level: %s", g_con);
+    sim_set_mic(1000.0f, 0.1f);   // -20 dBFS: VOX keys
+    run("gui status", 700);
+    run("gui status", 0);
+    lv_refr_now(NULL);
+    CHECK(txg_transmitting(&g_app.txg) && has("\"meter0\":\"PWR\"") && has("\"monitor\":true"),
+          "the transmit screen, VOX on the air: the monitor: %s", g_con);
+    int b_sig = bright(MON_SIG_X, 90, 190), b_opp = bright(MON_OPP_X, 90, 190);
+    CHECK(b_sig > b_opp + 30, "the monitor: the tone at +1 kHz above the opposite side (%d against %d)", b_sig, b_opp);
+    shot("gui-transmit-on.png");
+    sim_set_mic(0.0f, 0.0f);
+    run("set vox 0", 1200);
+    CHECK(!txg_transmitting(&g_app.txg), "VOX off: receive");
     simrx_stop();
 }

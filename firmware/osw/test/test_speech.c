@@ -274,8 +274,8 @@ static void test_vmem(void) {
     boot();
     cmd("mode usb", 0);
     cmd("freq 14.2M", 100);
-    cmd("vmem", 0);
-    CHECK(strstr(g_con, "\"len_s\":[0.0,0.0,0.0,0.0]"), "vmem: four empty memories: %s", g_con);
+    cmd("vmem status", 0);
+    CHECK(strstr(g_con, "\"len_s\":[0.0,0.0,0.0,0.0]"), "vmem status: four empty memories: %s", g_con);
     cmd("vmem play 1", 0);
     CHECK(strstr(g_con, "empty"), "vmem play of an empty memory: refused: %s", g_con);
     // a recording of 2 s: the loudspeaker silent meanwhile, VOX resting
@@ -333,7 +333,9 @@ static void test_vmem(void) {
     CHECK(g_app.txg.state == TXS_RX && t > 1900 && t < 2300 && v.state == VM_IDLE,
           "the memory over: receive %d ms after the start", t);
     // the CQ loop: play, listen 3 s, play again; the PTT takes over and ends it
+    sim_run(300);   // the synthesizer's bus back from the transmission (tx_bus_free)
     cmd("vmem play 1 repeat=3", 0);
+    CHECK(strstr(g_con, "\"ok\":true"), "vmem play 1 repeat=3: %s", g_con);
     sim_run(2500);
     CHECK(vm_wait(VM_WAIT, 500) && g_app.txg.state == TXS_RX, "the CQ loop listens after the call");
     bool again = vm_wait(VM_PLAY, 3500);
