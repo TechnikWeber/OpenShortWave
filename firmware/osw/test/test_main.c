@@ -2,6 +2,7 @@
 //   cmake -S firmware/osw -B build/osw-host -G Ninja -DOSW_HOST=ON && cmake --build build/osw-host
 //   ctest --test-dir build/osw-host --output-on-failure
 // SPDX-License-Identifier: MIT
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -13,6 +14,7 @@ int t_fails, t_checks;
 static const struct {
     const char *name;
     void (*fn)(void);
+    bool on_demand;   // only when named: a study, too long for every run
 } k_tests[] = {
     {"si5351", test_si5351},     {"bands", test_bands}, {"coupler", test_coupler},
     {"paheat", test_paheat},     {"txguard", test_txguard}, {"keys", test_keys},
@@ -28,11 +30,12 @@ static const struct {
     {"ana", test_ana},
     {"ft8", test_ft8},
     {"ft8tx", test_ft8tx},
+    {"ft8wf", test_ft8wf, true},
 };
 
 int main(int argc, char **argv) {
     for (unsigned i = 0; i < sizeof k_tests / sizeof k_tests[0]; i++) {
-        if (argc > 1 && strcmp(argv[1], k_tests[i].name))
+        if (argc > 1 ? strcmp(argv[1], k_tests[i].name) != 0 : k_tests[i].on_demand)
             continue;
         int f0 = t_fails, c0 = t_checks;
         uint32_t l0 = sim_lock_errors(NULL);

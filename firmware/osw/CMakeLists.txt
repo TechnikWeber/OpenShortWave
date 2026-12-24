@@ -184,6 +184,7 @@ if(OSW_HOST)
     target_include_directories(osw_app PUBLIC src/app platform/host)
     target_compile_options(osw_app PRIVATE -Wall -Wextra -Werror -Wshadow)
     target_link_libraries(osw_app PUBLIC osw_core osw_ft8lib)
+    target_compile_definitions(osw_app PUBLIC FT8RX_WF8=1)   # the tests: FT8's waterfall with 8 bits too (ft8rx.h)
 
     # the display in a frame buffer, and the simulated codec that feeds the receiver
     add_library(osw_gui STATIC ${OSW_GUI_SRC} platform/host/gui_host.c platform/host/simrx.c)

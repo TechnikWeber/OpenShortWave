@@ -81,6 +81,12 @@ void ft8rx_init(void);
 // NULL when it runs (proto: FT8RX_FT8, FT8RX_FT4); the memory is its own until ft8rx_stop
 const char *ft8rx_start(void *mem, size_t len, int proto);
 void ft8rx_stop(void);
+#ifdef FT8RX_WF8
+// the PC's tests, while the decoder is stopped: the waterfall with 8 bits a bin (0.5 dB steps, as ft8_lib keeps it)
+// instead of 4; it needs FT8RX_WF8_MORE bytes more than FT8RX_MEM
+void ft8rx_test_wf8(bool on);
+#define FT8RX_WF8_MORE ((size_t)FT8RX_BLOCKS * 4u * (FT8RX_WF_BINS - FT8RX_ROW_BYTES))
+#endif
 bool ft8rx_running(void);
 int ft8rx_proto(void);          // the protocol of the last ft8rx_start
 const char *ft8rx_name(void);   // "FT8", "FT4"

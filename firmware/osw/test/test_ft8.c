@@ -2,7 +2,7 @@
 // the decoder on the simulated clock. The text, the audio frequency, DT and SNR; a weak and a strong station in one
 // slot (the waterfall's 4 bits over their range); the share of 20 stations decoded over the SNR (printed), their
 // symbols everywhere between the decoder's time steps; a nonstandard callsign through the hash table; the slot's
-// timing and the start without a clock.
+// timing and the start without a clock. On demand (osw_tests ft8wf): the waterfall's 4 bits against 8.
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -38,9 +38,12 @@ static struct {
     double frac;
     int64_t t0_ms;      // the clock at the first sample
     uint32_t rng;
+    int64_t seed_slot;   // the noise from 1 s before this slot on begins with seed: a slot heard twice alike
+    uint32_t seed;
+    bool seeded;
 } G;
 
-static uint8_t g_mem[FT8RX_MEM + 64] __attribute__((aligned(8)));
+static uint8_t g_mem[FT8RX_MEM + FT8RX_WF8_MORE + 64] __attribute__((aligned(8)));
 
 static double gauss(void) {
     double u1, u2;
@@ -65,6 +68,10 @@ static void feed(void) {   // core 1 of the simulation: 15.625 samples a millise
         double ms = (double)G.t0_ms + (double)G.samples * 1000.0 / FS;
         int64_t slot = (int64_t)floor(ms / 15000.0);
         double pos = (ms - (double)slot * 15000.0) / 1000.0;
+        if (!G.seeded && slot + 1 == G.seed_slot && pos >= 14.0) {
+            G.rng = G.seed;
+            G.seeded = true;
+        }
         double x = NOISE * gauss();
         for (int k = 0; k < G.n; k++) {
             station *s = &G.st[k];
@@ -151,6 +158,8 @@ typedef struct {
     double snr_err, dt_err_max, hz_err_max;
 } sweep;
 
+static sweep tally(double snr_db);
+
 static sweep one_snr(double snr_db) {
     sweep r = {0};
     int64_t slot = now_slot() + 1;
@@ -166,6 +175,12 @@ static sweep one_snr(double snr_db) {
         r.false_ = -1;
         return r;
     }
+    return tally(snr_db);
+}
+
+// the stations of the slot just decoded against its messages
+static sweep tally(double snr_db) {
+    sweep r = {0};
     int n;
     const ft8rx_msg *m = ft8rx_msgs(&n, NULL);
     for (int i = 0; i < n; i++) {
@@ -187,6 +202,24 @@ static sweep one_snr(double snr_db) {
     if (r.decoded)
         r.snr_err /= r.decoded;
     return r;
+}
+
+// the study: one slot of 20 stations at snr_db, its noise from seed, the stations moved by k (fractions of a bin and
+// of a time step)
+static sweep one_slot(double snr_db, uint32_t seed, int k) {
+    int64_t slot = now_slot() + 1;
+    G.n = 0;
+    G.seed_slot = slot;
+    G.seed = seed;
+    G.seeded = false;
+    char text[40];
+    for (int j = 0; j < 20; j++) {
+        snprintf(text, sizeof text, "CQ Q%dX%c JO62", 1 + j % 9, 'A' + j);
+        add(slot, text, 300.0 + 136.73 * j + 1.9 * k, -0.25 + 0.05 * j + 0.023 * k, snr_db, false);
+    }
+    if (!until_decoded(slot))
+        return (sweep){.false_ = -1};
+    return tally(snr_db);
 }
 
 // The share decoded: with 8 bits a bin, two time steps a symbol decoded all 20 down to -16 dB and 8 at -19 dB; one
@@ -289,6 +322,59 @@ static void test_no_clock(void) {
           (unsigned)s.slots);
     CHECK(ft8rx_power(&seq) != NULL && seq > 100, "and the display has its spectra (%u)", (unsigned)seq);
     ft8rx_stop();
+}
+
+// On demand (osw_tests ft8wf; in the CI the workflow "tests" started by hand with the study ft8wf): what the
+// waterfall's 4 bits cost against 8 bits (0.5 dB steps, as ft8_lib keeps it). Each slot twice, alike to the sample
+// (the same stations, the noise from the same seed), once with each; 20 stations a slot, WF_SLOTS slots an SNR.
+#define WF_SLOTS 3
+void test_ft8wf(void) {
+    static const double snrs[] = {-17, -18, -19, -20, -21};
+    enum { NS = sizeof snrs / sizeof snrs[0] };
+    int got[2][NS] = {{0}}, false_ = 0, lost = 0;
+    sim_reset(true);
+    app_init(false);
+    memset(&G, 0, sizeof G);
+    G.rng = 12345u;
+    sim_run(10);
+    app_set_utc_ms(T0_MS);
+    G.t0_ms = T0_MS;
+    sim_set_core1(feed);
+    for (int i = 0; i < NS; i++)
+        for (int k = 0; k < WF_SLOTS; k++)
+            for (int v = 0; v < 2; v++) {   // 4 bits, then 8
+                ft8rx_test_wf8(v == 1);
+                start();
+                sweep r = one_slot(snrs[i], 0x9E3779B9u * (uint32_t)(i * WF_SLOTS + k + 1), k);
+                ft8rx_stop();
+                if (r.false_ < 0) {
+                    lost++;
+                    continue;
+                }
+                got[v][i] += r.decoded;
+                false_ += r.false_;
+            }
+    ft8rx_test_wf8(false);
+    sim_set_core1(NULL);
+    printf("  ft8's waterfall, 4 bits against 8: 20 stations a slot, %d slots an SNR, each slot alike for both\n",
+           WF_SLOTS);
+    int total[2] = {0, 0};
+    double half[2] = {NAN, NAN};
+    for (int i = 0; i < NS; i++) {
+        printf("    SNR %+3.0f dB: 4 bits %2d, 8 bits %2d of %d\n", snrs[i], got[0][i], got[1][i], 20 * WF_SLOTS);
+        for (int v = 0; v < 2; v++) {
+            total[v] += got[v][i];
+            double p0 = i ? got[v][i - 1] / (20.0 * WF_SLOTS) : 1.0, p1 = got[v][i] / (20.0 * WF_SLOTS);
+            if (i && isnan(half[v]) && p0 >= 0.5 && p1 < 0.5)   // the SNR where half are decoded
+                half[v] = snrs[i - 1] + (p0 - 0.5) / (p0 - p1) * (snrs[i] - snrs[i - 1]);
+        }
+    }
+    printf("    half decoded at %.2f dB with 4 bits, at %.2f dB with 8 bits; %d against %d in all\n", half[0], half[1],
+           total[0], total[1]);
+    CHECK(lost == 0, "every slot decoded in time (%d were not)", lost);
+    CHECK(false_ == 0, "no false decodes (%d)", false_);
+    CHECK(10 * total[0] >= 9 * total[1], "4 bits decode at least 90 %% of what 8 bits do: %d against %d", total[0],
+          total[1]);
 }
 
 void test_ft8(void) {

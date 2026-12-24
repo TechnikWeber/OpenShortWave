@@ -56,8 +56,17 @@ static const proto_def *P = &k_proto[0];
 #define SLOT_MS (P->slot_ms)
 #define BLOCK_MS (P->block_ms)
 #define MIN_BIN (P->min_bin)
+#ifdef FT8RX_WF8   // the PC's tests: the waterfall with 8 bits a bin (0.5 dB steps), the reference for its 4 bits
+static bool g_wf8;
+void ft8rx_test_wf8(bool on) {
+    g_wf8 = on;
+}
+#define WF8 g_wf8
+#else
+#define WF8 false
+#endif
 #define WF_BINS (P->wf_bins)
-#define ROW_BYTES ((P->wf_bins + 1) / 2)
+#define ROW_BYTES (WF8 ? P->wf_bins : (P->wf_bins + 1) / 2)
 #define NBLOCKS (P->blocks)
 #define DECODE_AT (P->decode_at)
 #define NFFT (1 << P->nfft_log2)
@@ -293,7 +302,7 @@ static bool layout(uint8_t *base, size_t len) {
     R.msg_hash = carve(&p, end, 2u * FT8RX_MSGS, &need);
     R.msg_pos = carve(&p, end, 4u * FT8RX_MSGS, &need);
     R.hashes = carve(&p, end, sizeof(hash_entry) * FT8RX_HASHES, &need);
-    if (need > len || need > FT8RX_MEM)
+    if (need > len || (!WF8 && need > FT8RX_MEM))
         return false;
     R.tov = (float *)(void *)R.scratch;
     R.toc = R.tov + FTX_LDPC_N * 3;
@@ -455,6 +464,13 @@ static void spectra(uint32_t end, int b) {
         int fl = floor_of(t ? hb : ha, 2 * WF_BINS);
         for (int fs = 0; fs < 2; fs++) {
             uint8_t *row = blk + (t * 2 + fs) * ROW_BYTES;
+            if (WF8) {
+                for (int i = 0; i < WF_BINS; i++) {
+                    int d = v[2 * i + fs] - fl;
+                    row[i] = (uint8_t)(int8_t)(d < -128 ? -128 : d > 127 ? 127 : d);
+                }
+                continue;
+            }
             for (int i = 0; i < WF_BINS; i += 2) {
                 uint8_t lo = quant(v[2 * i + fs] - fl);
                 uint8_t hi = i + 1 < WF_BINS ? quant(v[2 * i + 2 + fs] - fl) : 0;
@@ -465,8 +481,10 @@ static void spectra(uint32_t end, int b) {
 }
 
 // ---------------------------------------------------------------- the search
-static inline int nib(const uint8_t *row, int i) {
-    return (row[i >> 1] >> ((i & 1) << 2)) & 15;
+static inline int level(const uint8_t *row, int i) {   // a bin's level against the noise [0.5 dB]
+    if (WF8)
+        return (int8_t)row[i];
+    return k_level[(row[i >> 1] >> ((i & 1) << 2)) & 15];
 }
 
 static const uint8_t *plane_row(int b, int plane) {   // plane: time step x 2 + sub-bin
@@ -475,6 +493,10 @@ static const uint8_t *plane_row(int b, int plane) {   // plane: time step x 2 + 
 
 static void unpack(int b, int plane, int8_t *out) {   // a row's levels [0.5 dB]
     const uint8_t *row = plane_row(b, plane);
+    if (WF8) {
+        memcpy(out, row, (size_t)WF_BINS);
+        return;
+    }
     for (int i = 0; i < ROW_BYTES; i++) {
         out[2 * i] = k_level[row[i] & 15];
         out[2 * i + 1] = k_level[row[i] >> 4];
@@ -607,7 +629,7 @@ static int8_t snr_of(const ftx_candidate_t *c, const ftx_message_t *msg) {
         int b = c->time_offset + k;
         if (b < over || b < 0 || b >= R.nblk)
             continue;
-        sig += powf(10.0f, 0.05f * (float)k_level[nib(plane_row(b, plane), c->freq_offset + tones[k])]);
+        sig += powf(10.0f, 0.05f * (float)level(plane_row(b, plane), c->freq_offset + tones[k]));
         n++;
     }
     if (!n)
@@ -641,7 +663,7 @@ static void decode_one(void) {
         }
         const uint8_t *row = plane_row(b, plane);
         for (int t = 0; t < nt; t++)
-            o[t] = (uint8_t)(FLAT + k_level[nib(row, c->freq_offset + t)]);
+            o[t] = (uint8_t)(FLAT + level(row, c->freq_offset + t));
     }
     ftx_waterfall_t wf = {.max_blocks = NN, .num_blocks = NN, .num_bins = nt, .time_osr = 1, .freq_osr = 1,
                           .mag = R.mini, .block_stride = nt, .protocol = P->proto};

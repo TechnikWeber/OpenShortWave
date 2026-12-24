@@ -44,4 +44,5 @@ void test_cwdec(void);
 void test_wspr(void);
 void test_ana(void);
 void test_ft8(void);
+void test_ft8wf(void);   // on demand only
 void test_ft8tx(void);
