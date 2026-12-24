@@ -180,6 +180,7 @@ static void dsp_config(rxd_config *c, uint32_t lo_hz) {
     c->nr = g_rx.nr;
     c->nb = g_rx.nb;
     c->anf = g_rx.anf;
+    c->sam = g_rx.sam;
     c->agc = (rxd_agc)g_rx.agc;
     // the largest gain lifts a peak at the threshold to the target; with the AGC off, S9 reaches the target
     c->agc_max_db = 20.0f * log10f(RXD_TARGET) - (RX_AGC_THR_DBM - g_rx.dbm_fs);
@@ -377,6 +378,11 @@ static void out_rx(out_t *o) {
     out_int(o, "nr", g_rx.nr);
     out_bool(o, "nb", g_rx.nb);
     out_bool(o, "anf", g_rx.anf);
+    out_bool(o, "sam", g_rx.sam);
+    if (g_rx.sam && g_app.radio.mode == MODE_AM) {
+        out_float(o, "sam_lock", rxd_sam_lock(&g_rx.dsp), 2);
+        out_float(o, "sam_hz", rxd_sam_hz(&g_rx.dsp), 1);
+    }
     out_uint(o, "nb_pulses", rxd_nb_pulses(&g_rx.dsp));
     if (g_rx.sql_dbm)
         out_int(o, "sql_dbm", g_rx.sql_dbm);
@@ -456,6 +462,10 @@ static int c_nb(out_t *o, int argc, char **argv) {
 
 static int c_anf(out_t *o, int argc, char **argv) {
     return c_flag(o, argc, argv, &g_rx.anf, "rx anf on|off");
+}
+
+static int c_sam(out_t *o, int argc, char **argv) {
+    return c_flag(o, argc, argv, &g_rx.sam, "rx sam on|off");
 }
 
 static int c_sql(out_t *o, int argc, char **argv) {
@@ -786,6 +796,7 @@ static const cons_cmd k_rx[] = {
     {"nr", "[0-3]", "noise reduction", c_nr},
     {"nb", "[on|off]", "noise blanker", c_nb},
     {"anf", "[on|off]", "automatic notch (not in CW)", c_anf},
+    {"sam", "[on|off]", "AM through the synchronous detector (sam_lock, sam_hz in rx status)", c_sam},
     {"sql", "[off|<dBm>]", "squelch: the loudspeaker opens at this S-meter level", c_sql},
     {"vol", "[<0-100>]", "volume", c_vol},
     {"mute", "[on|off]", "mute the audio", c_mute},

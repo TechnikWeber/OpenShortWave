@@ -276,6 +276,7 @@ static inline osw_radio *gk_radio(void) {
 int gk_band_now(void);                                  // the band of the dial, -1 between the bands
 void gk_band_label(int i, char *buf, size_t n);         // "20 m", or an en dash
 void gk_upper(char *dst, const char *src, size_t n);
+void gk_mode_text(osw_mode m, char *buf, size_t n);   // the mode in capitals; AM through the synchronous detector: SAM
 void gk_width_text(int hz, char *buf, size_t n, bool unit_k);   // "2.7 kHz", or "2.7k"
 void gk_tx_reason(char *buf, size_t n, bool *ok);       // why a transmission on the dial would be refused now
 

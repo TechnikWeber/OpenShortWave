@@ -7,6 +7,9 @@
 #define PI_D 3.14159265358979323846
 #define DC_COEF 2e-4f        // DC removal at the input: about 3 Hz
 #define AM_COEF 6.4e-4f      // the carrier of AM: 0.1 s
+#define SAM_KP 0.01706f      // the synchronous detector's PLL: 30 Hz natural frequency, damping 0.707 ...
+#define SAM_KI 1.455e-4f
+#define SAM_WMAX 0.1206f     // ... and the carrier at most 300 Hz from the dial
 #define HP_POLE 0.995f       // DC blocker of the audio: 12 Hz
 #define FM_REF_HZ 2500.0f    // FM: this deviation gives RXD_TARGET
 #define NB_THR 20.0f         // the noise blanker: a pulse 13 dB over the band's average power ...
@@ -135,6 +138,10 @@ void rxd_init(rxdsp_t *d) {
 void rxd_set(rxdsp_t *d, const rxd_config *c) {
     bool first = !d->have_cfg;
     bool pass = first || c->lo_hz != d->cfg.lo_hz || c->hi_hz != d->cfg.hi_hz;
+    if (first || c->kind != d->cfg.kind || c->sam != d->cfg.sam) {   // the synchronous detector starts afresh
+        d->sam_nco = (cpx){1.0f, 0.0f};
+        d->sam_w = d->sam_q2 = d->sam_p2 = 0.0f;
+    }
     d->cfg = *c;
     d->have_cfg = true;
 
@@ -210,7 +217,25 @@ static float demod(rxdsp_t *d, cpx z) {
         float g = agc(d, env);
         d->agc_gain = g;
         cpx a = {zd.re * g, zd.im * g};
-        if (d->cfg.kind == RXD_AM) {   // the envelope without its carrier
+        if (d->cfg.kind == RXD_AM && d->cfg.sam) {   // the part in phase with the carrier, without the carrier
+            float c = d->sam_nco.re, s = d->sam_nco.im;
+            float bi = a.re * c + a.im * s, bq = a.im * c - a.re * s;   // turned back by the PLL's phase
+            // the error: the quadrature part over the carrier (not over the envelope, which the sidebands may take
+            // through zero), about the phase error in radians while locked
+            float car = d->am_dc > 1e-6f ? d->am_dc : 1e-6f, err = bq / car;
+            err = err > 1.0f ? 1.0f : err < -1.0f ? -1.0f : err;
+            d->sam_w += SAM_KI * err;
+            d->sam_w = d->sam_w > SAM_WMAX ? SAM_WMAX : d->sam_w < -SAM_WMAX ? -SAM_WMAX : d->sam_w;
+            // the oscillator turned by its step (at most 0.14 rad: cos and sin to the third order, the rest left to the
+            // loop) and kept on the unit circle; no sinf and cosf on core 1
+            float dp = d->sam_w + SAM_KP * err, cr = 1.0f - 0.5f * dp * dp, ci = dp * (1.0f - dp * dp / 6.0f);
+            float nr = c * cr - s * ci, ni = c * ci + s * cr, u = 1.5f - 0.5f * (nr * nr + ni * ni);
+            d->sam_nco = (cpx){nr * u, ni * u};
+            d->sam_q2 += (bq * bq - d->sam_q2) * AM_COEF;   // locked, nothing is left in quadrature
+            d->sam_p2 += (bi * bi + bq * bq - d->sam_p2) * AM_COEF;
+            d->am_dc += (bi - d->am_dc) * AM_COEF;
+            y = bi - d->am_dc;
+        } else if (d->cfg.kind == RXD_AM) {   // the envelope without its carrier
             float e = sqrtf(a.re * a.re + a.im * a.im);
             d->am_dc += (e - d->am_dc) * AM_COEF;
             y = e - d->am_dc;
@@ -295,6 +320,19 @@ void rxd_set_tap(rxdsp_t *d, cpx *ring, int n, uint32_t *w) {
     d->tap = ring;
     d->tap_w = w;
     d->tap_mask = (uint32_t)n - 1u;
+}
+
+// 1 - 2 q2 / p2: 1 with nothing in quadrature (locked, whatever the sidebands do to the envelope), 0 for a phase at
+// random, where half the power is in quadrature.
+float rxd_sam_lock(const rxdsp_t *d) {
+    if (d->cfg.kind != RXD_AM || !d->cfg.sam || d->sam_p2 <= 0.0f)
+        return 0.0f;
+    float l = 1.0f - 2.0f * d->sam_q2 / d->sam_p2;
+    return l < 0.0f ? 0.0f : l > 1.0f ? 1.0f : l;
+}
+
+float rxd_sam_hz(const rxdsp_t *d) {
+    return d->sam_w * RXD_FS / (2.0f * (float)PI_D);
 }
 
 float rxd_gain_db(const rxdsp_t *d) {

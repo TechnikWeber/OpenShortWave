@@ -60,7 +60,7 @@ static const gk_sheet k_filter = {"FILTER", filter_count, filter_item, filter_pi
 
 // DSP: toggles
 static int dsp_count(void) {
-    return 5;
+    return 6;
 }
 static void dsp_item(int i, char *buf, size_t n, bool *on) {
     switch (i) {
@@ -83,6 +83,10 @@ static void dsp_item(int i, char *buf, size_t n, bool *on) {
         snprintf(buf, n, "AGC %s", rx_agc_name(g_rx.agc));
         *on = g_rx.agc != AGC_OFF;
         break;
+    case 5:
+        snprintf(buf, n, "SAM");
+        *on = g_rx.sam;
+        break;
     default:
         if (g_rx.sql_dbm) {
             char s[12];
@@ -104,12 +108,15 @@ static void dsp_pick(int i) {
         g_rx.anf = !g_rx.anf;
     else if (i == 3)
         rx_agc_next();
+    else if (i == 5)
+        g_rx.sam = !g_rx.sam;
     else
         rx_sql_next();
 }
 static const gk_sheet k_dsp = {"DSP", dsp_count, dsp_item, dsp_pick, true,
                                "NR 1-3 take more noise away; the notch takes steady whistles (not in CW); SQL opens "
-                               "the loudspeaker from that S-meter level.",
+                               "the loudspeaker from that S-meter level; SAM: AM locked to its carrier, clean when "
+                               "fading takes the carrier.",
                                NULL, NULL};
 
 static void key(int i) {
@@ -201,7 +208,7 @@ static void update_status(void) {
     int b = gk_band_now();
     gk_band_label(b, t, sizeof t);
     set_text(R.band, b >= 0 ? t : "");
-    gk_upper(t, mode_name(r->mode), sizeof t);
+    gk_mode_text(r->mode, t, sizeof t);
     set_text(R.mode_l, t);
     gk_width_text(g_rx.width_hz[r->mode], t, sizeof t, true);
     set_text(R.filt, t);
@@ -236,7 +243,15 @@ static void update_info(void) {
         snprintf(t, sizeof t, "knob: %s   \xc2\xb7   step %s", rit, st);
         break;
     default:
-        snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   split %s", rit, st, r->split ? "on" : "off");
+        if (r->mode == MODE_AM && g_rx.sam) {   // instead of the split: the synchronous detector
+            float hz = rxd_sam_hz(&g_rx.dsp);
+            if (rxd_sam_lock(&g_rx.dsp) > 0.5f)
+                snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   SAM locked %+.0f Hz", rit, st, (double)hz);
+            else
+                snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   SAM searching", rit, st);
+        } else {
+            snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   split %s", rit, st, r->split ? "on" : "off");
+        }
         break;
     }
     scan_view v;
@@ -257,7 +272,7 @@ static void update_keys(void) {
     int b = gk_band_now();
     gk_band_label(b, t, sizeof t);
     gk_keys_value(&R.k, 0, t);
-    gk_upper(t, mode_name(r->mode), sizeof t);
+    gk_mode_text(r->mode, t, sizeof t);
     gk_keys_value(&R.k, 1, t);
     gk_width_text(g_rx.width_hz[r->mode], t, sizeof t, false);
     gk_keys_value(&R.k, 2, t);
@@ -270,8 +285,10 @@ static void update_keys(void) {
         on[n_on++] = "NB";
     if (g_rx.anf)
         on[n_on++] = "notch";
-    if (g_rx.sql_dbm)
+    if (g_rx.sql_dbm && n_on < 4)
         on[n_on++] = "SQL";
+    if (g_rx.sam && r->mode == MODE_AM && n_on < 4)
+        on[n_on++] = "SAM";
     t[0] = '\0';
     for (int i = 0; i < n_on; i++) {
         if (i)

@@ -45,6 +45,10 @@ void gk_band_label(int i, char *buf, size_t n) {
     snprintf(buf, n, "%.*s m", (int)k, b->name);
 }
 
+void gk_mode_text(osw_mode m, char *buf, size_t n) {
+    gk_upper(buf, m == MODE_AM && g_rx.sam ? "sam" : mode_name(m), n);
+}
+
 void gk_upper(char *dst, const char *src, size_t n) {
     size_t i = 0;
     for (; src[i] && i + 1 < n; i++)
@@ -562,7 +566,7 @@ static void bt_freq(int i, char *buf, size_t n) {
         m = "AM";
     } else if (i == gk_band_now()) {
         f = r->vfo[r->cur];
-        gk_upper(mu, mode_name(r->mode), sizeof mu);
+        gk_mode_text(r->mode, mu, sizeof mu);
         m = mu;
     } else {
         bool cw = r->mode == MODE_CW || r->mode == MODE_CWR, dig = r->mode == MODE_DIGU || r->mode == MODE_DIGL;

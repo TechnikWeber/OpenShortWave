@@ -1,4 +1,4 @@
-// The receive DSP of rxdsp.c: its filters, the demodulators (SSB, CW, AM, FM) with their levels and sidebands,
+// The receive DSP of rxdsp.c: its filters, the demodulators (SSB, CW, AM, SAM, FM) with their levels and sidebands,
 // the AGC, the I/Q correction and its measurement (iqcal.c), the noise blanker, noise reduction and notch (anr.c);
 // then the receiver of the application on the simulated band, through the console, with rx iqcal, rx smcal and
 // the squelch on a carrier of the simulator.
@@ -167,6 +167,29 @@ static void test_demod(void) {
     int n = run(&s, 0.8);
     a = amp_at(g_y + n / 2, n / 2, 1000.0);
     CHECK(NEAR(db(a / 0.01), 0.0, 0.3), "AM: 50 %% of a carrier of 0.02 gives 0.01 (%.2f dB)", db(a / 0.01));
+    sigdef faded = {.f = IF_HZ + 40.0, .amp = 0.005, .am_m = 2.0, .am_f = 1000.0};   // the carrier 12 dB down
+    n = run(&faded, 0.8);
+    double e1 = amp_at(g_y + n / 2, n / 2, 1000.0), e2 = amp_at(g_y + n / 2, n / 2, 2000.0);
+
+    // SAM: the synchronous detector on a carrier 40 Hz off the dial; with the carrier faded under its sidebands
+    rxd_config cs = g_d.cfg;
+    cs.sam = true;
+    rxd_set(&g_d, &cs);
+    sigdef sm = {.f = IF_HZ + 40.0, .amp = 0.02, .am_m = 0.5, .am_f = 1000.0};
+    n = run(&sm, 0.8);
+    a = amp_at(g_y + n / 2, n / 2, 1000.0);
+    CHECK(NEAR(db(a / 0.01), 0.0, 0.3) && rxd_sam_lock(&g_d) > 0.9f && NEAR(rxd_sam_hz(&g_d), 40.0, 1.0),
+          "SAM: 50 %% of a carrier 40 Hz off gives 0.01 (%.2f dB), lock %.2f at %.1f Hz", db(a / 0.01),
+          (double)rxd_sam_lock(&g_d), (double)rxd_sam_hz(&g_d));
+    faded.t = 0.0;
+    n = run(&faded, 0.8);
+    double s1 = amp_at(g_y + n / 2, n / 2, 1000.0), s2 = amp_at(g_y + n / 2, n / 2, 2000.0);
+    CHECK(db(s2 / s1) < -40.0 && db(e2 / e1) > -15.0 && rxd_sam_lock(&g_d) > 0.9f,
+          "SAM: the carrier faded 12 dB under its sidebands: second harmonic %.1f dBc (the envelope's %.1f dBc), lock "
+          "%.2f", db(s2 / s1), db(e2 / e1), (double)rxd_sam_lock(&g_d));
+    sigdef ssb = {.f = IF_HZ + 1000.0, .amp = 0.01};   // no carrier: nothing to lock to
+    run(&ssb, 0.8);
+    CHECK(rxd_sam_lock(&g_d) < 0.3f, "SAM: a tone 1 kHz off and no carrier: lock %.2f", (double)rxd_sam_lock(&g_d));
 
     config(RXD_FM, -6000.0f, 6000.0f, 0.0f, RXD_AGC_OFF);
     sigdef f = {.f = IF_HZ, .amp = 0.001, .fm_dev = 2500.0, .fm_f = 1000.0};
@@ -560,6 +583,15 @@ static void test_app_rx(void) {
     cmd("keys turn 2", 0);
     CHECK(g_app.knob == KNOB_FREQ && g_app.radio.vfo[g_app.radio.cur] == f0 + 2 * g_app.radio.step_hz,
           "knob: back on the frequency, 2 steps up (%lu)", (unsigned long)g_app.radio.vfo[g_app.radio.cur]);
+
+    // SAM on the broadcast station of 7.205 MHz
+    cmd("mode am", 0);
+    cmd("freq 7205000", 0);
+    cmd("rx sam on", 1500);
+    cmd("rx status", 0);
+    CHECK(strstr(g_con, "\"sam\":true") && field("sam_lock") > 0.5 && NEAR(field("sam_hz"), 0.0, 20.0),
+          "rx sam on 7.205 MHz: lock %.2f, carrier %.1f Hz: %s", field("sam_lock"), field("sam_hz"), g_con);
+    cmd("rx sam off", 0);
     simrx_stop();
 }
 

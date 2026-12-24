@@ -60,6 +60,7 @@ typedef struct {
     rx_agc agc;
     uint8_t nr;                // noise reduction: 0 (off) to 3
     bool nb, anf;              // noise blanker, automatic notch
+    bool sam;                  // AM through the synchronous detector
     uint8_t vol;               // volume 0..100: the audio x (vol / 100)^2
     bool mute;
     int16_t sql_dbm;           // squelch: the S-meter level that opens the loudspeaker [dBm]; 0: off

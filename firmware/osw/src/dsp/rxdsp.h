@@ -9,7 +9,10 @@
 // (a delay of 16 samples gives that look-ahead) and the 20 after: 0.35 ms per pulse.
 //
 // Demodulation: SSB shifts the passband back and takes the real part; CW the same with the tone (pitch) of a
-// carrier on the dial; AM takes the envelope, FM the change of phase. The passband [lo, hi] is given from the
+// carrier on the dial; AM takes the envelope, FM the change of phase. AM with the synchronous detector (sam) locks a
+// PLL to the carrier (30 Hz, damped 0.7; it follows the carrier up to 300 Hz from the dial) and takes the part in
+// phase with it: when fading takes the carrier down more than the sidebands, the envelope folds over and distorts,
+// the part in phase does not. The passband [lo, hi] is given from the
 // receive frequency: USB 300..3000 Hz, LSB -3000..-300 Hz, CW -250..250 Hz around the signal heard.
 //
 // Levels: full scale is 1 at the input. With the AGC off and a gain of 0 dB, a complex tone of amplitude A gives
@@ -51,6 +54,7 @@ typedef struct {
     uint8_t nr;            // noise reduction 0 (off) to 3
     bool nb;               // noise blanker
     bool anf;              // automatic notch (not in CW)
+    bool sam;              // AM: the synchronous detector
 } rxd_config;
 
 typedef struct {
@@ -77,6 +81,9 @@ typedef struct {
     int bfo_n;
     cpx fm_prev;
     float am_dc;                       // the carrier of AM
+    cpx sam_nco;                       // the synchronous detector's PLL: its oscillator e^(j phase) ...
+    float sam_w;                       // ... and its frequency [rad a sample]
+    float sam_q2, sam_p2;              // the average power in quadrature with the carrier, and of all
     float hp_x, hp_y;                  // DC blocker of the audio
     cpx nb_dl[RXD_NB_D];               // the noise blanker: its delay line ...
     int nb_pos;
@@ -103,6 +110,8 @@ int rxd_process(rxdsp_t *d, const cpx *in, int n, float *audio);
 
 // The AGC's gain now [dB] (with the AGC off: the fixed gain).
 float rxd_gain_db(const rxdsp_t *d);
+float rxd_sam_lock(const rxdsp_t *d);   // 0 to 1: above 0.5 the synchronous detector is locked
+float rxd_sam_hz(const rxdsp_t *d);     // the carrier from the dial, as its PLL has it [Hz]
 
 // Pulses the noise blanker has blanked so far.
 static inline uint32_t rxd_nb_pulses(const rxdsp_t *d) {
