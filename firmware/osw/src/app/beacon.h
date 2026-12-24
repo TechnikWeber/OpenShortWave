@@ -30,3 +30,4 @@ void beacon_poll(void);        // each pass of core 0's loop
 void beacon_get(bcn_status *s);
 const char *beacon_start(int band, uint32_t n_max, float audio_hz);   // NULL when it runs, else why not
 void beacon_stop(const char *why);
+bool beacon_running(void);     // waiting for a slot or sending

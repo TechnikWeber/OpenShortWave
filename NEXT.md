@@ -222,15 +222,17 @@ review):
      transmit chain (4-FSK with a continuous phase, the PEP set so that the tone has the power it reports, the end
      after 162 symbols, the operator's PTT takes over). The PC tests run a whole transmission on the simulated board
      and measure the tones at the RF. The front panel and the workshop now set the radio's clock when they connect
-     (the radio keeps no time while it is off). To do: a WSPR entry on the display (it needs UTC first; a beacon
-     screen or a line in the transmit screen), and a first beacon on the air once the board transmits.
+     (the radio keeps no time while it is off). To do: a first beacon on the air once the board transmits (the
+     display's sheet is in z2).
    - z2. Written 24 December 2026, **M5: the antenna analyser** (firmware README, The antenna analyser;
      `src/app/ana.c`, console group `ana`): the SWR over a band, point by point with a 1 W carrier of the tuning
      source (no trip on REF at 1.2 W or less, so it runs into any antenna), about 50 ms a point; the lowest point,
      the window of SWR 2 and its middle; the radio as before afterwards; the operator's PTT, key, TUNE or any
-     transmission end it at once. The simulator has a resonant antenna for it (`sim_set_antenna_res`). To do: a
-     plot on the display and in the front panel, and on the board a check of the readings at 1 W against a known
-     load (50 ohm, 100 ohm for SWR 2) and an antenna analyser of the owner's, if there is one.
+     transmission end it at once. The simulator has a resonant antenna for it (`sim_set_antenna_res`). On the
+     display: the screen Analyser (the SWR curve as the points come, the window of SWR 2 and its middle) and the
+     sheet WSPR (start, stop, the next slot or the symbol on the air), both from the menu. To do: a plot in the
+     front panel, and on the board a check of the readings at 1 W against a known load (50 ohm, 100 ohm for SWR 2)
+     and an antenna analyser of the owner's, if there is one.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

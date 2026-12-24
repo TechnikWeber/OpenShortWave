@@ -37,7 +37,7 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 | `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection and its fast checks per sample (`txguard.c`, `txfast.c`), controls, console, settings, event log, radio state, CAT, the Morse code (`morse.c`) |
 | `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the calibrations (`txcal.c`), the voice memories (`vmem.c`), the memory channels and the scan (`mem.c`), the USB sound card without the USB stack (`uac.c`) |
 | `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`), the transmitter's speech processing (`speech.c`: equaliser, compressor, VOX), IMA ADPCM for the voice memories (`adpcm.c`), the CW decoder (`cwdec.c`) |
-| `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`, `scr_cal.c`, `scr_set.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
+| `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`, `scr_cal.c`, `scr_set.c`, `scr_ana.c`) and the WSPR sheet (`sh_wspr.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
 | `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the transmitter's PWM, PIO, ADC stream and trip interrupt (`txhw.c`), the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`), the sound card on TinyUSB (`usb_audio.c`) |
 | `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`), the transmitter's hardware (the PWM, the PIO's frames into the Si5351, the stage into an antenna, the detectors) |
 | `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
@@ -287,6 +287,14 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   the chosen one; a tap or the arrows choose, − and + change a number by its unit at once (as `set` does), SAVE
   writes the settings and with them the memory channels, BACK goes back. The callsign and the locator are text and
   stay with the console's `set`.
+- **Analyser** (`scr_ana.c`, MENU: Analyser; not in the mockup): SWEEP measures the SWR over the band of the dial at
+  1 W ([The antenna analyser](#the-antenna-analyser)) and draws it as the points come: the reflection as the
+  vertical scale (SWR 1 at the bottom, 1.5, 2 in amber, 3 and 5), the middle of the window of SWR 2 as a green
+  line, and the window in the line above the plot. SWEEP again stops it, BAND picks the band, POINTS 21, 41 or 81.
+  Leaving the screen ends a sweep.
+- **WSPR** (`sh_wspr.c`, MENU: WSPR, a sheet): START and STOP the beacon ([The WSPR beacon](#the-wspr-beacon)),
+  what it does (the seconds to the next slot, the symbol on the air, or how many it sent) and the band it sends on;
+  a refusal (no callsign, no clock) comes as a note.
 
 MENU (also the knob's long press) switches between them. A key whose function comes later says what and when, for
 2.5 s. `gui screen <name>` shows one, and the CI keeps a screenshot of each from the [simulator](#simulator)

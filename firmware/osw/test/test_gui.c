@@ -9,6 +9,7 @@
 
 #include "app.h"
 #include "bands.h"
+#include "beacon.h"
 #include "fonts.h"
 #include "gui.h"
 #include "gui_host.h"
@@ -409,5 +410,39 @@ void test_gui(void) {
     run("gui key 6", 300);   // BACK
     run("gui status", 0);
     CHECK(has("\"screen\":\"transmit\""), "settings: BACK to the screen before: %s", g_con);
+
+    // the analyser: from the menu, a sweep over 20 m into an antenna resonant at 14.150 MHz
+    sim_set_antenna_res(14.15e6, 40.0);
+    run("freq 14.2M", 100);
+    run("keys inject enc long", 300);
+    run("gui pick 10", 300);   // Analyser
+    run("gui status", 0);
+    CHECK(has("\"screen\":\"analyser\"") && has("SWEEP measures"), "MENU, Analyser: %s", g_con);
+    run("gui key 1", 3500);   // SWEEP: 41 points
+    run("gui status", 0);
+    CHECK(has("SWR below 2 from") && has("the middle 14.15"), "the analyser after a sweep: %s", g_con);
+    int curve = 0;
+    for (int y = 44; y < 233; y++)
+        for (int x = 34; x < 471; x++)
+            curve += px(x, y) == RGB565(K_CYAN);
+    CHECK(curve > 300, "the curve of the SWR: %d pixels", curve);
+    CHECK(lround(g_app.synth.tx.f_hz) == 14200000L, "the dial back at 14.2 MHz (%.3f)", g_app.synth.tx.f_hz);
+    shot("gui-analyser.png");
+    sim_set_antenna(1.0f);
+
+    // the WSPR beacon's sheet: START without a callsign says why not; with one it waits for the even minute
+    run("keys inject enc long", 300);
+    run("gui pick 11", 300);   // WSPR
+    run("gui status", 0);
+    CHECK(has("\"sheet\":\"WSPR BEACON\""), "MENU, WSPR: %s", g_con);
+    run("gui pick 1", 300);   // START
+    CHECK(beacon_running() == false, "N0CALL: no beacon");
+    run("set callsign K1ABC", 0);   // the WSPR protocol's example
+    run("set locator FN42", 0);
+    run("gui pick 1", 300);
+    CHECK(beacon_running(), "START: the beacon waits for its slot");
+    shot("gui-wspr.png");
+    run("gui pick 1", 300);   // STOP
+    CHECK(!beacon_running(), "STOP: off");
     simrx_stop();
 }

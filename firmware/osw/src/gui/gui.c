@@ -17,7 +17,8 @@
 uint16_t gk_pool[GK_POOL_PX] __attribute__((aligned(8)));
 uint8_t gk_state[GK_STATE_BYTES] __attribute__((aligned(8)));
 
-static const gk_screen *const k_scr[SCR_COUNT] = {&scr_rx, &scr_tx, &scr_ft8, &scr_cw, &scr_test, &scr_cal, &scr_set};
+static const gk_screen *const k_scr[SCR_COUNT] = {&scr_rx,   &scr_tx,  &scr_ft8, &scr_cw,
+                                                  &scr_test, &scr_cal, &scr_set, &scr_ana};
 
 static struct {
     bool ready;
@@ -859,7 +860,7 @@ const gk_sheet gk_keypad_sheet = {"FREQUENCY", kp_count, NULL, kp_pick, true, NU
 // ---------------------------------------------------------------- MENU: the screens
 static const struct {
     const char *name;
-    int scr;   // gk_scr, or -1: a note
+    int scr;   // gk_scr, or -1: a note, -2 the band sheet, -3 the keypad, -4 the WSPR beacon
     const char *note;
 } k_menu[] = {
     {"Receive", SCR_RX, NULL},
@@ -871,6 +872,8 @@ static const struct {
     {"Frequency", -3, NULL},
     {"Settings", SCR_SET, NULL},
     {"Touch", SCR_CAL, NULL},
+    {"Analyser", SCR_ANA, NULL},
+    {"WSPR", -4, NULL},
 };
 
 static int menu_count(void) {
@@ -889,6 +892,8 @@ static void menu_pick(int i) {
         gk_sheet_open(&gk_band_sheet);
     } else if (k_menu[i].scr == -3) {
         gk_sheet_open(&gk_keypad_sheet);
+    } else if (k_menu[i].scr == -4) {
+        gk_sheet_open(&gk_wspr_sheet);
     } else {
         gk_toast(k_menu[i].note);
     }

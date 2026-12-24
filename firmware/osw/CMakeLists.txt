@@ -119,6 +119,8 @@ set(OSW_GUI_SRC
     src/gui/scr_test.c
     src/gui/scr_cal.c
     src/gui/scr_set.c
+    src/gui/scr_ana.c
+    src/gui/sh_wspr.c
     src/gui/wfall.c
     src/gui/fonts.c
 )

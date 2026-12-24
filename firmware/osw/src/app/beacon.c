@@ -191,6 +191,10 @@ void beacon_poll(void) {
     send();
 }
 
+bool beacon_running(void) {
+    return B.st != BCN_OFF;
+}
+
 void beacon_get(bcn_status *s) {
     memset(s, 0, sizeof *s);
     s->state = B.st;

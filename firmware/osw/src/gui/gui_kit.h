@@ -245,6 +245,7 @@ const gk_sheet *gk_sheet_now(void);
 
 extern const gk_sheet gk_band_sheet, gk_menu_sheet, gk_keypad_sheet;
 extern const gk_sheet gk_mem_sheet;   // the memory channels
+extern const gk_sheet gk_wspr_sheet;  // the WSPR beacon (sh_wspr.c)
 void gk_scan_toggle(void);            // the channels' scan if one is set, else the band's; or end it
 extern const gk_sheet gk_mode_sheet;   // scr_rx.c
 
@@ -252,7 +253,7 @@ extern const gk_sheet gk_mode_sheet;   // scr_rx.c
 void gk_toast(const char *text);
 
 // ---------------------------------------------------------------- screens
-typedef enum { SCR_RX, SCR_TX, SCR_FT8, SCR_CW, SCR_TEST, SCR_CAL, SCR_SET, SCR_COUNT } gk_scr;
+typedef enum { SCR_RX, SCR_TX, SCR_FT8, SCR_CW, SCR_TEST, SCR_CAL, SCR_SET, SCR_ANA, SCR_COUNT } gk_scr;
 
 typedef struct {
     const char *name;               // on the console: gui screen <name>
@@ -263,7 +264,7 @@ typedef struct {
     void (*leave)(void);            // before the next screen is built, may be NULL
 } gk_screen;
 
-extern const gk_screen scr_rx, scr_tx, scr_ft8, scr_cw, scr_test, scr_cal, scr_set;
+extern const gk_screen scr_rx, scr_tx, scr_ft8, scr_cw, scr_test, scr_cal, scr_set, scr_ana;
 
 void gk_show(gk_scr s);   // at the next gui_poll
 gk_scr gk_previous(void);   // the screen shown before this one

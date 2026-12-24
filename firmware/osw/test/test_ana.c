@@ -126,8 +126,9 @@ void test_ana(void) {
     sim_run(100);
     CHECK(g_app.radio.vfo[g_app.radio.cur] == vfo0 && g_app.radio.mode == mode0 && !g_app.radio.split,
           "the radio as before: %u Hz, mode %d", (unsigned)g_app.radio.vfo[g_app.radio.cur], (int)g_app.radio.mode);
-    CHECK((uint32_t)g_app.synth.tx.f_hz == vfo0 && g_app.txg.state == TXS_RX && g_app.txg.fault == TXR_OK,
-          "the synthesizer back at 7.1 MHz, receiving, no fault (%.0f)", g_app.synth.tx.f_hz);
+    CHECK(lround(g_app.synth.tx.f_hz) == (long)vfo0 && g_app.txg.state == TXS_RX && g_app.txg.fault == TXR_OK,
+          "the synthesizer back at 7.1 MHz (%.3f), receiving (%s), no fault (%s)", g_app.synth.tx.f_hz,
+          txg_state_name(g_app.txg.state), txg_reason_text(g_app.txg.fault));
 
     // stopped in the middle, and the operator's PTT ends it
     run("ana sweep band=20m");
