@@ -6,9 +6,17 @@
 
 #define K_GAUSS 5.336446f   // pi sqrt(2 / ln 2)
 
+// erfc(x) for x >= 0 to 1.5e-7 (Abramowitz and Stegun 7.1.26). Not libm's erfcf: the RP2350's link puts libm into RAM,
+// and erfcf with erff would take 1.9 kB of it.
+static float erfc_pos(float x) {
+    float t = 1.0f / (1.0f + 0.3275911f * x);
+    float p = t * (0.254829592f + t * (-0.284496736f + t * (1.421413741f + t * (-1.453152027f + t * 1.061405429f))));
+    return p * expf(-x * x);
+}
+
 void gfsk_table(float bt, float h[GFSK_H]) {
     for (int i = 0; i < GFSK_H; i++)
-        h[i] = 0.5f * erfcf(K_GAUSS * bt * (float)i / (float)(2 * (GFSK_H - 1)));
+        h[i] = 0.5f * erfc_pos(K_GAUSS * bt * (float)i / (float)(2 * (GFSK_H - 1)));
 }
 
 static float half(const float h[GFSK_H], float x) {   // h(x), x >= 0 [symbols]

@@ -90,7 +90,7 @@ void osw_panic(const char *fmt, ...) __attribute__((noreturn));
 void osw_fault(const uint32_t *frame) __attribute__((noreturn));
 void osw_nmi(const uint32_t *frame);
 
-static void __not_in_flash_func(stop_note)(uint32_t kind, uint32_t pc, uint32_t lr, uint32_t arg, uint32_t text) {
+static void stop_note(uint32_t kind, uint32_t pc, uint32_t lr, uint32_t arg, uint32_t text) {
     g_stop.kind = kind;
     g_stop.core = get_core_num();
     g_stop.n = 1;
@@ -118,7 +118,9 @@ void osw_panic(const char *fmt, ...) {
 }
 
 // The fault and the NMI find what they interrupted on the stack that was in use: MSP or PSP, by EXC_RETURN's bit 2.
-void __attribute__((naked)) __not_in_flash_func(isr_hardfault)(void) {
+// They stay in the flash: in RAM they would move the start of .bss over an 8 kB boundary (the DMA rings' alignment)
+// and lose the 8 kB; core 1 never rings while a flash write runs (it waits in RAM then).
+void __attribute__((naked)) isr_hardfault(void) {
     __asm volatile("tst lr, #4\n\t"
                    "ite eq\n\t"
                    "mrseq r0, msp\n\t"
@@ -128,12 +130,12 @@ void __attribute__((naked)) __not_in_flash_func(isr_hardfault)(void) {
                    "bx r1\n\t");
 }
 
-void __attribute__((used)) __not_in_flash_func(osw_fault)(const uint32_t *frame) {
+void __attribute__((used)) osw_fault(const uint32_t *frame) {
     stop_note(HAL_STOP_FAULT, frame[6], frame[5], (scb_hw->hfsr & 0xFFFF0000u) | (scb_hw->cfsr & 0xFFFFu), 0);
     stop_restart();
 }
 
-void __attribute__((naked)) __not_in_flash_func(isr_nmi)(void) {
+void __attribute__((naked)) isr_nmi(void) {
     __asm volatile("tst lr, #4\n\t"
                    "ite eq\n\t"
                    "mrseq r0, msp\n\t"
@@ -143,7 +145,7 @@ void __attribute__((naked)) __not_in_flash_func(isr_nmi)(void) {
                    "bx r1\n\t");   // LR still holds EXC_RETURN: osw_nmi returns from the NMI
 }
 
-void __attribute__((used)) __not_in_flash_func(osw_nmi)(const uint32_t *frame) {
+void __attribute__((used)) osw_nmi(const uint32_t *frame) {
     if (g_bell >= 0)
         sio_hw->doorbell_in_clr = 1u << g_bell;
     if (g_stop.magic != STOP_MAGIC || g_stop.kind != HAL_STOP_HANG) {
