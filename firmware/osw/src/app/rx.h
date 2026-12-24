@@ -68,6 +68,7 @@ typedef struct {
     rxdsp_t dsp;
     float audio[RX_AUDIO_N];   // the audio before the volume, a ring: sample i at i & (RX_AUDIO_N - 1)
     uint32_t audio_w;          // audio samples written so far
+    float af_ms;               // its mean square over about 50 ms (VOX's anti-VOX)
     cpx zoom[RX_ZOOM_N];       // the decimated I/Q around the middle of the passband (rxd_set_tap)
     uint32_t zoom_w;
     iqcal_t iqc;               // the I/Q measurement: core 0 starts it, rx_iq runs it
@@ -110,6 +111,7 @@ void rx_filter_step(int dir, bool wrap);
 void rx_agc_next(void);
 void rx_set_vol(int vol);   // 0..100
 float rx_out_gain(void);    // for the loudspeaker: (vol / 100)^2, 0 when muted, ramped by the squelch (20 ms)
+float rx_af_db(void);       // the receiver's audio at the loudspeaker, rms of about 50 ms [dB of full scale]
 void rx_sql_next(void);     // the squelch's steps for the display: off, S1, S3, S5, S7, S9
 #define RX_SQL_MIN (-140)
 #define RX_SQL_MAX (-20)

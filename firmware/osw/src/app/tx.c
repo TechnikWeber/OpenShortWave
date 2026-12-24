@@ -12,6 +12,7 @@
 #include "hal.h"
 #include "limits25_tab.h"
 #include "rx.h"
+#include "speech.h"
 #include "uac.h"
 #include "util.h"
 
@@ -48,6 +49,14 @@ typedef struct {   // what core 0 hands core 1 for the next transmission (under 
     float sidetone;            // 0..1 of the volume
     float fwd_gain, fwd_zero_v, ref_zero_v;
     bool pd;                   // the predistortion of the band's calibration (not while cal polar measures it)
+    // the voice modes
+    bool vox;                  // speech at the microphone keys the transmitter ...
+    float vox_db;              // ... above this level [dBFS of the microphone]
+    bool anti_vox;             // ... and above the receiver's audio at the loudspeaker plus this [dB]
+    float anti_vox_db;
+    int vox_hang_ms;
+    sp_eq eq;                  // the speech's equaliser
+    int comp_db;               // ... and compressor (0: off)
 } tx_plan;
 
 typedef struct {
@@ -101,6 +110,14 @@ static struct {
     float hp_x, hp_y, last_u;
     float ph1, ph2;
     uint32_t mic_under, usb_under;
+    // speech: VOX, the equaliser and the compressor
+    sp_vox vox;
+    sp_eq_state eq_s;
+    sp_comp comp;
+    bool proc;                 // this transmission's speech goes through them
+    bool vox_asked;            // VOX asked once for this burst of speech (refused or not)
+    bool speech;
+    uint32_t t_speech;
     // keys
     bool ptt, ptt_raw;
     int ptt_cnt;
@@ -130,6 +147,10 @@ static struct {
 
 static bool cw_mode(osw_mode m) {
     return m == MODE_CW || m == MODE_CWR;
+}
+
+static bool voice_mode(osw_mode m) {   // VOX, the equaliser and the compressor
+    return m == MODE_USB || m == MODE_LSB || m == MODE_AM || m == MODE_FM;
 }
 
 // ---------------------------------------------------------------- events of core 1 for core 0
@@ -183,6 +204,13 @@ static void make_plan(tx_plan *p) {
             p->cfg.si_lat = sl;
         p->pd = !X.pd_off && g_app.cal.pd_valid[p->bank];
     }
+    p->vox = s->vox != 0;
+    p->vox_db = -(float)(s->vox_db >= 5 && s->vox_db <= 60 ? s->vox_db : 30);
+    p->anti_vox = s->anti_vox_db > 0;
+    p->anti_vox_db = (float)(s->anti_vox_db <= 40 ? s->anti_vox_db : 40) - 40.0f;
+    p->vox_hang_ms = s->vox_hang_ms >= 100 && s->vox_hang_ms <= 3000 ? s->vox_hang_ms : 700;
+    sp_eq_design(&p->eq, s->eq_db, TXD_FS);
+    p->comp_db = s->comp_db <= 20 ? s->comp_db : 20;
 }
 
 static void publish(void) {
@@ -248,6 +276,9 @@ static void start_chain(void) {   // tx_work: the design of the filters takes a 
         X.t.pd.on = false;
     X.mic_r = X.mic_w = 0;
     X.mic_live = false;
+    X.proc = voice_mode(X.p.mode) && X.src != TXSRC_TEST && (X.audio == TXA_MIC || X.audio == TXA_USB);
+    memset(&X.eq_s, 0, sizeof X.eq_s);
+    sp_comp_init(&X.comp, X.p.comp_db);
     X.hp_x = X.hp_y = X.last_u = 0.0f;
     X.ph1 = X.ph2 = 0.0f;
     X.ramp = 0.0f;
@@ -288,10 +319,12 @@ static float mic_sample(void) {
     }
     float x = X.mic[X.mic_r];
     X.mic_r = (X.mic_r + 1) & (MIC_N - 1);
+    sp_vox_feed(&X.vox, x);
     // the DC: a highpass at 100 Hz (the passband begins at 300 Hz anyway)
     X.hp_y = 0.961f * (X.hp_y + x - X.hp_x);
     X.hp_x = x;
-    X.last_u = X.hp_y * X.p.mic_gain;
+    float u = X.hp_y * X.p.mic_gain;
+    X.last_u = X.proc ? sp_comp_run(&X.comp, sp_eq_run(&X.p.eq, &X.eq_s, u)) : u;
     return X.last_u;
 }
 
@@ -301,9 +334,9 @@ static float next_audio(void) {
         return mic_sample();
     case TXA_USB: {
         float v;
-        if (uac_tx_take(&v)) {
-            X.last_u = v;
-            return v;
+        if (uac_tx_take(&v)) {   // a headset at the PC speaks in a voice mode: the same processing
+            X.last_u = X.proc ? sp_comp_run(&X.comp, sp_eq_run(&X.p.eq, &X.eq_s, v)) : v;
+            return X.last_u;
         }
         X.usb_under++;
         return X.last_u;
@@ -595,6 +628,39 @@ static void jacks(txg *g, uint32_t now) {
         X.key_req = false;
 }
 
+// VOX, each millisecond: speech at the microphone asks core 0 for the transmitter (once a burst of speech, so a
+// refusal is not asked again each millisecond), and vox_hang of silence ends it. While receiving VOX takes the
+// microphone itself; while transmitting the chain does (mic_sample), unless it speaks from the PC. The receiver's
+// audio at the loudspeaker raises the level that keys (anti-VOX): the microphone hears the loudspeaker too.
+static void vox(txg *g, uint32_t now) {
+    const tx_plan *p = &X.plan;
+    if (!X.running || X.audio != TXA_MIC) {
+        float buf[24];
+        int n;
+        while ((n = X.running ? hal_tx_mic(buf, 24) : hal_rx_mic(buf, 24)) > 0)
+            for (int i = 0; i < n; i++)
+                sp_vox_feed(&X.vox, buf[i]);
+    }
+    bool on = p->vox && voice_mode(p->mode);
+    float thr = p->vox_db;
+    if (on && p->anti_vox && g->state == TXS_RX) {
+        float av = rx_af_db() + p->anti_vox_db;
+        thr = av > thr ? av : thr;
+    }
+    X.speech = on && sp_vox_db(&X.vox) > thr;
+    if (X.speech)
+        X.t_speech = now;
+    int32_t quiet = (int32_t)(now - X.t_speech);
+    if (X.speech && g->state == TXS_RX && !X.vox_asked && X.c1_req == TXSRC_NONE) {
+        X.vox_asked = true;
+        X.c1_req = TXSRC_VOX;
+    }
+    if (X.vox_asked && g->state == TXS_RX && quiet > p->vox_hang_ms)
+        X.vox_asked = false;
+    if (g->src == TXSRC_VOX && g->state != TXS_RX && X.fade_src == TXSRC_NONE && (!on || quiet > p->vox_hang_ms))
+        X.fade_src = TXSRC_VOX;
+}
+
 // The chain's key: the history, as much later as the transmitter took to come on.
 static bool chain_key(const txg *g, uint32_t now) {
     if (g->state != TXS_ON)
@@ -641,6 +707,9 @@ static void meters(uint32_t now) {
     m->late = X.t.late;
     m->clamps = X.t.clamps;
     m->trips = X.trips;
+    m->mic_dbfs = sp_vox_db(&X.vox);
+    m->comp_db = X.running && X.proc ? sp_comp_db(&X.comp) : 0.0f;
+    m->vox = X.speech;
     if (now - X.t_meter >= METER_MS) {
         X.t_meter = now;
         m->pep_w = X.pk_fwd;
@@ -655,6 +724,7 @@ static void meters(uint32_t now) {
 void tx_tick(txg *g, uint32_t now) {
     txg_state st = g->state;
     jacks(g, now);
+    vox(g, now);
 
     // the start and the end of a transmission, for core 0's log
     if (st != X.last) {
@@ -1025,6 +1095,9 @@ void tx_out_status(out_t *o) {
     out_float(o, "venv_v", m.venv_v, 2);
     out_float(o, "alc_db", m.alc_db, 1);
     out_float(o, "audio_dbfs", m.audio_dbfs, 1);
+    out_float(o, "mic_dbfs", m.mic_dbfs, 1);
+    out_float(o, "comp_db", m.comp_db, 1);
+    out_bool(o, "vox", m.vox);
     out_uint(o, "frames", m.frames);
     out_uint(o, "late", m.late);
     out_uint(o, "clamps", m.clamps);

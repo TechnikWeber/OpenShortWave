@@ -114,6 +114,11 @@ float rx_out_gain(void) {
     return v * v;
 }
 
+float rx_af_db(void) {
+    float g = rx_out_gain(), p = g_rx.af_ms * g * g;
+    return 10.0f * log10f(p > 1e-12f ? p : 1e-12f);
+}
+
 void rx_sql_next(void) {
     static const int16_t k[] = {0, -121, -109, -97, -85, -73};   // off, S1, S3, S5, S7, S9
     int i = 0;
@@ -183,10 +188,14 @@ static void audio_out(const cpx *iq, int n, uint32_t lo_hz) {
     while (n > 0) {
         int k = n > CHUNK * RXD_DEC ? CHUNK * RXD_DEC : n;
         int na = rxd_process(&g_rx.dsp, iq, k, a);
+        float ms = g_rx.af_ms;
         for (int i = 0; i < na; i++) {
             float y = a[i];
-            g_rx.audio[g_rx.audio_w++ & (RX_AUDIO_N - 1)] = y > 1.0f ? 1.0f : y < -1.0f ? -1.0f : y;
+            y = y > 1.0f ? 1.0f : y < -1.0f ? -1.0f : y;
+            g_rx.audio[g_rx.audio_w++ & (RX_AUDIO_N - 1)] = y;
+            ms += (y * y - ms) * 0.00128f;   // 1 / (50 ms at 15.625 kHz)
         }
+        g_rx.af_ms = ms;
         iq += k;
         n -= k;
     }

@@ -70,6 +70,7 @@ set(OSW_DSP_SRC
     src/dsp/resamp.c
     src/dsp/rxdsp.c
     src/dsp/spectrum.c
+    src/dsp/speech.c
     src/dsp/tapm.c
     src/dsp/txdsp.c
 )
@@ -168,6 +169,7 @@ if(OSW_HOST)
         test/test_txdsp.c
         test/test_tx.c
         test/test_txcal.c
+        test/test_speech.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)

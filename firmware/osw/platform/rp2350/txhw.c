@@ -4,9 +4,11 @@
 //            channel writes its CC from a ring of 1024 words (2.66 ms), one word a period (DREQ_PWM_WRAP7), endless.
 //   PIO      the program of sipio.h on the Si5351's pins at sys / 32.5. A DMA channel moves the words written into
 //            its TX FIFO in batches, so it never takes a word the chain has not written yet.
-//   ADC      round robin over the microphone, FWD and REF at 375 kS/s (125 kS/s each); a DMA channel into a ring of
-//            256 samples (0.68 ms), endless. Meanwhile hal_adc_v gives the latest samples and hal_chip_temp_c the last
-//            reading.
+//   ADC      a DMA channel into a ring of 256 samples, endless. While transmitting round robin over the microphone, FWD
+//            and REF at 375 kS/s (125 kS/s each, the ring 0.68 ms), which the ISR takes; while receiving over the
+//            microphone, FWD, REF and the chip's temperature at 62.5 kS/s (15.625 kS/s each, the ring 4 ms), which
+//            core 1 takes each millisecond (txhw_tick): the microphone for VOX (hal_rx_mic). hal_adc_v gives the
+//            latest samples and hal_chip_temp_c the latest temperature.
 //   ISR      PWM6 wraps every 8 us and interrupts core 1 at the highest priority. Every sample of FWD and REF goes
 //            through txf_sample (txfast.h, rule 36); a trip, or a PWM word the chain has not written in time, stops
 //            the DMA and sets D = 0 from the next PWM period. It also starts the PIO's batches, takes the microphone
@@ -59,6 +61,7 @@ _Static_assert(HAL_TX_PWM_N == 1024u && HAL_TX_PIO_N == 256u, "the rings' sizes 
 #define ADC_N 256u
 #define ADC_RING_BITS 9        // 512 bytes
 #define ADC_DIV 127.0f         // 48 MHz / 128 = 375 kS/s
+#define ADC_DIV_RX 767.0f      // 48 MHz / 768 = 62.5 kS/s
 #define MIC_N 64u              // 4 ms
 #define MIC_DEC 8              // 125 kS/s / 8 = 15.625 kHz
 #define START_CYCLES 780u      // two PWM periods
@@ -75,6 +78,7 @@ static struct {
     uint ch_pwm, ch_pio, ch_adc;
     spin_lock_t *adc_lock;         // the single readings of core 0 against the stream's start and end
     volatile bool adc_stream;
+    volatile bool adc_rx;          // the stream of the receive time (four channels, txhw_tick)
     volatile uint16_t last[3];     // the latest sample of each channel of the stream
     volatile float temp_c;         // the chip's temperature at its last reading
     // core 1 (tx.c) for the ISR
@@ -94,6 +98,9 @@ static struct {
     volatile uint32_t mic_w, mic_r;
     volatile uint32_t isr_n, isr_max;
 } H;
+
+enum { ADC_OFF, ADC_RX, ADC_TX };
+static void adc_stream(int mode);
 
 static inline uint32_t irq_off(void) {
     return save_and_disable_interrupts();
@@ -245,6 +252,7 @@ void txhw_init(void) {
     isr_off();
     pwm_hw->slice[ENV_SLICE].cc = TXD_PWM_OFF;
     H.ok = true;
+    adc_stream(ADC_RX);
 }
 
 // ---------------------------------------------------------------- the ADC
@@ -281,10 +289,22 @@ float hal_chip_temp_c(void) {
     return H.temp_c;
 }
 
-static void adc_stream(bool on) {
+static void adc_stream(int mode) {
     uint32_t s = spin_lock_blocking(H.adc_lock);
     adc_run(false);
-    if (on) {
+    if (H.adc_stream) {   // the stream of before ends
+        while (!(adc_hw->cs & ADC_CS_READY_BITS))   // the conversion under way
+            tight_loop_contents();
+        dma_channel_abort(H.ch_adc);
+        adc_set_round_robin(0);
+        adc_set_clkdiv(0.0f);
+        adc_fifo_setup(false, false, 0, false, false);
+        adc_fifo_drain();
+        H.adc_stream = H.adc_rx = false;
+    }
+    H.adc_n = H.adc_done = 0;
+    if (mode != ADC_OFF) {
+        bool rx = mode == ADC_RX;
         adc_fifo_setup(false, false, 0, false, false);
         adc_fifo_drain();
         dma_channel_config_t c = dma_channel_get_default_config(H.ch_adc);
@@ -294,21 +314,45 @@ static void adc_stream(bool on) {
         channel_config_set_ring(&c, true, ADC_RING_BITS);
         channel_config_set_dreq(&c, DREQ_ADC);
         dma_channel_configure(H.ch_adc, &c, g_adc, &adc_hw->fifo, dma_encode_endless_transfer_count(), true);
-        adc_select_input(ADC_CH_MIC);   // the first sample is the microphone's: sample k is channel k mod 3
-        adc_set_round_robin((1u << ADC_CH_MIC) | (1u << ADC_CH_FWD) | (1u << ADC_CH_REF));
-        adc_set_clkdiv(ADC_DIV);
+        adc_select_input(ADC_CH_MIC);   // the first sample is the microphone's: sample k is channel k mod 3 (4)
+        uint32_t rr = (1u << ADC_CH_MIC) | (1u << ADC_CH_FWD) | (1u << ADC_CH_REF);
+        adc_set_round_robin(rx ? rr | (1u << ADC_TEMPERATURE_CHANNEL_NUM) : rr);
+        adc_set_clkdiv(rx ? ADC_DIV_RX : ADC_DIV);
         adc_fifo_setup(true, true, 1, false, false);
+        H.mic_w = H.mic_r = 0;
+        H.adc_rx = rx;
         H.adc_stream = true;
         adc_run(true);
-    } else {
-        while (!(adc_hw->cs & ADC_CS_READY_BITS))   // the conversion under way
-            tight_loop_contents();
-        dma_channel_abort(H.ch_adc);
-        adc_set_round_robin(0);
-        adc_set_clkdiv(0.0f);
-        adc_fifo_setup(false, false, 0, false, false);
-        adc_fifo_drain();
-        H.adc_stream = false;
+    }
+    spin_unlock(H.adc_lock, s);
+}
+
+// Core 1, each millisecond: the stream of the receive time, up to 4 ms of it.
+void txhw_tick(void) {
+    if (!H.adc_rx)
+        return;
+    uint32_t s = spin_lock_blocking(H.adc_lock);
+    if (H.adc_rx) {
+        uint32_t apos = (dma_hw->ch[H.ch_adc].write_addr - (uintptr_t)g_adc) >> 1;
+        H.adc_n += (apos - H.adc_n) & (ADC_N - 1u);
+        uint16_t t = 0;
+        bool any = false;
+        while (H.adc_n - H.adc_done >= 4u) {
+            uint32_t a = H.adc_done;
+            uint16_t mic = g_adc[a & (ADC_N - 1u)] & 0xFFFu;
+            H.last[1] = g_adc[(a + 1u) & (ADC_N - 1u)] & 0xFFFu;
+            H.last[2] = g_adc[(a + 2u) & (ADC_N - 1u)] & 0xFFFu;
+            t = g_adc[(a + 3u) & (ADC_N - 1u)] & 0xFFFu;
+            H.adc_done = a + 4u;
+            H.last[0] = mic;
+            any = true;
+            if (H.mic_w - H.mic_r < MIC_N) {   // the middle of the ADC at 0, full scale +-32768, as the ISR's
+                H.mic[H.mic_w & (MIC_N - 1u)] = (int16_t)(((int32_t)mic - 2048) * 16);
+                H.mic_w++;
+            }
+        }
+        if (any)
+            H.temp_c = chip_temp(t);
     }
     spin_unlock(H.adc_lock, s);
 }
@@ -368,9 +412,8 @@ static void __not_in_flash_func(start_timed)(bool pio) {   // from RAM: the same
 void hal_tx_start(const txf_table *checks, bool pio, int env_lead) {
     if (!H.ok || !H.bus_pio)
         return;   // tx_feed sees no RF; the protection ends it
-    adc_stream(true);
+    adc_stream(ADC_TX);
     H.pwm_t = 0;
-    H.adc_n = H.adc_done = 0;
     H.tripped = 0;
     H.s_fwd = H.s_ref = H.n_rf = H.s_q2 = H.n_q2 = 0;
     H.ci1 = H.ci2 = H.cc1 = H.cc2 = 0;
@@ -476,7 +519,7 @@ void hal_tx_stop(void) {
     env_stop();
     irq_on(s);
     if (was)
-        adc_stream(false);
+        adc_stream(ADC_RX);
     __dmb();
     if (!H.pio_on)
         isr_off();
@@ -516,6 +559,10 @@ int hal_tx_mic(float *out, int max) {
     }
     H.mic_r = r;
     return n;
+}
+
+int hal_rx_mic(float *out, int max) {
+    return H.adc_rx ? hal_tx_mic(out, max) : 0;
 }
 
 // ---------------------------------------------------------------- the Si5351's bus (core 0)

@@ -149,6 +149,7 @@ void sim_set_core1(void (*fn)(void)) {
 }
 
 static void tx_hw_ms(void);
+static void mic_ms(void);
 
 static void tick(void) {
     S.now++;
@@ -538,6 +539,10 @@ int hal_tx_mic(float *out, int max) {
     return n;
 }
 
+int hal_rx_mic(float *out, int max) {
+    return T.run ? 0 : hal_tx_mic(out, max);
+}
+
 bool hal_tx_bus_take(void) {
     T.bus_pio = true;
     return true;
@@ -657,6 +662,7 @@ static float word_q(uint32_t i) {
 
 // A millisecond of the transmitter's hardware, a PWM period at a time.
 static void tx_hw_ms(void) {
+    mic_ms();
     if (!T.run && !T.pio_on) {
         T.venv_last = 0.0f;
         T.venv_ms = 0.0f;
@@ -772,7 +778,10 @@ static void tx_hw_ms(void) {
     T.fwd_w = ns ? coupler_power_w((float)(s_fwd / ns)) : 0.0f;
     T.ref_w = ns ? coupler_power_w((float)(s_ref / ns)) : 0.0f;
     T.pep_w = T.fwd_w > T.pep_w ? T.fwd_w : T.pep_w;
-    // the microphone: 15.625 samples a millisecond
+}
+
+// The microphone, 15.625 samples a millisecond, while receiving too.
+static void mic_ms(void) {
     for (T.mic_acc += 15.625f; T.mic_acc >= 1.0f; T.mic_acc -= 1.0f) {
         T.mic_ph += 6.2831853f * T.mic_hz / 15625.0f;
         if (T.mic_ph > 6.2831853f)

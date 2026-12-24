@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "simrx.h"
 
+#include <math.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -101,6 +102,35 @@ static int c_carrier(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+// A tone at the microphone, as speech for VOX, the compressor and the transmitter.
+static int c_mic(out_t *o, int argc, char **argv) {
+    static const char u[] = "usage: sim mic [<Hz>|off] [db=<-80..0 dBFS>]";
+    static float hz = 1000.0f, db = -20.0f;
+    bool on = true;
+    for (int i = 1; i < argc; i++) {
+        double v;
+        if (!strncmp(argv[i], "db=", 3)) {
+            if (!parse_double(argv[i] + 3, &v) || v < -80.0 || v > 0.0) {
+                out_errorf(o, "%s", u);
+                return 1;
+            }
+            db = (float)v;
+        } else if (!strcmp(argv[i], "off")) {
+            on = false;
+        } else if (parse_double(argv[i], &v) && v >= 50.0 && v <= 7000.0) {
+            hz = (float)v;
+        } else {
+            out_errorf(o, "%s", u);
+            return 1;
+        }
+    }
+    sim_set_mic(on ? hz : 0.0f, on ? powf(10.0f, db / 20.0f) : 0.0f);
+    out_bool(o, "on", on);
+    out_float(o, "hz", hz, 0);
+    out_float(o, "dbfs", db, 1);
+    return 0;
+}
+
 // The model of the transmitter: its stage and the delays the self-calibration finds.
 static int kv(out_t *o, int argc, char **argv, const char *key, double lo, double hi, double *v, const char *u) {
     const char *s = arg_kv(argc, argv, key);
@@ -198,6 +228,7 @@ static int c_xtal(out_t *o, int argc, char **argv) {
 static const cons_cmd k_sim[] = {
     {"iq", "[gain=] [phase=]", "the detector's I/Q error (Q = A / gain sin(wt + phase))", c_iq},
     {"carrier", "[<Hz>|off] [dbm=]", "a steady carrier at the antenna, as from a signal generator", c_carrier},
+    {"mic", "[<Hz>|off] [db=]", "a tone at the microphone (VOX, the compressor, the transmitter)", c_mic},
     {"pa", "[amam=] [ampm=] [v0=] [ft=] [ftdeg=] | ideal", "the class E stage: AM-AM, AM-PM and feedthrough", c_pa},
     {"tx", "[env=] [si=]", "the delays of the envelope and of the Si5351 that cal polar finds", c_txtime},
     {"xtal", "[<ppb>]", "the Si5351's crystal off by this much (cal freq finds it)", c_xtal},

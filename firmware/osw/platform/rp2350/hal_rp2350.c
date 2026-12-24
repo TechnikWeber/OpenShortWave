@@ -182,6 +182,7 @@ void plat_core1_tick(void) {
     g_enc += k_qdec[(g_enc_state << 2) | s];
     g_enc_state = s;
     g_core1_ticks++;
+    txhw_tick();
 }
 
 // ---------------------------------------------------------------- USB serial ports

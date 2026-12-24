@@ -54,6 +54,9 @@ typedef struct {   // the meters (core 1 writes them each millisecond)
     float venv_v;              // V_ENV as commanded, rms of the last millisecond
     float alc_db;              // the limiter's gain reduction, largest of the last 300 ms (0 = none)
     float audio_dbfs;          // the audio's peak at the chain's input, last 300 ms
+    float mic_dbfs;            // the microphone's level (VOX's, above 300 Hz), receiving too [dBFS]
+    float comp_db;             // the compressor's gain now
+    bool vox;                  // VOX hears speech
     uint32_t frames, late, clamps, trips, starts;
     bool running;
     txd_kind kind;

@@ -72,6 +72,9 @@ bool hal_tx_rf(float *fwd_v, float *ref_v, float *d2);
 // The microphone at 15.625 kHz (full scale +-1 about the middle of the ADC): up to max of the samples since the last
 // call.
 int hal_tx_mic(float *out, int max);
+// The microphone while receiving (core 1), the same way: for VOX, its meter and the voice memories. Nothing while the
+// transmitter's hardware runs (between hal_tx_start and hal_tx_stop hal_tx_mic has the samples).
+int hal_rx_mic(float *out, int max);
 // The Si5351's bus (core 0): to the PIO once CLK2 is on, and back once the PIO waits with the bus idle.
 bool hal_tx_bus_take(void);
 bool hal_tx_bus_parked(void);
