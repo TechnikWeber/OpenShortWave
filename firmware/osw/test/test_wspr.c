@@ -42,7 +42,7 @@ static void test_encode(void) {
     CHECK(wspr_call6("K1ABC", c) && !strcmp(c, " K1ABC"), "K1ABC: '%s'", c);
     CHECK(wspr_call6("DL4PW", c) && !strcmp(c, "DL4PW "), "DL4PW: '%s'", c);
     CHECK(wspr_call6("2E0ABC", c) && !strcmp(c, "2E0ABC"), "2E0ABC: '%s'", c);
-    CHECK(wspr_call6("g4jnt", c) && !strcmp(c, "G4JNT "), "g4jnt: '%s'", c);
+    CHECK(wspr_call6("g4jnt", c) && !strcmp(c, " G4JNT"), "g4jnt: '%s'", c);
     static const char *const bad_calls[] = {"", "K1", "K1ABCD", "ABCDEF", "DL4PWXY", "K1 AB", "N0CALL", "DL-4PW"};
     for (unsigned i = 0; i < sizeof bad_calls / sizeof bad_calls[0]; i++)
         CHECK(wspr_encode(bad_calls[i], "JO62", 37, t) == WSPR_BAD_CALL, "'%s': not a callsign WSPR packs",
