@@ -244,13 +244,19 @@ class Check:
         tune = []
         for f in BAND_FREQS:
             r = c.cmd(f"freq {f:.0f}")["data"]
+            t0 = time.monotonic()
             s = c.cmd("si status")["data"]
+            while not s["locked"] and time.monotonic() - t0 < 0.1:   # PLL B relocks within ms of a band change
+                time.sleep(0.005)
+                s = c.cmd("si status")["data"]
+            settle_ms = (time.monotonic() - t0) * 1e3 if s["locked"] else None
             clk = s["clk0"]
             lo = f + s["lo_offset_hz"]
             ok = (s["locked"] and clk["ms"] % 2 == 0 and 600 <= clk["vco_mhz"] <= 875
                   and abs(clk["f_hz"] - 4 * lo) <= clk["step_hz"])
             tune.append({"f": f, "bank": r["bank"], "band": r["band"], "ms": clk["ms"], "vco_mhz": clk["vco_mhz"],
-                         "step_hz": clk["step_hz"], "locked": s["locked"], "status": s["status"]})
+                         "step_hz": clk["step_hz"], "locked": s["locked"], "status": s["status"],
+                         "settle_ms": settle_ms})
             self.item("si5351", f"{f / 1e6:.3f} MHz locked, plan in range", ok,
                       f"MS {clk['ms']}, VCO {clk['vco_mhz']:.1f} MHz, step {clk['step_hz']:.2f} Hz, bank {r['bank']}")
         self.data["tuning"] = tune

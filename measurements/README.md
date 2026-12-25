@@ -20,3 +20,8 @@ start from the same data. Demo runs (`--demo`) are not measurements and stay out
   onto the boot loader's drive), the first with the USB sound card running: 27 of 27 checks passed, the new one
   "usb: sound card answers". Before it the firmware ran ten minutes without a restart, and five recordings from the
   sound card's microphone started and stopped its stream without a panic (NEXT.md, item y).
+- `osw-check-20261225-1507`: the same bench Pico 2 with the bench build of commit 8e9ed8d, USB in an interrupt of
+  its own (NEXT.md, item z10), after an hour of both directions of the sound card: 27 of 27 checks passed. The run
+  before it failed two of the synthesizer's points: the console now answers so fast that `si status` came while
+  PLL B still relocked after the band change (status 0x41, LOL_B; 20 ms later always 0x01). The check now waits up
+  to 100 ms for the lock and notes how long it took (`settle_ms`: at most 16 ms here).

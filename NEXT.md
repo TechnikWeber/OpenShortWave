@@ -343,7 +343,7 @@ review):
      last, gui, was dropped without a word, and with it `gui status` and the screenshots on the board (the bench
      and the simulator register fewer). Now 32 (32 bytes of RAM), and `test_app` checks that the simulator's groups
      leave room for the board's five.
-   - z10. **Found 25 December 2026 on the bench Pico, fixed, to verify on it (the first try failed, below):** the sound card lost packets whenever
+   - z10. **Found and fixed 25 December 2026 on the bench Pico, verified on it (the first try failed, below):** the sound card lost packets whenever
      core 0's main loop took longer than a millisecond, since TinyUSB ran once a pass of it. The Pico's test tone at
      1031 Hz (a prime, so that a jump of any number of samples shows) recorded for 46 s: no gap without console
      traffic; with `usb status` every 2 s three gaps, each exactly one packet of silence (49 samples inserted,
@@ -366,7 +366,16 @@ review):
      PC's request for the configuration, and the PC gave up. usb_lock and usb_unlock now write the NVIC's enable
      registers themselves, and the main loop kicks the interrupt after 2 ms without. With it the stack guards
      (`PICO_USE_STACK_GUARDS`, the owner's approval): an overflow faults instead of overwriting the other core's
-     stack.
+     stack. **Verified with the image of 8e9ed8d:** it enumerates as the line card; the gap test with `usb status`
+     every 2 s found no gap in 46 s (three before); the loop settled at 3.5 ppm with the meter running every 3.5 s
+     (-850 before); the meter reads the PC's -12.04 dBFS tone as -12.0 dBFS at 1000.1 Hz; an hour of both
+     directions with `usb status` every 10 s and `info` every minute: no gap in 60 recordings of a minute, the
+     samples Windows played and the samples the Pico counted kept their difference (+115 samples between the
+     means of the first and the last ten readings, within the readings' scatter of +-900; the old firmware lost
+     about three packets a poll, which would have been some 50 000 samples here), dropped, missing and skips 0, no restart (uptime 404 to 4003 s), `stack_free` at
+     least 2120 of 4096 bytes. `tools/osw.py check` 27 of 27 (measurements/osw-check-20261225-1507), once it waited
+     for PLL B, which the faster console now catches relocking after a band change (up to 16 ms). Still to do:
+     `stack_free` on the board, with the display and FT8 running.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
