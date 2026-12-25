@@ -1,0 +1,1599 @@
+{
+ "steps": [
+  {
+   "step": "after the restart",
+   "stack_free": 4260,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "post",
+   "stack_free": 4260,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "i2c scan bus=si",
+   "stack_free": 4260,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "freq 3600000; si status",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "freq 29600000; si status",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "freq 14.0M; freq 14000000; freq 14017500 ...",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "tx status",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "tx check f=10.12M",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "freq 14.074M; cat send FA;; cat send ID;",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "step 100; freq",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "keys turn 5",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "freq 14.074M; usb status",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "log show",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "usb tone 1031",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  },
+  {
+   "step": "usb tone off",
+   "stack_free": 3676,
+   "core1_stack_free": 3896
+  }
+ ],
+ "log": [
+  {
+   "cmd": "json on",
+   "reply": {
+    "cmd": "json",
+    "data": {
+     "json": true
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "echo off",
+   "reply": {
+    "cmd": "echo",
+    "data": {
+     "echo": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 9.1,
+     "reset": "power-on or reset",
+     "core1_ticks": 9128,
+     "stack_free": 4260,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "post",
+   "reply": {
+    "cmd": "post",
+    "data": {
+     "checks": [
+      {
+       "check": "si5351",
+       "result": "pass",
+       "detail": "status 0x01"
+      },
+      {
+       "check": "tca9555",
+       "result": "skip"
+      },
+      {
+       "check": "relays",
+       "result": "skip",
+       "detail": "read back 0x0000"
+      },
+      {
+       "check": "ads1115",
+       "result": "skip"
+      },
+      {
+       "check": "supply",
+       "result": "skip",
+       "detail": "0.00 V"
+      },
+      {
+       "check": "venv_off",
+       "result": "skip",
+       "detail": "0.00 V"
+      },
+      {
+       "check": "pa_temp",
+       "result": "skip",
+       "detail": "0.0 C"
+      },
+      {
+       "check": "codec",
+       "result": "skip"
+      },
+      {
+       "check": "touch_bridge",
+       "result": "skip"
+      },
+      {
+       "check": "core1",
+       "result": "pass",
+       "detail": "4 ticks in 5 ms"
+      },
+      {
+       "check": "flash_layout",
+       "result": "pass",
+       "detail": "949 kB used"
+      },
+      {
+       "check": "chip_temp",
+       "result": "pass",
+       "detail": "20.1 C"
+      }
+     ],
+     "fail": 0
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 9.7,
+     "reset": "power-on or reset",
+     "core1_ticks": 9665,
+     "stack_free": 4260,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "i2c scan bus=si",
+   "reply": {
+    "cmd": "i2c.scan",
+    "data": {
+     "bus": "si",
+     "found": [
+      96
+     ]
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 10.2,
+     "reset": "power-on or reset",
+     "core1_ticks": 10177,
+     "stack_free": 4260,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 3600000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 3600000,
+     "tx_hz": 3600000,
+     "vfo_a_hz": 3600000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "80m",
+     "band": "80m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 224,
+     "sticky_text": "SYS_INIT LOL_B LOL_A",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 3611999.99,
+     "lo_offset_hz": 12000,
+     "clk0": {
+      "f_hz": 14447999.941,
+      "ms": 52,
+      "a": 30,
+      "b": 54358,
+      "vco_mhz": 751.296,
+      "step_hz": 0.458,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 3599999.977,
+      "ms": 204,
+      "a": 29,
+      "b": 394264,
+      "vco_mhz": 734.4,
+      "step_hz": 0.117,
+      "on": false
+     },
+     "writes": 59,
+     "errors": 0,
+     "pll_resets": 2
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 10.7,
+     "reset": "power-on or reset",
+     "core1_ticks": 10696,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 29600000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 29600000,
+     "tx_hz": 29600000,
+     "vfo_a_hz": 29600000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "10m",
+     "band": "10m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "si status",
+   "reply": {
+    "cmd": "si.status",
+    "data": {
+     "present": true,
+     "status": 1,
+     "status_text": "ok",
+     "sticky": 224,
+     "sticky_text": "SYS_INIT LOL_B LOL_A",
+     "locked": true,
+     "xtal_hz": 25000000.0,
+     "rx_lo_hz": 29612000.21,
+     "lo_offset_hz": 12000,
+     "clk0": {
+      "f_hz": 118448000.858,
+      "ms": 6,
+      "a": 28,
+      "b": 448287,
+      "vco_mhz": 710.688,
+      "step_hz": 3.974,
+      "on": true
+     },
+     "clk2": {
+      "f_hz": 29599999.801,
+      "ms": 24,
+      "a": 28,
+      "b": 436207,
+      "vco_mhz": 710.4,
+      "step_hz": 0.993,
+      "on": false
+     },
+     "writes": 66,
+     "errors": 0,
+     "pll_resets": 4
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 11.2,
+     "reset": "power-on or reset",
+     "core1_ticks": 11215,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14.0M",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14000000,
+     "tx_hz": 14000000,
+     "vfo_a_hz": 14000000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14000000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14000000,
+     "tx_hz": 14000000,
+     "vfo_a_hz": 14000000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14017500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14017500,
+     "tx_hz": 14017500,
+     "vfo_a_hz": 14017500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14035000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14035000,
+     "tx_hz": 14035000,
+     "vfo_a_hz": 14035000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14052500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14052500,
+     "tx_hz": 14052500,
+     "vfo_a_hz": 14052500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14070000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14070000,
+     "tx_hz": 14070000,
+     "vfo_a_hz": 14070000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14087500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14087500,
+     "tx_hz": 14087500,
+     "vfo_a_hz": 14087500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14105000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14105000,
+     "tx_hz": 14105000,
+     "vfo_a_hz": 14105000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14122500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14122500,
+     "tx_hz": 14122500,
+     "vfo_a_hz": 14122500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14140000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14140000,
+     "tx_hz": 14140000,
+     "vfo_a_hz": 14140000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14157500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14157500,
+     "tx_hz": 14157500,
+     "vfo_a_hz": 14157500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14175000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14175000,
+     "tx_hz": 14175000,
+     "vfo_a_hz": 14175000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14192500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14192500,
+     "tx_hz": 14192500,
+     "vfo_a_hz": 14192500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14210000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14210000,
+     "tx_hz": 14210000,
+     "vfo_a_hz": 14210000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14227500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14227500,
+     "tx_hz": 14227500,
+     "vfo_a_hz": 14227500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14245000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14245000,
+     "tx_hz": 14245000,
+     "vfo_a_hz": 14245000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14262500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14262500,
+     "tx_hz": 14262500,
+     "vfo_a_hz": 14262500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14280000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14280000,
+     "tx_hz": 14280000,
+     "vfo_a_hz": 14280000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14297500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14297500,
+     "tx_hz": 14297500,
+     "vfo_a_hz": 14297500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14315000",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14315000,
+     "tx_hz": 14315000,
+     "vfo_a_hz": 14315000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14332500",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14332500,
+     "tx_hz": 14332500,
+     "vfo_a_hz": 14332500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 13.5,
+     "reset": "power-on or reset",
+     "core1_ticks": 13455,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "tx status",
+   "reply": {
+    "cmd": "tx.status",
+    "data": {
+     "state": "rx",
+     "source": "none",
+     "fault": "none",
+     "last": "ok",
+     "limit": "",
+     "tj_c": 85.0,
+     "swr": 0.0,
+     "armed": false,
+     "out": {
+      "relays": 64,
+      "clk2": false,
+      "drive": false,
+      "env": false,
+      "env_peak_v": 0.0
+     },
+     "chain": {
+      "running": false,
+      "kind": "ssb",
+      "audio": "mic",
+      "bus_pio": false,
+      "d_peak": 0.0,
+      "fwd_w": 0.0,
+      "ref_w": 0.0,
+      "swr": 0.0,
+      "pep_w": 0.0,
+      "venv_v": 0.0,
+      "alc_db": 0.0,
+      "audio_dbfs": -120.0,
+      "mic_dbfs": -41.1,
+      "comp_db": 0.0,
+      "vox": false,
+      "frames": 0,
+      "late": 0,
+      "clamps": 0,
+      "trips": 0,
+      "starts": 0,
+      "mic_under": 0,
+      "usb_under": 0
+     },
+     "hw": {
+      "claimed": true,
+      "bus_pio": false,
+      "adc_stream": true,
+      "isr_calls": 0,
+      "isr_max_cycles": 0,
+      "pwm_taken": 0,
+      "pio_sent": 0
+     },
+     "firmware_tx": true,
+     "refused": 0,
+     "park_forced": 0
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 14.0,
+     "reset": "power-on or reset",
+     "core1_ticks": 13968,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "tx check f=10.12M",
+   "reply": {
+    "cmd": "tx.check",
+    "data": {
+     "f_hz": 10120000,
+     "source": "ptt",
+     "allowed": false,
+     "reason": "receive only: the board transmits on 80, 40, 20 and 10 m"
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 14.5,
+     "reset": "power-on or reset",
+     "core1_ticks": 14475,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14.074M",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14074000,
+     "tx_hz": 14074000,
+     "vfo_a_hz": 14074000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 10,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "cat send FA;",
+   "reply": {
+    "cmd": "cat.send",
+    "data": {
+     "sent": "FA;",
+     "reply": "FA00014074000;"
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "cat send ID;",
+   "reply": {
+    "cmd": "cat.send",
+    "data": {
+     "sent": "ID;",
+     "reply": "ID020;"
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 15.0,
+     "reset": "power-on or reset",
+     "core1_ticks": 14986,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "step 100",
+   "reply": {
+    "cmd": "step",
+    "data": {
+     "step_hz": 100
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14074000,
+     "tx_hz": 14074000,
+     "vfo_a_hz": 14074000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 100,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 15.5,
+     "reset": "power-on or reset",
+     "core1_ticks": 15510,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "keys turn 5",
+   "reply": {
+    "cmd": "keys.turn",
+    "data": {
+     "knob": "frequency",
+     "rx_hz": 14074500,
+     "tx_hz": 14074500,
+     "vfo_a_hz": 14074500,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 100,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 16.0,
+     "reset": "power-on or reset",
+     "core1_ticks": 16019,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "freq 14.074M",
+   "reply": {
+    "cmd": "freq",
+    "data": {
+     "rx_hz": 14074000,
+     "tx_hz": 14074000,
+     "vfo_a_hz": 14074000,
+     "vfo_b_hz": 7074000,
+     "vfo": "a",
+     "mode": "usb",
+     "split": false,
+     "rit_hz": 0,
+     "step_hz": 100,
+     "bank": "20m",
+     "band": "20m",
+     "locked": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "usb status",
+   "reply": {
+    "cmd": "usb.status",
+    "data": {
+     "to_pc": {
+      "streaming": false,
+      "samples": 0,
+      "skips": 0,
+      "peak": 0.0,
+      "tone_hz": 0
+     },
+     "from_pc": {
+      "streaming": false,
+      "running": false,
+      "samples": 0,
+      "dropped": 0,
+      "missing": 0,
+      "fill": 0,
+      "clock_ppm": 0.0,
+      "pc_mute": false,
+      "pc_volume_db": 0.0,
+      "monitor": false
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 16.5,
+     "reset": "power-on or reset",
+     "core1_ticks": 16535,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "log show",
+   "reply": {
+    "cmd": "log.show",
+    "data": {
+     "events": 10,
+     "log": [
+      {
+       "t_ms": 2,
+       "event": "boot",
+       "a": 0,
+       "b": 100
+      },
+      {
+       "t_ms": 2,
+       "event": "settings",
+       "a": 0,
+       "b": 1
+      },
+      {
+       "t_ms": 5,
+       "event": "boot",
+       "a": 0,
+       "b": 100
+      },
+      {
+       "t_ms": 5,
+       "event": "settings",
+       "a": 0,
+       "b": 1
+      },
+      {
+       "t_ms": 63893,
+       "event": "si5351",
+       "a": 224,
+       "b": 1
+      },
+      {
+       "t_ms": 63995,
+       "event": "si5351",
+       "a": 224,
+       "b": 1
+      },
+      {
+       "t_ms": 64430,
+       "event": "si5351",
+       "a": 160,
+       "b": 1
+      },
+      {
+       "t_ms": 5,
+       "event": "boot",
+       "a": 0,
+       "b": 100
+      },
+      {
+       "t_ms": 5,
+       "event": "settings",
+       "a": 0,
+       "b": 1
+      },
+      {
+       "t_ms": 11323,
+       "event": "si5351",
+       "a": 224,
+       "b": 1
+      }
+     ]
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 17.0,
+     "reset": "power-on or reset",
+     "core1_ticks": 17047,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "usb tone 1031",
+   "reply": {
+    "cmd": "usb.tone",
+    "data": {
+     "to_pc": {
+      "streaming": false,
+      "samples": 0,
+      "skips": 0,
+      "peak": 0.0,
+      "tone_hz": 1031
+     },
+     "from_pc": {
+      "streaming": false,
+      "running": false,
+      "samples": 0,
+      "dropped": 0,
+      "missing": 0,
+      "fill": 0,
+      "clock_ppm": 0.0,
+      "pc_mute": false,
+      "pc_volume_db": 0.0,
+      "monitor": false
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 17.6,
+     "reset": "power-on or reset",
+     "core1_ticks": 17558,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "usb tone off",
+   "reply": {
+    "cmd": "usb.tone",
+    "data": {
+     "to_pc": {
+      "streaming": false,
+      "samples": 0,
+      "skips": 0,
+      "peak": 0.0,
+      "tone_hz": 0
+     },
+     "from_pc": {
+      "streaming": false,
+      "running": false,
+      "samples": 0,
+      "dropped": 0,
+      "missing": 0,
+      "fill": 0,
+      "clock_ppm": 0.0,
+      "pc_mute": false,
+      "pc_volume_db": 0.0,
+      "monitor": false
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 18.1,
+     "reset": "power-on or reset",
+     "core1_ticks": 18066,
+     "stack_free": 3676,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "service",
+      "core0_ms": 732425,
+      "core1": "work",
+      "core1_ticks": 732419
+     }
+    },
+    "ok": true
+   }
+  }
+ ]
+}

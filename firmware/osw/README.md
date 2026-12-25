@@ -78,7 +78,12 @@ ordinary redraw left 116 bytes): so core 0 got both scratch banks, and core 1's 
 moved to main RAM (4 kB of RAM; 9.6 kB stay free). With 8 kB the same estimate leaves core 0 3680 bytes, and even every
 chain the code allows (6048 bytes) fits. For the bench build, which did not draw then, it gave 2668 bytes against the
 1976 the bench Pico used at most: an estimate from above, not a bound. Since then the bench build runs the display's
-software too, so the bench Pico measures what the redraw takes.
+software too, and the bench Pico measured core 0 (commit 483cbfc, measurements/osw-screens-20261225-1806): 3932 bytes
+within 4 s of its start, 4516 after a band change (on the console or through CAT, as WSJT-X makes it), 4744 with a
+screenshot of the transmit screen: 4 kB would have overflowed. So the second estimate, 4512 bytes, lies below what the
+radio does: LVGL draws the objects inside an object by calling itself again (lv_obj_redraw, lv_obj_refr), about 600
+bytes a level of the screens' nesting, and the estimate follows such a call once. The first estimate, 6048, lies above.
+With 8 kB, 3448 bytes stayed free.
 
 ## Building
 

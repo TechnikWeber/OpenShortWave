@@ -1,0 +1,8937 @@
+{
+ "secs": 600.0,
+ "settle": 15.0,
+ "capture": "Line (2- OSW audio)",
+ "playback": "Line (2- OSW audio)",
+ "recorder_rc": 0,
+ "recorder_errors": [],
+ "player_errors": [],
+ "events": [],
+ "pieces": [
+  [
+   1.0,
+   10.0,
+   1031.000139465863,
+   -12.044062712611643
+  ],
+  [
+   11.0,
+   10.0,
+   1031.0001427725622,
+   -12.044061946632674
+  ],
+  [
+   21.0,
+   10.0,
+   1031.0001380539977,
+   -12.044061506266841
+  ],
+  [
+   31.0,
+   10.0,
+   1031.0001370882592,
+   -12.044063688436708
+  ],
+  [
+   41.0,
+   10.0,
+   1031.0001393223117,
+   -12.044061401479627
+  ],
+  [
+   51.0,
+   10.0,
+   1031.0001373289417,
+   -12.044060961705107
+  ],
+  [
+   61.0,
+   10.0,
+   1031.0001413748623,
+   -12.044061951584357
+  ],
+  [
+   71.0,
+   10.0,
+   1031.0001431872827,
+   -12.044063147753914
+  ],
+  [
+   81.0,
+   10.0,
+   1031.0001379877829,
+   -12.044060933043072
+  ],
+  [
+   91.0,
+   10.0,
+   1031.0001433330553,
+   -12.044060751222283
+  ],
+  [
+   101.0,
+   10.0,
+   1031.0001404641298,
+   -12.044061289055644
+  ],
+  [
+   111.0,
+   10.0,
+   1031.0001401976128,
+   -12.044061172767167
+  ],
+  [
+   121.0,
+   10.0,
+   1031.0001385179896,
+   -12.044062081262997
+  ],
+  [
+   131.0,
+   10.0,
+   1031.0001405751552,
+   -12.044062166777794
+  ],
+  [
+   141.0,
+   10.0,
+   1031.0001413102975,
+   -12.044062032973677
+  ],
+  [
+   151.0,
+   10.0,
+   1031.0001404733937,
+   -12.044061003972974
+  ],
+  [
+   161.0,
+   10.0,
+   1031.0001404051372,
+   -12.04406198540513
+  ],
+  [
+   171.0,
+   10.0,
+   1031.0001354383753,
+   -12.04406258485311
+  ],
+  [
+   181.0,
+   10.0,
+   1031.0001314458311,
+   -12.044062904765319
+  ],
+  [
+   191.0,
+   10.0,
+   1031.000138589047,
+   -12.044062172671342
+  ],
+  [
+   201.0,
+   10.0,
+   1031.000141900526,
+   -12.044062737206914
+  ],
+  [
+   211.0,
+   10.0,
+   1031.000136525269,
+   -12.044062129719538
+  ],
+  [
+   221.0,
+   10.0,
+   1031.0001396308392,
+   -12.044062017429411
+  ],
+  [
+   231.0,
+   10.0,
+   1031.000143132282,
+   -12.044060654910151
+  ],
+  [
+   241.0,
+   10.0,
+   1031.0001397991573,
+   -12.044062941834026
+  ],
+  [
+   251.0,
+   10.0,
+   1031.0001408008866,
+   -12.044061966839859
+  ],
+  [
+   261.0,
+   10.0,
+   1031.0001420552599,
+   -12.044062127395653
+  ],
+  [
+   271.0,
+   10.0,
+   1031.000139495148,
+   -12.044063387246517
+  ],
+  [
+   281.0,
+   10.0,
+   1031.0001405743665,
+   -12.044063105745131
+  ],
+  [
+   291.0,
+   10.0,
+   1031.0001435488123,
+   -12.04406025820698
+  ],
+  [
+   301.0,
+   10.0,
+   1031.000136183785,
+   -12.044063280076449
+  ],
+  [
+   311.0,
+   10.0,
+   1031.0001408166056,
+   -12.044061520425767
+  ],
+  [
+   321.0,
+   10.0,
+   1031.000143574235,
+   -12.04406380827145
+  ],
+  [
+   331.0,
+   10.0,
+   1031.0001414547164,
+   -12.044059686020974
+  ],
+  [
+   341.0,
+   10.0,
+   1031.0001396068876,
+   -12.044062579149315
+  ],
+  [
+   351.0,
+   10.0,
+   1031.0001397930125,
+   -12.044061207116314
+  ],
+  [
+   361.0,
+   10.0,
+   1031.0001361856955,
+   -12.04406146442556
+  ],
+  [
+   371.0,
+   10.0,
+   1031.0001372424556,
+   -12.044061609295152
+  ],
+  [
+   381.0,
+   10.0,
+   1031.0001453471007,
+   -12.044061290494977
+  ],
+  [
+   391.0,
+   10.0,
+   1031.0001409307383,
+   -12.044060223582926
+  ],
+  [
+   401.0,
+   10.0,
+   1031.0001394685585,
+   -12.044063558866686
+  ],
+  [
+   411.0,
+   10.0,
+   1031.0001403476044,
+   -12.044060575747837
+  ],
+  [
+   421.0,
+   10.0,
+   1031.00014169564,
+   -12.044064565310567
+  ],
+  [
+   431.0,
+   10.0,
+   1031.000133633544,
+   -12.044061918260338
+  ],
+  [
+   441.0,
+   10.0,
+   1031.0001426534473,
+   -12.044061519560291
+  ],
+  [
+   451.0,
+   10.0,
+   1031.0001432315266,
+   -12.044061964930737
+  ],
+  [
+   461.0,
+   10.0,
+   1031.000138291944,
+   -12.04406323524662
+  ],
+  [
+   471.0,
+   10.0,
+   1031.000142385817,
+   -12.044061009005357
+  ],
+  [
+   481.0,
+   10.0,
+   1031.0001353920575,
+   -12.044063195409542
+  ],
+  [
+   491.0,
+   10.0,
+   1031.000143067102,
+   -12.044059610502227
+  ],
+  [
+   501.0,
+   10.0,
+   1031.0001389375739,
+   -12.044062284863045
+  ],
+  [
+   511.0,
+   10.0,
+   1031.0001409698648,
+   -12.044060982327785
+  ],
+  [
+   521.0,
+   10.0,
+   1031.0001386778233,
+   -12.044061762483636
+  ],
+  [
+   531.0,
+   10.0,
+   1031.0001388965065,
+   -12.044061585771598
+  ],
+  [
+   541.0,
+   10.0,
+   1031.0001440899875,
+   -12.044061955609385
+  ],
+  [
+   551.0,
+   10.0,
+   1031.0001413255427,
+   -12.044062248030222
+  ],
+  [
+   561.0,
+   10.0,
+   1031.0001407020952,
+   -12.044061000653702
+  ],
+  [
+   571.0,
+   10.0,
+   1031.000141616261,
+   -12.044062222376484
+  ],
+  [
+   581.0,
+   10.0,
+   1031.000137480675,
+   -12.044061422080262
+  ],
+  [
+   591.0,
+   9.002,
+   1031.0001389336269,
+   -12.044058788332613
+  ]
+ ],
+ "analysed_s": 599.002,
+ "polls": [
+  {
+   "t": 2.0,
+   "played": 96225,
+   "to_pc": {
+    "streaming": true,
+    "samples": 69043,
+    "skips": 0,
+    "peak": 0.2711,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 95808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 256,
+    "clock_ppm": 100.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.1,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 4.0,
+   "played": 192224,
+   "to_pc": {
+    "streaming": true,
+    "samples": 165043,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 191808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 253,
+    "clock_ppm": 76.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.1,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 6.0,
+   "played": 288179,
+   "to_pc": {
+    "streaming": true,
+    "samples": 261037,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 287808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 253,
+    "clock_ppm": 56.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.1,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 8.0,
+   "played": 384163,
+   "to_pc": {
+    "streaming": true,
+    "samples": 357037,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 383808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 41.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 10.0,
+   "played": 480371,
+   "to_pc": {
+    "streaming": true,
+    "samples": 453230,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 480000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 28.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 12.0,
+   "played": 576370,
+   "to_pc": {
+    "streaming": true,
+    "samples": 549187,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 575952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 19.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 14.0,
+   "played": 672177,
+   "to_pc": {
+    "streaming": true,
+    "samples": 644994,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 671760,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 11.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 16.0,
+   "played": 768179,
+   "to_pc": {
+    "streaming": true,
+    "samples": 741034,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 767808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 6.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 18.0,
+   "played": 864995,
+   "to_pc": {
+    "streaming": true,
+    "samples": 837808,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 864576,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 20.0,
+   "played": 960322,
+   "to_pc": {
+    "streaming": true,
+    "samples": 933132,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 959904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": -0.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 22.0,
+   "played": 1056992,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1029762,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 1056528,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": -0.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 24.0,
+   "played": 1152272,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1125040,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 1151808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": -1.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 26.0,
+   "played": 1248224,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1220991,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 1247760,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": -2.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 28.0,
+   "played": 1344805,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1317519,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 1344288,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": -2.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 30.0,
+   "played": 1440226,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1413031,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 1439808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": -2.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 32.0,
+   "played": 1536225,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1508997,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 1535760,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": -0.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 34.0,
+   "played": 1632273,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1605031,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 1631808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": -0.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 36.0,
+   "played": 1728416,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1701135,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 1727904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 0.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 38.0,
+   "played": 1824370,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1797037,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 1823856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 1.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 40.0,
+   "played": 1920550,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1893181,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 1919952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 0.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 42.0,
+   "played": 2016331,
+   "to_pc": {
+    "streaming": true,
+    "samples": 1989037,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2015808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 1.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 44.0,
+   "played": 2112762,
+   "to_pc": {
+    "streaming": true,
+    "samples": 2085421,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2112192,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 46.0,
+   "played": 2208499,
+   "to_pc": {
+    "streaming": true,
+    "samples": 2181175,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2207952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 1.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 48.0,
+   "played": 2304380,
+   "to_pc": {
+    "streaming": true,
+    "samples": 2277037,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2303808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 50.0,
+   "played": 2400417,
+   "to_pc": {
+    "streaming": true,
+    "samples": 2373037,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2399808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 52.0,
+   "played": 2497100,
+   "to_pc": {
+    "streaming": true,
+    "samples": 2469710,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2496528,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 234,
+    "clock_ppm": 2.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 54.0,
+   "played": 2592430,
+   "to_pc": {
+    "streaming": true,
+    "samples": 2565034,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2591808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 56.0,
+   "played": 2688430,
+   "to_pc": {
+    "streaming": true,
+    "samples": 2661034,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2687808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 58.0,
+   "played": 2784464,
+   "to_pc": {
+    "streaming": true,
+    "samples": 2757034,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2783856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 60.0,
+   "played": 2880523,
+   "to_pc": {
+    "streaming": true,
+    "samples": 2853129,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2879904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 62.0,
+   "played": 2976452,
+   "to_pc": {
+    "streaming": true,
+    "samples": 2949034,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 2975808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 64.0,
+   "played": 3072452,
+   "to_pc": {
+    "streaming": true,
+    "samples": 3045034,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 3071808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 66.0,
+   "played": 3168416,
+   "to_pc": {
+    "streaming": true,
+    "samples": 3141034,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 3167808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 68.0,
+   "played": 3264477,
+   "to_pc": {
+    "streaming": true,
+    "samples": 3237034,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 3263808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 70.0,
+   "played": 3360370,
+   "to_pc": {
+    "streaming": true,
+    "samples": 3333034,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 3359808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 72.0,
+   "played": 3456416,
+   "to_pc": {
+    "streaming": true,
+    "samples": 3429077,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 3455856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 74.0,
+   "played": 3552454,
+   "to_pc": {
+    "streaming": true,
+    "samples": 3525074,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 3551856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 76.0,
+   "played": 3648896,
+   "to_pc": {
+    "streaming": true,
+    "samples": 3621513,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 3648288,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 78.0,
+   "played": 3745377,
+   "to_pc": {
+    "streaming": true,
+    "samples": 3717989,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 3744768,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 80.0,
+   "played": 3840421,
+   "to_pc": {
+    "streaming": true,
+    "samples": 3813077,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 3839856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 82.0,
+   "played": 3936416,
+   "to_pc": {
+    "streaming": true,
+    "samples": 3909077,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 3935856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 84.0,
+   "played": 4032472,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4005172,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4031952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 86.0,
+   "played": 4128368,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4101074,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4127856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 88.0,
+   "played": 4224619,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4197203,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4224000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 255,
+    "clock_ppm": 2.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 90.0,
+   "played": 4320404,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4293172,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4319952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 92.0,
+   "played": 4416329,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4389068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4415856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 3.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 94.0,
+   "played": 4512464,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4485221,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4512000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 96.0,
+   "played": 4609329,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4582038,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4608864,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 98.0,
+   "played": 4704225,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4677074,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4703856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 100.0,
+   "played": 4800370,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4773218,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4800000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 102.0,
+   "played": 4896526,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4869317,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4896096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 104.0,
+   "played": 4992177,
+   "to_pc": {
+    "streaming": true,
+    "samples": 4965068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 4991856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 2.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 106.0,
+   "played": 5088331,
+   "to_pc": {
+    "streaming": true,
+    "samples": 5061123,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 5087904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 108.0,
+   "played": 5184226,
+   "to_pc": {
+    "streaming": true,
+    "samples": 5157126,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 5183904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 110.0,
+   "played": 5280228,
+   "to_pc": {
+    "streaming": true,
+    "samples": 5253074,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 5279856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 112.0,
+   "played": 5376128,
+   "to_pc": {
+    "streaming": true,
+    "samples": 5349031,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 5375808,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": 4.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 114.0,
+   "played": 5472227,
+   "to_pc": {
+    "streaming": true,
+    "samples": 5445074,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 5471856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 116.0,
+   "played": 5569141,
+   "to_pc": {
+    "streaming": true,
+    "samples": 5542035,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 5568816,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 118.0,
+   "played": 5664213,
+   "to_pc": {
+    "streaming": true,
+    "samples": 5637068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 5663856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 2.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 120.0,
+   "played": 5760657,
+   "to_pc": {
+    "streaming": true,
+    "samples": 5733553,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 5760336,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 122.0,
+   "played": 5856223,
+   "to_pc": {
+    "streaming": true,
+    "samples": 5829071,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 5855856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 124.0,
+   "played": 5952178,
+   "to_pc": {
+    "streaming": true,
+    "samples": 5925071,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 5951856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 126.0,
+   "played": 6048229,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6021071,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 6047856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 128.0,
+   "played": 6144658,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6117553,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 6144336,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 130.0,
+   "played": 6240379,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6213264,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 6240048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 132.0,
+   "played": 6336226,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6309068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 6335856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 134.0,
+   "played": 6432857,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6405744,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 6432528,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 136.0,
+   "played": 6529040,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6501934,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 6528720,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 138.0,
+   "played": 6624995,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6597885,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 6624672,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 140.0,
+   "played": 6720178,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6693117,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 6719904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 142.0,
+   "played": 6816186,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6789068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 6815856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 1.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 144.0,
+   "played": 6912232,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6885068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 6911856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 146.0,
+   "played": 7008184,
+   "to_pc": {
+    "streaming": true,
+    "samples": 6981068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7007856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 1.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 148.0,
+   "played": 7104184,
+   "to_pc": {
+    "streaming": true,
+    "samples": 7077068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7103856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 1.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 150.0,
+   "played": 7200837,
+   "to_pc": {
+    "streaming": true,
+    "samples": 7173722,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7200528,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 255,
+    "clock_ppm": 2.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 152.0,
+   "played": 7296471,
+   "to_pc": {
+    "streaming": true,
+    "samples": 7269360,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7296144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 6.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 154.0,
+   "played": 7393096,
+   "to_pc": {
+    "streaming": true,
+    "samples": 7365959,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7392768,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 255,
+    "clock_ppm": 4.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 156.0,
+   "played": 7488472,
+   "to_pc": {
+    "streaming": true,
+    "samples": 7461307,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7488096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 158.0,
+   "played": 7584570,
+   "to_pc": {
+    "streaming": true,
+    "samples": 7557452,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7584240,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 160.0,
+   "played": 7680234,
+   "to_pc": {
+    "streaming": true,
+    "samples": 7653068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7679856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 1.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 162.0,
+   "played": 7776230,
+   "to_pc": {
+    "streaming": true,
+    "samples": 7749114,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7775904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 164.0,
+   "played": 7872425,
+   "to_pc": {
+    "streaming": true,
+    "samples": 7845310,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7872096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 166.0,
+   "played": 7968232,
+   "to_pc": {
+    "streaming": true,
+    "samples": 7941068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 7967856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 5.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 168.0,
+   "played": 8064234,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8037068,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 8063856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 6.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 170.0,
+   "played": 8160425,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8133261,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 8160048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": 6.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 172.0,
+   "played": 8256234,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8229114,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 8255904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 5.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 174.0,
+   "played": 8352234,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8325111,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 8351904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 5.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 176.0,
+   "played": 8448327,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8421212,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 8448000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 178.0,
+   "played": 8544234,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8517065,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 8543856,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 180.0,
+   "played": 8640329,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8613209,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 8640000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 182.0,
+   "played": 8736232,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8709111,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 8735904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 184.0,
+   "played": 8832329,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8805209,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 8832000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 186.0,
+   "played": 8928232,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8901111,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 8927904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 188.0,
+   "played": 9024281,
+   "to_pc": {
+    "streaming": true,
+    "samples": 8997111,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9023904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 190.0,
+   "played": 9120377,
+   "to_pc": {
+    "streaming": true,
+    "samples": 9093258,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9120048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 192.0,
+   "played": 9216281,
+   "to_pc": {
+    "streaming": true,
+    "samples": 9189108,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9215904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 194.0,
+   "played": 9313192,
+   "to_pc": {
+    "streaming": true,
+    "samples": 9286023,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9312816,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 196.0,
+   "played": 9408470,
+   "to_pc": {
+    "streaming": true,
+    "samples": 9381304,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9408096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 198.0,
+   "played": 9504377,
+   "to_pc": {
+    "streaming": true,
+    "samples": 9477255,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9504048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 200.0,
+   "played": 9600331,
+   "to_pc": {
+    "streaming": true,
+    "samples": 9573108,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9599904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 202.0,
+   "played": 9696282,
+   "to_pc": {
+    "streaming": true,
+    "samples": 9669108,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9695904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 204.0,
+   "played": 9792284,
+   "to_pc": {
+    "streaming": true,
+    "samples": 9765108,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9791904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 206.0,
+   "played": 9888571,
+   "to_pc": {
+    "streaming": true,
+    "samples": 9861350,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9888144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": 3.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 208.0,
+   "played": 9984377,
+   "to_pc": {
+    "streaming": true,
+    "samples": 9957157,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 9983952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 210.0,
+   "played": 10080760,
+   "to_pc": {
+    "streaming": true,
+    "samples": 10053590,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 10080384,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 212.0,
+   "played": 10176520,
+   "to_pc": {
+    "streaming": true,
+    "samples": 10149298,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 10176096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 214.0,
+   "played": 10272571,
+   "to_pc": {
+    "streaming": true,
+    "samples": 10245399,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 10272192,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 216.0,
+   "played": 10369501,
+   "to_pc": {
+    "streaming": true,
+    "samples": 10341731,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 10368528,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 218.0,
+   "played": 10464328,
+   "to_pc": {
+    "streaming": true,
+    "samples": 10437105,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 10463904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 220.0,
+   "played": 10560280,
+   "to_pc": {
+    "streaming": true,
+    "samples": 10533105,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 10559904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 222.0,
+   "played": 10656279,
+   "to_pc": {
+    "streaming": true,
+    "samples": 10629105,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 10655904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 224.0,
+   "played": 10752472,
+   "to_pc": {
+    "streaming": true,
+    "samples": 10725295,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 10752096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 226.0,
+   "played": 10848329,
+   "to_pc": {
+    "streaming": true,
+    "samples": 10821151,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 10847952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 228.0,
+   "played": 10944282,
+   "to_pc": {
+    "streaming": true,
+    "samples": 10917105,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 10943904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 230.0,
+   "played": 11040281,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11013105,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11039904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 232.0,
+   "played": 11136426,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11109249,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11136048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 234.0,
+   "played": 11232280,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11205151,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11231952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 236.0,
+   "played": 11328808,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11301630,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11328432,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 238.0,
+   "played": 11424280,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11397148,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11423952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 240.0,
+   "played": 11520281,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11493101,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11519904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 242.0,
+   "played": 11616857,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11589676,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11616480,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 244.0,
+   "played": 11712328,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11685148,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11711952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 246.0,
+   "played": 11808325,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11781101,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11807904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 248.0,
+   "played": 11904323,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11877144,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11903952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 250.0,
+   "played": 12000325,
+   "to_pc": {
+    "streaming": true,
+    "samples": 11973148,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 11999952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 252.0,
+   "played": 12096422,
+   "to_pc": {
+    "streaming": true,
+    "samples": 12069243,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 12096048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 254.0,
+   "played": 12193234,
+   "to_pc": {
+    "streaming": true,
+    "samples": 12166057,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 12192864,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 256.0,
+   "played": 12288326,
+   "to_pc": {
+    "streaming": true,
+    "samples": 12261144,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 12287952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 258.0,
+   "played": 12384280,
+   "to_pc": {
+    "streaming": true,
+    "samples": 12357108,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 12383904,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 245,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 260.0,
+   "played": 12480708,
+   "to_pc": {
+    "streaming": true,
+    "samples": 12453532,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 12480336,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 262.0,
+   "played": 12576369,
+   "to_pc": {
+    "streaming": true,
+    "samples": 12549194,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 12576000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 264.0,
+   "played": 12672466,
+   "to_pc": {
+    "streaming": true,
+    "samples": 12645295,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 12672096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 266.0,
+   "played": 12768322,
+   "to_pc": {
+    "streaming": true,
+    "samples": 12741135,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 12767952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 4.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 268.0,
+   "played": 12864707,
+   "to_pc": {
+    "streaming": true,
+    "samples": 12837528,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 12864336,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 270.0,
+   "played": 12960322,
+   "to_pc": {
+    "streaming": true,
+    "samples": 12933138,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 12959952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 272.0,
+   "played": 13056372,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13029141,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 13055952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 274.0,
+   "played": 13152515,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13125283,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 13152096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 276.0,
+   "played": 13248707,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13221519,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 13248336,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 278.0,
+   "played": 13344371,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13317138,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 13343952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 280.0,
+   "played": 13440322,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13413141,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 13439952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 282.0,
+   "played": 13536708,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13509519,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 13536336,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 4.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 284.0,
+   "played": 13632610,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13605467,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 13632288,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 286.0,
+   "played": 13728420,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13701138,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 13727952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 288.0,
+   "played": 13824324,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13797138,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 13823952,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 290.0,
+   "played": 13920849,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13893658,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 13920480,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 292.0,
+   "played": 14016995,
+   "to_pc": {
+    "streaming": true,
+    "samples": 13989808,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14016624,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 294.0,
+   "played": 14112515,
+   "to_pc": {
+    "streaming": true,
+    "samples": 14085237,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14112048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 296.0,
+   "played": 14208465,
+   "to_pc": {
+    "streaming": true,
+    "samples": 14181243,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14208048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 298.0,
+   "played": 14304464,
+   "to_pc": {
+    "streaming": true,
+    "samples": 14277178,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14304000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 300.0,
+   "played": 14400896,
+   "to_pc": {
+    "streaming": true,
+    "samples": 14373565,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14400384,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 302.0,
+   "played": 14496467,
+   "to_pc": {
+    "streaming": true,
+    "samples": 14469135,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14496000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 304.0,
+   "played": 14592562,
+   "to_pc": {
+    "streaming": true,
+    "samples": 14565277,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14592096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 306.0,
+   "played": 14689007,
+   "to_pc": {
+    "streaming": true,
+    "samples": 14661713,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14688528,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 308.0,
+   "played": 14784465,
+   "to_pc": {
+    "streaming": true,
+    "samples": 14757175,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14784000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 252,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 310.0,
+   "played": 14880467,
+   "to_pc": {
+    "streaming": true,
+    "samples": 14853178,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14880000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 312.0,
+   "played": 14976468,
+   "to_pc": {
+    "streaming": true,
+    "samples": 14949178,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 14976000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 314.0,
+   "played": 15073043,
+   "to_pc": {
+    "streaming": true,
+    "samples": 15045710,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 15072528,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 316.0,
+   "played": 15168465,
+   "to_pc": {
+    "streaming": true,
+    "samples": 15141132,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 15168000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 318.0,
+   "played": 15265137,
+   "to_pc": {
+    "streaming": true,
+    "samples": 15237851,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 15264672,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 320.0,
+   "played": 15360754,
+   "to_pc": {
+    "streaming": true,
+    "samples": 15333372,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 15360192,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 322.0,
+   "played": 15456885,
+   "to_pc": {
+    "streaming": true,
+    "samples": 15429516,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 15456336,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 324.0,
+   "played": 15553532,
+   "to_pc": {
+    "streaming": true,
+    "samples": 15526137,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 15552960,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 326.0,
+   "played": 15648550,
+   "to_pc": {
+    "streaming": true,
+    "samples": 15621181,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 15648000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 328.0,
+   "played": 15745665,
+   "to_pc": {
+    "streaming": true,
+    "samples": 15718238,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 15745056,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 330.0,
+   "played": 15841137,
+   "to_pc": {
+    "streaming": true,
+    "samples": 15813707,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 15840528,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 332.0,
+   "played": 15937234,
+   "to_pc": {
+    "streaming": true,
+    "samples": 15909753,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 15936576,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 334.0,
+   "played": 16032619,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16005178,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16032000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 336.0,
+   "played": 16128608,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16101172,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16128000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 2.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 338.0,
+   "played": 16224657,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16197169,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16224000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 252,
+    "clock_ppm": 4.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 340.0,
+   "played": 16321317,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16293802,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16320624,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 342.0,
+   "played": 16416763,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16389320,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16416144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 344.0,
+   "played": 16513051,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16485562,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16512384,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 346.0,
+   "played": 16608574,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16581169,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16608000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 252,
+    "clock_ppm": 3.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 348.0,
+   "played": 16704656,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16677169,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16704000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 252,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 350.0,
+   "played": 16800801,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16773415,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16800240,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 352.0,
+   "played": 16896716,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16869274,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16896096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 354.0,
+   "played": 16992657,
+   "to_pc": {
+    "streaming": true,
+    "samples": 16965175,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 16992000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 356.0,
+   "played": 17088657,
+   "to_pc": {
+    "streaming": true,
+    "samples": 17061221,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 17088048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 358.0,
+   "played": 17184568,
+   "to_pc": {
+    "streaming": true,
+    "samples": 17157175,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 17184000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 360.0,
+   "played": 17280860,
+   "to_pc": {
+    "streaming": true,
+    "samples": 17253461,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 17280288,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 362.0,
+   "played": 17376520,
+   "to_pc": {
+    "streaming": true,
+    "samples": 17349175,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 17376000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 364.0,
+   "played": 17472560,
+   "to_pc": {
+    "streaming": true,
+    "samples": 17445221,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 17472048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 366.0,
+   "played": 17568627,
+   "to_pc": {
+    "streaming": true,
+    "samples": 17541221,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 17568048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 368.0,
+   "played": 17664980,
+   "to_pc": {
+    "streaming": true,
+    "samples": 17637608,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 17664432,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 370.0,
+   "played": 17761328,
+   "to_pc": {
+    "streaming": true,
+    "samples": 17733989,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 17760816,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 372.0,
+   "played": 17856611,
+   "to_pc": {
+    "streaming": true,
+    "samples": 17829172,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 17856000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 374.0,
+   "played": 17952511,
+   "to_pc": {
+    "streaming": true,
+    "samples": 17925218,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 17952048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 376.0,
+   "played": 18048754,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18021412,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 18048240,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 378.0,
+   "played": 18145041,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18117750,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 18144576,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 380.0,
+   "played": 18240609,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18213317,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 18240144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 382.0,
+   "played": 18336644,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18309366,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 18336192,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 384.0,
+   "played": 18433089,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18405842,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 18432672,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 386.0,
+   "played": 18529234,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18501986,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 18528816,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 388.0,
+   "played": 18624363,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18597169,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 18624000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 390.0,
+   "played": 18721378,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18694131,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 18720960,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 392.0,
+   "played": 18816322,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18789166,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 18816000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 394.0,
+   "played": 18912660,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18885455,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 18912288,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 396.0,
+   "played": 19009232,
+   "to_pc": {
+    "streaming": true,
+    "samples": 18982081,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19008912,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 398.0,
+   "played": 19104369,
+   "to_pc": {
+    "streaming": true,
+    "samples": 19077215,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19104048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 400.0,
+   "played": 19201044,
+   "to_pc": {
+    "streaming": true,
+    "samples": 19173891,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19200720,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 402.0,
+   "played": 19296429,
+   "to_pc": {
+    "streaming": true,
+    "samples": 19269264,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19296096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 404.0,
+   "played": 19392704,
+   "to_pc": {
+    "streaming": true,
+    "samples": 19365550,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19392384,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 406.0,
+   "played": 19488994,
+   "to_pc": {
+    "streaming": true,
+    "samples": 19461793,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19488624,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 408.0,
+   "played": 19584320,
+   "to_pc": {
+    "streaming": true,
+    "samples": 19557172,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19584000,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 410.0,
+   "played": 19680423,
+   "to_pc": {
+    "streaming": true,
+    "samples": 19653212,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19680048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 412.0,
+   "played": 19776427,
+   "to_pc": {
+    "streaming": true,
+    "samples": 19749212,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19776048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 414.0,
+   "played": 19872429,
+   "to_pc": {
+    "streaming": true,
+    "samples": 19845267,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19872144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 416.0,
+   "played": 19969235,
+   "to_pc": {
+    "streaming": true,
+    "samples": 19942081,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 19968912,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 418.0,
+   "played": 20064838,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20037645,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 20064480,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 420.0,
+   "played": 20160422,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20133264,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 20160096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 422.0,
+   "played": 20257336,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20230174,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 20257008,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 424.0,
+   "played": 20352374,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20325212,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 20352048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 426.0,
+   "played": 20449241,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20422078,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 20448912,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 428.0,
+   "played": 20544419,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20517212,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 20544048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 1.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 430.0,
+   "played": 20641194,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20613959,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 20640816,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 255,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 432.0,
+   "played": 20737000,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20709836,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 20736672,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 434.0,
+   "played": 20832424,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20805212,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 20832048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 436.0,
+   "played": 20928472,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20901258,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 20928096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 5.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 438.0,
+   "played": 21024819,
+   "to_pc": {
+    "streaming": true,
+    "samples": 20997624,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21024480,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 255,
+    "clock_ppm": 4.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 440.0,
+   "played": 21120425,
+   "to_pc": {
+    "streaming": true,
+    "samples": 21093209,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21120048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 5.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 442.0,
+   "played": 21217030,
+   "to_pc": {
+    "streaming": true,
+    "samples": 21189814,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21216672,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 254,
+    "clock_ppm": 2.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 444.0,
+   "played": 21313388,
+   "to_pc": {
+    "streaming": true,
+    "samples": 21286198,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21313056,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 254,
+    "clock_ppm": 4.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 446.0,
+   "played": 21409096,
+   "to_pc": {
+    "streaming": true,
+    "samples": 21381888,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21408720,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 6.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 448.0,
+   "played": 21504424,
+   "to_pc": {
+    "streaming": true,
+    "samples": 21477212,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21504048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 6.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 450.0,
+   "played": 21600427,
+   "to_pc": {
+    "streaming": true,
+    "samples": 21573209,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21600048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 7.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 452.0,
+   "played": 21696452,
+   "to_pc": {
+    "streaming": true,
+    "samples": 21669258,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21696096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 5.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 454.0,
+   "played": 21792425,
+   "to_pc": {
+    "streaming": true,
+    "samples": 21765209,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21792048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 6.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 456.0,
+   "played": 21888426,
+   "to_pc": {
+    "streaming": true,
+    "samples": 21861209,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21888048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 5.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 458.0,
+   "played": 21984423,
+   "to_pc": {
+    "streaming": true,
+    "samples": 21957215,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 21984048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 245,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 460.0,
+   "played": 22080612,
+   "to_pc": {
+    "streaming": true,
+    "samples": 22053399,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 22080240,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 462.0,
+   "played": 22176424,
+   "to_pc": {
+    "streaming": true,
+    "samples": 22149255,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 22176096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 464.0,
+   "played": 22272473,
+   "to_pc": {
+    "streaming": true,
+    "samples": 22245255,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 22272096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 466.0,
+   "played": 22368428,
+   "to_pc": {
+    "streaming": true,
+    "samples": 22341255,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 22368096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 468.0,
+   "played": 22464424,
+   "to_pc": {
+    "streaming": true,
+    "samples": 22437206,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 22464048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 470.0,
+   "played": 22560424,
+   "to_pc": {
+    "streaming": true,
+    "samples": 22533206,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 22560048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 472.0,
+   "played": 22656473,
+   "to_pc": {
+    "streaming": true,
+    "samples": 22629255,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 22656096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 474.0,
+   "played": 22753049,
+   "to_pc": {
+    "streaming": true,
+    "samples": 22725830,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 22752672,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 476.0,
+   "played": 22848472,
+   "to_pc": {
+    "streaming": true,
+    "samples": 22821252,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 22848096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 478.0,
+   "played": 22944427,
+   "to_pc": {
+    "streaming": true,
+    "samples": 22917252,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 22944096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 480.0,
+   "played": 23040900,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23013685,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 23040528,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 482.0,
+   "played": 23137095,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23109876,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 23136720,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 484.0,
+   "played": 23232424,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23205212,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 23232048,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 486.0,
+   "played": 23328502,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23301252,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 23328096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 488.0,
+   "played": 23424455,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23397249,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 23424096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 490.0,
+   "played": 23520955,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23493731,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 23520576,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 492.0,
+   "played": 23617241,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23590017,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 23616864,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 2.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 494.0,
+   "played": 23712568,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23685298,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 23712144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.1,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 496.0,
+   "played": 23808999,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23781780,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 23808624,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 498.0,
+   "played": 23904810,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23877587,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 23904432,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 500.0,
+   "played": 24000472,
+   "to_pc": {
+    "streaming": true,
+    "samples": 23973249,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24000096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 502.0,
+   "played": 24096854,
+   "to_pc": {
+    "streaming": true,
+    "samples": 24069584,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24096432,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 504.0,
+   "played": 24192520,
+   "to_pc": {
+    "streaming": true,
+    "samples": 24165249,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24192096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 506.0,
+   "played": 24289433,
+   "to_pc": {
+    "streaming": true,
+    "samples": 24262158,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24289008,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 508.0,
+   "played": 24384760,
+   "to_pc": {
+    "streaming": true,
+    "samples": 24357538,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24384384,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 510.0,
+   "played": 24481383,
+   "to_pc": {
+    "streaming": true,
+    "samples": 24454112,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24480960,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 512.0,
+   "played": 24576474,
+   "to_pc": {
+    "streaming": true,
+    "samples": 24549246,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24576144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 514.0,
+   "played": 24672472,
+   "to_pc": {
+    "streaming": true,
+    "samples": 24645246,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24672096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 516.0,
+   "played": 24768473,
+   "to_pc": {
+    "streaming": true,
+    "samples": 24741246,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24768096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 4.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 518.0,
+   "played": 24864906,
+   "to_pc": {
+    "streaming": true,
+    "samples": 24837679,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24864528,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 520.0,
+   "played": 24961191,
+   "to_pc": {
+    "streaming": true,
+    "samples": 24933965,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 24960816,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 522.0,
+   "played": 25056515,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25029292,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 25056144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 524.0,
+   "played": 25152471,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25125246,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 25152096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 526.0,
+   "played": 25248756,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25221485,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 25248336,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 528.0,
+   "played": 25344565,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25317243,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 25344096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 530.0,
+   "played": 25440470,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25413243,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 25440096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 532.0,
+   "played": 25536661,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25509439,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 25536288,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": 3.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 534.0,
+   "played": 25633428,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25606201,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 25633056,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 536.0,
+   "played": 25728514,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25701286,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 25728144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 538.0,
+   "played": 25824470,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25797243,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 25824096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 540.0,
+   "played": 25920466,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25893240,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 25920096,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 542.0,
+   "played": 26017378,
+   "to_pc": {
+    "streaming": true,
+    "samples": 25990155,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26017008,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 544.0,
+   "played": 26112561,
+   "to_pc": {
+    "streaming": true,
+    "samples": 26085286,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26112144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 546.0,
+   "played": 26208612,
+   "to_pc": {
+    "streaming": true,
+    "samples": 26181378,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26208240,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 2.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 548.0,
+   "played": 26305380,
+   "to_pc": {
+    "streaming": true,
+    "samples": 26278146,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26305008,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 550.0,
+   "played": 26400804,
+   "to_pc": {
+    "streaming": true,
+    "samples": 26373568,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26400432,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 552.0,
+   "played": 26496465,
+   "to_pc": {
+    "streaming": true,
+    "samples": 26469280,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26496144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 4.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 554.0,
+   "played": 26592658,
+   "to_pc": {
+    "streaming": true,
+    "samples": 26565436,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26592336,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 556.0,
+   "played": 26688561,
+   "to_pc": {
+    "streaming": true,
+    "samples": 26661277,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26688144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 4.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 558.0,
+   "played": 26784514,
+   "to_pc": {
+    "streaming": true,
+    "samples": 26757280,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26784144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 560.0,
+   "played": 26880513,
+   "to_pc": {
+    "streaming": true,
+    "samples": 26853277,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26880144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 562.0,
+   "played": 26976465,
+   "to_pc": {
+    "streaming": true,
+    "samples": 26949277,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 26976144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 564.0,
+   "played": 27072658,
+   "to_pc": {
+    "streaming": true,
+    "samples": 27045387,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 27072240,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 246,
+    "clock_ppm": 3.4,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 566.0,
+   "played": 27168467,
+   "to_pc": {
+    "streaming": true,
+    "samples": 27141277,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 27168144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 568.0,
+   "played": 27264994,
+   "to_pc": {
+    "streaming": true,
+    "samples": 27237762,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 27264624,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 570.0,
+   "played": 27361570,
+   "to_pc": {
+    "streaming": true,
+    "samples": 27334293,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 27361152,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 247,
+    "clock_ppm": 2.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 572.0,
+   "played": 27456512,
+   "to_pc": {
+    "streaming": true,
+    "samples": 27429277,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 27456144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 251,
+    "clock_ppm": 4.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 574.0,
+   "played": 27552561,
+   "to_pc": {
+    "streaming": true,
+    "samples": 27525280,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 27552144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 576.0,
+   "played": 27648754,
+   "to_pc": {
+    "streaming": true,
+    "samples": 27621424,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 27648288,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.5,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 578.0,
+   "played": 27744562,
+   "to_pc": {
+    "streaming": true,
+    "samples": 27717280,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 27744144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 250,
+    "clock_ppm": 4.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 580.0,
+   "played": 27840741,
+   "to_pc": {
+    "streaming": true,
+    "samples": 27813378,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 27840240,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.8,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 582.0,
+   "played": 27936612,
+   "to_pc": {
+    "streaming": true,
+    "samples": 27909280,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 27936144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 584.0,
+   "played": 28033089,
+   "to_pc": {
+    "streaming": true,
+    "samples": 28005710,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 28032576,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 586.0,
+   "played": 28128614,
+   "to_pc": {
+    "streaming": true,
+    "samples": 28101277,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 28128144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 588.0,
+   "played": 28225237,
+   "to_pc": {
+    "streaming": true,
+    "samples": 28197903,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 28224768,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 2.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.0,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 590.0,
+   "played": 28320659,
+   "to_pc": {
+    "streaming": true,
+    "samples": 28293326,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 28320192,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 592.0,
+   "played": 28416954,
+   "to_pc": {
+    "streaming": true,
+    "samples": 28389565,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 28416432,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 4.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 594.0,
+   "played": 28512657,
+   "to_pc": {
+    "streaming": true,
+    "samples": 28485323,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 28512192,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.6,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 596.0,
+   "played": 28608848,
+   "to_pc": {
+    "streaming": true,
+    "samples": 28581470,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 28608336,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 3.9,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 598.0,
+   "played": 28704706,
+   "to_pc": {
+    "streaming": true,
+    "samples": 28677277,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 28704144,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 248,
+    "clock_ppm": 4.0,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 600.0,
+   "played": 28801232,
+   "to_pc": {
+    "streaming": true,
+    "samples": 28773851,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 28800720,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.7,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  },
+  {
+   "t": 602.0,
+   "played": 28897265,
+   "to_pc": {
+    "streaming": true,
+    "samples": 28869854,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 1031
+   },
+   "from_pc": {
+    "streaming": true,
+    "running": true,
+    "samples": 28896720,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 249,
+    "clock_ppm": 3.3,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false,
+    "rms_dbfs": -15.1,
+    "peak": 0.2499,
+    "tone_hz": 1000.0,
+    "tone_dbfs": -12.0
+   }
+  }
+ ],
+ "infos": [
+  {
+   "t": 2.0,
+   "uptime_s": 88.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 30.0,
+   "uptime_s": 116.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 60.0,
+   "uptime_s": 146.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 90.0,
+   "uptime_s": 176.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 120.0,
+   "uptime_s": 206.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 150.0,
+   "uptime_s": 236.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 180.0,
+   "uptime_s": 266.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 210.0,
+   "uptime_s": 296.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 240.0,
+   "uptime_s": 326.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 270.0,
+   "uptime_s": 356.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 300.0,
+   "uptime_s": 386.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 330.0,
+   "uptime_s": 416.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 360.0,
+   "uptime_s": 446.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 390.0,
+   "uptime_s": 476.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 420.0,
+   "uptime_s": 506.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 450.0,
+   "uptime_s": 536.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 480.0,
+   "uptime_s": 566.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 510.0,
+   "uptime_s": 596.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 540.0,
+   "uptime_s": 626.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 570.0,
+   "uptime_s": 656.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  },
+  {
+   "t": 600.0,
+   "uptime_s": 686.0,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  }
+ ],
+ "notes": [],
+ "error": null,
+ "info0": {
+  "firmware": "0.1.0",
+  "git": "483cbfc7",
+  "built": "Dec 25 2026 16:52:58",
+  "platform": "rp2350-bench",
+  "bench": true,
+  "board_id": "D458DE14BB8005D1",
+  "sys_hz": 150000000,
+  "uptime_s": 85.0,
+  "reset": "power-on or reset",
+  "core1_ticks": 85042,
+  "stack_free": 3676,
+  "core1_stack_free": 3896,
+  "flash_used": 972484,
+  "store_offset": 4128768,
+  "flash_size": 4194304,
+  "settings": "loaded",
+  "calibration": "defaults",
+  "post_fail": 0,
+  "transmit": true,
+  "before_reset": {
+   "core0": "service",
+   "core0_ms": 140303,
+   "core1": "work",
+   "core1_ticks": 140300
+  }
+ },
+ "status0": {
+  "to_pc": {
+   "streaming": false,
+   "samples": 0,
+   "skips": 0,
+   "peak": 0.0,
+   "tone_hz": 0
+  },
+  "from_pc": {
+   "streaming": false,
+   "running": false,
+   "samples": 0,
+   "dropped": 0,
+   "missing": 0,
+   "fill": 0,
+   "clock_ppm": 0.0,
+   "pc_mute": false,
+   "pc_volume_db": 0.0,
+   "monitor": false
+  }
+ },
+ "end": {
+  "status": {
+   "to_pc": {
+    "streaming": false,
+    "samples": 28873141,
+    "skips": 0,
+    "peak": 0.2499,
+    "tone_hz": 0
+   },
+   "from_pc": {
+    "streaming": false,
+    "running": false,
+    "samples": 28916640,
+    "dropped": 0,
+    "missing": 0,
+    "fill": 0,
+    "clock_ppm": 3.2,
+    "pc_mute": false,
+    "pc_volume_db": 0.0,
+    "monitor": false
+   }
+  },
+  "info": {
+   "firmware": "0.1.0",
+   "git": "483cbfc7",
+   "built": "Dec 25 2026 16:52:58",
+   "platform": "rp2350-bench",
+   "bench": true,
+   "board_id": "D458DE14BB8005D1",
+   "sys_hz": 150000000,
+   "uptime_s": 688.4,
+   "reset": "power-on or reset",
+   "core1_ticks": 688414,
+   "stack_free": 3676,
+   "core1_stack_free": 3896,
+   "flash_used": 972484,
+   "store_offset": 4128768,
+   "flash_size": 4194304,
+   "settings": "loaded",
+   "calibration": "defaults",
+   "post_fail": 0,
+   "transmit": true,
+   "before_reset": {
+    "core0": "service",
+    "core0_ms": 140303,
+    "core1": "work",
+    "core1_ticks": 140300
+   }
+  }
+ },
+ "started": "2026-12-25T18:08:56",
+ "checks": [
+  {
+   "group": "radio -> PC",
+   "check": "recording",
+   "ok": true,
+   "detail": "599 of 599 s searched, from Line (2- OSW audio)"
+  },
+  {
+   "group": "radio -> PC",
+   "check": "the tone",
+   "ok": true,
+   "detail": "1031.0001 Hz in the recording (+0.1 ppm; the radio makes it at exactly 1031 Hz of its own samples, so a resampler on the way would show here)"
+  },
+  {
+   "group": "radio -> PC",
+   "check": "its level",
+   "ok": true,
+   "detail": "-12.04 dBFS, the radio sends -12.04 (lower: the recording level of the device in the computer's sound settings)"
+  },
+  {
+   "group": "radio -> PC",
+   "check": "gaps",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "group": "radio -> PC",
+   "check": "the radio's skips",
+   "ok": true,
+   "detail": "0 after the first 15 s (the radio drops its oldest 16 ms when the computer stops taking them)"
+  },
+  {
+   "group": "PC -> radio",
+   "check": "playing",
+   "ok": true,
+   "detail": "to Line (2- OSW audio); the radio saw the stream in 294 of 294 polls"
+  },
+  {
+   "group": "PC -> radio",
+   "check": "the tone at the radio",
+   "ok": true,
+   "detail": "1000.0 Hz, -12.0 dBFS, the median of 294 polls (sent: 1000 Hz, -12.04 dBFS; the computer's volume for the device: 0.0 dB)"
+  },
+  {
+   "group": "PC -> radio",
+   "check": "packets lost on the way",
+   "ok": true,
+   "detail": "played minus received changed by -59 samples (-1.2 packets of 1 ms, \u00b1 0.4) in 586 s; allowed 10 packets"
+  },
+  {
+   "group": "PC -> radio",
+   "check": "the radio's buffer",
+   "ok": true,
+   "detail": "dropped 0, missing 0 after the first 15 s (the buffer overflowing or running dry)"
+  },
+  {
+   "group": "PC -> radio",
+   "check": "the computer's clock",
+   "ok": true,
+   "detail": "3.3 ppm at the end (-2.4 to 7.1 after the first 15 s), as the radio's loop finds it"
+  },
+  {
+   "group": "radio",
+   "check": "no restart",
+   "ok": true,
+   "detail": "uptime 88 to 688 s"
+  },
+  {
+   "group": "radio",
+   "check": "core 0's stack",
+   "ok": true,
+   "detail": "at least 3676 bytes never used"
+  },
+  {
+   "group": "radio",
+   "check": "core 1's stack",
+   "ok": true,
+   "detail": "at least 3896 bytes never used"
+  }
+ ]
+}

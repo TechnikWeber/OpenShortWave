@@ -1,0 +1,890 @@
+{
+ "date": "2026-12-25T18:06:32",
+ "info": {
+  "firmware": "0.1.0",
+  "git": "483cbfc7",
+  "built": "Dec 25 2026 16:52:58",
+  "platform": "rp2350-bench",
+  "bench": true,
+  "board_id": "D458DE14BB8005D1",
+  "sys_hz": 150000000,
+  "uptime_s": 59.7,
+  "reset": "power-on or reset",
+  "core1_ticks": 59695,
+  "stack_free": 4260,
+  "core1_stack_free": 3896,
+  "flash_used": 972484,
+  "store_offset": 4128768,
+  "flash_size": 4194304,
+  "settings": "loaded",
+  "calibration": "defaults",
+  "post_fail": 0,
+  "transmit": true,
+  "before_reset": {
+   "core0": "lock",
+   "core0_ms": 3253678,
+   "core1": "work",
+   "core1_ticks": 7548652
+  }
+ },
+ "gui_before": {
+  "screen": "receive",
+  "sheet": "none",
+  "frames": 942,
+  "lv_mem_used": 20596,
+  "lv_mem_max": 22676,
+  "lv_mem_size": 62076,
+  "frequency": "14.074.000",
+  "s_meter": "S0"
+ },
+ "gui_after": {
+  "screen": "receive",
+  "sheet": "none",
+  "frames": 1593,
+  "lv_mem_used": 20536,
+  "lv_mem_max": 36612,
+  "lv_mem_size": 62076,
+  "frequency": "14.080.000",
+  "s_meter": "S0"
+ },
+ "screens": [
+  {
+   "uptime_s": 62.0,
+   "stack_free": 3740,
+   "core1_stack_free": 3896,
+   "reset": "power-on or reset",
+   "screen": "receive",
+   "shot_s": 0.79
+  },
+  {
+   "uptime_s": 64.3,
+   "stack_free": 3448,
+   "core1_stack_free": 3896,
+   "reset": "power-on or reset",
+   "screen": "transmit",
+   "shot_s": 0.82
+  },
+  {
+   "uptime_s": 66.6,
+   "stack_free": 3448,
+   "core1_stack_free": 3896,
+   "reset": "power-on or reset",
+   "screen": "ft8",
+   "shot_s": 0.8
+  },
+  {
+   "uptime_s": 68.9,
+   "stack_free": 3448,
+   "core1_stack_free": 3896,
+   "reset": "power-on or reset",
+   "screen": "ft4",
+   "shot_s": 0.81
+  },
+  {
+   "uptime_s": 71.3,
+   "stack_free": 3448,
+   "core1_stack_free": 3896,
+   "reset": "power-on or reset",
+   "screen": "cw",
+   "shot_s": 0.89
+  },
+  {
+   "uptime_s": 73.6,
+   "stack_free": 3448,
+   "core1_stack_free": 3896,
+   "reset": "power-on or reset",
+   "screen": "selftest",
+   "shot_s": 0.84
+  },
+  {
+   "uptime_s": 75.9,
+   "stack_free": 3448,
+   "core1_stack_free": 3896,
+   "reset": "power-on or reset",
+   "screen": "touchcal",
+   "shot_s": 0.7
+  },
+  {
+   "uptime_s": 78.1,
+   "stack_free": 3448,
+   "core1_stack_free": 3896,
+   "reset": "power-on or reset",
+   "screen": "settings",
+   "shot_s": 0.78
+  },
+  {
+   "uptime_s": 80.4,
+   "stack_free": 3448,
+   "core1_stack_free": 3896,
+   "reset": "power-on or reset",
+   "screen": "analyser",
+   "shot_s": 0.77
+  }
+ ],
+ "end": {
+  "uptime_s": 80.7,
+  "stack_free": 3448,
+  "core1_stack_free": 3896,
+  "reset": "power-on or reset"
+ },
+ "log": [
+  {
+   "cmd": "json on",
+   "reply": {
+    "cmd": "json",
+    "data": {
+     "json": true
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "echo off",
+   "reply": {
+    "cmd": "echo",
+    "data": {
+     "echo": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 59.7,
+     "reset": "power-on or reset",
+     "core1_ticks": 59695,
+     "stack_free": 4260,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui status",
+   "reply": {
+    "cmd": "gui.status",
+    "data": {
+     "screen": "receive",
+     "sheet": "none",
+     "frames": 942,
+     "lv_mem_used": 20596,
+     "lv_mem_max": 22676,
+     "lv_mem_size": 62076,
+     "frequency": "14.074.000",
+     "s_meter": "S0"
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui screen receive",
+   "reply": {
+    "cmd": "gui.screen",
+    "data": {
+     "next": "receive",
+     "screen": "receive",
+     "sheet": "none",
+     "frames": 942,
+     "lv_mem_used": 20596,
+     "lv_mem_max": 22676,
+     "lv_mem_size": 62076,
+     "frequency": "14.074.000",
+     "s_meter": "S0"
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui shot stream",
+   "reply": {
+    "cmd": "gui.shot",
+    "ok": true,
+    "data": {
+     "w": 480,
+     "h": 320,
+     "format": "rgb565le",
+     "bands": "16 bands of pixels, in the PNG beside this file"
+    }
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 62.0,
+     "reset": "power-on or reset",
+     "core1_ticks": 61987,
+     "stack_free": 3740,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui screen transmit",
+   "reply": {
+    "cmd": "gui.screen",
+    "data": {
+     "next": "transmit",
+     "screen": "receive",
+     "sheet": "none",
+     "frames": 989,
+     "lv_mem_used": 20544,
+     "lv_mem_max": 22676,
+     "lv_mem_size": 62076,
+     "frequency": "14.074.000",
+     "s_meter": "S0"
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui shot stream",
+   "reply": {
+    "cmd": "gui.shot",
+    "ok": true,
+    "data": {
+     "w": 480,
+     "h": 320,
+     "format": "rgb565le",
+     "bands": "16 bands of pixels, in the PNG beside this file"
+    }
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 64.3,
+     "reset": "power-on or reset",
+     "core1_ticks": 64308,
+     "stack_free": 3448,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui screen ft8",
+   "reply": {
+    "cmd": "gui.screen",
+    "data": {
+     "next": "ft8",
+     "screen": "transmit",
+     "sheet": "none",
+     "frames": 1173,
+     "lv_mem_used": 24496,
+     "lv_mem_max": 26604,
+     "lv_mem_size": 61624,
+     "frequency": "14.074.000",
+     "verdict": "the stage of this band is not fitted",
+     "meter0": "MIC",
+     "meter0_value": "-41 dB",
+     "monitor": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui shot stream",
+   "reply": {
+    "cmd": "gui.shot",
+    "ok": true,
+    "data": {
+     "w": 480,
+     "h": 320,
+     "format": "rgb565le",
+     "bands": "16 bands of pixels, in the PNG beside this file"
+    }
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 66.6,
+     "reset": "power-on or reset",
+     "core1_ticks": 66607,
+     "stack_free": 3448,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui screen ft4",
+   "reply": {
+    "cmd": "gui.screen",
+    "data": {
+     "next": "ft4",
+     "screen": "ft8",
+     "sheet": "none",
+     "frames": 1233,
+     "lv_mem_used": 35308,
+     "lv_mem_max": 36612,
+     "lv_mem_size": 60316,
+     "mode": "FT8",
+     "tx_hz": 1500,
+     "slot": "no clock: the console's time sets it",
+     "pill": "RX",
+     "decoder": true,
+     "slots": 0,
+     "decodes": 0,
+     "qso": "idle",
+     "qso_line": "tap a CQ to answer it, or call CQ; a tap on the waterfall sets TX Hz",
+     "key_reply": "\u2013",
+     "key_log": "0 QSOs",
+     "hint": "No decoding without the UTC clock: the console's time sets it."
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui shot stream",
+   "reply": {
+    "cmd": "gui.shot",
+    "ok": true,
+    "data": {
+     "w": 480,
+     "h": 320,
+     "format": "rgb565le",
+     "bands": "16 bands of pixels, in the PNG beside this file"
+    }
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 68.9,
+     "reset": "power-on or reset",
+     "core1_ticks": 68914,
+     "stack_free": 3448,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui screen cw",
+   "reply": {
+    "cmd": "gui.screen",
+    "data": {
+     "next": "cw",
+     "screen": "ft4",
+     "sheet": "none",
+     "frames": 1300,
+     "lv_mem_used": 35332,
+     "lv_mem_max": 36612,
+     "lv_mem_size": 60316,
+     "mode": "FT4",
+     "tx_hz": 1500,
+     "slot": "no clock: the console's time sets it",
+     "pill": "RX",
+     "decoder": true,
+     "slots": 0,
+     "decodes": 0,
+     "qso": "idle",
+     "qso_line": "tap a CQ to answer it, or call CQ; a tap on the waterfall sets TX Hz",
+     "key_reply": "\u2013",
+     "key_log": "0 QSOs",
+     "hint": "No decoding without the UTC clock: the console's time sets it."
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui shot stream",
+   "reply": {
+    "cmd": "gui.shot",
+    "ok": true,
+    "data": {
+     "w": 480,
+     "h": 320,
+     "format": "rgb565le",
+     "bands": "16 bands of pixels, in the PNG beside this file"
+    }
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 71.3,
+     "reset": "power-on or reset",
+     "core1_ticks": 71308,
+     "stack_free": 3448,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui screen selftest",
+   "reply": {
+    "cmd": "gui.screen",
+    "data": {
+     "next": "selftest",
+     "screen": "cw",
+     "sheet": "none",
+     "frames": 1362,
+     "lv_mem_used": 34072,
+     "lv_mem_max": 36612,
+     "lv_mem_size": 60212,
+     "frequency": "14.080.000",
+     "s_meter": "S0",
+     "to_send": "",
+     "decoded": ""
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui shot stream",
+   "reply": {
+    "cmd": "gui.shot",
+    "ok": true,
+    "data": {
+     "w": 480,
+     "h": 320,
+     "format": "rgb565le",
+     "bands": "16 bands of pixels, in the PNG beside this file"
+    }
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 73.6,
+     "reset": "power-on or reset",
+     "core1_ticks": 73650,
+     "stack_free": 3448,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui screen touchcal",
+   "reply": {
+    "cmd": "gui.screen",
+    "data": {
+     "next": "touchcal",
+     "screen": "selftest",
+     "sheet": "none",
+     "frames": 1411,
+     "lv_mem_used": 28172,
+     "lv_mem_max": 36612,
+     "lv_mem_size": 61208,
+     "checks": 12,
+     "failed": 0,
+     "runs": 0,
+     "step": "Display, touch, knob and buttons",
+     "step_state": "START: the touch",
+     "last": ""
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui shot stream",
+   "reply": {
+    "cmd": "gui.shot",
+    "ok": true,
+    "data": {
+     "w": 480,
+     "h": 320,
+     "format": "rgb565le",
+     "bands": "16 bands of pixels, in the PNG beside this file"
+    }
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 75.9,
+     "reset": "power-on or reset",
+     "core1_ticks": 75853,
+     "stack_free": 3448,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui screen settings",
+   "reply": {
+    "cmd": "gui.screen",
+    "data": {
+     "next": "settings",
+     "screen": "touchcal",
+     "sheet": "none",
+     "frames": 1469,
+     "lv_mem_used": 13124,
+     "lv_mem_max": 36612,
+     "lv_mem_size": 62960,
+     "point": 0,
+     "fitted": false,
+     "good": false,
+     "err_px": 0.0,
+     "saved": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui shot stream",
+   "reply": {
+    "cmd": "gui.shot",
+    "ok": true,
+    "data": {
+     "w": 480,
+     "h": 320,
+     "format": "rgb565le",
+     "bands": "16 bands of pixels, in the PNG beside this file"
+    }
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 78.1,
+     "reset": "power-on or reset",
+     "core1_ticks": 78137,
+     "stack_free": 3448,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui screen analyser",
+   "reply": {
+    "cmd": "gui.screen",
+    "data": {
+     "next": "analyser",
+     "screen": "settings",
+     "sheet": "none",
+     "frames": 1521,
+     "lv_mem_used": 21800,
+     "lv_mem_max": 36612,
+     "lv_mem_size": 61832,
+     "setting": "callsign",
+     "value": "N0CALL",
+     "changed": false
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui shot stream",
+   "reply": {
+    "cmd": "gui.shot",
+    "ok": true,
+    "data": {
+     "w": 480,
+     "h": 320,
+     "format": "rgb565le",
+     "bands": "16 bands of pixels, in the PNG beside this file"
+    }
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 80.4,
+     "reset": "power-on or reset",
+     "core1_ticks": 80407,
+     "stack_free": 3448,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui screen receive",
+   "reply": {
+    "cmd": "gui.screen",
+    "data": {
+     "next": "receive",
+     "screen": "analyser",
+     "sheet": "none",
+     "frames": 1577,
+     "lv_mem_used": 14980,
+     "lv_mem_max": 36612,
+     "lv_mem_size": 62756,
+     "points": 41,
+     "info": "SWEEP measures the SWR over the band of the dial, 41 points."
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "gui status",
+   "reply": {
+    "cmd": "gui.status",
+    "data": {
+     "screen": "receive",
+     "sheet": "none",
+     "frames": 1593,
+     "lv_mem_used": 20536,
+     "lv_mem_max": 36612,
+     "lv_mem_size": 62076,
+     "frequency": "14.080.000",
+     "s_meter": "S0"
+    },
+    "ok": true
+   }
+  },
+  {
+   "cmd": "info",
+   "reply": {
+    "cmd": "info",
+    "data": {
+     "firmware": "0.1.0",
+     "git": "483cbfc7",
+     "built": "Dec 25 2026 16:52:58",
+     "platform": "rp2350-bench",
+     "bench": true,
+     "board_id": "D458DE14BB8005D1",
+     "sys_hz": 150000000,
+     "uptime_s": 80.7,
+     "reset": "power-on or reset",
+     "core1_ticks": 80688,
+     "stack_free": 3448,
+     "core1_stack_free": 3896,
+     "flash_used": 972484,
+     "store_offset": 4128768,
+     "flash_size": 4194304,
+     "settings": "loaded",
+     "calibration": "defaults",
+     "post_fail": 0,
+     "transmit": true,
+     "before_reset": {
+      "core0": "lock",
+      "core0_ms": 3253678,
+      "core1": "work",
+      "core1_ticks": 7548652
+     }
+    },
+    "ok": true
+   }
+  }
+ ]
+}

@@ -439,8 +439,18 @@ review):
      GP3 carry the bench's Si5351), the backlight's PWM reaches no pin either, and the touch is off (`gui tap` works).
      So `tools/osw.py shot` shows the screens as the RP2350 draws them, and the bench's `stack_free` measures the
      redraw. The stack tool reads both stacks from the image, and the CI estimates the bench with the screens.
-     **Next:** flash the new bench image (a yes of the owner's for it), then screenshots of the six screens, `info`
-     after them, and the audio test with the screens running.
+     **Measured 25 December 2026 on the bench Pico** (the owner's yes to flash the image of 483cbfc): every screen
+     drawn as on the board (measurements/osw-screens-20261225-1806, the screenshots beside the report). Core 0 used
+     3932 bytes within 4 s of its start and no more on any screen, 4516 after a band change (on the console or
+     through CAT, as WSJT-X makes it: so with 4 kB a band change from the PC would have restarted the radio), 4744
+     with a screenshot of the transmit screen; with 8 kB 3448 stayed free. Core 1 used 200 of its 4096 (nothing
+     transmitted: the estimate's 2064 come from the transmit filter's design). `tools/osw.py check` 27 of 27
+     (measurements/osw-check-20261225-1808); the audio test with the screens running, ten minutes, 13 of 13
+     (measurements/osw-audio-20261225-1808).
+     The second estimate (4512) lies below the measurement: LVGL draws an object's children by calling itself
+     (lv_obj_redraw, lv_obj_refr), about 600 bytes a level of nesting, and the estimate follows such a call once.
+     **Optional:** the estimate could count the screens' deepest nesting (the PC tests can walk every screen's
+     objects), so that it lies above the radio again.
    - z15. **The owner's wish of 25 December 2026, not started:** SSTV in the radio, both ways: sending pictures
      painted on the touch screen, and receiving them (decoding). Notes for the plan: SSTV is FM, a constant
      envelope, which suits the polar transmitter; a picture takes 36 s (Robot 36) to 114 s (Martin 1) of carrier,
