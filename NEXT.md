@@ -329,8 +329,15 @@ review):
      headset|line|radio` (uac.c, usb_descriptors.c) switches between a headset (the old descriptors), line in and
      out (line connector, function I/O box) and USB audio's radio receiver and transmitter (I/O box too); the
      serial number ends in -L or -R for the last two, so that Windows sees each as a new device and decides its
-     processing afresh. To do on the bench Pico: which of them Windows hangs Voice Clarity on, their names in
-     Windows, the tone test with each; then `UAC_CARD_FIRMWARE`.
+     processing afresh. Compared on the bench Pico the same day (the bench build of c0e2371): as line (serial
+     ...-L) Windows names both endpoints "Line (OSW audio)" (form factor line level), hangs no Voice Clarity on
+     them, and the tone arrives at -12 dBFS without any setting; from the PC, a 1 kHz tone at -12 dBFS played with
+     winmm straight to "Line (OSW audio)" arrived at the Pico at 1000 Hz and -13.3 dBFS, nothing dropped or
+     missing, the stream started and stopped twice. As radio Windows names them "Radioempfänger" and "Radiosender
+     (OSW audio)" and hides them (endpoint state 0x10000001: no audio device, nothing in DirectShow): no use, taken
+     out (commit after c0e2371). **Line is the default** (`UAC_CARD_FIRMWARE`), headset stays a choice (Voice
+     Clarity then has to be switched off). On the owner's PC the line card reads "Line (2- OSW audio)", since
+     Windows still knows the headset device of the same name, and its serial ports have new numbers.
    - z9. **Found and fixed 25 December 2026:** the console takes at most `CONS_GROUPS_MAX` command groups, and the
      board registers 25 (the built-in one, 19 of the application, then usb, codec, lcd, touch and gui): with 24 the
      last, gui, was dropped without a word, and with it `gui status` and the screenshots on the board (the bench

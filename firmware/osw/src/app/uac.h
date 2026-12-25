@@ -41,16 +41,16 @@ void uac_set_tone(float hz);                      // a test tone to the PC inste
 
 // How the PC sees the sound card (settings usb_card; `usb card` switches, and the PC enumerates the radio anew).
 // Windows 11 hangs its voice processing on a headset's microphone, and its noise suppression takes a steady tone away
-// within half a second (NEXT.md, z8): FT8 is steady tones. The descriptors give each card its function's category and
-// terminal types (platform/rp2350/usb_descriptors.c) and the serial number its own end, so the PC keeps them apart.
+// within half a second, while FT8 is steady tones; to line in and line out it adds nothing (the bench Pico, both ways:
+// NEXT.md, z8), so that is the default. The descriptors give each card its function's category and terminal types
+// (platform/rp2350/usb_descriptors.c) and the serial number its own end, so the PC keeps the two apart.
 enum {
     UAC_CARD_DEFAULT = 0,   // the firmware's: UAC_CARD_FIRMWARE
     UAC_CARD_HEADSET,       // a headset: its microphone and its speaker
     UAC_CARD_LINE,          // line in and line out
-    UAC_CARD_RADIO,         // USB audio's radio receiver and radio transmitter
     UAC_CARD_COUNT
 };
-#define UAC_CARD_FIRMWARE UAC_CARD_HEADSET   // until the bench Pico has compared them
+#define UAC_CARD_FIRMWARE UAC_CARD_LINE
 int uac_card(void);                          // the card the settings ask for, the default resolved
 
 // The state for usb status and the self-test.

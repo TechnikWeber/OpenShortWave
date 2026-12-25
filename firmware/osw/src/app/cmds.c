@@ -803,7 +803,7 @@ static const field k_fields[] = {
     FLD("keyer", F_U8, keyer, 0, 0, 2, "0 straight key, 1 iambic A, 2 iambic B"),
     FLD("wpm", F_U8, cw_wpm, 0, 5, 50, "keyer speed, words per minute"),
     FLD("tx_audio", F_U8, tx_audio, 0, 0, 2, "0 the PC's audio for CAT and data modes, 1 microphone, 2 the PC's"),
-    FLD("usb_card", F_U8, usb_card, 0, 0, 3, "the sound card: 0 default, 1 headset, 2 line, 3 radio (usb card: at once)"),
+    FLD("usb_card", F_U8, usb_card, 0, 0, 2, "the sound card: 0 default (line), 1 headset, 2 line (usb card: at once)"),
     FLD("mic_gain", F_U8, mic_gain_db, 0, 0, 40, "microphone gain, dB"),
     FLD("cw_hang", F_U16, cw_hang_ms, 0, 50, 3000, "semi break-in: on after the last element, ms"),
     FLD("sidetone", F_U8, sidetone, 0, 0, 100, "sidetone, percent of the volume"),

@@ -323,7 +323,7 @@ static int c_monitor(out_t *o, int argc, char **argv) {
     return 0;
 }
 
-static const char *const k_card[UAC_CARD_COUNT] = {"default", "headset", "line", "radio"};
+static const char *const k_card[UAC_CARD_COUNT] = {"default", "headset", "line"};
 
 int uac_card(void) {
     int c = g_app.set.usb_card;
@@ -337,7 +337,7 @@ static int c_card(out_t *o, int argc, char **argv) {
             if (!strcmp(argv[1], k_card[i]))
                 c = i;
         if (c < 0)
-            return usage(o, "usb card default|headset|line|radio   how the PC sees the sound card");
+            return usage(o, "usb card default|headset|line   how the PC sees the sound card (default: line)");
         int was = uac_card();
         g_app.set.usb_card = (uint8_t)c;
         if (uac_card() != was)
@@ -354,7 +354,7 @@ static const cons_cmd k_usb[] = {
     {"status", "", "the sound card: streams, fill, the PC's clock, the PC's level and tone", c_status},
     {"tone", "<Hz> | off", "a test tone to the PC instead of the receiver", c_tone},
     {"monitor", "on|off", "the PC's audio to the loudspeaker", c_monitor},
-    {"card", "[default|headset|line|radio]", "how the PC sees the sound card (Windows' voice processing)", c_card},
+    {"card", "[default|headset|line]", "how the PC sees the sound card (Windows' voice processing)", c_card},
 };
 static const cons_group g_usb = {"usb", "the USB sound card (48 kHz, one channel each way)", k_usb,
                                  (int)(sizeof k_usb / sizeof k_usb[0])};

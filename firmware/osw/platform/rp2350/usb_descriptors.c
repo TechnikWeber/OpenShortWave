@@ -49,11 +49,10 @@ enum { ITF_CON = 0, ITF_CON_DATA, ITF_CAT, ITF_CAT_DATA };
 #define EP_ISO_ADAPTIVE (uint8_t)(TUSB_XFER_ISOCHRONOUS | TUSB_ISO_EP_ATT_ADAPTIVE | TUSB_ISO_EP_ATT_DATA)
 #define EP_ISO_ASYNC (uint8_t)(TUSB_XFER_ISOCHRONOUS | TUSB_ISO_EP_ATT_ASYNCHRONOUS | TUSB_ISO_EP_ATT_DATA)
 
-// The three cards (uac.h, UAC_CARD_*) differ in the function's category and the terminal types (USB Audio, Terminal
-// Types 2.0), which decide whether the PC adds voice processing (Windows 11 does to a headset's microphone, NEXT.md z8).
-#define TERM_LINE 0x0603       // external: a line connector
-#define TERM_RADIO_RX 0x0710   // embedded function: a radio receiver ...
-#define TERM_RADIO_TX 0x0711   // ... and a radio transmitter
+// The two cards (uac.h, UAC_CARD_*) differ in the function's category and the terminal types (USB Audio, Terminal
+// Types 2.0), which decide whether the PC adds voice processing: Windows 11 does to a headset's microphone, nothing to
+// a line input (NEXT.md, z8). USB audio's radio receiver and transmitter (0x0710, 0x0711) Windows names well and hides.
+#define TERM_LINE 0x0603   // external: a line connector
 
 // After TinyUSB's example cdc_uac2 (MIT), one channel and one format each way: func the function's category, rx the
 // terminal type of the receiver's audio (to the PC), tx that of the transmit audio (from the PC).
@@ -116,12 +115,10 @@ static const tusb_desc_device_t k_device = {
 static const uint8_t k_config_headset[] = {
     CONFIG(AUDIO_FUNC_HEADSET, AUDIO_TERM_TYPE_IN_GENERIC_MIC, AUDIO_TERM_TYPE_OUT_GENERIC_SPEAKER)};
 static const uint8_t k_config_line[] = {CONFIG(AUDIO_FUNC_IO_BOX, TERM_LINE, TERM_LINE)};
-static const uint8_t k_config_radio[] = {CONFIG(AUDIO_FUNC_IO_BOX, TERM_RADIO_RX, TERM_RADIO_TX)};
-_Static_assert(sizeof k_config_headset == CONFIG_TOTAL_LEN && sizeof k_config_line == CONFIG_TOTAL_LEN &&
-                   sizeof k_config_radio == CONFIG_TOTAL_LEN,
+_Static_assert(sizeof k_config_headset == CONFIG_TOTAL_LEN && sizeof k_config_line == CONFIG_TOTAL_LEN,
                "the configuration's length");
-static const uint8_t *const k_config[UAC_CARD_COUNT] = {NULL, k_config_headset, k_config_line, k_config_radio};
-static const char *const k_serial_end[UAC_CARD_COUNT] = {"", "", "-L", "-R"};   // the PC keeps each card apart
+static const uint8_t *const k_config[UAC_CARD_COUNT] = {NULL, k_config_headset, k_config_line};
+static const char *const k_serial_end[UAC_CARD_COUNT] = {"", "", "-L"};   // the PC keeps the two cards apart
 
 static int g_card;   // this connection's card: taken at its first descriptor, anew after usb_desc_card_reset
 

@@ -128,14 +128,14 @@ the sound card as well, without a codec: silence or the tone to the PC, the PC's
 version pico-sdk 2.3.1 ships, keeps an isochronous endpoint's last packet marked available when the PC leaves a
 stream and panics when the PC starts it again, as Windows does while it opens the sound card (pico-sdk issue 2236;
 fixed in TinyUSB 0.19.0): `platform/rp2350/usb_audio.c` frees both endpoints' buffers when the PC leaves a stream,
-and stops the build on any other TinyUSB version (0.21 renames the callback that takes the PC's audio). Windows 11
-hangs its voice processing (Voice Clarity) on the sound card's microphone, and its noise suppression takes a steady
-tone away within half a second (on the bench Pico `usb tone 1000` arrived at -94 dBFS, and at -12.04 dBFS with the
-effect off): for FT8 and FT4 switch it off for that device (Settings, System, Sound, the device, Audio enhancements:
-Off). `usb card headset|line|radio` changes how the PC sees the sound card: the function's category and the terminal
-types of its descriptors (a headset's microphone and speaker; line in and out; USB audio's radio receiver and
-transmitter), and the PC enumerates the radio anew. The serial number gets an end of its own for line and radio, so
-the PC keeps each card apart, with its own serial ports; `set save` keeps the choice.
+and stops the build on any other TinyUSB version (0.21 renames the callback that takes the PC's audio). The sound
+card is line in and line out ("Line (OSW audio)" both ways in Windows): as a headset, as it was until 25 December
+2026, Windows 11 hangs its voice processing (Voice Clarity) on the microphone, whose noise suppression takes a steady
+tone away within half a second (on the bench Pico `usb tone 1000` arrived at -94 dBFS instead of -12.04 dBFS), and
+FT8 and FT4 are steady tones; to a line input Windows adds nothing. `usb card headset|line` switches (the function's
+category and the terminal types of the descriptors), and the PC enumerates the radio anew; the line card's serial
+number ends in -L, so the PC keeps the two apart, each with its own serial ports. `set save` keeps the choice. A
+headset needs Voice Clarity off for its microphone (Settings, System, Sound, the device, Audio enhancements: Off).
 A transmission
 keyed by CAT sends the PC's audio while the PC plays (and in DIGU and DIGL always), and ends when the PC has said
 nothing for a second (the PTT watchdog, [The transmitter](#the-transmitter)).

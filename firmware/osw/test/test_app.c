@@ -217,20 +217,23 @@ void test_app(void) {
     uac_init(&g_app.con);
     uint32_t rc = sim_usb_reconnects();
     run("usb card");
-    CHECK(uac_card() == UAC_CARD_FIRMWARE && has("\"setting\":\"default\"") && sim_usb_reconnects() == rc,
-          "usb card: the firmware's default: %.200s", g_con);
-    run("usb card line");
-    CHECK(has("\"card\":\"line\"") && g_app.set.usb_card == UAC_CARD_LINE && sim_usb_reconnects() == rc + 1,
-          "usb card line: the PC enumerates the radio anew: %.200s", g_con);
-    run("usb card line");
+    CHECK(uac_card() == UAC_CARD_LINE && has("\"card\":\"line\"") && has("\"setting\":\"default\"") &&
+              sim_usb_reconnects() == rc,
+          "usb card: line in and out by default: %.200s", g_con);
+    run("usb card headset");
+    CHECK(has("\"card\":\"headset\"") && g_app.set.usb_card == UAC_CARD_HEADSET && sim_usb_reconnects() == rc + 1,
+          "usb card headset: the PC enumerates the radio anew: %.200s", g_con);
+    run("usb card headset");
     CHECK(sim_usb_reconnects() == rc + 1, "usb card: the same card again, no new enumeration");
-    run("usb card radio");
-    CHECK(has("\"card\":\"radio\"") && sim_usb_reconnects() == rc + 2, "usb card radio: %.200s", g_con);
+    run("usb card line");
+    CHECK(has("\"card\":\"line\"") && g_app.set.usb_card == UAC_CARD_LINE && sim_usb_reconnects() == rc + 2,
+          "usb card line: %.200s", g_con);
     run("usb card default");
-    CHECK(g_app.set.usb_card == UAC_CARD_DEFAULT && uac_card() == UAC_CARD_FIRMWARE && sim_usb_reconnects() == rc + 3,
-          "usb card default: %.200s", g_con);
-    run("usb card microphone");
-    CHECK(has("\"ok\":false") && sim_usb_reconnects() == rc + 3, "usb card: an unknown card: %.200s", g_con);
+    CHECK(g_app.set.usb_card == UAC_CARD_DEFAULT && uac_card() == UAC_CARD_LINE && sim_usb_reconnects() == rc + 2,
+          "usb card default: line, the same card, no new enumeration: %.200s", g_con);
+    run("usb card radio");
+    CHECK(has("\"ok\":false") && sim_usb_reconnects() == rc + 2, "usb card: radio is no card (Windows hides it): %.200s",
+          g_con);
 
     // log and reboot
     run("log show");
