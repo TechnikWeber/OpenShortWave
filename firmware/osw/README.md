@@ -65,6 +65,17 @@ watchdog restarts the radio within a second (`info`: a watchdog reset, `before_r
 could not take it (taken again by the core that holds it, or held by core 0 when core 1's tick comes), and the tests
 fail on it.
 
+`tools/stack_usage.py` estimates both stacks from what GCC writes beside each object (`-fstack-usage` and
+`-fcallgraph-info=su`, set for the RP2350 builds; the CI prints it in the job transceiver-pico): the deepest chain from
+each core's loop and from each interrupt that can stop it, with the frame the core pushes for it. A call through a
+function pointer goes to the functions the sources store in a pointer of that name (`.fn = c_status`, an assignment,
+or through the parameters of the function that stores it), if the image holds their address. Every chain the code
+allows counts, so a second estimate leaves out what the screens never draw (shadows, layers, arcs, lines, rotated
+images and letters, and the callbacks of LVGL's widgets they never make). As of 25 December 2026 it gives core 0 4512
+of its 4096 bytes at worst (a screenshot through the console's `keys`, with both USB interrupts on top; the display's
+ordinary redraw leaves 116 bytes) and core 1 2064. For the bench build, which never draws, it gives 2668 bytes against
+the 1976 the bench Pico used at most: an estimate from above, not a bound.
+
 ## Building
 
 The firmware, with pico-sdk 2.3.1 and the Arm GNU toolchain:

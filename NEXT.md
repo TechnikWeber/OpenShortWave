@@ -393,6 +393,25 @@ review):
      yes): in 48 tunings across the bands, 36 with a PLL reset, `si status` right after `freq` found the status
      0x01 every time; it answered after 9.7 ms in the median, against 4.9 ms without a reset, so the wait costs
      about 5 ms a band change (measurements/osw-check-20261225-1601, 27 of 27).
+   - z12. **Estimated 25 December 2026, the owner's yes:** the stacks of both cores before the board exists
+     (firmware README, Layout). `tools/stack_usage.py` reads what GCC writes beside each object (`-fstack-usage`,
+     `-fcallgraph-info=su`, set for the RP2350 builds) and adds the deepest chain from each core's loop and from
+     each interrupt that can stop it, with the frame the core pushes for it; a call through a function pointer
+     goes to the functions the sources store in a pointer of that name, if the image holds their address. The CI
+     prints it (job transceiver-pico, step summary). Every chain the code allows: core 0 6048 of 4096 bytes. That
+     counts what the screens never draw, so a second estimate leaves out shadows, layers, arcs, lines, rotated
+     images and letters, blending into ARGB8888, and the callbacks of LVGL's classes the code never makes (the
+     default theme names lv_chart_class, which brings the chart's file into the image; the screens make lv_obj,
+     lv_label and lv_canvas): **core 0 4512 of 4096 bytes**, the main loop 3664 (a screenshot through the
+     console's `keys`: the console's frames, then the whole redraw, a label with a missing glyph's placeholder),
+     the USB worker 452 and USBCTRL 396 with their exception frames. The display's ordinary redraw leaves 116
+     bytes, a screenshot by a control is 12 bytes over. Core 1: 2064 of 4096 (the transmit filter's design, 1.35
+     kB of locals). The bench build, which never draws (estimated without LVGL and the screens): 2668 bytes,
+     against the 1976 the bench Pico used at most in its hour of tests (`stack_free` 2120): the estimate lies
+     above, as it should, since the deepest chains rarely meet both interrupts. Found on the way and fixed:
+     draw_spectrum (wfall.c) kept 480 floats on the stack, 1.9 kB of a frame of 1992 bytes (commit dea47e7).
+     **To decide:** more stack for core 0 (see the chat of 25 December 2026); the stack guard makes an overflow a
+     restart, not a silent fault.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
