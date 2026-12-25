@@ -138,6 +138,13 @@ static bool follow_floor(void) {
 }
 
 // ---------------------------------------------------------------- drawing
+// The trace's height in column x of the spectrum, for the scale lo to hi dBm over the rows 0 to y1. Computed where it
+// is needed, three times a column: an array of them took 1.9 kB of core 0's 4 kB stack (tools/stack_usage.py).
+static float trace_y(int x, float lo, float hi, float y1) {
+    float v = g_trace[x] < lo ? lo : g_trace[x] > hi ? hi : g_trace[x];
+    return y1 - (v - lo) / (hi - lo) * y1;
+}
+
 static void draw_spectrum(void) {
     const float lo = (float)(V.base - 10), hi = (float)(V.base + 62), y1 = (float)(WF_SPEC_H - 1);
     const uint16_t bg = RGB565(K_BG), faint = RGB565(K_FAINT), amber = RGB565(K_AMBER);
@@ -156,17 +163,13 @@ static void draw_spectrum(void) {
                 g_spec[y * WF_W + x] = faint;
     }
     if (g_have_line) {
-        float ys[WF_W];
-        for (int x = 0; x < WF_W; x++) {
-            float v = g_trace[x] < lo ? lo : g_trace[x] > hi ? hi : g_trace[x];
-            ys[x] = y1 - (v - lo) / (hi - lo) * y1;
-        }
         for (int x = 0; x < WF_W; x++)   // the fill: cyan, fading downwards
-            for (int y = (int)ceilf(ys[x]); y < WF_SPEC_H; y++)
+            for (int y = (int)ceilf(trace_y(x, lo, hi, y1)); y < WF_SPEC_H; y++)
                 g_spec[y * WF_W + x] = blend(K_CYAN, g_spec[y * WF_W + x], 150 - 125 * y / (WF_SPEC_H - 1));
         for (int x = 0; x < WF_W; x++) {   // the line: in each column halfway to its neighbours
-            int c = (int)lroundf(ys[x]);
-            int l = x > 0 ? (int)lroundf(ys[x - 1]) : c, r = x < WF_W - 1 ? (int)lroundf(ys[x + 1]) : c;
+            int c = (int)lroundf(trace_y(x, lo, hi, y1));
+            int l = x > 0 ? (int)lroundf(trace_y(x - 1, lo, hi, y1)) : c;
+            int r = x < WF_W - 1 ? (int)lroundf(trace_y(x + 1, lo, hi, y1)) : c;
             int ml = (l + c) / 2, mr = (c + r) / 2;
             int a = c < ml ? (c < mr ? c : mr) : (ml < mr ? ml : mr);
             int b = c > ml ? (c > mr ? c : mr) : (ml > mr ? ml : mr);
