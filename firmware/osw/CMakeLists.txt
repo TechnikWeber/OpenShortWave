@@ -267,6 +267,10 @@ add_executable(osw
 pico_generate_pio_header(osw ${CMAKE_CURRENT_LIST_DIR}/platform/rp2350/i2s.pio)
 target_include_directories(osw PRIVATE src/core src/dsp src/app src/gui platform/rp2350)
 target_compile_options(osw PRIVATE -Wall -Wextra)
+# Without a core 1 stack of the pico-sdk's own (PICO_CORE1_STACK_SIZE 0, below) its multicore_launch_core1 only panics
+# and leaves its parameter unused: the SDK's warning, not one of ours
+set_source_files_properties(${PICO_SDK_PATH}/src/rp2_common/pico_multicore/multicore.c PROPERTIES
+    COMPILE_OPTIONS -Wno-unused-parameter)
 target_compile_definitions(osw PRIVATE
     ${OSW_DEFS}
     PICO_STACK_SIZE=0x2000          # core 0: both scratch banks (below); large buffers are static

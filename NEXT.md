@@ -431,6 +431,9 @@ review):
      both scratch banks, 8 kB (`PICO_STACK_SIZE` 0x2000; CMakeLists.txt moves SCRATCH_Y down over SCRATCH_X with the
      pico-sdk's `pico_set_linker_script_var`, and SCRATCH_X stays empty at its end), and core 1's 4 kB are an array
      in main RAM (`plat_core1_launch`, hal_rp2350.c, paints it and starts core 1 on it): 4 kB more of the RAM.
+     The CI's image of commit 8743eeb: `__StackBottom` 0x20080000, `__StackTop` 0x20082000, `g_core1_stack` 4096
+     bytes at 0x2000aa80; RAM 514452 of 524288 bytes (98.1 %, 9.6 kB free; the bench build 497236). The estimate
+     now leaves core 0 3680 of its 8192 bytes (4512 at worst), every chain the code allows 2144 (6048), core 1 2032.
      (2) `info` gives `core1_stack_free` beside `stack_free`, and `tools/osw.py audio` checks both. (3) The bench
      build runs the display's software too, without a display: SPI0 and its DMA send every band to no pin (GP2 and
      GP3 carry the bench's Si5351), the backlight's PWM reaches no pin either, and the touch is off (`gui tap` works).

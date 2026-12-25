@@ -69,15 +69,16 @@ and the tests fail on it.
 `tools/stack_usage.py` estimates both stacks from what GCC writes beside each object (`-fstack-usage` and
 `-fcallgraph-info=su`, set for the RP2350 builds; the CI prints it in the job transceiver-pico): the deepest chain from
 each core's loop and from each interrupt that can stop it, with the frame the core pushes for it. A call through a
-function pointer goes to the functions the sources store in a pointer of that name (`.fn = c_status`, an assignment,
-or through the parameters of the function that stores it), if the image holds their address. Every chain the code
-allows counts, so a second estimate leaves out what the screens never draw (shadows, layers, arcs, lines, rotated
-images and letters, and the callbacks of LVGL's widgets they never make). On 25 December 2026 it gave core 0 4512
-bytes at worst (a screenshot through the console's `keys`, with both USB interrupts on top), more than the 4 kB it had
-then (the display's ordinary redraw left 116 bytes): so core 0 got both scratch banks, and core 1's stack, of which
-it needs 2064 bytes, moved to main RAM (4 kB of RAM). For the bench build, which did not draw then, it gave 2668
-bytes against the 1976 the bench Pico used at most: an estimate from above, not a bound. Since then the bench build
-runs the display's software too, so the bench Pico measures what the redraw takes.
+function pointer goes to the functions the sources store in a pointer of that name (`.fn = c_status`, an assignment, or
+through the parameters of the function that stores it), if the image holds their address. Every chain the code allows
+counts, so a second estimate leaves out what the screens never draw (shadows, layers, arcs, lines, rotated images and
+letters, and the callbacks of LVGL's widgets they never make). On 25 December 2026 it gave core 0 4512 bytes at worst (a
+screenshot through the console's `keys`, with both USB interrupts on top), more than the 4 kB it had then (the display's
+ordinary redraw left 116 bytes): so core 0 got both scratch banks, and core 1's stack, of which it needs 2064 bytes,
+moved to main RAM (4 kB of RAM; 9.6 kB stay free). With 8 kB the same estimate leaves core 0 3680 bytes, and even every
+chain the code allows (6048 bytes) fits. For the bench build, which did not draw then, it gave 2668 bytes against the
+1976 the bench Pico used at most: an estimate from above, not a bound. Since then the bench build runs the display's
+software too, so the bench Pico measures what the redraw takes.
 
 ## Building
 
