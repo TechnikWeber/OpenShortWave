@@ -803,6 +803,7 @@ static const field k_fields[] = {
     FLD("keyer", F_U8, keyer, 0, 0, 2, "0 straight key, 1 iambic A, 2 iambic B"),
     FLD("wpm", F_U8, cw_wpm, 0, 5, 50, "keyer speed, words per minute"),
     FLD("tx_audio", F_U8, tx_audio, 0, 0, 2, "0 the PC's audio for CAT and data modes, 1 microphone, 2 the PC's"),
+    FLD("usb_card", F_U8, usb_card, 0, 0, 3, "the sound card: 0 default, 1 headset, 2 line, 3 radio (usb card: at once)"),
     FLD("mic_gain", F_U8, mic_gain_db, 0, 0, 40, "microphone gain, dB"),
     FLD("cw_hang", F_U16, cw_hang_ms, 0, 50, 3000, "semi break-in: on after the last element, ms"),
     FLD("sidetone", F_U8, sidetone, 0, 0, 100, "sidetone, percent of the volume"),
@@ -820,7 +821,6 @@ static const field k_fields[] = {
     FLD("ft8_auto", F_U8, ft8_auto, 0, 0, 1, "FT8: 1 answers the other station's messages by itself"),
     FLD("wspr_dbm", F_U8, wspr_dbm, 0, 0, 60, "WSPR beacon: its power, dBm ending in 0, 3 or 7 (37: 5 W)"),
     FLD("wspr_pct", F_U8, wspr_pct, 0, 1, 100, "WSPR beacon: per cent of the two-minute slots it sends in"),
-    FLD("usb_card", F_U8, usb_card, 0, 0, 3, "the sound card: 0 default, 1 headset, 2 line, 3 radio (usb card: at once)"),
 };
 #define NFIELDS ((int)(sizeof k_fields / sizeof k_fields[0]))
 
