@@ -17,7 +17,9 @@
 
 void plat_init_safe(void);    // first thing after reset: the transmit outputs in their safe state
 void plat_init(void);         // buses, ADC, clocks, inputs
-void plat_start(void);        // after app_init: the codec, the display with its touch, the screens (not on the bench)
+void plat_start(void);        // after app_init: the codec, the display with its touch, the screens (the bench: no
+                              // codec, the screens without a display)
+void plat_core1_launch(void (*entry)(void));   // core 1 on its stack in main RAM, painted (hal_core1_stack_free)
 void plat_core1_tick(void);   // core 1, every millisecond: encoder, tick counter
 bool plat_core1_work(void);   // core 1 between its ticks: the codec's frames to the receiver; true if there was work
 void plat_usb_background(void);   // after app_init: TinyUSB in a user interrupt from then on (hal_rp2350.c)

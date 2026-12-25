@@ -90,6 +90,7 @@ static int c_info(out_t *o, int argc, char **argv) {
     out_str(o, "reset", hi.watchdog_reset ? "watchdog" : "power-on or reset");
     out_uint(o, "core1_ticks", hal_core1_ticks());
     out_uint(o, "stack_free", hal_stack_free());
+    out_uint(o, "core1_stack_free", hal_core1_stack_free());
     out_uint(o, "flash_used", hi.flash_used);
     out_hex(o, "store_offset", hi.store_offset, 6);
     out_uint(o, "flash_size", hi.flash_size);

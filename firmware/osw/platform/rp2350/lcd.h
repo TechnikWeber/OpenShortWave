@@ -9,6 +9,9 @@
 // 23 December 2026; touch_lcd_reset), and lets the last transfer finish (lcd_idle) before each reboot it makes
 // itself.
 //
+// The bench build runs all of it without a display: SPI0 and its DMA send every band, to no pin (GP2 and GP3 carry
+// the bench's Si5351), so screenshots and the stacks are as on the board.
+//
 // The console group "lcd" turns the picture by 180 degrees, swaps red and blue, inverts the colours (the settings'
 // lcd bits, set save keeps them), sets the SPI clock and the backlight.
 // SPDX-License-Identifier: MIT

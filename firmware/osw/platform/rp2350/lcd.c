@@ -229,15 +229,19 @@ lv_display_t *lcd_init(void) {
                             pwm_gpio_to_channel(GP_LCD_BL) == PWM_CHAN_B);   // low = on
     pwm_set_chan_level(slice, pwm_gpio_to_channel(GP_LCD_BL), 0);
     pwm_set_enabled(slice, true);
+#ifndef OSW_BENCH   // the bench: SPI0, its DMA and LVGL as on the board, but no pins (its Si5351 is on GP2 and GP3)
     gpio_set_function(GP_LCD_BL, GPIO_FUNC_PWM);
+#endif
 
     L.hz = spi_init(LCD_SPI, LCD_HZ);
     spi_set_format(LCD_SPI, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
+#ifndef OSW_BENCH
     gpio_set_function(GP_LCD_SCK, GPIO_FUNC_SPI);
     gpio_set_function(GP_LCD_MOSI, GPIO_FUNC_SPI);
     gpio_init(GP_LCD_DC);
     gpio_put(GP_LCD_DC, 1);
     gpio_set_dir(GP_LCD_DC, GPIO_OUT);
+#endif
 
     L.dma = (uint)dma_claim_unused_channel(true);
     dma_channel_config_t c = dma_channel_get_default_config(L.dma);

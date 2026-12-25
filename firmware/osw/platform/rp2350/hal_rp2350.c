@@ -6,7 +6,8 @@
 //   main bus     I2C1 on GP6/GP7 at 400 kHz: TCA9555, ADS1115, PCM3060, SC18IS606
 //   encoder      GP16/GP17, polled every millisecond by core 1
 //   codec        PCM3060 over I2C1, its I/Q and audio by a PIO and DMA (codec.c); core 1 runs the receiver
-//   display      ST7796S on SPI0 with DMA (lcd.c), its touch through the SC18IS606 (touch.c), LVGL (gui_rp2350.c)
+//   display      ST7796S on SPI0 with DMA (lcd.c), its touch through the SC18IS606 (touch.c), LVGL (gui_rp2350.c);
+//                the bench runs all of it but the pins and the touch, without a display
 //   flash        settings and calibration in four sectors 64 KiB below the end of the flash; the last 48 KiB stay
 //                free (the RP2350-E10 workaround block of UF2 files can land in the last page)
 //   transmitter  txhw.c: the envelope's PWM, the PIO, the ADC's stream and the fast checks
@@ -182,12 +183,17 @@ static void hang_watch(void) {
 }
 
 // ---------------------------------------------------------------- set-up
-// ---------------------------------------------------------------- core 0's stack
-// SCRATCH_Y, 4 kB (PICO_STACK_SIZE), and below it core 1's. plat_init_safe paints what lies under its frame, and info
-// says how much of it nothing has reached since (stack_free): the USB interrupt runs on this stack wherever it stops
-// the main loop (plat_usb_background).
+// ---------------------------------------------------------------- the stacks
+// Core 0's is both scratch banks, 8 kB from 0x20080000 (PICO_STACK_SIZE; CMakeLists.txt moves SCRATCH_Y down over
+// SCRATCH_X): the display's redraw goes deep, and the USB interrupts run on this stack wherever they stop the main loop
+// (plat_usb_background). Core 1's 4 kB are in main RAM. Each is painted before its core uses it (core 0's by
+// plat_init_safe, under its frame), and info says how much of each nothing has reached since (stack_free,
+// core1_stack_free). The stack guard (MSPLIM) stops a core at the bottom of its own stack.
 extern uint32_t __StackBottom;
 #define STACK_PAINT 0x5AC0FFEEu
+#define CORE1_STACK 4096u
+
+static uint32_t __attribute__((aligned(32))) g_core1_stack[CORE1_STACK / 4];
 
 static void __attribute__((noinline)) stack_paint(void) {
     uint32_t *sp;
@@ -196,12 +202,25 @@ static void __attribute__((noinline)) stack_paint(void) {
         *p = STACK_PAINT;
 }
 
-uint32_t hal_stack_free(void) {
-    const volatile uint32_t *p = &__StackBottom;
+static uint32_t stack_unused(const volatile uint32_t *p, uint32_t bytes) {   // the painted words at its bottom
     uint32_t n = 0;
-    while (n < PICO_STACK_SIZE / 4 && p[n] == STACK_PAINT)
+    while (n < bytes / 4 && p[n] == STACK_PAINT)
         n++;
     return 4 * n;
+}
+
+uint32_t hal_stack_free(void) {
+    return stack_unused(&__StackBottom, PICO_STACK_SIZE);
+}
+
+uint32_t hal_core1_stack_free(void) {
+    return stack_unused(g_core1_stack, CORE1_STACK);
+}
+
+void plat_core1_launch(void (*entry)(void)) {
+    for (uint32_t i = 0; i < CORE1_STACK / 4; i++)
+        g_core1_stack[i] = STACK_PAINT;
+    multicore_launch_core1_with_stack(entry, g_core1_stack, CORE1_STACK);
 }
 
 void plat_init_safe(void) {
@@ -297,8 +316,8 @@ void plat_start(void) {
     usb_audio_init();   // the bench too: a test tone to the PC, the PC's level (usb status)
 #ifndef OSW_BENCH
     codec_init();
-    plat_gui_start();
 #endif
+    plat_gui_start();   // the bench too, without a display: its pixels go nowhere (lcd.c), screenshots work
 }
 
 bool plat_core1_work(void) {   // the transmit chain first: its PWM ring must never run dry

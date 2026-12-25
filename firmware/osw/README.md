@@ -52,18 +52,19 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 
 Core 0 runs the console, CAT, the housekeeping, the settings and the display, and USB in an interrupt of the lowest
 priority, which TinyUSB's own interrupt sets pending (the sound card's isochronous endpoints want their next packet
-within the millisecond, and the FT8 decoder works in steps of 3 ms; the main loop calls TinyUSB with that interrupt
-held off); core 1 runs the 1 kHz tick of the
-transmit protection and reads the encoder, and between the ticks the transmit chain and the receiver; the
-transmitter's fast checks interrupt it every 8 µs. The watchdog (1 s) is fed only while core 1 ticks. Each core
-marks the step it is in (`hal_mark`, in the watchdog's scratch registers, which a reset keeps): after a watchdog
-reset `info` says in `before_reset` where core 0 and core 1 were. `info` also says how much of core 0's stack (4 kB)
-nothing has reached since the start (`stack_free`): the USB interrupt runs on it wherever it stops the main loop.
-Each core's stack limit (MSPLIM, the pico-sdk's `PICO_USE_STACK_GUARDS`) stops a stack that runs over before it
-overwrites the one below it (core 0's lies on core 1's, core 1's on the RAM): the core faults and locks up, and the
-watchdog restarts the radio within a second (`info`: a watchdog reset, `before_reset` with the cores' steps). On the PC, `hal_lock` counts where the RP2350
-could not take it (taken again by the core that holds it, or held by core 0 when core 1's tick comes), and the tests
-fail on it.
+within the millisecond, and the FT8 decoder works in steps of 3 ms; the main loop calls TinyUSB with that interrupt held
+off); core 1 runs the 1 kHz tick of the transmit protection and reads the encoder, and between the ticks the transmit
+chain and the receiver; the transmitter's fast checks interrupt it every 8 µs. The watchdog (1 s) is fed only while core
+1 ticks. Each core marks the step it is in (`hal_mark`, in the watchdog's scratch registers, which a reset keeps): after
+a watchdog reset `info` says in `before_reset` where core 0 and core 1 were. Core 0's stack is both scratch banks of the
+RP2350, 8 kB (SCRATCH_X and SCRATCH_Y lie one after the other; CMakeLists.txt moves SCRATCH_Y down over SCRATCH_X): the
+display's redraw goes deep, and the USB interrupts run on it wherever they stop the main loop. Core 1's 4 kB are in main
+RAM. `info` says how much of each nothing has reached since the start (`stack_free`, `core1_stack_free`). Each core's
+stack limit (MSPLIM, the pico-sdk's `PICO_USE_STACK_GUARDS`) stops a stack that runs over before it overwrites what lies
+below it (core 0's lies on the end of main RAM, core 1's in it): the core faults and locks up, and the watchdog restarts
+the radio within a second (`info`: a watchdog reset, `before_reset` with the cores' steps). On the PC, `hal_lock` counts
+where the RP2350 could not take it (taken again by the core that holds it, or held by core 0 when core 1's tick comes),
+and the tests fail on it.
 
 `tools/stack_usage.py` estimates both stacks from what GCC writes beside each object (`-fstack-usage` and
 `-fcallgraph-info=su`, set for the RP2350 builds; the CI prints it in the job transceiver-pico): the deepest chain from
@@ -71,10 +72,12 @@ each core's loop and from each interrupt that can stop it, with the frame the co
 function pointer goes to the functions the sources store in a pointer of that name (`.fn = c_status`, an assignment,
 or through the parameters of the function that stores it), if the image holds their address. Every chain the code
 allows counts, so a second estimate leaves out what the screens never draw (shadows, layers, arcs, lines, rotated
-images and letters, and the callbacks of LVGL's widgets they never make). As of 25 December 2026 it gives core 0 4512
-of its 4096 bytes at worst (a screenshot through the console's `keys`, with both USB interrupts on top; the display's
-ordinary redraw leaves 116 bytes) and core 1 2064. For the bench build, which never draws, it gives 2668 bytes against
-the 1976 the bench Pico used at most: an estimate from above, not a bound.
+images and letters, and the callbacks of LVGL's widgets they never make). On 25 December 2026 it gave core 0 4512
+bytes at worst (a screenshot through the console's `keys`, with both USB interrupts on top), more than the 4 kB it had
+then (the display's ordinary redraw left 116 bytes): so core 0 got both scratch banks, and core 1's stack, of which
+it needs 2064 bytes, moved to main RAM (4 kB of RAM). For the bench build, which did not draw then, it gave 2668
+bytes against the 1976 the bench Pico used at most: an estimate from above, not a bound. Since then the bench build
+runs the display's software too, so the bench Pico measures what the redraw takes.
 
 ## Building
 
@@ -90,7 +93,9 @@ cmake --build build/osw-bench               # build/osw-bench/osw-bench.uf2
 The CI builds both on every push (workflow `tests`, job `transceiver-pico`; artifact `osw-firmware-uf2`).
 
 The bench build is for the Pico 2 of the [Si5351 quick test](../si5351-quicktest/): the Si5351 module on GP2 (SDA) and
-GP3 (SCL), nothing else. GP2 and GP3 are the display pins of the board, so the board needs the normal build.
+GP3 (SCL), nothing else. GP2 and GP3 are the display pins of the board, so the board needs the normal build. The bench
+build runs the display's software as well, without a display: SPI0 and its DMA send every band to no pin, the touch
+is off (`gui tap` touches from the console), and `tools/osw.py shot` takes the screens as the RP2350 draws them.
 
 The tests and the simulator on the PC need only a C compiler and CMake:
 
@@ -243,11 +248,11 @@ Hz tone at -12 dBFS to the radio, whose meter reads its frequency and level (`us
 against those the radio received show packets lost on the way (Windows reports its playback position in steps of about
 10 ms: the line through all polls may change by ten packets, or three standard errors), beside the radio's own counters
 (its buffer dropped or missing, its skips towards the PC) and the PC's clock as the radio's loop finds it. The radio
-must not restart, and `info` gives core 0's stack. It needs numpy, ffmpeg on Windows (the playback goes through winmm)
-or arecord and aplay on Linux, and finds the devices by "OSW" in their names (`--capture` and `--playback` pick others
-by part of the name, or an ALSA device). The CI runs `audio --selftest`: four gaps cut into a made-up recording must be
-found where they are, with their length, a clean tone must show none, and the fit of the counts must tell three packets
-lost a poll from none.
+must not restart, and `info` gives both cores' stacks. It needs numpy, ffmpeg on Windows (the playback goes through
+winmm) or arecord and aplay on Linux, and finds the devices by "OSW" in their names (`--capture` and `--playback` pick
+others by part of the name, or an ALSA device). The CI runs `audio --selftest`: four gaps cut into a made-up recording
+must be found where they are, with their length, a clean tone must show none, and the fit of the counts must tell three
+packets lost a poll from none.
 
 ## In the browser: the front panel and the workshop
 
@@ -672,7 +677,7 @@ ft8wf). At 14.24 s into the slot
 3 ms of core 0 a call of the loop, while the next slot begins: its first blocks overwrite only blocks the decoding
 no longer needs. A candidate beside a message decoded already is the same signal and is skipped. ft8_lib decodes a
 candidate (`ftx_decode_candidate`) from a small waterfall of its 79 symbols and 8 tones; its LDPC decoder is
-`bp_decode` of ft8_lib, with its 4.4 kB of messages in the decoder's memory instead of on core 0's stack (4 kB), and
+`bp_decode` of ft8_lib, with its 4.4 kB of messages in the decoder's memory instead of on core 0's stack, and
 a stop when it gets no closer (after 8 iterations, more than 12 checks failing and none fewer for 4). Each message
 gets its SNR in 2500 Hz (its tones over the noise of their spectra), DT (against 0.5 s into the slot), the audio
 frequency of its lowest tone (to some 2 Hz: the bins are 3.125 Hz apart), and its text; callsigns are kept for the hashed ones of

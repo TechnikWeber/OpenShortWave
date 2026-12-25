@@ -946,6 +946,10 @@ uint32_t hal_stack_free(void) {
     return 0;   // the PC's stack is another
 }
 
+uint32_t hal_core1_stack_free(void) {
+    return 0;
+}
+
 void hal_reboot(bool bootsel) {
     (void)bootsel;
     S.reboots++;

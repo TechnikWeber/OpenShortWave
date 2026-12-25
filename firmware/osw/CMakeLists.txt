@@ -269,12 +269,19 @@ target_include_directories(osw PRIVATE src/core src/dsp src/app src/gui platform
 target_compile_options(osw PRIVATE -Wall -Wextra)
 target_compile_definitions(osw PRIVATE
     ${OSW_DEFS}
-    PICO_STACK_SIZE=0x1000          # the whole of SCRATCH_Y; large buffers are static
-    PICO_CORE1_STACK_SIZE=0x1000    # the whole of SCRATCH_X
+    PICO_STACK_SIZE=0x2000          # core 0: both scratch banks (below); large buffers are static
+    PICO_CORE1_STACK_SIZE=0         # core 1's 4 kB are in main RAM (hal_rp2350.c, plat_core1_launch)
     PICO_USE_STACK_GUARDS=1         # MSPLIM: a stack that runs over faults instead of overwriting the one below it
     PICO_PANIC_FUNCTION=osw_panic   # a panic notes where it came from and restarts (hal_rp2350.c)
     PICO_PANIC_FUNCTION_DOES_NOT_RETURN=1
 )
+# Core 0's stack takes both scratch banks, SCRATCH_X and SCRATCH_Y, 4 kB each and contiguous from 0x20080000: the
+# display's redraw goes deep, and the USB interrupts run on the same stack (tools/stack_usage.py). SCRATCH_Y moves down
+# over SCRATCH_X, which stays empty at its end; core 1's stack is in main RAM.
+pico_set_linker_script_var(osw SCRATCH_Y_ORIGIN 0x20080000)
+pico_set_linker_script_var(osw SCRATCH_Y_LENGTH 0x2000)
+pico_set_linker_script_var(osw SCRATCH_X_ORIGIN 0x20082000)
+pico_set_linker_script_var(osw SCRATCH_X_LENGTH 0)
 if(OSW_BENCH)
     target_compile_definitions(osw PRIVATE OSW_BENCH=1)
     set_target_properties(osw PROPERTIES OUTPUT_NAME osw-bench)

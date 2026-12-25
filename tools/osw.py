@@ -835,7 +835,7 @@ def audio(con, args, out):
             if el >= next_info:
                 inf = con.cmd("info")["data"]
                 infos.append({"t": round(el, 2), "uptime_s": inf.get("uptime_s"), "stack_free": inf.get("stack_free"),
-                              "before_reset": inf.get("before_reset")})
+                              "core1_stack_free": inf.get("core1_stack_free"), "before_reset": inf.get("before_reset")})
                 next_info += INFO_S
             notes += [e for e in con.log if "cmd" not in e]   # events and late answers; the answers are in polls
             con.log.clear()
@@ -935,11 +935,10 @@ def audio_checks(d):
     detail = f"uptime {ups[0]:.0f} to {ups[-1]:.0f} s" if ups else "no answer to info"
     res.append(("radio", "no restart", bool(ups) and restarts == 0 and d["error"] is None,
                 f"{d['error']}; {detail}" if d["error"] else detail))
-    sf = [i["stack_free"] for i in d["infos"] if i.get("stack_free") is not None]
-    if d["end"].get("info", {}).get("stack_free") is not None:
-        sf.append(d["end"]["info"]["stack_free"])
-    if sf:
-        res.append(("radio", "core 0's stack", min(sf) >= 512, f"at least {min(sf)} of 4096 bytes never used"))
+    for key, core in (("stack_free", "core 0"), ("core1_stack_free", "core 1")):   # core 1's since 25 December 2026
+        sf = [i[key] for i in d["infos"] + [d["end"].get("info", {})] if i.get(key) is not None]
+        if sf:
+            res.append(("radio", f"{core}'s stack", min(sf) >= 512, f"at least {min(sf)} bytes never used"))
     return res
 
 

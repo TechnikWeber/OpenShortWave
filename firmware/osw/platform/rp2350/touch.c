@@ -225,6 +225,9 @@ static bool fn2(uint8_t f, uint8_t v) {   // a function of the bridge with one b
 }
 
 bool touch_lcd_reset(void) {
+#ifdef OSW_BENCH
+    return false;   // no bridge on the bench, and no display
+#endif
     // GPIO1 a GPIO (input only at first, R1022 holds RESET high), its latch low, then open drain: RESET low. SS0 stays
     // the touch's chip select. Open drain, so that GPIO1 never feeds the module while +3V3F is off.
     if (!fn2(F_GPIO_ENABLE, GPIO_LCD_RST) || !fn2(F_GPIO_WRITE, 0) || !fn2(F_GPIO_CONFIG, GPIO1_OPEN_DRAIN))
@@ -238,7 +241,12 @@ bool touch_lcd_reset(void) {
 
 bool touch_init(void) {
     static const uint8_t cfg[2] = {F_CONFIG, SPI_CFG};
+#ifdef OSW_BENCH
+    (void)cfg;
+    T.present = false;   // the bench: the console's touch only (gui tap)
+#else
     T.present = i2c_write_timeout_us(i2c1, I2C_ADDR_SC18IS606, cfg, 2, false, I2C_US) == 2;
+#endif
     lv_indev_t *in = lv_indev_create();   // also without the bridge: gui tap from the console still works
     lv_indev_set_type(in, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(in, read_cb);

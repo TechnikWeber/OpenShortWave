@@ -36,7 +36,7 @@ static void core1_main(void) {
 int main(void) {
     plat_init_safe();
     plat_init();
-    multicore_launch_core1(core1_main);
+    plat_core1_launch(core1_main);
     tusb_init();
     app_init(PLAT_BENCH);
     plat_start();

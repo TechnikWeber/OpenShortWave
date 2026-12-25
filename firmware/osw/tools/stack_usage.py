@@ -3,7 +3,8 @@
 # -fcallgraph-info=su (CMakeLists.txt sets both for the firmware): every function's frame and its calls. The report
 # gives the deepest chain from each core's loop and from each interrupt that can stop it (core 0: the USB worker, then
 # TinyUSB's USBCTRL handler or the pico-sdk's alarms; core 1: the transmitter's fast checks), each interrupt with the
-# frame the core pushes for it, against the 4 kB each core has.
+# frame the core pushes for it, against each core's stack as the image has it (core 0: both scratch banks, 8 kB;
+# core 1: 4 kB in main RAM).
 #
 # A call through a function pointer (GCC gives its place: cmd->fn(o, argc, argv)) goes to the functions the sources
 # store in a pointer of that name: in an initializer (.fn = c_status, or by position in a table of cons_cmd), by an
@@ -16,7 +17,7 @@
 # and the callbacks of LVGL's classes that the code never makes: no function that creates one, nor one of a class built
 # on it, is reached by direct calls from the cores' roots or from a function whose address the image holds. (LVGL's
 # default theme names lv_chart_class, say, which brings the chart's file with its callbacks into the image.) What the
-# radio really used: `info`, stack_free.
+# radio really used: `info`, stack_free and core1_stack_free.
 #
 #   python3 tools/stack_usage.py BUILD [--elf BUILD/osw.elf] [--summary FILE]
 #   python3 tools/stack_usage.py BUILD --skip-part lvgl,gui   (a build that never starts the display: the bench)
@@ -33,10 +34,11 @@ from collections import defaultdict
 
 EXC_FRAME = 104    # what the core pushes for an interrupt with the FPU's registers (26 words; 32 bytes without)
 CHAIN = 16         # the pico-sdk's dispatcher of a shared interrupt (irq_handler_chain, assembly), a guess
-# Each core: its stack (PICO_STACK_SIZE, PICO_CORE1_STACK_SIZE) and its levels, the loop first, then what can stop
-# it, lowest priority first; one handler of a level at a time
+# Each core: its stack and its levels, the loop first, then what can stop it, lowest priority first; one handler of a
+# level at a time. The stacks are those of the image when it is given (elf_stacks): core 0 from __StackBottom to
+# __StackTop (PICO_STACK_SIZE, both scratch banks), core 1 the array g_core1_stack (hal_rp2350.c).
 CORES = [
-    ("core 0", 4096, [
+    ("core 0", 8192, [
         ("the main loop", ["main"], 0),
         ("the USB worker (a user interrupt of the lowest priority, hal_rp2350.c)", ["usb_worker"], EXC_FRAME),
         ("USBCTRL (TinyUSB's handler, then usb_kick) or the pico-sdk's alarms, of the same priority",
@@ -700,24 +702,46 @@ class Sources:
         return out
 
 
-def elf_taken(path):
-    """The names of the functions whose address a word of the image holds (a pointer to a Thumb function)."""
+def elf_read(path):
+    """A 32-bit little-endian ELF: (its bytes, its section headers, its symbols as (name, value, size, info))."""
     data = pathlib.Path(path).read_bytes()
     if data[:4] != b"\x7fELF" or data[4] != 1 or data[5] != 1:
         raise SystemExit(f"{path}: not a 32-bit little-endian ELF")
     shoff, = struct.unpack_from("<I", data, 0x20)
     shentsize, shnum = struct.unpack_from("<HH", data, 0x2E)
     secs = [struct.unpack_from("<10I", data, shoff + i * shentsize) for i in range(shnum)]
-    at = defaultdict(set)
+    syms = []
     for s in secs:
         if s[1] != 2:   # SHT_SYMTAB
             continue
         stroff = secs[s[6]][4]
         for off in range(s[4], s[4] + s[5], 16):
-            st_name, st_value, _, st_info, _, _ = struct.unpack_from("<IIIBBH", data, off)
-            if st_info & 0xF == 2 and st_value:   # STT_FUNC
-                end = data.index(b"\0", stroff + st_name)
-                at[st_value & ~1].add(data[stroff + st_name:end].decode(errors="replace"))
+            st_name, st_value, st_size, st_info, _, _ = struct.unpack_from("<IIIBBH", data, off)
+            end = data.index(b"\0", stroff + st_name)
+            syms.append((data[stroff + st_name:end].decode(errors="replace"), st_value, st_size, st_info))
+    return data, secs, syms
+
+
+def elf_stacks(elf):
+    """The cores' stacks in the image (elf_read), {core: bytes}, those it has: core 0's from __StackBottom to
+    __StackTop, core 1's the array g_core1_stack (hal_rp2350.c)."""
+    v = {name: (value, size) for name, value, size, _ in elf[2]}
+    out = {}
+    if "__StackTop" in v and "__StackBottom" in v:
+        out["core 0"] = v["__StackTop"][0] - v["__StackBottom"][0]
+    if "g_core1_stack" in v:
+        out["core 1"] = v["g_core1_stack"][1]
+    return out
+
+
+def elf_taken(elf):
+    """The names of the functions whose address a word of the image (elf_read) holds (a pointer to a Thumb
+    function)."""
+    data, secs, syms = elf
+    at = defaultdict(set)
+    for name, value, _, info in syms:
+        if info & 0xF == 2 and value:   # STT_FUNC
+            at[value & ~1].add(name)
     taken = set()
     for s in secs:
         if s[1] != 1 or not s[2] & 2:   # SHT_PROGBITS with SHF_ALLOC
@@ -981,12 +1005,18 @@ def main():
     firmware = pathlib.Path(__file__).resolve().parents[1]
     src = Sources(roots_of(funcs, firmware), funcs)
     elf = a.elf or (str(pathlib.Path(a.build) / "osw.elf") if (pathlib.Path(a.build) / "osw.elf").exists() else None)
-    taken = elf_taken(elf) if elf else None
+    image = elf_read(elf) if elf else None
+    taken = elf_taken(image) if image else None
     cut, skip = [c for c in a.cut.split(",") if c], [s for s in a.skip_part.split(",") if s]
     g = Graph(funcs, src, taken, cut, skip_parts=skip)
     print(f"{len(funcs)} functions from {nfiles} objects, {src.nfiles} sources read; {len(g.pool)} functions as "
           f"targets of pointers ({'taken in ' + elf if elf else 'no image: those nobody calls by name'})")
     cores = [("", 0, [(r, [r], 0) for r in a.roots.split(",")])] if a.roots else CORES
+    if image and not a.roots:
+        sizes = elf_stacks(image)
+        cores = [(c, sizes.get(c, b), levels) for c, b, levels in CORES]
+        print("the stacks: " + ", ".join(f"{c} {b} bytes" + ("" if c in sizes else " (not in the image: the default)")
+                                         for c, b, _ in cores))
     print("\n=== every chain the code allows")
     full = estimate(g, cores, a.chain)
     if not a.roots:

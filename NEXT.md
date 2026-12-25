@@ -411,8 +411,8 @@ review):
      against the 1976 the bench Pico used at most in its hour of tests (`stack_free` 2120): the estimate lies
      above, as it should, since the deepest chains rarely meet both interrupts. Found on the way and fixed:
      draw_spectrum (wfall.c) kept 480 floats on the stack, 1.9 kB of a frame of 1992 bytes (commit dea47e7).
-     **To decide:** more stack for core 0 (see the chat of 25 December 2026); the stack guard makes an overflow a
-     restart, not a silent fault.
+     **Decided 25 December 2026, the owner:** core 0 gets both scratch banks, core 1's stack moves to main RAM
+     (item z14).
    - z13. **Written 25 December 2026, the owner's yes:** the gap test and the long run of item z10, so far scripts
      of the session, are a command of the test program: `tools/osw.py audio [--minutes N]` (firmware README, Test
      program). Both directions at once, with the console busy (`usb status` every 2 s, `info` every 30 s): the
@@ -427,6 +427,30 @@ review):
      (measurements/osw-audio-20261225-1712). Windows reports its playback position in steps of about 10 ms, so the
      played minus received samples scatter by some 600; the check takes the line through all polls and allows ten
      packets or three standard errors.
+   - z14. **Written 25 December 2026, the owner's yes to the three proposals after item z12:** (1) core 0's stack is
+     both scratch banks, 8 kB (`PICO_STACK_SIZE` 0x2000; CMakeLists.txt moves SCRATCH_Y down over SCRATCH_X with the
+     pico-sdk's `pico_set_linker_script_var`, and SCRATCH_X stays empty at its end), and core 1's 4 kB are an array
+     in main RAM (`plat_core1_launch`, hal_rp2350.c, paints it and starts core 1 on it): 4 kB more of the RAM.
+     (2) `info` gives `core1_stack_free` beside `stack_free`, and `tools/osw.py audio` checks both. (3) The bench
+     build runs the display's software too, without a display: SPI0 and its DMA send every band to no pin (GP2 and
+     GP3 carry the bench's Si5351), the backlight's PWM reaches no pin either, and the touch is off (`gui tap` works).
+     So `tools/osw.py shot` shows the screens as the RP2350 draws them, and the bench's `stack_free` measures the
+     redraw. The stack tool reads both stacks from the image, and the CI estimates the bench with the screens.
+     **Next:** flash the new bench image (a yes of the owner's for it), then screenshots of the six screens, `info`
+     after them, and the audio test with the screens running.
+   - z15. **The owner's wish of 25 December 2026, not started:** SSTV in the radio, both ways: sending pictures
+     painted on the touch screen, and receiving them (decoding). Notes for the plan: SSTV is FM, a constant
+     envelope, which suits the polar transmitter; a picture takes 36 s (Robot 36) to 114 s (Martin 1) of carrier,
+     which v0.3's heat path takes (sim/pa: a long carrier keeps 23.3 to 25 W with the room at 40 °C, and the
+     firmware's limits lower it themselves). Modes to begin with: Martin 1, Scottie 1 and Robot 36, each picture
+     named by its VIS code at the start. Receiving: the receiver's audio (USB or LSB) through a frequency
+     demodulator, the sync pulses for the lines and the slant (the sender's clock against ours), each line drawn
+     as it comes. The RAM is the hard part: 320 × 256 pixels in RGB565 are 160 kB, far more than is free. FT8's
+     waterfall (84 kB) could hold the picture instead, since the two never run at once: 320 × 256 at 8 bits a pixel
+     are 80 kB, so a painting at full size with 256 colours, and a received picture kept as it was shown, in
+     256 colours. Keeping pictures needs the flash (a write there stops core 1, so not while receiving). The
+     resistive panel suits a stylus. Until then SSTV works through the USB sound card with a program on the PC
+     (MMSSTV, QSSTV).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
