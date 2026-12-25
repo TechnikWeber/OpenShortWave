@@ -113,7 +113,9 @@ review):
      core 0; core 1 takes the PC's samples at the codec's pace. `usb status`, `usb tone`, `usb monitor`. RAM about
      7 kB more. To do on the bench or the board: the PC finds the sound card (Windows, Linux), WSJT-X records the
      tone of `usb tone 1000` and plays into `usb status`; then whether a slow loop of core 0 (the display) leaves
-     gaps towards the PC.
+     gaps towards the PC. On the bench Pico 25 December 2026: Windows finds it (item z8), the tone goes both ways
+     through DirectShow and winmm, and a slow pass of core 0's loop did leave gaps, now fixed (item z10). Still to
+     do: Linux, and WSJT-X itself.
    - n. Written 24 December 2026: the measurement of the receive I/Q correction (firmware README, The receiver):
      `rx iqcal [f=] [apply]` on a steady carrier 1.5-40 kHz from the LO (`src/dsp/iqcal.c`: DFTs of I and Q at the
      carrier in 40 Hann blocks), with the image before and after and the checks that refuse a bad one; the spectrum
@@ -312,7 +314,7 @@ review):
      stack for its worst case (8 to 12 kB more RAM, with about 14 kB free), races the cooperative design rules out,
      and a port for the PC tests and the browser's simulator; nothing the firmware does needs it. To look at again if
      something stutters (the display while FT8 decodes, say).
-   - z8. **Found 24 December 2026 on the bench Pico, to decide (the owner):** Windows 11 hangs its voice processing
+   - z8. **Found 24 December 2026 on the bench Pico, decided and done 25 December 2026:** Windows 11 hangs its voice processing
      on the sound card's microphone: the endpoint "Mikrofon (OSW audio)" has the effect pack "VocaEffectPack"
      (Windows' Voice Clarity, with noise suppression) as stream and mode effect. With `usb tone 1000` (-12 dBFS,
      the Pico's peak 0.2499, 48 000 samples a second, no skips) every recording through DirectShow starts with the
@@ -332,7 +334,8 @@ review):
      processing afresh. Compared on the bench Pico the same day (the bench build of c0e2371): as line (serial
      ...-L) Windows names both endpoints "Line (OSW audio)" (form factor line level), hangs no Voice Clarity on
      them, and the tone arrives at -12 dBFS without any setting; from the PC, a 1 kHz tone at -12 dBFS played with
-     winmm straight to "Line (OSW audio)" arrived at the Pico at 1000 Hz and -13.3 dBFS, nothing dropped or
+     winmm straight to "Line (OSW audio)" arrived at the Pico at 1000 Hz and -13.3 dBFS (the meter's error: -12.0
+     dBFS, item z10), nothing dropped or
      missing, the stream started and stopped twice. As radio Windows names them "Radioempfänger" and "Radiosender
      (OSW audio)" and hides them (endpoint state 0x10000001: no audio device, nothing in DirectShow): no use, taken
      out (commit after c0e2371). **Line is the default** (`UAC_CARD_FIRMWARE`), headset stays a choice (Voice
