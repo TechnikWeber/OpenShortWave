@@ -7,6 +7,7 @@
 
 #include "app.h"
 #include "board.h"
+#include "hal.h"
 #include "sim.h"
 #include "test.h"
 #include "tx.h"
@@ -225,6 +226,41 @@ static void test_cat_ptt(void) {
     sim_set_mic(0.0f, 0.0f);
 }
 
+// A CAT packet sets a frequency on another band and keys at once: the new dividers reset both PLLs, and the
+// transmitter waits until the Si5351 reports them locked again (on the bench Pico's module some milliseconds);
+// a PLL that does not lock refuses the transmission
+static void test_relock(void) {
+    sim_set_mic(1000.0f, 0.3f);
+    sim_set_si_lock_ms(8);
+    uint32_t resets = g_app.synth.resets, t0 = hal_ms();
+    g_cat_n = 0;
+    g_cat[0] = '\0';
+    app_cat_input("FA00028074000;TX;", 17);
+    uint32_t waited = hal_ms() - t0;
+    CHECK(g_app.synth.resets == resets + 2 && !strcmp(g_cat, ""), "10 m and TX at once: both PLLs reset, TX taken "
+          "(%u resets, \"%s\", %s)", g_app.synth.resets - resets, g_cat, txg_reason_text(g_app.txg.last));
+    CHECK(waited >= 16 && waited <= 20 && synth_locked(&g_app.synth),
+          "the request waited for both PLLs to lock (%u ms for 2 x 8 ms)", waited);
+    CHECK(wait_state(TXS_ON, 80), "then on, on 10 m (%s)", txg_reason_text(g_app.txg.last));
+    app_cat_input("RX;", 3);
+    CHECK(wait_state(TXS_RX, 300), "RX;: off (%s)", txg_reason_text(g_app.txg.last));
+    sim_run(60);
+    CHECK(tx_bus_free(), "the bus back");
+    sim_set_si_lock_ms(-1);   // PLLs that never lock
+    g_cat_n = 0;
+    g_cat[0] = '\0';
+    t0 = hal_ms();
+    app_cat_input("FA00014100000;TX;", 17);
+    waited = hal_ms() - t0;
+    CHECK(!strcmp(g_cat, "?;") && state() == TXS_RX && !synth_locked(&g_app.synth),
+          "PLLs that do not lock: TX refused (\"%s\", %s)", g_cat, txg_state_name(state()));
+    CHECK(waited >= 60 && waited <= 64, "after waiting 30 ms for each (%u ms)", waited);
+    sim_set_si_lock_ms(0);
+    sim_run(200);   // the next poll of the status
+    CHECK(synth_locked(&g_app.synth) && (uint32_t)g_app.synth.tx.f_hz == 14100000u, "locked again, at 14.1 MHz");
+    sim_set_mic(0.0f, 0.0f);
+}
+
 static void test_cw(void) {
     // a straight key: 100 ms down; the RF follows later by the relays' time, the whole element
     run("mode cw");
@@ -377,6 +413,7 @@ void test_tx(void) {
     test_tone();
     test_trips();
     test_cat_ptt();
+    test_relock();
     test_cw();
     test_cw_text();
     test_tune();

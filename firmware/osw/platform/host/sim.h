@@ -34,6 +34,7 @@ void sim_set_vin(float v);
 void sim_set_pa_temp(float c);
 void sim_set_jp203_cut(bool cut);
 void sim_set_si_status(uint8_t status);
+void sim_set_si_lock_ms(int ms);   // a reset PLL shows LOL so long (-1: for ever; 0: locks at once, the default)
 
 void sim_set_ptt(bool on);                 // the microphone's PTT
 void sim_set_key(int n, bool on);          // the key jack: 0 tip (dit), 1 ring (dah)

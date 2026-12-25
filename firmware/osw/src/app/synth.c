@@ -24,7 +24,28 @@ static bool wr1(synth_t *s, uint8_t reg, uint8_t v) {
     return wr(s, reg, &v, 1);
 }
 
-// Write a plan: PLL registers, and if the divider changed also the MultiSynth and a PLL reset.
+// After a PLL reset the Si5351 needs milliseconds to lock again: on the bench Pico's module a `si status` sent with
+// `freq` to another band found LOL_B, one 20 ms later never. Wait for it, so that the status is fresh when the
+// caller goes on: a CAT packet may set a frequency on another band and key at once (app_tx_request), and the
+// transmitter must not start on a PLL still finding its frequency. Only the status register: its sticky bits stay
+// for app_poll's log. A PLL not locked after SETTLE_MS stays so in the status, and the protection refuses.
+#define SETTLE_MS 30
+static void settle(synth_t *s) {
+    hal_delay_ms(2);   // at least a millisecond: LOL shows the reset
+    for (int ms = 2;; ms++) {
+        uint8_t st;
+        if (!hal_si_read(SI_REG_STATUS, &st, 1)) {
+            s->errors++;
+            return;
+        }
+        s->status = st;
+        if (!(st & (SI_ST_SYS_INIT | SI_ST_LOL_A | SI_ST_LOL_B)) || ms >= SETTLE_MS)
+            return;
+        hal_delay_ms(1);
+    }
+}
+
+// Write a plan: PLL registers, and if the divider changed also the MultiSynth and a PLL reset, then wait for the lock.
 static bool apply(synth_t *s, const si_clk *c, bool pll_b, bool new_ms) {
     uint8_t r[8];
     si_pll_regs(c, r);
@@ -37,6 +58,7 @@ static bool apply(synth_t *s, const si_clk *c, bool pll_b, bool new_ms) {
         s->resets++;
         if (!wr1(s, SI_REG_PLL_RESET, pll_b ? 0x8C : 0x2C))
             return false;
+        settle(s);
     }
     return true;
 }

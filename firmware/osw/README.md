@@ -514,7 +514,9 @@ bootstrap of the high side charges). ON: the envelope rises over 5 ms to at most
 protection allows (the band's limit, the source's cap, the supply, the heat, the SWR). A release fades out over 5 ms.
 RAMPDOWN: D = 0. DRIVE_OFF: the PWM stops (both inputs of the half bridge low) and the last frame puts PLL B back at
 the carrier; core 0 takes the bus back once the PIO waits with the bus idle, writes PLL B whole and switches CLK2
-off. A frequency change made while transmitting waits for the end.
+off. A frequency change made while transmitting waits for the end. A new band resets the Si5351's PLLs, and the
+synthesizer waits until the status shows them locked again (milliseconds; at most 30 ms each): a transmission keyed
+with the new frequency (a CAT packet may set it and key at once) starts on a locked PLL B, or is refused.
 
 **Sources:** the microphone's PTT (or a control with PTT) sends the microphone (a high-pass at 100 Hz, then
 `set mic_gain`, 10 dB by default); CAT sends the PC's audio while the PC plays into the sound card, otherwise the

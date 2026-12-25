@@ -24,6 +24,9 @@ static struct {
     // Si5351
     uint8_t si[256];
     uint8_t si_status;
+    int si_lock_ms;             // after a PLL reset its LOL bit for so long (-1: for ever; 0: none, the default)
+    uint8_t si_relock;          // the LOL bits of PLLs still locking
+    uint32_t si_relock_until;
     // TCA9555
     uint8_t tca[8];
     uint8_t tca_ptr;
@@ -220,6 +223,12 @@ void sim_set_si_status(uint8_t status) {
     S.si_status = status;
 }
 
+void sim_set_si_lock_ms(int ms) {
+    S.si_lock_ms = ms;
+    if (!ms)
+        S.si_relock = 0;
+}
+
 uint8_t sim_si_reg(int reg) {
     return S.si[reg & 0xFF];
 }
@@ -362,6 +371,10 @@ bool hal_si_write(uint8_t reg, const uint8_t *data, int n) {
         if (r == SI_REG_STATUS)
             continue;
         S.si[r] = data[i];
+        if (r == SI_REG_PLL_RESET && S.si_lock_ms) {
+            S.si_relock |= (uint8_t)(((data[i] & 0x80u) ? SI_ST_LOL_B : 0) | ((data[i] & 0x20u) ? SI_ST_LOL_A : 0));
+            S.si_relock_until = S.si_lock_ms < 0 ? 0xFFFFFFFFu : S.now + (uint32_t)S.si_lock_ms;
+        }
     }
     f_update();
     return true;
@@ -370,9 +383,11 @@ bool hal_si_write(uint8_t reg, const uint8_t *data, int n) {
 bool hal_si_read(uint8_t reg, uint8_t *data, int n) {
     if (T.bus_pio)
         return false;
+    if (S.si_relock && S.now >= S.si_relock_until)
+        S.si_relock = 0;
     for (int i = 0; i < n; i++) {
         uint8_t r = (uint8_t)(reg + i);
-        data[i] = r == SI_REG_STATUS ? S.si_status : S.si[r];
+        data[i] = r == SI_REG_STATUS ? (uint8_t)(S.si_status | S.si_relock) : S.si[r];
     }
     return true;
 }

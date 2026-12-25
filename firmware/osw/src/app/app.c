@@ -407,6 +407,8 @@ txg_reason app_tx_request(txg_source src, bool on, bool *fw) {
     hal_lock();   // while the last transmission still hands the bus back: busy
     txg_reason r = tx_bus_free() ? txg_check(&g_app.txg, src, f) : TXR_BUSY;
     hal_unlock();
+    if (r == TXR_OK && !synth_locked(&g_app.synth))
+        r = TXR_SI5351;   // a new band above reset the PLLs, and they did not lock: the guard's reading is older
     if (r == TXR_OK && !APP_TX_ENABLED)
         *fw = true;
     if (r != TXR_OK || *fw) {

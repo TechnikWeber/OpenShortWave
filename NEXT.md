@@ -379,6 +379,18 @@ review):
      least 2120 of 4096 bytes. `tools/osw.py check` 27 of 27 (measurements/osw-check-20261225-1507), once it waited
      for PLL B, which the faster console now catches relocking after a band change (up to 16 ms). Still to do:
      `stack_free` on the board, with the display and FT8 running.
+   - z11. **Found and fixed 25 December 2026:** after a new band the transmitter could start on a PLL B still
+     locking. A band's new dividers reset the Si5351's PLLs, and they take milliseconds to lock again: on the bench
+     Pico's module `si status` sent together with `freq` to another band found LOL_B in 2 of 10 tries, 20 ms later
+     never (the faster console of item z10 let `tools/osw.py check` see it). The protection checks the lock, but
+     from the status polled every 100 ms, and app_tx_request retunes right before it asks the protection (a CAT
+     packet may set a frequency and key at once): the envelope would have risen about 10 ms after the reset, on a
+     "locked" from before it. Now synth.c waits after a PLL reset until the status register shows the lock (at
+     least 2 ms, at most 30 ms), and app_tx_request refuses when it did not come. `osw_tests tx`: the simulated
+     Si5351 shows LOL for a set time after a reset (`sim_set_si_lock_ms`); 10 m and TX in one CAT packet wait
+     2 x 8 ms and then transmit, PLLs that never lock are refused. Core 0 waits those milliseconds at a band change,
+     which USB no longer notices (item z10). On the bench Pico to check with its next image: `si status` right
+     after `freq` to another band shows the lock.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
