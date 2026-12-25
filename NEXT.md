@@ -343,7 +343,7 @@ review):
      last, gui, was dropped without a word, and with it `gui status` and the screenshots on the board (the bench
      and the simulator register fewer). Now 32 (32 bytes of RAM), and `test_app` checks that the simulator's groups
      leave room for the board's five.
-   - z10. **Found 25 December 2026 on the bench Pico, fixed, to verify on it:** the sound card lost packets whenever
+   - z10. **Found 25 December 2026 on the bench Pico, fixed, to verify on it (the first try failed, below):** the sound card lost packets whenever
      core 0's main loop took longer than a millisecond, since TinyUSB ran once a pass of it. The Pico's test tone at
      1031 Hz (a prime, so that a jump of any number of samples shows) recorded for 46 s: no gap without console
      traffic; with `usb status` every 2 s three gaps, each exactly one packet of silence (49 samples inserted,
@@ -360,6 +360,13 @@ review):
      without a restart, `stack_free`; on the board `stack_free` again, with the display and FT8 running. Found on the way:
      the meter's Hann window read a tone between two bins up to 1.4 dB low (the -13.3 dBFS above was -12.0);
      meter.c now corrects it, and the ratio of the two largest bins gives the frequency exactly (Grandke).
+     The first image of it (8673dd5) never got through Windows' enumeration ("Fehler beim Anfordern einer
+     Konfigurationsbeschreibung"): the pico-sdk's irq_set_enabled clears the interrupt's pending bit before it
+     enables it, so usb_unlock threw away every event that came while the main loop held TinyUSB off, here the
+     PC's request for the configuration, and the PC gave up. usb_lock and usb_unlock now write the NVIC's enable
+     registers themselves, and the main loop kicks the interrupt after 2 ms without. With it the stack guards
+     (`PICO_USE_STACK_GUARDS`, the owner's approval): an overflow faults instead of overwriting the other core's
+     stack.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

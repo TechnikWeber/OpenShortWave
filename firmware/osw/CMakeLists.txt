@@ -268,6 +268,7 @@ target_compile_definitions(osw PRIVATE
     ${OSW_DEFS}
     PICO_STACK_SIZE=0x1000          # the whole of SCRATCH_Y; large buffers are static
     PICO_CORE1_STACK_SIZE=0x1000    # the whole of SCRATCH_X
+    PICO_USE_STACK_GUARDS=1         # MSPLIM: a stack that runs over faults instead of overwriting the one below it
     PICO_PANIC_FUNCTION=osw_panic   # a panic notes where it came from and restarts (hal_rp2350.c)
     PICO_PANIC_FUNCTION_DOES_NOT_RETURN=1
 )

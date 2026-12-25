@@ -22,6 +22,7 @@
 #include "hardware/irq.h"
 #include "hardware/pwm.h"
 #include "hardware/structs/m33_eppb.h"
+#include "hardware/structs/nvic.h"
 #include "hardware/structs/scb.h"
 #include "hardware/watchdog.h"
 #include "pico/bootrom.h"
@@ -346,12 +347,17 @@ void plat_core1_tick(void) {
 // status measuring the PC's audio for 3 ms). A packet missed is a millisecond of silence in the PC's recording, or a
 // gap in the audio the radio sends (found on the bench Pico, NEXT.md z10). The main loop calls TinyUSB only with that
 // interrupt held off (usb_lock): TinyUSB's mutexes would wait forever for code the interrupt has stopped, and core 0
-// holding hal_lock must not stop for it either. Until plat_usb_background, during app_init, the waits run TinyUSB
-// themselves (usb_now). Core 0 only.
-static int g_usb_irq = -1;   // the user interrupt, once the background runs
-static int g_usb_held;       // usb_lock's depth
+// holding hal_lock must not stop for it either. Held off, the interrupt stays pending and runs at usb_unlock: that
+// writes the NVIC itself, since irq_set_enabled clears what is pending (the first try lost the PC's request for the
+// configuration, and the PC gave up on the Pico). Should a kick still go missing, the main loop gives one after 2 ms
+// without (plat_service). Until plat_usb_background, during app_init, the waits run TinyUSB themselves (usb_now).
+// Core 0 only.
+static int g_usb_irq = -1;           // the user interrupt, once the background runs
+static int g_usb_held;               // usb_lock's depth
+static volatile uint32_t g_usb_ran;  // when usb_worker last ran (time_us_32)
 
 static void usb_worker(void) {
+    g_usb_ran = time_us_32();
     usb_audio_task();   // the receiver's audio into TinyUSB's FIFO, before the next packet is made of it
     tud_task();
 }
@@ -362,7 +368,7 @@ static void usb_kick(void) {   // after TinyUSB's handler (dcd_rp2040.c): its ev
 
 static void usb_lock(void) {
     if (g_usb_irq >= 0 && g_usb_held++ == 0) {
-        irq_set_enabled((uint)g_usb_irq, false);
+        nvic_hw->icer[g_usb_irq / 32] = 1u << (g_usb_irq % 32);
         __dsb();
         __isb();
     }
@@ -370,7 +376,7 @@ static void usb_lock(void) {
 
 static void usb_unlock(void) {
     if (g_usb_irq >= 0 && --g_usb_held == 0)
-        irq_set_enabled((uint)g_usb_irq, true);   // what came meanwhile runs now
+        nvic_hw->iser[g_usb_irq / 32] = 1u << (g_usb_irq % 32);   // what came meanwhile runs now
 }
 
 static void usb_now(void) {   // a wait before the background runs
@@ -466,6 +472,8 @@ bool hal_con_connected(void) {
 
 void plat_service(void) {
     watchdog_feed();
+    if (g_usb_irq >= 0 && time_us_32() - g_usb_ran > 2000u)
+        irq_set_pending((uint)g_usb_irq);   // a kick gone missing must not stop USB
     uint32_t now = hal_ms();
     if (now - g_led_t >= 500u) {   // heartbeat
         g_led_t = now;

@@ -58,7 +58,10 @@ transmit protection and reads the encoder, and between the ticks the transmit ch
 transmitter's fast checks interrupt it every 8 µs. The watchdog (1 s) is fed only while core 1 ticks. Each core
 marks the step it is in (`hal_mark`, in the watchdog's scratch registers, which a reset keeps): after a watchdog
 reset `info` says in `before_reset` where core 0 and core 1 were. `info` also says how much of core 0's stack (4 kB)
-nothing has reached since the start (`stack_free`): the USB interrupt runs on it wherever it stops the main loop. On the PC, `hal_lock` counts where the RP2350
+nothing has reached since the start (`stack_free`): the USB interrupt runs on it wherever it stops the main loop.
+Each core's stack limit (MSPLIM, the pico-sdk's `PICO_USE_STACK_GUARDS`) stops a stack that runs over before it
+overwrites the one below it (core 0's lies on core 1's, core 1's on the RAM): the core faults and locks up, and the
+watchdog restarts the radio within a second (`info`: a watchdog reset, `before_reset` with the cores' steps). On the PC, `hal_lock` counts where the RP2350
 could not take it (taken again by the core that holds it, or held by core 0 when core 1's tick comes), and the tests
 fail on it.
 
