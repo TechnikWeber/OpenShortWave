@@ -2,20 +2,23 @@
 # Core 0's stack on the RP2350, estimated from what GCC writes beside each object with -fstack-usage and
 # -fcallgraph-info=su (CMakeLists.txt sets both for the firmware): every function's frame and its calls. The report
 # gives the deepest chain from core 0's main loop and from each interrupt that can stop it (the USB worker, then
-# TinyUSB's USBCTRL handler), each interrupt with the frame the core pushes for it, against the 4 kB of core 0.
+# TinyUSB's USBCTRL handler or the pico-sdk's alarms), each interrupt with the frame the core pushes for it, against
+# the 4 kB of core 0.
 #
-# A call through a function pointer: GCC gives its place in the source, and what is called there (cmd->fn: the
-# member fn of the struct cmd points to) has a type with parameters (cons_fn: out_t *, int, char **), found in the
-# declarations of the sources; the call goes to every function with those parameters whose address the image takes
-# (a word of the ELF that points at it). Where the type cannot be followed, every pointer of that name declared in the
-# same part of the code (LVGL, TinyUSB, ft8_lib, the pico-sdk, the rest) counts. Recursion is followed once and
-# listed, a call this cannot place is listed, and a function GCC wrote nothing for (newlib, assembly) counts with a
-# guess: an estimate, not a bound. What the radio really used: `info`, stack_free.
+# A call through a function pointer (GCC gives its place: cmd->fn(o, argc, argv)) goes to the functions the sources
+# store in a pointer of that name: in an initializer (.fn = c_status, or by position in a table of cons_cmd), by an
+# assignment (disp->flush_cb = flush_cb), and through the parameters of the functions that store them (flush_cb is
+# the second parameter of lv_display_set_flush_cb, and lcd.c passes lcd_flush there); only functions whose address
+# the image holds count, and where the pointer's type can be followed, only those with its parameters. A call this
+# cannot place counts nothing and is listed, recursion is followed once and listed, and a function GCC wrote nothing
+# for (newlib, assembly) counts with a guess. Every chain the code allows counts, used or not (an image in a font,
+# say): an estimate from above, but not a bound. What the radio really used: `info`, stack_free.
 #
 #   python3 tools/stack_usage.py BUILD [--elf BUILD/osw.elf] [--summary FILE]
 #   python3 tools/stack_usage.py BUILD --roots app_poll,lv_timer_handler   (any functions, e.g. of the PC build)
 # SPDX-License-Identifier: MIT
 import argparse
+import bisect
 import os
 import pathlib
 import re
@@ -30,7 +33,8 @@ CHAIN = 16         # the pico-sdk's dispatcher of a shared interrupt (irq_handle
 LEVELS = [
     ("the main loop", ["main"], 0),
     ("the USB worker (a user interrupt of the lowest priority, hal_rp2350.c)", ["usb_worker"], EXC_FRAME),
-    ("USBCTRL (TinyUSB's handler, then usb_kick)", ["dcd_rp2040_irq", "usb_kick"], EXC_FRAME + CHAIN),
+    ("USBCTRL (TinyUSB's handler, then usb_kick) or the pico-sdk's alarms, of the same priority",
+     ["dcd_rp2040_irq", "usb_kick", "alarm_pool_irq_handler"], EXC_FRAME + CHAIN),
 ]
 # where the main loop's deepest chains start, for the table of its parts
 PARTS_OF_MAIN = ["app_init", "app_poll", "plat_usb_poll", "plat_gui_poll", "plat_service", "cons_exec",
@@ -52,33 +56,74 @@ FRAME = re.compile(r'\\n(\d+) bytes \(([a-z,]+)\)')
 INDIRECT = "__indirect_call"
 TYPEDEF_FN = re.compile(r"typedef\s+[^;{}()]*?\(\s*\*\s*(\w+)\s*\)\s*\(((?:[^;{}()]|\([^()]*\))*)\)\s*;", re.S)
 PTR_DECL = re.compile(r"\(\s*\*\s*(?:const\s+)?(\w+)\s*(?:\[[^\]]*\])?\s*\)\s*\(((?:[^;{}()]|\([^()]*\))*)\)", re.S)
-TYPED_DECL = re.compile(r"\b(\w+)\s*\**\s*(?:const\s+)?\b(\w+)\s*(?:\[[^\]]*\])?\s*[;,)=]")
+TYPED_DECL = re.compile(r"\b(\w+)(?:\s*\*+\s*|\s+)(?:const\s+)?(\w+)\s*(?:\[[^\]]*\])?\s*[;,)=]")
+GLOBAL_DECL = re.compile(r"^(?:extern\s+|static\s+)?(?:const\s+)?(\w+)\s*(?:\*\s*(?:const\s+)?)*(\w+)\s*"
+                         r"(?:\[[^\]]*\])?\s*[;=]", re.M)
 QUALIFIERS = re.compile(r"\b(const|volatile|restrict|__restrict|__restrict__|struct|enum|union|register|"
                         r"LV_ATTRIBUTE_FAST_MEM|__not_in_flash_func)\b")
+QUAL_WORDS = {"const", "volatile", "restrict", "__restrict", "__restrict__", "struct", "enum", "union", "register"}
 TYPE_WORDS = {"int", "char", "short", "long", "unsigned", "signed", "float", "double", "void", "bool", "_Bool"}
 KEYWORDS = {"return", "sizeof", "case", "goto", "else", "if", "while", "for", "do", "switch", "break", "continue",
-            "typedef", "static", "extern", "inline", "default"}
-STRUCT_OPEN = re.compile(r"\b(typedef\s+)?(?:struct|union)\s+(\w+)?\s*\{")
+            "typedef", "static", "extern", "inline", "default", "const", "struct", "union", "enum"}
+ATTR = r"(?:__attribute__\s*\(\(.*?\)\)|[A-Z_][A-Z0-9_]*(?:\s*\([^()]*\))?)"
+STRUCT_OPEN = re.compile(r"\b(typedef\s+)?(?:struct|union)\s+(?:" + ATTR + r"\s*)*?(\w+)?\s*\{")
+# comments to blanks, and the insides of strings and characters: the parsing below sees code only, at the same offsets
+SCRUB = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', re.S)
+CAST = r"(?:\(\s*(?:const\s+|struct\s+)?\w+(?:\s+\w+)*\s*\**\s*\)\s*)?"
+DESIG = re.compile(r"\.\s*(\w+)\s*=\s*" + CAST + r"&?\s*([A-Za-z_]\w*)\s*(?=[,;}\n])")   # .fn = c_status, s.cb = f;
+ARROW = re.compile(r"->\s*(\w+)\s*=\s*" + CAST + r"&?\s*([A-Za-z_]\w*)\s*;")             # disp->flush_cb = flush_cb;
+PLAIN = re.compile(r"(?<![\w.>])([A-Za-z_]\w*)\s*=\s*" + CAST + r"&?\s*([A-Za-z_]\w*)\s*;")   # g_core1 = fn;
+FNVAR = re.compile(r"\(\s*\*\s*(?:const\s+)?(\w+)\s*\)\s*\([^;{}]*?\)\s*=\s*" + CAST + r"&?\s*([A-Za-z_]\w*)\s*;")
+ARRAY_INIT = re.compile(r"(?<![\w.>])([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)+(?:\)\s*\([^;{}]*?\)\s*)?=\s*\{")
+STRUCT_INIT = re.compile(r"\b([A-Za-z_]\w*)\s+(?:const\s+)?([A-Za-z_]\w*)\s*(\[[^\]]*\])?\s*=\s*\{")
+CHAIN_RX = r"(?:\w+\s*(?:\[[^\]]*\])?\s*(?:->|\.)\s*)*"   # obj->class_p. or g_app.cat.
+BRACKETS = {"{": re.compile(r"[{}]"), "(": re.compile(r"[()]"), "[": re.compile(r"[\[\]]")}
+
+
+def key(path):
+    return os.path.normcase(os.path.normpath(path))
+
+
+def scrub(text):
+    def blank(m):
+        s = m.group(0)
+        if s[0] in "\"'":
+            return s[0] + " " * (len(s) - 2) + s[0]
+        return re.sub(r"[^\n]", " ", s)
+    return SCRUB.sub(blank, text)
+
+
+def block(text, i):
+    """The end of the bracket that opens at text[i]: the index after its partner."""
+    o, depth = text[i], 0
+    for m in BRACKETS[o].finditer(text, i):
+        depth += 1 if m.group(0) == o else -1
+        if depth == 0:
+            return m.end()
+    return len(text)
+
+
+def split_top(text):
+    """text split at the commas outside brackets."""
+    parts, depth, cur = [], 0, []
+    for ch in text:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    parts.append("".join(cur).strip())
+    return parts
 
 
 def norm_params(text):
     """A parameter list without names and qualifiers: '(lv_obj_t * obj, const char *s)' -> ('lv_obj_t*', 'char*')."""
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
-    text = re.sub(r"//[^\n]*", " ", text)
-    parts, depth, cur = [], 0, ""
-    for ch in text:
-        if ch == "(":
-            depth += 1
-        elif ch == ")":
-            depth -= 1
-        if ch == "," and depth == 0:
-            parts.append(cur)
-            cur = ""
-        else:
-            cur += ch
-    parts.append(cur)
     out = []
-    for p in parts:
+    for p in split_top(scrub(text)):
         p = QUALIFIERS.sub(" ", p).strip()
         if not p or p == "void":
             continue
@@ -96,23 +141,23 @@ def norm_params(text):
     return tuple(out)
 
 
+def part_of(path):
+    p = path.replace("\\", "/").lower()
+    for k, part in (("/lib/lvgl/", "lvgl"), ("/tinyusb/", "tinyusb"), ("/ft8_lib/", "ft8_lib"),
+                    ("/pico-sdk/", "pico-sdk")):
+        if k in p:
+            return part
+    return "osw"
+
+
 class Func:
-    __slots__ = ("title", "name", "file", "line", "col", "frame", "calls", "sites", "part")
+    __slots__ = ("title", "name", "file", "line", "col", "frame", "calls", "sites")
 
     def __init__(self, title, name, loc, frame):
         self.title, self.name, self.frame = title, name, frame
         m = re.match(r"(.*):(\d+):(\d+)$", loc)
         self.file, self.line, self.col = (m.group(1), int(m.group(2)), int(m.group(3))) if m else (loc, 0, 0)
-        self.calls, self.sites, self.part = set(), [], part_of(self.file)
-
-
-def part_of(path):
-    p = path.replace("\\", "/")
-    for key, part in (("/lib/lvgl/", "lvgl"), ("/tinyusb/", "tinyusb"), ("/ft8_lib/", "ft8_lib"),
-                      ("/pico-sdk/", "pico-sdk")):
-        if key in p:
-            return part
-    return "osw"
+        self.calls, self.sites = set(), []
 
 
 def read_ci(build):
@@ -141,11 +186,6 @@ def read_ci(build):
     return funcs, len(files)
 
 
-def strip_comments(t):
-    t = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), t, flags=re.S)
-    return re.sub(r"//[^\n]*", "", t)
-
-
 def flat_body(body):
     """A struct's body with the braces of nested structs and unions taken out (their members count as its own)."""
     body = re.sub(r"\b(?:struct|union)\s*\w*\s*\{", " ", body)
@@ -153,7 +193,7 @@ def flat_body(body):
 
 
 def parse_members(body):
-    """name -> ("fn", parameters) or ("type", type name) for the members of a struct's body."""
+    """name -> ("fn", parameters) or ("type", type name) for the members of a struct's body, in their order."""
     members = {}
     body = re.sub(r"^\s*#.*$", "", flat_body(body), flags=re.M)
     for decl in body.split(";"):
@@ -178,67 +218,242 @@ def parse_members(body):
     return members
 
 
-class Sources:
-    """The C sources: the types of function pointers, struct members and definitions, and the text at a call."""
+class Def:
+    """A function definition found in the text: its name, where it starts and ends, its parameters' names."""
+    __slots__ = ("name", "start", "end", "names")
 
-    def __init__(self, roots):
-        self.text = {}
-        self.typedefs, self.alias, self.structs = {}, {}, defaultdict(dict)
-        self.ptr = defaultdict(lambda: defaultdict(set))   # part -> name -> parameter lists
-        self.globals = defaultdict(set)                     # a variable at file scope -> its type names
-        self.var_struct = {}                                # a variable declared with a struct's body -> its key
-        files = []
+    def __init__(self, name, start, end, names):
+        self.name, self.start, self.end, self.names = name, start, end, names
+
+
+class Sources:
+    """The C sources: types, the values stored in function pointers, and the text at a call."""
+
+    def __init__(self, roots, funcs):
+        self.raw, self.text, self.starts = {}, {}, {}
         for r in roots:
             for dirpath, dirnames, filenames in os.walk(r):
                 dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-                files += [os.path.join(dirpath, f) for f in filenames if f.endswith((".c", ".h"))]
-        texts = [(f, strip_comments(self.read(f))) for f in files]
-        for f, t in texts:
-            for m in TYPEDEF_FN.finditer(t):
-                self.typedefs[m.group(1)] = norm_params(m.group(2))
-            for m in re.finditer(r"typedef\s+(?:struct|union)\s+(\w+)\s+(\w+)\s*;", t):
-                self.alias[m.group(2)] = m.group(1)
-            for m in re.finditer(r"typedef\s+(?:const\s+)?(\w+)\s+(\w+)\s*;", t):
-                if m.group(1) not in ("struct", "union", "enum"):
-                    self.alias.setdefault(m.group(2), m.group(1))
-            for m in STRUCT_OPEN.finditer(t):
-                i, depth = m.end(), 1
-                while i < len(t) and depth:
-                    depth += {"{": 1, "}": -1}.get(t[i], 0)
-                    i += 1
-                keys = [m.group(2)] if m.group(2) else []
-                after = re.findall(r"\w+", t[i:t.find(";", i)]) if t.find(";", i) - i < 200 else []
-                if m.group(1):
-                    keys += after
-                elif after:   # static struct { ... } SH;
-                    key = keys[0] if keys else f"struct@{f}:{m.start()}"
-                    keys = [key]
-                    for v in after:
-                        if v not in KEYWORDS and v != "const":
-                            self.var_struct[v] = key
-                if keys:
-                    members = parse_members(t[m.end():i - 1])
-                    for k in keys:
-                        self.structs[k].update(members)
-        for f, t in texts:
-            part = part_of(f)
-            for m in PTR_DECL.finditer(t):
-                self.ptr[part][m.group(1)].add(norm_params(m.group(2)))
-            for m in TYPED_DECL.finditer(t):
-                if m.group(1) in self.typedefs:
-                    self.ptr[part][m.group(2)].add(self.typedefs[m.group(1)])
-            for m in re.finditer(r"^(?:extern\s+|static\s+)?(?:const\s+)?(\w+)\s*(?:\*\s*(?:const\s+)?)*(\w+)\s*"
-                                 r"(?:\[[^\]]*\])?\s*[;=]", t, flags=re.M):
-                if m.group(1) not in KEYWORDS:
-                    self.globals[m.group(2)].add(m.group(1))
-        self.nfiles = len(files)
+                for f in filenames:
+                    if f.endswith((".c", ".h")):
+                        self.load(os.path.join(dirpath, f))
+        self.nfiles = len(self.text)
+        for f in {fn.file for fn in funcs.values() if fn.file}:   # a function's source outside the roots
+            self.load(f)
+        self.funcs = funcs
+        self.fnames = {fn.name.split(".")[0] for fn in funcs.values()}
+        self.fnames |= {n[len("__wrap_"):] for n in self.fnames if n.startswith("__wrap_")}
+        self.typedefs, self.alias, self.structs, self.var_struct = {}, {}, defaultdict(dict), {}
+        for k, t in self.text.items():
+            self.read_types(k, t)
+        self.ptr = defaultdict(lambda: defaultdict(set))   # part -> name -> parameter lists of pointers so named
+        self.globals = defaultdict(set)                     # a variable at file scope -> its type names
+        self.assign = defaultdict(list)                     # member -> [(value, file, offset, struct, offset)]
+        self.var_assign = defaultdict(list)                 # variable -> [(value, file, offset)]
+        for k, t in self.text.items():
+            self.read_values(k, t)
+        self.memo, self.calls_memo, self.sig_memo, self.owner_memo = {}, {}, {}, {}
+        self.lines, self.braces, self.blocks, self.def_memo = {}, {}, {}, {}
 
-    def struct_of(self, typ):
+    def load(self, path):
+        k = key(path)
+        if k not in self.text:
+            try:
+                raw = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                raw = ""
+            self.raw[k], self.text[k] = raw, scrub(raw)
+            self.starts[k] = [0] + [m.end() for m in re.finditer("\n", raw)]
+        return k
+
+    def read_types(self, k, t):
+        for m in TYPEDEF_FN.finditer(t):
+            self.typedefs[m.group(1)] = norm_params(m.group(2))
+        for m in re.finditer(r"typedef\s+(?:struct|union)\s+(\w+)\s+(\w+)\s*;", t):
+            self.alias[m.group(2)] = m.group(1)
+        for m in re.finditer(r"typedef\s+(?:const\s+)?(\w+)\s+(\w+)\s*;", t):
+            if m.group(1) not in ("struct", "union", "enum"):
+                self.alias.setdefault(m.group(2), m.group(1))
+        for m in STRUCT_OPEN.finditer(t):
+            end = block(t, m.end() - 1)
+            semi = t.find(";", end)
+            after = re.findall(r"[A-Za-z_]\w*", t[end:semi]) if 0 <= semi - end < 200 else []
+            keys = [m.group(2)] if m.group(2) else []
+            if m.group(1):
+                keys += after
+            elif after:   # static struct { ... } SH;
+                kk = keys[0] if keys else f"struct@{k}:{m.start()}"
+                keys = [kk]
+                for v in after:
+                    if v not in KEYWORDS:
+                        self.var_struct[v] = kk
+            if keys:
+                members = parse_members(t[m.end():end - 1])
+                for kk in keys:
+                    self.structs[kk].update(members)
+
+    def read_values(self, k, t):
+        part = part_of(k)
+        for m in PTR_DECL.finditer(t):
+            self.ptr[part][m.group(1)].add(norm_params(m.group(2)))
+        for m in TYPED_DECL.finditer(t):
+            if m.group(1) in self.typedefs:
+                self.ptr[part][m.group(2)].add(self.typedefs[m.group(1)])
+        for m in GLOBAL_DECL.finditer(t):
+            if m.group(1) not in KEYWORDS:
+                self.globals[m.group(2)].add(m.group(1))
+        for rx in (DESIG, ARROW):   # the struct it belongs to: when it is asked for (entry_owner)
+            for m in rx.finditer(t):
+                self.assign[m.group(1)].append((m.group(2), k, m.start(2), None, m.start(1)))
+        for rx in (PLAIN, FNVAR):
+            for m in rx.finditer(t):
+                self.var_assign[m.group(1)].append((m.group(2), k, m.start(2)))
+        for m in FNVAR.finditer(t):   # uint32_t (*const lv_text_encoded_next)(...) = lv_text_utf8_next;
+            self.globals[m.group(1)].add("fn")
+        for m in ARRAY_INIT.finditer(t):   # a table of functions, or of structs with them
+            end = block(t, m.end() - 1)
+            for x in re.finditer(r"(?<![\w.>])[A-Za-z_]\w*(?![\w(])", t[m.end():end - 1]):
+                if x.group(0) in self.fnames:
+                    self.var_assign[m.group(1)].append((x.group(0), k, m.end() + x.start()))
+        for m in STRUCT_INIT.finditer(t):   # values by position: {"status", "", "...", c_status}
+            typ = m.group(1)
+            if typ in KEYWORDS or typ in TYPE_WORDS or not self.struct_of(typ):
+                continue
+            end = block(t, m.end() - 1)
+            body = t[m.end():end - 1]
+            inits = [e[1:e.rfind("}")] for e in split_top(body) if e.startswith("{")] if m.group(3) else [body]
+            for init in inits:
+                self.positional(typ, init, k, m.end())
+
+    def positional(self, typ, init, k, off):
+        order, owner = list(self.struct_of(typ).items()), self.canon(typ)
+        for i, v in enumerate(split_top(init)):
+            if not v or v[0] in ".[" or i >= len(order):
+                break
+            name, (kind, what) = order[i]
+            if kind == "fn" or (kind == "type" and what in self.typedefs):
+                self.assign[name].append((v, k, off, owner, None))
+
+    def canon(self, typ):
+        """The name a struct type is known by here (typedef struct _lv_obj_t lv_obj_t: _lv_obj_t)."""
         seen = set()
         while typ not in self.structs and typ in self.alias and typ not in seen:
             seen.add(typ)
             typ = self.alias[typ]
-        return self.structs.get(typ)
+        return typ if typ in self.structs else None
+
+    def canon_sig(self, sig):
+        if sig is None:
+            return None
+        out = []
+        for q in sig:
+            base, stars = re.fullmatch(r"(.*?)(\**)", q).groups()
+            seen = set()
+            while base in self.alias and base not in seen:
+                seen.add(base)
+                base = self.alias[base]
+            out.append("fn*" if base in self.typedefs and not stars else base + stars)
+        return tuple(out)
+
+    def has_entries(self, member, owner):
+        return any(owner is None or self.entry_owner(e) in (None, owner) for e in self.assign.get(member, ()))
+
+    def name_known(self, name, k, off):
+        """Whether the sources say what a variable at a place holds: a parameter, an assigned local or global."""
+        f = self.enclosing(k, off)
+        if f is not None:
+            if name in f.names:
+                return True
+            if re.search(r"(?<![\w.>])" + re.escape(name) + r"\s*=[^=]", self.text[k][f.start:off]):
+                return True
+        return name in self.globals and bool(self.var_assign.get(name))
+
+    def struct_of(self, typ):
+        c = self.canon(typ)
+        return self.structs[c] if c else None
+
+    def chain_type(self, chain, k, off):
+        """The struct a chain of members (obj, class_p) leads to at a place, or None."""
+        g = self.enclosing(k, off)
+        start = g.start if g else 0
+        for typ in self.var_types(chain[0], k, start, off):
+            t = self.canon(typ)
+            for name in chain[1:]:
+                ms = self.structs.get(t) if t else None
+                if not ms:
+                    t = None
+                    break
+                if name not in ms:
+                    continue   # a nested struct's name: its members count as the parent's here (flat_body)
+                kind, what = ms[name]
+                t = self.canon(what) if kind == "type" else None
+            if t:
+                return t
+        return None
+
+    def open_brace(self, k, pos):
+        """The innermost brace open at pos."""
+        if k not in self.braces:
+            br = [(m.start(), m.group(0)) for m in re.finditer(r"[{}]", self.text[k])]
+            self.braces[k] = (br, [b[0] for b in br])
+        br, at = self.braces[k]
+        depth = 0
+        for i in range(bisect.bisect_left(at, pos) - 1, -1, -1):
+            if br[i][1] == "}":
+                depth += 1
+            elif depth == 0:
+                return br[i][0]
+            else:
+                depth -= 1
+        return None
+
+    def init_type(self, k, pos, depth=0):
+        """The struct an initializer around pos fills: T x = {..}, (T){..}, an element of T x[] = {..}."""
+        q = self.open_brace(k, pos)
+        if q is None or depth > 8:
+            return None
+        before = self.text[k][max(0, q - 300):q]
+        m = re.search(r"\(\s*(?:const\s+)?(?:struct\s+)?(\w+)\s*\)\s*$", before)
+        if m:
+            return self.canon(m.group(1))
+        m = re.search(r"(?<![\w.>])(\w+)\s+(?:const\s+)?(\**)\s*(?:const\s+)?\w+\s*(?:\[[^\]]*\]\s*)*=\s*$", before)
+        if m:
+            return None if m.group(2) else self.canon(m.group(1))
+        m = re.search(r"\.\s*(\w+)\s*=\s*$", before)   # .member = {..}: a struct in a struct
+        if m:
+            ms = self.structs.get(self.init_type(k, q, depth + 1) or "")
+            kind, what = (ms or {}).get(m.group(1), (None, None))
+            return self.canon(what) if kind == "type" else None
+        if re.search(r"(?:[,{]|\[[^\]]*\]\s*=)\s*$", before):   # an element of an array of them
+            return self.init_type(k, q, depth + 1)
+        return None
+
+    def entry_owner(self, e):
+        """The struct an assignment of the index stores into: its declared type, or the type of what is before it."""
+        value, k, off, owner, pm = e
+        if owner is not None or pm is None:
+            return owner
+        if (k, pm) not in self.owner_memo:
+            t, res = self.text[k], None
+            i = pm - 1
+            while i > 0 and t[i].isspace():
+                i -= 1
+            if t[i] == ">" and t[i - 1] == "-":
+                i -= 2
+            elif t[i] == ".":
+                i -= 1
+            h = i
+            while h > 0 and t[h].isspace():
+                h -= 1
+            if t[h] in "{,":   # .write = con_write in an initializer
+                res = self.init_type(k, h + 1)
+            else:              # g_app.cat.write = w;  disp->flush_cb = flush_cb;
+                m = re.search(r"(" + CHAIN_RX + r"\w+)\s*(?:\[[^\]]*\])?\s*$", t[max(0, h - 300):h + 1])
+                if m:
+                    chain = [re.match(r"\w+", x).group(0) for x in re.split(r"->|\.", m.group(1)) if x.strip()]
+                    res = self.chain_type(chain, k, h)
+            self.owner_memo[(k, pm)] = res
+        return self.owner_memo[(k, pm)]
 
     def member_sigs(self, typ, chain):
         """The parameters of the pointer reached from a value of type typ through the member names of chain."""
@@ -258,89 +473,194 @@ class Sources:
             typ = what
         return None
 
-    def var_types(self, var, text):
-        """The type names var is declared with in text (the last first), else at file scope anywhere."""
-        pat = re.compile(r"\b(?:(?:const|struct|union|enum|volatile|static|register)\s+)*([A-Za-z_]\w*)\s*"
-                         r"(?:\*\s*(?:const\s*)?)*\b" + re.escape(var) + r"\b\s*(?:\[[^\]]*\])*\s*[=;,)]")
-        found = [m.group(1) for m in pat.finditer(text) if m.group(1) not in KEYWORDS]
-        if var in self.var_struct:
-            found.append(self.var_struct[var])
-        return found[::-1] + sorted(self.globals.get(var, ()))
+    # ------------------------------------------------------------ places
+    def offset(self, k, line, col):
+        st = self.starts[k]
+        return st[line - 1] + col - 1 if 0 < line <= len(st) else None
 
-    def read(self, path):
-        p = os.path.normpath(path)
-        if p not in self.text:
-            try:
-                self.text[p] = pathlib.Path(p).read_text(encoding="utf-8", errors="replace")
-            except OSError:
-                self.text[p] = ""
-        return self.text[p]
+    def enclosing(self, k, off):
+        """The function definition around an offset of a file, from the text (an inlined one too): Def or None."""
+        if k not in self.blocks:   # the blocks at file scope; extern "C" { of a header does not count
+            t, starts, ends, depth = self.text[k], [], [], 0
+            for m in re.finditer(r"[{}]", t):
+                if m.group(0) == "{":
+                    if depth == 0:
+                        if re.search(r'extern\s*"[^"]*"\s*$', t[max(0, m.start() - 40):m.start()]):
+                            continue
+                        starts.append(m.start())
+                    depth += 1
+                elif depth > 0:
+                    depth -= 1
+                    if depth == 0:
+                        ends.append(m.end())
+            self.blocks[k] = (starts, ends + [len(t)] * (len(starts) - len(ends)))
+        starts, ends = self.blocks[k]
+        i = bisect.bisect_right(starts, off) - 1
+        if i < 0 or off > ends[i]:
+            return None
+        if (k, i) not in self.def_memo:
+            t, b, d = self.text[k], starts[i], None
+            w = max(0, b - 3000)
+            m = re.search(r"([A-Za-z_]\w*)\s*\(((?:[^()]|\([^()]*\))*)\)\s*$", t[w:b])
+            if m and m.group(1) not in KEYWORDS:
+                names = []
+                for q in split_top(m.group(2)):
+                    p = re.search(r"\(\s*\*\s*(?:const\s+)?(\w+)", q)
+                    toks = re.findall(r"[A-Za-z_]\w*", re.sub(r"\[[^\]]*\]", " ", q))
+                    toks = [x for x in toks if x not in QUAL_WORDS]
+                    names.append(p.group(1) if p else toks[-1] if len(toks) >= 2 else None)
+                d = Def(m.group(1), w + m.start(1), ends[i], names)
+            self.def_memo[(k, i)] = d
+        return self.def_memo[(k, i)]
 
-    def lines(self, path):
-        return self.read(path).split("\n")
+    def def_params(self, f):
+        """The text of a function's parameters, from its definition."""
+        k = self.load(f.file)
+        t, i = self.text[k], self.offset(k, f.line, f.col)
+        m = re.compile(r"\s*(\w+)\s*\(").match(t, i) if i is not None else None
+        return t[m.end():block(t, m.end() - 1) - 1] if m else None
 
     def params_of(self, f):
-        """The parameters of a function's definition, from its place in the source."""
-        lines = self.lines(f.file)
-        if not 0 < f.line <= len(lines):
-            return None
-        rest = "\n".join(lines[f.line - 1:f.line + 15])[max(f.col - 1, 0):]
-        m = re.match(r"\s*(\w+)\s*\(", rest)
-        if not m:
-            return None
-        i, depth = m.end(), 1
-        while i < len(rest) and depth:
-            depth += {"(": 1, ")": -1}.get(rest[i], 0)
-            i += 1
-        return norm_params(rest[m.end():i - 1]) if depth == 0 else None
+        if f.title not in self.sig_memo:
+            p = self.def_params(f)
+            self.sig_memo[f.title] = norm_params(p) if p is not None else None
+        return self.sig_memo[f.title]
 
     def call_at(self, loc):
-        """What a call through a pointer calls at file:line:col: (file, line number, [base, members...], line)."""
+        """What a call through a pointer calls at file:line:col: (file, offset, [base, members...], its line)."""
         m = re.match(r"(.*):(\d+):(\d+)$", loc)
         if not m:
             return None
-        lines = self.lines(m.group(1))
+        k = self.load(m.group(1))
         n, col = int(m.group(2)), int(m.group(3))
-        if not 0 < n <= len(lines):
+        off = self.offset(k, n, col)
+        if off is None:
             return None
-        line = lines[n - 1]
-        i = min(max(col - 1, 0), len(line))
-        while i > 0 and (line[i - 1].isalnum() or line[i - 1] == "_"):
+        if k not in self.lines:
+            self.lines[k] = self.raw[k].split("\n")
+        lines, t = self.lines[k], self.text[k]
+        i = off
+        while i > 0 and (t[i - 1].isalnum() or t[i - 1] == "_"):
             i -= 1
         while True:   # back over the members before it: obj->class_p->event_cb
-            k = re.search(r"(\w+\s*(?:\[[^\]]*\])?\s*(?:->|\.)\s*)$", line[:i])
-            if not k:
+            b = re.search(r"(\w+\s*(?:\[[^\]]*\])?\s*(?:->|\.)\s*)$", t[max(0, i - 200):i])
+            if not b:
                 break
-            i = k.start()
-        rest = line[i:] + " " + (lines[n] if n < len(lines) else "")
-        c = re.match(r"\s*\(?\s*\*?\s*((?:\w+\s*(?:\[[^\]]*\])?\s*(?:->|\.)\s*)*)(\w+)\s*\)?\s*(?:\[[^\]]*\])?\s*\(",
-                     rest)
+            i -= len(b.group(1))
+        c = re.compile(r"\s*\(?\s*\*?\s*(" + CHAIN_RX + r")(\w+)\s*\)?\s*(?:\[[^\]]*\])?\s*\(").match(t, i)
+        line = lines[n - 1].strip()
         if not c:
-            return m.group(1), n, [], line.strip()
+            return k, off, [], line, None
         chain = [re.match(r"\w+", x).group(0) for x in re.split(r"->|\.", c.group(1)) if x.strip()] + [c.group(2)]
-        return m.group(1), n, chain, line.strip()
+        args = t[c.end():block(t, c.end() - 1) - 1].strip()
+        return k, i, chain, line, len(split_top(args)) if args else 0
 
-    def sigs_at(self, f, loc):
-        """The parameter lists of what the call at loc in function f calls, and whether its type was followed."""
-        at = self.call_at(loc)
-        if not at or not at[2]:
-            return set(), False, at[3] if at else ""
-        file, n, chain, line = at
-        body = strip_comments("\n".join(self.lines(file)[:n]))
+    def var_types(self, var, k, start, off):
+        """The type names var is declared with before off: in its function first (the last first), else in the file."""
+        pat = re.compile(r"\b(?:(?:const|struct|union|enum|volatile|static|register)\s+)*([A-Za-z_]\w*)"
+                         r"(?:\s+const\b)?\s*(?:\*\s*(?:const\s*)?)*\b" + re.escape(var) +
+                         r"\b\s*(?:\[[^\]]*\])*\s*[=;,)]")
+        t = self.text[k]
+        found = [m.group(1) for m in pat.finditer(t, start, off) if m.group(1) not in KEYWORDS]
+        if not found:
+            found = [m.group(1) for m in pat.finditer(t, 0, start) if m.group(1) not in KEYWORDS]
+        out = found[::-1]
+        if var in self.var_struct:
+            out.append(self.var_struct[var])
+        return out + sorted(self.globals.get(var, ()))
+
+    def sigs_at(self, at):
+        """The parameter lists of the pointer called at a place, and whether its type was followed there."""
+        k, off, chain = at[:3]
+        g = self.enclosing(k, off)
+        start = g.start if g else 0
         base, members = chain[0], chain[1:]
-        for typ in self.var_types(base, body):
+        for typ in self.var_types(base, k, start, off):
             if not members:
                 if typ in self.typedefs:
-                    return {self.typedefs[typ]}, True, line
+                    return {self.typedefs[typ]}, True
                 continue
             s = self.member_sigs(typ, members)
             if s:
-                return s, True, line
+                return s, True
         if not members:   # a pointer declared in the function: void (*out)(char, void *, size_t, size_t)
-            d = [norm_params(m.group(2)) for m in PTR_DECL.finditer(body) if m.group(1) == base]
+            d = [norm_params(m.group(2)) for m in PTR_DECL.finditer(self.text[k], start, off) if m.group(1) == base]
             if d:
-                return {d[-1]}, True, line
-        return set(self.ptr[part_of(file)].get(chain[-1], set())), False, line
+                return {d[-1]}, True
+        return set(self.ptr[part_of(k)].get(chain[-1], set())), False
+
+    # ------------------------------------------------------------ the values of function pointers
+    def calls_of(self, name):
+        """Every call of a function by name: (file, offset, its arguments)."""
+        if name not in self.calls_memo:
+            pat, out = re.compile(r"(?<![\w.>])" + re.escape(name) + r"\s*\("), []
+            for k, t in self.text.items():
+                if name in t:
+                    for m in pat.finditer(t):
+                        out.append((k, m.start(), split_top(t[m.end():block(t, m.end() - 1) - 1])))
+            self.calls_memo[name] = out
+        return self.calls_memo[name]
+
+    def value(self, v, k, off, guard, depth):
+        """The functions an expression at a place can stand for: {(name, file)}."""
+        if depth > 16:
+            return set()
+        e = re.sub(r"^" + CAST, "", v.strip()).lstrip("&").strip()
+        while e.startswith("(") and block(e, 0) == len(e):
+            e = e[1:-1].strip()
+        if re.fullmatch(r"[A-Za-z_]\w*", e):
+            if e in self.fnames:
+                return {(e, k)}
+            return set() if e in ("NULL", "nullptr") else self.name_value(e, k, off, guard, depth)
+        m = re.fullmatch(r"(.*?)(?:->|\.)\s*([A-Za-z_]\w*)", e, re.S)
+        if m:
+            c = re.fullmatch(r"\s*((?:\w+\s*(?:\[[^\]]*\])?\s*(?:->|\.)\s*)*\w+)\s*(?:\[[^\]]*\])?\s*", m.group(1))
+            owner = self.chain_type([re.match(r"\w+", x).group(0) for x in re.split(r"->|\.", c.group(1)) if x.strip()],
+                                    k, off) if c else None
+            return self.member_value(m.group(2), owner, guard, depth)
+        m = re.fullmatch(r"([A-Za-z_]\w*)\s*\[.*\]", e, re.S)
+        return self.name_value(m.group(1), k, off, guard, depth) if m else set()
+
+    def name_value(self, name, k, off, guard=None, depth=0):
+        """A variable at a place: a parameter of the function there, one of its locals, or a variable at file scope."""
+        guard = set() if guard is None else guard
+        f, out = self.enclosing(k, off), set()
+        if f is not None:
+            if name in f.names:
+                return self.param_value(f.name, f.names.index(name), guard, depth)
+            start = f.start
+            for m in re.finditer(r"(?<![\w.>])" + re.escape(name) + r"\s*=\s*([^;=][^;]*);", self.text[k][start:off]):
+                if not re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", m.group(1)):   # not p = p->next
+                    out |= self.value(m.group(1), k, start + m.start(1), guard, depth + 1)
+            if out:
+                return out
+        if name in self.globals:
+            for v, k2, off2 in self.var_assign.get(name, ()):
+                out |= self.value(v, k2, off2, guard, depth + 1)
+        return out
+
+    def param_value(self, fname, i, guard, depth):
+        """What the callers of fname pass as its parameter i."""
+        return self.memoized(("p", fname, i), guard, lambda: [
+            self.value(args[i], k, off, guard, depth + 1) for k, off, args in self.calls_of(fname) if i < len(args)])
+
+    def member_value(self, member, owner=None, guard=None, depth=0):
+        """Everything stored in a member of that name: of that struct, where it is known on both sides."""
+        guard = set() if guard is None else guard
+        return self.memoized(("m", member, owner), guard, lambda: [
+            self.value(e[0], e[1], e[2], guard, depth + 1) for e in self.assign.get(member, ())
+            if owner is None or self.entry_owner(e) in (None, owner)])
+
+    def memoized(self, k, guard, parts):
+        if k in self.memo:
+            return self.memo[k]
+        if k in guard:
+            return set()
+        guard.add(k)
+        out = set().union(*parts())
+        guard.discard(k)
+        self.memo[k] = out
+        return out
 
 
 def elf_taken(path):
@@ -374,8 +694,10 @@ def elf_taken(path):
 
 
 class Graph:
-    def __init__(self, funcs, src, taken):
-        self.f, self.src = funcs, src
+    HOW = ["stored", "stored, none in the image", "nothing stored found", "unplaced"]
+
+    def __init__(self, funcs, src, taken, cut=()):
+        self.f, self.src, self.have_elf, self.cut = funcs, src, taken is not None, set(cut)
         self.by_name = defaultdict(list)
         for t, fn in funcs.items():
             self.by_name[fn.name].append(t)
@@ -383,17 +705,11 @@ class Graph:
         for fn in funcs.values():
             called |= fn.calls
         if taken is None:   # no image: the functions nobody calls by name
-            pool = [t for t, fn in funcs.items() if t not in called and fn.name != "main"]
+            self.pool = {t for t, fn in funcs.items() if t not in called and fn.name != "main"}
         else:
-            pool = [t for n in taken for t in self.by_name.get(n, [])]
-        self.by_sig = defaultdict(list)
-        for t in pool:
-            p = src.params_of(funcs[t])
-            if p is not None:
-                self.by_sig[p].append(t)
-        self.npool = len(pool)
-        self.memo, self.on_path, self.cycles, self.unknown, self.unplaced = {}, set(), set(), {}, {}
-        self.site_memo, self.by_name_only = {}, {}
+            self.pool = {t for n in taken for t in self.by_name.get(n, [])}
+        self.memo, self.on_path, self.cycles, self.unknown = {}, set(), set(), {}
+        self.site_memo, self.sites = {}, {h: {} for h in self.HOW}
 
     def resolve(self, name):
         if name in self.f:
@@ -402,17 +718,51 @@ class Graph:
             return "__wrap_" + name
         return None
 
+    def titles(self, name, k):
+        """The functions a name in a file means: the static one of that file, else the global one."""
+        ts = self.by_name.get(name) or self.by_name.get("__wrap_" + name) or []
+        if len(ts) <= 1:
+            return set(ts)
+        here = {t for t in ts if key(self.f[t].file) == k}
+        return here or ({name} & set(ts)) or set(ts)
+
+    def arity_ok(self, t, n):
+        p = self.src.params_of(self.f[t])
+        if p is None or n is None:
+            return True
+        return len(p) - 1 <= n if "..." in p else len(p) == n
+
     def site_targets(self, t, loc):
-        key = (t, loc)
-        if key not in self.site_memo:
-            sigs, typed, line = self.src.sigs_at(self.f[t], loc)
-            targets = sorted({x for s in sigs for x in self.by_sig.get(s, [])})
-            if not targets:
-                self.unplaced[loc] = (self.f[t].name, line)
-            elif not typed:
-                self.by_name_only[loc] = (self.f[t].name, line, len(targets))
-            self.site_memo[key] = targets
-        return self.site_memo[key]
+        """The functions a call through a pointer can reach: what the sources store in it, of its parameters and
+        with as many as the call passes (where nothing is stored, nothing: listed, to be checked by hand)."""
+        if (t, loc) in self.site_memo:
+            return self.site_memo[(t, loc)]
+        src = self.src
+        at = src.call_at(loc)
+        ts, how, line = set(), "unplaced", at[3] if at else loc
+        if at and at[2]:
+            k, off, chain, line, nargs = at
+            sigs, typed = src.sigs_at(at)
+            sigs = {src.canon_sig(s) for s in sigs}
+            if len(chain) > 1:
+                owner = src.chain_type(chain[:-1], k, off)
+                known, cands = src.has_entries(chain[-1], owner), src.member_value(chain[-1], owner)
+            else:
+                known, cands = src.name_known(chain[0], k, off), src.name_value(chain[0], k, off)
+            if known:
+                for name, kk in cands:
+                    ts |= self.titles(name, kk)
+                if self.have_elf:
+                    ts &= self.pool
+                ts = {x for x in ts if self.arity_ok(x, nargs)}
+                if typed:
+                    ts = {x for x in ts if src.canon_sig(src.params_of(self.f[x])) in sigs} or ts
+                how = "stored" if ts else "stored, none in the image"
+            else:
+                how = "nothing stored found"
+        self.sites[how][loc] = (self.f[t].name, line, len(ts))
+        self.site_memo[(t, loc)] = sorted(ts)
+        return self.site_memo[(t, loc)]
 
     def callees(self, t):
         fn = self.f[t]
@@ -428,7 +778,7 @@ class Graph:
         fn = self.f[t]
         self.on_path.add(t)
         best, chain = 0, []
-        for r, name, ptr in self.callees(t):
+        for r, name, ptr in ([] if fn.name in self.cut else self.callees(t)):
             if r is None:
                 b = LIB.get(name, UNKNOWN)
                 self.unknown[name] = b
@@ -467,17 +817,18 @@ def main():
     ap.add_argument("--roots", help="comma-separated functions instead of core 0's levels")
     ap.add_argument("--summary", help="also append the result to this file (GitHub's step summary)")
     ap.add_argument("--chain", type=int, default=40, help="print at most this many links of each chain")
+    ap.add_argument("--cut", default="", help="comma-separated functions whose calls do not count")
     a = ap.parse_args()
     sys.setrecursionlimit(1_000_000)
     funcs, nfiles = read_ci(a.build)
     if not funcs:
         raise SystemExit(f"no .ci files with frames in {a.build}: build with -fstack-usage -fcallgraph-info=su")
     firmware = pathlib.Path(__file__).resolve().parents[1]
-    src = Sources(roots_of(funcs, firmware))
+    src = Sources(roots_of(funcs, firmware), funcs)
     elf = a.elf or (str(pathlib.Path(a.build) / "osw.elf") if (pathlib.Path(a.build) / "osw.elf").exists() else None)
-    g = Graph(funcs, src, elf_taken(elf) if elf else None)
-    print(f"{len(funcs)} functions from {nfiles} objects, {src.nfiles} sources read; {g.npool} functions as targets "
-          f"of pointers ({'taken in ' + elf if elf else 'no image: those nobody calls by name'})")
+    g = Graph(funcs, src, elf_taken(elf) if elf else None, [c for c in a.cut.split(",") if c])
+    print(f"{len(funcs)} functions from {nfiles} objects, {src.nfiles} sources read; {len(g.pool)} functions as "
+          f"targets of pointers ({'taken in ' + elf if elf else 'no image: those nobody calls by name'})")
     levels = [(r, [r], 0) for r in a.roots.split(",")] if a.roots else LEVELS
     total, rows = 0, []
     for what, names, extra in levels:
@@ -505,14 +856,14 @@ def main():
             if ts:
                 print(f"  {max(g.depth(t)[0] for t in ts):5d}  {n}")
     print(f"\n(-> a call through a pointer) recursion, followed once: {len(g.cycles)} calls back into a chain, e.g.")
-    for x, y in sorted(g.cycles, key=lambda c: g.show(c[0]))[:10]:
+    for x, y in sorted(g.cycles, key=lambda c: g.show(c[0]))[:8]:
         print(f"  {g.show(x)} -> {g.show(y)}")
-    print(f"calls through a pointer placed by the name alone: {len(g.by_name_only)}, e.g.")
-    for loc, (caller, line, n) in sorted(g.by_name_only.items(), key=lambda x: -x[1][2])[:10]:
-        print(f"  {caller}: {line[:80]}  ({n} targets)")
-    print(f"calls through a pointer this could not place: {len(g.unplaced)}, e.g.")
-    for loc, (caller, line) in sorted(g.unplaced.items(), key=lambda x: x[1][0])[:10]:
-        print(f"  {caller}: {line[:90]}")
+    print("calls through a pointer, " + ", ".join(f"{h}: {len(g.sites[h])}" for h in g.HOW))
+    for h in g.HOW[1:]:
+        if g.sites[h]:
+            print(f"  {h}, e.g.")
+            for _, (caller, line, n) in sorted(g.sites[h].items(), key=lambda x: (-x[1][2], x[1][0]))[:6]:
+                print(f"    {caller}: {line[:84]}" + (f"  ({n} targets)" if n else ""))
     unk = sorted(g.unknown.items(), key=lambda x: -x[1])
     print(f"without GCC's data, guessed: {len(unk)} functions, e.g. " + ", ".join(f"{n} {b}" for n, b in unk[:10]))
     if a.summary and not a.roots:
