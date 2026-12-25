@@ -152,6 +152,7 @@ void hal_mark(int core, uint8_t where);
 
 void hal_get_info(hal_info *i);
 uint32_t hal_core1_ticks(void);   // advances every millisecond while core 1 runs
+uint32_t hal_stack_free(void);    // core 0's stack nothing has reached since the start, bytes (0 on the PC)
 void hal_reboot(bool bootsel);    // 100 ms later, so that the answer goes out first
 void hal_lock(void);
 void hal_unlock(void);

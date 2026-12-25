@@ -19,6 +19,7 @@
 #include "hardware/flash.h"
 #include "hardware/gpio.h"
 #include "hardware/i2c.h"
+#include "hardware/irq.h"
 #include "hardware/pwm.h"
 #include "hardware/structs/m33_eppb.h"
 #include "hardware/structs/scb.h"
@@ -68,7 +69,7 @@ static uint32_t g_last[2];   // the watchdog's scratch registers 0 and 1 as the 
 static uint32_t g_reboot_at;
 static uint32_t g_usb_off_at, g_usb_on_at;   // usb card: off the bus, then on again
 static bool g_reboot_bootsel;
-static bool g_con_dtr, g_con_hello;
+static volatile bool g_con_dtr, g_con_hello;   // the USB interrupt sets them
 static uint32_t g_led_t;
 static app_noinit __uninitialized_ram(g_noinit);
 
@@ -180,7 +181,30 @@ static void hang_watch(void) {
 }
 
 // ---------------------------------------------------------------- set-up
+// ---------------------------------------------------------------- core 0's stack
+// SCRATCH_Y, 4 kB (PICO_STACK_SIZE), and below it core 1's. plat_init_safe paints what lies under its frame, and info
+// says how much of it nothing has reached since (stack_free): the USB interrupt runs on this stack wherever it stops
+// the main loop (plat_usb_background).
+extern uint32_t __StackBottom;
+#define STACK_PAINT 0x5AC0FFEEu
+
+static void __attribute__((noinline)) stack_paint(void) {
+    uint32_t *sp;
+    __asm volatile("mov %0, sp" : "=r"(sp));
+    for (uint32_t *p = &__StackBottom; p < sp - 16; p++)
+        *p = STACK_PAINT;
+}
+
+uint32_t hal_stack_free(void) {
+    const volatile uint32_t *p = &__StackBottom;
+    uint32_t n = 0;
+    while (n < PICO_STACK_SIZE / 4 && p[n] == STACK_PAINT)
+        n++;
+    return 4 * n;
+}
+
 void plat_init_safe(void) {
+    stack_paint();
     if (g_stop.magic == STOP_MAGIC && g_stop.kind >= HAL_STOP_PANIC && g_stop.kind <= HAL_STOP_HANG && g_stop.n <= 4)
         g_stop_last = g_stop;   // what stopped a core before this start
     g_stop.magic = 0;
@@ -315,26 +339,83 @@ void plat_core1_tick(void) {
     txhw_tick();
 }
 
+// ---------------------------------------------------------------- USB in the background
+// TinyUSB runs in a user interrupt of the lowest priority, which TinyUSB's own interrupt sets pending after each event
+// (as the pico-sdk's stdio_usb does it): the sound card's isochronous endpoints want their next packet within the
+// millisecond, and the main loop takes longer at times (the FT8 decoder's steps of 3 ms, the display's bands, usb
+// status measuring the PC's audio for 3 ms). A packet missed is a millisecond of silence in the PC's recording, or a
+// gap in the audio the radio sends (found on the bench Pico, NEXT.md z10). The main loop calls TinyUSB only with that
+// interrupt held off (usb_lock): TinyUSB's mutexes would wait forever for code the interrupt has stopped, and core 0
+// holding hal_lock must not stop for it either. Until plat_usb_background, during app_init, the waits run TinyUSB
+// themselves (usb_now). Core 0 only.
+static int g_usb_irq = -1;   // the user interrupt, once the background runs
+static int g_usb_held;       // usb_lock's depth
+
+static void usb_worker(void) {
+    usb_audio_task();   // the receiver's audio into TinyUSB's FIFO, before the next packet is made of it
+    tud_task();
+}
+
+static void usb_kick(void) {   // after TinyUSB's handler (dcd_rp2040.c): its events wait in the queue
+    irq_set_pending((uint)g_usb_irq);
+}
+
+static void usb_lock(void) {
+    if (g_usb_irq >= 0 && g_usb_held++ == 0) {
+        irq_set_enabled((uint)g_usb_irq, false);
+        __dsb();
+        __isb();
+    }
+}
+
+static void usb_unlock(void) {
+    if (g_usb_irq >= 0 && --g_usb_held == 0)
+        irq_set_enabled((uint)g_usb_irq, true);   // what came meanwhile runs now
+}
+
+static void usb_now(void) {   // a wait before the background runs
+    if (g_usb_irq < 0) {
+        usb_audio_task();
+        tud_task();
+    }
+}
+
+void plat_usb_background(void) {
+    int n = user_irq_claim_unused(true);
+    irq_set_exclusive_handler((uint)n, usb_worker);
+    irq_set_priority((uint)n, PICO_LOWEST_IRQ_PRIORITY);
+    g_usb_irq = n;   // before usb_kick can run
+    irq_add_shared_handler(USBCTRL_IRQ, usb_kick, PICO_SHARED_IRQ_HANDLER_LOWEST_ORDER_PRIORITY);
+    irq_set_enabled((uint)n, true);
+    irq_set_pending((uint)n);   // what came in since the last wait
+}
+
 // ---------------------------------------------------------------- USB serial ports
 static void cdc_write(uint8_t itf, const char *s, size_t n) {
-    if (!tud_mounted())
+    usb_lock();
+    bool up = tud_mounted(), listening = up && tud_cdc_n_connected(itf);
+    usb_unlock();
+    if (!up)
         return;
-    bool listening = tud_cdc_n_connected(itf);
     uint32_t t0 = time_us_32();
     while (n) {
+        usb_lock();
         uint32_t w = tud_cdc_n_write(itf, s, (uint32_t)n);
+        if (w < n)
+            tud_cdc_n_write_flush(itf);
+        usb_unlock();
         s += w;
         n -= w;
         if (n) {
             if (!listening || time_us_32() - t0 > 200000u)   // nobody reads: drop the rest
                 return;
-            tud_cdc_n_write_flush(itf);
-            usb_audio_task();
-            tud_task();
+            usb_now();   // else the USB interrupt sends it meanwhile
             watchdog_feed();
         }
     }
+    usb_lock();
     tud_cdc_n_write_flush(itf);
+    usb_unlock();
 }
 
 void tud_cdc_line_state_cb(uint8_t itf, bool dtr, bool rts) {
@@ -348,7 +429,6 @@ void tud_cdc_line_state_cb(uint8_t itf, bool dtr, bool rts) {
 
 void plat_usb_poll(void) {
     char buf[64];
-    usb_audio_task();
     if (g_con_hello) {
         g_con_hello = false;
         if (!cons_json(&g_app.con)) {
@@ -357,14 +437,16 @@ void plat_usb_poll(void) {
             cons_prompt(&g_app.con);
         }
     }
-    if (tud_cdc_n_available(CON_ITF)) {
-        uint32_t n = tud_cdc_n_read(CON_ITF, buf, sizeof buf);
+    usb_lock();
+    uint32_t n = tud_cdc_n_available(CON_ITF) ? tud_cdc_n_read(CON_ITF, buf, sizeof buf) : 0;
+    usb_unlock();
+    if (n)
         app_con_input(buf, n);
-    }
-    if (tud_cdc_n_available(CAT_ITF)) {
-        uint32_t n = tud_cdc_n_read(CAT_ITF, buf, sizeof buf);
+    usb_lock();
+    n = tud_cdc_n_available(CAT_ITF) ? tud_cdc_n_read(CAT_ITF, buf, sizeof buf) : 0;
+    usb_unlock();
+    if (n)
         app_cat_input(buf, n);
-    }
 }
 
 void hal_con_write(const char *s, size_t n) {
@@ -376,7 +458,10 @@ void hal_cat_write(const char *s, size_t n) {
 }
 
 bool hal_con_connected(void) {
-    return tud_mounted() && tud_cdc_n_connected(CON_ITF);
+    usb_lock();
+    bool c = tud_mounted() && tud_cdc_n_connected(CON_ITF);
+    usb_unlock();
+    return c;
 }
 
 void plat_service(void) {
@@ -388,16 +473,20 @@ void plat_service(void) {
     }
     if (g_usb_off_at && (int32_t)(now - g_usb_off_at) >= 0) {   // usb card: the PC must enumerate the radio anew
         g_usb_off_at = 0;
+        usb_lock();
         usb_audio_stop();
         tud_disconnect();
+        usb_unlock();
         g_usb_on_at = now + 500u;
         if (!g_usb_on_at)
             g_usb_on_at = 1;
     }
     if (g_usb_on_at && (int32_t)(now - g_usb_on_at) >= 0) {
         g_usb_on_at = 0;
+        usb_lock();
         usb_desc_card_reset();   // the descriptors take the card the settings ask for now
         tud_connect();
+        usb_unlock();
     }
     if (g_reboot_at && (int32_t)(now - g_reboot_at) >= 0) {
         hal_tx_safe();
@@ -434,8 +523,7 @@ void hal_delay_ms(uint32_t ms) {
 }
 
 void plat_idle(void) {
-    usb_audio_task();
-    tud_task();
+    usb_now();
     watchdog_feed();
 }
 
@@ -751,11 +839,15 @@ void hal_reboot(bool bootsel) {
 }
 
 void hal_lock(void) {
+    if (get_core_num() == 0)
+        usb_lock();   // core 1 may wait for the lock: the USB interrupt must not stop core 0 meanwhile
     spin_lock_unsafe_blocking(g_lock);
 }
 
 void hal_unlock(void) {
     spin_unlock_unsafe(g_lock);
+    if (get_core_num() == 0)
+        usb_unlock();
 }
 
 void *hal_noinit(size_t size) {

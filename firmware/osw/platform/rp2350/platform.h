@@ -20,11 +20,12 @@ void plat_init(void);         // buses, ADC, clocks, inputs
 void plat_start(void);        // after app_init: the codec, the display with its touch, the screens (not on the bench)
 void plat_core1_tick(void);   // core 1, every millisecond: encoder, tick counter
 bool plat_core1_work(void);   // core 1 between its ticks: the codec's frames to the receiver; true if there was work
+void plat_usb_background(void);   // after app_init: TinyUSB in a user interrupt from then on (hal_rp2350.c)
 void plat_usb_poll(void);     // console and CAT input
 void plat_gui_poll(void);     // the display (gui_rp2350.c)
 void plat_service(void);      // watchdog, heartbeat LED, a pending reboot
 void plat_watchdog_start(void);
-void plat_idle(void);         // core 0 while it waits (a display transfer, a delay): USB and the watchdog
+void plat_idle(void);         // core 0 while it waits (a display transfer, a delay): the watchdog; USB in app_init
 void plat_gui_start(void);    // LVGL, the display, the touch, the screens (gui_rp2350.c)
 void plat_si_bus_recover(void);   // nine clocks and a STOP on the Si5351's bus
 void txhw_tick(void);         // core 1, each millisecond: the ADC's stream of the receive time (txhw.c)

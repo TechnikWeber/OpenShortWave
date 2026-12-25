@@ -1,4 +1,5 @@
-// OSW firmware on the RP2350: core 0 runs USB, the console, CAT, housekeeping and the display; core 1 runs the
+// OSW firmware on the RP2350: core 0 runs the console, CAT, housekeeping and the display, and USB in an interrupt of
+// its own (hal_rp2350.c, plat_usb_background: the sound card wants a packet every millisecond); core 1 runs the
 // 1 kHz tick of the transmit protection and the encoder, and between the ticks the transmit chain (tx_work: the PWM's
 // and the PIO's rings) and the receiver (the codec's I/Q to rx_iq, the audio back to the codec). The transmitter's
 // fast checks interrupt core 1 every 8 us (txhw.c).
@@ -41,9 +42,8 @@ int main(void) {
     plat_start();
     g_ready = true;
     plat_watchdog_start();
+    plat_usb_background();
     for (;;) {   // the marks say where it was if the watchdog resets it (info: before_reset)
-        hal_mark(0, MARK_C0_USB);
-        tud_task();
         hal_mark(0, MARK_C0_USB_POLL);
         plat_usb_poll();
         hal_mark(0, MARK_C0_APP);

@@ -343,6 +343,23 @@ review):
      last, gui, was dropped without a word, and with it `gui status` and the screenshots on the board (the bench
      and the simulator register fewer). Now 32 (32 bytes of RAM), and `test_app` checks that the simulator's groups
      leave room for the board's five.
+   - z10. **Found 25 December 2026 on the bench Pico, fixed, to verify on it:** the sound card lost packets whenever
+     core 0's main loop took longer than a millisecond, since TinyUSB ran once a pass of it. The Pico's test tone at
+     1031 Hz (a prime, so that a jump of any number of samples shows) recorded for 46 s: no gap without console
+     traffic; with `usb status` every 2 s three gaps, each exactly one packet of silence (49 samples inserted,
+     nothing lost: the PC filled the missed packet). From the PC the same costs samples: `usb status` measures the
+     PC's audio for about 3 ms (meter.c), and the loop that follows the PC's clock (uac.c) read -850 ppm with it
+     every 3.5 s and +26 ppm without, which is about 41 samples a second lost. On the board it would be much worse:
+     the FT8 decoder works in steps of 3 ms, and the display draws in bands. Now TinyUSB runs in a user interrupt of
+     the lowest priority, which TinyUSB's interrupt sets pending (the pico-sdk's stdio_usb does the same), and the
+     receiver's audio goes into TinyUSB's FIFO there; the main loop calls TinyUSB only with that interrupt held off
+     (hal_rp2350.c, usb_lock), and so does core 0 holding `hal_lock`, which core 1 may wait for. During app_init
+     the waits run TinyUSB as before. The interrupt adds its stack to wherever it stops the main loop: `info` now
+     says how much of core 0's 4 kB nothing has reached (`stack_free`). On the bench Pico to check: the gap test
+     with `usb status` every 2 s (no gap), the loop near the clocks' difference with it, an hour of both directions
+     without a restart, `stack_free`; on the board `stack_free` again, with the display and FT8 running. Found on the way:
+     the meter's Hann window read a tone between two bins up to 1.4 dB low (the -13.3 dBFS above was -12.0);
+     meter.c now corrects it, and the ratio of the two largest bins gives the frequency exactly (Grandke).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

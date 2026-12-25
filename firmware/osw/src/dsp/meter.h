@@ -1,6 +1,7 @@
 // The level of a stretch of audio and its strongest tone: for `rx audio` (what the loudspeaker plays) and for the
 // USB sound card (`usb status`: what the PC sends). The tone from a 1024-point FFT with a Hann window over the newest
-// samples (bins of 15.3 Hz at 15.625 kHz), interpolated between the bins.
+// samples (bins of 15.3 Hz at 15.625 kHz), interpolated between the bins, its level corrected for the window there.
+// About 3 ms of core 0 on the RP2350.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdint.h>

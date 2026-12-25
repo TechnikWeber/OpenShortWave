@@ -50,11 +50,15 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 | `tools/ui_mockup.py` | the mockup of the planned screens in `docs/ui` ([The display](#the-display)) |
 | `tools/gen_fonts.py` | writes `src/gui/fonts.c` from the DejaVu fonts of matplotlib (Pillow): the sizes and characters the screens use |
 
-Core 0 runs USB, the console, CAT, the housekeeping, the settings and the display; core 1 runs the 1 kHz tick of the
+Core 0 runs the console, CAT, the housekeeping, the settings and the display, and USB in an interrupt of the lowest
+priority, which TinyUSB's own interrupt sets pending (the sound card's isochronous endpoints want their next packet
+within the millisecond, and the FT8 decoder works in steps of 3 ms; the main loop calls TinyUSB with that interrupt
+held off); core 1 runs the 1 kHz tick of the
 transmit protection and reads the encoder, and between the ticks the transmit chain and the receiver; the
 transmitter's fast checks interrupt it every 8 µs. The watchdog (1 s) is fed only while core 1 ticks. Each core
 marks the step it is in (`hal_mark`, in the watchdog's scratch registers, which a reset keeps): after a watchdog
-reset `info` says in `before_reset` where core 0 and core 1 were. On the PC, `hal_lock` counts where the RP2350
+reset `info` says in `before_reset` where core 0 and core 1 were. `info` also says how much of core 0's stack (4 kB)
+nothing has reached since the start (`stack_free`): the USB interrupt runs on it wherever it stops the main loop. On the PC, `hal_lock` counts where the RP2350
 could not take it (taken again by the core that holds it, or held by core 0 when core 1's tick comes), and the tests
 fail on it.
 

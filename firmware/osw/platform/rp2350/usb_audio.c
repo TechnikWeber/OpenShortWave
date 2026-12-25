@@ -170,7 +170,7 @@ bool tud_audio_rx_done_pre_read_cb(uint8_t rhport, uint16_t n_bytes_received, ui
     return true;
 }
 
-// ---------------------------------------------------------------- core 0
+// ---------------------------------------------------------------- the USB interrupt (hal_rp2350.c, usb_worker)
 void usb_audio_task(void) {
     uint64_t now = hal_us();
     bool live = codec_running();
