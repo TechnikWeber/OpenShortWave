@@ -49,17 +49,24 @@ CORES = [
     ]),
 ]
 # LVGL's features that neither the screens nor the default theme use, left out of the second estimate (as --cut: a
-# name: its calls; >name: every call to it; caller>callee: that call). The screens draw on canvases of RGB565, with
-# Montserrat and DejaVu in bitmaps, and set neither shadows nor transformations nor recoloring, nor anything that
-# draws a widget through a layer of its own (the default theme clips corners only of classes the screens never make).
-UNUSED = {
-    ">lv_draw_layer_finish_drop_shadow": "drop shadows (the styles drop_shadow_*)",
-    ">lv_draw_sw_layer": "layers drawn onto their parent (clip_corner, opa_layered, blend modes, masks, "
-                         "transformations)",
-    ">lv_draw_sw_transform": "images drawn pixel by pixel (rotated or scaled, with a color key, or rounded and "
-                             "recolored)",
-    "draw_letter_cb>lv_draw_sw_image": "rotated letters and letters that are images",
-}
+# name: its calls; >name: every call to it; caller>callee: that call). The screens make lv_obj, lv_label and
+# lv_canvas (RGB565, like the display) and draw on the canvases only text (lv_draw_label), with Montserrat and DejaVu
+# in bitmaps; they set no shadows, blur, transformations or recoloring, nor anything that draws a widget through a
+# layer of its own, and the default theme gives shadows and clipped corners only to classes they never make.
+UNUSED = [
+    ([">lv_draw_layer_finish_drop_shadow", ">lv_draw_sw_box_shadow", ">lv_draw_sw_blur"],
+     "shadows and blur (the theme gives box shadows only to buttons and LEDs)"),
+    ([">lv_draw_sw_layer", ">lv_draw_sw_mask_rect"],
+     "layers drawn onto their parent and the masks of clipped corners (clip_corner, opa_layered, blend modes, "
+     "masks, transformations)"),
+    ([">lv_draw_sw_blend_color_to_argb8888", ">lv_draw_sw_blend_image_to_argb8888", ">lv_draw_sw_blend_color_to_a8",
+      ">lv_draw_sw_blend_image_to_a8"], "drawing into buffers of ARGB8888 or A8 (layers)"),
+    ([">lv_draw_sw_transform"], "images drawn pixel by pixel (rotated or scaled, with a color key, or rounded and "
+                                "recolored)"),
+    (["draw_letter_cb>lv_draw_sw_image"], "rotated letters and letters that are images"),
+    ([">lv_draw_sw_arc", ">lv_draw_sw_line", ">lv_draw_sw_triangle"],
+     "arcs, lines and triangles (only the arc, chart, line and scale widgets draw them)"),
+]
 # where the main loop's deepest chains start, for the table of its parts
 PARTS_OF_MAIN = ["app_init", "app_poll", "plat_usb_poll", "plat_gui_poll", "plat_service", "cons_exec",
                  "cat_input", "lv_timer_handler", "ft8rx_poll", "ft8tx_poll", "tx_poll"]
@@ -990,10 +997,10 @@ def main():
                 print(f"  {max(g.depth(t)[0] for t in ts):5d}  {n}")
     used = None
     if taken is not None:
-        print("\n=== without what the screens never use: " + "; ".join(UNUSED.values()) +
+        print("\n=== without what the screens never use: " + "; ".join(what for _, what in UNUSED) +
               "; the callbacks of LVGL's classes that the code never makes")
         roots = ["main"] + [n for _, _, levels in cores for _, names, _ in levels for n in names]
-        gu = Graph(funcs, src, taken, cut + list(UNUSED), roots, skip)
+        gu = Graph(funcs, src, taken, cut + [c for cuts, _ in UNUSED for c in cuts], roots, skip)
         print("LVGL's classes the code makes: " + ", ".join(sorted(gu.made)))
         used = estimate(gu, cores, a.chain)
         if not a.roots:
