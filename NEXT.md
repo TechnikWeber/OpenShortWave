@@ -3,6 +3,10 @@
 **Next, as of 24 December 2026** (the owner's order: the software first; the owner closes the board after their own
 review):
 
+**Open after the session of 25 December 2026** (item 1, z16): three questions to the owner (the stack estimate and
+the screens' nesting; one firmware whose modes share a work memory; FreeDV's licence), and the tests still to do (the
+sound card test on Linux, WSJT-X itself, core 1's stack while transmitting).
+
 1. **The software of v0.3: M0 to M5 written, 24 December 2026** ([firmware/osw](firmware/osw/README.md);
    items q to z5). The owner
    approved all 30 points of the proposal on 23 December 2026 and added one wish: the two buttons and the push of the
@@ -464,6 +468,32 @@ review):
      256 colours. Keeping pictures needs the flash (a write there stops core 1, so not while receiving). The
      resistive panel suits a stylus. Until then SSTV works through the USB sound card with a program on the PC
      (MMSSTV, QSSTV).
+   - z16. **Open at the end of 25 December 2026** (the session ended there; the bench Pico runs the bench build of
+     483cbfc, with the screens). The owner asked why the stack mattered, whether freezing the display in remote
+     operation ("Remote-Betrieb") would do, and whether FreeRTOS would help. Answered in the chat: the measurement
+     shows that with 4 kB a band change from the PC (WSJT-X through CAT) would have restarted the radio; a frozen
+     display would help only partly (the start alone takes 3932 bytes, and the USB interrupts come on top whenever a
+     PC is connected) and would hide power and SWR during PC operation, so it is not needed with 8 kB; FreeRTOS
+     gives each task a stack of its own sized for its deepest moment, so more RAM, not less (item z7 stands).
+     **Questions to the owner, not yet answered:**
+     (1) Optional: teach `tools/stack_usage.py` the screens' deepest nesting (the PC tests can walk every screen's
+     objects and write it), so that the estimate lies above the radio again and warns when a new screen nests
+     deeper. Today the second estimate (4512) lies below the measured 4744.
+     (2) The direction for SSTV (z15), FreeDV and other large modes: one firmware, in which modes that never run at
+     once share one work memory at run time, each while it is active ("apps", the owner's idea after F4HWN, whose
+     editions were for the UV-K5's small flash and are one firmware again, "Fusion", on the newer UV-K5 V3); build
+     options only as plan B, for what still does not fit. RAM is the limit, not flash: 98.1 % of the RAM in use
+     (9.6 kB free), 24 % of the 4 MB flash; FT8's waterfall alone holds 84 kB that lie idle outside FT8. The linker
+     already stops a build whose RAM overflows; a table of each mode's share would be easy. To be written down
+     here once the owner agrees, and built when SSTV or FreeDV comes.
+     (3) FreeDV (codec2) is LGPL 2.1, not MIT: in the normal firmware, or a build variant of its own so that the
+     normal firmware stays MIT? FreeDV 1600 and 700D run on an STM32F4 at 168 MHz with 128 kB RAM (the SM1000), so
+     the RP2350 should manage them; RADE, the newest mode, needs a PC or a Raspberry Pi 4 and runs on no
+     microcontroller (freedv.org).
+     **Still to test:** `tools/osw.py audio` on Linux (arecord and aplay, written, never run); WSJT-X itself through
+     the sound card and CAT; core 1's stack while transmitting (estimated 2064 of 4096, the transmit filter's
+     design; on the bench only 200 measured, nothing transmitted): on the board, or a bench transmission if the owner
+     wants one. On the board: core 0's stack again with the touch and the board's devices (`info`).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
