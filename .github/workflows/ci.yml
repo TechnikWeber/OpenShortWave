@@ -131,6 +131,12 @@ jobs:
           cmake -S firmware/osw -B build-bench -G Ninja -DPICO_SDK_PATH="$RUNNER_TEMP/pico-sdk" -DOSW_BENCH=ON
           cmake --build build-bench
           arm-none-eabi-size build/osw.elf build-bench/osw-bench.elf
+      - name: core 0's stack, estimated from GCC's frames and calls (tools/stack_usage.py)
+        continue-on-error: true   # a report, not a check: the paint of the stack (info, stack_free) measures it
+        run: |
+          python3 firmware/osw/tools/stack_usage.py build --summary "$GITHUB_STEP_SUMMARY"
+          echo; echo "the bench build, against the bench Pico's measurement (stack_free: at least 2120 of 4096 free)"
+          python3 firmware/osw/tools/stack_usage.py build-bench --elf build-bench/osw-bench.elf --chain 25
       - name: the code's symbols, to name the addresses info gives after a panic, a fault or a hang
         run: |
           for elf in build/osw.elf build-bench/osw-bench.elf; do

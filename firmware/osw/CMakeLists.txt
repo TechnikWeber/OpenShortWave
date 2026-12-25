@@ -244,6 +244,9 @@ if(OSW_HOST)
 endif()
 
 pico_sdk_init()
+# Beside each object GCC writes its functions' stack frames (.su) and calls (.ci), for tools/stack_usage.py, which
+# estimates core 0's stack from them (the CI prints it); the code stays the same
+add_compile_options($<$<COMPILE_LANGUAGE:C>:-fstack-usage> $<$<COMPILE_LANGUAGE:C>:-fcallgraph-info=su>)
 osw_add_lvgl()
 osw_add_ft8lib()
 
