@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# Core 0's stack on the RP2350, estimated from what GCC writes beside each object with -fstack-usage and
+# The stacks of the RP2350's two cores, estimated from what GCC writes beside each object with -fstack-usage and
 # -fcallgraph-info=su (CMakeLists.txt sets both for the firmware): every function's frame and its calls. The report
-# gives the deepest chain from core 0's main loop and from each interrupt that can stop it (the USB worker, then
-# TinyUSB's USBCTRL handler or the pico-sdk's alarms), each interrupt with the frame the core pushes for it, against
-# the 4 kB of core 0.
+# gives the deepest chain from each core's loop and from each interrupt that can stop it (core 0: the USB worker, then
+# TinyUSB's USBCTRL handler or the pico-sdk's alarms; core 1: the transmitter's fast checks), each interrupt with the
+# frame the core pushes for it, against the 4 kB each core has.
 #
 # A call through a function pointer (GCC gives its place: cmd->fn(o, argc, argv)) goes to the functions the sources
 # store in a pointer of that name: in an initializer (.fn = c_status, or by position in a table of cons_cmd), by an
@@ -12,9 +12,13 @@
 # the image holds count, and where the pointer's type can be followed, only those with its parameters. A call this
 # cannot place counts nothing and is listed, recursion is followed once and listed, and a function GCC wrote nothing
 # for (newlib, assembly) counts with a guess. Every chain the code allows counts, used or not (an image in a font,
-# say): an estimate from above, but not a bound. What the radio really used: `info`, stack_free.
+# say): an estimate from above, but not a bound. So a second estimate leaves out what the screens never use: UNUSED,
+# and the callbacks of LVGL's classes that the image never makes (none of the functions that create one, nor of the
+# classes built on it, are in it: LVGL's default theme names lv_chart_class, say, which keeps the chart's callbacks in
+# the image). What the radio really used: `info`, stack_free.
 #
 #   python3 tools/stack_usage.py BUILD [--elf BUILD/osw.elf] [--summary FILE]
+#   python3 tools/stack_usage.py BUILD --skip-part lvgl   (a build that never starts the display: the bench)
 #   python3 tools/stack_usage.py BUILD --roots app_poll,lv_timer_handler   (any functions, e.g. of the PC build)
 # SPDX-License-Identifier: MIT
 import argparse
@@ -26,16 +30,32 @@ import struct
 import sys
 from collections import defaultdict
 
-STACK = 4096       # core 0: PICO_STACK_SIZE, the whole of SCRATCH_Y
 EXC_FRAME = 104    # what the core pushes for an interrupt with the FPU's registers (26 words; 32 bytes without)
 CHAIN = 16         # the pico-sdk's dispatcher of a shared interrupt (irq_handler_chain, assembly), a guess
-# Core 0's levels: the main loop, then what can stop it, lowest priority first; one handler of a level at a time
-LEVELS = [
-    ("the main loop", ["main"], 0),
-    ("the USB worker (a user interrupt of the lowest priority, hal_rp2350.c)", ["usb_worker"], EXC_FRAME),
-    ("USBCTRL (TinyUSB's handler, then usb_kick) or the pico-sdk's alarms, of the same priority",
-     ["dcd_rp2040_irq", "usb_kick", "alarm_pool_irq_handler"], EXC_FRAME + CHAIN),
+# Each core: its stack (PICO_STACK_SIZE, PICO_CORE1_STACK_SIZE) and its levels, the loop first, then what can stop
+# it, lowest priority first; one handler of a level at a time
+CORES = [
+    ("core 0", 4096, [
+        ("the main loop", ["main"], 0),
+        ("the USB worker (a user interrupt of the lowest priority, hal_rp2350.c)", ["usb_worker"], EXC_FRAME),
+        ("USBCTRL (TinyUSB's handler, then usb_kick) or the pico-sdk's alarms, of the same priority",
+         ["dcd_rp2040_irq", "usb_kick", "alarm_pool_irq_handler"], EXC_FRAME + CHAIN),
+    ]),
+    ("core 1", 4096, [
+        ("core 1's loop (main.c)", ["core1_main"], 0),
+        ("the transmitter's fast checks (tx_isr, priority 0) or a flash write's lockout",
+         ["tx_isr", "multicore_lockout_handler"], EXC_FRAME),
+    ]),
 ]
+# LVGL's features that neither the screens nor the default theme use, left out of the second estimate (as --cut: a
+# name: its calls; >name: every call to it; caller>callee: that call). The screens draw on canvases of RGB565, with
+# Montserrat and DejaVu in bitmaps, and set neither shadows nor transformations nor recoloring.
+UNUSED = {
+    ">lv_draw_layer_finish_drop_shadow": "drop shadows (the styles drop_shadow_*)",
+    ">lv_draw_sw_transform": "images drawn pixel by pixel (rotated or scaled, with a color key, or rounded and "
+                             "recolored)",
+    "draw_letter_cb>lv_draw_sw_image": "rotated letters and letters that are images",
+}
 # where the main loop's deepest chains start, for the table of its parts
 PARTS_OF_MAIN = ["app_init", "app_poll", "plat_usb_poll", "plat_gui_poll", "plat_service", "cons_exec",
                  "cat_input", "lv_timer_handler", "ft8rx_poll", "ft8tx_poll", "tx_poll"]
@@ -664,7 +684,8 @@ class Sources:
 
 
 def elf_taken(path):
-    """The names of the functions whose address a word of the image holds (a pointer to a Thumb function)."""
+    """The names of the functions whose address a word of the image holds (a pointer to a Thumb function), and of
+    all its functions."""
     data = pathlib.Path(path).read_bytes()
     if data[:4] != b"\x7fELF" or data[4] != 1 or data[5] != 1:
         raise SystemExit(f"{path}: not a 32-bit little-endian ELF")
@@ -690,14 +711,59 @@ def elf_taken(path):
         for (w,) in struct.iter_unpack("<I", body[:len(body) // 4 * 4]):
             if w & 1 and (w & ~1) in at:
                 taken |= at[w & ~1]
-    return taken
+    return taken, set().union(*at.values())
+
+
+def obj_classes(src):
+    """LVGL's object classes in the sources: {class: (base class, its callbacks)}, and {class: the functions that
+    create one} (lv_obj_class_create_obj with it, also through a macro of the file: MY_CLASS)."""
+    classes, makers = {}, defaultdict(set)
+    for k, t in src.text.items():
+        if "lv_obj_class" not in t:
+            continue
+        macros = dict(re.findall(r"#\s*define\s+(\w+)\s+\(?\s*&\s*(\w+_class)\b", t))
+        for m in re.finditer(r"\blv_obj_class_t\s+(\w+)\s*=\s*\{", t):
+            body = t[m.end():t.find("}", m.end())]
+            base = re.search(r"\.base_class\s*=\s*&\s*(\w+)", body)
+            cbs = set(re.findall(r"\.(?:event_cb|constructor_cb|destructor_cb)\s*=\s*(\w+)", body))
+            classes[m.group(1)] = (base.group(1) if base else None, cbs)
+        for m in re.finditer(r"\blv_obj_class_create_obj\s*\(\s*(?:\(?\s*&\s*(\w+)|(\w+))", t):
+            cls = m.group(1) or macros.get(m.group(2))
+            d = src.enclosing(k, m.start())
+            if cls and d:
+                makers[cls].add(d.name)
+    return classes, makers
 
 
 class Graph:
     HOW = ["stored", "stored, none in the image", "nothing stored found", "unplaced"]
 
-    def __init__(self, funcs, src, taken, cut=()):
-        self.f, self.src, self.have_elf, self.cut = funcs, src, taken is not None, set(cut)
+    def __init__(self, funcs, src, taken, cut=(), image=None, skip_parts=()):
+        """taken: the functions whose address the image holds; image: all its functions, to leave out the callbacks
+        of LVGL's classes it never makes (None: keep them); cut: what does not count (name: its calls; >name: every
+        call to it; caller>callee: that call); skip_parts: parts whose functions do not count (part_of)."""
+        self.f, self.src, self.have_elf = funcs, src, taken is not None
+        self.cut = {c for c in cut if ">" not in c}
+        self.cut_to = {c[1:] for c in cut if c.startswith(">")}
+        self.cut_calls = {tuple(c.split(">", 1)) for c in cut if ">" in c[1:]}
+        self.skip_parts = set(skip_parts)
+        self.cb_classes, self.made = defaultdict(set), None
+        if image is not None:
+            classes, makers = obj_classes(src)
+            children = defaultdict(set)
+            for c, (base, cbs) in classes.items():
+                children[base].add(c)
+                for cb in cbs:
+                    self.cb_classes[cb].add(c)
+
+            memo = {}
+
+            def made(c):
+                if c not in memo:
+                    memo[c] = False   # a class built on itself (LVGL's template, lv_templ.c) ends here
+                    memo[c] = any(n in image for n in makers[c]) or any(made(x) for x in children[c])
+                return memo[c]
+            self.made = {c for c in classes if made(c)}
         self.by_name = defaultdict(list)
         for t, fn in funcs.items():
             self.by_name[fn.name].append(t)
@@ -768,8 +834,22 @@ class Graph:
         fn = self.f[t]
         out = [(self.resolve(c), c, False) for c in sorted(fn.calls)]
         for loc in fn.sites:
-            out += [(x, self.f[x].name, True) for x in self.site_targets(t, loc)]
-        return out
+            out += [(x, self.f[x].name, True) for x in self.site_targets(t, loc) if self.class_made(x)]
+        keep = []
+        for r, n, ptr in out:
+            n = self.f[r].name if r else n
+            if n in self.cut_to or (fn.name, n) in self.cut_calls:
+                continue
+            if r and self.skip_parts and part_of(self.f[r].file) in self.skip_parts:
+                continue
+            keep.append((r, n, ptr))
+        return keep
+
+    def class_made(self, t):
+        """Whether t can run as a callback of an LVGL class: always, unless it is one only of classes that the image
+        never makes."""
+        cls = self.cb_classes.get(self.f[t].name)
+        return self.made is None or not cls or bool(cls & self.made)
 
     def depth(self, t):
         """The deepest chain from t: (bytes, [(title or name, frame, through a pointer)])."""
@@ -810,14 +890,46 @@ def roots_of(funcs, firmware):
     return sorted(roots)
 
 
+def estimate(g, cores, chain):
+    """Print each core's levels with their deepest chains; [(core, stack, [(level, bytes)], total)]."""
+    out = []
+    for core, stack, levels in cores:
+        total, rows = 0, []
+        for what, names, extra in levels:
+            best = None
+            for n in names:
+                for t in g.by_name.get(n, []):
+                    d = g.depth(t)
+                    if best is None or d[0] > best[0]:
+                        best = d
+            label = f"{core}, {what}" if core else what
+            if best is None:
+                print(f"\n{label}: {', '.join(names)} not found")
+                continue
+            total += best[0] + extra
+            rows.append((what, best[0] + extra))
+            print(f"\n{label}: {best[0]} bytes" + (f" + {extra} for the interrupt's entry" if extra else ""))
+            for title, b, ptr in best[1][:chain]:
+                print(f"  {b:5d}  {'-> ' if ptr else ''}{g.show(title)}")
+            if len(best[1]) > chain:
+                print(f"  ... {len(best[1]) - chain} more")
+        if stack:
+            print(f"\n{core} at worst: {total} of {stack} bytes, {stack - total} left")
+        out.append((core, stack, rows, total))
+    return out
+
+
 def main():
-    ap = argparse.ArgumentParser(description="core 0's stack, estimated from GCC's .su and .ci files")
+    ap = argparse.ArgumentParser(description="the cores' stacks, estimated from GCC's .su and .ci files")
     ap.add_argument("build", help="the build folder with GCC's .ci files")
     ap.add_argument("--elf", help="the image, for the targets of function pointers (default: BUILD/osw.elf)")
-    ap.add_argument("--roots", help="comma-separated functions instead of core 0's levels")
+    ap.add_argument("--roots", help="comma-separated functions instead of the cores' levels")
     ap.add_argument("--summary", help="also append the result to this file (GitHub's step summary)")
     ap.add_argument("--chain", type=int, default=40, help="print at most this many links of each chain")
-    ap.add_argument("--cut", default="", help="comma-separated functions whose calls do not count")
+    ap.add_argument("--cut", default="", help="comma-separated: a function whose calls do not count, >function: "
+                    "every call to it, caller>callee: that call")
+    ap.add_argument("--skip-part", default="", help="comma-separated parts whose functions do not count (lvgl, "
+                    "tinyusb, ft8_lib, pico-sdk, osw): lvgl for a build that never starts the display")
     a = ap.parse_args()
     sys.setrecursionlimit(1_000_000)
     funcs, nfiles = read_ci(a.build)
@@ -826,35 +938,33 @@ def main():
     firmware = pathlib.Path(__file__).resolve().parents[1]
     src = Sources(roots_of(funcs, firmware), funcs)
     elf = a.elf or (str(pathlib.Path(a.build) / "osw.elf") if (pathlib.Path(a.build) / "osw.elf").exists() else None)
-    g = Graph(funcs, src, elf_taken(elf) if elf else None, [c for c in a.cut.split(",") if c])
+    taken, image = elf_taken(elf) if elf else (None, None)
+    cut, skip = [c for c in a.cut.split(",") if c], [s for s in a.skip_part.split(",") if s]
+    g = Graph(funcs, src, taken, cut, skip_parts=skip)
     print(f"{len(funcs)} functions from {nfiles} objects, {src.nfiles} sources read; {len(g.pool)} functions as "
           f"targets of pointers ({'taken in ' + elf if elf else 'no image: those nobody calls by name'})")
-    levels = [(r, [r], 0) for r in a.roots.split(",")] if a.roots else LEVELS
-    total, rows = 0, []
-    for what, names, extra in levels:
-        best = None
-        for n in names:
-            for t in g.by_name.get(n, []):
-                d = g.depth(t)
-                if best is None or d[0] > best[0]:
-                    best = d
-        if best is None:
-            print(f"\n{what}: {', '.join(names)} not found")
-            continue
-        total += best[0] + extra
-        rows.append((what, best[0] + extra))
-        print(f"\n{what}: {best[0]} bytes" + (f" + {extra} for the interrupt's entry" if extra else ""))
-        for title, b, ptr in best[1][:a.chain]:
-            print(f"  {b:5d}  {'-> ' if ptr else ''}{g.show(title)}")
-        if len(best[1]) > a.chain:
-            print(f"  ... {len(best[1]) - a.chain} more")
+    cores = [("", 0, [(r, [r], 0) for r in a.roots.split(",")])] if a.roots else CORES
+    print("\n=== every chain the code allows")
+    full = estimate(g, cores, a.chain)
     if not a.roots:
-        print(f"\ncore 0 at worst: {total} of {STACK} bytes, {STACK - total} left")
-        print("\nparts of the main loop, each with what it calls:")
+        print("\nparts of core 0's main loop, each with what it calls:")
         for n in PARTS_OF_MAIN:
             ts = g.by_name.get(n)
             if ts:
                 print(f"  {max(g.depth(t)[0] for t in ts):5d}  {n}")
+    used = None
+    if image is not None:
+        print("\n=== without what the screens never use: " + "; ".join(UNUSED.values()) +
+              "; the callbacks of LVGL's classes that the image never makes")
+        gu = Graph(funcs, src, taken, cut + list(UNUSED), image, skip)
+        print("LVGL's classes the image makes: " + ", ".join(sorted(gu.made)))
+        used = estimate(gu, cores, a.chain)
+        if not a.roots:
+            print("\nparts of core 0's main loop, each with what it calls:")
+            for n in PARTS_OF_MAIN:
+                ts = gu.by_name.get(n)
+                if ts:
+                    print(f"  {max(gu.depth(t)[0] for t in ts):5d}  {n}")
     print(f"\n(-> a call through a pointer) recursion, followed once: {len(g.cycles)} calls back into a chain, e.g.")
     for x, y in sorted(g.cycles, key=lambda c: g.show(c[0]))[:8]:
         print(f"  {g.show(x)} -> {g.show(y)}")
@@ -868,10 +978,14 @@ def main():
     print(f"without GCC's data, guessed: {len(unk)} functions, e.g. " + ", ".join(f"{n} {b}" for n, b in unk[:10]))
     if a.summary and not a.roots:
         with open(a.summary, "a", encoding="utf-8") as s:
-            s.write("### Core 0's stack (an estimate: firmware/osw/tools/stack_usage.py)\n\n| | bytes |\n|---|---|\n")
-            for what, b in rows:
-                s.write(f"| {what} | {b} |\n")
-            s.write(f"| **at worst** | **{total} of {STACK}** |\n\n")
+            s.write("### The cores' stacks (an estimate: firmware/osw/tools/stack_usage.py)\n\n"
+                    "| | every chain | without what the screens never use |\n|---|---:|---:|\n")
+            for i, (core, stack, rows, total) in enumerate(full):
+                urows, utotal = (used[i][2], used[i][3]) if used else (rows, None)
+                for (what, b), (_, ub) in zip(rows, urows):
+                    s.write(f"| {core}: {what} | {b} | {ub if used else ''} |\n")
+                s.write(f"| **{core} at worst, of {stack}** | **{total}** | **{utotal if used else ''}** |\n")
+            s.write("\n")
 
 
 if __name__ == "__main__":
