@@ -19,3 +19,5 @@
 
 void usb_audio_init(void);   // after app_init: the console group "usb"
 void usb_audio_task(void);   // core 0, before each tud_task: the receiver's audio into TinyUSB's FIFO
+void usb_audio_stop(void);   // off the bus (usb card): neither stream runs any more
+void usb_desc_card_reset(void);   // usb_descriptors.c: the next enumeration takes the card anew (uac_card)

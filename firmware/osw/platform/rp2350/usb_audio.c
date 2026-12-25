@@ -12,6 +12,13 @@
 #include "hal.h"
 #include "uac.h"
 
+// pico-sdk 2.3.1 ships TinyUSB 0.18.0, and this file is written for it. A later one (SDK 2.3.2 plans 0.21) needs a
+// look first: ep_free can go (0.19 fixed the fault), and 0.21 calls tud_audio_rx_done_isr instead of
+// tud_audio_rx_done_pre_read_cb, so the PC's audio to the radio would stay silent, and the build would not say so.
+#if TUSB_VERSION_MAJOR != 0 || TUSB_VERSION_MINOR != 18
+#error "TinyUSB is not 0.18: see ep_free and tud_audio_rx_done_pre_read_cb in usb_audio.c (NEXT.md, item y)"
+#endif
+
 #define VOL_MIN (-50 * 256)   // the PC's slider: -50 to 0 dB in steps of 1 dB (1/256 dB units)
 #define VOL_RES 256
 
@@ -181,6 +188,11 @@ void usb_audio_task(void) {
         tud_audio_write(buf, (uint16_t)(2 * n));
         room -= n;
     }
+}
+
+void usb_audio_stop(void) {
+    stream(ITF_AUDIO_MIC, false);
+    stream(ITF_AUDIO_SPK, false);
 }
 
 void usb_audio_init(void) {

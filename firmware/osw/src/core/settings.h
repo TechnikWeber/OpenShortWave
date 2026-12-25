@@ -88,7 +88,7 @@ typedef struct {
     uint16_t ft8_dw;      // FT8 in the radio (src/app/ft8tx.h): its power [0.1 W] ...
     uint16_t ft8_hz;      // ... the audio frequency of its lowest tone above the dial [Hz] ...
     uint8_t ft8_auto;     // ... and 1: it answers the other station's messages by itself
-    uint8_t pad3;
+    uint8_t usb_card;     // the sound card as the PC sees it (uac.h, UAC_CARD_*): 0 the firmware's default
 } osw_settings;
 
 typedef struct {

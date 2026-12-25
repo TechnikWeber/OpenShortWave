@@ -230,7 +230,10 @@ review):
      radio; the RP2350 build would not notice, it would just stay silent), while `tud_audio_set_itf_close_EP_cb`
      keeps an alias. 0.21.0 also fixes a hard fault of the RP2350 on unaligned copies to the USB RAM (pull request
      3585); it cannot hit 0.18.0 here, since TinyUSB copies the audio through its own aligned buffers (RP2040
-     ports use linear buffers) and CDC and control transfers through aligned buffers as well.
+     ports use linear buffers) and CDC and control transfers through aligned buffers as well. **Decided 25 December
+     2026, the owner:** we stay with the SDK's TinyUSB and this fix until the SDK brings a later one; `usb_audio.c`
+     stops the build on any other TinyUSB version and says what to look at (no flash, no RAM). The bench Pico ran
+     on: 9.4 hours without a restart the next morning.
    - y2. Done 24 December 2026, the owner's yes: the DMA rings at the start of RAM (commit e57a9c7). They are aligned
      to their size (the codec's two of 8 kB, the envelope's PWM 4 kB, the PIO's 1 kB, the ADC's 512 bytes); at the
      start of `.bss` the end of `.data` decided the gap before them, up to 8 kB (the stop notes' 248 bytes of RAM code
@@ -319,8 +322,20 @@ review):
      with other USB sound cards). The descriptor presents the sound card as a headset (`AUDIO_FUNC_HEADSET`) with a
      microphone (`AUDIO_TERM_TYPE_IN_GENERIC_MIC`) and a speaker; a line input (or USB audio's terminal types for a
      radio receiver and transmitter) might keep Windows from adding voice processing; unknown, to be tried on the
-     bench. To do: confirm with the effect switched off (the tone must stay at -12 dBFS), then decide between a
-     note for Windows users and other terminal types.
+     bench. Confirmed 25 December 2026: with the effect off (the owner, in Windows' settings) the tone stays at
+     -12.04 dBFS and 1000.0 Hz through 30 s and twice 5 s. In the 30 s one sample came twice (the PC's rate
+     matching: the Pico's converter runs at exactly 384/125, and no skips). **The owner's decision:** try other
+     terminal types, and offer more than one if it helps, the better one the default. `usb card
+     headset|line|radio` (uac.c, usb_descriptors.c) switches between a headset (the old descriptors), line in and
+     out (line connector, function I/O box) and USB audio's radio receiver and transmitter (I/O box too); the
+     serial number ends in -L or -R for the last two, so that Windows sees each as a new device and decides its
+     processing afresh. To do on the bench Pico: which of them Windows hangs Voice Clarity on, their names in
+     Windows, the tone test with each; then `UAC_CARD_FIRMWARE`.
+   - z9. **Found and fixed 25 December 2026:** the console takes at most `CONS_GROUPS_MAX` command groups, and the
+     board registers 25 (the built-in one, 19 of the application, then usb, codec, lcd, touch and gui): with 24 the
+     last, gui, was dropped without a word, and with it `gui status` and the screenshots on the board (the bench
+     and the simulator register fewer). Now 32 (32 bytes of RAM), and `test_app` checks that the simulator's groups
+     leave room for the board's five.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

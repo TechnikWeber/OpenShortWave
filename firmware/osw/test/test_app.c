@@ -8,6 +8,7 @@
 #include "notices.h"
 #include "sim.h"
 #include "test.h"
+#include "uac.h"
 
 static char g_con[32768];
 static size_t g_con_n;
@@ -55,6 +56,9 @@ void test_app(void) {
     boot(true);
     CHECK(g_app.post_fail == 0, "POST passes on the simulated board (0x%04X)", g_app.post_fail);
     CHECK(g_app.set_loaded == STORE_DEFAULTS, "erased flash: default settings");
+    // the board registers five console groups more than the simulator: usb, codec, lcd, touch and gui
+    CHECK(g_app.con.ngroups + 5 <= CONS_GROUPS_MAX, "console groups: %d here and five more on the board, of %d",
+          g_app.con.ngroups, CONS_GROUPS_MAX);
     CHECK(sim_tca_outputs() == TCA_BAND(OSW_BANK_20), "the receive relay of 20 m (0x%04X)", sim_tca_outputs());
 
     run("info");
@@ -208,6 +212,25 @@ void test_app(void) {
     g_cat_n = 0;
     app_cat_input("TX;", 3);
     CHECK(!strcmp(g_cat, "?;"), "CAT TX refused: the defaults have no stage fitted: %s", g_cat);
+
+    // the sound card as the PC sees it (the RP2350 adds the console group usb with TinyUSB)
+    uac_init(&g_app.con);
+    uint32_t rc = sim_usb_reconnects();
+    run("usb card");
+    CHECK(uac_card() == UAC_CARD_FIRMWARE && has("\"setting\":\"default\"") && sim_usb_reconnects() == rc,
+          "usb card: the firmware's default: %.200s", g_con);
+    run("usb card line");
+    CHECK(has("\"card\":\"line\"") && g_app.set.usb_card == UAC_CARD_LINE && sim_usb_reconnects() == rc + 1,
+          "usb card line: the PC enumerates the radio anew: %.200s", g_con);
+    run("usb card line");
+    CHECK(sim_usb_reconnects() == rc + 1, "usb card: the same card again, no new enumeration");
+    run("usb card radio");
+    CHECK(has("\"card\":\"radio\"") && sim_usb_reconnects() == rc + 2, "usb card radio: %.200s", g_con);
+    run("usb card default");
+    CHECK(g_app.set.usb_card == UAC_CARD_DEFAULT && uac_card() == UAC_CARD_FIRMWARE && sim_usb_reconnects() == rc + 3,
+          "usb card default: %.200s", g_con);
+    run("usb card microphone");
+    CHECK(has("\"ok\":false") && sim_usb_reconnects() == rc + 3, "usb card: an unknown card: %.200s", g_con);
 
     // log and reboot
     run("log show");

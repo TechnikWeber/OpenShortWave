@@ -4,6 +4,7 @@
 #include <math.h>
 #include <string.h>
 
+#include "app.h"
 #include "hal.h"
 #include "meter.h"
 #include "resamp.h"
@@ -322,10 +323,38 @@ static int c_monitor(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+static const char *const k_card[UAC_CARD_COUNT] = {"default", "headset", "line", "radio"};
+
+int uac_card(void) {
+    int c = g_app.set.usb_card;
+    return c > UAC_CARD_DEFAULT && c < UAC_CARD_COUNT ? c : UAC_CARD_FIRMWARE;
+}
+
+static int c_card(out_t *o, int argc, char **argv) {
+    if (argc >= 2) {
+        int c = -1;
+        for (int i = 0; i < UAC_CARD_COUNT; i++)
+            if (!strcmp(argv[1], k_card[i]))
+                c = i;
+        if (c < 0)
+            return usage(o, "usb card default|headset|line|radio   how the PC sees the sound card");
+        int was = uac_card();
+        g_app.set.usb_card = (uint8_t)c;
+        if (uac_card() != was)
+            hal_usb_reconnect();   // the PC enumerates the radio anew: its serial ports go and come back too
+    }
+    out_str(o, "card", k_card[uac_card()]);
+    out_str(o, "setting", k_card[g_app.set.usb_card < UAC_CARD_COUNT ? g_app.set.usb_card : 0]);
+    if (argc >= 2)
+        out_str(o, "save", "set save keeps it");
+    return 0;
+}
+
 static const cons_cmd k_usb[] = {
     {"status", "", "the sound card: streams, fill, the PC's clock, the PC's level and tone", c_status},
     {"tone", "<Hz> | off", "a test tone to the PC instead of the receiver", c_tone},
     {"monitor", "on|off", "the PC's audio to the loudspeaker", c_monitor},
+    {"card", "[default|headset|line|radio]", "how the PC sees the sound card (Windows' voice processing)", c_card},
 };
 static const cons_group g_usb = {"usb", "the USB sound card (48 kHz, one channel each way)", k_usb,
                                  (int)(sizeof k_usb / sizeof k_usb[0])};

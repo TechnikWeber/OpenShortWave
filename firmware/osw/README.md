@@ -127,7 +127,15 @@ the AGC: for setting the PC's input), `usb monitor on` plays the PC's audio on t
 the sound card as well, without a codec: silence or the tone to the PC, the PC's audio measured. TinyUSB 0.18.0, the
 version pico-sdk 2.3.1 ships, keeps an isochronous endpoint's last packet marked available when the PC leaves a
 stream and panics when the PC starts it again, as Windows does while it opens the sound card (pico-sdk issue 2236;
-fixed in TinyUSB 0.19.0): `platform/rp2350/usb_audio.c` frees both endpoints' buffers when the PC leaves a stream.
+fixed in TinyUSB 0.19.0): `platform/rp2350/usb_audio.c` frees both endpoints' buffers when the PC leaves a stream,
+and stops the build on any other TinyUSB version (0.21 renames the callback that takes the PC's audio). Windows 11
+hangs its voice processing (Voice Clarity) on the sound card's microphone, and its noise suppression takes a steady
+tone away within half a second (on the bench Pico `usb tone 1000` arrived at -94 dBFS, and at -12.04 dBFS with the
+effect off): for FT8 and FT4 switch it off for that device (Settings, System, Sound, the device, Audio enhancements:
+Off). `usb card headset|line|radio` changes how the PC sees the sound card: the function's category and the terminal
+types of its descriptors (a headset's microphone and speaker; line in and out; USB audio's radio receiver and
+transmitter), and the PC enumerates the radio anew. The serial number gets an end of its own for line and radio, so
+the PC keeps each card apart, with its own serial ports; `set save` keeps the choice.
 A transmission
 keyed by CAT sends the PC's audio while the PC plays (and in DIGU and DIGL always), and ends when the PC has said
 nothing for a second (the PTT watchdog, [The transmitter](#the-transmitter)).

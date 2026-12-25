@@ -66,6 +66,7 @@ static bool g_wd_on;
 static bool g_watchdog_reset;
 static uint32_t g_last[2];   // the watchdog's scratch registers 0 and 1 as the last reset left them (hal_mark)
 static uint32_t g_reboot_at;
+static uint32_t g_usb_off_at, g_usb_on_at;   // usb card: off the bus, then on again
 static bool g_reboot_bootsel;
 static bool g_con_dtr, g_con_hello;
 static uint32_t g_led_t;
@@ -384,6 +385,19 @@ void plat_service(void) {
     if (now - g_led_t >= 500u) {   // heartbeat
         g_led_t = now;
         gpio_xor_mask(1u << PICO_DEFAULT_LED_PIN);
+    }
+    if (g_usb_off_at && (int32_t)(now - g_usb_off_at) >= 0) {   // usb card: the PC must enumerate the radio anew
+        g_usb_off_at = 0;
+        usb_audio_stop();
+        tud_disconnect();
+        g_usb_on_at = now + 500u;
+        if (!g_usb_on_at)
+            g_usb_on_at = 1;
+    }
+    if (g_usb_on_at && (int32_t)(now - g_usb_on_at) >= 0) {
+        g_usb_on_at = 0;
+        usb_desc_card_reset();   // the descriptors take the card the settings ask for now
+        tud_connect();
     }
     if (g_reboot_at && (int32_t)(now - g_reboot_at) >= 0) {
         hal_tx_safe();
@@ -721,6 +735,12 @@ void hal_mark(int core, uint8_t where) {
 
 uint32_t hal_core1_ticks(void) {
     return g_core1_ticks;
+}
+
+void hal_usb_reconnect(void) {
+    g_usb_off_at = hal_ms() + 100u;
+    if (!g_usb_off_at)
+        g_usb_off_at = 1;
 }
 
 void hal_reboot(bool bootsel) {

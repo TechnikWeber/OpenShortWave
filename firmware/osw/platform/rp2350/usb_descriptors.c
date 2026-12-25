@@ -14,6 +14,7 @@
 #include "tusb.h"
 
 #include "hal.h"
+#include "uac.h"
 #include "usb_audio.h"
 
 #define USB_VID 0x2E8A
@@ -48,18 +49,25 @@ enum { ITF_CON = 0, ITF_CON_DATA, ITF_CAT, ITF_CAT_DATA };
 #define EP_ISO_ADAPTIVE (uint8_t)(TUSB_XFER_ISOCHRONOUS | TUSB_ISO_EP_ATT_ADAPTIVE | TUSB_ISO_EP_ATT_DATA)
 #define EP_ISO_ASYNC (uint8_t)(TUSB_XFER_ISOCHRONOUS | TUSB_ISO_EP_ATT_ASYNCHRONOUS | TUSB_ISO_EP_ATT_DATA)
 
-// After TinyUSB's example cdc_uac2 (MIT), one channel and one format each way.
-#define UAC_DESCRIPTOR                                                                                            \
+// The three cards (uac.h, UAC_CARD_*) differ in the function's category and the terminal types (USB Audio, Terminal
+// Types 2.0), which decide whether the PC adds voice processing (Windows 11 does to a headset's microphone, NEXT.md z8).
+#define TERM_LINE 0x0603       // external: a line connector
+#define TERM_RADIO_RX 0x0710   // embedded function: a radio receiver ...
+#define TERM_RADIO_TX 0x0711   // ... and a radio transmitter
+
+// After TinyUSB's example cdc_uac2 (MIT), one channel and one format each way: func the function's category, rx the
+// terminal type of the receiver's audio (to the PC), tx that of the transmit audio (from the PC).
+#define UAC_DESCRIPTOR(func, rx, tx)                                                                              \
     TUD_AUDIO_DESC_IAD(ITF_AUDIO, 3, 0x00),                                                                       \
     TUD_AUDIO_DESC_STD_AC(ITF_AUDIO, 0x00, STR_AUDIO),                                                            \
-    TUD_AUDIO_DESC_CS_AC(0x0200, AUDIO_FUNC_HEADSET, AC_TOTAL, AUDIO_CS_AS_INTERFACE_CTRL_LATENCY_POS),          \
+    TUD_AUDIO_DESC_CS_AC(0x0200, func, AC_TOTAL, AUDIO_CS_AS_INTERFACE_CTRL_LATENCY_POS),                        \
     TUD_AUDIO_DESC_CLK_SRC(UAC_CLOCK, 3, 7, 0x00, 0x00),   /* internal, programmable; one rate */               \
     TUD_AUDIO_DESC_INPUT_TERM(UAC_SPK_IT, AUDIO_TERM_TYPE_USB_STREAMING, 0x00, UAC_CLOCK, 1,                       \
                               AUDIO_CHANNEL_CONFIG_NON_PREDEFINED, 0x00, 0, 0x00),                               \
     TUD_AUDIO_DESC_FEATURE_UNIT_ONE_CHANNEL(UAC_SPK_FU, UAC_SPK_IT, FU_CTRL, FU_CTRL, 0x00),                      \
-    TUD_AUDIO_DESC_OUTPUT_TERM(UAC_SPK_OT, AUDIO_TERM_TYPE_OUT_GENERIC_SPEAKER, 0x00, UAC_SPK_FU, UAC_CLOCK,      \
+    TUD_AUDIO_DESC_OUTPUT_TERM(UAC_SPK_OT, tx, 0x00, UAC_SPK_FU, UAC_CLOCK,                                       \
                                0x0000, 0x00),                                                                     \
-    TUD_AUDIO_DESC_INPUT_TERM(UAC_MIC_IT, AUDIO_TERM_TYPE_IN_GENERIC_MIC, 0x00, UAC_CLOCK, 1,                      \
+    TUD_AUDIO_DESC_INPUT_TERM(UAC_MIC_IT, rx, 0x00, UAC_CLOCK, 1,                                                  \
                               AUDIO_CHANNEL_CONFIG_NON_PREDEFINED, 0x00, 0, 0x00),                               \
     TUD_AUDIO_DESC_OUTPUT_TERM(UAC_MIC_OT, AUDIO_TERM_TYPE_USB_STREAMING, 0x00, UAC_MIC_IT, UAC_CLOCK, 0x0000,    \
                                0x00),                                                                             \
@@ -99,13 +107,33 @@ static const tusb_desc_device_t k_device = {
     .bNumConfigurations = 1,
 };
 
-static const uint8_t k_config[] = {
-    TUD_CONFIG_DESCRIPTOR(1, ITF_TOTAL, 0, CONFIG_TOTAL_LEN, 0x00, 100),
-    TUD_CDC_DESCRIPTOR(ITF_CON, 4, EP_CON_NOTIF, 8, EP_CON_OUT, EP_CON_IN, 64),
-    TUD_CDC_DESCRIPTOR(ITF_CAT, 5, EP_CAT_NOTIF, 8, EP_CAT_OUT, EP_CAT_IN, 64),
-    UAC_DESCRIPTOR,
-};
-_Static_assert(sizeof k_config == CONFIG_TOTAL_LEN, "the configuration's length");
+#define CONFIG(func, rx, tx)                                                    \
+    TUD_CONFIG_DESCRIPTOR(1, ITF_TOTAL, 0, CONFIG_TOTAL_LEN, 0x00, 100),        \
+    TUD_CDC_DESCRIPTOR(ITF_CON, 4, EP_CON_NOTIF, 8, EP_CON_OUT, EP_CON_IN, 64), \
+    TUD_CDC_DESCRIPTOR(ITF_CAT, 5, EP_CAT_NOTIF, 8, EP_CAT_OUT, EP_CAT_IN, 64), \
+    UAC_DESCRIPTOR(func, rx, tx)
+
+static const uint8_t k_config_headset[] = {
+    CONFIG(AUDIO_FUNC_HEADSET, AUDIO_TERM_TYPE_IN_GENERIC_MIC, AUDIO_TERM_TYPE_OUT_GENERIC_SPEAKER)};
+static const uint8_t k_config_line[] = {CONFIG(AUDIO_FUNC_IO_BOX, TERM_LINE, TERM_LINE)};
+static const uint8_t k_config_radio[] = {CONFIG(AUDIO_FUNC_IO_BOX, TERM_RADIO_RX, TERM_RADIO_TX)};
+_Static_assert(sizeof k_config_headset == CONFIG_TOTAL_LEN && sizeof k_config_line == CONFIG_TOTAL_LEN &&
+                   sizeof k_config_radio == CONFIG_TOTAL_LEN,
+               "the configuration's length");
+static const uint8_t *const k_config[UAC_CARD_COUNT] = {NULL, k_config_headset, k_config_line, k_config_radio};
+static const char *const k_serial_end[UAC_CARD_COUNT] = {"", "", "-L", "-R"};   // the PC keeps each card apart
+
+static int g_card;   // this connection's card: taken at its first descriptor, anew after usb_desc_card_reset
+
+static int card(void) {
+    if (!g_card)
+        g_card = uac_card();
+    return g_card;
+}
+
+void usb_desc_card_reset(void) {
+    g_card = 0;
+}
 
 uint8_t const *tud_descriptor_device_cb(void) {
     return (uint8_t const *)&k_device;
@@ -113,13 +141,13 @@ uint8_t const *tud_descriptor_device_cb(void) {
 
 uint8_t const *tud_descriptor_configuration_cb(uint8_t index) {
     (void)index;
-    return k_config;
+    return k_config[card()];
 }
 
 uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {
     (void)langid;
     static uint16_t desc[40];
-    static char serial[4 + 2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
+    static char serial[4 + 2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 2 + 1];
     const char *s;
     int n;
     switch (index) {
@@ -134,11 +162,10 @@ uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {
 #else
     case 2: s = "OSW transceiver"; break;
 #endif
-    case 3:
-        if (!serial[0]) {
-            memcpy(serial, "OSW-", 4);
-            pico_get_unique_board_id_string(serial + 4, sizeof serial - 4);
-        }
+    case 3:   // "OSW-" and the board's id, and the card's end
+        memcpy(serial, "OSW-", 4);
+        pico_get_unique_board_id_string(serial + 4, sizeof serial - 4 - 2);
+        strcat(serial, k_serial_end[card()]);
         s = serial;
         break;
     case 4: s = "OSW console"; break;

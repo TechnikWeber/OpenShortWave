@@ -17,7 +17,7 @@
 
 #define CONS_LINE_MAX 200
 #define CONS_ARGS_MAX 16
-#define CONS_GROUPS_MAX 24
+#define CONS_GROUPS_MAX 32   // the board registers 25 (test_app checks the room); one more is dropped
 
 // A command: argv[0] is the command word (without its group), the arguments follow.
 typedef int (*cons_fn)(out_t *o, int argc, char **argv);

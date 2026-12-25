@@ -68,6 +68,7 @@ int sim_band_bank(void);                   // the bank whose low-pass and band-p
 // hal_lock used where the RP2350 could not take it (taken again by its holder, or held by core 0 when core 1's
 // tick comes): how often since the start, and the last case.
 uint32_t sim_lock_errors(const char **last);
+uint32_t sim_usb_reconnects(void);   // the calls of hal_usb_reconnect (usb card)
 int sim_tap_take(cpx *out, int max);       // the tap's samples at the codec's rate since the last call
 
 typedef struct {

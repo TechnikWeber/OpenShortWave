@@ -993,6 +993,16 @@ bool hal_con_connected(void) {
     return true;
 }
 
+static uint32_t g_usb_reconnects;
+
+void hal_usb_reconnect(void) {   // no USB here: counted for the tests
+    g_usb_reconnects++;
+}
+
+uint32_t sim_usb_reconnects(void) {
+    return g_usb_reconnects;
+}
+
 void *hal_noinit(size_t size) {
     return size <= sizeof g_noinit ? g_noinit : NULL;
 }

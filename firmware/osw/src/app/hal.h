@@ -160,6 +160,7 @@ void hal_unlock(void);
 void hal_con_write(const char *s, size_t n);
 void hal_cat_write(const char *s, size_t n);
 bool hal_con_connected(void);
+void hal_usb_reconnect(void);   // off the bus 100 ms later (the answer goes out first), on again: enumerated anew
 
 // RAM that a reset does not clear (event log and black box).
 void *hal_noinit(size_t size);

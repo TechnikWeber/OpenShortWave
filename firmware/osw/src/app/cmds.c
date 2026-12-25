@@ -820,6 +820,7 @@ static const field k_fields[] = {
     FLD("ft8_auto", F_U8, ft8_auto, 0, 0, 1, "FT8: 1 answers the other station's messages by itself"),
     FLD("wspr_dbm", F_U8, wspr_dbm, 0, 0, 60, "WSPR beacon: its power, dBm ending in 0, 3 or 7 (37: 5 W)"),
     FLD("wspr_pct", F_U8, wspr_pct, 0, 1, 100, "WSPR beacon: per cent of the two-minute slots it sends in"),
+    FLD("usb_card", F_U8, usb_card, 0, 0, 3, "the sound card: 0 default, 1 headset, 2 line, 3 radio (usb card: at once)"),
 };
 #define NFIELDS ((int)(sizeof k_fields / sizeof k_fields[0]))
 
@@ -1050,7 +1051,7 @@ static const cons_cmd k_set[] = {
     SETFLD("keyer"), SETFLD("wpm"), SETFLD("tx_audio"), SETFLD("mic_gain"), SETFLD("cw_hang"), SETFLD("sidetone"),
     SETFLD("monitor"), SETFLD("comp"), SETFLD("eq_low"), SETFLD("eq_mid"), SETFLD("eq_high"), SETFLD("vox"),
     SETFLD("vox_level"), SETFLD("anti_vox"), SETFLD("vox_hang"), SETFLD("ft8_w"), SETFLD("ft8_hz"),
-    SETFLD("ft8_auto"), SETFLD("wspr_dbm"), SETFLD("wspr_pct"),
+    SETFLD("ft8_auto"), SETFLD("wspr_dbm"), SETFLD("wspr_pct"), SETFLD("usb_card"),
 };
 static const cons_group g_set = {"set", "settings (set <name> <value>, then set save)", k_set,
                                  (int)(sizeof k_set / sizeof k_set[0])};
