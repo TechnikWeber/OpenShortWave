@@ -13,12 +13,13 @@
 # cannot place counts nothing and is listed, recursion is followed once and listed, and a function GCC wrote nothing
 # for (newlib, assembly) counts with a guess. Every chain the code allows counts, used or not (an image in a font,
 # say): an estimate from above, but not a bound. So a second estimate leaves out what the screens never use: UNUSED,
-# and the callbacks of LVGL's classes that the image never makes (none of the functions that create one, nor of the
-# classes built on it, are in it: LVGL's default theme names lv_chart_class, say, which keeps the chart's callbacks in
-# the image). What the radio really used: `info`, stack_free.
+# and the callbacks of LVGL's classes that the code never makes: no function that creates one, nor one of a class built
+# on it, is reached by direct calls from the cores' roots or from a function whose address the image holds. (LVGL's
+# default theme names lv_chart_class, say, which brings the chart's file with its callbacks into the image.) What the
+# radio really used: `info`, stack_free.
 #
 #   python3 tools/stack_usage.py BUILD [--elf BUILD/osw.elf] [--summary FILE]
-#   python3 tools/stack_usage.py BUILD --skip-part lvgl   (a build that never starts the display: the bench)
+#   python3 tools/stack_usage.py BUILD --skip-part lvgl,gui   (a build that never starts the display: the bench)
 #   python3 tools/stack_usage.py BUILD --roots app_poll,lv_timer_handler   (any functions, e.g. of the PC build)
 # SPDX-License-Identifier: MIT
 import argparse
@@ -168,6 +169,12 @@ def part_of(path):
         if k in p:
             return part
     return "osw"
+
+
+def area_of(path):
+    """part_of, with the screens (src/gui and the platform's gui_rp2350.c) apart from the rest of OSW: gui."""
+    p = path.replace("\\", "/").lower()
+    return "gui" if "/src/gui/" in p or p.endswith("/gui_rp2350.c") else part_of(path)
 
 
 class Func:
@@ -684,8 +691,7 @@ class Sources:
 
 
 def elf_taken(path):
-    """The names of the functions whose address a word of the image holds (a pointer to a Thumb function), and of
-    all its functions."""
+    """The names of the functions whose address a word of the image holds (a pointer to a Thumb function)."""
     data = pathlib.Path(path).read_bytes()
     if data[:4] != b"\x7fELF" or data[4] != 1 or data[5] != 1:
         raise SystemExit(f"{path}: not a 32-bit little-endian ELF")
@@ -711,7 +717,7 @@ def elf_taken(path):
         for (w,) in struct.iter_unpack("<I", body[:len(body) // 4 * 4]):
             if w & 1 and (w & ~1) in at:
                 taken |= at[w & ~1]
-    return taken, set().union(*at.values())
+    return taken
 
 
 def obj_classes(src):
@@ -738,32 +744,15 @@ def obj_classes(src):
 class Graph:
     HOW = ["stored", "stored, none in the image", "nothing stored found", "unplaced"]
 
-    def __init__(self, funcs, src, taken, cut=(), image=None, skip_parts=()):
-        """taken: the functions whose address the image holds; image: all its functions, to leave out the callbacks
-        of LVGL's classes it never makes (None: keep them); cut: what does not count (name: its calls; >name: every
-        call to it; caller>callee: that call); skip_parts: parts whose functions do not count (part_of)."""
+    def __init__(self, funcs, src, taken, cut=(), live_from=None, skip_parts=()):
+        """taken: the functions whose address the image holds; live_from: the roots, to leave out the callbacks of
+        LVGL's classes the code never makes (None: keep them); cut: what does not count (name: its calls; >name: every
+        call to it; caller>callee: that call); skip_parts: parts whose functions do not count (area_of)."""
         self.f, self.src, self.have_elf = funcs, src, taken is not None
         self.cut = {c for c in cut if ">" not in c}
         self.cut_to = {c[1:] for c in cut if c.startswith(">")}
         self.cut_calls = {tuple(c.split(">", 1)) for c in cut if ">" in c[1:]}
         self.skip_parts = set(skip_parts)
-        self.cb_classes, self.made = defaultdict(set), None
-        if image is not None:
-            classes, makers = obj_classes(src)
-            children = defaultdict(set)
-            for c, (base, cbs) in classes.items():
-                children[base].add(c)
-                for cb in cbs:
-                    self.cb_classes[cb].add(c)
-
-            memo = {}
-
-            def made(c):
-                if c not in memo:
-                    memo[c] = False   # a class built on itself (LVGL's template, lv_templ.c) ends here
-                    memo[c] = any(n in image for n in makers[c]) or any(made(x) for x in children[c])
-                return memo[c]
-            self.made = {c for c in classes if made(c)}
         self.by_name = defaultdict(list)
         for t, fn in funcs.items():
             self.by_name[fn.name].append(t)
@@ -776,6 +765,50 @@ class Graph:
             self.pool = {t for n in taken for t in self.by_name.get(n, [])}
         self.memo, self.on_path, self.cycles, self.unknown = {}, set(), set(), {}
         self.site_memo, self.sites = {}, {h: {} for h in self.HOW}
+        self.cb_classes, self.made = defaultdict(set), None
+        if live_from is not None:
+            self.made_classes(set(live_from) | set(taken or ()))
+
+    def made_classes(self, start):
+        """The LVGL classes the code makes: a function that creates one is reached by direct calls from start (the
+        roots and the functions whose address the image holds, without the classes' callbacks), or from the
+        callbacks of a class made, or a class built on it is made."""
+        classes, makers = obj_classes(self.src)
+        children = defaultdict(set)
+        for c, (base, cbs) in classes.items():
+            children[base].add(c)
+            for cb in cbs:
+                self.cb_classes[cb].add(c)
+        start = start - set(self.cb_classes)
+        made = set()
+        while True:
+            live = self.reach(start | {cb for c in made for cb in classes[c][1]})
+            memo = {}
+
+            def is_made(c):
+                if c not in memo:
+                    memo[c] = False   # a class built on itself (LVGL's template, lv_templ.c) ends here
+                    memo[c] = bool(makers[c] & live) or any(is_made(x) for x in children[c])
+                return memo[c]
+            new = {c for c in classes if is_made(c)}
+            if new == made:
+                break
+            made = new
+        self.made = made
+
+    def reach(self, names):
+        """The names of the functions that the given ones reach by direct calls, themselves included."""
+        todo, seen = [t for n in names for t in self.by_name.get(n, [])], set()
+        while todo:
+            t = todo.pop()
+            if t in seen:
+                continue
+            seen.add(t)
+            for c in self.f[t].calls:
+                r = self.resolve(c)
+                if r is not None and r not in seen:
+                    todo.append(r)
+        return {self.f[t].name for t in seen}
 
     def resolve(self, name):
         if name in self.f:
@@ -840,7 +873,7 @@ class Graph:
             n = self.f[r].name if r else n
             if n in self.cut_to or (fn.name, n) in self.cut_calls:
                 continue
-            if r and self.skip_parts and part_of(self.f[r].file) in self.skip_parts:
+            if r and self.skip_parts and area_of(self.f[r].file) in self.skip_parts:
                 continue
             keep.append((r, n, ptr))
         return keep
@@ -929,7 +962,7 @@ def main():
     ap.add_argument("--cut", default="", help="comma-separated: a function whose calls do not count, >function: "
                     "every call to it, caller>callee: that call")
     ap.add_argument("--skip-part", default="", help="comma-separated parts whose functions do not count (lvgl, "
-                    "tinyusb, ft8_lib, pico-sdk, osw): lvgl for a build that never starts the display")
+                    "gui, tinyusb, ft8_lib, pico-sdk, osw): lvgl,gui for a build that never starts the display")
     a = ap.parse_args()
     sys.setrecursionlimit(1_000_000)
     funcs, nfiles = read_ci(a.build)
@@ -938,7 +971,7 @@ def main():
     firmware = pathlib.Path(__file__).resolve().parents[1]
     src = Sources(roots_of(funcs, firmware), funcs)
     elf = a.elf or (str(pathlib.Path(a.build) / "osw.elf") if (pathlib.Path(a.build) / "osw.elf").exists() else None)
-    taken, image = elf_taken(elf) if elf else (None, None)
+    taken = elf_taken(elf) if elf else None
     cut, skip = [c for c in a.cut.split(",") if c], [s for s in a.skip_part.split(",") if s]
     g = Graph(funcs, src, taken, cut, skip_parts=skip)
     print(f"{len(funcs)} functions from {nfiles} objects, {src.nfiles} sources read; {len(g.pool)} functions as "
@@ -953,11 +986,12 @@ def main():
             if ts:
                 print(f"  {max(g.depth(t)[0] for t in ts):5d}  {n}")
     used = None
-    if image is not None:
+    if taken is not None:
         print("\n=== without what the screens never use: " + "; ".join(UNUSED.values()) +
-              "; the callbacks of LVGL's classes that the image never makes")
-        gu = Graph(funcs, src, taken, cut + list(UNUSED), image, skip)
-        print("LVGL's classes the image makes: " + ", ".join(sorted(gu.made)))
+              "; the callbacks of LVGL's classes that the code never makes")
+        roots = ["main"] + [n for _, _, levels in cores for _, names, _ in levels for n in names]
+        gu = Graph(funcs, src, taken, cut + list(UNUSED), roots, skip)
+        print("LVGL's classes the code makes: " + ", ".join(sorted(gu.made)))
         used = estimate(gu, cores, a.chain)
         if not a.roots:
             print("\nparts of core 0's main loop, each with what it calls:")

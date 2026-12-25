@@ -137,8 +137,8 @@ jobs:
           python3 firmware/osw/tools/stack_usage.py build --summary "$GITHUB_STEP_SUMMARY"
           echo; echo "the bench build, which never starts the display, against the bench Pico's measurement"
           echo "(core 0's stack_free: at least 2120 of 4096 bytes never used)"
-          python3 firmware/osw/tools/stack_usage.py build-bench --elf build-bench/osw-bench.elf --skip-part lvgl \
-            --chain 25
+          python3 firmware/osw/tools/stack_usage.py build-bench --elf build-bench/osw-bench.elf \
+            --skip-part lvgl,gui --chain 25
       - name: the code's symbols, to name the addresses info gives after a panic, a fault or a hang
         run: |
           for elf in build/osw.elf build-bench/osw-bench.elf; do
