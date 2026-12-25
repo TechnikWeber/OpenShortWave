@@ -389,8 +389,10 @@ review):
      least 2 ms, at most 30 ms), and app_tx_request refuses when it did not come. `osw_tests tx`: the simulated
      Si5351 shows LOL for a set time after a reset (`sim_set_si_lock_ms`); 10 m and TX in one CAT packet wait
      2 x 8 ms and then transmit, PLLs that never lock are refused. Core 0 waits those milliseconds at a band change,
-     which USB no longer notices (item z10). On the bench Pico to check with its next image: `si status` right
-     after `freq` to another band shows the lock.
+     which USB no longer notices (item z10). **Verified on the bench Pico** with the image of 0005b86 (the owner's
+     yes): in 48 tunings across the bands, 36 with a PLL reset, `si status` right after `freq` found the status
+     0x01 every time; it answered after 9.7 ms in the median, against 4.9 ms without a reset, so the wait costs
+     about 5 ms a band change (measurements/osw-check-20261225-1601, 27 of 27).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

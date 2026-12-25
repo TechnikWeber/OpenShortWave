@@ -25,3 +25,9 @@ start from the same data. Demo runs (`--demo`) are not measurements and stay out
   before it failed two of the synthesizer's points: the console now answers so fast that `si status` came while
   PLL B still relocked after the band change (status 0x41, LOL_B; 20 ms later always 0x01). The check now waits up
   to 100 ms for the lock and notes how long it took (`settle_ms`: at most 16 ms here).
+- `osw-check-20261225-1601`: the same bench Pico 2 with the bench build of commit 0005b86, which waits for the PLLs'
+  lock after a reset (NEXT.md, item z11): 27 of 27 checks passed, and `si status` right after `freq` found the
+  synthesizer locked at each of the eleven frequencies at the first try (`settle_ms`, one console round trip, at most
+  10.6 ms). A separate run of 48 tunings across the bands, 36 of them with a PLL reset, found the status 0x01 every
+  time; `si status` sent right after the answer to `freq` answered after 9.7 ms in the median, against 4.9 ms
+  without a reset: the wait costs about 5 ms a band change.
