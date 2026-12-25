@@ -31,3 +31,17 @@ start from the same data. Demo runs (`--demo`) are not measurements and stay out
   10.6 ms). A separate run of 48 tunings across the bands, 36 of them with a PLL reset, found the status 0x01 every
   time; `si status` sent right after the answer to `freq` answered after 9.7 ms in the median, against 4.9 ms
   without a reset: the wait costs about 5 ms a band change.
+
+`osw-audio-*` folders come from `tools/osw.py audio`, the test of the USB sound card in both directions at once with
+the console busy ([firmware/osw](../firmware/osw/README.md), Test program): `report.md` with the checks and the
+radio's counters, `results.json` with every poll, the pieces of the recording searched and the gaps found.
+
+- `osw-audio-20261225-1712`: the bench Pico 2 with the bench build of commit 0005b86, ten minutes: 12 of 12 checks
+  passed. The radio's tone arrived at 1031.0001 Hz and -12.04 dBFS, without a gap in 599 s and without a skip; the
+  PC's tone arrived at the radio at 1000.0 Hz and -12.0 dBFS in all 294 polls, nothing dropped or missing, the PC's
+  clock 1.6 ppm off as the radio's loop found it (-3.8 to 11.1 after the first 15 s). The samples Windows played
+  minus those the radio received scattered between -58 and +563 (Windows reports its playback position in steps of
+  its audio engine's 10 ms), and the line through them changed by +118 samples in 586 s (+2.5 packets, +-0.5),
+  while the radio's buffer held 244 to 255 samples: nothing lost on the way. No restart, `stack_free` at least 2120.
+  Two runs before it (one and ten minutes, 12 of 12 each) came from the tool before the last corrections of its
+  report and are not kept.

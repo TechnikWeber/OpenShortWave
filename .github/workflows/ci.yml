@@ -104,6 +104,11 @@ jobs:
           python3 tools/osw.py check --sim build-host/osw_sim --out sim-report
           python3 tools/osw.py check --sim build-host/osw_sim --bench --out sim-report-bench
           python3 tools/osw.py shot --sim build-host/osw_sim screens/osw-shot.png   # as the board sends it
+      # The analysis of the sound card's test (osw.py audio, which needs a radio) on made-up recordings.
+      - name: the sound card test's analysis
+        run: |
+          pip install numpy
+          python3 tools/osw.py audio --selftest
 
       - uses: actions/upload-artifact@v7
         if: always()

@@ -114,8 +114,9 @@ review):
      7 kB more. To do on the bench or the board: the PC finds the sound card (Windows, Linux), WSJT-X records the
      tone of `usb tone 1000` and plays into `usb status`; then whether a slow loop of core 0 (the display) leaves
      gaps towards the PC. On the bench Pico 25 December 2026: Windows finds it (item z8), the tone goes both ways
-     through DirectShow and winmm, and a slow pass of core 0's loop did leave gaps, now fixed (item z10). Still to
-     do: Linux, and WSJT-X itself.
+     through DirectShow and winmm, and a slow pass of core 0's loop did leave gaps, now fixed (item z10). The gap
+     test and the long run both ways are a command of the test program since then (`tools/osw.py audio`, item
+     z13). Still to do: Linux, and WSJT-X itself.
    - n. Written 24 December 2026: the measurement of the receive I/Q correction (firmware README, The receiver):
      `rx iqcal [f=] [apply]` on a steady carrier 1.5-40 kHz from the LO (`src/dsp/iqcal.c`: DFTs of I and Q at the
      carrier in 40 Hann blocks), with the image before and after and the checks that refuse a bad one; the spectrum
@@ -412,6 +413,20 @@ review):
      draw_spectrum (wfall.c) kept 480 floats on the stack, 1.9 kB of a frame of 1992 bytes (commit dea47e7).
      **To decide:** more stack for core 0 (see the chat of 25 December 2026); the stack guard makes an overflow a
      restart, not a silent fault.
+   - z13. **Written 25 December 2026, the owner's yes:** the gap test and the long run of item z10, so far scripts
+     of the session, are a command of the test program: `tools/osw.py audio [--minutes N]` (firmware README, Test
+     program). Both directions at once, with the console busy (`usb status` every 2 s, `info` every 30 s): the
+     recording of the radio's 1031 Hz tone is searched for gaps in pieces of 10 s (a step of the tone's phase gives
+     the samples lost or inserted), the PC plays a 1000 Hz tone that the radio's meter reads, and the samples
+     played against those received, the radio's buffer and skips, the PC's clock, restarts and `stack_free` give
+     twelve checks; report and results in measurements/osw-audio-<date>. Windows records through ffmpeg and plays
+     through winmm straight to the device, Linux through arecord and aplay (written, not yet tried). `audio
+     --selftest`, which the CI runs: four gaps cut into a made-up recording (48 samples lost, 48 inserted, 768 lost
+     at a piece's seam, 3 inserted) are found within 5 ms with their length, a clean tone shows none, and the fit
+     tells three packets lost a poll from none. On the bench Pico with the image of 0005b86: 12 of 12 in ten minutes
+     (measurements/osw-audio-20261225-1712). Windows reports its playback position in steps of about 10 ms, so the
+     played minus received samples scatter by some 600; the check takes the line through all polls and allows ten
+     packets or three standard errors.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

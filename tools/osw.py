@@ -7,6 +7,10 @@
   osw.py flash FILE.uf2           boot loader over USB (1200 baud), copy the firmware, wait for it to answer
   osw.py shot [FILE.png]          a screenshot of the display (gui shot); --wait: one at each press of the button
                                   with the action screenshot, FILE-001.png, FILE-002.png, ... until Ctrl+C
+  osw.py audio [--minutes 1]      the USB sound card both ways at once, with the console busy: the radio's test tone
+                                  recorded and searched for gaps, a tone played to the radio and counted there; a
+                                  report in measurements/ (numpy; ffmpeg on Windows, arecord and aplay on Linux)
+  osw.py audio --selftest         the gap search and the drift fit on made-up recordings (numpy only)
   osw.py ... --sim PATH           against the console simulator osw_sim instead of a radio (--bench: bench build)
   osw.py ... --port COM5          a given serial port (otherwise the console of the first OSW found)
 
@@ -24,8 +28,10 @@ import pathlib
 import shutil
 import string
 import struct
+import re
 import subprocess
 import sys
+import threading
 import time
 import zlib
 
@@ -502,17 +508,565 @@ def shot(con, path, wait):
         print(f"{n} screenshots")
 
 
+# ---------------------------------------------------------------- the USB sound card
+AUDIO_FS = 48000
+TONE_TO_PC = 1031     # the radio's test tone; 1031 is prime: a jump of k samples turns its phase by its own step
+TONE_FROM_PC = 1000   # the computer's tone: 1000 whole periods a second, so a loop of one second has no seam
+TONE_AMP = 8192       # -12.04 dBFS
+TONE_DBFS = -12.04
+POLL_S, INFO_S = 2.0, 30.0     # usb status every 2 s (it measures the PC's audio on core 0), info every 30 s
+CHUNK_S, EDGE_S = 10.0, 0.5    # the recording is searched in pieces of 10 s, each with 0.5 s of its neighbours
+
+
+def need_numpy():
+    try:
+        import numpy
+    except ImportError:
+        raise SystemExit("osw.py audio needs numpy (pip install numpy)")
+    return numpy
+
+
+def tone_gaps(x, fs=AUDIO_FS, hz=TONE_TO_PC):
+    """The tone's frequency as recorded, its level in dBFS and every gap in x (samples as floats): a list of
+    (sample, phase step, k, residual, k2, residual2, samples under half the level), with k the samples inserted (+) or
+    lost (-) that explain the step best and k2 the next best (several k can come close: the level's dip tells
+    inserted silence apart)."""
+    np = need_numpy()
+    n = len(x)
+    spec = np.fft.rfft(x)
+    h = np.zeros(n, complex)
+    h[:len(spec)] = spec
+    h[1:(n + 1) // 2] *= 2
+    z = np.fft.ifft(h)   # the analytic signal: the tone's phase and level, sample by sample
+    del h, spec
+    i = np.arange(n)
+    nb = n // 480 * 480   # the tone's frequency as recorded (the radio's clock against the PC's): the phase's slope
+    zb = (z[:nb] * np.exp(-2j * np.pi * hz / fs * i[:nb])).reshape(-1, 480).mean(axis=1)
+    w0 = 2 * np.pi * hz / fs + np.median(np.diff(np.unwrap(np.angle(zb)))) / 480
+    y = z * np.exp(-1j * w0 * i)
+    amp = np.abs(y)
+    a0 = np.median(amp)
+    ym = y[:n // 48 * 48].reshape(-1, 48).mean(axis=1)   # 1 ms each
+    pm = np.unwrap(np.angle(ym))
+    bad = np.flatnonzero((np.abs(np.diff(pm)) > 0.01) | (np.abs(ym[1:]) < 0.97 * a0))
+    events = []
+    for j in bad:
+        if events and j - events[-1][-1] <= 30:
+            events[-1].append(j)
+        else:
+            events.append([j])
+    out, ks = [], np.arange(-24000, 24001)
+    for ev in events:
+        j0, j1 = ev[0], ev[-1] + 1
+        pre, post = pm[max(0, j0 - 150):max(1, j0 - 5)], pm[j1 + 5:j1 + 150]
+        if len(pre) < 20 or len(post) < 20:
+            continue   # at the edge of the piece: its neighbour has it
+        step = float(np.median(post) - np.median(pre))
+        res = np.abs(np.angle(np.exp(1j * (step + w0 * ks))))   # k inserted samples turn the phase by -w0 k
+        o = np.argsort(res)[:2]
+        dip = int((amp[j0 * 48:(j1 + 1) * 48] < 0.5 * a0).sum())
+        out.append((int(j0 * 48), step, int(ks[o[0]]), float(res[o[0]]), int(ks[o[1]]), float(res[o[1]]), dip))
+    return float(w0 * fs / (2 * np.pi)), float(20 * np.log10(a0 / 32768)), out
+
+
+class GapSearch:
+    """The recording searched piece by piece as it comes: an event counts in the piece that holds its start."""
+
+    def __init__(self, fs=AUDIO_FS, hz=TONE_TO_PC, chunk_s=CHUNK_S, skip_s=1.0):
+        self.fs, self.hz = fs, hz
+        self.chunk, self.edge = int(chunk_s * fs), int(EDGE_S * fs)
+        self.next = int(skip_s * fs)   # where the next piece starts (the first second: the stream starting)
+        self.events, self.pieces = [], []
+
+    def feed(self, rec, final=False):
+        while True:
+            have = rec.have()
+            end = self.next + self.chunk
+            if have < end + self.edge:
+                if not final or have - self.next < 2 * self.fs:
+                    return
+                end = have
+            a, b = max(0, self.next - self.edge), min(have, end + self.edge)
+            hz, db, evs = tone_gaps(rec.take(a, b), self.fs, self.hz)
+            self.events += [((a + e[0]) / self.fs,) + e[1:] for e in evs if self.next <= a + e[0] < end]
+            self.pieces.append((self.next / self.fs, (end - self.next) / self.fs, hz, db))
+            rec.drop(end - self.edge)
+            self.next = end
+
+    def seconds(self):
+        return sum(p[1] for p in self.pieces)
+
+
+def drift(ts, ds):
+    """The change of played minus received over the polls, from a straight line through them, and its standard
+    error, both in samples: the buffers between stay, each packet lost on the way adds 48."""
+    np = need_numpy()
+    t, d = np.asarray(ts, float), np.asarray(ds, float)
+    if len(t) < 3:
+        return None, None
+    tc = t - t.mean()
+    slope = (tc * (d - d.mean())).sum() / (tc ** 2).sum()
+    resid = d - d.mean() - slope * tc
+    se = np.sqrt((resid ** 2).sum() / (len(t) - 2) / (tc ** 2).sum())
+    span = t[-1] - t[0]
+    return float(slope * span), float(se * span)
+
+
+class Recorder:
+    """The radio's tone as the computer records it: raw 16-bit samples at 48 kHz from ffmpeg (Windows) or arecord
+    (Linux), read as they come."""
+
+    def __init__(self, device, secs):
+        if os.name == "nt":
+            argv = [shutil.which("ffmpeg") or "ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error",
+                    "-f", "dshow", "-sample_rate", "48000", "-channels", "1", "-sample_size", "16",
+                    "-i", "audio=" + device, "-t", f"{secs:.0f}", "-f", "s16le", "-acodec", "pcm_s16le", "pipe:1"]
+        else:
+            argv = ["arecord", "-q", "-D", device, "-t", "raw", "-f", "S16_LE", "-r", "48000", "-c", "1",
+                    "-d", f"{secs:.0f}", "--buffer-time=500000"]
+        self.p = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.buf, self.base, self.errors, self.t_first = bytearray(), 0, [], None
+        self.lock = threading.Lock()
+        self.threads = [threading.Thread(target=self._out, daemon=True),
+                        threading.Thread(target=self._err, daemon=True)]
+        for t in self.threads:
+            t.start()
+
+    def _out(self):
+        while True:
+            b = self.p.stdout.read1(19200)
+            if not b:
+                return
+            with self.lock:
+                self.t_first = self.t_first or time.monotonic()
+                self.buf += b
+
+    def _err(self):
+        for ln in self.p.stderr:
+            self.errors.append(ln.decode(errors="replace").rstrip())
+
+    def have(self):
+        with self.lock:
+            return self.base + len(self.buf) // 2
+
+    def take(self, a, b):
+        np = need_numpy()
+        with self.lock:
+            raw = bytes(self.buf[2 * (a - self.base):2 * (b - self.base)])
+        return np.frombuffer(raw, "<i2").astype(float)
+
+    def drop(self, a):
+        with self.lock:
+            if a > self.base:
+                del self.buf[:2 * (a - self.base)]
+                self.base = a
+
+    def finish(self, timeout):
+        try:
+            self.p.wait(timeout)
+        except subprocess.TimeoutExpired:
+            self.p.terminate()
+            self.p.wait(5)
+        for t in self.threads:
+            t.join(5)
+        return self.p.returncode
+
+
+class WinmmPlayer:
+    """A tone looped by winmm's waveOut straight to the OSW's playback device (the default device stays as it is);
+    pos(): the samples Windows has played."""
+
+    def __init__(self, dev, tone, secs):
+        import ctypes
+        import ctypes.wintypes as wt
+
+        class WAVEFORMATEX(ctypes.Structure):
+            _fields_ = [("wFormatTag", wt.WORD), ("nChannels", wt.WORD), ("nSamplesPerSec", wt.DWORD),
+                        ("nAvgBytesPerSec", wt.DWORD), ("nBlockAlign", wt.WORD), ("wBitsPerSample", wt.WORD),
+                        ("cbSize", wt.WORD)]
+
+        class WAVEHDR(ctypes.Structure):
+            _fields_ = [("lpData", ctypes.c_void_p), ("dwBufferLength", wt.DWORD), ("dwBytesRecorded", wt.DWORD),
+                        ("dwUser", ctypes.c_size_t), ("dwFlags", wt.DWORD), ("dwLoops", wt.DWORD),
+                        ("lpNext", ctypes.c_void_p), ("reserved", ctypes.c_size_t)]
+
+        class MMTIME(ctypes.Structure):
+            _fields_ = [("wType", wt.UINT), ("u", ctypes.c_uint32 * 2)]
+
+        self.ct, self.MMTIME, self.winmm, self.errors = ctypes, MMTIME, ctypes.WinDLL("winmm"), []
+        fmt = WAVEFORMATEX(1, 1, AUDIO_FS, 2 * AUDIO_FS, 2, 16, 0)
+        self.h = wt.HANDLE()
+        r = self.winmm.waveOutOpen(ctypes.byref(self.h), dev, ctypes.byref(fmt), 0, 0, 0)
+        if r:
+            raise DeviceError(f"waveOutOpen: error {r}")
+        self.buf = ctypes.create_string_buffer(tone, len(tone))
+        self.hdr = WAVEHDR(ctypes.cast(self.buf, ctypes.c_void_p), len(tone), 0, 0, 0, 0, None, 0)
+        self.winmm.waveOutPrepareHeader(self.h, ctypes.byref(self.hdr), ctypes.sizeof(self.hdr))
+        self.hdr.dwFlags |= 0x4 | 0x8   # WHDR_BEGINLOOP | WHDR_ENDLOOP
+        self.hdr.dwLoops = int(secs * AUDIO_FS / (len(tone) // 2)) + 1
+        self.winmm.waveOutWrite(self.h, ctypes.byref(self.hdr), ctypes.sizeof(self.hdr))
+
+    @staticmethod
+    def devices():
+        import ctypes
+        import ctypes.wintypes as wt
+
+        class WAVEOUTCAPSW(ctypes.Structure):
+            _fields_ = [("wMid", wt.WORD), ("wPid", wt.WORD), ("vDriverVersion", wt.UINT),
+                        ("szPname", wt.WCHAR * 32), ("dwFormats", wt.DWORD), ("wChannels", wt.WORD),
+                        ("wReserved1", wt.WORD), ("dwSupport", wt.DWORD)]
+        winmm, out = ctypes.WinDLL("winmm"), []
+        for i in range(winmm.waveOutGetNumDevs()):
+            c = WAVEOUTCAPSW()
+            if not winmm.waveOutGetDevCapsW(i, ctypes.byref(c), ctypes.sizeof(c)):
+                out.append((i, c.szPname))
+        return out
+
+    def pos(self):
+        t = self.MMTIME(2, (0, 0))   # TIME_SAMPLES
+        self.winmm.waveOutGetPosition(self.h, self.ct.byref(t), self.ct.sizeof(t))
+        return int(t.u[0])
+
+    def close(self):
+        self.winmm.waveOutReset(self.h)
+        self.winmm.waveOutUnprepareHeader(self.h, self.ct.byref(self.hdr), self.ct.sizeof(self.hdr))
+        self.winmm.waveOutClose(self.h)
+
+
+class AplayPlayer:
+    """The tone fed to aplay in blocks of 10 ms; pos(): the samples written, which run ahead of those played by
+    the buffers (a constant, but for the jitter of aplay's periods of 20 ms)."""
+
+    def __init__(self, dev, tone, secs):
+        self.p = subprocess.Popen(["aplay", "-q", "-D", dev, "-t", "raw", "-f", "S16_LE", "-r", "48000", "-c", "1",
+                                   "--buffer-time=200000", "--period-time=20000"],
+                                  stdin=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        self.block, self.written, self.stopped, self.errors = tone[:960], 0, False, []
+        self.threads = [threading.Thread(target=self._feed, args=(secs,), daemon=True),
+                        threading.Thread(target=self._err, daemon=True)]
+        for t in self.threads:
+            t.start()
+
+    def _feed(self, secs):
+        try:
+            while not self.stopped and self.written < secs * AUDIO_FS:
+                self.p.stdin.write(self.block)
+                self.written += len(self.block) // 2
+        except OSError:
+            pass
+
+    def _err(self):
+        for ln in self.p.stderr:
+            self.errors.append(ln.decode(errors="replace").rstrip())
+
+    def pos(self):
+        return self.written
+
+    def close(self):
+        self.stopped = True
+        try:
+            self.p.stdin.close()
+        except OSError:
+            pass
+        try:
+            self.p.wait(5)
+        except subprocess.TimeoutExpired:
+            self.p.terminate()
+
+
+def alsa_devices(tool):
+    """ALSA's devices: [(plughw:CARD=..,DEV=.., the card's and the device's names)]."""
+    r = subprocess.run([tool, "-l"], capture_output=True, text=True, timeout=20)
+    return [(f"plughw:CARD={m.group(2)},DEV={m.group(4)}", f"{m.group(3)}, {m.group(5).strip()}")
+            for m in re.finditer(r"^card (\d+): (\S+) \[([^\]]*)\], device (\d+): (.*)$", r.stdout, re.M)]
+
+
+def audio_endpoints(args):
+    """The OSW's capture and playback devices: ((device, name), (device, name)); --capture and --playback pick
+    by part of the name (or an ALSA device such as plughw:2,0)."""
+    def pick(found, want, what):
+        if want and ":" in want and os.name != "nt":
+            return want, want
+        osw = [d for d in found if (want or "OSW").lower() in d[1].lower()]
+        if not osw:
+            seen = "; ".join(d[1] for d in found) or "none"
+            raise SystemExit(f"no {what} device of the OSW found (seen: {seen}); --{what} picks one by part of "
+                             f"its name")
+        return osw[0]
+    if os.name == "nt":
+        if not shutil.which("ffmpeg"):
+            raise SystemExit("osw.py audio needs ffmpeg on Windows (winget install ffmpeg)")
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "dummy"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+        caps = [(n, n) for n in re.findall(r'"([^"]+)" \(audio\)', r.stderr)]
+        return pick(caps, args.capture, "capture"), pick(WinmmPlayer.devices(), args.playback, "playback")
+    if not (shutil.which("arecord") and shutil.which("aplay")):
+        raise SystemExit("osw.py audio needs arecord and aplay on Linux (alsa-utils)")
+    return (pick(alsa_devices("arecord"), args.capture, "capture"),
+            pick(alsa_devices("aplay"), args.playback, "playback"))
+
+
+def audio(con, args, out):
+    """Both directions of the sound card at once for --minutes, with the console busy; the report in out."""
+    np = need_numpy()
+    secs = max(10.0, args.minutes * 60.0)
+    settle = min(15.0, secs / 4)   # the radio's loop finds the PC's clock first
+    (cap_dev, cap_name), (play_dev, play_name) = audio_endpoints(args)
+    started = datetime.datetime.now()
+    info0, st0 = con.cmd("info")["data"], con.cmd("usb status")["data"]
+    con.cmd(f"usb tone {TONE_TO_PC}")
+    tone = np.round(TONE_AMP * np.sin(2 * np.pi * TONE_FROM_PC / AUDIO_FS * np.arange(AUDIO_FS))).astype("<i2")
+    print(f"{secs:.0f} s: recording from {cap_name}, playing to {play_name}; Ctrl+C ends early")
+    rec = Recorder(cap_dev, secs)
+    player = (WinmmPlayer if os.name == "nt" else AplayPlayer)(play_dev, tone.tobytes(), secs + 20)
+    search, polls, infos, notes, error = GapSearch(), [], [], [], None
+    t0 = time.monotonic()
+    next_poll, next_info, next_print = POLL_S, 0.0, 30.0
+    try:
+        while rec.p.poll() is None and time.monotonic() - t0 < secs + 20:
+            el = time.monotonic() - t0
+            if el < next_poll:
+                time.sleep(min(0.2, next_poll - el))
+                continue
+            next_poll += POLL_S
+            st = con.cmd("usb status")["data"]
+            polls.append({"t": round(el, 2), "played": player.pos(), "to_pc": st.get("to_pc", {}),
+                          "from_pc": st.get("from_pc", {})})
+            if el >= next_info:
+                inf = con.cmd("info")["data"]
+                infos.append({"t": round(el, 2), "uptime_s": inf.get("uptime_s"), "stack_free": inf.get("stack_free"),
+                              "before_reset": inf.get("before_reset")})
+                next_info += INFO_S
+            notes += [e for e in con.log if "cmd" not in e]   # events and late answers; the answers are in polls
+            con.log.clear()
+            search.feed(rec)
+            if el >= next_print:
+                fp = polls[-1]["from_pc"]
+                print(f"{el:6.0f} s  radio -> PC: {len(search.events)} gaps in {search.seconds():.0f} s;  "
+                      f"PC -> radio: dropped {fp.get('dropped')}, missing {fp.get('missing')}, "
+                      f"{fp.get('clock_ppm')} ppm")
+                next_print += 30.0
+    except KeyboardInterrupt:
+        error = f"stopped by hand after {time.monotonic() - t0:.0f} s"
+    except (DeviceError, OSError) as e:
+        error = f"the console failed after {time.monotonic() - t0:.0f} s: {e}"
+    if error:
+        rec.p.terminate()
+    rc = rec.finish(30)
+    search.feed(rec, final=True)
+    player.close()
+    end = {}
+    try:
+        con.cmd("usb tone off")
+        end = {"status": con.cmd("usb status")["data"], "info": con.cmd("info")["data"]}
+    except (DeviceError, OSError) as e:
+        error = error or f"the console failed at the end: {e}"
+    return audio_report(out, args, con, dict(
+        secs=secs, settle=settle, capture=cap_name, playback=play_name, recorder_rc=rc, recorder_errors=rec.errors,
+        player_errors=player.errors, events=search.events, pieces=search.pieces, analysed_s=search.seconds(),
+        polls=polls, infos=infos, notes=notes, error=error, info0=info0, status0=st0, end=end,
+        started=started.isoformat(timespec="seconds")))
+
+
+def audio_checks(d):
+    """The checks of a run: [(group, check, ok, detail)]."""
+    np = need_numpy()
+    res = []
+    late = [p for p in d["polls"] if p["t"] >= d["settle"]]
+    pieces, events = d["pieces"], d["events"]
+    # radio -> PC
+    rec_ok = d["analysed_s"] >= 0.9 * (d["secs"] - 1) and d["error"] is None
+    res.append(("radio -> PC", "recording", rec_ok,
+                f"{d['analysed_s']:.0f} of {d['secs'] - 1:.0f} s searched, from {d['capture']}"
+                + (f"; the recorder: {'; '.join(d['recorder_errors'][:3])}" if d["recorder_errors"] else "")))
+    if pieces:
+        hz, db = float(np.median([p[2] for p in pieces])), float(np.median([p[3] for p in pieces]))
+        ppm = (hz / TONE_TO_PC - 1) * 1e6
+        res.append(("radio -> PC", "the tone", abs(ppm) < 200,
+                    f"{hz:.4f} Hz in the recording ({ppm:+.1f} ppm; the radio makes it at exactly {TONE_TO_PC} Hz "
+                    f"of its own samples, so a resampler on the way would show here)"))
+        res.append(("radio -> PC", "its level", abs(db - TONE_DBFS) < 1.0,
+                    f"{db:.2f} dBFS, the radio sends {TONE_DBFS} (lower: the recording level of the device in the "
+                    f"computer's sound settings)"))
+    res.append(("radio -> PC", "gaps", bool(pieces) and not events,
+                "none" if not events else f"{len(events)}: " + ", ".join(
+                    f"{e[0]:.3f} s {e[2]:+d} samples" + (f" ({e[6]} silent)" if e[6] else "") for e in events[:6])))
+    if len(late) >= 2:
+        sk = late[-1]["to_pc"].get("skips", 0) - late[0]["to_pc"].get("skips", 0)
+        res.append(("radio -> PC", "the radio's skips", sk == 0,
+                    f"{sk} after the first {d['settle']:.0f} s (the radio drops its oldest 16 ms when the computer "
+                    f"stops taking them)"))
+    # PC -> radio
+    streaming = [p for p in late if p["from_pc"].get("streaming")]
+    res.append(("PC -> radio", "playing", bool(late) and len(streaming) == len(late),
+                f"to {d['playback']}; the radio saw the stream in {len(streaming)} of {len(late)} polls"
+                + (f"; the player: {'; '.join(d['player_errors'][:3])}" if d["player_errors"] else "")))
+    tones = [(p["from_pc"]["tone_hz"], p["from_pc"].get("tone_dbfs")) for p in streaming
+             if p["from_pc"].get("tone_hz") is not None and p["from_pc"].get("tone_dbfs") is not None]
+    if tones:
+        hz, db = float(np.median([x[0] for x in tones])), float(np.median([x[1] for x in tones]))
+        fp = late[-1]["from_pc"]
+        res.append(("PC -> radio", "the tone at the radio", abs(hz - TONE_FROM_PC) < 2 and abs(db - TONE_DBFS) < 1.0,
+                    f"{hz:.1f} Hz, {db:.1f} dBFS, the median of {len(tones)} polls (sent: {TONE_FROM_PC} Hz, "
+                    f"{TONE_DBFS} dBFS; the computer's volume for the device: {fp.get('pc_volume_db')} dB"
+                    f"{', muted' if fp.get('pc_mute') else ''})"))
+    pts = [(p["t"], p["played"] - p["from_pc"]["samples"]) for p in streaming if "samples" in p["from_pc"]]
+    change, se = drift([t for t, _ in pts], [x for _, x in pts])
+    if change is not None:
+        lim = max(480.0, 3 * se)
+        res.append(("PC -> radio", "packets lost on the way", abs(change) <= lim,
+                    f"played minus received changed by {change:+.0f} samples ({change / 48:+.1f} packets of 1 ms, "
+                    f"± {se / 48:.1f}) in {pts[-1][0] - pts[0][0]:.0f} s; allowed {lim / 48:.0f} packets"))
+    if len(late) >= 2:
+        a, b = late[0]["from_pc"], late[-1]["from_pc"]
+        dr, mi = b.get("dropped", 0) - a.get("dropped", 0), b.get("missing", 0) - a.get("missing", 0)
+        res.append(("PC -> radio", "the radio's buffer", dr == 0 and mi == 0,
+                    f"dropped {dr}, missing {mi} after the first {d['settle']:.0f} s (the buffer overflowing or "
+                    f"running dry)"))
+        ppms = [p["from_pc"]["clock_ppm"] for p in late if p["from_pc"].get("clock_ppm") is not None]
+        if ppms:
+            res.append(("PC -> radio", "the computer's clock", abs(ppms[-1]) < 300,
+                        f"{ppms[-1]:.1f} ppm at the end ({min(ppms):.1f} to {max(ppms):.1f} after the first "
+                        f"{d['settle']:.0f} s), as the radio's loop finds it"))
+    # the radio
+    ups = [i["uptime_s"] for i in d["infos"]] + [d["end"].get("info", {}).get("uptime_s")]
+    ups = [u for u in ups if u is not None]
+    restarts = sum(1 for x, y in zip(ups, ups[1:]) if y < x)
+    detail = f"uptime {ups[0]:.0f} to {ups[-1]:.0f} s" if ups else "no answer to info"
+    res.append(("radio", "no restart", bool(ups) and restarts == 0 and d["error"] is None,
+                f"{d['error']}; {detail}" if d["error"] else detail))
+    sf = [i["stack_free"] for i in d["infos"] if i.get("stack_free") is not None]
+    if d["end"].get("info", {}).get("stack_free") is not None:
+        sf.append(d["end"]["info"]["stack_free"])
+    if sf:
+        res.append(("radio", "core 0's stack", min(sf) >= 512, f"at least {min(sf)} of 4096 bytes never used"))
+    return res
+
+
+def audio_report(out, args, con, d):
+    out.mkdir(parents=True, exist_ok=True)
+    checks = audio_checks(d)
+    ok = sum(c[2] for c in checks)
+    info = d["info0"]
+    lines = [f"# OSW sound card test, {datetime.datetime.fromisoformat(d['started']):%d %B %Y %H:%M}", "",
+             f"Firmware {info.get('firmware')} ({info.get('git', '')}) on {info.get('platform')}, board "
+             f"{info.get('board_id')}, through {con.link.name}. Both directions at once for {d['secs']:.0f} s; "
+             f"meanwhile the console asked `usb status` every {POLL_S:.0f} s and `info` every {INFO_S:.0f} s. Run "
+             f"with `tools/osw.py audio --minutes {args.minutes:g}` on {sys.platform}.", "",
+             f"**{ok} of {len(checks)} checks passed.**", "",
+             "| Group | Check | Result | Detail |", "|---|---|---|---|"]
+    lines += [f"| {g} | {c} | {'pass' if k else '**fail**'} | {t} |" for g, c, k, t in checks]
+    if d["events"]:
+        lines += ["", "## Gaps in the recording", "",
+                  "Time from the start of the recording; k: the samples inserted (+) or lost (-) that explain the step "
+                  "of the tone's phase best, then the next best (residual in rad); silent: samples under half the "
+                  "level.", "", "| t | step | k | next | silent |", "|---:|---:|---:|---:|---:|"]
+        lines += [f"| {e[0]:.3f} s | {e[1]:+.3f} rad | {e[2]:+d} ({e[3]:.4f}) | {e[4]:+d} ({e[5]:.4f}) | {e[6]} |"
+                  for e in d["events"][:50]]
+    every, rows, nxt = max(10.0, d["secs"] / 30), [], 0.0
+    for p in d["polls"]:
+        if p["t"] >= nxt:
+            rows.append(p)
+            nxt = p["t"] + every - POLL_S / 2
+    if rows:
+        t0, f0 = d["status0"].get("to_pc", {}), d["status0"].get("from_pc", {})   # the counters run since the start
+
+        def since(now, then, k):
+            return now.get(k, 0) - then.get(k, 0)
+        lines += ["", "## The radio's counters", "",
+                  "Since the test began; played: the samples the computer played, received: those the radio took; "
+                  "fill: the radio's buffer in its samples of 15.625 kHz; ppm: the computer's clock as the radio's "
+                  "loop finds it.", "",
+                  "| t | to PC: skips | from PC: received | played - received | dropped | missing | fill | ppm |",
+                  "|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        for p in rows:
+            fp, tp = p["from_pc"], p["to_pc"]
+            got = since(fp, f0, "samples")
+            lines.append(f"| {p['t']:.0f} s | {since(tp, t0, 'skips')} | {got} | {p['played'] - got} | "
+                         f"{since(fp, f0, 'dropped')} | {since(fp, f0, 'missing')} | {fp.get('fill')} | "
+                         f"{fp.get('clock_ppm')} |")
+    lines += ["", "[results.json](results.json): every poll, the pieces of the recording and the gaps.", ""]
+    (out / "report.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    data = dict(d, checks=[dict(group=g, check=c, ok=k, detail=t) for g, c, k, t in checks])
+    (out / "results.json").write_text(json.dumps(data, indent=1), encoding="utf-8", newline="\n")
+    for g, c, k, t in checks:
+        print(f"  {'pass' if k else 'FAIL'}  {g}: {c}: {t}")
+    print(f"{ok} of {len(checks)} checks passed; report in {out}")
+    return ok == len(checks)
+
+
+def audio_selftest():
+    """The gap search and the drift fit on made-up recordings: known gaps must be found where they are."""
+    np = need_numpy()
+    fs, rng = AUDIO_FS, np.random.default_rng(1)
+    x = TONE_AMP * np.sin(2 * np.pi * TONE_TO_PC / fs * np.arange(int(20.5 * fs)) + 0.3)
+    cuts = [(4.0, -48), (8.0, +48), (12.95, -768), (15.5, +3)]   # (s, samples inserted or lost): one at a seam
+    parts, last, shift, want = [], 0, 0, []
+    for s, k in cuts:
+        at = int(s * fs)
+        parts.append(x[last:at])
+        last = at - k if k < 0 else at
+        if k > 0:
+            parts.append(np.zeros(k))
+        want.append(((at + shift) / fs, k))
+        shift += k
+    parts.append(x[last:])
+    y = np.round(np.concatenate(parts) + rng.uniform(-0.5, 0.5, sum(map(len, parts)))).astype("<i2")
+
+    class Finished:   # a recording that is over, as Recorder gives it
+        def have(self):
+            return len(y)
+
+        def take(self, a, b):
+            return y[a:b].astype(float)
+
+        def drop(self, a):
+            pass
+
+    g = GapSearch(chunk_s=6.0)
+    g.feed(Finished(), final=True)
+    fails = []
+    if len(g.events) != len(want):
+        fails.append(f"{len(g.events)} gaps found, {len(want)} made: {g.events}")
+    for (t, k), e in zip(want, g.events):
+        if abs(e[0] - t) > 0.005 or k not in (e[2], e[4]):
+            fails.append(f"the gap at {t:.3f} s ({k:+d}) found at {e[0]:.3f} s as {e[2]:+d} or {e[4]:+d}")
+    clean = np.round(TONE_AMP * np.sin(2 * np.pi * TONE_TO_PC / fs * np.arange(12 * fs))).astype(float)
+    hz, db, ev = tone_gaps(clean)
+    if ev or abs(hz - TONE_TO_PC) > 1e-4 or abs(db - TONE_DBFS) > 0.02:
+        fails.append(f"a clean tone: {hz:.6f} Hz, {db:.3f} dBFS, {len(ev)} gaps")
+    t = np.arange(0.0, 60.0, 2.0)
+    for lost, name in ((0, "no loss"), (144, "three packets a poll")):
+        dd = 40000 + rng.normal(0, 400, len(t)) + lost * np.arange(len(t))
+        change, se = drift(t, dd)
+        if (abs(change) > max(480, 3 * se)) != bool(lost):
+            fails.append(f"the drift with {name}: {change:+.0f} ± {se:.0f} samples")
+    for f in fails:
+        print("FAIL", f)
+    print(f"audio self-test: {len(cuts)} made-up gaps, a clean tone and two drifts: "
+          f"{'passed' if not fails else f'{len(fails)} failed'}")
+    return not fails
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["cmd", "shell", "check", "flash", "shot"])
+    ap.add_argument("action", choices=["cmd", "shell", "check", "flash", "shot", "audio"])
     ap.add_argument("command", nargs="?", help="for cmd: the command line; for flash: the .uf2 file; for shot: the "
                                                "PNG file (osw-screen.png)")
     ap.add_argument("--wait", action="store_true", help="for shot: one at each press of the screenshot button")
     ap.add_argument("--port")
     ap.add_argument("--sim", help="path of osw_sim")
     ap.add_argument("--bench", action="store_true", help="with --sim: the bench build")
-    ap.add_argument("--out", help="report folder (default measurements/osw-check-<date>)")
+    ap.add_argument("--out", help="report folder (default measurements/osw-check-<date> or osw-audio-<date>)")
+    ap.add_argument("--minutes", type=float, default=1.0, help="for audio: how long (default 1)")
+    ap.add_argument("--capture", help="for audio: the recording device, by part of its name (or an ALSA device)")
+    ap.add_argument("--playback", help="for audio: the playback device, by part of its name (or an ALSA device)")
+    ap.add_argument("--selftest", action="store_true", help="for audio: test the analysis on made-up recordings")
     args = ap.parse_args()
+    if args.action == "audio" and args.selftest:
+        sys.exit(0 if audio_selftest() else 1)
+    if args.action == "audio" and args.sim:
+        ap.error("audio needs a radio: the simulator has no sound card")
     if args.action == "flash":
         if not args.command:
             ap.error("flash needs a .uf2 file")
@@ -530,6 +1084,11 @@ def main():
             print(f"connected to {con.link.name}; empty line ends")
             for line in iter(lambda: input("osw> "), ""):
                 print(json.dumps(con.cmd(line, check=False), indent=1))
+        elif args.action == "audio":
+            out = pathlib.Path(args.out) if args.out else ROOT / "measurements" / \
+                f"osw-audio-{datetime.datetime.now():%Y%m%d-%H%M}"
+            if not audio(con, args, out):
+                sys.exit(1)
         else:
             chk = Check(con)
             chk.run()

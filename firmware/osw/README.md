@@ -218,6 +218,9 @@ python tools/osw.py shell                    # type commands, answers in JSON
 python tools/osw.py flash build/osw.uf2      # boot loader over USB, copy, wait for the firmware
 python tools/osw.py shot [screen.png]        # a screenshot of the display as a PNG; --wait: one at each press of
                                              # the control with the action screenshot (screen-001.png, ...)
+python tools/osw.py audio [--minutes 60]     # the sound card both ways at once, with the console busy; report in
+                                             # measurements/osw-audio-<date>/
+python tools/osw.py audio --selftest         # its analysis on made-up recordings (numpy only)
 python tools/osw.py check --sim build/osw-host/osw_sim [--bench]
 ```
 
@@ -231,6 +234,20 @@ and answer. The CI runs it against `osw_sim` for the board and the bench (artifa
 goes to the display, in RGB565 and base64 (`gui shot`, one line of JSON of about 410 kB, a few seconds over USB). The control with the action screenshot does the same as an event when the PC has switched them on
 (`events on`); `shot --wait` does that and saves each. A PC that keeps the port open without reading holds the display
 for at most 8 s.
+
+`audio` tests the sound card both ways at once, with the console busy meanwhile (`usb status` every 2 s, `info` every 30
+s), for a minute or as long as `--minutes` says. The radio sends its test tone (`usb tone 1031`), the PC records it, and
+the recording is searched for gaps: samples lost or inserted turn the tone's phase by a step, and since 1031 is a prime
+the step tells how many; a packet that never came leaves a dip of silence as well. At the same time the PC plays a 1000
+Hz tone at -12 dBFS to the radio, whose meter reads its frequency and level (`usb status`); the samples the PC played
+against those the radio received show packets lost on the way (Windows reports its playback position in steps of about
+10 ms: the line through all polls may change by ten packets, or three standard errors), beside the radio's own counters
+(its buffer dropped or missing, its skips towards the PC) and the PC's clock as the radio's loop finds it. The radio
+must not restart, and `info` gives core 0's stack. It needs numpy, ffmpeg on Windows (the playback goes through winmm)
+or arecord and aplay on Linux, and finds the devices by "OSW" in their names (`--capture` and `--playback` pick others
+by part of the name, or an ALSA device). The CI runs `audio --selftest`: four gaps cut into a made-up recording must be
+found where they are, with their length, a clean tone must show none, and the fit of the counts must tell three packets
+lost a poll from none.
 
 ## In the browser: the front panel and the workshop
 
