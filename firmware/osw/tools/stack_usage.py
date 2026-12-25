@@ -50,9 +50,12 @@ CORES = [
 ]
 # LVGL's features that neither the screens nor the default theme use, left out of the second estimate (as --cut: a
 # name: its calls; >name: every call to it; caller>callee: that call). The screens draw on canvases of RGB565, with
-# Montserrat and DejaVu in bitmaps, and set neither shadows nor transformations nor recoloring.
+# Montserrat and DejaVu in bitmaps, and set neither shadows nor transformations nor recoloring, nor anything that
+# draws a widget through a layer of its own (the default theme clips corners only of classes the screens never make).
 UNUSED = {
     ">lv_draw_layer_finish_drop_shadow": "drop shadows (the styles drop_shadow_*)",
+    ">lv_draw_sw_layer": "layers drawn onto their parent (clip_corner, opa_layered, blend modes, masks, "
+                         "transformations)",
     ">lv_draw_sw_transform": "images drawn pixel by pixel (rotated or scaled, with a color key, or rounded and "
                              "recolored)",
     "draw_letter_cb>lv_draw_sw_image": "rotated letters and letters that are images",
