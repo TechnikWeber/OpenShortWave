@@ -10,7 +10,7 @@
 		(rev "0.3-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
-		(comment 2 "Parts and connections: tools/schgen/design.py; edit in KiCad from now on")
+		(comment 2 "Source: tools/schgen/design.py and sheets.py; do not edit in KiCad")
 	)
 	(lib_symbols
 		(symbol "Amplifier_Current:INA180A1"

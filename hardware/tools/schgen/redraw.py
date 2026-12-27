@@ -32,7 +32,7 @@ from design import SHEETS  # noqa: E402
 import sheets              # noqa: E402
 
 COMMENTS = ["Draft, not reviewed: values are first cuts (hardware/README.md)",
-            "Parts and connections: tools/schgen/design.py; edit in KiCad from now on"]
+            "Source: tools/schgen/design.py and sheets.py; do not edit in KiCad"]
 
 
 def guard():
@@ -121,8 +121,9 @@ def write_root(root_uuid, sheet_pins):
     b.uid = DetUid(f"{NAME}.kicad_sch")
     em = b.Emitter(NAME, root_uuid)
     items = [b.note("OpenShortWave OSW v0.3", 15.24, 15.24, 3.0, True),
-             b.note("Product board at 25 W, draft of 21 December 2026: placed, not routed, not reviewed and not for "
-                    "ordering. 80, 40, 20 and 10 m, relay-switched (11 m transmit only with JP203 cut, into a dummy\n"
+             b.note("Product board at 25 W, routed on 23 December 2026, not reviewed by an expert and not for "
+                    "ordering yet. 80, 40, 20 and 10 m, relay-switched (11 m transmit only with JP203 cut, into a "
+                    "dummy\n"
                     "load). First build: receive on every band, transmit on 20 m and 11+10 m (the stages and networks "
                     "of 80 and 40 m not fitted). Polar transmitter (Si5351 phase path, envelope buck, class E PA of\n"
                     "one EPC2052 per band under one heat sink), Tayloe receiver and 24-bit codec (its DAC drives the "

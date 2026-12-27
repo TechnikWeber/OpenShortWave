@@ -559,12 +559,12 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`), for the README and the blog |
 | `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the bare board, its parts as fitted, the display module, the heat sink, the parts the first build leaves out ("all bands") and the accessory port, each a GLB file of its own that the viewer shows or hides; with the display go the corners of its active area and the six planned screens of the firmware, which the viewer lays onto it. It merges the parts of KiCad's export into one mesh per colour and compresses it, 2 MB for the parts and 1 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board or of the planned screens; they are not in the repository |
 
-The scripts are the source: changes go into them, and the files are written again. They refuse to overwrite edits
-made in KiCad, except the designators: `board.py` keeps those, relative to their footprint. They also refuse while
-KiCad has the project open. They run in the KiCad container or, on Windows, with the Python of the KiCad
-installation. The routed v0.2 (15 December 2026, archived on the tag `osw-v0.2`) had its KiCad files as the source
-for good. For v0.3 the owner asked for a new placed board (21 December 2026), so the scripts wrote it; once fine
-placement and routing of v0.3 begin in KiCad, its KiCad files become the source for good as well.
+The scripts are the source of the schematic: changes go into `design.py` and `sheets.py`, and `redraw.py` writes the
+sheets again. The board has been its own source since it was routed (23 December 2026): changes go into
+`osw/osw.kicad_pcb`, in KiCad or with the router ([LAYOUT.md](LAYOUT.md#working-on-the-board)), and `board.py` does not
+run again, because it would build the board without the routing. Both scripts refuse to overwrite edits made in KiCad
+(`board.py` except the designators, which it keeps relative to their footprint), and they refuse while KiCad has the
+project open. They run in the KiCad container or, on Windows, with the Python of the KiCad installation.
 
 ## Open points
 

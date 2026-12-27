@@ -142,9 +142,8 @@ whole group and run the layout check again.
 [`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) measures the critical ways of this list, item by item,
 against a target: straight from pad to pad as long as a net has no tracks, then its tracks. It also checks the
 distance from the front buck to the receiver mixer and the heights of the parts under the display, under the heat
-sink and under the front plate. It runs with KiCad's Python, like `board.py`, and in the workflow hardware.yml on
-every push, with `--strict` once the board is routed (v0.2 since 15 December 2026; v0.3 once `ROUTED` in the
-workflow is set to `"true"`).
+sink and under the front plate. It runs with KiCad's Python and in the workflow hardware.yml on every push, with
+`--strict`, as the board is routed (`ROUTED` in the workflow is `"true"`).
 
 ### Tier 1, very critical: whether the transmitter works cleanly
 
@@ -333,17 +332,14 @@ the converter for 3 A; the tuner of the stack gets the same outline and holes.
 
 ## Working on the board
 
-Until fine placement begins, the scripts in [`tools/schgen/`](tools/schgen/) are the source: changes to parts,
-connections or the floor plan go into them, and `redraw.py` and `board.py` write the files again. Designators may
-be placed in KiCad meanwhile: `board.py` keeps them (in `tools/schgen/designators.json`, relative to their
-footprint) and refuses to run after any other edit made in KiCad. Close KiCad before running the scripts.
+The routed board is its own source: changes go into `osw/osw.kicad_pcb`, in KiCad or with the [router](#router). The
+schematic is drawn by the scripts in [`tools/schgen/`](tools/schgen/). Close KiCad before running one of them.
 
-Once fine placement and routing begin, the KiCad files are the source:
-
-1. **Schematic changes** are made in the schematic editor. In the PCB editor, Tools → Update PCB from Schematic
-   (F8) takes them over.
-2. **Do not run `tools/schgen/board.py` again.** It refuses to overwrite a board with moved footprints or tracks;
-   `--force` would throw the routing away.
+1. **Schematic changes** go into `design.py` (parts, nets) and `sheets.py` (drawing), and `redraw.py` writes the
+   sheets again; it refuses if a sheet was edited in KiCad. In the PCB editor, Tools → Update PCB from Schematic (F8)
+   takes the changes over.
+2. **Do not run `tools/schgen/board.py` again.** It builds the board without the routing, so it refuses to overwrite
+   one with moved footprints or tracks; `--force` would throw the routing away.
 3. **Before every commit:** refill the zones (Edit → Fill All Zones, `B`) and run Inspect → Design Rules Checker
    with "Test for parity between PCB and schematic". Then run `tools/schgen/layoutcheck.py` (with KiCad closed): the
    lengths of the critical ways, the distance from the front buck to the receiver and the heights under the

@@ -5,11 +5,12 @@ as shipped with KiCad 10.0.8) that the parts of the board (OSW v0.3) show. With 
 `kicad-cli pcb render` work from a fresh clone, without the KiCad 3D library and without setting
 `KICAD10_3DMODEL_DIR`.
 
-`hardware/tools/schgen/board.py` points every footprint whose model is here to
-`${KIPRJMOD}/../lib/kicad-3dmodels/…`. A model that is missing keeps its library path, and the script names it. To
-add one, copy it with its folder from the KiCad 3D library of a KiCad 10.0.8 installation
-(`/usr/share/kicad/3dmodels`, on Fedora the package kicad-packages3d; the `kicad/kicad` container image has no 3D
-models), then run `board.py` again.
+On the board, every footprint whose model is here points to `${KIPRJMOD}/../lib/kicad-3dmodels/…`. To add the model
+of a new part, copy it with its folder from the KiCad 3D library of a KiCad 10.0.8 installation
+(`/usr/share/kicad/3dmodels`, on Fedora the package kicad-packages3d, on Windows
+`C:\Program Files\KiCad\10.0\share\kicad\3dmodels`; the `kicad/kicad` container image has no 3D models). A new
+footprint still has the path of the KiCad library: change it to the one above on the board (PCB editor, Footprint
+Properties → 3D Models).
 
 Four footprints have no model in the KiCad library: the barrel jack, the 2920 fuse, the 3.2 × 2.5 mm TCXO and the
 DSBGA-6 of the LMG1020 drivers. Their models are in [`../osw.3dshapes`](../osw.3dshapes/README.md), as are those of
