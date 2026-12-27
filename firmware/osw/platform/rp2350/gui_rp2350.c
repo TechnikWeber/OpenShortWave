@@ -10,23 +10,41 @@
 #include "touch.h"
 
 static bool g_on;
+static bool g_dark;            // the display has its supply; its light waits for the first picture
+static uint32_t g_dark_n;      // ... which comes after this many bands
+
+static void wait_ms(uint32_t ms) {   // for the controller, when it has its supply; USB goes on meanwhile
+    if (lcd_on())
+        hal_delay_ms(ms);
+}
 
 void plat_gui_start(void) {
     lv_init();
     lv_tick_set_cb(hal_ms);
-    lv_delay_set_cb(hal_delay_ms);   // the controller's start waits 0.6 s: USB goes on meanwhile
-    touch_lcd_reset();               // the controller in step, whatever a reset left it in (it has no CS)
+    lv_delay_set_cb(wait_ms);
     lcd_init();
     touch_init();
     gui_init();
-    lv_refr_now(NULL);   // the first picture, then the light
-    lcd_backlight(g_app.set.backlight);
     g_on = true;
 }
 
+void plat_gui_supply(bool on) {
+    lcd_power(on);
+    touch_power(on);
+    g_dark = on;
+    g_dark_n = lcd_flushes();
+}
+
+// The picture after lcd_power comes from here, not from plat_gui_supply: LVGL's redraw goes deep into core 0's stack,
+// and app_poll calls hal_supply some levels down.
 void plat_gui_poll(void) {
-    if (g_on)
-        gui_poll();
+    if (!g_on)
+        return;
+    gui_poll();
+    if (g_dark && lcd_flushes() != g_dark_n) {   // LVGL has sent the whole screen
+        g_dark = false;
+        lcd_backlight(g_app.set.backlight);
+    }
 }
 
 void gui_plat_touch(int x, int y, bool down) {

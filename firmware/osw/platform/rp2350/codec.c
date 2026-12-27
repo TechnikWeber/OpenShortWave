@@ -46,8 +46,8 @@ static cpx g_iq[CHUNK];
 
 static struct {
     bool present, running;
-    PIO pio;
-    uint sm, ch_in, ch_out;
+    PIO pio;          // NULL: no state machine free
+    uint sm, off, ch_in, ch_out;
     uint32_t rd;      // the next frame to take from g_in
     uint32_t wr;      // the next frame to write into g_out
     uint32_t aud_r;   // the next sample of the receiver's audio ring
@@ -270,10 +270,14 @@ static const cons_group g_codec = {"codec", "the codec PCM3060: the receiver's I
                                    (int)(sizeof k_codec / sizeof k_codec[0])};
 
 // ---------------------------------------------------------------- set-up, core 0
-static bool start_pio(void) {
-    uint off;
-    if (!pio_claim_free_sm_and_add_program(&osw_i2s_program, &C.pio, &C.sm, &off))
-        return false;
+void codec_init(void) {
+    cons_add(&g_app.con, &g_codec);
+    if (!pio_claim_free_sm_and_add_program(&osw_i2s_program, &C.pio, &C.sm, &C.off)) {
+        C.pio = NULL;
+        return;
+    }
+    C.ch_in = (uint)dma_claim_unused_channel(true);
+    C.ch_out = (uint)dma_claim_unused_channel(true);
     pio_gpio_init(C.pio, GP_I2S_DIN);
     pio_gpio_init(C.pio, GP_I2S_DOUT);
     pio_gpio_init(C.pio, GP_I2S_BCK);
@@ -281,20 +285,32 @@ static bool start_pio(void) {
     pio_sm_set_consecutive_pindirs(C.pio, C.sm, GP_I2S_DIN, 1, true);
     pio_sm_set_consecutive_pindirs(C.pio, C.sm, GP_I2S_BCK, 2, false);
     pio_sm_set_consecutive_pindirs(C.pio, C.sm, GP_I2S_DOUT, 1, false);
-    pio_sm_config c = osw_i2s_program_get_default_config(off);
+}
+
+static void dma_stop(uint ch) {   // the enable bit first, or the abort could start it again (RP2350-E5)
+    hw_clear_bits(&dma_hw->ch[ch].al1_ctrl, DMA_CH0_CTRL_TRIG_EN_BITS);
+    dma_channel_abort(ch);
+}
+
+// The state machine and the DMA from the start of a frame and of the rings: the supply may have gone in the middle of a
+// frame, and the program looks only at LRCK at a frame's end, so it could go on some bits out of step (i2s.pio).
+static void streams_start(void) {
+    pio_sm_set_enabled(C.pio, C.sm, false);
+    dma_stop(C.ch_in);
+    dma_stop(C.ch_out);
+    pio_sm_config c = osw_i2s_program_get_default_config(C.off);
     sm_config_set_in_pin_base(&c, GP_I2S_DOUT);
     sm_config_set_out_pins(&c, GP_I2S_DIN, 1);
     sm_config_set_jmp_pin(&c, GP_I2S_LRCK);
     sm_config_set_in_shift(&c, false, false, 32);    // MSB first, push by the program
     sm_config_set_out_shift(&c, false, false, 32);   // MSB first, pull by the program
     sm_config_set_clkdiv_int_frac8(&c, 1, 0);
-    pio_sm_init(C.pio, C.sm, off + osw_i2s_offset_start, &c);
+    pio_sm_init(C.pio, C.sm, C.off + osw_i2s_offset_start, &c);   // the FIFOs empty
 
     // the rings, endless: the I/Q frames in, the DAC frames out, word for word with the state machine (silent at
     // first: the start-up code does not clear them, platform.h)
     memset(g_in, 0, sizeof g_in);
     memset(g_out, 0, sizeof g_out);
-    C.ch_in = (uint)dma_claim_unused_channel(true);
     dma_channel_config_t d = dma_channel_get_default_config(C.ch_in);
     channel_config_set_transfer_data_size(&d, DMA_SIZE_32);
     channel_config_set_read_increment(&d, false);
@@ -304,7 +320,6 @@ static bool start_pio(void) {
     channel_config_set_high_priority(&d, true);
     dma_channel_configure(C.ch_in, &d, g_in, &C.pio->rxf[C.sm], dma_encode_endless_transfer_count(), true);
 
-    C.ch_out = (uint)dma_claim_unused_channel(true);
     d = dma_channel_get_default_config(C.ch_out);
     channel_config_set_transfer_data_size(&d, DMA_SIZE_32);
     channel_config_set_read_increment(&d, true);
@@ -315,25 +330,32 @@ static bool start_pio(void) {
     dma_channel_configure(C.ch_out, &d, &C.pio->txf[C.sm], g_out, dma_encode_endless_transfer_count(), true);
 
     pio_sm_set_enabled(C.pio, C.sm, true);   // waits for the codec's first frame
-    return true;
 }
 
-bool codec_init(void) {
+bool codec_start(void) {
     interp_init(&C.ip);
-    cons_add(&g_app.con, &g_codec);
     // The mode registers to their defaults, the formats while both converters save power (as the data sheet
     // asks), then both on: the ADC starts BCK and LRCK, the converters are ready after 2048 / fs (22 ms).
     C.present = reg(REG_SYS, SYS_RESET);
     if (!C.present)
         return false;
     hal_delay_ms(1);
-    bool ok = reg(REG_SYS, SYS_SAVE) && reg(REG_DAC, DAC_SLAVE) && reg(REG_ADC, ADC_MASTER);
-    if (!ok || !start_pio())
+    if (!C.pio || !reg(REG_SYS, SYS_SAVE) || !reg(REG_DAC, DAC_SLAVE) || !reg(REG_ADC, ADC_MASTER))
         return false;
+    streams_start();
     if (!reg(REG_SYS, SYS_ON))
         return false;
     hal_delay_ms(25);
+    C.t_last = 0;   // a new start is no overrun
     C.t_sec = time_us_64();
     C.running = true;   // core 1 begins with the next call of codec_work
     return true;
+}
+
+void codec_stop(void) {
+    C.running = C.present = false;
+    if (!C.pio)
+        return;
+    pio_sm_set_enabled(C.pio, C.sm, false);
+    pio_sm_set_pins_with_mask(C.pio, C.sm, 0, 1u << GP_I2S_DIN);   // low, in the middle of a word too
 }

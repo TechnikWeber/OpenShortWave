@@ -17,7 +17,9 @@
 #define F_GPIO_WRITE 0xF4    // the levels of the pins that are GPIO: bit 0 SS0, 1 SS1, 2 SS2
 #define F_GPIO_ENABLE 0xF6   // which pins are GPIO (1) instead of chip selects; a new GPIO is input only
 #define F_GPIO_CONFIG 0xF7   // two bits a pin: 01 push-pull, 11 open drain, 00 and 10 input only
+#define GPIO_T_CS 0x01       // SS0/GPIO0: the touch controller's chip select through R1031
 #define GPIO_LCD_RST 0x02    // SS1/GPIO1: the display's reset through R1032
+#define GPIO0_PUSH_PULL 0x01
 #define GPIO1_OPEN_DRAIN 0x0C
 #define SPI_CFG 0x01     // MSB first, mode 0, 455 kHz
 #define XPT_X 0xD1       // XPT2046: 12 bits, differential, the ADC stays on between conversions
@@ -37,6 +39,7 @@ static const int32_t k_default[6] = {K(W, 3600), 0, -250 * K(W, 3600), 0, K(H, 3
 
 static struct {
     bool present;
+    bool on;         // the module has its supply (touch_power)
     uint32_t polls, errors;
     int rx, ry, z;   // the last raw reading
     bool pressed;
@@ -139,7 +142,7 @@ static void read_cb(lv_indev_t *i, lv_indev_data_t *d) {
             T.inj.active = false;   // the release is read once
         return;
     }
-    if (T.present)
+    if (T.present && T.on)
         poll();
     d->point.x = T.x;
     d->point.y = T.y;
@@ -165,6 +168,7 @@ static int usage(out_t *o, const char *u) {
 
 static void out_touch(out_t *o) {
     out_bool(o, "present", T.present);
+    out_bool(o, "on", T.on);     // off: the module waits for the 13.8 V
     out_uint(o, "polls", T.polls);
     out_uint(o, "errors", T.errors);
     out_bool(o, "pressed", T.pressed);
@@ -237,6 +241,17 @@ bool touch_lcd_reset(void) {
         return false;
     hal_delay_ms(130);  // 2.3 V after 11 ms, then 120 ms before the controller takes commands
     return true;
+}
+
+// U1003 lives on the Pico's 3.3 V and drives T_CS and the display's reset high from its own reset on, into a module
+// that has no supply yet: both low then. touch_lcd_reset makes SS0 the chip select again (lcd_power calls it).
+void touch_power(bool on) {
+    T.on = on;
+    T.pressed = false;
+#ifndef OSW_BENCH
+    if (!on && T.present && fn2(F_GPIO_ENABLE, GPIO_T_CS | GPIO_LCD_RST) && fn2(F_GPIO_WRITE, 0))
+        fn2(F_GPIO_CONFIG, GPIO0_PUSH_PULL | GPIO1_OPEN_DRAIN);
+#endif
 }
 
 bool touch_init(void) {

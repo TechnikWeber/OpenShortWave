@@ -35,6 +35,13 @@ bool hal_ptt(void);            // microphone PTT pressed
 bool hal_key(int n);           // key jack: 0 = tip (dit, straight key), 1 = ring (dah)
 int32_t hal_enc_count(void);   // quadrature transitions of the encoder since boot, signed
 
+// ---------------------------------------------------------------- the 13.8 V
+// Core 0: they came (at the start as well) or went (app.c, supply_poll). The PC's USB alone runs the Pico, U203, U204
+// and U1003, but neither the front buck, the codec nor the display module. Without the 13.8 V their clocks stand still
+// and the pins towards them are low or let go, so that the Pico does not feed them through their input diodes. When the
+// 13.8 V come, the clocks start, the codec and the display are set up (again) and the picture is drawn.
+void hal_supply(bool on);
+
 // ---------------------------------------------------------------- transmitter (src/app/tx.c)
 // The safe state: PA_EN_N high (drivers off), the envelope half bridge off (both inputs low), the PWM stopped.
 void hal_tx_safe(void);

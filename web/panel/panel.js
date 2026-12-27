@@ -70,7 +70,8 @@ async function connect(kind) {
     $('rig').classList.remove('off');
     $('tools').classList.remove('off');
     $('btnOff').hidden = false;
-    say(`Connected to ${l.name}, firmware ${info.firmware}` +
+    if (info.supply === false) say(NO_SUPPLY, true);
+    else say(`Connected to ${l.name}, firmware ${info.firmware}` +
       (info.transmit ? '.' : ': this build does not transmit.'));
     audioKind();
     timer = setInterval(poll, 250);
@@ -80,6 +81,9 @@ async function connect(kind) {
     await c.close();
   }
 }
+
+// The PC's USB runs the radio's computer, but neither its receiver, its display nor its transmitter (info: supply).
+const NO_SUPPLY = 'The radio runs on this computer\'s USB alone: it receives and transmits once its 13.8 V are there.';
 
 function offline(text, bad) {
   clearInterval(timer);
@@ -244,6 +248,10 @@ function onEvent(ev) {
   case 'tx_trip': print(`the protection tripped: ${d.reason}`); say('The protection tripped: ' + d.reason, true); break;
   case 'tx_refused': print(`a transmission was refused: ${d.reason}`); break;
   case 'scan': print('scan: ' + JSON.stringify(d)); break;
+  case 'supply':
+    print(d.on ? `the 13.8 V are there (${d.vin_v} V)` : `the 13.8 V are gone (${d.vin_v} V)`);
+    say(d.on ? 'The 13.8 V are there: the receiver runs.' : NO_SUPPLY, !d.on);
+    break;
   case 'ana_end': print(`the sweep is ${d.state}: ${d.points} points${d.why ? ', ' + d.why : ''}`); break;
   case 'wspr': print(`the WSPR beacon stopped: ${d.why || ''}`); break;
   default: break;

@@ -73,6 +73,8 @@ static uint32_t g_usb_off_at, g_usb_on_at;   // usb card: off the bus, then on a
 static bool g_reboot_bootsel;
 static volatile bool g_con_dtr, g_con_hello;   // the USB interrupt sets them
 static uint32_t g_led_t;
+static bool g_supply;    // the 13.8 V are there (hal_supply)
+static bool g_started;   // plat_start is done: the codec and the display follow hal_supply at once
 static app_noinit __uninitialized_ram(g_noinit);
 
 // ---------------------------------------------------------------- what stopped a core
@@ -250,6 +252,52 @@ static void input_pullup(uint pin) {
 
 static void si_bus_recover(void);
 
+// ---------------------------------------------------------------- the 13.8 V
+#ifndef OSW_BENCH
+static void out_low(uint pin) {
+    gpio_init(pin);   // an input at first, its latch low
+    gpio_set_dir(pin, GPIO_OUT);
+}
+
+static void supply_clocks(bool on) {
+    if (!on) {
+        out_low(GP_CLK_5VF);
+        out_low(GP_CODEC_SCKI);
+        return;
+    }
+    // clock of the front buck U107: 150 MHz / 70 = 2.1429 MHz, its harmonics fall between the bands
+    uint slice = pwm_gpio_to_slice_num(GP_CLK_5VF);
+    pwm_set_wrap(slice, CLK_5VF_TOP);
+    pwm_set_chan_level(slice, pwm_gpio_to_channel(GP_CLK_5VF), (CLK_5VF_TOP + 1) / 2);
+    pwm_set_enabled(slice, true);
+    gpio_set_function(GP_CLK_5VF, GPIO_FUNC_PWM);
+
+    // system clock of the codec: USB PLL 48 MHz / 2 = 24 MHz on GPOUT0. After its supply the codec counts 1024 of them
+    // (43 us) before it listens.
+    clock_gpio_init(GP_CODEC_SCKI, CLOCKS_CLK_GPOUT0_CTRL_AUXSRC_VALUE_CLKSRC_PLL_USB, 2);
+    hal_delay_ms(2);
+}
+#endif
+
+static void supply_devices(void) {
+#ifndef OSW_BENCH
+    if (g_supply)
+        codec_start();
+    else
+        codec_stop();
+#endif
+    plat_gui_supply(g_supply);
+}
+
+void hal_supply(bool on) {
+    g_supply = on;
+#ifndef OSW_BENCH
+    supply_clocks(on);
+#endif
+    if (g_started)
+        supply_devices();
+}
+
 void plat_init(void) {
     g_watchdog_reset = watchdog_enable_caused_reboot();
     g_lock = spin_lock_init((uint)spin_lock_claim_unused(true));
@@ -295,20 +343,7 @@ void plat_init(void) {
     txhw_init();
 
 #ifndef OSW_BENCH
-    // backlight off until the display has something to show (low = on)
-    gpio_init(GP_LCD_BL);
-    gpio_put(GP_LCD_BL, 1);
-    gpio_set_dir(GP_LCD_BL, GPIO_OUT);
-
-    // clock of the front buck U107: 150 MHz / 70 = 2.1429 MHz, its harmonics fall between the bands
-    gpio_set_function(GP_CLK_5VF, GPIO_FUNC_PWM);
-    uint slice = pwm_gpio_to_slice_num(GP_CLK_5VF);
-    pwm_set_wrap(slice, CLK_5VF_TOP);
-    pwm_set_chan_level(slice, pwm_gpio_to_channel(GP_CLK_5VF), (CLK_5VF_TOP + 1) / 2);
-    pwm_set_enabled(slice, true);
-
-    // system clock of the codec: USB PLL 48 MHz / 2 = 24 MHz on GPOUT0
-    clock_gpio_init(GP_CODEC_SCKI, CLOCKS_CLK_GPOUT0_CTRL_AUXSRC_VALUE_CLKSRC_PLL_USB, 2);
+    supply_clocks(false);   // until app_init has read VIN_SENSE; the display's pins stay inputs until lcd_init
 #endif
 }
 
@@ -318,6 +353,8 @@ void plat_start(void) {
     codec_init();
 #endif
     plat_gui_start();   // the bench too, without a display: its pixels go nowhere (lcd.c), screenshots work
+    g_started = true;
+    supply_devices();   // app_init has found the 13.8 V, or not
 }
 
 bool plat_core1_work(void) {   // the transmit chain first: its PWM ring must never run dry

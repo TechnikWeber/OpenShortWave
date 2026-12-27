@@ -63,10 +63,10 @@ static bool apply(synth_t *s, const si_clk *c, bool pll_b, bool new_ms) {
     return true;
 }
 
-bool synth_init(synth_t *s, double xtal_hz, double rx_lo_hz, double tx_hz) {
+bool synth_init(synth_t *s, double xtal_hz, double rx_lo_hz, double tx_hz, bool powered) {
     memset(s, 0, sizeof *s);
     s->xtal_hz = xtal_hz;
-    s->present = hal_si_probe(SI5351_ADDR);
+    s->present = powered && hal_si_probe(SI5351_ADDR);
     if (si_clk_plan(&s->rx, xtal_hz, 4.0 * rx_lo_hz, 0) || si_clk_plan_tx(&s->tx, xtal_hz, tx_hz, 0))
         return false;
     if (!s->present)

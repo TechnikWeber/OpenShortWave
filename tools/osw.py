@@ -239,6 +239,8 @@ class Check:
         self.data["info"] = info
         bench = info.get("bench", False)
         print(f"OSW {info['firmware']} on {info['platform']}, {board_text(info)}")
+        if not info.get("supply", True):   # firmware from before it knew this: no such field
+            raise DeviceError("the radio runs on the PC's USB alone: connect its 13.8 V for the check")
         self.item("system", "firmware answers", True, info["firmware"] + " " + info.get("git", ""))
         self.item("system", "clock 150 MHz", info["sys_hz"] == 150_000_000, f"{info['sys_hz']} Hz")
         self.item("system", "program below the settings", info["flash_used"] <= info["store_offset"],

@@ -212,6 +212,39 @@ static void test_trips(void) {
     run("events off");
 }
 
+// The 13.8 V go while it transmits (the plug): off at once; when they are back it transmits again.
+static void test_unplugged(void) {
+    sim_tx_state s;
+    run("tx arm on");
+    start("tx tone", 5);
+    CHECK(wait_state(TXS_ON, 60), "a tone on");
+    sim_run(100);
+    sim_set_vin(0.1f);
+    CHECK(wait_state(TXS_RX, 100), "unplugged: off (%s)", txg_state_name(state()));
+    // the fast checks miss the forward power before a reading of VIN shows why
+    CHECK(g_app.txg.last == TXR_FWD_LOW || g_app.txg.last == TXR_VIN_LOW, "the reason: %s",
+          txg_reason_text(g_app.txg.last));
+    sim_run(200);
+    sim_tx_get(&s);
+    CHECK(!g_app.supply && !s.running && !s.drive && !s.bus_pio && tx_bus_free(), "the drive off, the bus given back");
+    CHECK((sim_tca_outputs() & (TCA_TR | TCA_PAN(OSW_BANK_20))) == 0, "the relays at receive (0x%04X)",
+          sim_tca_outputs());
+    sim_set_vin(13.8f);
+    sim_run(300);
+    CHECK(g_app.supply && pll_b_at_carrier() && sim_si_reg(SI_REG_OE) == SI_OE_RX, "plugged in: the Si5351 set up, "
+          "CLK2 off");
+    run("tx clear");
+    start("tx tone", 5);
+    CHECK(wait_state(TXS_ON, 60), "it transmits again (%s)", txg_reason_text(g_app.txg.last));
+    sim_tx_clear();
+    sim_run(300);
+    sim_tx_get(&s);
+    CHECK(NEAR(s.pep_w, pw(5), pw(0.6f)), "with its power: %.2f W", s.pep_w);
+    line("tx stop");
+    CHECK(wait_state(TXS_RX, 100), "tx stop: back to receive");
+    sim_run(60);
+}
+
 static void test_cat_ptt(void) {
     sim_tx_state s;
     // CAT keys with the microphone (the PC does not play); the PTT watchdog ends it when the PC goes silent
@@ -431,6 +464,7 @@ static void test_board(osw_board_id id) {
     CHECK(g_app.post_fail == 0, "POST passes (0x%04X)", g_app.post_fail);
     test_tone();
     test_trips();
+    test_unplugged();
     test_cat_ptt();
     test_relock();
     test_cw();

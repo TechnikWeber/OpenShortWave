@@ -8,7 +8,7 @@
 #define GP_LCD_BL 1       // backlight PWM, low = on
 #define GP_LCD_SCK 2      // SPI0 to the display (write only, CS tied low)
 #define GP_LCD_MOSI 3
-#define GP_CLK_5VF 4      // PWM2A: 150 MHz / 70 = 2.1429 MHz to SYNC of the front buck U1001
+#define GP_CLK_5VF 4      // PWM2A: 150 MHz / 70 = 2.1429 MHz to SYNC of the front buck U107
 #define GP_LCD_DC 5
 #define GP_I2C_SDA 6      // I2C1: U203, U204, U501, U1003 (and U901 when fitted)
 #define GP_I2C_SCL 7

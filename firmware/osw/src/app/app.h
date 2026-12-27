@@ -50,6 +50,7 @@ typedef struct {
     txg_meas meas;        // core 0 -> core 1, under hal_lock
     app_noinit *nv;       // event log and black box
     bool bench;           // bench build: no board devices expected
+    bool supply;          // the 13.8 V are there: the Si5351, the codec and the display run (app.c, supply_poll)
     bool events;          // asynchronous events on the console
     bool locked;          // tuning locked
     bool ptt_toggled;
@@ -61,6 +62,8 @@ typedef struct {
     int32_t lo_offset_hz; // receive LO above the dial: RX_IF_HZ, or what si offset set
     int64_t utc_ms0;      // UTC [ms since 1970] at hal_ms() = 0; 0 while nobody has set the clock
     uint32_t t_keys, t_si, t_boot;
+    uint32_t t_vin;       // the last reading of VIN that supply_poll has seen
+    uint8_t n_vin;        // ... and how many in a row disagreed with supply
     store_result set_loaded, cal_loaded;
     bool cal_other;       // the flash holds a calibration of another board: not used
     osw_board_id board_read;   // the board ID at the start; the tables follow it (app.c, use_board)
@@ -85,6 +88,8 @@ void app_set_board(osw_board_id id);   // the board the settings name, with its 
 void app_set_defaults(void);           // the default settings, of the board in use
 void app_keys_reload(void);            // settings -> controls
 bool app_set_xtal(void);               // calibration -> synthesizer
+bool app_synth_restart(void);          // the synthesizer set up again, from its probe on (si init)
+const char *app_no_samples(void);      // why the receiver may have no samples, for a routine that waits for them
 void app_set_test_cap(float w);        // test transmissions up to w (the self-calibration; 0: the console's limit)
 const char *app_save_cal(void);        // the calibration to flash: NULL when written, else why not
 bool app_transmitting(void);            // the protection lets a source transmit now

@@ -53,6 +53,11 @@ async function connect(kind) {
     con = c;
     link = l;
     c.events.add(ev => print('event ' + JSON.stringify(ev)));
+    c.events.add(ev => {   // the 13.8 V came or went
+      if (ev.event !== 'supply' || con !== c || !session.info) return;
+      session.info.supply = ev.data.on;
+      showInfo(session.info);
+    });
     // the radio keeps no time when it is off: UTC from this computer, for FT8, the WSPR beacon and the clock
     await cmd(`time ${(Date.now() / 1000).toFixed(3)}`);
     if (l.kind === 'sim') {   // a fresh simulated radio, like a new board, has no stage fitted
@@ -125,6 +130,7 @@ function showInfo(info) {
   ['Chip id', info.board_id], ['Settings', info.settings],
   ['Calibration', info.calibration], ['Self-test', info.post_fail ? `failed (0x${info.post_fail.toString(16)})` : 'passed'],
   ['Transmitting', info.transmit ? 'built in' : 'not in this build'], ['Through', link.name]];
+  if (info.supply === false) rows.splice(4, 0, ['Supply', NO_SUPPLY]);
   const dl = $('info');
   dl.textContent = '';
   for (const [k, v] of rows) {
@@ -139,12 +145,19 @@ function showInfo(info) {
   $('radio').hidden = false;
 }
 
+// The PC's USB runs the radio's computer, but neither its receiver, its display nor its transmitter (info: supply).
+const NO_SUPPLY = 'this computer\'s USB alone: connect the radio\'s 13.8 V for the checks and the calibration';
+
 // ---------------------------------------------------------------- 1 · the checks (tools/osw.py, class Check)
 const BAND_FREQS = [3.6e6, 5.36e6, 7.1e6, 10.12e6, 14.2e6, 18.1e6, 21.2e6, 24.95e6, 27.185e6, 28.5e6, 29.6e6];
 let checkRun = null;
 
 async function runCheck() {
   if (!con || busy) return;
+  if (session.info && session.info.supply === false) {
+    say(`The radio runs on ${NO_SUPPLY}.`, 'bad');
+    return;
+  }
   busy = true;
   $('runCheck').disabled = true;
   $('checkSave').hidden = true;

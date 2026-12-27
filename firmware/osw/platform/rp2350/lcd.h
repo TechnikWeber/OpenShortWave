@@ -9,6 +9,10 @@
 // 23 December 2026; touch_lcd_reset), and lets the last transfer finish (lcd_idle) before each reboot it makes
 // itself.
 //
+// The module lives on the 13.8 V (+3V3F). Until they are there (lcd_power, hal_supply) its pins are low, the
+// backlight's is let go, and nothing is sent, so that the Pico does not feed the module through its inputs. LVGL draws
+// all the same: the console's screenshots work with the PC's USB alone.
+//
 // The bench build runs all of it without a display: SPI0 and its DMA send every band, to no pin (GP2 and GP3 carry
 // the bench's Si5351), so screenshots and the stacks are as on the board.
 //
@@ -24,8 +28,11 @@
 #define LCD_RGB 0x02      // red and blue in RGB order (the MSP4021 wants BGR)
 #define LCD_INVERT 0x04   // colours inverted (INVON)
 
-lv_display_t *lcd_init(void);   // after lv_init and lv_tick_set_cb: the display, landscape 480 x 320
-bool lcd_reset(void);           // the controller's reset (touch_lcd_reset), its start again and the picture again
+lv_display_t *lcd_init(void);   // after lv_init and lv_tick_set_cb: LVGL's display, landscape 480 x 320, no pin yet
+// The module's supply came: its pins, the controller's reset and start (0.4 s), the picture to be drawn, the light
+// still off (plat_gui_poll). Or it went: the pins low.
+void lcd_power(bool on);
+bool lcd_on(void);
 
 // A screenshot: each band LVGL sends goes to fn as well, with its window on the screen (NULL: no more).
 typedef void (*lcd_band_fn)(int x0, int y0, int x1, int y1, const uint16_t *px);

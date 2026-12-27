@@ -178,8 +178,20 @@ void app_set_test_cap(float w) {
     hal_unlock();
 }
 
+// The synthesizer from its probe on, at the dial and with the calibrated crystal; without the 13.8 V only its plans.
+static bool synth_start(void) {
+    return synth_init(&g_app.synth, cal_xtal_hz(&g_app.cal), app_rx_lo_hz(), radio_tx_hz(&g_app.radio), g_app.supply);
+}
+
 bool app_set_xtal(void) {
-    return synth_set_xtal(&g_app.synth, cal_xtal_hz(&g_app.cal));
+    if (g_app.supply)
+        return synth_set_xtal(&g_app.synth, cal_xtal_hz(&g_app.cal));
+    synth_start();
+    return true;
+}
+
+bool app_synth_restart(void) {
+    return synth_start();
 }
 
 bool app_transmitting(void) {
@@ -203,6 +215,75 @@ const char *app_save_cal(void) {
 uint32_t app_rx_lo_hz(void) {
     int64_t f = (int64_t)radio_rx_hz(&g_app.radio) + g_app.lo_offset_hz;
     return f > 0 ? (uint32_t)f : 0u;
+}
+
+// ---------------------------------------------------------------- the 13.8 V
+// The PC's USB alone runs the Pico and U203, U204 and U1003 on its 3.3 V: the console, CAT, the settings and a new
+// firmware need no more. The Si5351, the codec, the relays, the PA and the display live on the 13.8 V. VIN_SENSE says
+// when they are there; then the firmware sets those devices up, each time anew, as they have forgotten what they were
+// told, and when they go it stops them (hal_supply). Without U204 nobody can tell: the 13.8 V count as there, and
+// the display helps to find the fault.
+//
+// Readings in a row, not a time: one that went wrong on the bus must not count for as long as a slow redraw takes.
+#define VIN_ON_V 9.0f     // the board takes 9 to 16 V
+#define VIN_ON_N 12u      // a reading comes every 8 ms: 0.1 s, for a plug that bounces and a supply that rises slowly
+#define VIN_OFF_V 7.0f    // transmitting ends well above (txg_config.vin_min)
+#define VIN_OFF_N 3u
+#define VIN_USB_V 5.0f    // below: nothing is plugged in; above it, but too low: a fault
+
+static void hk_round(void) {   // fresh readings: one round of every housekeeping channel
+    uint32_t t0 = hal_ms();
+    while (hal_ms() - t0 < 15) {
+        hk_poll(&g_app.hk, &g_app.cal, hal_ms());
+        hal_delay_ms(1);
+    }
+}
+
+static void supply_set(bool on) {
+    g_app.supply = on;
+    if (!on) {
+        hal_lock();
+        txg_stop(&g_app.txg, TXR_VIN_LOW);
+        hal_unlock();
+    }
+    synth_start();   // the receive LO before the codec listens
+    if (on && !synth_locked(&g_app.synth))
+        evlog_add(&g_app.nv->log, hal_ms(), EV_SI5351, g_app.synth.status, g_app.synth.present);
+    hal_supply(on);
+    g_app.hk.codec = on && hal_i2c_probe(I2C_ADDR_PCM3060);   // it answers once its clock runs
+}
+
+static void supply_log(void) {
+    evlog_add(&g_app.nv->log, hal_ms(), EV_SUPPLY, g_app.supply, (int32_t)lroundf(1000.0f * g_app.hk.vin));
+}
+
+static void supply_poll(void) {
+    const hk_t *h = &g_app.hk;
+    if (g_app.bench || !h->ads || h->t_ads[ADS_CH_VIN] == g_app.t_vin)
+        return;
+    g_app.t_vin = h->t_ads[ADS_CH_VIN];
+    bool there = h->vin >= (g_app.supply ? VIN_OFF_V : VIN_ON_V);
+    if (there == g_app.supply) {
+        g_app.n_vin = 0;
+        return;
+    }
+    if (g_app.n_vin < VIN_ON_N)
+        g_app.n_vin++;
+    if (g_app.n_vin < (there ? VIN_ON_N : VIN_OFF_N) || (there && !tx_bus_free()))
+        return;
+    g_app.n_vin = 0;
+    supply_set(there);
+    supply_log();
+    g_app.post_fail = app_post(NULL);
+    if (event_begin("supply")) {
+        out_bool(&g_app.con.out, "on", g_app.supply);
+        out_float(&g_app.con.out, "vin_v", h->vin, 2);
+        out_end(&g_app.con.out, 0);
+    }
+}
+
+const char *app_no_samples(void) {
+    return g_app.supply ? "the codec?" : "it waits for the 13.8 V";
 }
 
 void app_init(bool bench) {
@@ -241,9 +322,10 @@ void app_init(bool bench) {
     txg_set_rx_bank(&g_app.txg, g_app.radio.rx_bank);
 
     g_app.lo_offset_hz = RX_IF_HZ;   // the signal heard clear of the detector's DC and 1/f noise
-    synth_init(&g_app.synth, cal_xtal_hz(&g_app.cal), app_rx_lo_hz(), radio_tx_hz(&g_app.radio));
-    if (!synth_locked(&g_app.synth))
-        evlog_add(&g_app.nv->log, hal_ms(), EV_SI5351, g_app.synth.status, g_app.synth.present);
+    hk_round();
+    supply_set(bench || !g_app.hk.ads || g_app.hk.vin >= VIN_ON_V);
+    if (!g_app.supply)
+        supply_log();
     g_app.radio.changed = 0;
 
     key_config kc;
@@ -357,6 +439,8 @@ static void apply_radio(void) {
         if (g_app.synth.present) {
             synth_set_rx(&g_app.synth, app_rx_lo_hz());
             synth_set_tx(&g_app.synth, radio_tx_hz(r));   // PLL B follows, so a transmission needs no reset
+        } else if (!g_app.supply) {
+            synth_start();   // the plans only
         }
         hal_lock();
         txg_set_rx_bank(&g_app.txg, r->rx_bank);
@@ -373,6 +457,7 @@ void app_poll(void) {
     uint32_t now = hal_ms();
     hal_mark(0, MARK_C0_HK);
     hk_poll(&g_app.hk, &g_app.cal, now);
+    supply_poll();
     hal_mark(0, MARK_C0_SYNTH);
     if (g_app.synth.present && now - g_app.t_si >= 100 && tx_bus_free()) {
         uint8_t before = g_app.synth.sticky;
@@ -725,35 +810,32 @@ uint32_t app_post(out_t *o) {
     uint32_t fail = 0;
     hal_info hi;
     hal_get_info(&hi);
-    // fresh readings first: one round of every housekeeping channel
-    uint32_t t0 = hal_ms();
-    while (hal_ms() - t0 < 15) {
-        hk_poll(&g_app.hk, &g_app.cal, hal_ms());
-        hal_delay_ms(1);
-    }
+    hk_round();
     hk_t *h = &g_app.hk;
-    bool board = !g_app.bench;
+    bool board = !g_app.bench, off = !g_app.supply;   // off, the PC's USB alone: what needs the 13.8 V is no fault
+    static const char waits[] = "waits for the 13.8 V";
     g_post_n = 0;
     if (o)
         out_arr(o, "checks");
 
     char d[48];
     bool si = g_app.synth.present && synth_poll_status(&g_app.synth) && synth_locked(&g_app.synth);
-    fail |= post_check(o, "si5351", si ? 1 : 0, POST_SI5351,
-                       detail(d, sizeof d, "status 0x%02X", (unsigned)g_app.synth.status));
+    fail |= post_check(o, "si5351", off ? -1 : si ? 1 : 0, POST_SI5351,
+                       off ? waits : detail(d, sizeof d, "status 0x%02X", (unsigned)g_app.synth.status));
 
     fail |= post_check(o, "tca9555", board ? (h->tca ? 1 : 0) : -1, POST_TCA9555, NULL);
     fail |= post_board(o);
     fail |= post_check(o, "relays", h->tca ? ((h->inputs & TCA_RELAYS) == h->relays ? 1 : 0) : -1, POST_RELAYS,
                        detail(d, sizeof d, "read back 0x%04X", (unsigned)(h->inputs & TCA_RELAYS)));
     fail |= post_check(o, "ads1115", board ? (h->ads ? 1 : 0) : -1, POST_ADS1115, NULL);
-    fail |= post_check(o, "supply", h->ads ? (h->vin >= 9.0f && h->vin <= 17.0f ? 1 : 0) : -1, POST_SUPPLY,
-                       detail(d, sizeof d, "%.2f V", (double)h->vin));
+    bool usb = off && h->vin < VIN_USB_V;
+    fail |= post_check(o, "supply", h->ads && !usb ? (h->vin >= VIN_ON_V && h->vin <= 17.0f ? 1 : 0) : -1, POST_SUPPLY,
+                       detail(d, sizeof d, "%.2f V%s", (double)h->vin, usb ? ", the PC's USB alone" : ""));
     fail |= post_check(o, "venv_off", h->ads ? (h->venv < 0.5f ? 1 : 0) : -1, POST_SUPPLY,
                        detail(d, sizeof d, "%.2f V", (double)h->venv));
     fail |= post_check(o, "pa_temp", h->ads ? (h->t_pa > -20.0f && h->t_pa < 90.0f ? 1 : 0) : -1, POST_TEMP,
                        detail(d, sizeof d, "%.1f C", (double)h->t_pa));
-    fail |= post_check(o, "codec", board ? (h->codec ? 1 : 0) : -1, POST_CODEC, NULL);
+    fail |= post_check(o, "codec", board && !off ? (h->codec ? 1 : 0) : -1, POST_CODEC, off ? waits : NULL);
     fail |= post_check(o, "touch_bridge", board ? (h->bridge ? 1 : 0) : -1, POST_BRIDGE, NULL);
 
     uint32_t c0 = hal_core1_ticks();

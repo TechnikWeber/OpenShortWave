@@ -85,17 +85,25 @@ EMSCRIPTEN_KEEPALIVE void web_step(int ms) {
     sim_run((uint32_t)(ms < 0 ? 0 : ms > 200 ? 200 : ms));
 }
 
-// The frame as RGBA, or 0 if nothing changed since the last call.
+// The frame as RGBA, or 0 if nothing changed since the last call. The display module lives on the 13.8 V: dark, and its
+// touch dead, without them (sim supply 0).
 EMSCRIPTEN_KEEPALIVE uint8_t *web_rgba(void) {
-    if (gui_plat_frames() == g_frames_drawn)
+    static bool lit;
+    if (gui_plat_frames() == g_frames_drawn && lit == g_app.supply)
         return 0;
     g_frames_drawn = gui_plat_frames();
-    gui_host_rgba(g_rgba);
+    lit = g_app.supply;
+    if (lit)
+        gui_host_rgba(g_rgba);
+    else
+        for (size_t i = 0; i < sizeof g_rgba; i++)
+            g_rgba[i] = i % 4 == 3 ? 255 : 0;
     return g_rgba;
 }
 
 EMSCRIPTEN_KEEPALIVE void web_touch(int x, int y, int down) {
-    gui_plat_touch(x, y, down != 0);
+    if (g_app.supply || !down)
+        gui_plat_touch(x, y, down != 0);
 }
 
 // The wheel as the encoder: detents, positive clockwise (up in frequency).

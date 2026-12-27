@@ -13,6 +13,7 @@
 #include "lvgl.h"
 
 bool touch_init(void);                  // after lcd_init; false if the bridge does not answer
+void touch_power(bool on);              // the module has its supply (after lcd_power); without it T_CS is low
 bool touch_lcd_reset(void);             // the display's reset through GPIO1 of the bridge (140 ms); false: no bridge
 void touch_inject(int x, int y, bool down);   // a touch from the console (gui tap): it wins over the panel
 bool touch_raw_last(int *rx, int *ry);        // the mean raw reading of the press that runs or ran last

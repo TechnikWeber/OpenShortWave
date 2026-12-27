@@ -34,7 +34,12 @@ void sim_set_core1(void (*fn)(void));
 // inputs
 void sim_button(int ctrl, bool pressed);   // key_ctrl: 0 BTN1, 1 BTN2, 2 encoder push
 void sim_turn(int transitions);            // encoder, 4 transitions per detent
+// The 13.8 V. Below about 6.5 V the regulators give up, as with the PC's USB alone: the Si5351 forgets its registers
+// and its unpowered pull-ups hold its bus low, so that every address seems to answer and every byte read is 0; the
+// codec is gone. The Pico, U203, U204 and U1003 live on.
 void sim_set_vin(float v);
+float sim_vin(void);
+bool sim_codec_on(void);                   // the codec has its supply and its clock (hal_supply): there are samples
 void sim_set_pa_temp(float c);
 void sim_set_jp203_cut(bool cut);
 void sim_set_si_status(uint8_t status);

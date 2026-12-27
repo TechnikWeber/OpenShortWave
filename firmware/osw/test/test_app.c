@@ -1,5 +1,6 @@
 // The application on simulated devices: the console commands end to end, settings in flash, controls, CAT.
 // SPDX-License-Identifier: MIT
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -135,8 +136,118 @@ static void test_board(void) {
     sim_erase_flash();
 }
 
+static bool lo_right(void) {   // the simulated Si5351 runs the receive LO of the dial
+    return fabs(sim_lo_hz() - (double)app_rx_lo_hz()) < 1.0;
+}
+
+// The PC's USB alone, then the 13.8 V: what only they feed is set up when they come and stopped when they go.
+static void test_supply(void) {
+    sim_erase_flash();
+    sim_reset(true);
+    sim_set_vin(0.1f);
+    sim_set_sinks(con_sink, cat_sink);
+    app_init(false);
+    sim_run(30);
+    cons_exec(&g_app.con, "json on");
+    CHECK(!g_app.supply && !g_app.synth.present && !g_app.hk.codec && !sim_codec_on() && g_app.post_fail == 0,
+          "USB alone: the Si5351's hanging bus is not taken for an answer, no codec, no fault (0x%04X)",
+          g_app.post_fail);
+    run("post");
+    CHECK(has("\"check\":\"si5351\",\"result\":\"skip\",\"detail\":\"waits for the 13.8 V\"") &&
+              has("\"check\":\"codec\",\"result\":\"skip\"") && has("\"check\":\"supply\",\"result\":\"skip\"") &&
+              has("USB alone") && has("\"check\":\"tca9555\",\"result\":\"pass\"") && has("\"fail\":0"),
+          "USB alone, post: %.900s", g_con);
+    run("info");
+    CHECK(has("\"supply\":false") && has("\"board_read\":\"25w\""), "USB alone, info: %.600s", g_con);
+    run("log show");
+    CHECK(has("\"event\":\"supply\",\"a\":0") && !has("\"event\":\"si5351\""), "USB alone, log: %.400s", g_con);
+    // the settings, the dial and CAT work; what belongs to the Si5351 says why it does not
+    run("set board 25w");
+    run("set stages 15");
+    run("cal xtal 1500");
+    CHECK(has("\"ok\":true"), "the crystal's calibration: %s", g_con);
+    run("freq 7.1M");
+    CHECK(has("\"rx_hz\":7100000") && g_app.synth.rx.ms == 26 && sim_si_reg(SI_REG_MS0 + 3) == 0,
+          "tuned, only planned (%u): %s", g_app.synth.rx.ms, g_con);
+    g_cat_n = 0;
+    app_cat_input("FA;", 3);
+    CHECK(!strcmp(g_cat, "FA00007100000;"), "CAT: %s", g_cat);
+    static const char *const waits[] = {"si init", "si rx 7M", "si tx 7M", "si clk2 on", "si reg r=3",
+                                        "i2c scan bus=si"};
+    for (size_t i = 0; i < sizeof waits / sizeof waits[0]; i++) {
+        run(waits[i]);
+        CHECK(has("\"ok\":false") && has("waits for the 13.8 V"), "%s: %s", waits[i], g_con);
+    }
+    run("tx check f=7.1M");
+    CHECK(has("\"allowed\":false") && has("supply voltage"), "USB alone: no transmission: %s", g_con);
+    sim_run(500);
+    CHECK(!g_app.supply && g_app.synth.errors == 0, "half a second later nothing has changed");
+
+    // the plug: it bounces, then the 13.8 V stay
+    sim_set_xtal_ppb(1500);
+    run("events on");
+    sim_set_vin(13.8f);
+    sim_run(60);
+    sim_set_vin(0.1f);
+    sim_run(20);
+    sim_set_vin(13.8f);
+    sim_run(60);
+    CHECK(!g_app.supply, "a plug that bounces: not yet");
+    g_con_n = 0;
+    sim_run(150);
+    CHECK(g_app.supply && has("\"event\":\"supply\"") && has("\"on\":true"), "the 13.8 V are there: %.300s", g_con);
+    CHECK(g_app.synth.present && synth_locked(&g_app.synth) && sim_si_reg(SI_REG_OE) == SI_OE_RX && lo_right(),
+          "the Si5351 set up at the dial tuned meanwhile, with the calibrated crystal (%.1f Hz)", sim_lo_hz());
+    CHECK(g_app.hk.codec && sim_codec_on() && g_app.post_fail == 0, "the codec's clock runs, the self-test passes "
+          "(0x%04X)", g_app.post_fail);
+    run("tx check f=7.1M");
+    CHECK(has("\"allowed\":true"), "then it may transmit: %s", g_con);
+    run("log show");
+    CHECK(has("\"event\":\"supply\",\"a\":1") && !has("\"event\":\"si5351\""), "the log: %.600s", g_con);
+
+    // a single reading that is wrong, a battery that sags: they stay on
+    sim_set_vin(6.8f);
+    sim_run(10);
+    sim_set_vin(8.0f);
+    sim_run(300);
+    CHECK(g_app.supply && g_app.synth.present, "a short dip and 8 V: still on");
+    run("post");
+    CHECK(has("\"check\":\"supply\",\"result\":\"fail\"") && g_app.post_fail == POST_SUPPLY, "8 V are too low: %.900s",
+          g_con);
+
+    // unplugged; a supply that is too low does not start them; plugged in again
+    g_con_n = 0;
+    sim_set_vin(0.1f);
+    sim_run(80);
+    CHECK(!g_app.supply && !g_app.synth.present && !g_app.hk.codec && has("\"on\":false") && g_app.post_fail == 0,
+          "unplugged: %.300s", g_con);
+    run("freq 14.2M");
+    sim_set_vin(8.5f);
+    sim_run(300);
+    CHECK(!g_app.supply, "8.5 V do not start them");
+    run("post");
+    CHECK(has("\"check\":\"supply\",\"result\":\"fail\",\"detail\":\"8.50 V\"") && has("waits for the 13.8 V"),
+          "8.5 V: a fault: %.900s", g_con);
+    sim_set_vin(12.0f);
+    sim_run(250);
+    CHECK(g_app.supply && g_app.synth.present && lo_right() && g_app.hk.codec && g_app.post_fail == 0,
+          "plugged in again: all of it set up anew (%.1f Hz, 0x%04X)", sim_lo_hz(), g_app.post_fail);
+    run("events off");
+
+    // the bench's Si5351 runs on the Pico's 3.3 V
+    sim_reset(false);
+    sim_set_vin(0.0f);
+    sim_set_sinks(con_sink, cat_sink);
+    app_init(true);
+    sim_run(300);
+    CHECK(g_app.supply && g_app.synth.present && g_app.post_fail == 0, "the bench needs no 13.8 V (0x%04X)",
+          g_app.post_fail);
+    sim_erase_flash();
+}
+
 void test_app(void) {
     test_board();
+    test_supply();
     boot(true);
     CHECK(g_app.post_fail == 0, "POST passes on the simulated board (0x%04X)", g_app.post_fail);
     CHECK(g_app.set_loaded == STORE_DEFAULTS, "erased flash: default settings");

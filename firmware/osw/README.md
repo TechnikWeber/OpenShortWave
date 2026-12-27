@@ -1,8 +1,9 @@
 # OSW transceiver firmware
 
-The firmware of OSW v0.3 on its Raspberry Pi Pico 2 (RP2350): operation, tests, calibration and diagnosis in one
-firmware. Everything the radio can check about itself can be started from a computer over USB, so that a test
-program (or Claude, with the radio on USB and a dummy load) can work through the bring-up from the command line.
+The firmware of OSW, for the 25 W board (v0.3) and the 5 W board, on their Raspberry Pi Pico 2 (RP2350): operation,
+tests, calibration and diagnosis in one firmware ([Two boards](#two-boards)). Everything the radio can check about
+itself can be started from a computer over USB, so that a test program (or Claude, with the radio on USB and a dummy
+load) can work through the bring-up from the command line.
 
 Licence: [MIT](../../LICENSE). Only permissive libraries: pico-sdk (BSD-3), TinyUSB (MIT), LVGL (MIT, in
 [`lib/lvgl`](lib/lvgl/README.md)), ft8_lib (MIT, the FT8 and FT4 protocols, in [`lib/ft8_lib`](lib/ft8_lib/README.md)); later
@@ -36,7 +37,7 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 
 | Folder | What |
 |---|---|
-| `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the 25 W limits from `sim/pa`, the transmit protection and its fast checks per sample (`txguard.c`, `txfast.c`), controls, console, settings, event log, radio state, CAT, the Morse code (`morse.c`) |
+| `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the two boards (`boards.c`) and their limits from `sim/pa` (`limits_tab.c`), the transmit protection and its fast checks per sample (`txguard.c`, `txfast.c`), controls, console, settings, event log, radio state, CAT, the Morse code (`morse.c`) |
 | `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the calibrations (`txcal.c`), the voice memories (`vmem.c`), the memory channels and the scan (`mem.c`), the WSPR beacon (`beacon.c`), the antenna analyser (`ana.c`), the FT8 and FT4 decoder (`ft8rx.c`), FT8 and FT4 transmitting and the QSO sequence (`ft8tx.c`), the QSO log (`qlog.c`), the USB sound card without the USB stack (`uac.c`) |
 | `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`), the transmitter's speech processing (`speech.c`: equaliser, compressor, VOX), IMA ADPCM for the voice memories (`adpcm.c`), the CW decoder (`cwdec.c`), the GFSK of FT8 and FT4 (`gfsk.c`) |
 | `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`, `scr_cal.c`, `scr_set.c`, `scr_ana.c`) and the WSPR sheet (`sh_wspr.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
@@ -46,7 +47,7 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 | `lib/lvgl/` | LVGL 9.6.1, the parts OSW uses ([what was left out, and how to update it](lib/lvgl/README.md)) |
 | `lib/ft8_lib/` | ft8_lib 2.0, its folder `ft8` (the FT8 and FT4 protocols; [what OSW takes, and how to update it](lib/ft8_lib/README.md)) |
 | `test/` | the PC tests |
-| `tools/gen_limits.py` | writes `src/core/limits25_tab.c` from `sim/pa/results/limits25.json`; the CI checks that it is current |
+| `tools/gen_limits.py` | writes `src/core/limits_tab.c`, the limits of both boards, from `limits25.json` and `limits5.json` in `sim/pa/results`; the CI checks that it is current |
 | `tools/ui_mockup.py` | the mockup of the planned screens in `docs/ui` ([The display](#the-display)) |
 | `tools/gen_fonts.py` | writes `src/gui/fonts.c` from the DejaVu fonts of matplotlib (Pillow): the sizes and characters the screens use |
 
@@ -67,14 +68,15 @@ where the RP2350 could not take it (taken again by the core that holds it, or he
 and the tests fail on it.
 
 `tools/stack_usage.py` estimates both stacks from what GCC writes beside each object (`-fstack-usage` and
-`-fcallgraph-info=su`, set for the RP2350 builds; the CI prints it in the job transceiver-pico): the deepest chain from
-each core's loop and from each interrupt that can stop it, with the frame the core pushes for it. A call through a
-function pointer goes to the functions the sources store in a pointer of that name (`.fn = c_status`, an assignment, or
-through the parameters of the function that stores it), if the image holds their address. LVGL walks the objects of a
-screen by calling itself, once a level of nesting: the tool counts such a walk as often as the screens nest, `GUI_NEST`
-in `src/gui/gui.h` (5 levels, the screen counted), and `osw_tests gui` opens every screen and every sheet and holds that
-number against them. A screen that nests deeper fails the test; with a larger number the estimate grows, and the CI
-warns once it exceeds a stack.
+`-fcallgraph-info=su`, set for the RP2350 builds; the CI prints it in the job transceiver-pico): the deepest chain
+from each core's loop and from each interrupt that can stop it, with the frame the core pushes for it. A call through
+a function pointer goes to the functions the sources store in a pointer of that name (`.fn = c_status`, an assignment,
+or through the parameters of the function that stores it), if the image holds their address. LVGL sends every event
+through the same functions, so the tool follows each event by itself, to the callbacks given for it: what a touch
+calls, a redraw does not. LVGL walks the objects of a screen by calling itself, once a level of nesting: the tool
+counts such a walk as often as the screens nest, `GUI_NEST` in `src/gui/gui.h` (5 levels, the screen counted), and
+`osw_tests gui` opens every screen and every sheet and holds that number against them. A screen that nests deeper
+fails the test; with a larger number the estimate grows, and the CI warns once it exceeds a stack.
 
 The first estimate counts every chain the code allows, the second leaves out what the screens never draw (shadows,
 layers, arcs, lines, rotated images and letters, and the callbacks of LVGL's widgets they never make). On 25 December
@@ -84,10 +86,65 @@ stack, of which it needs 2064 bytes, moved to main RAM (4 kB of RAM; 9.6 kB stay
 core 0 (commit 483cbfc, measurements/osw-screens-20261225-1806): 3932 bytes within 4 s of its start, 4516 after a band
 change (on the console or through CAT, as WSJT-X makes it), 4744 with a screenshot of the transmit screen: 4 kB would
 have overflowed, 3448 of the 8 kB stayed free. The estimate lay below that, by the levels of nesting it did not count
-(616 bytes each in the main loop). Since 27 December 2026 it counts them: about 7070 of core 0's 8192 bytes, above
-what the radio did, as it should be; about 8610 with every chain the code allows, more than the stack, but only through
-a chart and rotated images, which no screen has (both worked out from the CI's report of commit dfb6565; the CI prints
-the current numbers).
+(616 bytes each in the main loop). Since 27 December 2026 it counts them: 7112 of core 0's 8192 bytes, above what the
+radio did, as it should be; the deepest chain is still the screenshot. With every chain the code allows it comes to
+about 12.7 kB, more than the stack, but only through widgets and drawing that no screen has (a chart, shadows). The CI
+prints the current numbers.
+
+## Two boards
+
+One firmware file runs on both boards. The pins, the port expander and its relays, the housekeeping ADC with its
+dividers, the synthesizer, the codec, the display and the envelope's PWM are wired alike; what differs is in one table
+per board ([`src/core/boards.c`](src/core/boards.c)), the limits of the stage among it, computed in
+[sim/pa](../../sim/pa/README.md) ([5 W](../../sim/pa/README.md#firmware-limits-at-5-w),
+[25 W](../../sim/pa/README.md#firmware-limits-at-25-w)):
+
+| | 25 W board | 5 W board |
+|---|---|---|
+| Board ID on U203: P00, P01, P15 | P00 on GND | all three open |
+| Final stage | one EPC2052 per band | three BS170 for all bands |
+| Drain at most, junction estimate held at | 90 V, 125 °C | 54 V, 125 °C |
+| PA current: scale, fault above | 2.5 A/V, 6 A | 0.5 A/V, 1.5 A |
+| Power per band at most and by default | 25 W | 5 W |
+| Tuning carrier: default, at most; no trip on REF up to | 5 W, 10 W; 1.2 W | 1 W, 2 W; 0.8 W |
+| Test transmissions at most | 5 W | 1 W |
+| Antenna analyser: carrier, range | 1 W, 0.5–1.2 W | 0.5 W, 0.25–0.8 W |
+| FT8, WSPR by default | 10 W, 37 dBm | 2 W, 30 dBm |
+| Measurement tap below the antenna line, 80 to 10 m | 89.8, 89.4, 87.1, 84.1 dB | 83.4, 82.9, 80.6, 77.7 dB |
+
+The wrong table would be dangerous: both stages reach full power at a V_ENV of about 11 V, so with the table of the 5 W
+board the 25 W board would send 25 W and read a fifth of its current, and with that of the 25 W board the BS170 would
+get mismatches they do not survive. So three things have to agree before the protection allows a transmission:
+- **the board ID**, which the firmware reads at the start and every 10 ms after it. It picks the table at the start; if
+  it reads otherwise later, the radio refuses to transmit;
+- **the setting `board`** (25w or 5w; none on a new radio and after `set defaults`), which a person makes once: `set
+  board 25w` and `set save` on the console, the settings screen, or the button on the workshop page, which names the
+  board it has read. It sets that board's usual powers. The self-test reminds of it as long as it is missing;
+- **the table in use.** Without a known ID (the bench) it follows the setting.
+
+The calibration carries its board too: after the move of a Pico to the other board the radio starts with the defaults
+and leaves the stored one in the flash. `info` gives `board` (the table), `board_read` (the ID), `board_set` (the
+setting) and `rated_w`. The displays, the front panel, the power steps, the knob and CAT scale with the rated power.
+
+## Without the 13.8 V
+
+The PC's USB alone supplies the Pico and U203, U204 and U1003 on its 3.3 V, but not the Si5351, the codec, the relays,
+the PA, the front buck and the display module. The firmware reads VIN_SENSE first (`supply_poll` in `src/app/app.c`):
+- **USB alone:** the console, CAT, the sound card (silent), the settings and a new firmware work, screenshots too. The
+  clocks for the front buck and the codec stand still, the lines to the display module are low and the backlight's is
+  let go, so that the Pico does not feed the module through its inputs. The Si5351 is not asked: its bus hangs low
+  then, which would read as an answer and a locked PLL. The self-test skips what needs the 13.8 V, and `info` says
+  `supply` false.
+- **When the 13.8 V come** (9 V or more, twelve readings in a row, 0.1 s), at the start or later: the clocks start, the
+  Si5351 is set up at the dial, the codec and the display controller are reset and set up, the picture and its light
+  come, and the self-test runs again; about half a second.
+- **When they go** (below 7 V, three readings in a row): a transmission ends (mostly within the fast checks already,
+  which miss the forward power), the codec's streams, the clocks and the display stop. The Pico runs on from USB, and
+  everything is set up anew when they are back.
+
+A supply between 5 and 9 V counts as a fault in the self-test. Both changes come as the event `supply` and stand in the
+log. The bench build runs its Si5351 module from the Pico and needs none of this; if U204 does not answer, the
+firmware takes the 13.8 V for there.
 
 ## Building
 
@@ -113,7 +170,8 @@ The tests and the simulator on the PC need only a C compiler and CMake:
 cmake -S firmware/osw -B build/osw-host -G Ninja -DOSW_HOST=ON
 cmake --build build/osw-host
 build/osw-host/osw_tests            # or: ctest --test-dir build/osw-host; osw_tests <group> runs one group
-build/osw-host/osw_sim              # the console with simulated devices; --bench: only the Si5351
+build/osw-host/osw_sim              # the console with simulated devices, the 25 W board; --board 5w: the 5 W board;
+                                    # --bench: only the Si5351
 build/osw-host/osw_sim --gui        # with the display: gui commands, gui shot writes a PNG
 ```
 
@@ -192,7 +250,7 @@ test transmissions need.
 
 | Group | Commands |
 |---|---|
-| (top) | `info` (with `before_reset` after a watchdog reset: where the cores hung), `licences` (the notices of the libraries and fonts in the firmware), `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
+| (top) | `info` (with the board, its ID and the 13.8 V, and with `before_reset` after a watchdog reset: where the cores hung), `licences` (the notices of the libraries and fonts in the firmware), `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
 | `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr [0-3]`, `nb`, `anf` (noise reduction, noise blanker, automatic notch), `sql [off|<dBm>]` (the squelch, the loudspeaker only), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `cw [clear]` (the CW decoder's text, speed and SNR), `sam` (AM through the synchronous detector), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level; between the bands it reads right too), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
 | `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest\|touchcal\|settings]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
@@ -203,7 +261,7 @@ test transmissions need.
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
 | `cal` | `show` (with the I/Q correction and the receive level per band), `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults`; the routines of [Calibration](#calibration): `polar`, `iqtap`, `smtap`, `freq`, `hold` with `pwr` and `venv`, `vin`, `ipa`, `sweep`, `status`, `stop` |
 | `codec` | the board: `status` (peaks of I and Q at the ADC, the load of core 1, overruns), `swap on\|off` (I and Q swapped: the spectrum mirrored), `tone <Hz>\|off` (a test tone to the headphones and the loudspeaker) |
-| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna), `mic [<Hz>\|off] [db=]` (a tone at the microphone), `pa [amam=] [ampm=] [v0=] [ft=] [ftdeg=]\|ideal` (the class E stage's AM-AM, AM-PM and feedthrough), `tx [env=] [si=]` (the delays `cal polar` finds), `xtal [<ppb>]` (the Si5351's crystal off, for `cal freq`), `antenna [swr=] \| [res=<Hz> q=]` (the load: a fixed SWR, or an antenna resonant at `res`, for `ana sweep`) |
+| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna), `mic [<Hz>\|off] [db=]` (a tone at the microphone), `pa [amam=] [ampm=] [v0=] [ft=] [ftdeg=]\|ideal` (the class E stage's AM-AM, AM-PM and feedthrough), `tx [env=] [si=]` (the delays `cal polar` finds), `xtal [<ppb>]` (the Si5351's crystal off, for `cal freq`), `antenna [swr=] \| [res=<Hz> q=]` (the load: a fixed SWR, or an antenna resonant at `res`, for `ana sweep`), `supply [<V>]` (the 13.8 V; 0: unplugged, the PC's USB alone) |
 | `usb` | the board: `status` (both streams, the ring's fill, the PC's clock against the radio's in ppm, the PC's level and strongest tone), `tone <Hz>\|off` (a test tone to the PC), `monitor on\|off` (the PC's audio to the loudspeaker) |
 | `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`, `reset` (the controller's reset through GPIO1 of U1003, its start and the picture again); `set save` keeps the first three |
 | `touch` | the board: `status` (raw values, pressure, the point on the screen), `cal x0= x1= y0= y1= [swap]` (from the raw values at the left, right, top and bottom edge; `cal save` keeps it) |
@@ -212,15 +270,16 @@ test transmissions need.
 | `vmem` | the voice memories: `status`, `rec <1-4>`, `play <1-4> [repeat=<s>]`, `listen <1-4>`, `stop`, `erase <1-4>` |
 | `mem` | the memory channels: `list`, `store <1-16>`, `recall <1-16>`, `clear <1-16>`, `scan [band]`, `stop` |
 | `wspr` | the WSPR beacon: `status`, `start [band=<name>] [n=<count>] [hz=<1420-1580>]`, `stop` |
-| `ana` | the antenna analyser: `sweep [band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<0.5-1.2>]`, `status`, `points`, `stop` |
+| `ana` | the antenna analyser: `sweep [band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<0.5-1.2>]` (5 W board: 0.25 to 0.8 W), `status`, `points`, `stop` |
 | `ft8` | FT8 and FT4 in the radio, while the FT8 or the FT4 screen runs its decoder: `status` (the decoder: its `mode`, the slot's block, the slots decoded, blocks lost, slots of its own transmissions; and in `tx` the QSO: its step, the other station, the reports, the message, its slots, the tries, the seconds to the next), `decodes` (the last slot's messages: SNR, DT, Hz, text), `cq`, `reply <callsign>` (its CQ, or its message to you, in the last slot), `stop` |
 | `qso` | the QSO log: `status`, `list [n=<count>]` (the newest first), `adif` (all QSOs as ADIF records, the oldest first, for a logbook program), `clear yes` |
 | `log` | `show` (event log, kept across resets), `clear`, `bb [dump] [release]` (black box) |
 | `cat` | `status`, `send <commands>` (runs CAT commands here and shows the reply) |
 
-The power-on self-test (`post`) checks the Si5351 and its lock, the port expander and the relay readback, the
-housekeeping ADC, the supply (9–17 V), V_ENV (below 0.5 V), the PA temperature, the codec, the touch bridge, core 1,
-the flash layout and the chip temperature. On the bench build the devices of the board are skipped.
+The power-on self-test (`post`) checks the Si5351 and its lock, the port expander, the board ID against the setting and
+the relay readback, the housekeeping ADC, the supply (9–17 V), V_ENV (below 0.5 V), the PA temperature, the codec, the
+touch bridge, core 1, the flash layout and the chip temperature. On the bench build the devices of the board are
+skipped, with the PC's USB alone those that need the 13.8 V.
 
 ## Test program
 
@@ -236,14 +295,15 @@ python tools/osw.py shot [screen.png]        # a screenshot of the display as a 
 python tools/osw.py audio [--minutes 60]     # the sound card both ways at once, with the console busy; report in
                                              # measurements/osw-audio-<date>/
 python tools/osw.py audio --selftest         # its analysis on made-up recordings (numpy only)
-python tools/osw.py check --sim build/osw-host/osw_sim [--bench]
+python tools/osw.py check --sim build/osw-host/osw_sim [--board 5w] [--bench]
 ```
 
 `check` asks for the firmware and runs the self-test, scans both I²C buses, tunes the synthesizer to eleven
 frequencies across the receive range (each locked, with an even divider and the VCO within 600–875 MHz), steps twenty
 times across 20 m without a PLL reset, reads the sensors at rest, clicks the relays with readback, asks the transmit
 protection for its refusals and tries CAT and the encoder. It writes `report.md` and `results.json` with every command
-and answer. The CI runs it against `osw_sim` for the board and the bench (artifact `osw-sim-report`).
+and answer. The radio needs its 13.8 V for it. The CI runs it against `osw_sim` for both boards and the bench (artifact
+`osw-sim-report`).
 
 `shot` needs no frame buffer on the board: it has the screen drawn once more and sends each band of 20 rows as it
 goes to the display, in RGB565 and base64 (`gui shot`, one line of JSON of about 410 kB, a few seconds over USB). The control with the action screenshot does the same as an event when the PC has switched them on
@@ -270,7 +330,8 @@ Two pages next to the simulator talk to the radio's console over Web Serial (Chr
 JSON as `tools/osw.py` ([`web/lib/osw.js`](../../web/lib/osw.js)). The browser offers the Raspberry Pi devices; the
 page sends `json on` and tells the console from CAT by the answer (CAT says `?;`). Both can be tried on the simulator
 instead of a radio: they load the firmware of [`web/sim`](../../web/sim) into the page (where a fresh radio has no
-stage fitted, so the page sets `set stages 15` there).
+stage fitted, so the page sets `set stages 15` there, the front panel `set board` as well). `?board=5w` behind the
+address makes the simulated radio the 5 W board.
 
 - **[Front panel](https://technikweber.github.io/OpenShortWave/panel/)** ([`web/panel`](../../web/panel)): the
   frequency (the wheel tunes by the step, or by the digit under the pointer; a click on a digit makes it the step),
@@ -284,7 +345,9 @@ stage fitted, so the page sets `set stages 15` there).
   radio's transmit audio (its USB loudspeaker) while PTT is held, with the receiver quiet meanwhile; the page finds
   both by the name OSW (WebAudio with `setSinkId`). In the simulator the page plays its receiver instead, and while
   PTT is held the simulated microphone hears a tone of 1 kHz (`sim mic`), so that the meters move.
-- **[Workshop](https://technikweber.github.io/OpenShortWave/workshop/)** ([`web/workshop`](../../web/workshop)):
+- **[Workshop](https://technikweber.github.io/OpenShortWave/workshop/)** ([`web/workshop`](../../web/workshop)): it
+  shows which board the radio is by its ID, with a button that makes the setting for a new one, and whether the 13.8 V
+  are there; then
   1. the checks of `tools/osw.py check`, the same items with the same `report.md` and `results.json`, saved by the
      browser for `measurements/osw-check-<date>/`;
   2. the [calibrations](#calibration) step by step: the detectors and the current sensor at rest (`cal zero`,
@@ -566,8 +629,8 @@ with the new frequency (a CAT packet may set it and key at once) starts on a loc
 `set mic_gain`, 10 dB by default); CAT sends the PC's audio while the PC plays into the sound card, otherwise the
 microphone; DIGU and DIGL always the PC's audio (`set tx_audio`: 0 so, 1 always the microphone, 2 always the PC; MIC
 on the transmit screen). A transmission keyed by CAT ends when the PC has said nothing for a second (no CAT, no
-console line, no audio): the PTT watchdog. The tuning carrier (BTN2 long) sends `set tune` (5 W), with the relaxed
-SWR trip up to 5.5 W.
+console line, no audio): the PTT watchdog. The tuning carrier (BTN2 long) sends `set tune` (5 W, on the 5 W board
+1 W), with the relaxed SWR trip up to 5.5 W (2.2 W).
 
 **Speech** (`src/dsp/speech.c`): the microphone's audio passes the equaliser (a shelf at 250 Hz, a peak at 1.2 kHz and
 a shelf at 2.5 kHz, each ±12 dB: `set eq_low`, `eq_mid`, `eq_high`, the presets on EQ) and the compressor (`set comp`,
@@ -592,12 +655,12 @@ ms (500) after the last element. PTT or CAT in CW hold it on, and the key keys i
 <text>`, the CW screen's SEND and the four memories (`cw mem`, `cw play`, the controls' actions cw_mem1–4; # is the
 callsign, `<AR>` a prosign) key at the keyer's speed while the paddles rest; a touch of a paddle ends the text.
 
-**Test transmissions** (`tx arm`, then `tx tone [hz=] [w=]`, `tx twotone [w=]` or `tx carrier [w=]`, at most 5 W)
-need a console line at least every 1.5 s and end with `tx stop`. `tx status` shows the protection, the chain (its
-kind, the audio, d_peak, FWD, REF, SWR, PEP, V_ENV, the limiter, frames, late words, clamps, trips) and the
-hardware's counters (the interrupt's longest run in cycles). `tx cfg` sets the chain's timing for the bench: si_lat
-(PIO cycles from a frame's START until the Si5351 takes it), env_lead (PWM periods the envelope leads the phase: the
-converter's filter), interval, nullsync, project, alc, null_thr, edge_ms.
+**Test transmissions** (`tx arm`, then `tx tone [hz=] [w=]`, `tx twotone [w=]` or `tx carrier [w=]`, at most 5 W, on
+the 5 W board 1 W) need a console line at least every 1.5 s and end with `tx stop`. `tx status` shows the protection,
+the chain (its kind, the audio, d_peak, FWD, REF, SWR, PEP, V_ENV, the limiter, frames, late words, clamps, trips) and
+the hardware's counters (the interrupt's longest run in cycles). `tx cfg` sets the chain's timing for the bench:
+si_lat (PIO cycles from a frame's START until the Si5351 takes it), env_lead (PWM periods the envelope leads the
+phase: the converter's filter), interval, nullsync, project, alc, null_thr, edge_ms.
 
 **To do on the bench and the board:** the PIO's frames on the bench Pico with the Si5351 module (PLL B follows them,
 the I²C at 923 kHz within the Si5351's margin; the receiver or a counter sees the carrier move); on the board the PWM
@@ -615,20 +678,20 @@ vector: 162 symbols, the tones 1.4648 Hz apart), written anew; the PC tests chec
 `wsprcode` for the protocol's example, K1ABC FN42 37.
 
 `src/app/beacon.c` (`wspr start`) takes the callsign and locator of the settings (`set callsign`, `set locator`; a
-callsign with / needs WSPR's two-message form and is refused, as is N0CALL), `set wspr_dbm` (37, 5 W: 0 to 60 dBm
-ending in 0, 3 or 7, at most the band's power limit) and `set wspr_pct` (20: the share of the two-minute slots it
-sends in, picked at random as WSPR beacons do). It tunes to the band's WSPR dial in DIGU (80 m 3.5686, 40 m 7.0386,
-20 m 14.0956, 10 m 28.1246 MHz; none on 11 m) and picks an audio frequency of 1420 to 1580 Hz above it (`hz=`), so
-the four tones stay inside WSPR's 200 Hz. It needs UTC: the radio keeps no time while it is off, so `time` sets it
-(the front panel and the workshop in the browser send the computer's clock when they connect, the simulators take
-it themselves), and a `tx_timeout` of 116 s at least. In a chosen slot it asks the protection for a transmission of its own source,
-`beacon`, at second 1: the chain plays the symbols with a continuous phase at the power it reports (the tone at 0.95
-of full scale, so the plan's PEP is the power over 0.95²), and after 162 symbols it fades out. A busy transmitter or
-a hot transistor skips a slot; any other refusal or trip stops the beacon, as do `wspr stop`, tuning away, a change
-of mode and the operator's PTT, which takes over at once (as from a voice memory). `n=` stops it after that many
-transmissions. `wspr status` gives the message, the frequency, the seconds to the next transmission (`next_s`: the
-next slot it picks, which it knows ahead, as the choice is a hash of the slot) or the symbol on the air, and what it
-sent, skipped or was refused.
+callsign with / needs WSPR's two-message form and is refused, as is N0CALL), `set wspr_dbm` (37, 5 W; on the 5 W board
+30, 1 W: a value from 0 dBm on ending in 0, 3 or 7, at most the board's power and the band's limit) and `set wspr_pct`
+(20: the share of the two-minute slots it sends in, picked at random as WSPR beacons do). It tunes to the band's WSPR
+dial in DIGU (80 m 3.5686, 40 m 7.0386, 20 m 14.0956, 10 m 28.1246 MHz; none on 11 m) and picks an audio frequency of
+1420 to 1580 Hz above it (`hz=`), so the four tones stay inside WSPR's 200 Hz. It needs UTC: the radio keeps no time
+while it is off, so `time` sets it (the front panel and the workshop in the browser send the computer's clock when
+they connect, the simulators take it themselves), and a `tx_timeout` of 116 s at least. In a chosen slot it asks the
+protection for a transmission of its own source, `beacon`, at second 1: the chain plays the symbols with a continuous
+phase at the power it reports (the tone at 0.95 of full scale, so the plan's PEP is the power over 0.95²), and after
+162 symbols it fades out. A busy transmitter or a hot transistor skips a slot; any other refusal or trip stops the
+beacon, as do `wspr stop`, tuning away, a change of mode and the operator's PTT, which takes over at once (as from a
+voice memory). `n=` stops it after that many transmissions. `wspr status` gives the message, the frequency, the
+seconds to the next transmission (`next_s`: the next slot it picks, which it knows ahead, as the choice is a hash of
+the slot) or the symbol on the air, and what it sent, skipped or was refused.
 
 The PC tests run a whole transmission on the simulated board: the refusals, the start 1.0 to 1.15 s into the even
 minute, the frequency of the first 15 symbols at the RF (from the phase the Si5351's CLK2 runs ahead of the receive
@@ -638,21 +701,21 @@ without a transmission, and it sends in that one.
 
 ## The antenna analyser
 
-`ana sweep` (`src/app/ana.c`) measures the SWR of the antenna over a band the radio transmits on, point by point:
-each point is a short carrier of the tuning source at 1 W (`w=`, 0.5 to 1.2 W). At 1.2 W or less the protection
-does not trip on REF at all (`CPL_TRIP_OFF`: even an open or shorted line is safe there, sim/pa), so the sweep runs
-into any antenna, also far from its resonance. Per point the relays switch, the carrier runs 16 ms, FWD and REF are
-averaged over its last 10 ms and the relays switch back: about 50 ms a point, two seconds for the default 41 points
-over the band (1 kHz inside its edges; `from=`, `to=` and `n=` choose others within the band). Each point gives the
-SWR in the middle of the range the reading allows and the worst it allows (the coupler's tables: the phase of the
-load moves REF within a range for each SWR) and the forward power. At 1 W the diodes of the coupler cannot tell SWR
-1.0 from about 1.3, so `ana status` gives the lowest point and, more useful at 1 W, where the SWR crosses 2 on either
-side and the middle of that window: the antenna's resonance. `ana points` lists the points, and with `events on`
-each point comes as an event `ana_point` while the sweep runs. Afterwards the radio's frequency, mode, split and XIT
-are as before. The operator's PTT or key (read directly, before core 1 has debounced them), the TUNE button, any
-other transmission (CAT, VOX, a voice memory), tuning, a trip or `ana stop` end the sweep at once, and the radio is
-back on the operator's frequency before a transmission of theirs begins. The analyser does not run with the WSPR
-beacon, with the tuning locked or while transmitting.
+`ana sweep` (`src/app/ana.c`) measures the SWR of the antenna over a band the radio transmits on, point by point: each
+point is a short carrier of the tuning source at 1 W (`w=`, 0.5 to 1.2 W; on the 5 W board 0.5 W, 0.25 to 0.8 W). At
+1.2 W (0.8 W) or less the protection does not trip on REF at all (`CPL_TRIP_OFF`: even an open or shorted line is safe
+there, sim/pa), so the sweep runs into any antenna, also far from its resonance. Per point the relays switch, the
+carrier runs 16 ms, FWD and REF are averaged over its last 10 ms and the relays switch back: about 50 ms a point, two
+seconds for the default 41 points over the band (1 kHz inside its edges; `from=`, `to=` and `n=` choose others within
+the band). Each point gives the SWR in the middle of the range the reading allows and the worst it allows (the
+coupler's tables: the phase of the load moves REF within a range for each SWR) and the forward power. At 1 W the
+diodes of the coupler cannot tell SWR 1.0 from about 1.3, so `ana status` gives the lowest point and, more useful at 1
+W, where the SWR crosses 2 on either side and the middle of that window: the antenna's resonance. `ana points` lists
+the points, and with `events on` each point comes as an event `ana_point` while the sweep runs. Afterwards the radio's
+frequency, mode, split and XIT are as before. The operator's PTT or key (read directly, before core 1 has debounced
+them), the TUNE button, any other transmission (CAT, VOX, a voice memory), tuning, a trip or `ana stop` end the sweep
+at once, and the radio is back on the operator's frequency before a transmission of theirs begins. The analyser does
+not run with the WSPR beacon, with the tuning locked or while transmitting.
 
 The simulator's REF detector gives the middle of the ratio ranges the tables hold for the antenna's SWR at the forward
 power (`coupler_ref_ratio_typ`), so that a sweep in it reads the simulated antenna's SWR; on the board the phase of
@@ -801,8 +864,8 @@ dummy load, as every test transmission, and gives the heartbeat itself.
 | Routine | What it does |
 |---|---|
 | `cal polar [w=]` | the polar transmitter: a two-tone with the calibration as it is; a carrier stepped from 0 to full, each step between two at full (the drift of phase and level between the transmitter's clock and the codec's drops out), which gives the stage's output over its supply, magnitude and phase; the Si5351's latency swept with that characteristic inverted, until the distortion has risen 6 dB on both sides of its least (it grows with the square of the latency's error; the centre of the parabola through the points up to 10 dB above the least is the latency, so a flat bottom, where the stage's other distortion sets a floor, does not decide it); the two-tone again. The band keeps the result if it is not worse. About 3 s at the band's power |
-| `cal iqtap [w=]` | the receiver's I/Q balance on the own carrier through the tap (1 W), as `rx iqcal` does on a signal generator |
-| `cal smtap [w=]` | the S-meter of the band through the tap (2 W): the tap is a known attenuator, so no signal generator is needed |
+| `cal iqtap [w=]` | the receiver's I/Q balance on the own carrier through the tap (1 W, on the 5 W board 0.2 W), as `rx iqcal` does on a signal generator |
+| `cal smtap [w=]` | the S-meter of the band through the tap (2 W, on the 5 W board 0.4 W): the tap is a known attenuator, so no signal generator is needed |
 | `cal freq <Hz> [apply]` | the crystal against a carrier of known frequency: WWV on 5, 10 or 15 MHz, CHU on 7.85 MHz, RWM on 9.996 or 14.996 MHz (receive only) |
 | `cal hold [w=]` | a carrier for the meters, up to 60 s; meanwhile `cal pwr <W>` takes a wattmeter's reading for the power reading and `cal venv [<V>]` a multimeter's reading of V_ENV |
 | `cal vin <V>`, `cal ipa` | the input voltage against a multimeter; the zero of the PA's current sensor (receive) |
@@ -830,6 +893,9 @@ call signs (Q…) belong to no country, and the levels on 20 m follow the mockup
   (WebAudio, 15.625 kHz), with the radio's volume next to it.
 - **On the PC:** `osw_sim --gui`, then for example `gui tap x=340 y=200` (tunes 10 kHz up), `gui key 1` and
   `gui pick 3` (40 m), `gui shot file=screen.png`.
+- **Either board:** the 25 W board, or with `--board 5w`, in the browser with `?board=5w` behind the address, the 5 W
+  board: its ID, its stage with its limits, its sensors and its tap. `sim supply 0` pulls the plug of the 13.8 V,
+  `sim supply 13.8` puts it back.
 - **In the tests:** `osw_tests gui` draws the screen and checks it pixel by pixel, tunes by tapping and dragging and
   works through the sheets; the CI keeps the screenshots (artifact `osw-sim-report`, folder `screens`).
 
@@ -847,18 +913,19 @@ press on that control is ignored).
 | BTN2 | next filter | tuning carrier | — |
 | encoder push | tuning step | menu | knob function |
 
-For example `keys map btn2 short ptt_hold`, then `set save`. Turning the encoder tunes by the step, faster when
-turned fast (×2, ×5, ×10). The action `knob_fn` changes what it does: frequency, volume (2 % per detent), filter, RIT
-(10 Hz per detent), the band's power (1 W per detent; a transmission follows at once), and back; the line under the
-frequency says it while it is not the frequency. As the encoder push has a double press, its short press acts 300 ms after the release (a second push
-within that is the double press); a radio with saved settings from before keeps its old map until `keys defaults`
-and `set save`.
+For example `keys map btn2 short ptt_hold`, then `set save`. Turning the encoder tunes by the step, faster when turned
+fast (×2, ×5, ×10). The action `knob_fn` changes what it does: frequency, volume (2 % per detent), filter, RIT (10 Hz
+per detent), the band's power (1 W per detent, 0.5 W on the 5 W board; a transmission follows at once), and back; the
+line under the frequency says it while it is not the frequency. As the encoder push has a double press, its short
+press acts 300 ms after the release (a second push within that is the double press); a radio with saved settings from
+before keeps its old map until `keys defaults` and `set save`.
 
 ## Settings
 
-`set show` lists them: callsign, locator, language, ITU region, theme, backlight, the fitted PA stages (bit 0 80 m to
-bit 3 10/11 m; none until set: no transmitting before that), 11 m (JP203 must be cut as well), the longest
-transmission, the power limit per band (25 W at most, 11 m included), the tuning carrier, the controls, the encoder,
+`set show` lists them: callsign, locator, language, ITU region, theme, backlight, the board (`board`, 25w or 5w: no
+transmitting before it is set, [Two boards](#two-boards)), the fitted PA stages (bit 0 80 m to bit 3 10/11 m; none until
+set: no transmitting before that either), 11 m (JP203 must be cut as well), the longest transmission, the power limit
+per band (the board's 25 or 5 W at most, 11 m included), the tuning carrier, the controls, the encoder,
 the keyer (`keyer` 0 straight, 1 iambic A, 2 iambic B; `wpm`), the key jack as PTT in the voice modes
 (`key_as_ptt`, for a foot switch), the transmit audio (`tx_audio`), the microphone's gain (`mic_gain`, dB), the CW
 hang (`cw_hang`, ms), the sidetone (`sidetone`, percent of the volume), the monitor (`monitor`, percent of the

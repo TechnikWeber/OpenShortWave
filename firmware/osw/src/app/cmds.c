@@ -96,6 +96,7 @@ static int c_info(out_t *o, int argc, char **argv) {
     out_str(o, "board_read", board_name(g_app.hk.board));
     out_str(o, "board_set", board_name(g_app.set.board));
     out_float(o, "rated_w", board_rated_w(), 0);
+    out_bool(o, "supply", g_app.supply);   // the 13.8 V are there; else the PC's USB alone runs the Pico
     out_uint(o, "sys_hz", hi.sys_hz);
     out_float(o, "uptime_s", (hal_ms() - g_app.t_boot) * 1e-3, 1);
     out_str(o, "reset", hi.watchdog_reset ? "watchdog" : "power-on or reset");
@@ -391,8 +392,16 @@ static int cmd_si_status(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+static bool si_waits(out_t *o) {
+    if (!g_app.supply)
+        out_errorf(o, "the Si5351 waits for the 13.8 V: the PC's USB alone does not run it");
+    return !g_app.supply;
+}
+
 static int cmd_si_init(out_t *o, int argc, char **argv) {
-    synth_init(&g_app.synth, cal_xtal_hz(&g_app.cal), app_rx_lo_hz(), radio_tx_hz(&g_app.radio));
+    if (si_waits(o))
+        return -1;
+    app_synth_restart();
     if (!g_app.synth.ok)
         out_errorf(o, g_app.synth.present ? "the Si5351 did not take the set-up" : "no Si5351 on its bus");
     return cmd_si_status(o, argc, argv);
@@ -402,6 +411,8 @@ static int cmd_si_rx(out_t *o, int argc, char **argv) {
     double hz;
     if (argc < 2 || !parse_freq(argv[1], &hz))
         return usage(o, "si rx <f>   receive LO, CLK0 runs at 4 x f");
+    if (si_waits(o))
+        return -1;
     if (!synth_set_rx(&g_app.synth, hz)) {
         out_errorf(o, "no plan or bus error");
         return -1;
@@ -414,6 +425,8 @@ static int cmd_si_tx(out_t *o, int argc, char **argv) {
     double hz;
     if (argc < 2 || !parse_freq(argv[1], &hz))
         return usage(o, "si tx <f>   plan CLK2 (it stays off)");
+    if (si_waits(o))
+        return -1;
     if (!synth_set_tx(&g_app.synth, hz)) {
         out_errorf(o, "no plan or bus error");
         return -1;
@@ -426,6 +439,8 @@ static int cmd_si_clk2(out_t *o, int argc, char **argv) {
     bool on;
     if (argc < 2 || !parse_onoff(argv[1], &on))
         return usage(o, "si clk2 on|off   carrier output for bench measurements; the drivers stay off");
+    if (si_waits(o))
+        return -1;
     hal_lock();
     bool rx = !txg_transmitting(&g_app.txg);
     hal_unlock();
@@ -445,6 +460,8 @@ static int cmd_si_reg(out_t *o, int argc, char **argv) {
     long r, v;
     if (!arg_long(argc, argv, "r", &r) || r < 0 || r > 255)
         return usage(o, "si reg r=<n> [v=<n>]");
+    if (si_waits(o))
+        return -1;
     uint8_t b;
     if (arg_long(argc, argv, "v", &v)) {
         if (v < 0 || v > 255)
@@ -470,7 +487,10 @@ static int cmd_si_offset(out_t *o, int argc, char **argv) {
         if (!parse_long(argv[1], &hz) || hz < -50000 || hz > 50000)
             return usage(o, "si offset <hz>   receive LO above the dial, -50000..50000");
         g_app.lo_offset_hz = (int32_t)hz;
-        synth_set_rx(&g_app.synth, app_rx_lo_hz());
+        if (g_app.supply)
+            synth_set_rx(&g_app.synth, app_rx_lo_hz());
+        else
+            app_synth_restart();   // the plans only
     }
     out_int(o, "lo_offset_hz", g_app.lo_offset_hz);
     out_float(o, "rx_lo_hz", synth_rx_lo_hz(&g_app.synth), 2);
@@ -537,6 +557,8 @@ static const cons_group g_hk = {"hk", "housekeeping sensors", k_hk, (int)(sizeof
 static int cmd_i2c_scan(out_t *o, int argc, char **argv) {
     const char *bus = arg_kv(argc, argv, "bus");
     bool si = bus && !strcmp(bus, "si");
+    if (si && si_waits(o))   // its bus hangs low: every address would seem to answer
+        return -1;
     out_str(o, "bus", si ? "si" : "main");
     out_arr(o, "found");
     for (int a = 0x08; a < 0x78; a++)

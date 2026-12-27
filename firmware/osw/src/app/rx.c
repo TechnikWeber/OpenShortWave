@@ -576,7 +576,10 @@ static int measure(out_t *o, int argc, char **argv, const char *name, uint32_t *
     if (!rx_iqcal_result(r)) {
         bool lost = rx_iqcal_state() == RX_IQC_LOST;
         g_rx.iqc_state = RX_IQC_IDLE;
-        out_errorf(o, "%s: %s", name, lost ? "the receive LO moved" : "no samples in 3 s (the codec?)");
+        if (lost)
+            out_errorf(o, "%s: the receive LO moved", name);
+        else
+            out_errorf(o, "%s: no samples in 3 s (%s)", name, app_no_samples());
         return 1;
     }
     return 0;

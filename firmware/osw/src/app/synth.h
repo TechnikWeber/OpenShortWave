@@ -19,8 +19,9 @@ typedef struct {
     uint32_t writes, errors, resets;
 } synth_t;
 
-// Probe and initialize; rx_lo_hz is the receive LO (CLK0 runs at 4 x), tx_hz the carrier (CLK2 stays off).
-bool synth_init(synth_t *s, double xtal_hz, double rx_lo_hz, double tx_hz);
+// Probe and initialize; rx_lo_hz is the receive LO (CLK0 runs at 4 x), tx_hz the carrier (CLK2 stays off). Not powered
+// (the PC's USB alone): only the plans, not present. Its bus hangs low then, which would read as an answer.
+bool synth_init(synth_t *s, double xtal_hz, double rx_lo_hz, double tx_hz, bool powered);
 bool synth_set_rx(synth_t *s, double lo_hz);   // false if no plan or the bus failed
 bool synth_set_tx(synth_t *s, double hz);
 bool synth_clk2(synth_t *s, bool on);

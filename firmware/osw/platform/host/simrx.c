@@ -33,6 +33,8 @@ static void core1(void) {
     uint64_t want = (uint64_t)g_ms * (uint64_t)CODEC_FS_HZ / 1000u;   // 93.75 samples per millisecond
     int n = (int)(want - g_n);
     g_n = want;
+    if (!sim_codec_on())
+        return;
     int64_t utc;
     bool clock = app_utc_ms(&utc);
     double t = clock ? (double)(utc % 86400000) / 1000.0 : hal_ms() / 1000.0;   // FT8 follows UTC
@@ -271,6 +273,20 @@ static int c_antenna(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+// The 13.8 V, from the bench supply's knob: 0 is the PC's USB alone.
+static int c_supply(out_t *o, int argc, char **argv) {
+    double v;
+    if (argc >= 2) {
+        if (!parse_double(argv[1], &v) || v < 0.0 || v > 20.0) {
+            out_errorf(o, "usage: sim supply [<0..20 V>]   0: unplugged, the PC's USB alone");
+            return 1;
+        }
+        sim_set_vin((float)v);
+    }
+    out_float(o, "volts", sim_vin(), 2);
+    return 0;
+}
+
 static const cons_cmd k_sim[] = {
     {"iq", "[gain=] [phase=]", "the detector's I/Q error (Q = A / gain sin(wt + phase))", c_iq},
     {"carrier", "[<Hz>|off] [dbm=]", "a steady carrier at the antenna, as from a signal generator", c_carrier},
@@ -279,6 +295,7 @@ static const cons_cmd k_sim[] = {
     {"tx", "[env=] [si=]", "the delays of the envelope and of the Si5351 that cal polar finds", c_txtime},
     {"xtal", "[<ppb>]", "the Si5351's crystal off by this much (cal freq finds it)", c_xtal},
     {"antenna", "[swr=] | [res=<Hz> q=]", "the load: a fixed SWR, or an antenna resonant at res (ana sweep)", c_antenna},
+    {"supply", "[<V>]", "the 13.8 V; 0: unplugged, the PC's USB alone", c_supply},
 };
 static const cons_group g_sim = {"sim", "the simulated band (host only)", k_sim,
                                  (int)(sizeof k_sim / sizeof k_sim[0])};

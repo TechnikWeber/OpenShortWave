@@ -300,7 +300,7 @@ static bool window(uint32_t skip, uint32_t n, tapm_win *w) {
         return true;
     }
     if (hal_ms() - C.t_sub > WIN_MS)
-        fail("no samples from the receiver in %u ms (the codec?)", WIN_MS);
+        fail("no samples from the receiver in %u ms (%s)", WIN_MS, app_no_samples());
     return false;
 }
 
@@ -1145,7 +1145,7 @@ static void run_iqtap(void) {
             return;
         if (rx_iqcal_state() == RX_IQC_RUN) {
             if (hal_ms() - C.t_sub > 3000u)
-                fail("no samples in 3 s (the codec?)");
+                fail("no samples in 3 s (%s)", app_no_samples());
             return;
         }
         if (!rx_iqcal_result(&C.iq)) {

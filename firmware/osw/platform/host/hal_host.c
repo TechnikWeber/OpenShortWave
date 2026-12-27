@@ -37,6 +37,7 @@ static struct {
     uint16_t ads_cfg;
     uint8_t ads_ptr;
     float vin, t_pa;
+    bool supply;                // hal_supply: the clocks run
     // encoder
     int32_t enc;
     // flash
@@ -219,8 +220,31 @@ void sim_turn(int transitions) {
     S.enc += transitions;
 }
 
+#define SIM_VIN_REG 6.5f   // below: the regulators' outputs are gone
+
+static bool fed(void) {   // the Si5351 of the bench runs on the Pico's 3.3 V
+    return !S.board || S.vin >= SIM_VIN_REG;
+}
+
 void sim_set_vin(float v) {
     S.vin = v;
+    if (!fed()) {
+        memset(S.si, 0, sizeof S.si);
+        S.si_relock = 0;
+        f_update();
+    }
+}
+
+float sim_vin(void) {
+    return S.vin;
+}
+
+bool sim_codec_on(void) {
+    return S.supply && fed();
+}
+
+void hal_supply(bool on) {
+    S.supply = on;
 }
 
 void sim_set_pa_temp(float c) {
@@ -378,6 +402,8 @@ void hal_delay_ms(uint32_t ms) {
 bool hal_si_write(uint8_t reg, const uint8_t *data, int n) {
     if (T.bus_pio)   // the PIO has the bus
         return false;
+    if (!fed())   // SDA low: an acknowledge from nobody
+        return true;
     for (int i = 0; i < n; i++) {
         uint8_t r = (uint8_t)(reg + i);
         if (r == SI_REG_STATUS)
@@ -399,13 +425,13 @@ bool hal_si_read(uint8_t reg, uint8_t *data, int n) {
         S.si_relock = 0;
     for (int i = 0; i < n; i++) {
         uint8_t r = (uint8_t)(reg + i);
-        data[i] = r == SI_REG_STATUS ? (uint8_t)(S.si_status | S.si_relock) : S.si[r];
+        data[i] = !fed() ? 0 : r == SI_REG_STATUS ? (uint8_t)(S.si_status | S.si_relock) : S.si[r];
     }
     return true;
 }
 
 bool hal_si_probe(uint8_t addr) {
-    return addr == SI5351_ADDR;
+    return addr == SI5351_ADDR || !fed();
 }
 
 // ---------------------------------------------------------------- main bus devices
@@ -441,8 +467,8 @@ static float ads_volts(int ch) {
 static bool present(uint8_t addr) {
     if (!S.board)
         return false;
-    return addr == I2C_ADDR_TCA9555 || addr == I2C_ADDR_ADS1115 || addr == I2C_ADDR_PCM3060 ||
-           addr == I2C_ADDR_SC18IS606;
+    return addr == I2C_ADDR_TCA9555 || addr == I2C_ADDR_ADS1115 || addr == I2C_ADDR_SC18IS606 ||
+           (addr == I2C_ADDR_PCM3060 && sim_codec_on());
 }
 
 bool hal_i2c_write(uint8_t addr, const uint8_t *d, int n) {

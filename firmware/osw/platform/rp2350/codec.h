@@ -2,7 +2,7 @@
 // audio to the headphone buffer and, without a plug, to the loudspeaker.
 //
 //   control  I2C1 at 0x46, write only
-//   clocks   SCKI 24 MHz from GPOUT0 (GP21, plat_init); the ADC is the I2S master (256 fs: BCK 6 MHz, LRCK
+//   clocks   SCKI 24 MHz from GPOUT0 (GP21, hal_supply); the ADC is the I2S master (256 fs: BCK 6 MHz, LRCK
 //            93.75 kHz), the DAC its slave on the same lines
 //   data     one PIO state machine for both directions (i2s.pio); DMA fills a ring with the I/Q frames and plays a
 //            ring of DAC frames, both without end (the RP2350's endless mode), in step with each other
@@ -14,7 +14,9 @@
 #pragma once
 #include <stdbool.h>
 
-bool codec_init(void);   // core 0, after app_init; false if the codec does not answer (the bench: none)
+void codec_init(void);   // core 0, once, after app_init: the PIO and the DMA channels (the bench has no codec)
+bool codec_start(void);  // core 0, whenever the 13.8 V come: its set-up, the streams; false if it does not answer
+void codec_stop(void);   // core 0, when they go
 bool codec_work(void);   // core 1, between its ticks; true if there was work
 bool codec_running(void);   // the codec clocks: the receiver's audio comes (otherwise the USB sound card goes by time)
 void codec_quiet(void);  // the DAC ring to silence: before a reboot and a flash write (core 1 parked)
