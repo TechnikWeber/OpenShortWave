@@ -1,0 +1,86 @@
+# Build options
+
+OSW v0.2 is built with every part fitted. This page lists what is left to choose: two fallbacks, the solder
+jumpers, and the display modules that fit. The development board v0.1 had many more options
+(two bands to add, the hybrid transmitter, a second TCXO footprint, supply options, capacitive touch); its version
+of this page is in the tag `devboard-v0.1`.
+
+<p>
+  <a href="#as-it-comes"><b>As it comes</b></a> &nbsp;·&nbsp;
+  <a href="#solder-jumpers"><b>Solder jumpers</b></a> &nbsp;·&nbsp;
+  <a href="#options"><b>Options</b></a> &nbsp;·&nbsp;
+  <a href="#display-modules"><b>Display modules</b></a> &nbsp;·&nbsp;
+  <a href="#never-together"><b>Never together</b></a>
+</p>
+
+In the tables, **fit** means: solder the part in. **Leave out** means: do not fit it, or take it off a board that
+has it.
+
+## As it comes
+
+| Area | Fitted |
+|---|---|
+| Bands | 80, 40, 20 and 10 m, each with its PA network, low-pass and band-pass; 11 m receive only (JP203 bridged) |
+| 5 V supply | the linear regulator U101 |
+| Pico supply | the Pico's own converter, which the firmware runs in PWM mode; U202, C201 and C202 not fitted, JP201 and JP202 open |
+| Front rails | the synchronized buck U107 makes +5VF, U106 makes +3V3F; the linear fallback U105 with C118 is not fitted |
+| Display | a 4″ SPI TFT module with resistive touch (ST7796S, MSP4021) in the socket J1005 |
+| Audio | headphones on J1004 and the loudspeaker amplifier U1002, both fed by the codec DAC; the internal electret MK1001 with C1016, in use while no microphone is plugged into J1002 |
+| Reference | the TCXO X301, 3.2 × 2.5 mm |
+| Accessory port | box header J903 at the front right: +5 V, I²C and TR for a ribbon cable to an external PA |
+
+327 of the 332 parts in the [BOM](osw-bom.csv) are fitted; the other five are marked DNP.
+
+## Solder jumpers
+
+| Jumper | As it comes | Connects | Change it |
+|---|---|---|---|
+| JP201 | open | 3V3_EN of the Pico to GND: its converter off | close together with JP202, when U202 feeds the Pico |
+| JP202 | open | the output of U202 (3V3_EXT) to +3V3 | close together with JP201 |
+| JP203 | bridged | TX11_EN to GND: transmitting on 11 m locked | cut only where transmitting on 11 m is allowed, or for tests into a dummy load |
+
+- **Open jumpers** (JP201, JP202) are two pads with a gap. A blob of solder closes them, solder wick opens them
+  again.
+- **Bridged jumpers** (JP203) have a thin copper strip between the pads. Cut it with a sharp knife and check with
+  an ohmmeter that the jumper is open. A blob of solder closes it again.
+
+## Options
+
+| Use case | Fit | Leave out | Jumpers |
+|---|---|---|---|
+| Linear front supply, if the buck shows up in the receiver | U105, C118 | U107, L102 | – |
+| Pico on the LDO U202, its own converter off | U202, C201, C202 | – | JP201 and JP202 closed |
+| 10 m, when the drain node measures up to 10 pF instead of the 7 pF assumed | – | C1131 (3.3 pF) | – |
+| Transmitting on 11 m | – | – | JP203 cut, and 11 m enabled in the firmware settings |
+
+- **Linear front supply:** U105 (L78M05) turns ≈ 9 V times the front current into heat, in its own package, so
+  U101 stays as cool as with the buck. Take U107 and L102 off: never both on +5VF.
+- **LDO for the Pico:** fit it only if the Pico's converter still shows up in the receiver in PWM mode.
+- **11 m:** the 10 m network gives 5.8 W there. Only where 27 MHz is allowed, or into a dummy load.
+- **Pico 2 W:** it fits the same socket, as an experiment: WLAN in the radio, next to the receiver. Remote
+  operation goes over USB and a computer at the radio ([architecture](../../docs/01-architecture.md#49-usb)). On the
+  W, GPIO23 switches the radio chip, not the converter: the firmware sets the converter's mode through the radio
+  chip (WL_GPIO1). The board keeps copper away from its antenna ([layout](LAYOUT.md#general-rules)). Test: listen
+  on every band with WLAN on and off.
+
+## Display modules
+
+The socket J1005 takes the common red SPI TFT modules with 14 pins in this order: 1 VCC, 2 GND, 3 CS, 4 RESET,
+5 D/C, 6 MOSI, 7 SCK, 8 LED, 9 MISO, 10 T_CLK, 11 T_CS, 12 T_DIN, 13 T_DO, 14 T_IRQ.
+
+| Module | Fits | Notes |
+|---|---|---|
+| 4.0″ ST7796S, 480 × 320, resistive touch (MSP4021) | yes, planned | the front plate, the standoffs and the holes are drawn for it |
+| 3.5″ ILI9488, 480 × 320, resistive touch (MSP3520) | electrically | another outline and other holes: it needs its own front plate |
+| 2.4–3.2″ ILI9341 or ST7789, resistive touch | electrically | the same |
+| Any of them without touch | electrically | pins 10–14 stay unused |
+| Capacitive touch (FT6336 on I²C) | no | v0.2 has no I²C on pins 10–14; v0.1 had it |
+
+Before buying a module, check its pins 10–14 and that it runs on 3.3 V at pin 1: many of these modules carry a
+regulator for a 5 V supply and a jumper (J1) that bypasses it.
+
+## Never together
+
+- **U105 with U107:** two sources on +5VF.
+- **JP201 without JP202 and U202:** the Pico gets no 3.3 V. **JP202 without JP201:** U202 and the Pico's converter
+  both drive +3V3.

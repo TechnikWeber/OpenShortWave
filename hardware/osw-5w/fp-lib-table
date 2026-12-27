@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "osw") (type "KiCad") (uri "${KIPRJMOD}/../lib/osw.pretty") (options "") (descr "OpenShortWave project footprints"))
+)
