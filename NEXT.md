@@ -3,9 +3,23 @@
 **Next, as of 24 December 2026** (the owner's order: the software first; the owner closes the board after their own
 review):
 
-**Open after the session of 25 December 2026** (item 1, z16): three questions to the owner (the stack estimate and
-the screens' nesting; one firmware whose modes share a work memory; FreeDV's licence), and the tests still to do (the
-sound card test on Linux, WSJT-X itself, core 1's stack while transmitting).
+**Approved by the owner on 27 December 2026, in this order.** The owner allowed committing and pushing to `main` after
+every checked step of this list. Every change of one board: check whether it concerns the other one too.
+
+- [x] 1. The state of the session pushed. The owner's edits in KiCad on this PC discarded: only the info text of the
+  silkscreen had moved, to (91, 127.5).
+- [ ] 2. 25 W board, before ordering: the resistors and capacitors of the receiver's I/Q amplifiers with the values of
+  the firmware (z20), the board ID on U203 (z21, M5), three more mounting holes (z24).
+- [ ] 3. The answers to the three GitHub issues posted, issue 2 from bug to enhancement (z20).
+- [ ] 4. Firmware: display, clocks and codec start with the 13.8 V (z22); one table per board and the board ID (z21).
+  The owner's wish: check every place where the board matters.
+- [ ] 5. One repository for all versions (z21), both boards always kept up. Links from the blog post are no constraint:
+  the owner may rework it as a whole at the end.
+- [ ] 6. 5 W board: a new revision with everything of z23, the half bridge of v0.3 included, and a hole at the rear.
+- [ ] 7. SSTV by the plan of z19, with the download of pySSTV.
+- [ ] Before ordering, at the very end: place the texts of the silkscreen finely, together with the owner.
+
+Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7). Tests still to do: at the end of z16.
 
 1. **The software of v0.3: M0 to M5 written, 24 December 2026** ([firmware/osw](firmware/osw/README.md);
    items q to z5). The owner
@@ -452,9 +466,8 @@ sound card test on Linux, WSJT-X itself, core 1's stack while transmitting).
      (measurements/osw-check-20261225-1808); the audio test with the screens running, ten minutes, 13 of 13
      (measurements/osw-audio-20261225-1808).
      The second estimate (4512) lies below the measurement: LVGL draws an object's children by calling itself
-     (lv_obj_redraw, lv_obj_refr), about 600 bytes a level of nesting, and the estimate follows such a call once.
-     **Optional:** the estimate could count the screens' deepest nesting (the PC tests can walk every screen's
-     objects), so that it lies above the radio again.
+     (lv_obj_redraw, lv_obj_refr), about 600 bytes a level of nesting, and the estimate followed such a call once.
+     Since 27 December 2026 it counts the screens' nesting (item z17).
    - z15. **The owner's wish of 25 December 2026, not started:** SSTV in the radio, both ways: sending pictures
      painted on the touch screen, and receiving them (decoding). Notes for the plan: SSTV is FM, a constant
      envelope, which suits the polar transmitter; a picture takes 36 s (Robot 36) to 114 s (Martin 1) of carrier,
@@ -462,12 +475,10 @@ sound card test on Linux, WSJT-X itself, core 1's stack while transmitting).
      firmware's limits lower it themselves). Modes to begin with: Martin 1, Scottie 1 and Robot 36, each picture
      named by its VIS code at the start. Receiving: the receiver's audio (USB or LSB) through a frequency
      demodulator, the sync pulses for the lines and the slant (the sender's clock against ours), each line drawn
-     as it comes. The RAM is the hard part: 320 × 256 pixels in RGB565 are 160 kB, far more than is free. FT8's
-     waterfall (84 kB) could hold the picture instead, since the two never run at once: 320 × 256 at 8 bits a pixel
-     are 80 kB, so a painting at full size with 256 colours, and a received picture kept as it was shown, in
-     256 colours. Keeping pictures needs the flash (a write there stops core 1, so not while receiving). The
-     resistive panel suits a stylus. Until then SSTV works through the USB sound card with a program on the PC
-     (MMSSTV, QSSTV).
+     as it comes. The RAM: 320 × 256 pixels in RGB565 are 160 kB, far more than is free, but they fit into the memory
+     that the screens share. Keeping pictures needs the flash (a write there stops core 1, so not while receiving).
+     The resistive panel suits a stylus. Until then SSTV works through the USB sound card with a program on the PC
+     (MMSSTV, QSSTV). **The plan: item z19.**
    - z16. **Open at the end of 25 December 2026** (the session ended there; the bench Pico runs the bench build of
      483cbfc, with the screens). The owner asked why the stack mattered, whether freezing the display in remote
      operation ("Remote-Betrieb") would do, and whether FreeRTOS would help. Answered in the chat: the measurement
@@ -475,7 +486,7 @@ sound card test on Linux, WSJT-X itself, core 1's stack while transmitting).
      display would help only partly (the start alone takes 3932 bytes, and the USB interrupts come on top whenever a
      PC is connected) and would hide power and SWR during PC operation, so it is not needed with 8 kB; FreeRTOS
      gives each task a stack of its own sized for its deepest moment, so more RAM, not less (item z7 stands).
-     **Questions to the owner, not yet answered:**
+     **Questions to the owner** ((1) and (2) answered on 27 December 2026, both yes: items z17 and z18; (3) is open):
      (1) Optional: teach `tools/stack_usage.py` the screens' deepest nesting (the PC tests can walk every screen's
      objects and write it), so that the estimate lies above the radio again and warns when a new screen nests
      deeper. Today the second estimate (4512) lies below the measured 4744.
@@ -489,11 +500,157 @@ sound card test on Linux, WSJT-X itself, core 1's stack while transmitting).
      (3) FreeDV (codec2) is LGPL 2.1, not MIT: in the normal firmware, or a build variant of its own so that the
      normal firmware stays MIT? FreeDV 1600 and 700D run on an STM32F4 at 168 MHz with 128 kB RAM (the SM1000), so
      the RP2350 should manage them; RADE, the newest mode, needs a PC or a Raspberry Pi 4 and runs on no
-     microcontroller (freedv.org).
+     microcontroller (freedv.org). Recommended on 27 December 2026: a build variant, once FreeDV comes, since the
+     approved plan allows only permissive libraries in the firmware.
      **Still to test:** `tools/osw.py audio` on Linux (arecord and aplay, written, never run); WSJT-X itself through
      the sound card and CAT; core 1's stack while transmitting (estimated 2064 of 4096, the transmit filter's
      design; on the bench only 200 measured, nothing transmitted): on the board, or a bench transmission if the owner
      wants one. On the board: core 0's stack again with the touch and the board's devices (`info`).
+   - z17. **Written 27 December 2026, the owner's yes (question 1 of z16):** the stack estimate counts the nesting of
+     the screens. `GUI_NEST` in `src/gui/gui.h` is the deepest nesting of LVGL's objects, 5 with the screen counted;
+     `osw_tests gui` opens every screen and every sheet and fails if the number is wrong, and `tools/stack_usage.py`
+     counts LVGL's walks through the objects (ten functions that call themselves) as often as that. The CI warns once
+     the second estimate exceeds a stack. Worked out from the CI's report of commit dfb6565: core 0 about 7070 of
+     its 8192 bytes (measured on the bench: 4744), core 1 unchanged at 2064 of 4096. The tests compile and link on
+     the Windows PC, but Smart App Control does not let them run there: the CI runs them after the next push and
+     prints the estimate's own numbers. They go into the firmware README (Layout) if they differ.
+   - z18. **Decided 27 December 2026 by the owner (question 2 of z16): one firmware.** Modes that never run at once
+     share one work memory, each while it is active; build options stay plan B, for what does not fit. Most of it
+     exists: `gk_pool` (`src/gui/gui_kit.h`, 181,440 bytes) belongs to the screen that is shown. The receive screen
+     keeps its waterfall there, the CW screen its FFT, the analyser its plot, FT8 its waterfall and its decoder. A
+     new large mode follows the same rules: it works in `gk_pool`, and a `_Static_assert` checks that it fits; it
+     runs only while its screen is shown; outside the pool it takes at most about 1 kB of RAM (9.6 kB are free).
+   - z19. **SSTV: the plan of 27 December 2026, approved by the owner that day, the download of pySSTV too** (the wish
+     is item z15). Nothing of it is built.
+     - S1. **Modes:** Martin 1 (114 s), Scottie 1 (110 s) and Robot 36 (36 s). Martin 2 (58 s) and Scottie 2 (71 s)
+       come with them, as only their times differ. Every mode is a row of one table: the VIS code at the start that
+       names it, the lines, the order and the length of sync, porch and colours, after the Dayton paper (J. L.
+       Barber, N7CXI, 2000). Not in this step: the PD modes (PD 120 has 640 × 496 pixels, too many for the RAM) and
+       digital SSTV.
+     - S2. **Memory:** the picture lies in `gk_pool`, 320 × 256 pixels in RGB565, 163,840 of its 181,440 bytes. The
+       other 17,600 hold the lines being decoded, or the strokes of a painting. The rules of item z18 apply.
+     - S3. **Receiving**, on core 0 from the receiver's audio (`rx_audio_at`, 15.625 kHz): a frequency demodulator;
+       the VIS code picks the mode, or the operator picks it and starts by hand; the leader at 1900 Hz gives the
+       tuning error, by which black (1500 Hz) and white (2300 Hz) shift; the sync pulses hold the start of the lines
+       and so take out the slant (100 ppm between the two clocks would be 25 pixels in Martin 1). Every line is drawn
+       as it comes. Noise reduction and the automatic notch are off meanwhile, as they would take the tones away,
+       and the filter is at least 2.7 kHz wide.
+     - S4. **Sending:** a source of its own in the transmit chain, beside the one of FT8: the tone follows the picture
+       sample by sample and its phase runs on, so the envelope stays constant. Protection, relays, power limit and
+       time limit as for every transmission (`tx_timeout` is 180 s, Martin 1 takes 115 s with its start). It needs
+       the callsign (`set callsign`), which stands in the top 16 lines of every picture. Power: a setting of its own,
+       10 W at first, as FT8 has.
+     - S5. **Painting:** with the finger or a stylus, twelve colours, three widths, an eraser, undo, text through the
+       keyboard of the CW screen; on a plain colour, a test picture or a kept picture, so that a received one can be
+       painted over and sent back.
+     - S6. **Screen:** SSTV in MENU. The picture at full size on the left (253 of its 256 lines are free between the
+       status line and the keys; the last three are kept and sent, but not shown), on the right 160 pixels for the
+       mode, a tuning help, the signal and the progress. Keys: RECEIVE, PAINT, PICTURES, SEND, MODE and MENU.
+     - S7. **Frequencies:** one key takes the band's image centre of activity of the IARU Region 1 band plan, 3735,
+       7165, 14230 or 28680 kHz, LSB below 10 MHz, USB above (from copies of the plan of 2014 to 2020; check the
+       current edition).
+     - S8. **Keeping pictures:** eight places of 160 kB in the flash below the voice memories (1.3 of the 2.5 MB free
+       there). A received picture is kept by itself after its last line (a setting), the oldest one without a mark
+       goes. Writing one takes about 2.5 s, in which the receiver has gaps, so never during a picture and never
+       while transmitting.
+     - S9. **Console and PC:** a group `sstv` (status, mode, rx, tx, stop, keep, list), and `tools/osw.py sstv get`
+       and `put` carry pictures between the radio and the PC as PNG.
+     - S10. **Simulator:** a station in the simulated band sends test pictures in the three modes in turn; in the
+       browser one can paint a picture, send it and see it arrive.
+     - S11. **Tests in the CI:** every mode sent and received again on the PC, clean and in noise, mistuned by 100 Hz,
+       with clocks 100 ppm apart, with the start missing and broken off; the error of the picture has a limit. As
+       sender and receiver share the table, a mistake in it would show in neither: recordings of pySSTV (MIT), an
+       encoder of others, check the receiver (the download needs the owner's yes), and a PC program (QSSTV or
+       MMSSTV) checks the sender. The new screens go through `osw_tests gui` and the stack estimate.
+     - S12. **Order:** table, sender and receiver with their tests; the receive screen and the simulator's station;
+       painting and keeping; sending in the simulator; at last the board, into a dummy load first. Each step goes
+       into the firmware README and the browser simulator.
+   - z20. **The three GitHub issues and the receiver's noise, 27 December 2026.** Written on 9 and 11 December about
+     v0.2 (5 W), which `main` showed then. The receiver, the synthesizer and the band-pass are the same on v0.3, so
+     issue 2 (the unequal load of the detector, lower resistors for less noise) and the two parts of issue 3 (OPA1612,
+     drive of the Si5351) hold for it too; issue 1 (no relays) and the rest of issue 3 (cost, one band first) are
+     about the whole radio. Drafts of the answers are in the chat; nothing is posted.
+     - **Found on the way** ([sim/qsd](sim/qsd/README.md)): with the 4.7 kΩ of the board the noise figure at the
+       antenna is 24–27 dB, not the ≈ 20 dB assumed since 6 December. Behind the band-pass a sampling capacitor gets
+       0.41 of the source's open-circuit voltage, not 0.9.
+     - **Proposal 1, a change of parts on the same pads, best before ordering, for both boards:** R403, R404, R407
+       and R408 470 Ω instead of 4.7 kΩ; R405, R406, R409 and R410 47 kΩ instead of 470 kΩ; C413 and C414 150 pF C0G
+       instead of 15 pF. The noise figure drops by 10 dB to 14–17 dB. On the first board both sets are measured, and
+       the image with `rx iqcal` before and after the correction.
+     - **Proposal 2, firmware:** `RX_DBM_FS` (−36 dBm) from sim/qsd, for each band: −28.1, −27.7, −26.9 and −25.2 dBm
+       with the new resistors (−29.8, −29.3, −28.3 and −26.3 dBm with the old ones). Until it is calibrated, the
+       S-meter reads 6–10 dB too low today. The same in the simulator (`SIM_DBM_FS`) and in sim/filters.
+     - **For the first board:** the level of the TCXO at XA of the Si5351 (0.8–1.2 Vpp by the TCXO's data sheet; the
+       Si5351 allows 1.3 V at most, and its data sheet shows 1 Vpp; R307 has room for a series resistor); an OPA1612
+       in place of the LT6231 (same pinout).
+   - z21. **One repository for all versions: decided by the owner on 27 December 2026, both boards always kept up**
+     (the owner's idea: the 5 W version, the 25 W version and perhaps later a classic linear one side by side).
+     - M1. **One branch `main` for all versions**, no branch per version: a shared change would have to be made twice
+       there. The tag and the release `osw-v0.2` stay as they are; the branch `osw-5w` can go once its board is in
+       `main` (its only commit of its own, 963f597, holds notes).
+     - M2. **Folders:** `hardware/osw-5w` (from the tag, not by a merge) and `hardware/osw-25w` (today's
+       `hardware/osw`), each with its KiCad project, README, LAYOUT, BUILD-OPTIONS, PROCUREMENT and images; `lib`,
+       `datasheets` and `tools` shared; `hardware/README.md` compares the boards.
+     - M3. **Shared circuits once:** a common part of `design.py` for the receiver, the synthesizer and the band-pass
+       (the same on both boards today), the codec, the MCU and the front, and one file per board for the rest. A
+       change of a shared sheet goes into a board with its next revision; a report lists what a board still lacks.
+     - M4. **One firmware for both boards** (item z18). Pins, port expander, ADC, Si5351 and codec are wired alike. All
+       that differs goes into one table per board: the scales of current, power and tap, the limits, the heat model
+       and the power steps. The tests and the simulator run for both. Today the firmware knows only the 25 W board.
+     - M5. **Board ID, before the 25 W board is ordered:** P00 of U203 (pin 4, free, pull-up inside) to GND at pin 3
+       beside it, 0.65 mm of track. ID low: 25 W; open, as on v0.2: 5 W. The firmware transmits only if the ID
+       agrees with the board chosen when setting up. Without it the wrong table is dangerous: both boards reach full
+       power at about 11 V of V_ENV, so the table for 5 W would drive the 25 W board to 25 W and read a fifth of its
+       current; the table for 25 W would allow the BS170 (60 V) mismatches they do not survive.
+       For three versions the free inputs P00, P01 and P15 give eight codes: all open 5 W, P00 low 25 W, P01 low the
+       classic one, the rest free.
+     - M6. **The transmit path is the seam:** everything up to the finished speech or tone signal is common; the polar
+       conversion, the envelope and the phase of the Si5351 follow behind it. A linear board would get another end
+       there. Nothing is built for it now.
+     - M7. **The classic version not with the MRF101AN:** NXP has discontinued it (notice 202603037DN of 31 March 2026:
+       last orders by 30 September 2026, last deliveries by 30 September 2027, no replacement named), and it is
+       characterized for 30 to 50 V, so it would need a boost converter. If GaN fails: the linear stage of docs/01
+       §5.1 (class AB, IRF530N or IRF510 at 13.8 V, by the estimate of 15 December 20–25 W of loss at 25 W against
+       about 8 W in polar). Until then one line in the README, no folder. Rather four IRF510 than two IRF530N: the
+       gate has 180 pF instead of 650–900 pF, which decides on 10 m. The kit of
+       [QRP Labs](https://qrp-labs.com/linear) makes 20 W at 13.8 V with two of them, 3–30 MHz. DigiKey lists both as
+       active (27 December 2026).
+     - M8. **Versions and releases per board:** tags `osw-5w-vX.Y` and `osw-25w-vX.Y`; `hardware.yml` and `release.yml`
+       run for each board. The firmware has its own version.
+     - M9. **Documents:** a table of the versions and their state at the top of the README; docs/01 for what is common;
+       NEXT.md only for what is open, its history in a HISTORY.md; issue forms that ask for the board, and labels.
+     - M10. **Order:** first what the 25 W board needs before ordering (M5, z20); then, with the owner's KiCad edits
+       committed and KiCad closed, the folders in one commit without other changes; the 5 W board from the tag; the
+       table per board in the firmware; the shared part of `design.py` (proof: both schematics come out unchanged);
+       the documents. Links from outside into `hardware/osw` break with the move, those of the blog post too.
+   - z22. **Found on 27 December 2026, not changed: the start with USB alone.** The rule under Next (item 8) says that
+     the clock of the front buck, the display's SPI and the backlight wait for the 13.8 V. The firmware starts them at
+     once (`plat_init`, `lcd_init`): with only the USB cable plugged in, as at the first flashing, SCK, MOSI and D/C
+     feed the unpowered display module through 33 Ω each (R209–R211). Proposal: the display, the backlight and the
+     clock start once VIN_SENSE shows the supply, and stop when it goes; before the first board is connected.
+     Found the same day in the code, not tried on a board: `synth_init` and `codec_init` run only once, at the start of
+     the Pico. If the 13.8 V come after the USB cable, or go and come back while the PC keeps the Pico running, the
+     Si5351 and the codec stay without their set-up and the receiver stays silent until a reset. The same start has to
+     set them up as well.
+   - z23. **What the 5 W board needs to reach the state of v0.3, 27 December 2026** (asked by the owner; both design
+     files compared part by part). Three points stand in the NEXT.md of the branch `osw-5w`: M1, the drive stops at a
+     reset while V_ENV is still up (cure: the delay R805, C806, U804, R806 of v0.3; not computed for the BS170 yet);
+     M2, C906 200 pF instead of 180 pF; M3, a surge at the input against U701 (TC4428, 22 V) and the gate of Q701
+     (±20 V), as D102 clamps at up to 26 V (proposal: the half bridge of v0.3 with the UCC27282 behind R706 and D702).
+     Besides: R1031 in T_CS and R1032 with the display's reset at GPIO1 of U1003; the resistors of z20.
+     - **New:** with USB alone the Pico drives PA_EN_N high straight into both enable inputs of the unpowered 74ACT244
+       (U802). Its [data sheet](https://www.ti.com/lit/ds/symlink/sn74act244.pdf) allows VCC + 0.5 V, or 20 mA through
+       the clamp. The delay of M1 with its 1 kΩ cures this too.
+     - The rest of the differences belongs to 25 W (the input's fuse and MOSFET, the converter, the PA, the low-pass
+       on T68 and 200 V, the scales of the coupler and the tap).
+   - z24. **Mounting of the 25 W board, 27 December 2026** (the owner asked for the hole under the heat sink). The front
+     right corner has none on purpose: MP804 and MP805 hold the board there, through the heat sink's base. H3, H5 and
+     H7 carry the display above and a column below. **The weak spot is the rear edge:** 267 mm from H1 to H2 without a
+     column, the antenna jack in the middle. By the plate of sim/mech 20 N on the jack bend the board there by
+     3.2–5.0 mm (screws tight to loose). Proposal, places free on all four layers, from the rear left corner:
+     (178, 4) mm beside the jack, 0.2–0.5 mm with it alone; (119, 4) mm, free on the 5 W board as well; (216, 52.5) mm
+     between the low-pass bank and the PA networks. With all three 0.1–0.2 mm. The modules of the stack then keep these
+     places free too.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
@@ -1827,12 +1984,15 @@ is the owner's.
    v0.3 winds the low-pass on T68 (on 10 m 9 turns for both 0.34 and 0.38 µH), the series inductors of the networks
    on T106 and the RF chokes on T68-2: give the turns per coil and how far spreading or compressing them trims the
    inductance.
-7. **Receiver noise figure:** ≈ 18 dB for detector and amplifier, ≈ 20 dB with filters and relays (MDS ≈ −120 dBm
-   in 2.4 kHz). Enough on 80–20 m, where the band noise lies higher; on 10 m at a quiet site it costs sensitivity
-   (galactic noise ≈ 19 dB, quiet rural ≈ 12 dB above kTB). Measure it on the first board, then decide: an
-   instrumentation-amplifier input as planned in docs/00 (≈ 1 nV/√Hz at the capacitors would give ≈ 1.4 dB), or a
-   preamplifier for 10 m.
-8. **Firmware** (requirements, nothing implemented yet):
+7. **Receiver noise figure**, computed on 27 December 2026 ([sim/qsd](sim/qsd/README.md)): 23.6–27.1 dB at the antenna
+   from 80 to 10 m with the 4.7 kΩ of the board (the ≈ 20 dB written here before were too low), 13.7–16.9 dB with
+   470 Ω on the same pads (item 1, z20: the owner decides). On 10 m at a quiet rural site that costs 8.5 dB or 1.9 dB
+   of sensitivity. Measure it on the first board; if 10 m needs more, an instrumentation-amplifier input as planned
+   in docs/00 (9–12 dB) or a preamplifier for 10 m.
+8. **Firmware** (requirements; compared with the code on 27 December 2026: implemented, except the start with USB alone
+   (item 1, z22), counting CLK_MON, muting the receiver at a band change (it only waits for the PLL's lock) and the
+   accessory port's format. Two are done differently: the limits are those of v0.3 from sim/pa instead of E3a and
+   E3b, and the touch works while transmitting too, since the screens stop a transmission with it):
    - limits E3a and E3b (below) with the self-calibration;
    - Si5351 frequency plan (review of 6 December, docs/01 §4.1): CLK0 (receive LO, 4·f) with an even integer
      MultiSynth on every band, on 10 m MultiSynth 6 at a PLL of 672–712.8 MHz, tuned through PLL A; CLK2 (polar
