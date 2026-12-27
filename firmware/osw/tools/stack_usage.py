@@ -12,12 +12,14 @@
 # the second parameter of lv_display_set_flush_cb, and lcd.c passes lcd_flush there); only functions whose address
 # the image holds count, and where the pointer's type can be followed, only those with its parameters. A call this
 # cannot place counts nothing and is listed, recursion is followed once and listed, and a function GCC wrote nothing
-# for (newlib, assembly) counts with a guess. Every chain the code allows counts, used or not (an image in a font,
-# say): an estimate from above, but not a bound. So a second estimate leaves out what the screens never use: UNUSED,
-# and the callbacks of LVGL's classes that the code never makes: no function that creates one, nor one of a class built
-# on it, is reached by direct calls from the cores' roots or from a function whose address the image holds. (LVGL's
-# default theme names lv_chart_class, say, which brings the chart's file with its callbacks into the image.) What the
-# radio really used: `info`, stack_free and core1_stack_free.
+# for (newlib, assembly) counts with a guess. Only LVGL's walks down the tree of its objects (WALKS: it draws the
+# children of an object by calling itself) count once for each level of the screens' deepest nesting, GUI_NEST of
+# src/gui/gui.h, which test_gui.c holds against every screen. Every chain the code allows counts, used or not (an image
+# in a font, say): an estimate from above, but not a bound. So a second estimate leaves out what the screens never use:
+# UNUSED, and the callbacks of LVGL's classes that the code never makes: no function that creates one, nor one of a
+# class built on it, is reached by direct calls from the cores' roots or from a function whose address the image holds.
+# (LVGL's default theme names lv_chart_class, say, which brings the chart's file with its callbacks into the image.)
+# What the radio really used: `info`, stack_free and core1_stack_free.
 #
 #   python3 tools/stack_usage.py BUILD [--elf BUILD/osw.elf] [--summary FILE]
 #   python3 tools/stack_usage.py BUILD --skip-part lvgl,gui   (a build that never starts the display: the bench)
@@ -69,6 +71,16 @@ UNUSED = [
     ([">lv_draw_sw_arc", ">lv_draw_sw_line", ">lv_draw_sw_triangle"],
      "arcs, lines and triangles (only the arc, chart, line and scale widgets draw them)"),
 ]
+# LVGL's functions that go down the tree of objects (event_send_core: up, to the parents) by calling themselves, or in
+# turn: a chain that enters one counts all its functions once for each level (nesting). In the order of the calls.
+WALKS = [
+    ("lv_obj_refr", "lv_obj_redraw"),   # drawing
+    ("lv_refr_get_top_obj",),           # the object that covers an area
+    ("layout_update_core",), ("lv_obj_move_children_by",),
+    ("refresh_children_style",), ("report_style_change_core",),
+    ("obj_delete_core",), ("walk_core",), ("lv_indev_search_obj",), ("event_send_core",),
+]
+NEST = re.compile(r"^#define\s+GUI_NEST\s+(\d+)", re.M)
 # where the main loop's deepest chains start, for the table of its parts
 PARTS_OF_MAIN = ["app_init", "app_poll", "plat_usb_poll", "plat_gui_poll", "plat_service", "cons_exec",
                  "cat_input", "lv_timer_handler", "ft8rx_poll", "ft8tx_poll", "tx_poll"]
@@ -778,10 +790,11 @@ def obj_classes(src):
 class Graph:
     HOW = ["stored", "stored, none in the image", "nothing stored found", "unplaced"]
 
-    def __init__(self, funcs, src, taken, cut=(), live_from=None, skip_parts=()):
+    def __init__(self, funcs, src, taken, cut=(), live_from=None, skip_parts=(), nest=1):
         """taken: the functions whose address the image holds; live_from: the roots, to leave out the callbacks of
         LVGL's classes the code never makes (None: keep them); cut: what does not count (name: its calls; >name: every
-        call to it; caller>callee: that call); skip_parts: parts whose functions do not count (area_of)."""
+        call to it; caller>callee: that call); skip_parts: parts whose functions do not count (area_of); nest: the
+        levels of the screens' objects (WALKS)."""
         self.f, self.src, self.have_elf = funcs, src, taken is not None
         self.cut = {c for c in cut if ">" not in c}
         self.cut_to = {c[1:] for c in cut if c.startswith(">")}
@@ -799,6 +812,8 @@ class Graph:
             self.pool = {t for n in taken for t in self.by_name.get(n, [])}
         self.memo, self.on_path, self.cycles, self.unknown = {}, set(), set(), {}
         self.site_memo, self.sites = {}, {h: {} for h in self.HOW}
+        self.walk, self.more = {}, {}   # a function's walk; what the levels below the first add to it, for the report
+        self.walk_missing = [n for w in WALKS for n in w if not self.add_walk(w, nest)]
         self.cb_classes, self.made = defaultdict(set), None
         if live_from is not None:
             self.made_classes(set(live_from) | set(taken or ()))
@@ -897,6 +912,31 @@ class Graph:
         self.site_memo[(t, loc)] = sorted(ts)
         return self.site_memo[(t, loc)]
 
+    def base(self, t):
+        """A function's name in the source, without GCC's endings (lv_obj_refr.part.0)."""
+        return self.f[t].name.split(".")[0]
+
+    def add_walk(self, w, nest):
+        """The functions of a walk that come back to themselves: not GCC's shell around lv_obj_refr.part.0, say, which
+        only starts it. False when this build has none."""
+        ts = {t for t in self.f if self.base(t) in w}
+        while True:
+            to = {t: {self.resolve(c) for c in self.f[t].calls} & ts for t in ts}
+            loop = {t for t in ts if to[t] and any(t in x for x in to.values())}
+            if loop == ts:
+                break
+            ts = loop
+        self.walk.update((t, w) for t in ts)
+        if ts and nest > 1:
+            self.more[w] = (f"{nest - 1} more levels of objects: " + ", ".join(w),
+                            (nest - 1) * sum(self.f[t].frame for t in ts), False)
+        return bool(ts)
+
+    def entered(self, t, r):
+        """What a call from t (None: a root) to r adds when it starts a walk down the tree of objects, or None."""
+        w = self.walk.get(r)
+        return self.more.get(w) if w and self.walk.get(t) != w else None
+
     def callees(self, t):
         fn = self.f[t]
         out = [(self.resolve(c), c, False) for c in sorted(fn.calls)]
@@ -936,6 +976,9 @@ class Graph:
                 self.cycles.add((t, r))
                 continue
             b, c = self.depth(r)
+            more = self.entered(t, r)
+            if more:
+                b, c = b + more[1], [c[0], more] + c[1:]
             if b > best:
                 best, chain = b, [(c[0][0], c[0][1], ptr)] + c[1:]
         self.on_path.discard(t)
@@ -957,6 +1000,14 @@ def roots_of(funcs, firmware):
     return sorted(roots)
 
 
+def nesting(firmware):
+    """GUI_NEST of src/gui/gui.h: the deepest nesting of objects on any screen."""
+    m = NEST.search((firmware / "src/gui/gui.h").read_text(encoding="utf-8"))
+    if not m:
+        raise SystemExit("no GUI_NEST in src/gui/gui.h")
+    return int(m.group(1))
+
+
 def estimate(g, cores, chain):
     """Print each core's levels with their deepest chains; [(core, stack, [(level, bytes)], total)]."""
     out = []
@@ -966,7 +1017,9 @@ def estimate(g, cores, chain):
             best = None
             for n in names:
                 for t in g.by_name.get(n, []):
-                    d = g.depth(t)
+                    d, more = g.depth(t), g.entered(None, t)
+                    if more:
+                        d = (d[0] + more[1], [d[1][0], more] + d[1][1:])
                     if best is None or d[0] > best[0]:
                         best = d
             label = f"{core}, {what}" if core else what
@@ -1003,12 +1056,13 @@ def main():
     if not funcs:
         raise SystemExit(f"no .ci files with frames in {a.build}: build with -fstack-usage -fcallgraph-info=su")
     firmware = pathlib.Path(__file__).resolve().parents[1]
+    nest = nesting(firmware)
     src = Sources(roots_of(funcs, firmware), funcs)
     elf = a.elf or (str(pathlib.Path(a.build) / "osw.elf") if (pathlib.Path(a.build) / "osw.elf").exists() else None)
     image = elf_read(elf) if elf else None
     taken = elf_taken(image) if image else None
     cut, skip = [c for c in a.cut.split(",") if c], [s for s in a.skip_part.split(",") if s]
-    g = Graph(funcs, src, taken, cut, skip_parts=skip)
+    g = Graph(funcs, src, taken, cut, skip_parts=skip, nest=nest)
     print(f"{len(funcs)} functions from {nfiles} objects, {src.nfiles} sources read; {len(g.pool)} functions as "
           f"targets of pointers ({'taken in ' + elf if elf else 'no image: those nobody calls by name'})")
     cores = [("", 0, [(r, [r], 0) for r in a.roots.split(",")])] if a.roots else CORES
@@ -1017,6 +1071,8 @@ def main():
         cores = [(c, sizes.get(c, b), levels) for c, b, levels in CORES]
         print("the stacks: " + ", ".join(f"{c} {b} bytes" + ("" if c in sizes else " (not in the image: the default)")
                                          for c, b, _ in cores))
+    print(f"the screens' objects: {nest} levels at the deepest (GUI_NEST), counted in LVGL's walks down their tree"
+          + (f"; NOT FOUND in this build, see WALKS: {', '.join(g.walk_missing)}" if g.walk_missing else ""))
     print("\n=== every chain the code allows")
     full = estimate(g, cores, a.chain)
     if not a.roots:
@@ -1030,7 +1086,7 @@ def main():
         print("\n=== without what the screens never use: " + "; ".join(what for _, what in UNUSED) +
               "; the callbacks of LVGL's classes that the code never makes")
         roots = ["main"] + [n for _, _, levels in cores for _, names, _ in levels for n in names]
-        gu = Graph(funcs, src, taken, cut + [c for cuts, _ in UNUSED for c in cuts], roots, skip)
+        gu = Graph(funcs, src, taken, cut + [c for cuts, _ in UNUSED for c in cuts], roots, skip, nest)
         print("LVGL's classes the code makes: " + ", ".join(sorted(gu.made)))
         used = estimate(gu, cores, a.chain)
         if not a.roots:
@@ -1039,6 +1095,10 @@ def main():
                 ts = gu.by_name.get(n)
                 if ts:
                     print(f"  {max(gu.depth(t)[0] for t in ts):5d}  {n}")
+        for core, stack, _, total in used:
+            if stack and total > stack:   # shown by GitHub on the run's page
+                print(("::warning::" if os.environ.get("GITHUB_ACTIONS") else "") + f"{core}'s stack may run over: "
+                      f"{total} of {stack} bytes estimated, the screens' objects {nest} levels deep")
     print(f"\n(-> a call through a pointer) recursion, followed once: {len(g.cycles)} calls back into a chain, e.g.")
     for x, y in sorted(g.cycles, key=lambda c: g.show(c[0]))[:8]:
         print(f"  {g.show(x)} -> {g.show(y)}")

@@ -1,7 +1,7 @@
 // The display on simulated devices with the invented band: the receive screen as drawn, tuning by touch, the
 // sheets of the keys, the menu and the other screens (transmit, FT8, CW with its keyboard, self-test), the
-// guided touch calibration, the frequency keypad, a screenshot as the board sends it. With OSW_SHOT_DIR set, the
-// screens are written there as PNG files (the CI keeps them).
+// guided touch calibration, the frequency keypad, a screenshot as the board sends it, and how deep the objects of the
+// screens nest (GUI_NEST). With OSW_SHOT_DIR set, the screens are written there as PNG files (the CI keeps them).
 // SPDX-License-Identifier: MIT
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,11 +36,31 @@ static void con_sink(const char *s, size_t n) {
     }
 }
 
+static int g_nest;             // the deepest nesting of LVGL's objects so far (GUI_NEST),
+static char g_nest_at[48];     // and the command it came with
+
+static int nest(const lv_obj_t *o) {   // the levels from o down, hidden objects too
+    int deepest = 0;
+    for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) {
+        int n = nest(lv_obj_get_child(o, (int32_t)i));
+        deepest = n > deepest ? n : deepest;
+    }
+    return deepest + 1;
+}
+
 static const char *run(const char *line, uint32_t ms) {
     g_con_n = 0;
     g_con[0] = '\0';
     cons_exec(&g_app.con, line);
     sim_run(ms);
+    lv_obj_t *const root[] = {lv_layer_bottom(), lv_screen_active(), lv_layer_top(), lv_layer_sys()};
+    for (unsigned i = 0; i < sizeof root / sizeof root[0]; i++) {
+        int n = nest(root[i]);
+        if (n > g_nest) {
+            g_nest = n;
+            snprintf(g_nest_at, sizeof g_nest_at, "%s", line);
+        }
+    }
     return g_con;
 }
 
@@ -496,5 +516,28 @@ void test_gui(void) {
     shot("gui-wspr.png");
     run("gui pick 1", 300);   // STOP
     CHECK(!beacon_running(), "STOP: off");
+
+    // the sheets not opened yet, from their screens
+    static const struct {
+        const char *line[4], *sheet;
+    } k_sheets[] = {
+        {{"gui screen receive", "gui key 3"}, "FILTER"},
+        {{"gui key 1", "gui tap x=60 y=294"}, "MEMORY"},   // BAND, and its MEMORY key
+        {{"gui screen transmit", "gui key 1"}, "MIC"},
+        {{"gui pick 4"}, "VOICE"},   // from MIC
+        {{"gui key 5"}, "VOX"},
+        {{"gui screen selftest", "gui key 2", "gui key 2", "gui key 2"}, "none"},   // NEXT, to the crystal's step
+        {{"gui key 1"}, "STATION"},
+    };
+    for (unsigned i = 0; i < sizeof k_sheets / sizeof k_sheets[0]; i++) {
+        for (int k = 0; k < 4 && k_sheets[i].line[k]; k++)
+            run(k_sheets[i].line[k], 300);
+        run("gui status", 0);
+        char want[40];
+        snprintf(want, sizeof want, "\"sheet\":\"%s\"", k_sheets[i].sheet);
+        CHECK(has(want), "the sheet %s: %s", k_sheets[i].sheet, g_con);
+    }
+    CHECK(g_nest == GUI_NEST, "the screens' objects nest %d deep (\"%s\"), but GUI_NEST in gui.h is %d: the estimate of "
+          "core 0's stack counts with it", g_nest, g_nest_at, GUI_NEST);
     simrx_stop();
 }

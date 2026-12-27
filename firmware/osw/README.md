@@ -70,20 +70,24 @@ and the tests fail on it.
 `-fcallgraph-info=su`, set for the RP2350 builds; the CI prints it in the job transceiver-pico): the deepest chain from
 each core's loop and from each interrupt that can stop it, with the frame the core pushes for it. A call through a
 function pointer goes to the functions the sources store in a pointer of that name (`.fn = c_status`, an assignment, or
-through the parameters of the function that stores it), if the image holds their address. Every chain the code allows
-counts, so a second estimate leaves out what the screens never draw (shadows, layers, arcs, lines, rotated images and
-letters, and the callbacks of LVGL's widgets they never make). On 25 December 2026 it gave core 0 4512 bytes at worst (a
-screenshot through the console's `keys`, with both USB interrupts on top), more than the 4 kB it had then (the display's
-ordinary redraw left 116 bytes): so core 0 got both scratch banks, and core 1's stack, of which it needs 2064 bytes,
-moved to main RAM (4 kB of RAM; 9.6 kB stay free). With 8 kB the same estimate leaves core 0 3680 bytes, and even every
-chain the code allows (6048 bytes) fits. For the bench build, which did not draw then, it gave 2668 bytes against the
-1976 the bench Pico used at most: an estimate from above, not a bound. Since then the bench build runs the display's
-software too, and the bench Pico measured core 0 (commit 483cbfc, measurements/osw-screens-20261225-1806): 3932 bytes
-within 4 s of its start, 4516 after a band change (on the console or through CAT, as WSJT-X makes it), 4744 with a
-screenshot of the transmit screen: 4 kB would have overflowed. So the second estimate, 4512 bytes, lies below what the
-radio does: LVGL draws the objects inside an object by calling itself again (lv_obj_redraw, lv_obj_refr), about 600
-bytes a level of the screens' nesting, and the estimate follows such a call once. The first estimate, 6048, lies above.
-With 8 kB, 3448 bytes stayed free.
+through the parameters of the function that stores it), if the image holds their address. LVGL walks the objects of a
+screen by calling itself, once a level of nesting: the tool counts such a walk as often as the screens nest, `GUI_NEST`
+in `src/gui/gui.h` (5 levels, the screen counted), and `osw_tests gui` opens every screen and every sheet and holds that
+number against them. A screen that nests deeper fails the test; with a larger number the estimate grows, and the CI
+warns once it exceeds a stack.
+
+The first estimate counts every chain the code allows, the second leaves out what the screens never draw (shadows,
+layers, arcs, lines, rotated images and letters, and the callbacks of LVGL's widgets they never make). On 25 December
+2026, when a walk still counted once, the second gave core 0 4512 bytes at worst (a screenshot through the console's
+`keys`, with both USB interrupts on top), more than the 4 kB it had then: so core 0 got both scratch banks, and core 1's
+stack, of which it needs 2064 bytes, moved to main RAM (4 kB of RAM; 9.6 kB stay free). The bench Pico then measured
+core 0 (commit 483cbfc, measurements/osw-screens-20261225-1806): 3932 bytes within 4 s of its start, 4516 after a band
+change (on the console or through CAT, as WSJT-X makes it), 4744 with a screenshot of the transmit screen: 4 kB would
+have overflowed, 3448 of the 8 kB stayed free. The estimate lay below that, by the levels of nesting it did not count
+(616 bytes each in the main loop). Since 27 December 2026 it counts them: about 7070 of core 0's 8192 bytes, above
+what the radio did, as it should be; about 8610 with every chain the code allows, more than the stack, but only through
+a chart and rotated images, which no screen has (both worked out from the CI's report of commit dfb6565; the CI prints
+the current numbers).
 
 ## Building
 

@@ -13,6 +13,12 @@
 
 #include "console.h"
 
+// The deepest nesting of LVGL's objects on any screen, the screen itself counted: a sheet's button is the screen, the
+// backdrop, the panel, the button and its text. LVGL draws the children of an object by calling itself, about 600 bytes
+// of core 0's stack a level, and tools/stack_usage.py counts that many levels; test_gui.c holds the number against every
+// screen and sheet.
+#define GUI_NEST 5
+
 void gui_init(void);   // builds the screens; adds the console group "gui"
 void gui_poll(void);   // follows the radio, then LVGL's timers
 
