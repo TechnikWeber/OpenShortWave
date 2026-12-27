@@ -101,8 +101,8 @@ static struct {
     cpx ft;                     // the feedthrough as a phasor
 } M;
 
-// The measurement tap below the antenna line, with K901's leak (rx.h) [dB]
-static const float k_tap_db[OSW_BANK_COUNT] = RX_TAP_DB;
+// The measurement tap below the antenna line, with K901's leak, and the receiver's full scale (rx.h) [dB, dBm]
+static const float k_tap_db[OSW_BANK_COUNT] = RX_TAP_DB, k_rx_fs[OSW_BANK_COUNT] = RX_DBM_FS;
 
 static void f_update(void);
 
@@ -742,7 +742,7 @@ static void tx_hw_ms(void) {
     uint32_t k0 = T.k, k1 = (T.ms + 1u) * 5000u / 13u;   // 5000 PWM periods in 13 ms
     int bank = pan_bank();
     float v25 = bank >= 0 ? lim_bands[bank].v_env_25w : 1.0f, gain = 1.0f;
-    float a_tap = bank >= 0 ? powf(10.0f, (43.98f - k_tap_db[bank] - SIM_DBM_FS) / 20.0f) : 0.0f;
+    float a_tap = bank >= 0 ? powf(10.0f, (43.98f - k_tap_db[bank] - k_rx_fs[bank]) / 20.0f) : 0.0f;
     bool clk2 = !(S.si[SI_REG_OE] & 0x04u);
     if (T.ant_f0 > 0.0) {
         T.gamma2 = ant_gamma2(si_out_hz(2));

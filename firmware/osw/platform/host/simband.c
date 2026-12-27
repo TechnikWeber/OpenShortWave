@@ -12,6 +12,7 @@
 #include "ft8/encode.h"
 #include "ft8/message.h"
 #include "ft8rx.h"
+#include "rx.h"
 
 #define FS ((double)CODEC_FS_HZ)
 #define TWO_PI 6.283185307179586
@@ -337,9 +338,23 @@ void simband_set_bank(int bank) {
     g_bank = bank >= 0 && bank < OSW_BANK_COUNT ? bank : -1;
 }
 
-// The amplitude a signal at f_hz keeps through the bank's filters, against the middle of its band.
+// The receiver of the bank in use: the antenna level of full scale [dBm], and its own noise [full scale^2/Hz] from the
+// noise figures of sim/qsd.
+static float bank_fs(void) {
+    static const float fs[OSW_BANK_COUNT] = RX_DBM_FS;
+    return g_bank < 0 ? SIM_DBM_FS : fs[g_bank];
+}
+static float own_noise(void) {
+    static const float nf[OSW_BANK_COUNT] = {13.7f, 14.1f, 15.1f, 16.9f};
+    return powf(10.0f, ((g_bank < 0 ? SIM_RX_NOISE_DBM_HZ : nf[g_bank] - 174.0f) - bank_fs()) / 10.0f);
+}
+
+// The amplitude a signal at f_hz, made for SIM_DBM_FS, keeps in the bank: through its filters, against the middle of
+// its band, and for its full scale.
 static float filt(double f_hz) {
-    return g_bank < 0 ? 1.0f : powf(10.0f, -bands_rx_extra_db((osw_bank)g_bank, (uint32_t)f_hz) / 20.0f);
+    return g_bank < 0 ? 1.0f
+                      : powf(10.0f, (SIM_DBM_FS - bank_fs() - bands_rx_extra_db((osw_bank)g_bank, (uint32_t)f_hz)) /
+                                        20.0f);
 }
 
 void simband_set_carrier(uint32_t f_hz, float dbm) {
@@ -692,7 +707,7 @@ static void detector(cpx *out, int n) {
 }
 
 void simband_tap(cpx *out, int n) {
-    float sigma = sqrtf(powf(10.0f, (SIM_RX_NOISE_DBM_HZ - SIM_DBM_FS) / 10.0f) * (float)FS * 0.5f);
+    float sigma = sqrtf(own_noise() * (float)FS * 0.5f);
     for (int i = 0; i < n; i++) {
         out[i].re += gauss(&g_rng) * sigma;
         out[i].im += gauss(&g_rng) * sigma;
@@ -702,8 +717,7 @@ void simband_tap(cpx *out, int n) {
 
 void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
     float g = filt(lo_hz);   // the band's noise through the filters, the receiver's own behind them [full scale²/Hz]
-    float n0 = powf(10.0f, (simband_noise_dbm_hz((uint32_t)lo_hz) - SIM_DBM_FS) / 10.0f) * g * g +
-               powf(10.0f, (SIM_RX_NOISE_DBM_HZ - SIM_DBM_FS) / 10.0f);
+    float n0 = powf(10.0f, (simband_noise_dbm_hz((uint32_t)lo_hz) - SIM_DBM_FS) / 10.0f) * g * g + own_noise();
     float sigma = sqrtf(n0 * (float)FS * 0.5f);
     for (int i = 0; i < n; i++) {
         out[i].re = gauss(&g_rng) * sigma;

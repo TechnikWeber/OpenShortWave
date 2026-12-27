@@ -33,16 +33,16 @@ typedef enum { AGC_OFF = 0, AGC_FAST, AGC_MID, AGC_SLOW, AGC_COUNT } rx_agc;
 typedef enum { RX_IQC_IDLE, RX_IQC_RUN, RX_IQC_DONE, RX_IQC_LOST } rx_iqc_state;
 
 #define RX_S9_DBM (-73.0f)       // S9 on HF; 6 dB per S unit below it
-#define RX_DBM_FS (-36.0f)        // the antenna level that reaches the codec's full scale, as designed [dBm]:
-                                  // -37.6 dBm at the detector (sim/filters/README.md) and about 1.6 dB of K901
-                                  // and the band-pass
+// The antenna level that reaches the codec's full scale in the middle of each bank's band, as designed [dBm]: the
+// detector and its amplifiers (R403-R410 470 ohm and 47 k) behind the band-pass and the low-pass (sim/qsd/README.md)
+#define RX_DBM_FS {-28.1f, -27.7f, -26.9f, -25.2f}
 #define RX_IF_HZ 12000            // the receive LO above the dial [Hz]
 #define RX_AGC_THR_DBM (-95.0f)   // the AGC's threshold: weaker peaks are not lifted further
 #define RX_AUDIO_N 4096           // audio ring: 0.26 s at 15.625 kHz
 #define RX_ZOOM_N 1024            // ring of the decimated I/Q: 65 ms
-// The measurement tap below the antenna line per transmit bank, K901's leak included (sim/filters/README.md,
-// R911 = 1.2 ohm) [dB]: the receiver's level of the own transmitter, and with it cal smtap.
-#define RX_TAP_DB {90.9f, 90.2f, 88.8f, 87.05f}
+// The measurement tap below the antenna line per transmit bank, for the receiver and with K901's leak
+// (sim/qsd/README.md, R911 = 1.2 ohm) [dB]: the receiver's level of the own transmitter, and with it cal smtap.
+#define RX_TAP_DB {89.8f, 89.4f, 87.1f, 84.1f}
 #define RX_IQC_MIN_HZ 1500        // the I/Q measurement's carrier: this far from the receive LO at least ...
 #define RX_IQC_MAX_HZ 40000       // ... and at most (the codec's filter)
 #define RX_AUDIO_FS RXD_FS
@@ -135,8 +135,10 @@ void rx_sql_next(void);     // the squelch's steps for the display: off, S1, S3,
 bool rx_iqcal_start(uint32_t f_hz);
 rx_iqc_state rx_iqcal_state(void);
 bool rx_iqcal_result(iqcal_result *r);   // false unless done
-// The antenna level that reaches full scale on bank b in the middle of its band [dBm]: RX_DBM_FS with the
-// calibration (rx smcal, cal smtap). Away from there the receiver adds bands_rx_extra_db (g_rx.dbm_fs).
+// The antenna level that reaches full scale on a bank in the middle of its band [dBm]: as designed (RX_DBM_FS; 20 m
+// for OSW_BANK_NONE), and with the calibration (rx smcal, cal smtap). Away from there the receiver adds
+// bands_rx_extra_db (g_rx.dbm_fs).
+float rx_design_dbm_fs(int bank);
 float rx_dbm_fs(int bank);
 
 // The strongest carrier RX_IQC_MIN_HZ to RX_IQC_MAX_HZ from the LO in the last spectrum line, 20 dB above the

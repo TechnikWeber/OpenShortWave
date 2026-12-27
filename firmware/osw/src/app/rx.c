@@ -211,8 +211,13 @@ static void audio_out(const cpx *iq, int n, uint32_t lo_hz) {
     }
 }
 
+float rx_design_dbm_fs(int bank) {
+    static const float fs[OSW_BANK_COUNT] = RX_DBM_FS;
+    return fs[bank >= 0 && bank < OSW_BANK_COUNT ? bank : OSW_BANK_20];
+}
+
 float rx_dbm_fs(int bank) {
-    float d = RX_DBM_FS + g_app.cal.smeter_offset_db;
+    float d = rx_design_dbm_fs(bank) + g_app.cal.smeter_offset_db;
     if (bank >= 0 && bank < OSW_BANK_COUNT)
         d += g_app.cal.smeter_db[bank];
     return d;
@@ -638,7 +643,7 @@ static int c_smcal(out_t *o, int argc, char **argv) {
     int b = g_app.radio.rx_bank;
     float extra = bands_rx_extra_db((osw_bank)b, f);
     float before = rx_dbm_fs(b), fs = (float)dbm - r.level_dbfs - extra,
-          off = fs - RX_DBM_FS - g_app.cal.smeter_offset_db;
+          off = fs - rx_design_dbm_fs(b) - g_app.cal.smeter_offset_db;
     const char *why = r.peak >= 0.9f           ? "the ADC is overloaded"
                       : r.scatter_db > -25.0f  ? "the carrier is not steady, or too weak"
                       : fabsf(off) > 30.0f     ? "more than 30 dB from the design: the level, or the carrier?"
@@ -823,7 +828,7 @@ void rx_init(void) {
     memset(&g_rx, 0, sizeof g_rx);
     cwd_init(&g_cwd, RX_AUDIO_FS, 600.0f);
     spec_init(&g_rx.spec, 3);
-    g_rx.dbm_fs = RX_DBM_FS;
+    g_rx.dbm_fs = rx_design_dbm_fs(OSW_BANK_NONE);
     g_rx.extra_db = 0.0f;
     g_rx.s_dbm = g_rx.s_peak = -140.0f;
     static const uint16_t widths[MODE_COUNT] = {2700, 2700, 500, 500, 9000, 12000, 3000, 3000};

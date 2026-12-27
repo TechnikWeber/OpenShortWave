@@ -105,35 +105,29 @@ spot 9).
 ### Level during the self-calibration
 
 `cal_level()` follows the tap as a source into the real receive chain (K901, the band-pass with its relay contacts,
-the detector taken as 50 Ω) at 5 W, with the relay's leak. The codec's full scale, referred to the detector input, is
-≈ −37.6 dBm for one tone: the PCM3060 ADC takes 1.5 V peak, the detector gives 3.6 times the input amplitude as I or Q
-(two capacitors 180° apart, each at 0.90 times the open-circuit voltage of a 50 Ω source), and the difference
-amplifier 100 times.
+the detector taken as 50 Ω) at 5 W, with the relay's leak. How far that stays below the codec's full scale computes
+[sim/qsd](../qsd/README.md#the-self-calibration), with the detector as it is behind the band-pass. Until 27 December
+2026 this page took a plain 50 Ω source in front of the detector and put the full scale 6–8 dB too low; the rows
+*Below full scale* are corrected since.
 
 With R911 = 51 Ω, the first draft (review of 6 December 2026), the tap brought −29.7 dBm and with the relay up to
-−24.3 dBm on 10 m: 9–13 dB above full scale, so the calibration at full power would have clipped. R911 = 5.6 Ω
-lowered the tap by 13.8 dB, and because R911 also sets the impedance at RX_RF, the relay's leak by the same amount,
-but on 10 m that left only 0.8–1.2 dB below full scale. The owner chose R911 = 2.7 Ω the same day, 5.9 dB lower
-again:
+−24.3 dBm on 10 m: 1–3 dB above full scale, so the calibration at full power would have clipped. R911 = 5.6 Ω
+lowered the tap by 13.8 dB, and because R911 also sets the impedance at RX_RF, the relay's leak by the same amount.
+The owner chose R911 = 2.7 Ω the same day, 5.9 dB lower again:
 
 | R911 = 2.7 Ω, 5 W | 80 m | 40 m | 20 m | 10 m |
 |---|---|---|---|---|
 | Level at the detector, tap and relay | −48.8…−49.0 dBm | −48.4…−48.6 dBm | −46.9…−47.0 dBm | −44.3…−44.7 dBm |
-| Below full scale | 11.2–11.4 dB | 10.8–11.0 dB | 9.3–9.4 dB | 6.7–7.1 dB |
+| Below full scale (sim/qsd, middle of the band) | 18.2 dB | 18.2 dB | 16.8 dB | 15.5 dB |
 
-The relay's capacitance and the real input impedance of the detector can move these levels by a few dB; 6.7 dB leave
-room for that. The signal-to-noise ratio limits neither: the noise floor of the receiver in 2.4 kHz lies near
-−120 dBm, about 70 dB below.
-
-> **27 December 2026:** [sim/qsd](../qsd/README.md) computes the detector behind the band-pass instead of behind a
-> plain 50 Ω source: a capacitor gets 0.41 of the open-circuit voltage, not 0.90. The full scale then lies at −26 to
-> −30 dBm at the antenna and the noise floor near −113 to −117 dBm. The levels at the detector in these tables stay;
-> below full scale there is that much more room.
+The relay's capacitance can move these levels by a few dB; there is room for that. The signal-to-noise ratio limits
+nothing either: the noise floor of the receiver in 2.4 kHz lies at −123 to −127 dBm at the antenna, about 80 dB below
+the tap.
 
 ### Board v0.3 at 25 W
 
-At 25 W the tap of v0.2 brings 7 dB more: −37.3 dBm on 10 m, 0.3 dB above the codec's full scale. R908, a 1206 for
-0.25 W, would dissipate 0.56 W into 50 Ω and 1.25 W into SWR 3. The proposal for v0.3 (`TAP_V03`): R908 4.7 kΩ in
+At 25 W the tap of v0.2 brings 7 dB more: −37.3 dBm on 10 m, 8.5 dB below the codec's full scale. R908, a 1206 for
+0.25 W, would dissipate 0.56 W into 50 Ω and 1.25 W into SWR 3. So v0.3 has other values (`TAP_V03`): R908 4.7 kΩ in
 2512 (1 W), R909 120 Ω, R910 1 kΩ as before, R911 1.2 Ω. R911 lowers the tap and the relay's leak alike, by 7 dB;
 R908 and R909 together keep the division at TAP1 and halve the load on R908. The tap lies 91.7 dB below the antenna
 line (v0.2: 85.2 dB), and 11 m, which v0.3 transmits into a dummy load through the 10 m filters, is computed from
@@ -142,12 +136,12 @@ line (v0.2: 85.2 dB), and 11 m, which v0.3 transmits into a dummy load through t
 | R911 = 1.2 Ω, 25 W | 80 m | 40 m | 20 m | 11 m and 10 m |
 |---|---|---|---|---|
 | Level at the detector, tap and relay | −48.3…−48.6 dBm | −48.0…−48.2 dBm | −46.5…−46.6 dBm | −43.8…−44.3 dBm |
-| Below full scale | 10.7–11.0 dB | 10.4–10.6 dB | 8.9–9.0 dB | 6.2–6.7 dB |
+| Below full scale (sim/qsd, middle of the band) | 17.7 dB | 17.7 dB | 16.2 dB | 15.0 dB |
 | K901 leak below the tap | 19.0–20.4 dB | 13.6–13.9 dB | 7.7–8.1 dB | 1.8–2.7 dB |
 
 The levels lie within 0.5 dB of those of v0.2 at 5 W, the leak as far below the tap. R908 dissipates 0.26 W into 50 Ω,
 0.46 W into SWR 2 and 0.58 W into SWR 3 (2.2 kΩ: 0.56, 0.99 and 1.25 W) and sees 75 V peak. At 5 W on v0.3 the
-calibration runs 7 dB lower, still about 65 dB above the noise.
+calibration runs 7 dB lower, still more than 70 dB above the noise.
 
 The receiver needs no more protection at 25 W: while transmitting, K901 hangs it on the tap and the PA on the
 low-pass, so it never sees the antenna line, and it gets at most −44 dBm (2 mV peak). D401 (BAV99) at the output of

@@ -104,7 +104,7 @@ typedef struct {
     float ads_gain[4], ads_offset[4];
     float smeter_offset_db;           // the receive level, all bands [dB] (a preamplifier, say) ...
     float venv_gain;
-    float smeter_db[OSW_BANK_COUNT];  // ... and per band, from rx smcal: full scale at RX_DBM_FS + both
+    float smeter_db[OSW_BANK_COUNT];  // ... and per band, from rx smcal: full scale at rx.h's RX_DBM_FS + both
     // the polar transmitter per band, from cal polar through the measurement tap (txcal.h)
     uint8_t pd_valid[OSW_BANK_COUNT];
     int16_t si_lat[OSW_BANK_COUNT];   // PIO cycles from a frame's START until the Si5351 takes it; 0: the default

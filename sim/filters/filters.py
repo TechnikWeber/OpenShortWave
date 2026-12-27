@@ -244,13 +244,10 @@ def tx_coupled(b, f, k):
 TAP = (2200.0, 51.0, 1000.0, 2.7)   # R908 antenna to TAP1, R909 TAP1 to ground, R910, R911 (sheet RF out)
 R_RX = 50.0                          # input of the receiver path, taken as 50 ohm
 P_CAL = 5.0                          # transmit power during the self-calibration [W]
-TAP_V03 = (4700.0, 120.0, 1000.0, 1.2)  # board v0.3 at 25 W, proposed: R908 4.7k in 2512, R909 120, R911 1.2
+TAP_V03 = (4700.0, 120.0, 1000.0, 1.2)  # board v0.3 at 25 W: R908 4.7k in 2512, R909 120, R911 1.2
 P_CAL_V03 = 25.0
 LO_V03 = {"10m": 26.965e6}              # v0.3 transmits on 11 m (into a dummy load) through the 10 m filters
-# Codec full scale referred to the detector input, one tone into 50 ohm: the PCM3060 ADC takes 0.6 x 5 V peak to
-# peak (1.5 V peak); the detector gives 2 x 0.90 x 2 = 3.6 times the input amplitude as I or Q (open-circuit
-# voltage of a 50 ohm source, 0 minus 180 degrees), the difference amplifier 100 times: 1.5 V / 360 = 4.17 mV.
-QSD_FULL_SCALE_DBM = -37.6
+# how far these levels stay below the codec's full scale: tap_level() in sim/qsd, which has the detector's input
 
 
 def par(x, y):
@@ -359,12 +356,10 @@ def main():
         "k901_level_change_dB": {b.name: [round(float(x), 1) for x in k901_leak(b, (b.lo, b.hi))[1]]
                                  for b in BANDS.values()}}
     res["calibration_level"] = {
-        "power_W": P_CAL, "qsd_full_scale_dBm": QSD_FULL_SCALE_DBM,
+        "power_W": P_CAL,
         "at_qsd_dBm": {b.name: [round(float(x), 1) for x in cal_level(b, (b.lo, b.hi))[0]] for b in BANDS.values()},
         "tap_alone_dBm": {b.name: [round(float(x), 1) for x in cal_level(b, (b.lo, b.hi))[1]]
-                          for b in BANDS.values()},
-        "headroom_dB": {b.name: [round(QSD_FULL_SCALE_DBM - float(x), 1) for x in cal_level(b, (b.lo, b.hi))[0]]
-                        for b in BANDS.values()}}
+                          for b in BANDS.values()}}
     edges = {b.name: (LO_V03.get(b.name, b.lo), b.hi) for b in BANDS.values()}
     v_ant = np.sqrt(R0 * P_CAL_V03)                                    # rms into 50 ohm
     res["calibration_level_v03"] = {
@@ -373,8 +368,6 @@ def main():
         "tap_below_antenna_dB": round(-float(db(tap_gain(TAP_V03))), 1),
         "at_qsd_dBm": {k: [round(float(x), 1) for x in cal_level(BANDS[k], e, tap=TAP_V03, p=P_CAL_V03)[0]]
                        for k, e in edges.items()},
-        "headroom_dB": {k: [round(QSD_FULL_SCALE_DBM - float(x), 1)
-                            for x in cal_level(BANDS[k], e, tap=TAP_V03, p=P_CAL_V03)[0]] for k, e in edges.items()},
         "k901_below_tap_dB": {k: [round(float(x), 1) for x in k901_leak(BANDS[k], e, tap=TAP_V03)[0]]
                               for k, e in edges.items()},
         "r908_W": {f"SWR {swr:g}": round(float(((1 + (swr - 1) / (swr + 1)) * v_ant) ** 2 / (TAP_V03[0] + TAP_V03[1])),

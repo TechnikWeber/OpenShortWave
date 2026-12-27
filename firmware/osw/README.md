@@ -486,9 +486,10 @@ the image's frequency looks like an error of I and Q; one a few hertz from it tu
 itself away by the scatter, one within a fraction of a hertz does not: measure on two carriers, or on the radio's
 own, if in doubt. The simulator has `sim iq` and `sim carrier` to try it.
 
-**The S-meter** reads the power in the passband against the level that reaches the codec's full scale, −36 dBm at
-the antenna as designed (`RX_DBM_FS`). `rx smcal <dBm>` corrects that per band on a carrier of known level (a signal
-generator, or from M2 the own transmitter through the tap, whose level coupler25.py gives): the same measurement as
+**The S-meter** reads the power in the passband against the level that reaches the codec's full scale, −28 dBm at
+the antenna on 80 m to −25 dBm on 10 m as designed (`RX_DBM_FS`, from [sim/qsd](../../sim/qsd/README.md)).
+`rx smcal <dBm>` corrects that per band on a carrier of known level (a signal generator, or from M2 the own
+transmitter through the tap, whose level sim/qsd gives, `RX_TAP_DB`): the same measurement as
 `rx iqcal` gives the carrier's level at the ADC, and the band takes the difference (`cal show`: `smeter_db`;
 `cal save`). Between the bands the filters of a bank lose up to 10.9 dB more than in the middle of its band
 (sim/filters/README.md, Between the bands): the receiver adds that back from a table of sim/filters

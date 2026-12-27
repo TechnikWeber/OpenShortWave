@@ -1,13 +1,14 @@
 """Noise figure and image of the receive detector: band-pass, Tayloe switch, four capacitors, amplifiers.
 
-The receiver is the same on v0.2 (5 W) and v0.3 (25 W). KL7NA wrote (issues 2 and 3) that the difference amplifiers
+The receiver is the same on the 5 W and the 25 W board. KL7NA wrote (issues 2 and 3) that the difference amplifiers
 load the four capacitors unequally, 4.7 kohm at 0 and 90 degrees against 475 kohm at 180 and 270, that this can spoil
 the image rejection, that lower resistors would give a better noise figure, and that an OPA1612 could replace the
 LT6231. This script puts numbers to it, for these amplifiers of gain 100:
 
-  4.7k          the difference amplifier of the board: R403-R410 with 4.7 k and 470 k (U403)
-  1k, 470       the same with 1 k / 100 k and 470 / 47 k
-  4.7k buffer   the board's with a buffer before each inverting input, KL7NA's cure
+  470           the difference amplifier of the board: R403-R410 with 470 and 47 k (U403), since 27 December 2026
+  4.7k          the same as first designed, 4.7 k and 470 k (v0.2)
+  1k            the same with 1 k / 100 k
+  4.7k buffer   4.7 k with a buffer before each inverting input, KL7NA's cure
   in-amp        an instrumentation amplifier, every capacitor at the input of an op-amp: RG 100, RF 1 k, 1 k / 4.7 k
 
 Image: the exact steady state of the switched network. An LO period is four quarters with an overlap between them, each
@@ -18,6 +19,8 @@ opposite capacitors (Nyquist), that of the amplifier from its resistors and data
 check() compares the voltage at the capacitors with the harmonic picture of a passive mixer (Andrews and Molnar 2010):
 the capacitors' staircase drives currents through the source at 3, 5, 7 ... times the LO. full_scale() gives the
 antenna level that reaches the codec's full scale, which the firmware's S-meter starts from (RX_DBM_FS in rx.h).
+tap_level() feeds the same circuit from the measurement tap, as in the self-calibration: how far the own transmitter
+stays below full scale, and how far below the antenna line it seems to lie to the receiver (RX_TAP_DB in rx.h).
 
 Left out: bandwidth and slewing of the op-amps, the charge the switch injects, the codec's noise.
 
@@ -32,15 +35,17 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parents[1]), str(HERE.parents[1] / "filters")]
 from bands import BANDS                              # noqa: E402
-from filters import L_CONTACT, SMD_L, tx_att         # noqa: E402
+from filters import C_RELAY, L_CONTACT, P_CAL, P_CAL_V03, SMD_L, TAP, TAP_V03, lowpass, par, tx_att    # noqa: E402
 
 RS, RON = 50.0, 5.0                          # source; one switch of the SN74CBT3253C (typical)
 C403, R411, CS = 100e-9, 10e3, 33e-9         # sheet Receiver: coupling, bias, sampling capacitors C406-C409
 FM = 12e3                                    # the low IF of the firmware [Hz]
 V_ADC = 1.5                                  # full scale of the PCM3060's ADC, peak [V]
 KT4 = 4 * 1.380649e-23 * 290
-AMPS = {"4.7k": (4.7e3, 470e3), "1k": (1e3, 100e3), "470": (470.0, 47e3), "4.7k buffer": (4.7e3, 470e3),
+AMPS = {"470": (470.0, 47e3), "4.7k": (4.7e3, 470e3), "1k": (1e3, 100e3), "4.7k buffer": (4.7e3, 470e3),
         "in-amp": (100.0, 1e3, 1e3, 4.7e3)}
+BOARD = "470"                                # the amplifier of the board
+TAPS = {"25 W": (TAP_V03, P_CAL_V03), "5 W": (TAP, P_CAL)}      # board: R908-R911, power during the self-calibration
 # voltage noise [V/rtHz] and current noise of each input [A/rtHz], from the data sheets. LT6231: 1 pA with equal
 # source resistances at both inputs, as here (2.4 pA with unequal ones)
 OPAMPS = {"LT6231": (1.1e-9, 1.0e-12), "OPA1612": (1.1e-9, 1.7e-12)}
@@ -97,7 +102,7 @@ def amplifier(kind, r):
     return g, w
 
 
-def solve(band, fm, g, caps=None, edges=(0, 0, 0, 0), lap=LAP, inject=None):
+def solve(band, fm, g, caps=None, edges=(0, 0, 0, 0), lap=LAP, inject=None, r_source=RS):
     """Mean of the four capacitor voltages at fm: for 1 V (EMF) of the source at LO + fm or, with inject, for a current
     [A] at fm into each capacitor."""
     (ls, cs, lp, cp), (rs, rp), T = band.bpf, losses(band), 1 / centre(band)
@@ -115,7 +120,7 @@ def solve(band, fm, g, caps=None, edges=(0, 0, 0, 0), lap=LAP, inject=None):
         for c in on:
             vsw[6 + c] = 1 / RON
         vsw /= len(on) / RON + 1 / R411
-        a[0, 0], a[0, 1], a[0, 2] = -(RS + rs) / ls, -1 / ls, -1 / ls
+        a[0, 0], a[0, 1], a[0, 2] = -(r_source + rs) / ls, -1 / ls, -1 / ls
         a[1, 0] = 1 / cs
         a[2, 0], a[2, 3], a[2, 5] = 1 / cp, -1 / cp, -1 / cp
         a[3, 2], a[3, 3] = 1 / lp, -rp / lp
@@ -173,6 +178,24 @@ def full_scale(band, kind):
     return float(10 * np.log10(emf ** 2 / (8 * RS) / 1e-3) + tx_att(band, centre(band))[0])
 
 
+def tap_level(band, kind, tap, power):
+    """The self-calibration on the measurement tap R908-R911 with power [W] at the antenna, in the middle of the band:
+    how far the tap lies below the antenna line for the receiver, as an antenna signal of the same reading [dB], and how
+    far it stays below the codec's full scale [dB]. With the leak of K901, as in sim/filters (k901_leak, cal_level)."""
+    r908, r909, r910, r911 = tap
+    w0 = 2 * np.pi * np.atleast_1d(centre(band))
+    v_ant = np.sqrt(2 * RS * power)                                                # peak, at the antenna line
+    v1, z1 = v_ant * r909 / (r908 + RS / 2 + r909), par(r909, r908 + RS / 2)       # at TAP1
+    v2, z2 = v1 * r911 / (z1 + r910 + r911), par(r911, r910 + z1)                  # at RX_RF
+    lp = lowpass(band, w0)
+    leak = 1j * w0 * C_RELAY
+    emf = (v2 / z2 + leak * v_ant * (lp[0, 0] + lp[0, 1] / RS)) / (1 / z2 + leak)
+    g, w = amplifier(kind, resistors(kind))
+    v = abs(emf[0]) * abs((w @ solve(band, FM, g, r_source=z2))[0])
+    below_fs = float(-20 * np.log10(v / V_ADC))
+    return 10 * np.log10(power * 1e3) - (full_scale(band, kind) - below_fs), below_fs
+
+
 def noise_figure(band, kind, opamp, lap=LAP):
     """Noise figure at the antenna [dB]: detector, amplifier, band-pass and the loss of the low-pass before it."""
     en, cn = OPAMPS[opamp]
@@ -211,7 +234,8 @@ def db(x):
 
 
 def main():
-    out = {"check": {}, "noise_figure_db": {}, "overlap_db": {}, "full_scale_dbm": {}, "lost_db": {}, "image_db": {}}
+    out = {"board": BOARD, "check": {}, "noise_figure_db": {}, "overlap_db": {}, "full_scale_dbm": {}, "tap": {},
+           "lost_db": {}, "image_db": {}}
     print("check: volts at a capacitor per volt of EMF, without overlap\n      solver  harmonics  detector shows")
     for name, band in BANDS.items():
         s, h, z = check(band)
@@ -225,14 +249,20 @@ def main():
             out["noise_figure_db"].setdefault(kind, {})[o] = nf
             print(f"  {kind:12s} {o:8s}           " + "".join(f"{v:7.1f}" for v in nf.values()))
     print("\nthe same with an overlap of 0 / 1 / 2 ns, LT6231 [dB]")
-    for kind in ("4.7k", "470"):
+    for kind in ("470", "4.7k"):
         row = {b: [round(noise_figure(BANDS[b], kind, "LT6231", x), 1) for x in (1e-13, 1e-9, 2e-9)] for b in BANDS}
         out["overlap_db"][kind] = row
         print(f"  {kind:12s}", "   ".join(f"{b} " + " / ".join(f"{x:.1f}" for x in v) for b, v in row.items()))
     print("\nantenna level at the codec's full scale [dBm]")
-    for kind in ("4.7k", "1k", "470"):
+    for kind in ("470", "4.7k", "1k"):
         out["full_scale_dbm"][kind] = {b: round(full_scale(BANDS[b], kind), 1) for b in BANDS}
         print(f"  {kind:12s}", "   ".join(f"{b} {v:.1f}" for b, v in out["full_scale_dbm"][kind].items()))
+    print("\nself-calibration through the tap: below the antenna line for the receiver / below full scale [dB]")
+    for board, (tap, power) in TAPS.items():
+        for kind in ("470", "4.7k"):
+            row = {b: [round(x, 1) for x in tap_level(BANDS[b], kind, tap, power)] for b in BANDS}
+            out["tap"].setdefault(board, {})[kind] = row
+            print(f"  {board + ' board, ' + kind:20s}", "   ".join(f"{b} {a:.1f} / {f:.1f}" for b, (a, f) in row.items()))
     print("\nsensitivity lost to it [dB], LT6231  " + "".join(f"{p + ' ' + b:>18s}" for b in ("20m", "10m")
                                                               for p in ("quiet rural", "rural", "residential")))
     for kind in AMPS:

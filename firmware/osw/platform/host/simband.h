@@ -13,8 +13,10 @@
 
 #include "fft.h"
 
-#define SIM_DBM_FS (-36.0f)   // the antenna level that would reach full scale of the codec (rx.h RX_DBM_FS)
-#define SIM_RX_NOISE_DBM_HZ (-153.8f)   // the receiver's own noise at its input: -120 dBm in 2.4 kHz
+// Without a bank the receiver of 20 m: the antenna level that would reach full scale of the codec, and its own noise
+// at its input, -174 dBm/Hz and the noise figure. With a bank, that bank's (rx.h RX_DBM_FS; sim/qsd/README.md).
+#define SIM_DBM_FS (-26.9f)
+#define SIM_RX_NOISE_DBM_HZ (-158.9f)
 
 void simband_init(uint32_t seed);
 
@@ -45,5 +47,6 @@ void simband_set_iq(float gain, float phase_deg);
 void simband_set_carrier(uint32_t f_hz, float dbm);
 // The bank whose low-pass and band-pass are in (osw_bank), -1 for none (simband_init sets none): the band's signals
 // and noise lose what the bank's filters lose over the middle of its band (bands_rx_extra_db; beyond the bank's own
-// range the value at its end). The receiver's own noise comes after the filters and stays.
+// range the value at its end), and reach the bank's full scale. The receiver's own noise, the bank's too, comes after
+// the filters.
 void simband_set_bank(int bank);
