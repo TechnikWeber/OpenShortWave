@@ -300,7 +300,8 @@ static void update_keys(void) {
     const osw_band *ob = bands_get(b);
     if (ob && ob->tx_bank >= 0) {
         int k = (ob->flags & BAND_F_CB) ? OSW_BANK_COUNT : ob->tx_bank;
-        snprintf(t, sizeof t, "%d W", (g_app.set.max_pep_dw[k] + 5) / 10);
+        char w[8];
+        snprintf(t, sizeof t, "%s W", board_watts(w, sizeof w, g_app.set.max_pep_dw[k]));
         gk_keys_value(&R.k, 4, t);
     } else {
         gk_keys_value(&R.k, 4, "RX only");

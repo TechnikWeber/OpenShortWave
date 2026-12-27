@@ -8,9 +8,9 @@
 
 #include "app.h"
 #include "board.h"
+#include "boards.h"
 #include "coupler.h"
 #include "hal.h"
-#include "limits25_tab.h"
 #include "morse.h"
 #include "rx.h"
 #include "speech.h"
@@ -884,7 +884,7 @@ void tx_tick(txg *g, uint32_t now) {
         float d = g->out.env && vin > 1.0f ? g->out.env_peak_v / vin : 0.0f;
         d = osw_clampf(d, 0.0f, (float)TXD_Q_MAX / (float)TXD_STEPS);
         float s = 0.5f - 0.5f * cosf(3.14159265f * X.ramp);   // a raised cosine
-        X.t.d25 = X.p.bank >= 0 && vin > 1.0f ? lim_bands[X.p.bank].v_env_25w / vin : 0.0f;
+        X.t.d_rated = X.p.bank >= 0 && vin > 1.0f ? g_brd->lim->band[X.p.bank].v_env_rated / vin : 0.0f;
         X.t.d_peak = X.env_off ? 0.0f : d * s;
         X.t.lvl = X.cal_lvl;   // the self-calibration's steps
         if (X.cal_si_lat >= 0)
@@ -1143,7 +1143,7 @@ txg_reason tx_cal_start(bool twotone, float w, bool pd) {
     X.pd_off = !pd;
     X.cal_lvl = 1.0f;
     X.cal_si_lat = -1;
-    app_set_test_cap(w);   // the band's power, not the console's 5 W: the stage is measured where it works
+    app_set_test_cap(w);   // the band's power, not the console's limit: the stage is measured where it works
     bool fw;
     txg_reason r = app_tx_request(TXSRC_TEST, true, &fw);
     return r == TXR_OK && fw ? TXR_COUNT : r;
@@ -1174,7 +1174,7 @@ void tx_cal_get(tx_cal_view *v) {
     v->f_hz = X.p.f_hz;
     v->bank = X.p.bank;
     v->usb = !(X.p.mode == MODE_LSB || X.p.mode == MODE_CWR || X.p.mode == MODE_DIGL);
-    v->vtop = X.t.d25 > 1e-4f ? X.t.d_peak / X.t.d25 : 0.0f;
+    v->vtop = X.t.d_rated > 1e-4f ? X.t.d_peak / X.t.d_rated : 0.0f;
     v->si_lat = X.t.cfg.si_lat;
     v->fwd_w = X.meter.fwd_w;
     v->venv_v = X.meter.venv_v;

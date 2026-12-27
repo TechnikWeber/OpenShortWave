@@ -5,8 +5,8 @@
 #include <string.h>
 
 #include "board.h"
+#include "boards.h"
 #include "coupler.h"
-#include "limits25_tab.h"
 
 static uint16_t code_of(float v) {
     float c = v * (ADC_CODES / ADC_VREF);
@@ -17,8 +17,8 @@ static uint16_t code_of(float v) {
 static float fwd_of(osw_bank bank, float venv, float gain, float zero_v) {
     if (bank < 0 || bank >= OSW_BANK_COUNT || venv <= 0.0f)
         return zero_v;
-    float k = venv / lim_bands[bank].v_env_25w;
-    return coupler_fwd_v(25.0f * k * k / gain) + zero_v;
+    float k = venv / g_brd->lim->band[bank].v_env_rated;
+    return coupler_fwd_v(board_rated_w() * k * k / gain) + zero_v;
 }
 
 void txf_build(txf_table *t, cpl_trip_level level, osw_bank bank, float vin, float fwd_gain, float fwd_zero_v) {

@@ -1,7 +1,7 @@
 // The antenna analyser's screen (src/app/ana.h): the SWR over the band of the dial, drawn as the sweep runs, with
-// the line of SWR 2 and the middle of its window (the antenna's resonance). SWEEP starts a sweep at 1 W and stops
-// it; BAND picks the band; POINTS 21, 41 or 81 points. The vertical scale is the reflection, SWR 1 at the bottom
-// and 5 near the top, so the low SWR around the resonance has room.
+// the line of SWR 2 and the middle of its window (the antenna's resonance). SWEEP starts a sweep at 1 W (0.5 W on the
+// 5 W board) and stops it; BAND picks the band; POINTS 21, 41 or 81 points. The vertical scale is the reflection, SWR 1
+// at the bottom and 5 near the top, so the low SWR around the resonance has room.
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -30,6 +30,11 @@ typedef struct {
 } ana_screen;
 GK_STATE(ana_screen, A);
 #define A (*A_)
+
+static const char *watts(void) {   // the carrier of a sweep: "1", on the 5 W board "0.5"
+    static char w[8];
+    return board_watts(w, sizeof w, (int)lroundf(10.0f * g_brd->ana_w));
+}
 
 static int y_of(float swr) {
     float g = swr > 1.0f ? (swr - 1.0f) / (swr + 1.0f) : 0.0f;
@@ -176,7 +181,7 @@ static void build(lv_obj_t *scr) {
     lv_obj_t *n = label(scr, &osw_font_sans_10, COL(K_DIM));
     lv_obj_set_width(n, W - 16);
     lv_label_set_long_mode(n, LV_LABEL_LONG_MODE_WRAP);
-    lv_label_set_text(n, "1 W per point, safe into any antenna. PTT, the key or tuning end a sweep.");
+    lv_label_set_text_fmt(n, "%s W per point, safe into any antenna. PTT, the key or tuning end a sweep.", watts());
     lv_obj_set_pos(n, 8, 248);
 
     static const char *const names[4] = {"SWEEP", "BAND", "POINTS", "MENU"};
@@ -247,7 +252,8 @@ static void update(void) {
     if (n != A.drawn || (int)s.state != A.drawn_state || s.from_hz != A.drawn_from || s.to_hz != A.drawn_to)
         draw();
 
-    gk_keys_value(&A.k, 0, s.state == ANA_RUN ? "stop" : "1 W");
+    snprintf(t, sizeof t, "%s W", watts());
+    gk_keys_value(&A.k, 0, s.state == ANA_RUN ? "stop" : t);
     gk_keys_style(&A.k, 0, s.state == ANA_RUN ? KEY_TX : KEY_PLAIN);
     gk_keys_value(&A.k, 1, band >= 0 ? bl : "\xe2\x80\x93");
     snprintf(t, sizeof t, "%d", A.npts);

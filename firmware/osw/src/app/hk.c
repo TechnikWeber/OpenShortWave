@@ -34,6 +34,15 @@ static bool tca_read(hk_t *h, uint16_t *v) {
     return true;
 }
 
+static bool inputs_read(hk_t *h) {
+    uint16_t v;
+    if (!tca_read(h, &v))
+        return false;
+    h->inputs = v;
+    h->board = board_of_inputs(v);
+    return true;
+}
+
 static bool ads_start(hk_t *h, int ch) {
     // OS = start, MUX = AINch against GND, PGA +-4.096 V, single shot, 860 SPS, comparator off
     uint16_t cfg = (uint16_t)(0x8000u | ((4u + (unsigned)ch) << 12) | (1u << 9) | (1u << 8) | (7u << 5) | 3u);
@@ -64,7 +73,7 @@ void hk_init(hk_t *h) {
         // outputs low first, then the relay pins become outputs: no relay moves at start
         tca_write(h, TCA_REG_OUT, 0);
         tca_write(h, TCA_REG_CFG, TCA_INPUTS);
-        tca_read(h, &h->inputs);
+        inputs_read(h);   // the board ID at once: the limits depend on it
     }
     if (h->ads)
         ads_start(h, 0);
@@ -73,7 +82,7 @@ void hk_init(hk_t *h) {
 
 static float ads_phys(int ch, float v) {
     switch (ch) {
-    case ADS_CH_IPA: return v * IPA_A_PER_V;
+    case ADS_CH_IPA: return v * g_brd->ipa_a_per_v;
     case ADS_CH_VIN: return v * VIN_PER_V;
     case ADS_CH_TEMP: return (v - TEMP_V0) / TEMP_V_PER_K;
     default: return v * VENV_PER_V;
@@ -83,9 +92,7 @@ static float ads_phys(int ch, float v) {
 void hk_poll(hk_t *h, const osw_cal *cal, uint32_t now) {
     h->polls++;
     if (h->tca && now - h->t_inputs >= TCA_PERIOD_MS) {
-        uint16_t v;
-        if (tca_read(h, &v))
-            h->inputs = v;
+        inputs_read(h);
         h->t_inputs = now;
     }
     if (h->ads && now - h->ads_t0 >= ADS_CONV_MS) {
@@ -123,11 +130,8 @@ bool hk_set_relays(hk_t *h, uint16_t bits) {
     if (!tca_write(h, TCA_REG_OUT, bits))
         return false;
     h->relays = bits;
-    uint16_t v;
-    if (tca_read(h, &v)) {   // read back at once, for the transmit protection
-        h->inputs = v;
+    if (inputs_read(h))   // read back at once, for the transmit protection
         h->t_inputs = hal_ms();
-    }
     return true;
 }
 
@@ -152,6 +156,7 @@ void hk_meas(const hk_t *h, txg_meas *m, bool si_locked, uint32_t now) {
     m->venv = h->venv;
     m->relays_rb = h->inputs & TCA_RELAYS;
     m->tx11_cut = hk_tx11_cut(h);
+    m->board = h->board;
     m->si_locked = si_locked;
     bool fresh = h->ads && h->tca;
     for (int ch = 0; ch < 4; ch++)

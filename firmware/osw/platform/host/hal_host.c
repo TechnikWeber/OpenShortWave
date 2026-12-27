@@ -6,9 +6,9 @@
 
 #include "app.h"
 #include "board.h"
+#include "boards.h"
 #include "coupler.h"
 #include "hal.h"
-#include "limits25_tab.h"
 #include "rx.h"
 #include "si5351.h"
 #include "sim.h"
@@ -21,6 +21,7 @@ static struct {
     uint32_t now;
     uint32_t core1;
     bool board;
+    osw_board_id id;            // which board: its ID at U203, its stages and sensors
     // Si5351
     uint8_t si[256];
     uint8_t si_status;
@@ -101,8 +102,14 @@ static struct {
     cpx ft;                     // the feedthrough as a phasor
 } M;
 
-// The measurement tap below the antenna line, with K901's leak, and the receiver's full scale (rx.h) [dB, dBm]
-static const float k_tap_db[OSW_BANK_COUNT] = RX_TAP_DB, k_rx_fs[OSW_BANK_COUNT] = RX_DBM_FS;
+static const float k_rx_fs[OSW_BANK_COUNT] = RX_DBM_FS;   // the receiver's full scale (rx.h) [dBm]
+
+// The board that is simulated: its stages, sensors and tap, whatever the firmware takes it for (g_brd). The coupler's
+// curve is the firmware's (coupler.c, of g_brd): it transmits only when both are the same.
+static const osw_board *hw(void) {
+    const osw_board *b = board_get(S.id);
+    return b ? b : board_get(BOARD_25W);
+}
 
 static void f_update(void);
 
@@ -133,6 +140,7 @@ void sim_reset(bool board) {
     S.cat = cat;
     S.now = 1000;
     S.board = board;
+    S.id = BOARD_25W;
     S.si_status = 0x01;   // REVID 1, both PLLs locked
     S.tca[2] = S.tca[3] = 0xFF;   // outputs register at power-on
     S.tca[6] = S.tca[7] = 0xFF;   // all inputs
@@ -145,6 +153,10 @@ void sim_reset(bool board) {
 static uint8_t g_vmem[HAL_VMEM_N][HAL_VMEM_SIZE];   // the voice memories' flash: kept by sim_reset
 static uint8_t g_qlog[HAL_QLOG_SIZE];                 // the QSO log's: kept too
 static bool g_qlog_blank;                              // ... erased once
+
+void sim_set_board(osw_board_id id) {
+    S.id = id;
+}
 
 void sim_erase_flash(void) {
     memset(S.flash, 0xFF, sizeof S.flash);
@@ -401,6 +413,8 @@ static uint16_t tca_inputs(void) {
     uint16_t out = (uint16_t)(S.tca[2] | (S.tca[3] << 8));
     uint16_t cfg = (uint16_t)(S.tca[6] | (S.tca[7] << 8));   // 1 = input
     uint16_t in = 0xFFFF;                                      // pull-ups on the free pins and buttons
+    if (S.id != BOARD_5W)   // the board ID: P00 on GND; P01 as well: an ID no firmware knows
+        in &= (uint16_t)~(S.id == BOARD_25W ? TCA_ID0 : TCA_ID0 | TCA_ID1);
     if (S.buttons[0])
         in &= (uint16_t)~TCA_BTN1_N;
     if (S.buttons[1])
@@ -417,7 +431,7 @@ static float ads_volts(int ch) {
     // the PA's current: the stage turns about 80 % of its input into RF (the mean V_ENV of the last millisecond)
     float venv = sqrtf(T.venv_ms), ipa = 0.05f + (venv > 0.5f ? T.fwd_w / (0.8f * venv) : 0.0f);
     switch (ch) {
-    case ADS_CH_IPA: return ipa / IPA_A_PER_V;
+    case ADS_CH_IPA: return ipa / hw()->ipa_a_per_v;
     case ADS_CH_VIN: return S.vin / VIN_PER_V;
     case ADS_CH_TEMP: return TEMP_V0 + S.t_pa * TEMP_V_PER_K;
     default: return T.venv_last / VENV_PER_V;
@@ -671,7 +685,7 @@ static void f_update(void) {
 }
 
 // ---------------------------------------------------------------- the stage, the tap
-// The stage's output phasor for a unit drive and V_ENV of v times that of 25 W (polarsim.pa_char).
+// The stage's output phasor for a unit drive and V_ENV of v times that of the rated power (polarsim.pa_char).
 static cpx stage(float v) {
     float ve = v > 0.0f ? v : 0.0f;
     float g = ve * (1.0f + M.amam * (1.0f - ve));
@@ -741,8 +755,10 @@ static void tx_hw_ms(void) {
     }
     uint32_t k0 = T.k, k1 = (T.ms + 1u) * 5000u / 13u;   // 5000 PWM periods in 13 ms
     int bank = pan_bank();
-    float v25 = bank >= 0 ? lim_bands[bank].v_env_25w : 1.0f, gain = 1.0f;
-    float a_tap = bank >= 0 ? powf(10.0f, (43.98f - k_tap_db[bank] - k_rx_fs[bank]) / 20.0f) : 0.0f;
+    const osw_board *b = hw();
+    float rated = b->lim->p_rated_w, v_rated = bank >= 0 ? b->lim->band[bank].v_env_rated : 1.0f, gain = 1.0f;
+    float dbm = 10.0f * log10f(rated * 1000.0f);
+    float a_tap = bank >= 0 ? powf(10.0f, (dbm - b->tap_db[bank] - k_rx_fs[bank]) / 20.0f) : 0.0f;
     bool clk2 = !(S.si[SI_REG_OE] & 0x04u);
     if (T.ant_f0 > 0.0) {
         T.gamma2 = ant_gamma2(si_out_hz(2));
@@ -805,8 +821,8 @@ static void tx_hw_ms(void) {
         // the RF: the stage on its band, driven while CLK2 runs
         cpx y = {0.0f, 0.0f};
         if (T.run && T.drive && !T.drive_lost && bank >= 0 && clk2) {
-            cpx c = stage(v / v25);
-            p = 25.0f * (c.re * c.re + c.im * c.im);
+            cpx c = stage(v / v_rated);
+            p = rated * (c.re * c.re + c.im * c.im);
             float cs = (float)cos(T.ph), sn = (float)sin(T.ph);
             y = (cpx){a_tap * (c.re * cs - c.im * sn), a_tap * (c.re * sn + c.im * cs)};
         }

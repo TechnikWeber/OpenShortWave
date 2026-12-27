@@ -155,7 +155,8 @@ var simStart, simMissing;   // called by the script tag of osw_web.js
     if (typeof WebAssembly !== 'object' || typeof createOSW !== 'function') return simMissing();
     createOSW({ print: t => console.log(t), printErr: t => console.warn(t) }).then(m => {
       M = m;
-      M._web_init(Date.now());
+      // the 25 W board; with ?board=5w in the address the 5 W board (firmware/osw/src/core/boards.h)
+      M._web_init(Date.now(), new URLSearchParams(location.search).get('board') === '5w' ? 2 : 1);
       rate = M._web_audio_rate();
       say('Running. Tap the keys at the bottom of the screen; tap or drag the spectrum to tune.');
       requestAnimationFrame(frame);

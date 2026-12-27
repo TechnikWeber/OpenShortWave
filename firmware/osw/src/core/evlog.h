@@ -20,7 +20,8 @@ typedef enum {
     EV_SI5351,      // a: status register
     EV_I2C,         // a: address, b: error count
     EV_SUPPLY,      // a: 0 low / 1 high, b: VIN in mV
-    EV_SETTINGS,    // a: 0 loaded / 1 defaults / 2 saved
+    EV_SETTINGS,    // a: 0 loaded / 1 defaults / 2 saved; b at the start, the calibration: 0 loaded / 1 defaults /
+                    // 2 another board's, not used
     EV_WATCHDOG,
     EV_COUNT
 } ev_code;

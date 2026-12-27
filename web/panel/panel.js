@@ -3,7 +3,7 @@
 // PTT watchdog ends a transmission when the page stops talking for a second, and its protection decides as for its
 // own PTT.
 // SPDX-License-Identifier: MIT
-import {SerialLink, SimLink, Console, fmtHz, parseHz, pepName} from '../lib/osw.js';
+import {SerialLink, SimLink, Console, boardName, fmtHz, parseHz, pepName} from '../lib/osw.js';
 
 const $ = id => document.getElementById(id);
 const MODES = [['lsb', 'LSB'], ['usb', 'USB'], ['cw', 'CW'], ['cwr', 'CW-R'], ['am', 'AM'], ['fm', 'FM'],
@@ -14,7 +14,7 @@ const widths = m => WIDTHS[m === 'cw' || m === 'cwr' ? 'cw' : m === 'am' || m ==
 const S9 = -73;   // dBm (RX_S9_DBM); 6 dB an S unit below, the bar ends at S9+60
 
 let con = null, link = null, timer = null, polling = false, tick = 0;
-const st = {radio: null, rx: null, tx: null, band: null, pep: null, ptt: false, target: null, tuning: false,
+const st = {radio: null, rx: null, tx: null, band: null, pep: null, rated: 25, ptt: false, target: null, tuning: false,
   volDrag: false, ana: null, anaDrawn: -1, wspr: null};
 
 function say(text, bad) {
@@ -54,10 +54,15 @@ async function connect(kind) {
     print(`connected to ${l.name}: OSW ${info.firmware} ${info.git || ''} on ${info.platform}`);
     // the radio keeps no time when it is off: UTC from this computer, for FT8, the WSPR beacon and the clock
     await c.cmd(`time ${(Date.now() / 1000).toFixed(3)}`);
-    if (l.kind === 'sim') {   // a fresh simulated radio, like a new board, has no stage fitted
+    if (l.kind === 'sim') {   // a fresh simulated radio, like a new board: not told which it is, no stage fitted
+      await c.cmd(`set board ${l.board}`);
       await c.cmd('set stages 15');
-      print('the simulator: all four PA stages fitted (set stages 15)');
+      print(`the simulator: the ${boardName(l.board)}, all four PA stages fitted ` +
+        `(set board ${l.board}, set stages 15)`);
     }
+    st.rated = info.rated_w || 25;   // the board's power: the scale of the meter, the end of the slider
+    $('pwr').min = $('pwr').step = st.rated > 10 ? 1 : 0.5;
+    $('pwr').max = st.rated;
     await c.cmd('events on');
     c.events.add(onEvent);
     buildBands((await c.cmd('band')).data.bands);
@@ -315,10 +320,11 @@ function showTx(tx, sensors) {
   for (const e of document.querySelectorAll('.txm')) e.classList.toggle('dim', !on);
   for (const e of document.querySelectorAll('.rxm')) e.classList.toggle('dim', on);
   const bar = (id, x) => { $(id).style.width = `${Math.max(0, Math.min(1, x)) * 100}%`; };
-  bar('mP', on ? m.fwd_w / 25 : 0);
+  const enough = on && m.fwd_w > Math.max(st.rated / 50, 0.25);   // the coupler needs so much to tell an SWR
+  bar('mP', on ? m.fwd_w / st.rated : 0);
   $('vP').textContent = on ? `${m.fwd_w.toFixed(1)} W` : '–';
-  bar('mR', on && m.fwd_w > 0.5 ? (m.swr - 1) / 2 : 0);
-  $('vR').textContent = on && m.fwd_w > 0.5 ? m.swr.toFixed(2) : '–';
+  bar('mR', enough ? (m.swr - 1) / 2 : 0);
+  $('vR').textContent = enough ? m.swr.toFixed(2) : '–';
   const comp = m.comp_db > 0.05;
   $('nA').textContent = comp ? 'COMP' : 'ALC';
   bar('mA', on ? (comp ? m.comp_db / 20 : m.alc_db / 12) : 0);
@@ -360,7 +366,7 @@ async function bandChanged(band) {
   }
   const v = (await con.cmd(`set ${name}`)).data[name];
   st.pep = v;
-  $('pwr').value = Math.round(v);
+  $('pwr').value = v;   // the slider takes its nearest step
   $('pwrV').textContent = `${v} W on ${band.replace('m', ' m')}`;
 }
 

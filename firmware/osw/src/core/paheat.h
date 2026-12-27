@@ -1,6 +1,9 @@
-// Junction estimate of the class E transistors (sim/pa/README.md, "Heat path at 25 W" and "Firmware limits at
-// 25 W"): T(U803) + 5.3 K/W x LP10ms(P) + 11.7 K/W x LP50ms(P) + 2.0 K/W x LP5s(P), with P the loss of the
-// transistor from the table of limits25.py at the worst phase, times (V_ENV / 11 V)^2.
+// Junction estimate of the class E transistors: T(U803) + the sum of three first-order low-passes of the loss P of one
+// transistor, P from the table of the board in use (boards.h) at the worst phase, times (V_ENV / 11 V)^2.
+//   25 W board (sim/pa/README.md, "Heat path at 25 W" and "Firmware limits at 25 W"):
+//     5.3 K/W x LP10ms(P) + 11.7 K/W x LP50ms(P) + 2.0 K/W x LP5s(P)
+//   5 W board ("Firmware limits at 5 W"), per BS170:
+//     31.7 K/W x LP50ms(P) + 64.1 K/W x LP1s(P) + 54.3 K/W x LP30s(P)
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "bands.h"

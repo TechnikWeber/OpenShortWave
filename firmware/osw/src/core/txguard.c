@@ -6,7 +6,6 @@
 #include <string.h>
 
 #include "board.h"
-#include "limits25_tab.h"
 #include "util.h"
 
 #define T_RELAY_MS 5         // relays settle before the drive (the G6K-2 operates within 3 ms)
@@ -26,19 +25,20 @@
 
 void txg_default_config(txg_config *c) {
     memset(c, 0, sizeof *c);
+    c->board = BOARD_NONE;
     c->stages_fitted = 0;
     c->tx11_enabled = false;
     for (int i = 0; i <= OSW_BANK_COUNT; i++)
-        c->max_pep_w[i] = 25.0f;
-    c->tune_max_w = 10.0f;
-    c->test_max_w = 5.0f;
+        c->max_pep_w[i] = board_rated_w();
+    c->tune_max_w = g_brd->tune_max_w;
+    c->test_max_w = g_brd->test_max_w;
     c->timeout_s = 180;
     c->test_timeout_s = 30;
     c->heartbeat_ms = 1500;
     c->vin_min = 10.5f;
     c->vin_max = 16.0f;
-    c->ipa_max = 6.0f;
-    c->tj_max = lim_tj_max;
+    c->ipa_max = g_brd->ipa_max_a;
+    c->tj_max = g_brd->lim->tj_max;
     c->region = 1;
 }
 
@@ -85,6 +85,10 @@ txg_reason txg_check(const txg *g, txg_source src, uint32_t f_hz) {
     const osw_band *b = bands_get(bands_find(g->cfg.region, f_hz));
     if (!b || b->tx_bank < 0)
         return TXR_RX_ONLY;
+    if (g->cfg.board == BOARD_NONE)
+        return TXR_NO_BOARD;
+    if (g->cfg.board != g_brd->id || (fresh(g) && g->meas.board != g->cfg.board))   // without readings: below
+        return TXR_WRONG_BOARD;
     bool cb = b->flags & BAND_F_CB;
     if (cb && !g->meas.tx11_cut)
         return TXR_11M_JUMPER;
@@ -143,9 +147,9 @@ txg_reason txg_request(txg *g, txg_source src, uint32_t f_hz, float pep_w) {
     g->out.env = false;
     g->out.env_peak_v = 0.0f;
     float w = osw_minf(g->pep_w, source_cap_w(g));
-    if (src == TXSRC_TUNE && w <= 1.2f)
+    if (src == TXSRC_TUNE && w <= g_brd->tune_off_w)
         g->out.trip_level = CPL_TRIP_OFF;
-    else if (src == TXSRC_TUNE && w <= 5.5f)
+    else if (src == TXSRC_TUNE && w <= g_brd->tune_relaxed_w)
         g->out.trip_level = CPL_TRIP_RELAXED;
     else
         g->out.trip_level = CPL_TRIP_NORMAL;
@@ -228,13 +232,13 @@ bool txg_relays_free(const txg *g) {
 float txg_fwd_expected_v(const txg *g, float venv) {
     if (g->bank < 0 || g->bank >= OSW_BANK_COUNT)
         return 0.0f;
-    float k = venv / lim_bands[g->bank].v_env_25w;
-    return coupler_fwd_v(25.0f * k * k);
+    float k = venv / g_brd->lim->band[g->bank].v_env_rated;
+    return coupler_fwd_v(board_rated_w() * k * k);
 }
 
 // Highest V_ENV now, and what sets it.
 static float peak_limit(txg *g) {
-    const lim_band *lb = &lim_bands[g->bank];
+    const lim_tab *l = g_brd->lim;
     txg_limit why = TXL_NONE;
     float w = g->pep_w;
     float maxw = g->cfg.max_pep_w[g->cb ? OSW_BANK_COUNT : g->bank];
@@ -247,10 +251,10 @@ static float peak_limit(txg *g) {
         w = cap;
         why = TXL_SOURCE;
     }
-    float v = osw_minf(lb->v_env_25w * sqrtf(w / 25.0f), V_ENV_MAX);
+    float v = osw_minf(l->band[g->bank].v_env_rated * sqrtf(w / l->p_rated_w), V_ENV_MAX);
     float vin = g->meas.vin, ipa = g->meas.ipa;
     float iin = 0.4f + (vin > 1.0f ? ipa * g->meas.venv / (0.95f * vin) : 0.0f);
-    float vs = lim_sup_d_max * (vin - iin * lim_sup_r_input) - ipa * lim_sup_r_series;
+    float vs = l->sup_d_max * (vin - iin * l->sup_r_input) - ipa * l->sup_r_series;
     if (vs < v) {
         v = vs;
         why = TXL_SUPPLY;
@@ -278,11 +282,12 @@ static float peak_limit(txg *g) {
 // sum k_i (LP_i + a_i (P - LP_i)), a_i = 1 - exp(-dt / tau_i). P = 0 always satisfies it, so the estimate
 // never overshoots the target while the sensor holds still.
 static float heat_allow(const paheat *h, float t_sensor, float target, float dt_s) {
+    const lim_tab *l = g_brd->lim;
     float num = target - t_sensor, den = 0.0f;
     for (int i = 0; i < 3; i++) {
-        float a = 1.0f - expf(-dt_s / lim_tau_s[i]);
-        num -= lim_k_per_w[i] * (1.0f - a) * h->lp[i];
-        den += lim_k_per_w[i] * a;
+        float a = 1.0f - expf(-dt_s / l->tau_s[i]);
+        num -= l->k_per_w[i] * (1.0f - a) * h->lp[i];
+        den += l->k_per_w[i] * a;
     }
     return num > 0.0f ? num / den : 0.0f;
 }
@@ -462,6 +467,8 @@ const char *txg_reason_text(txg_reason r) {
         [TXR_REPEATED] = "three trips within 10 s",
         [TXR_DSP_LATE] = "transmit DSP fell behind",
         [TXR_PC_SILENT] = "the computer went silent (PTT watchdog)",
+        [TXR_NO_BOARD] = "the settings do not say which board this is (set board)",
+        [TXR_WRONG_BOARD] = "the board's ID does not match the setting (set board)",
     };
     return (unsigned)r < TXR_COUNT && t[r] ? t[r] : "?";
 }
@@ -474,7 +481,7 @@ const char *txg_limit_text(txg_limit l) {
 
 void txg_fast_build(txg_fast *f, cpl_trip_level level) {
     const float v_per_code = ADC_VREF / ADC_CODES;
-    const float floor_v = 0.10f;   // below about 1 W into SWR 3 nothing can be harmed
+    const float floor_v = g_brd->ref_floor_v;   // below about 1 W into SWR 3 nothing can be harmed
     for (int i = 0; i < TXG_FWD_BUCKETS; i++) {
         if (level == CPL_TRIP_OFF) {
             f->ref_max[i] = 0xFFFFu;

@@ -9,6 +9,7 @@
 #include <stdint.h>
 
 #include "bands.h"
+#include "boards.h"
 #include "keys.h"
 
 #define SET_MAGIC 0x5357534Fu   // "OSWS"
@@ -89,6 +90,7 @@ typedef struct {
     uint16_t ft8_hz;      // ... the audio frequency of its lowest tone above the dial [Hz] ...
     uint8_t ft8_auto;     // ... and 1: it answers the other station's messages by itself
     uint8_t usb_card;     // the sound card as the PC sees it (uac.h, UAC_CARD_*): 0 the firmware's default
+    uint8_t board;        // the board this is (boards.h, osw_board_id); 0: not chosen yet, and nothing transmits
 } osw_settings;
 
 typedef struct {
@@ -108,18 +110,23 @@ typedef struct {
     // the polar transmitter per band, from cal polar through the measurement tap (txcal.h)
     uint8_t pd_valid[OSW_BANK_COUNT];
     int16_t si_lat[OSW_BANK_COUNT];   // PIO cycles from a frame's START until the Si5351 takes it; 0: the default
-    float pd_vtop[OSW_BANK_COUNT];    // the table's highest V_ENV, of V_ENV for 25 W
+    float pd_vtop[OSW_BANK_COUNT];    // the table's highest V_ENV, of V_ENV for the rated power
     float pd_mag[OSW_BANK_COUNT][CAL_PD_N];   // the stage's output |c| at V = vtop k / (CAL_PD_N - 1), of the
-                                              // amplitude of 25 W: c(vtop) = vtop
+                                              // amplitude at the rated power: c(vtop) = vtop
     float pd_ph[OSW_BANK_COUNT][CAL_PD_N];    // its phase arg c [rad], 0 at vtop
     uint8_t rx_cal[OSW_BANK_COUNT];   // CAL_RX_*: the receiver's calibrations this band has had (the self-test's list)
+    uint8_t board;                    // the board it was measured on (boards.h); 0: before the firmware knew more than
+                                      // the 25 W board
 } osw_cal;
 
 #define CAL_RX_IQ 1u   // the I/Q balance: rx iqcal apply, rx iq, cal iqtap
 #define CAL_RX_SM 2u   // the S-meter: rx smcal, cal smtap
 
-void settings_default(osw_settings *s);
+void settings_default(osw_settings *s);   // with the powers of the board in use
 void cal_default(osw_cal *c);
+
+void settings_powers(osw_settings *s, const osw_board *b);   // the default powers of a board
+void settings_fit(osw_settings *s, const osw_board *b);      // no power above what the board gives
 
 // Fill in the header and the CRC of a block.
 void set_seal(void *blob, uint32_t magic, uint16_t version, size_t size, uint32_t seq);

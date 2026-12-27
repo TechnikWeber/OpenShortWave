@@ -1,10 +1,28 @@
-// Junction estimate and loss table against heat25.py and limits25.py.
+// Junction estimate and loss table of both boards against heat25.py, limits25.py and limits5.py.
 // SPDX-License-Identifier: MIT
-#include "limits25_tab.h"
+#include "boards.h"
 #include "paheat.h"
 #include "test.h"
 
-void test_paheat(void) {
+// The V_ENV the drain allows keeps the drain's peak at the board's limit, at every frequency and SWR.
+static void test_drain(void) {
+    const lim_tab *l = g_brd->lim;
+    float worst = 0.0f;
+    for (int b = 0; b < OSW_BANK_COUNT; b++)
+        for (int k = 0; k < LIM_NF; k++)
+            for (float swr = 1.0f; swr < 40.0f; swr += swr < 3.5f ? 0.05f : 8.0f) {
+                float v = paheat_venv_drain((osw_bank)b, swr);
+                float vds = paheat_vds_v((osw_bank)b, l->band[b].f_mhz[k], swr, v);
+                worst = vds > worst ? vds : worst;
+            }
+    CHECK(worst > 0.98f * l->vds_limit && worst < 1.015f * l->vds_limit,
+          "%s board: the drain's peak at most %.1f V, limit %.0f V", g_brd->name, worst, l->vds_limit);
+    for (int b = 0; b < OSW_BANK_COUNT; b++)
+        CHECK(l->band[b].v_env_rated <= paheat_venv_drain((osw_bank)b, 1.0f),
+              "%s board: full power into 50 ohm needs %.2f V, allowed", g_brd->name, l->band[b].v_env_rated);
+}
+
+static void test_25w(void) {
     paheat h;
     paheat_reset(&h);
     paheat_step(&h, 1.0f, 1e-3f);
@@ -35,7 +53,41 @@ void test_paheat(void) {
     // a long 25 W carrier at the bottom of 80 m with the room at 40 C: U803 about 15 K above the room plus
     // the heat sink; the estimate with the table (an upper bound) must exceed 125 C there, which is why the
     // firmware holds the carrier below 25 W (sim/pa/README.md)
-    float v25 = lim_bands[OSW_BANK_80].v_env_25w;
-    float p = paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, v25 * v25);
-    CHECK(p > lim_p_limit_w, "a 25 W carrier at 3.5 MHz loses more than %.1f W (%.2f)", lim_p_limit_w, p);
+    float v = lim_25w.band[OSW_BANK_80].v_env_rated;
+    float p = paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, v * v);
+    CHECK(p > lim_25w.p_limit_w, "a 25 W carrier at 3.5 MHz loses more than %.1f W (%.2f)", lim_25w.p_limit_w, p);
+}
+
+static void test_5w(void) {
+    paheat h;
+    paheat_reset(&h);
+    paheat_step(&h, 1.0f, 1e-3f);
+    CHECK(NEAR(paheat_rise(&h), 0.69, 0.01), "a BS170: 0.69 K/W after 1 ms (%.3f)", paheat_rise(&h));
+    paheat_reset(&h);
+    for (int i = 0; i < 30000; i++)
+        paheat_step(&h, 1.0f, 1e-2f);
+    CHECK(NEAR(paheat_rise(&h), 150.0, 0.5), "a BS170: 150 K/W in the steady state (%.2f)", paheat_rise(&h));
+    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, 121.0f), 0.348, 1e-3) &&
+              NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 8.0f, 121.0f), 4.726, 1e-3),
+          "5 W board: the loss of one BS170 on 80 m, matched and into an open line");
+    CHECK(NEAR(paheat_venv_drain(OSW_BANK_10, 3.0f), 8.34, 1e-4) &&
+              NEAR(paheat_venv_drain(OSW_BANK_10, 30.0f), 4.36, 1e-4),
+          "5 W board: the drain limit of V_ENV on 10 m");
+    // the analyser's carrier may run into an open line: its V_ENV below the drain's limit there, on every band
+    for (int b = 0; b < OSW_BANK_COUNT; b++) {
+        float v = lim_5w.band[b].v_env_rated * sqrtf(g_brd->tune_off_w / lim_5w.p_rated_w);
+        CHECK(v <= 1.005f * paheat_venv_drain((osw_bank)b, 30.0f), "5 W board, bank %d: %.1f W needs %.2f V, allowed "
+              "into an open line %.2f V", b, g_brd->tune_off_w, v, paheat_venv_drain((osw_bank)b, 30.0f));
+    }
+}
+
+void test_paheat(void) {
+    for (int id = BOARD_NONE + 1; id < BOARD_COUNT; id++) {
+        board_use((osw_board_id)id);
+        test_drain();
+    }
+    board_use(BOARD_5W);
+    test_5w();
+    board_use(BOARD_25W);
+    test_25w();
 }

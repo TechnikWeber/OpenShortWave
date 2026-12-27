@@ -25,7 +25,7 @@
 // output phasor for a unit drive; ideal c = V). The envelope asks for an output a, so the supply becomes the V with
 // |c(V)| = a (AM-AM, the feedthrough's floor included), and the Si5351's phase at each update leaves out arg c(V) (AM-PM;
 // the projection then counts it in), as sim/polar/polarsim.py Predistorter does. V and a count in V_ENV and amplitude
-// of 25 W: d25 is the duty of that V_ENV now (V_ENV of 25 W / V_IN), d_peak / d25 the output at full scale.
+// of the rated power: d_rated is the duty of that V_ENV now (over V_IN), d_peak / d_rated the output at full scale.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>
@@ -42,7 +42,7 @@
 #define TXD_TK_BB 320                      // ticks a sample of audio
 #define TXD_PWM_MAX 25                     // PWM words a call writes at most
 #define TXD_DEAD 3                         // dead time at each edge [cycles of 6.7 ns]: 20 ns
-#define TXD_Q_MAX 183                      // highest level: D = 0.94 (sim/pa lim_sup_d_max); the low side 120 ns on
+#define TXD_Q_MAX 183                      // highest level: D = 0.94 (limits_tab.h, sup_d_max); the low side 120 ns on
 #define TXD_PWM_OFF ((uint32_t)(TXD_STEPS + 1) << 16)   // both transistors off (receive)
 #define TXD_PWM_ZERO 0u                    // D = 0: the low side on (V_ENV pulled down, the bootstrap charged)
 #define TXD_SSB_MAX 255                    // taps of the sideband filter (odd)
@@ -85,8 +85,8 @@ typedef struct {   // PLL B at the carrier (si5351.h)
 
 typedef struct {   // the stage's characteristic, inverted (txd_pd_build)
     bool on;
-    float a_max;              // the largest output the table reaches [of the amplitude of 25 W]
-    float v_of_a[TXD_PD_N];   // the supply for output a_max i / (N - 1) [of V_ENV for 25 W]
+    float a_max;              // the largest output the table reaches [of the amplitude at the rated power]
+    float v_of_a[TXD_PD_N];   // the supply for output a_max i / (N - 1) [of V_ENV for the rated power]
     float v_max;              // the highest supply of the phase table
     float th_of_v[TXD_PD_N];  // the stage's phase at the supply v_max i / (N - 1) [rad]
 } txd_pd;
@@ -110,7 +110,7 @@ typedef struct {
     txd_si si;
     txd_rings ring;
     volatile float d_peak;     // duty at full envelope: V_ENV allowed now / V_IN (the protection, each ms)
-    volatile float d25;        // duty of V_ENV for 25 W now (the predistortion's scale)
+    volatile float d_rated;    // duty of V_ENV for the rated power now (the predistortion's scale)
     volatile float lvl;        // the carrier's level, 0..1 (the self-calibration's steps; 1 from txd_start)
     volatile bool key;         // CW: key down
     txd_pd pd;                 // the predistortion (txd_set_pd after txd_start)
@@ -179,8 +179,8 @@ uint32_t txd_lag(const txd_t *t);
 // The registers 38..41 of PLL B for a numerator offset (for tests).
 void txd_si_regs(const txd_si *s, int32_t df, uint8_t r[4]);
 
-// The predistortion from a measured characteristic: n points at the supply vtop k / (n - 1) [of V_ENV for 25 W],
-// the output's magnitude mag [of the amplitude of 25 W] and phase ph [rad]. Above vtop the stage counts as ideal
+// The predistortion from a measured characteristic: n points at the supply vtop k / (n - 1) [of V_ENV for the rated
+// power], the output's magnitude mag [of the amplitude there] and phase ph [rad]. Above vtop the stage counts as ideal
 // (c(vtop) = vtop, as the calibration scales it). false (and pd off) if the table makes no sense.
 bool txd_pd_build(txd_pd *pd, const float *mag, const float *ph, int n, float vtop);
 void txd_set_pd(txd_t *t, const txd_pd *pd);   // after txd_start; NULL: none

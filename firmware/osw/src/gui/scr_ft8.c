@@ -538,7 +538,7 @@ static void update(void) {
     if (clock) {
         int64_t sec = ms / 1000;
         float in_slot = (float)(ms % F.slot_ms) / 1000.0f, len = (float)F.slot_ms / 1000.0f;
-        snprintf(t, sizeof t, "slot %.1f / %g s", (double)in_slot, (double)len);
+        snprintf(t, sizeof t, "slot %.1f / %s s", (double)in_slot, F.proto == FT8RX_FT4 ? "7.5" : "15");
         set_text(F.slot, t);
         lv_obj_set_width(F.bar, (int)lroundf(in_slot / len * (float)W));
         set_bg(F.bar, tx ? COL(K_RED) : COL(K_PURPLE));

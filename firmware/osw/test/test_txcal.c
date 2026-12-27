@@ -2,7 +2,8 @@
 // the predistortion's tables (txd_pd), and every routine against a model with known errors: a stage with AM-AM, AM-PM
 // and feedthrough, the Si5351 115 PIO cycles late (cal polar finds the latency and corrects the stage), the crystal
 // 1.5 ppm fast (cal freq), the detector's I/Q error (cal iqtap), the S-meter through the tap (cal smtap), the meters
-// against a wattmeter and a multimeter (cal hold, pwr, venv, vin, ipa) and a band's sweep.
+// against a wattmeter and a multimeter (cal hold, pwr, venv, vin, ipa) and a band's sweep. The routines that transmit
+// on both boards, the powers of the 5 W board a fifth (pw).
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -11,6 +12,7 @@
 
 #include "app.h"
 #include "board.h"
+#include "boards.h"
 #include "rx.h"
 #include "sim.h"
 #include "simrx.h"
@@ -78,14 +80,28 @@ static bool cal_wait(int max_ms) {
     return v.state == TXCAL_DONE;
 }
 
+static osw_board_id g_id = BOARD_25W;   // the board that boots
+
+static float pw(float w25) {   // a power of the 25 W board as this board's
+    return w25 * board_rated_w() / 25.0f;
+}
+
+static void cmd_w(const char *fmt, float w25, int ms) {   // a command with a power
+    char b[64];
+    snprintf(b, sizeof b, fmt, (double)pw(w25));
+    cmd(b, ms);
+}
+
 static void boot(void) {
     sim_erase_flash();
     sim_reset(true);
+    sim_set_board(g_id);
     sim_set_sinks(con_sink, NULL);
     app_init(false);
     sim_run(30);
     cons_exec(&g_app.con, "json on");
     simrx_start(false);
+    cmd(g_id == BOARD_5W ? "set board 5w" : "set board 25w", 0);
     cmd("set stages 15", 0);
     sim_set_antenna(1.0f);
     sim_set_drive_lost(false);
@@ -192,8 +208,8 @@ static void test_cal_polar(void) {
     bool done = cal_wait(20000);
     double before = field_in("before", "imd3_dbc"), after = field_in("after", "imd3_dbc");
     double si = field("si_lat"), ampm = field("ampm_deg"), ft = field("feedthrough_db");
-    printf("cal polar: IMD3 %.1f -> %.1f dBc, si_lat %.0f, AM-PM %.1f deg, feedthrough %.1f dB\n%s\n", before, after,
-           si, ampm, ft, g_con);
+    printf("%s board, cal polar: IMD3 %.1f -> %.1f dBc, si_lat %.0f, AM-PM %.1f deg, feedthrough %.1f dB\n%s\n",
+           g_brd->name, before, after, si, ampm, ft, g_con);
     CHECK(done, "cal polar ends done: %s", g_con);
     // the calibration looks for the least distortion: in this simulation (the stage with its AM-PM) the walls of D over
     // the latency centre about 10 cycles before the true 397, and its bottom stays within half a dB from 354 to 426
@@ -263,9 +279,9 @@ static void test_cal_tap(void) {
     cmd("tx arm on", 0);
     cmd("cal smtap", 0);
     bool done = cal_wait(5000);
-    printf("cal smtap: %.2f W, %.1f dBm at the receiver, %.1f dBFS, smeter_db %.2f\n", field("fwd_w"),
-           field("rx_dbm"), field("level_dbfs"), field("smeter_db"));
-    CHECK(done && NEAR(field("smeter_db"), 0.0, 0.7) && NEAR(field("fwd_w"), 2.0, 0.3),
+    printf("%s board, cal smtap: %.2f W, %.1f dBm at the receiver, %.1f dBFS, smeter_db %.2f\n", g_brd->name,
+           field("fwd_w"), field("rx_dbm"), field("level_dbfs"), field("smeter_db"));
+    CHECK(done && NEAR(field("smeter_db"), 0.0, 0.7) && NEAR(field("fwd_w"), pw(2), pw(0.3f)),
           "cal smtap: the simulator's receiver is as designed: %s", g_con);
     cmd("sim iq gain=1.05 phase=3", 0);
     cmd("cal iqtap", 0);
@@ -288,23 +304,23 @@ static void test_cal_meters(void) {
     CHECK(cal_wait(2000) && NEAR(g_app.cal.ads_gain[ADS_CH_VIN], 14.0 / 13.8, 0.003),
           "cal vin 14.0 at 13.8 V: gain %.4f: %s", g_app.cal.ads_gain[ADS_CH_VIN], g_con);
     cmd("cal ipa", 0);   // the simulated sensor reads 50 mA in receive
-    CHECK(cal_wait(2000) && NEAR(g_app.cal.ads_offset[ADS_CH_IPA], -0.05 / IPA_A_PER_V, 0.002),
+    CHECK(cal_wait(2000) && NEAR(g_app.cal.ads_offset[ADS_CH_IPA], -0.05 / g_brd->ipa_a_per_v, 0.002),
           "cal ipa: offset %.4f V: %s", g_app.cal.ads_offset[ADS_CH_IPA], g_con);
-    cmd("cal pwr 9", 0);
+    cmd_w("cal pwr %g", 9, 0);
     CHECK(!cal_wait(2000) && has("cal hold"), "cal pwr without a carrier: %s", g_con);
     cmd("tx arm on", 0);
-    cmd("cal hold w=10", 400);
+    cmd_w("cal hold w=%g", 10, 400);
     txcal_view v;
     txcal_get(&v);
     tx_meter m;
     tx_meter_get(&m);
-    CHECK(v.state == TXCAL_RUN && v.hold && NEAR(m.fwd_w, 10.0, 1.0), "cal hold: a carrier of %.2f W", m.fwd_w);
+    CHECK(v.state == TXCAL_RUN && v.hold && NEAR(m.fwd_w, pw(10), pw(1)), "cal hold: a carrier of %.2f W", m.fwd_w);
     float p0 = m.fwd_w;
-    cmd("cal pwr 9", 500);
+    cmd_w("cal pwr %g", 9, 500);
     cmd("cal status", 0);
-    float want = 9.0f / p0;
+    float want = pw(9) / p0;
     CHECK(NEAR(g_app.cal.fwd_gain[OSW_BANK_20], want, 0.02) && has("\"measured\":\"done\""),
-          "cal pwr 9 at %.2f W: fwd_gain %.4f (%.4f): %s", p0, g_app.cal.fwd_gain[OSW_BANK_20], want, g_con);
+          "cal pwr %.1f at %.2f W: fwd_gain %.4f (%.4f): %s", pw(9), p0, g_app.cal.fwd_gain[OSW_BANK_20], want, g_con);
     cmd("cal venv", 500);
     cmd("cal status", 0);
     txcal_get(&v);
@@ -313,11 +329,11 @@ static void test_cal_meters(void) {
     cmd("cal stop", 300);
     txcal_get(&v);
     CHECK(v.state == TXCAL_DONE && !v.hold && g_app.txg.state == TXS_RX, "cal stop ends the hold (%d)", v.state);
-    // the sweep: 3 points across 20 m at 5 W
+    // the sweep: 3 points across 20 m at a fifth of the power
     uint32_t dial = g_app.radio.vfo[g_app.radio.cur];
-    cmd("cal sweep n=3 w=5", 0);
+    cmd_w("cal sweep n=3 w=%g", 5, 0);
     bool done = cal_wait(15000);
-    printf("cal sweep: %s\n", g_con);
+    printf("%s board, cal sweep: %s\n", g_brd->name, g_con);
     CHECK(done && has("as designed") && g_app.radio.vfo[g_app.radio.cur] == dial,
           "cal sweep: 3 points, as designed, the dial back: %s", g_con);
     simrx_stop();
@@ -326,8 +342,13 @@ static void test_cal_meters(void) {
 void test_txcal(void) {
     test_tapm();
     test_pd();
-    test_cal_polar();
+    for (int id = BOARD_COUNT - 1; id > BOARD_NONE; id--) {   // the 25 W board last: it stays
+        int f0 = t_fails;
+        g_id = (osw_board_id)id;
+        test_cal_polar();
+        test_cal_tap();
+        test_cal_meters();
+        CHECK(t_fails == f0, "these failed on the %s board", g_brd->name);
+    }
     test_cal_freq();
-    test_cal_tap();
-    test_cal_meters();
 }

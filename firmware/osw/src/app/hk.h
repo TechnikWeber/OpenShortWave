@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "boards.h"
 #include "settings.h"
 #include "txguard.h"
 
@@ -15,6 +16,7 @@ typedef struct {
     // port expander
     uint16_t relays;      // outputs as written
     uint16_t inputs;      // last read of both ports (inputs and the outputs read back)
+    osw_board_id board;   // the board ID in them; BOARD_NONE without U203, or for an ID the firmware does not know
     uint32_t t_inputs;
     // housekeeping ADC: raw codes and physical values
     int16_t ads_raw[4];

@@ -7,6 +7,7 @@
 
 #include "si5351.h"
 #include "util.h"
+#include "wspr.h"
 
 #define HDR_CRC_END (offsetof(set_header, crc) + sizeof(uint32_t))
 
@@ -20,9 +21,7 @@ void settings_default(osw_settings *s) {
     s->stages_fitted = 0;
     s->tx11_enabled = 0;
     s->tx_timeout_s = 180;
-    for (int i = 0; i <= OSW_BANK_COUNT; i++)
-        s->max_pep_dw[i] = 250;
-    s->tune_dw = 50;
+    settings_powers(s, g_brd);
     key_config kc;
     keys_default_config(&kc);
     memcpy(s->key_map, kc.map, sizeof s->key_map);
@@ -51,11 +50,34 @@ void settings_default(osw_settings *s) {
     s->vox_db = 30;
     s->anti_vox_db = 10;
     s->vox_hang_ms = 700;
-    s->wspr_dbm = 37;   // 5 W
     s->wspr_pct = 20;
-    s->ft8_dw = 100;   // 10 W
     s->ft8_hz = 1500;
     s->ft8_auto = 1;
+}
+
+void settings_powers(osw_settings *s, const osw_board *b) {
+    for (int i = 0; i <= OSW_BANK_COUNT; i++)
+        s->max_pep_dw[i] = b->pep_dw;
+    s->tune_dw = b->tune_dw;
+    s->ft8_dw = b->ft8_dw;
+    s->wspr_dbm = b->wspr_dbm;
+}
+
+static void at_most(uint16_t *dw, float w) {
+    uint16_t top = (uint16_t)(10.0f * w + 0.5f);
+    if (*dw > top)
+        *dw = top;
+}
+
+void settings_fit(osw_settings *s, const osw_board *b) {
+    float rated = b->lim->p_rated_w;
+    for (int i = 0; i <= OSW_BANK_COUNT; i++)
+        at_most(&s->max_pep_dw[i], rated);
+    at_most(&s->tune_dw, b->tune_max_w);
+    at_most(&s->ft8_dw, rated);
+    int dbm = wspr_dbm_at_most(rated);
+    if (s->wspr_dbm > dbm)
+        s->wspr_dbm = (uint8_t)dbm;
 }
 
 void cal_default(osw_cal *c) {

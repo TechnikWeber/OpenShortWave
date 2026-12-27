@@ -1,7 +1,7 @@
 // The workshop (web/workshop): the checks of tools/osw.py check and the guided calibrations of the console's group
 // cal (src/app/txcal.c), over Web Serial or on the simulator, with reports in the format of tools/osw.py.
 // SPDX-License-Identifier: MIT
-import {SerialLink, SimLink, Console, download, stamp, sleep} from '../lib/osw.js';
+import {SerialLink, SimLink, Console, boardName, download, stamp, sleep} from '../lib/osw.js';
 
 const $ = id => document.getElementById(id);
 let con = null, link = null, busy = false;
@@ -60,10 +60,10 @@ async function connect(kind) {
       print('the simulator: all four PA stages fitted (set stages 15)');
     }
     await cmd('events on');
-    showInfo(info);
     session.t = new Date();
     session.info = info;
     session.link = l.name;
+    showInfo(info);
     session.before = (await cmd('cal show')).data;
     session.steps = [];
     session.saved = null;
@@ -96,9 +96,33 @@ async function disconnect() {
   say('Disconnected.');
 }
 
+// Which board it is: by its ID (U203), in the settings, and whose limits count (firmware/osw/src/core/boards.h).
+function boardText(info) {
+  if (!info.board) return 'the 25 W board (this firmware knows no other)';
+  const no = ': it does not transmit';
+  if (info.board_read === 'none') return `the ${boardName(info.board)} by its settings, without a known board ID${no}`;
+  const by = `the ${boardName(info.board_read)} by its ID`;
+  if (info.board_set === 'none') return `${by}, not named in the settings yet${no}`;
+  return info.board_set === info.board_read ? by : `${by}, but the settings say ${boardName(info.board_set)}${no}`;
+}
+
+async function setBoard() {   // the settings name the board that its ID says, as set board on the console
+  const id = session.info.board_read;
+  try {
+    await cmd(`set board ${id}`);
+    await cmd('set save');
+    session.info = (await cmd('info')).data;
+    showInfo(session.info);
+    say(`The settings name the ${boardName(id)} now, with its usual powers.`, 'good');
+  } catch (e) {
+    say('Not set: ' + e.message, 'bad');
+  }
+}
+
 function showInfo(info) {
   const rows = [['Firmware', `${info.firmware} ${info.git || ''}`], ['Built', info.built], ['Platform',
-    `${info.platform}${info.bench ? ' (bench build)' : ''}`], ['Board id', info.board_id], ['Settings', info.settings],
+    `${info.platform}${info.bench ? ' (bench build)' : ''}`], ['Board', boardText(info)],
+  ['Chip id', info.board_id], ['Settings', info.settings],
   ['Calibration', info.calibration], ['Self-test', info.post_fail ? `failed (0x${info.post_fail.toString(16)})` : 'passed'],
   ['Transmitting', info.transmit ? 'built in' : 'not in this build'], ['Through', link.name]];
   const dl = $('info');
@@ -109,6 +133,9 @@ function showInfo(info) {
     dd.textContent = v;
     dl.append(dt, dd);
   }
+  const known = info.board && info.board_read !== 'none';
+  $('btnBoard').hidden = !known || info.board_set === info.board_read;
+  $('btnBoard').textContent = known ? `Yes, it is the ${boardName(info.board_read)}: set it up as that` : '';
   $('radio').hidden = false;
 }
 
@@ -238,7 +265,8 @@ function checkReport() {   // tools/osw.py, report()
   const {results, data, t, through} = checkRun, info = data.info || {};
   const ok = results.filter(r => r.ok).length;
   const lines = [`# OSW firmware check, ${dateText(t)}`, '',
-    `Firmware ${info.firmware} (${info.git || ''}) on ${info.platform}, board ${info.board_id}, through ${through}. ` +
+    `Firmware ${info.firmware} (${info.git || ''}) on ${info.platform}, ${boardText(info)} ` +
+    `(${info.board_id}), through ${through}. ` +
     'Run with the workshop page (web/workshop).', '',
     `**${ok} of ${results.length} checks passed.**`, '',
     '| Group | Check | Result | Detail |', '|---|---|---|---|'];
@@ -289,11 +317,11 @@ const STEPS = [
     stations: true, run: hz => freqRoutine(hz),
     show: d => `crystal ${d.xtal_ppb_before} → ${d.xtal_ppb} ppb (the carrier ${d.error_hz} Hz off, ` +
       `phase ${d.phase_rms_deg}° rms)`},
-  {id: 'iqtap', title: 'Receiver I/Q balance', tags: ['transmits 1 W'], band: true,
+  {id: 'iqtap', title: 'Receiver I/Q balance', tags: ['transmits 1 W, the 5 W board 0.2 W'], band: true,
     text: 'The balance of the receiver\'s I and Q on the own carrier through the tap: it takes the mirror images of ' +
       'strong stations away.', run: () => routine('cal iqtap', true),
     show: d => `image ${d.image_raw_db} → ${d.image_new_db} dB (gain ${d.gain}, phase ${d.phase_deg}°)`},
-  {id: 'smtap', title: 'S-meter', tags: ['transmits 2 W'], band: true,
+  {id: 'smtap', title: 'S-meter', tags: ['transmits 2 W, the 5 W board 0.4 W'], band: true,
     text: 'The S-meter on the own carrier through the tap, which is a known attenuator.',
     run: () => routine('cal smtap', true),
     show: d => `correction ${d.smeter_db} dB (${d.fwd_w} W, ${d.rx_dbm} dBm at the receiver)`},
@@ -638,7 +666,8 @@ async function calReport() {
   if (con) session.after = (await cmd('cal show')).data;
   const info = session.info || {};
   const lines = [`# OSW calibration, ${dateText(session.t || new Date())}`, '',
-    `Firmware ${info.firmware} (${info.git || ''}) on ${info.platform}, board ${info.board_id}, through ` +
+    `Firmware ${info.firmware} (${info.git || ''}) on ${info.platform}, ${boardText(info)} ` +
+    `(${info.board_id}), through ` +
     `${session.link}. Made with the workshop page (web/workshop).`, ''];
   if (!session.steps.length) lines.push('No routine was run.', '');
   else {
@@ -662,6 +691,7 @@ async function calReport() {
 $('btnRadio').onclick = () => connect('radio');
 $('btnSim').onclick = () => connect('sim');
 $('btnOff').onclick = () => disconnect();
+$('btnBoard').onclick = () => setBoard();
 $('runCheck').onclick = () => runCheck();
 $('checkMd').onclick = () => download('report.md', checkReport(), 'text/markdown');
 $('checkJson').onclick = () => download('results.json', JSON.stringify({results: checkRun.results, data: checkRun.data,

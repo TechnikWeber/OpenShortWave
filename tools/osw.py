@@ -11,7 +11,8 @@
                                   recorded and searched for gaps, a tone played to the radio and counted there; a
                                   report in measurements/ (numpy; ffmpeg on Windows, arecord and aplay on Linux)
   osw.py audio --selftest         the gap search and the drift fit on made-up recordings (numpy only)
-  osw.py ... --sim PATH           against the console simulator osw_sim instead of a radio (--bench: bench build)
+  osw.py ... --sim PATH           against the console simulator osw_sim instead of a radio (--board 5w: the 5 W
+                                  board; --bench: the bench build)
   osw.py ... --port COM5          a given serial port (otherwise the console of the first OSW found)
 
 The firmware answers every command with one line of JSON after "json on": {"cmd":..,"data":{..},"ok":true}.
@@ -129,11 +130,12 @@ class SerialLink(Lines):
 class SimLink(Lines):
     """osw_sim --quiet: one command per line on stdin, its answer on stdout."""
 
-    def __init__(self, path, bench, gui=False):
+    def __init__(self, path, bench, gui=False, board=None):
         super().__init__()
         import queue
         import threading
-        args = [path, "--quiet"] + (["--bench"] if bench else []) + (["--gui"] if gui else [])
+        args = ([path, "--quiet"] + (["--bench"] if bench else []) + (["--gui"] if gui else [])
+                + (["--board", board] if board else []))
         self.p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.q = queue.Queue()
 
@@ -199,13 +201,23 @@ class Console:
 
 def connect(args):
     if args.sim:
-        return Console(SimLink(args.sim, args.bench, gui=args.action == "shot"))
+        return Console(SimLink(args.sim, args.bench, gui=args.action == "shot", board=args.board))
     return Console(SerialLink(args.port or find_port()))
 
 
 # --------------------------------------------------------------------------
 # the M0 checks
 # --------------------------------------------------------------------------
+
+def board_text(info):
+    """Which board it is, by its ID, the settings and the limits in use (firmware/osw/src/core/boards.h)."""
+    chip = info.get("board_id")
+    if "board" not in info:   # firmware from before the board ID
+        return f"board {chip}"
+    agree = info["board"] == info["board_read"] == info["board_set"]
+    return f"{info['board']} board {chip}" + ("" if agree else
+                                              f" (its ID: {info['board_read']}, set board: {info['board_set']})")
+
 
 BAND_FREQS = [3.6e6, 5.36e6, 7.1e6, 10.12e6, 14.2e6, 18.1e6, 21.2e6, 24.95e6, 27.185e6, 28.5e6, 29.6e6]
 
@@ -226,7 +238,7 @@ class Check:
         info = c.cmd("info")["data"]
         self.data["info"] = info
         bench = info.get("bench", False)
-        print(f"OSW {info['firmware']} on {info['platform']}, board {info['board_id']}")
+        print(f"OSW {info['firmware']} on {info['platform']}, {board_text(info)}")
         self.item("system", "firmware answers", True, info["firmware"] + " " + info.get("git", ""))
         self.item("system", "clock 150 MHz", info["sys_hz"] == 150_000_000, f"{info['sys_hz']} Hz")
         self.item("system", "program below the settings", info["flash_used"] <= info["store_offset"],
@@ -415,8 +427,8 @@ def report(chk, con, out, args):
     info = chk.data.get("info", {})
     ok = sum(r["ok"] for r in chk.results)
     lines = [f"# OSW firmware check, {datetime.datetime.now():%d %B %Y %H:%M}", "",
-             f"Firmware {info.get('firmware')} ({info.get('git', '')}) on {info.get('platform')}, board "
-             f"{info.get('board_id')}, through {con.link.name}. Run with `tools/osw.py check`.", "",
+             f"Firmware {info.get('firmware')} ({info.get('git', '')}) on {info.get('platform')}, "
+             f"{board_text(info)}, through {con.link.name}. Run with `tools/osw.py check`.", "",
              f"**{ok} of {len(chk.results)} checks passed.**", "",
              "| Group | Check | Result | Detail |", "|---|---|---|---|"]
     for r in chk.results:
@@ -948,8 +960,8 @@ def audio_report(out, args, con, d):
     ok = sum(c[2] for c in checks)
     info = d["info0"]
     lines = [f"# OSW sound card test, {datetime.datetime.fromisoformat(d['started']):%d %B %Y %H:%M}", "",
-             f"Firmware {info.get('firmware')} ({info.get('git', '')}) on {info.get('platform')}, board "
-             f"{info.get('board_id')}, through {con.link.name}. Both directions at once for {d['secs']:.0f} s; "
+             f"Firmware {info.get('firmware')} ({info.get('git', '')}) on {info.get('platform')}, "
+             f"{board_text(info)}, through {con.link.name}. Both directions at once for {d['secs']:.0f} s; "
              f"meanwhile the console asked `usb status` every {POLL_S:.0f} s and `info` every {INFO_S:.0f} s. Run "
              f"with `tools/osw.py audio --minutes {args.minutes:g}` on {sys.platform}.", "",
              f"**{ok} of {len(checks)} checks passed.**", "",
@@ -1055,6 +1067,7 @@ def main():
     ap.add_argument("--wait", action="store_true", help="for shot: one at each press of the screenshot button")
     ap.add_argument("--port")
     ap.add_argument("--sim", help="path of osw_sim")
+    ap.add_argument("--board", choices=["25w", "5w"], help="with --sim: which board (25w without it)")
     ap.add_argument("--bench", action="store_true", help="with --sim: the bench build")
     ap.add_argument("--out", help="report folder (default measurements/osw-check-<date> or osw-audio-<date>)")
     ap.add_argument("--minutes", type=float, default=1.0, help="for audio: how long (default 1)")

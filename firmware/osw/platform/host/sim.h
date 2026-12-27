@@ -2,6 +2,8 @@
 // simulated time, for the tests and the console simulator osw_sim. Time advances only in sim_run and
 // hal_delay_ms: every simulated millisecond runs core 1's tick and, in sim_run, app_poll.
 //
+// It is the 25 W board or, with sim_set_board, the 5 W board: its ID at U203, its stages, sensors and measurement tap.
+//
 // The transmitter's hardware as well: the PWM takes its words at 384.6 kHz and the PIO its frames by their delays
 // (the frames' registers land in the simulated Si5351), the stage of the bank whose network relay is in gives the
 // power of V_ENV into the antenna (sim_set_antenna), FWD follows the coupler's table of its voltage over the power
@@ -14,11 +16,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "boards.h"
 #include "fft.h"
 
 typedef void (*sim_sink)(const char *s, size_t n);
 
-void sim_reset(bool board);    // devices at power-on; board = false: only the Si5351 (the bench)
+void sim_reset(bool board);    // devices at power-on, the 25 W board; board = false: only the Si5351 (the bench)
+void sim_set_board(osw_board_id id);   // after sim_reset: this board; BOARD_NONE: the 25 W board with an unknown ID
 void sim_erase_flash(void);
 void sim_run(uint32_t ms);
 void sim_set_sinks(sim_sink con, sim_sink cat);
@@ -49,7 +53,8 @@ void sim_stall_core1(uint32_t ms);         // core 1 fills the transmitter's rin
 
 // The real hardware, against which the firmware calibrates itself; the defaults are what the chain assumes, an ideal
 // stage and an exact crystal (sim_reset sets them). The stage: y = u (g(v) e^(j theta(v)) + feedthrough) with v the
-// supply over that of 25 W, g(v) = v (1 + amam (1 - v)), theta(v) = ampm exp(-v / v0) (sim/polar/polarsim.py).
+// supply over that of the rated power, g(v) = v (1 + amam (1 - v)), theta(v) = ampm exp(-v / v0)
+// (sim/polar/polarsim.py).
 void sim_set_tx_timing(float env_periods, int si_cycles);   // the converter's delay, the Si5351's take after START
 void sim_set_pa(float amam, float ampm_deg, float ampm_v0, float ft_db, float ft_deg);
 void sim_set_xtal_ppb(double ppb);         // the Si5351's crystal is this far off

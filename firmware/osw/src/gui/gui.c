@@ -550,7 +550,8 @@ static void bt_state(int i, char *buf, size_t n, lv_color_t *c) {
         *c = COL(K_DIM);
     } else {
         int k = (b->flags & BAND_F_CB) ? OSW_BANK_COUNT : b->tx_bank;
-        snprintf(buf, n, "TX %d W", (g_app.set.max_pep_dw[k] + 5) / 10);
+        char w[8];
+        snprintf(buf, n, "TX %s W", board_watts(w, sizeof w, g_app.set.max_pep_dw[k]));
         *c = COL(K_GREEN);
     }
 }

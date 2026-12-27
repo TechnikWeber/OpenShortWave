@@ -43,16 +43,100 @@ static bool has(const char *s) {
     return strstr(g_con, s) != NULL;
 }
 
-static void boot(bool board) {
-    sim_reset(board);
+static void boot_as(osw_board_id id) {
+    sim_reset(true);
+    sim_set_board(id);
     sim_set_sinks(con_sink, cat_sink);
-    app_init(!board);
+    app_init(false);
     sim_run(30);
     cons_exec(&g_app.con, "json on");
 }
 
-void test_app(void) {
+static void boot(bool board) {
+    if (board) {
+        boot_as(BOARD_25W);
+        return;
+    }
+    sim_reset(false);
+    sim_set_sinks(con_sink, cat_sink);
+    app_init(true);
+    sim_run(30);
+    cons_exec(&g_app.con, "json on");
+}
+
+// Which board it is: the ID at U203, the setting, the tables in use and the calibration have to agree.
+static void test_board(void) {
+    // a new 5 W board: its tables by its ID, its powers, no transmission before the setting names it
     sim_erase_flash();
+    boot_as(BOARD_5W);
+    CHECK(g_brd->id == BOARD_5W && g_app.board_read == BOARD_5W && g_app.set.max_pep_dw[OSW_BANK_20] == 50 &&
+              g_app.set.tune_dw == 10,
+          "a new 5 W board: its tables and powers by its ID (%s, %u)", g_brd->name, g_app.set.max_pep_dw[OSW_BANK_20]);
+    run("post");
+    CHECK(has("\"check\":\"board\",\"result\":\"skip\"") && has("5 W by its ID: set board 5w") &&
+              has("\"fail\":0"),
+          "post: the board not chosen yet: %.900s", g_con);
+    run("set stages 15");
+    run("tx check f=14.2M");
+    CHECK(has("\"allowed\":false") && has("which board"), "no board chosen: refused: %s", g_con);
+    run("set board 25w");
+    CHECK(has("\"board\":\"25w\"") && g_brd->id == BOARD_5W, "the wrong one chosen, the tables stay: %s", g_con);
+    run("tx check f=14.2M");
+    CHECK(has("\"allowed\":false") && has("does not match"), "the wrong board chosen: refused: %s", g_con);
+    run("post");
+    CHECK(has("5 W by its ID, but set board 25w") && g_app.post_fail == POST_BOARD, "post says it: %.900s", g_con);
+    run("set board 7w");
+    CHECK(has("\"ok\":false") && g_app.set.board == BOARD_25W, "no such board: %s", g_con);
+    run("set board 5w");
+    run("tx check f=14.2M");
+    CHECK(has("\"allowed\":true"), "the right one: allowed: %s", g_con);
+    run("post");
+    CHECK(has("\"check\":\"board\",\"result\":\"pass\"") && g_app.post_fail == 0, "post passes: %.900s", g_con);
+    run("info");
+    CHECK(has("\"board\":\"5w\"") && has("\"board_read\":\"5w\"") && has("\"board_set\":\"5w\"") &&
+              has("\"rated_w\":5"),
+          "info: %.600s", g_con);
+    // the powers of this board
+    run("set pep20 5.5");
+    CHECK(has("\"ok\":false") && has("0.0..5.0"), "above 5 W refused: %s", g_con);
+    run("set tune 2.5");
+    CHECK(has("\"ok\":false") && has("0.0..2.0"), "a tuning carrier above 2 W refused: %s", g_con);
+    run("set pep20 2.5");
+    run("cal xtal 1500");
+    run("cal save");
+    run("set save");
+    CHECK(has("\"ok\":true"), "saved: %s", g_con);
+    // its flash in a 25 W radio (a Pico moved from one board to the other): nothing of it counts there
+    boot_as(BOARD_25W);
+    CHECK(g_brd->id == BOARD_25W && g_app.set.board == BOARD_5W && g_app.post_fail == POST_BOARD,
+          "the 25 W board with the 5 W radio's settings: the self-test fails (0x%04X)", g_app.post_fail);
+    CHECK(g_app.cal_other && g_app.cal.xtal_ppb == 0, "the other board's calibration is not used");
+    run("cal show");
+    CHECK(has("of another board"), "cal show: %.300s", g_con);
+    run("tx check f=14.2M");
+    CHECK(has("\"allowed\":false") && has("does not match"), "no transmission: %s", g_con);
+    run("set board 25w");
+    CHECK(g_app.set.max_pep_dw[OSW_BANK_20] == 250 && g_app.set.stages_fitted == 15, "set board: its powers, the rest "
+          "stays (%u)", g_app.set.max_pep_dw[OSW_BANK_20]);
+    run("tx check f=14.2M");
+    CHECK(has("\"allowed\":true"), "then it transmits: %s", g_con);
+    // back on its own board
+    boot_as(BOARD_5W);
+    CHECK(g_app.post_fail == 0 && !g_app.cal_other && g_app.cal.xtal_ppb == 1500 &&
+              g_app.set.max_pep_dw[OSW_BANK_20] == 25,
+          "on its own board all of it is back (0x%04X, %ld ppb, %u)", g_app.post_fail, (long)g_app.cal.xtal_ppb,
+          g_app.set.max_pep_dw[OSW_BANK_20]);
+    // a board whose ID the firmware does not know
+    boot_as(BOARD_NONE);
+    CHECK(g_app.post_fail == POST_BOARD && g_app.board_read == BOARD_NONE,
+          "an unknown ID: the self-test fails (0x%04X)", g_app.post_fail);
+    run("tx check f=14.2M");
+    CHECK(has("\"allowed\":false") && has("does not match"), "an unknown ID: no transmission: %s", g_con);
+    sim_erase_flash();
+}
+
+void test_app(void) {
+    test_board();
     boot(true);
     CHECK(g_app.post_fail == 0, "POST passes on the simulated board (0x%04X)", g_app.post_fail);
     CHECK(g_app.set_loaded == STORE_DEFAULTS, "erased flash: default settings");
@@ -148,7 +232,7 @@ void test_app(void) {
     sim_run(50);
     CHECK(strstr(g_con, "\"action\":\"tune\"") && strstr(g_con, "\"event\":\"tx_refused\""),
           "long press of BTN2: tune, refused: %.300s", g_con);
-    CHECK(strstr(g_con, "stage of this band is not fitted") || strstr(g_con, "not fitted"), "reason: %.300s", g_con);
+    CHECK(strstr(g_con, "which board"), "reason, a new radio: %.300s", g_con);
     run("keys map btn2 short ptt_hold");
     CHECK(has("momentary"), "PTT on a button: %s", g_con);
     g_con_n = 0;
@@ -163,6 +247,9 @@ void test_app(void) {
     run("events off");
 
     // transmit protection: refusals until set up, then allowed (test_tx.c transmits)
+    run("tx check f=14.2M");
+    CHECK(has("\"allowed\":false") && has("which board"), "the board not chosen: %s", g_con);
+    run("set board 25w");
     run("tx check f=14.2M");
     CHECK(has("\"allowed\":false") && has("not fitted"), "not fitted: %s", g_con);
     run("set stages 15");
@@ -194,12 +281,13 @@ void test_app(void) {
     CHECK(has("\"slot\":1"), "the next save takes the other copy: %s", g_con);
     boot(true);
     CHECK(g_app.set_loaded == STORE_LOADED && !strcmp(g_app.set.callsign, "DL0OSW") && g_app.set.stages_fitted == 15 &&
-              g_app.set.max_pep_dw[OSW_BANK_20] == 125,
+              g_app.set.max_pep_dw[OSW_BANK_20] == 125 && g_app.set.board == BOARD_25W,
           "settings back after a restart");
     CHECK(g_app.cal.xtal_ppb == 1500 && NEAR(g_app.synth.xtal_hz, 25e6 * (1 + 1.5e-6), 0.01), "calibration back");
     CHECK(g_app.keys.cfg.map[KEY_BTN2][KEY_G_SHORT] == ACT_PTT_HOLD, "PTT assignment back");
     run("set defaults");
-    CHECK(!strcmp(g_app.set.callsign, "N0CALL") && g_app.cal.xtal_ppb == 1500, "defaults keep the calibration");
+    CHECK(!strcmp(g_app.set.callsign, "N0CALL") && g_app.cal.xtal_ppb == 1500 && g_app.set.board == BOARD_NONE,
+          "defaults keep the calibration; the board is to be chosen again");
 
     // CAT on the second port
     g_cat_n = 0;

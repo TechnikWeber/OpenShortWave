@@ -1,5 +1,5 @@
-// The pins and devices of OSW v0.3 as hardware/tools/schgen/design.py defines them. Only constants, so the
-// tests on the PC can use them as well.
+// The pins and devices of OSW v0.3 as hardware/tools/schgen/design.py defines them, the same on the 5 W board; what
+// differs between the two is in boards.h. Only constants, so the tests on the PC can use them as well.
 // SPDX-License-Identifier: MIT
 #pragma once
 
@@ -51,6 +51,10 @@
 #define I2C_ADDR_ADS1115 0x48     // U204 housekeeping ADC
 
 // ---------------------------------------------------------------- TCA9555 U203 (port 0 = bits 0..7, port 1 = 8..15)
+#define TCA_ID0 (1u << 0)             // P00, P01 and P15: the board ID (boards.h); P00 lies on GND on the 25 W board
+#define TCA_ID1 (1u << 1)
+#define TCA_ID2 (1u << 13)
+#define TCA_ID (TCA_ID0 | TCA_ID1 | TCA_ID2)
 #define TCA_BTN1_N (1u << 2)          // P02, low = pressed
 #define TCA_BTN2_N (1u << 3)          // P03
 #define TCA_BAND(bank) (1u << (4 + (bank)))   // P04..P07: low-pass and band-pass relays, also in receive
@@ -58,15 +62,14 @@
 #define TCA_TX11_EN (1u << 12)        // P14, high once JP203 is cut
 #define TCA_TR (1u << 14)             // P16: T/R relay K901 and TR of the accessory port; R207 holds it low
 #define TCA_ENC_SW_N (1u << 15)       // P17, low = encoder pushed
-#define TCA_INPUTS 0xB00Fu            // P00..P03, P14, P15 and P17 stay inputs (P00, P01, P15 are free)
+#define TCA_INPUTS 0xB00Fu            // P00..P03, P14, P15 and P17 stay inputs
 #define TCA_RELAYS 0x4FF0u            // BANDxx, PANxx and TR
 
 // ---------------------------------------------------------------- ADS1115 U204
-#define ADS_CH_IPA 0      // INA180A1 on R703 (20 mohm): 0.4 V/A
+#define ADS_CH_IPA 0      // INA180A1 on R703: the scale is the board's (boards.h)
 #define ADS_CH_VIN 1      // R101 100k / R102 10k
 #define ADS_CH_TEMP 2     // MCP9700A U803: 0.5 V at 0 C, 10 mV/K
 #define ADS_CH_VENV 3     // R704 47k / R705 10k
-#define IPA_A_PER_V 2.5f
 #define VIN_PER_V 11.0f
 #define VENV_PER_V 5.7f
 #define TEMP_V0 0.5f

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 #include "cmds.h"
 
+#include <math.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,6 +10,7 @@
 
 #include "app.h"
 #include "board.h"
+#include "boards.h"
 #include "hal.h"
 #include "notices.h"
 #include "tx.h"
@@ -57,6 +59,11 @@ static void out_tx(out_t *o) {
     tx_out_status(o);
 }
 
+static const char *board_name(int id) {   // as set board names it
+    const osw_board *b = board_get((osw_board_id)id);
+    return b ? b->key : "none";
+}
+
 // ---------------------------------------------------------------- top level
 static const char *mark_name(uint8_t m) {
     static const char *const c0[] = {"?", "usb", "usb_poll", "app", "gui", "service"};
@@ -85,6 +92,10 @@ static int c_info(out_t *o, int argc, char **argv) {
     out_str(o, "platform", hi.platform);
     out_bool(o, "bench", g_app.bench);
     out_str(o, "board_id", hi.board_id);
+    out_str(o, "board", g_brd->key);   // whose tables count; it transmits if the next two agree with it (boards.h)
+    out_str(o, "board_read", board_name(g_app.hk.board));
+    out_str(o, "board_set", board_name(g_app.set.board));
+    out_float(o, "rated_w", board_rated_w(), 0);
     out_uint(o, "sys_hz", hi.sys_hz);
     out_float(o, "uptime_s", (hal_ms() - g_app.t_boot) * 1e-3, 1);
     out_str(o, "reset", hi.watchdog_reset ? "watchdog" : "power-on or reset");
@@ -769,16 +780,20 @@ static const cons_cmd k_keys[] = {
 static const cons_group g_keys = {"keys", "buttons and encoder", k_keys, (int)(sizeof k_keys / sizeof k_keys[0])};
 
 // ---------------------------------------------------------------- set: settings
-typedef enum { F_STR, F_U8, F_S8, F_U16, F_DW } field_type;
+typedef enum { F_STR, F_U8, F_S8, F_U16, F_DW, F_BOARD } field_type;
 
 typedef struct {
     const char *name;
     field_type type;
     size_t off;
     int size;          // F_STR: buffer size
-    long min, max;     // F_DW: in 0.1 W
+    long min, max;     // F_DW: in 0.1 W, or MAX_RATED, MAX_TUNE
     const char *help;
 } field;
+
+#define MAX_RATED (-1)   // the board's rated power
+#define MAX_TUNE (-2)    // the board's highest tuning carrier
+#define MAX_WSPR (-3)    // the most WSPR can report up to the rated power [dBm]
 
 #define FLD(n, t, m, sz, lo, hi, h) {n, t, offsetof(osw_settings, m), sz, lo, hi, h}
 static const field k_fields[] = {
@@ -786,17 +801,18 @@ static const field k_fields[] = {
     FLD("locator", F_STR, locator, 8, 0, 0, "Maidenhead locator"),
     FLD("language", F_U8, language, 0, 0, 1, "0 English, 1 German"),
     FLD("region", F_U8, region, 0, 1, 3, "ITU region of the band edges"),
+    FLD("board", F_BOARD, board, 0, 0, BOARD_COUNT - 1, "the board: 25w or 5w, with its powers; none: receive only"),
     FLD("theme", F_U8, theme, 0, 0, 1, "0 dark, 1 light"),
     FLD("backlight", F_U8, backlight, 0, 5, 100, "percent"),
     FLD("stages", F_U8, stages_fitted, 0, 0, 15, "fitted PA stages: bit 0 80 m, 1 40 m, 2 20 m, 3 10/11 m"),
     FLD("tx11", F_U8, tx11_enabled, 0, 0, 1, "11 m transmit allowed (JP203 cut as well)"),
     FLD("tx_timeout", F_U16, tx_timeout_s, 0, 10, 600, "longest transmission, s"),
-    FLD("pep80", F_DW, max_pep_dw[0], 0, 0, 250, "power limit 80 m, W"),
-    FLD("pep40", F_DW, max_pep_dw[1], 0, 0, 250, "power limit 40 m, W"),
-    FLD("pep20", F_DW, max_pep_dw[2], 0, 0, 250, "power limit 20 m, W"),
-    FLD("pep10", F_DW, max_pep_dw[3], 0, 0, 250, "power limit 10 m, W"),
-    FLD("pep11", F_DW, max_pep_dw[4], 0, 0, 250, "power limit 11 m, W"),
-    FLD("tune", F_DW, tune_dw, 0, 0, 100, "tuning carrier, W"),
+    FLD("pep80", F_DW, max_pep_dw[0], 0, 0, MAX_RATED, "power limit 80 m, W"),
+    FLD("pep40", F_DW, max_pep_dw[1], 0, 0, MAX_RATED, "power limit 40 m, W"),
+    FLD("pep20", F_DW, max_pep_dw[2], 0, 0, MAX_RATED, "power limit 20 m, W"),
+    FLD("pep10", F_DW, max_pep_dw[3], 0, 0, MAX_RATED, "power limit 10 m, W"),
+    FLD("pep11", F_DW, max_pep_dw[4], 0, 0, MAX_RATED, "power limit 11 m, W"),
+    FLD("tune", F_DW, tune_dw, 0, 0, MAX_TUNE, "tuning carrier, W"),
     FLD("key_long", F_U16, key_long_ms, 0, 200, 3000, "long press, ms"),
     FLD("key_double", F_U16, key_double_ms, 0, 100, 1000, "double press window, ms"),
     FLD("enc_dir", F_S8, enc_dir, 0, -1, 1, "encoder direction, 1 or -1"),
@@ -818,13 +834,23 @@ static const field k_fields[] = {
     FLD("vox_level", F_U8, vox_db, 0, 5, 60, "VOX: the microphone's level that keys, dB below full scale"),
     FLD("anti_vox", F_U8, anti_vox_db, 0, 0, 40, "VOX: margin above the receiver's audio, dB (0 off)"),
     FLD("vox_hang", F_U16, vox_hang_ms, 0, 100, 3000, "VOX: on after the speech, ms"),
-    FLD("ft8_w", F_DW, ft8_dw, 0, 1, 250, "FT8: its power, W (the band's limit caps it)"),
+    FLD("ft8_w", F_DW, ft8_dw, 0, 1, MAX_RATED, "FT8: its power, W (the band's limit caps it)"),
     FLD("ft8_hz", F_U16, ft8_hz, 0, 200, 2950, "FT8: the audio frequency of its lowest tone, Hz"),
     FLD("ft8_auto", F_U8, ft8_auto, 0, 0, 1, "FT8: 1 answers the other station's messages by itself"),
-    FLD("wspr_dbm", F_U8, wspr_dbm, 0, 0, 60, "WSPR beacon: its power, dBm ending in 0, 3 or 7 (37: 5 W)"),
+    FLD("wspr_dbm", F_U8, wspr_dbm, 0, 0, MAX_WSPR, "WSPR beacon: its power, dBm ending in 0, 3 or 7 (37: 5 W)"),
     FLD("wspr_pct", F_U8, wspr_pct, 0, 1, 100, "WSPR beacon: per cent of the two-minute slots it sends in"),
 };
 #define NFIELDS ((int)(sizeof k_fields / sizeof k_fields[0]))
+
+static long field_max(const field *f) {
+    if (f->max == MAX_RATED)
+        return lroundf(10.0f * board_rated_w());
+    if (f->max == MAX_TUNE)
+        return lroundf(10.0f * g_brd->tune_max_w);
+    if (f->max == MAX_WSPR)
+        return wspr_dbm_at_most(board_rated_w());
+    return f->max;
+}
 
 static void out_field(out_t *o, const field *f) {
     const uint8_t *p = (const uint8_t *)&g_app.set + f->off;
@@ -836,6 +862,7 @@ static void out_field(out_t *o, const field *f) {
         out_str(o, f->name, s);
         break;
     }
+    case F_BOARD: out_str(o, f->name, board_name(*p)); break;
     case F_U8: out_uint(o, f->name, *p); break;
     case F_S8: out_int(o, f->name, *(const int8_t *)p); break;
     case F_U16: {
@@ -880,6 +907,7 @@ static long field_get(const field *f) {
     uint16_t u;
     switch (f->type) {
     case F_U8:
+    case F_BOARD:
         return *p;
     case F_S8:
         return *(const int8_t *)p;
@@ -906,6 +934,8 @@ void set_field_text(int i, char *buf, size_t n) {
     } else if (f->type == F_DW) {
         long v = field_get(f);
         snprintf(buf, n, "%ld.%ld W", v / 10, v % 10);
+    } else if (f->type == F_BOARD) {
+        snprintf(buf, n, "%s", board_name((int)field_get(f)));
     } else {
         snprintf(buf, n, "%ld", field_get(f));
     }
@@ -919,15 +949,17 @@ bool set_field_step(int i, int steps) {
     if (!set_field_numeric(i))
         return false;
     const field *f = &k_fields[i];
-    long unit = f->type == F_DW ? 5 : f->max - f->min > 1000 ? 50 : f->max - f->min > 200 ? 10 : 1;
+    long max = field_max(f), unit = f->type == F_DW ? 5 : max - f->min > 1000 ? 50 : max - f->min > 200 ? 10 : 1;
     long v0 = field_get(f), v = v0 + steps * unit;
-    while (is_wspr_dbm(f) && v > f->min && v < f->max && !wspr_dbm_ok((int)v))   // on to the next power WSPR has
+    while (is_wspr_dbm(f) && v > f->min && v < max && !wspr_dbm_ok((int)v))   // on to the next power WSPR has
         v += steps > 0 ? 1 : -1;
-    v = v < f->min ? f->min : v > f->max ? f->max : v;
+    v = v < f->min ? f->min : v > max ? max : v;
     if (v == v0)
         return false;
     uint8_t *p = (uint8_t *)&g_app.set + f->off;
-    if (f->type == F_U8) {
+    if (f->type == F_BOARD) {
+        app_set_board((osw_board_id)v);
+    } else if (f->type == F_U8) {
         *p = (uint8_t)v;
     } else if (f->type == F_S8) {
         *(int8_t *)p = (int8_t)v;
@@ -977,18 +1009,25 @@ static int cmd_set_field(out_t *o, int argc, char **argv) {
             }
             memset(p, 0, (size_t)f->size);
             memcpy(p, argv[1], strlen(argv[1]));
+        } else if (f->type == F_BOARD) {
+            osw_board_id id = board_by_key(argv[1]);
+            if (id == BOARD_NONE && strcmp(argv[1], "none")) {
+                out_errorf(o, "%s: 25w, 5w or none (%s)", f->name, f->help);
+                return -1;
+            }
+            app_set_board(id);
         } else {
             double d;
             if (!parse_double(argv[1], &d)) {
                 out_errorf(o, "%s: a number please (%s)", f->name, f->help);
                 return -1;
             }
-            long v = (long)(f->type == F_DW ? d * 10.0 + 0.5 : d);
-            if (v < f->min || v > f->max) {
+            long v = (long)(f->type == F_DW ? d * 10.0 + 0.5 : d), max = field_max(f);
+            if (v < f->min || v > max) {
                 if (f->type == F_DW)
-                    out_errorf(o, "%s: %.1f..%.1f (%s)", f->name, f->min * 0.1, f->max * 0.1, f->help);
+                    out_errorf(o, "%s: %.1f..%.1f (%s)", f->name, f->min * 0.1, max * 0.1, f->help);
                 else
-                    out_errorf(o, "%s: %ld..%ld (%s)", f->name, f->min, f->max, f->help);
+                    out_errorf(o, "%s: %ld..%ld (%s)", f->name, f->min, max, f->help);
                 return -1;
             }
             if (is_wspr_dbm(f) && !wspr_dbm_ok((int)v)) {
@@ -1026,9 +1065,7 @@ static int cmd_set_save(out_t *o, int argc, char **argv) {
 }
 
 static int cmd_set_defaults(out_t *o, int argc, char **argv) {
-    settings_default(&g_app.set);
-    app_apply_txg_config();
-    app_keys_reload();
+    app_set_defaults();
     out_str(o, "settings", "defaults (not saved; the calibration stays)");
     return cmd_set_show(o, argc, argv);
 }
@@ -1046,7 +1083,7 @@ static const cons_cmd k_set[] = {
     {"save", "", "write the settings to flash", cmd_set_save},
     {"load", "", "read them back from flash", cmd_set_load},
     {"defaults", "", "the default settings (the calibration stays)", cmd_set_defaults},
-    SETFLD("callsign"), SETFLD("locator"), SETFLD("language"), SETFLD("region"), SETFLD("theme"),
+    SETFLD("callsign"), SETFLD("locator"), SETFLD("language"), SETFLD("region"), SETFLD("board"), SETFLD("theme"),
     SETFLD("backlight"), SETFLD("stages"), SETFLD("tx11"), SETFLD("tx_timeout"), SETFLD("pep80"),
     SETFLD("pep40"), SETFLD("pep20"), SETFLD("pep10"), SETFLD("pep11"), SETFLD("tune"),
     SETFLD("key_long"), SETFLD("key_double"), SETFLD("enc_dir"), SETFLD("enc_div"), SETFLD("key_as_ptt"),
@@ -1108,7 +1145,8 @@ static int cmd_cal_show(out_t *o, int argc, char **argv) {
         out_close(o);
     }
     out_close(o);
-    out_str(o, "stored", g_app.cal_loaded == STORE_LOADED ? "loaded" : "defaults");
+    out_str(o, "stored", g_app.cal_loaded == STORE_LOADED ? "loaded" : g_app.cal_other ? "of another board, not used"
+                                                                                       : "defaults");
     return 0;
 }
 

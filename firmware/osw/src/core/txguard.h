@@ -1,6 +1,6 @@
 // Transmit protection: every transmission, from the microphone, the key, CAT, the tuning carrier or a console
-// test, passes this module. It owns the order of the transmit sequence and the limits of the 25 W stages
-// (docs/01-architecture.md, section 4.6; sim/pa/README.md, "Firmware limits at 25 W"):
+// test, passes this module. It owns the order of the transmit sequence and the limits of the stages, those of the board
+// in use (boards.h; docs/01-architecture.md, section 4.6; sim/pa/README.md, the firmware limits of both boards):
 //
 //   on:  relays (BANDxx, PANxx, TR) and CLK2, read back, 5 ms, drive on (PA_EN_N low), 1.5 ms, then the envelope
 //   off: envelope to 0 (D = 0), the drive only once V_ENV < 0.5 V, the relays 2 ms after the drive
@@ -9,9 +9,11 @@
 // Heat: the junction estimate (paheat.h) is held at tj_max - 2 K by allowing each millisecond only the loss
 // that keeps the estimate of the next millisecond there; with the model of heat25.py it cannot overshoot.
 //
-// The drive never stops while V_ENV is up: GaN has no avalanche, and the RF choke drives its current into the
-// drain of a transistor that stops switching (119-203 V from a 25 W carrier). Relays and the Si5351 change only
-// in receive. 11 m transmits only with JP203 cut and the setting on, and only bands whose stage is fitted.
+// The drive never stops while V_ENV is up: the RF choke drives its current into the drain of a transistor that stops
+// switching (119-203 V from a 25 W carrier, and GaN has no avalanche; 88-276 V on the 5 W board, whose BS170 take
+// 60 V). Relays and the Si5351 change only in receive. Nothing transmits before the settings name the board, and only
+// while its ID and the tables in use say the same. 11 m transmits only with JP203 cut and the setting on, and only
+// bands whose stage is fitted.
 //
 // Pure logic without hardware access: the hardware layer feeds readings in, calls txg_tick every millisecond
 // and carries out txg_out. It runs on core 1; the readings of the housekeeping ADC come from core 0.
@@ -21,6 +23,7 @@
 #include <stdint.h>
 
 #include "bands.h"
+#include "boards.h"
 #include "coupler.h"
 #include "paheat.h"
 
@@ -73,6 +76,8 @@ typedef enum {
     TXR_REPEATED,      // three trips within 10 s
     TXR_DSP_LATE,      // the transmit chain fell behind the PWM or the phase path
     TXR_PC_SILENT,     // a transmission keyed by the computer: no word from it for a second (PTT watchdog)
+    TXR_NO_BOARD,      // the settings do not name the board
+    TXR_WRONG_BOARD,   // they name another one than its ID, or than the tables in use
     TXR_COUNT
 } txg_reason;
 
@@ -87,6 +92,7 @@ typedef enum {   // what holds V_ENV back
 } txg_limit;
 
 typedef struct {
+    osw_board_id board;                     // the board the settings name; BOARD_NONE until the first setup says so
     uint8_t stages_fitted;                  // bit per bank; none until the first setup says so
     bool tx11_enabled;                      // 11 m enabled (JP203 must be cut as well)
     float max_pep_w[OSW_BANK_COUNT + 1];    // per bank, [OSW_BANK_COUNT] = 11 m; 0 = no transmit
@@ -105,6 +111,7 @@ typedef struct {   // slow readings: housekeeping ADC, port expander, synthesize
     uint32_t t_ms;         // when taken
     float vin, ipa, t_pa, venv;
     uint16_t relays_rb;    // TCA9555 outputs read back
+    osw_board_id board;    // the board ID on its inputs
     bool tx11_cut;         // TX11_EN reads high
     bool si_locked;        // PLL B locked
     bool clk2_on;          // CLK2 runs and the phase path has the Si5351's bus
@@ -145,7 +152,7 @@ typedef struct {
     float fwd_v, ref_v;    // mean FWD and REF of the last millisecond
 } txg;
 
-void txg_default_config(txg_config *c);
+void txg_default_config(txg_config *c);   // of the board in use
 void txg_init(txg *g, const txg_config *cfg);
 
 // Receive bank (the relays follow at once in receive, after the transmission otherwise).

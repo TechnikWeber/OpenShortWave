@@ -70,6 +70,7 @@ USB and connect; or try the page on the simulator.</p>
 <section id=radio hidden>
   <h2>The radio</h2>
   <dl id=info></dl>
+  <div class=row><button id=btnBoard hidden></button></div>
 </section>
 
 <section id=check class=off>
@@ -92,8 +93,8 @@ USB and connect; or try the page on the simulator.</p>
     run them again for the others. A good result is in use at once; <em>Keep</em> writes it to the flash.</p>
   <dl>
     <dt>Band</dt><dd class=row id=calBands></dd>
-    <dt>Dummy load</dt><dd><label><input type=checkbox id=dummy> A 50 Ω dummy load for 25 W is on the antenna
-      socket</label></dd>
+    <dt>Dummy load</dt><dd><label><input type=checkbox id=dummy> A 50 Ω dummy load for the board's full power (25 W or
+      5 W) is on the antenna socket</label></dd>
   </dl>
   <div id=steps></div>
   <div class=row style="margin-top:.6rem"><button id=calSave disabled>Keep the calibration</button>

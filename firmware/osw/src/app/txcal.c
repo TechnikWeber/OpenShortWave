@@ -11,8 +11,8 @@
 #include "app.h"
 #include "bands.h"
 #include "board.h"
+#include "boards.h"
 #include "hal.h"
-#include "limits25_tab.h"
 #include "rx.h"
 #include "tapm.h"
 #include "tx.h"
@@ -48,6 +48,8 @@
 #define FQ_NC 16
 #define FQ_GROUPS 16       // windows of the search at most (TAPM_BINS bins each)
 #define SWEEP_MAX 15
+#define W_LEAST 0.02f      // shares of the board's rated power: the least a routine transmits (0.5 W, 0.1 W) ...
+#define W_METER 1.6f       // ... and the most a wattmeter can have read (40 W, 8 W)
 
 typedef enum { K_NONE = 0, K_POLAR, K_FREQ, K_HOLD, K_PWR, K_VENV, K_VIN, K_IPA, K_SMTAP, K_IQTAP, K_SWEEP } kind_t;
 static const char *const k_name[] = {"none", "polar", "freq", "hold", "pwr", "venv", "vin", "ipa", "smtap", "iqtap",
@@ -528,7 +530,7 @@ static bool stair_eval(void) {
         if (C.mag[k] >= 0.003f * C.vtop && deg > worst_deg)
             worst_deg = deg;
     }
-    C.ft_db = 20.0f * log10f(C.mag[0] > 1e-6f ? C.mag[0] : 1e-6f);   // V = 0: the feedthrough, of 25 W
+    C.ft_db = 20.0f * log10f(C.mag[0] > 1e-6f ? C.mag[0] : 1e-6f);   // V = 0: the feedthrough, of the rated power
     // the stage's own phase over the supply: each step less the feedthrough, against the top less it
     cpx z0 = {C.mag[0] * cosf(C.ph[0]), C.mag[0] * sinf(C.ph[0])}, zt = {C.vtop - z0.re, -z0.im};
     float pt = atan2f(zt.im, zt.re);
@@ -1023,8 +1025,8 @@ static void run_meter(void) {
         float g0 = c->ads_gain[ch] != 0.0f ? c->ads_gain[ch] : 1.0f, o0 = c->ads_offset[ch];
         double raw = (mean - o0) / g0;
         float o = (float)(-raw * g0);
-        if (fabsf(o) * IPA_A_PER_V > 0.3f) {
-            fail("%.2f A in receive: more than a sensor's offset", -o * IPA_A_PER_V);
+        if (fabsf(o) > 0.12f) {   // at the INA180A1's output: 6 mV at its input, 12 times its own offset
+            fail("%.2f A in receive: more than a sensor's offset", -o * g_brd->ipa_a_per_v);
             return;
         }
         C.old = o0;
@@ -1101,12 +1103,11 @@ static void run_smtap(void) {
     default: {
         if (!tx_down())
             return;
-        static const float tap[OSW_BANK_COUNT] = RX_TAP_DB;
         if (C.sm_fwd < 0.2f) {
             fail("too little forward power to tell (%.2f W)", C.sm_fwd);
             return;
         }
-        C.sm_dbm = 10.0f * log10f(C.sm_fwd * 1000.0f) - tap[C.bank];   // at the receiver's input
+        C.sm_dbm = 10.0f * log10f(C.sm_fwd * 1000.0f) - g_brd->tap_db[C.bank];   // at the receiver's input
         // referred to the middle of the band, as rx smcal (in the band the filters' extra loss is under 0.25 dB); C.fc
         // is the carrier's distance from the receive LO, the band's frequency is the transmit dial's
         float fs = C.sm_dbm - C.level_dbfs - bands_rx_extra_db((osw_bank)C.bank, radio_tx_hz(&g_app.radio)),
@@ -1227,9 +1228,9 @@ static void run_sweep(void) {
         int i = C.sp_i;
         double n = C.a_n > 0 ? C.a_n : 1;
         float p = (float)(C.a_fwd / n), ipa = (float)(C.a_ipa / n), vm = (float)(C.a_vm / n);
-        float venv = (float)(C.a_venv / n), v25 = lim_bands[C.bank].v_env_25w;
-        float pexp = 25.0f * (venv / v25) * (venv / v25);   // as the design: 25 W at V_ENV for 25 W
-        float vdc = vm > 0.5f ? vm : venv;                    // the stage's supply: measured, or as commanded
+        float venv = (float)(C.a_venv / n), v = venv / g_brd->lim->band[C.bank].v_env_rated;
+        float pexp = board_rated_w() * v * v;   // as the design: the rated power at its V_ENV
+        float vdc = vm > 0.5f ? vm : venv;      // the stage's supply: measured, or as commanded
         C.sp_w[i] = p;
         C.sp_eta[i] = vdc * ipa > 0.05f ? 100.0f * p / (vdc * ipa) : 0.0f;   // the stage's: RF over its DC input
         C.sp_db[i] = p > 0.01f && pexp > 0.01f ? 10.0f * log10f(p / pexp) : -99.0f;
@@ -1366,19 +1367,20 @@ static bool in_rx(out_t *o) {
     return true;
 }
 
-// The power of a routine that transmits: w=, or def (0: the band's), at most the band's. 0, -1 for the usage, or 1
-// after an error.
+// The power of a routine that transmits: w=, or def of the rated power (0: the band's), at most the band's. 0, -1 for
+// the usage, or 1 after an error.
 static int tx_power(out_t *o, int argc, char **argv, float def, float *w) {
     osw_bank b = dial_bank();
     if (b < 0) {
         out_errorf(o, "the dial is not in a transmit band");
         return 1;
     }
-    double d = def > 0.0f ? def : band_w(b);
-    if (arg_kv(argc, argv, "w") && (!arg_double(argc, argv, "w", &d) || d < 0.5 || d > 25.0))
+    float rated = board_rated_w(), least = W_LEAST * rated * 0.999f;
+    double d = def > 0.0f ? def * rated : band_w(b);
+    if (arg_kv(argc, argv, "w") && (!arg_double(argc, argv, "w", &d) || d < least || d > rated))
         return -1;
     *w = (float)d < band_w(b) ? (float)d : band_w(b);
-    if (*w < 0.5f) {
+    if (*w < least) {
         out_errorf(o, "the band's power limit is %.1f W (set pep..)", band_w(b));
         return 1;
     }
@@ -1444,7 +1446,7 @@ int txcal_cmd_hold(out_t *o, int argc, char **argv) {
     float w;
     if (busy(o) || !in_rx(o))
         return 1;
-    int e = tx_power(o, argc, argv, 10.0f, &w);
+    int e = tx_power(o, argc, argv, TXCAL_W_HOLD, &w);
     if (e)
         return e < 0 ? usage(o, "cal hold [w=<W>]   a carrier for the meters, up to 60 s (tx arm first)") : 1;
     begin(K_HOLD, w);
@@ -1471,8 +1473,8 @@ static int meter(out_t *o, kind_t k, float given) {
 }
 
 int txcal_cmd_pwr(out_t *o, int argc, char **argv) {
-    double v;
-    if (argc < 2 || !parse_double(argv[1], &v) || v < 0.5 || v > 40.0)
+    double v, rated = board_rated_w();
+    if (argc < 2 || !parse_double(argv[1], &v) || v < W_LEAST * rated * 0.999 || v > W_METER * rated)
         return usage(o, "cal pwr <W>   the wattmeter's reading during a carrier (cal hold)");
     return meter(o, K_PWR, (float)v);
 }
@@ -1509,7 +1511,7 @@ int txcal_cmd_smtap(out_t *o, int argc, char **argv) {
     float w;
     if (busy(o) || !in_rx(o))
         return 1;
-    int e = tx_power(o, argc, argv, 2.0f, &w);
+    int e = tx_power(o, argc, argv, TXCAL_W_SMTAP, &w);
     if (e)
         return e < 0 ? usage(o, "cal smtap [w=<W>]   the S-meter of this band through the tap (tx arm, a dummy load)")
                      : 1;
@@ -1522,7 +1524,7 @@ int txcal_cmd_iqtap(out_t *o, int argc, char **argv) {
     float w;
     if (busy(o) || !in_rx(o))
         return 1;
-    int e = tx_power(o, argc, argv, 1.0f, &w);
+    int e = tx_power(o, argc, argv, TXCAL_W_IQTAP, &w);
     if (e)
         return e < 0 ? usage(o, "cal iqtap [w=<W>]   the receiver's I/Q on the own carrier (tx arm, a dummy load)") : 1;
     begin(K_IQTAP, w);
@@ -1536,7 +1538,7 @@ int txcal_cmd_sweep(out_t *o, int argc, char **argv) {
     long n = 7;
     if (busy(o) || !in_rx(o))
         return 1;
-    int e = tx_power(o, argc, argv, 5.0f, &w);
+    int e = tx_power(o, argc, argv, TXCAL_W_SWEEP, &w);
     if (e)
         return e < 0 ? usage(o, u) : 1;
     if ((arg_kv(argc, argv, "n") && !arg_long(argc, argv, "n", &n)) || n < 3 || n > SWEEP_MAX)

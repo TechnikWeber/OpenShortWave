@@ -29,10 +29,12 @@ static void con_sink(const char *s, size_t n) {
     g_out_n += (int)n;
 }
 
-// Start: unix_ms is the page's clock (UTC), so that FT8 keeps its slots.
-EMSCRIPTEN_KEEPALIVE void web_init(double unix_ms) {
+// Start: unix_ms is the page's clock (UTC), so that FT8 keeps its slots; board: 1 the 25 W board, 2 the 5 W board
+// (boards.h).
+EMSCRIPTEN_KEEPALIVE void web_init(double unix_ms, int board) {
     sim_erase_flash();
     sim_reset(true);
+    sim_set_board(board == BOARD_5W ? BOARD_5W : BOARD_25W);
     sim_set_sinks(con_sink, NULL);
     app_init(false);
     g_app.con.echo = false;

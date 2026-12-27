@@ -131,10 +131,10 @@ static void design(txd_t *t) {
 }
 
 void txd_start(txd_t *t, const txd_config *c, const txd_si *si, const txd_rings *r) {
-    float d_peak = t->d_peak, d25 = t->d25;
+    float d_peak = t->d_peak, d_rated = t->d_rated;
     memset(t, 0, sizeof *t);
     t->d_peak = d_peak;
-    t->d25 = d25;
+    t->d_rated = d_rated;
     t->lvl = 1.0f;
     t->cfg = *c;
     if (t->cfg.interval < TXD_MIN_INTERVAL)
@@ -279,7 +279,7 @@ bool txd_pd_build(txd_pd *pd, const float *mag, const float *ph, int n, float vt
     memset(pd, 0, sizeof *pd);
     if (n < 4 || n > 64 || !(vtop > 0.05f && vtop <= 1.5f))
         return false;
-    // the measured points and above them the ideal stage, as far as 1.3 of V_ENV for 25 W
+    // the measured points and above them the ideal stage, as far as 1.3 of V_ENV for the rated power
     enum { M = 72 };
     float vm[M], am[M], pm[M];
     int m = 0;
@@ -344,10 +344,10 @@ void txd_set_pd(txd_t *t, const txd_pd *pd) {
 
 // The stage's phase for an envelope of magnitude m (of full scale) now, and with it the supply's scale.
 static float pd_phase(const txd_t *t, float m) {
-    float d25 = t->d25;
-    if (!t->pd.on || d25 < 1e-4f)
+    float d_rated = t->d_rated;
+    if (!t->pd.on || d_rated < 1e-4f)
         return 0.0f;
-    float apk = t->d_peak / d25;
+    float apk = t->d_peak / d_rated;
     return txd_pd_th(&t->pd, txd_pd_v(&t->pd, m * apk));
 }
 
@@ -470,9 +470,9 @@ static void envelope(txd_t *t) {
             }
         }
         e = e > 1.0f ? 1.0f : e;
-        float d25 = t->d25, dp = t->d_peak;
-        if (t->pd.on && d25 > 1e-4f && dp > 0.02f * d25) {   // AM-AM: the supply that gives e (not in the fades' tails)
-            float apk = dp / d25;
+        float d_rated = t->d_rated, dp = t->d_peak;
+        if (t->pd.on && d_rated > 1e-4f && dp > 0.02f * d_rated) {   // AM-AM: the supply for e, not in the fades
+            float apk = dp / d_rated;
             float v = txd_pd_v(&t->pd, e * apk) / apk;
             e = v < 1.0f ? v : 1.0f;   // never above d_peak: the protection's limit of V_ENV
         }

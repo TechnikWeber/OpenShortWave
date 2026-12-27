@@ -80,21 +80,20 @@ static int pwr_bank(void) {   // index of max_pep_dw for the band of the dial, -
     return (b->flags & BAND_F_CB) ? OSW_BANK_COUNT : b->tx_bank;
 }
 
-static const uint16_t k_pwr_dw[] = {10, 50, 100, 150, 200, 250};
-
 static int pwr_count(void) {
-    return pwr_bank() < 0 ? 0 : (int)(sizeof k_pwr_dw / sizeof k_pwr_dw[0]);
+    return pwr_bank() < 0 ? 0 : BOARD_PWR_N;
 }
 static void pwr_item(int i, char *buf, size_t n, bool *on) {
     int k = pwr_bank();
-    snprintf(buf, n, "%d W", k_pwr_dw[i] / 10);
-    *on = k >= 0 && g_app.set.max_pep_dw[k] == k_pwr_dw[i];
+    char w[8];
+    snprintf(buf, n, "%s W", board_watts(w, sizeof w, g_brd->pwr_dw[i]));
+    *on = k >= 0 && g_app.set.max_pep_dw[k] == g_brd->pwr_dw[i];
 }
 static void pwr_pick(int i) {
     int k = pwr_bank();
     if (k < 0)
         return;
-    g_app.set.max_pep_dw[k] = k_pwr_dw[i];
+    g_app.set.max_pep_dw[k] = g_brd->pwr_dw[i];
     app_apply_txg_config();
 }
 static const gk_sheet k_pwr = {"PWR", pwr_count, pwr_item, pwr_pick, false,
@@ -474,18 +473,19 @@ static void update(void) {
         snprintf(t, sizeof t, "TX = RX   \xc2\xb7   split off   \xc2\xb7   %s", vx);
     al_set(&T.f.info, t);
 
-    // the meters: the coupler while transmitting (the bar of power to 25 W, of SWR to 3, of the compressor to 20 dB
-    // or of the limiter to 12 dB); receiving, the microphone (for its gain and VOX's level) from -60 dBFS
+    // the meters: the coupler while transmitting (the bar of power to the rated one, of SWR to 3, of the compressor to
+    // 20 dB or of the limiter to 12 dB); receiving, the microphone (for its gain and VOX's level) from -60 dBFS
     bool comp = g_app.set.comp_db > 0 && (r->mode == MODE_USB || r->mode == MODE_LSB || r->mode == MODE_AM ||
                                           r->mode == MODE_FM);
     al_set(&T.mb_n[0], tx ? "PWR" : "MIC");
     al_set(&T.mb_n[2], comp ? "COMP" : "ALC");
     if (tx && m.running) {
-        draw_bar(0, osw_clampf(m.fwd_w / 25.0f, 0.0f, 1.0f), COL(K_RED));
+        bool enough = m.fwd_w > g_brd->ana_min_w;   // the coupler's diodes need so much to tell an SWR
+        draw_bar(0, osw_clampf(m.fwd_w / board_rated_w(), 0.0f, 1.0f), COL(K_RED));
         snprintf(t, sizeof t, "%.1f W", (double)m.fwd_w);
         al_set(&T.mb_v[0], t);
-        draw_bar(1, m.fwd_w > 0.5f ? osw_clampf((m.swr - 1.0f) / 2.0f, 0.0f, 1.0f) : 0.0f, COL(K_AMBER));
-        if (m.fwd_w > 0.5f)
+        draw_bar(1, enough ? osw_clampf((m.swr - 1.0f) / 2.0f, 0.0f, 1.0f) : 0.0f, COL(K_AMBER));
+        if (enough)
             snprintf(t, sizeof t, "%.1f", (double)m.swr);
         else
             snprintf(t, sizeof t, "\xe2\x80\x93");
@@ -556,7 +556,8 @@ static void update(void) {
 
     int k = pwr_bank();
     if (k >= 0) {
-        snprintf(t, sizeof t, "%d W", (g_app.set.max_pep_dw[k] + 5) / 10);
+        char w[8];
+        snprintf(t, sizeof t, "%s W", board_watts(w, sizeof w, g_app.set.max_pep_dw[k]));
         gk_keys_value(&T.k, 3, t);
     } else {
         gk_keys_value(&T.k, 3, "RX only");

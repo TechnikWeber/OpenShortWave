@@ -8,6 +8,7 @@
 #include "app.h"
 #include "bands.h"
 #include "beacon.h"
+#include "boards.h"
 #include "coupler.h"
 #include "hal.h"
 #include "tx.h"
@@ -109,9 +110,13 @@ const char *ana_start(int band, uint32_t from, uint32_t to, int n, float w) {
     if (n < 3 || n > ANA_MAX)
         return "n: 3 to 101 points";
     if (!(w > 0.0f))
-        w = 1.0f;
-    if (w < ANA_W_MIN || w > ANA_W_MAX)
-        return "w: 0.5 to 1.2 W (above, the protection trips on REF)";
+        w = g_brd->ana_w;
+    if (w < g_brd->ana_min_w || w > g_brd->tune_off_w) {
+        static char m[64];
+        snprintf(m, sizeof m, "w: %.2f to %.2f W (above, the protection trips on REF)", (double)g_brd->ana_min_w,
+                 (double)g_brd->tune_off_w);
+        return m;
+    }
     hal_lock();
     txg_reason why = txg_check(&g_app.txg, TXSRC_TUNE, from + (to - from) / 2u);
     hal_unlock();
@@ -300,7 +305,7 @@ static void out_status(out_t *o) {
     out_uint(o, "to_hz", s.to_hz);
     out_int(o, "n", s.n);
     out_int(o, "done", s.done);
-    out_float(o, "w", s.w, 1);
+    out_float(o, "w", s.w, 2);
     if (s.best >= 0) {
         out_uint(o, "best_hz", A.pt[s.best].f_hz);
         out_float(o, "best_swr", A.pt[s.best].swr, 2);
@@ -341,7 +346,7 @@ static int c_points(out_t *o, int argc, char **argv) {
 }
 
 static int c_sweep(out_t *o, int argc, char **argv) {
-    static const char u[] = "usage: ana sweep [band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<0.5-1.2>]";
+    static const char u[] = "usage: ana sweep [band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<W>]";
     const char *bs = arg_kv(argc, argv, "band"), *fs = arg_kv(argc, argv, "from"), *ts = arg_kv(argc, argv, "to");
     double from = 0.0, to = 0.0, w = 0.0;
     long n = 0;
@@ -371,13 +376,13 @@ static int c_stop(out_t *o, int argc, char **argv) {
 }
 
 static const cons_cmd k_ana[] = {
-    {"sweep", "[band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<0.5-1.2>]",
-     "the SWR over a band with a 1 W carrier, point by point", c_sweep},
+    {"sweep", "[band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<W>]",
+     "the SWR over a band with a weak carrier (1 W; 0.5 W on the 5 W board), point by point", c_sweep},
     {"status", "", "the sweep: its progress, the lowest SWR, the window of SWR 2", c_status},
     {"points", "", "the points: frequency, SWR (middle and worst), forward power", c_points},
     {"stop", "", "stop the sweep (the radio's frequency and mode come back)", c_stop},
 };
-static const cons_group g_ana = {"ana", "the antenna analyser: SWR over a band at 1 W", k_ana,
+static const cons_group g_ana = {"ana", "the antenna analyser: SWR over a band", k_ana,
                                  (int)(sizeof k_ana / sizeof k_ana[0])};
 
 void ana_init(cons *con) {

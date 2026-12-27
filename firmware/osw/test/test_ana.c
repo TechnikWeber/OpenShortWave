@@ -1,6 +1,7 @@
 // The antenna analyser on the simulated board: its refusals, a sweep over 20 m into a resonant antenna (the points in
 // order, each reading as the coupler's tables give it for the simulated FWD and REF, the minimum at the resonance,
-// the window of SWR 2 around it), the radio as before afterwards, the stop and the operator taking over.
+// the window of SWR 2 around it), the radio as before afterwards, the stop and the operator taking over; then the 5 W
+// board's analyser.
 // SPDX-License-Identifier: MIT
 #include <stdio.h>
 #include <string.h>
@@ -52,12 +53,44 @@ static bool wait_done(int max_ms) {
     return false;
 }
 
+// The 5 W board: half a watt a point, and its own tables.
+static void test_5w(void) {
+    sim_erase_flash();
+    sim_reset(true);
+    sim_set_board(BOARD_5W);
+    sim_set_sinks(con_sink, cat_sink);
+    app_init(false);
+    sim_run(30);
+    cons_exec(&g_app.con, "json on");
+    run("set board 5w");
+    run("set stages 15");
+    sim_set_antenna_res(28.5e6, 20.0);
+    run("ana sweep band=10m w=1");
+    CHECK(has("0.25 to 0.80 W"), "5 W board: 1 W: refused: %s", g_con);
+    run("ana sweep band=10m from=28.0M to=29.0M n=11");
+    CHECK(wait_done(3000), "5 W board: done within 3 s");
+    ana_status s;
+    ana_get(&s);
+    int n, off = 0;
+    const ana_point *p = ana_points(&n);
+    for (int i = 0; i < n; i++) {
+        double want = sim_antenna_swr(p[i].f_hz);
+        off += fabs(p[i].swr - want) > 0.03 * want || !(p[i].fwd_w > 0.4f && p[i].fwd_w < 0.6f);
+    }
+    CHECK(s.state == ANA_DONE && n == 11 && off == 0 && s.best == 5,
+          "5 W board: 11 points of half a watt, each the antenna's SWR (%d, %d off, the lowest %d)", n, off, s.best);
+    sim_set_antenna(1.0f);
+    sim_erase_flash();
+}
+
 void test_ana(void) {
+    test_5w();
     sim_reset(true);
     sim_set_sinks(con_sink, cat_sink);
     app_init(false);
     sim_run(30);
     cons_exec(&g_app.con, "json on");
+    run("set board 25w");
     run("set stages 15");
     sim_set_drive_lost(false);
     sim_set_mic(0.0f, 0.0f);
@@ -70,7 +103,7 @@ void test_ana(void) {
     run("ana sweep band=20m from=13.9M");
     CHECK(has("inside 20m"), "below the band: refused: %s", g_con);
     run("ana sweep band=20m w=5");
-    CHECK(has("0.5 to 1.2 W"), "5 W: refused: %s", g_con);
+    CHECK(has("0.50 to 1.20 W"), "5 W: refused: %s", g_con);
     run("ana sweep band=20m n=200");
     CHECK(has("3 to 101"), "200 points: refused: %s", g_con);
     run("set stages 11");   // the 20 m stage not fitted

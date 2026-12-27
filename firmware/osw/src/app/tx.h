@@ -124,7 +124,7 @@ typedef struct {
     uint32_t f_hz;             // the carrier
     osw_bank bank;
     bool usb;                  // the two-tone's side
-    float vtop;                // V_ENV at full scale now, of V_ENV for 25 W
+    float vtop;                // V_ENV at full scale now, of V_ENV for the rated power
     int si_lat;                // the latency the chain uses
     float fwd_w, venv_v;       // the meters (venv_v: as commanded)
     float vin, ipa, venv;      // the protection's measurements (ipa: the stage's current, at V_ENV)

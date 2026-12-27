@@ -11,8 +11,11 @@
 //   cal sweep   a band's stage and filters: power and efficiency across the band (the check of the windings, the
 //               helper for tuning a class E stage)
 //
-// cal polar, the heart of it. While transmitting, K901 hangs the receiver on the tap, 87 to 91 dB below the antenna line:
-// the radio hears its own transmitter, and measures its stage itself (docs/02, the self-calibration).
+// The powers are shares of the board's rated power (boards.h): cal hold 40 %, cal sweep 20 %, cal smtap 8 %, cal iqtap
+// 4 %, that is 10, 5, 2 and 1 W on the 25 W board and 2, 1, 0.4 and 0.2 W on the 5 W board.
+//
+// cal polar, the heart of it. While transmitting, K901 hangs the receiver on the tap, 78 to 90 dB below the antenna
+// line: the radio hears its own transmitter, and measures its stage itself (docs/02, the self-calibration).
 //   1. A two-tone with the calibration as it is: the distortion before.
 //   2. A carrier whose level steps from 0 to full in CAL_PD_N steps, each between two steps at full: the stage's output
 //      c(V), magnitude and phase, over its supply. The steps at full are the reference: the drift of the phase between
@@ -29,6 +32,12 @@
 #include <stdbool.h>
 
 #include "console.h"
+
+// the powers without w=, as shares of the board's rated power; cal polar's is the band's
+#define TXCAL_W_HOLD 0.4f
+#define TXCAL_W_SWEEP 0.2f
+#define TXCAL_W_SMTAP 0.08f
+#define TXCAL_W_IQTAP 0.04f
 
 typedef enum { TXCAL_IDLE = 0, TXCAL_RUN, TXCAL_DONE, TXCAL_FAIL } txcal_state;
 

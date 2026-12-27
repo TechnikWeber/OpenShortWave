@@ -341,7 +341,7 @@ void test_gui(void) {
     run("gui screen selftest", 300);
     run("gui key 3", 300);
     run("gui status", 0);
-    CHECK(has("\"screen\":\"selftest\"") && has("\"checks\":12") && has("\"runs\":1"), "self-test: %s",
+    CHECK(has("\"screen\":\"selftest\"") && has("\"checks\":13") && has("\"runs\":1"), "self-test: %s",
           g_con);
     shot("gui-selftest.png");
 
@@ -383,6 +383,7 @@ void test_gui(void) {
           "touch calibration from CALIB., saved: %s", g_con);
 
     // the guided self-test: the S-meter through the tap on 20 m, from the screen (the touch is calibrated now)
+    run("set board 25w", 0);
     run("set stages 15", 0);
     run("mode usb", 0);
     run("freq 14.2M", 100);

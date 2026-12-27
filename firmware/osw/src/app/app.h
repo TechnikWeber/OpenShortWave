@@ -30,6 +30,7 @@
 #define POST_FLASH 0x80u
 #define POST_RELAYS 0x100u
 #define POST_BRIDGE 0x200u
+#define POST_BOARD 0x400u
 
 typedef struct {
     evlog log;
@@ -61,6 +62,8 @@ typedef struct {
     int64_t utc_ms0;      // UTC [ms since 1970] at hal_ms() = 0; 0 while nobody has set the clock
     uint32_t t_keys, t_si, t_boot;
     store_result set_loaded, cal_loaded;
+    bool cal_other;       // the flash holds a calibration of another board: not used
+    osw_board_id board_read;   // the board ID at the start; the tables follow it (app.c, use_board)
     uint32_t post_fail;
     uint32_t tx_refused;
 } osw_app;
@@ -77,10 +80,12 @@ void app_con_input(const char *s, size_t n);
 void app_cat_input(const char *s, size_t n);
 
 // Helpers for the commands.
-void app_apply_txg_config(void);       // settings -> transmit protection
+void app_apply_txg_config(void);       // settings -> transmit protection, its tables included
+void app_set_board(osw_board_id id);   // the board the settings name, with its default powers
+void app_set_defaults(void);           // the default settings, of the board in use
 void app_keys_reload(void);            // settings -> controls
 bool app_set_xtal(void);               // calibration -> synthesizer
-void app_set_test_cap(float w);        // test transmissions up to w (the self-calibration; 0: the console's 5 W)
+void app_set_test_cap(float w);        // test transmissions up to w (the self-calibration; 0: the console's limit)
 const char *app_save_cal(void);        // the calibration to flash: NULL when written, else why not
 bool app_transmitting(void);            // the protection lets a source transmit now
 out_t *app_event_begin(const char *name);   // an event's frame (end it with out_end), NULL if events are off or a
@@ -98,7 +103,7 @@ int app_post_items(const app_post_item **items);   // the checks of the last app
 void app_key_action(key_ctrl c, key_action a, bool down);
 bool app_band_step(int dir);
 int app_power_index(void);             // max_pep_dw of the transmit frequency's band (11 m: OSW_BANK_COUNT), -1 none
-void app_power_step(int d);            // its power by d watts (0..25); a transmission follows at once
+void app_power_step(int d);            // its power by d steps (1 W; 0.5 W on the 5 W board); a transmission follows
 bool app_band_select(int band);        // a band of bands.h, on its usual frequency for the mode
 // The knob turned by d detents, for what it does now; accel: the encoder's acceleration when it tunes.
 void app_knob_turn(int d, uint32_t now, bool accel);

@@ -130,6 +130,7 @@ static void boot(void) {
     sim_run(30);
     cons_exec(&g_app.con, "json on");
     simrx_start(false);
+    cmd("set board 25w", 0);
     cmd("set stages 15", 0);
     sim_set_antenna(1.0f);
     sim_set_drive_lost(false);

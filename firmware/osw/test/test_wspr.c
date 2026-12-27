@@ -129,6 +129,7 @@ static void test_beacon(void) {
     app_init(false);
     sim_run(30);
     cons_exec(&g_app.con, "json on");
+    run("set board 25w");
     run("set stages 15");
     sim_set_antenna(1.0f);
     sim_set_drive_lost(false);

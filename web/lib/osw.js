@@ -84,9 +84,12 @@ export class SerialLink {
 }
 
 // ---------------------------------------------------------------- the simulator
+export const boardName = key => ({'25w': '25 W board', '5w': '5 W board'}[key] || 'no known board');
+
 export class SimLink {
   // Loads the firmware compiled to WebAssembly (osw_web.js and osw_web.wasm, which the CI builds next to the
-  // simulator's page) and lets its time run with the page's clock.
+  // simulator's page) and lets its time run with the page's clock. It is the 25 W board, with ?board=5w in the page's
+  // address the 5 W board.
   static async start(base = '../sim/') {
     if (typeof window.createOSW !== 'function') {
       await new Promise((resolve, reject) => {
@@ -99,8 +102,11 @@ export class SimLink {
     }
     const M = await window.createOSW({print: t => console.log(t), printErr: t => console.warn(t),
       locateFile: f => base + f});
-    M._web_init(Date.now());
-    return new SimLink(M);
+    const board = new URLSearchParams(location.search).get('board') === '5w' ? '5w' : '25w';
+    M._web_init(Date.now(), board === '5w' ? 2 : 1);   // firmware/osw/src/core/boards.h
+    const l = new SimLink(M);
+    l.board = board;
+    return l;
   }
 
   constructor(M) {

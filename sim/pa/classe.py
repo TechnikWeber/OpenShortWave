@@ -76,10 +76,11 @@ def _cv(c10, phi, v):
     return c10 * np.sqrt((1 + 10.0 / phi) / (1 + np.maximum(v, -0.9 * phi) / phi))
 
 
-def simulate(st, vdd, cycles=60, steps=1000, keep=8, z_load=None):
+def simulate(st, vdd, cycles=60, steps=1000, keep=8, z_load=None, stop=None):
     """Steady state for every supply voltage in vdd (array). z_load: optional complex load impedances at f,
-    one per entry of vdd (default st.r_load); a reactance is modelled as a series L or C. Returns a dict of
-    arrays over vdd and the waveforms of the last kept cycles."""
+    one per entry of vdd (default st.r_load); a reactance is modelled as a series L or C. stop: the drive stops
+    for good this many periods before the end (limits5.py). Returns a dict of arrays over vdd and the waveforms of
+    the last kept cycles."""
     vdd = np.atleast_1d(np.asarray(vdd, float))
     z = np.full(vdd.size, complex(st.r_load)) if z_load is None else np.broadcast_to(np.asarray(z_load, complex), vdd.shape)
     rl, xl = z.real.copy(), z.imag.copy()
@@ -92,6 +93,7 @@ def simulate(st, vdd, cycles=60, steps=1000, keep=8, z_load=None):
     r_s, r8, r9, r10 = (w * l / st.q_l for l in (st.l_s, l8, l9, l10))
     g_on = st.n / fe.ron
     g_d = st.n / fe.rdiode
+    t_stop = np.inf if stop is None else (cycles - stop) * T
     ind, cap = xl > 1e-9, xl < -1e-9
     l_ld = np.where(ind, xl / w, 1.0)
     c_ld = np.where(cap, -1.0 / (w * np.where(cap, xl, -1.0)), 1.0)
@@ -101,6 +103,9 @@ def simulate(st, vdd, cycles=60, steps=1000, keep=8, z_load=None):
 
     def gate(t):
         """Gate drive 0..1 and its slope; 50 % points at 0 and duty*T."""
+        if t >= t_stop:                         # the drive has stopped: down from where it stood
+            g0, since = gate(t_stop - 1e-15)[0], t - t_stop
+            return (g0 * (1 - since / tr), -g0 / tr) if since < tr else (0.0, 0.0)
         tm = np.mod(t + tr / 2, T)
         up = np.clip(tm / tr, 0, 1)
         dn = np.clip((tm - st.duty * T) / tr, 0, 1)

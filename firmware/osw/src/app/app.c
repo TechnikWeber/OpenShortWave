@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 #include "app.h"
 
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -100,9 +101,41 @@ static void keys_from_settings(key_config *kc) {
         kc->double_ms = g_app.set.key_double_ms;
 }
 
+// The calibration from the flash, if it was measured on the board in use; another board's stays there unused.
+static void load_cal(void) {
+    g_app.cal_loaded = store_load_cal(&g_app.cal);
+    osw_board_id b = g_app.cal.board != BOARD_NONE ? (osw_board_id)g_app.cal.board : BOARD_25W;
+    g_app.cal_other = g_app.cal_loaded == STORE_LOADED && b != g_brd->id;
+    if (g_app.cal_other) {
+        cal_default(&g_app.cal);
+        g_app.cal_loaded = STORE_DEFAULTS;
+    }
+}
+
+// The tables that count (boards.h): those of the board ID as U203 gave it at the start; without one those of the
+// settings, else of the 25 W board, which then only scale the displays: without an ID nothing transmits. Never while
+// transmitting. True if they changed: the calibration is the board's as well (load_cal).
+static bool use_board(void) {
+    osw_board_id id = g_app.board_read != BOARD_NONE ? g_app.board_read : (osw_board_id)g_app.set.board;
+    if (!board_get(id))
+        id = BOARD_25W;
+    if (id == g_brd->id)
+        return false;
+    hal_lock();
+    bool rx = !txg_transmitting(&g_app.txg);
+    if (rx)
+        board_use(id);
+    hal_unlock();
+    return rx;
+}
+
 void app_apply_txg_config(void) {
+    if (use_board())
+        load_cal();
+    settings_fit(&g_app.set, g_brd);
     txg_config c;
     txg_default_config(&c);
+    c.board = (osw_board_id)g_app.set.board;
     c.stages_fitted = g_app.set.stages_fitted;
     c.tx11_enabled = g_app.set.tx11_enabled != 0;
     for (int i = 0; i <= OSW_BANK_COUNT; i++)
@@ -116,6 +149,24 @@ void app_apply_txg_config(void) {
     hal_lock();
     g_app.txg.cfg = c;
     hal_unlock();
+}
+
+void app_set_board(osw_board_id id) {
+    if (id == g_app.set.board)
+        return;
+    g_app.set.board = (uint8_t)id;
+    if (board_get(id))
+        settings_powers(&g_app.set, board_get(id));
+    app_apply_txg_config();
+}
+
+void app_set_defaults(void) {
+    settings_default(&g_app.set);
+    if (use_board())
+        load_cal();
+    settings_powers(&g_app.set, g_brd);
+    app_apply_txg_config();
+    app_keys_reload();
 }
 
 void app_set_test_cap(float w) {
@@ -141,9 +192,11 @@ bool app_transmitting(void) {
 const char *app_save_cal(void) {
     if (app_transmitting())   // a flash write parks core 1, and with it the protection's tick
         return "not while transmitting";
+    g_app.cal.board = (uint8_t)g_brd->id;
     if (!store_save_cal(&g_app.cal))
         return "flash write failed";
     g_app.cal_loaded = STORE_LOADED;
+    g_app.cal_other = false;
     return NULL;
 }
 
@@ -165,12 +218,18 @@ void app_init(bool bench) {
     if (hi.watchdog_reset)
         evlog_add(&g_app.nv->log, hal_ms(), EV_WATCHDOG, 0, 0);
 
+    // the board first, by its ID on U203 (hk_init moves no relay): the powers, the limits and the calibration are its
     g_app.set_loaded = store_load_settings(&g_app.set);
-    g_app.cal_loaded = store_load_cal(&g_app.cal);
+    hk_init(&g_app.hk);
+    g_app.board_read = g_app.hk.board;
+    use_board();
+    load_cal();
+    if (g_app.set_loaded != STORE_LOADED)
+        settings_powers(&g_app.set, g_brd);
     evlog_add(&g_app.nv->log, hal_ms(), EV_SETTINGS, g_app.set_loaded == STORE_LOADED ? 0 : 1,
-              g_app.cal_loaded == STORE_LOADED ? 0 : 1);
+              g_app.cal_loaded == STORE_LOADED ? 0 : g_app.cal_other ? 2 : 1);
 
-    // the transmit protection first: it holds the relays at receive
+    // then the transmit protection: it holds the relays at receive
     txg_config tc;
     txg_default_config(&tc);
     txg_init(&g_app.txg, &tc);
@@ -181,7 +240,6 @@ void app_init(bool bench) {
         radio_swap(&g_app.radio);
     txg_set_rx_bank(&g_app.txg, g_app.radio.rx_bank);
 
-    hk_init(&g_app.hk);
     g_app.lo_offset_hz = RX_IF_HZ;   // the signal heard clear of the detector's DC and 1/f noise
     synth_init(&g_app.synth, cal_xtal_hz(&g_app.cal), app_rx_lo_hz(), radio_tx_hz(&g_app.radio));
     if (!synth_locked(&g_app.synth))
@@ -254,7 +312,7 @@ void app_knob_turn(int d, uint32_t now, bool accel) {
         if (!g_app.locked)
             radio_set_rit(r, true, r->rit_hz + 10 * d);
         break;
-    case KNOB_POWER:   // the band's power, 1 W a detent; a transmission follows at once
+    case KNOB_POWER:   // the band's power, 1 W a detent (0.5 W on the 5 W board); a transmission follows at once
         app_power_step(d);
         break;
     default:
@@ -546,7 +604,7 @@ void app_power_step(int d) {
     int i = app_power_index();
     if (i < 0)
         return;
-    int v = osw_clampi(g_app.set.max_pep_dw[i] + 10 * d, 0, 250);
+    int v = osw_clampi(g_app.set.max_pep_dw[i] + g_brd->knob_dw * d, 0, (int)lroundf(10.0f * board_rated_w()));
     g_app.set.max_pep_dw[i] = (uint16_t)v;
     app_apply_txg_config();
     hal_lock();
@@ -645,6 +703,24 @@ static uint32_t post_check(out_t *o, const char *name, int result, uint32_t bit,
     return 0;
 }
 
+// The board ID against the board the settings name: a radio that has not been told yet is no fault.
+static uint32_t post_board(out_t *o) {
+    char d[48];
+    const hk_t *h = &g_app.hk;
+    if (!h->tca)
+        return post_check(o, "board", -1, 0, NULL);
+    const osw_board *id = board_get(h->board), *set = board_get((osw_board_id)g_app.set.board);
+    if (!id)
+        return post_check(o, "board", 0, POST_BOARD, detail(d, sizeof d, "unknown ID 0x%04X",
+                                                            (unsigned)(h->inputs & TCA_ID)));
+    if (!set)
+        return post_check(o, "board", -1, 0, detail(d, sizeof d, "%s by its ID: set board %s", id->name, id->key));
+    if (id != set || id != g_brd)
+        return post_check(o, "board", 0, POST_BOARD, detail(d, sizeof d, "%s by its ID, but set board %s", id->name,
+                                                            set->key));
+    return post_check(o, "board", 1, 0, id->name);
+}
+
 uint32_t app_post(out_t *o) {
     uint32_t fail = 0;
     hal_info hi;
@@ -667,6 +743,7 @@ uint32_t app_post(out_t *o) {
                        detail(d, sizeof d, "status 0x%02X", (unsigned)g_app.synth.status));
 
     fail |= post_check(o, "tca9555", board ? (h->tca ? 1 : 0) : -1, POST_TCA9555, NULL);
+    fail |= post_board(o);
     fail |= post_check(o, "relays", h->tca ? ((h->inputs & TCA_RELAYS) == h->relays ? 1 : 0) : -1, POST_RELAYS,
                        detail(d, sizeof d, "read back 0x%04X", (unsigned)(h->inputs & TCA_RELAYS)));
     fail |= post_check(o, "ads1115", board ? (h->ads ? 1 : 0) : -1, POST_ADS1115, NULL);

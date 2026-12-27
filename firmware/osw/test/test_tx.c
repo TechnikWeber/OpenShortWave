@@ -1,12 +1,14 @@
-// The transmitter end to end on the simulated board (platform/host: the PWM, the PIO's frames into the Si5351, the
+// The transmitter end to end on both simulated boards (platform/host: the PWM, the PIO's frames into the Si5351, the
 // stage into an antenna, the detectors and the fast checks): the sequence and the hand-over of the Si5351's bus, the
-// power, the trips, the PTT watchdog, the keyer and the test transmissions.
+// power, the trips, the PTT watchdog, the keyer and the test transmissions. The powers are those of the 25 W board, a
+// fifth of them on the 5 W board (pw).
 // SPDX-License-Identifier: MIT
 #include <stdio.h>
 #include <string.h>
 
 #include "app.h"
 #include "board.h"
+#include "boards.h"
 #include "hal.h"
 #include "sim.h"
 #include "test.h"
@@ -57,6 +59,18 @@ static const char *run(const char *line) {
     return g_con;
 }
 
+static float pw(float w25) {   // a power of the 25 W board as this board's
+    return w25 * board_rated_w() / 25.0f;
+}
+
+static void start(const char *cmd, float w25) {   // a test transmission of so much power
+    char b[64];
+    snprintf(b, sizeof b, "%s w=%g", cmd, (double)pw(w25));
+    g_con_n = 0;
+    g_con[0] = '\0';
+    cons_exec(&g_app.con, b);
+}
+
 static void line(const char *s) {   // a line as the PC sends it: the heartbeat and the PTT watchdog see it
     char b[96];
     int n = snprintf(b, sizeof b, "%s\n", s);
@@ -77,12 +91,14 @@ static bool wait_state(txg_state s, int max_ms) {
     return state() == s;
 }
 
-static void boot(void) {
+static void boot(osw_board_id id) {
     sim_reset(true);
+    sim_set_board(id);
     sim_set_sinks(con_sink, cat_sink);
     app_init(false);
     sim_run(30);
     cons_exec(&g_app.con, "json on");
+    run(id == BOARD_5W ? "set board 5w" : "set board 25w");
     run("set stages 15");
     sim_set_antenna(1.0f);
     sim_set_drive_lost(false);
@@ -106,7 +122,8 @@ static void test_tone(void) {
     run("tx arm on");
     run("events on");
     log_clear();
-    run("tx tone hz=1000 w=5");
+    start("tx tone hz=1000", 5);
+    sim_run(5);
     CHECK(has("\"started\":true"), "tx tone: %s", g_con);
     CHECK(wait_state(TXS_ON, 60), "on within 60 ms (%s)", txg_state_name(state()));
     sim_tx_get(&s);
@@ -121,8 +138,8 @@ static void test_tone(void) {
     tx_meter_get(&m);
     CHECK(state() == TXS_ON && s.running, "still on after 2 s with the heartbeat (%s, %s)", txg_state_name(state()),
           txg_reason_text(g_app.txg.last));
-    CHECK(NEAR(s.pep_w, 5.0f, 0.6f), "a tone at 5 W: %.2f W at the stage", s.pep_w);
-    CHECK(NEAR(m.fwd_w, 5.0f, 0.8f), "the meter reads %.2f W", m.fwd_w);
+    CHECK(NEAR(s.pep_w, pw(5), pw(0.6f)), "a tone at %.0f W: %.2f W at the stage", pw(5), s.pep_w);
+    CHECK(NEAR(m.fwd_w, pw(5), pw(0.8f)), "the meter reads %.2f W", m.fwd_w);
     CHECK(s.pio_frames > 2000 && s.pio_stalls == 0, "the phase path: %u frames, %u stalls", s.pio_frames,
           s.pio_stalls);
     CHECK(m.late == 0 && m.clamps == 0 && m.trips == 0, "no late envelope (%u), no clamps (%u), no trips (%u)",
@@ -144,12 +161,13 @@ static void test_tone(void) {
     CHECK(logged("\"event\":\"tx_start\"") && logged("\"event\":\"tx_end\""), "start and end events");
 
     // the heartbeat: no console line for 1.5 s ends a test
-    run("tx twotone w=5");
+    start("tx twotone", 5);
     CHECK(wait_state(TXS_ON, 60), "two tones on");
     sim_tx_clear();
     sim_run(1000);
     sim_tx_get(&s);
-    CHECK(s.pep_w > 1.5f && s.pep_w < 3.2f, "two tones of 5 W PEP: a millisecond's mean %.2f W", s.pep_w);
+    CHECK(s.pep_w > pw(1.5f) && s.pep_w < pw(3.2f), "two tones of %.0f W PEP: a millisecond's mean %.2f W", pw(5),
+          s.pep_w);
     sim_run(1000);
     CHECK(state() == TXS_RX && g_app.txg.last == TXR_HEARTBEAT, "without the heartbeat: off (%s)",
           txg_reason_text(g_app.txg.last));
@@ -163,11 +181,11 @@ static void test_trips(void) {
     sim_set_antenna(99.0f);
     run("events on");
     log_clear();
-    cons_exec(&g_app.con, "tx carrier w=5");
+    start("tx carrier", 5);
     CHECK(wait_state(TXS_RX, 300), "open line: off again");
     CHECK(g_app.txg.last == TXR_SWR, "tripped on REF (%s)", txg_reason_text(g_app.txg.last));
     sim_tx_get(&s);
-    CHECK(s.pep_w < 5.0f, "before the carrier was up (%.2f W)", s.pep_w);
+    CHECK(s.pep_w < pw(5), "before the carrier was up (%.2f W)", s.pep_w);
     CHECK(logged("\"event\":\"tx_trip\""), "the trip's event");
     sim_set_antenna(1.0f);
     run("tx clear");
@@ -175,16 +193,16 @@ static void test_trips(void) {
     // a lost drive: FWD stays away while V_ENV rises (rule 36)
     sim_set_drive_lost(true);
     sim_tx_clear();
-    cons_exec(&g_app.con, "tx carrier w=5");
+    start("tx carrier", 5);
     CHECK(wait_state(TXS_RX, 300), "lost drive: off again");
     sim_tx_get(&s);
     CHECK(g_app.txg.last == TXR_FWD_LOW, "tripped on the missing forward power (%s)", txg_reason_text(g_app.txg.last));
-    CHECK(s.q_max < 50, "before V_ENV was up: level %u of the 69 of 5 W", s.q_max);
+    CHECK(s.q_max < 50, "before V_ENV was up: level %u of the 69 of the carrier", s.q_max);
     sim_set_drive_lost(false);
     run("tx clear");
 
     // core 1 falls behind: the envelope stops at once
-    cons_exec(&g_app.con, "tx tone w=5");
+    start("tx tone", 5);
     CHECK(wait_state(TXS_ON, 60), "a tone on");
     sim_run(100);
     sim_stall_core1(10);
@@ -218,7 +236,7 @@ static void test_cat_ptt(void) {
     sim_tx_get(&s);
     tx_meter m;
     tx_meter_get(&m);
-    CHECK(s.pep_w > 18.0f && s.pep_w < 26.0f, "a tone of 0.3 at 10 dB: %.1f W of the 25 W", s.pep_w);
+    CHECK(s.pep_w > pw(18) && s.pep_w < pw(26), "a tone of 0.3 at 10 dB: %.1f W of the %.0f W", s.pep_w, pw(25));
     CHECK(m.audio_dbfs > -2.0f && m.audio_dbfs < 0.5f, "the audio's peak %.1f dBFS", m.audio_dbfs);
     sim_set_ptt(false);
     CHECK(wait_state(TXS_RX, 100), "PTT let go: off");
@@ -274,7 +292,7 @@ static void test_cw(void) {
         sim_run(1);
         sim_tx_state s;
         sim_tx_get(&s);
-        if (s.fwd_w > 12.5f) {
+        if (s.fwd_w > pw(12.5f)) {
             on++;
             if (first < 0)
                 first = t;
@@ -283,7 +301,7 @@ static void test_cw(void) {
         if (t == 300)
             CHECK(state() == TXS_ON, "the hang keeps it on (%s)", txg_state_name(state()));
     }
-    CHECK(pk > 22.0f, "a 25 W carrier (%.1f W)", pk);
+    CHECK(pk > pw(22), "a carrier of %.0f W (%.1f W)", pw(25), pk);
     CHECK(on >= 92 && on <= 104, "the element whole: %d ms above half power", on);
     CHECK(first > 5 && first < 60, "the RF %d ms after the key", first);
     CHECK(state() == TXS_RX, "after the hang: receive (%s)", txg_state_name(state()));
@@ -401,14 +419,15 @@ static void test_tune(void) {
     sim_tx_clear();
     sim_run(300);
     sim_tx_get(&s);
-    CHECK(NEAR(s.pep_w, 5.0f, 0.6f) && g_app.txg.src == TXSRC_TUNE, "the tuning carrier at 5 W (%.2f)", s.pep_w);
+    CHECK(NEAR(s.pep_w, pw(5), pw(0.6f)) && g_app.txg.src == TXSRC_TUNE, "the tuning carrier at %.0f W (%.2f)",
+          pw(5), s.pep_w);
     run("keys inject btn2 long");
     CHECK(wait_state(TXS_RX, 100), "tune again: off");
 }
 
-void test_tx(void) {
+static void test_board(osw_board_id id) {
     sim_erase_flash();
-    boot();
+    boot(id);
     CHECK(g_app.post_fail == 0, "POST passes (0x%04X)", g_app.post_fail);
     test_tone();
     test_trips();
@@ -419,4 +438,12 @@ void test_tx(void) {
     test_tune();
     run("tx status");
     CHECK(has("\"fault\":\"none\"") && has("\"state\":\"rx\""), "at the end: %.300s", g_con);
+}
+
+void test_tx(void) {
+    for (int id = BOARD_COUNT - 1; id > BOARD_NONE; id--) {   // the 25 W board last: it stays
+        int f0 = t_fails;
+        test_board((osw_board_id)id);
+        CHECK(t_fails == f0, "these failed on the %s board", g_brd->name);
+    }
 }

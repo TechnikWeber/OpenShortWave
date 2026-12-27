@@ -126,7 +126,7 @@ static void follow_clock(double ppm) {
     }
     uac_state end;
     uac_get(&end, 0);
-    double amp, snr, f0 = 1000.0 * (1.0 + ppm * 1e-6) / RS_FS_LOW;
+    double amp = 0.0, snr = 0.0, f0 = 1000.0 * (1.0 + ppm * 1e-6) / RS_FS_LOW;
     double off = (fit_near(g_buf, n_last, f0, &amp, &snr) / f0 - 1.0) * 1e6;
     CHECK(NEAR(end.ppm, ppm, 10.0) && abs(end.fill - UAC_TARGET) <= 24 && end.tx_over == 0 &&
               end.tx_under == st.tx_under,

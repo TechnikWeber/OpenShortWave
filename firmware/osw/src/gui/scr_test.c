@@ -16,16 +16,17 @@
 #include "txcal.h"
 
 #define LIST_Y 56
-#define ROW_H 17
+#define ROW_H 16
 #define COL_W 236
 
 static const struct {
     const char *check, *name;
 } k_names[] = {
-    {"si5351", "Si5351"},         {"tca9555", "I/O expander"},     {"relays", "Relays"},
-    {"ads1115", "ADC"},           {"supply", "Supply"},            {"venv_off", "Envelope off"},
-    {"pa_temp", "PA temperature"}, {"codec", "Codec"},              {"touch_bridge", "Touch bridge"},
-    {"core1", "Core 1"},          {"flash_layout", "Flash"},       {"chip_temp", "Chip temperature"},
+    {"si5351", "Si5351"},         {"tca9555", "I/O expander"},     {"board", "Board"},
+    {"relays", "Relays"},         {"ads1115", "ADC"},              {"supply", "Supply"},
+    {"venv_off", "Envelope off"}, {"pa_temp", "PA temperature"},   {"codec", "Codec"},
+    {"touch_bridge", "Touch bridge"}, {"core1", "Core 1"},         {"flash_layout", "Flash"},
+    {"chip_temp", "Chip temperature"},
 };
 
 enum { ST_TOUCH, ST_IQ, ST_SM, ST_POLAR, ST_XTAL, ST_N };
@@ -33,11 +34,11 @@ enum { ST_TOUCH, ST_IQ, ST_SM, ST_POLAR, ST_XTAL, ST_N };
 static const struct {
     const char *name, *routine;   // the routine of txcal_start, NULL: the touch's screen
     bool per_band, tx;
-    float w;                      // its power, 0: the band's
+    float w;                      // its power as a share of the rated one, 0: the band's
 } k_steps[ST_N] = {
     {"Display, touch, knob and buttons", NULL, false, false, 0.0f},
-    {"Receiver: I/Q balance through the tap", "iqtap", true, true, 1.0f},
-    {"S-meter through the tap", "smtap", true, true, 2.0f},
+    {"Receiver: I/Q balance through the tap", "iqtap", true, true, TXCAL_W_IQTAP},
+    {"S-meter through the tap", "smtap", true, true, TXCAL_W_SMTAP},
     {"Transmitter: the self-calibration", "polar", true, true, 0.0f},
     {"Crystal against a standard station", "freq", false, false, 0.0f},
 };
@@ -100,8 +101,9 @@ static void show_checks(void) {
         set_color(S.icon[i], r > 0 ? COL(K_GREEN) : r == 0 ? COL(K_RED) : COL(K_FAINT));
         lv_label_set_text(S.name[i], nice(it[i].name));
         set_color(S.name[i], r < 0 ? COL(K_DIM) : COL(K_TEXT));
-        al_set(&S.val[i], r < 0 ? "not on this board" : it[i].detail);
-        set_color(S.val[i].o, r > 0 ? COL(K_DIM) : r == 0 ? COL(K_RED) : COL(K_FAINT));
+        bool todo = r < 0 && it[i].detail[0];   // skipped until somebody does what it says
+        al_set(&S.val[i], r < 0 && !todo ? "not on this board" : it[i].detail);
+        set_color(S.val[i].o, r > 0 ? COL(K_DIM) : r == 0 ? COL(K_RED) : todo ? COL(K_AMBER) : COL(K_FAINT));
     }
     char t[64];
     snprintf(t, sizeof t, "%d passed  \xc2\xb7  %d failed  \xc2\xb7  %d skipped", pass, fail, skip);
@@ -202,10 +204,10 @@ static void start(void) {
     }
     char bl[16];
     gk_band_label(gk_band_now(), bl, sizeof bl);
-    float w = k_steps[s].w > 0.0f ? k_steps[s].w : (float)g_app.set.max_pep_dw[b] * 0.1f;
+    float w = k_steps[s].w > 0.0f ? k_steps[s].w * board_rated_w() : (float)g_app.set.max_pep_dw[b] * 0.1f;
     snprintf(S.note, sizeof S.note,
-             "Is a dummy load at the antenna jack, good for %.0f W? The step transmits on %s for a few seconds at %.0f W "
-             "or less, and the receiver measures it through the coupler's tap.",
+             "Is a dummy load at the antenna jack, good for %.0f W? The step transmits on %s for a few seconds at "
+             "%.1f W or less, and the receiver measures it through the coupler's tap.",
              (double)(w > 5.0f ? w : 5.0f), bl, (double)w);
     k_confirm.note = S.note;
     gk_sheet_open(&k_confirm);
@@ -222,7 +224,7 @@ static void guided_update(void) {
     if (S.running >= 0 && v.state != TXCAL_RUN) {   // the end of the screen's routine: keep a good result
         if (v.state == TXCAL_DONE) {
             const char *why = app_save_cal();
-            snprintf(S.last, sizeof S.last, why ? "done, not saved: %s" : "done and saved", why);
+            snprintf(S.last, sizeof S.last, "%s%.80s", why ? "done, not saved: " : "done and saved", why ? why : "");
         } else {
             snprintf(S.last, sizeof S.last, "failed: %s", v.why);
         }
@@ -260,7 +262,7 @@ static void guided_update(void) {
     if (v.state == TXCAL_RUN && S.running >= 0)
         snprintf(t, sizeof t, "cal %s runs  \xc2\xb7  START stops it", v.name);
     else if (S.last[0])
-        snprintf(t, sizeof t, "%s", S.last);
+        snprintf(t, sizeof t, "%.110s", S.last);
     else if (k_steps[S.sel].tx)
         snprintf(t, sizeof t, "START transmits into a dummy load  \xc2\xb7  NEXT picks a step");
     else
