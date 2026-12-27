@@ -657,14 +657,18 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
      - **5 W board:** (119, 4) mm is free there too and comes with its next revision (z23). Beside its jack parts are in
        the way; without a hole there 20 N bend it by 1.3–2.3 mm, with one by 0.17–0.40 mm.
    - z25. **Step 4 of the list at the top, state on 27 December 2026: prepared, no file of the firmware changed yet.**
-     - **Limits of the 5 W stage:** `sim/pa/limits5.py` (new; three BS170, 5 W, at most 54 V at the drain and 0.5 W per
-       transistor, the results in the form of `limits25.json`) and the option `stop` of `simulate()` in
-       `sim/pa/classe.py` (the drive stops while V_ENV is up). Not on `main`: the full run is not checked yet. Both
-       files are on the work branch `ci-check` (Claude's, to be deleted after step 4). To do: the full run
-       (`python sim/pa/limits5.py`, 10 processes), its rows for SWR 1 to 3 against `results/thermal.json`, and
-       `classe.py` without `stop` against its old results; then sim/pa/README.md and CLAUDE.md.
-       First numbers from a coarse trial, V_ENV 11 V into SWR 30: 99 V and 4.6 W per transistor on 80 m, 90 V and
-       4.0 W on 40 m, 121 V and 5.3 W on 10 m. So an open line allows about 1 W (51 to 54 V).
+     - **Limits of the 5 W stage, computed:** `sim/pa/limits5.py` (new; three BS170, 5 W, at most 54 V at the drain and
+       0.5 W per transistor, the results in the form of `limits25.json`) and the option `stop` of `simulate()` in
+       `sim/pa/classe.py` (the drive stops while V_ENV is up). From SWR 1 to 3 the results agree with
+       `results/thermal.json`, which `classe.py` made before the change. Not on `main` yet: both scripts,
+       `results/limits5.json` and `results/limits5_raw.json` are on the work branch `ci-check` (Claude's, to be deleted
+       after step 4). To do: sim/pa/README.md and CLAUDE.md, then the commit.
+       - V_ENV 11 V into SWR 30: 99 V at the drain on 80 and 40 m, 104 V on 20 m, 136 V on 11 m, and 4.1 to 6.6 W per
+         transistor. 1 W into SWR 30: 44 to 46 V on 80 to 20 m, but 59 V on 11 m, where 54 V allow about 0.8 W. So the
+         trip level "off up to 1.2 W" of the 25 W board does not fit there.
+       - If the drive stops at V_ENV 11 V, the drain rises to 88 V (80 m) to 276 V (11 m) even into 50 ohm; the BS170
+         stands 60 V. V_ENV falls to 0.5 V within 18 us into 50 ohm and within 0.14 ms into SWR 30. The drive has to go
+         on for that long: the 5 W board needs the delay of z23.
      - **Where the board matters** (`firmware/osw/src`, if nothing else is said):
        - the current sensor: `IPA_A_PER_V` in core/board.h (25 W: 2.5 A/V, 8.25 A full scale; 5 W: 0.5 A/V, 1.65 A),
          used in app/hk.c, app/txcal.c, platform/host/hal_host.c and test/test_txcal.c;
