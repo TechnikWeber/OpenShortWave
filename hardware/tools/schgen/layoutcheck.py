@@ -363,11 +363,13 @@ def source_vias(b, footprints, reach=2.5):
         corners.SetClosed(True)
         window = pcbnew.SHAPE_POLY_SET()
         window.AddOutline(corners)
-        copper = pcbnew.SHAPE_POLY_SET()
-        for plane in top:
-            copper.BooleanAdd(plane)
+        copper, bounds = pcbnew.SHAPE_POLY_SET(), window.BBox()
+        for plane in top:                                # only what lies in the window: the fill covers the board
+            local = pcbnew.SHAPE_POLY_SET()
+            local.BooleanIntersection(plane, window)
+            copper.BooleanAdd(local)
         bumps = [p for p in f.Pads() if p.GetNumber() in ("7", "8", "9")]
-        for item in bumps + tracks:
+        for item in bumps + [t for t in tracks if bounds.Intersects(t.GetBoundingBox())]:
             polygon = pcbnew.SHAPE_POLY_SET()
             item.TransformShapeToPolygon(polygon, pcbnew.F_Cu, 0, pcbnew.FromMM(0.001), pcbnew.ERROR_INSIDE)
             copper.BooleanAdd(polygon)
