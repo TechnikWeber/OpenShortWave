@@ -12,10 +12,10 @@ every checked step of this list. Every change of one board: check whether it con
   the firmware (z20), the board ID on U203 (z21, M5), three more mounting holes (z24). On the board since 27 December
   2026, with all checks clean.
 - [x] 3. The answers to the three GitHub issues posted, issue 2 from bug to enhancement (z20).
-- [ ] 4. Firmware: display, clocks and codec start with the 13.8 V (z22); one table per board and the board ID (z21).
-  The owner's wish: check every place where the board matters. **In work: state, list and design in z25.**
+- [x] 4. Firmware: display, clocks and codec start with the 13.8 V (z22); one table per board and the board ID (z21).
+  Done 27 December 2026, tested on the simulated boards (z25; two small findings there wait for the owner).
 - [ ] 5. One repository for all versions (z21), both boards always kept up. Links from the blog post are no constraint:
-  the owner may rework it as a whole at the end.
+  the owner may rework it as a whole at the end. The branch `osw-5w` goes only after asking the owner again.
 - [ ] 6. 5 W board: a new revision with everything of z23, the half bridge of v0.3 included, and a hole at the rear.
 - [ ] 7. SSTV by the plan of z19, with the download of pySSTV.
 - [ ] Before ordering, at the very end: place the texts of the silkscreen finely, together with the owner.
@@ -32,7 +32,8 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
    self-test, the console simulator `osw_sim`; transmit requests get the protection's verdict and are refused until M2
    (the outputs stay safe). The CI builds the firmware for the board and for the bench Pico 2 and runs the PC tests;
    on this Windows PC Smart App Control blocks the freshly built test programs (and the pico-sdk's own helpers
-   picotool and pioasm, which it builds itself), so the CI runs the tests and builds the firmware. Next:
+   picotool and pioasm, which it builds itself), so the CI runs the tests and builds the firmware (before a commit on
+   `main`: the working tree as a snapshot on a work branch, which the CI tests as well). Next:
    - a. Done 23 December 2026: the bench build on the bench Pico 2 (the quick test's, with the Si5351 module),
      `tools/osw.py check` 26 of 26 ([measurements/osw-check-20261223-1716](measurements/README.md)); flash store,
      reboot and the update over USB (1200 baud) tried by hand. It found one fault (a self-test detail printed
@@ -511,10 +512,11 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
      the screens. `GUI_NEST` in `src/gui/gui.h` is the deepest nesting of LVGL's objects, 5 with the screen counted;
      `osw_tests gui` opens every screen and every sheet and fails if the number is wrong, and `tools/stack_usage.py`
      counts LVGL's walks through the objects (ten functions that call themselves) as often as that. The CI warns once
-     the second estimate exceeds a stack. Worked out from the CI's report of commit dfb6565: core 0 about 7070 of
-     its 8192 bytes (measured on the bench: 4744), core 1 unchanged at 2064 of 4096. The tests compile and link on
-     the Windows PC, but Smart App Control does not let them run there: the CI runs them after the next push and
-     prints the estimate's own numbers. They go into the firmware README (Layout) if they differ.
+     the second estimate exceeds a stack. It also follows LVGL's events one by one (`SEND` in the tool): before,
+     a redraw could "press" a soft key, and the result depended on the order of the search. Core 0: 7112 of its 8192
+     bytes (measured on the bench: 4744), core 1 unchanged at 2064 of 4096. LVGL, ft8_lib and the screens are now
+     compiled with a section for each function, as the pico-sdk does it for the rest: the linker leaves out what
+     nothing refers to, 874 kB of flash instead of 998 kB (21 %), the RAM unchanged.
    - z18. **Decided 27 December 2026 by the owner (question 2 of z16): one firmware.** Modes that never run at once
      share one work memory, each while it is active; build options stay plan B, for what does not fit. Most of it
      exists: `gk_pool` (`src/gui/gui_kit.h`, 181,440 bytes) belongs to the screen that is shown. The receive screen
@@ -597,7 +599,7 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
        change of a shared sheet goes into a board with its next revision; a report lists what a board still lacks.
      - M4. **One firmware for both boards** (item z18). Pins, port expander, ADC, Si5351 and codec are wired alike. All
        that differs goes into one table per board: the scales of current, power and tap, the limits, the heat model
-       and the power steps. The tests and the simulator run for both. Today the firmware knows only the 25 W board.
+       and the power steps. The tests and the simulator run for both. **Done 27 December 2026** (z25).
      - M5. **Board ID, on the 25 W board since 27 December 2026:** P00 of U203 (pin 4, pull-up inside) lies on GND at
        pin 3 beside it, 0.65 mm of track. ID low: 25 W; open, as on v0.2: 5 W. The firmware transmits only if the ID
        agrees with the board chosen when setting up. Without it the wrong table is dangerous: both boards reach full
@@ -624,21 +626,31 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
        committed and KiCad closed, the folders in one commit without other changes; the 5 W board from the tag; the
        table per board in the firmware; the shared part of `design.py` (proof: both schematics come out unchanged);
        the documents. Links from outside into `hardware/osw` break with the move, those of the blog post too.
-   - z22. **Found on 27 December 2026, not changed: the start with USB alone.** The rule under Next (item 8) says that
-     the clock of the front buck, the display's SPI and the backlight wait for the 13.8 V. The firmware starts them at
-     once (`plat_init`, `lcd_init`): with only the USB cable plugged in, as at the first flashing, SCK, MOSI and D/C
-     feed the unpowered display module through 33 Ω each (R209–R211). Proposal: the display, the backlight and the
-     clock start once VIN_SENSE shows the supply, and stop when it goes; before the first board is connected.
-     Found the same day in the code, not tried on a board: `synth_init` and `codec_init` run only once, at the start of
-     the Pico. If the 13.8 V come after the USB cable, or go and come back while the PC keeps the Pico running, the
-     Si5351 and the codec stay without their set-up and the receiver stays silent until a reset. The same start has to
-     set them up as well.
+     - M11. **For the move, from comparing the tag with `main`, 27 December 2026.** From the tag come back: the
+       footprints `L_Toroid_T37_Vertical` and `L_Toroid_T50_Vertical`, eleven models of `osw.3dshapes` (T37, T50,
+       T68-6 with 14 and 22 turns, FT50-61, Fuse_1812) and four KiCad models (C_2220, L_Bourns_SRR1260, SOIC-20W,
+       TO-92_Inline). `L_Toroid_T68_Vertical` differs only in the line of its model; every symbol of the tag is in
+       `osw.kicad_sym` of `main`. In `design.py` the synthesizer, the band-pass (`_bpf`, `BPF`), `band_relay`,
+       `jk_divider` and `opamp` are the same word for word, the receiver but for the values of z20; the codec, the
+       low-pass and the MCU differ in a few lines, power and front in more; envelope, PA, networks and RF output are
+       different circuits. The path of the KiCad project stands in 27 files outside `hardware/osw` (`git grep -l
+       'hardware/osw\|osw\.kicad_'`), above all `HW / "osw"` in nine scripts of `schgen`, hardware/LAYOUT.md and the
+       workflows hardware.yml, release.yml and flasher.yml. There are no issue forms yet.
+   - z22. **The start with USB alone: found and done on 27 December 2026** (z25). The rule under Next (item 8) says that
+     the clock of the front buck, the display's SPI and the backlight wait for the 13.8 V. The firmware started them at
+     once: with only the USB cable plugged in, as at the first flashing, SCK, MOSI and D/C fed the unpowered display
+     module through 33 Ω each (R209–R211). And the Si5351 and the codec were set up only once, at the start of the
+     Pico: when the 13.8 V came after the USB cable, the receiver stayed silent until a reset. Now the firmware waits
+     for VIN_SENSE and sets them up each time the supply comes.
    - z23. **What the 5 W board needs to reach the state of v0.3, 27 December 2026** (asked by the owner; both design
      files compared part by part). Three points stand in the NEXT.md of the branch `osw-5w`: M1, the drive stops at a
-     reset while V_ENV is still up (cure: the delay R805, C806, U804, R806 of v0.3; not computed for the BS170 yet);
+     reset while V_ENV is still up (cure: the delay R805, C806, U804, R806 of v0.3; computed since, necessary: z25);
      M2, C906 200 pF instead of 180 pF; M3, a surge at the input against U701 (TC4428, 22 V) and the gate of Q701
      (±20 V), as D102 clamps at up to 26 V (proposal: the half bridge of v0.3 with the UCC27282 behind R706 and D702).
-     Besides: R1031 in T_CS and R1032 with the display's reset at GPIO1 of U1003; the resistors of z20.
+     Besides: R1031 in T_CS and R1032 with the display's reset at GPIO1 of U1003; the resistors of z20. The half bridge
+     needs an N-channel FET for Q701 too (the IRLML0030 of Q702) with a bootstrap capacitor. The limits of the firmware
+     (`sim/pa/limits5.py`) are already computed for this revision: C906 200 pF, the duty cycle of the half bridge up to
+     0.94. The board ID needs no change: P00, P01 and P15 stay open.
      - **New:** with USB alone the Pico drives PA_EN_N high straight into both enable inputs of the unpowered 74ACT244
        (U802). Its [data sheet](https://www.ti.com/lit/ds/symlink/sn74act244.pdf) allows VCC + 0.5 V, or 20 mA through
        the clamp. The delay of M1 with its 1 kΩ cures this too.
@@ -656,50 +668,27 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
        high instead of 1.5. To look at again in the fine placement of the texts.
      - **5 W board:** (119, 4) mm is free there too and comes with its next revision (z23). Beside its jack parts are in
        the way; without a hole there 20 N bend it by 1.3–2.3 mm, with one by 0.17–0.40 mm.
-   - z25. **Step 4 of the list at the top, state on 27 December 2026: prepared, no file of the firmware changed yet.**
-     - **Limits of the 5 W stage, computed:** `sim/pa/limits5.py` (new; three BS170, 5 W, at most 54 V at the drain and
-       0.5 W per transistor, the results in the form of `limits25.json`) and the option `stop` of `simulate()` in
-       `sim/pa/classe.py` (the drive stops while V_ENV is up). From SWR 1 to 3 the results agree with
-       `results/thermal.json`, which `classe.py` made before the change. Not on `main` yet: both scripts,
-       `results/limits5.json` and `results/limits5_raw.json` are on the work branch `ci-check` (Claude's, to be deleted
-       after step 4). To do: sim/pa/README.md and CLAUDE.md, then the commit.
-       - V_ENV 11 V into SWR 30: 99 V at the drain on 80 and 40 m, 104 V on 20 m, 136 V on 11 m, and 4.1 to 6.6 W per
-         transistor. 1 W into SWR 30: 44 to 46 V on 80 to 20 m, but 59 V on 11 m, where 54 V allow about 0.8 W. So the
-         trip level "off up to 1.2 W" of the 25 W board does not fit there.
-       - If the drive stops at V_ENV 11 V, the drain rises to 88 V (80 m) to 276 V (11 m) even into 50 ohm; the BS170
-         stands 60 V. V_ENV falls to 0.5 V within 18 us into 50 ohm and within 0.14 ms into SWR 30. The drive has to go
-         on for that long: the 5 W board needs the delay of z23.
-     - **Where the board matters** (`firmware/osw/src`, if nothing else is said):
-       - the current sensor: `IPA_A_PER_V` in core/board.h (25 W: 2.5 A/V, 8.25 A full scale; 5 W: 0.5 A/V, 1.65 A),
-         used in app/hk.c, app/txcal.c, platform/host/hal_host.c and test/test_txcal.c;
-       - the limits: core/limits25_tab (from tools/gen_limits.py, checked by ci.yml), used in core/coupler.c, paheat.c,
-         txguard.c and txfast.c, app/tx.c, app/txcal.c (sweep) and hal_host.c;
-       - the numbers in txguard.c: 25 W, tuning 10 W, test 5 W, 6 A, the trip levels up to 1.2 and 5.5 W, the floor of
-         REF 0.10 V;
-       - the powers: settings.c (limits, tuning, FT8, WSPR), app.c (knob, CAT), cmds.c (`set pep..`, `tune`, `ft8_w`),
-         txcal.c (hold 10 W, sweep 5 W, smtap 2 W, iqtap 1 W, `cal pwr` up to 40 W);
-       - the tap: `RX_TAP_DB` in app/rx.h (5 W: 83.4, 82.9, 80.6, 77.7 dB; `RX_DBM_FS` is the same), `k_tap_db` in
-         hal_host.c;
-       - the displays: gui/scr_tx.c (steps and bar to 25 W), scr_rx.c, gui.c and scr_test.c (whole watts); web/panel
-         (bar and slider to 25 W);
-       - tests with 25 W numbers: app, coupler, paheat, txguard, tx, txcal, settings, gui, rxdsp, wspr, ana.
-       - The same on both: the pins, the dividers of VIN and V_ENV, the channels of U203 and U204, polarity, dead time
-         and largest duty cycle of the envelope PWM.
-     - **Design, table per board:** gen_limits.py writes both boards into one file; a new core/boards.{h,c} holds all of
-       the above per board and finds the board from the ID (P00 low: 25 W; P00, P01 and P15 open: 5 W; else none). A
-       setting `board` at the end of `osw_settings` (0: not chosen). Transmitting needs the setting, the ID and the
-       table in use to agree, checked in `txg_check` before a transmission, not during one. `board` at the end of
-       `osw_cal` too, so that a calibration of the other board is not used. The ID in the self-test and in `info`.
-       Order in `app_init`: settings, `hk_init` (reads U203), table, `txg_init`; no delay before `txg_init` (on the PC
-       `hal_delay_ms` runs core 1's tick). Tests and simulator for both boards.
-     - **Design, start with the 13.8 V:** core 0 reads VIN at the start. From 9 V everything starts as today; else
-       `app_poll` waits: on at 9 V held for 100 ms, off below about 7 V. Without the supply: no clock on GP4 and GP21,
-       the display's pins low, GP1 an input without a pull, CS0 of U1003 a GPIO driven low. When it comes: the display
-       reset, set up and drawn again, the backlight, the Si5351 and the codec set up again (`codec_init` split into a
-       part that runs once and a start), the self-test again. LVGL, console, CAT and flashing work with USB alone.
-     - **Found, not changed, for the owner to decide:** VIN_SENSE sits behind the fuse and the reverse-polarity part on
-       both boards, but the supply formula in txguard.c subtracts the drop of this input path (`lim_sup_r_input`) once
-       more: up to about 0.18 V too careful at full power.
+   - z25. **Step 4 of the list at the top, done on 27 December 2026:** one firmware for both boards, and the start with
+     the 13.8 V ([firmware/osw](firmware/osw/README.md#two-boards), the sections Two boards and Without the 13.8 V).
+     - **Limits of the 5 W stage:** `sim/pa/limits5.py` ([sim/pa](sim/pa/README.md#firmware-limits-at-5-w)). Two results
+       matter for the board's next revision (z23): if the drive stops at a V_ENV of 11 V, the drain rises to 88–276 V
+       even into 50 Ω, and the BS170 stands 60 V, so the delay of the drive is necessary; and into an open line on 11 m
+       only 0.8 W are safe, not 1.2 W as on the 25 W board, so each board has its own trip levels.
+     - **The board:** `core/boards.c` holds every number that differs, `core/limits_tab.c` the limits of both. The
+       table follows the ID at the start; the protection transmits only when the ID, the setting `board` and the table
+       agree. A radio with settings from before has to be told once (`set board 25w`, `set save`, or the button on the
+       workshop page).
+     - **The 13.8 V:** `supply_poll` in `app/app.c` decides, `hal_supply` starts and stops the clocks, the codec and
+       the display on the RP2350. The simulator pulls the plug with `sim supply 0`.
+     - **Tests:** the protection, the transmitter and the calibration on both boards, the plug in and out, also while
+       transmitting; the test program runs against both.
+     - **To try on the first board:** USB alone (+3V3F, +3.3VA and +5VF near 0 V, no light), then the 13.8 V (picture,
+       receiver), out and in again, with the PC connected all the time.
+     - **Found, not changed, for the owner to decide:** (1) VIN_SENSE sits behind the fuse and the reverse-polarity
+       part on both boards, but the supply formula in txguard.c subtracts the drop of this input path (`sup_r_input`)
+       once more: up to about 0.18 V too careful at full power. (2) If the start of a conversion at the ADS1115 fails on
+       the bus (`hk_poll` in hk.c), the next result counts once for the wrong channel. Proposal: take a result only
+       after a start that was acknowledged.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
@@ -2038,10 +2027,10 @@ is the owner's.
    with the 470 Ω on the board since that day (item 1, z20). On 10 m at a quiet rural site that costs 8.5 dB or 1.9 dB
    of sensitivity. Measure it on the first board; if 10 m needs more, an instrumentation-amplifier input as planned
    in docs/00 (9–12 dB) or a preamplifier for 10 m.
-8. **Firmware** (requirements; compared with the code on 27 December 2026: implemented, except the start with USB alone
-   (item 1, z22), counting CLK_MON, muting the receiver at a band change (it only waits for the PLL's lock) and the
-   accessory port's format. Two are done differently: the limits are those of v0.3 from sim/pa instead of E3a and
-   E3b, and the touch works while transmitting too, since the screens stop a transmission with it):
+8. **Firmware** (requirements; compared with the code on 27 December 2026: implemented, except counting CLK_MON, muting
+   the receiver at a band change (it only waits for the PLL's lock) and the accessory port's format. Two are done
+   differently: the limits are those of sim/pa for each board instead of E3a and E3b, and the touch works while
+   transmitting too, since the screens stop a transmission with it):
    - limits E3a and E3b (below) with the self-calibration;
    - Si5351 frequency plan (review of 6 December, docs/01 §4.1): CLK0 (receive LO, 4·f) with an even integer
      MultiSynth on every band, on 10 m MultiSynth 6 at a PLL of 672–712.8 MHz, tuned through PLL A; CLK2 (polar

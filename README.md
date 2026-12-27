@@ -694,6 +694,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/limits25.py                      # v0.3: firmware limits at 25 W, about 15 minutes
 .venv/bin/python sim/pa/classe.py                        # v0.2: class E stage at 5 W on 20 m, about 4 minutes
 .venv/bin/python sim/pa/bands_pa.py                      # v0.2: the 5 W stage on every band, about 20 minutes
+.venv/bin/python sim/pa/limits5.py                       # 5 W board: firmware limits, about 8 minutes (ngspice)
 .venv/bin/python sim/pa/polar_check.py                   # v0.2: the simulated stages in the polar model
 .venv/bin/python sim/pa/thermal.py                       # v0.2: heat and SWR limits at 5 W, about half an hour
 .venv/bin/python sim/filters/filters.py                  # board: band filters and coupling, a few seconds
@@ -752,6 +753,9 @@ their own `results/` folders. Voice recordings are not part of the repository.
       the receiver with its DSP, the USB sound card, transmitting behind the protection, the calibrations through the
       coupler's tap, the guided self-test, voice memories, memory channels, the CW decoder and SAM; a front panel and
       a workshop in the browser ([firmware/osw](firmware/osw/), 24 December 2026)
+- [x] One firmware for the 25 W and the 5 W board, each with its own computed limits, found by a board ID; the display,
+      the codec and the clocks start with the 13.8 V ([firmware/osw](firmware/osw/README.md#two-boards),
+      27 December 2026)
 - [ ] OSW v0.3: expert review, first build (transmitting on 20 m and 11+10 m first)
 - [ ] Envelope stage on the bench: into a load of about 4 Ω (≥ 50 W) first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board

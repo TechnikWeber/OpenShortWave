@@ -107,6 +107,9 @@ rest is history: search it when a question needs it.
   `--blog FILE` also the overview with German captions. After a change: `render3d.py --only osw-3d-display.png`.
 - The fonts of the firmware's display: `.venv/bin/python firmware/osw/tools/gen_fonts.py` (the same fonts) writes
   `firmware/osw/src/gui/fonts.c` and `fonts.h`; rerun it after adding a size or a character to it.
+- One firmware for both boards: all that differs between them is in `firmware/osw/src/core/boards.c` and
+  `limits_tab.c`, chosen by the board ID (firmware/osw/README.md, Two boards). The tests and the simulator run for
+  both (`osw_sim --board 5w`); a new number that depends on the board goes into `boards.c`, never into the code.
 - The firmware simulator (firmware/osw/README.md, Simulator): `osw_sim --gui` in the host build; the browser
   version at https://technikweber.github.io/OpenShortWave/sim/ (`web/sim`, built with Emscripten 7.0.5 and published
   by flasher.yml). `osw_tests gui` checks the drawn screen and writes PNG screenshots when `OSW_SHOT_DIR` is set; the
@@ -155,6 +158,10 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
   `--plot` redraws the figures. Then `sim/pa/polar_check.py`.
 - `sim/pa/thermal.py`: loss in the BS170 and drain peak into SWR 1–3 on every band, the firmware limits of v0.2 (5 W;
   v0.3: `limits25.py`); about half an hour on 3 cores, `--plot` redraws the figure.
+- `sim/pa/limits5.py`: the firmware limits of the 5 W board, as `limits25.py` gives those of the 25 W board; about
+  8 minutes on 10 cores (ngspice, as `coupler25.py`), `--summary` a second. After either of them
+  `python3 firmware/osw/tools/gen_limits.py` writes both boards' limits into `firmware/osw/src/core/limits_tab.c`
+  (the CI checks that it is current).
 - `sim/pa/classe.py` (20 m in detail) and `sim/filters/filters.py` (band filters and the coupling around them).
 - `sim/qsd/qsd.py`: noise figure, full scale and image of the receive detector with its amplifiers, and the level of
   the self-calibration; a few seconds. Rerun it after a change of `BPF`, of the sampling capacitors, of the resistors

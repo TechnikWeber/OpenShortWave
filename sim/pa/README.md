@@ -25,6 +25,7 @@ Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `classe.py` | v0.2 (5 W, three BS170): class E stage (time domain) and envelope filter (frequency domain) on 20 m in detail; writes `fig1`–`fig4` and `results.json` to `results/` |
 | `bands_pa.py` | v0.2: the stage on every band: power, efficiency and drain peak across each band, AM-AM/AM-PM, mismatch; writes `fig5`–`fig7`, `results_bands.json` and the raw runs `bands_raw.json` |
 | `thermal.py` | v0.2: loss in the transistors and drain peak into SWR 1–3 on every band: the voltage and thermal limits of the firmware; writes `fig8`, `thermal.json` and the raw runs `thermal_raw.json` |
+| `limits5.py` | the 5 W board: what the firmware must hold against mismatch, heat and a low supply, in the form of `limits25.py`, and the drain when the drive stops ([below](#firmware-limits-at-5-w)); writes `limits5.json` and the raw runs `limits5_raw.json` |
 | `polar_check.py` | v0.2: feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
 | `pa25.py` | board v0.3: the class E stage for 25 W with one EPC2052 and an LMG1020 on every band, two CSD19538Q3A for comparison, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-board-v03)); writes `fig9`–`fig12` and `pa25.json` |
 | `parts25.py` | board v0.3: current, voltage and loss of the RF choke, the network and the low-pass of every band at 25 W, and the toroids they need ([below](#parts-at-25-w)); after `pa25.py`, writes `fig13` and `parts25.json` |
@@ -49,6 +50,8 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/thermal.py              # heat and SWR limits, about half an hour on 3 cores
 .venv/bin/python sim/pa/thermal.py --plot       # figure again from results/thermal_raw.json
 .venv/bin/python sim/pa/polar_check.py          # after classe.py and bands_pa.py, a few minutes
+.venv/bin/python sim/pa/limits5.py              # firmware limits at 5 W, about 8 minutes on 10 cores (ngspice)
+.venv/bin/python sim/pa/limits5.py --summary    # all again from results/limits5_raw.json, a second
 # board v0.3, 25 W with one EPC2052 per band
 .venv/bin/python sim/pa/pa25.py                 # 25 W for board v0.3, about 4.5 minutes on 10 cores
 .venv/bin/python sim/pa/pa25.py --plot          # figures again from results/pa25.json
@@ -66,9 +69,10 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/clamp25.py --report     # the table again from results/clamp25.json
 ```
 
-`--quick` writes to `results/` too. Run the full version before committing results. `coupler25.py` loads ngspice as
-a shared library: the `ngspice.dll` of KiCad 10 on Windows, `libngspice` on Linux (package `libngspice0` or `ngspice`),
-or the file that `NGSPICE_LIB` names.
+`--quick` writes to `results/` too. Run the full version before committing results. After `limits25.py` or `limits5.py`
+run `firmware/osw/tools/gen_limits.py`: it writes both boards' limits into the firmware, and the CI checks that they
+are current. `coupler25.py` and `limits5.py` load ngspice as a shared library: the `ngspice.dll` of KiCad 10 on
+Windows, `libngspice` on Linux (package `libngspice0` or `ngspice`), or the file that `NGSPICE_LIB` names.
 
 ## The model in short
 
@@ -149,7 +153,9 @@ At V_ENV = 11 V into 50 Ω, from the lower to the upper band edge:
 
 ## Heat and the firmware limits
 
-The 5 W stage of v0.2; the limits of v0.3 are in [Firmware limits at 25 W](#firmware-limits-at-25-w).
+The 5 W stage of v0.2, where its limits come from. The numbers the firmware uses are in
+[Firmware limits at 5 W](#firmware-limits-at-5-w), those of v0.3 in
+[Firmware limits at 25 W](#firmware-limits-at-25-w).
 
 ![Drain peak, loss per BS170 and allowed V_ENV against the SWR](results/fig8_thermal.png)
 
@@ -182,6 +188,47 @@ would run far hotter: the limits hold for the onsemi part or one with the same r
   CW, FT8, AM and FM into a mismatch reach it.
 - **U803** (MCP9700A at the transistors, read by the ADS1115) is the backstop: it lags the junction, but it catches
   what the computed loss misses, such as a hot case.
+
+## Firmware limits at 5 W
+
+`limits5.py` gives for the 5 W board what [`limits25.py`](#firmware-limits-at-25-w) gives for the 25 W board, so that
+the one firmware protects both by the same rules: the stage at V_ENV = 11 V into 50 Ω, into SWR 1.2, 1.5, 2 and 3 at
+12 phases and into SWR 30 (an open or a shorted line) at 36, at the lower edge, the centre and the upper edge of each
+band, the 10 m stage from 26.965 MHz on (11 m, into a dummy load). R_on is 2.2 or 3.3 Ω, whichever is worse. Up to
+SWR 3 the runs agree with those of `thermal.py`. The firmware does not know the phase of the load, so every number is
+the worst phase, and the worst frequency of the band.
+
+| | 80 m | 40 m | 20 m | 11 m and 10 m |
+|---|---|---|---|---|
+| Drain peak at 11 V, SWR 1 / 2 / 3 / 30 | 46 / 54 / 58 / 99 V | 51 / 59 / 63 / 100 V | 46 / 55 / 60 / 104 V | 48 / 59 / 71 / 136 V |
+| V_ENV that keeps the drain at 54 V, SWR 2 / 3 / 30 | 11.0 / 10.3 / 6.0 V | 10.1 / 9.4 / 6.0 V | 10.8 / 10.0 / 5.7 V | 10.1 / 8.3 / 4.4 V |
+| Loss per BS170 at 11 V, SWR 1 / 2 / 3 / 30 | 0.35 / 0.97 / 1.5 / 4.7 W | 0.34 / 0.85 / 1.3 / 4.1 W | 0.28 / 0.79 / 1.3 / 4.8 W | 0.45 / 1.2 / 1.8 / 6.6 W |
+| Long carrier (0.5 W per BS170), SWR 1 / 1.5 / 2 / 3 | 4.7 / 2.7 / 1.5 / 0.7 W | 4.7 / 3.3 / 2.1 / 0.9 W | 4.8 / 3.6 / 2.0 / 0.8 W | 5.0 / 2.4 / 1.4 / 0.7 W |
+| 1 W into SWR 30: drain peak, loss per BS170 | 44 V, 0.9 W | 44 V, 0.8 W | 46 V, 0.9 W | 59 V, 1.2 W |
+| The drive stops: drain from 50 Ω at 11 V / from SWR 30 at 11, 2 and 0.5 V | 88 / 228 / 42 / 11 V | 142 / 343 / 64 / 17 V | 201 / 497 / 97 / 26 V | 276 / 708 / 133 / 31 V |
+| V_ENV below 0.5 V after D = 0, from 50 Ω / SWR 30 | 17 / 112 µs | 17 / 96 µs | 17 / 116 µs | 18 / 142 µs |
+
+- **Drain:** it stays at 54 V or below, 90 % of the BS170's 60 V; the table's V_ENV for the SWR read is the ceiling.
+  At 11 V an open or a shorted line would take it to 99–136 V, so REF sets the converter to D = 0 as on the 25 W
+  board. A tuning carrier up to 0.8 W does not trip: even on 11 m an open line then stays at 54 V. The tuning carrier
+  is 1 W, 2 W at most, and above 0.8 W it trips beyond SWR 3.
+- **Heat:** the BS170 stand free on the board, with 150 K/W and no heat sink. The firmware estimates their junction as
+  T(U803) + 31.7 K/W × LP50ms(P) + 64.1 K/W × LP1s(P) + 54.3 K/W × LP30s(P), which follows the curve of the data
+  sheet for a single pulse (onsemi MMBF170/D, figure 15) within −2.5 to +2.9 K/W, and holds it at 125 °C. A long
+  carrier is held at 0.5 W per transistor.
+- **The drive must not stop while V_ENV is up,** here either: from 5 W into 50 Ω the drain would rise to 88–276 V, and
+  the BS170 stands 60 V. With D = 0 first V_ENV is below 0.5 V after at most 0.14 ms, whatever the load. On v0.2 a
+  reset of the Pico stops the drive at once, with V_ENV still up; so the next revision gets the delay of the drive of
+  v0.3 (R805, C806, U804: at least 0.38 ms).
+- **Current:** at the V_ENV the drain allows, the stage draws at most 1.1–1.2 A, whatever the load; the firmware
+  takes more than 1.5 A for a fault. The full scale of the sensor is 1.65 A (R703 = 0.1 Ω).
+- **Coupler,** with C906 = 200 pF as on the 25 W board: FWD reads 0.15–0.17 V at 0.25 W, 0.53–0.57 V at 1 W and
+  1.58–1.65 V at 5 W; REF/FWD tells SWR 2 from SWR 3 at 0.10, 0.20 and 0.31 there.
+- **Supply,** with the half bridge of v0.3 that the next revision gets: 5 W on every band from 12.5 V on, 4.6–4.9 W
+  at 12 V and 3.5–3.7 W at 10.5 V. Below 10.5 V the firmware does not transmit.
+- **Limits:** as those of `limits25.py` (one frequency grid, phases 10 to 30° apart, nothing computed between SWR 3 and
+  30, the stage as a resistor for the converter's filter). The 10 m network rings long into SWR 30: 700 periods until
+  it has settled.
 
 ## Results on 20 m in detail
 
