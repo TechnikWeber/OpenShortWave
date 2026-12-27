@@ -125,6 +125,11 @@ The relay's capacitance and the real input impedance of the detector can move th
 room for that. The signal-to-noise ratio limits neither: the noise floor of the receiver in 2.4 kHz lies near
 −120 dBm, about 70 dB below.
 
+> **27 December 2026:** [sim/qsd](../qsd/README.md) computes the detector behind the band-pass instead of behind a
+> plain 50 Ω source: a capacitor gets 0.41 of the open-circuit voltage, not 0.90. The full scale then lies at −26 to
+> −30 dBm at the antenna and the noise floor near −113 to −117 dBm. The levels at the detector in these tables stay;
+> below full scale there is that much more room.
+
 ### Board v0.3 at 25 W
 
 At 25 W the tap of v0.2 brings 7 dB more: −37.3 dBm on 10 m, 0.3 dB above the codec's full scale. R908, a 1206 for

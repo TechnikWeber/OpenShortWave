@@ -12,6 +12,8 @@ rest is history: search it when a question needs it.
 - **Ask before changing** the schematic, the board, parts, limits or the firmware's behaviour, unless the owner has
   approved it, and before committing, pushing or tagging. Give proposals and review findings as numbered items; the
   owner approves them one by one.
+- **Two boards, both kept up:** the 5 W board and the 25 W board. After every change or finding on one of them, check
+  whether the other needs it too, and say so in the report.
 - **Languages:** everything in the repository is English: the documentation (README.md, docs/*.md, hardware/*.md,
   sim/*/README.md), code, comments and figures. German is only in the owner's blog post (repository
   TechnikWeber/TechnikWeber.github.io, `_posts/2026-12-06-openshortwave-erst-gerechnet-dann-gebaut.md`; read its
@@ -152,6 +154,8 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
 - `sim/pa/thermal.py`: loss in the BS170 and drain peak into SWR 1–3 on every band, the firmware limits of v0.2 (5 W;
   v0.3: `limits25.py`); about half an hour on 3 cores, `--plot` redraws the figure.
 - `sim/pa/classe.py` (20 m in detail) and `sim/filters/filters.py` (band filters and the coupling around them).
+- `sim/qsd/qsd.py`: noise figure, full scale and image of the receive detector with its amplifiers; a few seconds.
+  Rerun it after a change of `BPF`, of the sampling capacitors or of the resistors at U403.
 - `sim/tuner/tuner.py`: the antenna tuner (values, loss and stress at 25 W, the tuning run, the supply from J903);
   about three minutes. It reads `sim/pa/results/thermal_raw.json`, so rerun it after `thermal.py`.
 - `sim/mech/plate.py`: the bending of the board at the encoder and the buttons on its mounting holes; about 20 s.

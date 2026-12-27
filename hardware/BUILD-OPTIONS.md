@@ -36,7 +36,7 @@ has it.
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
 | Accessory port | not fitted: the box header J903 on the bottom, behind the controls, with U901 and its protection; fit it for an accessory such as the antenna tuner or an external PA ([options](#options)) |
 
-346 of the 407 parts in the [BOM](osw/osw-bom.csv) are fitted in the first build; the other 61 are marked DNP: the
+348 of the 409 parts in the [BOM](osw/osw-bom.csv) are fitted in the first build; the other 61 are marked DNP: the
 39 parts of the stages of 80 and 40 m, the accessory port (15), the snubber (2) and the fallbacks (5).
 
 ## Full build

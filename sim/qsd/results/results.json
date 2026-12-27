@@ -1,0 +1,298 @@
+{
+ "check": {
+  "80m": {
+   "solver": 0.41,
+   "harmonics": 0.4027,
+   "z_ohm": [
+    36,
+    11
+   ]
+  },
+  "40m": {
+   "solver": 0.4238,
+   "harmonics": 0.4209,
+   "z_ohm": [
+    39,
+    13
+   ]
+  },
+  "20m": {
+   "solver": 0.4089,
+   "harmonics": 0.4079,
+   "z_ohm": [
+    35,
+    15
+   ]
+  },
+  "10m": {
+   "solver": 0.4115,
+   "harmonics": 0.4124,
+   "z_ohm": [
+    36,
+    9
+   ]
+  }
+ },
+ "noise_figure_db": {
+  "4.7k": {
+   "LT6231": {
+    "80m": 23.6,
+    "40m": 24.0,
+    "20m": 25.1,
+    "10m": 27.1
+   },
+   "OPA1612": {
+    "80m": 25.1,
+    "40m": 25.5,
+    "20m": 26.6,
+    "10m": 28.6
+   }
+  },
+  "1k": {
+   "LT6231": {
+    "80m": 16.5,
+    "40m": 16.9,
+    "20m": 18.0,
+    "10m": 19.9
+   },
+   "OPA1612": {
+    "80m": 17.0,
+    "40m": 17.4,
+    "20m": 18.4,
+    "10m": 20.3
+   }
+  },
+  "470": {
+   "LT6231": {
+    "80m": 13.7,
+    "40m": 14.1,
+    "20m": 15.1,
+    "10m": 16.9
+   },
+   "OPA1612": {
+    "80m": 14.0,
+    "40m": 14.4,
+    "20m": 15.4,
+    "10m": 17.2
+   }
+  },
+  "4.7k buffer": {
+   "LT6231": {
+    "80m": 23.5,
+    "40m": 23.9,
+    "20m": 25.0,
+    "10m": 27.0
+   },
+   "OPA1612": {
+    "80m": 25.0,
+    "40m": 25.4,
+    "20m": 26.5,
+    "10m": 28.5
+   }
+  },
+  "in-amp": {
+   "LT6231": {
+    "80m": 9.1,
+    "40m": 9.6,
+    "20m": 10.4,
+    "10m": 12.0
+   },
+   "OPA1612": {
+    "80m": 9.2,
+    "40m": 9.6,
+    "20m": 10.4,
+    "10m": 12.0
+   }
+  }
+ },
+ "overlap_db": {
+  "4.7k": {
+   "80m": [
+    22.9,
+    23.6,
+    24.1
+   ],
+   "40m": [
+    22.7,
+    24.0,
+    24.9
+   ],
+   "20m": [
+    22.8,
+    25.1,
+    26.7
+   ],
+   "10m": [
+    22.9,
+    27.1,
+    29.7
+   ]
+  },
+  "470": {
+   "80m": [
+    13.1,
+    13.7,
+    14.2
+   ],
+   "40m": [
+    13.0,
+    14.1,
+    15.0
+   ],
+   "20m": [
+    13.0,
+    15.1,
+    16.6
+   ],
+   "10m": [
+    13.1,
+    16.9,
+    19.4
+   ]
+  }
+ },
+ "full_scale_dbm": {
+  "4.7k": {
+   "80m": -29.8,
+   "40m": -29.3,
+   "20m": -28.3,
+   "10m": -26.3
+  },
+  "1k": {
+   "80m": -29.1,
+   "40m": -28.6,
+   "20m": -27.7,
+   "10m": -25.8
+  },
+  "470": {
+   "80m": -28.1,
+   "40m": -27.7,
+   "20m": -26.9,
+   "10m": -25.2
+  }
+ },
+ "lost_db": {
+  "4.7k": {
+   "quiet rural 20m": 2.3,
+   "rural 20m": 0.4,
+   "residential 20m": 0.1,
+   "quiet rural 10m": 8.5,
+   "rural 10m": 2.9,
+   "residential 10m": 1.2
+  },
+  "1k": {
+   "quiet rural 20m": 0.5,
+   "rural 20m": 0.1,
+   "residential 20m": 0.0,
+   "quiet rural 10m": 3.3,
+   "rural 10m": 0.7,
+   "residential 10m": 0.2
+  },
+  "470": {
+   "quiet rural 20m": 0.3,
+   "rural 20m": 0.0,
+   "residential 20m": 0.0,
+   "quiet rural 10m": 1.9,
+   "rural 10m": 0.4,
+   "residential 10m": 0.1
+  },
+  "4.7k buffer": {
+   "quiet rural 20m": 2.2,
+   "rural 20m": 0.4,
+   "residential 20m": 0.1,
+   "quiet rural 10m": 8.4,
+   "rural 10m": 2.8,
+   "residential 10m": 1.1
+  },
+  "in-amp": {
+   "quiet rural 20m": 0.1,
+   "rural 20m": 0.0,
+   "residential 20m": 0.0,
+   "quiet rural 10m": 0.7,
+   "rural 10m": 0.1,
+   "residential 10m": 0.0
+  }
+ },
+ "image_db": {
+  "4.7k": {
+   "20m": {
+    "ideal": -175,
+    "median": -41.7,
+    "worst5": -34.7,
+    "corrected_median": -64.1,
+    "corrected_worst5": -56.7
+   },
+   "10m": {
+    "ideal": -186,
+    "median": -29.1,
+    "worst5": -21.0,
+    "corrected_median": -61.6,
+    "corrected_worst5": -52.5
+   }
+  },
+  "1k": {
+   "20m": {
+    "ideal": -149,
+    "median": -41.9,
+    "worst5": -34.5,
+    "corrected_median": -64.7,
+    "corrected_worst5": -57.3
+   },
+   "10m": {
+    "ideal": -159,
+    "median": -29.4,
+    "worst5": -21.2,
+    "corrected_median": -62.8,
+    "corrected_worst5": -53.3
+   }
+  },
+  "470": {
+   "20m": {
+    "ideal": -136,
+    "median": -41.8,
+    "worst5": -34.4,
+    "corrected_median": -65.4,
+    "corrected_worst5": -58.2
+   },
+   "10m": {
+    "ideal": -147,
+    "median": -29.7,
+    "worst5": -21.4,
+    "corrected_median": -63.7,
+    "corrected_worst5": -54.3
+   }
+  },
+  "4.7k buffer": {
+   "20m": {
+    "ideal": -159,
+    "median": -41.7,
+    "worst5": -34.7,
+    "corrected_median": -64.0,
+    "corrected_worst5": -56.6
+   },
+   "10m": {
+    "ideal": -161,
+    "median": -29.1,
+    "worst5": -20.9,
+    "corrected_median": -61.2,
+    "corrected_worst5": -52.3
+   }
+  },
+  "in-amp": {
+   "20m": {
+    "ideal": -240,
+    "median": -41.6,
+    "worst5": -33.8,
+    "corrected_median": -64.0,
+    "corrected_worst5": -56.6
+   },
+   "10m": {
+    "ideal": -240,
+    "median": -29.3,
+    "worst5": -20.6,
+    "corrected_median": -61.2,
+    "corrected_worst5": -52.3
+   }
+  }
+ }
+}

@@ -71,17 +71,17 @@ but it only gets clean with careful timing and a self-calibration, so the radio 
 its own receiver. Most of the quality is in the firmware.
 
 > **Status: designed and simulated, the phase source measured on the bench; the board is routed, not built yet.** The
-> transmitter principle was chosen by simulation on 2 December 2026. Every curve below is computed and can be re-run:
-> in [`sim/polar/`](sim/polar/) with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with
-> the component values of the board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
-> [`sim/mech/`](sim/mech/). The schematic of OSW v0.3 is complete for all four bands at 25 W (ERC clean, 21 December
-> 2026), and the board is placed and routed (22 and 23 December 2026: DRC without errors and without unconnected
-> items, the schematic parity clean, every critical way within its target; [the PCB](#the-pcb)). The PA is computed
-> with the inductances of its copper as routed. v0.2, the 5 W board before it, was routed and ready to
-> order on 15 December 2026, but the owner chose to order v0.3 directly. The biggest risk of the polar transmitter
-> is checked on the bench: in the [Si5351 quick test](#getting-started-the-si5351-quick-test) a module followed the
-> phase updates on all four bands (18–20 December 2026). The next step is the first board — see
-> [the roadmap](#roadmap).
+> transmitter principle was chosen by simulation on 2 December 2026. Every curve below is computed and can be re-run: in
+> [`sim/polar/`](sim/polar/) with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the
+> component values of the board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
+> [`sim/mech/`](sim/mech/), the noise of the receiver in [`sim/qsd/`](sim/qsd/). The schematic of OSW v0.3 is complete
+> for all four bands at 25 W (ERC clean, 21 December 2026), and the board is placed and routed (22 and 23 December 2026:
+> DRC without errors and without unconnected items, the schematic parity clean, every critical way within its target;
+> [the PCB](#the-pcb)). The PA is computed with the inductances of its copper as routed. v0.2, the 5 W board before it,
+> was routed and ready to order on 15 December 2026, but the owner chose to order v0.3 directly. The biggest risk of the
+> polar transmitter is checked on the bench: in the [Si5351 quick test](#getting-started-the-si5351-quick-test) a module
+> followed the phase updates on all four bands (18–20 December 2026). The next step is the first board — see [the
+> roadmap](#roadmap).
 
 ---
 
@@ -521,10 +521,10 @@ the encoder bend the board by 0.006–0.033 mm ([sim/mech](sim/mech/)). The disp
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
 standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating) and are
-chosen when ordering; every other part carries the part number of a standard part. The first build of v0.3 fits 361
-of the 407 parts in the BOM; the other 46 are the stages of 80 and 40 m (39 parts), a snubber (2) and two fallbacks
-(5) ([build options](hardware/BUILD-OPTIONS.md)). The EPC2052 and the LMG1020 are chip-scale parts: they need reflow,
-not an iron.
+chosen when ordering; every other part carries the part number of a standard part. The first build of v0.3 fits 348
+of the 409 parts in the BOM; the other 61 are the stages of 80 and 40 m (39 parts), the accessory port (15), a snubber
+(2) and two fallbacks (5) ([build options](hardware/BUILD-OPTIONS.md)). The EPC2052 and the LMG1020 are chip-scale
+parts: they need reflow, not an iron.
 
 Since 5 December the board also has what the radio needs to work on its own
 ([details](hardware/README.md#front-and-accessory-port)):
@@ -558,8 +558,8 @@ Si5351's own supply, so USB alone feeds nothing into it, and the documents got c
 while transmitting and for battery operation. The owner decided the open points the same evening: R911 = 2.7 Ω (1.2 Ω on
 v0.3), the codec at 93.75 kS/s from a 24 MHz clock out of the USB PLL, a 16 V TVS at the input, at least 6 cm² of copper
 for the 5 V regulator, 4S LiFePO4 as the battery, C704 in a 2220 package (film capacitors on v0.3) and a TVS at the
-keying output. Still open: the noise figure of the receiver on 10 m, which the first board will show
-([open points](hardware/README.md#open-points)).
+keying output. Still open: the noise figure of the receiver on 10 m, computed since then ([sim/qsd](sim/qsd/)); the
+first board will show it.
 
 Ordering the parts on 7 December turned up two that are no longer made. TI discontinued the relay driver ULN2803A
 in its 18-pin package; U205 is now a Toshiba TBD62083A on the same footprint. As a DMOS driver it drops ≈ 0.2 V
@@ -659,6 +659,7 @@ sim/polar/       polar transmitter simulation: model, validation, study, results
 sim/pa/          the transmitter of the board, simulated with its component values: the 25 W stages of v0.3
                  (pa25.py and the scripts after it) and the 5 W stage of v0.2
 sim/filters/     band filters of the board: low-pass and band-pass of every band
+sim/qsd/         receive detector and its amplifiers: noise figure, sensitivity, image
 sim/tuner/       antenna tuner concept: values, loss, stress at 25 W, the tuning run, supply from the accessory port
 sim/mech/        bending of the board at the controls, on standoffs at its mounting holes
 sim/bands.py     band plan and band-dependent values, shared by sim/pa, sim/filters and sim/tuner
@@ -690,6 +691,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/polar_check.py                   # v0.2: the simulated stages in the polar model
 .venv/bin/python sim/pa/thermal.py                       # v0.2: heat and SWR limits at 5 W, about half an hour
 .venv/bin/python sim/filters/filters.py                  # board: band filters and coupling, a few seconds
+.venv/bin/python sim/qsd/qsd.py                          # receive detector: noise and image, a few seconds
 .venv/bin/python sim/tuner/tuner.py                      # antenna tuner concept, about three minutes
 .venv/bin/python sim/mech/plate.py                       # bending of the board at the controls, about 20 s
 ```
