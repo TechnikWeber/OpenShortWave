@@ -11,9 +11,9 @@ every checked step of this list. Every change of one board: check whether it con
 - [x] 2. 25 W board, before ordering: the resistors and capacitors of the receiver's I/Q amplifiers with the values of
   the firmware (z20), the board ID on U203 (z21, M5), three more mounting holes (z24). On the board since 27 December
   2026, with all checks clean.
-- [ ] 3. The answers to the three GitHub issues posted, issue 2 from bug to enhancement (z20).
+- [x] 3. The answers to the three GitHub issues posted, issue 2 from bug to enhancement (z20).
 - [ ] 4. Firmware: display, clocks and codec start with the 13.8 V (z22); one table per board and the board ID (z21).
-  The owner's wish: check every place where the board matters.
+  The owner's wish: check every place where the board matters. **In work: state, list and design in z25.**
 - [ ] 5. One repository for all versions (z21), both boards always kept up. Links from the blog post are no constraint:
   the owner may rework it as a whole at the end.
 - [ ] 6. 5 W board: a new revision with everything of z23, the half bridge of v0.3 included, and a hole at the rear.
@@ -570,7 +570,7 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
      v0.2 (5 W), which `main` showed then. The receiver, the synthesizer and the band-pass are the same on v0.3, so
      issue 2 (the unequal load of the detector, lower resistors for less noise) and the two parts of issue 3 (OPA1612,
      drive of the Si5351) hold for it too; issue 1 (no relays) and the rest of issue 3 (cost, one band first) are
-     about the whole radio. Drafts of the answers are in the chat; nothing is posted.
+     about the whole radio. The answers are posted since 27 December 2026; all three stay open.
      - **Found on the way** ([sim/qsd](sim/qsd/README.md)): with the 4.7 kΩ of the board the noise figure at the
        antenna is 24–27 dB, not the ≈ 20 dB assumed since 6 December. Behind the band-pass a sampling capacitor gets
        0.41 of the source's open-circuit voltage, not 0.9.
@@ -656,6 +656,46 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
        high instead of 1.5. To look at again in the fine placement of the texts.
      - **5 W board:** (119, 4) mm is free there too and comes with its next revision (z23). Beside its jack parts are in
        the way; without a hole there 20 N bend it by 1.3–2.3 mm, with one by 0.17–0.40 mm.
+   - z25. **Step 4 of the list at the top, state on 27 December 2026: prepared, no file of the firmware changed yet.**
+     - **Limits of the 5 W stage:** `sim/pa/limits5.py` (new; three BS170, 5 W, at most 54 V at the drain and 0.5 W per
+       transistor, the results in the form of `limits25.json`) and the option `stop` of `simulate()` in
+       `sim/pa/classe.py` (the drive stops while V_ENV is up). Not on `main`: the full run is not checked yet. Both
+       files are on the work branch `ci-check` (Claude's, to be deleted after step 4). To do: the full run
+       (`python sim/pa/limits5.py`, 10 processes), its rows for SWR 1 to 3 against `results/thermal.json`, and
+       `classe.py` without `stop` against its old results; then sim/pa/README.md and CLAUDE.md.
+       First numbers from a coarse trial, V_ENV 11 V into SWR 30: 99 V and 4.6 W per transistor on 80 m, 90 V and
+       4.0 W on 40 m, 121 V and 5.3 W on 10 m. So an open line allows about 1 W (51 to 54 V).
+     - **Where the board matters** (`firmware/osw/src`, if nothing else is said):
+       - the current sensor: `IPA_A_PER_V` in core/board.h (25 W: 2.5 A/V, 8.25 A full scale; 5 W: 0.5 A/V, 1.65 A),
+         used in app/hk.c, app/txcal.c, platform/host/hal_host.c and test/test_txcal.c;
+       - the limits: core/limits25_tab (from tools/gen_limits.py, checked by ci.yml), used in core/coupler.c, paheat.c,
+         txguard.c and txfast.c, app/tx.c, app/txcal.c (sweep) and hal_host.c;
+       - the numbers in txguard.c: 25 W, tuning 10 W, test 5 W, 6 A, the trip levels up to 1.2 and 5.5 W, the floor of
+         REF 0.10 V;
+       - the powers: settings.c (limits, tuning, FT8, WSPR), app.c (knob, CAT), cmds.c (`set pep..`, `tune`, `ft8_w`),
+         txcal.c (hold 10 W, sweep 5 W, smtap 2 W, iqtap 1 W, `cal pwr` up to 40 W);
+       - the tap: `RX_TAP_DB` in app/rx.h (5 W: 83.4, 82.9, 80.6, 77.7 dB; `RX_DBM_FS` is the same), `k_tap_db` in
+         hal_host.c;
+       - the displays: gui/scr_tx.c (steps and bar to 25 W), scr_rx.c, gui.c and scr_test.c (whole watts); web/panel
+         (bar and slider to 25 W);
+       - tests with 25 W numbers: app, coupler, paheat, txguard, tx, txcal, settings, gui, rxdsp, wspr, ana.
+       - The same on both: the pins, the dividers of VIN and V_ENV, the channels of U203 and U204, polarity, dead time
+         and largest duty cycle of the envelope PWM.
+     - **Design, table per board:** gen_limits.py writes both boards into one file; a new core/boards.{h,c} holds all of
+       the above per board and finds the board from the ID (P00 low: 25 W; P00, P01 and P15 open: 5 W; else none). A
+       setting `board` at the end of `osw_settings` (0: not chosen). Transmitting needs the setting, the ID and the
+       table in use to agree, checked in `txg_check` before a transmission, not during one. `board` at the end of
+       `osw_cal` too, so that a calibration of the other board is not used. The ID in the self-test and in `info`.
+       Order in `app_init`: settings, `hk_init` (reads U203), table, `txg_init`; no delay before `txg_init` (on the PC
+       `hal_delay_ms` runs core 1's tick). Tests and simulator for both boards.
+     - **Design, start with the 13.8 V:** core 0 reads VIN at the start. From 9 V everything starts as today; else
+       `app_poll` waits: on at 9 V held for 100 ms, off below about 7 V. Without the supply: no clock on GP4 and GP21,
+       the display's pins low, GP1 an input without a pull, CS0 of U1003 a GPIO driven low. When it comes: the display
+       reset, set up and drawn again, the backlight, the Si5351 and the codec set up again (`codec_init` split into a
+       part that runs once and a start), the self-test again. LVGL, console, CAT and flashing work with USB alone.
+     - **Found, not changed, for the owner to decide:** VIN_SENSE sits behind the fuse and the reverse-polarity part on
+       both boards, but the supply formula in txguard.c subtracts the drop of this input path (`lim_sup_r_input`) once
+       more: up to about 0.18 V too careful at full power.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
