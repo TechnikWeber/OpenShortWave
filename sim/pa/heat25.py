@@ -18,7 +18,7 @@ Model (finite volumes):
 - The system is block tridiagonal along x; it is solved directly, the die nodes by bordering. Over time: implicit
   Euler with the heat capacities of the die, the board and the heat sink.
 
-The geometry is that of the placed board v0.3 (hardware/tools/schgen/board.py, 22 December 2026): the four stages
+The geometry is that of the placed board v0.3 (hardware/osw-25w/LAYOUT.md, 22 December 2026): the four stages
 in a row along the 97 mm of the profile, 2 mm inside its rear edge, each driver 2.3 mm right of its die, three
 spacers between the stages and two at the front corners. Values marked "assumption" are not in a data sheet.
 
@@ -77,7 +77,7 @@ SINK_R = {37.5: 2.8, 50.0: 2.4}
 ORIENT = 1.2                # fins up, base horizontal, against the maker's vertical fins (assumption)
 SINK_MASS = 2.2             # profile as heavy as 2.2 times its base (assumption; Fischer gives no weight)
 
-# board: JLCPCB JLC04161H-7628 as in board.py; copper cover of each layer near the stages (assumption)
+# board: JLCPCB JLC04161H-7628 (hardware/osw-25w/LAYOUT.md); copper cover of each layer near the stages (assumption)
 CU_TOP, CU_IN, CU_BOT, PREPREG, CORE = 35e-6, 15.2e-6, 35e-6, 0.2104 * MM, 1.065 * MM
 COVER = dict(top=0.6, in1=0.95, in2=0.6, bot=0.7)
 K_CU, K_FR4_Z, K_FR4_XY, K_AL, K_AIR = 390.0, 0.3, 0.8, 200.0, 0.028
@@ -86,9 +86,9 @@ VIAS_AT_DIE = 8                                             # vias at the source
 H_TOP, H_BOT, H_RAD = 8.0, 5.0, 5.0     # convection and radiation inside the case [W/(m^2 K)] (assumption)
 T_CASE = 15.0                           # air inside the case above the room at full power (assumption)
 
-# layout as placed (board.py, 22 December 2026): the dies 2 mm inside the rear edge of the heat sink, which faces
+# layout as placed (22 December 2026): the dies 2 mm inside the rear edge of the heat sink, which faces
 # the networks; each driver 2.3 mm to the right of its die; three spacers between the stages, two at the front corners.
-DIE_X = [x * MM for x in (2.67, 33.17, 63.67, 74.63)]     # board.py: the dies in their lanes, x from the sink's left edge
+DIE_X = [x * MM for x in (2.67, 33.17, 63.67, 74.63)]     # the dies in their lanes, x from the sink's left edge
 DIE_Y = 2.0 * MM
 DRV_DX, DRV_DY = 2.3 * MM, 0.0                          # the driver beside its die, towards +x
 DRV_W, DRV_H = 3.0 * MM, 2.0 * MM                # the LMG1020 with its two gate resistors
@@ -99,7 +99,7 @@ def spacers(length, layout="between"):
     back = [(5 * MM, length - 5 * MM), (92 * MM, length - 5 * MM)]
     if layout == "corners":
         return [(5 * MM, 5 * MM), (92 * MM, 5 * MM)] + back
-    return [(x * MM, 4.5 * MM) for x in (20.7, 51.2, 87.0)] + back       # MP801-MP803 (board.py)
+    return [(x * MM, 4.5 * MM) for x in (20.7, 51.2, 87.0)] + back       # MP801-MP803
 
 
 # --------------------------------------------------------------------------

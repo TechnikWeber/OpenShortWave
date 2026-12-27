@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Grid router for OSW v0.2 and v0.3: a helper for the routing in KiCad (the KiCad file stays the source).
+"""Grid router for both boards: a helper for the routing in KiCad (the KiCad file stays the source).
 
 Reads the copper of the board (routeio.py export), routes nets island by island with A* on a raster of 0.05 mm over
 the routable layers F.Cu, In2.Cu and B.Cu (In1 is the ground plane), and writes tracks and vias as JSON, which
-routeio.py apply adds to the board. Clearances follow the net classes and the custom rules of osw.kicad_dru; check
-every result with KiCad's DRC (with --schematic-parity) and layoutcheck.py --strict. Runs on the host
-(numpy, Pillow: the .venv of the simulations), not in the KiCad container.
+routeio.py apply adds to the board. Widths and clearances come from the net classes of the board's osw.kicad_pro and
+the custom rules of its osw.kicad_dru; check every result with KiCad's DRC (with --schematic-parity) and
+layoutcheck.py --strict. Runs on the host (numpy, Pillow: the .venv of the simulations), not in the KiCad container.
 
-    python3 route.py route GEOM.json SPEC.json ROUTES.json [--refnets REFNETS.json] [--raster 0.1]
-    python3 route.py refnets LAYOUTCHECK.txt GEOM.json REFNETS.json
+    python3 route.py --board 25w route GEOM.json SPEC.json ROUTES.json [--refnets REFNETS.json] [--raster 0.1]
+    python3 route.py --board 25w refnets LAYOUTCHECK.txt GEOM.json REFNETS.json        (or 5w)
 
 SPEC: {"jobs": [{"net": "+5V", "lcost": [F.Cu, In2.Cu, B.Cu cost], "via_cost": 1.2,
                  "first": [["U101.3", "U205.10"], ...],   pairs of pads to join first, in this order
@@ -18,28 +18,31 @@ SPEC: {"jobs": [{"net": "+5V", "lcost": [F.Cu, In2.Cu, B.Cu cost], "via_cost": 1
 REFNETS: the nets whose tracks layoutcheck.py checks for a ground reference (route.py refnets reads them from the
 output of layoutcheck.py --strict); the router keeps vias and In2 copper of other nets off them.
 """
-import json, math, heapq, time
+import json, math, heapq, re, time
 from array import array
+import boards
 import numpy as np
 from PIL import Image, ImageDraw
 
+BOARD = boards.this()
 LAYERS = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu']
-CLASS = {  # width, clearance, via diameter, via drill (osw.kicad_pro, written by board.py CLASSES)
-    'Default': (0.2, 0.2, 0.6, 0.3), 'Analog': (0.25, 0.25, 0.6, 0.3), 'Clock': (0.25, 0.25, 0.6, 0.3),
-    'Gate': (0.3, 0.2, 0.6, 0.3), 'Switch': (1.2, 0.25, 0.8, 0.4),
-    'HighCurrent': (2.0, 0.25, 0.8, 0.4), 'PA_HV': (0.6, 0.6, 0.8, 0.4), 'Power': (0.5, 0.2, 0.8, 0.4),
-    'RF_PWR': (0.8, 0.6, 0.8, 0.4), 'RF_SIG': (0.36, 0.3, 0.6, 0.3)}
+# net class: width, clearance, via diameter, via drill
+CLASS = {c['name']: (c['track_width'], c['clearance'], c['via_diameter'], c['via_drill'])
+         for c in json.loads(BOARD.pro.read_text(encoding='utf-8'))['net_settings']['classes']}
 SI_CLOCKS = {'/CLK_RX', '/CLK_TX', '/CLK_MON', '/Synthesizer/CLK0_RAW', '/Synthesizer/CLK2_RAW',
              '/Synthesizer/TCXO_OUT', '/Synthesizer/XA_DRV', '/Synthesizer/XA'}
 EDGE, HOLE2HOLE, HOLECLR = 0.5, 0.5, 0.25
 SENSITIVE = {'Clock', 'RF_SIG', 'RF_PWR', 'PA_HV'}
-# rule "Fine-pitch pins" of osw.kicad_dru: 0.15 mm; on v0.3 also the four EPC2052 and their LMG1020
-FINE_PITCH = {'U301', 'U204', 'U901', 'Q811', 'Q821', 'Q831', 'Q841', 'U811', 'U821', 'U831', 'U841'}
+# the parts of the rule "Fine-pitch pins" of osw.kicad_dru: 0.15 mm
+FINE_PITCH = set(re.findall(r"intersectsCourtyard\('(\w+)'\)", re.search(
+    r'\(rule "Fine-pitch pins[^\n]*\n(?:[^\n]+\n)*', BOARD.dru.read_text(encoding='utf-8'))[0]))
 NECK = 0.25  # width of a track at a pin narrower than its net class width
-# switch nodes and other noisy or sensitive nets that unrelated routes should keep away from
-SENSITIVE_NETS = {'/Envelope/SW_ENV', '/Power/SW_5VF', '/PA80_D', '/PA40_D', '/PA20_D', '/PA10_D', '/Receiver/I_N', '/Receiver/Q_N', '/Receiver/I_P',
-                  '/Receiver/Q_P', '/Receiver/QSD_0', '/Receiver/QSD_90', '/Receiver/QSD_180', '/Receiver/QSD_270',
-                  '/RX_I', '/RX_Q', '/Receiver/VBIAS', '/Receiver/I_AMP', '/Receiver/Q_AMP'}
+# switch nodes and other noisy or sensitive nets that unrelated routes should keep away from (the drain node of the
+# 5 W board, the four of the 25 W board)
+SENSITIVE_NETS = {'/Envelope/SW_ENV', '/Power/SW_5VF', '/DRAIN', '/PA80_D', '/PA40_D', '/PA20_D', '/PA10_D',
+                  '/Receiver/I_N', '/Receiver/Q_N', '/Receiver/I_P', '/Receiver/Q_P', '/Receiver/QSD_0',
+                  '/Receiver/QSD_90', '/Receiver/QSD_180', '/Receiver/QSD_270', '/RX_I', '/RX_Q', '/Receiver/VBIAS',
+                  '/Receiver/I_AMP', '/Receiver/Q_AMP'}
 # nets whose outer-layer tracks layoutcheck.py checks for an unbroken ground reference underneath (filled by
 # main from --refnets, see route.py refnets)
 REF_NETS = set()
@@ -1090,14 +1093,7 @@ def route(geom, spec, out, r=0.05):
         'receiver': (['U401', 'U402', 'U403', 'C406', 'C407', 'C408', 'C409', 'R405', 'R406', 'R407', 'R408', 'R409', 'R410'],
                      {'+5VA', '+3.3VA'}),
         'synth': (['U301', 'X301', 'X302', 'R301', 'R303', 'R304', 'C301', 'C302', 'C303', 'C304'], {'+3.3VA'}),
-        # v0.3: the four stages under the heat sink, their drivers and the clock gate
-        'pa': ([f'{k}8{i}1' for k in ('Q', 'U') for i in range(1, 5)] + ['U802', 'U804', 'U805'],
-               {'+5VP', '/PA/DRV_DIS', '/CLK_TX', '/VENV'} | {f'/PA/{n}{b}' for n in ('CK', 'IN', 'G', 'OH', 'OL', 'SK')
-                                                               for b in ('80', '40', '20', '10')}
-               | {f'/PA{b}_D' for b in ('80', '40', '20', '10')}),
-        'envelope': (['Q701', 'Q702', 'C703', 'C708', 'C709', 'C710', 'C713', 'U701', 'L701'],
-                     {'+VIN', '/Envelope/SW_ENV', '/Envelope/GATE_H', '/Envelope/GATE_L', '/Envelope/HO_ENV',
-                      '/Envelope/LO_ENV', '/Envelope/HB_ENV', '/Envelope/VDD_ENV'}),
+        **BOARD.part('layout').REGIONS,         # the PA and the envelope converter
         'frontbuck': (['U107', 'L102', 'C124', 'C125', 'C126', 'C128', 'C129'], {'+5VF', '+VIN'}),
     }
     for name, (refs, nets) in REGIONS.items():
@@ -1125,7 +1121,6 @@ def route(geom, spec, out, r=0.05):
 
 def refnets(layoutcheck_txt, geom, out):
     """The nets layoutcheck.py checks for a ground reference, with their full names from the geometry."""
-    import re
     txt = open(layoutcheck_txt, encoding='utf-8').read()
     shorts = re.findall(r'^\s+(\S+): \w+, [\d.]+ mm .*missing reference', txt, re.M)
     nets = set(json.load(open(geom))['netclass'])

@@ -2,12 +2,12 @@
 """Ground stitching: vias on GND, placed with the clearances of route.py and written as a routes file (vias only)
 that routeio.py apply adds, locked like the rest of the routing.
 
-    # KiCad's Python (in the container or on Windows), in hardware/tools/schgen, KiCad closed
+    # KiCad's Python (in the container or on Windows), in hardware/tools/schgen, KiCad closed; for the 5 W board osw-5w
     python3 routeio.py export ../../osw-25w/osw.kicad_pcb geom.json
     python3 routeio.py fills ../../osw-25w/osw.kicad_pcb fills.json
     # on the host, with numpy and Pillow; refnets.json as for route.py (route.py refnets)
-    python3 stitch.py geom.json refnets.json fills.json stitch.json [--D 10] [--edge 6] [--track 4] [--ret 1.5]
-        [--passes 0123] [--png PNG]
+    python3 stitch.py --board 25w geom.json refnets.json fills.json stitch.json [--D 10] [--edge 6] [--track 4]
+        [--ret 1.5] [--passes 0123] [--png PNG]
     # KiCad's Python again: add the vias, refill
     python3 routeio.py apply ../../osw-25w/osw.kicad_pcb stitch.json ../../osw-25w/osw.kicad_pcb
 

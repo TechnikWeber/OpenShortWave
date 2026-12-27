@@ -1,10 +1,10 @@
-"""Draw the floor plan of the board with its critical spots (figure of hardware/osw-25w/LAYOUT.md).
+"""Draw the floor plan of a board with its critical spots (figure of its LAYOUT.md).
 
-    .venv/bin/python hardware/tools/schgen/floorplan.py
+    .venv/bin/python hardware/tools/schgen/floorplan.py --board 25w         # or 5w
 
 Reads osw.kicad_pcb: the board outline, the courtyard of every footprint, the floor plan on User.Drawings and the
-outline of the display on User.Comments. Writes hardware/osw-25w/images/osw-floorplan.png. Needs matplotlib, not
-pcbnew.
+outline of the display on User.Comments; the critical spots come from the layout.py of the board. Writes
+images/osw-floorplan.png in the folder of the board. Needs matplotlib, not pcbnew.
 """
 import math
 import sys
@@ -17,16 +17,12 @@ import matplotlib.pyplot as plt                                     # noqa: E402
 from matplotlib.patches import Circle, FancyArrowPatch, Polygon, Rectangle   # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
+import boards                                                       # noqa: E402
 import kisch as k                                                   # noqa: E402
 
-HW = Path(__file__).resolve().parents[2]
-PCB = HW / "osw-25w" / "osw.kicad_pcb"
-OUT = HW / "osw-25w" / "images" / "osw-floorplan.png"
-
-# the critical spots of hardware/osw-25w/LAYOUT.md: number, the part the marker sits next to, and at which corner of its
-# courtyard ("tl" top left, "tr" top right)
-SPOTS = [(1, "U107", "tr"), (2, "Q841", "tl"), (3, "Q702", "tl"), (4, "R703", "tl"), (5, "U402", "tl"),
-         (6, "U301", "tl"), (7, "L1222", "tl"), (8, "U101", "tl"), (9, "K901", "tl")]
+BOARD = boards.this()
+HW, PCB, OUT = boards.HW, BOARD.pcb, BOARD.images / "osw-floorplan.png"
+SPOTS = BOARD.part("layout").SPOTS
 ISOLATION = ("U107", "U402")        # the distance the figure dimensions: front buck to the receiver mixer
 
 INK, MUTED, GRID = "#1f2328", "#59636e", "#d0d7de"

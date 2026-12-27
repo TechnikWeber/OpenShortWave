@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Fabrication files of the board, written with kicad-cli into hardware/osw-25w/fab:
+"""Fabrication files of a board, written with kicad-cli into the folder fab of its project (hardware/osw-25w/fab):
 
-    python3 fab.py         # KiCad's Python (in the container or on Windows), in hardware/tools/schgen, KiCad closed
-    python3 fab.py --docs  # only the BOM and the schematic as PDF (osw.pdf), after a schematic change
+    python3 fab.py --board 25w         # or 5w; KiCad's Python (in the container or on Windows), KiCad closed
+    python3 fab.py --board 25w --docs  # only the BOM and the schematic as PDF (osw.pdf), after a schematic change
 
 - gerbers/: the Gerbers of the four copper layers, solder mask, paste, silkscreen and outline (X2, with the job
   file), the drill files with plated and non-plated holes apart, and the drill map;
-- osw-vX.Y-gerbers.zip: the same files for the board house (order the stack-up JLC04161H-7628, LAYOUT.md of the board),
-  named after the version in the revision of the board: (rev "0.3-draft") gives osw-v0.3-gerbers.zip;
+- osw-25w-vX.Y-gerbers.zip: the same files for the board house (order the stack-up JLC04161H-7628, LAYOUT.md of the
+  board), named after the board and the version in its revision: (rev "0.3-draft") gives osw-25w-v0.3-gerbers.zip;
 - osw-pos.csv: the position file of the fitted parts (mm, both sides, without the DNP parts);
 - and the BOM, osw-bom.csv in the folder of the board, as in its README.md.
 The zones are refilled first if they are out of date (--check-zones; the board file is not changed).
@@ -26,12 +26,11 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+import boards
 import kisch as k
 
-HW = Path(__file__).resolve().parents[2]
-PRJ = HW / "osw-25w"
-PCB, SCH = PRJ / "osw.kicad_pcb", PRJ / "osw.kicad_sch"
-FAB = PRJ / "fab"
+BOARD = boards.this()
+HW, PRJ, PCB, SCH, FAB = boards.HW, BOARD.prj, BOARD.pcb, BOARD.sch, BOARD.fab
 LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 BOM_FIELDS = "Reference,Value,Footprint,${QUANTITY},Manufacturer,MPN,Manufacturer 2,MPN 2,${DNP}"
 BOM_LABELS = "Reference,Value,Footprint,Qty,Manufacturer,MPN,Manufacturer 2,MPN 2,DNP"
@@ -87,9 +86,9 @@ def main():
             env = english(tmp)
             write_bom(env)
             cli(env, "sch", "export", "pdf", "--output", PRJ / "osw.pdf", SCH)
-        print("osw/osw-bom.csv, osw/osw.pdf")
+        print(f"{PRJ.name}/osw-bom.csv, {PRJ.name}/osw.pdf")
         return
-    zipped = FAB / f"osw-v{version()}-gerbers.zip"
+    zipped = FAB / f"{PRJ.name}-v{version()}-gerbers.zip"
     gerbers = FAB / "gerbers"
     if gerbers.exists():
         shutil.rmtree(gerbers)
@@ -103,12 +102,12 @@ def main():
             "--side", "both", "--exclude-dnp", PCB)
         write_bom(env)
     files = sorted(f for f in gerbers.iterdir() if f.is_file())
-    for old in FAB.glob("osw-v*-gerbers.zip"):  # the zip of an earlier revision
+    for old in FAB.glob("osw-*-gerbers.zip"):   # the zip of an earlier revision
         old.unlink()
     with zipfile.ZipFile(zipped, "w", zipfile.ZIP_DEFLATED) as z:
         for f in files:
             z.write(f, f.name)
-    print(f"{len(files)} files in {gerbers.relative_to(HW)} and {zipped.name}, osw-pos.csv, osw/osw-bom.csv")
+    print(f"{len(files)} files in {gerbers.relative_to(HW)} and {zipped.name}, osw-pos.csv, {PRJ.name}/osw-bom.csv")
     for f in files:
         print("  ", f.name)
 

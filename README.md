@@ -616,9 +616,9 @@ targets and the heights under the display and the heat sink.
 
 ### Production data
 
-v0.3 is routed (23 December 2026; [the four layers](hardware/osw-25w/images/osw-layers.png)). A tag `osw-v0.3`, set once
-the board is ready to order, publishes its Gerbers as a release, with the BOM, the position file, the schematic, the
-assembly drawing and the 3D model ([fabrication files](hardware/osw-25w/README.md#fabrication-files)). Until then the
+v0.3 is routed (23 December 2026; [the four layers](hardware/osw-25w/images/osw-layers.png)). A tag `osw-25w-v0.3`, set
+once the board is ready to order, publishes its Gerbers as a release, with the BOM, the position file, the schematic, the
+assembly drawing and the 3D model ([releases](hardware/README.md#releases)). Until then the
 [schematic](hardware/osw-25w/osw.pdf) and the [BOM](hardware/osw-25w/osw-bom.csv) are in the repository.
 
 <p>

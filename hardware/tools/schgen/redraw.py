@@ -1,38 +1,30 @@
-"""Draw the schematic of the board (OSW v0.3) from design.py (parts and connections) and sheets.py (placement and wires).
+"""Draw the schematic of a board from its design.py (parts and connections) and sheets.py (placement and wires), which
+share most of their sheets with the other board (boards.py).
 
-    python3 redraw.py            # refuses if a schematic file was edited since the last run
-    python3 redraw.py --force    # overwrite anyway: discards edits made in KiCad
-    python3 redraw.py --lint     # also list estimated overlaps of text, symbols and wires
+    python3 redraw.py --board 25w            # or 5w; refuses if a schematic file was edited since the last run
+    python3 redraw.py --board 25w --force    # overwrite anyway: discards edits made in KiCad
+    python3 redraw.py --board 25w --lint     # also list estimated overlaps of text, symbols and wires
 
 It refuses as well while KiCad has the project open. The project file keeps its settings (net classes, rules);
-only its sheet list is updated. The hashes of the written files go into generated.json next to this script, so
-that a later run notices edits made in KiCad. After the schematic, board.py prepares the PCB.
+only its sheet list is updated. The hashes of the written files go into generated.json in the folder of the board
+(osw_25w), so that a later run notices edits made in KiCad. After the schematic, update.py takes the changes onto the
+board.
 """
 import json
 import subprocess
 import sys
-from pathlib import Path
 
+import boards
 import kisch as k
 from kisch import Q, G
 
-HW = Path(__file__).resolve().parents[2]
-LIB = HW / "lib"
-PRJ = HW / "osw-25w"
-NAME = "osw"
-DATE = "2026-12-27"
-REV = "0.3-draft"
-STAMP = Path(__file__).with_name("generated.json")
-
-k.EXTRA_LIBS["osw"] = LIB / "osw.kicad_sym"
-k.FP_EXTRA["osw"] = LIB / "osw.pretty"
+BOARD = boards.this()
+design, sheets = BOARD.part("design"), BOARD.part("sheets")      # design.py also names the project library to kisch
 import build as b          # noqa: E402
 import draw                # noqa: E402
-from design import SHEETS  # noqa: E402
-import sheets              # noqa: E402
 
-COMMENTS = ["Draft, not reviewed: values are first cuts (hardware/README.md)",
-            "Source: tools/schgen/design.py and sheets.py; do not edit in KiCad"]
+PRJ, STAMP, NAME = BOARD.prj, BOARD.stamps, "osw"
+SHEETS = design.SHEETS
 
 
 def guard():
@@ -94,7 +86,7 @@ def main():
             em.pwr = pwr
             paper, items = b.emit_sheet(em, s, hier, f"/{root_uuid}/{s.uuid}", None)
         pwr = em.pwr
-        tb = b.title_block(s.title, REV, DATE, COMMENTS)
+        tb = b.title_block(s.title, design.REV, design.DATE, design.COMMENTS)
         b.write_sch(PRJ / s.file, s.uuid, paper, items, em, tb)
         sheet_pins[s.name] = sorted(n for n in s.nets() if n in hier)
         print(f"{s.file:20s} {paper}  parts {len(s.parts()):3d}  sheet pins {len(sheet_pins[s.name]):2d}"
@@ -105,7 +97,7 @@ def main():
         subprocess.run([k.KICAD_CLI, "sch", "upgrade", str(f)], check=True, capture_output=True)
     for lck in PRJ.glob("*.lck"):
         lck.unlink()
-    stamps = json.loads(STAMP.read_text(encoding="utf-8")) if STAMP.exists() else {}   # and board.py the board's
+    stamps = json.loads(STAMP.read_text(encoding="utf-8")) if STAMP.exists() else {}   # and those of placement.py
     stamps.update({f.name: k.sha(f) for f in PRJ.glob("*.kicad_sch")})
     STAMP.write_text(json.dumps(dict(sorted(stamps.items())), indent=1) + "\n", encoding="utf-8", newline="\n")
     print("hierarchical nets:", len(hier))
@@ -120,16 +112,7 @@ LAYOUT = [("Power", 0, 0), ("MCU", 1, 0), ("Front", 2, 0), ("Codec", 3, 0),
 def write_root(root_uuid, sheet_pins):
     b.uid = DetUid(f"{NAME}.kicad_sch")
     em = b.Emitter(NAME, root_uuid)
-    items = [b.note("OpenShortWave OSW v0.3", 15.24, 15.24, 3.0, True),
-             b.note("Product board at 25 W, routed on 23 December 2026, not reviewed by an expert and not for "
-                    "ordering yet. 80, 40, 20 and 10 m, relay-switched (11 m transmit only with JP203 cut, into a "
-                    "dummy\n"
-                    "load). First build: receive on every band, transmit on 20 m and 11+10 m (the stages and networks "
-                    "of 80 and 40 m not fitted). Polar transmitter (Si5351 phase path, envelope buck, class E PA of\n"
-                    "one EPC2052 per band under one heat sink), Tayloe receiver and 24-bit codec (its DAC drives the "
-                    "audio) around a Raspberry Pi Pico 2; 4-inch TFT with touch. Sheet pins and the labels\nnext to "
-                    "them connect the sheets; power rails are global. Values are first cuts; the class E stages, the "
-                    "envelope filter and the band filters are simulated (sim/pa, sim/filters).", 15.24, 21.59)]
+    items = [b.note(design.TITLE, 15.24, 15.24, 3.0, True), b.note(design.NOTE, 15.24, 21.59)]
     by_name = {s.name: s for s in SHEETS}
     colw, sw, y0 = 95.25, 45.72, 45.72
     row_y = [y0]
@@ -168,7 +151,7 @@ def write_root(root_uuid, sheet_pins):
         sheet.append(["instances", ["project", Q(NAME), ["path", Q(f"/{root_uuid}"),
                                                          ["page", Q(str(SHEETS.index(s) + 2))]]]])
         items.append(sheet)
-    tb = b.title_block("Overview", REV, DATE, COMMENTS)
+    tb = b.title_block("Overview", design.REV, design.DATE, design.COMMENTS)
     b.write_sch(PRJ / f"{NAME}.kicad_sch", root_uuid, "A3", items, em, tb,
                 root_extra=[["sheet_instances", ["path", Q("/"), ["page", Q("1")]]]])
 

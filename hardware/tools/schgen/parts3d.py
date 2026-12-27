@@ -3,8 +3,8 @@ toroid3d.py).
 
     python3 footprints.py       # writes them together with the footprints and the toroid models
 
-- Fuse_2920_7451Metric.wrl: the polyfuse F101 (Bourns MF-LSMF500/16X-2 on v0.3), body 7.4 x 5.1 x 0.9 mm with
-  tinned ends.
+- Fuse_2920_7451Metric.wrl: the polyfuse F101 of the 25 W board (Bourns MF-LSMF500/16X-2), body 7.4 x 5.1 x 0.9 mm
+  with tinned ends; Fuse_1812_4532Metric.wrl: that of the 5 W board, 4.5 x 3.2 x 1.0 mm.
 - EPC2052.wrl: the GaN transistor of the PA stages (v0.3), a die of 1.5 x 1.5 mm, 0.685 mm high, on its nine solder
   bumps (EPC data sheet), the bumps at the pads of footprints.epc2052().
 - Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm.wrl: the gate driver LMG1020 (YFF, TI data sheet: 0.855 x 1.255 mm,
@@ -32,14 +32,14 @@ toroid3d.py).
   (STANDOFF_H; Würth WA-SSTII 970170321, steel with a gloss zinc finish), at each of the four holes of the display.
 
 Typical sizes of the packages, not of one part number, except the display, the socket, the terminals, the dies and the
-heat sink, which follow their drawings. board.py gives the fuse, the TCXO and the LMG1020 their models, the display to
+heat sink, which follow their drawings. board.py gives the fuses, the TCXO and the LMG1020 their models, the display to
 J1005 and the standoffs to H3, H5, H7 and H8 (MOUNTED3D); the others are named in their footprints (footprints.py).
 """
 import math
 
 import toroid3d as t3
 
-FUSE = "Fuse_2920_7451Metric.wrl"
+FUSE, FUSE_1812 = "Fuse_2920_7451Metric.wrl", "Fuse_1812_4532Metric.wrl"
 EPC2052 = "EPC2052.wrl"
 LMG1020 = "Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm.wrl"
 SK04 = "Heatsink_Fischer_SK04_37.5mm.wrl"
@@ -117,12 +117,12 @@ def lathe(cx, cy, prof, n=32):
     return v, faces
 
 
-def fuse():
-    ln, w, h, cap = 7.4, 5.1, 0.9, 0.8
+def fuse(size, ln, w, h, cap):
+    """Polyfuse: length, width and height of the body, the length of its ends."""
     body = box(-ln / 2 + cap, ln / 2 - cap, -w / 2, w / 2, 0.0, h)
     ends = t3.merge([box(-ln / 2, -ln / 2 + cap, -w / 2 - 0.02, w / 2 + 0.02, 0.0, h + 0.02),
                      box(ln / 2 - cap, ln / 2, -w / 2 - 0.02, w / 2 + 0.02, 0.0, h + 0.02)])
-    return ["#VRML V2.0 utf8\n", "# polyfuse 2920 (hardware/tools/schgen/parts3d.py)\n",
+    return ["#VRML V2.0 utf8\n", f"# polyfuse {size} (hardware/tools/schgen/parts3d.py)\n",
             t3.shape(*body, FUSE_BODY, spec=0.1, shine=0.2), t3.shape(*ends, TIN, spec=0.5, shine=0.5)]
 
 
@@ -270,7 +270,7 @@ def standoff():
 
 def write():
     t3.DIR3D.mkdir(parents=True, exist_ok=True)
-    models = ((FUSE, fuse()), (OSC, oscillator()), (OSC2016, oscillator2016()), (DISPLAY, display()),
+    models = ((FUSE, fuse("2920", 7.4, 5.1, 0.9, 0.8)), (FUSE_1812, fuse("1812", 4.5, 3.2, 1.0, 0.5)), (OSC, oscillator()), (OSC2016, oscillator2016()), (DISPLAY, display()),
               (ESW, socket_esw()), (STANDOFF, standoff()), (EPC2052, epc2052()), (LMG1020, lmg1020()),
               (SK04, heatsink()), *((tbl_name(o) + ".wrl", terminal(o)) for o in TBL))
     for name, parts in models:

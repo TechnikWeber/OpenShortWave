@@ -1,4 +1,4 @@
-"""Footprints that the project library gained after the first draft, drawn from the datasheet dimensions, copies of
+"""The footprints of the project library, for both boards: drawn from the datasheet dimensions, copies of
 three KiCad footprints whose silkscreen ends at the board edge, of three in the gate loops of the PA without their
 silkscreen outlines, of the relay K901 with smaller pads and of the spacer under the heat sink with a ground ring
 underneath, and the 3D models of the hand-wound toroids.
@@ -15,6 +15,7 @@ import math
 import re
 from pathlib import Path
 
+import boards
 import kisch as k
 import parts3d
 import toroid3d as t3
@@ -167,8 +168,8 @@ def epc2052():
     f.write()
 
 
-# The back edge of HS801 runs over the 1 µF capacitors C8x2 of the four stages, at these x from its middle (board.py,
-# pa_stages): the silkscreen leaves SINK_GAP free on either side of each, off their pads (NEXT.md S1).
+# The back edge of HS801 runs over the 1 µF capacitors C8x2 of the four stages, at these x from its middle
+# (osw_25w/placement.py, pa_stages): the silkscreen leaves SINK_GAP free on either side of each, off their pads (NEXT.md S1).
 SINK_C2_X = (-44.37, -13.87, 16.63, 27.59)
 SINK_GAP = 1.05
 
@@ -437,7 +438,7 @@ def edge_part(lib, name, edge_y, notch, own3d):
 
 
 # KiCad footprints of the gate loops, copied without their silkscreen outlines (24 December 2026, NEXT.md S1): the
-# driver, its supply capacitors and its gate resistors sit 0.15-0.2 mm apart (board.py, pa_stages), closer than their
+# driver, its supply capacitors and its gate resistors sit 0.15-0.2 mm apart (placement.py, pa_stages), closer than their
 # outlines allow, which crossed the pads of their neighbours and each other. The LMG1020 keeps a pin-1 mark, smaller
 # than KiCad's and beside its ball A1 instead of above it, where the capacitor C8x1 leaves room. Everything else is
 # KiCad's footprint, with the 3D model board.py gives it. (library, name, the corners of the pin-1 mark or None, own
@@ -499,20 +500,21 @@ def relay_g6k_y():
 
 # footprints and models replaced: the lying toroids by the standing ones, the tall WR-TBL 2535 terminals (the 2-pin
 # one 18 mm) by the 8.5 mm ones of series 2141 and 2109 (11 December 2026), the 11 mm standoffs by the 17 mm ones;
-# the RCA jack and the 4-pin terminal of the accessory port went on 14 December 2026 (box header J903); the 1812
-# polyfuse on 21 December 2026 (v0.3: 2920); the standing T37 and T50 of v0.2 on 22 December 2026 (v0.3: T68, T106)
+# the RCA jack and the 4-pin terminal of the accessory port went on 14 December 2026 (box header J903)
 RETIRED = ("L_Toroid_T37_Horizontal", "L_Toroid_FT50_Horizontal", "L_Toroid_T68_Horizontal", "T_Toroid_FT37_Coupler",
-           "L_Toroid_T37_Vertical", "L_Toroid_T50_Vertical",
            "TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal",
            "TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal", "RCA_SameSky_RCJ-01x_Horizontal",
            "TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal")
-RETIRED3D = ("Fuse_1812_4532Metric.wrl", "TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal.step",
+RETIRED3D = ("TerminalBlock_Wuerth_691253510002_1x02_P5.08mm_Horizontal.step",
              "TerminalBlock_Wuerth_691253510004_1x04_P5.08mm_Horizontal.wrl", "Standoff_M3_Hex5.5_L11mm.wrl",
              "RCA_SameSky_RCJ-01x_Horizontal.wrl", "TerminalBlock_Wuerth_691210910004_1x04_P2.54mm_Horizontal.wrl")
-TOROIDS = ("osw:L_Toroid_T68_Vertical", "osw:L_Toroid_T106_Horizontal", "osw:T_Toroid_FT37_Coupler_Vertical")
+TOROIDS = ("osw:L_Toroid_T37_Vertical", "osw:L_Toroid_T50_Vertical", "osw:L_Toroid_T68_Vertical",
+           "osw:L_Toroid_T106_Horizontal", "osw:T_Toroid_FT37_Coupler_Vertical")
 
 
 def main():
+    toroid_vertical("T37", ("T37",), "0.67µ T37-6 15t")
+    toroid_vertical("T50", ("T50", "FT50"), "2.6µ T50-2 23t")
     toroid_vertical("T68", ("T68",), "3µ T68-2 23t")
     toroid_horizontal("T106", "0.19µ T106-6 4t")
     coupler_vertical()
@@ -529,9 +531,8 @@ def main():
         (LIB / f"{name}.kicad_mod").unlink(missing_ok=True)
     for name in RETIRED3D:
         (t3.DIR3D / name).unlink(missing_ok=True)
-    k.EXTRA_LIBS["osw"] = LIB.parent / "osw.kicad_sym"
-    from design import SHEETS
-    windings = sorted({p.value for s in SHEETS for p in s.parts() if p.fp in TOROIDS})
+    windings = sorted({p.value for name in boards.NAMES for s in boards.Board(name).part("design").SHEETS
+                       for p in s.parts() if p.fp in TOROIDS})
     for old in t3.DIR3D.glob("*.wrl"):                  # earlier toroid models (the Würth models are STEP)
         if re.fullmatch(r"F?T\d+-\d+_(coupler_)?\d+t\.wrl", old.name):
             old.unlink()

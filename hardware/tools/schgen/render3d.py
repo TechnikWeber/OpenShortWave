@@ -1,4 +1,4 @@
-"""3D images of the board in hardware/osw-25w/images:
+"""3D images of a board in the folder images of its project (hardware/osw-25w/images):
 
 - osw-3d.png: as fitted, from above (KiCad leaves DNP parts out);
 - osw-3d-allbands.png: with every part, the options that are not fitted included, from above;
@@ -7,12 +7,12 @@
   (firmware/osw/docs/ui/screen1.png, from firmware/osw/tools/ui_mockup.py);
 - osw-3d-front.png: as fitted, with the display, the right part of the board straight from the front and without
   perspective; two lines mark the top of the display glass and of the tallest toroid, under the flat front plate.
-  The heat sink of the PA is left out of this view, so that the parts behind it show; a third line marks its top,
-  which goes up through the cutout in the lid.
+  The heat sink of the PA of the 25 W board is left out of this view, so that the parts behind it show; a third line
+  marks its top, which goes up through the cutout in the lid.
 
-    python3 render3d.py                     # in the KiCad container
-    python3 render3d.py --blog FILE.jpg     # also the front view with German labels, for the blog post
-    python3 render3d.py --only osw-3d-display.png        # one of the images
+    python3 render3d.py --board 25w                     # or 5w; in the KiCad container
+    python3 render3d.py --board 25w --blog FILE.jpg     # also the front view with German labels, for the blog post
+    python3 render3d.py --board 25w --only osw-3d-display.png        # one of the images
 
 The views from above leave the display module out, so that the parts below it show; its four standoffs stay. Every
 3D model the board uses is in hardware/lib (kicad-3dmodels, osw.3dshapes), so neither the KiCad 3D library nor
@@ -42,9 +42,8 @@ import pcbnew
 from PIL import Image, ImageDraw, ImageFont
 from screen3d import put_screen
 
-HW = Path(__file__).resolve().parents[2]
-PCB = HW / "osw-25w" / "osw.kicad_pcb"
-IMG = HW / "osw-25w" / "images"
+L = bd.layout               # the numbers of the board
+HW, PCB, IMG = bd.HW, bd.PCB, bd.BOARD.images
 UI = HW.parent / "firmware" / "osw" / "docs" / "ui" / "screen1.png"   # what the display shows
 KEY = "osw-render.key.wrl"  # the display model with the green active area, next to the board while rendering
 WIDTH = 1600                # px of the images in the documents
@@ -141,7 +140,7 @@ def front(b, pcb, png, blog):
     col = lambda x: round(left + (x - bx0) * px)
     row = lambda z: round(top - z * px)
 
-    dx1 = bd.X0 + bd.DISPLAY_AT[0] + bd.DISPLAY_SIZE[0]         # right edge of the display module
+    dx1 = L.X0 + L.DISPLAY_AT[0] + L.DISPLAY_SIZE[0]            # right edge of the display module
     crt = tf.GetCourtyard(pcbnew.F_CrtYd).BBox()
     tx0, tx1 = pcbnew.ToMM(crt.GetLeft()), pcbnew.ToMM(crt.GetRight())
     for what, want, x0, x1 in (("display glass", glass, dx1 - SHOWN, dx1),
@@ -152,7 +151,8 @@ def front(b, pcb, png, blog):
 
     c0 = col(dx1 - SHOWN)
     c1 = min(im.getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox()[2] + 8, w)
-    r0 = max(min(solid.crop((c0, 0, c1, h)).getbbox()[1], row(glass + 4.5), row(SINK_TOP + 3.5)) - round(2.5 * px), 0)
+    room = max(glass + 4.5, SINK_TOP + 3.5 if L.SINK else 0)    # for the labels above the highest line
+    r0 = max(min(solid.crop((c0, 0, c1, h)).getbbox()[1], row(room)) - round(2.5 * px), 0)
     r1 = min(round(bottom + 2.0 * px), h)
     s = WIDTH / (c1 - c0)                                       # image px per render px
     size = (WIDTH, round((r1 - r0) * s))
@@ -163,8 +163,6 @@ def front(b, pcb, png, blog):
     yg, yt = row(glass), row(tall)
     glass_end = c0 + solid.crop((c0, yg + 2, col(dx1 + 1), yg + 3)).getbbox()[2]
 
-    sx0, sx1 = bd.X0 + bd.SINK[0], bd.X0 + bd.SINK[0] + bd.SINK_SIZE[0]
-
     def draw(lang):
         t_glass, t_tall, t_gap, t_sink, mark = TEXT[lang]
         num = lambda v, n: f"{v:.{n}f}".replace(".", mark)
@@ -172,14 +170,15 @@ def front(b, pcb, png, blog):
         img = base.copy()
         d = ImageDraw.Draw(img)
         f = font(34)
-        # the heat sink, left out of the render: its top over its width, the label above the line
-        ys, xs0, xs1 = Y(row(SINK_TOP)), X(col(sx0)), min(X(col(sx1)), WIDTH)
-        x = xs0
-        while x < xs1:
-            d.line([(x, ys), (min(x + 16, xs1), ys)], fill=INK, width=3)
-            x += 26
-        d.text((xs0 + 12, ys - 7), t_sink.format(num(SINK_TOP, 1)), font=f, fill=INK, anchor="ld",
-               stroke_width=4, stroke_fill="white")
+        if L.SINK:      # the heat sink, left out of the render: its top over its width, the label above the line
+            sx0 = L.X0 + L.SINK[0]
+            ys, xs0, xs1 = Y(row(SINK_TOP)), X(col(sx0)), min(X(col(sx0 + L.SINK_SIZE[0])), WIDTH)
+            x = xs0
+            while x < xs1:
+                d.line([(x, ys), (min(x + 16, xs1), ys)], fill=INK, width=3)
+                x += 26
+            d.text((xs0 + 12, ys - 7), t_sink.format(num(SINK_TOP, 1)), font=f, fill=INK, anchor="ld",
+                   stroke_width=4, stroke_fill="white")
         for y in (Y(yg), Y(yt)):                                # dashed, from the end of the glass on
             x = X(glass_end)
             while x < WIDTH:
@@ -213,8 +212,8 @@ def front(b, pcb, png, blog):
         return img
 
     draw("en").save(png)
-    print(f"{png.relative_to(HW.parent)}: {size[0]} x {size[1]}, glass {glass:.2f} mm, "
-          f"{tf.GetReference()} {tall:.2f} mm, heat sink {SINK_TOP:.1f} mm, {px:.3f} px/mm")
+    print(f"{png.relative_to(HW.parent)}: {size[0]} x {size[1]}, glass {glass:.2f} mm, {tf.GetReference()} {tall:.2f} mm, "
+          + (f"heat sink {SINK_TOP:.1f} mm, " if L.SINK else "") + f"{px:.3f} px/mm")
     if blog:
         draw("de").save(blog, quality=82)
         print(f"{blog}: the same with German labels")

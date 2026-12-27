@@ -1,6 +1,6 @@
 """Coupler of board v0.3 at 25 W: the voltages at the ADC (FWD, REF) and the stress on its parts, in ngspice.
 
-The Bruene coupler of the sheet RF out (hardware/tools/schgen/design.py): T901 (FT37-43, the line as the one-turn
+The Bruene coupler of the sheet RF out (hardware/tools/schgen/osw_25w/design.py): T901 (FT37-43, the line as the one-turn
 primary, 10 turns) with R901/R902 24 ohm, the divider C905 10 pF / C906 180 pF, its DC return L901 (100 µH with 5 ohm
 and 3 pF), the detectors D902/D903 (1N5711) with C907/C908 10 nF and R903/R905 10 kΩ, and R904/R906 with C909/C910 to
 the ADC of the RP2350. Board v0.2 takes R904/R906 4.7 kΩ straight to the ADC and C906 180 pF; the proposal for v0.3

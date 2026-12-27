@@ -1,14 +1,20 @@
-"""Compare the netlist KiCad exports with the connections in design.py (valid for the generated draft)."""
-import subprocess, sys, collections, tempfile
+"""Compare the netlist KiCad exports with the connections in the design.py of a board:
+
+    python3 check.py --board 25w [NETLIST]       # or 5w; NETLIST: where the exported netlist goes
+"""
+import collections
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
+
+import boards
 import kisch as k
-HW = Path(__file__).resolve().parents[2]
-k.EXTRA_LIBS["osw"] = HW / "lib" / "osw.kicad_sym"
-k.FP_EXTRA["osw"] = HW / "lib" / "osw.pretty"
-from design import SHEETS
-PRJ = HW / "osw-25w"
+
+BOARD = boards.this()
+SHEETS = BOARD.part("design").SHEETS
 out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp()) / "osw.net"
-subprocess.run([k.KICAD_CLI, "sch", "export", "netlist", "-o", str(out), str(PRJ / "osw.kicad_sch")],
+subprocess.run([k.KICAD_CLI, "sch", "export", "netlist", "-o", str(out), str(BOARD.sch)],
                check=True, capture_output=True)
 net = k.parse(out.read_text(encoding="utf-8"))
 got = {}
@@ -38,4 +44,4 @@ for x in nc:
     if gn and len(got[gn]) > 1:
         bad += 1
         print("NC pin connected:", x, gn)
-print(f"nets expected {len(exp)}, exported {len(got)}, mismatches {bad}")
+print(f"{BOARD.name}: nets expected {len(exp)}, exported {len(got)}, mismatches {bad}")

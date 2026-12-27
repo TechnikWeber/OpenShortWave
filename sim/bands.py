@@ -10,9 +10,10 @@ the net series reactance stays at 38.7 ohm, and the inductors are wound on T68-6
 at 3.5 MHz; C1101 = 470p, 13 % more shunt C than nominal, lifts the lower band edge to 5.0 W and lowers the drain
 peak by 4 V, at a slightly lower power at the top of the band (search over E12 values, 4 December 2026).
 
-The values are the ones on the schematic (hardware/tools/schgen/design.py: sheets PA networks, Low-pass and
-Band-pass). 11 m is receive only: it uses the 10 m low-pass and band-pass; transmitting there needs the jumper
-JP203 cut and the firmware setting (README.md of the board).
+The values are the ones on the schematic of the 5 W board (hardware/tools/schgen: osw_5w/design.py for the sheets PA
+networks and Low-pass; design.py for the Band-pass, the same on both boards). 11 m is receive only: it uses the 10 m
+low-pass and band-pass; transmitting there needs the jumper JP203 cut and the firmware setting (README.md of the
+board).
 """
 from dataclasses import dataclass
 

@@ -1,27 +1,28 @@
 #!/usr/bin/env python3
-"""Pictures of the four copper layers of the board, for a look over the routing without KiCad:
+"""Pictures of the four copper layers of a board, for a look over the routing without KiCad:
 
-    python3 layers.py                    # KiCad's Python (in the container or on Windows), in hardware/tools/schgen
-    python3 layers.py --blog DIR         # also the overview with German labels, for the blog post (DIR/NAME.jpg)
+    python3 layers.py --board 25w                # or 5w; KiCad's Python (in the container or on Windows)
+    python3 layers.py --board 25w --blog DIR     # also the overview with German labels, for the blog post (DIR/NAME.jpg)
 
-- hardware/osw-25w/images/osw-layer-1-top.png, -2-in1.png, -3-in2.png, -4-bottom.png: one layer each, 3000 px wide
-  (13.3 px/mm), in the colours of KiCad's layers on its dark background: the copper of the zones, tracks, pads and
+Into the folder images of the board (hardware/osw-25w/images):
+
+- osw-layer-1-top.png, -2-in1.png, -3-in2.png, -4-bottom.png: one layer each, 13.3 px/mm, in the colours of KiCad's layers on its dark background: the copper of the zones, tracks, pads and
   vias, the holes light, and the outline of the board. Every layer is seen from above, the bottom one as well (as
   through the board, not mirrored), so that the four lie on top of each other.
-- hardware/osw-25w/images/osw-layers.png: the four side by side, 2 x 2, 1600 px wide, with their names.
+- osw-layers.png: the four side by side, 2 x 2, 1600 px wide, with their names.
 The zones are drawn as they are filled in the file: fill them in KiCad (B) or run the DRC before.
 """
 import argparse
 import math
 from pathlib import Path
 
+import boards
 import pcbnew
 from PIL import Image, ImageDraw, ImageFont
 
-HW = Path(__file__).resolve().parents[2]
-PCB = HW / "osw-25w" / "osw.kicad_pcb"
-IMG = HW / "osw-25w" / "images"
-PX = 3000 / 225.0           # px per mm of the single pictures (the board is 225 mm wide)
+BOARD = boards.this()
+HW, PCB, IMG = boards.HW, BOARD.pcb, BOARD.images
+PX = 3000 / 225.0           # px per mm of the single pictures: 3000 px for the 225 mm of the 5 W board
 SS = 2                      # supersampling, for smooth edges
 MARGIN = 2.0                # mm around the board
 BACK = (0, 16, 35)          # KiCad's background

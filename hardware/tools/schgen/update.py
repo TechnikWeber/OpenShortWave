@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Take the changes of the schematic onto the routed board, as F8 does in the PCB editor.
 
-    python3 update.py                               show what differs, change nothing
-    python3 update.py --apply [REF=X,Y[,ANGLE] ...]  take it over, then refill the zones and save the board
+    python3 update.py --board 25w                               (or 5w) show what differs, change nothing
+    python3 update.py --board 25w --apply [REF=X,Y[,ANGLE] ...]  take it over, then refill the zones, save the board
 
 It compares the netlist of the schematic (board.netlist(), from kicad-cli) with osw.kicad_pcb: values, fields, DNP
 and BOM marks, the link of each part to its symbol, footprints and the nets of the pads. A part that is new in the
-schematic needs its place, in mm from the rear left corner of the board as in hardware/osw-25w/LAYOUT.md; it gets the owner's
+schematic needs its place, in mm from the rear left corner of the board as in its LAYOUT.md; it gets the owner's
 text sizes. A part that is gone from the schematic is removed, one with another footprint gets the new one in its
 place. Tracks and vias stay as they are: those that end on a pad which has changed its net are listed, and new
 connections are routed in KiCad or with route.py. The project file stays untouched, and the script refuses while
-KiCad has the project open. Run the DRC with --schematic-parity afterwards (hardware/README.md).
+KiCad has the project open. Run the DRC with --schematic-parity afterwards (README.md of the board).
 """
+import os
 import re
 import sys
 
@@ -37,9 +38,11 @@ def differences(f, c, pinnet, in_bom):
     out = []
     want = {key: v for key, v in c["fields"].items() if key not in SKIP}
     have = free_fields(f)
+    path = f.GetPath().AsString()
     for what, a, b in (("value", f.GetValue(), c["value"]),
                        ("datasheet", f.GetFieldText("Datasheet"), c["fields"].get("Datasheet", "")),
-                       ("footprint", f.GetFPIDAsString(), c["fp"]), ("symbol", f.GetPath().AsString(), c["path"]),
+                       ("footprint", f.GetFPIDAsString(), c["fp"]),
+                       ("symbol", path, path if path in c["paths"] else c["path"]),        # any unit of it will do
                        ("sheet", (f.GetSheetname(), f.GetSheetfile()), (c["sheetname"], c["sheetfile"])),
                        ("DNP", f.IsDNP(), c["dnp"]), ("not in the BOM", f.IsExcludedFromBOM(), not in_bom)):
         if a != b:
@@ -57,7 +60,8 @@ def differences(f, c, pinnet, in_bom):
 def take(b, f, c, pinnet, in_bom):
     """Give the footprint f everything its symbol c says. Returns the pads with a new net."""
     f.SetValue(c["value"])
-    f.SetPath(pcbnew.KIID_PATH(c["path"]))
+    if f.GetPath().AsString() not in c["paths"]:
+        f.SetPath(pcbnew.KIID_PATH(c["path"]))
     f.SetSheetname(c["sheetname"])
     f.SetSheetfile(c["sheetfile"])
     f.SetDNP(c["dnp"])
@@ -81,7 +85,7 @@ def take(b, f, c, pinnet, in_bom):
             ni = pcbnew.NETINFO_ITEM(b, name)
             b.Add(ni)
         p.SetNet(ni)
-        if f.GetReference() in bd.SOLID_GND and name == "GND":
+        if f.GetReference() in bd.layout.SOLID_GND and name == "GND":
             p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
         moved.append(p)
     return moved
@@ -138,7 +142,7 @@ def main():
         print(f"gone     {ref}: {on[ref].GetValue()}, {on[ref].GetFPIDAsString()}")
     for ref, d in changed.items():
         print(f"changed  {ref}: " + "; ".join(f"{what} {a!r} -> {c!r}" for what, a, c in d))
-    print(f"{len(new)} new, {len(gone)} gone, {len(changed)} changed")
+    print(f"{bd.PRJ.name}: {len(new)} new, {len(gone)} gone, {len(changed)} changed")
     if not do:
         return
     no_place = [ref for ref in new if ref not in places]
@@ -155,7 +159,8 @@ def main():
         if f.GetFPIDAsString() != c["fp"]:
             p, angle, back = f.GetPosition(), f.GetOrientationDegrees(), f.IsFlipped()
             b.Remove(f)
-            f = add(b, ref, c, (pcbnew.ToMM(p.x) - bd.X0, pcbnew.ToMM(p.y) - bd.Y0, 0 if back else angle))
+            f = add(b, ref, c, (pcbnew.ToMM(p.x) - bd.layout.X0, pcbnew.ToMM(p.y) - bd.layout.Y0,
+                                0 if back else angle))
             if back:
                 f.Flip(f.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
                 f.SetOrientationDegrees(angle)
@@ -171,10 +176,10 @@ def main():
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     if not pcbnew.SaveBoard(str(bd.PCB), b, True):          # True: the project file stays as it is
         sys.exit("saving the board failed")
-    print("saved", bd.PCB.name)
+    print("saved", bd.PCB.relative_to(bd.HW))
 
 
 if __name__ == "__main__":
     main()
     sys.stdout.flush()
-    bd.os._exit(0)              # pcbnew can crash while Python tears down its objects
+    os._exit(0)              # pcbnew can crash while Python tears down its objects

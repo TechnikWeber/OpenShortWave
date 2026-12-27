@@ -1,8 +1,8 @@
 """Draw the proposed floor plan of board v0.3 at 25 W (figure of hardware/osw-25w/LAYOUT.md, Floor plan of v0.3).
 
-    .venv/bin/python hardware/tools/schgen/floorplan25.py
+    .venv/bin/python hardware/tools/schgen/osw_25w/floorplan25.py
 
-A proposal, before any part moves in board.py: the blocks of v0.2 where they stay, the new transmitter part to the
+A proposal of 21 December 2026, before any part moved: the blocks of v0.2 where they stay, the new transmitter part to the
 right and the tall parts to scale (heat sink, toroids, converter inductors, display). Writes
 hardware/osw-25w/images/osw-v03-floorplan.png. Needs matplotlib, not pcbnew.
 """
@@ -14,13 +14,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt                                     # noqa: E402
 from matplotlib.patches import Circle, Rectangle                    # noqa: E402
 
-HW = Path(__file__).resolve().parents[2]
+HW = Path(__file__).resolve().parents[3]
 OUT = HW / "osw-25w" / "images" / "osw-v03-floorplan.png"
 
 W, H = 275.0, 150.0                 # proposed board [mm]; v0.2: 225 x 120
 W2, H2 = 225.0, 120.0
 SHIFT = H - H2                      # the front blocks of v0.2 move to the front by this much
-DISPLAY = (1.0, H - 4 - 58.32, 108.04, 61.74)   # as board.py: 4 mm from the front edge
+DISPLAY = (1.0, H - 4 - 58.32, 108.04, 61.74)   # as in layout.py: 4 mm from the front edge
 SINK = (175.0, 112.0, 97.0, 37.5)   # Fischer SK 04, 37.5 mm: the four dies along its rear edge, 3 mm from the
 #                                     right edge, so that the controls keep their 48 mm
 LANES = ("40 m", "80 m", "11 + 10 m", "20 m")   # from left to right, the hot stages in the middle (heat25.py)
@@ -126,7 +126,7 @@ def main():
         dx = x + w * (k + 0.5) / 4
         box(ax, dx - 1.5, y + 0.5, dx + 1.5, y + 3.5, fc=NEW, ec=NEW, zorder=6)
 
-    # connectors at the edges (J901 and J101 where board.py puts them on v0.2)
+    # connectors at the edges (J901 and J101 where they are on v0.2)
     box(ax, 157, -5, 168, 0, fc=INK, ec=INK, zorder=6)
     ax.text(162.5, -6, "BNC", ha="center", va="bottom", fontsize=7.5, color=INK)
     box(ax, 9, -5, 21, 0, fc=INK, ec=INK, zorder=6)

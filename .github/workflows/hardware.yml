@@ -8,15 +8,25 @@ on:
   workflow_dispatch:
 
 jobs:
-  schematic:
+  # Every check for both boards (hardware/README.md), each in a job of its own.
+  board:
+    name: ${{ matrix.board }} board
     runs-on: ubuntu-latest
     container:
       image: kicad/kicad:10.0.8
       options: --user root
-    # OSW v0.3 is routed (23 December 2026): unconnected items and the checks of the layout that need tracks fail the
-    # job. ROUTED "false" is for a board that is placed but not routed yet.
+    strategy:
+      fail-fast: false
+      matrix:
+        # routed: unconnected items and the checks of the layout that need tracks fail the job. "false" is for a board
+        # that is placed but not routed yet.
+        include:
+          - { board: 5w, routed: "true" }
+          - { board: 25w, routed: "true" }
     env:
-      ROUTED: "true"
+      BOARD: ${{ matrix.board }}
+      PRJ: hardware/osw-${{ matrix.board }}
+      ROUTED: ${{ matrix.routed }}
     steps:
       - uses: actions/checkout@v7
 
@@ -28,18 +38,29 @@ jobs:
           cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/"
 
       # Electrical rules check of the board; any error or warning fails the job.
-      - name: ERC, OSW v0.3
-        run: kicad-cli sch erc --severity-all --exit-code-violations -o erc.rpt hardware/osw-25w/osw.kicad_sch
+      - name: ERC
+        run: kicad-cli sch erc --severity-all --exit-code-violations -o erc.rpt "$PRJ/osw.kicad_sch"
       - name: ERC report
         if: always()
         run: cat erc.rpt
 
-      # Design rules check of the board, with parity against the schematic. Errors and parity differences fail the
-      # job, unconnected items once ROUTED is "true" (v0.2 was routed on 15 December 2026, v0.3 on 23 December 2026).
-      - name: DRC, OSW v0.3
+      # Both boards share most of their sheets (hardware/tools/schgen/design.py): the scripts must draw the schematic of
+      # each board exactly as it is in the repository, and KiCad must read the connections of design.py from it. A
+      # change of a shared sheet that a board does not have yet is named in boards.py, which lists it here.
+      - name: schematic as the scripts draw it
         if: always()
         run: |
-          kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc.json hardware/osw-25w/osw.kicad_pcb
+          find "$PRJ" -name "*.kicad_*" -type f | sort | xargs sha256sum > drawn.txt
+          (cd hardware/tools/schgen && python3 boards.py && python3 redraw.py --board "$BOARD" && python3 check.py --board "$BOARD" | tee check.txt)
+          sha256sum --quiet -c drawn.txt
+          grep -q "mismatches 0$" hardware/tools/schgen/check.txt
+
+      # Design rules check of the board, with parity against the schematic. Errors and parity differences fail the
+      # job, unconnected items once the board is routed.
+      - name: DRC
+        if: always()
+        run: |
+          kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc.json "$PRJ/osw.kicad_pcb"
           python3 - drc.json <<'EOF'
           import collections, json, os, sys
           report = json.load(open(sys.argv[1]))
@@ -59,24 +80,25 @@ jobs:
         if: always()
         run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3-numpy
 
-      # What the DRC cannot check (hardware/osw-25w/LAYOUT.md): the critical ways against their targets, the distance from
+      # What the DRC cannot check (LAYOUT.md of the board): the critical ways against their targets, the distance from
       # the front buck to the receiver mixer and the heights under the display, the heat sink and the front plate
-      # (from kicad-cli's 3D export). Each fails the job. Once ROUTED is "true", --strict: a way over its target fails
-      # it as well, and so do the checks that need tracks.
-      - name: layout check, OSW v0.3
+      # (from kicad-cli's 3D export). Each fails the job. Once the board is routed, --strict: a way over its target
+      # fails it as well, and so do the checks that need tracks.
+      - name: layout check
         if: always()
         working-directory: hardware/tools/schgen
         run: |
-          if [ "$ROUTED" = true ]; then python3 layoutcheck.py --strict; else python3 layoutcheck.py; fi
+          if [ "$ROUTED" = true ]; then strict=--strict; else strict=; fi
+          python3 layoutcheck.py --board "$BOARD" $strict
 
       # The schematic as PDF, for reading without KiCad.
       - name: schematic PDF
         if: always()
-        run: kicad-cli sch export pdf -o osw.pdf hardware/osw-25w/osw.kicad_sch
+        run: kicad-cli sch export pdf -o osw.pdf "$PRJ/osw.kicad_sch"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: osw-schematic
+          name: osw-${{ matrix.board }}-schematic
           path: |
             erc.rpt
             drc.json

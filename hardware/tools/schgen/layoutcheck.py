@@ -1,38 +1,29 @@
-"""Check what KiCad's DRC cannot check on the board of OSW v0.3 (hardware/osw-25w/LAYOUT.md):
+"""Check what KiCad's DRC cannot check on a board (its LAYOUT.md):
 
 1. The length of the critical ways against a target. A way is one net, or nets in a row through series resistors.
    As long as a net has no tracks, its length is the shortest tree of straight lines from pad to pad; a track that
    branches between the pads can be up to 13 % shorter than that tree. Once a net has tracks, it is the length of
    its tracks. The targets give the routed tracks room for detours of about half the straight distance of the
-   floor plan; they follow the placement of v0.3 (22 December 2026). Once a section is routed: the copper of each
-   drain node (F.Cu and B.Cu, at most 50 mm², about 11 pF of the 20 pF of strays the model of sim/pa allows) and
-   the ground vias at the source bumps of its die (at least three within 2.5 mm); the gate loops on F.Cu without
-   vias; the hot loop of the envelope buck; the Kelvin sense of R703.
+   floor plan. Once a section is routed: the copper of each drain node and the ground vias at the sources of its
+   transistors; the gate drive on F.Cu without vias; the hot loop of the envelope buck; the Kelvin sense of R703.
 2. The distance from the front buck to the receiver mixer: its harmonics must not reach the receiver input.
-3. The height of every part under the display: at most board.DISPLAY_MAX_H. The height is that of the part's 3D
-   model; its own socket J1005 and its standoffs are left out.
-4. The height of every part under the heat sink: 0.1 mm below its base (board.SINK_GAP), but the transistors that
-   press on the gap pads and the spacers it stands on.
+3. The height of every part under the display: at most DISPLAY_MAX_H. The height is that of the part's 3D model;
+   its own socket J1005 and its standoffs are left out.
+4. The height of every part under the heat sink, if the board has one: 0.1 mm below its base (SINK_GAP), but the
+   transistors that press on the gap pads and the spacers it stands on.
 5. The height of every other part on the front under the flat front plate, the options that are not fitted
-   included: board.PLATE_AIR below its underside, which lies board.PLATE_T below the display glass. The heat sink
-   and the encoder go through the plate (board.THROUGH_PLATE). The heights come from kicad-cli's GLB export, which
-   places the bodies of a STEP assembly as KiCad does (the points of the Pico's model alone reach 58 mm).
+   included: PLATE_AIR below its underside, which lies PLATE_T below the display glass. The heat sink and the
+   encoder go through the plate (THROUGH_PLATE). The heights come from kicad-cli's GLB export, which places the
+   bodies of a STEP assembly as KiCad does (the points of the Pico's model alone reach 58 mm).
 
-    python3 layoutcheck.py              # the table; exit code 1 if the heights or the distance fail
-    python3 layoutcheck.py --require-way "PA drain node, 20 m"   # check a finished section during routing
-    python3 layoutcheck.py --require-way "Envelope hot loop"
-    python3 layoutcheck.py --require-way "R703 Kelvin sense"
-    python3 layoutcheck.py --require-way "PA gate drive"
-    python3 layoutcheck.py --require-way "Si5351 clocks"
-    python3 layoutcheck.py --require-way "PA matching networks"
-    python3 layoutcheck.py --require-way "Low-pass bank"
-    python3 layoutcheck.py --require-way "RF coupler and tap"
-    python3 layoutcheck.py --require-way "Receiver band-pass"
-    python3 layoutcheck.py --require-way "Receiver LO and IQ"
-    python3 layoutcheck.py --require-way "U101 thermal copper"
-    python3 layoutcheck.py --strict     # every listed way must be connected and meet its budget
+The ways, their targets and the other numbers of a board are in its layout.py (osw_25w/layout.py, osw_5w/layout.py).
 
-Runs with the Python of KiCad (pcbnew), like board.py.
+    python3 layoutcheck.py --board 25w              # the table; exit code 1 if the heights or the distance fail
+    python3 layoutcheck.py --board 25w --strict     # every listed way must be connected and meet its budget
+    python3 layoutcheck.py --board 25w --require-way "PA drain node, 20 m"   # check a finished section during routing
+    python3 layoutcheck.py --board 25w --pcb candidate.kicad_pcb             # check a routing candidate
+
+Every way of the table can be required, and the sections of SECTIONS below. Runs with the Python of KiCad (pcbnew).
 """
 import argparse
 import math
@@ -47,39 +38,12 @@ import pcbnew
 import board as bd
 import kisch as k
 
-# name, nets in a row (their short names), target [mm]; the straight way in the floor plan in the comment
-WAYS = [
-    # the drain node of each stage: die, RF choke, shunt and series capacitors, test point; its copper adds to the
-    # shunt capacitance (0.6 mm over In1 ≈ 0.15 pF/mm), so short; straight ways 33, 31, 26 and 27 mm
-    ("PA drain node, 80 m", ["PA80_D"], 50),
-    ("PA drain node, 40 m", ["PA40_D"], 50),
-    ("PA drain node, 20 m", ["PA20_D"], 40),
-    ("PA drain node, 10 m", ["PA10_D"], 40),
-    ("Display SPI, SCK", ["LCD_SCK", "DISP_SCK"], 90),         # Pico GP2 - R209 - J1005, 63 mm (v0.2: 33 mm)
-    ("Display SPI, MOSI", ["LCD_MOSI", "DISP_MOSI"], 90),
-    ("Display D/C", ["LCD_DC", "DISP_DC"], 90),
-    ("I²S BCK", ["I2S_BCK"], 55),                              # Pico GP10-13 - codec, 39 mm
-    ("I²S LRCK", ["I2S_LRCK"], 55),
-    ("I²S DIN", ["I2S_DIN"], 55),
-    ("I²S DOUT", ["I2S_DOUT"], 55),
-    ("Codec clock SCKI", ["CODEC_SCKI"], 60),                   # Pico GP21 - codec
-    ("Si5351 bus, SDA", ["SI_SDA"], 80),                       # Pico GP18/19 - Si5351, 54 mm, with the pull-up
-    ("Si5351 bus, SCL", ["SI_SCL"], 80),
-    ("CLK_RX", ["CLK0_RAW", "CLK_RX"], 30),                    # Si5351 CLK0 - R301 - divider U401, 19 mm
-    ("CLK_TX", ["CLK2_RAW", "CLK_TX"], 135),                   # Si5351 CLK2 - R303 - U802, 102 mm, around the
-                                                               # envelope converter
-    ("CLK_MON", ["CLK2_RAW", "CLK_MON"], 95),                  # Si5351 CLK2 - R304 - Pico GP20, 62 mm
-    ("PA clock, 80 m", ["CK80", "IN80"], 75),                  # U802 - R815 - LMG1020 U811, 57 mm
-    ("PA clock, 40 m", ["CK40", "IN40"], 35),                  # 23 mm
-    ("PA clock, 20 m", ["CK20", "IN20"], 120),                 # 93 mm, under the heat sink behind the spacers
-    ("PA clock, 10 m", ["CK10", "IN10"], 110),                 # 86 mm
-    ("Envelope PWM, high side", ["ENV_PWM_H"], 90),            # Pico GP14/15 - U701, 65 mm
-    ("Envelope PWM, low side", ["ENV_PWM_L"], 90),
-    ("Front buck clock", ["CLK_5VF", "SYNC_5VF"], 55),          # Pico GP4 - R220 - U107, 39 mm (v0.2: 20 mm)
-]
-APART = [("Front buck U107 to the receiver mixer U402", "U107", "U402", 80)]     # at least [mm], centre to centre
+L = bd.layout               # the numbers of the board
 EXEMPT = {"J1005", "H3", "H5", "H7", "H8"}       # the display's socket and standoffs
 CLOCK_OUTPUTS = {"CLK_RX", "CLK_TX", "CLK_MON"}
+SECTIONS = ("PA gate drive", "Envelope hot loop", "R703 Kelvin sense", "Si5351 clocks", "PA matching networks",
+            "Low-pass bank", "RF coupler and tap", "Receiver band-pass", "Receiver LO and IQ", "Envelope ADC feedback",
+            "U101 thermal copper")
 
 
 def net_of(b, short):
@@ -312,8 +276,7 @@ def lowpass_return(b, coil, relay):
 
 def drain_copper(b, short):
     """Copper of a drain node on F.Cu (over In1) and B.Cu (over In2), each face counting overlaps once, without the
-    drilled holes; and whether it is tracks, arcs and vias only (LAYOUT.md: the choke joins the strip on B.Cu, no
-    areas)."""
+    drilled holes; whether it is tracks, arcs and vias only, no areas (LAYOUT.md); and whether it has vias."""
     net = net_of(b, short)
     pads = [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == net]
     tracks = [t for t in b.GetTracks() if t.GetNetname() == net]
@@ -340,22 +303,23 @@ def drain_copper(b, short):
                 copper.BooleanAdd(outline)
         copper.BooleanSubtract(holes)
         areas.append(copper.Area() / pcbnew.FromMM(1)**2)
-    return areas[0], areas[1], plain
+    return areas[0], areas[1], plain, any(t.GetClass() == "PCB_VIA" for t in tracks)
 
 
-def source_vias(b, footprints, reach=2.5):
-    """Ground vias at the source bumps 7-9 of each EPC2052: through vias landing in the filled In1 plane, joined to
-    the bumps by F.Cu copper (ground tracks, the bumps' pads, the ground fill) within `reach` mm of the die's centre.
-    Their distances from the die's centre, nearest first."""
+def source_vias(b, f, numbers, reach):
+    """Ground vias at the source pads of a transistor: through vias landing in the filled In1 plane, joined to the pads
+    by F.Cu copper (ground tracks, the pads, the ground fill) within `reach` mm around the middle of the part, or inside
+    its courtyard if reach is None. Their distances [mm] from that middle, or from the pad, nearest first."""
     zones = [z for z in b.Zones() if z.GetNetname() == "GND" and z.IsFilled()]
     inner = [z.GetFilledPolysList(pcbnew.In1_Cu) for z in zones if z.GetLayerSet().Contains(pcbnew.In1_Cu)]
     top = [z.GetFilledPolysList(pcbnew.F_Cu) for z in zones if z.GetLayerSet().Contains(pcbnew.F_Cu)]
     tracks = [t for t in b.GetTracks() if t.GetNetname() == "GND" and t.IsOnLayer(pcbnew.F_Cu)]
     vias = [t for t in tracks if t.GetClass() == "PCB_VIA" and t.GetViaType() == pcbnew.VIATYPE_THROUGH
             and any(plane.Contains(t.GetPosition()) for plane in inner)]
-    distances = {}
-    for ref in sorted(r for r, f in footprints.items() if f.GetValue() == "EPC2052"):
-        f = footprints[ref]
+    pads = [p for p in f.Pads() if p.GetNumber() in numbers]
+    if reach is None:
+        window, centre = f.GetCourtyard(pcbnew.F_CrtYd), pads[0].GetPosition()
+    else:
         centre, r = f.GetPosition(), pcbnew.FromMM(reach)
         corners = pcbnew.SHAPE_LINE_CHAIN()
         for dx, dy in ((-r, -r), (r, -r), (r, r), (-r, r)):
@@ -363,21 +327,19 @@ def source_vias(b, footprints, reach=2.5):
         corners.SetClosed(True)
         window = pcbnew.SHAPE_POLY_SET()
         window.AddOutline(corners)
-        copper, bounds = pcbnew.SHAPE_POLY_SET(), window.BBox()
-        for plane in top:                                # only what lies in the window: the fill covers the board
-            local = pcbnew.SHAPE_POLY_SET()
-            local.BooleanIntersection(plane, window)
-            copper.BooleanAdd(local)
-        bumps = [p for p in f.Pads() if p.GetNumber() in ("7", "8", "9")]
-        for item in bumps + [t for t in tracks if bounds.Intersects(t.GetBoundingBox())]:
-            polygon = pcbnew.SHAPE_POLY_SET()
-            item.TransformShapeToPolygon(polygon, pcbnew.F_Cu, 0, pcbnew.FromMM(0.001), pcbnew.ERROR_INSIDE)
-            copper.BooleanAdd(polygon)
-        copper.BooleanIntersection(window)
-        reached = [i for i in range(copper.OutlineCount()) if any(copper.Contains(p.GetPosition(), i) for p in bumps)]
-        distances[ref] = sorted(pcbnew.ToMM(math.dist(centre, v.GetPosition())) for v in vias
-                                if any(copper.Contains(v.GetPosition(), i) for i in reached))
-    return distances
+    copper, bounds = pcbnew.SHAPE_POLY_SET(), window.BBox()
+    for plane in top:                                    # only what lies in the window: the fill covers the board
+        local = pcbnew.SHAPE_POLY_SET()
+        local.BooleanIntersection(plane, window)
+        copper.BooleanAdd(local)
+    for item in pads + [t for t in tracks if bounds.Intersects(t.GetBoundingBox())]:
+        polygon = pcbnew.SHAPE_POLY_SET()
+        item.TransformShapeToPolygon(polygon, pcbnew.F_Cu, 0, pcbnew.FromMM(0.001), pcbnew.ERROR_INSIDE)
+        copper.BooleanAdd(polygon)
+    copper.BooleanIntersection(window)
+    reached = [i for i in range(copper.OutlineCount()) if any(copper.Contains(p.GetPosition(), i) for p in pads)]
+    return sorted(pcbnew.ToMM(math.dist(centre, v.GetPosition())) for v in vias
+                  if any(copper.Contains(v.GetPosition(), i) for i in reached))
 
 
 def top_nets(b, nets):
@@ -402,11 +364,12 @@ def top_nets(b, nets):
 
 def envelope_hot_loop(b, fps):
     """The switch node and the two gates on F.Cu alone, then the loop of the input capacitors next to the half bridge
-    (C713, C703): +VIN from their pin 1 to the tab of Q701 and ground from their pin 2 to the sources of Q702, each
-    joined by F.Cu copper within the parts' outline: tracks of at least 1.2 mm or the net's own fill."""
+    (layout.py, ENVELOPE_LOOP): +VIN from their pin 1 to the high side Q701 and ground from their pin 2 to the source of
+    the low side Q702, each joined by F.Cu copper within the parts' outline: tracks of at least 1.2 mm or the net's own
+    fill."""
     failed = top_nets(b, (("SW_ENV", 1.2), ("GATE_H", 0.25), ("GATE_L", 0.25)))
 
-    refs = ("C713", "C703", "Q701", "Q702")
+    refs = L.ENVELOPE_CAPS + tuple(fet for _, _, fet, _ in L.ENVELOPE_LOOP)
     bounds = fps[refs[0]].GetCourtyard(pcbnew.F_CrtYd).BBox()
     for ref in refs[1:]:
         bounds.Merge(fps[ref].GetCourtyard(pcbnew.F_CrtYd).BBox())
@@ -417,8 +380,8 @@ def envelope_hot_loop(b, fps):
     corners.SetClosed(True)
     window = pcbnew.SHAPE_POLY_SET()
     window.AddOutline(corners)
-    for net, cap_pin, fet, fet_pins in (("+VIN", "1", "Q701", ("5",)), ("GND", "2", "Q702", ("1", "2", "3"))):
-        pads = [fps[r].FindPadByNumber(cap_pin) for r in ("C713", "C703")]
+    for net, cap_pin, fet, fet_pins in L.ENVELOPE_LOOP:
+        pads = [fps[r].FindPadByNumber(cap_pin) for r in L.ENVELOPE_CAPS]
         pads += [p for p in fps[fet].Pads() if p.GetNumber() in fet_pins]
         copper = pcbnew.SHAPE_POLY_SET()
         tracks = [t for t in b.GetTracks() if t.GetNetname() == net and t.GetLayer() == pcbnew.F_Cu
@@ -434,7 +397,8 @@ def envelope_hot_loop(b, fps):
         copper.BooleanIntersection(window)
         joined = all(p.GetNetname() == net for p in pads) and any(
             all(copper.Contains(p.GetPosition(), i) for p in pads) for i in range(copper.OutlineCount()))
-        print(f"  {net}, C713/C703 to {fet} on local F.Cu (1.2 mm or wider, or its fill): {'ok' if joined else 'OPEN'}")
+        print(f"  {net}, {'/'.join(L.ENVELOPE_CAPS)} to {fet} on local F.Cu (1.2 mm or wider, or its fill):"
+              f" {'ok' if joined else 'OPEN'}")
         if not joined:
             failed.append(f"envelope local {net}")
     return failed
@@ -671,18 +635,74 @@ def u101_thermal_copper(b, regulator):
     return bottom >= 5 and total >= 6 and inside > 0 and surrounds_tab
 
 
+def under(f, area):
+    """True if the courtyard of a footprint reaches under an area (left, rear, (width, depth)) of the page [mm]."""
+    crt = f.GetCourtyard(pcbnew.F_CrtYd)
+    if not crt.OutlineCount():
+        return False
+    bb, (x0, y0, (w, d)) = crt.BBox(), area
+    return (pcbnew.ToMM(bb.GetRight()) > x0 and pcbnew.ToMM(bb.GetLeft()) < x0 + w and
+            pcbnew.ToMM(bb.GetBottom()) > y0 and pcbnew.ToMM(bb.GetTop()) < y0 + d)
+
+
+def heights(b, fps, pcb):
+    """The parts under the display, under the heat sink and under the front plate (items 3 to 5 above). Returns what
+    failed."""
+    failed = []
+
+    def below(what, area, limit, digits, left_out):
+        """The parts under one area by their own 3D models."""
+        found, high = [], []
+        for ref, f in sorted(fps.items()):
+            if left_out(ref, f) or not under(f, area):
+                continue
+            h = height(f)
+            found.append(h or 0.0)
+            if h is None or h > limit:
+                high.append(f"{ref} {'without a 3D model file' if h is None else f'{h:.{digits}f} mm'}")
+        print(f"Under the {what}: {len(found)} parts, the tallest {max(found, default=0.0):.{digits}f} mm, at most "
+              f"{limit:g} mm  {'ok' if not high else 'TOO HIGH: ' + ', '.join(high)}")
+        if high:
+            failed.append(f"heights under the {what}")
+
+    display = (L.X0 + L.DISPLAY_AT[0], L.Y0 + L.DISPLAY_AT[1], L.DISPLAY_SIZE)
+    below("display", display, L.DISPLAY_MAX_H, 1, lambda ref, f: ref in EXEMPT)
+    covers = [display]
+    if L.SINK:
+        sink = (L.X0 + L.SINK[0], L.Y0 + L.SINK[1], L.SINK_SIZE)
+        below("heat sink", sink, L.SINK_GAP - 0.1, 2,
+              lambda ref, f: ref == "HS801" or ref.startswith("MP80") or f.GetValue() == "EPC2052")
+        covers.append(sink)
+
+    glass = height(fps["J1005"])                        # the display on its socket: the top of the plate
+    limit = glass - L.PLATE_T - L.PLATE_AIR
+    tops = model_heights(pcb, pcbnew.ToMM(b.GetDesignSettings().GetBoardThickness()))
+    found, high = [], []
+    for ref, f in sorted(fps.items()):
+        if (ref in L.THROUGH_PLATE or ref in EXEMPT or not f.GetCourtyard(pcbnew.F_CrtYd).OutlineCount()
+                or not f.Models().size() or any(under(f, area) for area in covers)):
+            continue                                    # under the display or the heat sink: checked above
+        h = tops.get(ref)
+        found.append((h or 0.0, ref))
+        if h is None or h > limit:
+            high.append(f"{ref} {'not in the 3D export' if h is None else f'{h:.1f} mm'}")
+    top_h, top_ref = max(found, default=(0.0, "-"))
+    print(f"Under the front plate: {len(found)} parts, the tallest {top_h:.1f} mm ({top_ref}), at most {limit:.2f} mm "
+          f"({glass:.2f} mm glass - {L.PLATE_T:g} mm plate - {L.PLATE_AIR:g} mm air)  "
+          f"{'ok' if not high else 'TOO HIGH: ' + ', '.join(high)}")
+    if high:
+        failed.append("heights under the front plate")
+    return failed
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--board", type=Path, default=bd.PCB, help="check a local routing candidate")
-    ap.add_argument("--require-way", action="append", default=[],
-                    choices=[w[0] for w in WAYS] + ["PA gate drive", "Envelope hot loop", "R703 Kelvin sense",
-                                                   "Si5351 clocks", "PA matching networks", "Low-pass bank",
-                                                   "RF coupler and tap", "Receiver band-pass", "Receiver LO and IQ",
-                                                   "Envelope ADC feedback", "U101 thermal copper"],
+    ap.add_argument("--pcb", type=Path, default=bd.PCB, help="check this board file, say a routing candidate")
+    ap.add_argument("--require-way", action="append", default=[], choices=[w[0] for w in L.WAYS] + list(SECTIONS),
                     help="require this way to be fully routed within budget (repeatable)")
     ap.add_argument("--strict", action="store_true", help="require every listed way to be fully routed within budget")
     args = ap.parse_args()
-    b = pcbnew.LoadBoard(str(args.board.resolve()))
+    b = pcbnew.LoadBoard(str(args.pcb.resolve()))
     b.BuildConnectivity()
     failed = []
     fps = {f.GetReference(): f for f in b.GetFootprints()}
@@ -692,7 +712,7 @@ def main():
     clocks_required = args.strict or "Si5351 clocks" in args.require_way
 
     print(f"{'Way':28s} {'length':>8s} {'target':>7s}")
-    for name, nets, target in WAYS:
+    for name, nets, target in L.WAYS:
         parts = [length(b, net_of(b, n)) for n in nets]
         total = sum(v for v, _ in parts)
         kinds = {k for _, k in parts}
@@ -705,31 +725,41 @@ def main():
         print(f"{name:28s} {total:6.1f} mm {target:4d} mm  {result}  ({kind})")
         if required and (not complete or total > target):
             failed.append(name)
-        if name.startswith("PA drain node") and (kind != "straight" or required):
-            front, back, plain = drain_copper(b, nets[0])
+        if name in L.DRAINS and (kind != "straight" or required):
+            drain, series, transistors = L.DRAINS[name]
+            front, back, plain, vias = drain_copper(b, drain)
+            both = "B.Cu" in L.DRAIN_FACES
             # 7628 prepreg, 0.21 mm to the next plane: 0.19 pF/mm², about a fifth more with the fringe
-            print(f"  Drain copper {front:.2f} mm² on F.Cu and {back:.2f} mm² on B.Cu after drilling, about"
-                  f" {0.19 * 1.2 * (front + back):.1f} pF, budget 50 mm² together; tracks and vias only: {plain}")
-            if required and (front + back > 50 or not plain):
+            if both:
+                copper = front + back
+                print(f"  Drain copper {front:.2f} mm² on F.Cu and {back:.2f} mm² on B.Cu after drilling, about"
+                      f" {0.19 * 1.2 * copper:.1f} pF, budget {L.DRAIN_MAX} mm² together; tracks and vias only: {plain}")
+            else:
+                copper, plain = front, plain and not vias
+                print(f"  Drain copper {front:.2f} mm² on F.Cu after drilling, about {0.19 * 1.2 * copper:.1f} pF, budget"
+                      f" {L.DRAIN_MAX} mm²; a bus on F.Cu without vias or areas: {plain}")
+            if required and (copper > L.DRAIN_MAX or not plain):
                 failed.append(f"{name} copper")
-            band = name.split(", ")[1].split()[0]
-            sf, sb, _ = drain_copper(b, f"PA{band}_S")
-            # the series capacitors are a few ohms at the band, so the series node's copper acts at the drain too
-            print(f"  Series node PA{band}_S {sf:.2f} mm² on F.Cu and {sb:.2f} mm² on B.Cu, about"
-                  f" {0.19 * 1.2 * (sf + sb):.1f} pF more at the drain through the series capacitors")
-            die = f"Q8{bd.BANDS.index(band) + 1}1"
-            ds = source_vias(b, {die: fps[die]})[die]
-            values = ", ".join(f"{d:.2f}" for d in ds[:6]) or "none"
-            print(f"  {die} ground vias at the source bumps, joined on F.Cu, landing in In1: {values} mm from the die,"
-                  f" at least three within 2.5 mm")
-            if required and len(ds) < 3:
-                failed.append(f"{die} source vias")
+            if series:
+                sf, sb, *_ = drain_copper(b, series)
+                # the series capacitors are a few ohms at the band, so the series node's copper acts at the drain too
+                print(f"  Series node {series} {sf:.2f} mm² on F.Cu and {sb:.2f} mm² on B.Cu, about"
+                      f" {0.19 * 1.2 * (sf + sb):.1f} pF more at the drain through the series capacitors")
+            pads, least, reach = (L.SOURCE_VIAS[key] for key in ("pads", "least", "reach"))
+            for ref in transistors:
+                ds = source_vias(b, fps[ref], pads, reach)
+                values = ", ".join(f"{d:.2f}" for d in ds[:6]) or "none"
+                print(f"  {ref} ground vias at the source, joined on F.Cu, landing in In1: {values} mm from the"
+                      + (f" middle, at least {least} within {reach:g} mm" if reach else
+                         f" pad, at least {least} inside the courtyard"))
+                if required and len(ds) < least:
+                    failed.append(f"{ref} source vias")
 
     for width, bus_nets in ((.25, ("I2S_BCK", "I2S_LRCK", "CODEC_SCKI", "LCD_SCK", "DISP_SCK",
                                    "ENV_PWM_H", "ENV_PWM_L")),
                             (.20, ("I2S_DIN", "I2S_DOUT", "SI_SDA", "SI_SCL", "LCD_MOSI", "DISP_MOSI",
                                    "LCD_DC", "DISP_DC"))):
-        selected = [(net, width) for way, nets, _ in WAYS if args.strict or way in args.require_way
+        selected = [(net, width) for way, nets, _ in L.WAYS if args.strict or way in args.require_way
                     for net in nets if net in bus_nets]
         if selected:
             failed.extend(routed_reference(b, selected, width))
@@ -747,18 +777,16 @@ def main():
     matching_required = args.strict or "PA matching networks" in args.require_way
     if matching_required or any(t.GetNetname() == "/PA_OUT" for t in b.GetTracks()):
         print("PA matching networks and PA_OUT to K901")
-        # the drain nodes PAb_D are the PA drain node ways above (their copper, not a width)
-        nets = [(f"PA{band}_{suffix}", width) for band in bd.BANDS for suffix, width in (("S", .6), ("O", .8))]
-        issues = routed_reference(b, nets + [("PA_OUT", .8)], .6, inner_ok=("PA_OUT",), over_cutout=("PA_OUT", 2.0))
+        issues = routed_reference(b, L.MATCHING, .6, **L.MATCHING_LAYERS)
         if matching_required:
             failed.extend(issues)
 
     lpf_required = args.strict or "Low-pass bank" in args.require_way
     if lpf_required or any(t.GetNetname() == "/LPF_IN" for t in b.GetTracks()):
         print("Low-pass bank from K901 to T901")
-        nets = [(f"LPF{band}_{s}", .8) for band in bd.BANDS for s in ("I", "2", "3", "O")]
-        issues = routed_reference(b, nets + [("LPF_IN", .8), ("LPF_OUT", .8)], .6, inner_ok=("LPF_OUT",))
-        for i, band in enumerate(bd.BANDS):
+        nets = [(f"LPF{band}_{s}", .8) for band in L.BANDS for s in ("I", "2", "3", "O")]
+        issues = routed_reference(b, nets + [("LPF_IN", .8), ("LPF_OUT", .8)], .6, **L.LOWPASS_LAYERS)
+        for i, band in enumerate(L.BANDS):
             ok = lowpass_return(b, fps[f"L12{i}3"].FindPadByNumber("2"), fps[f"K12{i}1"].FindPadByNumber("24"))
             print(f"  {band} m B.Cu return from L12{i}3 to K12{i}1: {'ok' if ok else 'CHECK'}")
             if not ok:
@@ -775,7 +803,7 @@ def main():
         print("RF coupler and measurement tap from T901 to J901 and K901")
         issues = routed_reference(b, [("ANT", .8)], .6, front_only=("ANT",))
         signals = ("CPL_A", "CPL_B", "CPL_V", "RX_PATH", "TAP1", "TAP_ATT")
-        issues += routed_reference(b, [(n, .36) for n in signals], .3, front_only=("RX_PATH", "TAP_ATT"))
+        issues += routed_reference(b, [(n, .36) for n in signals], .3, front_only=L.COUPLER_FRONT)
         detectors = ("FWD_DET", "REF_DET")
         issues += routed_reference(b, [(n, .25) for n in detectors], .25, front_only=detectors)
         symmetric = coupler_symmetry(b, fps)
@@ -794,7 +822,7 @@ def main():
     bpf_required = args.strict or "Receiver band-pass" in args.require_way
     if bpf_required or any(t.GetNetname() == "/RX_RF" for t in b.GetTracks()):
         print("Receiver input, four band-pass filters and the clamp to U402")
-        bank = ["BPF_OUT", "QSD_IN"] + [f"BPF{band}_{s}" for band in bd.BANDS for s in ("I", "1", "O")]
+        bank = ["BPF_OUT", "QSD_IN"] + [f"BPF{band}_{s}" for band in L.BANDS for s in ("I", "1", "O")]
         issues = routed_reference(b, [(n, .36) for n in ["RX_RF"] + bank], .3, front_only=bank)
         grounds = bandpass_ground_returns(b, fps)
         print("  Dedicated ground vias on both clamp pins and all eight filter shunts:",
@@ -815,13 +843,10 @@ def main():
         if iq_required:
             failed.extend(issues)
 
-    # the gate loops (LAYOUT.md, Tier 1, item 1): on F.Cu, no vias (SKb meets GND only inside the die), at least
-    # 0.2 mm where the tracks enter the 0.4 mm balls of the LMG1020
-    gate_nets = tuple((f"{n}{band}", 0.2) for band in bd.BANDS for n in ("G", "OH", "OL", "SK"))
     gates_required = args.strict or "PA gate drive" in args.require_way
-    if gates_required or any(t.GetNetname() in {f"/PA/G{band}" for band in bd.BANDS} for t in b.GetTracks()):
+    if gates_required or any(t.GetNetname() in {f"/PA/{n}" for n, _ in L.GATES if n[0] == "G"} for t in b.GetTracks()):
         print("PA gate drive (total copper length on each net, including branches)")
-        issues = top_nets(b, gate_nets)
+        issues = top_nets(b, L.GATES)
         if gates_required:
             failed.extend(issues)
 
@@ -839,7 +864,7 @@ def main():
         if kelvin_required:
             failed.extend(issues)
 
-    for name, a, c, least in APART:
+    for name, a, c, least in L.APART:
         pa, pc = fps[a].GetPosition(), fps[c].GetPosition()
         d = pcbnew.ToMM(math.hypot(pa.x - pc.x, pa.y - pc.y))
         ok = d >= least
@@ -847,72 +872,7 @@ def main():
         if not ok:
             failed.append(name)
 
-    x0, y0 = bd.X0 + bd.DISPLAY_AT[0], bd.Y0 + bd.DISPLAY_AT[1]
-    x1, y1 = x0 + bd.DISPLAY_SIZE[0], y0 + bd.DISPLAY_SIZE[1]
-    under, high = [], []
-    for ref, f in sorted(fps.items()):
-        crt = f.GetCourtyard(pcbnew.F_CrtYd)
-        if ref in EXEMPT or not crt.OutlineCount():
-            continue
-        bb = crt.BBox()
-        if pcbnew.ToMM(bb.GetRight()) <= x0 or pcbnew.ToMM(bb.GetLeft()) >= x1 or \
-                pcbnew.ToMM(bb.GetBottom()) <= y0 or pcbnew.ToMM(bb.GetTop()) >= y1:
-            continue
-        h = height(f)
-        under.append((ref, h))
-        if h is None or h > bd.DISPLAY_MAX_H:
-            high.append(f"{ref} {'without a 3D model file' if h is None else f'{h:.1f} mm'}")
-    tallest = max((h for _, h in under if h is not None), default=0.0)
-    print(f"Under the display: {len(under)} parts, the tallest {tallest:.1f} mm, at most {bd.DISPLAY_MAX_H:g} mm  "
-          f"{'ok' if not high else 'TOO HIGH: ' + ', '.join(high)}")
-    if high:
-        failed.append("heights under the display")
-
-    x0, y0 = bd.X0 + bd.SINK[0], bd.Y0 + bd.SINK[1]
-    x1, y1 = x0 + bd.SINK_SIZE[0], y0 + bd.SINK_SIZE[1]
-    under, high = [], []
-    for ref, f in sorted(fps.items()):
-        crt = f.GetCourtyard(pcbnew.F_CrtYd)
-        if ref == "HS801" or ref.startswith("MP80") or f.GetValue() == "EPC2052" or not crt.OutlineCount():
-            continue
-        bb = crt.BBox()
-        if pcbnew.ToMM(bb.GetRight()) <= x0 or pcbnew.ToMM(bb.GetLeft()) >= x1 or \
-                pcbnew.ToMM(bb.GetBottom()) <= y0 or pcbnew.ToMM(bb.GetTop()) >= y1:
-            continue
-        h = height(f)
-        under.append((ref, h))
-        if h is None or h > bd.SINK_GAP - 0.1:
-            high.append(f"{ref} {'without a 3D model file' if h is None else f'{h:.2f} mm'}")
-    tallest = max((h for _, h in under if h is not None), default=0.0)
-    print(f"Under the heat sink: {len(under)} parts, the tallest {tallest:.2f} mm, at most "
-          f"{bd.SINK_GAP - 0.1:g} mm  {'ok' if not high else 'TOO HIGH: ' + ', '.join(high)}")
-    if high:
-        failed.append("heights under the heat sink")
-
-    glass = height(fps["J1005"])                        # the display on its socket: the top of the plate
-    limit = glass - bd.PLATE_T - bd.PLATE_AIR
-    tops = model_heights(args.board.resolve(), pcbnew.ToMM(b.GetDesignSettings().GetBoardThickness()))
-    areas = [(bd.X0 + bd.DISPLAY_AT[0], bd.Y0 + bd.DISPLAY_AT[1], bd.DISPLAY_SIZE),
-             (bd.X0 + bd.SINK[0], bd.Y0 + bd.SINK[1], bd.SINK_SIZE)]
-    under, high = [], []
-    for ref, f in sorted(fps.items()):
-        crt = f.GetCourtyard(pcbnew.F_CrtYd)
-        if ref in bd.THROUGH_PLATE or ref in EXEMPT or not crt.OutlineCount() or not f.Models().size():
-            continue
-        bb = crt.BBox()
-        if any(pcbnew.ToMM(bb.GetRight()) > x0 and pcbnew.ToMM(bb.GetLeft()) < x0 + w and
-               pcbnew.ToMM(bb.GetBottom()) > y0 and pcbnew.ToMM(bb.GetTop()) < y0 + h for x0, y0, (w, h) in areas):
-            continue                                    # under the display or the heat sink: checked above
-        h = tops.get(ref)
-        under.append((h if h is not None else 0.0, ref))
-        if h is None or h > limit:
-            high.append(f"{ref} {'not in the 3D export' if h is None else f'{h:.1f} mm'}")
-    top_h, top_ref = max(under, default=(0.0, "-"))
-    print(f"Under the front plate: {len(under)} parts, the tallest {top_h:.1f} mm ({top_ref}), at most {limit:.2f} mm "
-          f"({glass:.2f} mm glass - {bd.PLATE_T:g} mm plate - {bd.PLATE_AIR:g} mm air)  "
-          f"{'ok' if not high else 'TOO HIGH: ' + ', '.join(high)}")
-    if high:
-        failed.append("heights under the front plate")
+    failed.extend(heights(b, fps, args.pcb.resolve()))
     if failed:
         sys.exit("failed: " + "; ".join(failed))
 

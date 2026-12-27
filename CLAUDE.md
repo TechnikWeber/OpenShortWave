@@ -31,33 +31,33 @@ rest is history: search it when a question needs it.
 
 ## Hardware workflow
 
-- The scripts of OSW v0.3 are in `hardware/tools/schgen/`:
-  `design.py` (parts, nets, sheet notes), `sheets.py` (drawing), `board.py` (outline, rules, net classes,
-  placement, 3D model paths), `footprints.py` (own footprints in `hardware/lib/osw.pretty`, and the 3D models of
-  `toroid3d.py` and `parts3d.py` in `hardware/lib/osw.3dshapes`), `render3d.py` (the four 3D images) with `screen3d.py`
-  (the planned screen on the display),
-  `export3d.py` (the models of the 3D view on the web page), `floorplan.py` (floor plan figure), `layoutcheck.py`
-  (the critical ways against their targets, the distance from the front buck to the receiver, the heights under the
-  display, the heat sink and the front plate), `route.py` with `routeio.py` (a grid router that helps with the
-  routing) and `stitch.py` (the ground stitching vias; both in hardware/osw-25w/LAYOUT.md, Router), `fab.py` (the
-  fabrication files in `hardware/osw-25w/fab`), `layers.py` (the four copper layers as pictures in
-  `hardware/osw-25w/images`, for the README and the blog).
-- **The board file is the source of the PCB:** changes go into `hardware/osw-25w/osw.kicad_pcb`, in KiCad or with
-  `route.py`, `routeio.py` and `stitch.py` (hardware/osw-25w/LAYOUT.md, Working on the board). Do not run `board.py`:
-  it would build the board without the routing, so it refuses, and `--force` would override that. A footprint added in
-  KiCad gets the owner's text sizes by hand (`REF_SILK`, `VALUE_FAB`, `REF_FAB` in `board.py`).
+- **Two boards, one set of scripts:** `hardware/osw-5w` (5 W, v0.2) and `hardware/osw-25w` (25 W, v0.3) hold the KiCad
+  project of each board with its README, LAYOUT, BUILD-OPTIONS, PROCUREMENT and images; what is common is in
+  `hardware/README.md` (comparison, working on a board, checks, fabrication files, releases), `hardware/lib/README.md`
+  and `hardware/tools/schgen/README.md` (every script, the router). **Every script takes its board from the command
+  line, `--board 5w` or `--board 25w`,** without a default; below stands `--board 25w` for either.
+- **Shared circuits are written once,** in `hardware/tools/schgen/design.py` and `sheets.py`; what only one board has is
+  in `osw_5w/` and `osw_25w/` there (`design.py`, `sheets.py`, `layout.py` with the numbers of its layout,
+  `generated.json`). A change of a shared circuit that a board does not have yet is an entry in `CHANGES` of
+  `boards.py`, and `design.py` draws the old variant for that board until its next revision takes the change;
+  `python3 boards.py` lists what is missing.
+- **The board file is the source of the PCB:** changes go into the board's `osw.kicad_pcb`, in KiCad or with
+  `route.py`, `routeio.py` and `stitch.py` (hardware/README.md, Working on a board). Do not run
+  `osw_25w/placement.py`, which placed the 25 W board: it would build it without the routing, so it refuses, and
+  `--force` would override that. A footprint added in KiCad gets the owner's text sizes by hand (`REF_SILK`,
+  `VALUE_FAB`, `REF_FAB` in `board.py`, the module that `update.py`, `layoutcheck.py` and `render3d.py` share).
 - **The schematic is drawn from `design.py` and `sheets.py`** with `redraw.py`. F8 in the PCB editor takes its changes
-  onto the board, or without KiCad `update.py` (alone it lists them, `--apply` takes them over;
-  hardware/osw-25w/LAYOUT.md, Working on the board). Then `fab.py --docs` writes the BOM and the schematic PDF again.
-  If `redraw.py` refuses because the schematic was edited in KiCad, show the owner what was edited.
-- Never use `--force`, with either script. Both refuse while KiCad has the project open (its lock files `~*.lck` next
-  to the project).
+  onto the board, or without KiCad `update.py` (alone it lists them, `--apply` takes them over). Then
+  `fab.py --board 25w --docs` writes the BOM and the schematic PDF again. If `redraw.py` refuses because the schematic
+  was edited in KiCad, show the owner what was edited.
+- Never use `--force`, with either script (`redraw.py`, `osw_25w/placement.py`). Both refuse while KiCad has the
+  project open (its lock files `~*.lck` next to the project).
 - KiCad 10 runs in a container (podman; with docker use `-u $(id -u):$(id -g)` instead of `--userns=keep-id`,
   and drop `:Z`):
 
   ```sh
   podman run --rm --userns=keep-id -v "$PWD":/work:Z -w /work/hardware/tools/schgen docker.io/kicad/kicad:10.0.8 \
-    sh -c 'python3 footprints.py && python3 redraw.py --lint'
+    sh -c 'python3 footprints.py && python3 redraw.py --board 25w --lint'
   ```
 
   On Windows the scripts run with the Python of the KiCad 10.0.8 installation, in `hardware\tools\schgen`;
@@ -65,23 +65,23 @@ rest is history: search it when a question needs it.
 
   ```powershell
   $py = "C:\Program Files\KiCad\10.0\bin\python.exe"
-  & $py -X utf8 footprints.py; if ($?) { & $py -X utf8 redraw.py --lint }
+  & $py -X utf8 footprints.py; if ($?) { & $py -X utf8 redraw.py --board 25w --lint }
   ```
 
   The files come out as under Linux (read as UTF-8, written with LF; the stamps in `generated.json` ignore the CRLF
   of a Windows checkout).
 
-  For `kicad-cli` (ERC, DRC with `--schematic-parity`, PDF and BOM export as in hardware/osw-25w/README.md) and for
+  For `kicad-cli` (ERC, DRC with `--schematic-parity` as in hardware/README.md, Checks) and for
   `check.py` (netlist against design.py) set `HOME=/tmp/home` in the container and copy
   `/usr/share/kicad/template/*-lib-table` to `$HOME/.config/kicad/10.0/` first.
-- Every 3D model the board uses is in the repository: copies of the KiCad models in `hardware/lib/kicad-3dmodels`
+- Every 3D model the boards use is in the repository: copies of the KiCad models in `hardware/lib/kicad-3dmodels`
   (from the KiCad 10.0.8 3D library), the own and Würth models in `hardware/lib/osw.3dshapes`. No download and no
   `KICAD10_3DMODEL_DIR` are needed. For a new part, copy its model with its folder from the host's KiCad 10.0.8
   installation (`/usr/share/kicad/3dmodels`, on Fedora the package kicad-packages3d, on Windows
   `C:\Program Files\KiCad\10.0\share\kicad\3dmodels`; the `kicad/kicad` container image has no 3D models) into
   `kicad-3dmodels`, and set the path of the model in its footprint to `${KIPRJMOD}/../lib/kicad-3dmodels/…`.
-- 3D images: `python3 render3d.py` in the container (with `HOME=/tmp/home`), or with KiCad's Python on Windows, writes
-  `hardware/osw-25w/images/osw-3d.png` (as fitted; KiCad leaves DNP parts out) and `osw-3d-allbands.png` (a temporary
+- 3D images: `python3 render3d.py --board 25w` in the container (with `HOME=/tmp/home`), or with KiCad's Python on
+  Windows, writes into the `images` of the board `osw-3d.png` (as fitted; KiCad leaves DNP parts out) and `osw-3d-allbands.png` (a temporary
   copy without DNP marks), both from above without the display module, `osw-3d-display.png` (with every part, as
   `osw-3d-allbands.png`, and the display on its standoffs, from the front left; the picture at the top of the README;
   the display shows screen 1 of the planned GUI, `firmware/osw/docs/ui/screen1.png`: `screen3d.py` finds the screen in
@@ -92,7 +92,8 @@ rest is history: search it when a question needs it.
   every image a little, so commit only the images whose view has changed. The module and its standoffs are models of
   `parts3d.py` that `board.py` stands on J1005 and on H3, H5, H7 and H8 (`MOUNTED3D`).
 - 3D view on the web page (https://technikweber.github.io/OpenShortWave/3d/, `web/3d`, three.js 0.187.0 in
-  `web/3d/lib/three`, no CDN): `python3 export3d.py` like `render3d.py` writes the models to `web/3d/models`
+  `web/3d/lib/three`, no CDN) shows the 25 W board: `python3 export3d.py --board 25w` like `render3d.py` writes the
+  models to `web/3d/models`
   (gzip-compressed GLB files, one per object, and `models.json`; not in the repository). `models.json` also gives the
   corners of the display's active area and the six planned screens (copied from `firmware/osw/docs/ui` to
   `models/ui`), which the viewer lays onto the display, with buttons to switch them. The workflow flasher.yml
@@ -101,10 +102,12 @@ rest is history: search it when a question needs it.
   the firmware of the latest release in the web flasher. To look at the page locally:
   `python3 -m http.server -d web`, then http://localhost:8000/3d/. A new object (the enclosure, say) is a new entry
   in `OBJECTS` of `export3d.py`, in the frame of the board.
-- Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py` (matplotlib, no container).
+- Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py --board 25w` (matplotlib, no container); the four
+  layers as pictures: `layers.py --board 25w` (container).
 - The planned screens of the firmware: `.venv/bin/python firmware/osw/tools/ui_mockup.py` (Pillow and matplotlib's
   DejaVu fonts) writes `firmware/osw/docs/ui` (screen1–6.png, 480 × 320, and the overview osw-ui-mockup.png);
-  `--blog FILE` also the overview with German captions. After a change: `render3d.py --only osw-3d-display.png`.
+  `--blog FILE` also the overview with German captions. After a change: `render3d.py --only osw-3d-display.png` for both
+  boards.
 - The fonts of the firmware's display: `.venv/bin/python firmware/osw/tools/gen_fonts.py` (the same fonts) writes
   `firmware/osw/src/gui/fonts.c` and `fonts.h`; rerun it after adding a size or a character to it.
 - One firmware for both boards: all that differs between them is in `firmware/osw/src/core/boards.c` and
@@ -114,15 +117,16 @@ rest is history: search it when a question needs it.
   version at https://technikweber.github.io/OpenShortWave/sim/ (`web/sim`, built with Emscripten 7.0.5 and published
   by flasher.yml). `osw_tests gui` checks the drawn screen and writes PNG screenshots when `OSW_SHOT_DIR` is set; the
   CI keeps them in the artifact `osw-sim-report`.
-- Layout check: `python3 layoutcheck.py --strict` in `hardware/tools/schgen` (container or KiCad's Python on Windows;
-  `--strict` needs numpy, which the container image lacks), after every change of the board. The workflow hardware.yml
-  runs it the same way and fails on unconnected items (`ROUTED: "true"`; `"false"` is for a board that is placed but
-  not routed yet).
-- Archive and releases: v0.2 (5 W, routed, never built) is the branch `osw-5w` and the tag and release `osw-v0.2`;
-  change nothing there. A board that is ready gets an annotated tag `osw-vX.Y` (first line the title, one line per
-  paragraph, as GitHub keeps line breaks), matching its revision `X.Y` or `X.Y-…`; the workflow release.yml then
-  checks it and publishes the Gerbers, BOM, positions, schematic and assembly PDFs, STEP and GLB. Tag only when the
-  owner asks.
+- Layout check: `python3 layoutcheck.py --board 25w --strict` in `hardware/tools/schgen` (container or KiCad's Python on
+  Windows; `--strict` needs numpy, which the container image lacks), after every change of a board. The workflow
+  hardware.yml runs ERC, DRC, the comparison of the schematic with the scripts and the layout check for both boards and
+  fails on unconnected items (`routed: "true"` of the board; `"false"` is for a board that is placed but not routed
+  yet).
+- Releases: each board has its own version. A board that is ready gets an annotated tag `osw-5w-vX.Y` or
+  `osw-25w-vX.Y` (first line the title, one line per paragraph, as GitHub keeps line breaks), matching its revision
+  `X.Y` or `X.Y-…`; the workflow release.yml then checks it and publishes the Gerbers, BOM, positions, schematic and
+  assembly PDFs, STEP and GLB. Tag only when the owner asks. The 5 W board of December 2026 is also kept as the branch
+  `osw-5w` and the tag and release `osw-v0.2`; change nothing there.
 
 ## Two machines: Windows and Linux
 
@@ -133,7 +137,7 @@ versions of the KiCad files, and no script can write the routed board again.
 2. **The same KiCad on both sides, 10.0.8**, also in the container image and the CI: an update on one side can
    change the libraries and the file format, and with them every generated file. Update all of them together.
 3. **If KiCad has only added its defaults to `osw.kicad_pro`** (it does on opening the project), discard that before
-   pulling: `git checkout -- hardware/osw-25w/osw.kicad_pro`. Keep a deliberate change to the net classes
+   pulling: `git checkout -- hardware/osw-25w/osw.kicad_pro` (or osw-5w). Keep a deliberate change to the net classes
    (`osw.kicad_pro`) or the rules (`osw.kicad_dru`): these files are their source.
 4. **A conflict in the KiCad files:** for the schematic, merge `design.py` and `sheets.py` and run `redraw.py`. No
    script can write the routed board again: ask the owner which side of `osw.kicad_pcb` stays; the edits of the
@@ -147,9 +151,10 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
 
 - `sim/bands.py` holds the band-dependent values of OSW v0.2 (5 W) used by `sim/pa` and `sim/filters`; it stays
   at v0.2 (the owner's decision of 22 December 2026). The class E networks of v0.3 are `NET` in
-  `sim/pa/pa25.py`: keep `PA_NET` in `hardware/tools/schgen/design.py` equal to them (the series C of the board,
+  `sim/pa/pa25.py`: keep `PA_NET` in `hardware/tools/schgen/osw_25w/design.py` equal to them (the series C of the board,
   30, 20, 9.4 and 4.4 nF from two 1206 each, stand for 33, 22, 10 and 4.7 nF: the turns of the series inductor take
-  up the difference). Keep `LPF` and `BPF` equal to `sim/bands.py` (v0.3 winds the low-pass inductors on T68).
+  up the difference). Keep `LPF` of both boards (`osw_5w/design.py`, `osw_25w/design.py`) and `BPF` (`design.py`) equal
+  to `sim/bands.py` (v0.3 winds the low-pass inductors on T68).
 - Board v0.3 at 25 W: `sim/pa/pa25.py`, `parts25.py`, `coupler25.py`, `supply25.py`, `heat25.py`, `limits25.py`,
   `aircoil25.py` and `clamp25.py`, in that order (run times in sim/pa/README.md). `heat25.py` holds the positions of
   the dies, the drivers and the spacers under the heat sink (`DIE_X`, `DRV_DX`, the spacers): update them and rerun

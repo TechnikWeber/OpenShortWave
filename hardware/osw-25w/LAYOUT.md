@@ -1,81 +1,17 @@
-# Layout of OSW v0.3
+# Layout of OSW v0.3, the 25 W board
 
-**v0.3 placed on 22 December 2026 and routed on 23 December 2026** ([routing of
-v0.3](#routing-of-v03-from-22-december-2026), at the end of this page). `board.py` placed the 25 W board of 275 × 150 mm in the floor plan the
-owner approved on 21 December 2026: the four stages under the heat sink at the front right, their networks in lanes
-behind it, the low-pass bank at the rear right, the envelope converter between the relay driver and the controls. DRC
-without errors (silkscreen warnings only, all gone since 24 December 2026), parity clean, `layoutcheck.py` passes with every way straight from pad to
-pad. What was placed where, what to watch when routing, and the targets of the layout check:
-[placement of v0.3](#placement-of-v03-22-december-2026), at the end of this page. The quick guide, the rules and the
-critical spots below describe v0.3 (brought up to date in the review of 22 December 2026); the next paragraph and the
-floor plan of v0.2 are the history of v0.2, routed on 15 December 2026 and archived on the tag `osw-v0.2`. The figures
-show v0.3.
+**Placed on 22 December 2026 and routed on 23 December 2026** ([routing of
+v0.3](#routing-of-v03-from-22-december-2026), at the end of this page), last changes on 27 December 2026: DRC without
+errors, warnings and unconnected items, parity clean, `layoutcheck.py --strict` passes. The board of 275 × 150 mm
+follows the floor plan the owner approved on 21 December 2026: the four stages under the heat sink at the front right,
+their networks in lanes behind it, the low-pass bank at the rear right, the envelope converter between the relay driver
+and the controls. The left half, with the receiver, the clocks, the Pico and the front under the display, kept the
+places and most of the copper of v0.2; how that was routed is in the
+[layout of the 5 W board](../osw-5w/LAYOUT.md).
 
-**v0.2: routed and reviewed, 15 December 2026: ready to order.** The owner went over the routing by hand in KiCad (small
-changes on DISP_DC, DISP_MOSI, FWD and I2C_SCL). A review for the board house followed: 23 vias had their hole in an
-SMD pad or less than 0.07 mm from it (0805 resistors and capacitors, SOT-23 pins, D103, F101, C703), where solder
-would run into the hole. They moved beside their pads, their tracks along and a short stub to the pad; the three
-vias in the pad of C204 became one beside it, and two of their B.Cu ways end at the +3V3 via below the pad. At
-C703, R704 and R1024 the ring still touches the pad, the hole lies at least 0.1 mm outside it, under the solder
-mask. Only the thermal vias in the pads of U101 and U107 stay, and one via in the large pad of D101 (2.5 × 1.8 mm),
-between the 1.2 mm tracks of VIN_RAW and +VIN. `stitch.py` then put two ground vias into fill the moves had cut.
-Last, the owner labelled the board: 28 texts on F.Silkscreen (the title block, the connectors and controls, the
-jumpers, the input range and the polarities, each checked against its net); the six small ones have 0.15 mm strokes
-like the designators, JP201's designator sits above the jumper and TP103's 0.9 mm to the left, off the title block.
-DRC without errors and warnings, no unconnected items, parity clean, `layoutcheck.py --strict` passes; the
-fabrication files are written again ([README](README.md#fabrication-files)), and `tools/schgen/layers.py` draws the
-four copper layers ([pictures](README.md#pcb)). All seven Tier 1 items are routed. The envelope filter
-feeds L801 on F.Cu, D701 returns to C703 on B.Cu, and two separate 0.25 mm sense tracks run from R703 to U702. The
-front buck U107 has a 4.99 mm switch net and twelve ground vias in its exposed pad. At U802 the nearest driver
-outputs to G1, G2 and G3 run 9.66, 10.03 and 9.70 mm to the transistor gates. Each second buffer output adds 9.30 mm.
-All three run on F.Cu above ground on In1. The Si5351 clock routes, including the raw nets at their series
-resistors, measure 22.84 mm for CLK_RX, 78.12 mm for CLK_TX and 92.02 mm for CLK_MON. The divider U401 is
-10.3 mm from the mixer U402, centre to centre. All four PA matching networks now feed K901 pin 14 through
-PA_OUT. The four low-pass filters run from K901 pin 11 to T901 pin 1. The antenna line from T901 pin 2 to J901,
-both coupler detectors and the measurement tap to K901 are routed. All four band-pass filters connect the
-50 Ω receiver input to the clamp and U402. The divider, local oscillator outputs, QSD, bias and both I/Q
-channels through the codec inputs are routed. The Pico connects to the codec digital interface and both
-Si5351 control pins. The three display signals, backlight and touch interface are routed. From the Pico through
-R209–R211 to J1005, SCK measures 36.8 mm, MOSI 34.2 mm and D/C 35.5 mm. SCK stays on F.Cu. The two
-0.25 mm envelope PWM nets measure 34.3 mm (H) and 46.8 mm (L), including their pull-down branches. C703
-receives the protected input supply. Both I_PA and VENV_SENSE reach U204 over an adjoining ground plane.
-**14 December 2026:** the supplies are routed (section a, with [`tools/schgen/route.py`](#router)): +VIN to U103,
-+5V, +5VA, +3.3VA, +3V3, +5VF, 5V_LDO_IN, 3V3_EXT, 3V3_EN and VIN_SENSE, in their net-class widths (Power 0.5 mm,
-mostly on In2, vias 0.8/0.4 mm), each regulator and decoupling capacitor with its own ground via. C112, C115 and
-C117 moved so that the supply runs through the capacitor pads; U202 with C201, C202 and JP202 moved out from under
-the display, between SW201 and TP202. The accessory port moved to the front right ([below](#display-loudspeaker-and-accessory-port)).
-DRC without errors, parity clean, `layoutcheck.py --strict` passes (U101 copper 6.59 cm²); 131 connections remain
-(the signals, and ACC_5V at the port). Later that day the relay coils and U205 with the BAND, PAN and TX11_EN lines
-from U203 (section b, ground vias at R212–R219 and U205): 101 connections remain. Before section c, every ground
-pin of U203, U204 and U501 got its own via. Then section c, the control lines from the Pico, U203 and U204 to the
-front controls, the PA driver, the codec and the SWR bridge: 65 connections remained. The encoder lines leave the
-Pico under its body, past the antenna keep-out, and run on B.Cu along the front edge below the envelope stage. Then
-section d, the front audio: 22 connections remain, all at the accessory port. The speaker lines from U1002 to J1006
-stay clear of the PA current monitor U702 and its shunt R703; since 15 December they run as a pair (SPK_O1 under
-SPK_O2 on the diagonal, then side by side along the front edge), so that the bridge current encloses little area.
-On 15 December section e, the accessory port with I²C to U901 and TR to Q901 and R917: every
-connection is routed, DRC without errors and without unconnected items. SCL runs from R204 through the gap between
-VENV_SENSE and VENV beside the PA, SDA down the left side of the +3V3 line and under U702 on B.Cu; both pass under
-VENV and reach U901 along the front. D904 pin 2 has its own ground via. Then the ground stitching: 174 vias along
-the board edge (about every 6 mm), along clock and RF tracks (a ground via within 4 mm of every point) and in the
-ground fill of F.Cu, In2.Cu and B.Cu (a ground via within 10 mm of every point, measured inside the fill), outside
-the courtyards; they bring back most of the fill pieces KiCad had removed as islands. Then the silkscreen: six
-designators moved off pads and outlines, that of U101 off the rear edge, and the jacks J1002–J1004 and J101 take
-copies of their KiCad footprints from `lib/osw.pretty` whose outlines end 0.25 mm inside the board edge and beside
-the notch: the DRC finds nothing at all, not even a warning. Six control lines got new ways with fewer vias
-([router](#router), one net after the other): PA_EN_N 13 → 6 vias, TR 9 → 6 (212 → 177 mm), REF 7 → 5, BTN2_N
-6 → 1, ENC_SW 6 → 3, TEMP_PA 6 → 4 (its escapes at U204 and U803 kept), 25 instead of 47 at about the same length;
-`stitch.py` then put four ground vias into fill the old ways had cut off. The 3D check (step 7 below) passes: the
-jack fronts at the front edge, the USB connector of the Pico at the left edge, at most 6.0 mm under the display, the
-display glass 22.65 mm above the board over the tallest toroid (L1101, 18.8 mm), only the encoder shaft higher. The
-fabrication files are in `fab/` ([README](README.md#fabrication-files)), written again after the review.
-Continue from `osw.kicad_pcb`. The placement figures below show the original floor plan.
-The board has its outline,
-stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in
-the floor plan the owner approved on 10 December 2026: the display over the front left, the Pico behind it, the
-receiver at the rear edge, as far from the front buck as the board allows ([floor plan](#floor-plan)). Fine
-placement and routing are done by hand in KiCad. This page explains what is prepared, the
-rules behind it, and where the layout decides whether the radio works. New to routing? Start with the
+This page explains what is prepared, the rules behind it, and where the layout decides whether the radio works. What
+was placed where, what to watch when routing, and the targets of the layout check:
+[placement of v0.3](#placement-of-v03-22-december-2026). New to routing? Start with the
 [quick guide](#quick-guide-track-by-track).
 
 ![Floor plan with the critical spots](images/osw-floorplan.png)
@@ -133,7 +69,7 @@ current and voltage, about 30 Ω; at these lengths that does no harm.
 
 ### Step 0: the placement
 
-The placement of v0.3 comes from `board.py` ([placement of v0.3](#placement-of-v03-22-december-2026)), which puts
+The placement of v0.3 comes from a script ([placement of v0.3](#placement-of-v03-22-december-2026)), which puts
 every critical group together: each LMG1020 2.3 mm from its die with its gate resistors and capacitors around the
 balls, each network in its lane behind its stage, the envelope converter in one block, the receiver, the synthesizer
 and the front buck where the routed v0.2 had them. Nothing has to move before routing; if something must, move the
@@ -150,7 +86,7 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
 1. **Gate loops (net class Gate: Gb, OHb, OLb, SKb of each band b):** from each LMG1020 U811–U841 through its gate
    resistors to the gate bump of its EPC2052 Q811–Q841, and back from the Kelvin source bump 2 to the driver's GND
    ball (SKb).
-   - How: the placement sets the loop (`GATE_R_AT` in `board.py`, 22 December 2026). The driver sits 2 mm right of
+   - How: the placement sets the loop (22 December 2026). The driver sits 2 mm right of
      the die, so SKb runs straight from bump 2 to its GND ball. R8x1 (OUTH) stands upright right at the balls, and
      the OUTL track runs under its body to R8x2 (OUTL) beside it. On 10 m R843 stands next to R841, with R842 and
      R844 beyond them. The G pads of the resistors lie at the bottom, on a G track of 0.8 mm back to the gate bump.
@@ -182,7 +118,7 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
      row of shunt capacitors: the neck between the bumps, the strip and the mounted inductance of a 1206. `sim/pa`
      computes with it (`LAYOUT` in `pa25.py`; with the 0.3 nH assumed before routing it gave 67–69 V,
      [NEXT.md](../../NEXT.md), P3) and allows 20 pF of strays; every 10 mm² of copper over In1 adds ≈ 2 pF. So the shunt
-     capacitors take the row at the die first (`pa_networks` in `board.py`), and the strip widens as soon as it leaves
+     capacitors take the row at the die first, and the strip widens as soon as it leaves
      the die. On 11+10 m the transistor's own capacitance is the whole shunt capacitance (C1131, 4.7 pF, trims): no
      areas, no detours. Targets of the layout check: 50 mm on 80 and 40 m,
      40 mm on 20 and 11+10 m (33.3, 33.3, 33.1 and 33.3 mm as routed), and at most 50 mm² of copper.
@@ -226,8 +162,8 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
    Pico (R220 → SYNC/MODE of U107).
    - How: 0.25 mm (Clock), on F.Cu over In1, point to point without stubs. R301, R303 and R304 right at the
      outputs of U301, R220 right at GP4. Three track widths (0.75 mm) to other tracks, or ground fill between.
-   - Watch: never parallel to RX_RF, the I/Q lines or audio. The Si5351 clearance rule checks 0.75 mm to RF_SIG
-     and Analog copper on the same layer. Where a clock changes layer, a ground via goes right next to the signal via. The test
+   - Watch: never parallel to RX_RF, the I/Q lines or audio, and 0.75 mm to RF_SIG and Analog copper on the same
+     layer (no rule of this board checks it, see [the rules](#net-classes-and-rules)). Where a clock changes layer, a ground via goes right next to the signal via. The test
      points TP301 and TP303 next to the series resistors.
 9. **Transmit path to the antenna:** PA_OUT from the four relays K1101–K1131 as one bus to K901, then LPF_IN →
    low-pass bank → LPF_OUT → coupler T901 → BNC jack J901.
@@ -322,7 +258,7 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
 | Outline | 275 × 150 mm (v0.3), corners r = 3 mm, eleven M3 holes on GND: H1 (4, 4), H2 (271, 4) and H3 (4, 146) in three corners, H4 on the right edge (271, 50.5), H5 (106.04, 91.1) and H7 (4, 91.1) under the rear corners of the display, H6 in front of the encoder (135.5, 146), H8 (106.04, 146) for the display alone, since 27 December 2026 H9 (178, 4) beside the antenna jack, H10 (119, 4) on the rear edge and H11 (216, 52.5) between the low-pass bank and the networks; the spacers MP804 and MP805 at the front corners of the heat sink are columns of the stack as well ([sim/mech](../../sim/mech/README.md)). The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes besides Default and 3 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 443 footprints (61 not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
+| Placement | 443 footprints (61 parts not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 87.7–149.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the layout check finds 5.4 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
 | Checks | v0.3, routed (23 December 2026): DRC without errors, warnings and unconnected items (the last 58 silkscreen warnings, in the gate loops, went on 24 December 2026), parity clean; `layoutcheck.py --strict` passes, and the workflow holds it. v0.2 was routed without errors, warnings and unconnected items (15 December 2026) |
@@ -332,21 +268,9 @@ the converter for 3 A; the tuner of the stack gets the same outline and holes.
 
 ## Working on the board
 
-The routed board is its own source: changes go into `osw.kicad_pcb`, in KiCad or with the [router](#router). The
-schematic is drawn by the scripts in [`tools/schgen/`](../tools/schgen/). Close KiCad before running one of them.
-
-1. **Schematic changes** go into `design.py` (parts, nets) and `sheets.py` (drawing), and `redraw.py` writes the
-   sheets again; it refuses if a sheet was edited in KiCad. In the PCB editor, Tools → Update PCB from Schematic (F8)
-   takes the changes over, or without KiCad `update.py`: called alone it lists what the board lacks, with `--apply` it
-   takes it over, refills the zones and saves. A new part needs its place there (`--apply H9=178,4`), in mm from the
-   rear left corner as in this guide; new connections are routed afterwards. Then `fab.py --docs` writes the BOM and the
-   schematic as PDF again.
-2. **Do not run `tools/schgen/board.py` again.** It builds the board without the routing, so it refuses to overwrite
-   one with moved footprints or tracks; `--force` would throw the routing away.
-3. **Before every commit:** refill the zones (Edit → Fill All Zones, `B`) and run Inspect → Design Rules Checker
-   with "Test for parity between PCB and schematic". Then run `tools/schgen/layoutcheck.py` (with KiCad closed): the
-   lengths of the critical ways, the distance from the front buck to the receiver and the heights under the
-   display.
+How a change goes into the schematic and onto the board, and what to check before a commit:
+[hardware/README.md](../README.md#working-on-a-board). The [router](../tools/schgen/README.md#router) helps with new
+connections, `stitch.py` with the [ground vias](../tools/schgen/README.md#ground-stitching).
 
 A suggested order:
 
@@ -362,53 +286,6 @@ A suggested order:
    reach that high (the T68 toroids stand ≈ 18.8 mm high, the terminals 8.5 mm); only the encoder shaft does, which
    ends 26.6 mm above the board and gets an extension, and the heat sink (26 mm), whose fins go up through the
    cutout of the plate.
-
-## Router
-
-[`tools/schgen/route.py`](../tools/schgen/route.py) is a grid router that helps with the routing in KiCad; the board
-file stays the source, and every result goes through the DRC and `layoutcheck.py --strict` before it is kept. It
-routes net by net, island by island (A* on a 0.05 mm raster over F.Cu, In2 and B.Cu), in the widths, vias and
-clearances of the net classes and the custom rules, keeps vias off the Pico body and the copper of U101, and keeps
-other nets away from the RF and clock copper and from the tracks `layoutcheck.py` checks for a ground reference.
-[`tools/schgen/routeio.py`](../tools/schgen/routeio.py) is its KiCad side. With KiCad closed:
-
-```sh
-# in the container (or with KiCad's Python on Windows), in hardware/tools/schgen
-python3 routeio.py export ../../osw-25w/osw.kicad_pcb geom.json
-# on the host, with the .venv of the simulations (numpy, Pillow)
-python3 route.py refnets layoutcheck.txt geom.json refnets.json    # from the output of layoutcheck.py --strict
-python3 route.py route geom.json spec.json routes.json --refnets refnets.json
-# in the container again: add the tracks and vias (locked), refill the zones
-python3 routeio.py apply ../../osw-25w/osw.kicad_pcb routes.json ../../osw-25w/osw.kicad_pcb
-python3 routeio.py gndvias ../../osw-25w/osw.kicad_pcb ../../osw-25w/osw.kicad_pcb gndvias.json
-```
-
-The spec names the nets in order, the cost of each layer, the cost of a via, pairs of pads to join first (so that
-a supply runs through the pad of its capacitor) and pads to leave alone; `route.py` explains the format. Work on a
-board that lies next to `osw.kicad_pro`: the net classes come from it. `routeio.py` saves the board without
-touching the project file (pcbnew would otherwise write default rules into it). A high via cost (10 to 25, a via
-then costs as much as that many millimetres of track) gives ways with few vias. A net routed again goes around the
-present ways of all other nets: route several nets one after the other, each on the board with the new ways of the
-ones before, or two of them may claim the same free space.
-
-[`tools/schgen/stitch.py`](../tools/schgen/stitch.py) places the ground stitching vias, with the same clearances:
-
-```sh
-python3 routeio.py fills ../../osw-25w/osw.kicad_pcb fills.json    # KiCad's Python: the ground fill, islands kept
-python3 stitch.py geom.json refnets.json fills.json stitch.json --png stitch.png    # on the host
-python3 routeio.py apply ../../osw-25w/osw.kicad_pcb stitch.json ../../osw-25w/osw.kicad_pcb
-```
-
-It puts a ground via beside every via of a reference net, for the return current between the planes (pass 0, within
-1.5 mm, 2 mm at the 0.8 mm vias of RF_PWR; `--passes 0` alone during the routing), walks the board edge (a ground
-via about every 6 mm), the clock and RF tracks (a ground via within 4 mm of every point) and the ground fill of
-F.Cu, In2.Cu and B.Cu (every point within 10 mm of a ground via, measured inside the fill, the pieces KiCad would
-remove as islands included), and keeps its vias out of the courtyards (but those of pass 0), from under the Pico
-and out of the U101 copper. Run it again after a change of the routing: where nothing is missing it places no via.
-
-`route.py` knows v0.3 since 22 December 2026: the regions that other nets avoid (the four stages with their drains
-and the envelope half bridge), the drain nets as sensitive nets, the fine-pitch parts and the classes Gate and Switch.
-`board.py` draws the rule area `U101 thermal copper`.
 
 ## Stack-up and layers
 
@@ -460,8 +337,9 @@ Custom rules in [`osw.kicad_dru`](osw.kicad_dru) (Board Setup → Custom Rules):
    TCA4307 (U901, VSSOP-8), of each EPC2052 (0.22 mm between its bumps, where the drain's 0.6 mm cannot apply) and of
    each LMG1020 (0.17 mm between its balls). The ground fill keeps its 0.3 mm.
 
-v0.2 had two more: 0.2 mm between the pins of its TO-92 transistors, and 0.75 mm from the Si5351 clocks to RF_SIG and
-Analog copper. On v0.3 keep that distance by hand (Tier 2, item 8).
+The 5 W board has two more: 0.2 mm between the pins of its TO-92 transistors, and 0.75 mm from the Si5351 clocks to
+RF_SIG and Analog copper. On this board keep that distance by hand (Tier 2, item 8); the DRC with the rule of the 5 W
+board finds nothing on 27 December 2026.
 
 ## The critical spots
 
@@ -600,7 +478,7 @@ eight nets from the TCXO to the clock loads.
 - The TCXO X301 (3.2 × 2.5 mm) next to U301, C303 at its VDD pad and R307 at its output. TCXO_OUT → R307 → C304 →
   XA short.
 - The series resistors directly at the clock outputs: R301 at CLK0 towards the divider U401 (CLK_RX ≈ 19 mm), R303
-  and R304 at CLK2. board.py places them, U301 and the TCXO one by one.
+  and R304 at CLK2. They, U301 and the TCXO are placed one by one.
 - **Si5351 bus:** SI_SDA and SI_SCL (GP18/GP19, timed by the PIO at up to ≈ 1 MHz) run ≈ 55 mm from the Pico to
   U301. Route them side by side and as directly as possible over In1, away from the receiver and the clock outputs.
   Since 6 December 2026 the pull-ups R201/R202 pull up to +3.3VA, the supply of the Si5351; since 10 December they
@@ -663,8 +541,8 @@ using `lpfcoupling.py --pitch 0.125` in `hardware/tools/schgen`. The section che
   ground copper** (decided by the owner on 6 December 2026), on F.Cu
   around the tab and on B.Cu right below U101: an unbroken ground area that no track crosses, joined to the tab by a
   field of vias in and around its pad, which also reach In1 and In2. Since v0.2 the front no longer loads U101: the
-  loudspeaker and the display run from U107 (spot 1). `board.py` draws the rule area `U101 thermal copper` (B.Cu, no
-  tracks) below U101 as on v0.2 (22 December 2026): `layoutcheck.py --strict` and `route.py` read it.
+  loudspeaker and the display run from U107 (spot 1). The rule area `U101 thermal copper` (B.Cu, no tracks) lies below
+  U101 as on v0.2 (22 December 2026): `layoutcheck.py --strict` and `route.py` read it.
 - **U805** (L78M05, +5VP for the four LMG1020 and U802) dissipates ≈ 1.1 W at 13.8 V while transmitting on
   11+10 m: ground copper at its tab as well, with vias, and C803/C805 at its output. As routed: six vias in its tab
   and six around it, no track on B.Cu below it; C804 and C805 right at its pins, C803 (10 µF) where +5VP changes to
@@ -820,52 +698,25 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **No via hole in an SMD pad** (solder would run into it), except the thermal vias in the pads of U101 and U107
   (on v0.2 also one in D101's large pad, 15 December 2026). After a change of the routing, check it again.
 - **Gerbers:** write them with `fab.py` after the last change and look at them in KiCad's Gerber viewer or the board
-  house's preview; order the stack-up JLC04161H-7628 ([README](README.md#fabrication-files)).
+  house's preview; order the stack-up JLC04161H-7628 ([fabrication files](../README.md#fabrication-files)).
 - **Values:** the points critical for operation were reviewed on 5 December 2026; an expert still checks the
   schematic ([README](README.md), Open points).
 
-## Floor plan
-
-The floor plan of v0.2 for the 4″ display, approved by the owner on 10 December 2026; v0.3 keeps its left half
-([floor plan of v0.3](#floor-plan-of-v03-proposal-21-december-2026)). The display covers the front left of
-the board; under it sit its socket, the front supply that feeds it, the audio parts and the envelope buck, all at
-most 7 mm high. The front buck keeps 95 mm from the receiver mixer.
-
-| Area | Content | Reason |
-|---|---|---|
-| Rear left | Power | next to the DC input |
-| Rear middle | The receiver (until 14 December 2026 the accessory port at the edge left of it) | the receiver as far from the front buck as the board allows |
-| Rear, right of the receiver | Band-pass bank, the relay driver U205 below it | between K901 and the receiver. U205 drives the relays of all three banks |
-| Rear, right of the band-pass | RF out: K901, coupler, BNC | the antenna at the rear edge. K901 between the PA, the low-pass bank and the receiver |
-| Right, top | Low-pass bank, 10 m at the top, 80 m at the bottom | relays in a column next to RF out, so that LPF_IN and LPF_OUT stay short |
-| Left, middle | MCU: the Pico 2 behind the display, its USB at the left edge | short ways to the display, the codec, the synthesizer and the envelope buck; the antenna end of a Pico 2 W free |
-| Middle | Codec, synthesizer, port expander in a row in front of the receiver | short I/Q lines into the codec, CLK_RX ≈ 19 mm to the divider U401, I²S 29–39 mm to the Pico |
-| Middle right | PA, the PA networks right of it, the 2 × 2 relay block at the transistors | a small drain node. The networks next to the low-pass bank, separated by a row of ground vias |
-| Front left, under the display | The display socket J1005 at the left edge with the touch bridge at its end; front supply, loudspeaker amplifier, envelope buck; the internal microphone and the microphone, phones and key jacks at the front edge | short display lines (≈ 30 mm); the front buck far from the receiver and close to what it feeds |
-| Front, right of the display | The loudspeaker terminal J1006, then the controls: encoder and two buttons | beside the display, H6 in front of the encoder |
-| Front right | Accessory port: box header J903 for a ribbon cable to an external PA, U901 and its protection (14 December 2026) | one cable for +5 V, I²C and TR inside the case; the RF on its own BNC cable |
-
-With the toroids standing, the low-pass bank (about 53 mm high) and the four PA networks (about 32 mm) fit above
-each other in 120 mm: the bank adds 45 mm to the width of the single-band board (180 × 120 mm).
-
-[`tools/schgen/board.py`](../tools/schgen/board.py) wrote this preparation, and
-[`tools/schgen/floorplan.py`](../tools/schgen/floorplan.py) draws the floor plan figure from the board file.
-[`tools/schgen/layoutcheck.py`](../tools/schgen/layoutcheck.py) checks what the DRC cannot: the critical ways against
-their targets, the distance from the front buck to the receiver mixer and the heights under the display, the heat sink
-and the front plate.
-
 ## Floor plan of v0.3 (proposal, 21 December 2026)
+
+The left half is that of v0.2, approved by the owner on 10 December 2026
+([floor plan of the 5 W board](../osw-5w/LAYOUT.md#floor-plan)).
 
 ![Proposed floor plan of v0.3 at 25 W: the transmitter grows to the right and to the front](images/osw-v03-floorplan.png)
 
 Approved by the owner on 21 December 2026 (points 30–34) and placed on 22 December
-([below](#placement-of-v03-22-december-2026)). It was a proposal for the owner before any part moved in `board.py`.
+([below](#placement-of-v03-22-december-2026)). It was a proposal for the owner before any part moved.
 The 25 W transmitter of v0.3 with its converter needs about 19,000 mm², that of v0.2 about 9,000: four stages under
 one heat sink, a series inductor the size of a T106 in each network, T68 cores for the RF chokes and the low-pass
 inductors, and the converter's Würth WE-HCI inductors, which are too tall for the room under the display. The
 proposal keeps the receiver, the clocks, the MCU and the display where the owner approved them on 10 December and
 lets the board grow to 275 × 150 mm (1.5 times the area).
-[`tools/schgen/floorplan25.py`](../tools/schgen/floorplan25.py) draws the figure; the blocks are estimates from the
+[`floorplan25.py`](../tools/schgen/osw_25w/floorplan25.py) draws the figure; the blocks are estimates from the
 parts below, to be checked with the footprints.
 
 | Block | On v0.3 | Size | Reason |
@@ -906,9 +757,9 @@ The heights stay within the case of 11 December: the tallest parts of the transm
 
 ## Placement of v0.3 (22 December 2026)
 
-`board.py` places every part of v0.3; the blocks that v0.3 leaves as they were (receiver, codec, synthesizer, MCU,
-port expander, band-pass bank, the front under the display) keep their place from the routed v0.2, read from
-`tools/schgen/placement-v02.json`. Coordinates in mm from the rear left corner of the board, x to the right, y
+A script placed every part of v0.3, [`placement.py`](../tools/schgen/osw_25w/placement.py); the blocks that v0.3 leaves
+as they were (receiver, codec, synthesizer, MCU, port expander, band-pass bank, the front under the display) kept their
+place from the routed v0.2. Coordinates in mm from the rear left corner of the board, x to the right, y
 towards the front, as in KiCad.
 
 | Block | Where | Note |

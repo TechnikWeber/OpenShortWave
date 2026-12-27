@@ -1,4 +1,4 @@
-# Hardware
+# OSW v0.3, the 25 W board
 
 **OSW v0.3: schematic of 21 December 2026, PCB placed on 22 December 2026 and routed on 23 December 2026, last changes
 on 27 December 2026.** v0.3 makes the radio a 25 W transceiver: the polar transmitter stays inside the board, with one
@@ -11,19 +11,18 @@ placed but not fitted ([build options](BUILD-OPTIONS.md)). The electrical rules 
 design description, and the DRC finds no errors on the routed board. Stages, networks, filters, coupler, converter, heat
 path and firmware limits are computed at 25 W with their component values
 ([sim/pa](../../sim/pa/README.md#25-w-for-board-v03), [sim/filters](../../sim/filters/README.md#board-v03-at-25-w)). The owner
-decided on 21 December 2026 to order v0.3 directly, without v0.2. v0.2 (5 W, routed, Gerbers ready, never built) is
-archived: the release [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) has its schematic,
-BOM, Gerbers, assembly drawing and 3D model, the branch `osw-5w` and the tag `osw-v0.2` its sources. The values of
-v0.3 are first cuts, an expert review of the schematic is still to come, and nothing is built or measured yet.
+decided on 21 December 2026 to order v0.3 directly, without v0.2, the [5 W board](../osw-5w/README.md); both are kept up
+([the two boards](../README.md)). The values of v0.3 are first cuts, an expert review of the schematic is still to come,
+and nothing is built or measured yet.
 
 <p>
+  <a href="../README.md"><b>Both boards</b></a> &nbsp;·&nbsp;
   <a href="osw.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
   <a href="LAYOUT.md"><b>Layout guide</b></a> &nbsp;·&nbsp;
   <a href="BUILD-OPTIONS.md"><b>Build options</b></a> &nbsp;·&nbsp;
   <a href="#bands"><b>Bands</b></a> &nbsp;·&nbsp;
   <a href="#front-and-accessory-port"><b>Front and accessory port</b></a> &nbsp;·&nbsp;
   <a href="#bill-of-materials"><b>BOM</b></a> &nbsp;·&nbsp;
-  <a href="#libraries"><b>Libraries</b></a> &nbsp;·&nbsp;
   <a href="#open-points"><b>Open points</b></a>
 </p>
 
@@ -37,20 +36,18 @@ here so that the parts below it show; its four standoffs stand at H3, H5, H7 and
 the planned receive screen (a mockup, [firmware](../../firmware/osw/README.md#the-display)):
 [osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
 ([Front and accessory port](#front-and-accessory-port)). Every 3D model is in the repository, so the 3D viewer shows
-the whole board, the display included, from a fresh clone ([Libraries](#libraries)). To turn in the browser, without
+the whole board, the display included, from a fresh clone ([library](../lib/README.md)). To turn in the browser, without
 KiCad: the [3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with switches for the
 bare board, its parts, the display, the heat sink (to see the four stages under it), the parts the first build leaves
 out and the accessory port (hidden at the start), and buttons that put one of the six planned screens on the display.
 It is published
-from `main`; to see a change before it is merged, run `export3d.py` and `python3 -m http.server -d web`, then open
+from `main`; to see a change before it is merged, run `export3d.py --board 25w` and `python3 -m http.server -d web`, then open
 http://localhost:8000/3d/.
 
 ## What changed from v0.2
 
-v0.2 (5 W, 10 December 2026) is archived
-([release](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2), tag `osw-v0.2`). v0.3 (21 and
-22 December 2026, decided by the owner in 36 numbered points, [NEXT.md](../../NEXT.md)) changes the transmitter and what it
-needs:
+v0.2 is the [5 W board](../osw-5w/README.md) of 10 December 2026. v0.3 (21 and 22 December 2026, decided by the owner in
+36 numbered points, [NEXT.md](../../NEXT.md)) changes the transmitter and what it needs:
 
 - **25 W in polar:** four class E stages instead of one: 80 m, 40 m, 20 m and 11+10 m each have an EPC2052 (EPC,
   GaN, 100 V) with its own LMG1020 driver, whose return runs on its own track to the source bump next to the gate
@@ -123,18 +120,6 @@ v0.1 was a development board: fitted for 20 and 10 m first, with assembly option
 - **TCXO:** one footprint, 3.2 × 2.5 mm, for the Würth 830410011101 or the CTS 525L25010ITR.
 - **Test points** are bare SMD pads instead of Keystone loops, and no longer in the BOM.
 - The KiCad project is called `osw` (`hardware/osw-25w/osw.kicad_pro`), no longer `osw-devboard`.
-
-## Open it
-
-1. Install KiCad 10 or newer.
-2. Clone the repository.
-3. Open `hardware/osw-25w/osw.kicad_pro`.
-
-No library setup is needed. Every part comes from KiCad's standard libraries or from the project library in
-[`lib/`](../lib/), which the project registers itself. The 3D models are in `lib/` as well.
-
-If you don't have KiCad, read the [PDF](osw.pdf). After a change, export it again with
-`python3 fab.py --docs` in `tools/schgen` ([BOM](#bill-of-materials)), or with File → Plot in the schematic editor.
 
 ## Sheets
 
@@ -316,62 +301,6 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
   - **Until 14 December 2026** the port sat at the rear edge: keying on an RCA jack (open drain, up to 24 V) and
     I²C and +5 V on a 4-pin terminal. The owner chose the minimal way: one ribbon cable to the PA.
 
-## Libraries
-
-What this project does:
-
-- **KiCad's standard libraries come first.** Almost every part uses a symbol and footprint that ship with KiCad.
-- **The project library [`lib/`](../lib/) holds the rest:**
-  - `osw.kicad_sym` has twelve symbols:
-    - `RaspberryPi_Pico_2`, a copy of the Pico symbol (the Pico 2 has the same pinout);
-    - `LT6231`, with the standard dual op-amp pinout;
-    - `TCXO_4pin`, a four-pad TCXO whose pin 1 is N/C or VC;
-    - `LM4871`, `LM63610`, `TCA4307`, `TBD62083A`, `UCC27282` and `EPC2052`, which KiCad's libraries do not have;
-      the TBD62083A is a copy of the ULN2803A, whose pins it shares; the EPC2052 has a pin SK of its own for the
-      source bump next to the gate, the Kelvin source of the driver
-      ([`tools/schgen/symbols.py`](../tools/schgen/symbols.py));
-    - the power symbols `+VIN`, `+5VF` and `+3V3F`.
-  - `osw.pretty` has 15 footprints:
-    - `L_Toroid_T68_Vertical` and `T_Toroid_FT37_Coupler_Vertical` for the toroids that stand on the board, and
-      `L_Toroid_T106_Horizontal` for the series inductors of the networks, which lie flat with both winding ends side
-      by side at the gap of the winding (the standing T37 and T50 of v0.2 stay in its archive, tag `osw-v0.2`);
-    - `EPC2052`, the land pattern of the die after EPC's data sheet; `Heatsink_Fischer_SK04_37.5mm`, the outline of
-      the heat sink on the silkscreen and the fabrication layer, without copper or courtyard, so that the flat parts
-      under it pass the DRC; `Mounting_Wuerth_WA-SMST-3.3mm_H1mm_GND`,
-      KiCad's footprint of the WA-SMST spacer with its pad on GND;
-    - `Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`, KiCad's footprint of the G6K-2P-Y with 1.6 mm contact pads (K901);
-    - `BNC_Wurth_60711002241501_Horizontal`, `RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm`,
-      `TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal`, drawn from the Würth datasheets (the RCA jack and
-      the 4-pin terminal of the former accessory port went on 14 December 2026);
-    - `Samtec_ESW-114-23-x-S_1x14_P2.54mm_Vertical`, the elevated display socket, drawn from the Samtec drawing and
-      its recommended PCB layout;
-    - `Oscillator_SMD_IQD_IQXT-602-4Pin_2.0x1.6mm`, the 2.0 × 1.6 mm TCXO of v0.1, drawn from the
-      [IQD datasheet](../datasheets/830410004801_IQXT-602.pdf); v0.2 does not use it;
-    - `Jack_3.5mm_CUI_SJ1-3523N_Horizontal`, `Jack_3.5mm_CUI_SJ1-3524N_Horizontal` and
-      `BarrelJack_Wuerth_6941xx301002`, copies of the KiCad footprints of the jacks that reach over the board edge.
-      Their silkscreen ends 0.25 mm inside the edge and beside the notch of the 3.5 mm jacks; the body beyond the
-      edge stays on F.Fab (15 December 2026, [`tools/schgen/footprints.py`](../tools/schgen/footprints.py)).
-  - `osw.3dshapes` has the 3D models of these footprints (the toroids with their windings, Würth STEP models,
-    simple models of the WR-TBL terminal, the display socket and the 2.0 × 1.6 mm TCXO), of the three library
-    footprints that KiCad has no model for, and of the display module and its standoffs, which stand on J1005 and on
-    the four holes of the display ([README](../lib/osw.3dshapes/README.md)).
-  - `kicad-3dmodels` holds copies of the KiCad 3D models the board uses ([README](../lib/kicad-3dmodels/README.md)),
-    so the 3D view needs no KiCad 3D library.
-  - The project registers both in its own `sym-lib-table` and `fp-lib-table`, as `${KIPRJMOD}/../lib/...`. That
-    path works wherever the repository is cloned. Nothing has to go into the global library tables.
-- **The project files keep copies.** The schematic stores a copy of every symbol it uses, and the board stores
-  every footprint. The project therefore opens complete even if a library changes or is missing. Taking a library
-  change into the project is a deliberate step: Tools → Update Symbols from Library, or Update Footprints from
-  Library.
-
-When you add a part:
-
-- **Not in KiCad's libraries?** Put it into `lib/` with Save As in the Symbol Editor or the Footprint Editor, and
-  choose the library `osw`. Never point the project at a personal or global library: nobody else has it.
-- **3D models** go into `lib/osw.3dshapes/` (own parts) or `lib/kicad-3dmodels/` (a copy of the KiCad model) and
-  are referenced as `${KIPRJMOD}/../lib/...`.
-- **Name parts after what they are** (package, size, pin count), like KiCad's own libraries.
-
 ## Bill of materials
 
 [`osw-bom.csv`](osw-bom.csv) lists every part, grouped by value and
@@ -433,12 +362,8 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
 The toroid cores are not from Würth. Würth has no counterpart for the iron-powder and #61 cores, so T901 stays an
 FT37-43 as well: all cores come from Micrometals/Amidon and Fair-Rite, the sources the winding data refer to.
 
-Export it again after a change, together with the schematic as PDF, in `hardware/tools/schgen` with KiCad's Python;
-kicad-cli then runs in English, whatever the language of the KiCad installed:
-
-```sh
-python3 fab.py --docs
-```
+Export it again after a change, together with the schematic as PDF: `fab.py --board 25w --docs`
+([fabrication files](../README.md#fabrication-files)).
 
 ## PCB
 
@@ -454,130 +379,17 @@ converter between the relay driver and the controls
 ([layout guide, placement of v0.3](LAYOUT.md#placement-of-v03-22-december-2026)). Blocks that v0.3 leaves as they
 were keep their place from the routed v0.2 (`placement-v02.json`).
 
-The [layer pictures](images/osw-layers.png) show the routed v0.3; its files for the board house come before it is
-ordered. Those of the routed v0.2 are in its release
-[OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) and on its tag
-([its fabrication files](https://github.com/TechnikWeber/OpenShortWave/tree/osw-v0.2/hardware/fab)). The
+The [layer pictures](images/osw-layers.png) show the routed v0.3; its files for the board house come with its release,
+before it is ordered. The
 [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is critical: above
 all the four drain nodes and gate loops, the low-pass bank, the half bridge of the envelope converter, the front buck
 and the clock lines.
 
-## Checks
-
-- **Electrical rules check:**
-
-  ```sh
-  kicad-cli sch erc --severity-all hardware/osw-25w/osw.kicad_sch
-  ```
-
-- **Design rules check of the board,** with parity against the schematic:
-
-  ```sh
-  kicad-cli pcb drc --schematic-parity --severity-all hardware/osw-25w/osw.kicad_pcb
-  ```
-
-- **Layout check,** what the DRC cannot check: the critical ways against their targets (straight from pad to pad
-  until a net has tracks, then its tracks), the distance from the front buck to the receiver mixer, and the heights
-  under the display and under the heat sink. In `hardware/tools/schgen`, with KiCad's Python like `board.py`;
-  `--strict` also fails on a way longer than its target, for the routed board:
-
-  ```sh
-  python3 layoutcheck.py
-  ```
-
-- The workflow [`hardware.yml`](../../.github/workflows/hardware.yml) runs the ERC, the DRC and `layoutcheck.py` on
-  every push that touches `hardware/`. ERC errors and warnings fail it, and so do DRC errors, parity differences, the
-  distance from the front buck to the receiver mixer and the heights under the display. Since v0.3 is routed
-  (23 December 2026), `ROUTED` in the workflow is `"true"`: unconnected items and a critical way over its target fail
-  it as well, and the layout check runs with `--strict` (on v0.2 since 15 December 2026). For a board that is placed
-  but not routed yet, `"false"` lets the unconnected items pass. The schematic PDF comes out as an artifact.
-
-## Fabrication files
-
-**`fab/` stays empty until v0.3 is ordered:** the files of v0.2, routed on 15 December 2026, are in its release
-[OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) and on its tag
-([its `fab/`](https://github.com/TechnikWeber/OpenShortWave/tree/osw-v0.2/hardware/fab)). Everything below describes how
-they are written and ordered; v0.3 is ordered the same way, on 275 × 150 mm and with ENIG.
-
-`fab/` holds the files for the board house, written by [`tools/schgen/fab.py`](../tools/schgen/fab.py) with
-kicad-cli (in `hardware/tools/schgen`, with KiCad's Python like `board.py`, KiCad closed):
-
-- `fab/gerbers/`: the Gerbers of the four copper layers, solder mask, paste, silkscreen and outline (X2, with the
-  job file), the drill files (plated and non-plated holes apart) and the drill map;
-- `fab/osw-v0.3-gerbers.zip`: the same files in one zip, for the upload, named after the version in the revision of
-  the board (`0.3-draft` gives `osw-v0.3`); `fab.py` removes the zip of an earlier revision;
-- `fab/osw-pos.csv`: the position file of the fitted parts (mm, both sides, without the DNP parts);
-- the [bill of materials](#bill-of-materials) `osw-bom.csv`, exported again.
-
-kicad-cli runs in English there, whatever the language of the KiCad installed (a temporary KiCad configuration that
-sets only the language; the user's own settings stay untouched), so Windows and Linux write the same files.
-
-To order the board, upload its zip (v0.2: `osw-v0.2-gerbers.zip`,
-[download](https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-v0.2/osw-v0.2-gerbers.zip))
-and choose, at JLCPCB for example:
-
-- **4 layers, 1.6 mm, stack-up JLC04161H-7628:** the track widths are computed for it
-  ([layout guide](LAYOUT.md#stack-up-and-layers)); the job file names the same stack-up;
-- **surface finish ENIG,** as in the board setup of v0.3: flat pads for the bumps of the EPC2052 and the LMG1020
-  (v0.2: HASL lead-free); outer copper 1 oz, inner 0.5 oz (the standard);
-- **vias tented** (the Gerbers cover them with solder mask), no via-in-pad filling needed: no via hole lies in an
-  SMD pad except the thermal vias in the pads of U101 and U107 and one in the large pad of D101;
-- the smallest hole 0.3 mm, the narrowest track and gap 0.15 mm, the slots of the jacks in the drill file:
-  all in JLCPCB's standard range;
-- assembly: none, the first board is assembled by hand; the position file and the BOM are there for an assembly
-  service.
-
-**Cost:** five bare boards of v0.2 (225 × 120 mm, HASL) cost 41 $ at JLCPCB in December 2026, plus 12 $ shipping
-with Global Standard Direct Line and 15 $ customs for a delivery to Germany, 68 $ in all. v0.3 is larger and has ENIG;
-its price comes once it is routed. If the owner orders five, four are to give away: if you want one,
-[open an issue](https://github.com/TechnikWeber/OpenShortWave/issues).
-
-Write the files again after every change of the board, and look at them in KiCad's Gerber viewer or the board house's
-preview before ordering.
-
-**Releases:** a board that is ready is tagged `osw-vX.Y` (an annotated tag; its first line is the title of the release,
-the rest its text). The workflow [`release.yml`](../../.github/workflows/release.yml) then builds the release from the
-tagged files in the KiCad container: it checks that the tag matches the revision of the board and that the ERC and the
-DRC pass with every item connected, runs `fab.py`, and attaches the Gerbers as a zip, the BOM, the position file, the
-schematic and the assembly drawing as PDFs, the 3D model as STEP and GLB, and `SHA256SUMS`. Versions 0.x come out as
-pre-releases. [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) is the first.
-
-[`tools/schgen/layers.py`](../tools/schgen/layers.py) draws the four copper layers as pictures for a look over the routing
-without KiCad (`images/osw-layer-*.png`, the overview [`images/osw-layers.png`](images/osw-layers.png); with KiCad's
-Python like `fab.py`): those of v0.3 since it is routed (23 December 2026), those of v0.2 on its tag
-([`osw-layers.png`](https://github.com/TechnikWeber/OpenShortWave/blob/osw-v0.2/hardware/images/osw-layers.png)).
-
-## How the draft was made
-
-Scripts in [`tools/schgen/`](../tools/schgen/) generated the first version:
-
-| File | What it does |
-|---|---|
-| `gen.py` | created the project and the project library; the footprints come from `footprints.py` |
-| `design.py` | plain-text list of every part and connection, with the notes of each sheet |
-| `sheets.py` | where each part and wire goes on its sheet |
-| `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
-| `symbols.py` | adds the symbols of the LM4871, the LM63610, the TCA4307, the TBD62083A and the front rails to the project library, and makes the TCXO output passive |
-| `check.py` | compares the netlist that KiCad exports with `design.py`: 237 nets, no difference |
-| `board.py` | prepares the PCB: outline, stack-up, net classes, rules, zones, placement, text sizes; keeps the designators placed in KiCad in `designators.json`; the blocks v0.3 leaves as they were keep their place from the routed v0.2 (`placement-v02.json`) |
-| `update.py` | takes the changes of the schematic onto the routed board, as F8 does in the PCB editor: values, fields, marks, nets, new and removed parts; without `--apply` it only shows them |
-| `floorplan.py` | draws the floor plan figure of the layout guide (`floorplan25.py`: the proposal of 21 December 2026 for v0.3) |
-| `layoutcheck.py` | checks the board against the layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display and under the heat sink |
-| `footprints.py` | draws the toroid footprints (standing, and the T106 lying flat), the EPC2052, the outline of the heat sink, the Würth BNC jack, encoder and screw terminals, the Samtec display socket and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
-| `toroid3d.py` | 3D model of every toroid with its own number of turns |
-| `parts3d.py` | 3D models of the fuse, the two TCXOs and the DSBGA of the LMG1020, which the KiCad library has none for, of the EPC2052 and the heat sink, of the WR-TBL terminal and the display socket, and of the 4″ display module (after its drawing) and its 17 mm M3 standoffs |
-| `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, with every part and the display from the front left, the planned receive screen on it, and the right part as fitted straight from the front with the heights of the display glass, the tallest toroid and the heat sink |
-| `screen3d.py` | the screen on the display for `render3d.py`: a second render of the view, with the active area of the display pure green, shows where it is; the picture goes into its four corners through a homography |
-| `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`), for the README and the blog |
-| `fab.py` | the files for the board house ([fabrication files](#fabrication-files)); with `--docs` only the BOM and the schematic as PDF |
-| `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the bare board, its parts as fitted, the display module, the heat sink, the parts the first build leaves out ("all bands") and the accessory port, each a GLB file of its own that the viewer shows or hides; with the display go the corners of its active area and the six planned screens of the firmware, which the viewer lays onto it. It merges the parts of KiCad's export into one mesh per colour and compresses it, 2 MB for the parts and 1 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board or of the planned screens; they are not in the repository |
-
-The scripts are the source of the schematic: changes go into `design.py` and `sheets.py`, and `redraw.py` writes the
-sheets again. The board has been its own source since it was routed (23 December 2026): changes go into
-`osw.kicad_pcb`, in KiCad or with the router ([LAYOUT.md](LAYOUT.md#working-on-the-board)), and `board.py` does not
-run again, because it would build the board without the routing. Both scripts refuse to overwrite edits made in KiCad
-(`board.py` except the designators, which it keeps relative to their footprint), and they refuse while KiCad has the
-project open. They run in the KiCad container or, on Windows, with the Python of the KiCad installation.
+How to [open](../README.md#open-it) and [change](../README.md#working-on-a-board) the board, the
+[checks](../README.md#checks), the [fabrication files](../README.md#fabrication-files) and the
+[releases](../README.md#releases) are the same for both boards. The checks of 27 December 2026: no error and no warning
+in the ERC and the DRC, no unconnected item, no difference from the schematic, 237 nets as in `design.py`, and
+`layoutcheck.py --strict` passes.
 
 ## Open points
 

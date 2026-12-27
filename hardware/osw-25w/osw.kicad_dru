@@ -1,6 +1,6 @@
 (version 1)
 # Custom rules of OSW v0.3, on top of the net classes in osw.kicad_pro.
-# Written by hardware/tools/schgen/board.py and explained in hardware/osw-25w/LAYOUT.md.
+# Maintained with the routed PCB and explained in hardware/osw-25w/LAYOUT.md.
 
 # In1 is the reference plane of every signal: no tracks on it, only the ground zone.
 (rule "In1 is the ground plane"
@@ -21,7 +21,7 @@
 	(condition "A.Type != 'Zone' && B.Type != 'Zone' && ((A.intersectsCourtyard('U301') && B.intersectsCourtyard('U301')) || (A.intersectsCourtyard('U204') && B.intersectsCourtyard('U204')) || (A.intersectsCourtyard('U901') && B.intersectsCourtyard('U901')) || (A.intersectsCourtyard('Q811') && B.intersectsCourtyard('Q811')) || (A.intersectsCourtyard('Q821') && B.intersectsCourtyard('Q821')) || (A.intersectsCourtyard('Q831') && B.intersectsCourtyard('Q831')) || (A.intersectsCourtyard('Q841') && B.intersectsCourtyard('Q841')) || (A.intersectsCourtyard('U811') && B.intersectsCourtyard('U811')) || (A.intersectsCourtyard('U821') && B.intersectsCourtyard('U821')) || (A.intersectsCourtyard('U831') && B.intersectsCourtyard('U831')) || (A.intersectsCourtyard('U841') && B.intersectsCourtyard('U841')))"))
 
 # The gate loop of each stage: the driver, its capacitors and the gate resistors sit closer than their courtyards
-# allow (the LMG1020's has 0.5 mm around its body), their bodies at least 0.2 mm apart (board.py, GATE_R_AT). A
+# allow (the LMG1020's has 0.5 mm around its body), their bodies at least 0.2 mm apart (LAYOUT.md, Gate loops). A
 # negative courtyard clearance lets the courtyards of one stage's parts overlap.
 (rule "Gate loops: the parts of a stage may overlap their courtyards"
 	(constraint courtyard_clearance (min -2mm))

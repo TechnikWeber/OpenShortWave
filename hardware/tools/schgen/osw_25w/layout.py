@@ -1,0 +1,108 @@
+"""Numbers of the layout of the 25 W board (OSW v0.3) that the scripts here need: where the display and the heat sink
+lie, the critical ways and their targets (layoutcheck.py), the marks of the floor plan (floorplan.py) and the regions
+that the router keeps clear (route.py). hardware/osw-25w/LAYOUT.md explains them. Numbers only, without pcbnew, so that
+floorplan.py and route.py run on the host too. All positions are in mm from the rear left corner of the board.
+"""
+import parts3d
+
+BANDS = ("80", "40", "20", "10")    # index of the band in the references: K1101 = 80 m, K1131 = 10 m
+W, H, RAD = 275.0, 150.0, 3.0       # board size and corner radius [mm]
+X0, Y0 = 60.0, 45.0                 # rear left corner of the board on the A3 page
+
+# --------------------------------------------------------------------------- display, front plate, heat sink
+# The 4" display MSP4021 (LCM outline of 26 April 2024): module 108.04 x 61.74 mm on 17 mm standoffs, its holes
+# 102.04 x 54.90 mm apart, 3.00 and 3.42 mm in from the edges. It lies at the front left, turned so that its 14-pin
+# header runs along the left short edge, 2.00 mm in, with pin 1 towards the rear edge (in the drawing's front view
+# pin 1 is the left end of the header, 14.36 mm in). It stands on H3 (front left), H7 and H5 (rear left and right),
+# which carry the stack as well, and H8 (front right), which holds only the display. Its glass lies 22.65 mm above
+# the board, 3.9 mm above the tallest toroids, so that a flat front plate can lie on it (parts3d.STANDOFF_H). Below
+# it only parts up to DISPLAY_MAX_H, as planned for the 11 mm standoffs of before: the parts on its back now reach
+# down to about 14 mm (layoutcheck.py checks the heights).
+DISPLAY_AT = (1.0, H - 4 - 58.32)             # rear left corner of the module
+DISPLAY_SIZE = (108.04, 61.74)
+DISPLAY_MAX_H = 7.0
+DISPLAY_HOLES = {"H7": (3.0, 3.42), "H5": (105.04, 3.42), "H3": (3.0, 58.32), "H8": (105.04, 58.32)}
+assert DISPLAY_SIZE == parts3d.LCM[:2] and sorted(DISPLAY_HOLES.values()) == sorted(parts3d.LCM_HOLES)
+# The flat front plate lies on the display glass, its top flush with it: PLATE_T thick, with at least PLATE_AIR
+# between its underside and every part below it (layoutcheck.py); only the heat sink and the encoder go through it.
+PLATE_T, PLATE_AIR = 2.0, 1.0
+THROUGH_PLATE = {"HS801", "SW1001"}
+# The heat sink SK 04 (97 x 37.5 mm) at the front right on five spacers; under it only parts below 1 mm
+SINK = (175.0, 108.0)                         # its rear left corner
+SINK_SIZE, SINK_GAP = parts3d.SK04_SIZE[:2], parts3d.SINK_Z    # Fischer SK 04 cut to 37.5 mm, its base on the spacers
+
+# --------------------------------------------------------------------------- the board file (update.py)
+SOLID_GND = []                      # through-hole pads whose ground connection must not use thermal spokes
+
+# --------------------------------------------------------------------------- critical ways (layoutcheck.py)
+# name, nets in a row (their short names), target [mm]; the straight way in the floor plan in the comment
+WAYS = [
+    # the drain node of each stage: die, RF choke, shunt and series capacitors, test point; its copper adds to the
+    # shunt capacitance (0.6 mm over In1 ≈ 0.15 pF/mm), so short; straight ways 33, 31, 26 and 27 mm
+    ("PA drain node, 80 m", ["PA80_D"], 50),
+    ("PA drain node, 40 m", ["PA40_D"], 50),
+    ("PA drain node, 20 m", ["PA20_D"], 40),
+    ("PA drain node, 10 m", ["PA10_D"], 40),
+    ("Display SPI, SCK", ["LCD_SCK", "DISP_SCK"], 90),         # Pico GP2 - R209 - J1005, 63 mm (v0.2: 33 mm)
+    ("Display SPI, MOSI", ["LCD_MOSI", "DISP_MOSI"], 90),
+    ("Display D/C", ["LCD_DC", "DISP_DC"], 90),
+    ("I²S BCK", ["I2S_BCK"], 55),                              # Pico GP10-13 - codec, 39 mm
+    ("I²S LRCK", ["I2S_LRCK"], 55),
+    ("I²S DIN", ["I2S_DIN"], 55),
+    ("I²S DOUT", ["I2S_DOUT"], 55),
+    ("Codec clock SCKI", ["CODEC_SCKI"], 60),                   # Pico GP21 - codec
+    ("Si5351 bus, SDA", ["SI_SDA"], 80),                       # Pico GP18/19 - Si5351, 54 mm, with the pull-up
+    ("Si5351 bus, SCL", ["SI_SCL"], 80),
+    ("CLK_RX", ["CLK0_RAW", "CLK_RX"], 30),                    # Si5351 CLK0 - R301 - divider U401, 19 mm
+    ("CLK_TX", ["CLK2_RAW", "CLK_TX"], 135),                   # Si5351 CLK2 - R303 - U802, 102 mm, around the
+                                                               # envelope converter
+    ("CLK_MON", ["CLK2_RAW", "CLK_MON"], 95),                  # Si5351 CLK2 - R304 - Pico GP20, 62 mm
+    ("PA clock, 80 m", ["CK80", "IN80"], 75),                  # U802 - R815 - LMG1020 U811, 57 mm
+    ("PA clock, 40 m", ["CK40", "IN40"], 35),                  # 23 mm
+    ("PA clock, 20 m", ["CK20", "IN20"], 120),                 # 93 mm, under the heat sink behind the spacers
+    ("PA clock, 10 m", ["CK10", "IN10"], 110),                 # 86 mm
+    ("Envelope PWM, high side", ["ENV_PWM_H"], 90),            # Pico GP14/15 - U701, 65 mm
+    ("Envelope PWM, low side", ["ENV_PWM_L"], 90),
+    ("Front buck clock", ["CLK_5VF", "SYNC_5VF"], 55),          # Pico GP4 - R220 - U107, 39 mm (v0.2: 20 mm)
+]
+APART = [("Front buck U107 to the receiver mixer U402", "U107", "U402", 80)]     # at least [mm], centre to centre
+
+# The drain nodes among them: {way: (drain net, series node, transistors)}. The copper of the node on DRAIN_FACES, in
+# tracks and vias only, at most DRAIN_MAX [mm²]: about 11 pF of the 20 pF of strays the model of sim/pa allows. At each
+# transistor's source pads (the bumps 7-9 of the EPC2052) at least "least" ground vias within "reach" [mm] of its middle
+DRAINS = {f"PA drain node, {b} m": (f"PA{b}_D", f"PA{b}_S", [f"Q8{i}1"]) for i, b in enumerate(BANDS, 1)}
+DRAIN_FACES, DRAIN_MAX = ("F.Cu", "B.Cu"), 50
+SOURCE_VIAS = {"pads": ("7", "8", "9"), "least": 3, "reach": 2.5}
+# The gate loops (LAYOUT.md, Tier 1, item 1): on F.Cu, no vias (SKb meets GND only inside the die), at least 0.2 mm
+# where the tracks enter the 0.4 mm balls of the LMG1020
+GATES = [(f"{n}{b}", 0.2) for b in BANDS for n in ("G", "OH", "OL", "SK")]
+# The loop of the input capacitors next to the half bridge of the envelope converter: the capacitors, then of each side
+# the net, the capacitors' pin, the transistor and its pins
+ENVELOPE_CAPS = ("C713", "C703")
+ENVELOPE_LOOP = [("+VIN", "1", "Q701", ("5",)), ("GND", "2", "Q702", ("1", "2", "3"))]
+# Track widths of the matching networks up to K901, and what their nets may do besides the outer layers. The drain nodes
+# PAb_D are among the ways above (their copper, not a width); PA_OUT may cross on In2, and its 2 mm trunk on B.Cu runs
+# over the cut-out in In2 (P4 of 23 December 2026)
+MATCHING = [(f"PA{b}_{s}", w) for b in BANDS for s, w in (("S", .6), ("O", .8))] + [("PA_OUT", .8)]
+MATCHING_LAYERS = {"inner_ok": ("PA_OUT",), "over_cutout": ("PA_OUT", 2.0)}
+LOWPASS_LAYERS = {"inner_ok": ("LPF_OUT",)}
+COUPLER_FRONT = ("RX_PATH", "TAP_ATT")        # nets of the coupler and the receive tap that stay on F.Cu
+
+# --------------------------------------------------------------------------- floor plan (floorplan.py)
+# the critical spots of LAYOUT.md: number, the part the marker sits next to, and at which corner of its courtyard ("tl"
+# top left, "tr" top right)
+SPOTS = [(1, "U107", "tr"), (2, "Q841", "tl"), (3, "Q702", "tl"), (4, "R703", "tl"), (5, "U402", "tl"),
+         (6, "U301", "tl"), (7, "L1222", "tl"), (8, "U101", "tl"), (9, "K901", "tl")]
+
+# --------------------------------------------------------------------------- router (route.py)
+# regions that unrelated routes avoid on the outer layers, with the nets that belong there; those of the shared
+# circuits are in route.py
+REGIONS = {
+    # the four stages under the heat sink, their drivers and the clock gate
+    "pa": ([f"{k}8{i}1" for k in ("Q", "U") for i in range(1, 5)] + ["U802", "U804", "U805"],
+           {"+5VP", "/PA/DRV_DIS", "/CLK_TX", "/VENV"} | {f"/PA{b}_D" for b in BANDS}
+           | {f"/PA/{n}{b}" for n in ("CK", "IN", "G", "OH", "OL", "SK") for b in BANDS}),
+    "envelope": (["Q701", "Q702", "C703", "C708", "C709", "C710", "C713", "U701", "L701"],
+                 {"+VIN", "/Envelope/SW_ENV", "/Envelope/GATE_H", "/Envelope/GATE_L", "/Envelope/HO_ENV",
+                  "/Envelope/LO_ENV", "/Envelope/HB_ENV", "/Envelope/VDD_ENV"}),
+}

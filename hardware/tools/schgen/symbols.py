@@ -2,8 +2,9 @@
 
     python3 symbols.py      # adds or replaces them in osw.kicad_sym (run in the KiCad container)
 
-gen.py made the first symbols of the library (Pico 2, LT6231, TCXO, +VIN). These came with the front extensions
-of 5 December 2026; the KiCad library has neither part nor the two rails.
+The first symbols of the library (Pico 2, LT6231, TCXO, +VIN) came with the first draft of 3 December 2026 (gen.py, in
+the git history until 27 December 2026). These came with the front extensions of 5 December 2026; the KiCad library has
+neither part nor the two rails.
 
 - LM4871: TI 3 W class AB audio amplifier with bridged outputs, shutdown input active high: 1 SHUTDOWN, 2 BYPASS,
   3 +IN, 4 -IN, 5 VO1, 6 VDD, 7 GND, 8 VO2 (TI datasheet SNAS002F, figure 1).
@@ -16,7 +17,7 @@ Both are boxes made from the eight-pin symbol of Memory_EEPROM:24LC02 (box8).
   9 GND, 10 COMMON, 11-18 O8-O1 (Toshiba datasheet, pin explanations). Copied from Transistor_Array:ULN2803A,
   pins and drawing unchanged (COMMON keeps the name COM).
 - +5VF, +3V3F: power symbols of the front rails (display and loudspeaker), copied from power:+5V and power:+3V3.
-- TCXO_4pin (made by gen.py): its OUT pin becomes passive (it was shared by X301 and an option X302 once; two
+- TCXO_4pin (of the first draft): its OUT pin becomes passive (it was shared by X301 and an option X302 once; two
   output pins on one net would be an ERC error).
 - LM63610 (10 December 2026): TI LM63610-Q1 synchronous buck (1 A; the LM63615-Q1 has the same pins, 1.5 A), the
   front supply U107. HTSSOP-16 (PWP) with exposed pad: 1, 2 SW, 3 CBOOT, 4 VCC, 5 RT, 6 VSEL, 7 SYNC/MODE,

@@ -5,16 +5,16 @@ independently as flat conductors over its adjacent ground plane. Use the far cop
 (0.21 + 0.035 mm) and homogeneous FR4 (er 4.4), omitting the shielding by outer ground fill.
 This models lateral electric coupling. It omits holes in the planes, via barrels, the open
 filter branches and magnetic coupling. The four relay packages add the separate estimate in
-sim/filters/README.md. Run with KiCad Python and NumPy, e.g. lpfcoupling.py --pitch 0.2.
+sim/filters/README.md. Run with KiCad Python and NumPy, e.g. lpfcoupling.py --board 25w --pitch 0.2.
 """
 import argparse
 import math
 from pathlib import Path
 
+import boards
 import numpy as np
 import pcbnew
 
-BOARD = Path(__file__).resolve().parents[2] / "osw-25w/osw.kicad_pcb"
 HEIGHT_MM = 0.245
 ER = 4.4
 RELAY_PF = 0.35
@@ -114,13 +114,13 @@ def estimate(board, pitch=.2):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--board", type=Path, default=BOARD)
+    parser.add_argument("--pcb", type=Path, default=boards.this().pcb, help="another board file")
     parser.add_argument("--pitch", type=float, default=.2, help="square panel width in mm")
     args = parser.parse_args()
     if not math.isfinite(args.pitch) or args.pitch <= 0 or pcbnew.FromMM(args.pitch) == 0:
         parser.error("pitch must be positive and representable in board units")
     from layoutcheck import length
-    board = pcbnew.LoadBoard(str(args.board.resolve()))
+    board = pcbnew.LoadBoard(str(args.pcb.resolve()))
     board.BuildConnectivity()
     terminals = ["/LPF_IN", "/LPF_OUT"] + [f"/Low-pass/LPF{band}_{s}" for band in (10, 20, 40, 80)
                                           for s in ("I", "O")]

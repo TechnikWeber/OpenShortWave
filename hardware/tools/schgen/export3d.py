@@ -1,7 +1,7 @@
-"""3D models of the board for the viewer on the web page (web/3d): one GLB file for each object that the viewer
-shows or hides, and models.json, which lists them.
+"""3D models of a board for the viewer on the web page (web/3d): one GLB file for each object that the viewer shows or
+hides, and models.json, which lists them. The page shows the 25 W board.
 
-    python3 export3d.py         # in the KiCad container; writes web/3d/models/
+    python3 export3d.py --board 25w         # in the KiCad container; writes web/3d/models/
 
 - board.glb.gz: the bare board with solder mask and silkscreen, without any part;
 - parts.glb.gz: the parts of the first build, but the display module and the heat sink;
@@ -42,14 +42,13 @@ import struct
 import subprocess
 import sys
 import time
-from pathlib import Path
 
+import boards
 import kisch as k
 import parts3d
 import pcbnew
 
-HW = Path(__file__).resolve().parents[2]
-PCB = HW / "osw-25w" / "osw.kicad_pcb"
+HW, PCB = boards.HW, boards.this().pcb
 OUT = HW.parent / "web" / "3d" / "models"
 DISPLAY = "/" + parts3d.DISPLAY
 UI = HW.parent / "firmware" / "osw" / "docs" / "ui"
