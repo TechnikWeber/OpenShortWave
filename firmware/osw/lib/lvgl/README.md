@@ -21,4 +21,5 @@ left out entirely, as LVGL includes it only when its file system is enabled. Thi
 TLSF (BSD-3-Clause) and printf (MIT) in `src/stdlib/builtin`.
 
 OSW's configuration is [src/gui/lv_conf.h](../../src/gui/lv_conf.h); `CMakeLists.txt` compiles every `.c` here into
-`osw_lvgl`. To update: copy the same parts of a newer release and keep this list current.
+`osw_lvgl`, for the RP2350 with a section for each function, so that the linker leaves out what nothing refers to. To
+update: copy the same parts of a newer release and keep this list current.

@@ -8,16 +8,17 @@
 #
 # A call through a function pointer (GCC gives its place: cmd->fn(o, argc, argv)) goes to the functions the sources
 # store in a pointer of that name: in an initializer (.fn = c_status, or by position in a table of cons_cmd), by an
-# assignment (disp->flush_cb = flush_cb), and through the parameters of the functions that store them (flush_cb is
-# the second parameter of lv_display_set_flush_cb, and lcd.c passes lcd_flush there); only functions whose address
-# the image holds count, and where the pointer's type can be followed, only those with its parameters. A call this
-# cannot place counts nothing and is listed, recursion is followed once and listed, and a function GCC wrote nothing
-# for (newlib, assembly) counts with a guess. Only LVGL's walks down the tree of its objects (WALKS: it draws the
-# children of an object by calling itself) count once for each level of the screens' deepest nesting, GUI_NEST of
-# src/gui/gui.h, which test_gui.c holds against every screen. Every chain the code allows counts, used or not (an image
-# in a font, say): an estimate from above, but not a bound. So a second estimate leaves out what the screens never use:
-# UNUSED, and the callbacks of LVGL's classes that the code never makes: no function that creates one, nor one of a
-# class built on it, is reached by direct calls from the cores' roots or from a function whose address the image holds.
+# assignment (disp->flush_cb = flush_cb), and through the parameters of the functions that store them (flush_cb is the
+# second parameter of lv_display_set_flush_cb, and lcd.c passes lcd_flush there); only functions whose address the
+# image holds count, and where the pointer's type can be followed, only those with its parameters. A call this cannot
+# place counts nothing and is listed, recursion is followed once and listed, and a function GCC wrote nothing for
+# (newlib, assembly) counts with a guess. Only LVGL's walks down the tree of its objects (WALKS: it draws the children
+# of an object by calling itself) count once for each level of the screens' deepest nesting, GUI_NEST of
+# src/gui/gui.h, which test_gui.c holds against every screen. LVGL's events are followed one by one (SEND): what a
+# touch calls, a redraw does not. Every chain the code allows counts, used or not (an image in a font, say): an
+# estimate from above, but not a bound. So a second estimate leaves out what the screens never use: UNUSED, and the
+# callbacks of LVGL's classes that the code never makes: no function that creates one, nor one of a class built on it,
+# is reached by direct calls from the cores' roots or from a function whose address the image holds.
 # (LVGL's default theme names lv_chart_class, say, which brings the chart's file with its callbacks into the image.)
 # What the radio really used: `info`, stack_free and core1_stack_free.
 #
@@ -70,7 +71,21 @@ UNUSED = [
     (["draw_letter_cb>lv_draw_sw_image"], "rotated letters and letters that are images"),
     ([">lv_draw_sw_arc", ">lv_draw_sw_line", ">lv_draw_sw_triangle"],
      "arcs, lines and triangles (only the arc, chart, line and scale widgets draw them)"),
+    (["lv_draw_finalize_task_creation>lv_obj_send_event"],
+     "the events of each draw task (LV_OBJ_FLAG_SEND_DRAW_TASK_EVENTS, which only the calendar sets)"),
+    (["keys_release_all>on_key", "keys_release_all>fire"],
+     "the release of the held controls when their map changes (it ends a transmission and draws nothing)"),
 ]
+# LVGL sends every event through the same functions: a chain would go from any event to any callback, an area to be
+# drawn again would press the soft keys, and they would draw the screen for a screenshot. So a function that gets an
+# event (a parameter lv_event_t *, or one of SEND, whose parameter 1 names it) has a copy here for each event: it calls
+# only the callbacks given for that event (ADD; or for all of them, or for one the source does not name), and nothing
+# in an if (code == LV_EVENT_X) for others. Events of objects and of the display or an input device stay apart.
+SEND = {"lv_obj_send_event": "object", "lv_display_send_event": "display", "lv_indev_send_event": "display",
+        "lv_event_push_and_send": "display"}
+ADD = {"lv_obj_add_event_cb": "object", "lv_display_add_event_cb": "display", "lv_indev_add_event_cb": "display"}
+EVENT = re.compile(r"(?:[^?:]*\?)?\s*(LV_EVENT_\w+)\s*(?::\s*(LV_EVENT_\w+)\s*)?")   # X, or was ? X : Y
+CODE_IS = re.compile(r"[\s(]*(?:\w*code|lv_event_get_code\s*\(\s*\w+\s*\))\s*==\s*(LV_EVENT_\w+)[\s)]*")
 # LVGL's functions that go down the tree of objects (event_send_core: up, to the parents) by calling themselves, or in
 # turn: a chain that enters one counts all its functions once for each level (nesting). In the order of the calls.
 WALKS = [
@@ -202,13 +217,14 @@ def area_of(path):
 
 
 class Func:
-    __slots__ = ("title", "name", "file", "line", "col", "frame", "calls", "sites")
+    __slots__ = ("title", "name", "file", "line", "col", "frame", "calls", "sites", "at")
 
     def __init__(self, title, name, loc, frame):
         self.title, self.name, self.frame = title, name, frame
         m = re.match(r"(.*):(\d+):(\d+)$", loc)
         self.file, self.line, self.col = (m.group(1), int(m.group(2)), int(m.group(3))) if m else (loc, 0, 0)
         self.calls, self.sites = set(), []
+        self.at = defaultdict(set)   # the places of its calls: {the called function: file:line:col}
 
 
 def read_ci(build):
@@ -234,6 +250,7 @@ def read_ci(build):
                 f.sites.append(loc)
             else:
                 f.calls.add(dst)
+                f.at[dst] |= {loc} - {""}
     return funcs, len(files)
 
 
@@ -564,6 +581,38 @@ class Sources:
             self.def_memo[(k, i)] = d
         return self.def_memo[(k, i)]
 
+    def place(self, loc):
+        """file:line:col as (file, offset), or None."""
+        m = re.match(r"(.*):(\d+):(\d+)$", loc)
+        k = self.load(m.group(1)) if m else None
+        off = self.offset(k, int(m.group(2)), int(m.group(3))) if m else None
+        return None if off is None else (k, off)
+
+    def body(self, f):
+        """The text of a function between its braces: (file, start, end)."""
+        k = self.load(f.file)
+        b = self.text[k].find("{", self.offset(k, f.line, f.col) or 0)
+        return k, b, block(self.text[k], b)
+
+    def runs_for(self, k, start, off, event):
+        """Whether the code at a place of a function's body can run for an event: no block around it belongs to an if
+        (code == LV_EVENT_X, or several of them) for others."""
+        t, opened = self.text[k], []
+        for m in BRACKETS["{"].finditer(t, start, off):
+            if m.group(0) == "{":
+                opened.append(m.start())
+            elif opened:
+                opened.pop()
+        for b in opened:
+            m = re.search(r"\bif\s*\(((?:[^(){};]|\((?:[^(){};]|\([^(){};]*\))*\))*)\)\s*$", t[max(start, b - 600):b])
+            if not m or ("&&" in m.group(1) and "||" in m.group(1)):
+                continue
+            tests = [CODE_IS.fullmatch(x) for x in re.split(r"&&|\|\|", m.group(1))]
+            names = {x.group(1) for x in tests if x}
+            if names and event not in names and ("&&" in m.group(1) or all(tests)):
+                return False
+        return True
+
     def def_params(self, f):
         """The text of a function's parameters, from its definition."""
         k = self.load(f.file)
@@ -795,7 +844,7 @@ class Graph:
         LVGL's classes the code never makes (None: keep them); cut: what does not count (name: its calls; >name: every
         call to it; caller>callee: that call); skip_parts: parts whose functions do not count (area_of); nest: the
         levels of the screens' objects (WALKS)."""
-        self.f, self.src, self.have_elf = funcs, src, taken is not None
+        self.f, self.src, self.have_elf = dict(funcs), src, taken is not None   # its own: the copies for events
         self.cut = {c for c in cut if ">" not in c}
         self.cut_to = {c[1:] for c in cut if c.startswith(">")}
         self.cut_calls = {tuple(c.split(">", 1)) for c in cut if ">" in c[1:]}
@@ -814,9 +863,75 @@ class Graph:
         self.site_memo, self.sites = {}, {h: {} for h in self.HOW}
         self.walk, self.more = {}, {}   # a function's walk; what the levels below the first add to it, for the report
         self.walk_missing = [n for w in WALKS for n in w if not self.add_walk(w, nest)]
+        self.event_of, self.takes, self.run_memo = {}, {}, {}   # event_of: a copy's (whose event it is, its name)
+        self.given = {"object": self.given_to("object"), "display": self.given_to("display")}
         self.cb_classes, self.made = defaultdict(set), None
         if live_from is not None:
             self.made_classes(set(live_from) | set(taken or ()))
+
+    def given_to(self, whose):
+        """The callbacks given to the functions of ADD for events of objects or displays: {title: the events, "" for
+        any}."""
+        out = defaultdict(set)
+        for k, off, args in (c for n, w in ADD.items() if w == whose for c in self.src.calls_of(n)):
+            for name, kk in self.src.value(args[1], k, off, set(), 0) if len(args) > 2 else ():
+                m = EVENT.fullmatch(args[2].replace("| LV_EVENT_PREPROCESS", ""))
+                for t in self.titles(name, kk):
+                    out[t] |= {"" if e == "LV_EVENT_ALL" else e for e in m.groups() if e} if m else {""}
+        return out
+
+    def takes_event(self, t):
+        if t not in self.takes:
+            self.takes[t] = self.base(t) in SEND or bool(
+                re.search(r"\blv_event_t\s*\*", self.src.def_params(self.f[t]) or ""))
+        return self.takes[t]
+
+    def for_event(self, r, ev):
+        """The copy of a function that gets an event for ev: (whose it is, its name or "" for any); None: itself."""
+        if ev is None or not self.takes_event(r):
+            return r
+        t = f"{r} [{ev[0]}: {ev[1] or 'any event'}]"
+        if t not in self.f:
+            self.f[t], self.event_of[t] = self.f[r], ev
+            if r in self.walk:
+                self.walk[t] = self.walk[r]
+        return t
+
+    def runs(self, t, loc):
+        """Whether the copy of a function for an event makes the call at a place (Sources.runs_for). One in a function
+        that GCC built into it runs if the function calls that one where the event comes."""
+        ev = self.event_of.get(t)
+        if ev is None or not ev[1]:
+            return True
+        if (t, loc) not in self.run_memo:
+            at, (k, b, end) = self.src.place(loc), self.src.body(self.f[t])
+            offs = []
+            if at and at[0] == k and b <= at[1] < end:
+                offs = [at[1]]
+            elif at:
+                d = self.src.enclosing(*at)
+                offs = [m.start() for m in re.compile(r"\b" + d.name + r"\s*\(").finditer(
+                    self.src.text[k], b, end)] if d else []
+            self.run_memo[(t, loc)] = not offs or any(self.src.runs_for(k, b, off, ev[1]) for off in offs)
+        return self.run_memo[(t, loc)]
+
+    def sent(self, t, loc):
+        """The events that t sends with its call of a function of SEND at a place, "" for one the source does not name
+        there. A place in another function of SEND is one that GCC built into t: then those of t's calls of it."""
+        at, out = self.src.call_at(loc), set()
+        if not at or not at[2] or at[2][-1] not in SEND:
+            return {""}
+        k, start, name = at[0], at[1], at[2][-1]
+        end, d = start + len(name), self.src.enclosing(k, start)
+        if d and d.name in SEND and d.name != self.base(t):
+            (k, start, end), name = self.src.body(self.f[t]), d.name
+        text = self.src.text[k]
+        for m in re.compile(r"\b" + name + r"\b").finditer(text, start, end):
+            i = text.index("(", m.end())
+            args = split_top(text[i + 1:block(text, i) - 1])
+            e = EVENT.fullmatch(args[1]) if len(args) > 1 else None
+            out |= {x for x in e.groups() if x} if e else {""}
+        return out or {""}
 
     def made_classes(self, start):
         """The LVGL classes the code makes: a function that creates one is reached by direct calls from start (the
@@ -938,10 +1053,21 @@ class Graph:
         return self.more.get(w) if w and self.walk.get(t) != w else None
 
     def callees(self, t):
-        fn = self.f[t]
-        out = [(self.resolve(c), c, False) for c in sorted(fn.calls)]
+        fn, ev, out = self.f[t], self.event_of.get(t), []
+        for c in sorted(fn.calls):
+            r, at = self.resolve(c), [loc for loc in fn.at[c] if self.runs(t, loc)]
+            if fn.at[c] and not at:
+                continue   # only for other events
+            whose = SEND.get(self.base(r)) if r else None
+            if whose and not (ev and self.base(t) in SEND):   # it sends events, or else it passes on the one it got
+                out += [(self.for_event(r, (whose, e)), c, False)
+                        for e in sorted(set().union(*(self.sent(t, loc) for loc in at)) or {""})]
+            else:
+                out.append((self.for_event(r, ev) if r else r, c, False))
         for loc in fn.sites:
-            out += [(x, self.f[x].name, True) for x in self.site_targets(t, loc) if self.class_made(x)]
+            if self.runs(t, loc):
+                out += [(self.for_event(x, ev), self.f[x].name, True) for x in self.site_targets(t, loc)
+                        if self.class_made(x) and self.wants(t, loc, x)]
         keep = []
         for r, n, ptr in out:
             n = self.f[r].name if r else n
@@ -951,6 +1077,16 @@ class Graph:
                 continue
             keep.append((r, n, ptr))
         return keep
+
+    def wants(self, t, loc, x):
+        """Whether x can be a callback for the event of t's copy, where t calls those given to ADD: dsc->cb(e)."""
+        ev = self.event_of.get(t)
+        if ev is None or (self.src.call_at(loc) or [0, 0, [""]])[2][-1:] != ["cb"]:
+            return True
+        own = self.given[ev[0]].get(x)
+        if own is None:
+            return x not in self.given["object" if ev[0] == "display" else "display"]
+        return not ev[1] or bool(own & {ev[1], ""})
 
     def class_made(self, t):
         """Whether t can run as a callback of an LVGL class: always, unless it is one only of classes that the image

@@ -174,6 +174,12 @@ static void on_spectrum(lv_event_t *e) {
     }
 }
 
+static void touchable(lv_obj_t *o) {   // for its own events only: tools/stack_usage.py goes by them
+    lv_obj_add_event_cb(o, on_spectrum, LV_EVENT_PRESSED, NULL);
+    lv_obj_add_event_cb(o, on_spectrum, LV_EVENT_PRESSING, NULL);
+    lv_obj_add_event_cb(o, on_spectrum, LV_EVENT_CLICKED, NULL);
+}
+
 // ---------------------------------------------------------------- the screen
 static void build(lv_obj_t *scr) {
     memset(&R, 0, sizeof R);
@@ -188,8 +194,8 @@ static void build(lv_obj_t *scr) {
     gk_freq_build(scr, &R.f, 64, true, true);
     gk_smeter_build(scr, 296, 474, 26);
     wf_create(scr, SPEC_Y);
-    lv_obj_add_event_cb(wf_spectrum_obj(), on_spectrum, LV_EVENT_ALL, NULL);
-    lv_obj_add_event_cb(wf_waterfall_obj(), on_spectrum, LV_EVENT_ALL, NULL);
+    touchable(wf_spectrum_obj());
+    touchable(wf_waterfall_obj());
     static const char *const names[NKEYS] = {"BAND", "MODE", "FILTER", "DSP", "TX", "MENU"};
     gk_keys_build(scr, &R.k, NKEYS, KEYS_Y, names);
 }
