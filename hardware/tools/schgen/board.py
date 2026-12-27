@@ -110,7 +110,7 @@ assert DISPLAY_SIZE == parts3d.LCM[:2] and sorted(DISPLAY_HOLES.values()) == sor
 # The Pico 2 behind the display: pin 1 (USB end, front row) at PICO, the module 21 mm wide from y 34 to 55, its
 # courtyard 1.5 mm from that of H7.
 PICO = (3.7, 53.39)
-HOLES = ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8"]
+HOLES = ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11"]
 MCU = ["U201", "SW201", "TP202", "R209", "R210", "R211", "R220", "JP201", "JP202", "U202", "C201", "C202"]
 PORT_EXPANDER = ["U203", "C203", "U204", "C204", "R201", "R202", "R203", "R204", "R205", "R207", "R208", "JP203"]
 MIC = ["J1002", "U1001"] + [f"R{n}" for n in range(1004, 1013)] + [f"C{n}" for n in range(1003, 1008)] + \
@@ -282,9 +282,11 @@ DISPLAY_HOLE_AT = {h: (DISPLAY_AT[0] + dx, DISPLAY_AT[1] + dy, 0) for h, (dx, dy
 # bottom (signal flow upwards), r270 turns left into top.
 GROUPS = [
     # H1 and H2 in the rear corners, H3, H5, H7 and H8 under the display (H8 only for the display), H6 in front of
-    # the encoder; at the front right the spacer MP805 of the heat sink takes the place of H4
+    # the encoder; at the front right the spacer MP805 of the heat sink takes the place of H4; H9 beside the antenna
+    # jack, H10 on the rear edge, H11 between the low-pass bank and the networks (sim/mech, 27 December 2026)
     ("Holes", HOLES, (0, 0, W, H), "", {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H4": (W - 4, 50.5, 0),
-                                       "H6": (135.5, H - 4, 0),
+                                       "H6": (135.5, H - 4, 0), "H9": (178, 4, 0), "H10": (119, 4, 0),
+                                       "H11": (216, 52.5, 0),
                                         **DISPLAY_HOLE_AT}, None),
     # the blocks along the rear edge as on v0.2
     ("MCU", MCU, (0, 31, 64, 57), "", {}, (0, 0)),

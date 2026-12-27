@@ -31,6 +31,8 @@ Both are boxes made from the eight-pin symbol of Memory_EEPROM:24LC02 (box8).
 - UCC27282 (21 December 2026, board v0.3): TI half-bridge driver of the envelope converter, bootstrap diode on chip,
   SOIC-8 (D): 1 VDD, 2 HB, 3 HO, 4 HS, 5 HI, 6 LI, 7 VSS, 8 LO (TI data sheet SNVSAQ5B, table 5-1). Inputs left, the
   outputs right.
+- TCA9555PWR_ID (27 December 2026): Interface_Expansion:TCA9555PWR with P00, P01 and P15 as inputs. On U203 they are
+  the board ID and never outputs; a bidirectional pin tied to GND would be an ERC warning.
 """
 import copy
 from pathlib import Path
@@ -247,6 +249,22 @@ def ucc27282():
     return s
 
 
+def tca9555_id():
+    """TCA9555PWR whose three spare pins are inputs, for the board ID."""
+    s = copy.deepcopy(k.flat_symbol("Interface_Expansion:TCA9555PWR"))
+    rename(s, "TCA9555PWR_ID")
+    prop(s, "Value", "TCA9555PWR_ID")
+    todo = {"P00", "P01", "P15"}
+    for sub in k.find(s, "symbol"):
+        for p in k.find(sub, "pin"):
+            if str(k.first(p, "name")[1]) in todo:
+                p[1] = "input"
+                todo.discard(str(k.first(p, "name")[1]))
+    if todo:
+        raise KeyError(f"TCA9555PWR: no pins {sorted(todo)}")
+    return s
+
+
 def rail(base, name, text):
     """Power symbol `name` copied from power:`base`; KiCad names the net after the value."""
     s = copy.deepcopy(k.flat_symbol(f"power:{base}"))
@@ -260,8 +278,9 @@ def rail(base, name, text):
 
 
 def extra_symbols():
-    return [lm4871(), tca4307(), tbd62083a(), lm63610(), epc2052(), ucc27282(), rail("+5V", "+5VF", "front 5 V (display, loudspeaker amplifier)"),
-            rail("+3V3", "+3V3F", "front 3.3 V (display)")]
+    return [lm4871(), tca4307(), tbd62083a(), lm63610(), epc2052(), ucc27282(),
+            rail("+5V", "+5VF", "front 5 V (display, loudspeaker amplifier)"),
+            rail("+3V3", "+3V3F", "front 3.3 V (display)"), tca9555_id()]
 
 
 def tcxo_out_passive(doc):

@@ -1,5 +1,5 @@
-"""Bending of the radio board when the encoder, a button or the touch of the display is pressed, the board on
-standoffs at its mounting holes (docs/01 §5.3).
+"""Bending of the radio board when the encoder, a button or the touch of the display is pressed or a cable pulls at
+the antenna jack, the board on standoffs at its mounting holes (docs/01 §5.3).
 
 The board is a Kirchhoff plate of FR4, held at the holes. Finite elements: ACM rectangles (Adini-Clough-Melosh: w,
 dw/dx and dw/dy at each corner, 12 degrees of freedom), solved by a banded Cholesky factorisation in numpy. The
@@ -11,7 +11,7 @@ standoff). The real board lies between, nearer to clamped when the screws are ti
 
 Units: mm, N, MPa. Coordinates as on the board: from the rear-left corner, y towards the front edge.
 
-    .venv/bin/python sim/mech/plate.py              # about 30 s: results/results.json and the two figures
+    .venv/bin/python sim/mech/plate.py              # about 40 s: results/results.json and the two figures
     .venv/bin/python sim/mech/plate.py --mesh 5     # coarser mesh, for the convergence check
 """
 import argparse
@@ -42,6 +42,7 @@ LOADS = {                                 # part: force [N], half width of the a
     # stack, H8 holds only the display.
     "H7": (5.0, FACE / 2, "touch over H7"),
     "H8": (5.0, FACE / 2, "touch over H8"),
+    "J901": (20.0, 5.0, "antenna jack"),   # a stiff coaxial cable, or the hand that plugs it: up or down
 }
 # v0.3 (275 x 150 mm): H4 sits on the right edge between the low-pass bank and the networks, the front right corner
 # lies under the heat sink, whose spacers MP804 and MP805 can carry a column (a male-female hex spacer from below
@@ -51,10 +52,12 @@ CASES = {                                 # holes that carry a standoff column d
     "with H5 under the display": ["H1", "H2", "H3", "H4", "H5"],
     "with H5 and H6 in front of the encoder": ["H1", "H2", "H3", "H4", "H5", "H6"],
     "with H7 under the display as well": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"],
-    "with MP804 and MP805 under the heat sink: the stack": ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "MP804",
-                                                            "MP805"],
+    "with MP804 and MP805 under the heat sink": ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "MP804", "MP805"],
+    # since 27 December 2026: H9 beside the antenna jack, H10 on the rear edge, H11 between low-pass bank and networks
+    "with H9, H10 and H11 at the rear: the stack": ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "MP804", "MP805", "H9",
+                                                    "H10", "H11"],
 }
-STACK = "with MP804 and MP805 under the heat sink: the stack"      # the nine columns of the stack
+STACK = "with H9, H10 and H11 at the rear: the stack"              # the twelve columns of the stack
 
 
 # ------------------------------------------------------------------------------------------------------- the board
@@ -300,9 +303,9 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
         "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8,
         "xtick.color": INK2, "ytick.color": INK2, "legend.frameon": False, "legend.fontsize": 9,
         "legend.labelcolor": INK, "lines.linewidth": 2.0})
-    shown = ["SW1001", "H8"]
+    shown = ["SW1001", "H8", "J901"]
 
-    # figure 1: where the board bends on the nine columns of the stack, screws tight: encoder, touch over H8
+    # figure 1: where the board bends on the twelve columns of the stack, screws tight: encoder, touch over H8, jack
     levels = [0.0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 1.5, 2.0]
     cmap = LinearSegmentedColormap.from_list("blue", ["#ffffff", "#cfe2f8", "#257de0", "#0b3a72"])
     norm = BoundaryNorm(levels, cmap.N, extend="both")
@@ -311,7 +314,9 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
         z = maps[(STACK, "clamped")][list(LOADS).index(ref)]
         cs = ax.contourf(xs, ys, z, levels=levels, cmap=cmap, norm=norm, extend="both")
         cl = ax.contour(xs, ys, z, levels=[0.02, 0.05, 0.1, 0.2, 0.5, 1.0], colors=INK2, linewidths=0.7)
-        for t in ax.clabel(cl, fmt=lambda v: f"{v:g} mm", fontsize=8, inline_spacing=3):
+        rear = loads[ref][1] < 30                          # at the rear edge the arrow comes from below
+        for t in [] if rear else ax.clabel(cl, [0.05, 0.2, 1.0], fmt=lambda v: f"{v:g} mm", fontsize=8,
+                                           inline_spacing=3):
             t.set_color(INK)
             t.set_bbox({"facecolor": "white", "edgecolor": "none", "pad": 0.8, "alpha": 0.85})
         ax.add_patch(Rectangle((0, 0), w, h, fill=False, edgecolor=INK2, lw=1.0))
@@ -328,8 +333,9 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
             ax.add_patch(Rectangle((loads[r][0] - half, loads[r][1] - half), 2 * half, 2 * half,
                                    facecolor="none", edgecolor=C[1] if r == ref else INK,
                                    lw=1.8 if r == ref else 1.0, zorder=4))
-        ax.annotate(f"{LOADS[ref][0]:g} N", loads[ref], xytext=(0, 26), textcoords="offset points", ha="center",
-                    va="bottom", fontsize=9, color=INK, zorder=5,
+        ax.annotate(f"{LOADS[ref][0]:g} N", loads[ref], xytext=(0, -26 if rear else 26), textcoords="offset points",
+                    ha="center", va="top" if rear else "bottom", fontsize=9, color=INK, zorder=6,
+                    bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.8, "alpha": 0.85},
                     arrowprops={"arrowstyle": "-|>", "color": C[1], "lw": 1.5, "shrinkA": 0, "shrinkB": 9})
         v = res[STACK][ref]["clamped"]
         name = LOADS[ref][2]
@@ -346,23 +352,23 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
     handles = [Line2D([], [], ls="", marker="o", ms=8, color=INK, mec="white", label="column of standoffs"),
                Line2D([], [], ls="", marker="o", ms=8, mfc="white", mec=INK, label="display only (H8)"),
                Line2D([], [], ls="", marker="s", ms=9, mfc="none", mec=C[1], mew=1.8, label="pushed"),
-               Line2D([], [], ls="", marker="s", ms=6, mfc="none", mec=INK, mew=1.0, label="encoder, buttons")]
+               Line2D([], [], ls="", marker="s", ms=6, mfc="none", mec=INK, mew=1.0, label="encoder, buttons, jack")]
     axs[0].legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.1), ncol=4, handletextpad=0.4,
                   columnspacing=1.4)
-    bar = fig.colorbar(cs, ax=axs, orientation="horizontal", fraction=0.025, pad=0.09, aspect=60,
+    bar = fig.colorbar(cs, ax=axs, orientation="horizontal", fraction=0.018, pad=0.065, aspect=60,
                        ticks=levels, spacing="uniform", format=matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
-    bar.set_label("Deflection [mm] on the nine columns of the stack, standoffs screwed tight (clamped)", color=INK)
+    bar.set_label("Deflection [mm] on the twelve columns of the stack, standoffs screwed tight (clamped)", color=INK)
     bar.outline.set_edgecolor(AXIS)
     fig.savefig(OUT / "fig1_deflection_map.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
     # figure 2: deflection under each control, from clamped to pinned
-    fig, ax = plt.subplots(figsize=(9.0, 5.4))
-    short = ["four holes", "with H5", "six holes", "seven holes", "nine columns"]
+    fig, ax = plt.subplots(figsize=(9.0, 7.2))
+    short = ["four holes", "with H5", "six holes", "seven holes", "nine columns", "twelve columns"]
     names = [f"{LOADS[r][2][0].upper() + LOADS[r][2][1:]} ({LOADS[r][0]:g} N)" for r in LOADS]
     for k, case in enumerate(CASES):
         for i, r in enumerate(LOADS):
-            y = i + (k - (len(CASES) - 1) / 2) * 0.17
+            y = i + (k - (len(CASES) - 1) / 2) * 0.145
             lo, hi = res[case][r]["clamped"], res[case][r]["pinned"]
             if hi <= 1e-6:                                       # the load stands right on a column
                 ax.text(0.0033, y, "0: on a column", va="center", fontsize=7.5, color=C[k])

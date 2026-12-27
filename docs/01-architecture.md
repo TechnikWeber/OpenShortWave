@@ -258,9 +258,10 @@ whenever the codec does.
 - Current and temperature monitoring of the PA.
 - **Defined measurement path:** a strongly attenuated, resistive coupling from the antenna output to the receiver
   (R908–R911). Self-test and transmitter calibration run through it. Since the review of 6 December 2026 it lies
-  ≈ 85 dB below the antenna line (R911 = 2.7 Ω instead of 51 Ω): at 5 W the detector sees −49 to −44 dBm, 6.7 dB
-  (10 m) to 11.4 dB (80 m) below the codec's full scale, where 51 Ω gave 9–13 dB above it
-  ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)). On v0.3, at 25 W, R908 (4.7 kΩ in
+  ≈ 85 dB below the antenna line (R911 = 2.7 Ω instead of 51 Ω): at 5 W the detector sees −49 to −44 dBm
+  ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)), 15.5 dB (10 m) to 18.2 dB (80 m) below
+  the codec's full scale, where 51 Ω gave 1–2 dB above it
+  ([sim/qsd](../sim/qsd/README.md#the-self-calibration)). On v0.3, at 25 W, R908 (4.7 kΩ in
   2512), R909 120 Ω and R911 1.2 Ω put it 91.7 dB below the antenna line, and the levels stay within 0.5 dB of those
   of v0.2 at 5 W ([board v0.3 at 25 W](../sim/filters/README.md#board-v03-at-25-w)).
 - Receiver protection while transmitting (relay and limiter diodes).
@@ -561,9 +562,9 @@ and a small controller of its own, as for the PA25 in its own case.
 ### 5.3 Jacks at the rear of the stack
 
 > **Since v0.3** there is no PA25: the stack is the radio and the tuner. J903 sits on the bottom, behind the
-> controls, so that its ribbon goes straight down to the tuner (22 December 2026). The radio board stands on nine
-> columns: H1–H7 and the front spacers MP804 and MP805 of its heat sink ([sim/mech](../sim/mech/README.md)). The
-> table and the list below keep the plan of 8 and 15 December 2026.
+> controls, so that its ribbon goes straight down to the tuner (22 December 2026). The radio board stands on twelve
+> columns: H1–H7, the front spacers MP804 and MP805 of its heat sink and, since 27 December 2026, H9–H11 at the rear
+> ([sim/mech](../sim/mech/README.md)). The table and the list below keep the plan of 8 and 15 December 2026.
 
 **Proposal of 8 December 2026.** From the top: radio, PA25, tuner, in the order of the RF path; each module also goes
 alone under the radio. Both modules place their jacks by one rule, so that one short BNC cable fits every link:

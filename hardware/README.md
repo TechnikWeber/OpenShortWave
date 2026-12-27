@@ -1,12 +1,14 @@
 # Hardware
 
-**OSW v0.3: schematic of 21 December 2026, PCB placed on 22 December 2026 and routed on 23 December 2026.** v0.3 makes the radio a 25 W
-transceiver: the polar transmitter stays inside the board, with one EPC2052 GaN transistor and one LMG1020 driver per
-band under one heat sink, the class E networks behind it with a relay at each output, and an envelope converter for 3 A.
-The receiver, the clocks, the MCU, the display and the front stay as on v0.2 ([what changed](#what-changed-from-v02)).
+**OSW v0.3: schematic of 21 December 2026, PCB placed on 22 December 2026 and routed on 23 December 2026, last changes
+on 27 December 2026.** v0.3 makes the radio a 25 W transceiver: the polar transmitter stays inside the board, with one
+EPC2052 GaN transistor and one LMG1020 driver per band under one heat sink, the class E networks behind it with a relay
+at each output, and an envelope converter for 3 A.
+The clocks, the MCU, the display and the front stay as on v0.2, and so does the receiver except for ten values
+([what changed](#what-changed-from-v02)).
 The first build receives on every band and transmits on 20 m and on 11+10 m; the stages of 80 and 40 m are drawn and
 placed but not fitted ([build options](BUILD-OPTIONS.md)). The electrical rules check passes, the netlist matches the
-design description, and the DRC finds no errors on the placed board. Stages, networks, filters, coupler, converter, heat
+design description, and the DRC finds no errors on the routed board. Stages, networks, filters, coupler, converter, heat
 path and firmware limits are computed at 25 W with their component values
 ([sim/pa](../sim/pa/README.md#25-w-for-board-v03), [sim/filters](../sim/filters/README.md#board-v03-at-25-w)). The owner
 decided on 21 December 2026 to order v0.3 directly, without v0.2. v0.2 (5 W, routed, Gerbers ready, never built) is
@@ -75,8 +77,18 @@ needs:
   next to the networks: the WE-HCI is about 12 mm high.
 - **Input:** F101 holds 5 A (2920), the P-channel MOSFET Q101 replaces the diode D101 (0.1 W instead of 1.5 W at
   3 A); a supply of 13.8 V for 5 A.
+- **Receiver (27 December 2026):** 470 Ω and 47 kΩ at the I/Q amplifiers (R403–R410) instead of 4.7 kΩ and 470 kΩ,
+  and 150 pF (C413, C414) instead of 15 pF for the same bandwidth: the noise figure at the antenna falls from
+  24–27 dB to 14–17 dB ([sim/qsd](../sim/qsd/README.md)). KL7NA had pointed it out. The next revision of the 5 W board
+  gets the same values.
+- **Board ID (27 December 2026):** P00 of the port expander U203 lies on ground; on v0.2 all its free pins are open and
+  read high. The firmware tells the two boards apart by it and transmits only with the table of the board it finds.
+  P01 and P15 stay free for further boards.
 - **Board:** 275 × 150 mm instead of 225 × 120 mm; the heat sink takes the front right corner, so H4 moves to the
-  right edge, and the front spacers MP804 and MP805 of the heat sink are columns of the stack as well. The accessory
+  right edge, and the front spacers MP804 and MP805 of the heat sink are columns of the stack as well. Three more
+  holes hold the rear (27 December 2026): H9 beside the antenna jack, H10 on the rear edge and H11 between the
+  low-pass bank and the networks; a cable that pulls at the jack bent the board by 3–5 mm before, now by 0.05–0.16 mm
+  ([sim/mech](../sim/mech/README.md)). The accessory
   header J903 sits behind the controls, on the bottom: its ribbon goes straight down to the tuner under the radio.
   The first build leaves the port out (22 December 2026).
 - **Firmware rules** that the hardware relies on: the drive stops only below 0.5 V of V_ENV, relays switch only at
@@ -122,7 +134,7 @@ No library setup is needed. Every part comes from KiCad's standard libraries or 
 [`lib/`](lib/), which the project registers itself. The 3D models are in `lib/` as well.
 
 If you don't have KiCad, read the [PDF](osw/osw.pdf). After a change, export it again with
-File → Plot in the schematic editor, or with `kicad-cli sch export pdf`.
+`python3 fab.py --docs` in `tools/schgen` ([BOM](#bill-of-materials)), or with File → Plot in the schematic editor.
 
 ## Sheets
 
@@ -372,8 +384,8 @@ fields of the symbols:
   from their makers, Same Sky jacks.
 - **Manufacturer 2, MPN 2:** next to a Würth part the standard part it stands for (for example the Yageo resistor),
   elsewhere a second source where the part is specific, such as the Amidon name of a core.
-- **Generic, no MPN:** resistors and capacitors without a Würth part, 91 parts: 63 capacitors (57 of them C0G,
-  above all the 200 V parts of the PA networks and the low-passes) and 28 resistors of twelve values. R703 (20 mΩ,
+- **Generic, no MPN:** resistors and capacitors without a Würth part, 95 parts: 63 capacitors (57 of them C0G,
+  above all the 200 V parts of the PA networks and the low-passes) and 32 resistors of thirteen values. R703 (20 mΩ,
   2512, 1 W) has no Würth part; Vishay's WSL2512R0200FEA is one that fits.
   - The Value field and the footprint say what they are.
   - Resistors: thick film, 1 %.
@@ -421,13 +433,11 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
 The toroid cores are not from Würth. Würth has no counterpart for the iron-powder and #61 cores, so T901 stays an
 FT37-43 as well: all cores come from Micrometals/Amidon and Fair-Rite, the sources the winding data refer to.
 
-Export it again after a change:
+Export it again after a change, together with the schematic as PDF, in `hardware/tools/schgen` with KiCad's Python;
+kicad-cli then runs in English, whatever the language of the KiCad installed:
 
 ```sh
-kicad-cli sch export bom -o hardware/osw/osw-bom.csv \
-  --fields 'Reference,Value,Footprint,${QUANTITY},Manufacturer,MPN,Manufacturer 2,MPN 2,${DNP}' \
-  --labels 'Reference,Value,Footprint,Qty,Manufacturer,MPN,Manufacturer 2,MPN 2,DNP' \
-  --group-by 'Value,Footprint,MPN,${DNP}' --ref-range-delimiter '' hardware/osw/osw.kicad_sch
+python3 fab.py --docs
 ```
 
 ## PCB
@@ -444,8 +454,9 @@ converter between the relay driver and the controls
 ([layout guide, placement of v0.3](LAYOUT.md#placement-of-v03-22-december-2026)). Blocks that v0.3 leaves as they
 were keep their place from the routed v0.2 (`placement-v02.json`).
 
-The layer pictures and the files for the board house come once v0.3 is routed; those of the routed v0.2 are in its
-release [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) and on its tag
+The [layer pictures](images/osw-layers.png) show the routed v0.3; its files for the board house come before it is
+ordered. Those of the routed v0.2 are in its release
+[OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) and on its tag
 ([its fabrication files](https://github.com/TechnikWeber/OpenShortWave/tree/osw-v0.2/hardware/fab)). The
 [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is critical: above
 all the four drain nodes and gate loops, the low-pass bank, the half bridge of the envelope converter, the front buck
@@ -483,7 +494,7 @@ and the clock lines.
 
 ## Fabrication files
 
-**`fab/` stays empty until v0.3 is routed:** the files of v0.2, routed on 15 December 2026, are in its release
+**`fab/` stays empty until v0.3 is ordered:** the files of v0.2, routed on 15 December 2026, are in its release
 [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) and on its tag
 ([its `fab/`](https://github.com/TechnikWeber/OpenShortWave/tree/osw-v0.2/hardware/fab)). Everything below describes how
 they are written and ordered; v0.3 is ordered the same way, on 275 × 150 mm and with ENIG.
@@ -547,8 +558,9 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `sheets.py` | where each part and wire goes on its sheet |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps |
 | `symbols.py` | adds the symbols of the LM4871, the LM63610, the TCA4307, the TBD62083A and the front rails to the project library, and makes the TCXO output passive |
-| `check.py` | compares the netlist that KiCad exports with `design.py`: 236 nets, no difference |
+| `check.py` | compares the netlist that KiCad exports with `design.py`: 237 nets, no difference |
 | `board.py` | prepares the PCB: outline, stack-up, net classes, rules, zones, placement, text sizes; keeps the designators placed in KiCad in `designators.json`; the blocks v0.3 leaves as they were keep their place from the routed v0.2 (`placement-v02.json`) |
+| `update.py` | takes the changes of the schematic onto the routed board, as F8 does in the PCB editor: values, fields, marks, nets, new and removed parts; without `--apply` it only shows them |
 | `floorplan.py` | draws the floor plan figure of the layout guide (`floorplan25.py`: the proposal of 21 December 2026 for v0.3) |
 | `layoutcheck.py` | checks the board against the layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display and under the heat sink |
 | `footprints.py` | draws the toroid footprints (standing, and the T106 lying flat), the EPC2052, the outline of the heat sink, the Würth BNC jack, encoder and screw terminals, the Samtec display socket and the 2.0 × 1.6 mm TCXO from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
@@ -557,6 +569,7 @@ Scripts in [`tools/schgen/`](tools/schgen/) generated the first version:
 | `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, with every part and the display from the front left, the planned receive screen on it, and the right part as fitted straight from the front with the heights of the display glass, the tallest toroid and the heat sink |
 | `screen3d.py` | the screen on the display for `render3d.py`: a second render of the view, with the active area of the display pure green, shows where it is; the picture goes into its four corners through a homography |
 | `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`), for the README and the blog |
+| `fab.py` | the files for the board house ([fabrication files](#fabrication-files)); with `--docs` only the BOM and the schematic as PDF |
 | `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`): the bare board, its parts as fitted, the display module, the heat sink, the parts the first build leaves out ("all bands") and the accessory port, each a GLB file of its own that the viewer shows or hides; with the display go the corners of its active area and the six planned screens of the firmware, which the viewer lays onto it. It merges the parts of KiCad's export into one mesh per colour and compresses it, 2 MB for the parts and 1 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of the board or of the planned screens; they are not in the repository |
 
 The scripts are the source of the schematic: changes go into `design.py` and `sheets.py`, and `redraw.py` writes the
@@ -675,11 +688,11 @@ v0.3):
   clamps VENV_F to +VIN, to ≈ 14 V; while the stage runs it never conducts (V_ENV ≤ 11 V). C704, C705 and C804 are
   rated 50 V. R804 holds CLK_TX low while the Si5351 output is off.
 - **Calibration level (review of 6 December 2026):** with R911 = 51 Ω the tap brought −29.7 dBm to the detector at
-  5 W, and up to −24.3 dBm on 10 m with K901: 9–13 dB above the codec's full scale. R911 = 2.7 Ω, chosen by the owner,
+  5 W, and up to −24.3 dBm on 10 m with K901, above the codec's full scale. R911 = 2.7 Ω, chosen by the owner,
   puts the tap 85 dB below the antenna line and lowers the K901 leak by the same 19.7 dB: −49 to −44 dBm at the
-  detector, 6.7 dB (10 m) to 11.4 dB (80 m) below full scale
-  ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)). 5.6 Ω, the first fix, left only
-  0.8–1.2 dB on 10 m.
+  detector ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)), 15.5 dB (10 m) to 18.2 dB
+  (80 m) below full scale with the resistors of 27 December 2026
+  ([sim/qsd](../sim/qsd/README.md#the-self-calibration)).
 - **D102 (review of 6 December 2026):** SMBJ16A (Würth 824520161) instead of the SMBJ18CA. The SMBJ18CA conducts
   1 mA only at 20.0–22.1 V, so a slow overvoltage could pass the 22 V absolute maximum of the TC4428 (U701) and the
   ±20 V gate limit of Q701, both on +VIN. The SMBJ16A conducts from 17.8–19.7 V and still stands off the 16 V of the

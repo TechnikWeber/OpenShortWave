@@ -46,6 +46,18 @@
    106.04,
    146.0
   ],
+  "H9": [
+   178.0,
+   4.0
+  ],
+  "H10": [
+   119.0,
+   4.0
+  ],
+  "H11": [
+   216.0,
+   52.5
+  ],
   "MP804": [
    180.0,
    140.5
@@ -100,6 +112,15 @@
    "force_N": 5.0,
    "area_mm": 5.5,
    "name": "touch over H8"
+  },
+  "J901": {
+   "at": [
+    162.5,
+    5.5
+   ],
+   "force_N": 20.0,
+   "area_mm": 10.0,
+   "name": "antenna jack"
   }
  },
  "cases": {
@@ -113,15 +134,15 @@
    "deflection_mm": {
     "SW1001": {
      "pinned": 6.1749,
-     "clamped": 3.0061
+     "clamped": 3.0068
     },
     "SW1002": {
      "pinned": 3.2791,
-     "clamped": 1.6748
+     "clamped": 1.6752
     },
     "SW1003": {
-     "pinned": 3.2986,
-     "clamped": 1.7304
+     "pinned": 3.2989,
+     "clamped": 1.7311
     },
     "H7": {
      "pinned": 0.5871,
@@ -129,7 +150,11 @@
     },
     "H8": {
      "pinned": 2.9464,
-     "clamped": 1.4011
+     "clamped": 1.4013
+    },
+    "J901": {
+     "pinned": 10.4008,
+     "clamped": 4.3464
     }
    }
   },
@@ -151,8 +176,8 @@
      "clamped": 0.5077
     },
     "SW1003": {
-     "pinned": 1.0935,
-     "clamped": 0.6284
+     "pinned": 1.094,
+     "clamped": 0.6288
     },
     "H7": {
      "pinned": 0.5654,
@@ -160,7 +185,11 @@
     },
     "H8": {
      "pinned": 0.7621,
-     "clamped": 0.3702
+     "clamped": 0.3703
+    },
+    "J901": {
+     "pinned": 5.6554,
+     "clamped": 3.0078
     }
    }
   },
@@ -183,8 +212,8 @@
      "clamped": 0.0193
     },
     "SW1003": {
-     "pinned": 0.1961,
-     "clamped": 0.0774
+     "pinned": 0.1964,
+     "clamped": 0.0777
     },
     "H7": {
      "pinned": 0.5413,
@@ -193,6 +222,10 @@
     "H8": {
      "pinned": 0.1935,
      "clamped": 0.0846
+    },
+    "J901": {
+     "pinned": 4.9218,
+     "clamped": 2.9287
     }
    }
   },
@@ -216,8 +249,8 @@
      "clamped": 0.0193
     },
     "SW1003": {
-     "pinned": 0.196,
-     "clamped": 0.0774
+     "pinned": 0.1964,
+     "clamped": 0.0777
     },
     "H7": {
      "pinned": 0.0,
@@ -226,10 +259,14 @@
     "H8": {
      "pinned": 0.193,
      "clamped": 0.0842
+    },
+    "J901": {
+     "pinned": 4.7679,
+     "clamped": 2.9117
     }
    }
   },
-  "with MP804 and MP805 under the heat sink: the stack": {
+  "with MP804 and MP805 under the heat sink": {
    "holes": [
     "H1",
     "H2",
@@ -251,8 +288,8 @@
      "clamped": 0.0089
     },
     "SW1003": {
-     "pinned": 0.0267,
-     "clamped": 0.0097
+     "pinned": 0.0268,
+     "clamped": 0.0098
     },
     "H7": {
      "pinned": 0.0,
@@ -261,6 +298,52 @@
     "H8": {
      "pinned": 0.1585,
      "clamped": 0.0838
+    },
+    "J901": {
+     "pinned": 4.5436,
+     "clamped": 2.8519
+    }
+   }
+  },
+  "with H9, H10 and H11 at the rear: the stack": {
+   "holes": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "MP804",
+    "MP805",
+    "H9",
+    "H10",
+    "H11"
+   ],
+   "deflection_mm": {
+    "SW1001": {
+     "pinned": 0.0323,
+     "clamped": 0.0064
+    },
+    "SW1002": {
+     "pinned": 0.0265,
+     "clamped": 0.0089
+    },
+    "SW1003": {
+     "pinned": 0.0266,
+     "clamped": 0.0098
+    },
+    "H7": {
+     "pinned": 0.0,
+     "clamped": 0.0
+    },
+    "H8": {
+     "pinned": 0.1522,
+     "clamped": 0.0837
+    },
+    "J901": {
+     "pinned": 0.1551,
+     "clamped": 0.0524
     }
    }
   }

@@ -501,22 +501,28 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
   band-pass keep its responses at 3f at least 105 dB and at 5f at least 152 dB down; in the band the signal loses
   0.9–1.4 dB. FM broadcast reaches the 10 m detector 124 dB down; the weakest point is medium wave on 80 m, 37 dB.
 - **Measurement tap at 25 W:** R908 (4.7 kΩ in 2512) and R911 (1.2 Ω) put the tap 91.7 dB below the antenna line
-  (v0.2: 85 dB), so the codec gets within 0.5 dB of what v0.2 gave it at 5 W, 6–11 dB below its full scale
+  (v0.2: 85 dB), so the codec gets within 0.5 dB of what v0.2 gave it at 5 W, 15–18 dB below its full scale
   ([board v0.3 at 25 W](sim/filters/README.md#board-v03-at-25-w)).
+- **Noise figure of the receiver:** 14–17 dB at the antenna, since the resistors at the I/Q amplifiers went from
+  4.7 kΩ and 470 kΩ (24–27 dB) to 470 Ω and 47 kΩ on 27 December 2026, a hint by KL7NA
+  ([sim/qsd](sim/qsd/)).
 
 ### The PCB
 
 275 × 150 mm, four layers (JLC04161H-7628), ENIG for the flat pads of the chip-scale GaN parts; placed on
-22 December 2026, routing next. The 439 footprints sit in the floor plan the owner approved on 21 December 2026: the
+22 December 2026 and routed on 23 December 2026. The 443 footprints sit in the floor plan the owner approved on
+21 December 2026: the
 left half as on v0.2, with the 4″ display over the front left and only low parts under it, the Pico right behind it
 and the receiver at the rear edge, 114 mm from the front buck; at the front right the four stages under the heat
 sink, their networks in lanes behind it, the low-pass bank at the rear right and the envelope converter between the
-relay driver and the controls. ERC clean, the netlist equal to the design description, DRC without errors
-(silkscreen warnings only), and [`layoutcheck.py`](hardware/tools/schgen/layoutcheck.py) finds every critical way
-within its target, measured straight from pad to pad. Under the heat sink sit only parts lower than 0.9 mm. Nine M3
-columns hold the board: H1–H3 in three corners, H4 on the right edge, H5 and H7 under the rear corners of the
-display, H6 in front of the encoder, and the front spacers of the heat sink, which stand on the case as well. 10 N on
-the encoder bend the board by 0.006–0.033 mm ([sim/mech](sim/mech/)). The display stands on H3, H5, H7 and H8.
+relay driver and the controls. ERC clean, the netlist equal to the design description, DRC without errors, warnings
+and unconnected items, and [`layoutcheck.py`](hardware/tools/schgen/layoutcheck.py) finds every critical way within
+its target, measured on the routed copper. Under the heat sink sit only parts lower than 0.9 mm. Twelve M3 columns
+hold the board: H1–H3 in three corners, H4 on the right edge, H5 and H7 under the rear corners of the display, H6 in
+front of the encoder, H9 beside the antenna jack, H10 on the rear edge, H11 between the low-pass bank and the networks,
+and the front spacers of the heat sink, which stand on the case as well. 10 N on the encoder bend the board by
+0.006–0.032 mm, 20 N at the antenna jack by 0.05–0.16 mm ([sim/mech](sim/mech/)). The display stands on H3, H5, H7
+and H8.
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
@@ -551,15 +557,15 @@ with both inputs pulled down), and the Schottky diode D701 catches the filter cu
 transmitting ([open points](hardware/README.md#open-points)). Remote operation goes over USB and a computer at the
 radio; the board takes the Pico 2 without W, and an area behind the Pico stays free of copper for trying a Pico 2 W.
 
-A second review on 6 December went over the whole repository. The measurement tap was 9–13 dB too strong for the codec
+A second review on 6 December went over the whole repository. The measurement tap was too strong for the codec
 at 5 W; v0.2 put it 85 dB below the antenna line, v0.3 91.7 dB
 ([level plan](sim/filters/README.md#level-during-the-self-calibration)). The pull-ups of the Si5351 bus moved to the
 Si5351's own supply, so USB alone feeds nothing into it, and the documents got corrected numbers for the 5 V regulator
 while transmitting and for battery operation. The owner decided the open points the same evening: R911 = 2.7 Ω (1.2 Ω on
 v0.3), the codec at 93.75 kS/s from a 24 MHz clock out of the USB PLL, a 16 V TVS at the input, at least 6 cm² of copper
 for the 5 V regulator, 4S LiFePO4 as the battery, C704 in a 2220 package (film capacitors on v0.3) and a TVS at the
-keying output. Still open: the noise figure of the receiver on 10 m, computed since then ([sim/qsd](sim/qsd/)); the
-first board will show it.
+keying output. Still open then: the noise figure of the receiver on 10 m, computed since and lowered by 10 dB with
+other resistors ([sim/qsd](sim/qsd/)); the first board will show it.
 
 Ordering the parts on 7 December turned up two that are no longer made. TI discontinued the relay driver ULN2803A
 in its 18-pin package; U205 is now a Toshiba TBD62083A on the same footprint. As a DMOS driver it drops ≈ 0.2 V

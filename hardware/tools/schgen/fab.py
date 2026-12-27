@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Fabrication files of the board, written with kicad-cli into hardware/fab:
 
-    python3 fab.py      # KiCad's Python (in the container or on Windows), in hardware/tools/schgen, KiCad closed
+    python3 fab.py         # KiCad's Python (in the container or on Windows), in hardware/tools/schgen, KiCad closed
+    python3 fab.py --docs  # only the BOM and the schematic as PDF (hardware/osw/osw.pdf), after a schematic change
 
 - gerbers/: the Gerbers of the four copper layers, solder mask, paste, silkscreen and outline (X2, with the job
   file), the drill files with plated and non-plated holes apart, and the drill map;
@@ -20,6 +21,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 from pathlib import Path
@@ -65,23 +67,10 @@ def version():
     return m[1]
 
 
-def main():
-    k.refuse_if_open(PRJ)
-    zipped = FAB / f"osw-v{version()}-gerbers.zip"
-    gerbers = FAB / "gerbers"
-    if gerbers.exists():
-        shutil.rmtree(gerbers)
-    gerbers.mkdir(parents=True)
+def write_bom(env):
     bom = PRJ / "osw-bom.csv"
-    with tempfile.TemporaryDirectory() as tmp:
-        env = english(tmp)
-        cli(env, "pcb", "export", "gerbers", "--output", gerbers, "--layers", LAYERS, "--check-zones", PCB)
-        cli(env, "pcb", "export", "drill", "--output", f"{gerbers}/", "--format", "excellon", "--excellon-units",
-            "mm", "--excellon-separate-th", "--generate-map", "--map-format", "gerberx2", PCB)
-        cli(env, "pcb", "export", "pos", "--output", FAB / "osw-pos.csv", "--format", "csv", "--units", "mm",
-            "--side", "both", "--exclude-dnp", PCB)
-        cli(env, "sch", "export", "bom", "--output", bom, "--fields", BOM_FIELDS, "--labels", BOM_LABELS,
-            "--group-by", "Value,Footprint,MPN,${DNP}", "--ref-range-delimiter", "", SCH)
+    cli(env, "sch", "export", "bom", "--output", bom, "--fields", BOM_FIELDS, "--labels", BOM_LABELS,
+        "--group-by", "Value,Footprint,MPN,${DNP}", "--ref-range-delimiter", "", SCH)
     # ${DNP} is "DNP" in English; keep the column so even if a KiCad should still answer in another language
     rows = list(csv.reader(bom.open(encoding="utf-8", newline="")))
     dnp = rows[0].index("DNP")
@@ -89,6 +78,30 @@ def main():
         row[dnp] = "DNP" if row[dnp] else ""
     with bom.open("w", encoding="utf-8", newline="") as f:
         csv.writer(f, quoting=csv.QUOTE_ALL, lineterminator="\n").writerows(rows)
+
+
+def main():
+    k.refuse_if_open(PRJ)
+    if "--docs" in sys.argv:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = english(tmp)
+            write_bom(env)
+            cli(env, "sch", "export", "pdf", "--output", PRJ / "osw.pdf", SCH)
+        print("osw/osw-bom.csv, osw/osw.pdf")
+        return
+    zipped = FAB / f"osw-v{version()}-gerbers.zip"
+    gerbers = FAB / "gerbers"
+    if gerbers.exists():
+        shutil.rmtree(gerbers)
+    gerbers.mkdir(parents=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        env = english(tmp)
+        cli(env, "pcb", "export", "gerbers", "--output", gerbers, "--layers", LAYERS, "--check-zones", PCB)
+        cli(env, "pcb", "export", "drill", "--output", f"{gerbers}/", "--format", "excellon", "--excellon-units",
+            "mm", "--excellon-separate-th", "--generate-map", "--map-format", "gerberx2", PCB)
+        cli(env, "pcb", "export", "pos", "--output", FAB / "osw-pos.csv", "--format", "csv", "--units", "mm",
+            "--side", "both", "--exclude-dnp", PCB)
+        write_bom(env)
     files = sorted(f for f in gerbers.iterdir() if f.is_file())
     for old in FAB.glob("osw-v*-gerbers.zip"):  # the zip of an earlier revision
         old.unlink()

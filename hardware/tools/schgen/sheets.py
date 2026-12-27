@@ -243,7 +243,7 @@ def mcu(d):
     for i, r in enumerate(["R201", "R202", "R203", "R204", "R205", "R207"]):
         pull(d, r, 160.02 + i * 12.7, 196.85)
 
-    d.block(3, 228.6, 17.78, 150)
+    d.block(3, 228.6, 17.78, 100)
     d.put("U203", 287.02, 81.28)
     d.wire("U203.A2", (266.7, 96.52), (266.7, 104.14))
     d.wire("U203.A1", (266.7, 99.06))
@@ -961,8 +961,8 @@ def front(d):
     d.two("R1032", 381.0, yu + 20.32, top="LCD_RST_IO", vertical=False)   # the reset from GPIO1, limited as T_CS
 
     d.block(6, 304.8, 220.98, 100)
-    for i, h in enumerate(("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8")):  # H8: the display only
-        d.put(h, 314.96 + i * 11.43, 241.3)
+    for i in range(11):                                                     # H1–H11; H8: the display only
+        d.put(f"H{i + 1}", 306.07 + i * 8.89 + (1.27 if i == 10 else 0), 243.84)
 
 
 DRAW = {"power.kicad_sch": power, "mcu.kicad_sch": mcu, "synth.kicad_sch": synth, "codec.kicad_sch": codec,

@@ -46,8 +46,10 @@ rest is history: search it when a question needs it.
   `route.py`, `routeio.py` and `stitch.py` (hardware/LAYOUT.md, Working on the board). Do not run `board.py`: it would
   build the board without the routing, so it refuses, and `--force` would override that. A footprint added in KiCad
   gets the owner's text sizes by hand (`REF_SILK`, `VALUE_FAB`, `REF_FAB` in `board.py`).
-- **The schematic is drawn from `design.py` and `sheets.py`** with `redraw.py`; F8 in the PCB editor takes its changes
-  onto the board. If `redraw.py` refuses because the schematic was edited in KiCad, show the owner what was edited.
+- **The schematic is drawn from `design.py` and `sheets.py`** with `redraw.py`. F8 in the PCB editor takes its changes
+  onto the board, or without KiCad `update.py` (alone it lists them, `--apply` takes them over; hardware/LAYOUT.md,
+  Working on the board). Then `fab.py --docs` writes the BOM and the schematic PDF again. If `redraw.py` refuses
+  because the schematic was edited in KiCad, show the owner what was edited.
 - Never use `--force`, with either script. Both refuse while KiCad has the project open (its lock files `~*.lck` next
   to the project).
 - KiCad 10 runs in a container (podman; with docker use `-u $(id -u):$(id -g)` instead of `--userns=keep-id`,
@@ -154,11 +156,12 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
 - `sim/pa/thermal.py`: loss in the BS170 and drain peak into SWR 1–3 on every band, the firmware limits of v0.2 (5 W;
   v0.3: `limits25.py`); about half an hour on 3 cores, `--plot` redraws the figure.
 - `sim/pa/classe.py` (20 m in detail) and `sim/filters/filters.py` (band filters and the coupling around them).
-- `sim/qsd/qsd.py`: noise figure, full scale and image of the receive detector with its amplifiers; a few seconds.
-  Rerun it after a change of `BPF`, of the sampling capacitors or of the resistors at U403.
+- `sim/qsd/qsd.py`: noise figure, full scale and image of the receive detector with its amplifiers, and the level of
+  the self-calibration; a few seconds. Rerun it after a change of `BPF`, of the sampling capacitors, of the resistors
+  at U403 or of the tap R908–R911, and take its full scale and tap levels over into `firmware/osw/src/app/rx.h`.
 - `sim/tuner/tuner.py`: the antenna tuner (values, loss and stress at 25 W, the tuning run, the supply from J903);
   about three minutes. It reads `sim/pa/results/thermal_raw.json`, so rerun it after `thermal.py`.
-- `sim/mech/plate.py`: the bending of the board at the encoder and the buttons on its mounting holes; about 20 s.
+- `sim/mech/plate.py`: the bending of the board at the controls and the antenna jack on its mounting holes; about 40 s.
   It reads the holes and the controls from the `.kicad_pcb`, so rerun it after moving them.
 - The CI runs `sim/polar/test_polarsim.py`, `sim/polar/study.py --quick`, `sim/pa/classe.py --quick` and
   `sim/pa/polar_check.py`.

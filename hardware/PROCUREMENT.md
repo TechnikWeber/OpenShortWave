@@ -69,13 +69,16 @@ Not in the BOM, for the heat sink: one Würth WE-TGF 40115005 gap pad (0.5 mm, 5
 4 × 4 mm for the dies; three M3 × 6 screws with washers for MP801–MP803, and for MP804 and MP805, which also hold
 the board on the case, two male-female M3 hex spacers whose length the case sets (not chosen yet).
 
+Generic, without a Würth part: five resistors of 470 Ω, 1 %, 0805 (R304, and since 27 December 2026 R403, R404, R407
+and R408 at the inputs of the I/Q amplifiers).
+
 For every other line: upload the BOM to the BOM tool of a distributor (Mouser, DigiKey), which shows the stock of
 each line. Use a BOM of v0.3: D101, U701 (TC4428), the BS170 and the FT50-61 of v0.2 are gone, and so is the KEMET
 C2220 of v0.2's envelope filter (C704 is a film capacitor now).
 
 ### Würth parts still to order
 
-Every Würth part of v0.3 that the samples do not cover, from the BOM of 22 December 2026. "Two first builds"
+Every Würth part of v0.3 that the samples do not cover, from the BOM of 27 December 2026. "Two first builds"
 doubles the first build, as the samples did. For a second board add one 744762310A (the samples have no spare). The
 DNP fallbacks add one each of 885012207101 (C118), 885012207078 (C201) and 885012208069 (C202), the snubber one
 885012007063 (C712), if they are wanted. The accessory port, not fitted in either build, adds the box header
@@ -92,7 +95,7 @@ DNP fallbacks add one each of 885012207101 (C118), 885012207078 (C201) and 88501
 | 885012209028 | 10 µF 25 V X7R, 1210 (C703, C708–C710 at the half bridge) | 4 | 4 | 8 |
 | 885012207101 | 330 nF, 0805 | 3 | 3 | 6 |
 | 885012108018 | 22 µF, 1206 (front buck) | 2 | 2 | 4 |
-| 885012007052 | 15 pF C0G, 0805 | 2 | 2 | 4 |
+| 885012007058 | 150 pF C0G, 0805 (C413, C414 at the I/Q amplifiers, 15 pF until 27 December 2026) | 2 | 2 | 4 |
 | 885012205037 | 100 nF 16 V, 0402 (at each LMG1020) | 2 | 4 | 4 |
 | 885012105012 | 1 µF 10 V, 0402 (at each LMG1020) | 2 | 4 | 4 |
 | 885342008002 | 220 pF C0G 200 V, 1206 (20 m low-pass) | 2 | 2 | 4 |
@@ -109,15 +112,14 @@ DNP fallbacks add one each of 885012207101 (C118), 885012207078 (C201) and 88501
 | 74476420 | WE-GF 100 µH, 1210 (L901, coupler; new on 21 December 2026, second source Murata LQH32CN101K23L) | 1 | 1 | 2 |
 | 970170321 | WA-SSTII standoff M3 × 17 mm, hex 5.5 mm, female at both ends (the display, at H3, H5, H7 and H8; not in the BOM) | 4 | 4 | 8 |
 | 560112120004 | 10 kΩ, 0805 | 41 | 41 | 82 |
-| 560112120030 | 4.7 kΩ, 0805 | 9 | 9 | 18 |
-| 560112120027 | 1 kΩ, 0805 (R806 and R1031 since 22 December 2026) | 7 | 7 | 14 |
+| 560112120027 | 1 kΩ, 0805 (R806 and R1031 since 22 December 2026, R1032 since) | 8 | 8 | 16 |
+| 560112120030 | 4.7 kΩ, 0805 | 5 | 5 | 10 |
+| 560112120034 | 47 kΩ, 0805 (R704, and since 27 December 2026 R405, R406, R409, R410 at the I/Q amplifiers) | 5 | 5 | 10 |
 | 560112120020 | 100 Ω, 0805 | 3 | 3 | 6 |
-| 560112120009 | 470 kΩ, 0805 | 4 | 4 | 8 |
 | 560112116051 | 5.6 Ω, 0603 (gate resistors of 11+10 m) | 4 | 4 | 8 |
 | 560112120013 | 100 kΩ, 0805 | 3 | 3 | 6 |
 | 560112120008 | 10 Ω, 0805 | 2 | 2 | 4 |
 | 560112120032 | 22 kΩ, 0805 | 2 | 2 | 4 |
 | 560112120002 | 0 Ω, 0805 | 1 | 1 | 2 |
-| 560112120034 | 47 kΩ, 0805 | 1 | 1 | 2 |
 | 560112120018 | 2.2 Ω, 0805 (R708) | 1 | 1 | 2 |
 | 560112132010 | 1.2 Ω, 1206 (R911, measurement tap) | 1 | 1 | 2 |

@@ -319,10 +319,10 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
 
 | Item | State |
 |---|---|
-| Outline | 275 × 150 mm (v0.3), corners r = 3 mm, eight M3 holes on GND: H1 (4, 4), H2 (271, 4) and H3 (4, 146) in three corners, H4 on the right edge (271, 50.5), H5 (106.04, 91.1) and H7 (4, 91.1) under the rear corners of the display, H6 in front of the encoder (135.5, 146), H8 (106.04, 146) for the display alone; the spacers MP804 and MP805 at the front corners of the heat sink are columns of the stack as well ([sim/mech](../sim/mech/README.md)). The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
+| Outline | 275 × 150 mm (v0.3), corners r = 3 mm, eleven M3 holes on GND: H1 (4, 4), H2 (271, 4) and H3 (4, 146) in three corners, H4 on the right edge (271, 50.5), H5 (106.04, 91.1) and H7 (4, 91.1) under the rear corners of the display, H6 in front of the encoder (135.5, 146), H8 (106.04, 146) for the display alone, since 27 December 2026 H9 (178, 4) beside the antenna jack, H10 (119, 4) on the rear edge and H11 (216, 52.5) between the low-pass bank and the networks; the spacers MP804 and MP805 at the front corners of the heat sink are columns of the stack as well ([sim/mech](../sim/mech/README.md)). The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes besides Default and 3 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 439 footprints (61 not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
+| Placement | 443 footprints (61 not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 87.7–149.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the layout check finds 5.4 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
 | Checks | v0.3, routed (23 December 2026): DRC without errors, warnings and unconnected items (the last 58 silkscreen warnings, in the gate loops, went on 24 December 2026), parity clean; `layoutcheck.py --strict` passes, and the workflow holds it. v0.2 was routed without errors, warnings and unconnected items (15 December 2026) |
@@ -337,7 +337,10 @@ schematic is drawn by the scripts in [`tools/schgen/`](tools/schgen/). Close KiC
 
 1. **Schematic changes** go into `design.py` (parts, nets) and `sheets.py` (drawing), and `redraw.py` writes the
    sheets again; it refuses if a sheet was edited in KiCad. In the PCB editor, Tools → Update PCB from Schematic (F8)
-   takes the changes over.
+   takes the changes over, or without KiCad `update.py`: called alone it lists what the board lacks, with `--apply` it
+   takes it over, refills the zones and saves. A new part needs its place there (`--apply H9=178,4`), in mm from the
+   rear left corner as in this guide; new connections are routed afterwards. Then `fab.py --docs` writes the BOM and the
+   schematic as PDF again.
 2. **Do not run `tools/schgen/board.py` again.** It builds the board without the routing, so it refuses to overwrite
    one with moved footprints or tracks; `--force` would throw the routing away.
 3. **Before every commit:** refill the zones (Edit → Fill All Zones, `B`) and run Inspect → Design Rules Checker
@@ -555,7 +558,7 @@ R703 (20 mΩ in 2512) measures the PA current through U702 (0.4 V/A, full scale 
   C410 and C411 at the common VBIAS point.
 - **LO:** the divider U401 next to U402, LO_RX0 and LO_RX1 short (a few millimetres of length difference do not
   matter). CLK_RX from R301 to U401.
-- **I/Q amplifier U403:** the inputs I_N and Q_N are high-impedance (470 kΩ feedback). Keep these nodes short and
+- **I/Q amplifier U403:** the inputs I_N and Q_N are high-impedance (47 kΩ feedback). Keep these nodes short and
   away from clocks and digital lines. Lay out the I and Q paths alike.
 - **RX_I and RX_Q** run to the codec as a pair, away from the codec clocks.
 - **I²S:** the ADC of the PCM3060 is the master and drives BCK, LRCK and DOUT: short tracks to the Pico with nothing
@@ -920,7 +923,7 @@ towards the front, as in KiCad.
 | Envelope converter | x 96–152, y 53–108: U701 and the half bridge Q701/Q702 at the top left, L701, C704, L702 and C705 down to R703 and U702 at y 105 | between the relay driver and the controls, next to the networks; V_ENV runs from R703 to the four chokes |
 | Power | rear left as on v0.2; F101, Q101, D104 and R103 right of U101 | VIN_RAW from J102 to F101 on B.Cu, around the U101 copper (routing step 8) |
 | Accessory port | J903 on the bottom behind the controls, x 112–134, y 111–122; U901, F901 and D904 on the top around it | not fitted in the first build; its ribbon goes straight down to the tuner under the radio (22 December 2026) |
-| Holes | H1–H3 in three corners, H4 on the right edge (x 271, y 50.5), H5–H8 as on v0.2 | the bending of the board: [sim/mech](../sim/mech/README.md) |
+| Holes | H1–H3 in three corners, H4 on the right edge (x 271, y 50.5), H5–H8 as on v0.2; since 27 December 2026 H9 (x 178, y 4), H10 (x 119, y 4) and H11 (x 216, y 52.5) | the bending of the board: [sim/mech](../sim/mech/README.md) |
 
 **Lid and case at the heat sink (decided by the owner on 22 December 2026):** the display stays on its 17 mm
 standoffs, its glass flush with the flat plate of the lid at 22.65 mm. The fins go up through a cutout of about

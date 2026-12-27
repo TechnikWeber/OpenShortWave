@@ -39,11 +39,11 @@ WE_R = {  # WRIS-RSKS thick film, anti-sulfur: 0805 and 1206, 1 %, 0.25 W (330 �
     (R0805, "0"): "560112120002", (R0805, "10"): "560112120008", (R0805, "100"): "560112120020",
     (R0805, "330"): "560112120014", (R0805, "1k"): "560112120027", (R0805, "4.7k"): "560112120030",
     (R0805, "10k"): "560112120004", (R0805, "22k"): "560112120032", (R0805, "47k"): "560112120034",
-    (R0805, "100k"): "560112120013", (R0805, "470k"): "560112120009", (R1206, "2.2k"): "560112132019",
+    (R0805, "100k"): "560112120013", (R1206, "2.2k"): "560112132019",
     (R0805, "2.2"): "560112120018", (R1206, "1.2"): "560112132010", (R0603, "5.6"): "560112116051"}
 WE_C = {  # WCAP-CSGP up to 100 V (NP0 = C0G 50 V, X7R 50 V or 25 V, X5R 16 V or 10 V), WCAP-CSMH 200 V and up,
     # WCAP-FTBP (polypropylene) and WCAP-FTBE (polyester) film
-    (C0805, "15p C0G"): "885012007052", (C0805, "47p C0G"): "885012007055", (C0805, "220p C0G"): "885012007059",
+    (C0805, "150p C0G"): "885012007058", (C0805, "47p C0G"): "885012007055", (C0805, "220p C0G"): "885012007059",
     (C0805, "1n C0G"): "885012007063", (C0805, "10n"): "885012207092", (C0805, "100n"): "885012207098",
     (C0805, "330n"): "885012207101", (C0805, "1µ"): "885012207078", (C0805, "1µ 25V"): "885012207078",
     (C1206, "10µ"): "885012208069", (C1206, "10µ 25V"): "885012208069", (C1206, "22µ"): "885012108018",
@@ -58,7 +58,7 @@ STD_C = {  # second sources of the Würth capacitors: (footprint, Value field) -
     (C0805, "330n"): (SAM, "CL21B334KBFNNNE"), (C0805, "1µ"): (MU, "GRM21BR71E105KA99L"),
     (C0805, "1µ 25V"): (MU, "GRM21BR71E105KA99L"), (C0805, "1n C0G"): (MU, "GRM2165C1H102JA01D"),
     **{(C0805, f"{v} C0G"): (MU, f"GRM2165C1H{code}JA01D") for v, code in (
-        ("15p", "150"), ("47p", "470"), ("220p", "221"))},
+        ("150p", "151"), ("47p", "470"), ("220p", "221"))},
     (C1206, "10µ"): (MU, "GRM31CR71E106KA12L"), (C1206, "10µ 25V"): (MU, "GRM31CR71E106KA12L"),
     (C1206, "22µ"): (MU, "GRM31CR61C226KE15L"), (C1210, "10µ 25V"): (MU, "GRM32ER71E106KA12L"),
     (C0402, "1µ 10V"): (MU, "GRM155R61A105KE15D"), (C0402, "100n 16V"): (MU, "GRM155R71C104KA88D"),
@@ -286,10 +286,12 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, houseke
         R("R203", "4.7k", "+3V3", "I2C_SDA"), R("R204", "4.7k", "+3V3", "I2C_SCL"),
         R("R205", "10k", "+3V3", "PA_EN_N"), R("R207", "10k", "TR", "GND"),
     ]),
-    ("Port expander (0x20) and housekeeping ADC (0x48)", "ADS1115: PA current, input voltage, PA temperature, envelope.", [
-        Part("Interface_Expansion:TCA9555PWR", "U203", "TCA9555PWR", "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", {
+    ("Port expander (0x20) and housekeeping ADC (0x48)", "ADS1115: PA current, input voltage, PA temperature, envelope.\n"
+     "Board ID at U203, open inputs read high (pull-ups inside): P00 at GND is the 25 W board, all open the 5 W board;\n"
+     "P01 and P15 stay free for other boards. The firmware transmits only with the table of the board it finds.", [
+        Part("osw:TCA9555PWR_ID", "U203", "TCA9555PWR", "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", {
             "VCC": "+3V3", "GND": "GND", "SCL": "I2C_SCL", "SDA": "I2C_SDA", "A0": "GND", "A1": "GND", "A2": "GND",
-            "~{INT}": None, "P00": None, "P01": None, "P02": "BTN1_N", "P03": "BTN2_N",
+            "~{INT}": None, "P00": "GND", "P01": None, "P02": "BTN1_N", "P03": "BTN2_N",
             "P04": "BAND80", "P05": "BAND40", "P06": "BAND20", "P07": "BAND10", "P10": "PAN80", "P11": "PAN40",
             "P12": "PAN20", "P13": "PAN10", "P14": "TX11_EN", "P15": None, "P16": "TR", "P17": "ENC_SW"},
              fields=src("TCA9555PWR", TI)),
@@ -373,14 +375,15 @@ receiver = Sheet("Receiver", "receiver.kicad_sch", "Band-pass, Tayloe QSD, I/Q a
         R("R401", "10k", "+5VA", "VBIAS"), R("R402", "10k", "VBIAS", "GND"),
         C("C410", "10µ", "VBIAS", "GND", C1206), C("C411", "100n", "VBIAS", "GND"),
     ]),
-    ("I/Q difference amplifiers, gain 100", "I = 0° − 180°, Q = 90° − 270°. AC-coupled into the codec (10 kΩ input).", [
+    ("I/Q difference amplifiers, gain 100", "I = 0° − 180°, Q = 90° − 270°. AC-coupled into the codec (10 kΩ input). 470 Ω at the inputs, as their\n"
+     "noise sets the noise figure of the receiver (sim/qsd: 14–17 dB, 24–27 dB with 4.7 kΩ and 470 kΩ).", [
         *opamp("osw:LT6231", "U403", "LT6231", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
                ("I_P", "I_N", "I_AMP"), ("Q_P", "Q_N", "Q_AMP"), "+5VA", fields=src("LT6231CS8#PBF", "Analog Devices")),
         C("C412", "100n", "+5VA", "GND"),
-        R("R403", "4.7k", "QSD_0", "I_N"), R("R404", "4.7k", "QSD_180", "I_P"),
-        R("R405", "470k", "I_AMP", "I_N"), C("C413", "15p C0G", "I_AMP", "I_N"), R("R406", "470k", "I_P", "VBIAS"),
-        R("R407", "4.7k", "QSD_90", "Q_N"), R("R408", "4.7k", "QSD_270", "Q_P"),
-        R("R409", "470k", "Q_AMP", "Q_N"), C("C414", "15p C0G", "Q_AMP", "Q_N"), R("R410", "470k", "Q_P", "VBIAS"),
+        R("R403", "470", "QSD_0", "I_N"), R("R404", "470", "QSD_180", "I_P"),
+        R("R405", "47k", "I_AMP", "I_N"), C("C413", "150p C0G", "I_AMP", "I_N"), R("R406", "47k", "I_P", "VBIAS"),
+        R("R407", "470", "QSD_90", "Q_N"), R("R408", "470", "QSD_270", "Q_P"),
+        R("R409", "47k", "Q_AMP", "Q_N"), C("C414", "150p C0G", "Q_AMP", "Q_N"), R("R410", "47k", "Q_P", "VBIAS"),
         C("C415", "10µ", "I_AMP", "RX_I", C1206), C("C416", "10µ", "Q_AMP", "RX_Q", C1206),
         TP("TP401", "I_AMP"), TP("TP402", "Q_AMP"),
     ]),
@@ -586,7 +589,7 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         R("R907", "100k", "ANT", "GND"),
     ]),
     ("Measurement tap", "≈ −91 dB from the antenna line: at 25 W the detector sees what it saw from v0.2 at 5 W,\n"
-     "6–11 dB below its full scale (sim/filters). R911 also sets the impedance at RX_RF, so it scales the K901 leak\n"
+     "15–18 dB below its full scale (sim/qsd). R911 also sets the impedance at RX_RF, so it scales the K901 leak\n"
      "alike. Adjust on the bench. R908 dissipates 0.26 W at 25 W, 0.58 W into SWR 3: 2512.", [
         R("R908", "4.7k", "ANT", "TAP1", R2512), R("R909", "120", "TAP1", "GND"),
         R("R910", "1k", "TAP1", "TAP_ATT"), R("R911", "1.2", "TAP_ATT", "GND", R1206),
@@ -812,7 +815,8 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
                    "front of the encoder; the display stands on H3, H5, H7 and H8, and H8 holds only the display. H4\n"
                    "sits on the right edge between the low-pass bank and the networks (v0.2: the front right corner).\n"
                    "At the front right the spacers MP804 and MP805 of the heat sink (sheet PA) hold the board, with a\n"
-                   "male-female M3 hex spacer from below that screws into the heat sink.", [
+                   "male-female M3 hex spacer from below that screws into the heat sink. H9 beside the antenna jack and\n"
+                   "H10 at the rear edge, H11 between the low-pass bank and the networks (sim/mech).", [
         Part("Mechanical:MountingHole_Pad", "H1", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H2", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H3", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
@@ -821,6 +825,8 @@ front = Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, l
         Part("Mechanical:MountingHole_Pad", "H6", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H7", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
         Part("Mechanical:MountingHole_Pad", "H8", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"}),
+        *[Part("Mechanical:MountingHole_Pad", h, "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"})
+          for h in ("H9", "H10", "H11")],
     ]),
 ])
 

@@ -8,8 +8,9 @@ every checked step of this list. Every change of one board: check whether it con
 
 - [x] 1. The state of the session pushed. The owner's edits in KiCad on this PC discarded: only the info text of the
   silkscreen had moved, to (91, 127.5).
-- [ ] 2. 25 W board, before ordering: the resistors and capacitors of the receiver's I/Q amplifiers with the values of
-  the firmware (z20), the board ID on U203 (z21, M5), three more mounting holes (z24).
+- [x] 2. 25 W board, before ordering: the resistors and capacitors of the receiver's I/Q amplifiers with the values of
+  the firmware (z20), the board ID on U203 (z21, M5), three more mounting holes (z24). On the board since 27 December
+  2026, with all checks clean.
 - [ ] 3. The answers to the three GitHub issues posted, issue 2 from bug to enhancement (z20).
 - [ ] 4. Firmware: display, clocks and codec start with the 13.8 V (z22); one table per board and the board ID (z21).
   The owner's wish: check every place where the board matters.
@@ -573,13 +574,13 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
      - **Found on the way** ([sim/qsd](sim/qsd/README.md)): with the 4.7 kΩ of the board the noise figure at the
        antenna is 24–27 dB, not the ≈ 20 dB assumed since 6 December. Behind the band-pass a sampling capacitor gets
        0.41 of the source's open-circuit voltage, not 0.9.
-     - **Proposal 1, a change of parts on the same pads, best before ordering, for both boards:** R403, R404, R407
-       and R408 470 Ω instead of 4.7 kΩ; R405, R406, R409 and R410 47 kΩ instead of 470 kΩ; C413 and C414 150 pF C0G
-       instead of 15 pF. The noise figure drops by 10 dB to 14–17 dB. On the first board both sets are measured, and
-       the image with `rx iqcal` before and after the correction.
-     - **Proposal 2, firmware:** `RX_DBM_FS` (−36 dBm) from sim/qsd, for each band: −28.1, −27.7, −26.9 and −25.2 dBm
-       with the new resistors (−29.8, −29.3, −28.3 and −26.3 dBm with the old ones). Until it is calibrated, the
-       S-meter reads 6–10 dB too low today. The same in the simulator (`SIM_DBM_FS`) and in sim/filters.
+     - **Done on the 25 W board, 27 December 2026,** on the same pads: R403, R404, R407 and R408 470 Ω instead of
+       4.7 kΩ; R405, R406, R409 and R410 47 kΩ instead of 470 kΩ; C413 and C414 150 pF C0G instead of 15 pF. The noise
+       figure drops by 10 dB to 14–17 dB. The 5 W board gets them with its next revision (z23). On the first board both
+       sets are measured, and the image with `rx iqcal` before and after the correction.
+     - **Done in the firmware the same day:** the S-meter starts from the full scale of sim/qsd for each band
+       (`RX_DBM_FS`: −28.1, −27.7, −26.9 and −25.2 dBm instead of −36 dBm for all of them), the self-calibration from
+       its tap levels (`RX_TAP_DB`), and the simulator has the same levels and the new noise figure.
      - **For the first board:** the level of the TCXO at XA of the Si5351 (0.8–1.2 Vpp by the TCXO's data sheet; the
        Si5351 allows 1.3 V at most, and its data sheet shows 1 Vpp; R307 has room for a series resistor); an OPA1612
        in place of the LT6231 (same pinout).
@@ -597,8 +598,8 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
      - M4. **One firmware for both boards** (item z18). Pins, port expander, ADC, Si5351 and codec are wired alike. All
        that differs goes into one table per board: the scales of current, power and tap, the limits, the heat model
        and the power steps. The tests and the simulator run for both. Today the firmware knows only the 25 W board.
-     - M5. **Board ID, before the 25 W board is ordered:** P00 of U203 (pin 4, free, pull-up inside) to GND at pin 3
-       beside it, 0.65 mm of track. ID low: 25 W; open, as on v0.2: 5 W. The firmware transmits only if the ID
+     - M5. **Board ID, on the 25 W board since 27 December 2026:** P00 of U203 (pin 4, pull-up inside) lies on GND at
+       pin 3 beside it, 0.65 mm of track. ID low: 25 W; open, as on v0.2: 5 W. The firmware transmits only if the ID
        agrees with the board chosen when setting up. Without it the wrong table is dangerous: both boards reach full
        power at about 11 V of V_ENV, so the table for 5 W would drive the 25 W board to 25 W and read a fifth of its
        current; the table for 25 W would allow the BS170 (60 V) mismatches they do not survive.
@@ -647,10 +648,14 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
      right corner has none on purpose: MP804 and MP805 hold the board there, through the heat sink's base. H3, H5 and
      H7 carry the display above and a column below. **The weak spot is the rear edge:** 267 mm from H1 to H2 without a
      column, the antenna jack in the middle. By the plate of sim/mech 20 N on the jack bend the board there by
-     3.2–5.0 mm (screws tight to loose). Proposal, places free on all four layers, from the rear left corner:
-     (178, 4) mm beside the jack, 0.2–0.5 mm with it alone; (119, 4) mm, free on the 5 W board as well; (216, 52.5) mm
-     between the low-pass bank and the PA networks. With all three 0.1–0.2 mm. The modules of the stack then keep these
-     places free too.
+     2.9–4.5 mm (screws tight to loose). **Done 27 December 2026,** three more holes, from the rear left corner: H9
+     (178, 4) mm beside the jack, H10 (119, 4) mm on the rear edge, H11 (216, 52.5) mm between the low-pass bank and
+     the PA networks: 0.05–0.16 mm now ([sim/mech](sim/mech/README.md)). The modules of the stack keep these places free
+     too.
+     - H9 took the place of the text RF OUT: RF OUT stands left of the jack now and 50Ω right of the hole, both 1.2 mm
+       high instead of 1.5. To look at again in the fine placement of the texts.
+     - **5 W board:** (119, 4) mm is free there too and comes with its next revision (z23). Beside its jack parts are in
+       the way; without a hole there 20 N bend it by 1.3–2.3 mm, with one by 0.17–0.40 mm.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
@@ -1985,8 +1990,8 @@ is the owner's.
    on T106 and the RF chokes on T68-2: give the turns per coil and how far spreading or compressing them trims the
    inductance.
 7. **Receiver noise figure**, computed on 27 December 2026 ([sim/qsd](sim/qsd/README.md)): 23.6–27.1 dB at the antenna
-   from 80 to 10 m with the 4.7 kΩ of the board (the ≈ 20 dB written here before were too low), 13.7–16.9 dB with
-   470 Ω on the same pads (item 1, z20: the owner decides). On 10 m at a quiet rural site that costs 8.5 dB or 1.9 dB
+   from 80 to 10 m with the 4.7 kΩ of the first design (the ≈ 20 dB written here before were too low), 13.7–16.9 dB
+   with the 470 Ω on the board since that day (item 1, z20). On 10 m at a quiet rural site that costs 8.5 dB or 1.9 dB
    of sensitivity. Measure it on the first board; if 10 m needs more, an instrumentation-amplifier input as planned
    in docs/00 (9–12 dB) or a preamplifier for 10 m.
 8. **Firmware** (requirements; compared with the code on 27 December 2026: implemented, except the start with USB alone
@@ -2005,9 +2010,9 @@ is the owner's.
      reset; the system clock stays at 150 MHz. ADC as I²S master at 256 fs (register 72, M/S1 = 100), DAC as slave
      (register 67, default); the PIO reads BCK and LRCK, writes DIN and reads DOUT. USB audio at 48 kHz needs a
      fixed resampler 93.75 → 48 kHz (64/125);
-   - self-calibration at 25 W (v0.3, R911 = 1.2 Ω): the ADC sees the tap 6.2–6.7 dB (11+10 m) to 10.7–11.0 dB
-     (80 m) below full scale, 7 dB lower at 5 W; still watch the level and lower the drive if it clips (v0.2 at 5 W
-     with R911 = 2.7 Ω: 6.7–11.4 dB);
+   - self-calibration at 25 W (v0.3, R911 = 1.2 Ω): the ADC sees the tap 15 dB (10 m) to 18 dB (80 m) below full
+     scale (sim/qsd), 7 dB lower at 5 W; still watch the level and lower the drive if it clips (v0.2 at 5 W with
+     R911 = 2.7 Ω: the same within 0.6 dB);
    - transmit order (v0.3, design.py sheet PA): on: the relays (BANDxx, PANxx, TR), wait ≥ 5 ms, PA_EN_N low, V_ENV
      only 1.5 ms after it (U804 enables the drive after 0.4–0.8 ms); off: V_ENV to 0, PA_EN_N high only once V_ENV is
      below 0.5 V, the relays 2 ms after that. At a reset or while flashing, U804 keeps the drive running for at least
