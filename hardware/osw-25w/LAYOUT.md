@@ -69,7 +69,7 @@ the notch: the DRC finds nothing at all, not even a warning. Six control lines g
 jack fronts at the front edge, the USB connector of the Pico at the left edge, at most 6.0 mm under the display, the
 display glass 22.65 mm above the board over the tallest toroid (L1101, 18.8 mm), only the encoder shaft higher. The
 fabrication files are in `fab/` ([README](README.md#fabrication-files)), written again after the review.
-Continue from `osw/osw.kicad_pcb`. The placement figures below show the original floor plan.
+Continue from `osw.kicad_pcb`. The placement figures below show the original floor plan.
 The board has its outline,
 stack-up, net classes, design rules and ground zones, and every footprint is linked to its symbol. The parts sit in
 the floor plan the owner approved on 10 December 2026: the display over the front left, the Pico behind it, the
@@ -92,8 +92,8 @@ heat sink over the four stages at the front right, the networks behind it with t
 their T68 chokes standing, thirteen relays. The display is left out so that the parts below it show; its four standoffs stand at
 H3, H5, H7 and H8 ([with the display](images/osw-3d-display.png),
 [straight from the front](images/osw-3d-front.png)). Every 3D model is in the repository
-([lib/kicad-3dmodels](lib/kicad-3dmodels/README.md),
-[lib/osw.3dshapes](lib/osw.3dshapes/README.md)), and [`tools/schgen/render3d.py`](tools/schgen/render3d.py) draws
+([lib/kicad-3dmodels](../lib/kicad-3dmodels/README.md),
+[lib/osw.3dshapes](../lib/osw.3dshapes/README.md)), and [`tools/schgen/render3d.py`](../tools/schgen/render3d.py) draws
 the images.*
 
 ## Quick guide: track by track
@@ -139,7 +139,7 @@ balls, each network in its lane behind its stage, the envelope converter in one 
 and the front buck where the routed v0.2 had them. Nothing has to move before routing; if something must, move the
 whole group and run the layout check again.
 
-[`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) measures the critical ways of this list, item by item,
+[`tools/schgen/layoutcheck.py`](../tools/schgen/layoutcheck.py) measures the critical ways of this list, item by item,
 against a target: straight from pad to pad as long as a net has no tracks, then its tracks. It also checks the
 distance from the front buck to the receiver mixer and the heights of the parts under the display, under the heat
 sink and under the front plate. It runs with KiCad's Python and in the workflow hardware.yml on every push, with
@@ -166,7 +166,7 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
      copper from SKb to the ground plane, or the drain current's di/dt enters the gate loop. Keep each loop small, over
      solid ground on In1. `sim/pa` computes each stage with its loops as routed (`LAYOUT` in `pa25.py`): with 3.1 nH,
      the 1.1 nH at the drain of item 2 and 4.7 Ω in OUTH and OUTL, the gate of the 80 m stage peaks at 5.25 V into
-     50 Ω and at 5.6 V into SWR 3 at a 5.2 V supply; the gate is rated 6 V at most ([NEXT.md](../NEXT.md), P1).
+     50 Ω and at 5.6 V into SWR 3 at a 5.2 V supply; the gate is rated 6 V at most ([NEXT.md](../../NEXT.md), P1).
 2. **Drain node of each band (PA_HV: PA80_D…PA10_D):** from the three drain bumps of the die to the shunt
    capacitors C11x1 and C11x4–C11x6, the series capacitors C11x2 and C11x7, the choke L8x1 and TP8x1.
    - How (routed): the three drain bumps join on a neck of 0.3 mm, 0.6 mm from the SKb pad of C8x1. It widens left
@@ -181,14 +181,14 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
      of the 100 V of the EPC2052 (48–64 V into 50 Ω). The routed strip puts 1.1 nH between the drain and the first
      row of shunt capacitors: the neck between the bumps, the strip and the mounted inductance of a 1206. `sim/pa`
      computes with it (`LAYOUT` in `pa25.py`; with the 0.3 nH assumed before routing it gave 67–69 V,
-     [NEXT.md](../NEXT.md), P3) and allows 20 pF of strays; every 10 mm² of copper over In1 adds ≈ 2 pF. So the shunt
+     [NEXT.md](../../NEXT.md), P3) and allows 20 pF of strays; every 10 mm² of copper over In1 adds ≈ 2 pF. So the shunt
      capacitors take the row at the die first (`pa_networks` in `board.py`), and the strip widens as soon as it leaves
      the die. On 11+10 m the transistor's own capacitance is the whole shunt capacitance (C1131, 4.7 pF, trims): no
      areas, no detours. Targets of the layout check: 50 mm on 80 and 40 m,
      40 mm on 20 and 11+10 m (33.3, 33.3, 33.1 and 33.3 mm as routed), and at most 50 mm² of copper.
 3. **Switching loop and sources:** drain bumps → shunt capacitors → ground → source bumps 7, 8 and 9 of the die.
    Bump 3 lies between the drain strip, SKb and C8x1, where no ground track reaches it; it belongs to SKb
-   ([NEXT.md](../NEXT.md), P2).
+   ([NEXT.md](../../NEXT.md), P2).
    - How: the ground ends of the shunt capacitors next to the die; the source bumps on a solid F.Cu area with a row of
      ground vias right beside the die, down into the plane. Under the heat sink only parts below 0.9 mm.
    - Watch: the drain current, about 3 A on average with peaks of several amperes, closes through this loop; every
@@ -319,7 +319,7 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
 
 | Item | State |
 |---|---|
-| Outline | 275 × 150 mm (v0.3), corners r = 3 mm, eleven M3 holes on GND: H1 (4, 4), H2 (271, 4) and H3 (4, 146) in three corners, H4 on the right edge (271, 50.5), H5 (106.04, 91.1) and H7 (4, 91.1) under the rear corners of the display, H6 in front of the encoder (135.5, 146), H8 (106.04, 146) for the display alone, since 27 December 2026 H9 (178, 4) beside the antenna jack, H10 (119, 4) on the rear edge and H11 (216, 52.5) between the low-pass bank and the networks; the spacers MP804 and MP805 at the front corners of the heat sink are columns of the stack as well ([sim/mech](../sim/mech/README.md)). The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
+| Outline | 275 × 150 mm (v0.3), corners r = 3 mm, eleven M3 holes on GND: H1 (4, 4), H2 (271, 4) and H3 (4, 146) in three corners, H4 on the right edge (271, 50.5), H5 (106.04, 91.1) and H7 (4, 91.1) under the rear corners of the display, H6 in front of the encoder (135.5, 146), H8 (106.04, 146) for the display alone, since 27 December 2026 H9 (178, 4) beside the antenna jack, H10 (119, 4) on the rear edge and H11 (216, 52.5) between the low-pass bank and the networks; the spacers MP804 and MP805 at the front corners of the heat sink are columns of the stack as well ([sim/mech](../../sim/mech/README.md)). The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes besides Default and 3 custom rules (see [Rules](#net-classes-and-rules)) |
 | Placement | 443 footprints (61 not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
@@ -332,8 +332,8 @@ the converter for 3 A; the tuner of the stack gets the same outline and holes.
 
 ## Working on the board
 
-The routed board is its own source: changes go into `osw/osw.kicad_pcb`, in KiCad or with the [router](#router). The
-schematic is drawn by the scripts in [`tools/schgen/`](tools/schgen/). Close KiCad before running one of them.
+The routed board is its own source: changes go into `osw.kicad_pcb`, in KiCad or with the [router](#router). The
+schematic is drawn by the scripts in [`tools/schgen/`](../tools/schgen/). Close KiCad before running one of them.
 
 1. **Schematic changes** go into `design.py` (parts, nets) and `sheets.py` (drawing), and `redraw.py` writes the
    sheets again; it refuses if a sheet was edited in KiCad. In the PCB editor, Tools → Update PCB from Schematic (F8)
@@ -365,22 +365,22 @@ A suggested order:
 
 ## Router
 
-[`tools/schgen/route.py`](tools/schgen/route.py) is a grid router that helps with the routing in KiCad; the board
+[`tools/schgen/route.py`](../tools/schgen/route.py) is a grid router that helps with the routing in KiCad; the board
 file stays the source, and every result goes through the DRC and `layoutcheck.py --strict` before it is kept. It
 routes net by net, island by island (A* on a 0.05 mm raster over F.Cu, In2 and B.Cu), in the widths, vias and
 clearances of the net classes and the custom rules, keeps vias off the Pico body and the copper of U101, and keeps
 other nets away from the RF and clock copper and from the tracks `layoutcheck.py` checks for a ground reference.
-[`tools/schgen/routeio.py`](tools/schgen/routeio.py) is its KiCad side. With KiCad closed:
+[`tools/schgen/routeio.py`](../tools/schgen/routeio.py) is its KiCad side. With KiCad closed:
 
 ```sh
 # in the container (or with KiCad's Python on Windows), in hardware/tools/schgen
-python3 routeio.py export ../../osw/osw.kicad_pcb geom.json
+python3 routeio.py export ../../osw-25w/osw.kicad_pcb geom.json
 # on the host, with the .venv of the simulations (numpy, Pillow)
 python3 route.py refnets layoutcheck.txt geom.json refnets.json    # from the output of layoutcheck.py --strict
 python3 route.py route geom.json spec.json routes.json --refnets refnets.json
 # in the container again: add the tracks and vias (locked), refill the zones
-python3 routeio.py apply ../../osw/osw.kicad_pcb routes.json ../../osw/osw.kicad_pcb
-python3 routeio.py gndvias ../../osw/osw.kicad_pcb ../../osw/osw.kicad_pcb gndvias.json
+python3 routeio.py apply ../../osw-25w/osw.kicad_pcb routes.json ../../osw-25w/osw.kicad_pcb
+python3 routeio.py gndvias ../../osw-25w/osw.kicad_pcb ../../osw-25w/osw.kicad_pcb gndvias.json
 ```
 
 The spec names the nets in order, the cost of each layer, the cost of a via, pairs of pads to join first (so that
@@ -391,12 +391,12 @@ then costs as much as that many millimetres of track) gives ways with few vias. 
 present ways of all other nets: route several nets one after the other, each on the board with the new ways of the
 ones before, or two of them may claim the same free space.
 
-[`tools/schgen/stitch.py`](tools/schgen/stitch.py) places the ground stitching vias, with the same clearances:
+[`tools/schgen/stitch.py`](../tools/schgen/stitch.py) places the ground stitching vias, with the same clearances:
 
 ```sh
-python3 routeio.py fills ../../osw/osw.kicad_pcb fills.json    # KiCad's Python: the ground fill, islands kept
+python3 routeio.py fills ../../osw-25w/osw.kicad_pcb fills.json    # KiCad's Python: the ground fill, islands kept
 python3 stitch.py geom.json refnets.json fills.json stitch.json --png stitch.png    # on the host
-python3 routeio.py apply ../../osw/osw.kicad_pcb stitch.json ../../osw/osw.kicad_pcb
+python3 routeio.py apply ../../osw-25w/osw.kicad_pcb stitch.json ../../osw-25w/osw.kicad_pcb
 ```
 
 It puts a ground via beside every via of a reference net, for the return current between the planes (pass 0, within
@@ -451,7 +451,7 @@ What follows from it:
 Vias: 0.6/0.3 mm by default, 0.8/0.4 mm for currents. Board Setup → Net Classes shows the patterns, and the Nets
 tab of the Appearance panel colours the classes.
 
-Custom rules in [`osw.kicad_dru`](osw/osw.kicad_dru) (Board Setup → Custom Rules):
+Custom rules in [`osw.kicad_dru`](osw.kicad_dru) (Board Setup → Custom Rules):
 
 1. **In1 is the ground plane:** no tracks on In1.Cu.
 2. **Heat sink spacers:** the pad ring of each WA-SMST spacer MP801–MP805 reaches the edge of its 4.4 mm hole, which
@@ -507,7 +507,7 @@ stage runs at a time: U802 passes the clock only to the band whose relay is on.
 - **Heat:** the heat sink lies on the backs of the four dies over a gap pad (Würth WE-TGF, 0.5 mm); part of the heat
   also leaves through the bumps into the copper. Large ground copper around the source bumps helps, the drain copper
   must stay small. U803 sits 2 mm in front of the heat sink, in the middle of the row
-  ([heat path](../sim/pa/README.md#heat-path-at-25-w)).
+  ([heat path](../../sim/pa/README.md#heat-path-at-25-w)).
 - **Under the heat sink** only parts below 0.9 mm: the dies, the drivers, 0402 and 0603 parts (the layout check
   measures them).
 - **The band networks:** in each lane the shunt and series capacitors towards the die, then the T106 L11x1 lying flat,
@@ -619,7 +619,7 @@ eight nets from the TCXO to the clock loads.
 
 Four 7th-order filters, two side by side in a row on v0.3: 10 m and 20 m at the rear edge, 40 m and 80 m in front of
 them, next to the networks (v0.2: one row per band). They
-attenuate the 2nd harmonic by 40–53 dB and the 3rd by 70–86 dB ([sim/filters](../sim/filters/README.md)), but only if
+attenuate the 2nd harmonic by 40–53 dB and the 3rd by 70–86 dB ([sim/filters](../../sim/filters/README.md)), but only if
 nothing couples from a filter's input to its output, or from one row into the next.
 
 - Each relay K12x1 sits at the left end of its filter and switches the input and the output of it. The ladder
@@ -630,7 +630,7 @@ nothing couples from a filter's input to its output, or from one row into the ne
 - **Coupling past the filter:** a relay's two contacts carry the filter's input and output, and all four relays sit
   on LPF_IN and LPF_OUT. The budget is ≈ 1 pF in all from LPF_IN to LPF_OUT: up to that the 2nd harmonic stays
   within ≈ 3 dB of the filter alone, at 2 pF it reaches −62 dBc on 10 m
-  ([sim/filters](../sim/filters/README.md#coupling-around-the-low-pass)). The relays take ≈ 0.35 pF of it (Omron's
+  ([sim/filters](../../sim/filters/README.md#coupling-around-the-low-pass)). The relays take ≈ 0.35 pF of it (Omron's
   isolation curve, ≈ 0.09 pF per relay from contact to contact, worst case), the copper the rest. Keep the two sides
   of each relay apart, with ground copper between them.
 - **Coupling between the toroids:** the two outer toroids of a row must not see each other, |k| < 0.015 for
@@ -694,8 +694,8 @@ and weighs 6.5 dB more against the tap than on v0.2 (about 12 dB more than with 
 
 - **K901 itself** is the first path: with ≈ 0.09 pF from the transmitting pole to the receiving pole (Omron's
   isolation curve, worst case) the PA output reaches the receiver 7.7–8.1 dB below the tap on 20 m and only
-  1.8–2.7 dB below it on 11+10 m at 25 W ([sim/filters](../sim/filters/README.md#board-v03-at-25-w)), as on v0.2
-  ([K901 while transmitting](../sim/filters/README.md#k901-while-transmitting)). That coupling is linear and
+  1.8–2.7 dB below it on 11+10 m at 25 W ([sim/filters](../../sim/filters/README.md#board-v03-at-25-w)), as on v0.2
+  ([K901 while transmitting](../../sim/filters/README.md#k901-while-transmitting)). That coupling is linear and
   stays the same during a transmission, so the self-calibration still sees the stage correctly: it only shifts the
   level and phase of the measurement, and the receiver's band-pass removes the harmonics it carries. The copper
   must not add a second path of that size.
@@ -848,9 +848,9 @@ most 7 mm high. The front buck keeps 95 mm from the receiver mixer.
 With the toroids standing, the low-pass bank (about 53 mm high) and the four PA networks (about 32 mm) fit above
 each other in 120 mm: the bank adds 45 mm to the width of the single-band board (180 × 120 mm).
 
-[`tools/schgen/board.py`](tools/schgen/board.py) wrote this preparation, and
-[`tools/schgen/floorplan.py`](tools/schgen/floorplan.py) draws the floor plan figure from the board file.
-[`tools/schgen/layoutcheck.py`](tools/schgen/layoutcheck.py) checks what the DRC cannot: the critical ways against
+[`tools/schgen/board.py`](../tools/schgen/board.py) wrote this preparation, and
+[`tools/schgen/floorplan.py`](../tools/schgen/floorplan.py) draws the floor plan figure from the board file.
+[`tools/schgen/layoutcheck.py`](../tools/schgen/layoutcheck.py) checks what the DRC cannot: the critical ways against
 their targets, the distance from the front buck to the receiver mixer and the heights under the display, the heat sink
 and the front plate.
 
@@ -865,17 +865,17 @@ one heat sink, a series inductor the size of a T106 in each network, T68 cores f
 inductors, and the converter's Würth WE-HCI inductors, which are too tall for the room under the display. The
 proposal keeps the receiver, the clocks, the MCU and the display where the owner approved them on 10 December and
 lets the board grow to 275 × 150 mm (1.5 times the area).
-[`tools/schgen/floorplan25.py`](tools/schgen/floorplan25.py) draws the figure; the blocks are estimates from the
+[`tools/schgen/floorplan25.py`](../tools/schgen/floorplan25.py) draws the figure; the blocks are estimates from the
 parts below, to be checked with the footprints.
 
 | Block | On v0.3 | Size | Reason |
 |---|---|---|---|
-| PA | four EPC2052 with their LMG1020 under one Fischer SK 04 (97 × 37.5 mm) at the front right corner; the dies 2 mm inside its rear edge, which faces the networks, 24.25 mm apart; 40, 80, 11+10 and 20 m from left to right. The drive buffer (U802 on v0.2) and the delay of PA_EN_N next to the drivers; CLK_TX comes from the synthesizer on one line in an inner layer, about 150 mm | 97 × 37.5 mm | the hot stages of 80 m and 11 m in the middle ([heat path](../sim/pa/README.md#heat-path-at-25-w)); the fins go up through a cutout in the lid; under the sink, which rests on spacers of 1 mm, only parts lower than 1.06 mm |
-| PA networks | four lanes of 30 mm behind the heat sink: at the drain the shunt C and the RF choke (T68, standing, 18.8 mm high), then the series C, the series inductor (T106 lying flat, 14 mm high), the output C and the band's relay K11x1 at the rear end; the four relays join on PA_OUT, which runs to K901 | 120 × 56 mm | a T106 is 30 mm wide with its winding; standing it would be 30 mm high, under a plate at 20.65 mm. The relays sit on the 50 Ω side, not at the drain ([model](../sim/pa/README.md#model-of-the-25-w-stage)) |
-| Low-pass | as on v0.2: four rows, 10 m along the rear edge and 80 m in front next to the networks, the relay K12x1 at the left end of each row next to RF out; three T68 standing per row and C0G 200 V capacitors | 100 × 56 mm | the T68 and the 200 V from [parts](../sim/pa/README.md#parts-at-25-w). The bank stays shared because the receiver takes the antenna through the low-pass of its band (K901, contacts 11 and 12) |
-| RF out | as on v0.2: BNC at the rear edge, K901, coupler, measurement tap | 25 × 56 mm | R901/R902 in 2512, C906 200 pF ([coupler](../sim/pa/README.md#coupler-at-25-w)); R908–R911 of the [measurement tap](../sim/filters/README.md#board-v03-at-25-w) |
-| Envelope | between the relay driver and the controls, next to the networks; V_ENV along the front of the lanes to the four RF chokes | 33 × 56 mm | the WE-HCI of 22 µH is about 12 mm high, that of 15 µH about 9 mm; under the display at most 7 mm ([converter](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)) |
-| Power | as on v0.2, DC input at the rear edge; a P-MOSFET instead of D101, F101 for 5 A | 46 × 31 mm | [converter and supply](../sim/pa/README.md#envelope-converter-and-supply-at-25-w) |
+| PA | four EPC2052 with their LMG1020 under one Fischer SK 04 (97 × 37.5 mm) at the front right corner; the dies 2 mm inside its rear edge, which faces the networks, 24.25 mm apart; 40, 80, 11+10 and 20 m from left to right. The drive buffer (U802 on v0.2) and the delay of PA_EN_N next to the drivers; CLK_TX comes from the synthesizer on one line in an inner layer, about 150 mm | 97 × 37.5 mm | the hot stages of 80 m and 11 m in the middle ([heat path](../../sim/pa/README.md#heat-path-at-25-w)); the fins go up through a cutout in the lid; under the sink, which rests on spacers of 1 mm, only parts lower than 1.06 mm |
+| PA networks | four lanes of 30 mm behind the heat sink: at the drain the shunt C and the RF choke (T68, standing, 18.8 mm high), then the series C, the series inductor (T106 lying flat, 14 mm high), the output C and the band's relay K11x1 at the rear end; the four relays join on PA_OUT, which runs to K901 | 120 × 56 mm | a T106 is 30 mm wide with its winding; standing it would be 30 mm high, under a plate at 20.65 mm. The relays sit on the 50 Ω side, not at the drain ([model](../../sim/pa/README.md#model-of-the-25-w-stage)) |
+| Low-pass | as on v0.2: four rows, 10 m along the rear edge and 80 m in front next to the networks, the relay K12x1 at the left end of each row next to RF out; three T68 standing per row and C0G 200 V capacitors | 100 × 56 mm | the T68 and the 200 V from [parts](../../sim/pa/README.md#parts-at-25-w). The bank stays shared because the receiver takes the antenna through the low-pass of its band (K901, contacts 11 and 12) |
+| RF out | as on v0.2: BNC at the rear edge, K901, coupler, measurement tap | 25 × 56 mm | R901/R902 in 2512, C906 200 pF ([coupler](../../sim/pa/README.md#coupler-at-25-w)); R908–R911 of the [measurement tap](../../sim/filters/README.md#board-v03-at-25-w) |
+| Envelope | between the relay driver and the controls, next to the networks; V_ENV along the front of the lanes to the four RF chokes | 33 × 56 mm | the WE-HCI of 22 µH is about 12 mm high, that of 15 µH about 9 mm; under the display at most 7 mm ([converter](../../sim/pa/README.md#envelope-converter-and-supply-at-25-w)) |
+| Power | as on v0.2, DC input at the rear edge; a P-MOSFET instead of D101, F101 for 5 A | 46 × 31 mm | [converter and supply](../../sim/pa/README.md#envelope-converter-and-supply-at-25-w) |
 | Free | between the MCU row and the display, under nothing and of any height | 122 × 30 mm | a reserve for what the schematic of v0.3 adds; test points |
 | Under the display | front supply, audio, display socket and the jacks move to the front with it; where the converter of v0.2 sat, 37 × 32 mm stay free | 108 × 62 mm | as approved on 10 December |
 | Front | controls (encoder, two buttons) right of the speaker terminal, 48 mm as on v0.2; the accessory header J903 behind them, its ribbon to the rear inside the case as on v0.2 | | the front right corner of v0.2 now holds the heat sink |
@@ -885,7 +885,7 @@ milliseconds into a mismatch before the firmware takes V_ENV back. Omron rates t
 switching current and 100 mΩ of contact resistance (at most 0.05 W per contact here); the carry current falls with
 the ambient temperature after a curve of the data sheet
 ([Omron G6K](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf)). They never switch RF: the firmware sets
-them only with V_ENV at 0 ([firmware limits](../sim/pa/README.md#firmware-limits-at-25-w)).
+them only with V_ENV at 0 ([firmware limits](../../sim/pa/README.md#firmware-limits-at-25-w)).
 
 Proposals to the owner:
 
@@ -916,14 +916,14 @@ towards the front, as in KiCad.
 | Heat sink HS801 | x 175–272, y 108–145.5 | Fischer SK 04, 97 × 37.5 mm, 26 mm high, its base on five WA-SMST spacers of 1 mm: MP801–MP803 between the stages (x 195.7, 226.2, 262; y 112.5), MP804 and MP805 at the front corners (x 180 and 267, y 140.5), which also stand on the case. Only parts lower than 0.9 mm under it |
 | Four stages | dies at y 110, 2 mm inside the rear edge of the heat sink: 40 m x 177.67, 80 m x 208.17, 11+10 m x 238.67, 20 m x 249.63 | the hot stages of 80 m and 11+10 m in the middle; each LMG1020 2.3 mm right of its die, its gate resistors and supply capacitors around its balls |
 | Clock and drive | U802 (x 158, y 110.5), U804 below it (x 159.4, y 119), U805 in front of them (x 162.5, y 128), all left of the heat sink | CK40 on F.Cu, the other three CK lines on B.Cu under the heat sink at y 117.5–119; +5VP and DRV_DIS to the drivers on B.Cu at y 108.25 and 107.25 |
-| Sensor U803 | x 223.5, y 147.5 | 2 mm in front of the heat sink, in the middle of the row ([heat path](../sim/pa/README.md#heat-path-at-25-w)) |
+| Sensor U803 | x 223.5, y 147.5 | 2 mm in front of the heat sink, in the middle of the row ([heat path](../../sim/pa/README.md#heat-path-at-25-w)) |
 | Networks | four lanes of 30.5 mm behind the heat sink, from the left 40, 80, 11+10 and 20 m: the RF choke and the drain row at y ≈ 102, the relay K11x1 at y 92.7, the T106 lying flat at y 73 | each lane above its own stage; the relays join on PA_OUT, which runs to K901 |
 | Low-pass bank | rear right, two bands per row: 10 m and 20 m at y ≈ 13, 40 m and 80 m at y ≈ 33; the relays K12x1 at x 180 and 226.5 | the T68 crosswise, so that two filters fit side by side |
 | RF out | K901 (x 166, y 43), T901 (x 162.5, y 19), BNC J901 at the rear edge | R901 and R902 in a row under T901, their CPL_V ends meeting in the middle |
 | Envelope converter | x 96–152, y 53–108: U701 and the half bridge Q701/Q702 at the top left, L701, C704, L702 and C705 down to R703 and U702 at y 105 | between the relay driver and the controls, next to the networks; V_ENV runs from R703 to the four chokes |
 | Power | rear left as on v0.2; F101, Q101, D104 and R103 right of U101 | VIN_RAW from J102 to F101 on B.Cu, around the U101 copper (routing step 8) |
 | Accessory port | J903 on the bottom behind the controls, x 112–134, y 111–122; U901, F901 and D904 on the top around it | not fitted in the first build; its ribbon goes straight down to the tuner under the radio (22 December 2026) |
-| Holes | H1–H3 in three corners, H4 on the right edge (x 271, y 50.5), H5–H8 as on v0.2; since 27 December 2026 H9 (x 178, y 4), H10 (x 119, y 4) and H11 (x 216, y 52.5) | the bending of the board: [sim/mech](../sim/mech/README.md) |
+| Holes | H1–H3 in three corners, H4 on the right edge (x 271, y 50.5), H5–H8 as on v0.2; since 27 December 2026 H9 (x 178, y 4), H10 (x 119, y 4) and H11 (x 216, y 52.5) | the bending of the board: [sim/mech](../../sim/mech/README.md) |
 
 **Lid and case at the heat sink (decided by the owner on 22 December 2026):** the display stays on its 17 mm
 standoffs, its glass flush with the flat plate of the lid at 22.65 mm. The fins go up through a cutout of about
@@ -931,7 +931,7 @@ standoffs, its glass flush with the flat plate of the lid at 22.65 mm. The fins 
 it; no cover and no grille over the cutout. The front wall of the case gets vent slots right in front of the heat
 sink (x 175–272), at the height of the fins, about 5–20 mm above the board. The fins run from the front to the rear:
 room air flows in at the front, warms up in the fin channels and leaves upwards through the cutout, like a chimney.
-The heat path assumes the fins in the room air ([sim/pa](../sim/pa/README.md#heat-path-at-25-w)); without the slots
+The heat path assumes the fins in the room air ([sim/pa](../../sim/pa/README.md#heat-path-at-25-w)); without the slots
 the channels would draw the warm air of the case, and a closed case makes the junction 11 K hotter.
 
 **When routing:**
@@ -1132,10 +1132,10 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     fill farther than 10 mm from a ground via (F.Cu 324 mm², B.Cu 323 mm², In2 375 mm²) lies under courtyards that
     keep vias out, above all those of the toroids L1101–L1131 and of the Pico; beside L1121 the board edge has no via
     for more than 10 mm. The board now has 2935 tracks (12.3 m) and 1366 vias, 836 of them ground. DRC without
-    errors and 4 unconnected items, the bump 3 of each EPC2052 (P2 in [NEXT.md](../NEXT.md), closed in item 14);
+    errors and 4 unconnected items, the bump 3 of each EPC2052 (P2 in [NEXT.md](../../NEXT.md), closed in item 14);
     `layoutcheck.py --strict` passes. The silkscreen warnings of the placement (designators
     over copper and outlines) are left for the clean-up at the end.
-14. **The owner's decisions P1–P5** (23 December 2026, [NEXT.md](../NEXT.md)). P1: R811 and R812 4.7 Ω, R821 and
+14. **The owner's decisions P1–P5** (23 December 2026, [NEXT.md](../../NEXT.md)). P1: R811 and R812 4.7 Ω, R821 and
     R822 3.9 Ω, values only. P2: bump 3 of each EPC2052 belongs to SKb (`symbols.py`: pin 3 stacked on SK) and joins
     the SK track at C8x1 through a link of 0.25 mm on F.Cu, 0.48 mm long (on 80 m from (208.67, 109.55) to
     (209.15, 109.55); the same on every stage). That closes the last four connections. The turn-on loop computes to
@@ -1163,7 +1163,7 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     there sit 0.15–0.2 mm apart, closer than their silkscreen outlines allow (U8x1, Q8x1, C8x1, C8x2, R8x1–R8x4), and
     the outline of the heat sink HS801 crosses the pads of C8x2. The board house leaves silkscreen off the pads
     anyway.
-16. **The gate loops' outlines and the labels** (24 December 2026, S1 in [NEXT.md](../NEXT.md), asked by the owner).
+16. **The gate loops' outlines and the labels** (24 December 2026, S1 in [NEXT.md](../../NEXT.md), asked by the owner).
     The parts of the gate loops use copies of their footprints without the silkscreen outlines
     (`footprints.py`, `GATE_LOOP_PARTS`: U8x1, C8x1, C8x2 and R8x1–R8x4, `..._NoOutline` in `lib/osw.pretty`; the
     schematic regenerated with `redraw.py`, only these 22 footprint fields changed). The LMG1020 keeps a pin-1 mark,

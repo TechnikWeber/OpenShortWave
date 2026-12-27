@@ -14,7 +14,7 @@ on:
     branches: [main]
     paths:
       - "web/**"
-      - "hardware/osw/osw.kicad_pcb"
+      - "hardware/osw-25w/osw.kicad_pcb"
       - "hardware/lib/**"
       - "hardware/tools/schgen/export3d.py"
       - "firmware/osw/docs/ui/**"          # the planned screens on the display of the 3D view

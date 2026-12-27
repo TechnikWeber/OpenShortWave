@@ -90,7 +90,7 @@ EPC2052 = Fet("EPC2052", 87.7, 2.0, 1.92, 0.0081, 455,
               (470, 450, 395, 340, 285, 258, 245, 230, 221, 207, 196, 190, 187, 185),
               (38, 27, 17, 12, 8, 6.2, 5.4, 4.7, 4.1, 3.4, 3.15, 3.1, 3.1, 3.1), 210,
               0.7, 0.15, 0.05, 1.0, 5.0, 3.3, 1, 100, 2.0, v_rev=2.05, r_rev=0.03, tr=1.0e-9, driver="LMG1020")
-# The stages as routed on board v0.3 (23 December 2026, hardware/LAYOUT.md, Tier 1, and NEXT.md, P1-P3): lg the gate
+# The stages as routed on board v0.3 (23 December 2026, hardware/osw-25w/LAYOUT.md, Tier 1, and NEXT.md, P1-P3): lg the gate
 # loop through the gate resistors, from the copper (3.08 nH turn-on, 3.09 nH turn-off; 11+10 m: the mean of its two
 # branches each way, 3.0/3.8 and 3.8/4.5 nH, without credit for their sharing), lr the drain to the first row of
 # shunt capacitors with their mounted inductance, r_drv the gate resistors in OUTH and in OUTL (R8x1, R8x2; 11+10 m

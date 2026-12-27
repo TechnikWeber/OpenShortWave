@@ -3,13 +3,13 @@
 that routeio.py apply adds, locked like the rest of the routing.
 
     # KiCad's Python (in the container or on Windows), in hardware/tools/schgen, KiCad closed
-    python3 routeio.py export ../../osw/osw.kicad_pcb geom.json
-    python3 routeio.py fills ../../osw/osw.kicad_pcb fills.json
+    python3 routeio.py export ../../osw-25w/osw.kicad_pcb geom.json
+    python3 routeio.py fills ../../osw-25w/osw.kicad_pcb fills.json
     # on the host, with numpy and Pillow; refnets.json as for route.py (route.py refnets)
     python3 stitch.py geom.json refnets.json fills.json stitch.json [--D 10] [--edge 6] [--track 4] [--ret 1.5]
         [--passes 0123] [--png PNG]
     # KiCad's Python again: add the vias, refill
-    python3 routeio.py apply ../../osw/osw.kicad_pcb stitch.json ../../osw/osw.kicad_pcb
+    python3 routeio.py apply ../../osw-25w/osw.kicad_pcb stitch.json ../../osw-25w/osw.kicad_pcb
 
 Four passes, each counting the vias of the ones before (--passes picks some of them, say 0 alone during routing):
 0. Signal vias: every via of a reference net of layoutcheck.py (a signal that changes layers; not the detector

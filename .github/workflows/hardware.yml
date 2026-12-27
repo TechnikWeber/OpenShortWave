@@ -29,7 +29,7 @@ jobs:
 
       # Electrical rules check of the board; any error or warning fails the job.
       - name: ERC, OSW v0.3
-        run: kicad-cli sch erc --severity-all --exit-code-violations -o erc.rpt hardware/osw/osw.kicad_sch
+        run: kicad-cli sch erc --severity-all --exit-code-violations -o erc.rpt hardware/osw-25w/osw.kicad_sch
       - name: ERC report
         if: always()
         run: cat erc.rpt
@@ -39,7 +39,7 @@ jobs:
       - name: DRC, OSW v0.3
         if: always()
         run: |
-          kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc.json hardware/osw/osw.kicad_pcb
+          kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc.json hardware/osw-25w/osw.kicad_pcb
           python3 - drc.json <<'EOF'
           import collections, json, os, sys
           report = json.load(open(sys.argv[1]))
@@ -59,7 +59,7 @@ jobs:
         if: always()
         run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3-numpy
 
-      # What the DRC cannot check (hardware/LAYOUT.md): the critical ways against their targets, the distance from
+      # What the DRC cannot check (hardware/osw-25w/LAYOUT.md): the critical ways against their targets, the distance from
       # the front buck to the receiver mixer and the heights under the display, the heat sink and the front plate
       # (from kicad-cli's 3D export). Each fails the job. Once ROUTED is "true", --strict: a way over its target fails
       # it as well, and so do the checks that need tracks.
@@ -72,7 +72,7 @@ jobs:
       # The schematic as PDF, for reading without KiCad.
       - name: schematic PDF
         if: always()
-        run: kicad-cli sch export pdf -o osw.pdf hardware/osw/osw.kicad_sch
+        run: kicad-cli sch export pdf -o osw.pdf hardware/osw-25w/osw.kicad_sch
       - uses: actions/upload-artifact@v7
         if: always()
         with:

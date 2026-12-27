@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pcbnew
 
-BOARD = Path(__file__).resolve().parents[2] / "osw/osw.kicad_pcb"
+BOARD = Path(__file__).resolve().parents[2] / "osw-25w/osw.kicad_pcb"
 HEIGHT_MM = 0.245
 ER = 4.4
 RELAY_PF = 0.35

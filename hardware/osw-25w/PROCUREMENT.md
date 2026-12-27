@@ -3,7 +3,7 @@
 Which parts of OSW v0.3 (25 W) are on hand or on their way. The first parts were ordered on
 8 December 2026 for the whole development board v0.1, DNP lines included; on 10 December 2026 it became OSW v0.2, and
 on 21 December 2026 the owner decided to order v0.3 directly, without v0.2: parts that only v0.2 needs are not
-ordered. "First build" counts the fitted parts of the [BOM](osw/osw-bom.csv) in the first build (the receiver on
+ordered. "First build" counts the fitted parts of the [BOM](osw-bom.csv) in the first build (the receiver on
 every band, the transmitter on 20 m and on 11+10 m), "Full build" adds the transmitter stages of 80 and 40 m
 ([build options](BUILD-OPTIONS.md)); the accessory port, the fallbacks and the snubber come on top if they are
 wanted, and "–" marks a part v0.3 does not have. Update a line when parts are ordered or arrive. Notes per part:
@@ -57,7 +57,7 @@ optional (22 December 2026).
 | TCXO | X301 | 1 | 1 | the IQD samples wait for stock; the CTS 525L25010ITR fits the same pads (±1 ppm) |
 | EPC EPC2052 | Q831, Q841; Q811 and Q821 in the full build | 2 | 4 | the GaN transistor of each stage, a chip-scale die with solder bars: reflow only (hot air or oven), no iron. Buy spares |
 | TI LMG1020YFFR | U831, U841; U811 and U821 in the full build | 2 | 4 | the gate driver of each stage, DSBGA with six balls at 0.4 mm: reflow only. Buy spares |
-| Fischer Elektronik SK 04 37,5 SA | HS801 | 1 | 1 | the heat sink, 37.5 mm long; cut M3 threads into its base at the five spacers ([heat path](../sim/pa/README.md#heat-path-at-25-w)) |
+| Fischer Elektronik SK 04 37,5 SA | HS801 | 1 | 1 | the heat sink, 37.5 mm long; cut M3 threads into its base at the five spacers ([heat path](../../sim/pa/README.md#heat-path-at-25-w)) |
 | Nexperia PSMN7R5-30YLDX, Infineon IPD50P04P4L11ATMA1 | Q701, Q702; Q101 | 2, 1 | 2, 1 | the MOSFET values come from listings, check them in the data sheets before ordering |
 | TI LM63610DQPWPRQ1 | U107 | 1 | 1 | the front buck, automotive grade, HTSSOP-16 with exposed pad |
 | Toroids: Micrometals T106-2, T106-6, T106-17, T68-2 and T68-6, Fair-Rite 5943000201 (FT37-43) | series inductors, RF chokes, low-passes, T901 | 0, 1, 1, 5, 9, 1 | 1, 2, 1, 7, 9, 1 | from specialist dealers; Amidon sells the same cores |

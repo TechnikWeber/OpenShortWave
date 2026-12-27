@@ -49,7 +49,7 @@ import parts3d
 import pcbnew
 
 HW = Path(__file__).resolve().parents[2]
-PCB = HW / "osw" / "osw.kicad_pcb"
+PCB = HW / "osw-25w" / "osw.kicad_pcb"
 OUT = HW.parent / "web" / "3d" / "models"
 DISPLAY = "/" + parts3d.DISPLAY
 UI = HW.parent / "firmware" / "osw" / "docs" / "ui"

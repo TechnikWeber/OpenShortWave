@@ -1,4 +1,4 @@
-"""3D images of the board in hardware/images:
+"""3D images of the board in hardware/osw-25w/images:
 
 - osw-3d.png: as fitted, from above (KiCad leaves DNP parts out);
 - osw-3d-allbands.png: with every part, the options that are not fitted included, from above;
@@ -43,8 +43,8 @@ from PIL import Image, ImageDraw, ImageFont
 from screen3d import put_screen
 
 HW = Path(__file__).resolve().parents[2]
-PCB = HW / "osw" / "osw.kicad_pcb"
-IMG = HW / "images"
+PCB = HW / "osw-25w" / "osw.kicad_pcb"
+IMG = HW / "osw-25w" / "images"
 UI = HW.parent / "firmware" / "osw" / "docs" / "ui" / "screen1.png"   # what the display shows
 KEY = "osw-render.key.wrl"  # the display model with the green active area, next to the board while rendering
 WIDTH = 1600                # px of the images in the documents

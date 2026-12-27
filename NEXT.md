@@ -16,6 +16,7 @@ every checked step of this list. Every change of one board: check whether it con
   Done 27 December 2026, tested on the simulated boards (z25; two small findings there wait for the owner).
 - [ ] 5. One repository for all versions (z21), both boards always kept up. Links from the blog post are no constraint:
   the owner may rework it as a whole at the end. The branch `osw-5w` goes only after asking the owner again.
+  - [x] The 25 W board in `hardware/osw-25w`, with its documents and images; `hardware/README.md` lists the folders.
 - [ ] 6. 5 W board: a new revision with everything of z23, the half bridge of v0.3 included, and a hole at the rear.
 - [ ] 7. SSTV by the plan of z19, with the download of pySSTV.
 - [ ] Before ordering, at the very end: place the texts of the silkscreen finely, together with the owner.
@@ -711,7 +712,7 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
    show the silkscreen.
 4. **Expert review** of the schematic and the board.
 5. **Before ordering:** print the own footprints at 1:1 and put the parts on them, the heat sink on its standoffs as
-   well, and measure the first display module against its drawing ([LAYOUT.md](hardware/LAYOUT.md), the owner's
+   well, and measure the first display module against its drawing ([LAYOUT.md](hardware/osw-25w/LAYOUT.md), the owner's
    checks).
 6. **Tag `osw-v0.3`** when the owner asks: `release.yml` then publishes the fabrication files.
 7. **At the bench, when 80 and 40 m are built** (not in the first build; P3 below): the four shunt capacitors of 80 m
@@ -720,7 +721,7 @@ Still open: FreeDV's licence (z16); the classic version stays an idea (z21, M7).
    2 V above the pulse rating, an upper estimate) at a low V_ENV before 40 m runs into a mismatch at full power.
 
 **Routed, 23 December 2026.** Steps 1–14 of
-[Routing of v0.3](hardware/LAYOUT.md#routing-of-v03-from-22-december-2026) are done: the four stages, the drivers'
+[Routing of v0.3](hardware/osw-25w/LAYOUT.md#routing-of-v03-from-22-december-2026) are done: the four stages, the drivers'
 supply, the PA networks with PA_OUT and V_ENV, the copper taken over from v0.2, RF out, the envelope converter, the
 power distribution (the input, +VIN and its branches), the supplies, the envelope PWM, CLK_TX (129.5 of 135 mm), the
 remaining signals (item 12), the ground stitching (item 13) and the owner's decisions P1–P5 (item 14; all five
@@ -742,7 +743,7 @@ done):
   Proposal: copies of these footprints in `lib/osw.pretty` without the outlines that collide (U8x1, Q8x1, C8x1,
   C8x2, R8x1–R8x4: the pin-1 marks stay) and the heat sink's outline broken at C8x2, like the jacks at the edge on
   v0.2; or leave them. **Done** (24 December 2026, asked by the owner together with the labels of v0.2, routing item
-  16 in [LAYOUT.md](hardware/LAYOUT.md)): the DRC finds no errors, no warnings and no unconnected items.
+  16 in [LAYOUT.md](hardware/osw-25w/LAYOUT.md)): the DRC finds no errors, no warnings and no unconnected items.
 - **P4, the width of PA_OUT:** the bus from the PA relays to K901 (0.8 mm on B.Cu over the In2 ground, about 165 mm)
   has about 32 Ω instead of 50 Ω. Over its length it turns the 50 Ω of the low-pass filter into about SWR 1.24 on
   10 m, 1.22 on 11 m and 1.10 on 20 m at the stages, which detunes them a little. 0.4 mm would give about 50 Ω but
@@ -760,7 +761,7 @@ done):
 **Placed for routing, 22 December 2026 (evening).** E1–E3 and W1 of the review below are done (approved by the
 owner that day): R806 1 kΩ, R1031 1 kΩ in T_CS, HighCurrent 2.0 mm and the class Switch (1.2 mm) for SW_ENV and
 SW_5VF; `route.py` and `layoutcheck.py` check v0.3, and `board.py` draws the rule area `U101 thermal copper`. Before
-routing, the gate loops were placed tight ([layout guide](hardware/LAYOUT.md), Tier 1, item 1). The first placement
+routing, the gate loops were placed tight ([layout guide](hardware/osw-25w/LAYOUT.md), Tier 1, item 1). The first placement
 gave 6.2 nH turn-on and 4.5 nH turn-off; now it is 3.0 and 3.1 nH. The shunt capacitors now fill the drain row from
 the die (on 40 m two of them were in the far rows). DRC: no errors; the layout check passes. Found while placing,
 for the owner to decide:
@@ -825,11 +826,11 @@ document, the blog included). The four findings, approved by the owner that day 
    Gate and the fine-pitch parts of v0.3 and needs the rule area `U101 thermal copper`. `layoutcheck.py --strict`
    checks the hot loop of the envelope buck with C702 (on v0.3 a capacitor at the supply of U701) and with pad 2 of
    Q701 (a source pin of the LFPAK56), no longer checks the source vias (`SOLID_GND` is empty on v0.3), and forbids
-   ways that the [placement notes](hardware/LAYOUT.md#placement-of-v03-22-december-2026) plan: the choke's end of
+   ways that the [placement notes](hardware/osw-25w/LAYOUT.md#placement-of-v03-22-december-2026) plan: the choke's end of
    the drain strip and the Kelvin sense on B.Cu, CPL_A and CPL_B on B.Cu, LPF_OUT on In2. Proposal: bring both tools
    to v0.3 before routing; no change to the board.
 
-Done in the review (documents and figures, asked for with the review): the [layout guide](hardware/LAYOUT.md)
+Done in the review (documents and figures, asked for with the review): the [layout guide](hardware/osw-25w/LAYOUT.md)
 describes v0.3 (quick guide, net classes and rules, the critical spots, V_ENV and PA_OUT on the outer layers, the
 measurements of the routed v0.2 marked as such); the block diagram of the transmitter in the README is new (one stage
 per band under one heat sink, no hybrid); the research in the README and the figure of the three ways carry the 5 W
@@ -864,7 +865,7 @@ release for every board, is done:
 glass flush with the flat plate); the fins go up through the cutout of about 99 × 40 mm, 3.4 mm above the plate,
 without a cover or grille (a printed grille was proposed and set aside); vent slots in the front wall right in front
 of the heat sink feed the fin channels with room air, as the heat path assumes
-([layout guide](hardware/LAYOUT.md#placement-of-v03-22-december-2026)). The 3D view can hide the heat sink
+([layout guide](hardware/osw-25w/LAYOUT.md#placement-of-v03-22-december-2026)). The 3D view can hide the heat sink
 (`export3d.py`, `heatsink.glb.gz`), and models hidden in KiCad stay hidden in its export (the variants of the Pico's
 model, which a local export showed).
 
@@ -887,7 +888,7 @@ straight from pad to pad within its target. New: the four 3D images, the floor p
 (`heat25.py`: 117 °C on 80 m and 118 °C on 11+10 m at a 25 W carrier with the room at 40 °C, `P_LIMIT` 3.5 W holds),
 the bending on the holes of v0.3 (`plate.py`: nine columns, the encoder 0.006–0.033 mm, the buttons 0.009–0.027 mm),
 and the documents reviewed for v0.3 (hardware README, layout guide with the
-[placement of v0.3](hardware/LAYOUT.md#placement-of-v03-22-december-2026), build options, procurement, sim/pa,
+[placement of v0.3](hardware/osw-25w/LAYOUT.md#placement-of-v03-22-december-2026), build options, procurement, sim/pa,
 sim/mech, the library READMEs). The owner asked on 21 December what a short or an open line at the antenna does:
 answered in the chat (with the firmware protection the junction stays at 135 °C at most; tuning at 1 W withstands any
 load).
@@ -1019,7 +1020,7 @@ after predistortion −62 to −50 dBc; at 5 W 1.2–2.2 W of heat. The Kelvin s
   estimate: U803 plus three low-passes of the loss (10 ms, 50 ms, 5 s; 19 K/W in all). 25 W from 12–12.5 V on, 19 W
   at 10.5 V. Tuning: 1 W into any load, 5 W below SWR 3; relays only with V_ENV at 0 and the drive off. Proposals to
   the owner. The 80 m network of a. would leave more room for mismatch at the bottom of the band.
-- g. Done, 21 December ([floor plan of v0.3](hardware/LAYOUT.md#floor-plan-of-v03-proposal-21-december-2026)): the
+- g. Done, 21 December ([floor plan of v0.3](hardware/osw-25w/LAYOUT.md#floor-plan-of-v03-proposal-21-december-2026)): the
   board grows to 275 × 150 mm. The four stages sit under the heat sink at the front right corner, their networks
   behind it in lanes of 30 mm (T106 lying flat, T68 chokes standing); the relays K1101–K1131 move from the drain to
   the network outputs and join on PA_OUT. K901 and the low-pass bank stay as on v0.2 (the receiver takes the antenna
@@ -1600,7 +1601,7 @@ layoutcheck.py as before.
   4. **Samples requested** by the owner (8 December): two each of 830410004801 and 830410011101. Both wait for
      stock; for now they come only through IQD, at Würth from 2027. Typical phase-noise values or a measured plot
      at 25 MHz and 3.3 V requested as well.
-  - **Procurement list** [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) (the owner's wish, 8 December): the
+  - **Procurement list** [hardware/PROCUREMENT.md](hardware/osw-25w/PROCUREMENT.md) (the owner's wish, 8 December): the
     Würth samples of December with the need of the first build and of the full board (they cover both), the
     critical parts not bought yet, and the Würth parts not sampled yet (mostly resistors and capacitors). The owner
     orders everything for the full board at once, so the list counts both. New from the owner:
@@ -1782,7 +1783,7 @@ layoutcheck.py as before.
     and 12) and R1030 (INT pull-up), all not fitted, and the 3-pad solder jumper JP1001 (as delivered 1–2: pin 11
     on LCD_RST; 2–3: T_CS from CS0). MISO of U1003 on pin 13, T_IRQ (pin 14) unused, the touch is polled. No GPIO
     needed, no second port expander. Never R1025/R1026 together with R1028/R1029;
-  - build options: [hardware/BUILD-OPTIONS.md](hardware/BUILD-OPTIONS.md) says per use case what to fit and which
+  - build options: [hardware/BUILD-OPTIONS.md](hardware/osw-25w/BUILD-OPTIONS.md) says per use case what to fit and which
     solder jumper to set (first build, supply, front supply, display and touch, reference, bands, audio, RF
     options, never together, a sensible order);
   - loudspeaker amplifier U1002 (LM4871, class AB, BTL, ≈ 0.6 W into 8 Ω), fed through the break contact of the
@@ -2094,7 +2095,7 @@ is the owner's.
 
 - Ordering (7 December): the relays first, everything for the full board (12 + 1 relays). Two Würth samples each
   of 830410004801 and 830410011101 requested on 8 December; the Epson TG2016SMN is scarce until the end of
-  December, the CTS 525L25010ITR fits X301 (3.2 × 2.5 mm since v0.2). Keep [hardware/PROCUREMENT.md](hardware/PROCUREMENT.md) up to date.
+  December, the CTS 525L25010ITR fits X301 (3.2 × 2.5 mm since v0.2). Keep [hardware/PROCUREMENT.md](hardware/osw-25w/PROCUREMENT.md) up to date.
 - Si5351 breadboard phase test completed on the replacement module on 19 December.
   [Measurements and raw captures](measurements/quicktest-20261219-154715/report.md)
 - TCXO phase noise: typical values or a plot from Würth, requested on 8 December (Next, item 4).
@@ -2108,7 +2109,7 @@ is the owner's.
   samples do not cover, the four standoffs 970170321, the terminals 691214110002 (2), the box header 61201021621
   and, since 21 December, the coupler choke 74476420 among them (hardware/PROCUREMENT.md, Würth parts still to
   order). Order the rest from a BOM of 21 December or later (D101, D103, D701 and U702 changed).
-- Envelope stage measurement ([hardware/README.md](hardware/README.md), On the board, item 7): check in the lab
+- Envelope stage measurement ([hardware/README.md](hardware/osw-25w/README.md), On the board, item 7): check in the lab
   which oscilloscope is there (bandwidth, channels, FFT) and whether there is a load resistor of about 4 Ω (≥ 50 W;
   v0.2 needed 18–22 Ω) or an electronic load. Then we settle the method and the test firmware.
 

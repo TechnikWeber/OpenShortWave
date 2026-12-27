@@ -1,4 +1,4 @@
-"""Check what KiCad's DRC cannot check on the board of OSW v0.3 (hardware/LAYOUT.md):
+"""Check what KiCad's DRC cannot check on the board of OSW v0.3 (hardware/osw-25w/LAYOUT.md):
 
 1. The length of the critical ways against a target. A way is one net, or nets in a row through series resistors.
    As long as a net has no tracks, its length is the shortest tree of straight lines from pad to pad; a track that

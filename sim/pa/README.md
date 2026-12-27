@@ -14,7 +14,7 @@ Simulates the transmitter output stage with its component values, in two parts:
   `polar_check.py`. Their method carries over to v0.3; their numbers are those of the 5 W stage.
 
 Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
-[hardware/osw](../../hardware/osw/). The band filters themselves are checked in
+[hardware/osw-25w](../../hardware/osw-25w/). The band filters themselves are checked in
 [sim/filters](../filters/README.md).
 
 ## Files
@@ -339,11 +339,11 @@ At the centre of every band (`bands_pa.py`), each with the envelope filter loade
 - Inductors with constant Q and no core saturation. The FT50-61 choke carries ≈ 0.6 A DC at 12 V, roughly 47 mT in
   the core: a fifth of the saturation flux density of #61 material.
 - **Strays at the drain node** are assumed to be 7 pF. On 10 m that is an eighth of the whole shunt capacitance.
-  The layout keeps them small (hardware/LAYOUT.md), and C1131 trims them.
+  The layout keeps them small (LAYOUT.md of the board), and C1131 trims them.
 - **Relay contacts** are not in this model: about 10 nH each, on 10 m 1.9 Ω in series with the network. Tuning
   L1131 takes that up (its turns spread by about 3 % more).
 - Other layout parasitics are not included: the inductance of the drain loop and the source connections adds to
-  the series inductance and shifts the tuning. hardware/LAYOUT.md describes how to keep them small.
+  the series inductance and shifts the tuning. LAYOUT.md of the board describes how to keep them small.
 
 ## 25 W for board v0.3
 
@@ -768,7 +768,7 @@ beside their dies, run 6–8 K warmer.
   This assumes the air in the case 15 K above the room and the fins in the room air; with the fins inside a closed
   case the junction runs 11 K hotter. The fins therefore stand in the cutout of the lid, and vent slots in the front
   wall of the case right in front of the heat sink feed their channels with room air (decided on 22 December 2026,
-  [layout guide](../../hardware/LAYOUT.md#placement-of-v03-22-december-2026)).
+  [layout guide](../../hardware/osw-25w/LAYOUT.md#placement-of-v03-22-december-2026)).
 - **Over time:** after a step of the loss the junction rises by 1.1 K per watt within 1 ms, 5.1 K/W within 10 ms and
   15 K/W within 0.1 s, as die, pad and the copper around them warm up; the heat sink adds about 3.7 K/W with a time
   constant of about 3 minutes. Into SWR 3 the transistor loses about 22 W at the V_ENV of a 25 W carrier on 80 m

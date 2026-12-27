@@ -18,7 +18,7 @@ from kisch import Q, G
 
 HW = Path(__file__).resolve().parents[2]
 LIB = HW / "lib"
-PRJ = HW / "osw"
+PRJ = HW / "osw-25w"
 NAME = "osw"
 DATE = "2026-12-27"
 REV = "0.3-draft"

@@ -36,7 +36,7 @@ has it.
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
 | Accessory port | not fitted: the box header J903 on the bottom, behind the controls, with U901 and its protection; fit it for an accessory such as the antenna tuner or an external PA ([options](#options)) |
 
-348 of the 409 parts in the [BOM](osw/osw-bom.csv) are fitted in the first build; the other 61 are marked DNP: the
+348 of the 409 parts in the [BOM](osw-bom.csv) are fitted in the first build; the other 61 are marked DNP: the
 39 parts of the stages of 80 and 40 m, the accessory port (15), the snubber (2) and the fallbacks (5).
 
 ## Full build
@@ -50,9 +50,9 @@ driver and a network behind it; the relay at the output of the network joins it 
 | 40 m | U821, Q821, R821, R822, R825, C821–C824, L821 | C1111–C1115, C1117, C1118, L1111, K1111 |
 
 - **Order:** solder the stage before the heat sink goes on, and check the gap under the heat sink at assembly
-  (0.35–0.45 mm of the 0.5 mm pad, [heat path](../sim/pa/README.md#heat-path-at-25-w)).
+  (0.35–0.45 mm of the 0.5 mm pad, [heat path](../../sim/pa/README.md#heat-path-at-25-w)).
 - **C813 and C823** (47 and 22 nF) are the RF bypass of their chokes and part of the envelope filter: with every
-  band fitted the filter sees 89 nF there, in the first build 20 nF. Both are computed ([sim/pa](../sim/pa/README.md)).
+  band fitted the filter sees 89 nF there, in the first build 20 nF. Both are computed ([sim/pa](../../sim/pa/README.md)).
 - **Firmware:** transmitting on 80 and 40 m is enabled in its settings once the stages are fitted; tune each band
   with the turns of its series inductor L1101 or L1111.
 
@@ -88,12 +88,12 @@ driver and a network behind it; the relay at the output of the network joins it 
 - **LDO for the Pico:** fit it only if the Pico's converter still shows up in the receiver in PWM mode.
 - **11+10 m drain:** on 11 and 10 m the transistor's own output capacitance (about 200 pF at 50 V), its tracks and
   the heat sink are the shunt capacitance of the network; C1131 is only a place for tuning
-  ([sim/pa](../sim/pa/README.md#model-of-the-25-w-stage)).
+  ([sim/pa](../../sim/pa/README.md#model-of-the-25-w-stage)).
 - **Snubber:** 4.7 Ω and 1 nF from SW_ENV to GND damp a ringing edge of the half bridge at the cost of some loss.
   Look at TP701 first; fit them only if the edges ring.
 - **11 m:** the 10 m network gives 25–30 W there. The owner transmits on 11 m only into a dummy load.
 - **Pico 2 W:** it fits the same socket, as an experiment: WLAN in the radio, next to the receiver. Remote
-  operation goes over USB and a computer at the radio ([architecture](../docs/01-architecture.md#49-usb)). On the
+  operation goes over USB and a computer at the radio ([architecture](../../docs/01-architecture.md#49-usb)). On the
   W, GPIO23 switches the radio chip, not the converter: the firmware sets the converter's mode through the radio
   chip (WL_GPIO1). The board keeps copper away from its antenna ([layout](LAYOUT.md#general-rules)). Test: listen
   on every band with WLAN on and off.

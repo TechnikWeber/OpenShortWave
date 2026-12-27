@@ -12,7 +12,7 @@ peak by 4 V, at a slightly lower power at the top of the band (search over E12 v
 
 The values are the ones on the schematic (hardware/tools/schgen/design.py: sheets PA networks, Low-pass and
 Band-pass). 11 m is receive only: it uses the 10 m low-pass and band-pass; transmitting there needs the jumper
-JP203 cut and the firmware setting (hardware/README.md).
+JP203 cut and the firmware setting (README.md of the board).
 """
 from dataclasses import dataclass
 

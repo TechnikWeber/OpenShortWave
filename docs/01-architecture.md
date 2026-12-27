@@ -11,7 +11,7 @@
 > the codec clock (§4.3, open), the 5 V regulator while transmitting (§4.10), the battery numbers (§6).
 > **Parts check (7 December 2026):** the relay driver is a TBD62083A instead of the discontinued ULN2803A (§4.7),
 > the QSD and the QSE take the SN74CBT3253C (§4.2), the Si5351A-B-GTR stays (§4.1); ordering notes in
-> [hardware/README.md](../hardware/README.md#bill-of-materials).
+> [README](../hardware/osw-25w/README.md#bill-of-materials) of the board.
 > **TCXO and first build (8 December 2026):** X302 takes Würth's IQXT-604, C304 is 100 nF (§1); the first board
 > leaves out the hybrid, the display and loudspeaker circuits and the accessory port (§4.4, §4.8, §4.11).
 > **Accessory port (14 December 2026):** a 2 × 5 box header at the front right for a ribbon cable to an external PA
@@ -29,7 +29,7 @@
 > one EPC2052 with an LMG1020 per band under one heat sink, the networks with a relay at each output, an envelope
 > converter for 3 A, a board of 275 × 150 mm; placed, routing next. The owner decided it in 36 numbered points and
 > orders v0.3 directly (§1, §4.4–§4.7, §4.10, §4.11, §5;
-> [what changed](../hardware/README.md#what-changed-from-v02)).
+> [what changed](../hardware/osw-25w/README.md#what-changed-from-v02)).
 > **Accessory port (22 December 2026):** on the bottom of the board, behind the controls, so that its ribbon goes
 > straight down to the tuner; not fitted in the first build (§4.11, §5.3).
 > Sections 2 and 4 describe the blocks as on OSW v0.3 ([hardware/](../hardware/)); section 3 is the comparison from
@@ -243,7 +243,7 @@ whenever the codec does.
   3.7 and 3.4 W; at 3.5 MHz the firmware therefore holds a long carrier at 23 W when the room is that warm
   ([heat path](../sim/pa/README.md#heat-path-at-25-w)).
 - **First build:** the stages of 20 m and 11+10 m; those of 80 and 40 m are placed but not fitted
-  ([build options](../hardware/BUILD-OPTIONS.md)).
+  ([build options](../hardware/osw-25w/BUILD-OPTIONS.md)).
 - **OSW v0.2** had one stage of three BS170 (TO-92) in parallel for all bands, driven by a 74ACT244, behind
   relay-switched networks: ≥ 5 W from band edge to band edge at V_ENV = 11 V, no heat sink. Before the simulation
   this was a linear chain: pre-amp, 2 × BD139 driver and 2 × IRF510 in push-pull class AB with a heat sink and
@@ -371,7 +371,7 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 - Display: SPI TFT with spectrum and waterfall, since v0.2 a 4″ module (ST7796S, 480 × 320, MSP4021) that plugs
   into a 14-pin socket in the pin order of the common red modules and stands on standoffs at H3, H5, H7 and H8,
   over the front left of the board; the parts below it are 7 mm high at most
-  ([layout guide](../hardware/LAYOUT.md#display-loudspeaker-and-accessory-port)). The socket is an elevated one
+  ([layout guide](../hardware/osw-25w/LAYOUT.md#display-loudspeaker-and-accessory-port)). The socket is an elevated one
   (Samtec ESW-114-23, 13.59 mm) and the standoffs are 17 mm long (Würth 970170321): the glass lies 22.65 mm above
   the board, 3.9 mm above the T68 toroids of the low-pass bank (≈ 18.8 mm with their winding), and a 2 mm plate
   that holds the display flush still keeps 1.9 mm from them. The terminals J102 and J1006 are 8.5 mm high
@@ -379,7 +379,7 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   touch (XPT2046 on SPI) gets an SPI of its own from an I²C-SPI bridge (NXP SC18IS606, at 0x28 on I2C1); the
   display SPI and the pins of the Pico stay as they are, and the firmware polls the touch. Capacitive touch on I²C
   and the OLED header of v0.1 are gone. Which modules fit:
-  [build options](../hardware/BUILD-OPTIONS.md#display-modules).
+  [build options](../hardware/osw-25w/BUILD-OPTIONS.md#display-modules).
 - Encoder with push button and two buttons; the buttons and the push sit on the I²C port expander.
 - Audio from the codec DAC (since v0.2; before, PWM from GP20) to the headphone buffer and the loudspeaker
   amplifier LM4871, class AB with bridged outputs, ≈ 0.56 W into 8 Ω at a gain of 3: a class D amplifier would put
@@ -389,7 +389,7 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   contact of the microphone jack: in use while no microphone is plugged in. It sits at the front edge under the
   display, behind a sound hole in the front of the case.
 - OSW v0.2 fits all of it, since 10 December 2026 the internal electret as well
-  ([build options](../hardware/BUILD-OPTIONS.md#options)).
+  ([build options](../hardware/osw-25w/BUILD-OPTIONS.md#options)).
 
 ### 4.9 USB
 - USB audio (UAC2, 48 kHz) and a virtual serial port (CAT, e.g. compatible with the Kenwood TS-480): FT8 with WSJT-X
@@ -397,7 +397,7 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 - Remote operation goes over USB as well: a small computer at the radio, a Raspberry Pi for example, carries audio
   and CAT to the network. A Pico 2 W would bring WLAN into the radio, but its 2.4 GHz transmitter would sit next to
   the receiver. It stays an experiment: the board keeps copper away from its antenna
-  ([layout rules](../hardware/LAYOUT.md#general-rules)).
+  ([layout rules](../hardware/osw-25w/LAYOUT.md#general-rules)).
 - Firmware update by drag and drop (UF2 bootloader of the RP2350), triggered from a menu item.
 - The Pico 2 has micro-USB. There are two ways to a USB-C socket on the case: bring USB out through the test points
   of the soldered-on Pico, or take a Pico-2-compatible board with USB-C. Still to decide.
@@ -415,7 +415,7 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   rail of their own, +5VP from U805 (L78M05): on 11+10 m they draw ≈ 120 mA, which would take U101 to 3.3 W; U805
   dissipates ≈ 1.1 W while transmitting there. On v0.2 U101 reached ≈ 2.3 W while transmitting on 10 m, and its tab
   had 23 thermal vias and 6.59 cm² of local ground copper on the outer layers, including 5.33 cm² on the bottom; v0.3
-  gives it the same ≥ 6 cm² ([hardware/LAYOUT.md](../hardware/LAYOUT.md) spot 8).
+  gives it the same ≥ 6 cm² ([LAYOUT.md](../hardware/osw-25w/LAYOUT.md) spot 8).
 - Optionally a **USB-C PD trigger IC**: then the radio runs from any common power bank at 15 V.
 - The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band bank, accessory socket) is tight
   for the Pico 2. Relays, keys and band control therefore go through an I²C port expander. Every GPIO of the Pico
@@ -425,7 +425,7 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   synchronous buck, the LM63610-Q1, which the Pico clocks on its SYNC input at 150 MHz ÷ 70 = 2.1429 MHz: in forced
   PWM its harmonics fall between the bands (on 10 m 143 kHz below the band, 300 kHz above). An LDO makes +3V3F
   from it. A linear L78M05 on the same rail stays as an unfitted fallback
-  ([hardware](../hardware/README.md#front-and-accessory-port)).
+  ([hardware](../hardware/osw-25w/README.md#front-and-accessory-port)).
 
 ### 4.11 Accessory port
 On the bottom of the board, behind the controls, on v0.3 (22 December 2026; at the front right on v0.2 from

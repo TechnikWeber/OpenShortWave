@@ -18,10 +18,10 @@
   <a href="https://technikweber.github.io/OpenShortWave/3d/"><b>3D model</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/OpenShortWave/sim/"><b>Simulator</b></a> &nbsp;·&nbsp;
   <a href="#the-board-osw-v03"><b>The board</b></a> &nbsp;·&nbsp;
-  <a href="hardware/osw/osw.pdf"><b>Schematic</b></a> &nbsp;·&nbsp;
-  <a href="hardware/osw/osw-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
-  <a href="hardware/LAYOUT.md"><b>Layout</b></a> &nbsp;·&nbsp;
-  <a href="hardware/images/osw-layers.png"><b>Layers</b></a> &nbsp;·&nbsp;
+  <a href="hardware/osw-25w/osw.pdf"><b>Schematic</b></a> &nbsp;·&nbsp;
+  <a href="hardware/osw-25w/osw-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
+  <a href="hardware/osw-25w/LAYOUT.md"><b>Layout</b></a> &nbsp;·&nbsp;
+  <a href="hardware/osw-25w/images/osw-layers.png"><b>Layers</b></a> &nbsp;·&nbsp;
   <a href="#production-data"><b>Production data</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/"><b>Blog post (German)</b></a> &nbsp;·&nbsp;
@@ -41,13 +41,13 @@
 > ([firmware/osw](firmware/osw/README.md)). v0.2, the 5 W board, was routed but never built; the release
 > [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) keeps its files.
 
-![The board in 3D with every band fitted and its 4″ display on four standoffs over the front left, showing the planned receive screen](hardware/images/osw-3d-display.png)
+![The board in 3D with every band fitted and its 4″ display on four standoffs over the front left, showing the planned receive screen](hardware/osw-25w/images/osw-3d-display.png)
 
 *OSW v0.3 with every band fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
 toroids for a flat front plate, and the heat sink of the 25 W stages at the front right; routed (23 December
 2026). The first build leaves out the transmitter stages of 80 and 40 m and the accessory port
-([osw-3d.png](hardware/images/osw-3d.png)). From above, with every part and without the display:
-[hardware](hardware/README.md). The display shows the planned receive screen, a mockup
+([osw-3d.png](hardware/osw-25w/images/osw-3d.png)). From above, with every part and without the display:
+[hardware](hardware/osw-25w/README.md). The display shows the planned receive screen, a mockup
 ([the six planned screens](firmware/osw/README.md#the-display)); the firmware draws the first of them in its
 [simulator](https://technikweber.github.io/OpenShortWave/sim/).*
 
@@ -381,10 +381,10 @@ transmitter's output are still to be measured.
 ## The board (OSW v0.3)
 
 The board carries the receiver, the polar transmitter for 25 W, the bank for 80, 40, 20 and 10 m, the display with
-touch, the loudspeaker amplifier and the accessory port, with test points ([hardware](hardware/README.md)). OSW v0.3
-(21 and 22 December 2026) takes the 25 W into the radio; the owner decided it in 36 numbered points and chose to
+touch, the loudspeaker amplifier and the accessory port, with test points ([hardware](hardware/osw-25w/README.md)).
+OSW v0.3 (21 and 22 December 2026) takes the 25 W into the radio; the owner decided it in 36 numbered points and chose to
 order v0.3 directly. The receiver, the clocks, the MCU, the display and the front stay as on v0.2, the 5 W board of
-10 December 2026 ([what changed](hardware/README.md#what-changed-from-v02)). v0.2 was routed and checked but never
+10 December 2026 ([what changed](hardware/osw-25w/README.md#what-changed-from-v02)). v0.2 was routed and checked but never
 built: the release [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) keeps its
 Gerbers, BOM and 3D model, the branch `osw-5w` its state. The development board v0.1 before it is the tag
 `devboard-v0.1`. Before routing, the stages, networks, filters, the coupler, the envelope converter, the heat path
@@ -392,7 +392,7 @@ and the firmware limits were computed at 25 W with the board's component values
 ([sim/pa](sim/pa/README.md#25-w-for-board-v03), [sim/filters](sim/filters/README.md#board-v03-at-25-w)).
 
 The first build receives on every band and transmits on 20 m and on 11+10 m; the stages of 80 and 40 m are drawn and
-placed but not fitted ([build options](hardware/BUILD-OPTIONS.md)). 11 m is for tests into a dummy load: transmitting
+placed but not fitted ([build options](hardware/osw-25w/BUILD-OPTIONS.md)). 11 m is for tests into a dummy load: transmitting
 there is locked by the solder jumper JP203 and in the firmware.
 
 ### The transmitter at 25 W
@@ -525,15 +525,15 @@ and the front spacers of the heat sink, which stand on the case as well. 10 N on
 and H8.
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
-[BOM](hardware/osw/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
+[BOM](hardware/osw-25w/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
 standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating) and are
 chosen when ordering; every other part carries the part number of a standard part. The first build of v0.3 fits 348
 of the 409 parts in the BOM; the other 61 are the stages of 80 and 40 m (39 parts), the accessory port (15), a snubber
-(2) and two fallbacks (5) ([build options](hardware/BUILD-OPTIONS.md)). The EPC2052 and the LMG1020 are chip-scale
+(2) and two fallbacks (5) ([build options](hardware/osw-25w/BUILD-OPTIONS.md)). The EPC2052 and the LMG1020 are chip-scale
 parts: they need reflow, not an iron.
 
 Since 5 December the board also has what the radio needs to work on its own
-([details](hardware/README.md#front-and-accessory-port)):
+([details](hardware/osw-25w/README.md#front-and-accessory-port)):
 
 - a socket for a 4″ SPI TFT (ST7796S, 480 × 320) with resistive touch, which stands on 17 mm standoffs above the
   board, its glass 3.9 mm above the tallest toroids. A flat plate above it, the top of the case, has its window,
@@ -554,7 +554,7 @@ Since 5 December the board also has what the radio needs to work on its own
 A review before the routing of v0.2 checked every IC pin against its net, the states at power-up and the envelope
 stage, and found two faults there, both fixed: the envelope half bridge is off at power-up (on v0.3 the UCC27282
 with both inputs pulled down), and the Schottky diode D701 catches the filter current if the load drops away while
-transmitting ([open points](hardware/README.md#open-points)). Remote operation goes over USB and a computer at the
+transmitting ([open points](hardware/osw-25w/README.md#open-points)). Remote operation goes over USB and a computer at the
 radio; the board takes the Pico 2 without W, and an area behind the Pico stays free of copper for trying a Pico 2 W.
 
 A second review on 6 December went over the whole repository. The measurement tap was too strong for the codec
@@ -573,15 +573,15 @@ instead of the Darlington's 0.8–1 V, so the relay coils get ≈ 4.6 V or more,
 at worst 3.8 V against the 4.0 V the relays need to pull in. Eight 10 kΩ resistors hold its inputs off at power-up.
 The Tayloe detector takes the SN74CBT3253C, TI's pin-for-pin replacement of the SN74CBT3253; its
 4 pF more at the detector input cost 0.02 dB on 10 m. The Si5351A-B-GTR stays as it is; the
-[ordering notes](hardware/README.md#bill-of-materials) list what to watch for the other parts.
+[ordering notes](hardware/osw-25w/README.md#bill-of-materials) list what to watch for the other parts.
 
-![Floor plan of OSW v0.3 with the critical spots](hardware/images/osw-floorplan.png)
+![Floor plan of OSW v0.3 with the critical spots](hardware/osw-25w/images/osw-floorplan.png)
 
 The floor plan of v0.3 as placed on 22 December 2026; its left half is that of v0.2 for the 4″ display, approved on
 10 December 2026. The dashed boxes are the function groups, dashed outlines the parts that are not fitted, and the
 teal frame is the display above the board: the parts under it are 7 mm high at most. The numbers mark the spots
 where the layout decides whether the circuit works as simulated
-([layout guide](hardware/LAYOUT.md#placement-of-v03-22-december-2026)):
+([layout guide](hardware/osw-25w/LAYOUT.md#placement-of-v03-22-december-2026)):
 
 1. **Front buck:** it switches the input voltage at 2.1429 MHz with steep edges, next to a receiver that hears
    microvolts. The clock puts its harmonics between the bands; a tight hot loop, 114 mm from the receiver mixer,
@@ -610,16 +610,16 @@ where the layout decides whether the circuit works as simulated
 
 The microphone and key jacks have 1 nF capacitors right at their contacts, which short RF picked up by the cables
 to ground.
-[hardware/LAYOUT.md](hardware/LAYOUT.md) gives the layout rules for each spot, and
+[LAYOUT.md](hardware/osw-25w/LAYOUT.md) gives the layout rules for each spot, and
 [`layoutcheck.py`](hardware/tools/schgen/layoutcheck.py) checks the lengths of the critical lines against their
 targets and the heights under the display and the heat sink.
 
 ### Production data
 
-v0.3 is routed (23 December 2026; [the four layers](hardware/images/osw-layers.png)). A tag `osw-v0.3`, set once
+v0.3 is routed (23 December 2026; [the four layers](hardware/osw-25w/images/osw-layers.png)). A tag `osw-v0.3`, set once
 the board is ready to order, publishes its Gerbers as a release, with the BOM, the position file, the schematic, the
-assembly drawing and the 3D model ([fabrication files](hardware/README.md#fabrication-files)). Until then the
-[schematic](hardware/osw/osw.pdf) and the [BOM](hardware/osw/osw-bom.csv) are in the repository.
+assembly drawing and the 3D model ([fabrication files](hardware/osw-25w/README.md#fabrication-files)). Until then the
+[schematic](hardware/osw-25w/osw.pdf) and the [BOM](hardware/osw-25w/osw-bom.csv) are in the repository.
 
 <p>
   <b>OSW v0.2 (5 W, archived, never built):</b> &nbsp;
@@ -674,8 +674,8 @@ tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher, the 3D view of the board, the firmware's simulator, the front panel and
                  the workshop (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: OSW v0.3 schematic, PCB (routed), BOM, the library lib/; fab/ gets the files to order
-                 the board when it is tagged — CERN-OHL-P-2.0
+hardware/        KiCad 10: osw-25w/ holds OSW v0.3 (schematic, routed PCB, BOM, documents, images), lib/ the
+                 library, tools/ the scripts — CERN-OHL-P-2.0
 ```
 
 ## Running the simulation
@@ -721,7 +721,7 @@ their own `results/` folders. Voice recordings are not part of the repository.
       board, with separable sections and test points (decided 3 December 2026 instead of a breadboard prototype);
       ERC clean ([hardware/](hardware/))
 - [x] Development board v0.1: class E stage and envelope filter simulated ([sim/pa](sim/pa/)), PCB prepared:
-      stack-up, rules, placement and a [layout guide](hardware/LAYOUT.md)
+      stack-up, rules, placement and a [layout guide](hardware/osw-25w/LAYOUT.md)
 - [x] Development board v0.1 for 80, 40, 20 and 10 m: a relay-switched bank instead of plug-in band modules, every
       band simulated (4 December 2026); fitted for 20 and 10 m first
 - [x] Standing toroids, board 225 × 120 mm, all 3D models in the repository; coupling around the filters and the

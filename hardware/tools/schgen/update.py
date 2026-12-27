@@ -6,7 +6,7 @@
 
 It compares the netlist of the schematic (board.netlist(), from kicad-cli) with osw.kicad_pcb: values, fields, DNP
 and BOM marks, the link of each part to its symbol, footprints and the nets of the pads. A part that is new in the
-schematic needs its place, in mm from the rear left corner of the board as in hardware/LAYOUT.md; it gets the owner's
+schematic needs its place, in mm from the rear left corner of the board as in hardware/osw-25w/LAYOUT.md; it gets the owner's
 text sizes. A part that is gone from the schematic is removed, one with another footprint gets the new one in its
 place. Tracks and vias stay as they are: those that end on a pad which has changed its net are listed, and new
 connections are routed in KiCad or with route.py. The project file stays untouched, and the script refuses while

@@ -28,7 +28,7 @@ What the filter model alone does not have: coupling on the board. A filter's sto
 signal finds a way around it, through the copper between its input and output, through a relay from one contact to
 the other, through the field of one toroid into another, or through a shared ground return. With 70–110 dB in the
 simulated stopband, that coupling and not the filter decides the harmonics. [Coupling around the low-pass](#coupling-around-the-low-pass)
-puts two kinds of it into the model and sizes the budget; [hardware/LAYOUT.md](../../hardware/LAYOUT.md) has the
+puts two kinds of it into the model and sizes the budget; [LAYOUT.md](../../hardware/osw-25w/LAYOUT.md) has the
 rules that keep it small.
 
 ## Low-pass of each band (transmit)
@@ -99,7 +99,7 @@ The relay takes the voltage before the low-pass, the tap the one behind it. Both
 stay fixed during a transmission, so the self-calibration still measures the stage: the relay only changes the
 level and phase of what the receiver sees. With a 50 Ω antenna the two arrive within 16–52° of each other and add
 up; a mismatched antenna shifts that a little. The receiver's band-pass keeps out the harmonics the relay passes
-on. The copper must not add a second path of this size ([hardware/LAYOUT.md](../../hardware/LAYOUT.md),
+on. The copper must not add a second path of this size ([LAYOUT.md](../../hardware/osw-25w/LAYOUT.md),
 spot 9).
 
 ### Level during the self-calibration
@@ -161,7 +161,7 @@ the band-pass clamps anything above ±0.7 V, and the firmware keeps the envelope
 - A Tayloe detector also mixes at the odd harmonics of its LO: it hears 3f and 5f. The low-pass in front of the
   band-pass takes care of that; the band-pass is broad and only has to clean up below the band.
 - 11 m (26.965–27.405 MHz) passes the 10 m filters with 0.84 dB loss. Transmitting there is locked (JP203 and a
-  firmware setting, [hardware/README.md](../../hardware/README.md)).
+  firmware setting, [README of the board](../../hardware/osw-25w/README.md)).
 - FM broadcast (87.5–108 MHz) arrives at the 10 m detector 124 dB or more down.
 - The weakest point is medium wave on 80 m (37 dB). The detector's own response there is weak, and a strong local
   medium-wave transmitter is the case to test on the bench.

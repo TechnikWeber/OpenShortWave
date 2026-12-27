@@ -39,17 +39,17 @@ rest is history: search it when a question needs it.
   `export3d.py` (the models of the 3D view on the web page), `floorplan.py` (floor plan figure), `layoutcheck.py`
   (the critical ways against their targets, the distance from the front buck to the receiver, the heights under the
   display, the heat sink and the front plate), `route.py` with `routeio.py` (a grid router that helps with the
-  routing) and `stitch.py` (the ground stitching vias; both in hardware/LAYOUT.md, Router), `fab.py` (the
-  fabrication files in `hardware/fab`), `layers.py` (the four copper layers as pictures in `hardware/images`, for
-  the README and the blog).
-- **The board file is the source of the PCB:** changes go into `hardware/osw/osw.kicad_pcb`, in KiCad or with
-  `route.py`, `routeio.py` and `stitch.py` (hardware/LAYOUT.md, Working on the board). Do not run `board.py`: it would
-  build the board without the routing, so it refuses, and `--force` would override that. A footprint added in KiCad
-  gets the owner's text sizes by hand (`REF_SILK`, `VALUE_FAB`, `REF_FAB` in `board.py`).
+  routing) and `stitch.py` (the ground stitching vias; both in hardware/osw-25w/LAYOUT.md, Router), `fab.py` (the
+  fabrication files in `hardware/osw-25w/fab`), `layers.py` (the four copper layers as pictures in
+  `hardware/osw-25w/images`, for the README and the blog).
+- **The board file is the source of the PCB:** changes go into `hardware/osw-25w/osw.kicad_pcb`, in KiCad or with
+  `route.py`, `routeio.py` and `stitch.py` (hardware/osw-25w/LAYOUT.md, Working on the board). Do not run `board.py`:
+  it would build the board without the routing, so it refuses, and `--force` would override that. A footprint added in
+  KiCad gets the owner's text sizes by hand (`REF_SILK`, `VALUE_FAB`, `REF_FAB` in `board.py`).
 - **The schematic is drawn from `design.py` and `sheets.py`** with `redraw.py`. F8 in the PCB editor takes its changes
-  onto the board, or without KiCad `update.py` (alone it lists them, `--apply` takes them over; hardware/LAYOUT.md,
-  Working on the board). Then `fab.py --docs` writes the BOM and the schematic PDF again. If `redraw.py` refuses
-  because the schematic was edited in KiCad, show the owner what was edited.
+  onto the board, or without KiCad `update.py` (alone it lists them, `--apply` takes them over;
+  hardware/osw-25w/LAYOUT.md, Working on the board). Then `fab.py --docs` writes the BOM and the schematic PDF again.
+  If `redraw.py` refuses because the schematic was edited in KiCad, show the owner what was edited.
 - Never use `--force`, with either script. Both refuse while KiCad has the project open (its lock files `~*.lck` next
   to the project).
 - KiCad 10 runs in a container (podman; with docker use `-u $(id -u):$(id -g)` instead of `--userns=keep-id`,
@@ -71,7 +71,7 @@ rest is history: search it when a question needs it.
   The files come out as under Linux (read as UTF-8, written with LF; the stamps in `generated.json` ignore the CRLF
   of a Windows checkout).
 
-  For `kicad-cli` (ERC, DRC with `--schematic-parity`, PDF and BOM export as in hardware/README.md) and for
+  For `kicad-cli` (ERC, DRC with `--schematic-parity`, PDF and BOM export as in hardware/osw-25w/README.md) and for
   `check.py` (netlist against design.py) set `HOME=/tmp/home` in the container and copy
   `/usr/share/kicad/template/*-lib-table` to `$HOME/.config/kicad/10.0/` first.
 - Every 3D model the board uses is in the repository: copies of the KiCad models in `hardware/lib/kicad-3dmodels`
@@ -81,8 +81,8 @@ rest is history: search it when a question needs it.
   `C:\Program Files\KiCad\10.0\share\kicad\3dmodels`; the `kicad/kicad` container image has no 3D models) into
   `kicad-3dmodels`, and set the path of the model in its footprint to `${KIPRJMOD}/../lib/kicad-3dmodels/…`.
 - 3D images: `python3 render3d.py` in the container (with `HOME=/tmp/home`), or with KiCad's Python on Windows, writes
-  `hardware/images/osw-3d.png` (as fitted; KiCad leaves DNP parts out) and `osw-3d-allbands.png` (a temporary copy
-  without DNP marks), both from above without the display module, `osw-3d-display.png` (with every part, as
+  `hardware/osw-25w/images/osw-3d.png` (as fitted; KiCad leaves DNP parts out) and `osw-3d-allbands.png` (a temporary
+  copy without DNP marks), both from above without the display module, `osw-3d-display.png` (with every part, as
   `osw-3d-allbands.png`, and the display on its standoffs, from the front left; the picture at the top of the README;
   the display shows screen 1 of the planned GUI, `firmware/osw/docs/ui/screen1.png`: `screen3d.py` finds the screen in
   a second render with the active area pure green, `parts3d.display(key=True)`; `--only NAME` renders one image)
@@ -133,7 +133,7 @@ versions of the KiCad files, and no script can write the routed board again.
 2. **The same KiCad on both sides, 10.0.8**, also in the container image and the CI: an update on one side can
    change the libraries and the file format, and with them every generated file. Update all of them together.
 3. **If KiCad has only added its defaults to `osw.kicad_pro`** (it does on opening the project), discard that before
-   pulling: `git checkout -- hardware/osw/osw.kicad_pro`. Keep a deliberate change to the net classes
+   pulling: `git checkout -- hardware/osw-25w/osw.kicad_pro`. Keep a deliberate change to the net classes
    (`osw.kicad_pro`) or the rules (`osw.kicad_dru`): these files are their source.
 4. **A conflict in the KiCad files:** for the schematic, merge `design.py` and `sheets.py` and run `redraw.py`. No
    script can write the routed board again: ask the owner which side of `osw.kicad_pcb` stays; the edits of the

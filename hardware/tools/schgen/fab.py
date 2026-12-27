@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Fabrication files of the board, written with kicad-cli into hardware/fab:
+"""Fabrication files of the board, written with kicad-cli into hardware/osw-25w/fab:
 
     python3 fab.py         # KiCad's Python (in the container or on Windows), in hardware/tools/schgen, KiCad closed
-    python3 fab.py --docs  # only the BOM and the schematic as PDF (hardware/osw/osw.pdf), after a schematic change
+    python3 fab.py --docs  # only the BOM and the schematic as PDF (osw.pdf), after a schematic change
 
 - gerbers/: the Gerbers of the four copper layers, solder mask, paste, silkscreen and outline (X2, with the job
   file), the drill files with plated and non-plated holes apart, and the drill map;
-- osw-vX.Y-gerbers.zip: the same files for the board house (order the stack-up JLC04161H-7628, hardware/LAYOUT.md),
+- osw-vX.Y-gerbers.zip: the same files for the board house (order the stack-up JLC04161H-7628, LAYOUT.md of the board),
   named after the version in the revision of the board: (rev "0.3-draft") gives osw-v0.3-gerbers.zip;
 - osw-pos.csv: the position file of the fitted parts (mm, both sides, without the DNP parts);
-- and the BOM, hardware/osw/osw-bom.csv, as in hardware/README.md.
+- and the BOM, osw-bom.csv in the folder of the board, as in its README.md.
 The zones are refilled first if they are out of date (--check-zones; the board file is not changed).
 kicad-cli runs in English, whatever the language of the user's KiCad: a German one writes the legends of the drill
 maps with decimal commas and the DNP column of the BOM as "Nicht bestücken", and Windows and Linux would write
@@ -29,9 +29,9 @@ from pathlib import Path
 import kisch as k
 
 HW = Path(__file__).resolve().parents[2]
-PRJ = HW / "osw"
+PRJ = HW / "osw-25w"
 PCB, SCH = PRJ / "osw.kicad_pcb", PRJ / "osw.kicad_sch"
-FAB = HW / "fab"
+FAB = PRJ / "fab"
 LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 BOM_FIELDS = "Reference,Value,Footprint,${QUANTITY},Manufacturer,MPN,Manufacturer 2,MPN 2,${DNP}"
 BOM_LABELS = "Reference,Value,Footprint,Qty,Manufacturer,MPN,Manufacturer 2,MPN 2,DNP"

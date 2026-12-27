@@ -1,10 +1,10 @@
-"""Draw the proposed floor plan of board v0.3 at 25 W (figure of hardware/LAYOUT.md, Floor plan of v0.3).
+"""Draw the proposed floor plan of board v0.3 at 25 W (figure of hardware/osw-25w/LAYOUT.md, Floor plan of v0.3).
 
     .venv/bin/python hardware/tools/schgen/floorplan25.py
 
 A proposal, before any part moves in board.py: the blocks of v0.2 where they stay, the new transmitter part to the
 right and the tall parts to scale (heat sink, toroids, converter inductors, display). Writes
-hardware/images/osw-v03-floorplan.png. Needs matplotlib, not pcbnew.
+hardware/osw-25w/images/osw-v03-floorplan.png. Needs matplotlib, not pcbnew.
 """
 from pathlib import Path
 
@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt                                     # noqa: E402
 from matplotlib.patches import Circle, Rectangle                    # noqa: E402
 
 HW = Path(__file__).resolve().parents[2]
-OUT = HW / "images" / "osw-v03-floorplan.png"
+OUT = HW / "osw-25w" / "images" / "osw-v03-floorplan.png"
 
 W, H = 275.0, 150.0                 # proposed board [mm]; v0.2: 225 x 120
 W2, H2 = 225.0, 120.0

@@ -3,7 +3,7 @@
     python3 board.py            # keeps the designators moved in KiCad; refuses after any other edit made there
     python3 board.py --force    # overwrite anyway: discards every edit made in KiCad except the designators
 
-It refuses as well while KiCad has the project open. What it writes into hardware/osw/:
+It refuses as well while KiCad has the project open. What it writes into hardware/osw-25w/:
 
 - osw.kicad_pcb: outline 275 x 150 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
   ground zones on all copper layers, a rule area (Pico W antenna), the floor plan on User.Drawings, and
@@ -19,7 +19,7 @@ Parts, values, nets and symbol links come from the schematic, through a netlist 
 owner gave their parts on the routed board of v0.2 (placement-v02.json, the front blocks 30 mm further forward);
 the PA stages, the class E networks, the low-pass bank and the envelope converter are placed here. Inside each
 functional group the remaining parts keep the arrangement of their sheet, scaled into the group's area and pushed
-apart until no courtyards overlap. hardware/LAYOUT.md explains the floor plan and the rules.
+apart until no courtyards overlap. hardware/osw-25w/LAYOUT.md explains the floor plan and the rules.
 """
 import collections
 import hashlib
@@ -38,7 +38,7 @@ import pcbnew
 import toroid3d as t3
 
 HW = Path(__file__).resolve().parents[2]
-PRJ = HW / "osw"
+PRJ = HW / "osw-25w"
 NAME = "osw"
 PCB = PRJ / f"{NAME}.kicad_pcb"
 PRO = PRJ / f"{NAME}.kicad_pro"
@@ -158,7 +158,7 @@ def die_x(b):
     return LANE[b] - DIE_DX if b in CHOKE_RIGHT else LANE[b] + DIE_DX
 
 
-# the gate loop of a stage, from the die's centre (hardware/LAYOUT.md, Gate loops): the driver 2 mm right of the die,
+# the gate loop of a stage, from the die's centre (LAYOUT.md of the board, Gate loops): the driver 2 mm right of the die,
 # so that their courtyards just miss; the resistor of OUTH stands right at the driver, the OUTL track runs under its
 # body to the resistor of OUTL beside it (11+10 m: the second resistor of OUTH next to the first, the two of OUTL
 # beyond them), their G pads at the bottom on the G track back to the die; the 100 nF lies right above VDD with its SK
@@ -229,7 +229,7 @@ def lowpass_bank():
     the three toroids stand crosswise with the shunt capacitors between them, L1 and L3 with pad 1 at the top and L2
     the other way round, so that each junction has its two pads and its capacitor on the same side: C1 high between
     the relay and L1, C2 low between L1 and L2, C3 high between L2 and L3, C4 low after L3. The ladder's far end comes
-    back to contact 24 on B.Cu (hardware/LAYOUT.md)."""
+    back to contact 24 on B.Cu (hardware/osw-25w/LAYOUT.md)."""
     fixed = {}
     spots = {"10": (175.3, 3.0), "20": (221.8, 3.0), "40": (175.3, 23.52), "80": (221.8, 23.52)}
     for b, (x0, y0) in spots.items():
@@ -390,7 +390,7 @@ RULES = {
 
 DRU_TEXT = """(version 1)
 # Custom rules of OSW v0.3, on top of the net classes in osw.kicad_pro.
-# Written by hardware/tools/schgen/board.py and explained in hardware/LAYOUT.md.
+# Written by hardware/tools/schgen/board.py and explained in hardware/osw-25w/LAYOUT.md.
 
 # In1 is the reference plane of every signal: no tracks on it, only the ground zone.
 (rule "In1 is the ground plane"
@@ -1050,7 +1050,7 @@ def build(comps, pinnet, placed, sch, table):
     tb.SetTitle("OpenShortWave OSW")
     tb.SetRevision(REV)
     tb.SetDate(DATE)
-    tb.SetComment(0, "Draft v0.3 (25 W): placed, not yet routed (hardware/LAYOUT.md)")
+    tb.SetComment(0, "Draft v0.3 (25 W): placed, not yet routed (hardware/osw-25w/LAYOUT.md)")
     tb.SetComment(1, "Stack-up JLC04161H-7628, 1.6 mm, 4 layers: F.Cu, In1 = GND, In2, B.Cu")
     tb.SetComment(2, "CERN-OHL-P-2.0")
     ds = b.GetDesignSettings()
