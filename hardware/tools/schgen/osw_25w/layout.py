@@ -94,6 +94,51 @@ COUPLER_FRONT = ("RX_PATH", "TAP_ATT")        # nets of the coupler and the rece
 SPOTS = [(1, "U107", "tr"), (2, "Q841", "tl"), (3, "Q702", "tl"), (4, "R703", "tl"), (5, "U402", "tl"),
          (6, "U301", "tl"), (7, "L1222", "tl"), (8, "U101", "tl"), (9, "K901", "tl")]
 
+# --------------------------------------------------------------------------- pictures of REVIEW.md (reviewpics.py)
+# name: the part of the board (x0, y0, x1, y1), pixels per mm, the layers, the nets of each colour with its name in the
+# legend, the designators, the notes (text, where, the points it means), the bar of the scale [mm]
+REVIEW = {
+    "overview": dict(
+        box=(-2.0, -2.0, 277.0, 152.0), px=6, layers=("F.Cu", "B.Cu"), bar=20, ground=False, outline=4.0,
+        nets=[("dark", "supply and V_ENV", ("VIN_RAW", "VIN_F", "+VIN", "SW_ENV", "ENV1", "VENV_F", "VENV")),
+              ("orange", "transmit", ("PA_OUT", "LPF_IN", "LPF_OUT", "ANT",
+                                      *(f"PA{b}_{n}" for b in BANDS for n in "DSO"),
+                                      *(f"LPF{b}_{n}" for b in BANDS for n in "I23O"))),
+              ("green", "clocks", ("CLK0_RAW", "CLK_RX", "CLK2_RAW", "CLK_TX",
+                                   *(f"{n}{b}" for b in BANDS for n in ("CK", "IN")))),
+              ("blue", "receive", ("RX_PATH", "RX_RF", "BPF_OUT", "TAP1", "TAP_ATT", "QSD_IN", "QSD_0", "QSD_90",
+                                   "QSD_180", "QSD_270", "I_N", "I_P", "Q_N", "Q_P", "I_AMP", "Q_AMP", "RX_I",
+                                   "RX_Q", *(f"BPF{b}_{n}" for b in BANDS for n in "I1O")))],
+        notes=[("1  GaN stages", (198, 131)), ("2  drive and its delay", (198, 124), (161.5, 119)),
+               ("5  heat sink", (198, 138)),
+               ("3  envelope\nconverter", (107, 84)), ("4  input", (62, 7)), ("6  low-pass bank", (222, 46.5)),
+               ("6  antenna relay,\ncoupler, tap", (175, 50)), ("6  class E networks", (222, 55)),
+               ("7  receiver", (111, 29)),
+               ("8  clocks (Si5351)", (68, 70), (98, 43)), ("8  front buck", (31, 105)), ("Pico 2", (28, 45)),
+               ("codec", (70.5, 57.5)), ("the display\nstands above", (68, 88))]),
+    "stage": dict(
+        box=(229.5, 97.2, 248.5, 114.4), px=72, layers=("F.Cu",), bar=1,
+        nets=[("orange", "drain and network", ("PA10_D", "PA10_S")), ("blue", "gate", ("G10", "OH10", "OL10")),
+              ("green", "Kelvin source", ("SK10",)), ("dark", "+5 V of the driver", ("+5VP",))],
+        refs=("C1131", "C1132", "C1137", "C841", "C842", "C844", "R841", "R842", "R843", "R844", "R845"),
+        notes=[("to L1131", (229.8, 99.5)), ("neck of 0.3 mm", (229.8, 106.7), (238.45, 108.55)),
+               ("EPC2052 (Q841), its\nback to the heat sink", (229.8, 109.1), (238.0, 109.65)),
+               ("six ground vias at\nthe source bumps", (231.4, 113.3), (236.6, 111.5)),
+               ("two vias: to the choke\nL841, on the bottom", (241.6, 101.4), (238.7, 101.9)),
+               ("LMG1020 (U841)", (243.8, 105.6), (241.0, 109.5)),
+               ("rear edge of the heat sink", (243.6, 108.0))]),
+    "converter": dict(
+        box=(96.0, 51.5, 156.0, 109.5), px=22, layers=("F.Cu", "B.Cu"), bar=5,
+        nets=[("dark", "+VIN", ("+VIN",)), ("orange", "switch node", ("SW_ENV",)),
+              ("blue", "filter and V_ENV", ("ENV1", "VENV_F", "VENV")),
+              ("green", "gates and PWM", ("GATE_H", "GATE_L", "HO_ENV", "LO_ENV", "ENV_PWM_H", "ENV_PWM_L"))],
+        refs=("C703", "C708", "C709", "C710", "C713", "C711", "Q701", "Q702", "U701", "L701", "L702", "C704", "C705",
+              "D701", "R703", "U702", "R707", "R708"),
+        notes=[("the loop to keep small:\nC713, C703 → Q701 → Q702 → ground", (97.0, 80.0), (117.1, 66.6)),
+               ("+VIN on the bottom,\nto D701", (106.0, 98.5), (130.6, 98.8)), ("from the input", (96.6, 58.6)),
+               ("Kelvin taps\nof the shunt", (146.2, 92.5), (143.3, 106.6)), ("V_ENV to the stages", (143.6, 108.0))]),
+}
+
 # --------------------------------------------------------------------------- router (route.py)
 # regions that unrelated routes avoid on the outer layers, with the nets that belong there; those of the shared
 # circuits are in route.py

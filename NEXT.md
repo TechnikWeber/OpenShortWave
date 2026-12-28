@@ -38,17 +38,17 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [x] B. **A print of the board at 1:1**, for putting the parts on: `osw-print-1to1.pdf` of the
   [25 W board](hardware/osw-25w/osw-print-1to1.pdf) and of the [5 W board](hardware/osw-5w/osw-print-1to1.pdf), one A4
   sheet each, with two scales and a list to tick off (28 December 2026).
-- [ ] C. **The papers for the reviews:** for the owner the important places in KiCad in their order, for the expert a
-  short description of the board with the critical points. The owner has asked many people, on LinkedIn and in several
-  local clubs (28 December 2026), so the paper must stand on its own for somebody who does not know the project.
-- [ ] D. **The way of soldering** in the ordering instructions. Decided: JLCPCB places the small parts and the relays, the
-  rest comes by dispenser, iron and the hot air of the rework station, without an oven and a stencil. To describe: the GaN
-  transistors first, with K1131 and K1121, 17 and 25 mm from the fitted stages, behind Kapton tape. The rework station
-  heats from below too.
+- [x] C. **The papers for the reviews,** `REVIEW.md` of the [25 W board](hardware/osw-25w/REVIEW.md) and of the
+  [5 W board](hardware/osw-5w/REVIEW.md): for the experts what the board is, ten critical points with numbers and
+  questions; for the owner a walk through the board in KiCad, to tick off. The owner has asked many people, on LinkedIn
+  and in several local clubs (28 December 2026).
+- [x] D. **The way of soldering** in the [ordering instructions](hardware/README.md#the-parts-soldered-by-hand), for both
+  boards: JLCPCB places the small parts and the relays, the rest comes by dispenser, iron and the hot air of the rework
+  station, without an oven and a stencil.
 
 ## Waiting for the owner's answer
 
-Two proposals of 28 December 2026:
+Four proposals of 28 December 2026:
 
 1. **25 W up to 29.7 MHz, with the firmware alone.** The 25 W board gives 25 W up to 28.75 MHz, then 23.3 W at 29.0 and
    18.9 W at 29.7 MHz: V_ENV ends at 11 V on every band, so that 25 W come from a 12 V battery too, and one fixed network
@@ -60,11 +60,24 @@ Two proposals of 28 December 2026:
    4.85 W at 29.7 MHz.
 2. **Q101 of the 25 W board as IPD50P04P4L11ATMA2** in the schematic and the BOM. Infineon has discontinued the number
    …ATMA1 (PD_219_24); …ATMA2 is the same part under a new number. The 5 W board has no such part.
+3. **The drain neck of the four GaN stages wider** (25 W board, only copper). Between the bumps of the die and the wide
+   strip the drain runs on 0.3 mm. Estimated in two dimensions, with the currents of `pa25.py` and the skin effect: with a
+   25 W carrier the copper up to the first capacitor loses about 1.3 W at 3.5 MHz, its hottest point 57 K above the board;
+   0.5 W and 23 K at 7.0 MHz; 0.1 W and 3 K on 20, 11 and 10 m. Widened to the left right behind the outer bump: 0.9 W and
+   27 K, 0.4 W and 11 K. It does not matter for the first build, but 80 and 40 m come onto the same board later. To do: a
+   small area on F.Cu at each die, the ground keeping its 0.3 mm; then the checks and the pictures. The 5 W board has no
+   such place.
+4. **The transistors and drivers of 80 and 40 m soldered with the first build** (25 W board): Q811, Q821, U811 and U821
+   with the small parts of their gate loops. Then nobody has to heat a finished board to 150 °C under its heat sink
+   later; the networks, relays and chokes of the two bands can wait. The ten EPC2052 of the order list are enough, the
+   LMG1020 would be four instead of two (about 10 €).
 
 ## Before ordering the 25 W board
 
-- [ ] The owner's own review of the board in KiCad; after it the board is closed.
-- [ ] The expert review of the schematic and the board.
+- [ ] The owner's own review of the board in KiCad, along the
+  [walk through the board](hardware/osw-25w/REVIEW.md#a-walk-through-the-board-in-kicad); after it the board is closed.
+- [ ] The reviews by others, with the [paper for them](hardware/osw-25w/REVIEW.md); every answer goes point by point to
+  the owner.
 - [ ] The parts put on the [print at 1:1](hardware/osw-25w/osw-print-1to1.pdf), the heat sink on its spacers, K901 and
   J903 as well, and the first display module measured against its drawing
   ([LAYOUT.md](hardware/osw-25w/LAYOUT.md#check-before-ordering)).

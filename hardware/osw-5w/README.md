@@ -16,12 +16,13 @@ since v0.2 ([what changed](#what-changed-from-v01)). The connections were checke
 class E stage of every band, the band filters, the envelope filter and the receive detector are simulated with their
 component values ([sim/pa](../../sim/pa/README.md), [sim/filters](../../sim/filters/README.md),
 [sim/qsd](../../sim/qsd/README.md)). The parts are placed in the floor plan for the 4″ display (10 December 2026) and
-routed (15 December 2026, reviewed by hand; the changes of v0.3 on 28 December). The values are first cuts, an expert
-review of the schematic is still to come, and nothing is built or measured yet.
+routed (15 December 2026, reviewed by hand; the changes of v0.3 on 28 December). The values are first cuts, the
+reviews by others are still to come ([the paper for reviewers](REVIEW.md)), and nothing is built or measured yet.
 
 <p>
   <a href="../README.md"><b>Both boards</b></a> &nbsp;·&nbsp;
   <a href="osw.pdf"><b>Schematic (PDF)</b></a> &nbsp;·&nbsp;
+  <a href="REVIEW.md"><b>For reviewers</b></a> &nbsp;·&nbsp;
   <a href="LAYOUT.md"><b>Layout guide</b></a> &nbsp;·&nbsp;
   <a href="BUILD-OPTIONS.md"><b>Build options</b></a> &nbsp;·&nbsp;
   <a href="#bands"><b>Bands</b></a> &nbsp;·&nbsp;
@@ -312,8 +313,8 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
   Vishay SSA34-E3/61T or Diodes B340A-13-F (Vishay's SS34-E3/61T, in the BOM until then, is SMC); U702 is an
   INA180A1IDBVR (gain 20) instead of the INA180A2IDBVR; L901 is new, Murata LQH32CN101K23L or Würth 74476420 (WE-GF
   100 µH, 1210).
-- **Sources changed on 28 December 2026:** standard parts come first, every resistor and capacitor but C1231–C1234 has a
-  part number, and three columns are new (above). L701 is Bourns' SRR1260-121K (±10 %); the SRR1260-121M named until then
+- **Sources changed on 28 December 2026:** standard parts come first, every resistor and capacitor has a part number,
+  and three columns are new (above). L701 is Bourns' SRR1260-121K (±10 %); the SRR1260-121M named until then
   does not exist. Murata's GRM21BR71H104KA01L and GRM2165C1H…, second sources until then, are discontinued or not for new
   designs and have left the list; D904 carries the name of its first source, USBLC6-2SC6.
 
@@ -362,7 +363,7 @@ Before ordering:
    the parts on it. The box header J903 uses KiCad's `IDC-Header_2x05_P2.54mm_Vertical`: check it on that print as well.
 3. **Expert review:** a review of everything critical for operation (5 December 2026: every pin against its net,
    the states at power-up, the envelope stage) found two faults in the envelope stage, both fixed (Resolved,
-   below). An expert still checks the schematic.
+   below). Others still look over the schematic and the board ([the paper for them](REVIEW.md)).
 4. **TCXO phase noise:** IQD gives maximum values only: −111, −135 and −145 dBc/Hz at 100 Hz, 1 kHz and 10 kHz
    ([datasheets](../datasheets/)). Typical values or a measured plot at 25 MHz and 3.3 V are requested from Würth
    (8 December 2026). Even at the maximum the TCXO's share in the LO on 10 m is ≈ −134 dBc/Hz at 1 kHz: within the

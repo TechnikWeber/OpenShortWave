@@ -741,8 +741,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   and the one in D101's large pad (15 December 2026). After a change of the routing, check it again.
 - **Gerbers:** write them with `fab.py` after the last change and look at them in KiCad's Gerber viewer or the board
   house's preview; order the stack-up JLC04161H-7628 ([fabrication files](../README.md#fabrication-files)).
-- **Values:** the points critical for operation were reviewed on 5 December 2026; an expert still checks the
-  schematic ([README](README.md), Open points).
+- **Values:** the points critical for operation were reviewed on 5 December 2026; others still look over the
+  schematic and the board ([the paper for reviewers](REVIEW.md)).
 
 ## Floor plan
 

@@ -42,6 +42,7 @@ or on Windows with the Python of the KiCad installation; `kisch.py` finds kicad-
 | `route.py`, `routeio.py`, `stitch.py` | the [router](#router) and the [ground stitching](#ground-stitching) |
 | `floorplan.py` | draws the floor plan figure of the layout guide (`osw_25w/floorplan25.py`: the proposal of 21 December 2026 for the 25 W board) |
 | `print1to1.py` | the board at 1:1 on one A4 sheet (`osw-print-1to1.pdf`), to put the parts on before the board is ordered: pads, holes and silkscreen, the parts to check with their numbers, a list to tick off and two scales |
+| `reviewpics.py` | the pictures of the papers for reviewers (`images/osw-review-*.png`): the copper of the places in `REVIEW` of the board's `layout.py`, a colour for each function, the rest grey, with notes and a scale |
 | `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`) |
 | `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, with every part and the display from the front left, the planned receive screen on it, and the right part as fitted straight from the front with the heights of the display glass, the tallest toroid and the heat sink |
 | `screen3d.py` | the screen on the display for `render3d.py`: a second render of the view, with the active area of the display pure green, shows where it is; the picture goes into its four corners through a homography |

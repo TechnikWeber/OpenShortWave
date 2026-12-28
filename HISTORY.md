@@ -848,6 +848,15 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        in their finished size, the silkscreen, the outline of the display, the bodies of the parts to check with their
        numbers, a list to tick off and two scales of 100 mm. Laid over KiCad's own export at a scale of 1 it agrees within
        0.05 mm; the outlines measure 275.0 × 150.0 and 225.0 × 120.0 mm.
+     - **The papers for the reviews of both boards,** `REVIEW.md`: what the board is, how the signal runs, ten critical
+       points with numbers and questions, how to answer; then a walk through the board in KiCad to tick off, for the
+       owner. The pictures show the copper from the board file with a colour for each function (`reviewpics.py`). What
+       the walk says about nets, widths and vias was compared with the board files by a script.
+     - **The way of soldering** for the parts JLCPCB does not place, in the [ordering
+       instructions](hardware/README.md#the-parts-soldered-by-hand): the order of work, the GaN transistors after EPC's
+       own guide for assembly by hand.
+     - Found on the way: the neck of the drain at the four GaN stages gets warm on 80 m (a proposal in NEXT.md), and both
+       READMEs still said that C1231–C1234 have no part number.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

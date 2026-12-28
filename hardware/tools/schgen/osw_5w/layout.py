@@ -71,6 +71,41 @@ COUPLER_FRONT = ("CPL_A", "CPL_B", "RX_PATH", "TAP_ATT")       # nets of the cou
 SPOTS = [(1, "U107", "tr"), (2, "Q802", "tl"), (3, "Q702", "tl"), (4, "R703", "tl"), (5, "U402", "tl"),
          (6, "U301", "tl"), (7, "L1222", "tl"), (8, "U101", "tl"), (9, "K901", "tl")]
 
+# --------------------------------------------------------------------------- pictures of REVIEW.md (reviewpics.py)
+# As in osw_25w/layout.py: the part of the board, pixels per mm, layers, colours, designators, notes, bar of the scale
+REVIEW = {
+    "overview": dict(
+        box=(-2.0, -2.0, 227.0, 122.0), px=7, layers=("F.Cu", "B.Cu"), bar=20, ground=False, outline=4.0,
+        nets=[("dark", "supply and V_ENV", ("VIN_RAW", "VIN_F", "+VIN", "SW_ENV", "ENV1", "VENV_F", "VENV")),
+              ("orange", "transmit", ("DRAIN", "PA_OUT", "LPF_IN", "LPF_OUT", "ANT",
+                                      *(f"PA{b}_{n}" for b in BANDS for n in "DSO"),
+                                      *(f"LPF{b}_{n}" for b in BANDS for n in "I23O"))),
+              ("green", "clocks", ("CLK0_RAW", "CLK_RX", "CLK2_RAW", "CLK_TX", "G1", "G2", "G3")),
+              ("blue", "receive", ("RX_PATH", "RX_RF", "BPF_OUT", "TAP1", "TAP_ATT", "QSD_IN", "QSD_0", "QSD_90",
+                                   "QSD_180", "QSD_270", "I_N", "I_P", "Q_N", "Q_P", "I_AMP", "Q_AMP", "RX_I",
+                                   "RX_Q", *(f"BPF{b}_{n}" for b in BANDS for n in "I1O")))],
+        notes=[("1  PA stage\n5  its heat", (128, 89.5), (151.5, 81)), ("2  drive and its delay", (113, 70), (134, 59)),
+               ("3  envelope\nconverter", (105, 85)), ("4  input", (48, 7)), ("6  K901", (158, 33)),
+               ("6  low-pass bank", (197, 60)), ("6  class E networks", (190, 88)), ("7  receiver", (110, 27)),
+               ("8  clocks (Si5351)", (79.5, 69), (98, 43)), ("8  front buck", (41, 70.5)), ("Pico 2", (28, 45)),
+               ("codec", (70.5, 57.5)), ("the display\nstands above", (46, 89))]),
+    "stage": dict(
+        box=(132.0, 54.0, 178.0, 87.0), px=30, layers=("F.Cu", "B.Cu"), bar=5,
+        nets=[("orange", "drain", ("DRAIN",)), ("blue", "gates", ("G1", "G2", "G3")), ("dark", "V_ENV", ("VENV",)),
+              ("green", "networks and PA_OUT", ("PA_OUT", *(f"PA{b}_{n}" for b in BANDS for n in "DSO")))],
+        refs=("Q801", "Q802", "Q803", "C805", "L801", "U802", "K1101", "K1111", "K1121", "K1131", "R801", "R802",
+              "R803", "C802", "C803"),
+        notes=[("two ground vias\nat each source", (133.0, 84.0), (151.2, 80.6))]),
+    "converter": dict(
+        box=(64.0, 69.5, 112.0, 113.5), px=27, layers=("F.Cu", "B.Cu"), bar=5,
+        nets=[("dark", "+VIN", ("+VIN",)), ("orange", "switch node", ("SW_ENV",)),
+              ("blue", "filter and V_ENV", ("ENV1", "VENV_F", "VENV")),
+              ("green", "gates and PWM", ("GATE_H", "GATE_L", "HO_ENV", "LO_ENV", "ENV_PWM_H", "ENV_PWM_L"))],
+        refs=("C703", "C713", "C711", "Q701", "Q702", "U701", "L701", "L702", "C704", "C705", "D701", "D702", "R703",
+              "U702", "R707", "R708"),
+        notes=[("the loop to keep small:\nC713, C703 → Q701\n→ Q702 → ground", (77.5, 91.5), (82.4, 79.0))]),
+}
+
 # --------------------------------------------------------------------------- router (route.py)
 # regions that unrelated routes avoid on the outer layers, with the nets that belong there; those of the shared
 # circuits are in route.py

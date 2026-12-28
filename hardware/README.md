@@ -24,6 +24,7 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 | Documents | [README](osw-5w/README.md), [layout](osw-5w/LAYOUT.md), [build options](osw-5w/BUILD-OPTIONS.md), [procurement](osw-5w/PROCUREMENT.md) | [README](osw-25w/README.md), [layout](osw-25w/LAYOUT.md), [build options](osw-25w/BUILD-OPTIONS.md), [procurement](osw-25w/PROCUREMENT.md) |
 | Schematic, parts list | [PDF](osw-5w/osw.pdf), [BOM](osw-5w/osw-bom.csv) | [PDF](osw-25w/osw.pdf), [BOM](osw-25w/osw-bom.csv) |
 | Print at 1:1, to put the parts on | [PDF](osw-5w/osw-print-1to1.pdf) | [PDF](osw-25w/osw-print-1to1.pdf) |
+| For reviewers: what the board is, its critical points, a walk through it in KiCad | [REVIEW](osw-5w/REVIEW.md) | [REVIEW](osw-25w/REVIEW.md) |
 | Pictures | [3D](osw-5w/images/osw-3d-display.png), [layers](osw-5w/images/osw-layers.png), [3D model in the browser](https://technikweber.github.io/OpenShortWave/3d/?board=5w) | [3D](osw-25w/images/osw-3d-display.png), [layers](osw-25w/images/osw-layers.png), [3D model in the browser](https://technikweber.github.io/OpenShortWave/3d/) |
 
 The firmware tells the boards apart by a board ID at the port expander U203 and brings the table and the limits of
@@ -203,6 +204,43 @@ Extended, at 3 $ a type: placing them all would add 63 to 84 $ to two boards.
 allows the G6K 250 °C at the terminals and 255 °C on top of the case. JLCPCB offers the relay for Economic, and a board
 stays cooler than its oven, so a small risk is left. Standard rules it out for about 17 $ more; it wants edge rails and
 fiducials.
+
+### The parts soldered by hand
+
+Without an oven and a stencil: with a rework station that heats from below too, a dispenser for the solder paste and
+an iron. What needs the most heat comes first, what stands highest comes last.
+
+1. **Look and measure.** Under a magnifier: pin 1 of the relays, the SOT-23, the bars of the diodes. Then the ohmmeter
+   from +VIN, V_ENV, +5V, +5VA, +3.3VA, +3V3, +5VF and +3V3F to ground: none may be a short circuit. Measure again
+   after every step below, so that a new short circuit can only come from the parts of that step.
+2. **25 W board: the GaN stages,** while everything around them is still low: Q831 and Q841 with their drivers U831
+   and U841 and the small parts of the gate loops.
+   - EPC describes it in [How to manually assemble an eGaN
+     FET](https://epc-co.com/epc/Portals/0/epc/documents/application-notes/How2AppNote003%20Assembly.pdf): paste about
+     0.1 mm thick on the clean pads, the die laid on by its mark and not pushed about; the board at 150 °C from below;
+     a nozzle slightly larger than the die, the lowest air flow, 1.5 mm above the die for 45 to 90 seconds. A grounded
+     mat and a wrist strap are a must.
+   - **SAC305 paste** (melts at 217 to 220 °C). The paste with bismuth that EPC names as well melts at 138 °C, and the
+     junction may reach 125 °C in this radio.
+   - **The relays K1131 and K1121** begin 12 and 20 mm behind the dies: cover them with Kapton tape, and heat from
+     below no longer than needed. So clean the flux off with flux cleaner once the board is cold, and do not cure it
+     for 30 minutes at 150 °C, the other way EPC gives.
+   - Then under the magnifier: the die lies flat, the bumps are round, nothing is left between them. Drain to source
+     and gate to source are no short circuit. Practise on a spare die and a piece of an old board first.
+3. **Parts on large copper:** U107 with its pad underneath, U101 (25 W board: Q101, U805, Q701, Q702 and the spacers
+   MP801 to MP805 as well) and the inductors L701 and L702. Paste from the dispenser, heat from below, hot air from
+   above.
+4. **ICs, the finest pins first:** U204 and U301 (0.5 mm), then U203, U501, U1003 (0.65 mm), then the SOIC and the
+   SOT. Flux and an iron; look for bridges after each one.
+5. **The small parts that are left,** above all the C0G capacitors. They carry no print: open one bag, solder all of
+   its parts, then the next. The [print at 1:1](#the-two-boards) and the 3D view help to find the places.
+6. **A first test** with USB, then with a supply that limits the current, before the tall parts cover the test points.
+7. **Wired parts, the lowest first:** K901, the jacks and terminals, the encoder and the buttons, the film capacitors,
+   the sockets of the Pico and the display, last the toroids, each measured before it goes in ([winding
+   guide](WINDING.md)). The posts of the BNC jack sit in the ground: a broad tip and heat from below.
+8. **25 W board: the heat sink,** once the stages have passed the ohmmeter: a piece of gap pad of 4 × 4 mm on each die,
+   the heat sink screwed onto its spacers. The spacers must stand 0.35 to 0.45 mm higher than the dies; measure it before
+   ([heat path](../sim/pa/README.md#heat-path-at-25-w)). No transmission without the heat sink.
 
 [`tools/schgen/layers.py`](tools/schgen/layers.py) draws the four copper layers as pictures for a look over the routing
 without KiCad (`images/osw-layer-*.png` and the overview `images/osw-layers.png` of each board).
