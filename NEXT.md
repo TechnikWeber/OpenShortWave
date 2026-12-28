@@ -78,8 +78,10 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 It comes after the 25 W board. Its review, the prints of the footprints and the first display module are the same as
 [above](#before-ordering-the-25-w-board), besides:
 
-- [ ] The owner's own review of the changes of v0.3 in KiCad: the half bridge, the parts behind U802, H9 beside the jack
-  ([LAYOUT.md](hardware/osw-5w/LAYOUT.md#v03-28-december-2026)).
+- [ ] **A proposal that waits for the owner:** the accessory port (J903, U901, F901, D904 and eleven small parts, about
+  6 €) not fitted in the first build, as on the 25 W board.
+- [ ] The owner's own review of the changes of v0.3 in KiCad: the half bridge, the parts behind U802, H9 beside the
+  jack, H10 between the jacks at the front ([LAYOUT.md](hardware/osw-5w/LAYOUT.md#v03-28-december-2026)).
 - [ ] The texts of the silkscreen placed finely, together with the owner, then `render3d.py`, `layers.py` and
   `fab.py --docs` once more.
 - [ ] The tag `osw-5w-v0.3` when the owner asks.

@@ -235,12 +235,16 @@ stands highest comes last.
    SOT. Flux and an iron; look for bridges after each one.
 5. **The small parts that are left,** above all the C0G capacitors. They carry no print: open one bag, solder all of
    its parts, then the next. The [print at 1:1](#the-two-boards) and the 3D view help to find the places.
-6. **A first test** with USB, then with a supply that limits the current, before the tall parts cover the test points.
-7. **Wired parts, the lowest first:** K901, the jacks and terminals, the encoder and the buttons, the film capacitors,
-   the socket of the display, the Pico 2, last the toroids, each measured before it goes in ([winding
-   guide](WINDING.md)). The Pico comes without pins: solder it in on two pin headers of 1 × 20, as the 3D view shows it,
-   or on two socket strips, if it should come off again; its USB jack then sits 6 mm higher. The posts of the BNC jack
-   sit in the ground: a broad tip and heat from below.
+6. **A first test,** before the tall parts cover the test points. Two of the wired parts go in for it: the Pico 2 and
+   the terminal J102. The Pico comes without pins: solder it in on two pin headers of 1 × 20, as the 3D view shows it,
+   or on two socket strips, if it should come off again; its USB jack then sits 6 mm higher. Test with USB alone first,
+   then with a supply that limits the current, both times with `tools/osw.py check` or the workshop page.
+   - **What only the display needs can wait** until the board has passed: U107, U106 and L102, U1003 and the socket
+     J1005, about 13 €, and the display itself. The receiver, the microphone and the headphones run without them; the
+     self-test then reports `touch_bridge` as missing. U107 comes off the list of step 3 for it and goes in here.
+7. **The other wired parts, the lowest first:** K901, the jacks and terminals, the encoder and the buttons, the film
+   capacitors, the socket of the display, last the toroids, each measured before it goes in ([winding
+   guide](WINDING.md)). The posts of the BNC jack sit in the ground: a broad tip and heat from below.
 8. **The first power on the PA stage,** on the 25 W board while its heat sink is still off: a dummy load at the antenna
    jack, a band the board transmits on, in the console `tx arm on` and `cal stage`, for each of these bands (step *First
    power on the PA stage* of the [workshop page](https://technikweber.github.io/OpenShortWave/workshop/)). The radio
