@@ -1,20 +1,23 @@
 """3D models of a board for the viewer on the web page (web/3d): one GLB file for each object that the viewer shows or
-hides, and models.json, which lists them. The page shows the 25 W board.
+hides, and models.json, which lists them. The page has a switch between the two boards.
 
-    python3 export3d.py --board 25w         # in the KiCad container; writes web/3d/models/
+    python3 export3d.py --board 25w         # in the KiCad container; writes web/3d/models/25w/
+    python3 export3d.py --board 5w          # ... and web/3d/models/5w/
 
 - board.glb.gz: the bare board with solder mask and silkscreen, without any part;
 - parts.glb.gz: the parts of the first build, but the display module and the heat sink;
 - display.glb.gz: the 4" display module; models.json gives the corners of its active area and the six screens of the
-  planned GUI (firmware/osw/docs/ui, from firmware/osw/tools/ui_mockup.py), which this script copies to ui/ and the
-  viewer shows on the display;
-- heatsink.glb.gz: the heat sink of the PA, so that the viewer can show the four stages under it;
-- allbands.glb.gz: the parts that the first build leaves out (DNP), but the accessory port: the transmitter stages of
-  80 and 40 m with their networks and relays, and the few fallbacks (U105, U202, the snubber R709 and C712), so that
-  the viewer shows the board with every band;
-- accessory.glb.gz: the accessory port, J903 on the bottom with its parts, which the first build leaves out
-  (ACC_FITTED in design.py): the parts of the sheet RF out that are not fitted. Hidden at the start. Once the port is
-  fitted, its parts belong to parts.glb.gz, and this object is left out.
+  planned GUI (firmware/osw/docs/ui, from firmware/osw/tools/ui_mockup.py), which this script copies to
+  web/3d/models/ui, as both boards share them, and the viewer shows on the display;
+- heatsink.glb.gz, only of the 25 W board: the heat sink of the PA, so that the viewer can show the four stages under
+  it;
+- allbands.glb.gz, of the 25 W board: the parts that the first build leaves out (DNP), but the accessory port: the
+  transmitter stages of 80 and 40 m with their networks and relays, and the few fallbacks (U105, U202, the snubber R709
+  and C712), so that the viewer shows the board with every band. The 5 W board is built with every band and leaves out
+  only the fallbacks: they are fallbacks.glb.gz, hidden at the start;
+- accessory.glb.gz, only of the 25 W board: the accessory port, J903 on the bottom with its parts, which the first build
+  leaves out (ACC_FITTED in design.py): the parts of the sheet RF out that are not fitted. Hidden at the start. Once the
+  port is fitted, its parts belong to parts.glb.gz, and this object is left out.
 
 kicad-cli exports each object from a temporary copy of the board in which only its 3D models are shown (a model hidden
 in KiCad, such as the variants of the Pico's model, stays hidden), saved next to the board so that ${KIPRJMOD} stays the
@@ -29,9 +32,9 @@ triangles again. kicad-cli writes the colours of the 3D models linear, as glTF w
 layers (FR4, solder mask, silkscreen) as they are seen; this script converts the latter, and it makes the mask and the
 silkscreen opaque: their transparency only showed the copper under them, which is not exported.
 
-The workflow flasher.yml runs this script on every change of the board and publishes the files with the web page;
-they are not in the repository. To look at them before: python3 -m http.server -d web, then
-http://localhost:8000/3d/.
+The workflow flasher.yml runs this script for both boards on every change of one of them and publishes the files with
+the web page; they are not in the repository. To look at them before: python3 -m http.server -d web, then
+http://localhost:8000/3d/ (the 5 W board: http://localhost:8000/3d/?board=5w).
 """
 import array
 import gzip
@@ -49,7 +52,8 @@ import parts3d
 import pcbnew
 
 HW, PCB = boards.HW, boards.this().pcb
-OUT = HW.parent / "web" / "3d" / "models"
+MODELS = HW.parent / "web" / "3d" / "models"
+OUT = MODELS / boards.this().name
 DISPLAY = "/" + parts3d.DISPLAY
 UI = HW.parent / "firmware" / "osw" / "docs" / "ui"
 SCREENS = (("screen1.png", "Receive", "Empfang"), ("screen2.png", "Transmit", "Senden"), ("screen3.png", "FT8", "FT8"),
@@ -73,8 +77,9 @@ OBJECTS = (                 # file, name in English and German, shown at the sta
      ["--no-dnp", "--no-board-body"]),
     ("heatsink.glb.gz", "Heat sink", "Kühlkörper", True, lambda f, model: model.endswith(HEATSINK),
      ["--no-dnp", "--no-board-body"]),
-    ("allbands.glb.gz", "All bands", "Alle Bänder", True,
-     lambda f, model: f.IsDNP() and not accessory(f) and not model.endswith(DISPLAY), ["--no-board-body"]),
+    (("fallbacks.glb.gz", "Not fitted", "Unbestückt", False) if boards.this().name == "5w" else
+     ("allbands.glb.gz", "All bands", "Alle Bänder", True))
+    + (lambda f, model: f.IsDNP() and not accessory(f) and not model.endswith(DISPLAY), ["--no-board-body"]),
     ("accessory.glb.gz", "Accessory port", "Zubehörbuchse", False, lambda f, model: accessory(f),
      ["--no-board-body"]),
 )
@@ -356,7 +361,7 @@ def main():
                     ms[i].m_Show = ms[i].m_Show and show(f, ms[i].m_Filename)    # hidden in KiCad: stays hidden
                     models += ms[i].m_Show
             if not models and "--no-board-body" in options:
-                print(f"{file}: no 3D model, left out")    # the accessory port, say, once it is fitted
+                print(f"{file}: no 3D model, left out")    # the 5 W board has no heat sink and no accessory port
                 continue
             pcbnew.SaveBoard(str(tmp), b)
             run = subprocess.run([k.KICAD_CLI, "pcb", "export", "glb", "-f", *options, "-o", str(raw), str(tmp)],
@@ -373,11 +378,12 @@ def main():
                   f"{sum(len(m['primitives']) for m in gltf['meshes'])} parts)")
             entry = {"file": file, "en": en, "de": de, "shown": shown, "bytes": size, "triangles": triangles}
             if file == "display.glb.gz":            # the planned screens on its active area
-                (OUT / "ui").mkdir(exist_ok=True)
+                (MODELS / "ui").mkdir(exist_ok=True)
                 for png, _, _ in SCREENS:
-                    shutil.copyfile(UI / png, OUT / "ui" / png)
+                    shutil.copyfile(UI / png, MODELS / "ui" / png)
                 entry["screen"] = {"corners": screen_corners(colours),
-                                   "images": [{"file": "ui/" + png, "en": s_en, "de": s_de} for png, s_en, s_de in SCREENS]}
+                                   "images": [{"file": "../ui/" + png, "en": s_en, "de": s_de}
+                                              for png, s_en, s_de in SCREENS]}
             listed.append(entry)
     finally:
         for f in PCB.parent.glob("osw-export.*"):

@@ -25,7 +25,7 @@ every checked step. What came of each goes into z29 of HISTORY.md:
 
 - [x] 8., 9., 10., 5. and 11. The turns, T901, the second sources, the rule for the clocks, the check in the CI.
 - [x] 2. and 3. The supply formula of the protection, the results of the ADS1115.
-- [ ] 6. **The 5 W board in the 3D view** of the web page, with a switch.
+- [x] 6. The 5 W board in the 3D view of the web page, with a switch.
 - [ ] 1. **The branch `osw-5w`** goes; the tag and the release `osw-v0.2` stay.
 - [ ] 4. **FreeDV** (codec2, LGPL 2.1), once it comes: a build variant of its own.
 - [ ] 7. **The hole H9 of the 5 W board** stays at (153, 4) mm.

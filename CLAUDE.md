@@ -92,16 +92,15 @@ question needs it.
   every image a little, so commit only the images whose view has changed. The module and its standoffs are models of
   `parts3d.py` that `board.py` stands on J1005 and on H3, H5, H7 and H8 (`MOUNTED3D`).
 - 3D view on the web page (https://technikweber.github.io/OpenShortWave/3d/, `web/3d`, three.js 0.187.0 in
-  `web/3d/lib/three`, no CDN) shows the 25 W board: `python3 export3d.py --board 25w` like `render3d.py` writes the
-  models to `web/3d/models`
-  (gzip-compressed GLB files, one per object, and `models.json`; not in the repository). `models.json` also gives the
-  corners of the display's active area and the six planned screens (copied from `firmware/osw/docs/ui` to
-  `models/ui`), which the viewer lays onto the display, with buttons to switch them. The workflow flasher.yml
-  exports and publishes them on every push to main that changes the board, `hardware/lib`, `web/` or
-  `firmware/osw` (it also builds the simulator, below); such runs keep
-  the firmware of the latest release in the web flasher. To look at the page locally:
-  `python3 -m http.server -d web`, then http://localhost:8000/3d/. A new object (the enclosure, say) is a new entry
-  in `OBJECTS` of `export3d.py`, in the frame of the board.
+  `web/3d/lib/three`, no CDN) shows both boards, the 25 W board first, with a switch, `?board=5w` in the address for the
+  5 W board: `python3 export3d.py --board 25w` and `--board 5w`, run like `render3d.py`, write the models to
+  `web/3d/models/25w` and `web/3d/models/5w` (gzip-compressed GLB files, one per object, and `models.json`; not in the
+  repository). `models.json` also gives the corners of the display's active area and the six planned screens (copied from
+  `firmware/osw/docs/ui` to `web/3d/models/ui`), which the viewer lays onto the display, with buttons to switch them. The
+  workflow flasher.yml exports and publishes them on every push to main that changes a board, `hardware/lib`, `web/` or
+  `firmware/osw` (it also builds the simulator, below); such runs keep the firmware of the latest release in the web
+  flasher. To look at the page locally: `python3 -m http.server -d web`, then http://localhost:8000/3d/. A new object
+  (the enclosure, say) is a new entry in `OBJECTS` of `export3d.py`, in the frame of the board.
 - Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py --board 25w` (matplotlib, no container); the four
   layers as pictures: `layers.py --board 25w` (container).
 - The planned screens of the firmware: `.venv/bin/python firmware/osw/tools/ui_mockup.py` (Pillow and matplotlib's

@@ -764,6 +764,13 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
          millisecond, and the ADS1115 needs up to 1.32 ms. Now it waits 2 ms by the microsecond counter. The simulated
          ADC takes its time for a conversion too, and `osw_tests app` tries both, with a loop of uneven length and a bus
          that loses a start now and then: 160 of 1056 readings went to the wrong channel before, none now.
+       - 6. **Both boards in the 3D view** (https://technikweber.github.io/OpenShortWave/3d/): two buttons switch between
+         them, and `?board=5w` in the address opens the 5 W board. The check boxes and the chosen screen count for both.
+         After a switch one of the three views shows the whole of the other board; a view that the user has turned stays,
+         for comparing the two. `export3d.py` writes each board into a folder of its own, flasher.yml exports both. The
+         5 W board has no heat sink and no "all bands" there, as it is built with every band; its five fallbacks are an
+         object of their own. Tried in Chrome in the size of a desktop and of a phone, in English and German, also with
+         switching to and fro while the models load.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

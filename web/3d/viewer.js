@@ -1,8 +1,11 @@
-// The 3D viewer of the OpenShortWave board. models/models.json lists the objects that
+// The 3D viewer of the two OpenShortWave boards. models/25w/models.json and models/5w/models.json list the objects that
 // hardware/tools/schgen/export3d.py exports from KiCad, one GLB file each (gzip compressed), all in the frame of the
 // board: x to the right, y up from its bottom, z towards its front edge, in metres. Each object has a check box.
 // The display object also gives the corners of its active area and the screens of the planned GUI, which the viewer
 // lays onto it; buttons switch between them.
+// The page opens with the 25 W board, with ?board=5w in its address with the 5 W board. A board is loaded when it is
+// first shown and stays in the memory. After a switch one of the three views shows the whole of the other board; a view
+// that the user has turned stays, for comparing the two.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -11,8 +14,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const query = new URLSearchParams(location.search);
 const DE = (query.get('lang') || navigator.language || '').toLowerCase().startsWith('de');
+const BOARDS = DE ? { '25w': '25-W-Platine', '5w': '5-W-Platine' } : { '25w': '25 W board', '5w': '5 W board' };
+const FIRST = '25w';
 const TEXT = DE ? {
   views: { slanted: 'Schräg', top: 'Oben', front: 'Vorn' }, view: 'Ansicht', canvas: '3D-Ansicht der Platine',
+  board: 'Platine', page: (name) => `OpenShortWave in 3D: ${name}`,
   screen: 'Bildschirm (Entwurf)', off: 'Aus',
   hint: 'Ziehen dreht, Spreizen oder das Mausrad zoomt, zwei Finger oder die rechte Maustaste verschieben.',
   loading: (name, pct) => `Lade ${name} … ${pct} %`, start: 'Lade …',
@@ -21,6 +27,7 @@ const TEXT = DE ? {
   source: (commit, date) => `Stand ${date}, Commit ${commit}`,
 } : {
   views: { slanted: 'Slanted', top: 'Top', front: 'Front' }, view: 'View', canvas: '3D view of the board',
+  board: 'Board', page: (name) => `OpenShortWave in 3D: ${name}`,
   screen: 'Screen (planned)', off: 'Off',
   hint: 'Drag to turn, pinch or scroll to zoom, drag with two fingers or the right button to move.',
   loading: (name, pct) => `Loading ${name} … ${pct} %`, start: 'Loading …',
@@ -44,7 +51,8 @@ const say = (text, bad = false) => { status.textContent = text; status.classList
 document.documentElement.lang = DE ? 'de' : 'en';
 $('hint').textContent = TEXT.hint;
 $('view').setAttribute('aria-label', TEXT.canvas);
-document.querySelector('.views').setAttribute('aria-label', TEXT.view);
+$('boards').setAttribute('aria-label', TEXT.board);
+$('views').setAttribute('aria-label', TEXT.view);
 for (const b of document.querySelectorAll('[data-view]')) b.textContent = TEXT.views[b.dataset.view];
 say(TEXT.start);
 
@@ -100,7 +108,7 @@ renderer.setAnimationLoop((now) => {
 });
 
 // ------------------------------------------------------------------------------------------------------- the views
-const objects = [];
+let objects = [];                        // of the board that is shown
 
 function bounds() {
   const box = new THREE.Box3();
@@ -182,16 +190,17 @@ const loader = new GLTFLoader();
 function load(o) {
   o.loading ??= (async () => {
     const name = o[DE ? 'de' : 'en'];
-    const bytes = await fetchModel(`models/${o.file}?v=${o.version}`, o.bytes,
-                                   (part) => say(TEXT.loading(name, Math.round(100 * part))));
+    const progress = (part) => { if (o.board === shown) say(TEXT.loading(name, Math.round(100 * part))); };
+    const bytes = await fetchModel(`${o.board.path}/${o.file}?v=${o.version}`, o.bytes, progress);
     const gltf = await loader.parseAsync(bytes, '');
     o.group = gltf.scene;
     o.group.visible = o.box.checked;
-    scene.add(o.group);
+    o.board.root.add(o.group);
     if (o.screen) addScreen(o);
     dirty = true;
   })().catch((e) => {
-    say(TEXT.failed(o.file, e.message), true);
+    o.loading = null;                                   // the next try loads it again
+    if (o.board === shown) say(TEXT.failed(o.file, e.message), true);
     throw e;
   });
   return o.loading;
@@ -201,6 +210,7 @@ function load(o) {
 // a rectangle just above the glass of the display with one of the planned screens; it glows by itself, so the lights
 // of the scene do not change it
 const textures = new Map();
+let screenShown = 0;                                    // the same on both boards
 function addScreen(o) {
   const [bl, br, fr, fl] = o.screen.corners;            // back left, back right, front right, front left
   const lift = 0.00003;                                 // 0.03 mm above the glass
@@ -222,84 +232,144 @@ function addScreen(o) {
   row.append(label);
   const buttons = [];
   const pick = async (i) => {
+    screenShown = i;
     for (const [j, b] of buttons.entries()) b.setAttribute('aria-pressed', i === j);
     if (i === buttons.length - 1) {                     // off: the dark glass of the model shows
       mesh.visible = false;
       dirty = true;
       return;
     }
-    const file = o.screen.images[i].file;
+    const file = new URL(`${o.board.path}/${o.screen.images[i].file}?v=${o.version}`, location.href).href;
     if (!textures.has(file)) {
-      textures.set(file, new THREE.TextureLoader().loadAsync(`models/${file}?v=${o.version}`).then((t) => {
+      textures.set(file, new THREE.TextureLoader().loadAsync(file).then((t) => {
         t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = renderer.capabilities.getMaxAnisotropy();
         return t;
       }));
     }
-    material.map = await textures.get(file);
+    const map = await textures.get(file);
+    if (screenShown !== i) return;                      // another one was chosen meanwhile
+    material.map = map;
     material.needsUpdate = true;
     mesh.visible = true;
     dirty = true;
   };
+  const tryPick = (i) => pick(i).catch((e) => say(TEXT.failed(o.screen.images[i].file, e.message), true));
   for (const image of [...o.screen.images, { en: TEXT.off, de: TEXT.off }]) {
     const b = document.createElement('button');
     b.textContent = image[DE ? 'de' : 'en'];
     b.setAttribute('aria-pressed', false);
     const i = buttons.length;
-    b.addEventListener('click', () => pick(i).catch((e) => say(TEXT.failed(image.file, e.message), true)));
+    b.addEventListener('click', () => tryPick(i));
     buttons.push(b);
     row.append(b);
   }
-  $('panel').append(row);
-  const follow = () => { row.style.display = o.box.checked ? '' : 'none'; };   // only with the display
-  o.box.addEventListener('change', follow);
-  follow();
-  pick(0).catch((e) => say(TEXT.failed(o.screen.images[0].file, e.message), true));
+  $('screens').append(row);
+  o.follow = () => {                                    // only with the display, and with the board it belongs to
+    row.hidden = !o.box.checked || o.board !== shown;
+    if (!row.hidden) tryPick(screenShown);
+  };
+  o.follow();
 }
 
-async function main() {
-  let list;
-  try {
-    const response = await fetch('models/models.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    list = await response.json();
-  } catch (e) {
-    say(TEXT.failed('models.json', e.message), true);
-    return;
-  }
-  const version = list.commit || list.date;
-  if (list.board) $('title').textContent = `${list.board.replace(/^OpenShortWave\s+/, '')} v${list.revision}`;
+// ------------------------------------------------------------------------------------------------------ the boards
+const boards = new Map();                // the boards seen so far, by their key in BOARDS
+const chosen = new Map();                // check boxes that the user has changed, by file: they count for both boards
+let shown = null;
+
+// the list of a board's objects with their check boxes
+async function open(b) {
+  const response = await fetch(`${b.path}/models.json`, { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const list = await response.json();
+  b.title = `${list.board.replace(/^OpenShortWave\s+/, '')} v${list.revision}`;
   if (list.commit) {
-    const a = document.createElement('a');
-    a.href = `${REPO}/commit/${list.commit}`;
-    a.textContent = TEXT.source(list.commit, list.date);
-    $('source').append(document.createTextNode(' '), a);
+    b.source = document.createElement('a');
+    b.source.href = `${REPO}/commit/${list.commit}`;
+    b.source.textContent = TEXT.source(list.commit, list.date);
   }
   for (const o of list.objects) {
-    o.version = version;
+    o.board = b;
+    o.version = list.commit || list.date;
     const label = document.createElement('label');
     o.box = document.createElement('input');
     o.box.type = 'checkbox';
-    o.box.checked = o.shown;
     label.append(o.box, document.createTextNode(o[DE ? 'de' : 'en']));
-    $('objects').append(label);
+    b.row.append(label);
     o.box.addEventListener('change', () => {
-      if (o.group) {
-        o.group.visible = o.box.checked;
-        dirty = true;
-      } else if (o.box.checked) {
-        load(o).then(() => say('')).catch(() => {});
-      }
+      chosen.set(o.file, o.box.checked);
+      if (o.group) follow(o);
+      else if (o.box.checked) load(o).then(() => { if (b === shown) say(''); }).catch(() => {});
     });
-    objects.push(o);
+    b.objects.push(o);
+  }
+}
+
+function follow(o) {
+  if (o.group) o.group.visible = o.box.checked;
+  o.follow?.();
+  dirty = true;
+}
+
+async function showBoard(key) {
+  if (!boards.has(key)) {
+    const b = { key, path: `models/${key}`, objects: [], root: new THREE.Group(), row: document.createElement('div') };
+    b.row.className = 'row';
+    $('objects').append(b.row);
+    scene.add(b.root);
+    boards.set(key, b);
+  }
+  const b = boards.get(key);
+  shown = b;
+  for (const button of $('boards').children) button.setAttribute('aria-pressed', button.dataset.board === key);
+  for (const other of boards.values()) {
+    other.root.visible = other === b;
+    other.row.hidden = other !== b;
+    for (const o of other.objects) if (other !== b) o.follow?.();
+  }
+  document.title = TEXT.page(BOARDS[key]);
+  dirty = true;
+  say(TEXT.start);
+  try {
+    b.opening ??= open(b).catch((e) => { b.opening = null; throw new Error(TEXT.failed('models.json', e.message)); });
+    await b.opening;
+  } catch (e) {
+    if (b === shown) say(e.message, true);
+    return;
+  }
+  if (b !== shown) return;               // the other board was chosen meanwhile
+  $('title').textContent = b.title;
+  $('source').replaceChildren(...(b.source ? [' ', b.source] : []));
+  objects = b.objects;
+  for (const o of objects) {
+    o.box.checked = chosen.get(o.file) ?? o.shown;
+    follow(o);
   }
   // the objects shown at the start, one after the other, so that the progress makes sense
   try {
-    for (const o of objects) if (o.shown) await load(o);
+    for (const o of objects) {
+      if (o.box.checked) await load(o);
+      if (b !== shown) return;
+    }
   } catch {
     return;
   }
   say('');
-  show(current, false);
+  if (!framed || document.querySelector('[data-view][aria-pressed=true]')) show(current, framed);
+  framed = true;
 }
-main();
+let framed = false;                      // the camera has found its first place
+
+for (const [key, name] of Object.entries(BOARDS)) {
+  const button = document.createElement('button');
+  button.textContent = name;
+  button.dataset.board = key;
+  button.addEventListener('click', () => {
+    const address = new URL(location.href);             // so that a link leads to the board that is shown
+    if (key === FIRST) address.searchParams.delete('board'); else address.searchParams.set('board', key);
+    history.replaceState(null, '', address);
+    showBoard(key);
+  });
+  $('boards').append(button);
+}
+showBoard(Object.hasOwn(BOARDS, query.get('board')) ? query.get('board') : FIRST);

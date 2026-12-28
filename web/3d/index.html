@@ -2,8 +2,8 @@
 <html lang=en>
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>OpenShortWave OSW v0.3 in 3D</title>
-<meta name=description content="The board of the OpenShortWave transceiver in 3D: turn it, zoom in, hide the display, switch between the planned screens.">
+<title>OpenShortWave in 3D</title>
+<meta name=description content="The two boards of the OpenShortWave transceiver, 25 W and 5 W, in 3D: turn them, zoom in, hide the display, switch between the planned screens.">
 <style>
 :root{color-scheme:light dark;--ink:#222;--paper:#fffd;--edge:#8885;--accent:#b3541e;
   --bg:radial-gradient(circle at 50% 35%,#fdfdfb 0,#e4e4e0 100%)}
@@ -20,6 +20,7 @@ h1 a{color:inherit;text-decoration:none}
 .row{display:flex;flex-wrap:wrap;gap:.3rem .9rem;align-items:center;margin:.3rem 0 0}
 label{display:inline-flex;gap:.35rem;align-items:center;cursor:pointer;min-height:1.9rem}
 input[type=checkbox]{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--accent)}
+.row[hidden]{display:none}
 .views{display:flex;gap:.3rem}
 button{font:inherit;font-size:.9rem;padding:.3rem .75rem;min-height:2rem;border-radius:6px;cursor:pointer;
   border:1px solid var(--edge);background:transparent;color:inherit}
@@ -36,13 +37,15 @@ button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);co
 <canvas id=view aria-label="3D view of the board"></canvas>
 
 <div id=panel class=box>
-  <h1><a href="https://github.com/TechnikWeber/OpenShortWave">OpenShortWave</a> <span id=title>OSW v0.3</span></h1>
-  <div class=row id=objects></div>
-  <div class="row views" role=group aria-label=View>
+  <h1><a href="https://github.com/TechnikWeber/OpenShortWave">OpenShortWave</a> <span id=title></span></h1>
+  <div class="row views" id=boards role=group aria-label=Board></div>
+  <div id=objects></div>
+  <div class="row views" id=views role=group aria-label=View>
     <button data-view=slanted aria-pressed=true>Slanted</button>
     <button data-view=top aria-pressed=false>Top</button>
     <button data-view=front aria-pressed=false>Front</button>
   </div>
+  <div id=screens></div>
 </div>
 
 <div id=status class=box role=status>Loading …</div>

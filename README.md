@@ -56,10 +56,11 @@ toroids for a flat front plate, and the heat sink of the 25 W stages at the fron
 ([the six planned screens](firmware/osw/README.md#the-display)); the firmware draws the first of them in its
 [simulator](https://technikweber.github.io/OpenShortWave/sim/).*
 
-**[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)**: turn the board in the browser, zoom
-in, show or hide the bare board, its parts, the display, the heat sink over the four stages, the parts the first
-build leaves out (above all the stages of 80 and 40 m) and the accessory port, which is hidden at the start, and switch
-the display between the six planned screens; on a phone as well.
+**[→ Interactive 3D model](https://technikweber.github.io/OpenShortWave/3d/)** of the 25 W board and of the
+[5 W board](https://technikweber.github.io/OpenShortWave/3d/?board=5w): turn them in the browser, zoom in, show or hide
+the bare board, its parts, the display, the heat sink over the four stages, the parts the first build leaves out (above
+all the stages of 80 and 40 m) and the accessory port, which is hidden at the start, and switch the display between the
+six planned screens; on a phone as well.
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
@@ -693,8 +694,8 @@ sim/bands.py     band plan and band-dependent values, shared by sim/pa, sim/filt
 firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
 tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
-web/             GitHub Pages: the web flasher, the 3D view of the board, the firmware's simulator, the front panel and
-                 the workshop (published by .github/workflows/flasher.yml)
+web/             GitHub Pages: the web flasher, the 3D view of both boards, the firmware's simulator, the front panel
+                 and the workshop (published by .github/workflows/flasher.yml)
 hardware/        KiCad 10: osw-25w/ and osw-5w/ hold the boards (schematic, routed PCB, BOM, documents, images),
                  lib/ the library, tools/ the scripts for both, WINDING.md how to wind the toroids — CERN-OHL-P-2.0
 NEXT.md          what is open, in its order; HISTORY.md: what was done and decided, and why

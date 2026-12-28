@@ -37,7 +37,10 @@ parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the dis
 [osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
 ([Front and accessory port](#front-and-accessory-port)). All toroids stand on the board. Every 3D model is in the
 repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
-([library](../lib/README.md)). The 3D model on the web page is that of the 25 W board.
+([library](../lib/README.md)). To turn in the browser, without KiCad: the
+[3D model](https://technikweber.github.io/OpenShortWave/3d/?board=5w) on the web page, with switches for the bare board,
+its parts, the display and the five parts that are not fitted, and buttons for the planned screens and for the other
+board.
 
 ## What changed from v0.2
 

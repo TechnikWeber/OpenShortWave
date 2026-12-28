@@ -39,10 +39,9 @@ the planned receive screen (a mockup, [firmware](../../firmware/osw/README.md#th
 the whole board, the display included, from a fresh clone ([library](../lib/README.md)). To turn in the browser, without
 KiCad: the [3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with switches for the
 bare board, its parts, the display, the heat sink (to see the four stages under it), the parts the first build leaves
-out and the accessory port (hidden at the start), and buttons that put one of the six planned screens on the display.
-It is published
-from `main`; to see a change before it is merged, run `export3d.py --board 25w` and `python3 -m http.server -d web`, then open
-http://localhost:8000/3d/.
+out and the accessory port (hidden at the start), and buttons that put one of the six planned screens on the display or
+show the 5 W board. It is published from `main`; to see a change before it is merged, run `export3d.py --board 25w` and
+`python3 -m http.server -d web`, then open http://localhost:8000/3d/.
 
 ## What changed from v0.2
 

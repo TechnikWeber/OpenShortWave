@@ -1,10 +1,10 @@
 name: web page and release
 
 # Publishes web/ to GitHub Pages (https://technikweber.github.io/OpenShortWave/): the web flasher of the quick test
-# (flash/), the 3D view of the board (3d/), whose models export3d.py exports from KiCad on every run, and the
+# (flash/), the 3D view of both boards (3d/), whose models export3d.py exports from KiCad on every run, and the
 # simulator of the firmware (sim/), which Emscripten builds from firmware/osw on every run.
 # A tag si5351-quicktest-vX.Y.Z builds the firmware, puts it on the page and attaches it to a GitHub release. Any
-# other run (a change of the page or of the board on main, or by hand) takes the UF2 of the latest release, so that
+# other run (a change of the page or of a board on main, or by hand) takes the UF2 of the latest release, so that
 # the flasher keeps offering the released firmware. The page carries its own copy of the UF2 because release assets
 # cannot be fetched from another origin (no CORS).
 
@@ -15,6 +15,7 @@ on:
     paths:
       - "web/**"
       - "hardware/osw-25w/osw.kicad_pcb"
+      - "hardware/osw-5w/osw.kicad_pcb"
       - "hardware/lib/**"
       - "hardware/tools/schgen/export3d.py"
       - "firmware/osw/docs/ui/**"          # the planned screens on the display of the 3D view
@@ -121,7 +122,7 @@ jobs:
           name: flash
           path: flash/
 
-  # The 3D models of the board for the page, in the KiCad container as the workflow hardware.yml.
+  # The 3D models of both boards for the page, in the KiCad container as the workflow hardware.yml.
   models:
     runs-on: ubuntu-latest
     container:
@@ -135,7 +136,9 @@ jobs:
           cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/"
       - name: export
         working-directory: hardware/tools/schgen
-        run: python3 export3d.py --board 25w
+        run: |
+          python3 export3d.py --board 25w
+          python3 export3d.py --board 5w
       - uses: actions/upload-artifact@v7
         with:
           name: models
