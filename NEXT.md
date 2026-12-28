@@ -25,6 +25,30 @@ Twelve questions, all approved by the owner that day. Eleven are done (z29 of HI
 - [ ] 12. **The blog post:** a paragraph on the turns of the toroids, once the first coil is measured
   ([Owner's own tasks](#owners-own-tasks)).
 
+## The parts lists, 28 December 2026
+
+The owner asked for cheaper standard parts and for files that can go to JLCPCB as they are, and approved the proposal of
+twelve points but for one; done: z30 of HISTORY.md.
+
+- [ ] 5. **The 10 m low-pass with 120, 220, 220 and 120 pF** (C1231–C1234, now 110 and 200 pF, which are hardly sold for
+  200 V in 1206) and the same coils, on both boards: the owner's decision. Yageo's 1 kV types. Computed: the harmonics
+  3.5 dB lower; at 28.0 MHz 28.9 instead of 29.9 W and at 29.7 MHz 18.9 instead of 19.5 W (25 W board), 4.85 instead of
+  5.36 W at 29.7 MHz (5 W board); 0.05 to 0.15 dB more loss in reception. With a yes: `sim/bands.py`, `LPF` in both
+  `design.py`, the simulations, the limits and tables of the firmware, the documents.
+
+Then, for the order, A to C first for the 25 W board and then for the 5 W board, D for both:
+
+- [ ] A. **The order list** in two parts, what to buy now and what with the board, with the stock and the prices of the
+  day.
+- [ ] B. **A print of the board at 1:1** as a PDF, on one A4 sheet, with a scale to check the print, for putting the parts
+  on.
+- [ ] C. **The papers for the reviews:** for the owner the important places in KiCad in their order, for the expert a
+  short description of the board with the critical points. Open: who the expert is.
+- [ ] D. **The way of soldering** in the ordering instructions. Decided: JLCPCB places the small parts and the relays, the
+  rest comes by dispenser, iron and the hot air of the rework station, without an oven and a stencil. To describe: the GaN
+  transistors first, with K1131 and K1121, 17 and 25 mm from the fitted stages, behind Kapton tape. Open: whether the
+  rework station heats from below.
+
 ## Before ordering the 25 W board
 
 - [ ] The owner's own review of the board in KiCad; after it the board is closed.
@@ -116,6 +140,8 @@ points). With the firmware, in this order:
   4). At the maximum of −135 dBc/Hz at 1 kHz it has no great consequences.
 - **FreeDV,** if it comes: as a build variant of its own, since codec2 is under the LGPL 2.1, so that the normal firmware
   keeps to permissive licences (the owner's decision of 28 December 2026; what it needs: z16 in HISTORY.md).
+- **Murata** discontinues a part of its GRM series (notice D10149-A, last order 31 March 2028). Whether the 10 µF
+  GRM31CR71E106KA12L and the GRM31C5C1H683JA01L are on its list has to be looked up by hand; both have a second source.
 - **A badge for the parts cost**, once a complete BOM with prices exists. The badge of the bare board's price is kept by
   hand together with the paragraph on the cost.
 - **The blog post:** its links into `hardware/osw` broke with the move to two folders; the owner may rework it as a whole
@@ -130,12 +156,13 @@ points). With the firmware, in this order:
   coils of the first board. When the values fit, photographs of the wound cores, for the winding guide and the blog post:
   so that everyone sees exactly how they are wound. The readings go into `sim/toroids` as measurements beside those of
   QRP Labs and DK3BA.
-- Ordering: the relays first, everything for the full board (12 + 1). Two Würth samples each of 830410004801 and
-  830410011101 were requested on 8 December; the CTS 525L25010ITR fits X301 as well. Keep the procurement lists
+- Ordering: JLCPCB places the band relays, so the relay K901 (G6K-2P-Y DC5) is left to buy, and for the stages of 80 and
+  40 m later two G6K-2F-Y DC5. X301 is the CTS 525L25010ITR; two Würth samples each of 830410004801 and 830410011101 were
+  requested on 8 December. Keep the procurement lists
   ([25 W](hardware/osw-25w/PROCUREMENT.md), [5 W](hardware/osw-5w/PROCUREMENT.md)) up to date.
-- The Samtec ESW-114-23-G-S for J1005 (Samtec had 38 ready to ship, DigiKey none) and the Würth parts the samples do not
-  cover, the four standoffs 970170321, the terminals 691214110002 (2), the box header 61201021621 and the coupler choke
-  74476420 among them. The rest from the current BOM.
+- The Samtec ESW-114-23-G-S for J1005 (Samtec had 38 ready to ship, DigiKey none) and the few parts from Würth that the
+  samples do not cover (procurement lists), the four standoffs 970170321 and the two terminals 691214110002 among them.
+  The rest from the current BOM.
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1; measure the first one against its drawing.
 - Front plate, flat: over the display, whose glass lies 22.65 mm above the board; a shaft extension with a knob for the
   encoder, a plunger with a cap for each button; a sound hole for the internal microphone MK1001 at x ≈ 28.5 mm, just

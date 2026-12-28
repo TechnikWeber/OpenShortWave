@@ -107,8 +107,8 @@ OpenShortWave wants to be the one people can fork:
   makes.
 - **Self-testing and self-calibrating** — the radio measures its own transmitter through its receiver, so a builder
   does not need a lab to get a clean signal.
-- **Easy to build** — SMD parts for an assembly service such as JLCPCB, or by hand; a few through-hole parts and
-  toroids by hand. The chip-scale GaN transistors and their drivers need reflow.
+- **Easy to build** — JLCPCB places the small parts and the relays, with files made for its order; the ICs, the
+  through-hole parts and the toroids by hand. The chip-scale GaN transistors and their drivers need reflow.
 - **Numbers before solder** — every design decision is backed by a calculation that anyone can re-run.
 
 ## Design in one page
@@ -154,7 +154,7 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 | Antenna tuner | a third module under the radio (concept): L network in binary steps with bistable relays, tuned by the radio, supplied from the accessory port ([computed](#antenna-tuner-concept)) |
 | Control | standalone (4″ TFT with touch, encoder, speaker, microphone) and over USB (audio + CAT); remote operation over USB and a computer at the radio |
 | Supply | 9–16 V; to transmit 25 W a power supply of 13.8 V and 5 A (25 W from 12.5 V on); a battery module (4S LiFePO4) later, the main board is designed for it |
-| Build | SMD parts by an assembly service such as JLCPCB, or by hand (the first board); through-hole parts and toroids by hand |
+| Build | 210 small parts of each board, relays included, placed by JLCPCB ([ordering](hardware/README.md#ordering-with-assembly-at-jlcpcb)); ICs, RF capacitors, through-hole parts and toroids by hand |
 | Cost | parts of the 5 W board ≈ 60–80 € with four bands, ≈ 45–65 € with one ([estimate](docs/01-architecture.md#11-cost-updated-rough-estimate-when-buying-from-lcscjlc)); the 25 W board adds its stages, the heat sink and the converter for 3 A, not estimated yet |
 | Licences | CERN-OHL-P-2.0 (hardware), MIT (firmware, tools), CC BY 4.0 (documents) |
 
@@ -529,12 +529,11 @@ and the front spacers of the heat sink, which stand on the case as well. 10 N on
 and H8.
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
-[BOM](hardware/osw-25w/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
-standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating) and are
-chosen when ordering; every other part carries the part number of a standard part. The first build fits 348
-of the 409 parts in the BOM; the other 61 are the stages of 80 and 40 m (39 parts), the accessory port (15), a snubber
-(2) and two fallbacks (5) ([build options](hardware/osw-25w/BUILD-OPTIONS.md)). The EPC2052 and the LMG1020 are chip-scale
-parts: they need reflow, not an iron.
+[BOM](hardware/osw-25w/osw-bom.csv) names a standard part for every line, Würth Elektronik first where it counts (jacks,
+terminals, encoder, inductors), a second source next to it, and the LCSC number of what JLCPCB places. The first build
+fits 348 of the 409 parts in the BOM; the other 61 are the stages of 80 and 40 m (39 parts), the accessory port (15), a
+snubber (2) and two fallbacks (5) ([build options](hardware/osw-25w/BUILD-OPTIONS.md)). The EPC2052 and the LMG1020 are
+chip-scale parts: they need reflow, not an iron.
 
 Since 5 December the board also has what the radio needs to work on its own
 ([details](hardware/osw-25w/README.md#front-and-accessory-port)):

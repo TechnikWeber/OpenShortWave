@@ -24,7 +24,7 @@ or on Windows with the Python of the KiCad installation; `kisch.py` finds kicad-
 | File | What it does |
 |---|---|
 | `boards.py` | the two boards: their folders, and the changes of the shared circuits that a board still lacks; called alone it lists them |
-| `design.py` | plain-text list of the parts and connections that both boards share, with the notes of each sheet; `osw_5w/design.py` and `osw_25w/design.py` hold the circuits of one board and its list of sheets |
+| `design.py` | plain-text list of the parts and connections that both boards share, with the notes of each sheet and the source of every part (`src()`, for resistors and capacitors the table `RC` by footprint and value); `osw_5w/design.py` and `osw_25w/design.py` hold the circuits of one board and its list of sheets |
 | `sheets.py` | where each part and wire goes on its sheet; the sheets of one board in `osw_5w/sheets.py` and `osw_25w/sheets.py` |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps. It refuses to overwrite edits made in KiCad (it keeps stamps of its files in `generated.json` of the board) |
 | `check.py` | compares the netlist that KiCad exports with `design.py` |
@@ -45,7 +45,7 @@ or on Windows with the Python of the KiCad installation; `kisch.py` finds kicad-
 | `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, with every part and the display from the front left, the planned receive screen on it, and the right part as fitted straight from the front with the heights of the display glass, the tallest toroid and the heat sink |
 | `screen3d.py` | the screen on the display for `render3d.py`: a second render of the view, with the active area of the display pure green, shows where it is; the picture goes into its four corners through a homography |
 | `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`), which has a switch between the boards: the bare board, its parts as fitted, the display module and the parts that are not fitted, on the 25 W board the heat sink, the bands that the first build leaves out ("all bands") and the accessory port, each a GLB file of its own that the viewer shows or hides; with the display go the corners of its active area and the six planned screens of the firmware, which the viewer lays onto it. It merges the parts of KiCad's export into one mesh per colour and compresses it, 2 MB for the parts and 1 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of a board or of the planned screens; they are not in the repository |
-| `fab.py` | the files for the board house ([fabrication files](../../README.md#fabrication-files)); with `--docs` only the BOM and the schematic as PDF |
+| `fab.py` | the files for the board house ([fabrication files](../../README.md#fabrication-files)), with the parts list and the positions for [JLCPCB's assembly](../../README.md#ordering-with-assembly-at-jlcpcb) (`JLCPCB_TURN`: the rotations it counts otherwise than KiCad); with `--docs` only the BOM and the schematic as PDF |
 
 The scripts came with the first draft of December 2026: they created the project and the library, drew the schematic
 and placed the parts. Since a board is routed, its `osw.kicad_pcb` is its own source, and the scripts only read it or

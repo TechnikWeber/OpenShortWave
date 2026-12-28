@@ -5835,7 +5835,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 372.11 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5847,7 +5847,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012108018"
+		(property "MPN" "CL31A226KAHNNNE"
 			(at 372.11 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5871,7 +5871,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM31CR61C226KE15L"
+		(property "MPN 2" "GRM31CR61E226KE15L"
+			(at 372.11 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C12891"
+			(at 372.11 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31A226KAHNNNE"
+			(at 372.11 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 372.11 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6481,6 +6517,42 @@
 				(justify left)
 			)
 		)
+		(property "LCSC Part #" "C2868124"
+			(at 304.8 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Texas Instruments LM63610DQPWPRQ1"
+			(at 304.8 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
+			(at 304.8 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "12"
 			(uuid "9135533b-0359-56b0-afdc-c56e59f41878")
 		)
@@ -6714,6 +6786,42 @@
 				(justify left)
 			)
 		)
+		(property "LCSC Part #" "C55509"
+			(at 266.7 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "STMicroelectronics L78M05CDT-TR"
+			(at 266.7 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
+			(at 266.7 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "6aaaaa4d-9cde-5ea2-8e3a-0ef636154164")
 		)
@@ -6801,7 +6909,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Yageo"
 			(at 167.64 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -6813,7 +6921,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207098"
+		(property "MPN" "CC0805KRX7R9BB104"
 			(at 167.64 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -6825,7 +6933,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 167.64 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -6837,7 +6945,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71H104KA01L"
+		(property "MPN 2" "885012207098"
+			(at 167.64 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C49678"
+			(at 167.64 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC0805KRX7R9BB104"
+			(at 167.64 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 167.64 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -6933,7 +7077,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Yageo"
 			(at 154.94 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -6945,7 +7089,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "560112120013"
+		(property "MPN" "RC0805FR-07100KL"
 			(at 154.94 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -6957,7 +7101,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Yageo"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 154.94 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -6969,7 +7113,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "RC0805FR-07100KL"
+		(property "MPN 2" "560112120013"
+			(at 154.94 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C149504"
+			(at 154.94 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "UNI-ROYAL 0805W8F1003T5E"
+			(at 154.94 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 154.94 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -7555,7 +7735,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Yageo"
 			(at 144.78 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -7567,7 +7747,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207098"
+		(property "MPN" "CC0805KRX7R9BB104"
 			(at 144.78 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -7579,7 +7759,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 144.78 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -7591,7 +7771,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71H104KA01L"
+		(property "MPN 2" "885012207098"
+			(at 144.78 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C49678"
+			(at 144.78 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC0805KRX7R9BB104"
+			(at 144.78 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 144.78 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -7851,7 +8067,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Murata"
 			(at 382.27 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -7863,7 +8079,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012208069"
+		(property "MPN" "GRM31CR71E106KA12L"
 			(at 382.27 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -7875,7 +8091,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Samsung Electro-Mechanics"
 			(at 382.27 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -7887,7 +8103,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM31CR71E106KA12L"
+		(property "MPN 2" "CL31B106KAHNNNE"
+			(at 382.27 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C77093"
+			(at 382.27 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+			(at 382.27 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 382.27 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -7983,7 +8235,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Littelfuse"
 			(at 93.98 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -7995,7 +8247,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "824520161"
+		(property "MPN" "SMBJ16A"
 			(at 93.98 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -8007,7 +8259,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Littelfuse"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 93.98 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -8019,7 +8271,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "SMBJ16A"
+		(property "MPN 2" "824520161"
+			(at 93.98 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C19077571"
+			(at 93.98 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "SMBJ16A, 600 W, another maker"
+			(at 93.98 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 93.98 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -8197,7 +8485,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Yageo"
 			(at 297.18 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -8209,7 +8497,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207098"
+		(property "MPN" "CC0805KRX7R9BB104"
 			(at 297.18 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -8221,7 +8509,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 297.18 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -8233,7 +8521,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71H104KA01L"
+		(property "MPN 2" "885012207098"
+			(at 297.18 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C49678"
+			(at 297.18 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC0805KRX7R9BB104"
+			(at 297.18 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 297.18 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -8340,6 +8664,42 @@
 			)
 		)
 		(property "MPN" "MF-MSMF150/24X-2"
+			(at 50.8 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C78695"
+			(at 50.8 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Bourns MF-MSMF150/24X-2"
+			(at 50.8 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
 			(at 50.8 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -8517,7 +8877,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Yageo"
 			(at 392.43 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -8529,7 +8889,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207098"
+		(property "MPN" "CC0805KRX7R9BB104"
 			(at 392.43 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -8541,7 +8901,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 392.43 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -8553,7 +8913,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71H104KA01L"
+		(property "MPN 2" "885012207098"
+			(at 392.43 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C49678"
+			(at 392.43 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC0805KRX7R9BB104"
+			(at 392.43 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 392.43 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -8660,6 +9056,42 @@
 			)
 		)
 		(property "MPN" "AP7361C-33E-13"
+			(at 266.7 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C500795"
+			(at 266.7 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Diodes Incorporated AP7361C-33E-13"
+			(at 266.7 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
 			(at 266.7 195.58 0)
 			(hide yes)
 			(show_name no)
@@ -8922,7 +9354,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Yageo"
 			(at 154.94 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -8934,7 +9366,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "560112120004"
+		(property "MPN" "RC0805FR-0710KL"
 			(at 154.94 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -8946,7 +9378,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Yageo"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 154.94 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -8958,7 +9390,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "RC0805FR-0710KL"
+		(property "MPN 2" "560112120004"
+			(at 154.94 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C17414"
+			(at 154.94 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "UNI-ROYAL 0805W8F1002T5E"
+			(at 154.94 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 154.94 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -9054,7 +9522,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Panasonic"
 			(at 109.22 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9066,7 +9534,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "865060453007"
+		(property "MPN" "EEE-FK1E221P"
 			(at 109.22 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9078,7 +9546,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Panasonic"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 109.22 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9090,7 +9558,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "EEE-FK1E221P"
+		(property "MPN 2" "865060453007"
+			(at 109.22 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C178562"
+			(at 109.22 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Panasonic EEEFK1V221P, 35 V"
+			(at 109.22 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
 			(at 109.22 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9186,7 +9690,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Yageo"
 			(at 299.72 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9198,7 +9702,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207098"
+		(property "MPN" "CC0805KRX7R9BB104"
 			(at 299.72 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9210,7 +9714,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 299.72 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9222,7 +9726,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71H104KA01L"
+		(property "MPN 2" "885012207098"
+			(at 299.72 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C49678"
+			(at 299.72 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC0805KRX7R9BB104"
+			(at 299.72 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 299.72 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -9400,7 +9940,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Murata"
 			(at 248.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -9412,7 +9952,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012208069"
+		(property "MPN" "GRM31CR71E106KA12L"
 			(at 248.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -9424,7 +9964,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Samsung Electro-Mechanics"
 			(at 248.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -9436,7 +9976,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM31CR71E106KA12L"
+		(property "MPN 2" "CL31B106KAHNNNE"
+			(at 248.92 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C77093"
+			(at 248.92 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+			(at 248.92 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 248.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -9778,7 +10354,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 246.38 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -9790,7 +10366,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207078"
+		(property "MPN" "CL21B105KBFNNNE"
 			(at 246.38 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -9802,7 +10378,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 246.38 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -9814,7 +10390,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71E105KA99L"
+		(property "MPN 2" "885012207078"
+			(at 246.38 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C28323"
+			(at 246.38 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL21B105KBFNNNE"
+			(at 246.38 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 246.38 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -10073,7 +10685,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Murata"
 			(at 127 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10085,7 +10697,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012208069"
+		(property "MPN" "GRM31CR71E106KA12L"
 			(at 127 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10097,7 +10709,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Samsung Electro-Mechanics"
 			(at 127 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10109,7 +10721,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM31CR71E106KA12L"
+		(property "MPN 2" "CL31B106KAHNNNE"
+			(at 127 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C77093"
+			(at 127 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+			(at 127 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 127 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10205,7 +10853,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 246.38 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10217,7 +10865,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207101"
+		(property "MPN" "CL21B334KBFNNNE"
 			(at 246.38 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10229,7 +10877,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Samsung Electro-Mechanics"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 246.38 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10241,7 +10889,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "CL21B334KBFNNNE"
+		(property "MPN 2" "885012207101"
+			(at 246.38 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C1740"
+			(at 246.38 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Fenghua 0805B334K500NT"
+			(at 246.38 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 246.38 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10348,6 +11032,18 @@
 			)
 		)
 		(property "MPN" "694106301002"
+			(at 25.4 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
 			(at 25.4 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -10608,6 +11304,90 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 335.28 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "CL21B224KBFNNNE"
+			(at 335.28 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "KEMET"
+			(at 335.28 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "C0805C224K5RACTU"
+			(at 335.28 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C5378"
+			(at 335.28 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL21B224KBFNNNE"
+			(at 335.28 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
+			(at 335.28 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "e79c71e5-637a-5327-89a2-8d167c2b24c6")
 		)
@@ -10692,7 +11472,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Murata"
 			(at 284.48 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10704,7 +11484,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012208069"
+		(property "MPN" "GRM31CR71E106KA12L"
 			(at 284.48 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10716,7 +11496,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Samsung Electro-Mechanics"
 			(at 284.48 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10728,7 +11508,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM31CR71E106KA12L"
+		(property "MPN 2" "CL31B106KAHNNNE"
+			(at 284.48 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C77093"
+			(at 284.48 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+			(at 284.48 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 284.48 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -11416,6 +12232,42 @@
 				(justify left)
 			)
 		)
+		(property "LCSC Part #" "C55509"
+			(at 266.7 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "STMicroelectronics L78M05CDT-TR"
+			(at 266.7 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
+			(at 266.7 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "b285adc0-0942-53dc-8b18-21bf76c416f2")
 		)
@@ -11607,6 +12459,42 @@
 				(justify left)
 			)
 		)
+		(property "LCSC Part #" "C43116"
+			(at 58.42 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "STMicroelectronics L78L05ACUTR"
+			(at 58.42 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
+			(at 58.42 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "f8c099d5-1dea-5362-a854-f1078d95c3fa")
 		)
@@ -11692,7 +12580,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Murata"
 			(at 236.22 124.46 0)
 			(hide yes)
 			(show_name no)
@@ -11704,7 +12592,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "742792040"
+		(property "MPN" "BLM21PG601SN1D"
 			(at 236.22 124.46 0)
 			(hide yes)
 			(show_name no)
@@ -11716,7 +12604,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 236.22 124.46 0)
 			(hide yes)
 			(show_name no)
@@ -11728,7 +12616,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "BLM21PG601SN1D"
+		(property "MPN 2" "742792040"
+			(at 236.22 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C41556732"
+			(at 236.22 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Murata BLM21PG601SN1D"
+			(at 236.22 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
 			(at 236.22 124.46 0)
 			(hide yes)
 			(show_name no)
@@ -11824,7 +12748,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Murata"
 			(at 91.44 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -11836,7 +12760,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012208069"
+		(property "MPN" "GRM31CR71E106KA12L"
 			(at 91.44 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -11848,7 +12772,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Samsung Electro-Mechanics"
 			(at 91.44 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -11860,7 +12784,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM31CR71E106KA12L"
+		(property "MPN 2" "CL31B106KAHNNNE"
+			(at 91.44 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C77093"
+			(at 91.44 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+			(at 91.44 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 91.44 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -11956,7 +12916,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 342.9 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -11968,7 +12928,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207078"
+		(property "MPN" "CL21B105KBFNNNE"
 			(at 342.9 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -11980,7 +12940,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 342.9 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -11992,7 +12952,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71E105KA99L"
+		(property "MPN 2" "885012207078"
+			(at 342.9 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C28323"
+			(at 342.9 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL21B105KBFNNNE"
+			(at 342.9 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 342.9 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -12088,7 +13084,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Yageo"
 			(at 91.44 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -12100,7 +13096,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207098"
+		(property "MPN" "CC0805KRX7R9BB104"
 			(at 91.44 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -12112,7 +13108,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 91.44 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -12124,7 +13120,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71H104KA01L"
+		(property "MPN 2" "885012207098"
+			(at 91.44 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C49678"
+			(at 91.44 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC0805KRX7R9BB104"
+			(at 91.44 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 91.44 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -12231,6 +13263,18 @@
 			)
 		)
 		(property "MPN" "74438357047"
+			(at 345.44 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
 			(at 345.44 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -12455,6 +13499,42 @@
 				(justify left)
 			)
 		)
+		(property "LCSC Part #" "C8678"
+			(at 68.58 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "MDD SS34"
+			(at 68.58 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
+			(at 68.58 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "5357b519-ce45-554d-8a01-59a011b0f875")
 		)
@@ -12539,7 +13619,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 361.95 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -12551,7 +13631,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012108018"
+		(property "MPN" "CL31A226KAHNNNE"
 			(at 361.95 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -12575,7 +13655,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM31CR61C226KE15L"
+		(property "MPN 2" "GRM31CR61E226KE15L"
+			(at 361.95 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C12891"
+			(at 361.95 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31A226KAHNNNE"
+			(at 361.95 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 361.95 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -12753,7 +13869,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 246.38 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -12765,7 +13881,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207101"
+		(property "MPN" "CL21B334KBFNNNE"
 			(at 246.38 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -12777,7 +13893,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Samsung Electro-Mechanics"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 246.38 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -12789,7 +13905,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "CL21B334KBFNNNE"
+		(property "MPN 2" "885012207101"
+			(at 246.38 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C1740"
+			(at 246.38 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Fenghua 0805B334K500NT"
+			(at 246.38 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 246.38 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -12885,7 +14037,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Murata"
 			(at 76.2 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -12897,7 +14049,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012208069"
+		(property "MPN" "GRM31CR71E106KA12L"
 			(at 76.2 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -12909,7 +14061,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Samsung Electro-Mechanics"
 			(at 76.2 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -12921,7 +14073,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM31CR71E106KA12L"
+		(property "MPN 2" "CL31B106KAHNNNE"
+			(at 76.2 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C77093"
+			(at 76.2 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+			(at 76.2 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 76.2 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -13052,6 +14240,18 @@
 			)
 		)
 		(property "MPN 2" "1751248"
+			(at 27.94 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
 			(at 27.94 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -13684,6 +14884,42 @@
 				(justify left)
 			)
 		)
+		(property "LCSC Part #" "C8678"
+			(at 38.1 182.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "MDD SS34"
+			(at 38.1 182.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
+			(at 38.1 182.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "de97db47-6980-57e9-bef6-3f5dd8ca6b09")
 		)
@@ -13849,7 +15085,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Yageo"
 			(at 106.68 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -13861,7 +15097,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207098"
+		(property "MPN" "CC0805KRX7R9BB104"
 			(at 106.68 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -13873,7 +15109,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 106.68 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -13885,7 +15121,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71H104KA01L"
+		(property "MPN 2" "885012207098"
+			(at 106.68 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C49678"
+			(at 106.68 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC0805KRX7R9BB104"
+			(at 106.68 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 106.68 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -14145,7 +15417,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 45.72 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -14157,7 +15429,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207078"
+		(property "MPN" "CL21B105KBFNNNE"
 			(at 45.72 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -14169,7 +15441,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 45.72 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -14181,7 +15453,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71E105KA99L"
+		(property "MPN 2" "885012207078"
+			(at 45.72 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C28323"
+			(at 45.72 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL21B105KBFNNNE"
+			(at 45.72 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 45.72 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -14604,7 +15912,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 35.56 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -14616,7 +15924,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207101"
+		(property "MPN" "CL21B334KBFNNNE"
 			(at 35.56 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -14628,7 +15936,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Samsung Electro-Mechanics"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 35.56 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -14640,7 +15948,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "CL21B334KBFNNNE"
+		(property "MPN 2" "885012207101"
+			(at 35.56 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C1740"
+			(at 35.56 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Fenghua 0805B334K500NT"
+			(at 35.56 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 35.56 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -14734,7 +16078,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Murata"
 			(at 33.02 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -14746,7 +16090,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "742792040"
+		(property "MPN" "BLM21PG601SN1D"
 			(at 33.02 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -14758,7 +16102,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 33.02 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -14770,7 +16114,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "BLM21PG601SN1D"
+		(property "MPN 2" "742792040"
+			(at 33.02 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C41556732"
+			(at 33.02 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Murata BLM21PG601SN1D"
+			(at 33.02 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
 			(at 33.02 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -14970,6 +16350,42 @@
 				(justify left)
 			)
 		)
+		(property "LCSC Part #" "C51118"
+			(at 73.66 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Diodes Incorporated AP2112K-3.3TRG1"
+			(at 73.66 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "by hand"
+			(at 73.66 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "2345bca0-2d50-5af1-b69d-9988f33b77ce")
 		)
@@ -15063,7 +16479,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Murata"
 			(at 284.48 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -15075,7 +16491,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012208069"
+		(property "MPN" "GRM31CR71E106KA12L"
 			(at 284.48 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -15087,7 +16503,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Samsung Electro-Mechanics"
 			(at 284.48 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -15099,7 +16515,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM31CR71E106KA12L"
+		(property "MPN 2" "CL31B106KAHNNNE"
+			(at 284.48 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C77093"
+			(at 284.48 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+			(at 284.48 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 284.48 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -15686,7 +17138,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Würth Elektronik"
+		(property "Manufacturer" "Yageo"
 			(at 264.16 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -15698,7 +17150,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "885012207098"
+		(property "MPN" "CC0805KRX7R9BB104"
 			(at 264.16 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -15710,7 +17162,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "Würth Elektronik"
 			(at 264.16 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -15722,7 +17174,43 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM21BR71H104KA01L"
+		(property "MPN 2" "885012207098"
+			(at 264.16 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C49678"
+			(at 264.16 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC0805KRX7R9BB104"
+			(at 264.16 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Assembly" "JLCPCB"
 			(at 264.16 128.27 0)
 			(hide yes)
 			(show_name no)

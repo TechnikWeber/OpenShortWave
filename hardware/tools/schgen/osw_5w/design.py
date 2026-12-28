@@ -7,8 +7,8 @@ folder above, which also explains how a part is written.
 """
 import design as shared
 from boards import Board
-from design import (BANDS, C1206, C2220, FITTED, FT50, ONSEMI, R0805, R1206, SS34, T37, T37_6, T50_2, T68, T68_6, TI, TP,
-                    C, L, Part, R, Sheet, band_relay, src)
+from design import (BANDS, BOURNS, C1206, C2220, FITTED, FT50, ONSEMI, R0805, R1206, SS34, T37, T37_6, T50_2, T68, T68_6,
+                    TI, TP, WE, C, L, Part, R, Sheet, band_relay, src)
 
 BOARD = Board("5w")
 REV, DATE = "0.3-draft", "2026-12-28"               # title block
@@ -23,14 +23,14 @@ NOTE = (
     "4-inch TFT with touch. Sheet pins and the labels next to them connect the sheets; power rails are global. Values are "
     "first cuts; the class E stage, the envelope filter and the band filters are\n"
     "simulated (sim/pa, sim/filters).")
-BS170 = src("BS170", ONSEMI)
+BS170 = src("BS170", ONSEMI, lcsc="C111691")
 PA_C805 = "6.8p C0G 200V"            # shunt capacitor shared by the class E networks of all bands (sheet PA)
 
 # --------------------------------------------------------------------------- power
 power = shared.power(
     "Barrel jack or screw terminal. Polyfuse, series Schottky against reverse polarity, TVS.", [
         Part("Device:Polyfuse", "F101", "1.5 A hold", "Fuse:Fuse_1812_4532Metric", {"1": "VIN_RAW", "2": "VIN_F"}, rot_=90,
-             fields=src("MF-MSMF150/24X-2", "Bourns")),
+             fields=src("MF-MSMF150/24X-2", BOURNS, lcsc="C78695")),
         Part("Diode:SS34", "D101", "SS34", "Diode_SMD:D_SMA", {"A": "VIN_F", "K": "+VIN"}, fields=SS34),
     ],
     "≈ 1.3 W at 13.8 V, up to ≈ 2.3 W while transmitting:")
@@ -47,7 +47,8 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
     shared.half_bridge(
         "C703 and C713 right at the half bridge carry its ripple current (0.3 A rms, 0.6 A for moments into a mismatch).\n"
         "R701/R702 at 4.7 kΩ also beat the input leakage of RP2350 erratum E9 (≤ 120 µA: < 0.6 V).",
-        fet=("Transistor_FET:IRLML0030", "IRLML0030", "Package_TO_SOT_SMD:SOT-23", src("IRLML0030TRPBF", "Infineon")),
+        fet=("Transistor_FET:IRLML0030", "IRLML0030", "Package_TO_SOT_SMD:SOT-23",
+             src("IRLML0030TRPBF", "Infineon", lcsc="C67272")),
         bulk=[C("C703", "10µ 25V", "+VIN", "GND", C1206)]),
     ("LC low-pass, Butterworth order 4, 40 kHz", "Tuned for the DC load of 20 Ω that the class E stage presents (sim/pa).\n"
      "C0G: X7R would add distortion (C704, 330 nF C0G 50 V, comes in 2220). The last capacitor (78 nF) is C705 plus\n"
@@ -55,15 +56,16 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
      "load drops away while transmitting (reset, flashing): the filter would ring up to ≈ 29 V (U702: 26 V max.),\n"
      "with D701 to ≈ 14 V.", [
         Part("Device:L", "L701", "120µ 1A", "Inductor_SMD:L_Bourns_SRR1260", {"1": "SW_ENV", "2": "ENV1"}, rot_=90,
-             fields=src("744771212", alt=("Bourns", "SRR1260-121M"))),
+             fields=src("SRR1260-121K", BOURNS, (WE, "744771212"))),
         C("C704", "330n C0G 50V", "ENV1", "GND", C2220),
         Part("Device:L", "L702", "82µ 1A", "Inductor_SMD:L_Bourns_SRR1260", {"1": "ENV1", "2": "VENV_F"}, rot_=90,
-             fields=src("744771182", alt=("Bourns", "SRR1260-820M"))),
+             fields=src("SRR1260-820M", BOURNS, (WE, "744771182"))),
         C("C705", "68n C0G 50V", "VENV_F", "GND", C1206),
         Part("Diode:SS34", "D701", "SS34", "Diode_SMD:D_SMA", {"A": "VENV_F", "K": "+VIN"}, fields=SS34),
         R("R703", "0.1 1%", "VENV_F", "VENV", R1206),
         Part("Amplifier_Current:INA180A1", "U702", "INA180A1", "Package_TO_SOT_SMD:SOT-23-5", {
-            "+": "VENV_F", "-": "VENV", "V+": "+3V3", "GND": "GND", "": "I_PA"}, fields=src("INA180A1IDBVR", TI)),
+            "+": "VENV_F", "-": "VENV", "V+": "+3V3", "GND": "GND", "": "I_PA"},
+             fields=src("INA180A1IDBVR", TI, lcsc="C122228")),
         C("C706", "100n", "+3V3", "GND"),
         R("R704", "47k", "VENV", "VENV_SENSE"), R("R705", "10k", "VENV_SENSE", "GND"), C("C707", "100n", "VENV_SENSE", "GND"),
         TP("TP702", "VENV"),
@@ -79,7 +81,7 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170 and their driver", [
             "1A0": "CLK_TX", "1A1": "CLK_TX", "1A2": "CLK_TX", "1A3": "GND",
             "2A0": "CLK_TX", "2A1": "CLK_TX", "2A2": "CLK_TX", "2A3": "GND",
             "1Y0": "G1", "2Y0": "G1", "1Y1": "G2", "2Y1": "G2", "1Y2": "G3", "2Y2": "G3", "1Y3": None, "2Y3": None},
-             fields=src("SN74ACT244DWR", TI)),
+             fields=src("SN74ACT244DWR", TI, lcsc="C6928")),
         C("C802", "100n", "+5V", "GND"), C("C803", "10µ", "+5V", "GND", C1206),
         R("R801", "10k", "G1", "GND"), R("R802", "10k", "G2", "GND"), R("R803", "10k", "G3", "GND"),
         R("R804", "10k", "CLK_TX", "GND"),

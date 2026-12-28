@@ -1,11 +1,11 @@
 name: board release
 
 # A tag osw-5w-vX.Y or osw-25w-vX.Y publishes that board (hardware/README.md) as a GitHub release, with the files KiCad
-# makes from the tag: the Gerbers and drill files for the board house, the BOM, the position file, the schematic, the
-# assembly drawing and the 3D model. The first line of the annotated tag's message is the title of the release, the
-# rest of it the text (one line per paragraph: GitHub keeps the line breaks of a release); the workflow adds the list
-# of files and the documents. Versions 0.x are pre-releases, as for the firmware. The tags si5351-quicktest-v* of the
-# firmware belong to flasher.yml.
+# makes from the tag: the Gerbers and drill files for the board house, the BOM, the position file, the two files for an
+# order with assembly at JLCPCB, the schematic, the assembly drawing and the 3D model. The first line of the annotated
+# tag's message is the title of the release, the rest of it the text (one line per paragraph: GitHub keeps the line
+# breaks of a release); the workflow adds the list of files and the documents. Versions 0.x are pre-releases, as for the
+# firmware. The tags si5351-quicktest-v* of the firmware belong to flasher.yml.
 #
 #   git tag -a osw-25w-v0.3 -F notes.txt && git push origin osw-25w-v0.3
 #
@@ -98,6 +98,12 @@ jobs:
           cp "${zips[0]}" "$out/$TAG-gerbers.zip"
           cp "$PRJ/osw-bom.csv" "$out/$TAG-bom.csv"
           cp "$DOCS/fab/osw-pos.csv" "$out/$TAG-positions.csv"
+          jlcpcb=no                                    # not for osw-v0.2, whose fab.py does not write them
+          if ls "$DOCS"/fab/*-jlcpcb-bom.csv > /dev/null 2>&1; then
+            jlcpcb=yes
+            cp "$DOCS"/fab/*-jlcpcb-bom.csv "$out/$TAG-jlcpcb-bom.csv"
+            cp "$DOCS"/fab/*-jlcpcb-cpl.csv "$out/$TAG-jlcpcb-cpl.csv"
+          fi
           kicad-cli sch export pdf -o "$out/$TAG-schematic.pdf" "$PRJ/osw.kicad_sch"
           fab=(--mode-single --include-border-title --sketch-pads-on-fab-layers --crossout-DNP-footprints-on-fab-layers
                --black-and-white --scale 0)
@@ -143,8 +149,13 @@ jobs:
             row --- ---
             row "$TAG-gerbers.zip" "The Gerbers and drill files for the board house: four layers, stack-up\
               JLC04161H-7628 ([layout]($at/$DOCS/LAYOUT.md))."
-            row "$TAG-bom.csv" "The parts list: value, footprint, manufacturer and part number, second source, DNP."
+            row "$TAG-bom.csv" "The parts list: value, footprint, manufacturer and part number, second source, LCSC\
+              number, who places the part, DNP."
             row "$TAG-positions.csv" "The positions of the fitted parts for assembly, in mm, without the DNP parts."
+            if [ $jlcpcb = yes ]; then
+              row "$TAG-jlcpcb-bom.csv, $TAG-jlcpcb-cpl.csv" "For an order with assembly at JLCPCB: the parts list and\
+                the positions of the parts it places ([ordering]($at/hardware/README.md#ordering-with-assembly-at-jlcpcb))."
+            fi
             row "$TAG-schematic.pdf" "The schematic."
             row "$TAG-assembly.pdf" "The assembly drawing of the top side: outlines, pads, designators and values;\
               DNP parts crossed out."

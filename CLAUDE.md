@@ -21,9 +21,12 @@ question needs it.
   post. Never add German documents to the repository. Not documents: the German labels of the 3D view for German
   browsers, and the images with German labels that `--blog` writes for the blog post.
 - **Documents** of the project are Markdown files in the repository, not Claude Docs or Word files.
-- **Parts:** Würth Elektronik is the first source wherever Würth makes the part (symbol fields Manufacturer/MPN,
-  the second source in Manufacturer 2/MPN 2). Generic passives without a Würth part stay generic, without an MPN.
-  Toroid cores stay Micrometals/Amidon and Fair-Rite.
+- **Parts** (28 December 2026): a standard part first, well stocked and cheap (Murata, Yageo, Samsung, TDK, KEMET for
+  resistors and capacitors), Würth Elektronik first where it counts: antenna jack, DC jack, terminals, encoder, spacers,
+  film capacitors and the inductors the boards have its footprints for. Every part has its number, resistors and
+  capacitors from the table `RC` in `design.py`. Fields: Manufacturer/MPN, the second source in Manufacturer 2/MPN 2,
+  "LCSC Part #" with the part behind it in "LCSC MPN", and "Assembly" (JLCPCB or by hand). C0G is never replaced by X7R.
+  The special ICs are bought as originals (Mouser). Toroid cores stay Micrometals/Amidon and Fair-Rite.
 - **Privacy:** never put the owner's name or e-mail address into requests to outside services.
 - **Git:** commit or push only when asked. Commit with the identity of the earlier commits
   (`git log -1 --format='%an <%ae>'`), passed with `git -c user.name=… -c user.email=…`, without changing the
@@ -48,8 +51,9 @@ question needs it.
   `VALUE_FAB`, `REF_FAB` in `board.py`, the module that `update.py`, `layoutcheck.py` and `render3d.py` share).
 - **The schematic is drawn from `design.py` and `sheets.py`** with `redraw.py`. F8 in the PCB editor takes its changes
   onto the board, or without KiCad `update.py` (alone it lists them, `--apply` takes them over). Then
-  `fab.py --board 25w --docs` writes the BOM and the schematic PDF again. If `redraw.py` refuses because the schematic
-  was edited in KiCad, show the owner what was edited.
+  `fab.py --board 25w --docs` writes the BOM and the schematic PDF again; without `--docs` it writes the Gerbers too, with
+  the parts list and the positions for an order with assembly at JLCPCB (hardware/README.md). If `redraw.py` refuses
+  because the schematic was edited in KiCad, show the owner what was edited.
 - Never use `--force`, with either script (`redraw.py`, `osw_25w/placement.py`). Both refuse while KiCad has the
   project open (its lock files `~*.lck` next to the project).
 - KiCad 10 runs in a container (podman; with docker use `-u $(id -u):$(id -g)` instead of `--userns=keep-id`,

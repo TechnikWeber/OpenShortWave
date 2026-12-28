@@ -777,6 +777,39 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        - 7. **The hole H9 of the 5 W board** stays at (153, 4) mm.
        - 12. **The blog post** gets a paragraph on the turns once the first coil is measured. The owner has no core yet;
          the measuring, in the lab with a calibrated meter, and photographs of the wound cores stand in NEXT.md.
+   - z30. **Standard parts first, and both boards ready for assembly at JLCPCB, 28 December 2026.** The owner asked for
+     the cost of both parts lists, for standard parts where they make sense, and for files JLCPCB can take as they are;
+     the proposal had twelve points, answered one by one the same day. All but one are in both boards:
+     - **The sources turned round** (points 1 to 4, 8, 9 and 11). First the standard part: Yageo for the resistors, Yageo,
+       Samsung, Murata, TDK and KEMET for the capacitors, Panasonic for the electrolytics, Bourns for L701 and L702 of the
+       5 W board. Würth Elektronik stays first for the antenna jack and the DC jack (the owner: they are to be good), the
+       terminals, the encoder, the spacers under the heat sink, the film capacitors and the inductors of the envelope
+       filter (25 W), of the front buck and of the band-passes. Until then it was "Würth first" (5 December 2026). The
+       special ICs are bought as originals from Mouser; whether parts from LCSC do as well can be tried later.
+     - **Every resistor and capacitor has a number,** from one table in `design.py` (`RC`); a value without an entry stops
+       the script. In the RF path stand Yageo's 1 kV types of C0G in 1206, the same on both boards.
+     - **New fields** (point 10), and columns of the BOM: "LCSC Part #", "LCSC MPN" (the part behind the number) and
+       "Assembly" (who places the part).
+     - **JLCPCB places 210 parts of either board:** the 0805 resistors, the X7R and X5R capacitors, five values of C0G,
+       the small diodes and transistors (points 1, 2, 3 and 7) and, on the owner's wish, the band relays (point 6), which
+       cost 1.05 $ there instead of 4.67 $ at Mouser. The other C0G capacitors, one or two of a kind, are soldered by hand:
+       each type costs 3 $ extra there. `fab.py` writes the parts list and the position file; release.yml attaches them.
+       The rotations (SOT-23 180°, relay 270°) follow the tables of three plugins for KiCad and agree with pin 1 of the
+       footprints. Checked for both boards: every pad of the 210 parts, computed from the position file, meets its opening
+       in the paste layer of the Gerbers.
+     - **Found on the way** (point 12): the SRR1260-121M of L701 (5 W) does not exist, the SRR1260-121K does. Of the
+       Murata second sources GRM21BR71H104KA01L is discontinued, GRM2165C1H… and GRM32DR71E106KA12L are not for new
+       designs. The Vishay CRCW0603 of 2.7 Ω was not to be had anywhere: the gate resistors are ROHM ESR03 now (4.7 Ω
+       Vishay). D904 carries the name of its first source as its value, USBLC6-2SC6.
+     - **No cheaper jack with the holes of the Würth BNC jack** was found (point 9): Pasternack PE51240 and Fairview
+       FMCN44287 have the same pattern in their drawings, with the front 4.45 mm further out. Würth stays for now.
+     - **On the boards only fields changed,** of 409 and 345 parts, and the value of D904: no pad, no net, no copper. ERC,
+       DRC with parity, netlist and layout check clean on both.
+     - **Cost** (estimate): the standard parts save about 63 € on a 25 W board and 71 € on a 5 W board, 37 and 44 € of it
+       the relays. The assembly, parts included, comes to about 66 and 64 $ for two boards.
+     - **Decided on the way:** no oven and no stencil; the owner has a rework station with hot air, a dispenser and an
+       iron for the rest.
+     - **Not decided:** the 10 m low-pass with 120 and 220 pF (point 5, NEXT.md).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

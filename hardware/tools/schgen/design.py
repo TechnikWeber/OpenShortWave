@@ -34,88 +34,161 @@ TP_FP = "TestPoint:TestPoint_Pad_D1.5mm"
 T37, T68 = "osw:L_Toroid_T37_Vertical", "osw:L_Toroid_T68_Vertical"      # standing
 FT50 = "osw:L_Toroid_T50_Vertical"            # standing: T50 and FT50 cores
 T106 = "osw:L_Toroid_T106_Horizontal"         # lying flat, both ends at the gap of the winding
+CP_8X10, CP_6X5 = "Capacitor_SMD:CP_Elec_8x10", "Capacitor_SMD:CP_Elec_6.3x5.4"           # aluminium electrolytics
 
-# Sources for the BOM (Manufacturer/MPN, Manufacturer 2/MPN 2): Würth Elektronik first wherever it makes the part
-# (order codes checked against the Würth datasheets in December 2026), a standard part of another maker second.
-# Resistors and capacitors without a Würth part stay generic, without an MPN: the Value field and the footprint give
-# value, size and rating. Resistors: thick film, 1 %. C0G capacitors: 5 % (3.3 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V
-# where the Value field names no voltage. Every other part has a standard part as its first source. The second
-# sources of the Würth resistors and capacitors follow the code systems of Yageo (RC), Murata (GRM) and Samsung:
-# any part with the same value, size and rating fits.
-WE = "Würth Elektronik"
-WE_R = {  # WRIS-RSKS thick film, anti-sulfur: 0805 and 1206, 1 %, 0.25 W (330 Ω: 5 %; 0 Ω: jumper); 0603 5.6 Ω:
-    # 5 %, 0.1 W
-    (R0805, "0"): "560112120002", (R0805, "10"): "560112120008", (R0805, "100"): "560112120020",
-    (R0805, "330"): "560112120014", (R0805, "1k"): "560112120027", (R0805, "4.7k"): "560112120030",
-    (R0805, "10k"): "560112120004", (R0805, "22k"): "560112120032", (R0805, "47k"): "560112120034",
-    (R0805, "100k"): "560112120013", (R1206, "2.2k"): "560112132019",
-    (R0805, "2.2"): "560112120018", (R1206, "1.2"): "560112132010", (R0603, "5.6"): "560112116051"}
-WE_C = {  # WCAP-CSGP up to 100 V (NP0 = C0G 50 V, X7R 50 V or 25 V, X5R 16 V or 10 V), WCAP-CSMH 200 V and up,
-    # WCAP-FTBP (polypropylene) and WCAP-FTBE (polyester) film
-    (C0805, "47p C0G"): "885012007055", (C0805, "150p C0G"): "885012007058", (C0805, "220p C0G"): "885012007059",
-    (C0805, "1n C0G"): "885012007063", (C0805, "10n"): "885012207092", (C0805, "100n"): "885012207098",
-    (C0805, "330n"): "885012207101", (C0805, "1µ"): "885012207078", (C0805, "1µ 25V"): "885012207078",
-    (C1206, "10µ"): "885012208069", (C1206, "10µ 25V"): "885012208069", (C1206, "22µ"): "885012108018",
-    (C1206, "220p C0G 100V"): "885342008002", (C1206, "220p C0G 200V"): "885342008002",
-    (C1206, "330p C0G 100V"): "885012008070",
-    (C1210, "10µ 25V"): "885012209028", (C0402, "1µ 10V"): "885012105012", (C0402, "100n 16V"): "885012205037",
-    (FILM_L, "1.5µ 250V PP"): "890273326007CS", (FILM_S, "330n 250V PET"): "890273425001CS"}
+# Where the parts come from: the fields of the symbols and the columns of the BOM (since 28 December 2026).
+# - Manufacturer/MPN, Manufacturer 2/MPN 2: the first and the second source, standard parts that Mouser and DigiKey sell.
+#   Würth Elektronik comes first where the part is worth it or the board has its footprint: antenna jack, DC jack, screw
+#   terminals, encoder, spacers of the heat sink, the inductors of the envelope filter (25 W board), of the front buck
+#   and of the receive band-pass, the film capacitors. For other parts that Würth makes its number is the second source.
+# - LCSC Part #: the number at LCSC, which JLCPCB uses too; LCSC MPN: the part behind it, the first source itself or
+#   another one of the same value, size and rating. No number: not found there in December 2026.
+# - Assembly: who places the part. JLCPCB the small standard parts and the band relays (fab.py writes the files for the
+#   order); "by hand" everything else, bought as the original.
+# Resistors: thick film, 1 %. C0G capacitors: 5 % (3.3 and 4.7 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field
+# names no voltage, and never X7R in their place: many of JLCPCB's Basic parts of the same value are.
+WE, YAGEO, SAM, MU, TDK = "Würth Elektronik", "Yageo", "Samsung Electro-Mechanics", "Murata", "TDK"
+KEMET, VISHAY, ROHM, PANASONIC, BOURNS, LITTELFUSE = "KEMET", "Vishay", "ROHM", "Panasonic", "Bourns", "Littelfuse"
+TI, ST, DIODES, ONSEMI, OMRON = "Texas Instruments", "STMicroelectronics", "Diodes Incorporated", "onsemi", "Omron"
 
 
-MU, SAM = "Murata", "Samsung Electro-Mechanics"
-STD_C = {  # second sources of the Würth capacitors: (footprint, Value field) -> (manufacturer, part number)
-    (C0805, "100n"): (MU, "GRM21BR71H104KA01L"), (C0805, "10n"): (MU, "GRM21BR71H103KA01L"),
-    (C0805, "330n"): (SAM, "CL21B334KBFNNNE"), (C0805, "1µ"): (MU, "GRM21BR71E105KA99L"),
-    (C0805, "1µ 25V"): (MU, "GRM21BR71E105KA99L"), (C0805, "1n C0G"): (MU, "GRM2165C1H102JA01D"),
-    **{(C0805, f"{v} C0G"): (MU, f"GRM2165C1H{code}JA01D") for v, code in (
-        ("47p", "470"), ("150p", "151"), ("220p", "221"))},
-    (C1206, "10µ"): (MU, "GRM31CR71E106KA12L"), (C1206, "10µ 25V"): (MU, "GRM31CR71E106KA12L"),
-    (C1206, "22µ"): (MU, "GRM31CR61C226KE15L"), (C1210, "10µ 25V"): (MU, "GRM32ER71E106KA12L"),
-    **{(C1206, f"{v} C0G 100V"): ("KEMET", f"C1206C{code}J1GACTU") for v, code in (("220p", "221"), ("330p", "331"))},
-    (C0402, "1µ 10V"): (MU, "GRM155R61A105KE15D"), (C0402, "100n 16V"): (MU, "GRM155R71C104KA88D"),
-    ("CP", "47µ 16V"): ("Panasonic", "EEE-FK1C470P"), ("CP", "220µ 25V"): ("Panasonic", "EEE-FK1E221P"),
-}
-
-
-def yageo(fp, val):
-    """Yageo order code of a resistor (RC series, thick film, 1 %; 0 ohm: jumper), the second source."""
-    size = {R0603: "0603", R0805: "0805", R1206: "1206"}[fp]
-    if val == "0":
-        return f"RC{size}JR-070RL"
-    num, mult = (val[:-1], "K") if val.endswith("k") else (val, "R")
-    code = num.replace(".", mult) if "." in num else num + mult
-    return f"RC{size}FR-07{code}L"
-
-
-def src(mpn=None, mfr=WE, alt=None):
-    """BOM fields: the first source, and alt = (manufacturer, part number) as the second."""
+def src(mpn=None, mfr=WE, alt=None, lcsc=None, jlc=False):
+    """The fields of a part. mfr and mpn: its first source; alt = (manufacturer, part number): the second; lcsc: its
+    number at LCSC, or (number, the part behind it) where that is another part; jlc: JLCPCB places it. Without an mpn
+    the source is open."""
     f = {"Manufacturer": mfr, "MPN": mpn} if mpn else {}
     if alt:
         f.update({"Manufacturer 2": alt[0], "MPN 2": alt[1]})
+    if lcsc:
+        number, behind = lcsc if isinstance(lcsc, tuple) else (lcsc, f"{mfr} {mpn}")
+        f.update({"LCSC Part #": number, "LCSC MPN": behind})
+    f["Assembly"] = "JLCPCB" if jlc else "by hand"
     return f
 
 
-def two_sources(we, std):
-    """Würth first and the standard part second where Würth makes the part; the others stay generic (no MPN)."""
-    return src(we, alt=std) if we else {}
+# The resistors and capacitors: (footprint, Value field) -> fields. A new value needs its line here.
+RC = {
+    # 0805 resistors, 0.125 W, placed by JLCPCB: at LCSC the UNI-ROYAL type, a Basic part; Würth WRIS-RSKS second
+    **{(R0805, value): src(mpn, YAGEO, (WE, we) if we else None, (number, f"UNI-ROYAL {uni}"), jlc=True)
+       for value, mpn, we, number, uni in (
+        ("0", "RC0805JR-070RL", "560112120002", "C17477", "0805W8F0000T5E"),
+        ("2.2", "RC0805FR-072R2L", "560112120018", "C17521", "0805W8F220KT5E"),
+        ("10", "RC0805FR-0710RL", "560112120008", "C17415", "0805W8F100JT5E"),
+        ("22", "RC0805FR-0722RL", None, "C17561", "0805W8F220JT5E"),
+        ("33", "RC0805FR-0733RL", None, "C17634", "0805W8F330JT5E"),
+        ("51", "RC0805FR-0751RL", None, "C17738", "0805W8F510JT5E"),
+        ("100", "RC0805FR-07100RL", "560112120020", "C17408", "0805W8F1000T5E"),
+        ("120", "RC0805FR-07120RL", None, "C17437", "0805W8F1200T5E"),
+        ("470", "RC0805FR-07470RL", None, "C17710", "0805W8F4700T5E"),
+        ("1k", "RC0805FR-071KL", "560112120027", "C17513", "0805W8F1001T5E"),
+        ("2.2k", "RC0805FR-072K2L", None, "C17520", "0805W8F2201T5E"),
+        ("4.7k", "RC0805FR-074K7L", "560112120030", "C17673", "0805W8F4701T5E"),
+        ("10k", "RC0805FR-0710KL", "560112120004", "C17414", "0805W8F1002T5E"),
+        ("22k", "RC0805FR-0722KL", "560112120032", "C17560", "0805W8F2202T5E"),
+        ("33k", "RC0805FR-0733KL", None, "C17633", "0805W8F3302T5E"),
+        ("47k", "RC0805FR-0747KL", "560112120034", "C17713", "0805W8F4702T5E"),
+        ("100k", "RC0805FR-07100KL", "560112120013", "C149504", "0805W8F1003T5E"))},
+    # the other resistors, one or two of a kind
+    (R0805, "2.7"): src("RC0805FR-072R7L", YAGEO, lcsc="C137547"),
+    (R0805, "24"): src("RC0805FR-0724RL", YAGEO, lcsc="C185291"),
+    (R1206, "1.2"): src("RC1206FR-071R2L", YAGEO, (WE, "560112132010"), "C137363"),
+    (R1206, "4.7"): src("RC1206FR-074R7L", YAGEO, lcsc="C137258"),
+    (R1206, "47"): src("RC1206FR-0747RL", YAGEO, lcsc="C137268"),
+    (R1206, "2.2k"): src("RC1206FR-072K2L", YAGEO, (WE, "560112132019"), "C114933"),
+    (R2512, "24"): src("RC2512FK-0724RL", YAGEO, lcsc="C877885"),                                       # 1 W
+    (R2512, "4.7k"): src("RC2512FK-074K7L", YAGEO, lcsc="C163339"),                                     # 1 W
+    # current shunts: ±100 and ±50 ppm/K
+    (R1206, "0.1 1%"): src("PT1206FR-7W0R1L", YAGEO, lcsc="C3033268"),
+    (R2512, "20m 1% 1W"): src("PA2512FKE7W0R02E", YAGEO, lcsc="C375689"),                               # 2 W
+    # gate resistors of the 25 W PA: 0.07 W each beside drivers that reach 82 °C, so 0603 types of 0.25 to 0.33 W
+    (R0603, "2.7"): src("ESR03EZPF2R70", ROHM, (PANASONIC, "ERJ-PA3J2R7V")),
+    (R0603, "3.9"): src("ESR03EZPF3R90", ROHM, (PANASONIC, "ERJ-PA3J3R9V")),
+    (R0603, "4.7"): src("CRCW06034R70FKEAHP", VISHAY, (PANASONIC, "ERJ-PA3J4R7V"), "C313771"),
+    (R0603, "5.6"): src("ESR03EZPF5R60", ROHM, (VISHAY, "CRCW06035R60FKEAHP")),
+    # X7R and X5R (22 µF, 1 µF in 0402), placed by JLCPCB; the voltage in the Value field is the least that will do
+    (C0402, "1n"): src("CC0402KRX7R9BB102", YAGEO, (MU, "GRM155R71H102KA01D"),
+                       ("C1523", "Fenghua 0402B102K500NT"), jlc=True),
+    (C0402, "100n 16V"): src("CL05B104KO5NNNC", SAM, (MU, "GRM155R71C104KA88D"), "C1525", jlc=True),
+    (C0402, "1µ 10V"): src("CL05A105KA5NQNC", SAM, (MU, "GRM155R61A105KE15D"), "C52923", jlc=True),
+    (C0805, "10n"): src("CL21B103KBANNNC", SAM, (WE, "885012207092"), "C1710", jlc=True),
+    (C0805, "47n"): src("CL21B473KBCNNNC", SAM, (YAGEO, "CC0805KRX7R9BB473"), "C53134", jlc=True),
+    (C0805, "100n"): src("CC0805KRX7R9BB104", YAGEO, (WE, "885012207098"), "C49678", jlc=True),
+    (C0805, "220n"): src("CL21B224KBFNNNE", SAM, (KEMET, "C0805C224K5RACTU"), "C5378", jlc=True),
+    (C0805, "330n"): src("CL21B334KBFNNNE", SAM, (WE, "885012207101"), ("C1740", "Fenghua 0805B334K500NT"), jlc=True),
+    **{(C0805, value): src("CL21B105KBFNNNE", SAM, (WE, "885012207078"), "C28323", jlc=True)
+       for value in ("1µ", "1µ 25V")},
+    **{(C1206, value): src("GRM31CR71E106KA12L", MU, (SAM, "CL31B106KAHNNNE"), "C77093", jlc=True)
+       for value in ("10µ", "10µ 25V")},
+    (C1206, "22µ"): src("CL31A226KAHNNNE", SAM, (MU, "GRM31CR61E226KE15L"), "C12891", jlc=True),
+    (C1210, "10µ 25V"): src("CL32B106KBJNNNE", SAM, (MU, "GRM32ER71H106KA12L"), "C138687", jlc=True),   # 50 V
+    # C0G that JLCPCB places
+    (C0805, "33p C0G"): src("CC0805JRNPO9BN330", YAGEO, lcsc="C107115", jlc=True),
+    (C0805, "100p C0G"): src("CL21C101JBANNNC", SAM, (YAGEO, "CC0805JRNPO9BN101"), "C1790", jlc=True),
+    (C0805, "1n C0G"): src("CC0805JRNPO9BN102", YAGEO, (WE, "885012007063"), "C62774", jlc=True),
+    (C0805, "2.2n C0G"): src("CL21C222JBFNNNE", SAM, (KEMET, "C0805C222J5GACTU"), "C28260", jlc=True),
+    (C0805, "33n C0G"): src("C2012C0G1H333J125AA", TDK, (TDK, "CGA4J2C0G1H333J125AA"),
+                            ("C342800", "TDK CGA4J2C0G1H333JT0Y0N"), jlc=True),
+    # C0G soldered by hand: one or two of a kind
+    **{(C0805, f"{value} C0G"): src(f"CC0805JRNPO9BN{code}", YAGEO, (WE, we) if we else None, number)
+       for value, code, we, number in (
+        ("56p", "560", None, "C113831"), ("150p", "151", "885012007058", "C107111"), ("200p", "201", None, "C520004"),
+        ("220p", "221", "885012007059", "C107112"), ("330p", "331", None, "C107116"), ("560p", "561", None, "C107119"))},
+    (C0805, "10n C0G 50V"): src("C2012C0G1H103J060AA", TDK, (YAGEO, "CC0805JKNPO9BN103"),
+                                ("C97905", "Murata GRM2195C1H103JA01D")),
+    (C1206, "10n C0G 50V"): src("CC1206JKNPO9BN103", YAGEO, (KEMET, "C1206C103J5GACTU"), "C326648"),
+    (C1206, "22n C0G 50V"): src("CC1206JRNPO9BN223", YAGEO, (MU, "GRM3195C1H223JA01D"), "C7500389"),
+    (C1206, "47n C0G 50V"): src("GRM31M5C1H473JA01L", MU, (TDK, "C3216C0G1H473J115AA"), "C21812"),
+    (C1206, "68n C0G 50V"): src("GRM31C5C1H683JA01L", MU, (TDK, "C3216C0G1H683J160AA"), "C77084"),
+    (C2220, "330n C0G 50V"): src("C2220C334J5GACTU", KEMET),
+    # C0G in the RF path, 1206: the same parts for the 100 V of the 5 W board and the 200 V of the 25 W board. Yageo's
+    # 1 kV series, where it ends 500 or 630 V
+    **{(C1206, f"{value} C0G {volts}V"): src(f"CC1206JKNPOCBN{code}", YAGEO, (WE, we) if we else None, number)
+       for volts in (100, 200) for value, code, we, number in (
+        ("10p", "100", None, "C107172"), ("68p", "680", None, "C107178"), ("120p", "121", None, "C113873"),
+        ("150p", "151", None, "C326703"), ("180p", "181", None, "C541494"), ("220p", "221", "885342008002", "C107175"),
+        ("270p", "271", None, "C113874"), ("330p", "331", None, "C541495"), ("390p", "391", None, "C326659"),
+        ("470p", "471", None, "C107177"), ("560p", "561", None, "C541496"), ("680p", "681", None, "C541497"),
+        ("820p", "821", None, "C527262"), ("1n", "102", None, "C113872"))},
+    **{(C1206, f"1.5n C0G {volts}V"): src("CC1206JRNPOBBN152", YAGEO, lcsc="C326591") for volts in (100, 200)},
+    (C1206, "3.3p C0G 200V"): src("CC1206CRNPOBBN3R3", YAGEO, lcsc="C577067"),
+    (C1206, "4.7p C0G 200V"): src("C1206C479C2GACTU", KEMET),
+    (C1206, "6.8p C0G 200V"): src("CC1206DRNPOBBN6R8", YAGEO, (KEMET, "C1206C689C2GACTU"), "C577074"),
+    (C1206, "1.2n C0G 100V"): src("C1206C122J1GACTU", KEMET, lcsc=("C2929774", "PSA FM31N122J631EEG")),
+    (C1206, "1.8n C0G 200V"): src("C1206C182J2GACTU", KEMET),
+    (C1206, "2.2n C0G 200V"): src("CC1206JKNPOBBN222", YAGEO, (KEMET, "C1206C222J2GACTU"), "C527261"),
+    (C1206, "2.7n C0G 200V"): src("C1206C272J2GACTU", KEMET, lcsc=("C961516", "C1206N272J251T, 250 V")),
+    (C1206, "4.7n C0G 200V"): src("C3216C0G2J472J085AA", TDK, lcsc="C342746"),
+    (C1206, "10n C0G 200V"): src("C1206C103J2GACAUTO", KEMET, ("PSA", "FM31N103J201EEG"), "C2171104"),
+    (C1206, "15n C0G 200V"): src("C1206C153JCGACAUTO", KEMET, (KEMET, "C1206C153J2GACAUTO")),
+    # open: 110 and 200 pF, the 10 m low-pass, are hardly sold with these ratings
+    **{(C1206, f"{value} C0G {volts}V"): src() for value in ("110p", "200p") for volts in (100, 200)},
+    # film: Würth WCAP-FTBP (polypropylene) and WCAP-FTBE (polyester); aluminium electrolytics
+    (FILM_L, "1.5µ 250V PP"): src("890273326007CS"),
+    (FILM_S, "330n 250V PET"): src("890273425001CS"),
+    (CP_8X10, "220µ 25V"): src("EEE-FK1E221P", PANASONIC, (WE, "865060453007"),
+                               ("C178562", "Panasonic EEEFK1V221P, 35 V")),
+    (CP_6X5, "47µ 16V"): src("EEE-FK1C470P", PANASONIC, (WE, "865060343004"), "C336261"),
+}
+
+
+def rc(fp, val):
+    """The fields of a resistor or capacitor from the table RC."""
+    key = (BASE_FP.get(fp, fp), val)
+    if key not in RC:
+        raise KeyError(f"no source for {val} in {fp}: add it to RC in design.py")
+    return RC[key]
 
 
 def R(ref, val, a, b, fp=R0805, dnp=False):
-    base = BASE_FP.get(fp, fp)
-    we = WE_R.get((base, val))
-    return Part("Device:R", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp,
-                fields=two_sources(we, ("Yageo", yageo(base, val)) if we else None))
+    return Part("Device:R", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp, fields=rc(fp, val))
 
 
 def C(ref, val, a, b, fp=C0805, dnp=False):
-    base = BASE_FP.get(fp, fp)
-    return Part("Device:C", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp,
-                fields=two_sources(WE_C.get((base, val)), STD_C.get((base, val))))
+    return Part("Device:C", ref, val, fp, {"1": a, "2": b}, rot_=90, dnp=dnp, fields=rc(fp, val))
 
 
-def CP(ref, val, plus, minus, fp="Capacitor_SMD:CP_Elec_8x10", we=None):
-    return Part("Device:C_Polarized", ref, val, fp, {"1": plus, "2": minus},
-                fields=two_sources(we, STD_C.get(("CP", val))))
+def CP(ref, val, plus, minus, fp=CP_8X10):
+    return Part("Device:C_Polarized", ref, val, fp, {"1": plus, "2": minus}, fields=rc(fp, val))
 
 
 def L(ref, val, a, b, fp="Inductor_SMD:L_1008_2520Metric", fields=None, dnp=False):
@@ -124,7 +197,7 @@ def L(ref, val, a, b, fp="Inductor_SMD:L_1008_2520Metric", fields=None, dnp=Fals
 
 def FB(ref, a, b, dnp=False):
     return Part("Device:FerriteBead_Small", ref, "600R@100MHz", "Inductor_SMD:L_0805_2012Metric", {"1": a, "2": b},
-                rot_=90, dnp=dnp, fields=src("742792040", alt=(MU, "BLM21PG601SN1D")))
+                rot_=90, dnp=dnp, fields=src("BLM21PG601SN1D", MU, (WE, "742792040"), "C41556732"))
 
 
 T37_6 = src("T37-6", "Micrometals", ("Amidon", "T-37-6"))      # iron powder, mix 6
@@ -142,17 +215,17 @@ def band_relay(ref, coil, com1, no1, com2, no2, dnp=False):
     """Band relay: contact 11-14 connects com1 to the band side no1, 21-24 connects com2 to no2."""
     return Part("Relay:Omron_G6K-2", ref, "G6K-2F-Y 5VDC", "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y", {
         "A1": "+5V", "A2": coil, "11": com1, "12": None, "14": no1, "21": com2, "22": None, "24": no2}, dnp=dnp,
-        fields=src("G6K-2F-Y DC5", "Omron"))
+        fields=src("G6K-2F-Y DC5", OMRON, lcsc=("C47190", "Omron G6K-2F-Y-TR DC5"), jlc=True))
 
 
-TACT = src("430186043716", alt=("Omron", "B3F-1000"))          # WS-TATV 6 x 6 mm, 4.3 mm, 160 gf
-TI, ST, DIODES, ONSEMI = "Texas Instruments", "STMicroelectronics", "Diodes Incorporated", "onsemi"
-SS34 = src("SSA34-E3/61T", "Vishay", (DIODES, "B340A-13-F"))   # any SS34 in SMA fits; Vishay calls it SSA34
-L78M05 = src("L78M05CDT-TR", ST)
-AP2112 = src("AP2112K-3.3TRG1", DIODES)
-TLV9062 = src("TLV9062IDR", TI)
+TACT = src("B3F-1000", OMRON, (WE, "430186043716"))            # 6 x 6 mm, 4.3 mm high
+# any SS34 in SMA fits; Vishay calls it SSA34
+SS34 = src("SSA34-E3/61T", VISHAY, (DIODES, "B340A-13-F"), ("C8678", "MDD SS34"), jlc=True)
+L78M05 = src("L78M05CDT-TR", ST, lcsc="C55509")
+AP2112 = src("AP2112K-3.3TRG1", DIODES, lcsc="C51118")
+TLV9062 = src("TLV9062IDR", TI, lcsc="C398355")
 CBT3253 = src("SN74CBT3253CDR", TI)     # TI discontinued the SN74CBT3253DR; the C version has the same pins
-BSS138 = src("BSS138", ONSEMI)
+BSS138 = src("BSS138", ONSEMI, lcsc=("C7420339", "hongjiacheng BSS138"), jlc=True)
 
 
 def TP(ref, net, dnp=False):
@@ -170,7 +243,7 @@ def opamp(lib_id, ref, val, fp, a, b, vplus, vminus="GND", fields=None):
 def jk_divider(ref, clk, q0, q1, q1n, vcc="+3.3VA"):
     """Johnson counter of two D flip-flops: q0/q1 are 90 degrees apart at clk/4 (Gray code for S0/S1)."""
     lib, val, fp = "74xx:74HC74", "74LVC74A", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-    f = src("SN74LVC74ADR", "Texas Instruments")
+    f = src("SN74LVC74ADR", TI, lcsc="C7864")
     return [Part(lib, ref, val, fp, {"C": clk, "D": q1n, "Q": q0, "~{Q}": None, "~{R}": vcc, "~{S}": vcc}, unit=1,
                  fields=f),
             Part(lib, ref, val, fp, {"C": clk, "D": q0, "Q": q1, "~{Q}": q1n, "~{R}": vcc, "~{S}": vcc}, unit=2,
@@ -188,8 +261,9 @@ def _power_input(note, protection):
              fields=src("691214110002", alt=("Phoenix Contact", "1751248"))),
         *protection,
         Part("Device:D_Zener", "D102", "SMBJ16A", "Diode_SMD:D_SMB", {"K": "+VIN", "A": "GND"}, rot_=90,
-             fields=src("824520161", alt=("Littelfuse", "SMBJ16A"))),
-        CP("C101", "220µ 25V", "+VIN", "GND", we="865060453007"),
+             fields=src("SMBJ16A", LITTELFUSE, (WE, "824520161"), ("C19077571", "SMBJ16A, 600 W, another maker"),
+                        jlc=True)),
+        CP("C101", "220µ 25V", "+VIN", "GND"),
         C("C102", "10µ 25V", "+VIN", "GND", C1206),
         C("C103", "100n", "+VIN", "GND"),
         Part("power:PWR_FLAG", "#FLG01", "PWR_FLAG", "", {"1": "+VIN"}),
@@ -217,7 +291,7 @@ ANALOG_RAILS = (
     "+5VA from +VIN (LDO, ≈ 40 mA: codec, mixers, op-amps); +3.3VA from +5V (LDO: Si5351,\n"
     "dividers, codec digital). VSYS feeds the Pico 2, whose own converter makes +3V3.", [
         Part("Regulator_Linear:L78L05_SOT89", "U103", "L78L05", "Package_TO_SOT_SMD:SOT-89-3",
-             {"IN": "+VIN", "GND": "GND", "OUT": "+5VA"}, fields=src("L78L05ACUTR", ST)),
+             {"IN": "+VIN", "GND": "GND", "OUT": "+5VA"}, fields=src("L78L05ACUTR", ST, lcsc="C43116")),
         C("C112", "330n", "+VIN", "GND"), C("C113", "10µ", "+5VA", "GND", C1206), C("C114", "100n", "+5VA", "GND"),
         FB("FB102", "+5V", "5V_LDO_IN"), C("C115", "1µ", "5V_LDO_IN", "GND"),
         Part("power:PWR_FLAG", "#FLG05", "PWR_FLAG", "", {"1": "5V_LDO_IN"}),
@@ -244,7 +318,7 @@ FRONT_SUPPLY = (
         Part("osw:LM63610", "U107", "LM63610", HTSSOP16, {
             "VIN": "5VF_IN", "EN": "5VF_IN", "SW": "SW_5VF", "CBOOT": "BST_5VF", "VCC": "VCC_5VF",
             "VSEL": "VCC_5VF", "RT": "GND", "SYNC/MODE": "SYNC_5VF", "~{RESET}": None, "FB": "+5VF",
-            "AGND": "GND", "PGND": "GND"}, fields=src("LM63610DQPWPRQ1", TI)),
+            "AGND": "GND", "PGND": "GND"}, fields=src("LM63610DQPWPRQ1", TI, lcsc="C2868124")),
         C("C126", "220n", "BST_5VF", "SW_5VF"), C("C127", "1µ", "VCC_5VF", "GND"),
         L("L102", "4.7µ", "SW_5VF", "+5VF", "Inductor_SMD:L_Wuerth_MAPI-4030", fields=src("74438357047")),
         C("C128", "22µ", "+5VF", "GND", C1206), C("C129", "22µ", "+5VF", "GND", C1206),
@@ -253,7 +327,7 @@ FRONT_SUPPLY = (
              {"IN": "+VIN", "GND": "GND", "OUT": "+5VF"}, dnp=True, fields=L78M05),
         C("C118", "330n", "+VIN", "GND", dnp=True),
         Part("Regulator_Linear:AP7361C-33E", "U106", "AP7361C-33E", "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
-             {"VI": "+5VF", "GND": "GND", "VO": "+3V3F"}, fields=src("AP7361C-33E-13", DIODES)),
+             {"VI": "+5VF", "GND": "GND", "VO": "+3V3F"}, fields=src("AP7361C-33E-13", DIODES, lcsc="C500795")),
         C("C121", "1µ", "+5VF", "GND"), C("C122", "10µ", "+3V3F", "GND", C1206), C("C123", "100n", "+3V3F", "GND"),
         TP("TP106", "+5VF"), TP("TP107", "+3V3F"),
     ])
@@ -332,12 +406,12 @@ def _housekeeping(p00, p01, p15):
             "~{INT}": None, "P00": p00, "P01": p01, "P02": "BTN1_N", "P03": "BTN2_N",
             "P04": "BAND80", "P05": "BAND40", "P06": "BAND20", "P07": "BAND10", "P10": "PAN80", "P11": "PAN40",
             "P12": "PAN20", "P13": "PAN10", "P14": "TX11_EN", "P15": p15, "P16": "TR", "P17": "ENC_SW"},
-             fields=src("TCA9555PWR", TI)),
+             fields=src("TCA9555PWR", TI, lcsc="C465732")),
         C("C203", "100n", "+3V3", "GND"),
         Part("Analog_ADC:ADS1115IDGS", "U204", "ADS1115", "Package_SO:TSSOP-10_3x3mm_P0.5mm", {
             "VDD": "+3V3", "GND": "GND", "SCL": "I2C_SCL", "SDA": "I2C_SDA", "ADDR": "GND", "ALERT/RDY": None,
             "AIN0": "I_PA", "AIN1": "VIN_SENSE", "AIN2": "TEMP_PA", "AIN3": "VENV_SENSE"},
-             fields=src("ADS1115IDGSR", TI)),
+             fields=src("ADS1115IDGSR", TI, lcsc="C37593")),
         C("C204", "100n", "+3V3", "GND"),
     ])
 
@@ -352,7 +426,7 @@ def _band_relays(note):
             "I5": "PAN80", "I6": "PAN40", "I7": "PAN20", "I8": "PAN10",
             "O1": "BAND80_N", "O2": "BAND40_N", "O3": "BAND20_N", "O4": "BAND10_N",
             "O5": "PAN80_N", "O6": "PAN40_N", "O7": "PAN20_N", "O8": "PAN10_N", "GND": "GND", "COM": "+5V"},
-             fields=src("TBD62083AFWG,EL", "Toshiba")),
+             fields=src("TBD62083AFWG,EL", "Toshiba", lcsc="C165895")),
         C("C205", "10µ", "+5V", "GND", C1206),
         *[R(f"R{212 + i}", "10k", net, "GND") for i, net in enumerate(
             ("BAND80", "BAND40", "BAND20", "BAND10", "PAN80", "PAN40", "PAN20", "PAN10"))],
@@ -382,18 +456,19 @@ SYNTH = Sheet("Synthesizer", "synth.kicad_sch", "Si5351A with 25 MHz TCXO", [
      "The TCXO drives XA through C304 (100 nF, XB open: Figure 14 of the Si5351 datasheet).", [
         Part("Oscillator:Si5351A-B-GT", "U301", "Si5351A-B-GT", "Package_SO:MSOP-10_3x3mm_P0.5mm", {
             "VDD": "+3.3VA", "VDDO": "+3.3VA", "GND": "GND", "XA": "XA", "XB": None, "SCL": "SI_SCL", "SDA": "SI_SDA",
-            "CLK0": "CLK0_RAW", "CLK1": None, "CLK2": "CLK2_RAW"}, fields=src("Si5351A-B-GTR", "Skyworks")),
+            "CLK0": "CLK0_RAW", "CLK1": None, "CLK2": "CLK2_RAW"},
+             fields=src("Si5351A-B-GTR", "Skyworks", lcsc="C504891")),
         C("C301", "100n", "+3.3VA", "GND"), C("C302", "1µ", "+3.3VA", "GND"),
         R("R301", "22", "CLK0_RAW", "CLK_RX"),
         R("R303", "22", "CLK2_RAW", "CLK_TX"), R("R304", "470", "CLK2_RAW", "CLK_MON"),
         TP("TP301", "CLK_RX"), TP("TP303", "CLK_TX"),
     ]),
-    ("Reference", "X301: 25 MHz TCXO, 3.2 × 2.5 mm, clipped sine: Würth 830410011101 (IQD IQXT-604) or CTS\n"
-     "525L25010ITR; pin 1 stays open on both. R305/C303 filter its supply. R307 (0 Ω) leaves room for a series\n"
+    ("Reference", "X301: 25 MHz TCXO, 3.2 × 2.5 mm, clipped sine: CTS 525L25010ITR or Würth 830410011101\n"
+     "(IQD IQXT-604); pin 1 stays open on both. R305/C303 filter its supply. R307 (0 Ω) leaves room for a series\n"
      "resistor, should the edge at XA need one.", [
         Part("osw:TCXO_4pin", "X301", "TCXO 25MHz", "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm",
              {"VC": None, "GND": "GND", "OUT": "TCXO_OUT", "VDD": "TCXO_VDD"},
-             fields=src("830410011101", alt=("CTS", "525L25010ITR"))),
+             fields=src("525L25010ITR", "CTS", (WE, "830410011101"))),
         R("R305", "10", "+3.3VA", "TCXO_VDD"), C("C303", "100n", "TCXO_VDD", "GND"),
         Part("power:PWR_FLAG", "#FLG06", "PWR_FLAG", "", {"1": "TCXO_VDD"}),
         R("R307", "0", "TCXO_OUT", "XA_DRV"),
@@ -407,7 +482,7 @@ RX_PROTECTION = (
     "The band-pass of the band (sheet Band-pass) delivers BPF_OUT. BAV99 clamps what leaks\n"
     "through in TX.", [
         Part("Diode:BAV99", "D401", "BAV99", "Package_TO_SOT_SMD:SOT-23", {"1": "GND", "2": "GND", "3": "BPF_OUT"},
-             fields=src("BAV99,215", "Nexperia")),
+             fields=src("BAV99,215", "Nexperia", lcsc="C2500", jlc=True)),
         C("C403", "100n", "BPF_OUT", "QSD_IN"), R("R411", "10k", "QSD_IN", "VBIAS"),
     ])
 RX_DIVIDER = (
@@ -436,7 +511,8 @@ IQ_AMPLIFIERS = (
     "I = 0° − 180°, Q = 90° − 270°. AC-coupled into the codec (10 kΩ input). 470 Ω at the inputs, as their\n"
     "noise sets the noise figure of the receiver (sim/qsd: 14–17 dB, 24–27 dB with 4.7 kΩ and 470 kΩ).", [
         *opamp("osw:LT6231", "U403", "LT6231", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-               ("I_P", "I_N", "I_AMP"), ("Q_P", "Q_N", "Q_AMP"), "+5VA", fields=src("LT6231CS8#PBF", "Analog Devices")),
+               ("I_P", "I_N", "I_AMP"), ("Q_P", "Q_N", "Q_AMP"), "+5VA",
+               fields=src("LT6231CS8#PBF", "Analog Devices", lcsc="C580237")),
         C("C412", "100n", "+5VA", "GND"),
         R("R403", "470", "QSD_0", "I_N"), R("R404", "470", "QSD_180", "I_P"),
         R("R405", "47k", "I_AMP", "I_N"), C("C413", "150p C0G", "I_AMP", "I_N"), R("R406", "47k", "I_P", "VBIAS"),
@@ -463,7 +539,7 @@ CODEC = Sheet("Codec", "codec.kicad_sch", "PCM3060: 24-bit ADC (RX I/Q) and DAC 
             "SCKI1": "CODEC_SCKI", "SCKI2": "CODEC_SCKI", "BCK1": "I2S_BCK", "BCK2": "I2S_BCK",
             "LRCK1": "I2S_LRCK", "LRCK2": "I2S_LRCK", "DIN": "I2S_DIN", "DOUT": "I2S_DOUT",
             "ZEROL": None, "ZEROR": None, "~{RST}": "CODEC_RST_N", "MODE": "GND", "~{MS}/AD/IFMD": "GND",
-            "MC/SCL/FMT": "I2C_SCL", "MD/SDA/DEMP": "I2C_SDA"}, fields=src("PCM3060PWR", TI)),
+            "MC/SCL/FMT": "I2C_SCL", "MD/SDA/DEMP": "I2C_SDA"}, fields=src("PCM3060PWR", TI, lcsc="C2651841")),
         R("R501", "10k", "+3.3VA", "CODEC_RST_N"), C("C501", "100n", "CODEC_RST_N", "GND"),
         C("C502", "10µ", "VCOM", "GND", C1206), C("C503", "100n", "VCOM", "GND"),
         C("C504", "10µ", "+5VA", "GND", C1206), C("C505", "100n", "+5VA", "GND"),
@@ -490,7 +566,7 @@ def half_bridge(note, fet, bulk, snubber=()):
                 "HS": "SW_ENV", "LO": "LO_ENV"}, fields=src("UCC27282DR", TI)),
             R("R706", "47", "+VIN", "VDD_ENV", R1206),
             Part("Device:D_Zener", "D702", "SMAJ15A", "Diode_SMD:D_SMA", {"K": "VDD_ENV", "A": "GND"}, rot_=90,
-                 fields=src("824500151", alt=("Littelfuse", "SMAJ15A"))),
+                 fields=src("SMAJ15A", LITTELFUSE, (WE, "824500151"), "C113958")),
             C("C701", "1µ 25V", "VDD_ENV", "GND"), C("C702", "100n", "VDD_ENV", "GND"),
             Part("power:PWR_FLAG", "#FLG12", "PWR_FLAG", "", {"1": "VDD_ENV"}),
             C("C711", "100n", "HB_ENV", "SW_ENV"),
@@ -516,7 +592,8 @@ def drive_delay(inputs, v_env_ms, note, tp):
         f"PA_EN_N high only once V_ENV is below 0.5 V; relays 2 ms after that. {note}", [
             R("R805", "10k", "PA_EN_N", "DRV_RC"), C("C806", "47n", "DRV_RC", "GND"),
             Part("74xGxx:74LVC1G17", "U804", "74LVC1G17", "Package_TO_SOT_SMD:SOT-23-5",
-                 {"2": "DRV_RC", "4": "DRV_DLY", "3": "GND", "5": "+3V3"}, fields=src("SN74LVC1G17DBVR", TI)),
+                 {"2": "DRV_RC", "4": "DRV_DLY", "3": "GND", "5": "+3V3"},
+                 fields=src("SN74LVC1G17DBVR", TI, lcsc="C19829662")),
             C("C807", "100n", "+3V3", "GND"),
             R("R806", "1k", "DRV_DLY", "DRV_DIS"), TP(tp, "DRV_DIS"),
         ])
@@ -524,7 +601,8 @@ def drive_delay(inputs, v_env_ms, note, tp):
 
 TEMP_SENSOR = [
     Part("Sensor_Temperature:MCP9700Ax-ETT", "U803", "MCP9700A", "Package_TO_SOT_SMD:SOT-23",
-         {"V_{DD}": "+3V3", "V_{OUT}": "TEMP_PA", "GND": "GND"}, fields=src("MCP9700AT-E/TT", "Microchip")),
+         {"V_{DD}": "+3V3", "V_{OUT}": "TEMP_PA", "GND": "GND"},
+         fields=src("MCP9700AT-E/TT", "Microchip", lcsc="C127949")),
     C("C808", "100n", "+3V3", "GND"),
 ]
 
@@ -535,9 +613,9 @@ TR_RELAY = (
     "the band → 14-11 → low-pass → antenna, receiver on the measurement tap (24-21) for the self-calibration.", [
         Part("Relay:Omron_G6K-2", "K901", "G6K-2P-Y 5VDC", "osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm", {
             "A1": "+5V", "A2": "RELAY_N", "11": "LPF_IN", "12": "RX_PATH", "14": "PA_OUT",
-            "21": "RX_RF", "22": "RX_PATH", "24": "TAP_ATT"}, fields=src("G6K-2P-Y DC5", "Omron")),
+            "21": "RX_RF", "22": "RX_PATH", "24": "TAP_ATT"}, fields=src("G6K-2P-Y DC5", OMRON, lcsc="C80087")),
         Part("Diode:1N4148W", "D901", "1N4148W", "Diode_SMD:D_SOD-123", {"A": "RELAY_N", "K": "+5V"},
-             fields=src("1N4148W-7-F", DIODES)),
+             fields=src("1N4148W-7-F", DIODES, lcsc=("C81598", "ST (Semtech) 1N4148W"), jlc=True)),
         Part("Transistor_FET:BSS138", "Q901", "BSS138", "Package_TO_SOT_SMD:SOT-23",
              {"G": "TR", "S": "GND", "D": "RELAY_N"}, fields=BSS138),
     ])
@@ -552,12 +630,12 @@ def coupler(note, c906, r901, r904, divider=()):
              fields=src("5943000201", "Fair-Rite", ("Amidon", "FT-37-43"))),
         C("C905", "10p C0G 200V", "ANT", "CPL_V", C1206), C("C906", c906, "CPL_V", "GND"),
         L("L901", "100µ", "CPL_V", "GND", "Inductor_SMD:L_Wuerth_WE-GF-1210",
-          fields=src("74476420", alt=(MU, "LQH32CN101K23L"))),
+          fields=src("LQH32CN101K23L", MU, (WE, "74476420"), "C113065")),
         R("R901", "24", "CPL_A", "CPL_V", r901), R("R902", "24", "CPL_B", "CPL_V", r901),
         Part("Diode:1N5711", "D902", "1N5711WS", "Diode_SMD:D_SOD-323", {"A": "CPL_A", "K": "FWD_DET"},
-             fields=src("1N5711WS-7-F", DIODES)),
+             fields=src("1N5711WS-7-F", DIODES, lcsc="C151442")),
         Part("Diode:1N5711", "D903", "1N5711WS", "Diode_SMD:D_SOD-323", {"A": "CPL_B", "K": "REF_DET"},
-             fields=src("1N5711WS-7-F", DIODES)),
+             fields=src("1N5711WS-7-F", DIODES, lcsc="C151442")),
         C("C907", "10n", "FWD_DET", "GND"), R("R903", "10k", "FWD_DET", "GND"), R("R904", r904, "FWD_DET", "FWD"),
         C("C908", "10n", "REF_DET", "GND"), R("R905", "10k", "REF_DET", "GND"), R("R906", r904, "REF_DET", "REF"),
         C("C909", "10n", "FWD", "GND"), C("C910", "10n", "REF", "GND"),
@@ -583,21 +661,21 @@ def accessory_port(title, note, fitted):
         R("R917", "1k", "TR", "ACC_TR", dnp=x), C("C916", "1n C0G", "ACC_TR", "GND", dnp=x),
         Part("osw:TCA4307", "U901", "TCA4307", "Package_SO:VSSOP-8_3x3mm_P0.65mm", {
             "VCC": "+3V3", "GND": "GND", "EN": "+3V3", "READY": "ACC_READY", "SDAIN": "I2C_SDA", "SCLIN": "I2C_SCL",
-            "SDAOUT": "ACC_SDA_B", "SCLOUT": "ACC_SCL_B"}, dnp=x, fields=src("TCA4307DGKR", TI)),
+            "SDAOUT": "ACC_SDA_B", "SCLOUT": "ACC_SCL_B"}, dnp=x, fields=src("TCA4307DGKR", TI, lcsc="C880333")),
         C("C912", "100n", "+3V3", "GND", dnp=x), R("R912", "10k", "+3V3", "ACC_READY", dnp=x),
         R("R913", "4.7k", "+3V3", "ACC_SDA_B", dnp=x), R("R914", "4.7k", "+3V3", "ACC_SCL_B", dnp=x),
         R("R915", "100", "ACC_SDA_B", "ACC_SDA", dnp=x), R("R916", "100", "ACC_SCL_B", "ACC_SCL", dnp=x),
-        Part("Power_Protection:WE-TVS-82400102", "D904", "82400102", "Package_TO_SOT_SMD:SOT-23-6", {
+        Part("Power_Protection:WE-TVS-82400102", "D904", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", {
             "1": "ACC_SDA", "2": "GND", "3": "ACC_SCL", "4": "ACC_SCL", "5": "ACC_5V", "6": "ACC_SDA"},
-             dnp=x, fields=src("82400102", alt=(ST, "USBLC6-2SC6"))),
+             dnp=x, fields=src("USBLC6-2SC6", ST, (WE, "82400102"), "C7519")),
         C("C913", "100p C0G", "ACC_SDA", "GND", dnp=x), C("C914", "100p C0G", "ACC_SCL", "GND", dnp=x),
         Part("Device:Polyfuse", "F901", "0.1 A hold", "Fuse:Fuse_1206_3216Metric", {"1": "+5V", "2": "ACC_5V"}, rot_=90,
-             dnp=x, fields=src("MF-NSMF010-2", "Bourns")),
+             dnp=x, fields=src("MF-NSMF010-2", BOURNS)),
         C("C915", "100n", "ACC_5V", "GND", dnp=x),
         Part("Connector_Generic:Conn_02x05_Odd_Even", "J903", "ACC", "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical", {
             "1": "ACC_5V", "2": "GND", "3": "ACC_SDA", "4": "GND", "5": "ACC_SCL", "6": "GND", "7": "ACC_TR",
             "8": "GND", "9": None, "10": "GND"}, dnp=x,
-             fields=src("61201021621", alt=("TE Connectivity", "5103308-1"))),
+             fields=src("5103308-1", "TE Connectivity", (WE, "61201021621"), "C86466")),
     ])
 
 
@@ -708,7 +786,7 @@ HEADPHONES = (
         C("C1008", "100n", "+3.3VA", "GND"),
         R("R1015", "10k", "DAC_IP", "AF1"), C("C1009", "1n C0G", "AF1", "GND"),
         C("C1010", "1µ", "AF1", "AF_FILT"), R("R1016", "10k", "AF_FILT", "VMID"),
-        CP("C1011", "47µ 16V", "AF_OUT", "AF_AC", "Capacitor_SMD:CP_Elec_6.3x5.4", we="865060343004"),
+        CP("C1011", "47µ 16V", "AF_OUT", "AF_AC", CP_6X5),
         R("R1017", "33", "AF_AC", "PHONES"),
         Part(JACK_SW, "J1004", "PHONES", "osw:Jack_3.5mm_CUI_SJ1-3524N_Horizontal",
              {"T": "PHONES", "R": "PHONES", "S": "GND", "TN": "SPK_IN"}, fields=src("SJ1-3524N", "Same Sky")),
@@ -722,7 +800,7 @@ LOUDSPEAKER = (
         R("R1019", "22k", "SPK_AC", "SPK_N"), R("R1020", "33k", "SPK_N", "SPK_O1"),
         Part("osw:LM4871", "U1002", "LM4871", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", {
             "SHUTDOWN": "SPK_SD", "BYPASS": "SPK_BYP", "+": "SPK_BYP", "-": "SPK_N", "VO1": "SPK_O1", "VDD": "+5VF",
-            "GND": "GND", "VO2": "SPK_O2"}, fields=src("LM4871MX/NOPB", TI)),
+            "GND": "GND", "VO2": "SPK_O2"}, fields=src("LM4871MX/NOPB", TI, lcsc="C7554")),
         R("R1021", "10k", "SPK_SD", "GND"), C("C1018", "1µ", "SPK_BYP", "GND"),
         C("C1019", "10µ", "+5VF", "GND", C1206), C("C1020", "100n", "+5VF", "GND"),
         Part("Connector:Screw_Terminal_01x02", "J1006", "SPEAKER",
@@ -747,7 +825,8 @@ DISPLAY = (
         R("R1027", "10k", "+3V3F", "T_IRQ"),
         R("R1022", "10k", "+3V3F", "LCD_RST"), C("C1021", "1µ", "LCD_RST", "GND"),
         Part("Transistor_FET:AO3401A", "Q1001", "AO3401A", "Package_TO_SOT_SMD:SOT-23",
-             {"G": "LCD_BL_G", "S": "+3V3F", "D": "LCD_LED"}, fields=src("AO3401A", "Alpha & Omega")),
+             {"G": "LCD_BL_G", "S": "+3V3F", "D": "LCD_LED"},
+             fields=src("AO3401A", "Alpha & Omega", lcsc="C15127", jlc=True)),
         R("R1023", "1k", "LCD_BL", "LCD_BL_G"), R("R1024", "4.7k", "+3V3F", "LCD_BL_G"),
         C("C1022", "10µ", "+3V3F", "GND", C1206), C("C1023", "100n", "+3V3F", "GND"),
     ])

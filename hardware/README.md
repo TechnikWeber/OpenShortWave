@@ -19,7 +19,7 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 | Size | 225 × 120 mm | 275 × 150 mm |
 | Surface | HASL lead-free | ENIG |
 | Parts | 345, all but five fitted | 409, of which the first build fits 348 |
-| Soldering | the finest pitch is 0.5 mm; U107 has a pad underneath (hot air) | besides, eight chip-scale parts that need reflow, four of them in the first build |
+| Soldering | JLCPCB places 210 parts, the band relays among them, 130 are soldered by hand ([ordering](#ordering-with-assembly-at-jlcpcb)); the finest pitch is 0.5 mm, U107 has a pad underneath (hot air) | the first build: 210 parts at JLCPCB, 138 by hand; besides, eight chip-scale parts that need reflow, four of them in the first build |
 | Toroids to wind | 18 ([winding guide](WINDING.md)) | 21, of which the first build needs 17 ([winding guide](WINDING.md)) |
 | Documents | [README](osw-5w/README.md), [layout](osw-5w/LAYOUT.md), [build options](osw-5w/BUILD-OPTIONS.md), [procurement](osw-5w/PROCUREMENT.md) | [README](osw-25w/README.md), [layout](osw-25w/LAYOUT.md), [build options](osw-25w/BUILD-OPTIONS.md), [procurement](osw-25w/PROCUREMENT.md) |
 | Schematic, parts list | [PDF](osw-5w/osw.pdf), [BOM](osw-5w/osw-bom.csv) | [PDF](osw-25w/osw.pdf), [BOM](osw-25w/osw-bom.csv) |
@@ -135,7 +135,9 @@ python3 fab.py --board 25w --docs   # only the BOM and the schematic as PDF, aft
 - `fab/osw-25w-v0.3-gerbers.zip`: the same files in one zip, for the upload, named after the board and the version in
   its revision (`0.3-draft` gives `v0.3`); `fab.py` removes the zip of an earlier revision;
 - `fab/osw-pos.csv`: the position file of the fitted parts (mm, both sides, without the DNP parts);
-- the parts list `osw-bom.csv`, exported again.
+- the parts list `osw-bom.csv`, exported again;
+- `fab/osw-25w-v0.3-jlcpcb-bom.csv` and `fab/osw-25w-v0.3-jlcpcb-cpl.csv`: the parts JLCPCB places and their positions,
+  [below](#ordering-with-assembly-at-jlcpcb).
 
 kicad-cli runs in English there, whatever the language of the KiCad installed (a temporary KiCad configuration that
 sets only the language; the user's own settings stay untouched), so Windows and Linux write the same files. The
@@ -153,13 +155,53 @@ To order a board, upload its zip and choose, at JLCPCB for example:
   SMD pad except the thermal vias in the pads of U101 and U107 and one in the large pad of D101 (5 W board);
 - the smallest hole 0.3 mm, the narrowest track and gap 0.15 mm, the slots of the jacks in the drill file:
   all in JLCPCB's standard range;
-- assembly: none, the first boards are assembled by hand; the position file and the BOM are there for an assembly
-  service.
+- the assembly: [the next section](#ordering-with-assembly-at-jlcpcb), or none.
 
 **Cost:** five bare boards of the 5 W version cost 41 $ at JLCPCB in December 2026, plus 12 $ shipping with Global
 Standard Direct Line and 15 $ customs for a delivery to Germany, 68 $ in all. The 25 W board is larger and has ENIG. If
 the owner orders five, four are to give away: if you want one,
 [open an issue](https://github.com/TechnikWeber/OpenShortWave/issues).
+
+### Ordering with assembly at JLCPCB
+
+JLCPCB places the small standard parts and the band relays, 210 parts of either board; the rest is soldered by hand, with
+originals from a distributor. The fields of the symbols say which: "Assembly" who places the part, "LCSC Part #" the
+number JLCPCB knows it by (the columns of the [parts list](osw-25w/README.md#bill-of-materials)). From them `fab.py`
+writes two files for each board:
+
+- `…-jlcpcb-bom.csv`, the parts list, one line for each LCSC number (Comment, Designator, Footprint, JLCPCB Part #);
+- `…-jlcpcb-cpl.csv`, the positions (Designator, Mid X, Mid Y, Layer, Rotation). JLCPCB counts the rotation of some
+  packages from another position than KiCad: a SOT-23 is turned by 180° and the relay by 270°, as the plugins for KiCad
+  do it (`JLCPCB_TURN` in `fab.py`). A package that is not listed there stops the script.
+
+The way of an order:
+
+1. Upload the zip with the Gerbers and choose the options above, then PCB assembly: Economic, the top side, two boards or
+   more.
+2. Upload the two files.
+3. Go through the parts one by one: the part, its stock, its class. Only the class Extended costs a fee for each type;
+   most of the resistors and capacitors are Basic or Preferred. Another part has to have the same value, size and
+   tolerance and at least the same voltage. **Never take an X7R capacitor in place of a C0G one:** the description of the
+   part names the dielectric.
+4. Look at the preview of the placement: pin 1 of the relays, the three SOT-23 (D401, Q901, Q1001) and the cathodes of
+   the diodes (25 W board: D102, D103, D104, D701, D901; 5 W board: D101, D102, D103, D701, D901). A part that lies wrong
+   is turned there, and `JLCPCB_TURN` gets the correction.
+
+JLCPCB prints solder paste only on the pads of the parts it places; the others come back blank, ready for a dispenser or
+an iron.
+
+To move a part to JLCPCB or away from it, give its line in [`design.py`](tools/schgen/design.py) the LCSC number and
+`jlc=True`, or take `jlc=True` away; then `redraw.py`, `update.py --apply` (or F8) and `fab.py`.
+
+**Cost,** estimated on 28 December 2026 from JLCPCB's price list of October 2026 and the prices of the parts that day: on
+top of the bare boards two boards with their 210 parts come to about 66 $ (25 W board) or 64 $ (5 W board), of which the
+relays make up 25 to 28 $; five boards to about 128 $. JLCPCB has the other C0G capacitors as well, but each type is
+Extended, at 3 $ a type: placing them all would add 63 to 84 $ to two boards.
+
+**The relays in the oven:** JLCPCB gives 255 °C ± 5 °C for its Economic oven and 240 °C ± 5 °C for the Standard one; Omron
+allows the G6K 250 °C at the terminals and 255 °C on top of the case. JLCPCB offers the relay for Economic, and a board
+stays cooler than its oven, so a small risk is left. Standard rules it out for about 17 $ more; it wants edge rails and
+fiducials.
 
 [`tools/schgen/layers.py`](tools/schgen/layers.py) draws the four copper layers as pictures for a look over the routing
 without KiCad (`images/osw-layer-*.png` and the overview `images/osw-layers.png` of each board).
@@ -170,8 +212,9 @@ Each board has its own version. A board that is ready is tagged `osw-5w-vX.Y` or
 first line is the title of the release, the rest its text). The workflow
 [`release.yml`](../.github/workflows/release.yml) then builds the release from the tagged files in the KiCad container:
 it checks that the tag matches the revision of the board and that the ERC and the DRC pass with every item connected,
-runs `fab.py`, and attaches the Gerbers as a zip, the BOM, the position file, the schematic and the assembly drawing as
-PDFs, the 3D model as STEP and GLB, and `SHA256SUMS`. Versions 0.x come out as pre-releases.
+runs `fab.py`, and attaches the Gerbers as a zip, the BOM, the position file, the two files for the assembly at JLCPCB,
+the schematic and the assembly drawing as PDFs, the 3D model as STEP and GLB, and `SHA256SUMS`. Versions 0.x come out as
+pre-releases.
 
 | Release or tag | Board |
 |---|---|

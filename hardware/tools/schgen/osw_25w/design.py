@@ -7,12 +7,12 @@ folder above, which also explains how a part is written.
 """
 import design as shared
 from boards import Board
-from design import (BANDS, C0402, C0402_NO, C1206, C1210, DIODES, FILM_L, FILM_S, L78M05, R0603_NO, R0805, R1206, R2512,
-                    SOIC14, SS34, T68, T68_2, T68_6, T106, T106_2, T106_6, T106_17, TI, TP, C, L, Part, R, Sheet,
+from design import (BANDS, BOURNS, C0402, C0402_NO, C1206, C1210, DIODES, FILM_L, FILM_S, L78M05, R0603_NO, R0805, R1206,
+                    R2512, SOIC14, SS34, T68, T68_2, T68_6, T106, T106_2, T106_6, T106_17, TI, TP, C, L, Part, R, Sheet,
                     band_relay, src)
 
 BOARD = Board("25w")
-REV, DATE = "0.3-draft", "2026-12-27"               # title block
+REV, DATE = "0.3-draft", "2026-12-28"               # title block
 COMMENTS = ["Draft, not reviewed: values are first cuts (hardware/README.md)",
             "Source: tools/schgen/design.py and sheets.py; do not edit in KiCad"]
 TITLE = "OpenShortWave OSW v0.3"                    # on the root sheet, with its note
@@ -37,12 +37,12 @@ power = shared.power(
     "V_GS at 12 V) and blocks a reversed input; at 3 A it loses ≈ 0.1 W, an SS34 would lose 1.5 W. F101 holds 5 A at\n"
     "23 °C (4.2 A at 40 °C) and trips at 10 A; its 16 V are the top of the input range, D102 clamps above.", [
         Part("Device:Polyfuse", "F101", "5 A hold", "Fuse:Fuse_2920_7451Metric", {"1": "VIN_RAW", "2": "VIN_F"}, rot_=90,
-             fields=src("MF-LSMF500/16X-2", "Bourns")),
+             fields=src("MF-LSMF500/16X-2", BOURNS, lcsc="C3762196")),
         Part("Transistor_FET:SUD50P04-08", "Q101", "IPD50P04P4L-11", "Package_TO_SOT_SMD:TO-252-3_TabPin2",
-             {"G": "Q101_G", "D": "VIN_F", "S": "+VIN"}, fields=src("IPD50P04P4L11ATMA1", "Infineon")),
+             {"G": "Q101_G", "D": "VIN_F", "S": "+VIN"}, fields=src("IPD50P04P4L11ATMA1", "Infineon", lcsc="C386372")),
         R("R103", "10k", "Q101_G", "GND"),
         Part("Device:D_Zener", "D104", "BZT52C12", "Diode_SMD:D_SOD-123", {"K": "+VIN", "A": "Q101_G"}, rot_=90,
-             fields=src("BZT52C12-7-F", DIODES)),
+             fields=src("BZT52C12-7-F", DIODES, lcsc=("C19077410", "hongjiacheng BZT52C12"), jlc=True)),
     ],
     "≈ 1.3 W at 13.8 V, a little more while transmitting (two more relays; the gate drivers of the PA\n"
     "have U805, sheet PA):")
@@ -78,7 +78,8 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
         Part("Diode:SS34", "D701", "SS34", "Diode_SMD:D_SMA", {"A": "VENV_F", "K": "+VIN"}, fields=SS34),
         R("R703", "20m 1% 1W", "VENV_F", "VENV", R2512),
         Part("Amplifier_Current:INA180A1", "U702", "INA180A1", "Package_TO_SOT_SMD:SOT-23-5", {
-            "+": "VENV_F", "-": "VENV", "V+": "+3V3", "GND": "GND", "": "I_PA"}, fields=src("INA180A1IDBVR", TI)),
+            "+": "VENV_F", "-": "VENV", "V+": "+3V3", "GND": "GND", "": "I_PA"},
+             fields=src("INA180A1IDBVR", TI, lcsc="C122228")),
         C("C706", "100n", "+3V3", "GND"),
         R("R704", "47k", "VENV", "VENV_SENSE"), R("R705", "10k", "VENV_SENSE", "GND"), C("C707", "100n", "VENV_SENSE", "GND"),
         TP("TP702", "VENV"),
@@ -95,7 +96,7 @@ GATE_R = {"80": "4.7", "40": "3.9", "20": "2.7", "10": "5.6"}       # in OUTH an
 VENV_BYPASS = {"80": "47n C0G 50V", "40": "22n C0G 50V", "20": "10n C0G 50V", "10": "10n C0G 50V"}
 BAND_NAME = {"80": "80 m", "40": "40 m", "20": "20 m", "10": "11 m and 10 m"}
 AND_PINS = (("1", "2", "3"), ("4", "5", "6"), ("9", "10", "8"), ("12", "13", "11"))   # units 1-4 of the 74AHCT08
-AHCT08 = src("SN74AHCT08DR", TI)
+AHCT08 = src("SN74AHCT08DR", TI, lcsc="C7480")
 
 
 def stage(i, b):

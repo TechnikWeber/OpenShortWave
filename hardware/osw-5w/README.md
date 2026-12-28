@@ -254,28 +254,33 @@ Straight from the front, without perspective: the lines mark the top of the disp
 ## Bill of materials
 
 [`osw-bom.csv`](osw-bom.csv) lists every part, grouped by value and
-part number. What is already on hand or on its way for the first board: [PROCUREMENT.md](PROCUREMENT.md). The
-fields of the symbols:
+part number. What is already on hand or on its way for the first board: [PROCUREMENT.md](PROCUREMENT.md). Its columns
+are the fields of the symbols:
 
-- **Manufacturer, MPN:** the first source. Würth Elektronik wherever they make the part: resistors and ceramic
-  capacitors of the common values, electrolytic capacitors, inductors and ferrite beads, connectors, switches and
-  the TVS diodes. Every other part names a standard part: the ICs, transistors, diodes and relays
-  from their makers, Same Sky jacks.
-- **Manufacturer 2, MPN 2:** next to a Würth part the standard part it stands for (for example the Yageo resistor),
-  elsewhere a second source where the part is specific, such as the Amidon name of a core.
-- **Generic, no MPN:** resistors and capacitors without a Würth part, 66 parts: 45 capacitors (43 of them C0G,
-  above all in the band filters and PA networks) and 21 resistors of ten values.
-  - The Value field and the footprint say what they are.
-  - Resistors: thick film, 1 %.
-  - C0G capacitors: 5 % (3.3 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage.
-  - They are chosen when ordering, for example as LCSC parts for an assembly at JLCPCB, or taken from stock.
-- **TCXO:** X301 (3.2 × 2.5 mm) is Würth 830410011101 (IQD IQXT-604), second source CTS 525L25010ITR. IQD's
+- **Manufacturer, MPN:** the first source, since 28 December 2026 a standard part that the large distributors sell:
+  resistors from Yageo, ceramic capacitors from Yageo, Samsung, Murata, TDK and KEMET, the ICs, transistors, diodes and
+  relays from their makers, Same Sky jacks. Würth Elektronik comes first where the part is worth it or the board has its
+  footprint: the antenna and the DC jack, the screw terminals, the encoder, and the inductors of the front buck and of
+  the receive band-pass. Until then Würth came first wherever it makes the part.
+- **Manufacturer 2, MPN 2:** the second source, for many small parts the Würth part of the same value, for the toroids
+  the Amidon name of the core.
+- **LCSC Part #, LCSC MPN:** the number at LCSC, which JLCPCB uses too, and the part behind it: the first source itself
+  or another one of the same value, size and rating. A part without a number was not found there in December 2026.
+- **Assembly:** who places the part. `JLCPCB`, 210 of the 340 parts: the resistors in 0805, the X7R and X5R
+  capacitors, five values of C0G, the small diodes and transistors, and the twelve band relays
+  ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 130, 93 of them
+  surface-mount parts: the ICs, as originals from a distributor, the C0G capacitors of the RF path, the
+  through-hole parts and the toroids.
+- **Resistors and ceramic capacitors** take their part numbers from one table of the scripts, `RC` in
+  [design.py](../tools/schgen/design.py). What another part has to keep if it takes their place:
+  - Resistors: thick film, 1 %; R703 (0.1 Ω, 1206) is a current shunt.
+  - C0G capacitors: 5 % (3.3 and 4.7 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage. Never
+    X7R in their place, although many of JLCPCB's Basic parts of the same value are.
+  - C1231–C1234 of the 10 m low-pass (110 and 200 pF) have no part number yet: with their voltage and size the two
+    values are hardly sold ([NEXT.md](../../NEXT.md)).
+- **TCXO:** X301 (3.2 × 2.5 mm) is the CTS 525L25010ITR, second source Würth 830410011101 (IQD IQXT-604). IQD's
   datasheets of the Würth parts are in [datasheets/](../datasheets/).
 - Mounting holes, solder jumpers and test points (bare pads) are not parts.
-
-The second sources of the Würth capacitors are looked up one by one, the last three on 28 December 2026: Samsung's
-CL21B334KBFNNNE is in production, and KEMET's C1206C221J1GACTU and C1206C331J1GACTU stand for the 220 and 330 pF of
-100 V in 1206 in place of two Murata codes that do not exist.
 
 **Ordering notes (7 December 2026),** from checking the part numbers while ordering the first parts. Stock changes
 daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see the stock of every line.
@@ -291,14 +296,15 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
   The Si5351A-B-GT in tubes is discontinued, the -GM is QFN, other suffixes come programmed. The MS5351M clone has
   the same pins and stands in only if no Si5351 can be had. Si5351 modules for the quick test may carry it as
   well: check the marking.
-- **X301:** samples of Würth 830410011101 (and of the 830410004801 of v0.1) requested from Würth on 8 December
-  2026. It still waits for stock; for now it comes only through IQD, at Würth from 2027. Until then X301 takes the
-  CTS 525L25010ITR.
-- **Relays:** G6K-2F-Y DC5 (twelve, surface mount) and G6K-2P-Y DC5 (K901, through-hole), factory
-  lead times up to 32 weeks: order them first. Omron's component business has been Aratas since July 2026, and
-  distributors list the same part numbers under Aratas.
+- **X301** takes the CTS 525L25010ITR. Samples of Würth 830410011101, the second source (and of the 830410004801 of
+  v0.1), were requested on 8 December 2026 and still wait for stock; for now the part comes only through IQD, at Würth
+  from 2027.
+- **Relays:** JLCPCB places the twelve surface-mount G6K-2F-Y DC5 (LCSC C47190, Omron's own part on tape). K901, the
+  through-hole G6K-2P-Y DC5, is bought with the parts for hand soldering. Elsewhere the factory lead times reach
+  32 weeks. Omron's component business has been Aratas since July 2026, and distributors list the same part numbers
+  under Aratas.
 - **New in v0.3 (28 December 2026):** U701 UCC27282DR instead of the TC4428COA, Q701 an IRLML0030TRPBF like Q702
-  instead of the IRLML9301, U804 SN74LVC1G17DBVR, D702 Würth 824500151 (SMAJ15A). A BOM exported before that date is out
+  instead of the IRLML9301, U804 SN74LVC1G17DBVR, D702 SMAJ15A. A BOM exported before that date is out
   of date.
 - **Q801–Q803:** onsemi's plain BS170 (Mouser 512-BS170). onsemi discontinued BS170G and the variants -D27Z, -D74Z
   and -D75Z (PD26576XI).
@@ -306,8 +312,12 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
   /NOPB are discontinued), SJ1-3523N (the SJ-3523N is discontinued).
 - **Changed on 21 December 2026** (check before ordering, [Resolved](#open-points)): D101, D103 and D701 are SMA parts,
   Vishay SSA34-E3/61T or Diodes B340A-13-F (Vishay's SS34-E3/61T, in the BOM until then, is SMC); U702 is an
-  INA180A1IDBVR (gain 20) instead of the INA180A2IDBVR; L901 is new, Würth 74476420 (WE-GF 100 µH, 1210), and the
-  Murata LQH32CN101K23L fits the same pads.
+  INA180A1IDBVR (gain 20) instead of the INA180A2IDBVR; L901 is new, Murata LQH32CN101K23L or Würth 74476420 (WE-GF
+  100 µH, 1210).
+- **Sources changed on 28 December 2026:** standard parts come first, every resistor and capacitor but C1231–C1234 has a
+  part number, and three columns are new (above). L701 is Bourns' SRR1260-121K (±10 %); the SRR1260-121M named until then
+  does not exist. Murata's GRM21BR71H104KA01L and GRM2165C1H…, second sources until then, are discontinued or not for new
+  designs and have left the list; D904 carries the name of its first source, USBLC6-2SC6.
 
 The toroid cores are not from Würth. Würth has no counterpart for the iron-powder and #61 cores, so T901 stays an
 FT37-43 as well: all cores come from Micrometals/Amidon and Fair-Rite, the sources the winding data refer to.
@@ -397,12 +407,12 @@ On the board:
 
 Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entry says so, and the last entry is v0.3):
 
-- **Würth parts:** Würth Elektronik is the first source wherever they make the part, the part planned before the
-  second ([BOM](#bill-of-materials)). The RF choke L801 is an FT50-61 with 15 turns instead of an FT37-43: the #43
-  material is lossy at 14 MHz and nears saturation at the 0.6 A DC of the PA.
+- **Würth parts:** until 28 December 2026 Würth Elektronik was the first source wherever they make the part, since then
+  where the part is worth it ([BOM](#bill-of-materials)). The RF choke L801 is an FT50-61 with 15 turns instead of an
+  FT37-43: the #43 material is lossy at 14 MHz and nears saturation at the 0.6 A DC of the PA.
 - **RF at the jacks:** 1 nF C0G from each microphone and key line to ground, directly at the jack (C1012–C1015).
-- **TCXO (10 December 2026):** one footprint, 3.2 × 2.5 mm. X301 is the Würth 830410011101 (IQD IQXT-604),
-  second source CTS 525L25010ITR; pin 1 stays open on both. The 2.0 × 1.6 mm footprint of v0.1, the crystal and
+- **TCXO (10 December 2026):** one footprint, 3.2 × 2.5 mm, for the CTS 525L25010ITR and the Würth 830410011101 (IQD
+  IQXT-604); pin 1 stays open on both. The 2.0 × 1.6 mm footprint of v0.1, the crystal and
   the VCTCXO options are gone. R307 (0 Ω) leaves room for a series resistor, should the edge at XA need one.
 - **C304 = 100 nF** (8 December 2026): the TCXO drives XA through 100 nF, as in Figure 14 of the Si5351 datasheet
   (1 Vpp at 25 or 27 MHz through 0.1 µF, XB floating) and as Würth advised. At 25 MHz the 10 nF before would have
@@ -426,8 +436,8 @@ Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entr
 - **Front and accessory port (5 December 2026):** display header, loudspeaker amplifier, internal electret option,
   front supply and the accessory port for an external PA ([above](#front-and-accessory-port)). Since v0.2 all of it
   is fitted; the touch is resistive only, through the I²C-SPI bridge U1003.
-- **Generic passives (5 December 2026):** resistors and capacitors without a Würth part carry no MPN; they are
-  chosen when ordering ([BOM](#bill-of-materials)).
+- **Generic passives (5 December 2026):** resistors and capacitors without a Würth part carried no MPN; since
+  28 December 2026 each has one ([BOM](#bill-of-materials)).
 - **Envelope stage at power-up (review of 5 December 2026; v0.3 has the UCC27282 with the same pull-downs R701/R702:
   both inputs low, both FETs off):** U701 was a TC4428, whose channel A inverts:
   ENV_PWM_H high turns the P-FET on. R701 and R702 (4.7 kΩ) hold both inputs low, so both FETs stay off without
@@ -462,8 +472,8 @@ Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entr
   the Pico makes from USB, while U301 sits on +3.3VA, which needs the 13.8 V. With only USB plugged in, the
   pull-ups fed the unpowered Si5351 through its input diodes. They now pull up to +3.3VA.
 - **C704 (6 December 2026):** 330 nF C0G 50 V comes in 2220, not in 1812 (for example KEMET C2220C334J5GACTU at
-  Mouser), so C704 has the 2220 footprint. It stays generic, without an MPN, like the other capacitors without a
-  Würth part. X7R would lose capacitance with the envelope voltage and move the filter with it.
+  Mouser), so C704 has the 2220 footprint. X7R would lose capacitance with the envelope voltage and move the filter
+  with it.
 - **Keying output (6 December 2026):** the TVS D905, SMAJ24A (Würth 824500241, second source Littelfuse SMAJ24A),
   from TX_OUT to GND right at J902. It conducts from 26.7–29.5 V and clamps at ≤ 38.9 V even at its full 10.3 A,
   below the 50 V of Q902: the spike of an external relay without a flyback diode, or ESD on the cable, no longer
@@ -490,7 +500,7 @@ Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entr
 - **Check before ordering (20 December 2026):** going through the netlist and the parts list with the datasheets
   found four faults that ERC and DRC cannot see; built in on 21 December, approved by the owner.
   1. The coupler had no path for direct current: CPL_V met only C905, C906, R901 and R902, so D902 and D903 stayed
-     near 0 V (FWD 6 mV at 5 W in ngspice). L901, 100 µH (Würth WE-GF 74476420, 1210; second source Murata
+     near 0 V (FWD 6 mV at 5 W in ngspice). L901, 100 µH (Würth WE-GF 74476420, 1210, or Murata
      LQH32CN101K23L) from CPL_V to GND is their return: FWD 1.7–1.8 V at 5 W into 50 Ω, REF at most 0.04 V. Its
      reactance is at least ten times that of C906 on every band, so the divider stays as it was.
   2. K901 had the footprint of the G6K-2P (contacts at a 2.54 mm pitch) under the G6K-2P-Y of the parts list
