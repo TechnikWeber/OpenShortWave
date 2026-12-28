@@ -142,11 +142,13 @@ PA_NOTE = {
     "20": "f0 14.26 MHz, X_L 80 Ω. Tune the power by spreading the turns of L1121.",
     "10": "f0 29.7 MHz, X_L 69 Ω. C1131 trims the shunt C, which the transistors dominate on 10 m.",
 }
-PA_NET = {   # band: shunt C, series C, series L (tuned value, winding), output C, note
-    "80": ("470p C0G 200V", "2.7n C0G 200V", "2.27µ T68-6 22t", "1.2n C0G 100V", PA_NOTE["80"]),
-    "40": ("180p C0G 200V", "1n C0G 200V", "1.36µ T68-6 17t", "680p C0G 100V", PA_NOTE["40"]),
-    "20": ("68p C0G 200V", "270p C0G 200V", "0.89µ T68-6 14t", "330p C0G 100V", PA_NOTE["20"]),
-    "10": ("3.3p C0G 200V", "180p C0G 200V", "0.37µ T68-6 9t", "150p C0G 100V", PA_NOTE["10"]),
+# band: shunt C, series C, series L (tuned value, winding), output C, note. The turns of every hand-wound inductor,
+# here and in LPF, are those of sim/toroids: fewer than A_L times turns squared gives.
+PA_NET = {
+    "80": ("470p C0G 200V", "2.7n C0G 200V", "2.27µ T68-6 20t", "1.2n C0G 100V", PA_NOTE["80"]),
+    "40": ("180p C0G 200V", "1n C0G 200V", "1.36µ T68-6 15t", "680p C0G 100V", PA_NOTE["40"]),
+    "20": ("68p C0G 200V", "270p C0G 200V", "0.89µ T68-6 12t", "330p C0G 100V", PA_NOTE["20"]),
+    "10": ("3.3p C0G 200V", "180p C0G 200V", "0.37µ T68-6 7t", "150p C0G 100V", PA_NOTE["10"]),
 }
 panet = Sheet("PA networks", "pa_net.kicad_sch", "Class E output network of each band, switched at the drain", [
     (f"{b} m", PA_NET[b][4], [
@@ -158,10 +160,10 @@ panet = Sheet("PA networks", "pa_net.kicad_sch", "Class E output network of each
     ]) for i, b in enumerate(BANDS)])
 
 LPF = {   # band: C1, L2, C3, L4; an inductor as (value, footprint, core)
-    "80": ("820p", ("2.6µ T50-2 23t", FT50, T50_2), "1.5n", ("2.8µ T50-2 24t", FT50, T50_2)),
-    "40": ("470p", ("1.39µ T37-6 22t", T37, T37_6), "820p", ("1.54µ T37-6 23t", T37, T37_6)),
-    "20": ("220p", ("0.67µ T37-6 15t", T37, T37_6), "390p", ("0.74µ T37-6 16t", T37, T37_6)),
-    "10": ("110p", ("0.34µ T37-6 11t", T37, T37_6), "200p", ("0.38µ T37-6 11t", T37, T37_6)),
+    "80": ("820p", ("2.6µ T50-2 22t", FT50, T50_2), "1.5n", ("2.8µ T50-2 23t", FT50, T50_2)),
+    "40": ("470p", ("1.39µ T37-6 21t", T37, T37_6), "820p", ("1.54µ T37-6 22t", T37, T37_6)),
+    "20": ("220p", ("0.67µ T37-6 14t", T37, T37_6), "390p", ("0.74µ T37-6 15t", T37, T37_6)),
+    "10": ("110p", ("0.34µ T37-6 10t", T37, T37_6), "200p", ("0.38µ T37-6 10t", T37, T37_6)),
 }
 lowpass = shared.lowpass(LPF, volts=100)
 

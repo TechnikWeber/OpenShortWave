@@ -79,7 +79,8 @@ before running one of them. Each script takes its board from the command line, `
    Tools → Update PCB from Schematic (F8) takes the changes over, or without KiCad `update.py`: called alone it lists
    what the board lacks, with `--apply` it takes it over, refills the zones and saves. A new part needs its place there
    (`--apply H9=178,4`), in mm from the rear left corner as in the layout guides; new connections are routed
-   afterwards. Then `fab.py --docs` writes the BOM and the schematic as PDF again.
+   afterwards. New turns of a toroid need `footprints.py` first, which draws the model with that winding; F8 keeps the
+   old model on the board, `update.py` changes it. Then `fab.py --docs` writes the BOM and the schematic as PDF again.
 2. **Do not run the placement generator of the 25 W board** (`osw_25w/placement.py`). It would build the board without
    the routing, so it refuses to overwrite one with moved footprints or tracks; `--force` would throw the routing away.
 3. **Before every commit:** refill the zones (Edit → Fill All Zones, `B`) and run the [checks](#checks).

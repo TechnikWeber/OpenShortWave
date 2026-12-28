@@ -161,10 +161,10 @@ How to read it:
 
 | Band | Relays | Class E network at 25 W: shunt C, series C, series L, output C | Low-pass cut-off |
 |---|---|---|---|
-| 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | 2.7 nF, 30 nF, 0.68 µH (L1101, 7 turns on T106-2), 3.3 nF; not fitted in the first build | 4.45 MHz, T68-2 |
-| 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | 810 pF, 20 nF, 0.39 µH (L1111, 6 turns on T106-6), 1.5 nF; not fitted in the first build | 8.1 MHz, T68-6 |
-| 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | 330 pF, 9.4 nF, 0.19 µH (L1121, 4 turns on T106-6), 830 pF | 17 MHz, T68-6 |
-| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | 4.7 pF, 4.4 nF, 0.095 µH (L1131, 4 turns on T106-17), 390 pF | 33 MHz, T68-6 |
+| 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | 2.7 nF, 30 nF, 0.68 µH (L1101, 6 turns on T106-2), 3.3 nF; not fitted in the first build | 4.45 MHz, T68-2 |
+| 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | 810 pF, 20 nF, 0.39 µH (L1111, 5 turns on T106-6), 1.5 nF; not fitted in the first build | 8.1 MHz, T68-6 |
+| 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | 330 pF, 9.4 nF, 0.19 µH (L1121, 3 turns on T106-6), 830 pF | 17 MHz, T68-6 |
+| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | 4.7 pF, 4.4 nF, 0.095 µH (L1131, 2 turns on T106-17), 390 pF | 33 MHz, T68-6 |
 | 11 m (26.965–27.405 MHz) | those of 10 m | the 10 m network; transmit locked (JP203), only into a dummy load | 10 m filters |
 
 The networks are weighted to the segments used most: the bottom of 80 m, 11 m and 28.0–28.5 MHz. At V_ENV = 11 V
@@ -326,9 +326,8 @@ fields of the symbols:
   datasheets of the Würth parts are in [datasheets/](../datasheets/).
 - Mounting holes, solder jumpers and test points (bare pads) are not parts.
 
-Check before ordering: a few second sources of Würth capacitors follow the makers' ordering codes but were not
-looked up one by one: CL21B334KBFNNNE, GRM3195C2A221JA01D and GRM3195C2A331JA01D. Make sure they exist before
-ordering by them.
+The second sources of the Würth capacitors are looked up one by one, the last one, Samsung's CL21B334KBFNNNE, on
+28 December 2026: it is in production.
 
 **Ordering notes (7 December 2026),** from checking the part numbers while ordering the first parts. Stock changes
 daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see the stock of every line.

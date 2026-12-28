@@ -23,18 +23,11 @@ this list. Every change of one board: check whether it concerns the other one to
 The twelve questions that stood here, all approved by the owner that day, with committing and pushing to `main` after
 every checked step. What came of each goes into z29 of HISTORY.md:
 
-- [ ] 8. **One or two turns fewer** on every toroid of the low-passes and the class E stages of both boards
-  ([sim/toroids](sim/toroids/README.md)): schematics, 3D models, parts lists, documents.
-- [ ] 9. **T901 in the 3D models** wound in the sense it needs.
-- [ ] 10. **Two second sources of the 5 W board:** KEMET C1206C221J1GACTU and C1206C331J1GACTU for two Murata parts that
-  do not exist (C1123, C1221, C1224).
-- [ ] 5. **The 25 W board's rule** of 0.75 mm between the Si5351 clocks and the RF and analog copper, as the 5 W board has
-  it in `osw.kicad_dru`.
+- [x] 8., 9., 10., 5. and 11. The turns, T901, the second sources, the rule for the clocks, the check in the CI.
 - [ ] 2. **The supply formula of the protection** without the drop of the fuse and the reverse-polarity part
   (`sup_r_input` in txguard.c), as VIN_SENSE sits behind them on both boards.
 - [ ] 3. **The ADS1115** (`hk_poll` in hk.c): a result counts only after a start that was acknowledged.
 - [ ] 6. **The 5 W board in the 3D view** of the web page, with a switch.
-- [ ] 11. **`toroids.py --check`** in the CI.
 - [ ] 1. **The branch `osw-5w`** goes; the tag and the release `osw-v0.2` stay.
 - [ ] 4. **FreeDV** (codec2, LGPL 2.1), once it comes: a build variant of its own.
 - [ ] 7. **The hole H9 of the 5 W board** stays at (153, 4) mm.
@@ -51,8 +44,6 @@ every checked step. What came of each goes into z29 of HISTORY.md:
   distributor listings. The IPD50P04P4L-11 is checked and right (Infineon, Rev. 1.1). For the PSMN7R5-30YLD the listings
   agree with the model, only its gate charge of 11.3 nC is the typical value, not the largest (no matter for the
   result); Nexperia's server refuses scripts, so the owner opens the data sheet once.
-- [ ] The second sources of Würth capacitors that were built from the makers' codes: CL21B334KBFNNNE exists and is in
-  production; the two GRM3195C2A… do not seem to exist (point 10 above).
 - [ ] The pad ring of the WA-SMST spacers reaches its 4.4 mm hole, as in KiCad's land pattern: the DFM check of the board
   house (D24).
 - [ ] The texts of the silkscreen placed finely, together with the owner; then `render3d.py`, `layers.py` and

@@ -4,9 +4,9 @@ How to wind, trim and fix the hand-wound toroids of both boards: the low-pass co
 stages, the RF chokes and the coupler T901. The numbers come from [sim/toroids](../sim/toroids/README.md), which
 computes the real windings and gives the reasons.
 
-> **28 December 2026: approved, not yet in the schematics.** The tables have one or two turns fewer than the schematics
-> and parts lists of v0.3, whose numbers stand in brackets. Those come from A_L × turns², which is too simple for so few
-> turns on these cores: the coils would come out 5 to 64 % too high and could not be trimmed down.
+> **Fewer turns than a calculator gives.** A_L × turns² asks for one or two turns more. That is too simple for so few
+> turns on these cores: the coils would come out 5 to 64 % too high and could not be trimmed down. The numbers here are
+> computed, not measured yet: wind [one coil first](#try-the-numbers-on-one-coil-first).
 
 ## The rules
 
@@ -62,30 +62,30 @@ tolerance and its coil stays a few percent high when spread evenly, trim the oth
 
 | Band | Part | Core | Turns | Wire, length to cut | It must read | Spread evenly it reads | Then it covers about |
 |---|---|---|---|---|---|---|---|
-| 80 m | L1201, L1203 | T50-2 | **22** (23) | 0.5 mm, 42 cm | **2.59 µH** | 2.45 to 2.69 µH | 301° (273–306°) |
-| 80 m | L1202 | T50-2 | **23** (24) | 0.5 mm, 43 cm | **2.82 µH** | 2.67 to 2.94 µH | 302° (275–306°) |
-| 40 m | L1211, L1213 | T37-6 | **21** (22) | 0.4 mm, 31 cm | **1.39 µH** | 1.33 to 1.47 µH | 303° (280–303°) |
-| 40 m | L1212 | T37-6 | **22** (23) | 0.4 mm, 32 cm | **1.54 µH** | 1.46 to 1.61 µH | 301° (275–303°) |
-| 20 m | L1221, L1223 | T37-6 | **14** (15) | 0.5 mm, 23 cm | **670 nH** | 610 to 671 nH | 278° (256–304°) |
-| 20 m | L1222 | T37-6 | **15** (16) | 0.5 mm, 24 cm | **740 nH** | 698 to 767 nH | 297° (272–304°) |
-| 10 m | L1231, L1233 | T37-6 | **10** (11) | 0.5 mm, 18 cm | **340 nH** | 322 to 353 nH | 300° (275–304°) |
-| 10 m | L1232 | T37-6 | **10** (11) | 0.5 mm, 18 cm | **380 nH** | 322 to 353 nH | 244° (226–263°) |
+| 80 m | L1201, L1203 | T50-2 | **22** | 0.5 mm, 42 cm | **2.59 µH** | 2.45 to 2.69 µH | 301° (273–306°) |
+| 80 m | L1202 | T50-2 | **23** | 0.5 mm, 43 cm | **2.82 µH** | 2.67 to 2.94 µH | 302° (275–306°) |
+| 40 m | L1211, L1213 | T37-6 | **21** | 0.4 mm, 31 cm | **1.39 µH** | 1.33 to 1.47 µH | 303° (280–303°) |
+| 40 m | L1212 | T37-6 | **22** | 0.4 mm, 32 cm | **1.54 µH** | 1.46 to 1.61 µH | 301° (275–303°) |
+| 20 m | L1221, L1223 | T37-6 | **14** | 0.5 mm, 23 cm | **670 nH** | 610 to 671 nH | 278° (256–304°) |
+| 20 m | L1222 | T37-6 | **15** | 0.5 mm, 24 cm | **740 nH** | 698 to 767 nH | 297° (272–304°) |
+| 10 m | L1231, L1233 | T37-6 | **10** | 0.5 mm, 18 cm | **340 nH** | 322 to 353 nH | 300° (275–304°) |
+| 10 m | L1232 | T37-6 | **10** | 0.5 mm, 18 cm | **380 nH** | 322 to 353 nH | 244° (226–263°) |
 
 **25 W board**
 
 | Band | Part | Core | Turns | Wire, length to cut | It must read | Spread evenly it reads | Then it covers about |
 |---|---|---|---|---|---|---|---|
-| 80 m | L1201, L1203 | T68-2 | **20** (21) | 0.7 mm, 46 cm | **2.59 µH** | 2.35 to 2.58 µH | 283° (260–311°) |
-| 80 m | L1202 | T68-2 | **21** (22) | 0.7 mm, 48 cm | **2.82 µH** | 2.59 to 2.84 µH | 289° (265–313°) |
-| 40 m | L1211, L1213 | T68-6 | **16** (17) | 0.7 mm, 38 cm | **1.39 µH** | 1.27 to 1.40 µH | 289° (267–313°) |
-| 40 m | L1212 | T68-6 | **17** (18) | 0.7 mm, 39 cm | **1.54 µH** | 1.43 to 1.57 µH | 298° (274–313°) |
-| 20 m | L1221, L1223 | T68-6 | **11** (12) | 0.7 mm, 27 cm | **670 nH** | 627 to 685 nH | 300° (276–313°) |
-| 20 m | L1222 | T68-6 | **11** (13) | 0.7 mm, 28 cm | **740 nH** | 627 to 685 nH | 250° (233–269°) |
-| 10 m | L1231, L1233 | T68-6 | **7** (9) | 0.7 mm, 20 cm | **340 nH** | 281 to 304 nH | 234° (218–251°) |
-| 10 m | L1232 | T68-6 | **8** (9) | 0.7 mm, 22 cm | **380 nH** | 353 to 384 nH | 294° (272–313°) |
+| 80 m | L1201, L1203 | T68-2 | **20** | 0.7 mm, 46 cm | **2.59 µH** | 2.35 to 2.58 µH | 283° (260–311°) |
+| 80 m | L1202 | T68-2 | **21** | 0.7 mm, 48 cm | **2.82 µH** | 2.59 to 2.84 µH | 289° (265–313°) |
+| 40 m | L1211, L1213 | T68-6 | **16** | 0.7 mm, 38 cm | **1.39 µH** | 1.27 to 1.40 µH | 289° (267–313°) |
+| 40 m | L1212 | T68-6 | **17** | 0.7 mm, 39 cm | **1.54 µH** | 1.43 to 1.57 µH | 298° (274–313°) |
+| 20 m | L1221, L1223 | T68-6 | **11** | 0.7 mm, 27 cm | **670 nH** | 627 to 685 nH | 300° (276–313°) |
+| 20 m | L1222 | T68-6 | **11** | 0.7 mm, 28 cm | **740 nH** | 627 to 685 nH | 250° (233–269°) |
+| 10 m | L1231, L1233 | T68-6 | **7** | 0.7 mm, 20 cm | **340 nH** | 281 to 304 nH | 234° (218–251°) |
+| 10 m | L1232 | T68-6 | **8** | 0.7 mm, 22 cm | **380 nH** | 353 to 384 nH | 294° (272–313°) |
 
-*Turns: in brackets those of the schematic. Spread evenly it reads: from a core with A_L −5 % to one with +5 %. Then it
-covers: the angle under the winding once it reads right, for a core with the nominal A_L, in brackets for −5 % and +5 %.*
+*Spread evenly it reads: from a core with A_L −5 % to one with +5 %. Then it covers: the angle under the winding once it
+reads right, for a core with the nominal A_L, in brackets for −5 % and +5 %.*
 
 ## Series inductors of the class E stages
 
@@ -96,19 +96,19 @@ read 3 to 12 % more in the hand than on the board, over whose ground plane they 
 
 | Band | Part | Core | Turns | Wire, length to cut | It must read | Spread evenly it reads | Then it covers about |
 |---|---|---|---|---|---|---|---|
-| 80 m | L1101 | T68-6 | **20** (22) | 0.7 mm, 46 cm | **2.27 µH** | 1.97 to 2.16 µH | 262° (244–283°) |
-| 40 m | L1111 | T68-6 | **15** (17) | 0.7 mm, 36 cm | **1.36 µH** | 1.13 to 1.23 µH | 243° (227–261°) |
-| 20 m | L1121 | T68-6 | **12** (14) | 0.7 mm, 30 cm | **893 nH** | 738 to 807 nH | 240° (223–258°) |
-| 10 m | L1131 | T68-6 | **7** (9) | 0.7 mm, 20 cm | **367 nH** | 281 to 304 nH | 204° (191–218°) |
+| 80 m | L1101 | T68-6 | **20** | 0.7 mm, 46 cm | **2.27 µH** | 1.97 to 2.16 µH | 262° (244–283°) |
+| 40 m | L1111 | T68-6 | **15** | 0.7 mm, 36 cm | **1.36 µH** | 1.13 to 1.23 µH | 243° (227–261°) |
+| 20 m | L1121 | T68-6 | **12** | 0.7 mm, 30 cm | **893 nH** | 738 to 807 nH | 240° (223–258°) |
+| 10 m | L1131 | T68-6 | **7** | 0.7 mm, 20 cm | **367 nH** | 281 to 304 nH | 204° (191–218°) |
 
 **25 W board** (the first build has 20 m and 10 m)
 
 | Band | Part | Core | Turns | Wire, length to cut | It must read | Spread evenly it reads | Then it covers about |
 |---|---|---|---|---|---|---|---|
-| 80 m | L1101 | T106-2 | **6** (7) | 1.0 mm, 32 cm | **711 nH** | 567 to 616 nH | 214° (195–235°) |
-| 40 m | L1111 | T106-6 | **5** (6) | 1.0 mm, 26 cm | **401 nH** | 372 to 402 nH | 301° (272–330°) |
-| 20 m | L1121 | T106-6 | **3** (4) | 1.0 mm, 20 cm | **201 nH** | 182 to 193 nH | 279° (258–301°) |
-| 10 m | L1131 | T106-17 | **2** (4) | 1.0 mm, 17 cm | **106 nH** | 88 to 91 nH | 222° (212–232°) |
+| 80 m | L1101 | T106-2 | **6** | 1.0 mm, 32 cm | **711 nH** | 567 to 616 nH | 214° (195–235°) |
+| 40 m | L1111 | T106-6 | **5** | 1.0 mm, 26 cm | **401 nH** | 372 to 402 nH | 301° (272–330°) |
+| 20 m | L1121 | T106-6 | **3** | 1.0 mm, 20 cm | **201 nH** | 182 to 193 nH | 279° (258–301°) |
+| 10 m | L1131 | T106-17 | **2** | 1.0 mm, 17 cm | **106 nH** | 88 to 91 nH | 222° (212–232°) |
 
 1. Wind the coil, trim it to its reading and solder it in. The T68 of the 5 W board stand; the T106 of the 25 W board
    lie flat on their turns, both ends straight down from the outer rim into the pads.
@@ -159,10 +159,9 @@ above, on the right):
   again. Ten times, anticlockwise over the top, down into pad 4.
 - The wire then goes through the hole in the same direction as the line from pad 1 to pad 2.
 
-The 3D pictures and models of the boards show T901 wound the other way round. Follow this page.
-
-Wound the other way round, the radio takes the forward power for the reflected power, and the protection stops the first
-carrier with *forward power missing: drive, stage or relay fault*. Then swap the two ends of the secondary.
+The 3D models of the boards show it the same way. Wound the other way round, the radio takes the forward power for the
+reflected power, and the protection stops the first carrier with *forward power missing: drive, stage or relay fault*.
+Then swap the two ends of the secondary.
 
 ## Fixing the coils
 
@@ -178,3 +177,5 @@ found for the blue T106-17. One coil shows whether to trust it:
 - 4 turns of 1 mm wire on a T106-17, spread evenly from pad to pad: about 165 nH in the hand (161–170). A_L × turns²
   says 82 nH.
 - 9 turns of 0.7 mm wire on a T68-6: about 454 nH (435–474), not 381 nH.
+
+The readings of the first coils, and photographs of how they are wound, follow here once they are measured.

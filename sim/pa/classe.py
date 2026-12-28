@@ -58,7 +58,7 @@ class Stage:
     rp_rfc: float = 30e3      # its core loss at 14 MHz as a parallel resistance [ohm]; assumption (Q ≈ 22)
     c_sh: float = C805 + STRAY + B20.c_shb    # C805, the strays and C1121 (20 m)
     c_s: float = B20.c_s      # C1122
-    l_s: float = B20.l_s      # L1121: T68-6, 14 turns, spread to the tuned value
+    l_s: float = B20.l_s      # L1121: T68-6, 12 turns, pushed together to the tuned value
     c_p: float = B20.c_p      # C1123
     lpf: tuple = B20.lpf      # C1221 L1221 C1222 L1222 C1223 L1223 C1224
     q_l: float = 150.0        # Q of the iron powder inductors (T68-6, T37-6); assumption

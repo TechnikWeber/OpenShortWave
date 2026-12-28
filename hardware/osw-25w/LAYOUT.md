@@ -161,9 +161,9 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
    Pico (R220 → SYNC/MODE of U107).
    - How: 0.25 mm (Clock), on F.Cu over In1, point to point without stubs. R301, R303 and R304 right at the
      outputs of U301, R220 right at GP4. Three track widths (0.75 mm) to other tracks, or ground fill between.
-   - Watch: never parallel to RX_RF, the I/Q lines or audio, and 0.75 mm to RF_SIG and Analog copper on the same
-     layer (no rule of this board checks it, see [the rules](#net-classes-and-rules)). Where a clock changes layer, a ground via goes right next to the signal via. The test
-     points TP301 and TP303 next to the series resistors.
+   - Watch: never parallel to RX_RF, the I/Q lines or audio. The Si5351 clearance rule checks 0.75 mm to RF_SIG and
+     Analog copper on the same layer ([the rules](#net-classes-and-rules)). Where a clock changes layer, a ground via
+     goes right next to the signal via. The test points TP301 and TP303 next to the series resistors.
 9. **Transmit path to the antenna:** PA_OUT from the four relays K1101–K1131 as one bus to K901, then LPF_IN →
    low-pass bank → LPF_OUT → coupler T901 → BNC jack J901.
    - How: 0.8 mm, 0.6 mm clearance (RF_PWR, automatic), on F.Cu or B.Cu; In2 only for short crossings, its 15 µm
@@ -335,10 +335,11 @@ Custom rules in [`osw.kicad_dru`](osw.kicad_dru) (Board Setup → Custom Rules):
 3. **Fine pitch:** 0.15 mm between the pins of the Si5351 (U301, MSOP-10), of the ADS1115 (U204, TSSOP-10), of the
    TCA4307 (U901, VSSOP-8), of each EPC2052 (0.22 mm between its bumps, where the drain's 0.6 mm cannot apply) and of
    each LMG1020 (0.17 mm between its balls). The ground fill keeps its 0.3 mm.
+4. **Gate loops:** the courtyards of the parts of one stage may overlap (Tier 1, Gate loops).
+5. **Si5351 clocks:** 0.75 mm on the same layer between the clock outputs or TCXO signal chain and the RF_SIG or
+   Analog net class, as on the 5 W board (since 28 December 2026). This rule also applies during interactive routing.
 
-The 5 W board has two more: 0.2 mm between the pins of its TO-92 transistors, and 0.75 mm from the Si5351 clocks to
-RF_SIG and Analog copper. On this board keep that distance by hand (Tier 2, item 8); the DRC with the rule of the 5 W
-board finds nothing on 27 December 2026.
+The 5 W board has one more: 0.2 mm between the pins of its TO-92 transistors.
 
 ## The critical spots
 
@@ -947,7 +948,7 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     is reached by a loop on F.Cu north of the top row (y 105.75). That makes five clock vias, each with a ground via
     0.95–1.43 mm away. CLK2_RAW and CLK_TX measure 129.5 mm against 135 mm. `route.py`'s own way was 146 mm long and
     ran on B.Cu over power tracks on In2. For the 0.75 mm that v0.2 kept between the Si5351 clocks and Analog or
-    RF_SIG copper (now kept by hand, see the rules above), I_PA moved to y 107.88 and its via to (121.75, 107.7):
+    RF_SIG copper (a rule of this board too since 28 December 2026), I_PA moved to y 107.88 and its via to (121.75, 107.7):
     0.79 mm from the clock. The +VIN via at D701 moved 0.2 mm up, to (129.5, 106.9), because its opening in In1 cut
     into I_PA's reference. A +3V3 via moved from (142.61, 109.6) to (142.45, 109.8), and the ground via beside I_PA's
     via from (120.65, 108.65) to (120.3, 107.95), both out of the clock's way. DRC without errors; `layoutcheck.py`

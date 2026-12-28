@@ -34,6 +34,11 @@ jobs:
           python3 sim/pa/classe.py --quick
           python3 sim/pa/polar_check.py
 
+      # The hand-wound toroids: the field model against formulas and published measurements, and the turns in both
+      # schematics against its results.
+      - name: hand-wound toroids, model and turns
+        run: python3 sim/toroids/toroids.py --check --jobs 4
+
   firmware:
     runs-on: ubuntu-latest
     steps:

@@ -26,3 +26,9 @@
 (rule "Gate loops: the parts of a stage may overlap their courtyards"
 	(constraint courtyard_clearance (min -2mm))
 	(condition "(A.Reference == '?81?' && B.Reference == '?81?') || (A.Reference == '?82?' && B.Reference == '?82?') || (A.Reference == '?83?' && B.Reference == '?83?') || (A.Reference == '?84?' && B.Reference == '?84?')"))
+
+# The clocks of the Si5351 and of its TCXO stay three track widths away from the receive and audio copper on the same
+# layer; the 5 W board has the same rule.
+(rule "Si5351 clocks to RF and analog copper"
+	(constraint clearance (min 0.75mm))
+	(condition "(A.NetName == '/CLK_RX' || A.NetName == '/CLK_TX' || A.NetName == '/CLK_MON' || A.NetName == '/Synthesizer/CLK0_RAW' || A.NetName == '/Synthesizer/CLK2_RAW' || A.NetName == '/Synthesizer/TCXO_OUT' || A.NetName == '/Synthesizer/XA_DRV' || A.NetName == '/Synthesizer/XA') && (B.hasNetclass('RF_SIG') || B.hasNetclass('Analog'))"))

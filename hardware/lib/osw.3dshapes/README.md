@@ -27,7 +27,9 @@ model has its origin on the top of the housing, so it sits 6.2 mm higher; the ba
 
 The toroid models show the core in the colour of its material (iron powder mix 2 red, mix 6 yellow, mix 17 blue,
 ferrite dark grey) and the winding with the part's number of turns. `board.py` gives every toroid on the board the
-model of its own winding. The wire thickness of the models is not a winding instruction.
+model of its own winding. The wire thickness of the models is not a winding instruction, but the sense of the ten turns
+on the coupler T901 is: wound the other way, forward and reflected change places
+([winding guide](../../WINDING.md)).
 
 The display model shows the module as its drawing gives it: the red board, the LCD with the resistive touch and its
 active area, a pan-head screw in each hole, and on the back the 14-pin header, whose pins reach into J1005, and the

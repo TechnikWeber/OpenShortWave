@@ -37,26 +37,26 @@ rules that keep it small.
 
 | Band | Cut-off | C1, C3 | L2, L4 | Loss in the band | 2nd harmonic | 3rd harmonic | 4th and 5th |
 |---|---|---|---|---|---|---|---|
-| 80 m | 4.45 MHz | 820 pF, 1.5 nF | 2.6 µH, 2.8 µH (T50-2, 23 and 24 turns) | 0.23–0.33 dB | 40.5–46.8 dB | 69.8–75.4 dB | ≥ 89 dB |
-| 40 m | 8.1 MHz | 470 pF, 820 pF | 1.39 µH, 1.54 µH (T37-6, 22 and 23 turns) | 0.28–0.32 dB | 48.0–50.2 dB | 77.2–79.1 dB | ≥ 97 dB |
-| 20 m | 17 MHz | 220 pF, 390 pF | 0.67 µH, 0.74 µH (T37-6, 15 and 16 turns) | 0.22–0.26 dB | 45.3–47.3 dB | 75.8–77.6 dB | ≥ 97 dB |
-| 10 m | 33 MHz | 110 pF, 200 pF | 0.34 µH, 0.38 µH (T37-6, 11 turns each) | 0.23–0.27 dB | 48.4–53.2 dB | 81.0–85.9 dB | ≥ 106 dB |
+| 80 m | 4.45 MHz | 820 pF, 1.5 nF | 2.6 µH, 2.8 µH (T50-2, 22 and 23 turns) | 0.23–0.33 dB | 40.5–46.8 dB | 69.8–75.4 dB | ≥ 89 dB |
+| 40 m | 8.1 MHz | 470 pF, 820 pF | 1.39 µH, 1.54 µH (T37-6, 21 and 22 turns) | 0.28–0.32 dB | 48.0–50.2 dB | 77.2–79.1 dB | ≥ 97 dB |
+| 20 m | 17 MHz | 220 pF, 390 pF | 0.67 µH, 0.74 µH (T37-6, 14 and 15 turns) | 0.22–0.26 dB | 45.3–47.3 dB | 75.8–77.6 dB | ≥ 97 dB |
+| 10 m | 33 MHz | 110 pF, 200 pF | 0.34 µH, 0.38 µH (T37-6, 10 turns each) | 0.23–0.27 dB | 48.4–53.2 dB | 81.0–85.9 dB | ≥ 106 dB |
 
 The ranges run from the lower to the upper band edge. The class E stage with its network already delivers the
 2nd harmonic 25–30 dB below the carrier, so with the low-pass the simulated stage gives it 67 dB or more below the
 carrier on every band ([sim/pa](../pa/README.md)). The 2nd-harmonic figures include the assumed parasitics (ESL
 of the capacitors, winding capacitance of the toroids), which add 0.5 dB on 80 m and up to 4 dB on 10 m: the same
 filters without them give 40.0–46.3, 47.1–49.2, 43.5–45.4 and 44.8–49.2 dB (80, 40, 20, 10 m), still ≥ 65 dB below
-the carrier with the network. The inductances are the design values. The turns come from A_L × turns², which is too
-simple for these coils: they come out 6 to 19 % higher on the 5 W board, even spread as wide as they go. The
-[winding guide](../../hardware/WINDING.md) therefore proposes one or two turns fewer, which pushing them together trims
-to the design ([sim/toroids](../toroids/README.md)). The limit for spurious emissions is 50 dB below the carrier at 5 W
-and at 25 W (ITU Radio Regulations, Appendix 3); the project aims at 60 dB.
+the carrier with the network. The inductances are the design values, to which pushing the turns together trims the coils
+([winding guide](../../hardware/WINDING.md)). The turns come from [sim/toroids](../toroids/README.md): one or two fewer
+than A_L × turns² gives, which is too simple for these coils (until 28 December 2026 the turns came from it). The limit
+for spurious emissions is 50 dB below the carrier at 5 W and at 25 W (ITU Radio Regulations, Appendix 3); the project
+aims at 60 dB.
 
 80 m uses mix 2 (T50-2): at 3.5 MHz the flux in a T37 would be too high, and mix 2 has the better Q there. The other
 bands use mix 6 on T37 cores. These cores and turns are those of the 5 W board (`sim/bands.py`). The 25 W board has the same
-inductances and the capacitances and winds the coils on T68 for 25 W: 80 m on T68-2 with 21 and 22 turns, 40 m on
-T68-6 with 17 and 18, 20 m with 12 and 13, 10 m with 9 turns each ([parts at 25 W](../pa/README.md#parts-at-25-w)).
+inductances and the capacitances and winds the coils on T68 for 25 W: 80 m on T68-2 with 20 and 21 turns, 40 m on
+T68-6 with 16 and 17, 20 m with 11 turns each, 10 m with 7 and 8 ([parts at 25 W](../pa/README.md#parts-at-25-w)).
 
 ## Coupling around the low-pass
 

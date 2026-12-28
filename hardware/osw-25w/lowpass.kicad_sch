@@ -2942,7 +2942,7 @@
 				)
 			)
 		)
-		(property "Value" "0.74µ T68-6 13t"
+		(property "Value" "0.74µ T68-6 11t"
 			(at 101.6 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3154,7 +3154,7 @@
 				)
 			)
 		)
-		(property "Value" "0.34µ T68-6 9t"
+		(property "Value" "0.34µ T68-6 7t"
 			(at 327.66 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3446,7 +3446,7 @@
 				)
 			)
 		)
-		(property "Value" "1.39µ T68-6 17t"
+		(property "Value" "1.39µ T68-6 16t"
 			(at 276.86 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3576,7 +3576,7 @@
 				)
 			)
 		)
-		(property "Value" "2.6µ T68-2 21t"
+		(property "Value" "2.6µ T68-2 20t"
 			(at 127 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3872,7 +3872,7 @@
 				)
 			)
 		)
-		(property "Value" "0.67µ T68-6 12t"
+		(property "Value" "0.67µ T68-6 11t"
 			(at 127 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4502,7 +4502,7 @@
 				)
 			)
 		)
-		(property "Value" "1.39µ T68-6 17t"
+		(property "Value" "1.39µ T68-6 16t"
 			(at 327.66 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5670,7 +5670,7 @@
 				)
 			)
 		)
-		(property "Value" "0.67µ T68-6 12t"
+		(property "Value" "0.67µ T68-6 11t"
 			(at 76.2 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5965,7 +5965,7 @@
 				)
 			)
 		)
-		(property "Value" "2.8µ T68-2 22t"
+		(property "Value" "2.8µ T68-2 21t"
 			(at 101.6 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6177,7 +6177,7 @@
 				)
 			)
 		)
-		(property "Value" "0.34µ T68-6 9t"
+		(property "Value" "0.34µ T68-6 7t"
 			(at 276.86 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6499,7 +6499,7 @@
 				)
 			)
 		)
-		(property "Value" "0.38µ T68-6 9t"
+		(property "Value" "0.38µ T68-6 8t"
 			(at 302.26 180.34 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6713,7 +6713,7 @@
 				)
 			)
 		)
-		(property "Value" "2.6µ T68-2 21t"
+		(property "Value" "2.6µ T68-2 20t"
 			(at 76.2 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7009,7 +7009,7 @@
 				)
 			)
 		)
-		(property "Value" "1.54µ T68-6 18t"
+		(property "Value" "1.54µ T68-6 17t"
 			(at 302.26 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)

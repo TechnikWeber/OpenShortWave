@@ -8,7 +8,7 @@ core except a gap at the bottom; its two ends go straight down to the pads under
 cores of LYING (the T106 of the series inductors, board v0.3) lie flat on their bottom turns instead, the gap of the
 winding towards footprint +y, where both ends go straight down from the outer rim into their pads (lying_pad).
 footprints.py gives every toroid footprint a default model, and board.py gives every part the model of its own
-winding (core, mix and turns from the part value, such as "0.67µ T37-6 15t" or "FT37-43 1:10").
+winding (core, mix and turns from the part value, such as "0.67µ T37-6 14t" or "FT37-43 1:10").
 
 Core sizes from the Micrometals (T) and Fair-Rite (FT) datasheets; the colours follow the coatings (iron powder
 mix 2 red, mix 6 yellow, mix 17 blue; ferrite uncoated, dark grey). The wire sizes are those of the models, not a winding
@@ -41,7 +41,7 @@ PRIMARY_WIRE = 1.0          # coupler primary, over its insulation [mm]
 
 
 def winding(value):
-    """(core, mix, turns, coupler) of a part value: '0.67µ T37-6 15t' or 'FT37-43 1:10' (coupler, 10 turns)."""
+    """(core, mix, turns, coupler) of a part value: '0.67µ T37-6 14t' or 'FT37-43 1:10' (coupler, 10 turns)."""
     m = re.search(r"\b(F?T\d+)-(\d+)\b", value)
     if not m:
         raise ValueError(f"no toroid in the value {value!r}")
@@ -161,8 +161,10 @@ def core_shape(core):
     return revolve(loop(id_ / 2, od / 2, h, EDGE), od / 2 + LIFT)
 
 
-def winding_path(core, turns, wire, pitch, per_turn=24):
-    """Centre line of the winding. It starts and ends on the outer surface right above the two pads."""
+def winding_path(core, turns, wire, pitch, per_turn=24, sense=1):
+    """Centre line of the winding, from pad 2 (4 of the coupler) to the other one. It starts and ends on the outer
+    surface right above the two pads. The sense matters only on the coupler, which needs -1: from pad 3 to pad 4 its
+    wire goes through the hole the way the line goes from pad 1 to pad 2, so that pad 3 gives the forward power."""
     od, id_, h = CORES[core]
     off = wire / 2 + 0.05
     r_o, r_i, hh = od / 2 + off, id_ / 2 - off, h + 2 * off
@@ -174,7 +176,7 @@ def winding_path(core, turns, wire, pitch, per_turn=24):
     for k in range(turns):
         for j, (rho, a) in enumerate(prof):
             phi = -math.pi / 2 + gap / 2 + (k + j / per_turn) * step
-            pts.append((rho * math.cos(phi), a, zc + rho * math.sin(phi)))
+            pts.append((rho * math.cos(phi), sense * a, zc + rho * math.sin(phi)))
     phi = -math.pi / 2 + gap / 2 + turns * step
     pts.append((r_o * math.cos(phi), 0.0, zc + r_o * math.sin(phi)))
     return pts
@@ -213,7 +215,7 @@ def model(value):
     core, mix, turns, coupler = winding(value)
     d = wire_size(core, turns)
     pitch = PITCH[core]
-    path = winding_path(core, turns, d, pitch)
+    path = winding_path(core, turns, d, pitch, sense=-1 if coupler else 1)
     body = core_shape(core)
     if core in LYING:            # turned about x: the axis from y to z, the gap of the winding towards -y (footprint +y)
         zc, zl = CORES[core][0] / 2 + LIFT, CORES[core][2] / 2 + d + 0.15

@@ -5,7 +5,8 @@
     python3 update.py --board 25w --apply [REF=X,Y[,ANGLE] ...]  take it over, then refill the zones, save the board
 
 It compares the netlist of the schematic (board.netlist(), from kicad-cli) with osw.kicad_pcb: values, fields, DNP
-and BOM marks, the link of each part to its symbol, footprints and the nets of the pads. A part that is new in the
+and BOM marks, the link of each part to its symbol, footprints, the nets of the pads and the 3D model of a hand-wound
+toroid, which follows the turns in its value (F8 leaves it). A part that is new in the
 schematic needs its place, in mm from the rear left corner of the board as in its LAYOUT.md; it gets the owner's
 text sizes. A part that is gone from the schematic is removed, one with another footprint gets the new one in its
 place. Tracks and vias stay as they are: those that end on a pad which has changed its net are listed, and new
@@ -54,6 +55,9 @@ def differences(f, c, pinnet, in_bom):
         a, b = p.GetNetname(), pad_net(ref, p.GetNumber(), pinnet)
         if a != b:
             out.append((f"pad {p.GetNumber()}", a, b))
+    a, b = f.Models()[0].m_Filename if len(f.Models()) else None, bd.winding_model(c)
+    if b and a != b:
+        out.append(("3D model", os.path.basename(a or ""), os.path.basename(b)))
     return out
 
 
@@ -75,6 +79,8 @@ def take(b, f, c, pinnet, in_bom):
         f.SetField(key, v)
         if new:
             f.GetField(key).SetVisible(False)
+    if bd.winding_model(c):
+        f.Models()[0].m_Filename = bd.winding_model(c)
     moved = []
     for p in f.Pads():
         name = pad_net(f.GetReference(), p.GetNumber(), pinnet)

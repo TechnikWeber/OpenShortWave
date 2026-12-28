@@ -89,7 +89,7 @@
 		(uuid "21294460-dc47-5297-ae49-fc0220045148")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../lib/osw.3dshapes/T50-2_23t.wrl"
+	(model "${KIPRJMOD}/../lib/osw.3dshapes/T50-2_22t.wrl"
 		(offset
 			(xyz 0 0 0)
 		)

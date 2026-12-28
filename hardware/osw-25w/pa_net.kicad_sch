@@ -3225,7 +3225,7 @@
 				)
 			)
 		)
-		(property "Value" "0.095µ T106-17 4t"
+		(property "Value" "0.095µ T106-17 2t"
 			(at 151.13 210.82 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5032,7 +5032,7 @@
 				)
 			)
 		)
-		(property "Value" "0.68µ T106-2 7t"
+		(property "Value" "0.68µ T106-2 6t"
 			(at 151.13 44.45 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5905,7 +5905,7 @@
 				)
 			)
 		)
-		(property "Value" "0.19µ T106-6 4t"
+		(property "Value" "0.19µ T106-6 3t"
 			(at 151.13 154.94 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6775,7 +6775,7 @@
 				)
 			)
 		)
-		(property "Value" "0.39µ T106-6 6t"
+		(property "Value" "0.39µ T106-6 5t"
 			(at 151.13 99.06 270)
 			(show_name no)
 			(do_not_autoplace no)

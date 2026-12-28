@@ -133,10 +133,10 @@ How to read it:
 
 | Band | Relays | Class E network | Low-pass cut-off |
 |---|---|---|---|
-| 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | f0 3.80 MHz, L1101 22 turns on T68-6 | 4.45 MHz, T50-2 |
-| 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | f0 7.15 MHz, L1111 17 turns | 8.1 MHz, T37-6 |
-| 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | f0 14.26 MHz, L1121 14 turns | 17 MHz, T37-6 |
-| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | f0 29.7 MHz, L1131 9 turns | 33 MHz, T37-6 |
+| 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | f0 3.80 MHz, L1101 20 turns on T68-6 | 4.45 MHz, T50-2 |
+| 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | f0 7.15 MHz, L1111 15 turns | 8.1 MHz, T37-6 |
+| 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | f0 14.26 MHz, L1121 12 turns | 17 MHz, T37-6 |
+| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | f0 29.7 MHz, L1131 7 turns | 33 MHz, T37-6 |
 | 11 m (26.965–27.405 MHz), receive only | those of 10 m | 10 m network, transmit locked | 10 m filters |
 
 - **Switching:** the TCA9555 drives a TBD62083A (U205, eight DMOS low-side switches), which switches monostable
@@ -270,9 +270,9 @@ fields of the symbols:
   datasheets of the Würth parts are in [datasheets/](../datasheets/).
 - Mounting holes, solder jumpers and test points (bare pads) are not parts.
 
-Check before ordering: a few second sources of Würth capacitors follow the makers' ordering codes but were not
-looked up one by one: CL21B334KBFNNNE, GRM3195C2A221JA01D and GRM3195C2A331JA01D. Make sure they exist before
-ordering by them.
+The second sources of the Würth capacitors are looked up one by one, the last three on 28 December 2026: Samsung's
+CL21B334KBFNNNE is in production, and KEMET's C1206C221J1GACTU and C1206C331J1GACTU stand for the 220 and 330 pF of
+100 V in 1206 in place of two Murata codes that do not exist.
 
 **Ordering notes (7 December 2026),** from checking the part numbers while ordering the first parts. Stock changes
 daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see the stock of every line.

@@ -35,7 +35,7 @@ or on Windows with the Python of the KiCad installation; `kisch.py` finds kicad-
 | `parts3d.py` | 3D models of the parts that the KiCad library has none for: the fuses, the TCXOs, the DSBGA of the LMG1020, the EPC2052, the heat sink, the WR-TBL terminal, the display socket, the 4″ display module (after its drawing) and its standoffs |
 | `board.py` | what the scripts for the PCB share: the netlist as a new footprint needs it, the 3D model of each part, the text sizes |
 | `osw_5w/layout.py`, `osw_25w/layout.py` | the numbers of each layout: outline, display, heat sink, the critical ways and their targets, the regions the router keeps clear |
-| `update.py` | takes the changes of the schematic onto the routed board, as F8 does in the PCB editor: values, fields, marks, nets, new and removed parts; without `--apply` it only shows them |
+| `update.py` | takes the changes of the schematic onto the routed board, as F8 does in the PCB editor: values, fields, marks, nets, new and removed parts, and the 3D model of a toroid whose turns changed, which F8 leaves as it was; without `--apply` it only shows them |
 | `osw_25w/placement.py` | placed the parts of the 25 W board before it was routed: outline, stack-up, net classes, rules, zones, placement. **Not to be run again:** it would build the board without its routing |
 | `layoutcheck.py` | checks a board against its layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display, the front plate and the heat sink |
 | `lpfcoupling.py` | estimates the coupling around the low-pass bank for `layoutcheck.py` |

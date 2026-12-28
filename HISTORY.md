@@ -739,6 +739,22 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      - **Data sheets read on the way:** the IPD50P04P4L-11 is as in the model. For the PSMN7R5-30YLD only distributors'
        figures could be read, which agree, but its gate charge of 11.3 nC is the typical value. The Samsung
        CL21B334KBFNNNE exists; two second sources from Murata do not.
+     - **The owner's answers, all twelve points approved on 28 December 2026,** with the numbers they had in NEXT.md:
+       - 8. **One or two turns fewer** on 16 toroids of each board, four of the class E stages and twelve of the
+         low-passes. 25 W board: T106 with 6, 5, 3 and 2 turns, the low-passes 20/21/20, 16/17/16, 11/11/11 and 7/8/7.
+         5 W board: T68-6 with 20, 15, 12 and 7 turns, the low-passes 22/23/22, 21/22/21, 14/15/14 and 10/10/10.
+         Schematics, 3D models, parts lists and documents of both boards; ERC, DRC with parity, netlist and layout check
+         clean. The footprints and the copper stay as they were. `update.py` now also takes over the 3D model of a
+         toroid whose turns changed.
+       - 9. **T901 in the 3D models** is wound in the sense it needs. Computed from the footprint, the model and the nets
+         of both boards: from pad 3 to pad 4 the wire passes the hole as the line does from pad 1 to pad 2, so forward
+         is at D902.
+       - 10. **Second sources:** KEMET C1206C221J1GACTU and C1206C331J1GACTU (C0G, 100 V, 1206) in place of the two Murata
+         parts that do not exist. They stand only on the 5 W board (C1123, C1221, C1224).
+       - 5. **The rule of 0.75 mm** between the Si5351 clocks and the RF and analog copper is now in the 25 W board's
+         `osw.kicad_dru` too. The copper kept it already; the closest place has 0.79 mm (CLK_TX to I_PA).
+       - 11. **The CI** runs `sim/toroids/toroids.py --check`: the model against formulas and measurements, and the turns
+         of both schematics against its results.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

@@ -65,7 +65,7 @@
    "c_s_pF": 2700.0,
    "l_s_uH": 2.27,
    "c_p_pF": 1200.0,
-   "winding": "T68-6 22t"
+   "winding": "T68-6 20t"
   },
   "centre": {
    "f_MHz": 3.65,
@@ -209,7 +209,7 @@
    "c_s_pF": 1000.0000000000001,
    "l_s_uH": 1.357,
    "c_p_pF": 680.0,
-   "winding": "T68-6 17t"
+   "winding": "T68-6 15t"
   },
   "centre": {
    "f_MHz": 7.1,
@@ -353,7 +353,7 @@
    "c_s_pF": 270.0,
    "l_s_uH": 0.893,
    "c_p_pF": 330.0,
-   "winding": "T68-6 14t"
+   "winding": "T68-6 12t"
   },
   "centre": {
    "f_MHz": 14.175,
@@ -497,7 +497,7 @@
    "c_s_pF": 180.0,
    "l_s_uH": 0.367,
    "c_p_pF": 150.0,
-   "winding": "T68-6 9t"
+   "winding": "T68-6 7t"
   },
   "centre": {
    "f_MHz": 28.85,

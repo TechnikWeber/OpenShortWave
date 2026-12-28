@@ -6307,7 +6307,7 @@
 				)
 			)
 		)
-		(property "Value" "0.89µ T68-6 14t"
+		(property "Value" "0.89µ T68-6 12t"
 			(at 0 4.615 0)
 			(layer "F.Fab")
 			(uuid "21cdda32-16fc-4870-ba24-dbd9b3791b6d")
@@ -6456,7 +6456,7 @@
 			(uuid "4fdf102a-2209-4a0e-b5f1-7bcf43a9272a")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T68-6_14t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T68-6_12t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -12172,7 +12172,7 @@
 				)
 			)
 		)
-		(property "Value" "2.6µ T50-2 23t"
+		(property "Value" "2.6µ T50-2 22t"
 			(at 0 4.65 0)
 			(layer "F.Fab")
 			(uuid "05a0259d-f929-4db3-8bcb-86e9510f0f7b")
@@ -12321,7 +12321,7 @@
 			(uuid "50f5beef-e50e-4e6a-a648-aa036d2807ee")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T50-2_23t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T50-2_22t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18413,7 +18413,7 @@
 				)
 			)
 		)
-		(property "Value" "2.8µ T50-2 24t"
+		(property "Value" "2.8µ T50-2 23t"
 			(at 0 4.65 270)
 			(layer "F.Fab")
 			(uuid "0cfac4a1-e3fa-4d8a-ad28-5808aea127a3")
@@ -18562,7 +18562,7 @@
 			(uuid "be8a8752-6ac2-4238-a1f2-f822e7100c83")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T50-2_24t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T50-2_23t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -24638,7 +24638,7 @@
 				)
 			)
 		)
-		(property "Value" "1.36µ T68-6 17t"
+		(property "Value" "1.36µ T68-6 15t"
 			(at 0 4.615 0)
 			(layer "F.Fab")
 			(uuid "6a9d11c4-1ff1-4cb6-8056-2330921a2bb4")
@@ -24787,7 +24787,7 @@
 			(uuid "f0cecdd1-1320-4719-a0a4-e10e4c99be7d")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T68-6_17t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T68-6_15t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -25034,7 +25034,7 @@
 				)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "KEMET"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -25046,7 +25046,7 @@
 				)
 			)
 		)
-		(property "MPN 2" "GRM3195C2A331JA01D"
+		(property "MPN 2" "C1206C331J1GACTU"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -27741,7 +27741,7 @@
 				)
 			)
 		)
-		(property "Value" "0.34µ T37-6 11t"
+		(property "Value" "0.34µ T37-6 10t"
 			(at 0 3.825 0)
 			(layer "F.Fab")
 			(uuid "7210b575-9ae7-4d29-983b-20c53e379468")
@@ -27890,7 +27890,7 @@
 			(uuid "e744d004-00d9-4fad-af62-313ccb5facf1")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_11t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_10t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -31345,7 +31345,7 @@
 				)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "KEMET"
 			(at 0 0 270)
 			(layer "F.SilkS")
 			(hide yes)
@@ -31357,7 +31357,7 @@
 				)
 			)
 		)
-		(property "MPN 2" "GRM3195C2A221JA01D"
+		(property "MPN 2" "C1206C221J1GACTU"
 			(at 0 0 270)
 			(layer "F.SilkS")
 			(hide yes)
@@ -31715,7 +31715,7 @@
 				)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "KEMET"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -31727,7 +31727,7 @@
 				)
 			)
 		)
-		(property "MPN 2" "GRM3195C2A221JA01D"
+		(property "MPN 2" "C1206C221J1GACTU"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -35066,7 +35066,7 @@
 				)
 			)
 		)
-		(property "Value" "0.37µ T68-6 9t"
+		(property "Value" "0.37µ T68-6 7t"
 			(at 0 4.615 0)
 			(layer "F.Fab")
 			(uuid "71e50d8a-df9b-4a8f-b97b-ad2babf810d3")
@@ -35215,7 +35215,7 @@
 			(uuid "09cb2adf-4c1e-49e7-8d6e-b77a0c1a6519")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T68-6_9t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T68-6_7t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -36737,7 +36737,7 @@
 				)
 			)
 		)
-		(property "Value" "2.6µ T50-2 23t"
+		(property "Value" "2.6µ T50-2 22t"
 			(at 0 4.65 0)
 			(layer "F.Fab")
 			(uuid "236b2d2c-a048-4eac-8bfc-8f3b11238ed9")
@@ -36886,7 +36886,7 @@
 			(uuid "2a13342c-8700-4188-87e4-2bf9a882f95a")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T50-2_23t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T50-2_22t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -38353,7 +38353,7 @@
 				)
 			)
 		)
-		(property "Value" "0.67µ T37-6 15t"
+		(property "Value" "0.67µ T37-6 14t"
 			(at 0 3.825 0)
 			(layer "F.Fab")
 			(uuid "3a4fdbd7-df12-4f9c-8101-b89038f8d917")
@@ -38502,7 +38502,7 @@
 			(uuid "aa18ec12-ace8-4bbe-84ec-3f091d0119fe")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_15t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_14t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41849,7 +41849,7 @@
 				)
 			)
 		)
-		(property "Value" "1.39µ T37-6 22t"
+		(property "Value" "1.39µ T37-6 21t"
 			(at 0 3.825 0)
 			(layer "F.Fab")
 			(uuid "03b338c2-2802-4a12-a606-5b21c81b5d82")
@@ -41998,7 +41998,7 @@
 			(uuid "d937d558-b1e5-4af0-9d33-3f83cf86eac1")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_22t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_21t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42570,7 +42570,7 @@
 				)
 			)
 		)
-		(property "Value" "1.39µ T37-6 22t"
+		(property "Value" "1.39µ T37-6 21t"
 			(at 0 3.825 0)
 			(layer "F.Fab")
 			(uuid "b0864120-65e1-4aa8-bea6-48d1d4be3aad")
@@ -42719,7 +42719,7 @@
 			(uuid "75124e7f-ef5e-478c-9ad9-e46bc3ce6a85")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_22t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_21t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -52600,7 +52600,7 @@
 				)
 			)
 		)
-		(property "Value" "0.67µ T37-6 15t"
+		(property "Value" "0.67µ T37-6 14t"
 			(at 0 3.825 0)
 			(layer "F.Fab")
 			(uuid "79834f25-61f9-464f-aeba-5989358f1900")
@@ -52749,7 +52749,7 @@
 			(uuid "3137751d-90fe-478d-9b6a-85d022c3053f")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_15t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_14t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -59543,7 +59543,7 @@
 				)
 			)
 		)
-		(property "Value" "0.74µ T37-6 16t"
+		(property "Value" "0.74µ T37-6 15t"
 			(at 0 3.825 270)
 			(layer "F.Fab")
 			(uuid "94a3a0d6-cbbf-445a-8a92-9eca0c5d1216")
@@ -59692,7 +59692,7 @@
 			(uuid "e2e96611-50b5-4ed5-b3c6-e722a7ba6d55")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_16t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_15t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -59918,7 +59918,7 @@
 				)
 			)
 		)
-		(property "Value" "2.27µ T68-6 22t"
+		(property "Value" "2.27µ T68-6 20t"
 			(at 0 4.615 0)
 			(layer "F.Fab")
 			(uuid "347db23a-e412-4cb4-bd98-3a7ddd5b64ab")
@@ -60067,7 +60067,7 @@
 			(uuid "f3f344b0-9e11-460b-86ae-5aa11bcca877")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T68-6_22t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T68-6_20t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -64134,7 +64134,7 @@
 				)
 			)
 		)
-		(property "Value" "0.38µ T37-6 11t"
+		(property "Value" "0.38µ T37-6 10t"
 			(at 0 3.825 270)
 			(layer "F.Fab")
 			(uuid "f7f17d1d-a485-4c77-abf2-3d74a699123a")
@@ -64283,7 +64283,7 @@
 			(uuid "c95fcb2e-9e3b-44b6-8ad8-16937b645e0a")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_11t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_10t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -67124,7 +67124,7 @@
 				)
 			)
 		)
-		(property "Value" "0.34µ T37-6 11t"
+		(property "Value" "0.34µ T37-6 10t"
 			(at 0 3.825 0)
 			(layer "F.Fab")
 			(uuid "70f68935-9b5b-47ae-a982-3a941a1515d9")
@@ -67273,7 +67273,7 @@
 			(uuid "61b04684-86ec-41d8-90a8-2282a0028fd4")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_11t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_10t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -74457,7 +74457,7 @@
 				)
 			)
 		)
-		(property "Value" "1.54µ T37-6 23t"
+		(property "Value" "1.54µ T37-6 22t"
 			(at 0 3.825 270)
 			(layer "F.Fab")
 			(uuid "2cd46af3-3c18-4fc9-ace1-1d2836b06b68")
@@ -74606,7 +74606,7 @@
 			(uuid "f1c43cde-ecc8-4e4a-883d-b1e96e601561")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_23t.wrl"
+		(model "${KIPRJMOD}/../lib/osw.3dshapes/T37-6_22t.wrl"
 			(offset
 				(xyz 0 0 0)
 			)

@@ -17,7 +17,8 @@ sheet, that of the wire from the skin effect and the field of the other turns an
 
 Run:  python3 sim/toroids/toroids.py          every winding of both boards: table, figures, results/toroids.json (a
                                               good minute on 8 cores)
-      python3 sim/toroids/toroids.py --check  the model against formulas, data sheets and published measurements (40 s)
+      python3 sim/toroids/toroids.py --check  the model against formulas, data sheets and published measurements, and
+                                              the turns in both schematics against the results (40 s; the CI runs it)
       python3 sim/toroids/toroids.py --power  power and efficiency of the class E stages with the series inductor as
                                               designed, 3 % off and with the turns that A_L times turns squared gives
                                               (after the first run, adds to its results; two minutes)
@@ -617,6 +618,17 @@ def check(pool):
         ok &= abs(dev) <= tol
         print(f"{'ok  ' if abs(dev) <= tol else 'FAIL'} {what}: {got:.4g}{unit}, expected {want:.4g} "
               f"({100 * dev:+.1f} %)")
+    # the schematics take their turns from the results: neither may change without the other
+    kept = {(p["board"], p["refs"]): (p["mix"], p["target"], p["turns"])
+            for p in json.loads((OUT / "toroids.json").read_text(encoding="utf-8"))["positions"]}
+    pos = positions()
+    off = [p for p in pos if kept.get((p["board"], p["refs"])) != (p["mix"], p["target"], p["schematic"])]
+    for p in off:
+        print(f"FAIL {p['board']} {p['refs']}: {p['schematic']} turns on {p['mix']} for {p['target']} nH in the schematic, "
+              f"results/toroids.json has {kept.get((p['board'], p['refs']))}")
+    ok &= not off
+    print(f"{'FAIL' if off else 'ok  '} {len(pos) - len(off)} of {len(pos)} windings of both schematics as in "
+          "results/toroids.json")
     q = pool.map_async(_q, Q_LEAST, chunksize=1)
     dk = pool.apply_async(dk3ba)
     r, w, t = 10.5e-3, 0.5e-3, np.linspace(0, 2 * np.pi, 361)
@@ -670,7 +682,7 @@ def table(res):
     triple = lambda v, form="+.1f": " / ".join(f"{x + 0.0:{form}}".replace("-", "−").replace("+0.0", "0.0") for x in v)
     part = lambda p: f"| {p['band'][:-1]} m | {p['refs']} | {p['mix']} "
     for board, name in BOARDS:
-        print(f"\n{name}\n\n| Band | Part | Core | Design | Turns from A_L | they give at least | Turns here | "
+        print(f"\n{name}\n\n| Band | Part | Core | Design | Turns from A_L | they give at least | Turns | "
               "they give | Wire + core at full power | Q |\n|" + "---|" * 10)
         for p in (p for p in res["positions"] if p["board"] == board):
             off = lambda x: f"{round(100 * (x / p['target'] - 1)):+d} %".replace("-", "−").replace("+0", "0")
@@ -749,8 +761,8 @@ def picture(plt, res):
     # T901 from the front edge of either board, where it is turned by 180°: pad 1 in front, pad 3 on the right
     ax, zoom, small = axs[2], 1.55, dict(fontsize=9, color=ink, va="top")
     floor = core(ax, "FT37", "#c9ccd2", zoom)
-    q = np.array(t3.winding_path("FT37", 10, 0.3, t3.PITCH["FT37"]))        # wound the other way round, so mirrored
-    q = zoom * np.stack([-q[:, 0], q[:, 2] - t3.CORES["FT37"][0] / 2 - t3.LIFT, -q[:, 1]], 1)[::-1]
+    q = np.array(t3.winding_path("FT37", 10, 0.3, t3.PITCH["FT37"], sense=-1))
+    q = zoom * np.stack([-q[:, 0], q[:, 2] - t3.CORES["FT37"][0] / 2 - t3.LIFT, q[:, 1]], 1)[::-1]
     wire(ax, np.vstack([[q[0, 0], floor, 0], q, [q[-1, 0], floor, 0]]), 0.63)
     for colour, lw in ((ink2, zoom * scale + 1.6), ("#f4f4f1", zoom * scale)):
         ax.plot([0, 0], [floor - 1.6, 0], color=colour, lw=lw, solid_capstyle="round", zorder=6)

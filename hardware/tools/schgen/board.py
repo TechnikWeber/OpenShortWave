@@ -145,6 +145,11 @@ def load(fpid):
     return f
 
 
+def winding_model(c):
+    """The 3D model of a hand-wound toroid follows the turns in its value; None for every other part."""
+    return f"{t3.PATH3D}/{t3.model_name(c['value'])}" if "Toroid" in c["fp"] else None
+
+
 def set_models(f, c, missing):
     """3D models from the repository: the toroid's own winding (toroid3d.py), a model of lib/osw.3dshapes, or the
     copy of the KiCad model in lib/kicad-3dmodels. A shown KiCad model without a copy keeps its library path and
@@ -152,8 +157,8 @@ def set_models(f, c, missing):
     name = c["fp"].split(":", 1)[1]
     ms = f.Models()
     for i in range(len(ms)):                  # by index: iterating would change copies
-        if "Toroid" in c["fp"]:
-            ms[i].m_Filename = f"{t3.PATH3D}/{t3.model_name(c['value'])}"
+        if winding_model(c):
+            ms[i].m_Filename = winding_model(c)
         elif name in OWN3D:
             fn, off, rot = OWN3D[name]
             ms[i].m_Filename = f"{t3.PATH3D}/{fn}"

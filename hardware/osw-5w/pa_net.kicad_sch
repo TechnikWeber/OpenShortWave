@@ -2493,7 +2493,7 @@
 				)
 			)
 		)
-		(property "Value" "0.37µ T68-6 9t"
+		(property "Value" "0.37µ T68-6 7t"
 			(at 241.3 123.19 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3735,7 +3735,7 @@
 				)
 			)
 		)
-		(property "Value" "2.27µ T68-6 22t"
+		(property "Value" "2.27µ T68-6 20t"
 			(at 104.14 45.72 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3937,7 +3937,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer 2" "Murata"
+		(property "Manufacturer 2" "KEMET"
 			(at 121.92 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -3949,7 +3949,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN 2" "GRM3195C2A331JA01D"
+		(property "MPN 2" "C1206C331J1GACTU"
 			(at 121.92 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -4245,7 +4245,7 @@
 				)
 			)
 		)
-		(property "Value" "0.89µ T68-6 14t"
+		(property "Value" "0.89µ T68-6 12t"
 			(at 104.14 123.19 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4621,7 +4621,7 @@
 				)
 			)
 		)
-		(property "Value" "1.36µ T68-6 17t"
+		(property "Value" "1.36µ T68-6 15t"
 			(at 241.3 44.45 270)
 			(show_name no)
 			(do_not_autoplace no)

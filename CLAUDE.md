@@ -174,11 +174,12 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
 - `sim/toroids/toroids.py`: the hand-wound toroids of both boards (turns, trimming, loss, coupling); a good minute, then
   `--power` (two minutes). It takes the cores and turns from both boards' `design.py` and the values from `sim/bands.py`
   and `sim/pa/pa25.py`: rerun it after a change there and take its tables over into its README and
-  `hardware/WINDING.md`. `--check` holds the model against formulas and published measurements.
+  `hardware/WINDING.md`. The turns in both `design.py` are its results; `--check` compares them, and the model with
+  formulas and published measurements.
 - `sim/tuner/tuner.py`: the antenna tuner (values, loss and stress at 25 W, the tuning run, the supply from J903);
   about three minutes. It reads `sim/pa/results/thermal_raw.json`, so rerun it after `thermal.py`.
 - `sim/mech/plate.py`: the bending of the board at the controls and the antenna jack on its mounting holes; both boards
   about a minute, or one with `--board 5w`. It reads the holes and the controls from the `.kicad_pcb`, so rerun it after
   moving them.
-- The CI runs `sim/polar/test_polarsim.py`, `sim/polar/study.py --quick`, `sim/pa/classe.py --quick` and
-  `sim/pa/polar_check.py`.
+- The CI runs `sim/polar/test_polarsim.py`, `sim/polar/study.py --quick`, `sim/pa/classe.py --quick`,
+  `sim/pa/polar_check.py` and `sim/toroids/toroids.py --check`.

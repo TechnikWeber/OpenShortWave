@@ -212,11 +212,13 @@ PA_NOTE = {
     "10": "Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–30 W up to 29.0 MHz, 19.5 W at 29.7 MHz. The transistor, "
           "its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only into a dummy load (JP203).",
 }
-PA_NET = {   # band: shunt C (each), series C (each), (series L: tuned value and winding, core), output C
-    "80": (("680p",) * 4, ("15n",) * 2, ("0.68µ T106-2 7t", T106_2), ("1.8n", "1.5n")),
-    "40": (("270p",) * 3, ("10n",) * 2, ("0.39µ T106-6 6t", T106_6), ("820p", "680p")),
-    "20": (("330p",), ("4.7n",) * 2, ("0.19µ T106-6 4t", T106_6), ("560p", "270p")),
-    "10": (("4.7p",), ("2.2n",) * 2, ("0.095µ T106-17 4t", T106_17), ("270p", "120p")),
+# band: shunt C (each), series C (each), (series L: tuned value and winding, core), output C. The turns of every
+# hand-wound inductor, here and in LPF, are those of sim/toroids: fewer than A_L times turns squared gives.
+PA_NET = {
+    "80": (("680p",) * 4, ("15n",) * 2, ("0.68µ T106-2 6t", T106_2), ("1.8n", "1.5n")),
+    "40": (("270p",) * 3, ("10n",) * 2, ("0.39µ T106-6 5t", T106_6), ("820p", "680p")),
+    "20": (("330p",), ("4.7n",) * 2, ("0.19µ T106-6 3t", T106_6), ("560p", "270p")),
+    "10": (("4.7p",), ("2.2n",) * 2, ("0.095µ T106-17 2t", T106_17), ("270p", "120p")),
 }
 
 
@@ -237,10 +239,10 @@ panet = Sheet("PA networks", "pa_net.kicad_sch", "Class E output network of each
 
 # The low-pass of 200 V capacitors and inductors on T68: they lose 0.38-0.47 W at 25 W; a T37 would reach 86-94 °C
 LPF = {   # band: C1, L2, C3, L4; an inductor as (value, footprint, core)
-    "80": ("820p", ("2.6µ T68-2 21t", T68, T68_2), "1.5n", ("2.8µ T68-2 22t", T68, T68_2)),
-    "40": ("470p", ("1.39µ T68-6 17t", T68, T68_6), "820p", ("1.54µ T68-6 18t", T68, T68_6)),
-    "20": ("220p", ("0.67µ T68-6 12t", T68, T68_6), "390p", ("0.74µ T68-6 13t", T68, T68_6)),
-    "10": ("110p", ("0.34µ T68-6 9t", T68, T68_6), "200p", ("0.38µ T68-6 9t", T68, T68_6)),
+    "80": ("820p", ("2.6µ T68-2 20t", T68, T68_2), "1.5n", ("2.8µ T68-2 21t", T68, T68_2)),
+    "40": ("470p", ("1.39µ T68-6 16t", T68, T68_6), "820p", ("1.54µ T68-6 17t", T68, T68_6)),
+    "20": ("220p", ("0.67µ T68-6 11t", T68, T68_6), "390p", ("0.74µ T68-6 11t", T68, T68_6)),
+    "10": ("110p", ("0.34µ T68-6 7t", T68, T68_6), "200p", ("0.38µ T68-6 8t", T68, T68_6)),
 }
 lowpass = shared.lowpass(
     LPF, volts=200, note=" Up to 150 V at its capacitors into SWR 3\nat 25 W: C0G 200 V.")

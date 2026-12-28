@@ -514,10 +514,10 @@ TOROIDS = ("osw:L_Toroid_T37_Vertical", "osw:L_Toroid_T50_Vertical", "osw:L_Toro
 
 
 def main():
-    toroid_vertical("T37", ("T37",), "0.67µ T37-6 15t")
-    toroid_vertical("T50", ("T50", "FT50"), "2.6µ T50-2 23t")
+    toroid_vertical("T37", ("T37",), "0.67µ T37-6 14t")
+    toroid_vertical("T50", ("T50", "FT50"), "2.6µ T50-2 22t")
     toroid_vertical("T68", ("T68",), "3µ T68-2 23t")
-    toroid_horizontal("T106", "0.19µ T106-6 4t")
+    toroid_horizontal("T106", "0.19µ T106-6 3t")
     coupler_vertical()
     for make in (bnc_wurth, encoder_wurth, tcxo_2016, socket_esw, epc2052, heatsink_sk04, spacer_smst_gnd):
         make()

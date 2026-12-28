@@ -1,18 +1,19 @@
 # Inductance of the hand-wound toroids
 
 The series inductors of the class E stages and the coils of the low-pass filters are wound by hand on iron powder
-cores. Their turns in the schematics of v0.3 come from A_L × turns². That holds for many turns spread evenly over the
+cores. Until 28 December 2026 their turns came from A_L × turns². That holds for many turns spread evenly over the
 whole core, as Micrometals measures A_L. These coils have 2 to 24 turns on cores with a permeability of only 4 to 10,
-and much of the flux closes around the single turns through the air. They come out 5 to 64 % above the design even when
-they are spread as wide as they go. Trimming does not bring them down either: pushing the turns together only raises
-the inductance. The 20 m stage of the 25 W board would give 4 W.
+and much of the flux closes around the single turns through the air. They would have come out 5 to 64 % above the design
+even spread as wide as they go. Trimming does not bring them down either: pushing the turns together only raises the
+inductance. The 20 m stage of the 25 W board would have given 4 W.
 
 `toroids.py` computes the real windings: how many turns each coil needs, how far pushing the turns together trims it,
 what a deviation costs, the loss, and the coupling from coil to coil. The
 [winding guide](../../hardware/WINDING.md) takes its numbers from here.
 
-**State of 28 December 2026:** one or two turns fewer, below, are approved and go into the schematics, the parts lists
-and the 3D models next, which still name the turns from A_L.
+Since 28 December 2026 the schematics, the parts lists and the 3D models of both boards have the turns computed here, one
+or two fewer. No coil is wound yet: the [first ones](../../hardware/WINDING.md#try-the-numbers-on-one-coil-first) will
+be measured against these numbers.
 
 ```sh
 .venv/bin/python sim/toroids/toroids.py                      # every winding of both boards, a good minute
@@ -64,7 +65,7 @@ value by pushing the turns together. "They give" runs from spread evenly to touc
 
 **5 W board**
 
-| Band | Part | Core | Design | Turns from A_L | They give at least | Turns here | They give | Wire and core at full power | Q |
+| Band | Part | Core | Design | Turns from A_L | They give at least | Turns | They give | Wire and core at full power | Q |
 |---|---|---|---|---|---|---|---|---|---|
 | 80 m | L1101 | T68-6 | 2.27 µH | 22 | 2.48 µH, +9 % | **20** | −9 % to +14 % | 0.05 + 0.04 W | 175 |
 | 80 m | L1201, L1203 | T50-2 | 2.59 µH | 23 | 2.81 µH, +8 % | **22** | −1 % to +22 % | 0.04 + 0.04 W | 142 |
@@ -81,7 +82,7 @@ value by pushing the turns together. "They give" runs from spread evenly to touc
 
 **25 W board**
 
-| Band | Part | Core | Design | Turns from A_L | They give at least | Turns here | They give | Wire and core at full power | Q |
+| Band | Part | Core | Design | Turns from A_L | They give at least | Turns | They give | Wire and core at full power | Q |
 |---|---|---|---|---|---|---|---|---|---|
 | 80 m | L1101 | T106-2 | 680 nH | 7 | 763 nH, +12 % | **6** | −15 % to +36 % | 0.55 + 0.61 W | 160 |
 | 80 m | L1201, L1203 | T68-2 | 2.59 µH | 21 | 2.72 µH, +5 % | **20** | −5 % to +17 % | 0.16 + 0.24 W | 147 |

@@ -109,18 +109,18 @@ turns. f0 sits above the band centre, because the power falls faster above f0 th
 
 | Band | f0 | C11x1 | C11x2 | L11x1 | C11x3 | X_L |
 |---|---|---|---|---|---|---|
-| 80 m | 3.80 MHz | 470 pF | 2.7 nF | 2.27 µH, 22 turns | 1.2 nF | 54 Ω |
-| 40 m | 7.15 MHz | 180 pF | 1.0 nF | 1.36 µH, 17 turns | 680 pF | 61 Ω |
-| 20 m | 14.26 MHz | 68 pF | 270 pF | 0.89 µH, 14 turns | 330 pF | 80 Ω |
-| 10 m | 29.7 MHz | 3.3 pF | 180 pF | 0.37 µH, 9 turns | 150 pF | 69 Ω |
+| 80 m | 3.80 MHz | 470 pF | 2.7 nF | 2.27 µH, 20 turns | 1.2 nF | 54 Ω |
+| 40 m | 7.15 MHz | 180 pF | 1.0 nF | 1.36 µH, 15 turns | 680 pF | 61 Ω |
+| 20 m | 14.26 MHz | 68 pF | 270 pF | 0.89 µH, 12 turns | 330 pF | 80 Ω |
+| 10 m | 29.7 MHz | 3.3 pF | 180 pF | 0.37 µH, 7 turns | 150 pF | 69 Ω |
 
 - **80 m** is the widest band, 8 % of its frequency. With the nominal shunt capacitance (C1101 = 390 pF) it gave
   only 4.9 W at 3.5 MHz. 470 pF lifts the lower edge to 5.0 W and lowers the drain peak by 4 V.
 - **10 m:** the transistors bring most of the shunt capacitance. C1131 adds only 3.3 pF and is the trimmer: if the
   strays come out 3 pF higher than assumed, it is left out.
 - The inductances are the tuned values. On the bench, each inductor is tuned to the output power by spreading or
-  compressing its turns. The turns in the table come from A_L × turns² and are two too many: the
-  [winding guide](../../hardware/WINDING.md) has those that reach the value ([sim/toroids](../toroids/README.md)).
+  compressing its turns ([winding guide](../../hardware/WINDING.md)). The turns come from
+  [sim/toroids](../toroids/README.md): two fewer than A_L × turns² gives, which until 28 December 2026 stood here.
 
 ## Results on every band
 

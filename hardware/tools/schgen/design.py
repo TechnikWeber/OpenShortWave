@@ -71,7 +71,7 @@ STD_C = {  # second sources of the Würth capacitors: (footprint, Value field) -
         ("47p", "470"), ("150p", "151"), ("220p", "221"))},
     (C1206, "10µ"): (MU, "GRM31CR71E106KA12L"), (C1206, "10µ 25V"): (MU, "GRM31CR71E106KA12L"),
     (C1206, "22µ"): (MU, "GRM31CR61C226KE15L"), (C1210, "10µ 25V"): (MU, "GRM32ER71E106KA12L"),
-    **{(C1206, f"{v} C0G 100V"): (MU, f"GRM3195C2A{code}JA01D") for v, code in (("220p", "221"), ("330p", "331"))},
+    **{(C1206, f"{v} C0G 100V"): ("KEMET", f"C1206C{code}J1GACTU") for v, code in (("220p", "221"), ("330p", "331"))},
     (C0402, "1µ 10V"): (MU, "GRM155R61A105KE15D"), (C0402, "100n 16V"): (MU, "GRM155R71C104KA88D"),
     ("CP", "47µ 16V"): ("Panasonic", "EEE-FK1C470P"), ("CP", "220µ 25V"): ("Panasonic", "EEE-FK1E221P"),
 }
