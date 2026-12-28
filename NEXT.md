@@ -28,13 +28,7 @@ Twelve questions, all approved by the owner that day. Eleven are done (z29 of HI
 ## The parts lists, 28 December 2026
 
 The owner asked for cheaper standard parts and for files that can go to JLCPCB as they are, and approved the proposal of
-twelve points but for one; done: z30 of HISTORY.md.
-
-- [ ] 5. **The 10 m low-pass with 120, 220, 220 and 120 pF** (C1231–C1234, now 110 and 200 pF, which are hardly sold for
-  200 V in 1206) and the same coils, on both boards: the owner's decision. Yageo's 1 kV types. Computed: the harmonics
-  3.5 dB lower; at 28.0 MHz 28.9 instead of 29.9 W and at 29.7 MHz 18.9 instead of 19.5 W (25 W board), 4.85 instead of
-  5.36 W at 29.7 MHz (5 W board); 0.05 to 0.15 dB more loss in reception. With a yes: `sim/bands.py`, `LPF` in both
-  `design.py`, the simulations, the limits and tables of the firmware, the documents.
+twelve points, the 10 m low-pass with 120 and 220 pF included; done: z30 of HISTORY.md.
 
 Then, for the order, A to C first for the 25 W board and then for the 5 W board, D for both:
 

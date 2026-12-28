@@ -1202,7 +1202,7 @@
 		)
 		(uuid "7ba5dd75-c6aa-5998-ba6f-4b157b141d31")
 	)
-	(text "10 m: fc 33 MHz"
+	(text "10 m: fc 31.5 MHz"
 		(exclude_from_sim no)
 		(at 215.9 152.4 0)
 		(effects
@@ -1214,7 +1214,7 @@
 		)
 		(uuid "7d6b8a97-7216-502f-b650-e222ba846f5b")
 	)
-	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 48 dB, 3rd ≥ 81 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f."
+	(text "Chebyshev 0.1 dB, 50 Ω (sim/filters): 2nd harmonic ≥ 52 dB, 3rd ≥ 84 dB. Also in the receive path, where it suppresses the responses of the Tayloe detector at 3f and\n5f."
 		(exclude_from_sim no)
 		(at 215.9 156.21 0)
 		(effects
@@ -2612,7 +2612,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "110p C0G 100V"
+		(property "Value" "120p C0G 100V"
 			(at 343.535 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2648,6 +2648,54 @@
 			)
 		)
 		(property "Description" ""
+			(at 340.36 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 340.36 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN121"
+			(at 340.36 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C113873"
+			(at 340.36 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN121"
 			(at 340.36 186.69 0)
 			(hide yes)
 			(show_name no)
@@ -5051,7 +5099,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "200p C0G 100V"
+		(property "Value" "220p C0G 100V"
 			(at 318.135 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5087,6 +5135,78 @@
 			)
 		)
 		(property "Description" ""
+			(at 314.96 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 314.96 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN221"
+			(at 314.96 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Würth Elektronik"
+			(at 314.96 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "885342008002"
+			(at 314.96 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C107175"
+			(at 314.96 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN221"
 			(at 314.96 186.69 0)
 			(hide yes)
 			(show_name no)
@@ -5763,7 +5883,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "200p C0G 100V"
+		(property "Value" "220p C0G 100V"
 			(at 292.735 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5799,6 +5919,78 @@
 			)
 		)
 		(property "Description" ""
+			(at 289.56 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 289.56 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN221"
+			(at 289.56 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Würth Elektronik"
+			(at 289.56 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "885342008002"
+			(at 289.56 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C107175"
+			(at 289.56 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN221"
 			(at 289.56 186.69 0)
 			(hide yes)
 			(show_name no)
@@ -7434,7 +7626,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "110p C0G 100V"
+		(property "Value" "120p C0G 100V"
 			(at 267.335 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7470,6 +7662,54 @@
 			)
 		)
 		(property "Description" ""
+			(at 264.16 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 264.16 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN121"
+			(at 264.16 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C113873"
+			(at 264.16 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN121"
 			(at 264.16 186.69 0)
 			(hide yes)
 			(show_name no)

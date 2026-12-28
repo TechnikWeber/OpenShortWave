@@ -3987,7 +3987,7 @@
 		)
 		(uuid "0b1fa20d-44fe-59f6-9d23-e2f8b06e6629")
 	)
-	(text "≈ −91 dB from the antenna line: at 25 W the detector sees what it saw\nfrom v0.2 at 5 W, 15–18 dB below its full scale (sim/qsd). R911 also\nsets the impedance at RX_RF, so it scales the K901 leak alike. Adjust on\nthe bench. R908 dissipates 0.26 W at 25 W, 0.58 W into SWR 3: 2512."
+	(text "≈ −91 dB from the antenna line: at 25 W the detector sees what it saw\nfrom v0.2 at 5 W, 16–18 dB below its full scale (sim/qsd). R911 also\nsets the impedance at RX_RF, so it scales the K901 leak alike. Adjust on\nthe bench. R908 dissipates 0.26 W at 25 W, 0.58 W into SWR 3: 2512."
 		(exclude_from_sim no)
 		(at 101.6 156.21 0)
 		(effects

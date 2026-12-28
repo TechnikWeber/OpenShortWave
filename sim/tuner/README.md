@@ -124,7 +124,7 @@ tuner the stage sees 50 Ω, and the network loses what the last section gives.
 | 80 m | 5.02 / 4.95 W | 2.93 → 4.87 W, +2.2 dB | 1.82 → 4.78 W, +4.2 dB | 2.62 → 4.87 W, +2.7 dB | 1 → 4.28 W, +6.3 dB |
 | 40 m | 5.02 / 4.94 W | 2.37 → 4.87 W, +3.1 dB | 1.43 → 4.78 W, +5.2 dB | 2.28 → 4.87 W, +3.3 dB | 1 → 4.22 W, +6.3 dB |
 | 20 m | 5.17 / 5.08 W | 2.81 → 4.99 W, +2.5 dB | 1.68 → 4.90 W, +4.6 dB | 2.70 → 4.99 W, +2.7 dB | 1 → 4.44 W, +6.5 dB |
-| 10 m | 5.36 / 5.26 W | 2.56 → 5.16 W, +3.0 dB | 1.51 → 5.07 W, +5.3 dB | 2.45 → 5.16 W, +3.2 dB | 1 → 4.50 W, +6.5 dB |
+| 10 m | 4.85 / 4.76 W | 2.33 → 4.67 W, +3.0 dB | 1.34 → 4.59 W, +5.3 dB | 2.23 → 4.67 W, +3.2 dB | 1 → 4.07 W, +6.1 dB |
 
 At SWR 2 the tuner brings 2–3 dB, at SWR 3 4–5 dB and above 6 dB, at a cost of 0.1 dB into a matched antenna.
 
@@ -138,7 +138,7 @@ worst frequency of each band, with the room at 40 °C (`sim/pa/results/limits25.
 | 80 m | 23.1 W | 13.4 W | 7.4 W | 3.8 W | 1.7 W |
 | 40 m | 25 W | 22.5 W | 16.6 W | 7.4 W | 2.9 W |
 | 20 m | 25 W | 21.6 W | 17.7 W | 10.0 W | 3.4 W |
-| 11 m and 10 m | 19.5 W | 15.1 W | 8.4 W | 4.3 W | 1.8 W |
+| 11 m and 10 m | 18.9 W | 15.8 W | 8.6 W | 4.3 W | 1.9 W |
 
 With the tuner the stage sees SWR 1.1 or better (the tuning run ends at a median of 1.08): speech keeps 25 W PEP, a
 long carrier comes close to the column of SWR 1, and the network loses about 0.1 dB into a matched antenna and up to

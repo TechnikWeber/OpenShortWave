@@ -172,8 +172,9 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
   (the CI checks that it is current).
 - `sim/pa/classe.py` (20 m in detail) and `sim/filters/filters.py` (band filters and the coupling around them).
 - `sim/qsd/qsd.py`: noise figure, full scale and image of the receive detector with its amplifiers, and the level of
-  the self-calibration; a few seconds. Rerun it after a change of `BPF`, of the sampling capacitors, of the resistors
-  at U403 or of the tap R908–R911, and take its full scale and tap levels over into `firmware/osw/src/app/rx.h`.
+  the self-calibration; a few seconds. Rerun it after a change of `BPF` or `LPF`, of the sampling capacitors, of the
+  resistors at U403 or of the tap R908–R911, and take its full scale over into `RX_DBM_FS` of
+  `firmware/osw/src/app/rx.h` and its tap levels into `tap_db` of `firmware/osw/src/core/boards.c`.
 - `sim/toroids/toroids.py`: the hand-wound toroids of both boards (turns, trimming, loss, coupling); a good minute, then
   `--power` (two minutes). It takes the cores and turns from both boards' schematics and the values from `sim/bands.py`
   and `sim/pa/pa25.py`: rerun it after a change there and take its tables over into its README and

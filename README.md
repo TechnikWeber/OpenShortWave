@@ -410,19 +410,19 @@ there is locked by the solder jumper JP203 and in the firmware.
 - **Kelvin source:** the driver's return runs on a track of its own to the source bump next to the gate, so the gate
   loop shares almost no inductance with the drain current. Without it the gate overshot to 7.1 V on 80 m (rated
   6 V); with it, as routed, the gate peaks at 5.25 V.
-- **Power:** at V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at
+- **Power:** at V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m, 25–29 W from 26.965 to 28.7 MHz and 19 W at
   29.7 MHz, at 81–91 % drain efficiency. The networks of 80 m and of 11+10 m are weighted to the segments used most:
   the bottom of 80 m with CW and FT8, 11 m, and 28.0–28.5 MHz
   ([where the bands are used](sim/pa/README.md#where-the-bands-are-used)).
 
 | Band | Output power at 11 V | Drain efficiency | Drain peak, 50 Ω / SWR 3 | IMD3 uncorrected / predistorted |
 |---|---|---|---|---|
-| 80 m | 26.1–34.0 W | 81.6–90.1 % | 50.4 / 67.7 V | −44.3 / −61.2 dBc |
-| 40 m | 26.4–29.2 W | 88.0–90.1 % | 51.7 / 68.8 V | −37.3 / −57.2 dBc |
-| 20 m | 25.7–29.2 W | 90.0–90.6 % | 49.4 / 67.3 V | −31.1 / −51.1 dBc |
-| 11 m and 10 m | 20.0–30.1 W | 82.7–91.1 % | 48.0 / 67.6 V | −30.7 / −50.4 dBc |
+| 80 m | 25.9–34.4 W | 80.6–90.1 % | 56.0 / 77.4 V | −44.8 / −62.4 dBc |
+| 40 m | 26.1–28.6 W | 87.9–90.0 % | 63.6 / 88.5 V | −37.4 / −57.3 dBc |
+| 20 m | 25.2–28.9 W | 90.3–90.7 % | 50.8 / 74.5 V | −31.0 / −51.0 dBc |
+| 11 m and 10 m | 18.9–29.3 W | 82.7–89.9 % | 45.9 / 67.0 V | −30.1 / −49.8 dBc |
 
-IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
+With the stages as routed; IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz, at 28.25 MHz −26.9 / −47.1 dBc.
 
 ![AM-AM, AM-PM, drain peak and loss of the stage](sim/pa/results/fig11_pa25_stage.png)
 
@@ -430,8 +430,8 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
   drain voltage, and the higher the band, the larger its share of the network. At 5 W IMD3 after predistortion is
   2.5–7 dB lower than at 25 W.
 - **Heat:** with a 25 W carrier the whole transmitter (transistor, driver, network with low-pass, envelope converter)
-  makes at most 7.0 W on 80 m and 7.1 W on 11+10 m, each at the lower edge, and 4.2–4.7 W on 40 and 20 m; of it the
-  transistor loses 3.5, 3.4, 1.0 and 0.6 W.
+  makes at most 7.4 W on 80 m and 7.1 W on 11+10 m, each at the lower edge, and 4.7 and 4.1 W on 40 and 20 m; of it
+  the transistor loses 3.7, 3.2, 1.1 and 0.5 W.
 
 ### The envelope converter
 
@@ -452,9 +452,9 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
 
 - **Heat sink:** a Fischer SK 04, 37.5 mm long, lies on the four dies over pieces of Würth WE-TGF gap pad, on five
   Würth WA-SMST spacers of 1 mm; its fins go up through a cutout in the lid. On a square inch of copper alone EPC
-  gives 74 K/W; the stage may have 24–25 K/W, and with the heat sink the board reaches 20.7–21.5 K/W. With a 25 W
+  gives 74 K/W; the stage may have 23–26 K/W, and with the heat sink the board reaches 20.7–21.5 K/W. With a 25 W
   carrier and the room at 40 °C the junction would reach 122 °C at the bottom of 80 m, so the firmware holds a long
-  carrier there at 23 W; at the lower edge of 11 m it reaches 118 °C, on 40 and 20 m 69 and 57 °C
+  carrier there at 23 W; at the lower edge of 11 m it reaches 115 °C, on 40 and 20 m 69 and 57 °C
   ([heat path](sim/pa/README.md#heat-path-at-25-w)).
 - **Mismatch:** heat is the limit, not voltage. Up to SWR 3 the drain stays at 89 V or below, of the rated 100 V,
   but the transistor loses more. The firmware estimates the junction from the sensor U803 in front of the heat sink
@@ -465,13 +465,13 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
 
 ![Long carrier against SWR, time to 150 °C after a sudden mismatch, the junction during a trip, and the drain when the drive stops](sim/pa/results/fig16_limits25.png)
 
-- **An open or shorted antenna line:** at full drive the transistor would lose 51–78 W, and from a long 25 W carrier
-  its junction reaches 150 °C after 0.12–0.13 ms on 80 m and 11 m. So the firmware checks every sample of the
+- **An open or shorted antenna line:** at full drive the transistor would lose 51–76 W, and from a long 25 W carrier
+  its junction reaches 150 °C after 0.12 ms on 80 m and 0.17 ms on 11 m. So the firmware checks every sample of the
   reflected power and trips through the converter: about 35 µs after the line opens it sets D = 0, V_ENV falls to
   half in 16–28 µs, and the junction stays at 138 °C at most. A comparator is not needed
   ([firmware limits](sim/pa/README.md#firmware-limits-at-25-w)).
 - **The drive must not stop while V_ENV is up:** GaN has no avalanche, and the RF choke drives its current on into a
-  transistor that stays off: 119–203 V at the drain from a 25 W carrier, against the rated 100 V. So the drive stops
+  transistor that stays off: 119–205 V at the drain from a 25 W carrier, against the rated 100 V. So the drive stops
   only below 0.5 V of V_ENV, and at a reset of the RP2350 the delay U804 keeps it running for at least 0.38 ms while
   V_ENV decays.
 - **Supply:** a power supply of 13.8 V and 5 A. 25 W on every band from 12.5 V on; below 10.5 V and above 16 V the radio
@@ -482,30 +482,30 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
 
 ![Transmission of the four low-pass filters, with the harmonics of each band](sim/filters/results/fig1_tx_lowpass.png)
 
-- **Harmonics:** each band has a 7th-order low-pass with 40–53 dB on the 2nd and 70–86 dB on the 3rd harmonic. With
-  the stage and its network in front of it, the simulated 2nd harmonic at the load lies 71 dB or more below the
-  carrier on every band, the 3rd 79 dB or more. The limit is 50 dB, the project aims at 60 dB. At 25 W the toroids
-  are T68 and the capacitors C0G 200 V: the inductors lose 0.4–0.5 W, and up to 150 V stand on the capacitors into
+- **Harmonics:** each band has a 7th-order low-pass with 40–57 dB on the 2nd and 70–89 dB on the 3rd harmonic. With
+  the stage and its network in front of it, the simulated 2nd harmonic at the load lies 72 dB or more below the
+  carrier on every band, the 3rd 86 dB or more. The limit is 50 dB, the project aims at 60 dB. At 25 W the toroids
+  are T68 and the capacitors C0G 200 V: the inductors lose 0.4–0.5 W, and up to 151 V stand on the capacitors into
   SWR 3. On a real board, the coupling around a filter decides more than the filter itself
   ([sim/filters](sim/filters/README.md)).
 
 ![2nd harmonic at the antenna against the coupling around the low-pass](sim/filters/results/fig3_board_coupling.png)
 
 - **Coupling around the filter:** the relay contacts and the copper add a small capacitance from a filter's input
-  to its output, past the filter. Up to about 1 pF the 2nd harmonic stays within 3 dB of the filter alone; at
-  2 pF it reaches −62 dBc on 10 m. The four relays bring 0.35 pF (Omron's isolation curve), so one relay per filter
+  to its output, past the filter. Up to about 1 pF the 2nd harmonic stays at −65 dBc or lower on every band; at
+  2 pF it reaches −64 dBc on 10 m. The four relays bring 0.35 pF (Omron's isolation curve), so one relay per filter
   is enough, and the copper gets the rest of the budget (`layoutcheck.py --strict` estimates it on the routed board).
 - **Coupling between the toroids:** the two outer toroids of a filter must couple with a factor below 0.015. As they are
   wound and placed they reach 0.0016 at most, and each of them 0.009 with the middle one; together that lifts the
-  highest harmonic by 2 dB at most ([sim/toroids](sim/toroids/README.md)).
+  highest harmonic by 2.3 dB at most ([sim/toroids](sim/toroids/README.md)).
 
 ![Receive path of each band: low-pass, band-pass, relays](sim/filters/results/fig2_rx_filters.png)
 
 - **Receive:** a Tayloe detector also mixes at the odd harmonics of its LO. The low-pass of the band and a
   band-pass keep its responses at 3f at least 105 dB and at 5f at least 152 dB down; in the band the signal loses
-  0.9–1.4 dB. FM broadcast reaches the 10 m detector 124 dB down; the weakest point is medium wave on 80 m, 37 dB.
+  0.9–1.4 dB. FM broadcast reaches the 10 m detector 127 dB down; the weakest point is medium wave on 80 m, 37 dB.
 - **Measurement tap at 25 W:** R908 (4.7 kΩ in 2512) and R911 (1.2 Ω) put the tap 91.7 dB below the antenna line
-  (on the 5 W board: 85 dB), so the codec gets within 0.5 dB of what it gets at 5 W, 15–18 dB below its full scale
+  (on the 5 W board: 85 dB), so the codec gets within 0.8 dB of what it gets at 5 W, 16–18 dB below its full scale
   ([board v0.3 at 25 W](sim/filters/README.md#board-v03-at-25-w)).
 - **Noise figure of the receiver:** 14–17 dB at the antenna, since the resistors at the I/Q amplifiers went from
   4.7 kΩ and 470 kΩ (24–27 dB) to 470 Ω and 47 kΩ on 27 December 2026, a hint by KL7NA
@@ -601,14 +601,14 @@ where the layout decides whether the circuit works as simulated
    (102 mm in a straight line, 135 mm at most), and from there the clocks of the four drivers run 23–93 mm, under the
    heat sink. At these edge rates they are transmission lines:
    over solid ground, without stubs, never alongside sensitive signals.
-7. **Low-pass bank:** four filters, two side by side in each row, 40–53 dB on the 2nd and 70–86 dB on the 3rd
+7. **Low-pass bank:** four filters, two side by side in each row, 40–57 dB on the 2nd and 70–89 dB on the 3rd
    harmonic, but only if nothing couples from a filter's input past it to its output: about 1 pF in all, of which the
    relays take 0.35 pF (above). The two sides of each relay stay apart, and the return of each filter runs below the
    ground plane.
 8. **Power input:** up to 5 A through F101 and Q101. The 5 V regulator dissipates ≈ 1.3 W while receiving and needs
    at least 6 cm² of ground copper, partly on the bottom layer.
 9. **T/R relay and tap:** while transmitting, the receiver listens through a tap 91.7 dB below the antenna line for the
-   self-calibration. The relay itself lets the PA output through, 1.8–2.7 dB (10 m) to 19–20 dB (80 m) below the tap;
+   self-calibration. The relay itself lets the PA output through, 2.1–2.8 dB (10 m) to 19–20 dB (80 m) below the tap;
    that path is linear and the calibration takes it in. The copper must not add another one.
 
 The microphone and key jacks have 1 nF capacitors right at their contacts, which short RF picked up by the cables

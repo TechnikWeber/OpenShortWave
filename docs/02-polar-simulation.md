@@ -470,7 +470,7 @@ the Si5351 disappoint, the development board v0.1, tag `devboard-v0.1`, has them
   effects and drift of the calibration are not included. A circuit simulation of the class E stage of dev board v0.1
   ([sim/pa](../sim/pa/README.md)) gives the same two-tone IMD3 as these assumptions on 20 m, uncorrected and
   predistorted (−32.4 and −52.2 dBc against −32.7 and −52.0 dBc). On 80 and 40 m it is 10 dB better, on 10 m 5 dB
-  worse (−47.2 dBc predistorted), because the output capacitance of the BS170 makes up most of the 10 m network.
+  worse (−47.1 dBc predistorted), because the output capacitance of the BS170 makes up most of the 10 m network.
 - **Si5351:** modelled as an ideal part whose frequency updates take effect at once or through a PLL. Not included:
   intermediate states when an update consists of several register bytes. In reality that may be the larger error
   (see §6).

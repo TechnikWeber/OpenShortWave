@@ -185,7 +185,7 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         divider=[R("R918", "10k", "FWD", "GND"), R("R919", "10k", "REF", "GND")]),
     shared.measurement_tap(
         "≈ −91 dB from the antenna line: at 25 W the detector sees what it saw from v0.2 at 5 W,\n"
-        "15–18 dB below its full scale (sim/qsd). R911 also sets the impedance at RX_RF, so it scales the K901 leak\n"
+        "16–18 dB below its full scale (sim/qsd). R911 also sets the impedance at RX_RF, so it scales the K901 leak\n"
         "alike. Adjust on the bench. R908 dissipates 0.26 W at 25 W, 0.58 W into SWR 3: 2512.",
         r908=("4.7k", R2512), r909=("120", R0805), r910=("1k", R0805), r911=("1.2", R1206)),
     shared.accessory_port(
@@ -210,7 +210,7 @@ PA_NOTE = {
     "40": "At least 26.1 W at V_ENV = 11 V across the band. Series C 20 nF instead of the computed 22 nF, which the "
           "turns of L1111 take up when the power is tuned.",
     "20": "At least 25.2 W at V_ENV = 11 V across the band. Tune the power with the turns of L1121.",
-    "10": "Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–30 W up to 29.0 MHz, 19.5 W at 29.7 MHz. The transistor, "
+    "10": "Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–29 W up to 28.7 MHz, 19 W at 29.7 MHz. The transistor, "
           "its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only into a dummy load (JP203).",
 }
 # band: shunt C (each), series C (each), (series L: tuned value and winding, core), output C. The turns of every
@@ -243,7 +243,7 @@ LPF = {   # band: C1, L2, C3, L4; an inductor as (value, footprint, core)
     "80": ("820p", ("2.6µ T68-2 20t", T68, T68_2), "1.5n", ("2.8µ T68-2 21t", T68, T68_2)),
     "40": ("470p", ("1.39µ T68-6 16t", T68, T68_6), "820p", ("1.54µ T68-6 17t", T68, T68_6)),
     "20": ("220p", ("0.67µ T68-6 11t", T68, T68_6), "390p", ("0.74µ T68-6 11t", T68, T68_6)),
-    "10": ("110p", ("0.34µ T68-6 7t", T68, T68_6), "200p", ("0.38µ T68-6 8t", T68, T68_6)),
+    "10": ("120p", ("0.34µ T68-6 7t", T68, T68_6), "220p", ("0.38µ T68-6 8t", T68, T68_6)),
 }
 lowpass = shared.lowpass(
     LPF, volts=200, note=" Up to 150 V at its capacitors into SWR 3\nat 25 W: C0G 200 V.")

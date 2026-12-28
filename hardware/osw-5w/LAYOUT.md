@@ -552,7 +552,7 @@ eight nets from the TCXO to the clock loads.
 ### 7. Low-pass bank
 
 Four 7th-order filters, one row per band: 10 m at the top, 80 m at the bottom next to the PA networks. They
-attenuate the 2nd harmonic by 40–53 dB and the 3rd by 70–86 dB ([sim/filters](../../sim/filters/README.md)), but only if
+attenuate the 2nd harmonic by 40–57 dB and the 3rd by 70–89 dB ([sim/filters](../../sim/filters/README.md)), but only if
 nothing couples from a filter's input to its output, or from one row into the next.
 
 - Each relay K12x1 sits at the left end of its row and switches the input and the output of its filter. The ladder
@@ -562,7 +562,7 @@ nothing couples from a filter's input to its output, or from one row into the ne
   cross the other or a return, it changes to B.Cu, at a right angle.
 - **Coupling past the filter:** a relay's two contacts carry the filter's input and output, and all four relays sit
   on LPF_IN and LPF_OUT. The budget is ≈ 1 pF in all from LPF_IN to LPF_OUT: up to that the 2nd harmonic stays
-  within ≈ 3 dB of the filter alone, at 2 pF it reaches −62 dBc on 10 m
+  at −65 dBc or lower on every band, at 2 pF it reaches −64 dBc on 10 m
   ([sim/filters](../../sim/filters/README.md#coupling-around-the-low-pass)). The relays take ≈ 0.35 pF of it (Omron's
   isolation curve, ≈ 0.09 pF per relay from contact to contact, worst case), the copper the rest. Keep the two sides
   of each relay apart, with ground copper between them.

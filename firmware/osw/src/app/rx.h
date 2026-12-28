@@ -8,11 +8,11 @@
 // 1/f noise of the detector at the LO itself. The image of the dial, RX_IF_HZ above the LO, is kept out by the I/Q
 // correction of the band, which `rx iqcal` measures on a steady carrier (iqcal.h); the spectrum is corrected too.
 //
-// While transmitting, K901 hangs the receiver on the measurement tap, 87 to 91 dB below the antenna line: it hears
-// the own transmitter there. The platform hands those samples to rx_iq_tx instead of rx_iq: they feed the
-// measurement of g_tapm (the self-calibration, txcal.h), and run through the whole receiver only when something
-// listens (rx_tx_listen: the monitor, an I/Q measurement, a calibration); its AGC, S-meter and squelch then get their
-// state of before the transmission back once it ends.
+// While transmitting, K901 hangs the receiver on the measurement tap, 79 to 90 dB below the antenna line (tap_db in
+// boards.c): it hears the own transmitter there. The platform hands those samples to rx_iq_tx instead of rx_iq: they
+// feed the measurement of g_tapm (the self-calibration, txcal.h), and run through the whole receiver only when
+// something listens (rx_tx_listen: the monitor, an I/Q measurement, a calibration); its AGC, S-meter and squelch then
+// get their state of before the transmission back once it ends.
 //
 // Threads: rx_iq runs where the samples arrive (core 1 on the board, the simulator's loop on the PC); the display
 // reads the last spectrum line when `lines` has advanced, the audio output the ring after `audio_w`.

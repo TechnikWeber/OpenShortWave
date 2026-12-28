@@ -126,12 +126,12 @@ read 3 to 12 % more in the hand than on the board, over whose ground plane they 
 
 | `db` at the lower edge, in the middle, at the upper edge | 80 m | 40 m | 20 m | 10 m |
 |---|---|---|---|---|
-| 5 W board, as designed | 0.0 / +0.4 / +0.4 | +0.8 / +0.5 / 0.0 | +0.3 / +0.2 / 0.0 | +0.6 / +0.6 / 0.0 |
-| 5 W board, 3 % too little | 0.0 / +0.4 / +0.7 | +1.0 / +0.9 / +0.5 | +0.6 / +0.6 / +0.5 | +0.7 / +0.8 / +0.4 |
-| 5 W board, 3 % too much | 0.0 / +0.3 / 0.0 | +0.4 / 0.0 / −0.6 | 0.0 / −0.2 / −0.7 | +0.4 / +0.2 / −0.5 |
-| 25 W board, as designed | +0.5 / +1.2 / 0.0 | +0.4 / +0.3 / 0.0 | +0.6 / +0.4 / 0.0 | +0.8 / +0.2 / −1.1 |
-| 25 W board, 3 % too little | +0.3 / +1.4 / +0.8 | +0.5 / +0.5 / +0.5 | +0.9 / +0.9 / +0.7 | +1.0 / +0.7 / −0.3 |
-| 25 W board, 3 % too much | +0.6 / +0.9 / −0.9 | +0.2 / −0.1 / −0.7 | +0.2 / −0.2 / −0.7 | +0.4 / −0.4 / −1.9 |
+| 5 W board, as designed | 0.0 / +0.4 / +0.4 | +0.8 / +0.5 / 0.0 | +0.3 / +0.2 / 0.0 | +0.9 / +0.6 / −0.1 |
+| 5 W board, 3 % too little | 0.0 / +0.4 / +0.7 | +1.0 / +0.9 / +0.5 | +0.6 / +0.6 / +0.5 | +1.0 / +0.9 / +0.3 |
+| 5 W board, 3 % too much | 0.0 / +0.3 / 0.0 | +0.4 / 0.0 / −0.6 | 0.0 / −0.2 / −0.7 | +0.7 / +0.3 / −0.6 |
+| 25 W board, as designed | +0.5 / +1.2 / 0.0 | +0.4 / +0.3 / 0.0 | +0.6 / +0.4 / 0.0 | +0.6 / −0.1 / −1.2 |
+| 25 W board, 3 % too little | +0.3 / +1.4 / +0.8 | +0.5 / +0.5 / +0.5 | +0.9 / +0.9 / +0.7 | +0.9 / +0.4 / −0.6 |
+| 25 W board, 3 % too much | +0.6 / +0.9 / −0.9 | +0.2 / −0.1 / −0.7 | +0.2 / −0.2 / −0.7 | +0.3 / −0.7 / −1.9 |
 
 The column is only as good as the radio's power reading (`cal pwr` against a wattmeter sets it). Without a wattmeter go
 by the difference between the two edges of the band: it hardly depends on the reading.

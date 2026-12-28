@@ -2,9 +2,10 @@
 
 Class E networks (sheet PA networks): every band has R_E = 16.6 ohm, so the envelope filter sees the same load
 on every band. Per band the design frequency f0 and the reactance X_L of the series inductor were chosen so that
-the stage gives at least 5 W at V_ENV = 11 V across the band (sim/pa/bands_pa.py); f0 sits above the band centre
-because the power falls faster above f0 than below. Series C and output C scale with 1/f0 from the 20 m design,
-the net series reactance stays at 38.7 ohm, and the inductors are wound on T68-6.
+the stage gives at least 5 W at V_ENV = 11 V across the band (sim/pa/bands_pa.py; 10 m with its low-pass of
+28 December 2026: 4.85 W at 29.7 MHz); f0 sits above the band centre because the power falls faster above f0 than
+below. Series C and output C scale with 1/f0 from the 20 m design, the net series reactance stays at 38.7 ohm, and
+the inductors are wound on T68-6.
 
 80 m is the widest band (8 % of its frequency). With the nominal shunt C (C1101 = 390p) the stage gave only 4.9 W
 at 3.5 MHz; C1101 = 470p, 13 % more shunt C than nominal, lifts the lower band edge to 5.0 W and lowers the drain
@@ -58,7 +59,7 @@ _add(Band("20m", 14.0e6, 14.35e6, 14.2625e6, 68e-12, 270e-12, 0.893e-6, 330e-12,
           (220e-12, 0.67e-6, 390e-12, 0.74e-6, 390e-12, 0.67e-6, 220e-12), ("T37-6 14t", "T37-6 15t"),
           (2.2e-6, 56e-12, 220e-9, 560e-12), ("744762322A", "744762222A")))
 _add(Band("10m", 28.0e6, 29.7e6, 29.7e6, 3.3e-12, 180e-12, 0.367e-6, 150e-12, "T68-6 7t",
-          (110e-12, 0.34e-6, 200e-12, 0.38e-6, 200e-12, 0.34e-6, 110e-12), ("T37-6 10t", "T37-6 10t"),
+          (120e-12, 0.34e-6, 220e-12, 0.38e-6, 220e-12, 0.34e-6, 120e-12), ("T37-6 10t", "T37-6 10t"),
           (1.0e-6, 33e-12, 100e-9, 330e-12), ("744762310A", "744762210A")))
 RX_ONLY = {"11m": (26.965e6, 27.405e6, "10m")}     # CB band: receive through the 10 m filters
 

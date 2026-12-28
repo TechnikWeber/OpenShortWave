@@ -20526,7 +20526,7 @@
 				)
 			)
 		)
-		(property "Value" "200p C0G 100V"
+		(property "Value" "220p C0G 100V"
 			(at 0 1.85 180)
 			(layer "F.Fab")
 			(uuid "f2edc096-9511-4153-b8ac-7aba9deebc6f")
@@ -20576,6 +20576,78 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "b2c6ac45-814b-43a1-b0e0-3fa79d4d58f5")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "148ff507-7769-4c85-bd0b-6638b13bb731")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN221"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "191d5634-fcc0-48e7-8faf-8d887a82b37c")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer 2" "Würth Elektronik"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "739f4c51-7529-4fad-8f2e-ea0a6c4ef408")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN 2" "885342008002"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "da61e9db-7e68-41f1-8dac-0447a12e1fab")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C107175"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "e49287dc-08ba-4615-a7b6-2df93dc04b12")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN221"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "8688561a-b728-462c-bf48-152e5d320748")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -40788,7 +40860,7 @@
 				)
 			)
 		)
-		(property "Value" "110p C0G 100V"
+		(property "Value" "120p C0G 100V"
 			(at 0 1.85 270)
 			(layer "F.Fab")
 			(uuid "e8a67e65-3cb5-48a2-bbbf-0ac211a656f8")
@@ -40838,6 +40910,54 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "dd1a230a-8863-4dbe-93ba-f8664ceb4979")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "270602bd-2cb7-4903-b17f-8926bbe6f0a2")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN121"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "c8536e80-856f-48d8-9334-bb4fd09e0754")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C113873"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "8ccf5aa3-2aa5-42a8-aa7a-190fe54643d8")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN121"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "f8fd8221-7380-43b5-8c00-5e495a462d2f")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -51028,7 +51148,7 @@
 				)
 			)
 		)
-		(property "Value" "110p C0G 100V"
+		(property "Value" "120p C0G 100V"
 			(at 0 1.85 90)
 			(layer "F.Fab")
 			(uuid "89f898e1-5a1d-4f23-b7d8-49f6c5603ed0")
@@ -51078,6 +51198,54 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "4611c9ce-5f50-4e0b-bbc5-181875f927bc")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "e8a0c4ed-776b-4c05-b2d0-4ac23065bad5")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN121"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "85d318f0-48a3-469d-ba41-bfdd76de0e49")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C113873"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "342161a3-8274-4fa2-81c3-a6bb71b404cd")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN121"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "a151329f-1d01-4b25-b548-14e4986d55e0")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -64238,7 +64406,7 @@
 				)
 			)
 		)
-		(property "Value" "200p C0G 100V"
+		(property "Value" "220p C0G 100V"
 			(at 0 1.85 0)
 			(layer "F.Fab")
 			(uuid "45feade7-a007-4aae-b180-2ebcfa454c37")
@@ -64288,6 +64456,78 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "f8b66c22-5891-41ef-a879-630daf642891")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "a245d483-34fc-49b3-82a0-8d4834ff080e")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN221"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "8f42cec1-60c9-46bd-90ef-15c4906d7795")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer 2" "Würth Elektronik"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "bbacf368-dbeb-4dd7-a61f-3c70a4ccc3b6")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN 2" "885342008002"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "8f7ea02d-21c2-4038-b2c6-f2d8cfebb034")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C107175"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "052af91d-1381-4f18-9ce4-16bb9f29a2dc")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN221"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "d07d154c-05ac-40b0-ab03-67386dfbfe82")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -77360,6 +77600,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -77371,6 +77612,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -81717,6 +81959,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -81728,6 +81971,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)

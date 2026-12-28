@@ -56,7 +56,7 @@ buttons, L701 and L702): when the samples come, nothing has to be bought for the
 | TI LM63610DQPWPRQ1 | U107 | 1 | the front buck, automotive grade, HTSSOP-16 with exposed pad |
 | Toroids: Micrometals T68-6, T37-6 and T50-2, Fair-Rite 5961000301 (FT50-61) and 5943000201 (FT37-43) | PA networks, low-passes, L801, T901 | 4, 9, 3, 1, 1 | from specialist dealers; Amidon sells the same cores |
 | KEMET C2220C334J5GACTU | C704 | 1 | 330 nF C0G 50 V in 2220, a special part |
-| C0G capacitors in 1206 for 100 V and more | C805, C905, and in the PA networks and low-passes | 30 | soldered by hand; the BOM names a part for each, most of them of Yageo's 1 kV series. Open: C1231–C1234 (110 and 200 pF), which are hardly sold ([NEXT.md](../../NEXT.md)) |
+| C0G capacitors in 1206 for 100 V and more | C805, C905, and in the PA networks and low-passes | 30 | soldered by hand; the BOM names a part for each, most of them of Yageo's 1 kV series. |
 | 4″ SPI TFT with resistive touch (ST7796S, 480 × 320, for example MSP4021) | J1005 | 1 | not in the BOM: it plugs into the socket. Check pins 10–14 and 3.3 V at pin 1 ([build options](BUILD-OPTIONS.md#display-modules)); measure the first one for the front plate |
 | Samtec ESW-114-23-G-S, elevated socket 1 × 14, 13.59 mm | J1005 | 1 | no Würth socket is that high. Samtec had 38 ready to ship on 11 December 2026, DigiKey none; the -T (tin) and -L variants fit the same footprint |
 

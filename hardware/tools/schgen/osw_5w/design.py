@@ -119,7 +119,7 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         "(on every band at least ten times the impedance of C906).",
         c906="200p C0G", r901=R0805, r904="4.7k"),
     shared.measurement_tap(
-        "≈ −85 dB from the antenna line (5 W: −49 to −44 dBm at the detector, full scale ≈ −38 dBm).\n"
+        "≈ −85 dB from the antenna line (5 W: −49 to −45 dBm at the detector, 16–18 dB below its full scale).\n"
         "R911 also sets the impedance at RX_RF, so it scales the K901 leak alike. Adjust on the bench.\n"
         "R908 dissipates ≈ 0.11 W at 5 W: 1206.",
         r908=("2.2k", R1206), r909=("51", R0805), r910=("1k", R0805), r911=("2.7", R0805)),
@@ -136,7 +136,8 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
 
 # --------------------------------------------------------------------------- band filters
 # Class E output network of each band: shunt C behind the relay, series C, series L, output C (sim/pa, sim/bands.py).
-# Every band: R_E = 16.6 ohm; f0 and X_L chosen so that the stage gives at least 5 W at V_ENV = 11 V across the band.
+# Every band: R_E = 16.6 ohm; f0 and X_L chosen so that the stage gives at least 5 W at V_ENV = 11 V across the band
+# (at the top of 10 m 4.85 W).
 PA_NOTE = {
     "80": "f0 3.80 MHz, X_L 54 Ω. C1101 is 13 % above the nominal shunt C, for 5 W at 3.5 MHz. "
           "Tune the power by spreading the turns of L1101.",
@@ -165,7 +166,7 @@ LPF = {   # band: C1, L2, C3, L4; an inductor as (value, footprint, core)
     "80": ("820p", ("2.6µ T50-2 22t", FT50, T50_2), "1.5n", ("2.8µ T50-2 23t", FT50, T50_2)),
     "40": ("470p", ("1.39µ T37-6 21t", T37, T37_6), "820p", ("1.54µ T37-6 22t", T37, T37_6)),
     "20": ("220p", ("0.67µ T37-6 14t", T37, T37_6), "390p", ("0.74µ T37-6 15t", T37, T37_6)),
-    "10": ("110p", ("0.34µ T37-6 10t", T37, T37_6), "200p", ("0.38µ T37-6 10t", T37, T37_6)),
+    "10": ("120p", ("0.34µ T37-6 10t", T37, T37_6), "220p", ("0.38µ T37-6 10t", T37, T37_6)),
 }
 lowpass = shared.lowpass(LPF, volts=100)
 

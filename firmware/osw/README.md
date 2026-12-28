@@ -111,7 +111,7 @@ per board ([`src/core/boards.c`](src/core/boards.c)), the limits of the stage am
 | Test transmissions at most | 5 W | 1 W |
 | Antenna analyser: carrier, range | 1 W, 0.5–1.2 W | 0.5 W, 0.25–0.8 W |
 | FT8, WSPR by default | 10 W, 37 dBm | 2 W, 30 dBm |
-| Measurement tap below the antenna line, 80 to 10 m | 89.8, 89.4, 87.1, 84.1 dB | 83.4, 82.9, 80.6, 77.7 dB |
+| Measurement tap below the antenna line, 80 to 10 m | 89.8, 89.4, 87.1, 85.1 dB | 83.4, 82.9, 80.6, 78.7 dB |
 
 The wrong table would be dangerous: both stages reach full power at a V_ENV of about 11 V, so with the table of the 5 W
 board the 25 W board would send 25 W and read a fifth of its current, and with that of the 25 W board the BS170 would

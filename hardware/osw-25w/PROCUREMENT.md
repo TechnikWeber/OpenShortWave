@@ -63,7 +63,7 @@ buttons): when the samples come, nothing has to be bought for them.
 | Nexperia PSMN7R5-30YLDX, Infineon IPD50P04P4L11ATMA1 | Q701, Q702; Q101 | 2, 1 | 2, 1 | the MOSFET values come from listings, check them in the data sheets before ordering |
 | TI LM63610DQPWPRQ1 | U107 | 1 | 1 | the front buck, automotive grade, HTSSOP-16 with exposed pad |
 | Toroids: Micrometals T106-2, T106-6, T106-17, T68-2 and T68-6, Fair-Rite 5943000201 (FT37-43) | series inductors, RF chokes, low-passes, T901 | 0, 1, 1, 5, 9, 1 | 1, 2, 1, 7, 9, 1 | from specialist dealers; Amidon sells the same cores |
-| C0G capacitors in 1206 for 200 V and more | C905, the PA networks and the low-passes | 27 | 42 | soldered by hand; the BOM names a part for each, most of them of Yageo's 1 kV series. Open: C1231–C1234 (110 and 200 pF), which are hardly sold ([NEXT.md](../../NEXT.md)) |
+| C0G capacitors in 1206 for 200 V and more | C905, the PA networks and the low-passes | 27 | 42 | soldered by hand; the BOM names a part for each, most of them of Yageo's 1 kV series. |
 | 4″ SPI TFT with resistive touch (ST7796S, 480 × 320, for example MSP4021) | J1005 | 1 | 1 | not in the BOM: it plugs into the socket. Check pins 10–14 and 3.3 V at pin 1 ([build options](BUILD-OPTIONS.md#display-modules)); measure the first one for the front plate |
 | Samtec ESW-114-23-G-S, elevated socket 1 × 14, 13.59 mm | J1005 | 1 | 1 | no Würth socket is that high. Samtec had 38 ready to ship on 11 December 2026, DigiKey none; the -T (tin) and -L variants fit the same footprint |
 

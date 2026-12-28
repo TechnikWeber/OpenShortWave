@@ -24,7 +24,7 @@
    0.08
   ],
   "10m": [
-   3.38,
+   3.22,
    0.62
   ],
   "20m": [
@@ -172,12 +172,12 @@
      "p_fet_limit_W": 4.6
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 103.5,
-     "t_driver_board": 67.4,
-     "t_sensor": 40.3,
-     "t_estimate": 104.5,
+     "t_junction": 100.2,
+     "t_driver_board": 66.2,
+     "t_sensor": 39.9,
+     "t_estimate": 101.1,
      "p_fet_limit_W": 4.42
     },
     "20m": {
@@ -210,12 +210,12 @@
      "p_fet_limit_W": 3.87
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 118.5,
-     "t_driver_board": 82.4,
-     "t_sensor": 55.3,
-     "t_estimate": 119.5,
+     "t_junction": 115.2,
+     "t_driver_board": 81.2,
+     "t_sensor": 54.9,
+     "t_estimate": 116.1,
      "p_fet_limit_W": 3.69
     },
     "20m": {
@@ -346,12 +346,12 @@
      "p_fet_limit_W": 4.66
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 102.4,
-     "t_driver_board": 66.3,
-     "t_sensor": 38.7,
-     "t_estimate": 102.9,
+     "t_junction": 99.1,
+     "t_driver_board": 65.2,
+     "t_sensor": 38.4,
+     "t_estimate": 99.6,
      "p_fet_limit_W": 4.48
     },
     "20m": {
@@ -384,12 +384,12 @@
      "p_fet_limit_W": 3.93
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 117.4,
-     "t_driver_board": 81.3,
-     "t_sensor": 53.7,
-     "t_estimate": 117.9,
+     "t_junction": 114.1,
+     "t_driver_board": 80.2,
+     "t_sensor": 53.4,
+     "t_estimate": 114.6,
      "p_fet_limit_W": 3.75
     },
     "20m": {
@@ -520,12 +520,12 @@
      "p_fet_limit_W": 4.55
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 104.3,
-     "t_driver_board": 69.4,
-     "t_sensor": 41.1,
-     "t_estimate": 105.4,
+     "t_junction": 100.9,
+     "t_driver_board": 68.3,
+     "t_sensor": 40.8,
+     "t_estimate": 102.0,
      "p_fet_limit_W": 4.38
     },
     "20m": {
@@ -558,12 +558,12 @@
      "p_fet_limit_W": 3.84
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 119.3,
-     "t_driver_board": 84.4,
-     "t_sensor": 56.1,
-     "t_estimate": 120.4,
+     "t_junction": 115.9,
+     "t_driver_board": 83.3,
+     "t_sensor": 55.8,
+     "t_estimate": 117.0,
      "p_fet_limit_W": 3.66
     },
     "20m": {
@@ -694,12 +694,12 @@
      "p_fet_limit_W": 4.76
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 101.1,
-     "t_driver_board": 66.8,
-     "t_sensor": 40.3,
-     "t_estimate": 104.5,
+     "t_junction": 97.9,
+     "t_driver_board": 65.7,
+     "t_sensor": 39.9,
+     "t_estimate": 101.1,
      "p_fet_limit_W": 4.57
     },
     "20m": {
@@ -732,12 +732,12 @@
      "p_fet_limit_W": 4.01
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 116.1,
-     "t_driver_board": 81.8,
-     "t_sensor": 55.3,
-     "t_estimate": 119.5,
+     "t_junction": 112.9,
+     "t_driver_board": 80.7,
+     "t_sensor": 54.9,
+     "t_estimate": 116.1,
      "p_fet_limit_W": 3.83
     },
     "20m": {
@@ -868,12 +868,12 @@
      "p_fet_limit_W": 4.13
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 111.9,
-     "t_driver_board": 69.5,
-     "t_sensor": 40.4,
-     "t_estimate": 104.6,
+     "t_junction": 108.2,
+     "t_driver_board": 68.3,
+     "t_sensor": 40.0,
+     "t_estimate": 101.2,
      "p_fet_limit_W": 3.95
     },
     "20m": {
@@ -906,12 +906,12 @@
      "p_fet_limit_W": 3.48
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 126.9,
-     "t_driver_board": 84.5,
-     "t_sensor": 55.4,
-     "t_estimate": 119.6,
+     "t_junction": 123.2,
+     "t_driver_board": 83.3,
+     "t_sensor": 55.0,
+     "t_estimate": 116.2,
      "p_fet_limit_W": 3.3
     },
     "20m": {
@@ -1042,12 +1042,12 @@
      "p_fet_limit_W": 4.02
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 114.0,
-     "t_driver_board": 70.1,
-     "t_sensor": 40.4,
-     "t_estimate": 104.6,
+     "t_junction": 110.2,
+     "t_driver_board": 68.8,
+     "t_sensor": 40.1,
+     "t_estimate": 101.2,
      "p_fet_limit_W": 3.84
     },
     "20m": {
@@ -1080,12 +1080,12 @@
      "p_fet_limit_W": 3.39
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 129.0,
-     "t_driver_board": 85.1,
-     "t_sensor": 55.4,
-     "t_estimate": 119.6,
+     "t_junction": 125.2,
+     "t_driver_board": 83.8,
+     "t_sensor": 55.1,
+     "t_estimate": 116.2,
      "p_fet_limit_W": 3.21
     },
     "20m": {
@@ -1216,12 +1216,12 @@
      "p_fet_limit_W": 4.9
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 99.1,
-     "t_driver_board": 62.4,
-     "t_sensor": 40.3,
-     "t_estimate": 104.5,
+     "t_junction": 95.9,
+     "t_driver_board": 61.4,
+     "t_sensor": 39.9,
+     "t_estimate": 101.1,
      "p_fet_limit_W": 4.71
     },
     "20m": {
@@ -1254,12 +1254,12 @@
      "p_fet_limit_W": 4.13
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 114.1,
-     "t_driver_board": 77.4,
-     "t_sensor": 55.3,
-     "t_estimate": 119.5,
+     "t_junction": 110.9,
+     "t_driver_board": 76.4,
+     "t_sensor": 54.9,
+     "t_estimate": 116.1,
      "p_fet_limit_W": 3.94
     },
     "20m": {
@@ -1390,12 +1390,12 @@
      "p_fet_limit_W": 1.61
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 237.7,
-     "t_driver_board": 102.8,
-     "t_sensor": 42.1,
-     "t_estimate": 106.3,
+     "t_junction": 228.4,
+     "t_driver_board": 100.1,
+     "t_sensor": 41.7,
+     "t_estimate": 102.9,
      "p_fet_limit_W": 1.44
     },
     "20m": {
@@ -1428,12 +1428,12 @@
      "p_fet_limit_W": 1.35
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 252.7,
-     "t_driver_board": 117.8,
-     "t_sensor": 57.1,
-     "t_estimate": 121.3,
+     "t_junction": 243.4,
+     "t_driver_board": 115.1,
+     "t_sensor": 56.7,
+     "t_estimate": 117.9,
      "p_fet_limit_W": 1.19
     },
     "20m": {
@@ -1564,12 +1564,12 @@
      "p_fet_limit_W": 1.3
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 270.5,
-     "t_driver_board": 134.9,
-     "t_sensor": 62.4,
-     "t_estimate": 126.6,
+     "t_junction": 260.3,
+     "t_driver_board": 131.3,
+     "t_sensor": 61.5,
+     "t_estimate": 122.7,
      "p_fet_limit_W": 1.11
     },
     "20m": {
@@ -1602,12 +1602,12 @@
      "p_fet_limit_W": 1.06
     },
     "10m": {
-     "p_fet_W": 3.38,
+     "p_fet_W": 3.22,
      "p_drive_W": 0.62,
-     "t_junction": 285.5,
-     "t_driver_board": 149.9,
-     "t_sensor": 77.4,
-     "t_estimate": 141.6,
+     "t_junction": 275.3,
+     "t_driver_board": 146.3,
+     "t_sensor": 76.5,
+     "t_estimate": 137.7,
      "p_fet_limit_W": 0.87
     },
     "20m": {

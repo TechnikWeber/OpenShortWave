@@ -1214,7 +1214,7 @@
 		)
 		(uuid "9eede970-a100-5d28-9bad-9e93cb52437b")
 	)
-	(text "From the drain PA10_D (sheet PA) to the relay K1131, whose two contacts in parallel (2 A) join the output to PA_OUT. Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–30 W up to 29.0 MHz, 19.5 W at 29.7 MHz. The transistor, its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only into a dummy load (JP203)."
+	(text "From the drain PA10_D (sheet PA) to the relay K1131, whose two contacts in parallel (2 A) join the output to PA_OUT. Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–29 W up to 28.7 MHz, 19 W at 29.7 MHz. The transistor, its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only into a dummy load (JP203)."
 		(exclude_from_sim no)
 		(at 15.24 189.23 0)
 		(effects

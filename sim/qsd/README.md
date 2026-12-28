@@ -70,13 +70,13 @@ The same factor sets the level at the antenna that drives the codec to full scal
 While transmitting, the receiver hears its own transmitter through the measurement tap R908–R911 and the leak of the
 relay K901 ([sim/filters](../filters/README.md#level-during-the-self-calibration)). `tap_level()` feeds the detector
 from there, in the middle of each band. The first number is how far below the antenna line the tap seems to lie to the
-receiver, as an antenna signal with the same reading (`RX_TAP_DB` in `rx.h`), the second how far the transmitter stays
+receiver, as an antenna signal with the same reading (`tap_db` in `boards.c`), the second how far the transmitter stays
 below full scale:
 
 | Tap, 470 Ω / 47 kΩ | 80 m | 40 m | 20 m | 10 m |
 |---|---|---|---|---|
-| **25 W board at 25 W** (R911 1.2 Ω) | 89.8 dB; 17.7 dB | 89.4 dB; 17.7 dB | 87.1 dB; 16.2 dB | 84.1 dB; 15.0 dB |
-| **5 W board at 5 W** (R911 2.7 Ω) | 83.4 dB; 18.2 dB | 82.9 dB; 18.2 dB | 80.6 dB; 16.8 dB | 77.7 dB; 15.5 dB |
+| **25 W board at 25 W** (R911 1.2 Ω) | 89.8 dB; 17.7 dB | 89.4 dB; 17.7 dB | 87.1 dB; 16.2 dB | 85.1 dB; 16.0 dB |
+| **5 W board at 5 W** (R911 2.7 Ω) | 83.4 dB; 18.2 dB | 82.9 dB; 18.2 dB | 80.6 dB; 16.8 dB | 78.7 dB; 16.5 dB |
 
 With 4.7 kΩ and 470 kΩ the transmitter comes 0.7–1.0 dB closer to full scale.
 

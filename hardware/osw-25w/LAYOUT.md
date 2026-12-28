@@ -216,7 +216,7 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
 
 ### Tier 4, important but forgiving: power
 
-18. **Input:** J101/J102 → F101 → Q101 → +VIN, up to ≈ 3 A (6.6 A for milliseconds into SWR 3).
+18. **Input:** J101/J102 → F101 → Q101 → +VIN, up to ≈ 3 A (6.5 A for milliseconds into SWR 3).
     - How: 2.0 mm (HighCurrent, automatic), on F.Cu and B.Cu only, wider where there is room; +VIN to the half
       bridge and its capacitors
       as directly as possible. D102 and C101 close to the input.
@@ -497,7 +497,7 @@ eight nets from the TCXO to the clock loads.
 
 Four 7th-order filters, two side by side in a row on v0.3: 10 m and 20 m at the rear edge, 40 m and 80 m in front of
 them, next to the networks (v0.2: one row per band). They
-attenuate the 2nd harmonic by 40–53 dB and the 3rd by 70–86 dB ([sim/filters](../../sim/filters/README.md)), but only if
+attenuate the 2nd harmonic by 40–57 dB and the 3rd by 70–89 dB ([sim/filters](../../sim/filters/README.md)), but only if
 nothing couples from a filter's input to its output, or from one row into the next.
 
 - Each relay K12x1 sits at the left end of its filter and switches the input and the output of it. The ladder
@@ -507,13 +507,13 @@ nothing couples from a filter's input to its output, or from one row into the ne
   cross the other or a return, it changes to B.Cu, at a right angle.
 - **Coupling past the filter:** a relay's two contacts carry the filter's input and output, and all four relays sit
   on LPF_IN and LPF_OUT. The budget is ≈ 1 pF in all from LPF_IN to LPF_OUT: up to that the 2nd harmonic stays
-  within ≈ 3 dB of the filter alone, at 2 pF it reaches −62 dBc on 10 m
+  at −65 dBc or lower on every band, at 2 pF it reaches −64 dBc on 10 m
   ([sim/filters](../../sim/filters/README.md#coupling-around-the-low-pass)). The relays take ≈ 0.35 pF of it (Omron's
   isolation curve, ≈ 0.09 pF per relay from contact to contact, worst case), the copper the rest. Keep the two sides
   of each relay apart, with ground copper between them.
 - **Coupling between the toroids:** the two outer toroids of a row must not see each other, |k| < 0.015 for
   −60 dBc on every band. Here all three stand behind each other on one axis, 11 mm apart, and the outer two stay far
-  below: 0.0016 at most. With the middle one they reach 0.009, which costs 2 dB of the harmonics at most
+  below: 0.0016 at most. With the middle one they reach 0.009, which costs 2.3 dB of the harmonics at most
   ([sim/toroids](../../sim/toroids/README.md#coupling-between-the-coils)).
 - Each shunt capacitor with its own vias to ground, directly at its pad. No shared ground track.
 - A row of ground vias between the filters, and between the front row and the networks.

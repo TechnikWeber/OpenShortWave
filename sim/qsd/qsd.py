@@ -20,7 +20,8 @@ check() compares the voltage at the capacitors with the harmonic picture of a pa
 the capacitors' staircase drives currents through the source at 3, 5, 7 ... times the LO. full_scale() gives the
 antenna level that reaches the codec's full scale, which the firmware's S-meter starts from (RX_DBM_FS in rx.h).
 tap_level() feeds the same circuit from the measurement tap, as in the self-calibration: how far the own transmitter
-stays below full scale, and how far below the antenna line it seems to lie to the receiver (RX_TAP_DB in rx.h).
+stays below full scale, and how far below the antenna line it seems to lie to the receiver (tap_db in the
+firmware's boards.c).
 
 Left out: bandwidth and slewing of the op-amps, the charge the switch injects, the codec's noise.
 

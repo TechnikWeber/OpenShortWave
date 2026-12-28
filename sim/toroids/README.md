@@ -77,8 +77,8 @@ value by pushing the turns together. "They give" runs from spread evenly to touc
 | 20 m | L1221, L1223 | T37-6 | 670 nH | 15 | 732 nH, +9 % | **14** | −4 % to +19 % | 0.04 + 0.05 W | 131 |
 | 20 m | L1222 | T37-6 | 740 nH | 16 | 830 nH, +12 % | **15** | −1 % to +19 % | 0.04 + 0.05 W | 131 |
 | 10 m | L1131 | T68-6 | 367 nH | 9 | 454 nH, +24 % | **7** | −20 % to +50 % | 0.04 + 0.16 W | 104 |
-| 10 m | L1231, L1233 | T37-6 | 340 nH | 11 | 404 nH, +19 % | **10** | −1 % to +50 % | 0.03 + 0.09 W | 100 |
-| 10 m | L1232 | T37-6 | 380 nH | 11 | 404 nH, +6 % | **10** | −11 % to +34 % | 0.04 + 0.10 W | 103 |
+| 10 m | L1231, L1233 | T37-6 | 340 nH | 11 | 404 nH, +19 % | **10** | −1 % to +50 % | 0.03 + 0.10 W | 100 |
+| 10 m | L1232 | T37-6 | 380 nH | 11 | 404 nH, +6 % | **10** | −11 % to +34 % | 0.04 + 0.11 W | 102 |
 
 **25 W board**
 
@@ -93,9 +93,9 @@ value by pushing the turns together. "They give" runs from spread evenly to touc
 | 20 m | L1121 | T106-6 | 188 nH | 4 | 265 nH, +41 % | **3** | −6 % to +45 % | 0.48 + 0.62 W | 147 |
 | 20 m | L1221, L1223 | T68-6 | 670 nH | 12 | 772 nH, +15 % | **11** | −2 % to +71 % | 0.12 + 0.30 W | 138 |
 | 20 m | L1222 | T68-6 | 740 nH | 13 | 898 nH, +21 % | **11** | −11 % to +55 % | 0.12 + 0.29 W | 141 |
-| 10 m | L1131 | T106-17 | 94.7 nH | 4 | 155 nH, +64 % | **2** | −16 % to +28 % | 0.54 + 0.13 W | 237 |
-| 10 m | L1231, L1233 | T68-6 | 340 nH | 9 | 454 nH, +34 % | **7** | −14 % to +62 % | 0.11 + 0.50 W | 99 |
-| 10 m | L1232 | T68-6 | 380 nH | 9 | 454 nH, +20 % | **8** | −3 % to +85 % | 0.12 + 0.60 W | 96 |
+| 10 m | L1131 | T106-17 | 94.7 nH | 4 | 155 nH, +64 % | **2** | −16 % to +28 % | 0.49 + 0.12 W | 237 |
+| 10 m | L1231, L1233 | T68-6 | 340 nH | 9 | 454 nH, +34 % | **7** | −14 % to +62 % | 0.12 + 0.53 W | 99 |
+| 10 m | L1232 | T68-6 | 380 nH | 9 | 454 nH, +20 % | **8** | −3 % to +85 % | 0.14 + 0.69 W | 96 |
 
 ![Both boards: what the turns of the winding guide can give, against the design, and the least that the turns from A_L give](results/fig2_boards.png)
 
@@ -109,7 +109,7 @@ The output power with the series inductor as designed, and with the turns from A
 | 80 m | 5.0 / 5.5 / 5.5 W | 4.8 / 4.9 / 4.1 W | 29.3 / 34.4 / 25.9 W | 27.0 / 20.8 / 12.0 W |
 | 40 m | 6.0 / 5.6 / 5.0 W | 4.1 / 3.6 / 3.1 W | 28.6 / 28.1 / 26.1 W | 7.7 / 6.4 / 5.3 W |
 | 20 m | 5.6 / 5.5 / 5.2 W | 2.9 / 2.6 / 2.3 W | 28.9 / 27.7 / 25.2 W | 4.6 / 4.0 / 3.5 W |
-| 10 m | 6.1 / 6.1 / 5.4 W | 3.3 / 2.6 / 2.0 W | 29.9 / 26.2 / 19.5 W | 2.8 / 2.1 / 1.6 W |
+| 10 m | 6.1 / 5.7 / 4.9 W | 3.2 / 2.4 / 1.9 W | 28.9 / 24.3 / 18.9 W | 2.7 / 2.1 / 1.8 W |
 
 The stages keep their efficiency on most bands and simply give less: a builder would find a radio that works and does
 not come up to power, and could spread the turns no further.
@@ -123,10 +123,10 @@ not come up to power, and could spread the turns no further.
 
   | Loss in the band, SWR at the input, at most | 80 m | 40 m | 20 m | 10 m |
   |---|---|---|---|---|
-  | as designed | 0.33 dB, 1.31 | 0.32 dB, 1.35 | 0.26 dB, 1.25 | 0.27 dB, 1.19 |
-  | all three 5 % high | 0.39 dB, 1.39 | 0.36 dB, 1.40 | 0.31 dB, 1.35 | 0.29 dB, 1.24 |
-  | each within 2 % | 0.43 dB, 1.49 | 0.42 dB, 1.54 | 0.34 dB, 1.42 | 0.33 dB, 1.36 |
-  | each within 5 % | 0.63 dB, 1.80 | 0.65 dB, 1.87 | 0.53 dB, 1.73 | 0.51 dB, 1.66 |
+  | as designed | 0.33 dB, 1.31 | 0.32 dB, 1.35 | 0.26 dB, 1.25 | 0.30 dB, 1.10 |
+  | all three 5 % high | 0.39 dB, 1.39 | 0.36 dB, 1.40 | 0.31 dB, 1.35 | 0.40 dB, 1.23 |
+  | each within 2 % | 0.43 dB, 1.49 | 0.42 dB, 1.54 | 0.34 dB, 1.42 | 0.34 dB, 1.26 |
+  | each within 5 % | 0.63 dB, 1.80 | 0.65 dB, 1.87 | 0.53 dB, 1.73 | 0.49 dB, 1.54 |
 
 - **The wire must lie tight.** 0.4 mm further off the core (`--loose 0.4`) means 11 % more on a T37 (21 turns), 4 % on a
   T68 (7 turns), 3 % on the T106-17 and nothing on the T106-6.
@@ -144,8 +144,8 @@ three turns it is not. Largest coupling factors, as the coils stand on the board
 | Each of them with the middle one | 0.0083 | 0.0085 (11 mm) |
 | Series inductors of neighbouring bands | 0.018 (L1131 and L1121; L1121 and L1101) | 0.012 (L1131 and L1121) |
 
-- **In the low-pass** all of them together, with the worse sign, lift the highest harmonic by 1.6 to 2.0 dB: to −63.7 dBc
-  on 80 m, −71.4 on 40 m, −68.7 on 20 m and −71.4 on 10 m (`tx_coupled()` in [sim/filters](../filters/README.md)).
+- **In the low-pass** all of them together, with the worse sign, lift the highest harmonic by 1.6 to 2.3 dB: to −63.7 dBc
+  on 80 m, −71.4 on 40 m, −68.7 on 20 m and −74.8 on 10 m (`tx_coupled()` in [sim/filters](../filters/README.md)).
 - **Between the bands** it does no harm: the relays of the idle network are open. A 25 W carrier on 10 m induces 0.9 V
   in L1121. The T106 with its two or three turns therefore does not hold its field any better than the air coils of
   [sim/pa](../pa/README.md#air-core-series-inductors-at-25-w), whose k is 0.008.
@@ -154,7 +154,7 @@ three turns it is not. Largest coupling factors, as the coils stand on the board
 
 Fewer turns do not heat the cores more: at the same current the field in the core falls with the turns. T68 sheds
 0.53 W and T106 1.38 W for 25 K of rise in free air (`parts25.py`). Every coil stays below that, except those of the
-10 m low-pass of the 25 W board: 0.61–0.72 W, 28–32 K in a carrier of 25 W, an eighth of that power in speech.
+10 m low-pass of the 25 W board: 0.65–0.83 W, 30–36 K in a carrier of 25 W, an eighth of that power in speech.
 
 The Q of 150 that [sim/pa](../pa/README.md) and [sim/filters](../filters/README.md) assume is about right on 80, 40 and
 20 m (131–176). On 10 m the coils of mix 6 have about 100, which costs the low-pass another 0.1 dB; the formula of the

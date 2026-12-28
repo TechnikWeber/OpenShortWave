@@ -779,7 +779,7 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
          the measuring, in the lab with a calibrated meter, and photographs of the wound cores stand in NEXT.md.
    - z30. **Standard parts first, and both boards ready for assembly at JLCPCB, 28 December 2026.** The owner asked for
      the cost of both parts lists, for standard parts where they make sense, and for files JLCPCB can take as they are;
-     the proposal had twelve points, answered one by one the same day. All but one are in both boards:
+     the proposal had twelve points, answered one by one the same day. All of them are in both boards:
      - **The sources turned round** (points 1 to 4, 8, 9 and 11). First the standard part: Yageo for the resistors, Yageo,
        Samsung, Murata, TDK and KEMET for the capacitors, Panasonic for the electrolytics, Bourns for L701 and L702 of the
        5 W board. Würth Elektronik stays first for the antenna jack and the DC jack (the owner: they are to be good), the
@@ -810,7 +810,18 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        the relays. The assembly, parts included, comes to about 66 and 64 $ for two boards.
      - **Decided on the way:** no oven and no stencil; the owner has a rework station with hot air, a dispenser and an
        iron for the rest.
-     - **Not decided:** the 10 m low-pass with 120 and 220 pF (point 5, NEXT.md).
+     - **The 10 m low-pass with 120, 220, 220 and 120 pF** (point 5, approved by the owner the same evening): C1231–C1234
+       had 110 and 200 pF, which hardly anybody sells as C0G for 200 V in 1206. Now Yageo's 1 kV types stand there, with
+       the same coils. Computed again for 11 and 10 m, on both boards: the filter ends at 31.5 instead of 33 MHz and keeps
+       the harmonics 3.5 dB lower, for 0.05 to 0.15 dB more loss in reception.
+       - 25 W board: 28.9 instead of 29.9 W at 28.0 MHz, 23.3 instead of 25.1 W at 29.0 MHz, 18.9 instead of 19.5 W at
+         29.7 MHz; 11 m runs a little cooler, 115 instead of 118 °C at the junction with the room at 40 °C.
+       - 5 W board: 6.1 W at 28.0 MHz as before, 4.85 instead of 5.36 W at 29.7 MHz.
+       - Firmware: the limits of both boards, the loss of the receive filters, the limit between the banks of 20 and 10 m
+         (19.803 instead of 19.791 MHz) and the measurement tap on 10 m (1 dB lower). On the 5 W board 5 W on 10 m now
+         stand for V_ENV = 11.0 instead of 10.63 V: `limits5.py` stops at 11 V, as `limits25.py` does.
+       - On the way: the tables of the 25 W stage in README.md and docs/01 had the stage before it was routed; they have
+         it as routed now, as sim/pa has.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

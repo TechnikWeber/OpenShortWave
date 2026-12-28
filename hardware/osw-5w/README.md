@@ -50,7 +50,7 @@ E stage, the filters, the connectors and the controls stay.
 
 - **Drive that outlasts a reset:** U804 (74LVC1G17 with R805/C806) delays the end of the drive by 0.38–1.9 ms, so at a
   reset, the watchdog or flashing it runs on until V_ENV has fallen below 0.5 V, which takes at most 0.14 ms. On v0.2 it
-  stopped at once, and the choke L801 then drove its current into the drain: 88–276 V from 5 W into 50 Ω in the
+  stopped at once, and the choke L801 then drove its current into the drain: 88–283 V from 5 W into 50 Ω in the
   simulation, against the 60 V of the BS170 ([sim/pa](../../sim/pa/README.md#firmware-limits-at-5-w)). R806 (1 kΩ) also
   limits the current into the enable inputs of U802 while USB alone supplies the Pico and +5V is off; before, PA_EN_N
   fed the unpowered 74ACT244 directly.
@@ -139,7 +139,7 @@ How to read it:
 | 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | f0 3.80 MHz, L1101 20 turns on T68-6 | 4.45 MHz, T50-2 |
 | 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | f0 7.15 MHz, L1111 15 turns | 8.1 MHz, T37-6 |
 | 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | f0 14.26 MHz, L1121 12 turns | 17 MHz, T37-6 |
-| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | f0 29.7 MHz, L1131 7 turns | 33 MHz, T37-6 |
+| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | f0 29.7 MHz, L1131 7 turns | 31.5 MHz, T37-6 |
 | 11 m (26.965–27.405 MHz), receive only | those of 10 m | 10 m network, transmit locked | 10 m filters |
 
 - **Switching:** the TCA9555 drives a TBD62083A (U205, eight DMOS low-side switches), which switches monostable
@@ -161,9 +161,9 @@ How to read it:
   0.14 ms, so the choke L801 never drives its current into a drain that has stopped switching.
 - **11 m transmit lock:** JP203 ties TX11_EN to ground, and the firmware refuses to transmit on 11 m. Where 27 MHz
   is allowed, or for tests into a dummy load: cut JP203 (it can be soldered closed again), and enable 11 m in the
-  firmware settings as well. The 10 m network gives 5.8 W there ([sim/pa](../../sim/pa/README.md)).
+  firmware settings as well. The 10 m network gives 5.8–6.0 W there ([sim/pa](../../sim/pa/README.md)).
 - **SWR and heat:** the firmware keeps V_ENV ≤ 11 V and the drain peak ≤ 54 V, 90 % of the 60 V of the BS170.
-  Full power goes into an SWR of up to 2.0 on 80 m, 1.8 on 20 m, 1.4 on 10 m and 1.3 on 40 m; above that V_ENV
+  Full power goes into an SWR of up to 2.0 on 80 m, 1.8 on 20 m, 1.5 on 10 m and 1.3 on 40 m; above that V_ENV
   goes down in proportion, above SWR 3 to ≈ 1 W. A second limit holds the measured stage loss (supply power minus
   output power) at ≤ 1.5 W on average, 0.5 W per transistor. SSB never reaches it, a long carrier into a mismatch
   does. The transistors need no heat sink ([sim/pa](../../sim/pa/README.md#heat-and-the-firmware-limits)).
@@ -276,8 +276,6 @@ are the fields of the symbols:
   - Resistors: thick film, 1 %; R703 (0.1 Ω, 1206) is a current shunt.
   - C0G capacitors: 5 % (3.3 and 4.7 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage. Never
     X7R in their place, although many of JLCPCB's Basic parts of the same value are.
-  - C1231–C1234 of the 10 m low-pass (110 and 200 pF) have no part number yet: with their voltage and size the two
-    values are hardly sold ([NEXT.md](../../NEXT.md)).
 - **TCXO:** X301 (3.2 × 2.5 mm) is the CTS 525L25010ITR, second source Würth 830410011101 (IQD IQXT-604). IQD's
   datasheets of the Würth parts are in [datasheets/](../datasheets/).
 - Mounting holes, solder jumpers and test points (bare pads) are not parts.
@@ -422,8 +420,8 @@ Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entr
   20 m band. The front rails, which carry the loudspeaker and the backlight, get the synchronized buck U107
   (10 December 2026), whose harmonics fall between the bands.
 - **Class E stage and envelope filter:** simulated with their component values on every band: at least 5 W at
-  V_ENV = 11 V across 80, 40, 20 and 10 m, at 80–84 % drain efficiency. The envelope filter, retuned for 20 Ω, also
-  works with the 16–19 Ω of the band networks ([sim/pa](../../sim/pa/README.md)).
+  V_ENV = 11 V across 80, 40, 20 and 10 m (4.85 W at 29.7 MHz), at 80–84 % drain efficiency. The envelope filter,
+  retuned for 20 Ω, also works with the 16–19 Ω of the band networks ([sim/pa](../../sim/pa/README.md)).
 - **Bands (4 December 2026):** 80, 40, 20 and 10 m on the board, in a relay-switched bank, instead of plug-in band
   modules: no connectors in the RF path, and fewer sources of error. 11 m is received through the 10 m filters.
   v0.1 was fitted for 20 and 10 m first; v0.2 fits all four.
@@ -452,8 +450,8 @@ Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entr
   stage itself takes that current.
 - **Calibration level (review of 6 December 2026):** with R911 = 51 Ω the tap brought −29.7 dBm to the detector at
   5 W, and up to −24.3 dBm on 10 m with K901: 9–13 dB above the codec's full scale. R911 = 2.7 Ω, chosen by the owner,
-  puts the tap 85 dB below the antenna line and lowers the K901 leak by the same 19.7 dB: −49 to −44 dBm at the
-  detector ([sim/filters](../../sim/filters/README.md#level-during-the-self-calibration)), 15.5 dB (10 m) to 18.2 dB
+  puts the tap 85 dB below the antenna line and lowers the K901 leak by the same 19.7 dB: −49 to −45 dBm at the
+  detector ([sim/filters](../../sim/filters/README.md#level-during-the-self-calibration)), 16.5 dB (10 m) to 18.2 dB
   (80 m) below full scale with the resistors of v0.3 ([sim/qsd](../../sim/qsd/README.md#the-self-calibration)). 5.6 Ω,
   the first fix, left 6.3 dB less.
 - **D102 (review of 6 December 2026):** SMBJ16A (Würth 824520161) instead of the SMBJ18CA. The SMBJ18CA conducts

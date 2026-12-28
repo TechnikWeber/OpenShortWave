@@ -13706,7 +13706,7 @@
 				)
 			)
 		)
-		(property "Value" "200p C0G 200V"
+		(property "Value" "220p C0G 200V"
 			(at 0 1.85 90)
 			(layer "F.Fab")
 			(uuid "a3a10f2e-2852-401c-a552-6a2feb24df2e")
@@ -13756,6 +13756,78 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "85f54fe0-2fe0-41d8-9ea1-8a46be389245")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "b897cb2b-0ea5-45c4-aeed-7ffad52d7277")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN221"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "8d77f4f0-60c0-4cae-9532-69b1cbfbea07")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer 2" "Würth Elektronik"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "1565529e-0a6c-4547-9df2-1eeff3d52277")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN 2" "885342008002"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "169a10c8-23c2-4f86-9e13-08b724ab7493")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C107175"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "b3156fa9-0745-482e-9e12-01428ac9f081")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN221"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "29c14d02-82d8-4ee2-8dc1-728f80c8c8d3")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16651,7 +16723,7 @@
 				)
 			)
 		)
-		(property "Value" "110p C0G 200V"
+		(property "Value" "120p C0G 200V"
 			(at 0 1.85 90)
 			(layer "F.Fab")
 			(uuid "388f7e7e-bc49-4409-ab9a-1f19a8881f7c")
@@ -16701,6 +16773,54 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "508d78cd-9a24-40c9-b69a-8ccc5bf39022")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "e4488484-9a3c-4749-8a5d-0226d3f78e93")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN121"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "13704692-9d2b-4a78-ba19-ac93d9070393")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C113873"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "c353abe4-6fe1-48bf-b017-63e961fb6e0f")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN121"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "d504e2b6-1d85-47f4-b705-5820959c7528")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18761,7 +18881,7 @@
 				)
 			)
 		)
-		(property "Value" "110p C0G 200V"
+		(property "Value" "120p C0G 200V"
 			(at 0 1.85 270)
 			(layer "F.Fab")
 			(uuid "bbade546-0c03-4c37-8e8e-14242bca2e15")
@@ -18811,6 +18931,54 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "f560b520-3cad-4136-b3b8-116e7fabc3fb")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "139f43cf-74b7-4d6e-b92c-e6f22e315f0f")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN121"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "39f4de5c-18bc-4566-b574-5e87b39d4e3d")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C113873"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "a8a52cee-b131-4e9e-8426-7f2e0fd633b1")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN121"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "b53ab25f-daac-4975-beff-7222a8734828")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -50783,6 +50951,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -50794,6 +50963,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -54736,7 +54906,7 @@
 				)
 			)
 		)
-		(property "Value" "200p C0G 200V"
+		(property "Value" "220p C0G 200V"
 			(at 0 1.85 270)
 			(layer "F.Fab")
 			(uuid "fd7ff026-30fc-47d2-8b3f-850740d85406")
@@ -54786,6 +54956,78 @@
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "efbcd57a-920c-4aec-a887-4eaa68656197")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "6486e548-7d62-45fd-b9f5-16072ffd9f93")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "CC1206JKNPOCBN221"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "dccf48c4-5929-4463-b366-080e5abc1826")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer 2" "Würth Elektronik"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "5de0555d-ea6b-411e-a883-6a3290b06df1")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN 2" "885342008002"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "388af321-df5f-4a00-b936-6327d8568469")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C107175"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "1e048e93-413e-436d-906b-fcf4714ee165")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC MPN" "Yageo CC1206JKNPOCBN221"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "0f348d05-72b4-4f9e-870d-c17e91540cb8")
 			(effects
 				(font
 					(size 1.27 1.27)

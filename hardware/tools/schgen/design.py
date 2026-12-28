@@ -162,8 +162,6 @@ RC = {
     (C1206, "4.7n C0G 200V"): src("C3216C0G2J472J085AA", TDK, lcsc="C342746"),
     (C1206, "10n C0G 200V"): src("C1206C103J2GACAUTO", KEMET, ("PSA", "FM31N103J201EEG"), "C2171104"),
     (C1206, "15n C0G 200V"): src("C1206C153JCGACAUTO", KEMET, (KEMET, "C1206C153J2GACAUTO")),
-    # open: 110 and 200 pF, the 10 m low-pass, are hardly sold with these ratings
-    **{(C1206, f"{value} C0G {volts}V"): src() for value in ("110p", "200p") for volts in (100, 200)},
     # film: Würth WCAP-FTBP (polypropylene) and WCAP-FTBE (polyester); aluminium electrolytics
     (FILM_L, "1.5µ 250V PP"): src("890273326007CS"),
     (FILM_S, "330n 250V PET"): src("890273425001CS"),
@@ -684,9 +682,9 @@ def accessory_port(title, note, fitted):
 # --------------------------------------------------------------------------- band filters
 # 7th-order Chebyshev low-pass, 0.1 dB, 50 ohm (sim/filters): C1 L2 C3 L4 C3 L2 C1. The same values on both boards, the
 # coils and the voltage rating of the capacitors to the power of each (LPF in the design.py of the board).
-LPF_FC = {"80": "4.45", "40": "8.1", "20": "17", "10": "33"}            # MHz
+LPF_FC = {"80": "4.45", "40": "8.1", "20": "17", "10": "31.5"}            # MHz
 LPF_ATT = {"80": "2nd harmonic ≥ 40 dB, 3rd ≥ 70 dB", "40": "2nd harmonic ≥ 48 dB, 3rd ≥ 77 dB",
-           "20": "2nd harmonic ≥ 45 dB, 3rd ≥ 76 dB", "10": "2nd harmonic ≥ 48 dB, 3rd ≥ 81 dB"}
+           "20": "2nd harmonic ≥ 45 dB, 3rd ≥ 76 dB", "10": "2nd harmonic ≥ 52 dB, 3rd ≥ 84 dB"}
 
 
 def _lowpass(i, b, values, volts):

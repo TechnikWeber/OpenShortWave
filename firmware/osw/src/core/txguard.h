@@ -10,7 +10,7 @@
 // that keeps the estimate of the next millisecond there; with the model of heat25.py it cannot overshoot.
 //
 // The drive never stops while V_ENV is up: the RF choke drives its current into the drain of a transistor that stops
-// switching (119-203 V from a 25 W carrier, and GaN has no avalanche; 88-276 V on the 5 W board, whose BS170 take
+// switching (119-205 V from a 25 W carrier, and GaN has no avalanche; 88-283 V on the 5 W board, whose BS170 take
 // 60 V). Relays and the Si5351 change only in receive. Nothing transmits before the settings name the board, and only
 // while its ID and the tables in use say the same. 11 m transmits only with JP203 cut and the setting on, and only
 // bands whose stage is fitted.

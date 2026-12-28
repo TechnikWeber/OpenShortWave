@@ -43,7 +43,7 @@ static void test_25w(void) {
     CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, 60.5f), 2.205, 1e-3), "loss with V_ENV squared");
     CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.0f, 1.0f, 121.0f), 4.41, 1e-3), "below the band: its lower edge");
     CHECK(paheat_loss_w(OSW_BANK_NONE, 14.0f, 1.0f, 121.0f) == 0.0f, "no bank, no loss");
-    CHECK(NEAR(paheat_loss_w(OSW_BANK_10, 27.0f, 1.0f, 121.0f), 3.74 + (0.79 - 3.74) * (0.04 / 1.37), 1e-3),
+    CHECK(NEAR(paheat_loss_w(OSW_BANK_10, 27.0f, 1.0f, 121.0f), 3.6 + (0.69 - 3.6) * (0.04 / 1.37), 1e-3),
           "11 m on the 10 m table");
     CHECK(NEAR(paheat_venv_drain(OSW_BANK_80, 2.0f), 11.0, 1e-4) &&
               NEAR(paheat_venv_drain(OSW_BANK_80, 30.0f), 8.42, 1e-4),
@@ -70,8 +70,8 @@ static void test_5w(void) {
     CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, 121.0f), 0.348, 1e-3) &&
               NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 8.0f, 121.0f), 4.726, 1e-3),
           "5 W board: the loss of one BS170 on 80 m, matched and into an open line");
-    CHECK(NEAR(paheat_venv_drain(OSW_BANK_10, 3.0f), 8.34, 1e-4) &&
-              NEAR(paheat_venv_drain(OSW_BANK_10, 30.0f), 4.36, 1e-4),
+    CHECK(NEAR(paheat_venv_drain(OSW_BANK_10, 3.0f), 8.32, 1e-4) &&
+              NEAR(paheat_venv_drain(OSW_BANK_10, 30.0f), 4.41, 1e-4),
           "5 W board: the drain limit of V_ENV on 10 m");
     // the analyser's carrier may run into an open line: its V_ENV below the drain's limit there, on every band
     for (int b = 0; b < OSW_BANK_COUNT; b++) {

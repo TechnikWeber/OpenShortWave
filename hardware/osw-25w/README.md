@@ -56,7 +56,7 @@ small, C906, the values of the receiver and a hole beside the antenna jack.
   74AHCT08 U802 passes the clock CLK_TX only to the stage whose network relay is on; U805 makes +5VP for the drivers.
 - **Drive that outlasts a reset:** U804 (74LVC1G17 with R805/C806) delays the drive's disable by 0.38–1.9 ms, so at
   a reset the drive runs on until V_ENV has fallen below 0.5 V. A drive that stops while V_ENV is up would drive the
-  current of the chokes into the drain: 119–203 V from a 25 W carrier, against the 100 V of the EPC2052. R806 (1 kΩ
+  current of the chokes into the drain: 119–205 V from a 25 W carrier, against the 100 V of the EPC2052. R806 (1 kΩ
   since 22 December 2026) keeps the current into the inputs of the drivers below 2.7 mA while USB alone supplies the
   Pico and +5VP is off.
 - **Heat sink:** a Fischer SK 04, 37.5 mm long, lies on the four dies over pieces of Würth WE-TGF gap pad, on five
@@ -163,11 +163,11 @@ How to read it:
 | 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | 2.7 nF, 30 nF, 0.68 µH (L1101, 6 turns on T106-2), 3.3 nF; not fitted in the first build | 4.45 MHz, T68-2 |
 | 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | 810 pF, 20 nF, 0.39 µH (L1111, 5 turns on T106-6), 1.5 nF; not fitted in the first build | 8.1 MHz, T68-6 |
 | 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | 330 pF, 9.4 nF, 0.19 µH (L1121, 3 turns on T106-6), 830 pF | 17 MHz, T68-6 |
-| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | 4.7 pF, 4.4 nF, 0.095 µH (L1131, 2 turns on T106-17), 390 pF | 33 MHz, T68-6 |
+| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | 4.7 pF, 4.4 nF, 0.095 µH (L1131, 2 turns on T106-17), 390 pF | 31.5 MHz, T68-6 |
 | 11 m (26.965–27.405 MHz) | those of 10 m | the 10 m network; transmit locked (JP203), only into a dummy load | 10 m filters |
 
 The networks are weighted to the segments used most: the bottom of 80 m, 11 m and 28.0–28.5 MHz. At V_ENV = 11 V
-they give at least 25.2 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at 29.7 MHz
+they give at least 25.2 W on 80, 40 and 20 m, 25–29 W from 26.965 to 28.7 MHz and 19 W at 29.7 MHz
 ([sim/pa](../../sim/pa/README.md#where-the-bands-are-used)).
 
 - **Switching:** the TCA9555 drives a TBD62083A (U205, eight DMOS low-side switches), which switches monostable
@@ -190,12 +190,12 @@ they give at least 25.2 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz 
   so the chokes never drive their current into a drain that has stopped switching.
 - **11 m transmit lock:** JP203 ties TX11_EN to ground, and the firmware refuses to transmit on 11 m. Where 27 MHz
   is allowed, or for tests into a dummy load: cut JP203 (it can be soldered closed again), and enable 11 m in the
-  firmware settings as well. The 10 m network gives 25–30 W there ([sim/pa](../../sim/pa/README.md)); the owner
+  firmware settings as well. The 10 m network gives 28–29 W there ([sim/pa](../../sim/pa/README.md)); the owner
   transmits on 11 m only into a dummy load.
 - **SWR and heat:** up to SWR 3 the heat sets the limit, not the drain: at V_ENV = 11 V the drain stays at 89 V or
   below, against the 100 V of the EPC2052. The firmware estimates the junction as T(U803) + 19 K/W × the loss of the
-  transistor and holds it at 125 °C in a long carrier: at the lower edges of 80 m and 11 m that leaves at least 13–15 W
-  at SWR 1.2, 7–8 W at SWR 1.5 and 4 W at SWR 2, in the middle of the bands 19–22 W at SWR 1.5. SSB never reaches it. A
+  transistor and holds it at 125 °C in a long carrier: at the lower edges of 80 m and 11 m that leaves at least 13–16 W
+  at SWR 1.2, 7–9 W at SWR 1.5 and 4 W at SWR 2, in the middle of the bands 19–22 W at SWR 1.5. SSB never reaches it. A
   trip sets the converter to D = 0 (within about 35 µs) and keeps the drive running until V_ENV is below 0.5 V; FWD
   below half of what V_ENV gives into 50 Ω trips as well (a failed transistor or a lost drive). No transmission below
   10.5 V or above 16 V ([firmware limits](../../sim/pa/README.md#firmware-limits-at-25-w)).
@@ -329,8 +329,6 @@ are the fields of the symbols:
     shunt.
   - C0G capacitors: 5 % (3.3 and 4.7 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage. Never
     X7R in their place, although many of JLCPCB's Basic parts of the same value are.
-  - C1231–C1234 of the 10 m low-pass (110 and 200 pF) have no part number yet: with their voltage and size the two
-    values are hardly sold ([NEXT.md](../../NEXT.md)).
 - **TCXO:** X301 (3.2 × 2.5 mm) is the CTS 525L25010ITR, second source Würth 830410011101 (IQD IQXT-604). IQD's
   datasheets of the Würth parts are in [datasheets/](../datasheets/).
 - Mounting holes, solder jumpers and test points (bare pads) are not parts.
@@ -412,7 +410,7 @@ Before ordering:
    the first board. The four low-pass relays add ≈ 0.35 pF across the
    low-pass, within its budget of ≈ 1 pF, so one relay per filter is enough
    ([sim/filters](../../sim/filters/README.md#coupling-around-the-low-pass), [LAYOUT.md](LAYOUT.md) spot 7). K901 lets
-   the PA output reach the receiver 7–8 dB (20 m) to 1.5–2 dB (10 m) below the measurement tap; that is linear, and
+   the PA output reach the receiver 7–8 dB (20 m) to 2–3 dB (10 m) below the measurement tap; that is linear, and
    the calibration takes it in ([sim/filters](../../sim/filters/README.md#k901-while-transmitting), spot 9).
 2. **Footprints drawn from datasheets:** the toroids (T68 standing, T106 lying flat, the FT37 coupler), the EPC2052,
    the Würth BNC jack, encoder and the screw terminals. Print them at 1:1 and put the parts on them, the heat sink
@@ -513,8 +511,8 @@ v0.3):
   rated 50 V. R804 holds CLK_TX low while the Si5351 output is off.
 - **Calibration level (review of 6 December 2026):** with R911 = 51 Ω the tap brought −29.7 dBm to the detector at
   5 W, and up to −24.3 dBm on 10 m with K901, above the codec's full scale. R911 = 2.7 Ω, chosen by the owner,
-  puts the tap 85 dB below the antenna line and lowers the K901 leak by the same 19.7 dB: −49 to −44 dBm at the
-  detector ([sim/filters](../../sim/filters/README.md#level-during-the-self-calibration)), 15.5 dB (10 m) to 18.2 dB
+  puts the tap 85 dB below the antenna line and lowers the K901 leak by the same 19.7 dB: −49 to −45 dBm at the
+  detector ([sim/filters](../../sim/filters/README.md#level-during-the-self-calibration)), 16.5 dB (10 m) to 18.2 dB
   (80 m) below full scale with the resistors of 27 December 2026
   ([sim/qsd](../../sim/qsd/README.md#the-self-calibration)).
 - **D102 (review of 6 December 2026):** SMBJ16A (Würth 824520161) instead of the SMBJ18CA. The SMBJ18CA conducts

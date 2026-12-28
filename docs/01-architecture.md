@@ -210,7 +210,7 @@ whenever the codec does.
 - **25 W board, one class E stage per band** (21 December 2026): an EPC2052 (EPC, GaN, 100 V, a bumped die of
   1.5 × 1.5 mm) with its own LMG1020 driver, its own RF choke on a T68-2 and its own network (§4.7). The 74AHCT08
   U802 passes the carrier only to the stage whose network relay is on; U805 makes +5VP for the drivers. At
-  V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at 29.7 MHz, at
+  V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m, 25–29 W from 26.965 to 28.7 MHz and 19 W at 29.7 MHz, at
   81–91 % drain efficiency, with the stages as routed ([sim/pa](../sim/pa/README.md#25-w-for-board-v03)).
 - **Kelvin source:** each driver returns on a track of its own to the source bump next to the gate. The gate then
   peaks at 5.25 V as routed (rated 6 V); with the source shared with the drain current it overshot to 7.1 V on 80 m.
@@ -218,13 +218,13 @@ whenever the codec does.
   12.9 A rms flow at the bottom of 80 m; there it would raise the drain peak from 56 to 69 V.
 - **Heat sink:** a Fischer SK 04, 37.5 mm long, on the four dies over Würth WE-TGF gap pads, on five WA-SMST
   spacers of 1 mm; its fins go up through the lid. 20.7–21.5 K/W from the junction to the air: with a 25 W carrier
-  at 40 °C the junction reaches 122 °C on 80 m and 118 °C on 11 m, at the lower edges, where the transistor loses
-  3.7 and 3.4 W; at 3.5 MHz the firmware therefore holds a long carrier at 23 W when the room is that warm
+  at 40 °C the junction reaches 122 °C on 80 m and 115 °C on 11 m, at the lower edges, where the transistor loses
+  3.7 and 3.2 W; at 3.5 MHz the firmware therefore holds a long carrier at 23 W when the room is that warm
   ([heat path](../sim/pa/README.md#heat-path-at-25-w)).
 - **First build:** the stages of 20 m and 11+10 m; those of 80 and 40 m are placed but not fitted
   ([build options](../hardware/osw-25w/BUILD-OPTIONS.md)).
 - **5 W board:** one stage of three BS170 (TO-92) in parallel for all bands, driven by a 74ACT244, in front of
-  relay-switched networks: ≥ 5 W from band edge to band edge at V_ENV = 11 V, no heat sink. Before the simulation
+  relay-switched networks: 5 W on every band at V_ENV = 11 V (4.85 W at 29.7 MHz), no heat sink. Before the simulation
   this was a linear chain: pre-amp, 2 × BD139 driver and 2 × IRF510 in push-pull class AB with a heat sink and
   auto-bias (§3).
 
@@ -237,11 +237,11 @@ whenever the codec does.
 - Current and temperature monitoring of the PA.
 - **Defined measurement path:** a strongly attenuated, resistive coupling from the antenna output to the receiver
   (R908–R911). Self-test and transmitter calibration run through it. Since the review of 6 December 2026 it lies
-  ≈ 85 dB below the antenna line (R911 = 2.7 Ω instead of 51 Ω): at 5 W the detector sees −49 to −44 dBm
-  ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)), 15.5 dB (10 m) to 18.2 dB (80 m) below
+  ≈ 85 dB below the antenna line (R911 = 2.7 Ω instead of 51 Ω): at 5 W the detector sees −49 to −45 dBm
+  ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)), 16.5 dB (10 m) to 18.2 dB (80 m) below
   the codec's full scale, where 51 Ω gave 1–2 dB above it
   ([sim/qsd](../sim/qsd/README.md#the-self-calibration)). At 25 W, R908 (4.7 kΩ in
-  2512), R909 120 Ω and R911 1.2 Ω put it 91.7 dB below the antenna line, and the levels stay within 0.5 dB of those
+  2512), R909 120 Ω and R911 1.2 Ω put it 91.7 dB below the antenna line, and the levels stay within 0.8 dB of those
   at 5 W ([board v0.3 at 25 W](../sim/filters/README.md#board-v03-at-25-w)).
 - Receiver protection while transmitting (relay and limiter diodes).
 - **Limits at 25 W** (21 and 22 December 2026, [sim/pa](../sim/pa/README.md#firmware-limits-at-25-w)):
@@ -252,15 +252,15 @@ whenever the codec does.
     25 W PEP.
   - *Voltage:* up to SWR 3 the drain stays at 89 V or below, of the rated 100 V. An open or shorted line at 11 V
     drives it to 104–122 V, about the 120 V the EPC2052 allows in pulses (upper estimates: the model hardly damps the
-    ringing at the drain), while the transistor loses 51–78 W.
+    ringing at the drain), while the transistor loses 51–76 W.
   - *Trip:* the firmware checks every sample of REF; about 35 µs after a line opens it sets the converter to D = 0,
     V_ENV falls to half in 16–28 µs, and the junction stays at 138 °C at most. If FWD falls below half of what V_ENV
     gives into 50 Ω (a lost drive, a shorted transistor), it trips as well.
   - *The drive and V_ENV:* GaN has no avalanche, and a transistor that stops switching takes the current of the RF
-    choke into its drain: 119–203 V from a 25 W carrier. The drive therefore stops only below 0.5 V of V_ENV: at the
+    choke into its drain: 119–205 V from a 25 W carrier. The drive therefore stops only below 0.5 V of V_ENV: at the
     end of every transmission, in a trip, before a relay switches and before the Si5351 is set anew. At a reset of
     the RP2350, U804 (a Schmitt trigger behind R805/C806) keeps the drive running 0.38–1.9 ms longer than the
-    converter. The 5 W board needs the same, 88–276 V from a 5 W carrier otherwise, and has U804 since 28 December
+    converter. The 5 W board needs the same, 88–283 V from a 5 W carrier otherwise, and has U804 since 28 December
     2026.
   - *Supply:* 25 W on every band from 12.5 V on; the firmware caps V_ENV by VIN_SENSE and does not transmit below
     10.5 V or above 16 V.
@@ -294,39 +294,39 @@ the same board. All toroids stand on the board, both winding ends on pads under 
   at power-up.
 - **No hot switching:** relays switch only while V_ENV is 0 and the drive is off (PA_EN_N high, held there by R205
   from reset).
-- **11 m** is received through the 10 m filters (0.84 dB loss). Transmitting there is locked: JP203 ties TX11_EN to
+- **11 m** is received through the 10 m filters (0.86 dB loss). Transmitting there is locked: JP203 ties TX11_EN to
   ground, and the firmware refuses. For tests into a dummy load JP203 is cut (it can be soldered closed again) and
-  11 m enabled in the settings; the stage of 11+10 m gives 28.0–29.4 W there, its network weighted to 11 m and
+  11 m enabled in the settings; the stage of 11+10 m gives 28.1–29.3 W there, its network weighted to 11 m and
   28.0–28.5 MHz.
-- **Harmonics:** the class E network delivers the 2nd harmonic 25–30 dB down, and the low-pass adds 40–53 dB. In
-  the simulation at 25 W the 2nd harmonic at the load lies 71 dB or more below the carrier on every band and the
-  3rd 79 dB or more (limit 50 dB, goal 60 dB).
+- **Harmonics:** the class E network delivers the 2nd harmonic 25–30 dB down, and the low-pass adds 40–57 dB. In
+  the simulation at 25 W the 2nd harmonic at the load lies 72 dB or more below the carrier on every band and the
+  3rd 86 dB or more (limit 50 dB, goal 60 dB).
 - **Self-test:** the nominal curve of each filter is stored in the firmware (§9), no longer in an EEPROM on a band
   module.
 
-The table and the curves are those of the 25 W board; the 5 W stage gives 5 W or more from edge to edge
-([sim/pa](../sim/pa/README.md#results-on-every-band)).
+The table and the curves are those of the 25 W board; the 5 W stage gives 5 W or more from edge to edge, only above
+29.5 MHz a little less, 4.85 W at 29.7 MHz ([sim/pa](../sim/pa/README.md#results-on-every-band)).
 
 | Band | Class E network: shunt C, series L | Output at V_ENV = 11 V | Low-pass: cut-off, 2nd / 3rd harmonic | Band-pass: loss, response at 3f |
 |---|---|---|---|---|
-| 80 m | 2.7 nF, 680 nH | 26.1–34.0 W | 4.45 MHz, ≥ 40 / ≥ 70 dB | 1.4 dB, ≥ 105 dB |
-| 40 m | 820 pF, 388 nH | 26.4–29.2 W | 8.1 MHz, ≥ 48 / ≥ 77 dB | 1.4 dB, ≥ 115 dB |
-| 20 m | 330 pF, 188 nH | 25.7–29.2 W | 17 MHz, ≥ 45 / ≥ 76 dB | 1.3 dB, ≥ 112 dB |
-| 11 and 10 m | C_oss of the transistor and 4.7 pF, 94.7 nH | 20.0–30.1 W | 33 MHz, ≥ 48 / ≥ 81 dB | 1.0 dB, ≥ 119 dB |
+| 80 m | 2.7 nF, 680 nH | 25.9–34.4 W | 4.45 MHz, ≥ 40 / ≥ 70 dB | 1.4 dB, ≥ 105 dB |
+| 40 m | 820 pF, 388 nH | 26.1–28.6 W | 8.1 MHz, ≥ 48 / ≥ 77 dB | 1.4 dB, ≥ 115 dB |
+| 20 m | 330 pF, 188 nH | 25.2–28.9 W | 17 MHz, ≥ 45 / ≥ 76 dB | 1.3 dB, ≥ 112 dB |
+| 11 and 10 m | C_oss of the transistor and 4.7 pF, 94.7 nH | 18.9–29.3 W | 31.5 MHz, ≥ 52 / ≥ 84 dB | 1.2 dB, ≥ 123 dB |
 
 ![Output power and drain efficiency across each band](../sim/pa/results/fig9_pa25_bands.png)
 
 Each band has its own stage and network. 40 m and 20 m were searched for the least loss with at least 25 W at
 V_ENV = 11 V from edge to edge; the networks of 80 m and of 11+10 m are weighted to the segments used most, the bottom
-of 80 m with CW and FT8, 11 m and 28.0–28.5 MHz, so 29.0 MHz gives 25 W and 29.7 MHz 20 W
+of 80 m with CW and FT8, 11 m and 28.0–28.5 MHz, so 29.0 MHz gives 23 W and 29.7 MHz 19 W
 ([where the bands are used](../sim/pa/README.md#where-the-bands-are-used)). The series inductor sets the power and is
 tuned on the bench.
 
-Two-tone IMD3 (ideal phase path, relative to one tone), uncorrected / predistorted, at 25 W: 80 m −44.3 / −61.2 dBc,
-40 m −37.3 / −57.2 dBc, 20 m −31.1 / −51.1 dBc, 11+10 m −30.7 / −50.4 dBc at 27.185 MHz and −27.4 / −47.4 dBc at
+Two-tone IMD3 (ideal phase path, relative to one tone), uncorrected / predistorted, at 25 W: 80 m −44.8 / −62.4 dBc,
+40 m −37.4 / −57.3 dBc, 20 m −31.0 / −51.0 dBc, 11+10 m −30.1 / −49.8 dBc at 27.185 MHz and −26.9 / −47.1 dBc at
 28.25 MHz; at 5 W 2.5–7 dB lower. The higher the band, the larger the share of the transistor's voltage-dependent
 output capacitance in the network, and with it the AM-PM. On the 5 W board (three BS170) the predistorted values are
-−62.9, −61.0, −52.1 and −47.2 dBc.
+−62.9, −61.0, −52.1 and −47.1 dBc.
 
 ![Transmission of the four low-pass filters, with the harmonics of each band](../sim/filters/results/fig1_tx_lowpass.png)
 
@@ -514,7 +514,7 @@ roughly 100–150 € instead of 25–40 €.
 computed the same day in [sim/tuner](../sim/tuner/README.md).
 
 **Worth it at 5 W?** Yes, with this PA in particular. The firmware takes the power back as the SWR rises, so that the
-drain peak stays ≤ 54 V (§4.6): full power only up to SWR 2.0 on 80 m, 1.8 on 20 m, 1.4 on 10 m and 1.3 on 40 m,
+drain peak stays ≤ 54 V (§4.6): full power only up to SWR 2.0 on 80 m, 1.8 on 20 m, 1.5 on 10 m and 1.3 on 40 m,
 about 1 W above SWR 3, and long carriers into a mismatch also meet the heat limit. A tuner gives the stage 50 Ω on
 every band: at SWR 2 that is 2–3 dB more power into the antenna, at SWR 3 4–5 dB, above it more than 6 dB, for
 0.1 dB of loss into a matched antenna. Portable antennas (end-fed and random wires, verticals with short radials, a

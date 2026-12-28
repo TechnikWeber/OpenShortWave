@@ -220,7 +220,7 @@ def summarise(raw):
         cool = [r for r in raw if r["kind"] == "sweep" and r["band"] == n and r["ron"] == RON[0]]
         p50 = [q for r in cool for s, q in zip(r["swr"], r["p_out"]) if s == 1.0 and r["f"] >= BANDS[n].lo - 1]
         i50 = [q for r in cool for s, q in zip(r["swr"], r["i_dc"]) if s == 1.0 and r["f"] >= BANDS[n].lo - 1]
-        v5 = V_MAX * np.sqrt(P_RATED / min(p50))
+        v5 = min(V_MAX, V_MAX * np.sqrt(P_RATED / min(p50)))                 # the top of 10 m stays below 5 W
         r_dc = V_MAX / np.mean(i50)
         rows = {}
         for k, s in enumerate(SWRS):
@@ -250,7 +250,8 @@ def summarise(raw):
                 cur = ve / r_dc
                 bus = v_in - V_DIODE - ((ve * cur + P_CONVERTER) / v_in + I_BASE) * R_INPUT
                 ve = min(V_MAX, D_MAX * bus - cur * R_SERIES)
-            by[f"{v_in:g}"] = dict(v_env_max=round(ve, 2), carrier_W=round(min(P_RATED, P_RATED * (ve / v5) ** 2), 2))
+            by[f"{v_in:g}"] = dict(v_env_max=round(ve, 2),
+                                   carrier_W=round(float(min(P_RATED, min(p50) * (ve / V_MAX) ** 2)), 2))
         supply["bands"][n] = dict(v_env_5W=round(float(v5), 2), r_dc=round(float(r_dc), 1), by_supply=by)
     res["estimate"] = fit_estimate()
     c = [r for r in raw if r["kind"] == "coupler"]

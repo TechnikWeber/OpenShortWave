@@ -523,7 +523,7 @@
   "10m": {
    "50 ohm, 12 V": {
     "v_env_V": 10.3,
-    "i_dc_A": 2.91,
+    "i_dc_A": 2.92,
     "loss_W": {
      "high-side FET, conduction": 0.082,
      "low-side FET, conduction": 0.014,
@@ -531,151 +531,151 @@
      "output charge and recovery": 0.092,
      "dead time (body diode)": 0.036,
      "gate drive (driver)": 0.115,
-     "inductors (DC resistance)": 0.147,
-     "current shunt": 0.169
+     "inductors (DC resistance)": 0.148,
+     "current shunt": 0.17
     },
     "converter_W": 0.72,
-    "i_in_A": 2.96,
+    "i_in_A": 2.97,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.219,
-     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.139,
-     "DC jack 694106301002 (Würth), contact": 0.262
+     "F101 MF-LSMF500/16X (Bourns)": 0.22,
+     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.14,
+     "DC jack 694106301002 (Würth), contact": 0.264
     },
     "ss34_W": 1.48,
-    "duty": 0.858,
-    "ripple_L1_App": 0.173,
+    "duty": 0.859,
+    "ripple_L1_App": 0.172,
     "c2_ripple_Arms": 0.05,
-    "input_cap_Arms": 1.015
+    "input_cap_Arms": 1.017
    },
    "50 ohm, 13.8 V": {
     "v_env_V": 10.3,
-    "i_dc_A": 2.91,
+    "i_dc_A": 2.92,
     "loss_W": {
-     "high-side FET, conduction": 0.071,
+     "high-side FET, conduction": 0.072,
      "low-side FET, conduction": 0.024,
      "switching (edges)": 0.077,
      "output charge and recovery": 0.106,
      "dead time (body diode)": 0.036,
      "gate drive (driver)": 0.154,
-     "inductors (DC resistance)": 0.147,
-     "current shunt": 0.169
+     "inductors (DC resistance)": 0.148,
+     "current shunt": 0.17
     },
-    "converter_W": 0.78,
-    "i_in_A": 2.63,
+    "converter_W": 0.79,
+    "i_in_A": 2.64,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.173,
-     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.11,
-     "DC jack 694106301002 (Würth), contact": 0.207
+     "F101 MF-LSMF500/16X (Bourns)": 0.174,
+     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.111,
+     "DC jack 694106301002 (Würth), contact": 0.209
     },
-    "ss34_W": 1.31,
-    "duty": 0.746,
+    "ss34_W": 1.32,
+    "duty": 0.747,
     "ripple_L1_App": 0.309,
     "c2_ripple_Arms": 0.089,
-    "input_cap_Arms": 1.266
+    "input_cap_Arms": 1.27
    },
    "50 ohm, 16 V": {
     "v_env_V": 10.3,
-    "i_dc_A": 2.91,
+    "i_dc_A": 2.92,
     "loss_W": {
-     "high-side FET, conduction": 0.061,
+     "high-side FET, conduction": 0.062,
      "low-side FET, conduction": 0.034,
-     "switching (edges)": 0.089,
+     "switching (edges)": 0.09,
      "output charge and recovery": 0.123,
      "dead time (body diode)": 0.036,
      "gate drive (driver)": 0.208,
-     "inductors (DC resistance)": 0.147,
-     "current shunt": 0.169
+     "inductors (DC resistance)": 0.148,
+     "current shunt": 0.17
     },
     "converter_W": 0.87,
     "i_in_A": 2.33,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.135,
-     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.086,
-     "DC jack 694106301002 (Würth), contact": 0.162
+     "F101 MF-LSMF500/16X (Bourns)": 0.136,
+     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.087,
+     "DC jack 694106301002 (Würth), contact": 0.163
     },
-    "ss34_W": 1.16,
+    "ss34_W": 1.17,
     "duty": 0.644,
     "ripple_L1_App": 0.434,
     "c2_ripple_Arms": 0.125,
-    "input_cap_Arms": 1.393
+    "input_cap_Arms": 1.398
    },
    "SWR 3, 12 V": {
     "v_env_V": 10.3,
-    "i_dc_A": 7.02,
+    "i_dc_A": 6.83,
     "loss_W": {
-     "high-side FET, conduction": 0.475,
-     "low-side FET, conduction": 0.079,
-     "switching (edges)": 0.162,
+     "high-side FET, conduction": 0.451,
+     "low-side FET, conduction": 0.074,
+     "switching (edges)": 0.157,
      "output charge and recovery": 0.092,
-     "dead time (body diode)": 0.086,
+     "dead time (body diode)": 0.084,
      "gate drive (driver)": 0.115,
-     "inductors (DC resistance)": 0.858,
-     "current shunt": 0.985
+     "inductors (DC resistance)": 0.813,
+     "current shunt": 0.934
     },
-    "converter_W": 2.85,
-    "i_in_A": 6.66,
+    "converter_W": 2.72,
+    "i_in_A": 6.49,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 1.109,
-     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.705,
-     "DC jack 694106301002 (Würth), contact": 1.33
+     "F101 MF-LSMF500/16X (Bourns)": 1.054,
+     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.671,
+     "DC jack 694106301002 (Würth), contact": 1.265
     },
-    "ss34_W": 3.33,
-    "duty": 0.858,
-    "ripple_L1_App": 0.173,
+    "ss34_W": 3.25,
+    "duty": 0.859,
+    "ripple_L1_App": 0.172,
     "c2_ripple_Arms": 0.05,
-    "input_cap_Arms": 2.448
+    "input_cap_Arms": 2.38
    },
    "SWR 3, 13.8 V": {
     "v_env_V": 10.3,
-    "i_dc_A": 7.02,
+    "i_dc_A": 6.83,
     "loss_W": {
-     "high-side FET, conduction": 0.413,
-     "low-side FET, conduction": 0.141,
-     "switching (edges)": 0.186,
+     "high-side FET, conduction": 0.392,
+     "low-side FET, conduction": 0.133,
+     "switching (edges)": 0.181,
      "output charge and recovery": 0.106,
-     "dead time (body diode)": 0.086,
+     "dead time (body diode)": 0.084,
      "gate drive (driver)": 0.154,
-     "inductors (DC resistance)": 0.858,
-     "current shunt": 0.985
+     "inductors (DC resistance)": 0.813,
+     "current shunt": 0.934
     },
-    "converter_W": 2.93,
-    "i_in_A": 5.85,
+    "converter_W": 2.8,
+    "i_in_A": 5.7,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.855,
-     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.544,
-     "DC jack 694106301002 (Würth), contact": 1.026
+     "F101 MF-LSMF500/16X (Bourns)": 0.814,
+     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.517,
+     "DC jack 694106301002 (Würth), contact": 0.976
     },
-    "ss34_W": 2.92,
-    "duty": 0.746,
+    "ss34_W": 2.85,
+    "duty": 0.747,
     "ripple_L1_App": 0.309,
     "c2_ripple_Arms": 0.089,
-    "input_cap_Arms": 3.054
+    "input_cap_Arms": 2.972
    },
    "SWR 3, 16 V": {
     "v_env_V": 10.3,
-    "i_dc_A": 7.02,
+    "i_dc_A": 6.83,
     "loss_W": {
-     "high-side FET, conduction": 0.357,
-     "low-side FET, conduction": 0.197,
-     "switching (edges)": 0.216,
+     "high-side FET, conduction": 0.338,
+     "low-side FET, conduction": 0.187,
+     "switching (edges)": 0.21,
      "output charge and recovery": 0.123,
-     "dead time (body diode)": 0.086,
+     "dead time (body diode)": 0.084,
      "gate drive (driver)": 0.208,
-     "inductors (DC resistance)": 0.858,
-     "current shunt": 0.985
+     "inductors (DC resistance)": 0.813,
+     "current shunt": 0.934
     },
-    "converter_W": 3.03,
-    "i_in_A": 5.11,
+    "converter_W": 2.9,
+    "i_in_A": 4.98,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.652,
-     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.414,
-     "DC jack 694106301002 (Würth), contact": 0.782
+     "F101 MF-LSMF500/16X (Bourns)": 0.62,
+     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.395,
+     "DC jack 694106301002 (Würth), contact": 0.744
     },
-    "ss34_W": 2.55,
+    "ss34_W": 2.49,
     "duty": 0.644,
     "ripple_L1_App": 0.434,
     "c2_ripple_Arms": 0.125,
-    "input_cap_Arms": 3.361
+    "input_cap_Arms": 3.272
    }
   }
  },
@@ -702,36 +702,36 @@
    "c2_ripple_Arms": 0.13
   },
   "SWR 3, 12 V": {
-   "converter_W": 2.85,
-   "i_in_A": 6.66,
-   "i_dc_A": 7.02,
-   "input_cap_Arms": 2.45,
+   "converter_W": 2.72,
+   "i_in_A": 6.49,
+   "i_dc_A": 6.83,
+   "input_cap_Arms": 2.41,
    "c2_ripple_Arms": 0.05
   },
   "SWR 3, 13.8 V": {
-   "converter_W": 2.93,
-   "i_in_A": 5.85,
-   "i_dc_A": 7.02,
-   "input_cap_Arms": 3.05,
+   "converter_W": 2.8,
+   "i_in_A": 5.7,
+   "i_dc_A": 6.83,
+   "input_cap_Arms": 2.97,
    "c2_ripple_Arms": 0.09
   },
   "SWR 3, 16 V": {
-   "converter_W": 3.03,
-   "i_in_A": 5.11,
-   "i_dc_A": 7.02,
-   "input_cap_Arms": 3.36,
+   "converter_W": 2.9,
+   "i_in_A": 4.98,
+   "i_dc_A": 6.83,
+   "input_cap_Arms": 3.27,
    "c2_ripple_Arms": 0.13
   }
  },
  "current_measurement": {
   "V_per_A": 0.4,
   "full_scale_A": 8.25,
-  "at_swr3_V": 2.81,
+  "at_swr3_V": 2.73,
   "shunt_W_at_25W": 0.19,
-  "shunt_W_at_swr3": 0.98
+  "shunt_W_at_swr3": 0.93
  },
  "L1_at_swr3": {
-  "i_A": 7.02,
+  "i_A": 6.83,
   "i_sat10_A": 5.5,
   "i_sat30_A": 18.0
  },

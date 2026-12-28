@@ -33,7 +33,7 @@ typedef struct {
 } osw_band;
 
 // Receive range of the board (point 24 of the firmware plan; sim/filters, rx_coverage): through its best bank the
-// receiver loses at most 12.2 dB in the filters (at 2.5 MHz; 4.6 dB at 33 MHz), and they keep the detector's
+// receiver loses at most 12.2 dB in the filters (at 2.5 MHz; 6.5 dB at 33 MHz), and they keep the detector's
 // response at 3f at least 58 dB below the signal. Further down the 80 m filters fall off fast (19 dB at 2 MHz), and
 // the response at 3f comes close (22 dB below the signal at 2 MHz).
 #define OSW_RX_MIN_HZ 2500000u
@@ -48,7 +48,7 @@ int bands_find(int region, uint32_t f_hz);
 // Index of a band by name ("40m"), or -1.
 int bands_by_name(const char *name);
 
-// Bank whose filters receive f best: below 5.244 MHz 80 m, below 9.651 MHz 40 m, below 19.791 MHz 20 m, then 10 m.
+// Bank whose filters receive f best: below 5.244 MHz 80 m, below 9.651 MHz 40 m, below 19.803 MHz 20 m, then 10 m.
 osw_bank bands_rx_bank(uint32_t f_hz);
 
 // How much more the filters of bank b lose at f than at the middle of its band, where the S-meter is calibrated [dB]:

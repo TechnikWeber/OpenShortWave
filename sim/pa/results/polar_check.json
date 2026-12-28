@@ -74,18 +74,18 @@
   },
   "10m": {
    "f_MHz": 28.85,
-   "r_dc_12V": 16.4,
+   "r_dc_12V": 17.3,
    "uncorrected": {
-    "imd3": -27.6,
-    "imd5": -37.3,
-    "imd7": -43.6,
+    "imd3": -27.3,
+    "imd5": -37.1,
+    "imd7": -43.5,
     "imd_high": -48.1
    },
    "predistorted (10 % model error)": {
-    "imd3": -47.2,
-    "imd5": -55.4,
-    "imd7": -60.1,
-    "imd_high": -63.1
+    "imd3": -47.1,
+    "imd5": -55.7,
+    "imd7": -60.9,
+    "imd_high": -64.4
    }
   }
  }

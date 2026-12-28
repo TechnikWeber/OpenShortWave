@@ -38,14 +38,14 @@ void test_bands(void) {
           "60, 30, 17 and 15 m banks");
     CHECK(bands_rx_bank(5243999) == OSW_BANK_80 && bands_rx_bank(5244000) == OSW_BANK_40 &&
               bands_rx_bank(9650999) == OSW_BANK_40 && bands_rx_bank(9651000) == OSW_BANK_20 &&
-              bands_rx_bank(19790999) == OSW_BANK_20 && bands_rx_bank(19791000) == OSW_BANK_10,
+              bands_rx_bank(19802999) == OSW_BANK_20 && bands_rx_bank(19803000) == OSW_BANK_10,
           "the bank limits of sim/filters");
     CHECK(!bands_rx_ok(1000000) && !bands_rx_ok(40000000), "receive range");
     CHECK(bands_relays_rx(OSW_BANK_80) == TCA_BAND(0) && bands_relays_rx(OSW_BANK_NONE) == 0, "receive relays");
 
     // the filters' extra loss over the middle of the band (rxloss_tab.c from sim/filters): its ranges are those of
     // bands_rx_bank, none in the bands, at most 11 dB between them
-    static const uint32_t lim[OSW_BANK_COUNT + 1] = {OSW_RX_MIN_HZ, 5244000u, 9651000u, 19791000u, OSW_RX_MAX_HZ};
+    static const uint32_t lim[OSW_BANK_COUNT + 1] = {OSW_RX_MIN_HZ, 5244000u, 9651000u, 19803000u, OSW_RX_MAX_HZ};
     for (int b = 0; b < OSW_BANK_COUNT; b++) {
         const rxl_bank *t = &rxl_banks[b];
         bool rising = true;
