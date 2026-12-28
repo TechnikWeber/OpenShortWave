@@ -7842,7 +7842,31 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "MF-NSMF010-2"
+		(property "MPN" "MF-NSMF010/30X-2"
+			(at 193.04 243.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C70065"
+			(at 193.04 243.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "TECHFUSE nSMD010"
 			(at 193.04 243.84 0)
 			(hide yes)
 			(show_name no)

@@ -808,8 +808,21 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        DRC with parity, netlist and layout check clean on both.
      - **Cost** (estimate): the standard parts save about 63 € on a 25 W board and 71 € on a 5 W board, 37 and 44 € of it
        the relays. The assembly, parts included, comes to about 66 and 64 $ for two boards.
-     - **Decided on the way:** no oven and no stencil; the owner has a rework station with hot air, a dispenser and an
-       iron for the rest.
+     - **Decided on the way:** no oven and no stencil; the owner has a rework station with hot air, heated from below too,
+       a dispenser and an iron for the rest.
+     - **The last of the cheap parts,** five more points, answered the same evening:
+       - The 21 capacitors of 10 µF in 1206 on each board come from Samsung at JLCPCB (CL31B106KAHNNNE, C14860: 0.16
+         instead of 0.24 $, 949,000 instead of 129,000 in stock); Murata stays the first source elsewhere.
+       - F101 of the 25 W board is the Littelfuse 2920L500/16MR (C207091: 0.38 instead of 1.95 $, 5,767 instead of 86 in
+         stock), with the same values as the Bourns MF-LSMF500/16X-2, now the second source.
+       - For whoever builds the boards from LCSC, a number there for the screw terminals (Degson DG350-3.5-02P: pins of
+         0.8 mm, 8.5 mm high like the Würth part), the buttons (Alps SKHHAJA010) and F901 (TECHFUSE nSMD010); the first
+         two checked against the drawings of their makers. The Bourns number of F901 did not exist without its voltage: it
+         is the MF-NSMF010/30X-2.
+       - The inductors of the envelope filter stay as they are, on the 25 W board Würth WE-HCI: very good parts, and the
+         owner gets samples of them.
+       - The owner's question whether the DC jack carries 25 W: yes, Würth rates it 5 A, and a 25 W carrier draws 2.7 A
+         from 13.8 V and 3.0 A from 12 V. The weak place is the plug on the cable: a common one is rated 3 A.
      - **The 10 m low-pass with 120, 220, 220 and 120 pF** (point 5, approved by the owner the same evening): C1231–C1234
        had 110 and 200 pF, which hardly anybody sells as C0G for 200 V in 1206. Now Yageo's 1 kV types stand there, with
        the same coils. Computed again for 11 and 10 m, on both boards: the filter ends at 31.5 instead of 33 MHz and keeps

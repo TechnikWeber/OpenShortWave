@@ -28,13 +28,13 @@
   },
   "shunt_ohm": 0.02,
   "input_ohm": {
-   "F101 MF-LSMF500/16X (Bourns)": 0.025,
+   "F101 2920L500/16MR (Littelfuse)": 0.025,
    "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.0159,
    "DC jack 694106301002 (Würth), contact": 0.03
   },
   "ptc_hold_A": {
-   "23 °C": 5.0,
-   "40 °C": 4.2,
+   "20 °C": 5.0,
+   "40 °C": 4.15,
    "50 °C": 3.75,
    "60 °C": 3.3
   }
@@ -63,7 +63,7 @@
     "converter_W": 0.77,
     "i_in_A": 3.03,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.23,
+     "F101 2920L500/16MR (Littelfuse)": 0.23,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.146,
      "DC jack 694106301002 (Würth), contact": 0.276
     },
@@ -89,7 +89,7 @@
     "converter_W": 0.83,
     "i_in_A": 2.69,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.181,
+     "F101 2920L500/16MR (Littelfuse)": 0.181,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.115,
      "DC jack 694106301002 (Würth), contact": 0.218
     },
@@ -115,7 +115,7 @@
     "converter_W": 0.92,
     "i_in_A": 2.38,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.142,
+     "F101 2920L500/16MR (Littelfuse)": 0.142,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.09,
      "DC jack 694106301002 (Würth), contact": 0.17
     },
@@ -141,7 +141,7 @@
     "converter_W": 2.57,
     "i_in_A": 6.18,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.954,
+     "F101 2920L500/16MR (Littelfuse)": 0.954,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.607,
      "DC jack 694106301002 (Würth), contact": 1.145
     },
@@ -167,7 +167,7 @@
     "converter_W": 2.64,
     "i_in_A": 5.43,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.737,
+     "F101 2920L500/16MR (Littelfuse)": 0.737,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.469,
      "DC jack 694106301002 (Würth), contact": 0.885
     },
@@ -193,7 +193,7 @@
     "converter_W": 2.74,
     "i_in_A": 4.74,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.563,
+     "F101 2920L500/16MR (Littelfuse)": 0.563,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.358,
      "DC jack 694106301002 (Würth), contact": 0.675
     },
@@ -221,7 +221,7 @@
     "converter_W": 0.66,
     "i_in_A": 2.84,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.202,
+     "F101 2920L500/16MR (Littelfuse)": 0.202,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.129,
      "DC jack 694106301002 (Würth), contact": 0.243
     },
@@ -247,7 +247,7 @@
     "converter_W": 0.73,
     "i_in_A": 2.53,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.16,
+     "F101 2920L500/16MR (Littelfuse)": 0.16,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.102,
      "DC jack 694106301002 (Würth), contact": 0.192
     },
@@ -273,7 +273,7 @@
     "converter_W": 0.81,
     "i_in_A": 2.24,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.126,
+     "F101 2920L500/16MR (Littelfuse)": 0.126,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.08,
      "DC jack 694106301002 (Würth), contact": 0.151
     },
@@ -299,7 +299,7 @@
     "converter_W": 1.7,
     "i_in_A": 5.09,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.647,
+     "F101 2920L500/16MR (Littelfuse)": 0.647,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.412,
      "DC jack 694106301002 (Würth), contact": 0.777
     },
@@ -325,7 +325,7 @@
     "converter_W": 1.77,
     "i_in_A": 4.48,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.502,
+     "F101 2920L500/16MR (Littelfuse)": 0.502,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.319,
      "DC jack 694106301002 (Würth), contact": 0.603
     },
@@ -351,7 +351,7 @@
     "converter_W": 1.86,
     "i_in_A": 3.93,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.385,
+     "F101 2920L500/16MR (Littelfuse)": 0.385,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.245,
      "DC jack 694106301002 (Würth), contact": 0.463
     },
@@ -379,7 +379,7 @@
     "converter_W": 0.66,
     "i_in_A": 2.85,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.203,
+     "F101 2920L500/16MR (Littelfuse)": 0.203,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.129,
      "DC jack 694106301002 (Würth), contact": 0.244
     },
@@ -405,7 +405,7 @@
     "converter_W": 0.72,
     "i_in_A": 2.53,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.161,
+     "F101 2920L500/16MR (Littelfuse)": 0.161,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.102,
      "DC jack 694106301002 (Würth), contact": 0.193
     },
@@ -431,7 +431,7 @@
     "converter_W": 0.8,
     "i_in_A": 2.25,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.126,
+     "F101 2920L500/16MR (Littelfuse)": 0.126,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.08,
      "DC jack 694106301002 (Würth), contact": 0.151
     },
@@ -457,7 +457,7 @@
     "converter_W": 1.83,
     "i_in_A": 5.37,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.722,
+     "F101 2920L500/16MR (Littelfuse)": 0.722,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.459,
      "DC jack 694106301002 (Würth), contact": 0.867
     },
@@ -483,7 +483,7 @@
     "converter_W": 1.9,
     "i_in_A": 4.73,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.56,
+     "F101 2920L500/16MR (Littelfuse)": 0.56,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.356,
      "DC jack 694106301002 (Würth), contact": 0.671
     },
@@ -509,7 +509,7 @@
     "converter_W": 2.0,
     "i_in_A": 4.14,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.429,
+     "F101 2920L500/16MR (Littelfuse)": 0.429,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.273,
      "DC jack 694106301002 (Würth), contact": 0.515
     },
@@ -537,7 +537,7 @@
     "converter_W": 0.72,
     "i_in_A": 2.97,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.22,
+     "F101 2920L500/16MR (Littelfuse)": 0.22,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.14,
      "DC jack 694106301002 (Würth), contact": 0.264
     },
@@ -563,7 +563,7 @@
     "converter_W": 0.79,
     "i_in_A": 2.64,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.174,
+     "F101 2920L500/16MR (Littelfuse)": 0.174,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.111,
      "DC jack 694106301002 (Würth), contact": 0.209
     },
@@ -589,7 +589,7 @@
     "converter_W": 0.87,
     "i_in_A": 2.33,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.136,
+     "F101 2920L500/16MR (Littelfuse)": 0.136,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.087,
      "DC jack 694106301002 (Würth), contact": 0.163
     },
@@ -615,7 +615,7 @@
     "converter_W": 2.72,
     "i_in_A": 6.49,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 1.054,
+     "F101 2920L500/16MR (Littelfuse)": 1.054,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.671,
      "DC jack 694106301002 (Würth), contact": 1.265
     },
@@ -641,7 +641,7 @@
     "converter_W": 2.8,
     "i_in_A": 5.7,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.814,
+     "F101 2920L500/16MR (Littelfuse)": 0.814,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.517,
      "DC jack 694106301002 (Würth), contact": 0.976
     },
@@ -667,7 +667,7 @@
     "converter_W": 2.9,
     "i_in_A": 4.98,
     "input_path_W": {
-     "F101 MF-LSMF500/16X (Bourns)": 0.62,
+     "F101 2920L500/16MR (Littelfuse)": 0.62,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.395,
      "DC jack 694106301002 (Würth), contact": 0.744
     },

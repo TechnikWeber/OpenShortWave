@@ -3,7 +3,7 @@ toroid3d.py).
 
     python3 footprints.py       # writes them together with the footprints and the toroid models
 
-- Fuse_2920_7451Metric.wrl: the polyfuse F101 of the 25 W board (Bourns MF-LSMF500/16X-2), body 7.4 x 5.1 x 0.9 mm
+- Fuse_2920_7451Metric.wrl: the polyfuse F101 of the 25 W board (2920 size, Littelfuse 2920L500/16MR), body 7.4 x 5.1 x 0.9 mm
   with tinned ends; Fuse_1812_4532Metric.wrl: that of the 5 W board, 4.5 x 3.2 x 1.0 mm.
 - EPC2052.wrl: the GaN transistor of the PA stages (v0.3), a die of 1.5 x 1.5 mm, 0.685 mm high, on its nine solder
   bumps (EPC data sheet), the bumps at the pads of footprints.epc2052().

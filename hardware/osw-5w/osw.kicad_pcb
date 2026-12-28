@@ -503,6 +503,28 @@
 				)
 			)
 		)
+		(property "LCSC Part #" "C2760668"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "6b20e3a2-c0bc-4e1b-9e62-625711dabfd4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC MPN" "DEGSON DG350-3.5-02P-14-00A(H)"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "a6f51b28-aad7-42e1-833e-0811be79a5ba")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(path "/e5272a5c-9ed5-55af-b859-6574467f62c1/6391b45b-86c2-530e-b0fb-a0f2283f31b9")
 		(sheetname "Front")
 		(sheetfile "front.kicad_sch")
@@ -9526,7 +9548,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -9538,7 +9560,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -10691,7 +10713,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -10703,7 +10725,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -16729,7 +16751,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -16741,7 +16763,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -17846,7 +17868,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -17858,7 +17880,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -25198,7 +25220,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -25210,7 +25232,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -29669,7 +29691,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -29681,7 +29703,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -30348,6 +30370,28 @@
 				)
 			)
 		)
+		(property "LCSC Part #" "C97440"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "23f7a9a3-7a97-4094-b47d-6c0c28e81311")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC MPN" "Alps Alpine SKHHAJA010"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "5dd08362-95ee-4aa2-aa32-40a6a98dbd5c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(path "/d142189e-2e06-5f28-ae7c-585eef0f24d3/31818610-3fa9-58c2-82cb-ff2102494148")
 		(sheetname "MCU")
 		(sheetfile "mcu.kicad_sch")
@@ -30977,7 +31021,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -30989,7 +31033,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -34086,7 +34130,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -34098,7 +34142,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -39147,7 +39191,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -39159,7 +39203,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -46042,7 +46086,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -46054,7 +46098,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -46488,7 +46532,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -46500,7 +46544,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -49979,7 +50023,7 @@
 				)
 			)
 		)
-		(property "MPN" "MF-NSMF010-2"
+		(property "MPN" "MF-NSMF010/30X-2"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50000,6 +50044,28 @@
 				(font
 					(size 1.27 1.27)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C70065"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "fb0c5534-d7c9-4dfa-b37a-d535d63f4708")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC MPN" "TECHFUSE nSMD010"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "53fb2acd-6014-40e5-888e-c732ebac0bea")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -50510,7 +50576,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -50522,7 +50588,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -51008,7 +51074,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -51020,7 +51086,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -53022,7 +53088,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -53034,7 +53100,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -53488,7 +53554,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -53500,7 +53566,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -58209,7 +58275,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -58221,7 +58287,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -61239,7 +61305,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -61251,7 +61317,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -68705,6 +68771,28 @@
 				(font
 					(size 1.27 1.27)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C97440"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "0711cefa-d1e5-402f-bcab-067e07095c5b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC MPN" "Alps Alpine SKHHAJA010"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "b57dfaab-cf0a-4501-b0bf-d5ed551b0e08")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -76162,7 +76250,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -76174,7 +76262,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -76625,6 +76713,28 @@
 				(font
 					(size 1.27 1.27)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C2760668"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "89e71c3d-13da-4473-835d-6f1fcb0cf6f7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC MPN" "DEGSON DG350-3.5-02P-14-00A(H)"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "486cc72b-4ad5-4dcf-9cb2-06f9b0d28043")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -80207,7 +80317,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -80219,7 +80329,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -85069,6 +85179,28 @@
 				(font
 					(size 1.27 1.27)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part #" "C97440"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "05182027-1a4c-4074-84fd-f0765f063a40")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC MPN" "Alps Alpine SKHHAJA010"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "79fe2c5b-8c25-4f0c-9665-01c9a8887349")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -94338,7 +94470,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -94350,7 +94482,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -94571,7 +94703,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -94583,7 +94715,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -95371,7 +95503,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -95383,7 +95515,7 @@
 				)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)

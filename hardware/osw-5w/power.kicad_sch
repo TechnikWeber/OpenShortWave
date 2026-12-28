@@ -8115,7 +8115,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 382.27 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -8127,7 +8127,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 382.27 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -9988,7 +9988,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 248.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -10000,7 +10000,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 248.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -10733,7 +10733,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 127 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10745,7 +10745,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 127 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -11520,7 +11520,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 284.48 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -11532,7 +11532,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 284.48 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -12796,7 +12796,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 91.44 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -12808,7 +12808,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 91.44 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -14085,7 +14085,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 76.2 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -14097,7 +14097,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 76.2 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -14240,6 +14240,30 @@
 			)
 		)
 		(property "MPN 2" "1751248"
+			(at 27.94 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C2760668"
+			(at 27.94 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "DEGSON DG350-3.5-02P-14-00A(H)"
 			(at 27.94 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -16527,7 +16551,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 284.48 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -16539,7 +16563,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 284.48 199.39 0)
 			(hide yes)
 			(show_name no)

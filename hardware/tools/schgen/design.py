@@ -117,8 +117,8 @@ RC = {
     (C0805, "330n"): src("CL21B334KBFNNNE", SAM, (WE, "885012207101"), ("C1740", "Fenghua 0805B334K500NT"), jlc=True),
     **{(C0805, value): src("CL21B105KBFNNNE", SAM, (WE, "885012207078"), "C28323", jlc=True)
        for value in ("1µ", "1µ 25V")},
-    **{(C1206, value): src("GRM31CR71E106KA12L", MU, (SAM, "CL31B106KAHNNNE"), "C77093", jlc=True)
-       for value in ("10µ", "10µ 25V")},
+    **{(C1206, value): src("GRM31CR71E106KA12L", MU, (SAM, "CL31B106KAHNNNE"), ("C14860", f"{SAM} CL31B106KAHNNNE"),
+                           jlc=True) for value in ("10µ", "10µ 25V")},
     (C1206, "22µ"): src("CL31A226KAHNNNE", SAM, (MU, "GRM31CR61E226KE15L"), "C12891", jlc=True),
     (C1210, "10µ 25V"): src("CL32B106KBJNNNE", SAM, (MU, "GRM32ER71H106KA12L"), "C138687", jlc=True),   # 50 V
     # C0G that JLCPCB places
@@ -218,7 +218,9 @@ def band_relay(ref, coil, com1, no1, com2, no2, dnp=False):
         fields=src("G6K-2F-Y DC5", OMRON, lcsc=("C47190", "Omron G6K-2F-Y-TR DC5"), jlc=True))
 
 
-TACT = src("B3F-1000", OMRON, (WE, "430186043716"))            # 6 x 6 mm, 4.3 mm high
+TACT = src("B3F-1000", OMRON, (WE, "430186043716"), ("C97440", "Alps Alpine SKHHAJA010"))    # 6 x 6 mm, 4.3 mm high
+# the low screw terminal, 3.50 mm, 8.5 mm high: Degson's has pins of 0.8 mm in the same place (holes 1.3 mm)
+SCREW_TERMINAL = src("691214110002", WE, ("Phoenix Contact", "1751248"), ("C2760668", "DEGSON DG350-3.5-02P-14-00A(H)"))
 # any SS34 in SMA fits; Vishay calls it SSA34
 SS34 = src("SSA34-E3/61T", VISHAY, (DIODES, "B340A-13-F"), ("C8678", "MDD SS34"), jlc=True)
 L78M05 = src("L78M05CDT-TR", ST, lcsc="C55509")
@@ -258,7 +260,7 @@ def _power_input(note, protection):
              {"1": "VIN_RAW", "2": "GND", "3": None}, fields=src("694106301002")),
         Part("Connector:Screw_Terminal_01x02", "J102", "VIN",
              "osw:TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal", {"2": "VIN_RAW", "1": "GND"},
-             fields=src("691214110002", alt=("Phoenix Contact", "1751248"))),
+             fields=SCREW_TERMINAL),
         *protection,
         Part("Device:D_Zener", "D102", "SMBJ16A", "Diode_SMD:D_SMB", {"K": "+VIN", "A": "GND"}, rot_=90,
              fields=src("SMBJ16A", LITTELFUSE, (WE, "824520161"), ("C19077571", "SMBJ16A, 600 W, another maker"),
@@ -670,7 +672,7 @@ def accessory_port(title, note, fitted):
              dnp=x, fields=src("USBLC6-2SC6", ST, (WE, "82400102"), "C7519")),
         C("C913", "100p C0G", "ACC_SDA", "GND", dnp=x), C("C914", "100p C0G", "ACC_SCL", "GND", dnp=x),
         Part("Device:Polyfuse", "F901", "0.1 A hold", "Fuse:Fuse_1206_3216Metric", {"1": "+5V", "2": "ACC_5V"}, rot_=90,
-             dnp=x, fields=src("MF-NSMF010-2", BOURNS)),
+             dnp=x, fields=src("MF-NSMF010/30X-2", BOURNS, lcsc=("C70065", "TECHFUSE nSMD010"))),
         C("C915", "100n", "ACC_5V", "GND", dnp=x),
         Part("Connector_Generic:Conn_02x05_Odd_Even", "J903", "ACC", "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical", {
             "1": "ACC_5V", "2": "GND", "3": "ACC_SDA", "4": "GND", "5": "ACC_SCL", "6": "GND", "7": "ACC_TR",
@@ -805,7 +807,7 @@ LOUDSPEAKER = (
         C("C1019", "10µ", "+5VF", "GND", C1206), C("C1020", "100n", "+5VF", "GND"),
         Part("Connector:Screw_Terminal_01x02", "J1006", "SPEAKER",
              "osw:TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal", {"1": "SPK_O1", "2": "SPK_O2"},
-             fields=src("691214110002", alt=("Phoenix Contact", "1751248"))),
+             fields=SCREW_TERMINAL),
     ])
 
 

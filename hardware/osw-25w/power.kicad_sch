@@ -4370,7 +4370,7 @@
 		)
 		(uuid "860b4300-89e0-5df4-baad-f93a62271b75")
 	)
-	(text "Barrel jack or screw terminal (5 A, 13.8 V supply). Polyfuse, P-channel MOSFET against reverse polarity, TVS. Q101 conducts when the input has the right polarity (R103\npulls its gate to ground, D104 holds V_GS at 12 V) and blocks a reversed input; at 3 A it loses ≈ 0.1 W, an SS34 would lose 1.5 W. F101 holds 5 A at 23 °C (4.2 A at 40 °C)\nand trips at 10 A; its 16 V are the top of the input range, D102 clamps above."
+	(text "Barrel jack or screw terminal (5 A, 13.8 V supply). Polyfuse, P-channel MOSFET against reverse polarity, TVS. Q101 conducts when the input has the right polarity (R103\npulls its gate to ground, D104 holds V_GS at 12 V) and blocks a reversed input; at 3 A it loses ≈ 0.1 W, an SS34 would lose 1.5 W. F101 holds 5 A at 20 °C (4.1 A at 40 °C)\nand trips at 10 A; its 16 V are the top of the input range, D102 clamps above."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects
@@ -8655,7 +8655,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 382.27 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -8667,7 +8667,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 382.27 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -9191,7 +9191,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "Bourns"
+		(property "Manufacturer" "Littelfuse"
 			(at 50.8 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -9203,7 +9203,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "MF-LSMF500/16X-2"
+		(property "MPN" "2920L500/16MR"
 			(at 50.8 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -9215,7 +9215,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C3762196"
+		(property "Manufacturer 2" "Bourns"
 			(at 50.8 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -9227,7 +9227,31 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Bourns MF-LSMF500/16X-2"
+		(property "MPN 2" "MF-LSMF500/16X-2"
+			(at 50.8 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C207091"
+			(at 50.8 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "Littelfuse 2920L500/16MR"
 			(at 50.8 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -10528,7 +10552,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 248.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -10540,7 +10564,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 248.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -11273,7 +11297,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 128.27 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -11285,7 +11309,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 128.27 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -12060,7 +12084,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 284.48 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -12072,7 +12096,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 284.48 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -13504,7 +13528,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 91.44 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -13516,7 +13540,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 91.44 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -14709,7 +14733,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 76.2 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -14721,7 +14745,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 76.2 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -14864,6 +14888,30 @@
 			)
 		)
 		(property "MPN 2" "1751248"
+			(at 27.94 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC Part #" "C2760668"
+			(at 27.94 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC MPN" "DEGSON DG350-3.5-02P-14-00A(H)"
 			(at 27.94 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -17233,7 +17281,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC Part #" "C77093"
+		(property "LCSC Part #" "C14860"
 			(at 284.48 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -17245,7 +17293,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC MPN" "Murata GRM31CR71E106KA12L"
+		(property "LCSC MPN" "Samsung Electro-Mechanics CL31B106KAHNNNE"
 			(at 284.48 199.39 0)
 			(hide yes)
 			(show_name no)

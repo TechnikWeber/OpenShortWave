@@ -699,7 +699,7 @@ V_ENV back. `supply25.py` computes the buck with the parts of the 25 W board, at
 | L701, L702 | Würth WE-HCI 74435582200 (22 µH) and 74435571500 (15 µH) | 7 and 9 mΩ; 10 % less inductance at 5.5 and 10.75 A, 30 % at 18 and 14 A |
 | C704, C705 | Würth film capacitors, 1.5 µF PP (890273326007CS) and 330 nF PET (890273425001CS) (first proposed: 1.8 µF and 390 nF) | with the 89 nF at the chokes (20 nF in the first build) the filter stays within −1.7 and +0.1 dB up to 20 kHz and falls by 3 dB at 42.5 kHz and by 80–83 dB at 384 kHz (pa25.py) |
 | R703 | 20 mΩ in 2512 (1 W): 0.4 V/A at I_PA, full scale 8.25 A | |
-| F101 | Bourns MF-LSMF500/16X, 2920 | holds 5.0 A at 23 °C, 4.2 A at 40 °C, 3.3 A at 60 °C; 16 V; trips at 10 A |
+| F101 | Littelfuse 2920L500/16MR, 2920; second source Bourns MF-LSMF500/16X-2, the same values | holds 5.0 A at 20 °C, 4.15 A at 40 °C, 3.3 A at 60 °C; 16 V; trips at 10 A |
 | Q101 (D101 on the 5 W board) | P-channel MOSFET Infineon IPD50P04P4L-11, DPAK, instead of the SS34; gate to ground through 10 kΩ, a 12 V Zener from gate to source | −40 V, 10.6 mΩ |
 
 | At a 25 W carrier | 12 V | 13.8 V | 16 V |
@@ -723,10 +723,12 @@ V_ENV back. `supply25.py` computes the buck with the parts of the 25 W board, at
   only in its VSON-10 package, or gates in HI and LI.
 - **Input path:** at 3 A the SS34 would lose 1.5 W in its SMA case and F101 (1.5 A) would trip. The P-channel MOSFET
   loses 0.12 W hot at 13.8 V, the polyfuse 0.18 W, the contact of the DC jack J101 0.22 W (Würth 694106301002: rated
-  5 A, 30 mΩ; the screw terminal J102 is rated 10 A). Into SWR 3 the input draws 5–6.5 A for milliseconds, far below the
-  10 A at which F101 trips. Its 16 V equal the top of the input range; the TVS D102 clamps above that. The driver gets a
-  clamp of its own because D102 lets a surge reach 26 V and the UCC27282 is rated 20 V: through R706 (47 Ω) such a surge
-  drives about 0.2 A into the TVS D702, which holds it below 19 V.
+  5 A, 30 mΩ; the screw terminal J102 is rated 10 A). The plug on the cable has to carry the current too: the Lumberg
+  1633 02, a common one of 5.5/2.1 mm, is rated 3 A, which a 25 W carrier needs from 12 V; the Same Sky PP3-002A 6 A.
+  Into SWR 3 the input draws 5–6.5 A for milliseconds, far below the 10 A at which F101 trips. Its 16 V equal the top of
+  the input range; the TVS D102 clamps above that. The driver gets a clamp of its own because D102 lets a surge reach
+  26 V and the UCC27282 is rated 20 V: through R706 (47 Ω) such a surge drives about 0.2 A into the TVS D702, which holds
+  it below 19 V.
 - **Supply:** 13.8 V for 5 A, or a 4S LiFePO4 battery whose BMS gives that much.
 - **Limits:** the transistor values come from distributor listings (Nexperia's data sheet could not be fetched); Q_OSS
   and Q_rr (10 nC each), the 5 ns edges of the switch node, the heating of R_DSon by 1.5 times, the 0.5 V that R706

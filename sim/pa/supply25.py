@@ -35,10 +35,10 @@ L3 = dict(name="Würth WE-HCI 74435571500", l=15e-6, r_dc=9e-3 * 1.08, i_sat10=1
 R_SHUNT = 0.02                  # R703, 2512, 1 W
 INA_GAIN = 20                   # INA180A1
 ADC_FS = 3.3
-INPUT = {"F101 MF-LSMF500/16X (Bourns)": 0.025,          # R1max after a trip
+INPUT = {"F101 2920L500/16MR (Littelfuse)": 0.025,        # R1max after a trip
          "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 10.6e-3 * 1.5,
          "DC jack 694106301002 (Würth), contact": 0.030}  # terminal block 691214110002: 20 mΩ, 10 A
-PTC_HOLD = {"23 °C": 5.0, "40 °C": 4.2, "50 °C": 3.75, "60 °C": 3.3}  # MF-LSMF500/16X, thermal derating table
+PTC_HOLD = {"20 °C": 5.0, "40 °C": 4.15, "50 °C": 3.75, "60 °C": 3.3}  # 2920L500/16, temperature rerating table
 SS34_VF = 0.5                   # SS34 of v0.2 at 3 A (data sheet max): what it would lose
 PA25_CONVERTER_W = (1.1, 1.3)   # the converter loss pa25.py assumes (15 mΩ, 20 ns, 20 nC)
 

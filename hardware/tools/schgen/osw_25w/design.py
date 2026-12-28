@@ -7,9 +7,9 @@ folder above, which also explains how a part is written.
 """
 import design as shared
 from boards import Board
-from design import (BANDS, BOURNS, C0402, C0402_NO, C1206, C1210, DIODES, FILM_L, FILM_S, L78M05, R0603_NO, R0805, R1206,
-                    R2512, SOIC14, SS34, T68, T68_2, T68_6, T106, T106_2, T106_6, T106_17, TI, TP, C, L, Part, R, Sheet,
-                    band_relay, src)
+from design import (BANDS, BOURNS, C0402, C0402_NO, C1206, C1210, DIODES, FILM_L, FILM_S, L78M05, LITTELFUSE, R0603_NO,
+                    R0805, R1206, R2512, SOIC14, SS34, T68, T68_2, T68_6, T106, T106_2, T106_6, T106_17, TI, TP, C, L,
+                    Part, R, Sheet, band_relay, src)
 
 BOARD = Board("25w")
 REV, DATE = "0.3-draft", "2026-12-28"               # title block
@@ -35,9 +35,9 @@ power = shared.power(
     "Barrel jack or screw terminal (5 A, 13.8 V supply). Polyfuse, P-channel MOSFET against reverse\n"
     "polarity, TVS. Q101 conducts when the input has the right polarity (R103 pulls its gate to ground, D104 holds\n"
     "V_GS at 12 V) and blocks a reversed input; at 3 A it loses ≈ 0.1 W, an SS34 would lose 1.5 W. F101 holds 5 A at\n"
-    "23 °C (4.2 A at 40 °C) and trips at 10 A; its 16 V are the top of the input range, D102 clamps above.", [
+    "20 °C (4.1 A at 40 °C) and trips at 10 A; its 16 V are the top of the input range, D102 clamps above.", [
         Part("Device:Polyfuse", "F101", "5 A hold", "Fuse:Fuse_2920_7451Metric", {"1": "VIN_RAW", "2": "VIN_F"}, rot_=90,
-             fields=src("MF-LSMF500/16X-2", BOURNS, lcsc="C3762196")),
+             fields=src("2920L500/16MR", LITTELFUSE, (BOURNS, "MF-LSMF500/16X-2"), "C207091")),
         Part("Transistor_FET:SUD50P04-08", "Q101", "IPD50P04P4L-11", "Package_TO_SOT_SMD:TO-252-3_TabPin2",
              {"G": "Q101_G", "D": "VIN_F", "S": "+VIN"}, fields=src("IPD50P04P4L11ATMA1", "Infineon", lcsc="C386372")),
         R("R103", "10k", "Q101_G", "GND"),

@@ -37,11 +37,12 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] B. **A print of the board at 1:1** as a PDF, on one A4 sheet, with a scale to check the print, for putting the parts
   on.
 - [ ] C. **The papers for the reviews:** for the owner the important places in KiCad in their order, for the expert a
-  short description of the board with the critical points. Open: who the expert is.
+  short description of the board with the critical points. The owner has asked many people, on LinkedIn and in several
+  local clubs (28 December 2026), so the paper must stand on its own for somebody who does not know the project.
 - [ ] D. **The way of soldering** in the ordering instructions. Decided: JLCPCB places the small parts and the relays, the
   rest comes by dispenser, iron and the hot air of the rework station, without an oven and a stencil. To describe: the GaN
-  transistors first, with K1131 and K1121, 17 and 25 mm from the fitted stages, behind Kapton tape. Open: whether the
-  rework station heats from below.
+  transistors first, with K1131 and K1121, 17 and 25 mm from the fitted stages, behind Kapton tape. The rework station
+  heats from below too.
 
 ## Before ordering the 25 W board
 

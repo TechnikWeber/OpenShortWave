@@ -71,6 +71,9 @@ Not in the BOM, for the heat sink: one Würth WE-TGF 40115005 gap pad (0.5 mm, 5
 4 × 4 mm for the dies; three M3 × 6 screws with washers for MP801–MP803, and for MP804 and MP805, which also hold
 the board on the case, two male-female M3 hex spacers whose length the case sets (not chosen yet).
 
+Not in the BOM either, for the supply: a DC plug of 5.5/2.1 mm rated for 5 A or more, for example the Same Sky PP3-002A
+(6 A, 20 V). A common one, the Lumberg 1633 02, is rated 3 A, and a 25 W carrier draws 2.7 A from 13.8 V, 3.0 A from 12 V.
+
 Not in the BOM either, for the toroids: enamelled copper wire of 0.3, 0.7, 0.8 and 1.0 mm, 5 cm of insulated hook-up wire
 and neutral-cure silicone ([winding guide](../WINDING.md#what-you-need)).
 

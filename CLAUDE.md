@@ -10,8 +10,8 @@ question needs it.
 ## Rules from the owner
 
 - **Ask before changing** the schematic, the board, parts, limits or the firmware's behaviour, unless the owner has
-  approved it, and before committing, pushing or tagging. Give proposals and review findings as numbered items; the
-  owner approves them one by one.
+  approved it, and before tagging. Give proposals and review findings as numbered items; the owner approves them one by
+  one.
 - **Two boards, both kept up:** the 5 W board and the 25 W board. After every change or finding on one of them, check
   whether the other needs it too, and say so in the report.
 - **Languages:** everything in the repository is English: the documentation (README.md, docs/*.md, hardware/*.md,
@@ -28,7 +28,8 @@ question needs it.
   "LCSC Part #" with the part behind it in "LCSC MPN", and "Assembly" (JLCPCB or by hand). C0G is never replaced by X7R.
   The special ICs are bought as originals (Mouser). Toroid cores stay Micrometals/Amidon and Fair-Rite.
 - **Privacy:** never put the owner's name or e-mail address into requests to outside services.
-- **Git:** commit or push only when asked. Commit with the identity of the earlier commits
+- **Git:** committing and pushing to `main` is always allowed (the owner, 28 December 2026), after the checks of what
+  changed; tag only when asked. Commit with the identity of the earlier commits
   (`git log -1 --format='%an <%ae>'`), passed with `git -c user.name=… -c user.email=…`, without changing the
   global git config.
 
@@ -136,7 +137,7 @@ question needs it.
 The owner works on Windows and on Linux, one after the other and never on both at once: git cannot merge two
 versions of the KiCad files, and no script can write the routed board again.
 
-1. **`git pull` before working; commit and push, when the owner asks, before continuing on the other machine.**
+1. **`git pull` before working; commit and push before continuing on the other machine.**
 2. **The same KiCad on both sides, 10.0.8**, also in the container image and the CI: an update on one side can
    change the libraries and the file format, and with them every generated file. Update all of them together.
 3. **If KiCad has only added its defaults to `osw.kicad_pro`** (it does on opening the project), discard that before

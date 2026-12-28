@@ -475,8 +475,9 @@ With the stages as routed; IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz, at 28.25 MH
   only below 0.5 V of V_ENV, and at a reset of the RP2350 the delay U804 keeps it running for at least 0.38 ms while
   V_ENV decays.
 - **Supply:** a power supply of 13.8 V and 5 A. 25 W on every band from 12.5 V on; below 10.5 V and above 16 V the radio
-  does not transmit. Against reverse polarity the P-channel MOSFET Q101 loses 0.12 W at 3 A, where a diode would lose
-  1.5 W; the polyfuse F101 holds 5 A.
+  does not transmit. A 25 W carrier draws 2.7 A from 13.8 V and 3.0 A from 12 V; the DC jack is rated for 5 A, the screw
+  terminal for 10 A, and the plug on the cable must be for 5 A as well (many are for 3 A). Against reverse polarity the
+  P-channel MOSFET Q101 loses 0.12 W at 3 A, where a diode would lose 1.5 W; the polyfuse F101 holds 5 A.
 
 ### Band filters
 
