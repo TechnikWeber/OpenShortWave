@@ -948,6 +948,10 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      one of the front silkscreen has changed. Where they stand:
      [5 W board](hardware/osw-5w/LAYOUT.md#v03-28-december-2026), item 7,
      [25 W board](hardware/osw-25w/LAYOUT.md#routing-of-v03-from-22-december-2026), item 17.
+   - z35. **Both boards released as v0.3, 29 December 2026** (the owner's wish: everyone shall have the BOM and the
+     files for JLCPCB that belong together): the tags `osw-25w-v0.3` and `osw-5w-v0.3`, from the same commit, built by
+     `release.yml` as pre-releases. They come before the reviews are in and before anyone has built a board, and their
+     text says so; from now on a change of a board raises its version.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

@@ -58,6 +58,12 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
   order list is for one 25 W board now, with its shipping limits, and the air coil L1131 needs no meter.
 - [x] **Labels on both boards** (28 December 2026, z34): the areas, the band at every coil, the nets at the test points.
 
+## The list of 29 December 2026
+
+- [x] **Both boards released as v0.3** (z35), so that everyone has the BOM and the files for JLCPCB that belong
+  together.
+- [ ] **The case** of both boards, a first draft for a 3D printer ([Later](#later) has what was open).
+
 ## Before ordering the 25 W board
 
 - [ ] The owner's own review of the board in KiCad, along the
@@ -76,9 +82,10 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] The texts of the silkscreen placed finely, together with the owner; then `render3d.py`, `layers.py` and
   `fab.py --docs` once more. To look at again: RF OUT and 50Ω, which made room for the hole H9 (z24), and the GitHub
   line at the front edge, which made room for H13 (z32), and the labels of the areas and bands (z34).
-- [ ] The tag `osw-25w-v0.3` when the owner asks: `release.yml` then publishes the fabrication files. After the last
-  change of the board `fab.py` writes the files for JLCPCB anew, also those in the owner's folder. JLCPCB makes five
-  boards at least and assembles two of them at least.
+- [ ] **A change after the release** `osw-25w-v0.3` (29 December 2026, z35), out of the reviews, say, or the fine
+  placement of the texts: the board gets a new version (the title block of the schematic and of the board, the
+  silkscreen), its tag when the owner asks, and `fab.py` writes the files for JLCPCB anew, also those in the owner's
+  folder. The order goes out with the files of the last release. JLCPCB makes five boards at least and assembles two of them at least.
 
 ## Before ordering the 5 W board
 
@@ -90,7 +97,7 @@ Before somebody orders it: the review, the prints of the footprints and the firs
   jack, H10 between the jacks at the front ([LAYOUT.md](hardware/osw-5w/LAYOUT.md#v03-28-december-2026)).
 - [ ] The texts of the silkscreen placed finely, together with the owner, then `render3d.py`, `layers.py` and
   `fab.py --docs` once more.
-- [ ] The tag `osw-5w-v0.3` when the owner asks.
+- [ ] A change after the release `osw-5w-v0.3` (29 December 2026, z35) makes a new version, as with the 25 W board.
 
 ## On the first board
 

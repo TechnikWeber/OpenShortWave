@@ -270,7 +270,11 @@ runs `fab.py`, and attaches the Gerbers as a zip, the BOM, the position file, th
 the schematic and the assembly drawing as PDFs, the 3D model as STEP and GLB, and `SHA256SUMS`. Versions 0.x come out as
 pre-releases.
 
+A released board stays as it is: the next change of it raises the version, in the title block and on the silkscreen.
+
 | Release or tag | Board |
 |---|---|
+| [`osw-25w-v0.3`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3) | the 25 W board, 29 December 2026: routed and checked, not built yet |
+| [`osw-5w-v0.3`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3) | the 5 W board, 29 December 2026: routed and checked, not built yet |
 | [`osw-v0.2`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) | the 5 W board of December 2026, from before the boards had folders of their own; never built |
 | `devboard-v0.1` (tag) | the development board before it, with the hybrid path (last state of 10 December 2026); placed, never routed |

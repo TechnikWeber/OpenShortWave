@@ -38,8 +38,8 @@
 
 | Board | State | Transmitter | Size | Files |
 |---|---|---|---|---|
-| [**25 W**](hardware/osw-25w/README.md) | **v0.3**, routed (23 December 2026), to be ordered first | a GaN stage for each band under one heat sink; the first build transmits on 20 and 10 m | 280 × 150 mm | [schematic](hardware/osw-25w/osw.pdf), [BOM](hardware/osw-25w/osw-bom.csv), [layout](hardware/osw-25w/LAYOUT.md), [layers](hardware/osw-25w/images/osw-layers.png), [3D](https://technikweber.github.io/OpenShortWave/3d/) |
-| [**5 W**](hardware/osw-5w/README.md) | **v0.3**, routed (28 December 2026); it corrects [the faults of v0.2](hardware/osw-5w/README.md#what-changed-from-v02), which is not to be ordered | one stage of three BS170 for all bands, no heat sink | 225 × 120 mm | [schematic](hardware/osw-5w/osw.pdf), [BOM](hardware/osw-5w/osw-bom.csv), [layout](hardware/osw-5w/LAYOUT.md), [layers](hardware/osw-5w/images/osw-layers.png), [3D](hardware/osw-5w/images/osw-3d-display.png) |
+| [**25 W**](hardware/osw-25w/README.md) | **v0.3**, routed (23 December 2026), [released](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3) (29 December 2026), to be ordered first | a GaN stage for each band under one heat sink; the first build transmits on 20 and 10 m | 280 × 150 mm | [schematic](hardware/osw-25w/osw.pdf), [BOM](hardware/osw-25w/osw-bom.csv), [layout](hardware/osw-25w/LAYOUT.md), [layers](hardware/osw-25w/images/osw-layers.png), [3D](https://technikweber.github.io/OpenShortWave/3d/) |
+| [**5 W**](hardware/osw-5w/README.md) | **v0.3**, routed (28 December 2026), [released](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3) (29 December 2026); it corrects [the faults of v0.2](hardware/osw-5w/README.md#what-changed-from-v02), which is not to be ordered | one stage of three BS170 for all bands, no heat sink | 225 × 120 mm | [schematic](hardware/osw-5w/osw.pdf), [BOM](hardware/osw-5w/osw-bom.csv), [layout](hardware/osw-5w/LAYOUT.md), [layers](hardware/osw-5w/images/osw-layers.png), [3D](hardware/osw-5w/images/osw-3d-display.png) |
 
 A classic version with a linear transmitter is only an idea for the case that the GaN stages fail on the bench; nothing
 of it is drawn. The [firmware](firmware/osw/README.md) for both boards receives, transmits, calibrates itself and does
@@ -637,10 +637,30 @@ v0.1 before it is the tag `devboard-v0.1`.
 
 ## Production data
 
-A board that is ready to order gets a tag, `osw-25w-v0.3` or `osw-5w-v0.3`, which publishes its Gerbers as a release,
-with the BOM, the position file, the schematic, the assembly drawing and the 3D model
-([releases](hardware/README.md#releases)). Until then the schematics and the BOMs are in the repository
-(the table at the top).
+Both boards are released as v0.3 (29 December 2026), each with the Gerbers, the BOM, the two files for an order with
+assembly at JLCPCB, the schematic, the assembly drawing and the 3D model ([what is in a
+release](hardware/README.md#releases), [how to order](hardware/README.md#ordering-with-assembly-at-jlcpcb)). The files
+of one release belong together: always take the Gerbers, the parts list and the positions from the same one.
+
+<p>
+  <b>OSW v0.3, 25 W:</b> &nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3"><b>release with all files</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-25w-v0.3/osw-25w-v0.3-gerbers.zip">Gerbers and drill files (zip)</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-25w-v0.3/osw-25w-v0.3-jlcpcb-bom.csv">parts list for JLCPCB</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-25w-v0.3/osw-25w-v0.3-jlcpcb-cpl.csv">positions for JLCPCB</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-25w-v0.3/osw-25w-v0.3-bom.csv">whole BOM</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-25w-v0.3/osw-25w-v0.3-schematic.pdf">schematic</a>
+</p>
+
+<p>
+  <b>OSW v0.3, 5 W:</b> &nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3"><b>release with all files</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-5w-v0.3/osw-5w-v0.3-gerbers.zip">Gerbers and drill files (zip)</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-5w-v0.3/osw-5w-v0.3-jlcpcb-bom.csv">parts list for JLCPCB</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-5w-v0.3/osw-5w-v0.3-jlcpcb-cpl.csv">positions for JLCPCB</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-5w-v0.3/osw-5w-v0.3-bom.csv">whole BOM</a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-5w-v0.3/osw-5w-v0.3-schematic.pdf">schematic</a>
+</p>
 
 <p>
   <b>OSW v0.2 (5 W, never built, not to be ordered):</b> &nbsp;
@@ -650,7 +670,9 @@ with the BOM, the position file, the schematic, the assembly drawing and the 3D 
   <a href="https://github.com/TechnikWeber/OpenShortWave/blob/osw-v0.2/hardware/images/osw-layers.png">the four layers</a>
 </p>
 
-Nothing of it is built or measured yet: order a board to build and test along, not as a finished radio.
+Nothing of it is built or measured yet, and the reviews by others are still coming in: order a board to build and test
+along, not as a finished radio. A change that comes out of the reviews or of the first board makes a new version with a
+release of its own.
 
 ## Antenna tuner (concept)
 
@@ -790,6 +812,8 @@ their own `results/` folders. Voice recordings are not part of the repository.
       28 December 2026)
 - [x] Firmware, SSTV in the radio: pictures received, painted on the touch screen, kept and sent, in five modes, written
       and tested on a simulated board ([firmware/osw](firmware/osw/README.md#sstv-in-the-radio), 28 December 2026)
+- [x] Both boards released as v0.3, with the parts list and the positions for an order with assembly at JLCPCB
+      ([production data](#production-data), 29 December 2026)
 - [ ] The 25 W board: expert review, first build (transmitting on 20 m and 11+10 m first)
 - [ ] Envelope stage on the bench: into a load of about 4 Ω (≥ 50 W) first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board
