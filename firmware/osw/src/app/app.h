@@ -56,6 +56,8 @@ typedef struct {
     bool ptt_toggled;
     uint8_t knob;         // app_knob
     void (*ui_action)(key_action a);   // the display takes the actions of menus and sheets (gui.c)
+    const char *(*ui_sstv_send)(int place);   // the SSTV screen sends this kept picture (-1: the one in memory); NULL,
+                                              // or why not (scr_sstv.c)
     int32_t enc_used;     // encoder transitions turned into steps
     keys_accel accel;
     float test_cap_w;     // the self-calibration's test transmissions up to this (0: txguard's default)

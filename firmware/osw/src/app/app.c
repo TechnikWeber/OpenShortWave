@@ -18,6 +18,7 @@
 #include "pics.h"
 #include "sstvcmd.h"
 #include "sstvrx.h"
+#include "sstvtx.h"
 #include "tx.h"
 #include "txcal.h"
 #include "mem.h"
@@ -355,6 +356,7 @@ void app_init(bool bench) {
     ft8tx_init(&g_app.con);
     pics_init();
     sstvrx_init();
+    sstvtx_init();
     sstvcmd_init(&g_app.con);
     qlog_init(&g_app.con);
 
@@ -502,6 +504,7 @@ void app_poll(void) {
     qlog_poll();
     hal_mark(0, MARK_C0_SSTV);
     sstvrx_poll();
+    sstvtx_poll();
     pics_poll();
     hal_mark(0, MARK_C0_CW);
     rx_cw_poll();

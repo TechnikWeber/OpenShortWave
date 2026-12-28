@@ -183,11 +183,15 @@ static void hills(uint16_t *img) {
     bar(img, 95, 194, 109, 222, (rgb){104, 66, 40});
 }
 
+void simpic_head(uint16_t *img, const char *left, const char *right) {
+    bar(img, 0, 0, W, TOP, (rgb){24, 32, 72});
+    text(img, 6, 1, 2, (rgb){255, 220, 80}, left);
+    text(img, W - 6 - 12 * (int)strlen(right), 1, 2, k_white, right);
+}
+
 void simpic_draw(int k, const char *call, uint16_t *img) {
     memset(img, 0, (size_t)W * H * sizeof *img);
     void (*const draw[SIMPIC_N])(uint16_t *) = {card, sunset, hills};
     draw[k % SIMPIC_N](img);
-    bar(img, 0, 0, W, TOP, (rgb){24, 32, 72});
-    text(img, 6, 1, 2, (rgb){255, 220, 80}, call);
-    text(img, W - 6 - 12 * 9, 1, 2, k_white, "SIMULATOR");
+    simpic_head(img, call, "SIMULATOR");
 }

@@ -8,6 +8,7 @@
 #include "app.h"
 #include "pics.h"
 #include "sstvrx.h"
+#include "sstvtx.h"
 #include "util.h"
 
 static int answer(out_t *o, const char *why) {   // NULL: done
@@ -22,7 +23,25 @@ static int usage(out_t *o, const char *u) {
     return -1;
 }
 
-// ---------------------------------------------------------------- receiving
+// ---------------------------------------------------------------- receiving and sending
+static void out_tx(out_t *o) {
+    sstvtx_status s;
+    sstvtx_get(&s);
+    if (s.id < 0)
+        return;
+    out_obj(o, "tx");
+    out_bool(o, "on_air", s.on);
+    out_str(o, "mode", sstv_get(s.id)->key);
+    if (s.on) {
+        out_int(o, "line", s.line);
+        out_int(o, "left_s", s.left_s);
+    }
+    out_uint(o, "sent", s.sent);
+    if (s.why)
+        out_str(o, "why", s.why);
+    out_close(o);
+}
+
 static int c_status(out_t *o, int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -51,6 +70,7 @@ static int c_status(out_t *o, int argc, char **argv) {
     const char *why = pics_error() ? pics_error() : sstvrx_not_kept();
     if (why)
         out_str(o, "not_kept", why);
+    out_tx(o);
     return 0;
 }
 
@@ -88,6 +108,33 @@ static bool place_arg(int argc, char **argv, int from, int to, int *place) {
         return false;
     *place = (int)n - 1;
     return true;
+}
+
+static int c_tx(out_t *o, int argc, char **argv) {
+    int k = -1;
+    const char *m = arg_kv(argc, argv, "mode");
+    int id = m ? sstv_by_key(m) : g_app.set.sstv_mode;
+    if (id < 0 || argc - (m != NULL) > 2 || (argc - (m != NULL) == 2 && !place_arg(argc, argv, 0, HAL_PICS_N, &k)))
+        return usage(o, "tx [<1-9>] [mode=martin1|martin2|scottie1|scottie2|robot36]");
+    uint8_t was = g_app.set.sstv_mode;
+    g_app.set.sstv_mode = (uint8_t)id;
+    int rc = answer(o, g_app.ui_sstv_send ? g_app.ui_sstv_send(k) : "this radio has no display");
+    if (rc) {
+        g_app.set.sstv_mode = was;
+        return rc;
+    }
+    out_str(o, "mode", sstv_get(g_app.set.sstv_mode)->key);
+    out_float(o, "w", sstvtx_w(), 1);
+    out_uint(o, "f_hz", radio_tx_hz(&g_app.radio));
+    out_int(o, "s", (int)((sstv_ms(sstv_get(g_app.set.sstv_mode)) + 500u) / 1000u));
+    return 0;
+}
+
+static int c_stop(out_t *o, int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+    sstvtx_stop("sstv stop");
+    return c_status(o, 0, NULL);
 }
 
 static void out_pic(out_t *o, int n, const pics_info *i) {
@@ -207,9 +254,11 @@ static int c_put(out_t *o, int argc, char **argv) {
 }
 
 static const cons_cmd k_sstv[] = {
-    {"status", "", "the picture being received or the last one", c_status},
+    {"status", "", "the picture being received or the last one, and the one being sent", c_status},
     {"rx", "<mode>|stop", "start by hand in the middle of a picture (martin1, ...), or end it", c_rx},
     {"tune", "", "the dial to the band's image centre of activity", c_tune},
+    {"tx", "[<1-9>] [mode=]", "send a kept picture, or the one in memory (set callsign, sstv_w, sstv_mode)", c_tx},
+    {"stop", "", "stop sending", c_stop},
     {"list", "", "the kept pictures: 1 to 8, 9 the painting under way, 0 the one in memory", c_list},
     {"keep", "", "keep the picture in memory (set sstv_keep: every picture received by itself)", c_keep},
     {"mark", "<1-8> [on|off]", "a marked picture is not overwritten by itself", c_mark},
@@ -217,7 +266,7 @@ static const cons_cmd k_sstv[] = {
     {"get", "<0-9>", "a picture to the PC (tools/osw.py sstv get)", c_get},
     {"put", "begin | <offset> <base64> | end [mode=]", "a picture from the PC (tools/osw.py sstv put)", c_put},
 };
-static const cons_group g_sstv = {"sstv", "SSTV: pictures received on the SSTV screen, and the kept ones", k_sstv,
+static const cons_group g_sstv = {"sstv", "SSTV on the SSTV screen: receiving, sending, and the kept pictures", k_sstv,
                                   (int)(sizeof k_sstv / sizeof k_sstv[0])};
 
 void sstvcmd_init(cons *con) {

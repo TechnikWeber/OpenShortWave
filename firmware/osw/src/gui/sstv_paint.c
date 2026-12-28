@@ -326,7 +326,7 @@ static void notes(void) {
         snprintf(t, sizeof t, "%s", S.p.changed || sstv_drafted() ? "not in a place yet" : "");
     al_set(&V.note[0], t);
     set_color(V.note[0].o, S.waits || pics_busy() ? COL(K_AMBER) : COL(K_DIM));
-    bool call = g_app.set.callsign[0] && strcmp(g_app.set.callsign, "N0CALL");
+    bool call = settings_call(&g_app.set);
     al_set(&V.note[1], !call                                ? "no callsign: set callsign"
                        : g_app.set.sstv_mode == SSTV_R36 ? "Robot 36: 240 lines are sent"
                                                          : "");
@@ -367,7 +367,7 @@ static void status(out_t *o) {
     out_int(o, "list_pct", paint_used_pct(&S.p));
     out_bool(o, "changed", S.p.changed);
     out_int(o, "kept_in", sstv_kept() ? g_pic.kept + 1 : 0);
-    out_str(o, "note", V.note[0].text);
+    out_str(o, "hint", V.note[0].text);
     if (S.floats || gk_sheet_now() == &k_text) {
         out_str(o, "typed", S.text);
         out_bool(o, "floats", S.floats);

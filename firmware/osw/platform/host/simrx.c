@@ -48,6 +48,7 @@ static void core1(void) {
         int got = sim_tap_take(buf, n);
         for (int i = got; i < n; i++)
             buf[i] = (cpx){0.0f, 0.0f};
+        simband_sstv_hear(buf, n, sim_lo_hz());   // the SSTV station hears the radio's pictures
         simband_tap(buf, n);
     } else {
         double lo_true = sim_lo_hz();

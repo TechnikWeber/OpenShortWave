@@ -511,7 +511,7 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      keeps its waterfall there, the CW screen its FFT, the analyser its plot, FT8 its waterfall and its decoder. A
      new large mode follows the same rules: it works in `gk_pool`, and a `_Static_assert` checks that it fits; it
      runs only while its screen is shown; outside the pool it takes at most about 1 kB of RAM (9.6 kB are free).
-   - z19. **SSTV:** the plan of 27 December 2026, approved by the owner that day, stands in NEXT.md, step 7.
+   - z19. **SSTV:** the plan of 27 December 2026, approved by the owner that day; what came of it is z28.
    - z20. **The three GitHub issues and the receiver's noise, 27 December 2026.** Written on 9 and 11 December about
      v0.2 (5 W), which `main` showed then. The receiver, the synthesizer and the band-pass are the same on v0.3, so
      issue 2 (the unequal load of the detector, lower resistors for less noise) and the two parts of issue 3 (OPA1612,
@@ -673,7 +673,12 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      - **The version** is v0.3 as on the 25 W board; the tags will be `osw-5w-v0.3` and `osw-25w-v0.3`. As "v0.2" and
        "v0.3" no longer name the boards, the documents say 5 W board and 25 W board; older texts in this file keep the
        names of their day.
-   - z28. **Step 7 of the list, SSTV in the radio** (the plan: NEXT.md, S1 to S12), begun on 28 December 2026:
+   - z28. **Step 7 of the list, SSTV in the radio**, written on 28 December 2026 after the plan of 27 December (z19): five
+     modes from one table; the picture in the memory that all screens share; receiving on core 0 with every line drawn
+     as it comes; sending as a source of its own in the transmit chain; painting with the finger; eight kept pictures in
+     the flash; the IARU frequencies; the console and `tools/osw.py`; a station in the simulator; tests in the CI. Left
+     out: the PD modes and digital SSTV. Still open, in NEXT.md: the first board, and the sender in an SSTV program on a
+     PC. In the order in which it was written:
      - **The table, the sender's tones and the receiver** (`src/dsp/sstv.c`, how it works and the numbers in
        [the firmware README](firmware/osw/README.md#sstv-in-the-radio)): Martin 1 and 2, Scottie 1 and 2, Robot 36. What
        the measurements on the PC changed on the way: the sync pulse is correlated together with the tones beside it
@@ -701,6 +706,18 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        painting goes into the flash first. What the tests found: a picture written over the newest one got its number
        again, so the views and the painter did not notice the change; now no number comes twice. `tools/osw.py sstv`
        carries pictures to the PC and back.
+     - **Sending** (`src/app/sstvtx.c`, `src/gui/sstv_send.c`, the source `sstv` in `tx.c`). Decided on the way: what is
+       sent is always what a painting is, the picture in memory with the operator's callsign stamped anew, so a kept or
+       a received picture becomes a painting without strokes first; SEND shows the picture, a second press sends it, but
+       not within 0.6 s of the first; after a whole picture the radio receives again by itself, for the answer, and a
+       painting that is in no place goes into the ninth one before that; after STOP or a trip the view stays and says
+       why. Leaving the screen ends the transmission first, as the picture lies in the memory that the next one takes.
+       What the measurements found: without a tail the fade took the last 10 to 20 pixels of Martin and Scottie, so 30 ms
+       of black follow the last line. The transmitter adds little to the error of the colours (Martin 1: 0.9 instead of
+       0.8 of 255), and a whole Martin 1 stays below the limit of the heat on every band of both boards, into SWR 2 with
+       the sensor at 60 °C as well (117 and 123 °C of 125 °C).
+     - **Q1TV hears** the radio in the simulator with a receiver of its own and sends a whole picture back, 4 s later and
+       in the same mode: in the browser one paints a picture, sends it and sees it come back.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

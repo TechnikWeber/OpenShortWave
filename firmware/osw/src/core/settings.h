@@ -131,6 +131,7 @@ void cal_default(osw_cal *c);
 
 void settings_powers(osw_settings *s, const osw_board *b);   // the default powers of a board
 void settings_fit(osw_settings *s, const osw_board *b);      // no power above what the board gives
+bool settings_call(const osw_settings *s);                   // there is a callsign: set, and not N0CALL
 
 // Fill in the header and the CRC of a block.
 void set_seal(void *blob, uint32_t magic, uint16_t version, size_t size, uint32_t seq);

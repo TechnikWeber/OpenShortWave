@@ -260,10 +260,11 @@ void paint_head(uint16_t *img, const char *call, const char *loc) {
 }
 
 // ---------------------------------------------------------------- the list
-static void header(const paint *p) {   // the operator's own, whatever the picture had there
+void paint_header(paint *p) {   // whatever the picture had there
     const osw_settings *s = &g_app.set;
-    bool call = s->callsign[0] && strcmp(s->callsign, "N0CALL");
+    bool call = settings_call(s);
     paint_head(p->img, call ? s->callsign : "", call ? s->locator : "");
+    touched(p, 0, 0, W - 1, PAINT_HEAD - 1);
 }
 
 static uint32_t op_len(const paint *p, uint32_t at) {
@@ -282,7 +283,7 @@ static int s16(const uint8_t *b) {
 static void draw_base(paint *p) {
     for (int y = 0; y < H; y++)
         base(p, 0, y, W);
-    header(p);
+    paint_header(p);
     touched(p, 0, 0, W - 1, H - 1);
 }
 

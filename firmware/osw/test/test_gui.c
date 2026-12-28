@@ -533,6 +533,7 @@ void test_gui(void) {
         {{"gui key 3", "gui key 5"}, "THE MODE OF A PICTURE THAT IS SENT"},                                 // PICTURES
         {{"gui close", "gui key 2"}, "PAINT ON ..."},
         {{"gui pick 1", "gui tap x=440 y=193"}, "TEXT"},
+        {{"gui close", "gui key 4", "gui key 5"}, "THE MODE OF A PICTURE THAT IS SENT"},                    // SEND
     };
     for (unsigned i = 0; i < sizeof k_sheets / sizeof k_sheets[0]; i++) {
         for (int k = 0; k < 4 && k_sheets[i].line[k]; k++)

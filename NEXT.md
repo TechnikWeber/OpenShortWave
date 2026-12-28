@@ -15,7 +15,8 @@ this list. Every change of one board: check whether it concerns the other one to
   question 1 below.
 - [x] 6. The 5 W board: a new revision with everything it lacked, the half bridge of the 25 W board included, and a hole
   at the rear (z27).
-- [ ] 7. [SSTV in the radio](#step-7-sstv), with the download of pySSTV.
+- [x] 7. SSTV in the radio, with the download of pySSTV (z28): written and tried in the simulator. On the board it begins
+  in a dummy load ([below](#on-the-first-board)).
 - [ ] Before ordering, at the very end: place the texts of the silkscreen finely, together with the owner.
 
 ## Questions to the owner
@@ -35,57 +36,6 @@ this list. Every change of one board: check whether it concerns the other one to
 7. **The hole H9 of the 5 W board** stands at (153, 4) mm beside the antenna jack, not at (119, 4) mm as approved: the
    number in the list was wrong, a hole there would have left 0.5–0.9 mm of bending instead of 0.02–0.09 mm. R907 moved
    to the other side of the jack for it (z27). Right so?
-
-## Step 7: SSTV
-
-The owner's wish of 25 December 2026 (z15): SSTV in the radio, both ways, also with pictures painted on the touch
-screen. The plan, approved on 27 December 2026 together with the download of pySSTV:
-
-- [x] S1. **Modes:** Martin 1 (114 s), Scottie 1 (110 s) and Robot 36 (36 s). Martin 2 (58 s) and Scottie 2 (71 s) come
-  with them, as only their times differ. Every mode is a row of one table: the VIS code at the start that names it, the
-  lines, the order and the length of sync, porch and colours, after the Dayton paper (J. L. Barber, N7CXI, 2000). Not in
-  this step: the PD modes (PD 120 has 640 × 496 pixels, too many for the RAM) and digital SSTV.
-- [x] S2. **Memory:** the picture lies in `gk_pool`, 320 × 256 pixels in RGB565, 163,840 of its 181,440 bytes. The other
-  17,600 hold the lines being decoded, or the strokes of a painting. The rules of item z18 apply.
-- [x] S3. **Receiving**, on core 0 from the receiver's audio (`rx_audio_at`, 15.625 kHz): a frequency demodulator; the
-  VIS code picks the mode, or the operator picks it and starts by hand; the leader at 1900 Hz gives the tuning error, by
-  which black (1500 Hz) and white (2300 Hz) shift; the sync pulses hold the start of the lines and so take out the slant
-  (100 ppm between the two clocks would be 25 pixels in Martin 1). Every line is drawn as it comes. Noise reduction and
-  the automatic notch are off meanwhile, as they would take the tones away, and the filter is at least 2.7 kHz wide.
-- [ ] S4. **Sending:** a source of its own in the transmit chain, beside the one of FT8: the tone follows the picture
-  sample by sample and its phase runs on, so the envelope stays constant. Protection, relays, power limit and time limit
-  as for every transmission (`tx_timeout` is 180 s, Martin 1 takes 115 s with its start). It needs the callsign
-  (`set callsign`), which stands in the top 16 lines of every picture. Power: a setting of its own, 10 W at first, as
-  FT8 has.
-- [x] S5. **Painting:** with the finger or a stylus, twelve colours, three widths, an eraser, undo, text through the
-  keyboard of the CW screen; on a plain colour, a test picture or a kept picture, so that a received one can be painted
-  over and sent back.
-- [ ] S6. **Screen:** SSTV in MENU. The picture at full size on the left (253 of its 256 lines are free between the status
-  line and the keys; the last three are kept and sent, but not shown), on the right 160 pixels for the mode, a tuning
-  help, the signal and the progress. Keys: RECEIVE, PAINT, PICTURES, SEND, MODE and MENU.
-- [x] S7. **Frequencies:** one key takes the band's image centre of activity of the IARU Region 1 band plan, 3735, 7165,
-  14230 or 28680 kHz, LSB below 10 MHz, USB above. Checked on 28 December 2026: the plan in force (from 16 October
-  2020, edition of June 2021) names these, and 21340 kHz for 15 m, which the radio only receives.
-- [x] S8. **Keeping pictures:** eight places of 160 kB in the flash below the voice memories, and a ninth for the
-  painting under way (1.44 of the 2.5 MB free there). A received picture is kept by itself after its last line (a
-  setting), the oldest one without a mark goes. Writing one takes about 2.5 s, in which the receiver has gaps, so never
-  during a picture and never while transmitting.
-- [ ] S9. **Console and PC:** a group `sstv` (status, mode, rx, tx, stop, keep, list), and `tools/osw.py sstv get` and
-  `put` carry pictures between the radio and the PC as PNG.
-- [ ] S10. **Simulator:** a station in the simulated band sends test pictures in the three modes in turn; in the browser
-  one can paint a picture, send it and see it arrive.
-- [ ] S11. **Tests in the CI:** every mode sent and received again on the PC, clean and in noise, mistuned by 100 Hz, with
-  clocks 100 ppm apart, with the start missing and broken off; the error of the picture has a limit. As sender and
-  receiver share the table, a mistake in it would show in neither: recordings of pySSTV (MIT), an encoder of others,
-  check the receiver, and a PC program (QSSTV or MMSSTV) checks the sender. The new screens go through `osw_tests gui`
-  and the stack estimate.
-- [ ] S12. **Order:** table, sender and receiver with their tests; the receive screen and the simulator's station;
-  painting and keeping; sending in the simulator; at last the board, into a dummy load first. Each step goes into the
-  firmware README and the browser simulator.
-
-Done so far (z28): the table, the sender's tones and the receiver, with their tests against pySSTV; the screen that
-receives and the simulator's station Q1TV; painting and the kept pictures, on the PC as well (S6 without SEND, S9 without
-`tx` and `stop`) ([SSTV in the radio](firmware/osw/README.md#sstv-in-the-radio)). Next: sending in the simulator (S4, S10).
 
 ## Before ordering the 25 W board
 
@@ -138,6 +88,10 @@ points). With the firmware, in this order:
   then every routine of `cal` per band.
 - [ ] **Stacks:** `stack_free` and `core1_stack_free` of `info` with the display, the touch and FT8 running.
 - [ ] **Analyser:** its readings at 1 W against 50 Ω and 100 Ω, and an antenna analyser of the owner's, if there is one.
+- [ ] **SSTV:** the first pictures into the dummy load, read by QSSTV or MMSSTV on a PC with another receiver: the
+  colours, the last pixels of a picture, no slant; the load of core 1 while one is sent; how long the receiver is
+  silent while one is written into the flash (2.5 s by the data sheet). Then a picture of another station, and one sent
+  on the air.
 - [ ] **On the air:** FT8 and FT4 beside WSJT-X (the time of the decoder per slot, DT and frequency as WSJT-X reads them,
   the first symbol of FT4), a WSPR beacon.
 - [ ] **When 80 and 40 m are built** (not in the first build): the four shunt capacitors of 80 m (C1101, C1104–C1106,
@@ -151,6 +105,8 @@ points). With the firmware, in this order:
   through the sound card and CAT; the PIO's frames on the Si5351 module (with the owner's yes for the image).
 - [ ] The front panel and the workshop in the browser with a real radio: which port Web Serial offers first on Windows and
   Linux, the sound card's names in Chrome, the delay of the headset's audio.
+- [ ] The SSTV sender in an SSTV program on a PC (QSSTV or MMSSTV): `OSW_WAV_DIR=<folder> osw_tests sstv` writes a
+  transmission of every mode as a WAV file. So far pySSTV's tones check it.
 - [ ] Not written yet: counting CLK_MON, muting the receiver at a band change (it only waits for the PLL's lock), the
   accessory port's own I²C format (band data and the tuner).
 - [ ] A USB product id from Raspberry Pi (the owner applies); until then the pico-sdk's id with the serial number `OSW-…`.

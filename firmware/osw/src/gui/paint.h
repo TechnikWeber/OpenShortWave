@@ -67,4 +67,5 @@ int paint_used_pct(const paint *p);
 bool paint_area(paint *p, int *x0, int *y0, int *x1, int *y1);   // what has changed since the last call; false: nothing
 
 void paint_head(uint16_t *img, const char *call, const char *loc);   // the top 16 lines: the callsign, the locator
+void paint_header(paint *p);                        // ... with the operator's own, as the settings have them now
 int paint_text_w(int size, const char *s);

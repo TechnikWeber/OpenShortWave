@@ -96,7 +96,7 @@ jobs:
           mkdir -p screens
           export ASAN_OPTIONS=handle_abort=1 OSW_SHOT_DIR=screens
           build-host/osw_tests --list > groups.txt
-          test "$(wc -l < groups.txt)" -ge 30
+          test "$(wc -l < groups.txt)" -ge 31
           xargs -P 4 -I{} sh -c 'timeout -s ABRT 300 build-host/osw_tests {} > {}.log 2>&1; r=$?; cat {}.log; exit $r' \
             < groups.txt
       - name: a study, started by hand

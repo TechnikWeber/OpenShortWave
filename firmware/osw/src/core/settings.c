@@ -152,3 +152,7 @@ int set_pick(const void *a, const void *b, size_t avail, uint32_t magic) {
 double cal_xtal_hz(const osw_cal *c) {
     return SI_XTAL_HZ * (1.0 + c->xtal_ppb * 1e-9);
 }
+
+bool settings_call(const osw_settings *s) {
+    return s->callsign[0] && strcmp(s->callsign, "N0CALL");
+}

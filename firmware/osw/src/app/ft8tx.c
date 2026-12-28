@@ -422,7 +422,7 @@ static const char *can_start(void) {
         return "the FT8 or the FT4 screen runs the decoder: show one first";
     if (!app_utc_ms(&utc))
         return "the clock is not set (time, or the PC sets it)";
-    if (!me()[0] || !strcmp(me(), "N0CALL"))
+    if (!settings_call(&g_app.set))
         return "set your callsign first (set callsign)";
     if (beacon_running())
         return "the WSPR beacon runs (wspr stop)";

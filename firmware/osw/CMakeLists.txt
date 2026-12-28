@@ -93,6 +93,7 @@ set(OSW_APP_SRC
     src/app/hk.c
     src/app/rx.c
     src/app/sstvrx.c
+    src/app/sstvtx.c
     src/app/pics.c
     src/app/sstvcmd.c
     src/app/store.c
@@ -132,6 +133,7 @@ set(OSW_GUI_SRC
     src/gui/scr_sstv.c
     src/gui/sstv_paint.c
     src/gui/sstv_pics.c
+    src/gui/sstv_send.c
     src/gui/paint.c
     src/gui/keyboard.c
     src/gui/sh_wspr.c
@@ -242,6 +244,7 @@ if(OSW_HOST)
         test/test_ft8tx.c
         test/test_sstv.c
         test/test_sstvrx.c
+        test/test_sstvtx.c
         test/test_pics.c
         test/test_paint.c
     )

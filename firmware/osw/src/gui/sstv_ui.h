@@ -1,10 +1,13 @@
 // The parts of the SSTV screen: scr_sstv.c has the frame, the receiving view and what follows what, sstv_paint.c the
-// painting, sstv_pics.c the kept pictures. Only these three include it.
+// painting, sstv_pics.c the kept pictures, sstv_send.c the sending. Only these four include it.
 //
 // The memory of the picture (gk_pool) holds either the picture being received with its decoder, or a painting with the
 // list of its strokes. The views only show it, or a kept picture out of the flash, so looking at the kept ones ends
 // neither. What takes the flash seconds (a painting that leaves the memory, one that is kept) is done step by step in
 // the screen's update: S.go names it.
+//
+// What is sent is what a painting is: the picture in memory with the operator's callsign in its top lines; a kept or
+// received one is taken as a painting without strokes. While it is on the air (sstvtx_busy) it stays as it is.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "gui_kit.h"
@@ -20,7 +23,7 @@
 #define SP_LOG2 8
 #define SP_N (1 << SP_LOG2)
 
-typedef enum { VIEW_RX = 0, VIEW_PAINT, VIEW_PICS, VIEW_ONE } sstv_view;
+typedef enum { VIEW_RX = 0, VIEW_PAINT, VIEW_PICS, VIEW_ONE, VIEW_SEND } sstv_view;
 
 typedef struct {                 // receiving
     lv_obj_t *cur, *hint;        // the line being drawn; what to do while there is no picture
@@ -65,9 +68,18 @@ typedef struct {                 // one of them at its full size
     uint32_t sure_ms;            // DELETE was tapped once: until then; 0: not
 } view_one;
 
-enum { GO_NONE = 0, GO_RX, GO_LEAVE, GO_KEEP, GO_PAINT, GO_FULL };   // what is under way
+typedef struct {                 // sending
+    lv_obj_t *cur, *bar, *b, *note, *sm;   // the line on the air, the progress, START or STOP, a word on it, the S-meter
+    alabel mode, left, text, on, power, swr, start;
+    uint32_t t0;                 // the view's start: the second tap of a double tap on SEND does not transmit
+    int8_t busy;                 // as the button is drawn
+    int16_t line;
+} view_send;
+
+enum { GO_NONE = 0, GO_RX, GO_LEAVE, GO_KEEP, GO_PAINT, GO_FULL, GO_SEND, GO_BACK };   // what is under way
 enum { FIRST_NONE = 0, FIRST_KEEP, FIRST_DROP };                     // ... and before it, with the last painting
 #define ON_MEMORY 100            // besides paint_on: on the picture in memory
+#define SSTV_TWICE_MS 600u
 
 typedef struct {
     gk_status st;
@@ -86,7 +98,12 @@ typedef struct {
     int8_t go_place;             // ... into this place, -1: not yet chosen
     uint8_t first;               // FIRST_...
     uint8_t on;                  // GO_PAINT: what the next painting begins on (paint_on, ON_MEMORY), ...
-    uint16_t arg;                // ... its colour or place
+    uint16_t arg;                // ... its colour or place, ...
+    uint8_t after;               // ... the view it is shown in, VIEW_PAINT or VIEW_SEND, ...
+    bool at_once;                // ... and it goes on the air at once (the console's sstv tx)
+    bool sending;                // it was on the air at the last update, ...
+    uint32_t sent;               // ... with so many sent before
+    uint8_t back;                // GO_BACK, GO_RX: receive again as soon as nothing is under way
     const char *waits;           // why it does not go on just now
 
     uint8_t fails;               // so often the flash did not take the draft
@@ -106,6 +123,7 @@ typedef struct {
         view_paint pt;
         view_pics pics;
         view_one one;
+        view_send send;
     } u;
 } sstv_screen;
 GK_STATE(sstv_screen, S);
@@ -122,13 +140,14 @@ typedef struct {
     void (*update)(void);
     void (*status)(out_t *o);
 } sstv_part_view;
-extern const sstv_part_view sstv_v_paint, sstv_v_pics, sstv_v_one;
+extern const sstv_part_view sstv_v_paint, sstv_v_pics, sstv_v_one, sstv_v_send;
 
 // scr_sstv.c
 void sstv_show(sstv_view v);     // at the next update, so also inside an event of LVGL
 void sstv_canvas(const uint16_t *px);   // the picture that is seen, NULL: none
 void sstv_area(int x0, int y0, int x1, int y1);   // this part of it is drawn anew
 void sstv_paint_on(int on, int arg);     // begins a painting (paint_on, ON_MEMORY); asks first if one would be lost
+void sstv_start(void);           // the picture in memory goes on the air, or if it is there already, it ends
 void sstv_paint_sheet(void);     // on what?
 void sstv_keep(void);            // the picture in memory into a place
 bool sstv_drafted(void);         // the ninth place holds a painting

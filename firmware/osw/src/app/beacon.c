@@ -72,7 +72,7 @@ const char *beacon_start(int band, uint32_t n_max, float audio_hz) {
     int64_t utc;
     if (!app_utc_ms(&utc))
         return "the clock is not set (time, or the PC sets it)";
-    if (!s->callsign[0] || !strcmp(s->callsign, "N0CALL"))
+    if (!settings_call(s))
         return "set your callsign first (set callsign)";
     wspr_err e = wspr_encode(s->callsign, s->locator, s->wspr_dbm, B.sym);
     if (e != WSPR_OK)

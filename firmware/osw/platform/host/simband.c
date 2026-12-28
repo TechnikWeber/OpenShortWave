@@ -703,19 +703,127 @@ static void gen_resp(int proto, double lo_hz, double t_s, cpx *out, int n) {
 // One station, Q1TV, on the image frequency of the band the receiver is on: the pictures of simpic.c in turn, in
 // Robot 36, Scottie 1 and Martin 1, with a pause of 6 s before each. It stands still while the receiver is elsewhere, so
 // whoever tunes in for the first time sees a picture from its start.
+//
+// It hears the radio's own pictures too (simband_sstv_hear) and sends a whole one back.
 #define TV_CALL "Q1TV"
 #define TV_PAUSE_S 6.0f
+#define TV_BACK_S 4.0f
+#define EAR_DEC 6           // 93.75 to 15.625 kHz
+#define EAR_TAPS 60
 
 static struct {
     uint16_t img[SSTV_W * SSTV_H];
     sstv_tx t;
     bool on;
     int32_t pause;      // samples left of it
-    uint32_t sent;      // pictures begun
+    uint32_t sent;      // pictures begun, without those it sent back
     double ph;          // of the tone and the carrier together
+    bool back;          // the next one is the one it heard, ...
+    int8_t back_id;     // ... in this mode
 } g_tv;
 
+static struct {
+    sstv_rx d;
+    uint16_t img[SSTV_W * SSTV_H];
+    float h[EAR_TAPS];
+    cpx x[2 * EAR_TAPS];   // the last samples at its dial, twice
+    int xi, dec;
+    double ph;
+    float level;
+    bool hot;              // something came since the last picture ended
+    uint32_t pictures, heard;   // begun; whole
+} g_ear;
+
+static void ear_init(void) {
+    memset(&g_ear, 0, sizeof g_ear);
+    sstv_rx_init(&g_ear.d, g_ear.img);
+    float sum = 0.0f;
+    for (int i = 0; i < EAR_TAPS; i++) {   // a low-pass at 4 kHz
+        float t = (float)i - 0.5f * (float)(EAR_TAPS - 1), a = 2.0f * 4000.0f / (float)FS;
+        float w = 0.42f - 0.5f * cosf((float)TWO_PI * (float)i / (float)(EAR_TAPS - 1)) +
+                  0.08f * cosf(2.0f * (float)TWO_PI * (float)i / (float)(EAR_TAPS - 1));
+        g_ear.h[i] = w * sinf((float)TWO_PI * 0.5f * a * t) / ((float)TWO_PI * 0.5f * t);
+        sum += g_ear.h[i];
+    }
+    for (int i = 0; i < EAR_TAPS; i++)
+        g_ear.h[i] /= sum;
+}
+
+static void ear_done(void) {   // a picture has come whole: it goes back
+    if (g_ear.d.state != SSTV_DONE || g_ear.d.pictures == g_ear.pictures)
+        return;
+    g_ear.pictures = g_ear.d.pictures;
+    g_ear.heard++;
+    memcpy(g_tv.img, g_ear.img, sizeof g_tv.img);
+    simpic_head(g_tv.img, TV_CALL, "YOUR PICTURE");
+    g_tv.back = true;
+    g_tv.back_id = g_ear.d.id;
+}
+
+void simband_sstv_hear(const cpx *x, int n, double lo_hz) {
+    const osw_band *b = bands_get(bands_find(1, (uint32_t)lo_hz));
+    double df = b && b->sstv_hz ? (double)b->sstv_hz - lo_hz : 1e9;
+    if (fabs(df) > FS / 2.0 - 4000.0)
+        return;
+    float af[64];
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        cpx r = {(float)cos(g_ear.ph), (float)-sin(g_ear.ph)};
+        cpx y = turn(x[i], r);
+        g_ear.ph = fmod(g_ear.ph + TWO_PI * df / FS, TWO_PI);
+        g_ear.x[g_ear.xi] = g_ear.x[g_ear.xi + EAR_TAPS] = y;
+        g_ear.xi = (g_ear.xi + 1) % EAR_TAPS;
+        if (++g_ear.dec < EAR_DEC)
+            continue;
+        g_ear.dec = 0;
+        cpx s = {0.0f, 0.0f};
+        for (int j = 0; j < EAR_TAPS; j++) {
+            s.re += g_ear.h[j] * g_ear.x[g_ear.xi + j].re;
+            s.im += g_ear.h[j] * g_ear.x[g_ear.xi + j].im;
+        }
+        float m = hypotf(s.re, s.im);
+        g_ear.level += (m - g_ear.level) * (m > g_ear.level ? 0.1f : 0.001f);   // its AGC
+        g_ear.hot = g_ear.hot || m > 1e-6f;
+        af[k++] = (g_ear.level > 1e-6f ? 0.25f * s.re / g_ear.level : 0.0f) + 0.002f * gauss(&g_rng);
+        if (k == 64) {
+            sstv_rx_feed(&g_ear.d, af, k);
+            k = 0;
+        }
+    }
+    if (k)
+        sstv_rx_feed(&g_ear.d, af, k);
+    ear_done();
+    if (g_ear.d.state == SSTV_PICTURE) {   // it stops its own and listens
+        g_tv.on = false;
+        g_tv.pause = secs(TV_PAUSE_S);
+    }
+}
+
+static void ear_rest(void) {   // the radio receives again: what is left in the decoder comes out
+    if (!g_ear.hot)
+        return;
+    static const float quiet[64];
+    for (int i = 0; i < 160; i++)   // 0.66 s
+        sstv_rx_feed(&g_ear.d, quiet, 64);
+    ear_done();
+    sstv_rx_stop(&g_ear.d);
+    g_ear.pictures = g_ear.d.pictures;
+    g_ear.hot = false;
+    if (g_tv.back) {
+        g_tv.on = false;
+        g_tv.pause = secs(TV_BACK_S);
+    }
+}
+
+const uint16_t *simband_sstv_heard(uint32_t *n) {
+    if (n)
+        *n = g_ear.heard;
+    return g_ear.heard ? g_ear.img : NULL;
+}
+
 static void tv_init(void) {
+    ear_init();
+    g_tv.back = false;
     g_tv.on = false;
     g_tv.pause = secs(TV_PAUSE_S);
     g_tv.sent = 0;
@@ -741,10 +849,12 @@ static void gen_sstv(st_run *s, const st_def *d, double df, cpx *out, int n, flo
         if (!g_tv.on) {
             if (--g_tv.pause > 0)
                 continue;
-            simband_sstv_picture(g_tv.sent, g_tv.img);
-            sstv_tx_init(&g_tv.t, mode[g_tv.sent % 3u], g_tv.img, (uint32_t)(1e9 / FS + 0.5));   // 31 ppm slow
+            int id = g_tv.back ? g_tv.back_id : mode[g_tv.sent % 3u];
+            if (!g_tv.back)
+                simband_sstv_picture(g_tv.sent++, g_tv.img);
+            sstv_tx_init(&g_tv.t, id, g_tv.img, (uint32_t)(1e9 / FS + 0.5));   // 31 ppm slow
             g_tv.on = true;
-            g_tv.sent++;
+            g_tv.back = false;
         }
         float hz = sstv_tx_hz(&g_tv.t);
         if (g_tv.t.end) {
@@ -786,6 +896,7 @@ void simband_tap(cpx *out, int n) {
 }
 
 void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
+    ear_rest();
     float g = filt(lo_hz);   // the band's noise through the filters, the receiver's own behind them [full scale²/Hz]
     float n0 = powf(10.0f, (simband_noise_dbm_hz((uint32_t)lo_hz) - SIM_DBM_FS) / 10.0f) * g * g + own_noise();
     float sigma = sqrtf(n0 * (float)FS * 0.5f);

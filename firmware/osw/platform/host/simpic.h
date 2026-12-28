@@ -8,3 +8,4 @@
 
 // Picture k in SSTV_W x SSTV_H pixels, RGB565, with call in its top 16 lines
 void simpic_draw(int k, const char *call, uint16_t *img);
+void simpic_head(uint16_t *img, const char *left, const char *right);   // these lines alone

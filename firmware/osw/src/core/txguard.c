@@ -437,7 +437,7 @@ const char *txg_state_name(txg_state s) {
 }
 
 const char *txg_source_name(txg_source s) {
-    static const char *n[] = {"none", "ptt", "key", "cat", "vox", "tune", "test", "digi", "beacon", "vmem"};
+    static const char *n[] = {"none", "ptt", "key", "cat", "vox", "tune", "test", "digi", "beacon", "vmem", "sstv"};
     return (unsigned)s < sizeof n / sizeof n[0] ? n[s] : "?";
 }
 

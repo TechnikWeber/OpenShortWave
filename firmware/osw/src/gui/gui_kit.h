@@ -284,6 +284,7 @@ extern const gk_screen scr_rx, scr_tx, scr_ft8, scr_cw, scr_test, scr_cal, scr_s
 void gk_show(gk_scr s);   // at the next gui_poll
 gk_scr gk_previous(void);   // the screen shown before this one
 gk_scr gk_current(void);
+const char *sstv_ui_send(int place);   // scr_sstv.c, for the console's sstv tx (app.h, ui_sstv_send)
 
 // ---------------------------------------------------------------- the radio, as the screens show it
 static inline osw_radio *gk_radio(void) {

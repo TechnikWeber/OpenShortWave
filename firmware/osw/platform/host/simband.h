@@ -45,6 +45,12 @@ void simband_heard(const char *text, long slot, int proto);
 // and its n-th picture (SSTV_W x SSTV_H, RGB565), from 0.
 int simband_sstv(uint32_t *sent);
 void simband_sstv_picture(uint32_t n, uint16_t *img);
+// It listens as well: simrx.c gives it what the radio's transmitter puts on the air, as samples around lo_hz. On the
+// band's image frequency it decodes the radio's pictures with a receiver of its own, drops the picture it was sending
+// and, 4 s after a whole one, sends that back in the same mode, with its own call in the top lines. The last picture it
+// heard (NULL: none) and how many so far.
+void simband_sstv_hear(const cpx *x, int n, double lo_hz);
+const uint16_t *simband_sstv_heard(uint32_t *n);
 
 // The detector's I and Q off as a real one's are: Q = A / gain sin(wt + phase) for I = A cos(wt), as rxdsp.c
 // corrects it; 1, 0 for none (simband_init sets none).

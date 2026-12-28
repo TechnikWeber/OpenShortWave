@@ -35,6 +35,7 @@
 
 #include "console.h"
 #include "gfsk.h"
+#include "sstv.h"
 #include "txdsp.h"
 #include "txguard.h"
 
@@ -45,7 +46,7 @@
 #define TX_CW_MEMS 4         // CW memories (settings cw_mem)
 #define TX_CW_QUEUE 256      // characters of text waiting to be keyed
 
-typedef enum { TXA_MIC = 0, TXA_USB, TXA_TONE, TXA_TWOTONE, TXA_VMEM, TXA_WSPR, TXA_DIGI, TXA_COUNT } tx_audio;
+typedef enum { TXA_MIC = 0, TXA_USB, TXA_TONE, TXA_TWOTONE, TXA_VMEM, TXA_WSPR, TXA_DIGI, TXA_SSTV, TXA_COUNT } tx_audio;
 typedef enum { TXK_STRAIGHT = 0, TXK_IAMBIC_A, TXK_IAMBIC_B, TXK_COUNT } tx_keyer;
 
 typedef struct {   // the meters (core 1 writes them each millisecond)
@@ -97,6 +98,17 @@ typedef struct {
 } tx_digi;
 void tx_digi_set(const tx_digi *d);
 int tx_digi_symbol(void);                // the symbol on the air (0..n-1, n once all are out), -1 without
+// SSTV (sstvtx.c): the picture (SSTV_W x SSTV_H, RGB565), its mode and power for the next request (TXSRC_SSTV); any
+// other source's request forgets them. The tones of src/dsp/sstv.h run on in phase at TONE_AMP. The picture must stay as
+// it is until the transmitter is back in receive.
+void tx_sstv_set(const uint16_t *img, int id, float w);
+typedef struct {
+    bool on;                   // it is on the air, or its fade is
+    bool whole;                // the last one came to its end
+    int16_t line;              // under way, -1: the header
+    uint32_t ms;               // since its start
+} tx_sstv_view;
+void tx_sstv_get(tx_sstv_view *v);
 // The analyser (ana.c): the power of its next tuning carrier, below the setting's (0: the setting's again); any
 // other source's request forgets it.
 void tx_tune_power(float w);

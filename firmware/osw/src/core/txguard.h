@@ -48,6 +48,7 @@ typedef enum {
     TXSRC_DIGI,      // FT8 and FT4 in the radio
     TXSRC_BEACON,
     TXSRC_VMEM,      // a voice memory played (vmem.c)
+    TXSRC_SSTV,      // an SSTV picture (sstvtx.c)
     TXSRC_COUNT
 } txg_source;
 

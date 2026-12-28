@@ -1166,6 +1166,7 @@ void gui_init(void) {
     lv_obj_set_scrollable(G.scr, false);
     cons_add(&g_app.con, &g_gui);
     g_app.ui_action = ui_action;
+    g_app.ui_sstv_send = sstv_ui_send;
     build_screen(SCR_RX);
     G.ready = true;
 }

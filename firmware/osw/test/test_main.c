@@ -32,6 +32,7 @@ static const struct {
     {"ft8tx", test_ft8tx},
     {"sstv", test_sstv},
     {"sstvrx", test_sstvrx},
+    {"sstvtx", test_sstvtx},
     {"pics", test_pics},
     {"paint", test_paint},
     {"ft8wf", test_ft8wf, true},

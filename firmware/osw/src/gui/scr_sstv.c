@@ -4,7 +4,7 @@
 // it is received (sstvrx.h), its mode, the line, the time that is left, how far the signal is off tune, the sender's
 // clock, the signal over the noise, a spectrum of the tones around the sync pulse (1200 Hz), black (1500 Hz) and white
 // (2300 Hz), the band's SSTV frequency, the start by hand and the S-meter. Painting is in sstv_paint.c, the kept
-// pictures are in sstv_pics.c.
+// pictures are in sstv_pics.c, sending in sstv_send.c.
 //
 // The picture and the decoder take gk_pool, so the decoder runs only while the screen is shown and nothing is being
 // painted. In CW, AM or FM the screen changes to the band's sideband; the dial stays where it is.
@@ -20,6 +20,7 @@
 #include "rx.h"
 #include "sstv_ui.h"
 #include "sstvrx.h"
+#include "sstvtx.h"
 #include "tx.h"
 #include "util.h"
 
@@ -190,7 +191,7 @@ static void begin(void) {   // a painting on S.on, S.arg
     S.painting = true;
     S.floats = false;
     S.mine = -1;
-    view(VIEW_PAINT);
+    view((sstv_view)S.after);
 }
 
 // What is under way, a step at every update. S.go ends as GO_NONE.
@@ -205,14 +206,23 @@ static void go_on(void) {
     int r;
     switch (S.go) {
     case GO_RX:
+    case GO_BACK:   // after a picture was sent: one may be looking at others meanwhile
     case GO_LEAVE:
         if (S.painting && !put_away())
             return;
-        if (S.go == GO_RX) {
-            receive();
+        if (S.go == GO_LEAVE)
+            break;
+        receive();
+        if (S.go == GO_RX || S.view == VIEW_SEND)
             view(VIEW_RX);
-        }
         break;
+    case GO_SEND: {
+        paint_header(&S.p);
+        const char *why = sstvtx_start(gk_pool, g_app.set.sstv_mode);
+        if (why)
+            toast("Not sent", why);
+        break;
+    }
     case GO_KEEP:
         if (!keep())
             return;
@@ -258,11 +268,16 @@ static void go_on(void) {
             S.arg = PICS_DRAFT;
         }
         begin();
+        if (S.at_once) {
+            S.go = GO_SEND;
+            return;
+        }
         break;
     default:
         break;
     }
     S.go = GO_NONE;
+    S.at_once = false;
     S.waits = NULL;
 }
 
@@ -271,6 +286,49 @@ static void go(int what) {
         S.go = (uint8_t)what;
         S.go_place = -1;
         S.fails = 0;
+    }
+}
+
+// ---------------------------------------------------------------- sending
+static const char k_stop[] = "stopped";
+
+static bool on_air(void) {
+    if (sstvtx_busy())
+        gk_toast("The picture is on the air: STOP ends it.");
+    return sstvtx_busy();
+}
+
+void sstv_start(void) {
+    if (sstvtx_busy()) {
+        sstvtx_stop(k_stop);
+        return;
+    }
+    const char *why = pics_busy() ? NULL : sstvtx_check(g_app.set.sstv_mode);   // busy: it starts right afterwards
+    if (why)
+        toast("Not sent", why);
+    else
+        go(GO_SEND);
+}
+
+static void followed(void) {   // the end of a transmission: after a whole picture the radio receives again
+    sstvtx_status s;
+    sstvtx_get(&s);
+    if (S.sending && !s.busy) {
+        if (s.sent != S.sent) {
+            gk_toast("The picture is out. The radio waits for the answer.");
+            S.back = GO_BACK;
+        } else if (s.why == k_stop) {
+            gk_toast("Stopped.");
+        } else if (s.why) {
+            toast("The picture ended early", s.why);
+        }
+    }
+    S.sending = s.busy;
+    S.sent = s.sent;
+    if (S.back && !s.busy && S.go == GO_NONE) {
+        if (S.painting)
+            go(S.back);
+        S.back = GO_NONE;
     }
 }
 
@@ -321,16 +379,19 @@ static const gk_sheet k_first = {"YOUR PAINTING IS IN NO PLACE YET", first_count
                                  "There is one painting under way at a time. \"Keep it\" puts it among the pictures "
                                  "first, which takes about three seconds.", NULL, NULL};
 
-void sstv_paint_on(int on, int arg) {
+static void take(int on, int arg, sstv_view after) {   // a picture into the memory, to paint on it or to send it
     bool draft = on == PAINT_ON_PLACE && arg == PICS_DRAFT;
+    if (on_air())
+        return;
     if (draft && S.painting) {
-        sstv_show(VIEW_PAINT);
+        sstv_show(after);
         return;
     }
     if (S.go != GO_NONE || receiving())
         return;
     S.on = (uint8_t)on;
     S.arg = (uint16_t)arg;
+    S.after = (uint8_t)after;
     S.first = FIRST_NONE;
     if (unsaved() && !draft)
         gk_sheet_open(&k_first);
@@ -338,50 +399,122 @@ void sstv_paint_on(int on, int arg) {
         go(GO_PAINT);
 }
 
+void sstv_paint_on(int on, int arg) {
+    take(on, arg, VIEW_PAINT);
+}
+
 enum { ON_RECEIVED, ON_MINE, ON_WHITE, ON_BLACK, ON_COLOUR, ON_CARD };
 
-static int on_list(uint8_t *l) {   // what there is to paint on now
+static int list(bool send, uint8_t *l) {   // what there is to paint on, or to send
     int n = 0;
     if (!S.painting && g_pic.i.kind == PICS_RX && g_pic.i.lines)
         l[n++] = ON_RECEIVED;
-    if (S.view != VIEW_PAINT && (S.painting || sstv_drafted()))
+    if ((send || S.view != VIEW_PAINT) && (S.painting || sstv_drafted()))
         l[n++] = ON_MINE;
-    for (int k = ON_WHITE; k <= ON_CARD; k++)
+    for (int k = send ? ON_CARD : ON_WHITE; k <= ON_CARD; k++)
         l[n++] = (uint8_t)k;
     return n;
 }
-static int on_count(void) {
-    uint8_t l[8];
-    return on_list(l);
-}
-static void on_item(int i, char *buf, size_t n, bool *on) {
+static void item(bool send, int i, char *buf, size_t n, bool *on) {
     static const char *const k[] = {"received\npicture", "my\npainting", "white", "black", "brush\ncolour",
                                     "test\ncard"};
     uint8_t l[8];
-    snprintf(buf, n, "%s", i < on_list(l) ? k[l[i]] : "");
+    snprintf(buf, n, "%s", i < list(send, l) ? k[l[i]] : "");
     *on = false;
 }
-static void on_pick(int i) {
+static void pick(bool send, int i) {
     uint8_t l[8];
-    if (i >= on_list(l))
+    sstv_view after = send ? VIEW_SEND : VIEW_PAINT;
+    if (i >= list(send, l))
         return;
     switch (l[i]) {
     case ON_RECEIVED:
-        sstv_paint_on(ON_MEMORY, 0);
+        take(ON_MEMORY, 0, after);
         break;
     case ON_MINE:
-        sstv_paint_on(PAINT_ON_PLACE, PICS_DRAFT);
+        take(PAINT_ON_PLACE, PICS_DRAFT, after);
         break;
     case ON_CARD:
-        sstv_paint_on(PAINT_ON_CARD, 0);
+        take(PAINT_ON_CARD, 0, after);
         break;
     default:
-        sstv_paint_on(PAINT_ON_COLOUR, l[i] == ON_WHITE ? 0xFFFF : l[i] == ON_BLACK ? 0 : paint_colour(S.ink));
+        take(PAINT_ON_COLOUR, l[i] == ON_WHITE ? 0xFFFF : l[i] == ON_BLACK ? 0 : paint_colour(S.ink), after);
         break;
     }
 }
+static int on_count(void) {
+    uint8_t l[8];
+    return list(false, l);
+}
+static void on_item(int i, char *buf, size_t n, bool *on) {
+    item(false, i, buf, n, on);
+}
+static void on_pick(int i) {
+    pick(false, i);
+}
 static const gk_sheet k_on = {"PAINT ON ...", on_count, on_item, on_pick, false,
                               "A kept picture: PICTURES, tap it, then PAINT.", NULL, NULL};
+static int send_count(void) {
+    uint8_t l[8];
+    return list(true, l);
+}
+static void send_item(int i, char *buf, size_t n, bool *on) {
+    item(true, i, buf, n, on);
+}
+static void send_pick(int i) {
+    pick(true, i);
+}
+static const gk_sheet k_send = {"SEND ...", send_count, send_item, send_pick, false,
+                                "A kept picture: PICTURES, tap it, then SEND. A new one: PAINT, then SEND.", NULL, NULL};
+
+static void send_key(void) {
+    if (sstvtx_busy()) {
+        sstv_start();   // STOP, from every view
+    } else if (S.view == VIEW_SEND) {
+        if (hal_ms() - S.u.send.t0 >= SSTV_TWICE_MS)
+            sstv_start();
+    } else if (S.view == VIEW_ONE) {
+        take(PAINT_ON_PLACE, S.place, VIEW_SEND);
+    } else if (S.painting) {
+        if (!S.floats || sstv_text_put())
+            sstv_show(VIEW_SEND);
+    } else {
+        gk_sheet_toggle(&k_send);
+    }
+}
+
+const char *sstv_ui_send(int place) {   // the console's sstv tx (app.h)
+    const sstv_rx *d = sstvrx_dsp();
+    if (gk_current() != SCR_SSTV)
+        return "the SSTV screen is not shown";
+    const char *why = sstvtx_check(g_app.set.sstv_mode);
+    if (why)
+        return why;
+    if (S.go != GO_NONE)
+        return "a picture is on its way into the flash";
+    if (d && d->state == SSTV_PICTURE)
+        return "a picture is being received (sstv rx stop ends it)";
+    if (S.painting && (place < 0 || place == PICS_DRAFT)) {
+        if (S.floats && !sstv_text_put())
+            return "the painting is full";
+        sstv_show(VIEW_SEND);
+        go(GO_SEND);
+        return NULL;
+    }
+    if (place < 0 && (g_pic.i.kind != PICS_RX || !g_pic.i.lines))
+        return "there is no picture in memory";
+    if (place >= 0 && !pics_get(place))
+        return "no picture there";
+    if (place != PICS_DRAFT && unsaved())
+        return "the painting is in no place yet (sstv keep)";
+    S.on = place < 0 ? ON_MEMORY : PAINT_ON_PLACE;
+    S.arg = (uint16_t)(place < 0 ? 0 : place);
+    S.after = VIEW_SEND;
+    S.first = FIRST_NONE;
+    S.at_once = true;
+    go(GO_PAINT);
+    return NULL;
+}
 
 void sstv_paint_sheet(void) {
     gk_sheet_toggle(&k_on);
@@ -421,8 +554,8 @@ static void hand_pick(int i) {
         toast("Not started", why);
 }
 static const gk_sheet k_hand = {"BY HAND: THE MODE BEING SENT", hand_count, hand_item, hand_pick, false,
-                                "For a picture whose start was missed. A wrong mode shows only noise: a line takes 0.45 s "
-                                "in Martin 1, 0.43 s in Scottie 1, 0.15 s in Robot 36.", NULL, NULL};
+                                "For a picture whose start was missed. A wrong mode shows only noise: a line takes "
+                                "0.45 s in Martin 1, 0.43 s in Scottie 1, 0.15 s in Robot 36.", NULL, NULL};
 
 static void on_hand(lv_event_t *e) {
     (void)e;
@@ -618,7 +751,7 @@ static void rx_status(out_t *o) {
 }
 
 static const sstv_part_view k_rx = {"receive", rx_build, rx_update, rx_status};
-static const sstv_part_view *const k_view[] = {&k_rx, &sstv_v_paint, &sstv_v_pics, &sstv_v_one};
+static const sstv_part_view *const k_view[] = {&k_rx, &sstv_v_paint, &sstv_v_pics, &sstv_v_one, &sstv_v_send};
 
 // ---------------------------------------------------------------- the frame
 static void view(sstv_view v) {
@@ -689,6 +822,10 @@ static void build(lv_obj_t *scr) {
 }
 
 static bool ready(void) {   // another screen is wanted, and the memory is its own: a painting goes into the draft first
+    if (sstvtx_busy()) {
+        sstvtx_stop("another screen was opened");
+        return false;
+    }
     if (S.painting)
         put_down(GO_LEAVE);
     if (S.waits || (pics_busy() && tx_active()))
@@ -704,17 +841,23 @@ static void leave(void) {
 static void key(int i) {
     switch (i) {
     case 0:
-        if (S.painting)
+        if (sstvtx_busy()) {
+            sstvtx_stop(k_stop);
+            S.back = GO_RX;
+        } else if (S.painting) {
             put_down(GO_RX);
-        else if (S.view != VIEW_RX)
+        } else if (S.view != VIEW_RX) {
             sstv_show(VIEW_RX);
-        else
+        } else {
             gk_toast("The receiver takes pictures by itself while this screen is shown.");
+        }
         break;
     case 1:
         if (S.view == VIEW_ONE)
             sstv_paint_on(PAINT_ON_PLACE, S.place);
-        else if (S.view == VIEW_PICS && S.painting)
+        else if (on_air())
+            break;
+        else if ((S.view == VIEW_PICS || S.view == VIEW_SEND) && S.painting)
             sstv_show(VIEW_PAINT);
         else
             sstv_paint_sheet();
@@ -723,7 +866,7 @@ static void key(int i) {
         sstv_show(VIEW_PICS);
         break;
     case 3:
-        gk_toast("Not written yet: sending (NEXT.md, step 7).");
+        send_key();
         break;
     case 4:
         gk_sheet_toggle(&k_mode);
@@ -773,10 +916,20 @@ static void key_texts(void) {
         n += pics_get(k) != NULL;
     snprintf(t, sizeof t, "%d of %d", n, PICS_N);
     gk_keys_value(&S.k, 2, t);
+    sstvtx_status tx;
+    sstvtx_get(&tx);
+    if (tx.busy)
+        snprintf(t, sizeof t, "stop %d:%02d", tx.left_s / 60, tx.left_s % 60);
+    else if (S.view == VIEW_SEND)
+        snprintf(t, sizeof t, "start");
+    else
+        snprintf(t, sizeof t, "%.*f W", sstvtx_w() < 9.95f ? 1 : 0, (double)sstvtx_w());
+    gk_keys_value(&S.k, 3, t);
     gk_keys_value(&S.k, 4, sstv_get(g_app.set.sstv_mode) ? sstv_get(g_app.set.sstv_mode)->name : "\xe2\x80\x93");
     gk_keys_style(&S.k, 0, S.view == VIEW_RX ? KEY_ON : KEY_PLAIN);
     gk_keys_style(&S.k, 1, S.view == VIEW_PAINT ? KEY_ON : KEY_PLAIN);
     gk_keys_style(&S.k, 2, S.view == VIEW_PICS || S.view == VIEW_ONE ? KEY_ON : KEY_PLAIN);
+    gk_keys_style(&S.k, 3, tx.busy ? KEY_TX : S.view == VIEW_SEND ? KEY_ON : KEY_PLAIN);
 }
 
 static void update(void) {
@@ -788,6 +941,7 @@ static void update(void) {
             sstv_area(x0, y0, x1, y1);
     }
     go_on();
+    followed();
     if (S.want >= 0)
         view((sstv_view)S.want);
     k_view[S.view]->update();
