@@ -30,7 +30,9 @@ static const struct {
     {"ana", test_ana},
     {"ft8", test_ft8},
     {"ft8tx", test_ft8tx},
+    {"sstv", test_sstv},
     {"ft8wf", test_ft8wf, true},
+    {"sstvsnr", test_sstvsnr, true},
 };
 
 int main(int argc, char **argv) {

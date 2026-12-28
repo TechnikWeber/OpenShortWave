@@ -27,7 +27,7 @@ invented band, with the console ([Simulator](#simulator)).
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | written 24 December 2026 ([The transmitter](#the-transmitter)): the PC tests transmit end to end on the simulated board, the CI compiles it for the board; the bench test of the PIO's frames and the first transmission on the board come next |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | written 24 December 2026: the calibrations through the coupler's tap and with meters, the check of the windings ([Calibration](#calibration)), the guided self-test on the radio, the monitor, compressor, equaliser and VOX, four voice memories ([The transmitter](#the-transmitter)), sixteen memory channels with a scan, the settings screen ([The display](#the-display)); the PC tests run all of it on the simulated board; the workshop page and a front panel in the browser ([In the browser](#in-the-browser-the-front-panel-and-the-workshop)), tried on the simulator |
 | M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | the CW decoder and SAM written 24 December 2026 ([The receiver](#the-receiver)); FT8 in the radio written 24 December 2026, receiving and transmitting, with the QSO sequence and the QSO log ([FT8 in the radio](#ft8-in-the-radio)); FT4 the same day ([FT4](#ft4)) |
-| M5 | the ideas list (WSPR, antenna analyser, …) | the WSPR beacon and the antenna analyser written 24 December 2026 ([The WSPR beacon](#the-wspr-beacon), [The antenna analyser](#the-antenna-analyser)) |
+| M5 | the ideas list (WSPR, antenna analyser, …) | the WSPR beacon and the antenna analyser written 24 December 2026 ([The WSPR beacon](#the-wspr-beacon), [The antenna analyser](#the-antenna-analyser)); SSTV begun 28 December 2026: the decoder and the tones of the sender ([SSTV in the radio](#sstv-in-the-radio)) |
 
 Every transmit request (PTT, a button with PTT, the key, CAT, the tuning carrier, a test from the console) goes to
 the transmit protection, which gives its verdict (`tx check` shows it) and owns the sequence; in receive the transmit
@@ -39,7 +39,7 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 |---|---|
 | `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the two boards (`boards.c`) and their limits from `sim/pa` (`limits_tab.c`), the transmit protection and its fast checks per sample (`txguard.c`, `txfast.c`), controls, console, settings, event log, radio state, CAT, the Morse code (`morse.c`) |
 | `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the calibrations (`txcal.c`), the voice memories (`vmem.c`), the memory channels and the scan (`mem.c`), the WSPR beacon (`beacon.c`), the antenna analyser (`ana.c`), the FT8 and FT4 decoder (`ft8rx.c`), FT8 and FT4 transmitting and the QSO sequence (`ft8tx.c`), the QSO log (`qlog.c`), the USB sound card without the USB stack (`uac.c`) |
-| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`), the transmitter's speech processing (`speech.c`: equaliser, compressor, VOX), IMA ADPCM for the voice memories (`adpcm.c`), the CW decoder (`cwdec.c`), the GFSK of FT8 and FT4 (`gfsk.c`) |
+| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`), the transmitter's speech processing (`speech.c`: equaliser, compressor, VOX), IMA ADPCM for the voice memories (`adpcm.c`), the CW decoder (`cwdec.c`), the GFSK of FT8 and FT4 (`gfsk.c`), SSTV (`sstv.c`: its modes, sender and receiver) |
 | `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`, `scr_cal.c`, `scr_set.c`, `scr_ana.c`) and the WSPR sheet (`sh_wspr.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
 | `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the transmitter's PWM, PIO, ADC stream and trip interrupt (`txhw.c`), the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`), the sound card on TinyUSB (`usb_audio.c`) |
 | `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`, with Q1SIM, a station that answers the radio's FT8 and FT4), the transmitter's hardware (the PWM, the PIO's frames into the Si5351, the stage into an antenna, the detectors) |
@@ -48,6 +48,7 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 | `lib/ft8_lib/` | ft8_lib 2.0, its folder `ft8` (the FT8 and FT4 protocols; [what OSW takes, and how to update it](lib/ft8_lib/README.md)) |
 | `test/` | the PC tests |
 | `tools/gen_limits.py` | writes `src/core/limits_tab.c`, the limits of both boards, from `limits25.json` and `limits5.json` in `sim/pa/results`; the CI checks that it is current |
+| `tools/gen_sstv_ref.py` | writes `test/sstv_ref.h`: what pySSTV, another encoder, sends in each SSTV mode, for the tests ([SSTV in the radio](#sstv-in-the-radio)) |
 | `tools/ui_mockup.py` | the mockup of the planned screens in `docs/ui` ([The display](#the-display)) |
 | `tools/gen_fonts.py` | writes `src/gui/fonts.c` from the DejaVu fonts of matplotlib (Pillow): the sizes and characters the screens use |
 
@@ -852,6 +853,66 @@ RF (to 0.5 Hz), the power, the same two QSOs with Q1SIM
 (it answers FT4 on the band's FT4 dial and calls CQ there every 30 s), the second begun 0.75 s into the slot, both in
 the log as FT4 and in ADIF; and a CQ ended when the decoder changes to FT8. `osw_tests gui` opens FT4 from the menu
 and checks the dial, the slots and the simulated FT4 stations in its list.
+
+## SSTV in the radio
+
+Slow-scan television: a picture as a tone, 1500 Hz for black and 2300 Hz for white, line by line over half a minute to
+two minutes. Written so far, 28 December 2026: the modes, the sender's tones and the receiver
+([`src/dsp/sstv.c`](src/dsp/sstv.c), after J. L. Barber (N7CXI), "Proposal for SSTV Mode Specifications", Dayton 2000),
+with their tests. The screen, the painting and the transmitter follow ([NEXT.md](../../NEXT.md#step-7-sstv)).
+
+| Mode | Lines | Time with its header | Colours |
+|---|---|---|---|
+| Martin 1 | 256 | 115.2 s | green, blue, red, one after the other |
+| Martin 2 | 256 | 59.0 s | as Martin 1, half as long |
+| Scottie 1 | 256 | 110.5 s | green, blue, red, the sync pulse before the red |
+| Scottie 2 | 256 | 72.0 s | as Scottie 1, two thirds as long |
+| Robot 36 | 240 | 36.9 s | brightness, with a colour difference for each pair of lines |
+
+The modes are rows of one table, which sender and receiver share: the VIS code that names the mode and the parts of a
+line with their times. A picture has 320 × 256 pixels in RGB565; Robot 36 sends its upper 240 lines.
+
+**The sender** gives the tone of each sample as its mean over the sample's time, so the edges lie where the table has
+them and no error adds up.
+
+**The receiver** takes the receiver's audio (15.625 kHz). A band-pass, a mixer to 0 Hz and a decimation by 3 give 5208
+samples a second, of which it keeps the last 0.4 s: 8 of its 13.6 kB. In detail:
+
+- **The header:** the leader of 1900 Hz shows how far the dial is off (up to 250 Hz), and the mixer takes that out. Then
+  a correlation over the whole code decides: each of its bits, the parity, the stop bit.
+- **The lines:** each sync pulse is correlated with what it should look like, together with the tones beside it. From
+  its place a Kalman filter keeps the start of the lines and the ratio of the two clocks: a difference of 100 ppm, which
+  would slant Martin 1 by 25 pixels, is gone after the first lines. The pulse's own frequency holds the tuning. A line
+  whose pulse is lost runs on.
+- **The pixels:** the scan is filtered, narrower the weaker the signal is, and a pixel is the mean frequency over its
+  time, in which weak samples count less.
+- **Without a header** (the picture was found late), the operator picks the mode and starts by hand: the pulses of a few
+  lines, added up over the time of a line, show where the lines begin. The same finds them again after a gap in the
+  sender's sound.
+- **The end:** when no pulses have come for 10 s, the picture is broken off, and what was drawn from the noise since is
+  cleared.
+
+Measured on the PC (`osw_tests sstvsnr`), through a channel of 300 to 2700 Hz, 30 Hz off tune and with clocks 40 ppm
+apart: the mean error of a picture's colours, of 255.
+
+| SNR in 2500 Hz | clean | 20 dB | 15 dB | 10 dB | 7 dB | 5 dB | 3 dB | 0 dB |
+|---|---|---|---|---|---|---|---|---|
+| Martin 1 | 1.1 | 5.4 | 6.9 | 9.3 | 11.1 | 12.8 | 15.7 | 23.1 |
+| Martin 2 | 2.2 | 6.6 | 8.3 | 10.6 | 12.5 | 14.1 | 16.8 | 24.1 |
+| Scottie 1 | 1.2 | 5.4 | 6.9 | 9.3 | 11.1 | 12.7 | 15.6 | 23.2 |
+| Scottie 2 | 1.8 | 6.2 | 7.9 | 10.2 | 11.9 | 13.7 | 16.3 | 23.9 |
+| Robot 36 | 2.7 | 9.2 | 11.1 | 14.2 | 16.6 | 18.8 | 22.7 | 31.2 |
+
+At 10 dB a picture is good, at 3 dB one can still tell what it shows. Of 200 headers, up to 200 Hz off tune, 198 were
+found at −3 dB and 158 at −5 dB; six hours of noise gave no false one.
+
+`osw_tests sstv` sends every mode and receives it again: clean; at 10 dB with the dial 100 Hz off and the clocks 100 ppm
+apart; started by hand after 12.3 s; broken off after 20 s; with a gap of 25 ms in its sound. The error of each picture
+has a limit. As a mistake in the shared table would show in neither sender nor receiver, both are held against another
+encoder, [pySSTV](https://github.com/dnet/pySSTV) (MIT): `tools/gen_sstv_ref.py` writes the tones it sends for colour bars
+to `test/sstv_ref.h`; the table must have its times, the sender its tones, and the receiver must show the bars in their
+colours. With `OSW_WAV_DIR=<folder>` the test also writes a transmission of every mode as a WAV file, for an SSTV program
+on a PC.
 
 ## Calibration
 

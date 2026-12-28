@@ -46,3 +46,5 @@ void test_ana(void);
 void test_ft8(void);
 void test_ft8wf(void);   // on demand only
 void test_ft8tx(void);
+void test_sstv(void);
+void test_sstvsnr(void);   // on demand only

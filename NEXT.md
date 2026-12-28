@@ -41,7 +41,7 @@ this list. Every change of one board: check whether it concerns the other one to
 The owner's wish of 25 December 2026 (z15): SSTV in the radio, both ways, also with pictures painted on the touch
 screen. The plan, approved on 27 December 2026 together with the download of pySSTV:
 
-- [ ] S1. **Modes:** Martin 1 (114 s), Scottie 1 (110 s) and Robot 36 (36 s). Martin 2 (58 s) and Scottie 2 (71 s) come
+- [x] S1. **Modes:** Martin 1 (114 s), Scottie 1 (110 s) and Robot 36 (36 s). Martin 2 (58 s) and Scottie 2 (71 s) come
   with them, as only their times differ. Every mode is a row of one table: the VIS code at the start that names it, the
   lines, the order and the length of sync, porch and colours, after the Dayton paper (J. L. Barber, N7CXI, 2000). Not in
   this step: the PD modes (PD 120 has 640 × 496 pixels, too many for the RAM) and digital SSTV.
@@ -64,7 +64,8 @@ screen. The plan, approved on 27 December 2026 together with the download of pyS
   line and the keys; the last three are kept and sent, but not shown), on the right 160 pixels for the mode, a tuning
   help, the signal and the progress. Keys: RECEIVE, PAINT, PICTURES, SEND, MODE and MENU.
 - [ ] S7. **Frequencies:** one key takes the band's image centre of activity of the IARU Region 1 band plan, 3735, 7165,
-  14230 or 28680 kHz, LSB below 10 MHz, USB above (from copies of the plan of 2014 to 2020; check the current edition).
+  14230 or 28680 kHz, LSB below 10 MHz, USB above. Checked on 28 December 2026: the plan in force (from 16 October
+  2020, edition of June 2021) names these, and 21340 kHz for 15 m, which the radio only receives.
 - [ ] S8. **Keeping pictures:** eight places of 160 kB in the flash below the voice memories (1.3 of the 2.5 MB free
   there). A received picture is kept by itself after its last line (a setting), the oldest one without a mark goes.
   Writing one takes about 2.5 s, in which the receiver has gaps, so never during a picture and never while transmitting.
@@ -80,6 +81,9 @@ screen. The plan, approved on 27 December 2026 together with the download of pyS
 - [ ] S12. **Order:** table, sender and receiver with their tests; the receive screen and the simulator's station;
   painting and keeping; sending in the simulator; at last the board, into a dummy load first. Each step goes into the
   firmware README and the browser simulator.
+
+Done so far (z28): the table, the sender's tones and the receiver, with their tests against pySSTV
+([SSTV in the radio](firmware/osw/README.md#sstv-in-the-radio)). Next: the receive screen and the simulator's station.
 
 ## Before ordering the 25 W board
 

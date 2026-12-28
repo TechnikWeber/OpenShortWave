@@ -673,6 +673,18 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      - **The version** is v0.3 as on the 25 W board; the tags will be `osw-5w-v0.3` and `osw-25w-v0.3`. As "v0.2" and
        "v0.3" no longer name the boards, the documents say 5 W board and 25 W board; older texts in this file keep the
        names of their day.
+   - z28. **Step 7 of the list, SSTV in the radio** (the plan: NEXT.md, S1 to S12), begun on 28 December 2026:
+     - **The table, the sender's tones and the receiver** (`src/dsp/sstv.c`, how it works and the numbers in
+       [the firmware README](firmware/osw/README.md#sstv-in-the-radio)): Martin 1 and 2, Scottie 1 and 2, Robot 36. What
+       the measurements on the PC changed on the way: the sync pulse is correlated together with the tones beside it
+       (alone it came up to 0.3 ms late and shifted the picture by almost a pixel); the header's leader is kept while a
+       start bit waits for its code (else a third of the headers was lost); the tuning error is taken from products
+       3.8 ms apart, where the noise of the channel has nothing in common; the scan's filter follows the signal over
+       noise; the end of a broken-off picture is judged by single pulses, so that no noise stays below it.
+     - **Against pySSTV 0.5.10** (downloaded with the owner's yes, MIT, only for the generator of the reference): the times
+       of all five modes agree with the table. Where it differs from the Dayton paper: no pulse before Scottie's first
+       line, Scottie's pixels 1.1 % shorter, 160 pixels a line in Martin 2, the brightness of Robot 36 from 0 to 255
+       instead of 16 to 235. The receiver takes all of it.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

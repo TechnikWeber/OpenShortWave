@@ -6,7 +6,7 @@ on:
   workflow_dispatch:   # by hand, with a study of the PC tests too long for every run
     inputs:
       study:
-        description: "a study besides the tests (ft8wf: FT8's waterfall, 4 bits against 8)"
+        description: "a study besides the tests (ft8wf: FT8's waterfall, 4 bits against 8; sstvsnr: SSTV against the level)"
         required: false
         default: ""
 
