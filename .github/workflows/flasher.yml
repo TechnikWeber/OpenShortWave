@@ -158,6 +158,10 @@ jobs:
           cmake --build build-web -j 4
           mkdir -p sim && cp build-web/osw_web.js build-web/osw_web.wasm sim/
           ls -l sim
+      - name: used as the page uses it, for both boards (a picture painted, sent and come back)
+        run: |
+          node firmware/osw/test/web_smoke.mjs sim
+          node firmware/osw/test/web_smoke.mjs sim 5w
       - uses: actions/upload-artifact@v7
         with:
           name: sim

@@ -43,8 +43,8 @@
 
 A classic version with a linear transmitter is only an idea for the case that the GaN stages fail on the bench; nothing
 of it is drawn. The [firmware](firmware/osw/README.md) for both boards receives, transmits, calibrates itself and does
-FT8, FT4, CW and WSPR on a [simulated radio](https://technikweber.github.io/OpenShortWave/sim/); on real hardware its
-base has run on a bare Pico 2 so far.
+FT8, FT4, CW, WSPR and SSTV on a [simulated radio](https://technikweber.github.io/OpenShortWave/sim/); on real hardware
+its base has run on a bare Pico 2 so far.
 
 ![The board in 3D with every band fitted and its 4″ display on four standoffs over the front left, showing the planned receive screen](hardware/osw-25w/images/osw-3d-display.png)
 
@@ -774,6 +774,9 @@ their own `results/` folders. Voice recordings are not part of the repository.
       the receiver with its DSP, the USB sound card, transmitting behind the protection, the calibrations through the
       coupler's tap, the guided self-test, voice memories, memory channels, the CW decoder and SAM; a front panel and
       a workshop in the browser ([firmware/osw](firmware/osw/), 24 December 2026)
+- [x] Firmware, FT8 and FT4 without a PC, with the QSO sequence and the log, a WSPR beacon and an antenna analyser,
+      written and tested on a simulated board ([firmware/osw](firmware/osw/README.md#ft8-in-the-radio),
+      24 December 2026)
 - [x] One firmware for the 25 W and the 5 W board, each with its own computed limits, found by a board ID; the display,
       the codec and the clocks start with the 13.8 V ([firmware/osw](firmware/osw/README.md#two-boards),
       27 December 2026)
@@ -782,12 +785,14 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - [x] The 5 W board, OSW v0.3: a new revision without the faults of v0.2, with the receiver, the converter and the drive
       delay of the 25 W board, routed and checked ([what changed](hardware/osw-5w/README.md#what-changed-from-v02),
       28 December 2026)
+- [x] Firmware, SSTV in the radio: pictures received, painted on the touch screen, kept and sent, in five modes, written
+      and tested on a simulated board ([firmware/osw](firmware/osw/README.md#sstv-in-the-radio), 28 December 2026)
 - [ ] The 25 W board: expert review, first build (transmitting on 20 m and 11+10 m first)
 - [ ] Envelope stage on the bench: into a load of about 4 Ω (≥ 50 W) first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board
 - [ ] Receiver on the board: the DSP's load on core 1, SSB reception
 - [ ] Transmitter on the board: PA measurements, the self-calibration
-- [ ] Firmware: M1 to M3 tried on the board; FT8/FT4 in the radio (M4, with ft8_lib)
+- [ ] Firmware: everything that so far ran on the simulated board tried on the real one
 - [ ] v1.0: test builders, case, battery module, antenna tuner
 - [ ] Later: a core module others can build on
 

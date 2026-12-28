@@ -717,7 +717,9 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        0.8 of 255), and a whole Martin 1 stays below the limit of the heat on every band of both boards, into SWR 2 with
        the sensor at 60 °C as well (117 and 123 °C of 125 °C).
      - **Q1TV hears** the radio in the simulator with a receiver of its own and sends a whole picture back, 4 s later and
-       in the same mode: in the browser one paints a picture, sends it and sees it come back.
+       in the same mode: in the browser one paints a picture, sends it and sees it come back. The CI had built the
+       browser's simulator but never run it; now `test/web_smoke.mjs` does all that with it, for both boards, before the
+       page is published.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

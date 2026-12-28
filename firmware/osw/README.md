@@ -46,7 +46,7 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 | `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
 | `lib/lvgl/` | LVGL 9.6.1, the parts OSW uses ([what was left out, and how to update it](lib/lvgl/README.md)) |
 | `lib/ft8_lib/` | ft8_lib 2.0, its folder `ft8` (the FT8 and FT4 protocols; [what OSW takes, and how to update it](lib/ft8_lib/README.md)) |
-| `test/` | the PC tests |
+| `test/` | the PC tests; `web_smoke.mjs` uses the simulator of the browser as its page does, with Node |
 | `tools/gen_limits.py` | writes `src/core/limits_tab.c`, the limits of both boards, from `limits25.json` and `limits5.json` in `sim/pa/results`; the CI checks that it is current |
 | `tools/gen_sstv_ref.py` | writes `test/sstv_ref.h`: what pySSTV, another encoder, sends in each SSTV mode, for the tests ([SSTV in the radio](#sstv-in-the-radio)) |
 | `tools/ui_mockup.py` | the mockup of the planned screens in `docs/ui` ([The display](#the-display)) |
@@ -181,6 +181,7 @@ The simulator for the browser needs [Emscripten](https://emscripten.org/) (the C
 ```sh
 emcmake cmake -S firmware/osw -B build/osw-web -DOSW_HOST=ON -DOSW_WEB=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build/osw-web         # osw_web.js and osw_web.wasm: copy them into web/sim
+node firmware/osw/test/web_smoke.mjs build/osw-web   # tries them without a browser
 python3 -m http.server -d web       # then http://localhost:8000/sim/
 ```
 
@@ -1045,7 +1046,9 @@ country, and the levels on 20 m follow the mockup. What you hear is the firmware
   board: its ID, its stage with its limits, its sensors and its tap. `sim supply 0` pulls the plug of the 13.8 V,
   `sim supply 13.8` puts it back.
 - **In the tests:** `osw_tests gui` draws the screen and checks it pixel by pixel, tunes by tapping and dragging and
-  works through the sheets; the CI keeps the screenshots (artifact `osw-sim-report`, folder `screens`).
+  works through the sheets; the CI keeps the screenshots (artifact `osw-sim-report`, folder `screens`). The workflow that
+  publishes the page runs its WebAssembly first ([`test/web_smoke.mjs`](test/web_smoke.mjs), for both boards): the
+  receive screen, the sound, and a picture painted with the mouse, sent and come back.
 
 ## The controls
 
