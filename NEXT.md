@@ -85,7 +85,8 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] **A change after the release** `osw-25w-v0.3` (29 December 2026, z35), out of the reviews, say, or the fine
   placement of the texts: the board gets a new version (the title block of the schematic and of the board, the
   silkscreen), its tag when the owner asks, and `fab.py` writes the files for JLCPCB anew, also those in the owner's
-  folder. The order goes out with the files of the last release. JLCPCB makes five boards at least and assembles two of them at least.
+  folder. The order goes out with the files of the last release. JLCPCB makes five boards at least and assembles two of
+  them at least.
 
 ## Before ordering the 5 W board
 
