@@ -11,6 +11,7 @@
 #include "hal.h"
 #include "mem.h"
 #include "rx.h"
+#include "util.h"
 #include "vmem.h"
 #include "wfall.h"
 
@@ -458,7 +459,7 @@ void gk_sheet_open(const gk_sheet *d) {
     gk_sheet_close();
     SH.d = d;
     SH.n = d->count ? d->count() : 0;
-    if (SH.n > SHEET_MAX)
+    if (!d->build && SH.n > SHEET_MAX)
         SH.n = SHEET_MAX;
     SH.back = box(G.scr, 0, 0, W, H, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(SH.back, LV_OPA_50, 0);
@@ -1102,24 +1103,6 @@ static int c_shot(out_t *o, int argc, char **argv) {
 }
 
 // ---------------------------------------------------------------- screenshots over the console
-static const char k_b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-static size_t b64(const uint8_t *in, size_t n, char *out) {
-    size_t k = 0;
-    for (size_t i = 0; i < n; i += 3) {
-        uint32_t v = (uint32_t)in[i] << 16;
-        if (i + 1 < n)
-            v |= (uint32_t)in[i + 1] << 8;
-        if (i + 2 < n)
-            v |= in[i + 2];
-        out[k++] = k_b64[v >> 18 & 63];
-        out[k++] = k_b64[v >> 12 & 63];
-        out[k++] = i + 1 < n ? k_b64[v >> 6 & 63] : '=';
-        out[k++] = i + 2 < n ? k_b64[v & 63] : '=';
-    }
-    return k;
-}
-
 void gui_shot_begin(out_t *o) {
     out_int(o, "w", W);
     out_int(o, "h", H);
@@ -1143,7 +1126,7 @@ void gui_shot_band(out_t *o, int x, int y, int w, int h, const uint16_t *px) {
             b[2 * j] = (uint8_t)(px[i + j] & 0xff);
             b[2 * j + 1] = (uint8_t)(px[i + j] >> 8);
         }
-        out_str_part(o, t, b64(b, 2 * m, t));
+        out_str_part(o, t, osw_b64(b, 2 * m, t));
     }
     out_str_close(o);
     out_close(o);
@@ -1195,7 +1178,7 @@ void gui_poll(void) {
         lv_obj_delete(SH.dead);
         SH.dead = NULL;
     }
-    if (G.want >= 0) {
+    if (G.want >= 0 && (!k_scr[G.cur]->ready || k_scr[G.cur]->ready())) {
         gk_scr s = (gk_scr)G.want;
         G.want = -1;
         build_screen(s);

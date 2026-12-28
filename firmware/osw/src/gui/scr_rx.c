@@ -334,4 +334,4 @@ static void status(out_t *o) {
     out_str(o, "s_meter", gk_smeter_text());
 }
 
-const gk_screen scr_rx = {"receive", build, update, key, status, NULL};
+const gk_screen scr_rx = {"receive", build, update, key, status, NULL, NULL};

@@ -45,7 +45,7 @@ screen. The plan, approved on 27 December 2026 together with the download of pyS
   with them, as only their times differ. Every mode is a row of one table: the VIS code at the start that names it, the
   lines, the order and the length of sync, porch and colours, after the Dayton paper (J. L. Barber, N7CXI, 2000). Not in
   this step: the PD modes (PD 120 has 640 × 496 pixels, too many for the RAM) and digital SSTV.
-- [ ] S2. **Memory:** the picture lies in `gk_pool`, 320 × 256 pixels in RGB565, 163,840 of its 181,440 bytes. The other
+- [x] S2. **Memory:** the picture lies in `gk_pool`, 320 × 256 pixels in RGB565, 163,840 of its 181,440 bytes. The other
   17,600 hold the lines being decoded, or the strokes of a painting. The rules of item z18 apply.
 - [x] S3. **Receiving**, on core 0 from the receiver's audio (`rx_audio_at`, 15.625 kHz): a frequency demodulator; the
   VIS code picks the mode, or the operator picks it and starts by hand; the leader at 1900 Hz gives the tuning error, by
@@ -57,7 +57,7 @@ screen. The plan, approved on 27 December 2026 together with the download of pyS
   as for every transmission (`tx_timeout` is 180 s, Martin 1 takes 115 s with its start). It needs the callsign
   (`set callsign`), which stands in the top 16 lines of every picture. Power: a setting of its own, 10 W at first, as
   FT8 has.
-- [ ] S5. **Painting:** with the finger or a stylus, twelve colours, three widths, an eraser, undo, text through the
+- [x] S5. **Painting:** with the finger or a stylus, twelve colours, three widths, an eraser, undo, text through the
   keyboard of the CW screen; on a plain colour, a test picture or a kept picture, so that a received one can be painted
   over and sent back.
 - [ ] S6. **Screen:** SSTV in MENU. The picture at full size on the left (253 of its 256 lines are free between the status
@@ -66,9 +66,10 @@ screen. The plan, approved on 27 December 2026 together with the download of pyS
 - [x] S7. **Frequencies:** one key takes the band's image centre of activity of the IARU Region 1 band plan, 3735, 7165,
   14230 or 28680 kHz, LSB below 10 MHz, USB above. Checked on 28 December 2026: the plan in force (from 16 October
   2020, edition of June 2021) names these, and 21340 kHz for 15 m, which the radio only receives.
-- [ ] S8. **Keeping pictures:** eight places of 160 kB in the flash below the voice memories (1.3 of the 2.5 MB free
-  there). A received picture is kept by itself after its last line (a setting), the oldest one without a mark goes.
-  Writing one takes about 2.5 s, in which the receiver has gaps, so never during a picture and never while transmitting.
+- [x] S8. **Keeping pictures:** eight places of 160 kB in the flash below the voice memories, and a ninth for the
+  painting under way (1.44 of the 2.5 MB free there). A received picture is kept by itself after its last line (a
+  setting), the oldest one without a mark goes. Writing one takes about 2.5 s, in which the receiver has gaps, so never
+  during a picture and never while transmitting.
 - [ ] S9. **Console and PC:** a group `sstv` (status, mode, rx, tx, stop, keep, list), and `tools/osw.py sstv get` and
   `put` carry pictures between the radio and the PC as PNG.
 - [ ] S10. **Simulator:** a station in the simulated band sends test pictures in the three modes in turn; in the browser
@@ -83,8 +84,8 @@ screen. The plan, approved on 27 December 2026 together with the download of pyS
   firmware README and the browser simulator.
 
 Done so far (z28): the table, the sender's tones and the receiver, with their tests against pySSTV; the screen that
-receives (S6 without its other keys) and the simulator's station Q1TV
-([SSTV in the radio](firmware/osw/README.md#sstv-in-the-radio)). Next: painting and keeping pictures (S5, S8).
+receives and the simulator's station Q1TV; painting and the kept pictures, on the PC as well (S6 without SEND, S9 without
+`tx` and `stop`) ([SSTV in the radio](firmware/osw/README.md#sstv-in-the-radio)). Next: sending in the simulator (S4, S10).
 
 ## Before ordering the 25 W board
 

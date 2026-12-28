@@ -91,6 +91,10 @@ typedef struct {
     uint8_t ft8_auto;     // ... and 1: it answers the other station's messages by itself
     uint8_t usb_card;     // the sound card as the PC sees it (uac.h, UAC_CARD_*): 0 the firmware's default
     uint8_t board;        // the board this is (boards.h, osw_board_id); 0: not chosen yet, and nothing transmits
+    uint8_t pad3[3];
+    uint16_t sstv_dw;     // SSTV: its power [0.1 W], ...
+    uint8_t sstv_mode;    // ... the mode it sends in (sstv.h, sstv_id), ...
+    uint8_t sstv_keep;    // ... and 1: every picture received is kept
 } osw_settings;
 
 typedef struct {

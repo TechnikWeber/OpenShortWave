@@ -270,4 +270,4 @@ static void leave(void) {
     ana_stop("the screen was left");
 }
 
-const gk_screen scr_ana = {"analyser", build, update, key, status, leave};
+const gk_screen scr_ana = {"analyser", build, update, key, status, leave, NULL};

@@ -13,6 +13,7 @@
 #include "boards.h"
 #include "hal.h"
 #include "notices.h"
+#include "sstv.h"
 #include "tx.h"
 #include "txcal.h"
 #include "wspr.h"
@@ -104,6 +105,7 @@ static int c_info(out_t *o, int argc, char **argv) {
     out_uint(o, "stack_free", hal_stack_free());
     out_uint(o, "core1_stack_free", hal_core1_stack_free());
     out_uint(o, "flash_used", hi.flash_used);
+    out_hex(o, "data_offset", hi.data_offset, 6);
     out_hex(o, "store_offset", hi.store_offset, 6);
     out_uint(o, "flash_size", hi.flash_size);
     out_str(o, "settings", g_app.set_loaded == STORE_LOADED ? "loaded" : "defaults");
@@ -859,6 +861,10 @@ static const field k_fields[] = {
     FLD("ft8_w", F_DW, ft8_dw, 0, 1, MAX_RATED, "FT8: its power, W (the band's limit caps it)"),
     FLD("ft8_hz", F_U16, ft8_hz, 0, 200, 2950, "FT8: the audio frequency of its lowest tone, Hz"),
     FLD("ft8_auto", F_U8, ft8_auto, 0, 0, 1, "FT8: 1 answers the other station's messages by itself"),
+    FLD("sstv_w", F_DW, sstv_dw, 0, 1, MAX_RATED, "SSTV: its power, W (the band's limit caps it)"),
+    FLD("sstv_mode", F_U8, sstv_mode, 0, 0, SSTV_MODES - 1, "SSTV: sent in 0 Martin 1, 1 Martin 2, 2 Scottie 1, 3 Scottie "
+        "2, 4 Robot 36"),
+    FLD("sstv_keep", F_U8, sstv_keep, 0, 0, 1, "SSTV: 1 keeps every picture received (the oldest without a mark goes)"),
     FLD("wspr_dbm", F_U8, wspr_dbm, 0, 0, MAX_WSPR, "WSPR beacon: its power, dBm ending in 0, 3 or 7 (37: 5 W)"),
     FLD("wspr_pct", F_U8, wspr_pct, 0, 1, 100, "WSPR beacon: per cent of the two-minute slots it sends in"),
 };
@@ -1112,7 +1118,8 @@ static const cons_cmd k_set[] = {
     SETFLD("keyer"), SETFLD("wpm"), SETFLD("tx_audio"), SETFLD("mic_gain"), SETFLD("cw_hang"), SETFLD("sidetone"),
     SETFLD("monitor"), SETFLD("comp"), SETFLD("eq_low"), SETFLD("eq_mid"), SETFLD("eq_high"), SETFLD("vox"),
     SETFLD("vox_level"), SETFLD("anti_vox"), SETFLD("vox_hang"), SETFLD("ft8_w"), SETFLD("ft8_hz"),
-    SETFLD("ft8_auto"), SETFLD("wspr_dbm"), SETFLD("wspr_pct"), SETFLD("usb_card"),
+    SETFLD("ft8_auto"), SETFLD("sstv_w"), SETFLD("sstv_mode"), SETFLD("sstv_keep"), SETFLD("wspr_dbm"),
+    SETFLD("wspr_pct"), SETFLD("usb_card"),
 };
 static const cons_group g_set = {"set", "settings (set <name> <value>, then set save)", k_set,
                                  (int)(sizeof k_set / sizeof k_set[0])};

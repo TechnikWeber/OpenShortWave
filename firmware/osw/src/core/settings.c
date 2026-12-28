@@ -53,6 +53,8 @@ void settings_default(osw_settings *s) {
     s->wspr_pct = 20;
     s->ft8_hz = 1500;
     s->ft8_auto = 1;
+    s->sstv_mode = 0;   // Martin 1
+    s->sstv_keep = 1;
 }
 
 void settings_powers(osw_settings *s, const osw_board *b) {
@@ -60,6 +62,7 @@ void settings_powers(osw_settings *s, const osw_board *b) {
         s->max_pep_dw[i] = b->pep_dw;
     s->tune_dw = b->tune_dw;
     s->ft8_dw = b->ft8_dw;
+    s->sstv_dw = b->sstv_dw;
     s->wspr_dbm = b->wspr_dbm;
 }
 
@@ -75,6 +78,7 @@ void settings_fit(osw_settings *s, const osw_board *b) {
         at_most(&s->max_pep_dw[i], rated);
     at_most(&s->tune_dw, b->tune_max_w);
     at_most(&s->ft8_dw, rated);
+    at_most(&s->sstv_dw, rated);
     int dbm = wspr_dbm_at_most(rated);
     if (s->wspr_dbm > dbm)
         s->wspr_dbm = (uint8_t)dbm;

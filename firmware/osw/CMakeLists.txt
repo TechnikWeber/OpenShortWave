@@ -93,6 +93,8 @@ set(OSW_APP_SRC
     src/app/hk.c
     src/app/rx.c
     src/app/sstvrx.c
+    src/app/pics.c
+    src/app/sstvcmd.c
     src/app/store.c
     src/app/synth.c
     src/app/tx.c
@@ -128,6 +130,10 @@ set(OSW_GUI_SRC
     src/gui/scr_set.c
     src/gui/scr_ana.c
     src/gui/scr_sstv.c
+    src/gui/sstv_paint.c
+    src/gui/sstv_pics.c
+    src/gui/paint.c
+    src/gui/keyboard.c
     src/gui/sh_wspr.c
     src/gui/wfall.c
     src/gui/fonts.c
@@ -236,6 +242,8 @@ if(OSW_HOST)
         test/test_ft8tx.c
         test/test_sstv.c
         test/test_sstvrx.c
+        test/test_pics.c
+        test/test_paint.c
     )
     target_compile_options(osw_tests PRIVATE -Wall -Wextra -Werror -Wno-missing-field-initializers)
     target_link_libraries(osw_tests osw_gui)

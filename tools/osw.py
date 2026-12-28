@@ -7,6 +7,12 @@
   osw.py flash FILE.uf2           boot loader over USB (1200 baud), copy the firmware, wait for it to answer
   osw.py shot [FILE.png]          a screenshot of the display (gui shot); --wait: one at each press of the button
                                   with the action screenshot, FILE-001.png, FILE-002.png, ... until Ctrl+C
+  osw.py sstv                     the SSTV pictures the radio keeps: 1 to 8, 9 the painting under way
+  osw.py sstv get [N] [FILE.png]  one of them as a PNG file (osw-sstv-N.png), all without N; 0: the one on its screen
+  osw.py sstv put FILE [MODE]     a picture file into the radio, below the 16 lines of the callsign: cut to 4 : 3 and
+                                  made 320 x 240 (one of 320 x 256 is taken as it is); MODE: martin1, robot36, ...
+                                  (Pillow)
+  osw.py sstv --selftest          a made-up picture to the radio and back, then it is deleted
   osw.py audio [--minutes 1]      the USB sound card both ways at once, with the console busy: the radio's test tone
                                   recorded and searched for gaps, a tone played to the radio and counted there; a
                                   report in measurements/ (numpy; ffmpeg on Windows, arecord and aplay on Linux)
@@ -243,8 +249,9 @@ class Check:
             raise DeviceError("the radio runs on the PC's USB alone: connect its 13.8 V for the check")
         self.item("system", "firmware answers", True, info["firmware"] + " " + info.get("git", ""))
         self.item("system", "clock 150 MHz", info["sys_hz"] == 150_000_000, f"{info['sys_hz']} Hz")
-        self.item("system", "program below the settings", info["flash_used"] <= info["store_offset"],
-                  f"{info['flash_used'] // 1024} kB")
+        room = info.get("data_offset", info["store_offset"])   # below the pictures, the voice memories, the settings
+        self.item("system", "program below what the radio keeps", info["flash_used"] <= room,
+                  f"{info['flash_used'] // 1024} of {room // 1024} kB")
 
         post = c.cmd("post")["data"]
         self.data["post"] = post
@@ -449,13 +456,17 @@ def report(chk, con, out, args):
 
 
 # ---------------------------------------------------------------- screenshots
+def rgb(v):   # a pixel of the display, RGB565
+    return (v >> 11) * 255 // 31, (v >> 5 & 63) * 255 // 63, (v & 31) * 255 // 31
+
+
 def shot_image(data):
     """Width, height and RGB bytes of the picture in a gui shot answer or a shot event (firmware/osw/src/gui/gui.c,
     gui_shot_band: bands of RGB565, the low byte first, in base64)."""
     if data.get("format") != "rgb565le":
         raise DeviceError(f"unknown picture format {data.get('format')!r}")
     w, h = data["w"], data["h"]
-    rgb = bytearray(w * h * 3)
+    out = bytearray(w * h * 3)
     for b in data["bands"]:
         bw = b["w"]
         try:
@@ -467,15 +478,15 @@ def shot_image(data):
         for i in range(bw * b["h"]):
             x, y = b["x"] + i % bw, b["y"] + i // bw
             if x < w and y < h:
-                v, o = px[2 * i] | px[2 * i + 1] << 8, (y * w + x) * 3
-                rgb[o], rgb[o + 1], rgb[o + 2] = (v >> 11) * 255 // 31, (v >> 5 & 63) * 255 // 63, (v & 31) * 255 // 31
-    return w, h, rgb
+                o = (y * w + x) * 3
+                out[o:o + 3] = bytes(rgb(px[2 * i] | px[2 * i + 1] << 8))
+    return w, h, out
 
 
-def png_write(path, w, h, rgb):
+def png_write(path, w, h, px):
     def chunk(kind, d):
         return struct.pack(">I", len(d)) + kind + d + struct.pack(">I", zlib.crc32(kind + d) & 0xFFFFFFFF)
-    rows = b"".join(b"\x00" + bytes(rgb[y * w * 3:(y + 1) * w * 3]) for y in range(h))
+    rows = b"".join(b"\x00" + bytes(px[y * w * 3:(y + 1) * w * 3]) for y in range(h))
     pathlib.Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
                                    + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
 
@@ -484,11 +495,11 @@ def save_shot(data, path):
     if "file" in data:   # the simulator without stream wrote the file itself
         print(f"the simulator wrote {data['file']}")
         return
-    w, h, rgb = shot_image(data)
-    colours = len({bytes(rgb[i:i + 3]) for i in range(0, len(rgb), 3 * 7)})
+    w, h, px = shot_image(data)
+    colours = len({bytes(px[i:i + 3]) for i in range(0, len(px), 3 * 7)})
     if colours < 8:
         raise DeviceError(f"the picture is blank ({colours} colours)")
-    png_write(path, w, h, rgb)
+    png_write(path, w, h, px)
     print(f"{path}: {w} x {h}, {colours} colours or more")
 
 
@@ -520,6 +531,91 @@ def shot(con, path, wait):
             save_shot(rep["data"], stem.with_name(f"{stem.stem}-{n:03d}{stem.suffix or '.png'}"))
     except KeyboardInterrupt:
         print(f"{n} screenshots")
+
+
+# ---------------------------------------------------------------- the SSTV pictures
+SSTV_W, SSTV_H, SSTV_HEAD = 320, 256, 16   # the upper 16 lines belong to the callsign
+SSTV_PART = 128                            # bytes a command (firmware/osw/src/app/pics.h, PICS_PUT_N)
+
+
+def sstv_text(p):
+    t = f"{p['n']}: {p['kind']}"
+    if "utc" in p:
+        t += f" {p['utc']} UTC"
+    if "f_hz" in p:
+        t += f" on {p['f_hz'] / 1e6:.3f} MHz, {p['lines']} lines, {p['snr_db']} dB"
+    return t + (f", {p['mode']}" if "mode" in p else "") + (", marked" if p.get("marked") else "")
+
+
+def sstv_get(con, n):
+    """What the radio says about the picture, and its pixels: RGB565, the low byte first."""
+    d = con.cmd(f"sstv get {n}", timeout=60.0)["data"]
+    if d.get("format") != "rgb565le":
+        raise DeviceError(f"unknown picture format {d.get('format')!r}")
+    try:
+        px = base64.b64decode(d.pop("px"), validate=True)
+    except ValueError:
+        px = b""
+    if len(px) != 2 * d["w"] * d["h"]:
+        raise DeviceError(f"picture {n} came incomplete: read the port without pauses")
+    return d, px
+
+
+def sstv_put(con, px, mode=None):
+    """The place the radio put it into."""
+    n = con.cmd("sstv put begin")["data"]["n"]
+    for at in range(0, len(px), SSTV_PART):
+        con.cmd(f"sstv put {at} {base64.b64encode(px[at:at + SSTV_PART]).decode()}")
+    con.cmd("sstv put end" + (f" mode={mode}" if mode else ""))
+    return n
+
+
+def sstv_image(path):
+    """A picture file as the radio has it."""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        raise SystemExit("sstv put reads the file with Pillow: pip install pillow")
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGBA")
+    im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB")
+    if im.size != (SSTV_W, SSTV_H):
+        whole = Image.new("RGB", (SSTV_W, SSTV_H), (24, 32, 80))
+        whole.paste(ImageOps.fit(im, (SSTV_W, SSTV_H - SSTV_HEAD), Image.Resampling.LANCZOS), (0, SSTV_HEAD))
+        im = whole
+    b = im.tobytes()
+    return b"".join(struct.pack("<H", (b[i] * 31 + 127) // 255 << 11 | (b[i + 1] * 63 + 127) // 255 << 5
+                                | (b[i + 2] * 31 + 127) // 255) for i in range(0, len(b), 3))
+
+
+def sstv_selftest(con):
+    px = b"".join(struct.pack("<H", (x * 205 + y * 1237 ^ x * y) & 0xFFFF) for y in range(SSTV_H) for x in range(SSTV_W))
+    n = sstv_put(con, px, "robot36")
+    d, back = sstv_get(con, n)
+    ok = back == px and d["kind"] == "from the PC" and d["mode"] == "robot36" and (d["w"], d["h"]) == (SSTV_W, SSTV_H)
+    con.cmd(f"sstv delete {n}")
+    ok = ok and all(p["n"] != n for p in con.cmd("sstv list")["data"]["list"])
+    print(f"a picture into place {n} and back: {'passed' if ok else 'FAILED'}")
+    return ok
+
+
+def sstv(con, what, more, ap):
+    kept = con.cmd("sstv list")["data"]["list"]
+    if what is None:
+        print("\n".join(sstv_text(p) for p in kept) or "the radio keeps no pictures")
+    elif what == "get" and len(more) <= 2:
+        numbers = [more[0]] if more else [str(p["n"]) for p in kept if p["n"]]
+        if not numbers:
+            print("the radio keeps no pictures")
+        for n in numbers:
+            d, px = sstv_get(con, n)
+            path = more[1] if len(more) > 1 else f"osw-sstv-{n}.png"
+            png_write(path, d["w"], d["h"], b"".join(bytes(rgb(v)) for v, in struct.iter_unpack("<H", px)))
+            print(f"{path}: {sstv_text(d)}")
+    elif what == "put" and 1 <= len(more) <= 2:
+        n = sstv_put(con, sstv_image(more[0]), more[1] if len(more) > 1 else None)
+        print(f"{more[0]}: in place {n}")
+    else:
+        ap.error("sstv | sstv get [N] [FILE.png] | sstv put FILE [MODE]")
 
 
 # ---------------------------------------------------------------- the USB sound card
@@ -1063,9 +1159,11 @@ def audio_selftest():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["cmd", "shell", "check", "flash", "shot", "audio"])
+    ap.add_argument("action", choices=["cmd", "shell", "check", "flash", "shot", "sstv", "audio"])
     ap.add_argument("command", nargs="?", help="for cmd: the command line; for flash: the .uf2 file; for shot: the "
-                                               "PNG file (osw-screen.png)")
+                                               "PNG file (osw-screen.png); for sstv: get or put")
+    ap.add_argument("more", nargs="*", help="for sstv get: the picture and the PNG file; for sstv put: the picture file "
+                                            "and the mode")
     ap.add_argument("--wait", action="store_true", help="for shot: one at each press of the screenshot button")
     ap.add_argument("--port")
     ap.add_argument("--sim", help="path of osw_sim")
@@ -1075,8 +1173,11 @@ def main():
     ap.add_argument("--minutes", type=float, default=1.0, help="for audio: how long (default 1)")
     ap.add_argument("--capture", help="for audio: the recording device, by part of its name (or an ALSA device)")
     ap.add_argument("--playback", help="for audio: the playback device, by part of its name (or an ALSA device)")
-    ap.add_argument("--selftest", action="store_true", help="for audio: test the analysis on made-up recordings")
+    ap.add_argument("--selftest", action="store_true", help="for audio: test the analysis on made-up recordings; for "
+                                                              "sstv: a made-up picture to the radio and back")
     args = ap.parse_args()
+    if args.more and args.action != "sstv":
+        ap.error("too many arguments (a command with spaces goes into quotes)")
     if args.action == "audio" and args.selftest:
         sys.exit(0 if audio_selftest() else 1)
     if args.action == "audio" and args.sim:
@@ -1094,6 +1195,11 @@ def main():
             print(json.dumps(con.cmd(args.command, check=False), indent=1))
         elif args.action == "shot":
             shot(con, args.command or "osw-screen.png", args.wait)
+        elif args.action == "sstv" and args.selftest:
+            if not sstv_selftest(con):
+                sys.exit(1)
+        elif args.action == "sstv":
+            sstv(con, args.command, args.more, ap)
         elif args.action == "shell":
             print(f"connected to {con.link.name}; empty line ends")
             for line in iter(lambda: input("osw> "), ""):

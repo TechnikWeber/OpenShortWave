@@ -44,7 +44,7 @@ typedef struct {
     float tune_max_w, test_max_w;  // the tuning carrier and the console's tests at most
     float ana_w, ana_min_w;        // the analyser's carrier and its least (its most is tune_off_w)
     // settings [0.1 W]
-    uint16_t pep_dw, tune_dw, ft8_dw;   // the defaults
+    uint16_t pep_dw, tune_dw, ft8_dw, sstv_dw;   // the defaults
     uint8_t wspr_dbm;                   // ... of the WSPR beacon [dBm]
     uint16_t pwr_dw[BOARD_PWR_N];       // the power steps of the transmit screen
     uint16_t knob_dw;                   // a detent of the knob

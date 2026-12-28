@@ -371,4 +371,4 @@ static void status(out_t *o) {
     out_str(o, "last", S.last);
 }
 
-const gk_screen scr_test = {"selftest", build, update, key, status, NULL};
+const gk_screen scr_test = {"selftest", build, update, key, status, NULL, NULL};

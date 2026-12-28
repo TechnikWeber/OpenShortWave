@@ -692,6 +692,15 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        pictures from the detector to the display.
      - **The CI runs the groups of `osw_tests` side by side** (`osw_tests --list`), as one after the other they came to
        3.7 of the 5 minutes at which a hang is stopped.
+     - **Painting and the kept pictures** (`src/gui/paint.c`, `sstv_paint.c`, `sstv_pics.c`, `src/app/pics.c`): the SSTV
+       screen has four views now, receiving, painting, the pictures and one of them. Decided on the way: a ninth place in
+       the flash for the painting under way, as receiving and every other screen need its memory (1476 kB instead of the
+       1.3 MB of the plan); a broken-off picture is kept too when it has half of its lines; a painting is the list of its
+       strokes, so UNDO goes back to its beginning and the eraser brings back what lies under it; nothing painted goes
+       without a question. A screen can now ask for time before the next one is built (`ready` in `gui_kit.h`): the
+       painting goes into the flash first. What the tests found: a picture written over the newest one got its number
+       again, so the views and the painter did not notice the change; now no number comes twice. `tools/osw.py sstv`
+       carries pictures to the PC and back.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

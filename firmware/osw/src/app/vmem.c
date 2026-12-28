@@ -7,6 +7,7 @@
 
 #include "adpcm.h"
 #include "app.h"
+#include "pics.h"
 #include "rx.h"
 #include "tx.h"
 
@@ -105,6 +106,8 @@ const char *vmem_rec(int i) {
         return "busy: vmem stop first";
     if (app_transmitting())
         return "not while transmitting";
+    if (pics_busy())
+        return "an SSTV picture is being kept: a moment";
     V.state = VM_ERASE;
     V.mem = i;
     V.sector = 0;

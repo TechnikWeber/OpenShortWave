@@ -29,3 +29,5 @@ extern const lv_font_t osw_font_freq_20;   // DejaVuSans-Bold.ttf 20 px
 extern const lv_font_t osw_font_freq_26;   // DejaVuSans-Bold.ttf 26 px
 extern const lv_font_t osw_font_freq_34;   // DejaVuSans-Bold.ttf 34 px
 extern const lv_font_t osw_font_freq_44;   // DejaVuSans-Bold.ttf 44 px
+extern const lv_font_t osw_font_pic_26;   // DejaVuSans-Bold.ttf 26 px
+extern const lv_font_t osw_font_pic_40;   // DejaVuSans-Bold.ttf 40 px

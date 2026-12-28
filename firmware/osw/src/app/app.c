@@ -15,6 +15,8 @@
 #include "cmds.h"
 #include "hal.h"
 #include "rx.h"
+#include "pics.h"
+#include "sstvcmd.h"
 #include "sstvrx.h"
 #include "tx.h"
 #include "txcal.h"
@@ -351,7 +353,9 @@ void app_init(bool bench) {
     ana_init(&g_app.con);
     ft8rx_init();
     ft8tx_init(&g_app.con);
-    sstvrx_init(&g_app.con);
+    pics_init();
+    sstvrx_init();
+    sstvcmd_init(&g_app.con);
     qlog_init(&g_app.con);
 
     g_app.post_fail = app_post(NULL);
@@ -498,6 +502,7 @@ void app_poll(void) {
     qlog_poll();
     hal_mark(0, MARK_C0_SSTV);
     sstvrx_poll();
+    pics_poll();
     hal_mark(0, MARK_C0_CW);
     rx_cw_poll();
     hal_mark(0, MARK_C0_KEYS);
@@ -846,7 +851,7 @@ uint32_t app_post(out_t *o) {
     hal_delay_ms(5);
     uint32_t dc = hal_core1_ticks() - c0;
     fail |= post_check(o, "core1", dc >= 3 ? 1 : 0, POST_CORE1, detail(d, sizeof d, "%lu ticks in 5 ms", (unsigned long)dc));
-    fail |= post_check(o, "flash_layout", hi.flash_used <= hi.store_offset ? 1 : 0, POST_FLASH,
+    fail |= post_check(o, "flash_layout", hi.flash_used <= hi.data_offset ? 1 : 0, POST_FLASH,
                        detail(d, sizeof d, "%lu kB used", (unsigned long)(hi.flash_used / 1024u)));
     float tc = hal_chip_temp_c();
     fail |= post_check(o, "chip_temp", tc > -20.0f && tc < 90.0f ? 1 : 0, POST_TEMP,

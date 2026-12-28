@@ -216,4 +216,4 @@ static void status(out_t *o) {
     out_bool(o, "saved", C.saved);
 }
 
-const gk_screen scr_cal = {"touchcal", build, update, key, status, leave};
+const gk_screen scr_cal = {"touchcal", build, update, key, status, leave, NULL};

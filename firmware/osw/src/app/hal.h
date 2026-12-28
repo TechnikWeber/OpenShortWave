@@ -109,6 +109,16 @@ const uint8_t *hal_vmem(int i);   // memory-mapped content
 bool hal_vmem_erase(int i, uint32_t off);
 bool hal_vmem_page(int i, uint32_t off, const uint8_t *page);
 
+// ---------------------------------------------------------------- storage: the SSTV pictures (pics.c), below them
+#define HAL_PICS_N 9
+#define HAL_PICS_SIZE (164u * 1024u)   // each: a sector for its header, 160 kB of pixels
+#define HAL_PICS_SECTOR 4096u
+#define HAL_PICS_PAGE 256u
+const uint8_t *hal_pics(int i);   // memory-mapped content
+// As the voice memories; the page lies in the RAM, as nobody reads the flash while it is written.
+bool hal_pics_erase(int i, uint32_t off);
+bool hal_pics_page(int i, uint32_t off, const uint8_t *page);
+
 // ---------------------------------------------------------------- storage: the QSO log (qlog.c), above the slots
 #define HAL_QLOG_SIZE (32u * 1024u)
 #define HAL_QLOG_SECTOR 4096u
@@ -124,7 +134,9 @@ typedef struct {
     const char *platform;    // "rp2350", "rp2350-bench", "host"
     const char *board_id;    // unique id of the chip
     uint32_t sys_hz;
-    uint32_t flash_used, store_offset, flash_size;
+    uint32_t flash_used, flash_size;
+    uint32_t data_offset;    // what the radio keeps begins here: the pictures, the voice memories, ...
+    uint32_t store_offset;   // ... and the settings, the calibration and the QSO log
     bool watchdog_reset;
     bool last_valid;         // the marks the last reset left (hal_mark), none after power-on
     uint8_t last_at[2];      // the last step of core 0 and of core 1 then

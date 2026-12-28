@@ -599,4 +599,4 @@ static void status(out_t *o) {
     out_bool(o, "monitor", T.mon_live == 1);
 }
 
-const gk_screen scr_tx = {"transmit", build, update, key, status, leave};
+const gk_screen scr_tx = {"transmit", build, update, key, status, leave, NULL};

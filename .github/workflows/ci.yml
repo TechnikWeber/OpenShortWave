@@ -96,7 +96,7 @@ jobs:
           mkdir -p screens
           export ASAN_OPTIONS=handle_abort=1 OSW_SHOT_DIR=screens
           build-host/osw_tests --list > groups.txt
-          test "$(wc -l < groups.txt)" -ge 28
+          test "$(wc -l < groups.txt)" -ge 30
           xargs -P 4 -I{} sh -c 'timeout -s ABRT 300 build-host/osw_tests {} > {}.log 2>&1; r=$?; cat {}.log; exit $r' \
             < groups.txt
       - name: a study, started by hand
@@ -109,6 +109,7 @@ jobs:
           python3 tools/osw.py check --sim build-host/osw_sim --board 5w --out sim-report-5w
           python3 tools/osw.py check --sim build-host/osw_sim --bench --out sim-report-bench
           python3 tools/osw.py shot --sim build-host/osw_sim screens/osw-shot.png   # as the board sends it
+          python3 tools/osw.py sstv --sim build-host/osw_sim --selftest             # a picture to the radio and back
       # The analysis of the sound card's test (osw.py audio, which needs a radio) on made-up recordings.
       - name: the sound card test's analysis
         run: |

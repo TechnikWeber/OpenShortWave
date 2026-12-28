@@ -191,16 +191,6 @@ bool qlog_clear(void) {
 }
 
 // ---------------------------------------------------------------- console
-static void civil(uint32_t t, int *y, int *mo, int *d) {   // days since 1970 to the date (proleptic Gregorian)
-    int32_t z = (int32_t)(t / 86400u) + 719468;
-    int32_t era = z / 146097, doe = z - era * 146097;
-    int32_t yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
-    int32_t doy = doe - (365 * yoe + yoe / 4 - yoe / 100), mp = (5 * doy + 2) / 153;
-    *d = (int)(doy - (153 * mp + 2) / 5 + 1);
-    *mo = (int)(mp < 10 ? mp + 3 : mp - 9);
-    *y = (int)(yoe + era * 400 + (*mo <= 2));
-}
-
 static void rec_text(const qlog_rec *r, char *call, char *grid) {
     memcpy(call, r->call, sizeof r->call);
     call[sizeof r->call] = '\0';
@@ -226,7 +216,7 @@ static int c_list(out_t *o, int argc, char **argv) {
         char call[13], grid[5], t[24];
         int y, mo, d;
         rec_text(&r, call, grid);
-        civil(r.t_on, &y, &mo, &d);
+        osw_date(r.t_on, &y, &mo, &d);
         snprintf(t, sizeof t, "%04d-%02d-%02d %02u:%02u", y, mo, d, (unsigned)(r.t_on / 3600u % 24u),
                  (unsigned)(r.t_on / 60u % 60u));
         out_obj(o, NULL);
@@ -274,7 +264,7 @@ static int c_adif(out_t *o, int argc, char **argv) {
         size_t n = 0;
         int y, mo, d;
         rec_text(&r, call, grid);
-        civil(r.t_on, &y, &mo, &d);
+        osw_date(r.t_on, &y, &mo, &d);
         n += field(line + n, sizeof line - n, "CALL", call);
         n += field(line + n, sizeof line - n, "GRIDSQUARE", grid);
         n += field(line + n, sizeof line - n, "MODE", r.mode == QLOG_FT4 ? "MFSK" : "FT8");

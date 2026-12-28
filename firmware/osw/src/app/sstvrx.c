@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: MIT
 #include "sstvrx.h"
 
-#include <stdio.h>
+#include <math.h>
 #include <string.h>
 
 #include "app.h"
 #include "bands.h"
+#include "pics.h"
 #include "rx.h"
 #include "tx.h"
 
@@ -22,6 +23,9 @@ static struct {
     uint32_t pictures;
     int64_t utc_ms;
     uint32_t dial_hz;
+    uint16_t line;         // of the last call
+    float snr;             // summed over the lines
+    const char *why;       // the last picture was not kept
 } R;
 
 static const struct {   // modes that are not here, after the Dayton paper: named when their header comes
@@ -52,6 +56,7 @@ const char *sstvrx_start(uint16_t *img, void *mem, size_t len) {
     memset(&R, 0, sizeof R);
     if (!img || !mem || len < sizeof(sstv_rx) || ((uintptr_t)mem & 7u))
         return "too little memory for the SSTV decoder";
+    pics_none(img);
     R.d = (sstv_rx *)mem;
     sstv_rx_init(R.d, img);
     R.rd = g_rx.audio_w;
@@ -144,6 +149,20 @@ static void event(void) {   // a picture began or ended
     out_end(o, 0);
 }
 
+static void picture(bool end) {   // g_pic: the picture as far as it has come; one that is worth it is kept
+    const sstv_rx *d = R.d;
+    g_pic.i = (pics_info){.utc_ms = R.utc_ms, .dial_hz = R.dial_hz, .kind = PICS_RX, .mode = d->id, .lines = d->line,
+                          .snr_db = (int16_t)lroundf(d->line ? R.snr / (float)d->line : 0.0f)};
+    if (!end)
+        g_pic.kept = -1;
+    else if (g_app.set.sstv_keep && !R.stopped && 2 * d->line >= sstv_get(d->id)->lines)
+        R.why = pics_keep();
+}
+
+const char *sstvrx_not_kept(void) {
+    return R.why;
+}
+
 static void follow_dial(void) {   // the dial up by so many Hz: in USB the tones come so much lower, in LSB higher
     uint32_t dial = radio_rx_hz(&g_app.radio);
     bool usb = mode_is_usb(g_app.radio.mode);
@@ -162,10 +181,10 @@ void sstvrx_poll(void) {
     if (!R.d)
         return;
     uint32_t w = g_rx.audio_w;
-    if (tx_active()) {   // the monitor would bring our own picture
+    if (tx_active())     // the monitor would bring our own picture
         sstvrx_end();
+    if (tx_active() || pics_busy())   // the picture must stay as it is until it is written
         R.rd = w;
-    }
     follow_dial();
     if (w - R.rd > RX_AUDIO_N - 64u)   // fell behind the receiver: a gap, which the decoder bridges
         R.rd = w - (RX_AUDIO_N - 64u);
@@ -182,87 +201,24 @@ void sstvrx_poll(void) {
         if (!app_utc_ms(&R.utc_ms))
             R.utc_ms = -1;
         R.state = SSTV_PICTURE;
+        R.line = 0;
+        R.snr = 0.0f;
+        R.why = NULL;
+        picture(false);
         event();
     }
+    if (R.d->line > R.line)
+        R.snr += R.d->snr_db * (float)(R.d->line - R.line);
+    R.line = R.d->line;
     if (R.d->state != R.state) {
         if (R.d->state != SSTV_FIND)
             event();
+        if (R.state == SSTV_PICTURE)
+            picture(true);
         R.state = R.d->state;
     }
 }
 
-// ---------------------------------------------------------------- console
-static int why_not(out_t *o, const char *why) {
-    if (!why)
-        return 0;
-    out_errorf(o, "%s", why);
-    return 1;
-}
-
-static int c_status(out_t *o, int argc, char **argv) {
-    (void)argc;
-    (void)argv;
-    sstvrx_status s;
-    sstvrx_get(&s);
-    out_str(o, "state", sstvrx_state_name(&s));
-    if (s.id >= 0) {
-        out_str(o, "mode", sstv_get(s.id)->key);
-        out_int(o, "line", s.line);
-        out_int(o, "lines", s.lines);
-        out_bool(o, "by_hand", s.by_hand);
-        out_float(o, "off_hz", s.off_hz, 1);
-        out_float(o, "ppm", s.ppm, 1);
-        out_float(o, "snr_db", s.snr_db, 1);
-    }
-    if (s.state == SSTV_PICTURE)
-        out_int(o, "left_s", s.left_s);
-    if (s.on)
-        out_uint(o, "pictures", s.pictures);
-    if (s.other)
-        out_str(o, "not_here", s.other);
-    return 0;
-}
-
-static int c_rx(out_t *o, int argc, char **argv) {
-    static const char u[] = "usage: sstv rx martin1|martin2|scottie1|scottie2|robot36 | sstv rx stop";
-    if (argc != 2) {
-        out_errorf(o, "%s", u);
-        return 1;
-    }
-    if (!strcmp(argv[1], "stop")) {
-        sstvrx_end();
-        return c_status(o, 0, NULL);
-    }
-    int id = sstv_by_key(argv[1]);
-    if (id < 0) {
-        out_errorf(o, "%s", u);
-        return 1;
-    }
-    int rc = why_not(o, sstvrx_hand(id));
-    return rc ? rc : c_status(o, 0, NULL);
-}
-
-static int c_tune(out_t *o, int argc, char **argv) {
-    (void)argc;
-    (void)argv;
-    int rc = why_not(o, sstvrx_tune());
-    if (rc)
-        return rc;
-    out_uint(o, "hz", g_app.radio.vfo[g_app.radio.cur]);
-    out_str(o, "mode", mode_name(g_app.radio.mode));
-    return 0;
-}
-
-static const cons_cmd k_sstv[] = {
-    {"status", "", "the picture being received or the last one", c_status},
-    {"rx", "<mode>|stop", "start by hand in the middle of a picture (martin1, ...), or end it", c_rx},
-    {"tune", "", "the dial to the band's image centre of activity", c_tune},
-};
-static const cons_group g_sstv = {"sstv", "SSTV in the radio: pictures received on the SSTV screen", k_sstv,
-                                  (int)(sizeof k_sstv / sizeof k_sstv[0])};
-
-void sstvrx_init(cons *con) {
+void sstvrx_init(void) {
     memset(&R, 0, sizeof R);
-    if (con)
-        cons_add(con, &g_sstv);
 }

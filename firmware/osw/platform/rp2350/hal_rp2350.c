@@ -8,8 +8,10 @@
 //   codec        PCM3060 over I2C1, its I/Q and audio by a PIO and DMA (codec.c); core 1 runs the receiver
 //   display      ST7796S on SPI0 with DMA (lcd.c), its touch through the SC18IS606 (touch.c), LVGL (gui_rp2350.c);
 //                the bench runs all of it but the pins and the touch, without a display
-//   flash        settings and calibration in four sectors 64 KiB below the end of the flash; the last 48 KiB stay
-//                free (the RP2350-E10 workaround block of UF2 files can land in the last page)
+//   flash        settings and calibration in four sectors 64 KiB below the end of the flash, then the QSO log (32
+//                KiB); the last 16 KiB stay free (the RP2350-E10 workaround block of UF2 files can land in the last
+//                page). Below them the voice memories (512 KiB), below those the SSTV pictures (1476 KiB); the program
+//                ends below all of it
 //   transmitter  txhw.c: the envelope's PWM, the PIO, the ADC's stream and the fast checks
 // SPDX-License-Identifier: MIT
 #include <stdarg.h>
@@ -797,6 +799,15 @@ bool hal_slot_write(int slot, const void *data, size_t n) {
     return flash_safe_execute(flash_do, &j, 500) == PICO_OK;
 }
 
+// What the radio keeps besides: a sector erased or a page programmed, never in the program.
+static bool data_job(uint32_t at, const uint8_t *page, bool erase) {
+    if (hal_tx_running() || (uintptr_t)&__flash_binary_end - XIP_BASE > at)
+        return false;
+    flash_job j = {at, page, page ? FLASH_PAGE_SIZE : 0u, NULL, erase};
+    watchdog_feed();
+    return flash_safe_execute(flash_do, &j, 500) == PICO_OK;
+}
+
 // The voice memories below the store, 512 KiB.
 #define VMEM_OFFSET (STORE_OFFSET - HAL_VMEM_N * HAL_VMEM_SIZE)
 
@@ -805,13 +816,8 @@ const uint8_t *hal_vmem(int i) {
 }
 
 static bool vmem_job(int i, uint32_t off, const uint8_t *page, bool erase) {
-    uint32_t at = VMEM_OFFSET + (uint32_t)i * HAL_VMEM_SIZE + off;
-    if (i < 0 || i >= HAL_VMEM_N || off >= HAL_VMEM_SIZE || hal_tx_running() ||
-        (uintptr_t)&__flash_binary_end - XIP_BASE > VMEM_OFFSET)
-        return false;
-    flash_job j = {at, page, page ? FLASH_PAGE_SIZE : 0u, NULL, erase};
-    watchdog_feed();
-    return flash_safe_execute(flash_do, &j, 500) == PICO_OK;
+    return i >= 0 && i < HAL_VMEM_N && off < HAL_VMEM_SIZE &&
+           data_job(VMEM_OFFSET + (uint32_t)i * HAL_VMEM_SIZE + off, page, erase);
 }
 
 bool hal_vmem_erase(int i, uint32_t off) {
@@ -820,6 +826,26 @@ bool hal_vmem_erase(int i, uint32_t off) {
 
 bool hal_vmem_page(int i, uint32_t off, const uint8_t *page) {
     return !(off & (HAL_VMEM_PAGE - 1u)) && vmem_job(i, off, page, false);
+}
+
+// The SSTV pictures below the voice memories, 1476 KiB.
+#define PICS_OFFSET (VMEM_OFFSET - HAL_PICS_N * HAL_PICS_SIZE)
+
+const uint8_t *hal_pics(int i) {
+    return (const uint8_t *)(XIP_BASE + PICS_OFFSET + (uint32_t)(i >= 0 && i < HAL_PICS_N ? i : 0) * HAL_PICS_SIZE);
+}
+
+static bool pics_job(int i, uint32_t off, const uint8_t *page, bool erase) {
+    return i >= 0 && i < HAL_PICS_N && off < HAL_PICS_SIZE &&
+           data_job(PICS_OFFSET + (uint32_t)i * HAL_PICS_SIZE + off, page, erase);
+}
+
+bool hal_pics_erase(int i, uint32_t off) {
+    return !(off & (HAL_PICS_SECTOR - 1u)) && pics_job(i, off, NULL, true);
+}
+
+bool hal_pics_page(int i, uint32_t off, const uint8_t *page) {
+    return !(off & (HAL_PICS_PAGE - 1u)) && pics_job(i, off, page, false);
 }
 
 // The QSO log above the four slots of the store, 32 KiB of its 64.
@@ -831,11 +857,7 @@ const uint8_t *hal_qlog(void) {
 }
 
 static bool qlog_job(uint32_t off, const uint8_t *page, bool erase) {
-    if (off >= HAL_QLOG_SIZE || hal_tx_running())
-        return false;
-    flash_job j = {QLOG_OFFSET + off, page, page ? FLASH_PAGE_SIZE : 0u, NULL, erase};
-    watchdog_feed();
-    return flash_safe_execute(flash_do, &j, 500) == PICO_OK;
+    return off < HAL_QLOG_SIZE && data_job(QLOG_OFFSET + off, page, erase);
 }
 
 bool hal_qlog_erase(uint32_t off) {
@@ -856,6 +878,7 @@ void hal_get_info(hal_info *i) {
     i->board_id = id;
     i->sys_hz = clock_get_hz(clk_sys);
     i->flash_used = (uint32_t)((uintptr_t)&__flash_binary_end - XIP_BASE);
+    i->data_offset = PICS_OFFSET;
     i->store_offset = STORE_OFFSET;
     i->flash_size = PICO_FLASH_SIZE_BYTES;
     i->watchdog_reset = g_watchdog_reset;

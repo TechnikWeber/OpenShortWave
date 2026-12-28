@@ -33,8 +33,7 @@ typedef struct {
     alabel sp_info, dec_title, tx_text;
     lv_obj_t *dec;       // the decoded text: two rows of a teleprinter
     int cols;            // characters a row
-    lv_obj_t *row0[10];   // the labels of the top row: letters, or digits
-    bool digits;
+    gk_letters kb;
     char txt[TXT_MAX + 1];
     uint32_t t_fft;
     float pw[ZN];        // averaged power per bin
@@ -48,9 +47,6 @@ GK_STATE(cw_screen, C);
 static cpx *const g_z = (cpx *)(void *)(gk_pool + W * SP_H);
 _Static_assert(W * SP_H * 2 % 8 == 0 && W * SP_H * 2 + ZN * sizeof(cpx) <= sizeof gk_pool,
                "the CW screen's FFT fits into gk_pool");
-
-static const char *const k_rows[3] = {"QWERTYUIOP", "ASDFGHJKL\x08", "ZXCVBNM/?."};
-static const char k_digits[] = "1234567890";
 
 // ---------------------------------------------------------------- the text to send
 static void txt_add(const char *s) {
@@ -72,9 +68,7 @@ static void show_txt(void) {   // the text being typed; while it is empty, what 
     al_set(&C.tx_text, t);
 }
 
-static void on_char(lv_event_t *e) {
-    int code = event_ud(e);
-    char ch = (char)code;
+static void on_char(char ch) {
     if (ch == '\x08') {
         size_t n = strlen(C.txt);
         if (n)
@@ -86,23 +80,12 @@ static void on_char(lv_event_t *e) {
     show_txt();
 }
 
-static void on_top(lv_event_t *e) {   // the top row: a letter, or a digit after 123
-    int i = event_ud(e);
-    char s[2] = {C.digits ? k_digits[i] : k_rows[0][i], 0};
-    txt_add(s);
-    show_txt();
-}
-
 static void on_special(lv_event_t *e) {
     char t[48];
     const char *call = g_app.set.callsign[0] ? g_app.set.callsign : "N0CALL";
     switch (event_ud(e)) {
     case 0:   // 123
-        C.digits = !C.digits;
-        for (int i = 0; i < 10; i++) {
-            char s[2] = {C.digits ? k_digits[i] : k_rows[0][i], 0};
-            lv_label_set_text(C.row0[i], s);
-        }
+        gk_letters_123(&C.kb);
         break;
     case 1:
         snprintf(t, sizeof t, "CQ CQ DE %s %s K ", call, call);
@@ -217,24 +200,7 @@ static void key(int i) {
 }
 
 static void build_keyboard(lv_obj_t *scr) {
-    for (int r = 0; r < 3; r++) {
-        for (int i = 0; i < 10; i++) {
-            int x0 = (int)lroundf(2.0f + (float)i * 47.8f), y = 188 + r * 32;
-            char ch = k_rows[r][i];
-            lv_obj_t *b = r == 0 ? button(scr, x0, y, 46, 30, on_top, i) : button(scr, x0, y, 46, 30, on_char, ch);
-            lv_obj_set_style_radius(b, 5, 0);
-            lv_obj_t *l = label(b, &osw_font_sans_bold_13, COL(K_TEXT));
-            if (ch == '\x08')
-                lv_label_set_text(l, "\xe2\x8c\xab");
-            else {
-                char s[2] = {ch, 0};
-                lv_label_set_text(l, s);
-            }
-            lv_obj_center(l);
-            if (r == 0)
-                C.row0[i] = l;
-        }
-    }
+    gk_letters_build(scr, &C.kb, 188, on_char);
     static const struct {
         const char *t;
         int w;
@@ -362,4 +328,4 @@ static void status(out_t *o) {
     out_str(o, "decoded", d);
 }
 
-const gk_screen scr_cw = {"cw", build, update, key, status, NULL};
+const gk_screen scr_cw = {"cw", build, update, key, status, NULL, NULL};

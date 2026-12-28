@@ -252,6 +252,18 @@ extern const gk_sheet gk_mode_sheet;   // scr_rx.c
 // A note in the middle of the screen for 2.5 s (what a key will do once it exists, say).
 void gk_toast(const char *text);
 
+// ---------------------------------------------------------------- the keyboard's letters (keyboard.c)
+typedef struct {
+    void (*type)(char c);   // gets each character, 8 for the backspace
+    lv_obj_t *top[10];      // the labels of the top row: letters, or digits
+    bool digits;
+} gk_letters;
+
+// Three rows of ten keys across the parent, 32 px apart, from y0 on; k lies in the screen's state.
+void gk_letters_build(lv_obj_t *parent, gk_letters *k, int y0, void (*type)(char c));
+void gk_letters_type(gk_letters *k, int i);   // as a tap on key i, 0 to 29
+void gk_letters_123(gk_letters *k);           // the top row: digits, or letters again
+
 // ---------------------------------------------------------------- screens
 typedef enum {
     SCR_RX, SCR_TX, SCR_FT8, SCR_CW, SCR_TEST, SCR_CAL, SCR_SET, SCR_ANA, SCR_FT4, SCR_SSTV, SCR_COUNT
@@ -264,6 +276,7 @@ typedef struct {
     void (*key)(int i);             // soft key i (taps and gui key)
     void (*status)(out_t *o);       // more for gui status, may be NULL
     void (*leave)(void);            // before the next screen is built, may be NULL
+    bool (*ready)(void);            // may the next one be built? Asked at every gui_poll until it may; NULL: at once
 } gk_screen;
 
 extern const gk_screen scr_rx, scr_tx, scr_ft8, scr_cw, scr_test, scr_cal, scr_set, scr_ana, scr_ft4, scr_sstv;

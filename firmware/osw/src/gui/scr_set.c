@@ -152,4 +152,4 @@ static void status(out_t *o) {
     out_bool(o, "changed", E.changed);
 }
 
-const gk_screen scr_set = {"settings", build, update, key, status, NULL};
+const gk_screen scr_set = {"settings", build, update, key, status, NULL, NULL};

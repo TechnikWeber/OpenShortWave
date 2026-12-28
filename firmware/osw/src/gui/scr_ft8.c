@@ -596,5 +596,5 @@ static void status(out_t *o) {
         out_str(o, "hint", lv_label_get_text(F.note));   // "note" is the toast's
 }
 
-const gk_screen scr_ft8 = {"ft8", build, update, key, status, leave};
-const gk_screen scr_ft4 = {"ft4", build_ft4, update, key, status, leave};
+const gk_screen scr_ft8 = {"ft8", build, update, key, status, leave, NULL};
+const gk_screen scr_ft4 = {"ft4", build_ft4, update, key, status, leave, NULL};

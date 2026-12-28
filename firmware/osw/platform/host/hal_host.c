@@ -154,6 +154,7 @@ void sim_reset(bool board) {
 static uint8_t g_vmem[HAL_VMEM_N][HAL_VMEM_SIZE];   // the voice memories' flash: kept by sim_reset
 static uint8_t g_qlog[HAL_QLOG_SIZE];                 // the QSO log's: kept too
 static bool g_qlog_blank;                              // ... erased once
+static uint8_t g_pics[HAL_PICS_N][HAL_PICS_SIZE] __attribute__((aligned(8)));   // and the SSTV pictures
 
 void sim_set_board(osw_board_id id) {
     S.id = id;
@@ -162,6 +163,7 @@ void sim_set_board(osw_board_id id) {
 void sim_erase_flash(void) {
     memset(S.flash, 0xFF, sizeof S.flash);
     memset(g_vmem, 0xFF, sizeof g_vmem);
+    memset(g_pics, 0xFF, sizeof g_pics);
     memset(g_qlog, 0xFF, sizeof g_qlog);
     g_qlog_blank = true;
 }
@@ -944,6 +946,27 @@ bool hal_vmem_page(int i, uint32_t off, const uint8_t *page) {
     return true;
 }
 
+const uint8_t *hal_pics(int i) {
+    return g_pics[i >= 0 && i < HAL_PICS_N ? i : 0];
+}
+
+bool hal_pics_erase(int i, uint32_t off) {
+    if (i < 0 || i >= HAL_PICS_N || off >= HAL_PICS_SIZE || (off & (HAL_PICS_SECTOR - 1u)) || T.run)
+        return false;
+    memset(&g_pics[i][off], 0xFF, HAL_PICS_SECTOR);
+    return true;
+}
+
+bool hal_pics_page(int i, uint32_t off, const uint8_t *page) {
+    if (i < 0 || i >= HAL_PICS_N || off >= HAL_PICS_SIZE || (off & (HAL_PICS_PAGE - 1u)) || T.run)
+        return false;
+    if ((uintptr_t)page - (uintptr_t)g_pics < sizeof g_pics)   // the board cannot read the flash while it writes it
+        return false;
+    for (uint32_t k = 0; k < HAL_PICS_PAGE; k++)
+        g_pics[i][off + k] &= page[k];
+    return true;
+}
+
 const uint8_t *hal_qlog(void) {
     if (!g_qlog_blank) {   // a new chip
         memset(g_qlog, 0xFF, sizeof g_qlog);
@@ -977,6 +1000,7 @@ void hal_get_info(hal_info *i) {
     i->sys_hz = OSW_SYS_HZ;
     i->flash_size = 4u << 20;
     i->store_offset = i->flash_size - 64u * 1024u;
+    i->data_offset = i->store_offset - (uint32_t)(sizeof g_vmem + sizeof g_pics);
     i->flash_used = 256u * 1024u;
 }
 
