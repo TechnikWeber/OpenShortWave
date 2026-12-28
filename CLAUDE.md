@@ -171,10 +171,10 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
   the self-calibration; a few seconds. Rerun it after a change of `BPF`, of the sampling capacitors, of the resistors
   at U403 or of the tap R908–R911, and take its full scale and tap levels over into `firmware/osw/src/app/rx.h`.
 - `sim/toroids/toroids.py`: the hand-wound toroids of both boards (turns, trimming, loss, coupling); a good minute, then
-  `--power` (two minutes). It takes the cores and turns from both boards' `design.py` and the values from `sim/bands.py`
+  `--power` (two minutes). It takes the cores and turns from both boards' schematics and the values from `sim/bands.py`
   and `sim/pa/pa25.py`: rerun it after a change there and take its tables over into its README and
-  `hardware/WINDING.md`. The turns in both `design.py` are its results; `--check` compares them, and the model with
-  formulas and published measurements.
+  `hardware/WINDING.md`. The turns in both `design.py` are its results; `--check` compares the schematics with them, and
+  the model with formulas and published measurements.
 - `sim/tuner/tuner.py`: the antenna tuner (values, loss and stress at 25 W, the tuning run, the supply from J903);
   about three minutes. It reads `sim/pa/results/thermal_raw.json`, so rerun it after `thermal.py`.
 - `sim/mech/plate.py`: the bending of the board at the controls and the antenna jack on its mounting holes; both boards

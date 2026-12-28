@@ -341,6 +341,17 @@ def wire_for(core, n):
 ABOVE = {"class E network": 1.02, "low-pass": 1.06}
 
 
+def values(sheet):
+    """{reference: value} of the symbols on a sheet of a KiCad schematic. Read from the file itself: design.py would need
+    KiCad's symbol library, which the machine of the CI does not have."""
+    import kisch
+    out = {}
+    for s in kisch.find(kisch.parse(sheet.read_text(encoding="utf-8")), "symbol"):
+        prop = {p[1]: p[2] for p in kisch.find(s, "property")}
+        out[prop["Reference"]] = prop["Value"]
+    return out
+
+
 def positions():
     """The inductors of both boards that have a value to meet: board, parts, band, use, core with mix, turns in the
     schematic, inductance of the design [nH], turns from A_L times turns squared, current at full power [A rms]."""
@@ -349,7 +360,8 @@ def positions():
     amps = json.loads((ROOT / "sim" / "pa" / "results" / "parts25.json").read_text(encoding="utf-8"))
     out = []
     for name in boards.NAMES:
-        val = {p.ref: p.value for s in boards.Board(name).part("design").SHEETS for p in s.parts()}
+        prj = boards.Board(name).prj
+        val = values(prj / "pa_net.kicad_sch") | values(prj / "lowpass.kicad_sch")
         for i, (band, b) in enumerate(BANDS.items()):
             ls = pa25.NET[pa25.BEST][band][2] if name == "25w" else b.l_s * 1e9
             for refs, use, role, l_nh in ((f"L11{i}1", "class E network", "series L", ls),
