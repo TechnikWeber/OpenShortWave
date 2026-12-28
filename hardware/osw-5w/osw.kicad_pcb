@@ -96470,6 +96470,182 @@
 			(justify left bottom)
 		)
 	)
+	(gr_text "+5VA"
+		(at 80 65.6 0)
+		(layer "F.SilkS")
+		(uuid "14c75740-b3da-4ec8-94d4-595cdee69422")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND"
+		(at 88.7 67.2 0)
+		(layer "F.SilkS")
+		(uuid "83602339-8163-4417-a1cc-a7085a3ffb4b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+3V3F"
+		(at 94.6 128.7 0)
+		(layer "F.SilkS")
+		(uuid "0a05ca54-6ff4-425b-a6ba-ddb53e5c6433")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+VIN"
+		(at 101.7 62.9 0)
+		(layer "F.SilkS")
+		(uuid "d886b4ae-23c3-4966-84b0-da72fc0728fa")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+5V"
+		(at 103.6 56.8 0)
+		(layer "F.SilkS")
+		(uuid "1e1fc436-cc66-466e-bbff-24ef2a6723e9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+5VF"
+		(at 103.6 104 0)
+		(layer "F.SilkS")
+		(uuid "77aacfb5-4536-4c26-8bd0-d4603061d06a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+3V3"
+		(at 119.1 79.2 0)
+		(layer "F.SilkS")
+		(uuid "29b297eb-f30d-4c91-9ad5-9c302fcfcd8d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SW_ENV"
+		(at 141.8 131 0)
+		(layer "F.SilkS")
+		(uuid "e6693ae3-9b42-4abb-ab5c-be581bb10a87")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "I"
+		(at 143.2 65.9 0)
+		(layer "F.SilkS")
+		(uuid "4dce8be3-a15b-4e9f-9961-441713b297cb")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "Q"
+		(at 144.4 53.8 0)
+		(layer "F.SilkS")
+		(uuid "dd742035-baa8-4d98-ae35-d56ed4623bf8")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "CLK_TX"
+		(at 161.1 92.8 0)
+		(layer "F.SilkS")
+		(uuid "7630395a-0a7a-4e91-9158-7457c73f50e6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "CLK_RX"
+		(at 163.8 80.5 0)
+		(layer "F.SilkS")
+		(uuid "c166d319-b493-45f3-9993-f4f32716a786")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "V_ENV"
+		(at 169 156.6 0)
+		(layer "F.SilkS")
+		(uuid "836fe7b2-61d8-4396-b512-683994797e52")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "DRV_DIS"
+		(at 190.5 106.6 0)
+		(layer "F.SilkS")
+		(uuid "99ec5505-77bb-46ad-ad07-cb96cce35501")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "Relay driver"
+		(at 208.9 93 0)
+		(layer "F.SilkS")
+		(uuid "a4a8b026-ac65-4a0c-8137-03e114cddd1c")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "Drain"
+		(at 220 116.2 0)
+		(layer "F.SilkS")
+		(uuid "a5b9623e-ca07-4391-9ba9-58faff57ce66")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "+3V3"
 		(at 64.75 115 270)
 		(layer "F.SilkS")
@@ -96505,6 +96681,161 @@
 				(bold yes)
 			)
 			(justify left bottom)
+		)
+	)
+	(gr_text "RF choke"
+		(at 210.2 96.9 0)
+		(layer "F.SilkS")
+		(uuid "6244c716-b38a-4038-86a0-fa68919282ff")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+			)
+		)
+	)
+	(gr_text "80 m"
+		(at 183.6 53.5 0)
+		(layer "F.SilkS")
+		(uuid "4e38dd3b-9352-4e0e-9994-c1f7ccdaeeec")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "40 m"
+		(at 183.6 62.6 0)
+		(layer "F.SilkS")
+		(uuid "218c2c40-da22-4da9-9942-a40dc2baeb11")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "20 m"
+		(at 183.6 72.4 0)
+		(layer "F.SilkS")
+		(uuid "ce0ea785-f059-4adf-aba4-543d0ae1ced9")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "10 m"
+		(at 183.6 82 0)
+		(layer "F.SilkS")
+		(uuid "9d0c2f54-98c7-4d9d-8808-4dcea9b9a38f")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "PA network 40 m"
+		(at 252.4 130.3 0)
+		(layer "F.SilkS")
+		(uuid "f0728c32-080c-4732-a57d-7fb4c4c1c2f7")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "PA network 10 m"
+		(at 262.2 102.7 0)
+		(layer "F.SilkS")
+		(uuid "b86f7325-6627-4c05-817a-033da0fe079d")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "PA network 20 m"
+		(at 274.3 112.9 0)
+		(layer "F.SilkS")
+		(uuid "35ba74bb-9c98-4433-bfb1-3eca10593d31")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "PA network 80 m"
+		(at 274.3 120.7 0)
+		(layer "F.SilkS")
+		(uuid "26f22e09-9730-42e2-a957-1c438f582b63")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "10 m"
+		(at 279 56 0)
+		(layer "F.SilkS")
+		(uuid "0abf27be-e1b1-4693-902b-f9d19cb2a805")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "20 m"
+		(at 279 66.5 0)
+		(layer "F.SilkS")
+		(uuid "44379df9-cf9b-4081-9507-a74b52578779")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "40 m"
+		(at 279 79.3 0)
+		(layer "F.SilkS")
+		(uuid "0213519f-ed13-4378-b231-a38622c0e069")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "80 m"
+		(at 279.5 87.7 0)
+		(layer "F.SilkS")
+		(uuid "4de1f072-b40d-447c-a4da-63cd94b6a32c")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
 		)
 	)
 	(gr_text "OpenShortWave · OSW v0.3\n5 W HF transceiver 80/40/20/10 m\n\nSSB · CW · AM · FM · FT8\nTechnikWeber · DL4PW · 2026"
@@ -96624,6 +96955,160 @@
 			(justify left bottom)
 		)
 	)
+	(gr_text "Touch"
+		(at 73 141.5 0)
+		(layer "F.SilkS")
+		(uuid "68363e2c-e879-4cfc-b8b3-5415640c94f5")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Front supply"
+		(at 97.3 122.7 0)
+		(layer "F.SilkS")
+		(uuid "2471ba7d-b822-43a0-8298-1796257f6fd0")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Power"
+		(at 99.9 66.6 0)
+		(layer "F.SilkS")
+		(uuid "6be8ddcb-6789-4ba8-b836-e24199448491")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Mic + phones amp"
+		(at 104.5 135.3 0)
+		(layer "F.SilkS")
+		(uuid "bcaf695b-cbc6-4ff0-a60a-27056f182442")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Speaker amp"
+		(at 116.3 118.6 0)
+		(layer "F.SilkS")
+		(uuid "54caeafa-42e7-48d4-afad-dd0d2caa5533")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Codec"
+		(at 121.6 94.1 0)
+		(layer "F.SilkS")
+		(uuid "d28f83f9-cdd9-44f7-bfc8-9104952d3f46")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Synthesizer"
+		(at 155.5 96.1 0)
+		(layer "F.SilkS")
+		(uuid "2298a448-bdad-4056-8b25-30a0e2e5bce7")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Envelope supply"
+		(at 158 116.5 0)
+		(layer "F.SilkS")
+		(uuid "be0340dd-dc9c-47db-8a4c-cb39b2a70f59")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "I/O + ADC"
+		(at 169.5 75.4 0)
+		(layer "F.SilkS")
+		(uuid "6d0767d3-eb04-47c2-a9eb-edeeb581ab76")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "PA driver"
+		(at 186.8 120 0)
+		(layer "F.SilkS")
+		(uuid "c577675b-8855-4252-b94a-bc392faeefc0")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "PA"
+		(at 215 134.5 0)
+		(layer "F.SilkS")
+		(uuid "fb2debd7-9c8b-4f5a-9f14-29614fb619c0")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "T/R relay"
+		(at 216 87.9 0)
+		(layer "F.SilkS")
+		(uuid "197e0908-8662-4337-bbb1-7604d5486b77")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "SWR coupler"
+		(at 220.7 72.9 0)
+		(layer "F.SilkS")
+		(uuid "b3e84db8-8ead-4d40-8b36-c74c45649740")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Accessory port"
+		(at 261 134.2 0)
+		(layer "F.SilkS")
+		(uuid "de7dd4b9-5a57-43d1-ab12-23a00842e34a")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
 	(gr_text "MIC INT"
 		(at 85 164.25 90)
 		(layer "F.SilkS")
@@ -96676,17 +97161,26 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "Low-pass"
-		(at 280.75 80 90)
+	(gr_text "Band-pass"
+		(at 178.6 67 90)
 		(layer "F.SilkS")
-		(uuid "263472a1-8bd3-4109-914b-ea73a7b4ea6c")
+		(uuid "c7da37ed-b92d-40b1-8fea-be4b13a2164a")
 		(effects
 			(font
 				(size 1.5 1.5)
 				(thickness 0.3)
-				(bold yes)
 			)
-			(justify left bottom)
+		)
+	)
+	(gr_text "Low-pass"
+		(at 282.6 67 90)
+		(layer "F.SilkS")
+		(uuid "bafdd102-c96c-4469-8670-aecf00d35564")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
 		)
 	)
 	(gr_text "-"

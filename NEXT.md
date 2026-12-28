@@ -56,6 +56,7 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
   loudspeaker amplifier stays out until the first board has shown that it works.
 - [x] **The accessory port not fitted on the 5 W board either, and one board to build** (28 December 2026, z33): the
   order list is for one 25 W board now, with its shipping limits, and the air coil L1131 needs no meter.
+- [x] **Labels on both boards** (28 December 2026, z34): the areas, the band at every coil, the nets at the test points.
 
 ## Before ordering the 25 W board
 
@@ -74,7 +75,7 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
   house (D24).
 - [ ] The texts of the silkscreen placed finely, together with the owner; then `render3d.py`, `layers.py` and
   `fab.py --docs` once more. To look at again: RF OUT and 50Ω, which made room for the hole H9 (z24), and the GitHub
-  line at the front edge, which made room for H13 (z32).
+  line at the front edge, which made room for H13 (z32), and the labels of the areas and bands (z34).
 - [ ] The tag `osw-25w-v0.3` when the owner asks: `release.yml` then publishes the fabrication files. After the last
   change of the board `fab.py` writes the files for JLCPCB anew, also those in the owner's folder. JLCPCB makes five
   boards at least and assembles two of them at least.

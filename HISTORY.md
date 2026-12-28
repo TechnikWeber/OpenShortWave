@@ -939,6 +939,15 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        A meter is for the low-pass coils, whose three must match.
      - **JLCPCB makes five boards at least and assembles two of them at least:** so there is a spare with parts, and
        bare ones to practise the soldering of the EPC2052 on.
+   - z34. **Labels on the silkscreen of both boards, 28 December 2026** (the owner's wish: which coil is for which band,
+     what is low-pass and what is not, and the other areas named like the receiver). 45 new texts on the 5 W board and
+     47 on the 25 W board, only on F.Silkscreen; the designator of R910 on the 25 W board moved. Placed by a search for
+     free room that keeps clear of pads, parts, holes and other texts, then looked at; a script checked that the nearest
+     coil of every band label belongs to that band, and that every label at a test point names the net of that point.
+     DRC, parity, netlist and layout check find nothing on either board, and of the Gerbers of the 25 W board only the
+     one of the front silkscreen has changed. Where they stand:
+     [5 W board](hardware/osw-5w/LAYOUT.md#v03-28-december-2026), item 7,
+     [25 W board](hardware/osw-25w/LAYOUT.md#routing-of-v03-from-22-december-2026), item 17.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

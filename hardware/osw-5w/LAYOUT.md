@@ -116,6 +116,15 @@ left corner of the board. All of it was laid by explicit geometry; the tracks ar
 6. **The accessory header J903** sits on the bottom at its old place, x 217.0 and 219.54, y 95.5–105.7 (the owner's
    decision of 28 December 2026, as on the 25 W board). Turned over, it has its signals in the right column and its ground
    pins in the left one, so SDA, SCL and TR run between the ground pins to it, and ACC_5V passes behind the first one.
+7. **Labels for the areas, the bands and the test points** (the owner's wish of 28 December 2026): 45 more texts on
+   F.Silkscreen. The areas in the size of "Receiver": Power, Front supply, Codec, Synthesizer, I/O + ADC, Band-pass,
+   Low-pass, SWR coupler, T/R relay, PA driver, PA, Envelope supply, Accessory port, Touch, Mic + phones amp and Speaker
+   amp; Relay driver smaller, beside U205. The band stands beside every row of the low-pass and of the band-pass and
+   beside every coil of the PA networks, and L801 is marked as the RF choke. Fifteen of the seventeen test points on the
+   top carry their net (+VIN, GND, +5V, CLK_RX, Drain, V_ENV and so on); TP105 (+3.3VA) and TP802 (the gate G1) have no
+   room for it. "Low-pass" moved to the right edge, beside the bands. No text lies on a pad, under a part or closer than
+   0.2 mm to another one, and no letter crosses the hole of a via. In front, the display covers those below it once it
+   is mounted.
 
 ## Quick guide: track by track
 
@@ -740,7 +749,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   it. The pads of its posts keep 0.75 mm from the edge.
 - **Silkscreen:** without warnings since 15 December 2026, the owner's labels included; after a change keep it so
   (strokes of at least 0.15 mm, reference designators readable next to their parts). The label "50Ω" moved behind
-  "RF OUT" on 21 December 2026, to make room for L901.
+  "RF OUT" on 21 December 2026, to make room for L901. The labels of the bands must stay with their coils: the second
+  digit of L11xx, L12xx and L13xx is the band, 0 for 80 m, 1 for 40 m, 2 for 20 m, 3 for 10 m.
 - **DRC** without errors, parity clean, zones filled.
 - **No via hole in an SMD pad** (solder would run into it), except the thermal vias in the pads of U101 and U107
   and the one in D101's large pad (15 December 2026). After a change of the routing, check it again.

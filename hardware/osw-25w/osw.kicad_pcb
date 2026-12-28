@@ -11705,7 +11705,7 @@
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R910"
-			(at -0.5 2 0)
+			(at 3.9325 0.22 0)
 			(layer "F.SilkS")
 			(uuid "ed9971e3-7a92-4d8f-8d56-b177b0d59a32")
 			(effects
@@ -113321,6 +113321,19 @@
 		(layer "Edge.Cuts")
 		(uuid "062de89f-1a05-4efc-a175-db153de5a6c7")
 	)
+	(gr_text "github.com/TechnikWeber/OpenShortWave · CERN-OHL-P-2.0"
+		(at 235.8 193.5 0)
+		(layer "F.SilkS")
+		(uuid "9b59c0b0-a902-4e46-907f-4c920924dd48")
+		(effects
+			(font
+				(size 1.8 0.9)
+				(thickness 0.22)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
 	(gr_text "SMPS off"
 		(at 61.25 78.5 0)
 		(layer "F.SilkS")
@@ -113357,6 +113370,215 @@
 			(justify left bottom)
 		)
 	)
+	(gr_text "+5VA"
+		(at 80 65.6 0)
+		(layer "F.SilkS")
+		(uuid "acd311dd-3e43-49aa-88cc-34cb60428df6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND"
+		(at 88.7 67.2 0)
+		(layer "F.SilkS")
+		(uuid "76a92dfd-37fe-4677-bce7-ab5158d7f81e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+3V3F"
+		(at 94.6 158.7 0)
+		(layer "F.SilkS")
+		(uuid "6fb80c5a-32e1-4372-a814-12853675c7c3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+VIN"
+		(at 101.7 62.9 0)
+		(layer "F.SilkS")
+		(uuid "f2fc9140-68aa-4a9c-9b56-c0d1c8f54511")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+5VF"
+		(at 103.4 135.7 0)
+		(layer "F.SilkS")
+		(uuid "d32355c3-68ab-4541-bf4e-f3bc3dad129a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+5V"
+		(at 105.5 52 0)
+		(layer "F.SilkS")
+		(uuid "b81fb5f8-977f-4007-a0a4-639393a1d024")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+3V3"
+		(at 119.1 79.2 0)
+		(layer "F.SilkS")
+		(uuid "11f65ef9-dcd3-4e7c-841a-d22b3d50e84f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "I"
+		(at 143.2 65.9 0)
+		(layer "F.SilkS")
+		(uuid "26379800-4c32-4b53-8cc5-9252d28c0849")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "Q"
+		(at 144.4 53.8 0)
+		(layer "F.SilkS")
+		(uuid "c4edcf40-4c64-4f00-b1f6-3d4bb7638831")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "CLK_TX"
+		(at 161.1 92.8 0)
+		(layer "F.SilkS")
+		(uuid "aa354e36-341f-4aca-94f9-7f92f28ace94")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "CLK_RX"
+		(at 163.8 80.5 0)
+		(layer "F.SilkS")
+		(uuid "26734ba4-a96a-4b14-8439-a9431445cec8")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "V_ENV"
+		(at 173.7 149.8 0)
+		(layer "F.SilkS")
+		(uuid "c08e1510-a7d7-40a8-b5b8-853748d993f6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SW_ENV"
+		(at 181.4 122 0)
+		(layer "F.SilkS")
+		(uuid "e9cbc2d5-183b-4b33-a165-0151afe016a9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "RF choke"
+		(at 227.5 151.9 0)
+		(layer "F.SilkS")
+		(uuid "7d579d30-7e3b-400b-9902-ce20a863cf21")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "DRV_DIS"
+		(at 229 168.6 0)
+		(layer "F.SilkS")
+		(uuid "d5bc9f42-2a70-444c-bba4-7a8faa8ebd3c")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "+5VP"
+		(at 232.5 175.8 0)
+		(layer "F.SilkS")
+		(uuid "07cf478a-7bd5-4c2e-b2d5-cbdac5daef31")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "RF choke"
+		(at 253 151.9 0)
+		(layer "F.SilkS")
+		(uuid "115be2d2-5289-4209-b732-caea88e0ca6a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "RF choke"
+		(at 283.5 151.9 0)
+		(layer "F.SilkS")
+		(uuid "3dc6e577-56d8-4f40-a2a5-22d6ac50b961")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "RF choke"
+		(at 324.6 151.9 0)
+		(layer "F.SilkS")
+		(uuid "0889f6f0-2875-4c33-8b5d-4614be5d8d3f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "11m TX lock"
 		(at 161.2 105.22143 90)
 		(layer "F.SilkS")
@@ -113389,19 +113611,6 @@
 			(font
 				(size 1 1)
 				(thickness 0.15)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "github.com/TechnikWeber/OpenShortWave · CERN-OHL-P-2.0"
-		(at 235.8 193.5 0)
-		(layer "F.SilkS")
-		(uuid "9b59c0b0-a902-4e46-907f-4c920924dd48")
-		(effects
-			(font
-				(size 1.8 0.9)
-				(thickness 0.22)
-				(bold yes)
 			)
 			(justify left bottom)
 		)
@@ -113458,6 +113667,28 @@
 			(justify left bottom)
 		)
 	)
+	(gr_text "Relay driver"
+		(at 209.2 93.2 0)
+		(layer "F.SilkS")
+		(uuid "074a6e6c-dbf7-487a-8ce5-032d82d5f680")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+			)
+		)
+	)
+	(gr_text "PA control"
+		(at 228.3 157.5 0)
+		(layer "F.SilkS")
+		(uuid "0e756984-690b-4f8c-8914-215780f1d1c2")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+			)
+		)
+	)
 	(gr_text "RF OUT"
 		(at 228 47.5 0)
 		(layer "F.SilkS")
@@ -113482,6 +113713,150 @@
 				(bold yes)
 			)
 			(justify left bottom)
+		)
+	)
+	(gr_text "80 m"
+		(at 183.6 53.5 0)
+		(layer "F.SilkS")
+		(uuid "550b62c8-f8ad-429e-b9f1-bbf3f78b9a9b")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "40 m"
+		(at 183.6 62.6 0)
+		(layer "F.SilkS")
+		(uuid "b85541bd-d645-4ea8-801e-d5f6df17eba1")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "20 m"
+		(at 183.6 72.4 0)
+		(layer "F.SilkS")
+		(uuid "7f8d768c-445f-413a-acb8-2601957b5f3d")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "10 m"
+		(at 183.6 82.2 0)
+		(layer "F.SilkS")
+		(uuid "52a44c42-9886-48fc-a930-ecb106fb54b1")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "PA network 40 m"
+		(at 227.8 100.3 0)
+		(layer "F.SilkS")
+		(uuid "7c718065-9b20-4ddb-bcbc-d9d64f00b890")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "PA network 80 m"
+		(at 258.4 100.3 0)
+		(layer "F.SilkS")
+		(uuid "952e20ce-0d8e-4693-947a-9344b0ec5980")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "Low-pass 10 m"
+		(at 263.2 46.72 0)
+		(layer "F.SilkS")
+		(uuid "9fb657f4-5ed9-4e0c-9b53-d1f03df8c763")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "Low-pass 40 m"
+		(at 263.2 90 0)
+		(layer "F.SilkS")
+		(uuid "6fcd96c3-d006-4fbc-8c17-15964659d148")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "PA network 10 m"
+		(at 290.1 100.3 0)
+		(layer "F.SilkS")
+		(uuid "216dcad1-1aa1-4109-b4fa-b4606fe8289a")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "Low-pass 20 m"
+		(at 309.7 46.72 0)
+		(layer "F.SilkS")
+		(uuid "030268ed-f225-433e-9e99-b7ea3b0204af")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "Low-pass 80 m"
+		(at 309.7 90 0)
+		(layer "F.SilkS")
+		(uuid "b4f8a65d-b10d-4e90-b4bd-617d8f525649")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "PA network 20 m"
+		(at 319.4 100.3 0)
+		(layer "F.SilkS")
+		(uuid "7554cc1f-8bdd-4720-bd40-d1f7dc7547bc")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.24)
+				(bold yes)
+			)
 		)
 	)
 	(gr_text "OpenShortWave · OSW v0.3\n25 W HF transceiver 80/40/20/10 m\n\nSSB · CW · AM · FM · FT8\nTechnikWeber · DL4PW · 2026"
@@ -113575,17 +113950,147 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "Low-pass"
-		(at 258.899999 91.25 0)
+	(gr_text "Touch"
+		(at 73.3 170.8 0)
 		(layer "F.SilkS")
-		(uuid "6b5ec87f-551f-4dc4-bfe8-e2c43fa94660")
+		(uuid "ec201bdd-2ff5-4e96-9e53-d6efb9ff6229")
 		(effects
 			(font
 				(size 1.5 1.5)
 				(thickness 0.3)
-				(bold yes)
 			)
-			(justify left bottom)
+		)
+	)
+	(gr_text "Front supply"
+		(at 97.3 152.7 0)
+		(layer "F.SilkS")
+		(uuid "9c8eaaf3-74b5-4e42-a81a-7d557f381867")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Power"
+		(at 104 65.5 0)
+		(layer "F.SilkS")
+		(uuid "194a8b55-de92-4921-96c3-fcdc2e0da6b9")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Mic + phones amp"
+		(at 104.5 166.4 0)
+		(layer "F.SilkS")
+		(uuid "e4325ed1-f0c7-475f-bbea-e44fcac939fd")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Speaker amp"
+		(at 117.1 148.5 0)
+		(layer "F.SilkS")
+		(uuid "69c19caf-7c05-4331-baab-1d244dcdd16d")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Codec"
+		(at 122 94 0)
+		(layer "F.SilkS")
+		(uuid "eccee80d-b06e-4e08-a1a5-efb98c4764f9")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Synthesizer"
+		(at 153.3 94.7 0)
+		(layer "F.SilkS")
+		(uuid "1b0a8a69-46dc-492e-9a8b-c46199ab06a4")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "I/O + ADC"
+		(at 169.5 75.4 0)
+		(layer "F.SilkS")
+		(uuid "4bc0149b-432d-40f7-bfa3-0306b464130b")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Envelope supply"
+		(at 174 126.6 0)
+		(layer "F.SilkS")
+		(uuid "67bbbe21-61d9-4bfe-973a-69aa0ed02531")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "Accessory port"
+		(at 180.8 166.2 0)
+		(layer "F.SilkS")
+		(uuid "0532aca5-c867-4e87-9d95-e3b539acbad9")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "T/R relay"
+		(at 216 87.9 0)
+		(layer "F.SilkS")
+		(uuid "808c4189-dfcc-42d4-91a6-6a26674a5635")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "SWR coupler"
+		(at 220.7 77.2 0)
+		(layer "F.SilkS")
+		(uuid "6a2f5d01-d937-4d5a-8b72-00f6bb5f8a61")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "PA stages under the heat sink"
+		(at 311.5 192 0)
+		(layer "F.SilkS")
+		(uuid "ed864814-8e9d-476d-9884-cd676b4667ae")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
 		)
 	)
 	(gr_text "MIC INT"
@@ -113638,6 +114143,17 @@
 				(bold yes)
 			)
 			(justify left bottom)
+		)
+	)
+	(gr_text "Band-pass"
+		(at 178.6 67 90)
+		(layer "F.SilkS")
+		(uuid "56fb009b-2933-4ea5-a0ee-e36de64b4c9f")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.3)
+			)
 		)
 	)
 	(gr_text "-"

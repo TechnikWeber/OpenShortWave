@@ -707,7 +707,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   it. The pads of its posts keep 0.75 mm from the edge.
 - **Silkscreen:** without warnings since 15 December 2026, the owner's labels included; after a change keep it so
   (strokes of at least 0.15 mm, reference designators readable next to their parts). The label "50Ω" moved behind
-  "RF OUT" on 21 December 2026, to make room for L901.
+  "RF OUT" on 21 December 2026, to make room for L901. The labels of the bands must stay with their coils: the second
+  digit of L8xx, L11xx, L12xx and L13xx is the band, 1 to 4 for 80, 40, 20 and 10 m with L8xx, 0 to 3 with the others.
 - **DRC** without errors, parity clean, zones filled.
 - **No via hole in an SMD pad** (solder would run into it), except the thermal vias in the pads of U101 and U107
   (on v0.2 also one in D101's large pad, 15 December 2026). After a change of the routing, check it again.
@@ -1044,3 +1045,11 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     (40 m, 80 m, 10 m, 20 m; the stage of 10 m sends 11 m as well). The DRC finds nothing at all, not even a warning:
     no errors, no warnings, no unconnected items, the schematic parity clean; `layoutcheck.py --strict` and
     `check.py` pass.
+17. **Labels for the areas, the bands and the test points** (the owner's wish of 28 December 2026): 47 more texts on
+    F.Silkscreen, as on the [5 W board](../osw-5w/LAYOUT.md#v03-28-december-2026). The low-pass filters are labelled one
+    by one, "Low-pass 10 m" and "20 m" at the rear edge, "40 m" and "80 m" in front of the coils; the strip between them
+    and the large toroids names the PA networks with their bands; "RF choke" stands in front of L811, L821, L831 and
+    L841, and "PA stages under the heat sink" at the front edge. The band-pass, the areas and fifteen test points as on
+    the 5 W board, with +5VP at TP803; TP811 to TP841 keep the band of their stage, and only TP105 has no room. "PA
+    control" stands at U802, "Relay driver" right of U205. The designator of R910 moved to the right of its resistor.
+    The old single "Low-pass" is gone. DRC, parity, the netlist and the layout check find nothing.
