@@ -164,7 +164,8 @@ How to read it:
   goes down in proportion, above SWR 3 to ≈ 1 W. A second limit holds the measured stage loss (supply power minus
   output power) at ≤ 1.5 W on average, 0.5 W per transistor. SSB never reaches it, a long carrier into a mismatch
   does. The transistors need no heat sink ([sim/pa](../../sim/pa/README.md#heat-and-the-firmware-limits)).
-- **Tuning:** tune the L11x1 of each band to 5 W at V_ENV = 11 V across the band by spreading the turns.
+- **Tuning:** tune the L11x1 of each band to 5 W at V_ENV = 11 V across the band by spreading the turns
+  ([winding guide](../WINDING.md#series-inductors-of-the-class-e-stages)).
 
 ## Front and accessory port
 

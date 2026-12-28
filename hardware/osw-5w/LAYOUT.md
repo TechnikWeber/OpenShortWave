@@ -442,8 +442,9 @@ which matters most on 10 m.
   copper.
 - **The band networks** (group PA networks): four short rows right of the relay block, C11x1 and C11x2 towards the
   relays, then the standing toroid L11x1 and C11x3. L11x1 sets the output power of its band and is tuned by
-  spreading its turns: keep every toroid reachable. Neighbouring rows couple along the toroid axes (k ≈ 0.004),
-  which does no harm: only one band is switched in.
+  spreading its turns: keep every toroid reachable. Neighbouring rows couple (k up to 0.018,
+  [sim/toroids](../../sim/toroids/README.md#coupling-between-the-coils)), which does no harm: only one band is
+  switched in.
 - **PA_OUT** from the four relays to K901 runs as one bus with RF_PWR width, away from DRAIN: the drain carries the
   unfiltered waveform with all its harmonics.
 
@@ -566,7 +567,8 @@ nothing couples from a filter's input to its output, or from one row into the ne
   isolation curve, ≈ 0.09 pF per relay from contact to contact, worst case), the copper the rest. Keep the two sides
   of each relay apart, with ground copper between them.
 - **Coupling between the toroids:** the two outer toroids of a row must not see each other, |k| < 0.015 for
-  −60 dBc on every band. Standing in one plane with the middle one crosswise between them, they stay far below.
+  −60 dBc on every band. Standing in one plane with the middle one crosswise between them, they stay far below: 0.0014
+  at most ([sim/toroids](../../sim/toroids/README.md#coupling-between-the-coils)).
 - Each shunt capacitor with its own vias to ground, directly at its pad. No shared ground track.
 - A row of ground vias between the rows, and between the 80 m row and the PA networks.
 - 0.8 mm tracks, 0.6 mm clearance (RF_PWR).
@@ -706,7 +708,7 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   the board.
 - **Test points** must stay reachable with a probe. TP801 carries the drain voltage: up to 51 V of RF.
 - **Toroids** stand on the board, both winding ends on the pads under the core. A dab of neutral-cure silicone holds
-  each core; silicone that cures with acetic acid attacks the copper.
+  each core; silicone that cures with acetic acid attacks the copper ([winding guide](../WINDING.md)).
 - **Relay coils:** BAND80_N…BAND10_N and PAN80_N…PAN10_N from U205 are slow DC lines. Route them on In2 or B.Cu,
   away from the RF. U205 has its flyback diodes inside, to +5V at its COM pin; its pull-downs R212–R219 lie beside
   its inputs. The relays switch only while the PA is off, so no contact ever switches RF power.

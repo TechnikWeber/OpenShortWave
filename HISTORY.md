@@ -720,6 +720,25 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        in the same mode: in the browser one paints a picture, sends it and sees it come back. The CI had built the
        browser's simulator but never run it; now `test/web_smoke.mjs` does all that with it, for both boards, before the
        page is published.
+   - z29. **The hand-wound toroids computed, and the owner's twelve answers of 28 December 2026.** The winding guide that
+     was promised before the first build needed the real inductance of the coils, and that showed a fault of both boards:
+     - **The turns were too many.** They came from A_L × turns², which holds for many turns spread evenly over the whole
+       core. With 2 to 24 turns on iron powder of a permeability of 4 to 10 much of the flux closes around the single
+       turns through the air: the coils come out 5 to 64 % too high even when they are spread as wide as they go, and
+       pushing the turns together only raises them. The 25 W board would have given 4–8 W on 40 and 20 m and 2–3 W on
+       10 m, the 5 W board 2–4 W on 40, 20 and 10 m.
+     - **[sim/toroids](sim/toroids/README.md)** computes the real windings with a field model of its own (boundary
+       elements for the core, Biot and Savart along the wire's path). Against published measurements it is within 4 % on
+       15 windings on a T37-6 (QRP Labs) and 3 % high on one on a T106-2 (DK3BA). No measurement was found for the mix 17
+       of 10 m. The [winding guide](hardware/WINDING.md) takes its turns, the readings to trim to and the wire from it.
+     - **The coupling between the coils** was put too low until now: 10⁻⁴ was written, up to 0.0016 between the outer two
+       coils of a low-pass and 0.009 with the middle one come out. Together they lift the highest harmonic by 2 dB at
+       most (−63.7 dBc on 80 m). On the 25 W board the three coils of a filter stand behind each other on one axis, not
+       crosswise, as its layout guide said. And a T106 with two or three turns does not hold its field better than an air
+       coil (sim/pa said so); the owner's decision for the T106 of 21 December 2026 does not hang on it.
+     - **Data sheets read on the way:** the IPD50P04P4L-11 is as in the model. For the PSMN7R5-30YLD only distributors'
+       figures could be read, which agree, but its gate charge of 11.3 nC is the typical value. The Samsung
+       CL21B334KBFNNNE exists; two second sources from Murata do not.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

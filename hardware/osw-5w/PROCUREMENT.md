@@ -58,6 +58,9 @@ and its count matches.
 | 4″ SPI TFT with resistive touch (ST7796S, 480 × 320, for example MSP4021) | J1005 | 1 | not in the BOM: it plugs into the socket. Check pins 10–14 and 3.3 V at pin 1 ([build options](BUILD-OPTIONS.md#display-modules)); measure the first one for the front plate |
 | Samtec ESW-114-23-G-S, elevated socket 1 × 14, 13.59 mm | J1005 | 1 | no Würth socket is that high. Samtec had 38 ready to ship on 11 December 2026, DigiKey none; the -T (tin) and -L variants fit the same footprint |
 
+Not in the BOM, for the toroids: enamelled copper wire of 0.3, 0.4, 0.5 and 0.7 mm, 5 cm of insulated hook-up wire and
+neutral-cure silicone ([winding guide](../WINDING.md#what-you-need)).
+
 For every other line: upload the BOM to the BOM tool of a distributor (Mouser, DigiKey), which shows the stock of
 each line. Changed on 28 December 2026 with v0.3, so use a BOM of that date or later: U701 is a UCC27282DR, Q701 an
 IRLML0030TRPBF like Q702, and U804 (SN74LVC1G17DBVR) and D702 (below) are new. Changed before, on 21 December 2026: D101,

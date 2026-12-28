@@ -11,31 +11,34 @@ this list. Every change of one board: check whether it concerns the other one to
 
 - [x] 1. to 4. The state pushed, the 25 W board changed before ordering, the GitHub issues answered, one firmware for
   both boards (z20 to z25).
-- [x] 5. One repository for both boards, both always kept up (z21, z26). Only the branch `osw-5w` still stands:
-  question 1 below.
+- [x] 5. One repository for both boards, both always kept up (z21, z26).
 - [x] 6. The 5 W board: a new revision with everything it lacked, the half bridge of the 25 W board included, and a hole
   at the rear (z27).
 - [x] 7. SSTV in the radio, with the download of pySSTV (z28): written and tried in the simulator. On the board it begins
   in a dummy load ([below](#on-the-first-board)).
 - [ ] Before ordering, at the very end: place the texts of the silkscreen finely, together with the owner.
 
-## Questions to the owner
+## The list of 28 December 2026
 
-1. **The branch `osw-5w`:** delete it? Its board is in `main` as `hardware/osw-5w`, the tag and the release `osw-v0.2`
-   keep its files, and what its notes ask for (M1 to M3) is done (z27).
-2. **The supply formula of the protection** (`sup_r_input` in txguard.c) subtracts the drop of the fuse and of the
-   reverse-polarity part, but VIN_SENSE already sits behind them, on both boards: up to about 0.18 V too careful at full
-   power. Take the term out?
-3. **The ADS1115** (`hk_poll` in hk.c): if the start of a conversion fails on the bus, the next result counts once for the
-   wrong channel. Proposal: take a result only after a start that was acknowledged.
-4. **FreeDV** (codec2, LGPL 2.1): once it comes, a build variant of its own, so that the normal firmware stays with
-   permissive licences? Recommended (z16).
-5. **A rule for the 25 W board:** 0.75 mm between the Si5351 clocks and the RF and analog copper, as the 5 W board has it
-   in `osw.kicad_dru`. The board keeps the distance already; the rule would hold later changes to it. Take it in?
-6. **The 3D view on the web page** shows the 25 W board only. The 5 W board as well, with a switch?
-7. **The hole H9 of the 5 W board** stands at (153, 4) mm beside the antenna jack, not at (119, 4) mm as approved: the
-   number in the list was wrong, a hole there would have left 0.5–0.9 mm of bending instead of 0.02–0.09 mm. R907 moved
-   to the other side of the jack for it (z27). Right so?
+The twelve questions that stood here, all approved by the owner that day, with committing and pushing to `main` after
+every checked step. What came of each goes into z29 of HISTORY.md:
+
+- [ ] 8. **One or two turns fewer** on every toroid of the low-passes and the class E stages of both boards
+  ([sim/toroids](sim/toroids/README.md)): schematics, 3D models, parts lists, documents.
+- [ ] 9. **T901 in the 3D models** wound in the sense it needs.
+- [ ] 10. **Two second sources of the 5 W board:** KEMET C1206C221J1GACTU and C1206C331J1GACTU for two Murata parts that
+  do not exist (C1123, C1221, C1224).
+- [ ] 5. **The 25 W board's rule** of 0.75 mm between the Si5351 clocks and the RF and analog copper, as the 5 W board has
+  it in `osw.kicad_dru`.
+- [ ] 2. **The supply formula of the protection** without the drop of the fuse and the reverse-polarity part
+  (`sup_r_input` in txguard.c), as VIN_SENSE sits behind them on both boards.
+- [ ] 3. **The ADS1115** (`hk_poll` in hk.c): a result counts only after a start that was acknowledged.
+- [ ] 6. **The 5 W board in the 3D view** of the web page, with a switch.
+- [ ] 11. **`toroids.py --check`** in the CI.
+- [ ] 1. **The branch `osw-5w`** goes; the tag and the release `osw-v0.2` stay.
+- [ ] 4. **FreeDV** (codec2, LGPL 2.1), once it comes: a build variant of its own.
+- [ ] 7. **The hole H9 of the 5 W board** stays at (153, 4) mm.
+- [ ] 12. **The blog post:** a paragraph on the turns, once the first coil is measured.
 
 ## Before ordering the 25 W board
 
@@ -45,16 +48,16 @@ this list. Every change of one board: check whether it concerns the other one to
   and the first display module measured against its drawing
   ([LAYOUT.md](hardware/osw-25w/LAYOUT.md#check-before-ordering)).
 - [ ] The values of the PSMN7R5-30YLD and the IPD50P04P4L-11 in `sim/pa` against their data sheets: they come from
-  distributor listings.
-- [ ] The second sources of Würth capacitors that were built from the makers' codes: CL21B334KBFNNNE, GRM3195C2A221JA01D,
-  GRM3195C2A331JA01D.
+  distributor listings. The IPD50P04P4L-11 is checked and right (Infineon, Rev. 1.1). For the PSMN7R5-30YLD the listings
+  agree with the model, only its gate charge of 11.3 nC is the typical value, not the largest (no matter for the
+  result); Nexperia's server refuses scripts, so the owner opens the data sheet once.
+- [ ] The second sources of Würth capacitors that were built from the makers' codes: CL21B334KBFNNNE exists and is in
+  production; the two GRM3195C2A… do not seem to exist (point 10 above).
 - [ ] The pad ring of the WA-SMST spacers reaches its 4.4 mm hole, as in KiCad's land pattern: the DFM check of the board
   house (D24).
 - [ ] The texts of the silkscreen placed finely, together with the owner; then `render3d.py`, `layers.py` and
   `fab.py --docs` once more. To look at again: RF OUT and 50Ω, which made room for the hole H9 (z24).
 - [ ] The tag `osw-25w-v0.3` when the owner asks: `release.yml` then publishes the fabrication files.
-- [ ] A winding guide for all toroids (wire, turns, how far spreading or compressing them trims the inductance, mounting
-  with neutral-cure silicone), promised before the first build.
 
 ## Before ordering the 5 W board
 
@@ -74,6 +77,7 @@ points). With the firmware, in this order:
 
 - [ ] **Start:** USB alone (+3V3F, +3.3VA and +5VF near 0 V, no light), then the 13.8 V (picture, receiver), out and in
   again, with the PC connected all the time (z25).
+- [ ] **Toroids:** the first coil measured before the others are wound (Owner's own tasks, below).
 - [ ] **Display and controls:** the picture's orientation and colours (`lcd`), the touch calibrated with real taps.
 - [ ] **Receiver:** I and Q the right way round (`codec swap`), the test tone (`codec tone`), the load of core 1 with the
   narrow CW filter, noise reduction, blanker and notch (`codec status`; if it is too much: CMSIS-DSP, or the symmetric
@@ -136,6 +140,11 @@ points). With the firmware, in this order:
 
 ## Owner's own tasks
 
+- **Measuring the first coils,** once the cores are there: 4 turns of 1 mm wire on a T106-17 against the computation
+  ([winding guide](hardware/WINDING.md#try-the-numbers-on-one-coil-first)), with the calibrated meter in the lab. Then the
+  coils of the first board. When the values fit, photographs of the wound cores, for the winding guide and the blog post:
+  so that everyone sees exactly how they are wound. The readings go into `sim/toroids` as measurements beside those of
+  QRP Labs and DK3BA.
 - Ordering: the relays first, everything for the full board (12 + 1). Two Würth samples each of 830410004801 and
   830410011101 were requested on 8 December; the CTS 525L25010ITR fits X301 as well. Keep the procurement lists
   ([25 W](hardware/osw-25w/PROCUREMENT.md), [5 W](hardware/osw-5w/PROCUREMENT.md)) up to date.

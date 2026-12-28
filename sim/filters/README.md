@@ -47,10 +47,11 @@ The ranges run from the lower to the upper band edge. The class E stage with its
 carrier on every band ([sim/pa](../pa/README.md)). The 2nd-harmonic figures include the assumed parasitics (ESL
 of the capacitors, winding capacitance of the toroids), which add 0.5 dB on 80 m and up to 4 dB on 10 m: the same
 filters without them give 40.0–46.3, 47.1–49.2, 43.5–45.4 and 44.8–49.2 dB (80, 40, 20, 10 m), still ≥ 65 dB below
-the carrier with the network. The inductances are the design values; with whole turns and the nominal A_L the
-toroids come out between −4.5 % (10 m, L4) and +6.8 % (10 m, L2), which spreading or compressing the turns trims. The
-limit for spurious emissions is 50 dB below the carrier at 5 W and at 25 W (ITU Radio Regulations, Appendix 3); the
-project aims at 60 dB.
+the carrier with the network. The inductances are the design values. The turns come from A_L × turns², which is too
+simple for these coils: they come out 6 to 19 % higher on the 5 W board, even spread as wide as they go. The
+[winding guide](../../hardware/WINDING.md) therefore proposes one or two turns fewer, which pushing them together trims
+to the design ([sim/toroids](../toroids/README.md)). The limit for spurious emissions is 50 dB below the carrier at 5 W
+and at 25 W (ITU Radio Regulations, Appendix 3); the project aims at 60 dB.
 
 80 m uses mix 2 (T50-2): at 3.5 MHz the flux in a T37 would be too high, and mix 2 has the better Q there. The other
 bands use mix 6 on T37 cores. These cores and turns are those of the 5 W board (`sim/bands.py`). The 25 W board has the same
@@ -76,9 +77,13 @@ point of each band.
 - **Mutual inductance between the two outer toroids** L12x1 and L12x3 (right). With one sign of k it forms a notch,
   with the other the 2nd harmonic rises steadily. The sign follows the winding direction, so the worse side counts:
   below −60 dBc on every band needs |k| < 0.015, and 80 m is the most sensitive band. Outside its core a toroid
-  acts like a single turn around it, plus a small field at the gap of its winding. The outer two toroids of a row
-  stand in one plane, 19–24 mm apart, with the middle one turned crosswise between them: that gives k of the order
-  of 10⁻⁴, so the estimate |k| < 0.001 leaves a wide margin.
+  acts like a single turn around it, plus a small field at the gap of its winding. On the 5 W board the outer two
+  toroids of a row stand in one plane, 19–24 mm apart, with the middle one turned crosswise between them; on the 25 W
+  board all three stand behind each other on one axis, 11 mm apart. [sim/toroids](../toroids/README.md) computes the
+  real windings there: |k| is 0.0014 and 0.0016 at most between the outer two, and 0.009 between each of them and the
+  middle one. All of them together, with the worse sign, lift the highest harmonic by 1.6 to 2.0 dB, to −63.7 dBc on
+  80 m and below −68 dBc on the other bands (`tx_coupled()` with `near`). Until 28 December 2026 an estimate of 10⁻⁴
+  stood here for the outer two, which was too low, and nothing about the middle one.
 
 Only the band in use counts: the toroids of the other bands sit behind open relay contacts.
 

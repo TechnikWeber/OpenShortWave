@@ -493,10 +493,10 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
 - **Coupling around the filter:** the relay contacts and the copper add a small capacitance from a filter's input
   to its output, past the filter. Up to about 1 pF the 2nd harmonic stays within 3 dB of the filter alone; at
   2 pF it reaches −62 dBc on 10 m. The four relays bring 0.35 pF (Omron's isolation curve), so one relay per filter
-  is enough, and the copper gets the rest of the budget.
-- **Coupling between the toroids:** the two outer toroids of a filter must couple with a factor below 0.015. On the 5 W
-  board, standing in one plane with the middle toroid crosswise between them, they reach about 10⁻⁴;
-  `layoutcheck.py --strict` estimates the coupling on the routed board.
+  is enough, and the copper gets the rest of the budget (`layoutcheck.py --strict` estimates it on the routed board).
+- **Coupling between the toroids:** the two outer toroids of a filter must couple with a factor below 0.015. As they are
+  wound and placed they reach 0.0016 at most, and each of them 0.009 with the middle one; together that lifts the
+  highest harmonic by 2 dB at most ([sim/toroids](sim/toroids/README.md)).
 
 ![Receive path of each band: low-pass, band-pass, relays](sim/filters/results/fig2_rx_filters.png)
 
@@ -686,6 +686,7 @@ sim/pa/          the transmitters of the boards, simulated with their component 
                  (pa25.py and the scripts after it) and the stage of the 5 W board
 sim/filters/     band filters of the boards: low-pass and band-pass of every band
 sim/qsd/         receive detector and its amplifiers: noise figure, sensitivity, image
+sim/toroids/     the hand-wound toroids of the boards: turns, trimming, loss and coupling
 sim/tuner/       antenna tuner concept: values, loss, stress at 25 W, the tuning run, supply from the accessory port
 sim/mech/        bending of the boards at the controls and the antenna jack, on standoffs at their mounting holes
 sim/bands.py     band plan and band-dependent values, shared by sim/pa, sim/filters and sim/tuner
@@ -695,7 +696,7 @@ measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher, the 3D view of the board, the firmware's simulator, the front panel and
                  the workshop (published by .github/workflows/flasher.yml)
 hardware/        KiCad 10: osw-25w/ and osw-5w/ hold the boards (schematic, routed PCB, BOM, documents, images),
-                 lib/ the library, tools/ the scripts for both — CERN-OHL-P-2.0
+                 lib/ the library, tools/ the scripts for both, WINDING.md how to wind the toroids — CERN-OHL-P-2.0
 NEXT.md          what is open, in its order; HISTORY.md: what was done and decided, and why
 ```
 
@@ -720,6 +721,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/thermal.py                       # 5 W board: heat and SWR limits, about half an hour
 .venv/bin/python sim/filters/filters.py                  # band filters and coupling, a few seconds
 .venv/bin/python sim/qsd/qsd.py                          # receive detector: noise and image, a few seconds
+.venv/bin/python sim/toroids/toroids.py                  # hand-wound toroids of both boards, a good minute
 .venv/bin/python sim/tuner/tuner.py                      # antenna tuner concept, about three minutes
 .venv/bin/python sim/mech/plate.py                       # bending of both boards, about a minute
 ```

@@ -10,7 +10,7 @@ their datasheet Q (WE-RFI 20, WE-KI 40) and the winding capacitance that their m
 Values the datasheets do not give are assumptions and marked as such.
 
 Coupling on the board: tx_bypass() puts a capacitance straight across the low-pass (relay contact to contact, copper
-between LPF_IN and LPF_OUT), tx_coupled() a mutual inductance between its two outer toroids. Both give the harmonics
+between LPF_IN and LPF_OUT), tx_coupled() mutual inductances between its toroids. Both give the harmonics
 that reach the antenna, with the harmonics at the output of the class E network taken from sim/pa. k901_leak()
 compares what the T/R relay lets through from the PA into the receiver with the measurement tap, cal_level() gives
 the level the Tayloe detector sees during the self-calibration at 5 W, against the codec's full scale; and the same
@@ -203,12 +203,16 @@ def tx_bypass(b, f, cb):
     return db(s21_y(abcd_to_y(lowpass(b, w)) + np.array([[yb, -yb], [-yb, yb]])))
 
 
-def tx_coupled(b, f, k):
-    """Transmission [dB] of contact, low-pass and contact with M = k L between the two outer toroids (nodal
-    analysis: LPF_IN, filter input, the two inner junctions, filter output, LPF_OUT)."""
+def tx_coupled(b, f, k, near=0.0):
+    """Transmission [dB] of contact, low-pass and contact with M = k L between the two outer toroids and the coupling
+    factor near between each of them and the middle one (nodal analysis: LPF_IN, filter input, the two inner junctions,
+    filter output, LPF_OUT)."""
     core = b.lpf_parts[0].split()[0]
     q = Q_TOROID[core]
     c1, l2, c3, l4 = b.lpf[:4]
+    ell = np.array([l2, l4, l2])
+    m = np.array([[1, near, k], [near, 1, near], [k, near, 1]]) * np.sqrt(np.outer(ell, ell))
+    pairs = ((1, 2), (2, 3), (3, 4))
     out = []
     for w in 2 * np.pi * np.atleast_1d(np.asarray(f, float)):
         y = np.zeros((6, 6), complex)
@@ -224,17 +228,14 @@ def tx_coupled(b, f, k):
         y[5, 5] += 1 / R0
         for node, c in ((1, c1), (2, c3), (3, c3), (4, c1)):
             y[node, node] += 1 / z_cap(w, c, ESL_1206)
-        stamp(2, 3, 1 / z_ind(w, l4, q, C_WIND))
-        zl = 1j * w * l2 + w * l2 / q
-        yc = np.linalg.inv(np.array([[zl, 1j * w * k * l2], [1j * w * k * l2, zl]]))
-        pairs = ((1, 2), (3, 4))
+        yc = np.linalg.inv(1j * w * m + np.diag(w * ell / q))
         for i, (a, c) in enumerate(pairs):
             for j, (d, e) in enumerate(pairs):
                 y[a, d] += yc[i, j]
                 y[c, e] += yc[i, j]
                 y[a, e] -= yc[i, j]
                 y[c, d] -= yc[i, j]
-        for a, c in pairs:                          # winding capacitance of the outer toroids
+        for a, c in pairs:                          # winding capacitance of the toroids
             stamp(a, c, 1j * w * C_WIND)
         v = np.linalg.solve(y, np.eye(6)[0] / R0)
         out.append(db(2 * v[5]))

@@ -119,7 +119,8 @@ turns. f0 sits above the band centre, because the power falls faster above f0 th
 - **10 m:** the transistors bring most of the shunt capacitance. C1131 adds only 3.3 pF and is the trimmer: if the
   strays come out 3 pF higher than assumed, it is left out.
 - The inductances are the tuned values. On the bench, each inductor is tuned to the output power by spreading or
-  compressing its turns.
+  compressing its turns. The turns in the table come from A_L × turns² and are two too many: the
+  [winding guide](../../hardware/WINDING.md) has those that reach the value ([sim/toroids](../toroids/README.md)).
 
 ## Results on every band
 
@@ -601,7 +602,9 @@ effect times the proximity factor of R. G. Medhurst (H.F. resistance and self-ca
 - **Field:** the coil in the next lane, 30 mm away and parallel, couples with k = 0.8 %: at 25 W it induces 0.4–0.8 V
   in the idle network. The ground plane 1 mm under the coil lowers L by 3 % (5 mm: 1.3 %) and takes 0.01 W. The leads
   add a few nH, 5 % on 10 m. The tuning takes all of this up. What the open field does to the
-  heat sink, the low-pass bank and the receiver nearby is not computed; the T106 keeps it inside.
+  heat sink, the low-pass bank and the receiver nearby is not computed. The T106 does not keep it inside either, as
+  stood here until 28 December 2026: with its two or three turns it couples into the next lane with k = 1.2 %
+  ([sim/toroids](../toroids/README.md#coupling-between-the-coils)).
 - **Tuning:** as with the T106, to the power at V_ENV = 11 V across the band, with the radio's own readings into a
   dummy load. Spreading or squeezing the turns moves the inductance of an air coil further, and so does a touch: a
   drop of glue after tuning.

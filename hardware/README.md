@@ -20,6 +20,7 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 | Surface | HASL lead-free | ENIG |
 | Parts | 345, all but five fitted | 409, of which the first build fits 348 |
 | Soldering | the finest pitch is 0.5 mm; U107 has a pad underneath (hot air) | besides, eight chip-scale parts that need reflow, four of them in the first build |
+| Toroids to wind | 18 ([winding guide](WINDING.md)) | 21, of which the first build needs 17 ([winding guide](WINDING.md)) |
 | Documents | [README](osw-5w/README.md), [layout](osw-5w/LAYOUT.md), [build options](osw-5w/BUILD-OPTIONS.md), [procurement](osw-5w/PROCUREMENT.md) | [README](osw-25w/README.md), [layout](osw-25w/LAYOUT.md), [build options](osw-25w/BUILD-OPTIONS.md), [procurement](osw-25w/PROCUREMENT.md) |
 | Schematic, parts list | [PDF](osw-5w/osw.pdf), [BOM](osw-5w/osw-bom.csv) | [PDF](osw-25w/osw.pdf), [BOM](osw-25w/osw-bom.csv) |
 | Pictures | [3D](osw-5w/images/osw-3d-display.png), [layers](osw-5w/images/osw-layers.png) | [3D](osw-25w/images/osw-3d-display.png), [layers](osw-25w/images/osw-layers.png), [3D model in the browser](https://technikweber.github.io/OpenShortWave/3d/) |

@@ -201,7 +201,8 @@ they give at least 25.2 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz 
   below half of what V_ENV gives into 50 Ω trips as well (a failed transistor or a lost drive). No transmission below
   10.5 V or above 16 V ([firmware limits](../../sim/pa/README.md#firmware-limits-at-25-w)).
 - **Tuning:** tune the series inductor of each band (L1121 and L1131 in the first build) to 25 W at V_ENV = 11 V
-  across the band by spreading the turns; tune with 1 W into any load, with 5 W only below SWR 3.
+  across the band by spreading the turns ([winding guide](../WINDING.md#series-inductors-of-the-class-e-stages)); tune
+  with 1 W into any load, with 5 W only below SWR 3.
 
 ## Front and accessory port
 
