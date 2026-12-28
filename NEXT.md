@@ -45,37 +45,10 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [x] D. **The way of soldering** in the [ordering instructions](hardware/README.md#the-parts-soldered-by-hand), for both
   boards: JLCPCB places the small parts and the relays, the rest comes by dispenser, iron and the hot air of the rework
   station, without an oven and a stencil.
-
-## Waiting for the owner's answer
-
-Five proposals of 28 December 2026:
-
-1. **25 W up to 29.7 MHz, with the firmware alone.** The 25 W board gives 25 W up to 28.75 MHz, then 23.3 W at 29.0 and
-   18.9 W at 29.7 MHz: V_ENV ends at 11 V on every band, so that 25 W come from a 12 V battery too, and one fixed network
-   covers 26.965 to 29.7 MHz. The transistor has room there (0.16 W of loss at 29.7 MHz, 3.6 W at 26.965 MHz). Computed
-   with `pa25.py`: 25 W need 11.5 V at 29.0, 12.0 V at 29.3 and 12.6 V at 29.7 MHz, and a supply of 12.5, 13.0 and
-   13.65 V at the jack. At 12.6 V and 29.7 MHz an open line brings the drain to about 105 V and 68 W for 45 µs, less than
-   what 11 V allow today (122 V on 40 m, 76 W on 11 m). To do: the ceiling by frequency above 28.7 MHz (`txguard.c`,
-   `paheat.c`, `limits25.py` with its table), the tests, the documents. The 5 W board would need 11.2 V for 5.0 instead of
-   4.85 W at 29.7 MHz.
-2. **Q101 of the 25 W board as IPD50P04P4L11ATMA2** in the schematic and the BOM. Infineon has discontinued the number
-   …ATMA1 (PD_219_24); …ATMA2 is the same part under a new number. The 5 W board has no such part.
-3. **The drain neck of the four GaN stages wider** (25 W board, only copper). Between the bumps of the die and the wide
-   strip the drain runs on 0.3 mm. Estimated in two dimensions, with the currents of `pa25.py` and the skin effect: with a
-   25 W carrier the copper up to the first capacitor loses about 1.3 W at 3.5 MHz, its hottest point 57 K above the board;
-   0.5 W and 23 K at 7.0 MHz; 0.1 W and 3 K on 20, 11 and 10 m. Widened to the left right behind the outer bump: 0.9 W and
-   27 K, 0.4 W and 11 K. It does not matter for the first build, but 80 and 40 m come onto the same board later. To do: a
-   small area on F.Cu at each die, the ground keeping its 0.3 mm; then the checks and the pictures. The 5 W board has no
-   such place.
-4. **The transistors and drivers of 80 and 40 m soldered with the first build** (25 W board): Q811, Q821, U811 and U821
-   with the small parts of their gate loops. Then nobody has to heat a finished board to 150 °C under its heat sink
-   later; the networks, relays and chokes of the two bands can wait. The ten EPC2052 of the order list are enough, the
-   LMG1020 would be four instead of two (about 10 €).
-5. **A second source for three parts DigiKey does not have now,** only in the parts list: F101 of the 5 W board (Bourns
-   MF-MSMF150/24X-2, none until 12 March) as Littelfuse 1812L150/24MR, 1.5 A at up to 24 V in the same package too; R703
-   of the 5 W board (Yageo PT1206FR-7W0R1L, none until 8 March) as Yageo RL1206FR-7W0R1L, 0.1 Ω 1 % 0.5 W; R901 and R902
-   of the 25 W board (Yageo RC2512FK-0724RL, overdue) as Bourns CRM2512-FX-24R0ELF, 24 Ω 1 % 2 W, thick film. Each had
-   more than 4,000 in stock.
+- [x] **Five proposals and two wishes of the owner** (28 December 2026, z31): 25 W up to 29.7 MHz by the firmware, wider
+  copper at the drain bumps, a test of the soldering of the GaN stages, an air coil in place of the scarce T106-17, second
+  sources in the parts lists; J903 of the 5 W board on the bottom, the internal microphone of both boards not fitted. The
+  transistors and drivers of 80 and 40 m stay unfitted in the first build of the 25 W board.
 
 ## Before ordering the 25 W board
 
@@ -124,6 +97,10 @@ points). With the firmware, in this order:
   needs more, an instrumentation-amplifier input as planned in docs/00 (9–12 dB) or a preamplifier for 10 m.
 - [ ] **The Si5351 quick test again** on the assembled board, before the update rate is chosen: 16,000 updates/s, or up to
   24,000.
+- [ ] **The PA stage before its heat sink goes on** (25 W board): `cal stage` per fitted band into a dummy load, at most
+  1.9 V at the drain, with a thermal camera over the transistor if there is one. It tells an open joint or a short of
+  the EPC2052 and its driver from a fault behind them ([order of the
+  parts](hardware/README.md#the-parts-soldered-by-hand), step 8).
 - [ ] **Transmitter:** into a dummy load at rising power; the PWM word's latency, `si_lat` and `env_lead` (`tx cfg`)
   against the opposite sideband and the IMD through the tap; core 1's stack while transmitting (estimated 2064 of 4096);
   then every routine of `cal` per band.
@@ -164,7 +141,8 @@ points). With the firmware, in this order:
   switch, settings kept per band and frequency range). It takes its 5 V from J903; the IM42CGR keeps its set voltage with
   only 0.03 V to spare in the worst case, so that supply must not sag.
 - **The case**, with the owner, as a new object of the 3D view, parametric from the outline and the holes of the board. To
-  decide first: material, front plate, how the boards stack, ventilation.
+  decide first: material, front plate, how the boards stack, ventilation, and with them the length of the two hex
+  spacers that hold the front right corner of the 25 W board at its heat sink (MP804, MP805).
 - **TCXO phase noise:** IQD gives maximum values only; typical values or a plot are requested from Würth (8 December
   2026). If the part is clearly worse, another 3.2 × 2.5 mm TCXO fits the same pads (candidates: HISTORY.md, Next, item
   4). At the maximum of −135 dBc/Hz at 1 kHz it has no great consequences.
@@ -181,23 +159,24 @@ points). With the firmware, in this order:
 
 ## Owner's own tasks
 
-- **Measuring the first coils,** once the cores are there: 4 turns of 1 mm wire on a T106-17 against the computation
-  ([winding guide](hardware/WINDING.md#try-the-numbers-on-one-coil-first)), with the calibrated meter in the lab. Then the
-  coils of the first board. When the values fit, photographs of the wound cores, for the winding guide and the blog post:
-  so that everyone sees exactly how they are wound. The readings go into `sim/toroids` as measurements beside those of
-  QRP Labs and DK3BA.
+- **Measuring the first coils,** once the cores are there: 3 turns of 1.0 mm wire on a T106-6, which is L1121 of the
+  25 W board, against the computation ([winding guide](hardware/WINDING.md#try-the-numbers-on-one-coil-first)), with the
+  calibrated meter in the lab. Then the coils of the first board. When the values fit, photographs of the wound cores,
+  for the winding guide and the blog post: so that everyone sees exactly how they are wound. The readings go into
+  `sim/toroids` as measurements beside those of QRP Labs and DK3BA.
 - Ordering: JLCPCB places the band relays, so the relay K901 (G6K-2P-Y DC5) is left to buy, and for the stages of 80 and
   40 m later two G6K-2F-Y DC5. X301 is the CTS 525L25010ITR; two Würth samples each of 830410004801 and 830410011101 were
   requested on 8 December. Keep the procurement lists
   ([25 W](hardware/osw-25w/PROCUREMENT.md), [5 W](hardware/osw-5w/PROCUREMENT.md)) up to date.
 - **Ordering now** what the [list of the 25 W board](hardware/osw-25w/PROCUREMENT.md#order-now) names: the cores and the
-  wire for the first coil, the T106-17 first of all, the parts that lie on the 1:1 print, and the ICs that are scarce.
-  From Würth the few parts that the samples do not cover, the four standoffs 970170321 and the two terminals
-  691214110002 among them. The rest comes with the board.
+  wire for the first coil, the parts that lie on the 1:1 print, and the ICs that are scarce. The T106-17 is no longer
+  needed: [three turns of wire](hardware/WINDING.md#l1131-without-the-t106-17) take its place. From Würth the few parts
+  that the samples do not cover, the four standoffs 970170321 and the two terminals 691214110002 among them. The rest
+  comes with the board.
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1; measure the first one against its drawing.
 - Front plate, flat: over the display, whose glass lies 22.65 mm above the board; a shaft extension with a knob for the
-  encoder, a plunger with a cap for each button; a sound hole for the internal microphone MK1001 at x ≈ 28.5 mm, just
-  above the board.
+  encoder, a plunger with a cap for each button. A sound hole at x ≈ 28.5 mm, just above the board, only if the internal
+  microphone MK1001 is fitted later.
 - Envelope stage measurement ([README of the board](hardware/osw-25w/README.md#open-points), On the board, point 7): check
   in the lab which oscilloscope is there (bandwidth, channels, FFT) and whether there is a load resistor of about 4 Ω
   (≥ 50 W) or an electronic load. Then we settle the method and the test firmware.

@@ -66,8 +66,8 @@ small, C906, the values of the receiver and a hole beside the antenna jack.
 - **Networks:** every band has its own network at its drain, and the relay K11x1 sits at the network's output
   (both contacts in parallel) and joins it to PA_OUT, instead of at the drain. Series inductors on T106 cores lying
   flat, RF chokes on T68-2 with 23 turns, every capacitor C0G 200 V.
-- **Low-pass:** T68 cores instead of T37 and T50, C0G 200 V: at 25 W the inductors lose 0.4–0.5 W, and up to 150 V
-  stand on the capacitors into SWR 3.
+- **Low-pass:** T68 cores instead of T37 and T50, C0G 200 V: at 25 W the inductors lose 0.4–0.5 W, those of 10 m up to
+  1 W, and up to 151 V stand on the capacitors into SWR 3.
 - **Coupler and measurement tap:** R901/R902 24 Ω in 2512, C906 200 pF, R904/R906 10 kΩ with R918/R919 10 kΩ to
   ground (FWD 2.0 V at 25 W, full scale at 63–65 W); R908 4.7 kΩ in 2512 with R909 120 Ω, R911 1.2 Ω.
 - **Envelope converter:** a half bridge of two N-channel PSMN7R5-30YLD with the UCC27282 (instead of the TC4428
@@ -136,7 +136,7 @@ v0.1 was a development board: fitted for 20 and 10 m first, with assembly option
 | Envelope | Envelope modulator: half bridge of two N-channel MOSFETs with the UCC27282 at 384 kHz, 4th-order LC filter with film capacitors, current sense (0.4 V/A) |
 | PA | Clock gating 74AHCT08, the delay of the drive (U804), the gate driver rail +5VP (U805); one class E stage per band: EPC2052 with an LMG1020, RF choke on a T68-2; temperature sensor U803; the heat sink HS801 on five spacers |
 | RF out | T/R relay, Bruene coupler for 25 W, measurement tap for the self-calibration. Accessory port for an accessory such as the antenna tuner or an external PA: a 2 × 5 box header with I²C behind a TCA4307, +5 V and TR |
-| Front | Encoder, two buttons, microphone with PTT and an internal electret, key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
+| Front | Encoder, two buttons, microphone with PTT, the place of an internal electret (not fitted), key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
 | PA networks | Class E network of each band at its drain: shunt C, series C, series L on a T106 lying flat, output C; the relay K11x1 at its output joins it to PA_OUT |
 | Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path; T68 cores, C0G 200 V |
 | Band-pass | Receive band-pass of each band behind its relay K13x1; the 10 m filter also covers 11 m |
@@ -166,12 +166,14 @@ How to read it:
 | 80 m (3.5–3.8 MHz) | K1101, K1201, K1301 | 2.7 nF, 30 nF, 0.68 µH (L1101, 6 turns on T106-2), 3.3 nF; not fitted in the first build | 4.45 MHz, T68-2 |
 | 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | 810 pF, 20 nF, 0.39 µH (L1111, 5 turns on T106-6), 1.5 nF; not fitted in the first build | 8.1 MHz, T68-6 |
 | 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | 330 pF, 9.4 nF, 0.19 µH (L1121, 3 turns on T106-6), 830 pF | 17 MHz, T68-6 |
-| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | 4.7 pF, 4.4 nF, 0.095 µH (L1131, 2 turns on T106-17), 390 pF | 31.5 MHz, T68-6 |
+| 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | 4.7 pF, 4.4 nF, 0.095 µH (L1131, 2 turns on T106-17 or an [air coil](../WINDING.md#l1131-without-the-t106-17)), 390 pF | 31.5 MHz, T68-6 |
 | 11 m (26.965–27.405 MHz) | those of 10 m | the 10 m network; transmit locked (JP203), only into a dummy load | 10 m filters |
 
-The networks are weighted to the segments used most: the bottom of 80 m, 11 m and 28.0–28.5 MHz. At V_ENV = 11 V
-they give at least 25.2 W on 80, 40 and 20 m, 25–29 W from 26.965 to 28.7 MHz and 19 W at 29.7 MHz
-([sim/pa](../../sim/pa/README.md#where-the-bands-are-used)).
+The networks are weighted to the segments used most: the bottom of 80 m, 11 m and 28.0–28.5 MHz. At V_ENV = 11 V they
+give at least 25.2 W on 80, 40 and 20 m and 25–29 W from 26.965 to 28.7 MHz
+([sim/pa](../../sim/pa/README.md#where-the-bands-are-used)). Above, the firmware lets V_ENV rise to 12.6 V at 29.7 MHz,
+for 25 W up to the end of the band; that takes 13.7 V at the DC jack ([the top of
+10 m](../../sim/pa/README.md#the-top-of-10-m)).
 
 - **Switching:** the TCA9555 drives a TBD62083A (U205, eight DMOS low-side switches), which switches monostable
   G6K-2 relays. BAND80…BAND10 select the low-pass and the band-pass of a band, in transmit and receive. PAN80…PAN10
@@ -265,9 +267,11 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
 - **Loudspeaker:** LM4871 (U1002), class AB with bridged outputs, gain 3 (2 × R1020/R1019): ≈ 0.56 W into 8 Ω at
   full volume, from +5VF. A class D amplifier would put its switching edges next to the receiver. Both terminals of
   J1006 carry audio: neither speaker wire may touch ground.
-- **Internal microphone:** an electret MK1001 on the break contact of the microphone jack J1002, used while no
-  microphone is plugged in; fitted since 10 December 2026. It sits at the front edge under the display: the front
-  panel needs a sound hole in front of it, at x ≈ 28.5 mm, just above the board.
+- **Internal microphone, not fitted:** the place of an electret MK1001 with its capacitor C1016 on the break contact of
+  the microphone jack J1002, used while no microphone is plugged in. Left out since 28 December 2026: the radio needs a
+  microphone at J1002; the amplifier and the supply of the microphone stay, as the jack uses them
+  ([build options](BUILD-OPTIONS.md#options)). Fitted, it sits at the front edge under the display, and the front panel
+  needs a sound hole in front of it, at x ≈ 28.5 mm, just above the board.
 - **Front supply:** the synchronous buck U107 (TI LM63610-Q1, fixed 5 V, 1 A) makes +5VF from +VIN, so the
   loudspeaker and the backlight neither load the linear 5 V nor heat U101. U106 (AP7361C) makes +3V3F for the
   display from +5VF. FB103 with C124/C125 keeps the input current of the buck off +VIN.
@@ -305,6 +309,25 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
   - **Until 14 December 2026** the port sat at the rear edge: keying on an RCA jack (open drain, up to 24 V) and
     I²C and +5 V on a 4-pin terminal. The owner chose the minimal way: one ribbon cable to the PA.
 
+### Fastening in the case
+
+The heat sink takes the front right corner, so no hole there belongs to the board alone. Two of the five spacers of the
+heat sink do both:
+
+- **MP804 and MP805, at the front,** hold the heat sink and the board. In place of a screw a male-female M3 hex standoff
+  goes in from below: its thread runs through the board and the spacer into the base of the heat sink, its body presses
+  against the ground ring under the board, and its other end stands on the floor of the case, held by a screw from
+  outside.
+- **MP801 to MP803** hold only the heat sink: screws M3 × 6 with washers, which end at the board.
+- **H1 to H7 and H9 to H11** get plain M3 standoffs. With the two at the heat sink the board stands on twelve columns
+  ([sim/mech](../../sim/mech/README.md)). H8 only carries the display.
+
+![The board from above with its twelve columns, and a section through the heat sink: a short screw at MP801 to MP803, a hex standoff down to the floor of the case at MP804 and MP805](images/osw-mounting.png)
+
+The thread of the hex standoff should be 6 mm long: the board and the spacer take 2.6 mm of it, and 3.4 mm go into the
+base of 4 mm. How long its body is follows from the case, or from what stands under the radio; it is not chosen yet
+([`mounting.py`](../tools/schgen/osw_25w/mounting.py) draws the figure).
+
 ## Bill of materials
 
 [`osw-bom.csv`](osw-bom.csv) lists every part, grouped by value and
@@ -321,9 +344,9 @@ are the fields of the symbols:
   the Amidon name of the core.
 - **LCSC Part #, LCSC MPN:** the number at LCSC, which JLCPCB uses too, and the part behind it: the first source itself
   or another one of the same value, size and rating. A part without a number was not found there in December 2026.
-- **Assembly:** who places the part. `JLCPCB`, 210 of the 348 parts of the first build: the resistors in 0805, the X7R
+- **Assembly:** who places the part. `JLCPCB`, 209 of the 346 parts of the first build: the resistors in 0805, the X7R
   and X5R capacitors, five values of C0G, the small diodes and transistors, and the ten band relays
-  ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 138, 103 of them
+  ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 137, 103 of them
   surface-mount parts: the ICs, as originals from a distributor, the C0G capacitors of the RF path, the GaN transistors
   with their drivers, the through-hole parts and the toroids.
 - **Resistors and ceramic capacitors** take their part numbers from one table of the scripts, `RC` in
@@ -357,10 +380,12 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
   tape). K901, the through-hole G6K-2P-Y DC5, is bought with the parts for hand soldering, and so are K1101 and K1111
   when the stages of 80 and 40 m are built. Elsewhere the factory lead times reach 32 weeks. Omron's component business
   has been Aratas since July 2026, and distributors list the same part numbers under Aratas.
-- **EPC2052 and LMG1020** (Q811–Q841, U811–U841): chip-scale parts, a die with solder bars and a DSBGA with six
-  balls at 0.4 mm; reflow only, no iron. Buy spares.
+- **EPC2052 and LMG1020** (Q811–Q841, U811–U841): chip-scale parts, a bare die with nine solder bumps (a BGA; the
+  larger EPC types have solder bars, an LGA) and a DSBGA with six balls at 0.4 mm; reflow only, no iron. Buy spares.
 - **PSMN7R5-30YLD and IPD50P04P4L-11** (Q701, Q702, Q101): their values in the converter model come from
   distributor listings; check them in the data sheets.
+- **Q101 IPD50P04P4L11ATMA2:** Infineon has discontinued the number …ATMA1 (PD_219_24) and sells the same transistor under
+  …ATMA2, in the BOM since 28 December 2026.
 - **Suffixes that matter:** 1N5711WS-7-F (without -F discontinued), LM4871MX/NOPB or LM4871M/NOPB (the types without
   /NOPB are discontinued), SJ1-3523N (the SJ-3523N is discontinued).
 - **Changed on 21 December 2026** (check before ordering, [Resolved](#open-points)): D101 (v0.2), D103 and D701 are
@@ -443,8 +468,9 @@ Before ordering:
 
 On the board:
 
-1. **Class E stage:** tune L1121 and L1131 (L1101 and L1111 in the full build) to 25 W at V_ENV = 11 V and
-   measure AM-AM and AM-PM through the receiver.
+1. **Class E stage:** before the heat sink goes on `cal stage` on every band, the test of the solder joints of the
+   transistor and the driver ([soldering](../README.md#the-parts-soldered-by-hand), step 8). Then tune L1121 and L1131
+   (L1101 and L1111 in the full build) to 25 W at V_ENV = 11 V and measure AM-AM and AM-PM through the receiver.
 2. **Drain of 11+10 m:** the output capacitance of the EPC2052, its tracks and the heat sink are the shunt
    capacitance of the network; C1131 (4.7 pF) only trims it.
 3. **Heat:** measure the gap under the heat sink at assembly (0.35–0.45 mm). Then a long carrier on 11 m into a
@@ -509,10 +535,10 @@ v0.3):
   that the RP2350 switches on at reset: 1.1–1.5 V, between the input thresholds, and +3V3 comes up after +VIN. The
   P-FET could switch on, and V_ENV would ring up to ≈ 29 V without a load, above the 26 V that U702 tolerates.
   4.7 kΩ also cover the input leakage of RP2350 erratum E9 (up to 120 µA: below 0.6 V).
-- **Load lost while transmitting (review of 5 December 2026):** a reset, the watchdog or flashing switches the
-  driver and the half bridge off at once. The current in L702 then charges the filter up to ≈ 29 V. D701 (SS34)
-  clamps VENV_F to +VIN, to ≈ 14 V; while the stage runs it never conducts (V_ENV ≤ 11 V). C704, C705 and C804 are
-  rated 50 V. R804 holds CLK_TX low while the Si5351 output is off.
+- **Load lost while transmitting (review of 5 December 2026):** a reset, the watchdog or flashing switches the driver
+  and the half bridge off at once. The current in L702 then charges the filter up to ≈ 29 V. D701 (SS34) clamps VENV_F
+  to +VIN, to ≈ 14 V; while the stage runs it never conducts (V_ENV ≤ 12.6 V, always below +VIN). C704, C705 and C804
+  are rated 50 V. R804 holds CLK_TX low while the Si5351 output is off.
 - **Calibration level (review of 6 December 2026):** with R911 = 51 Ω the tap brought −29.7 dBm to the detector at
   5 W, and up to −24.3 dBm on 10 m with K901, above the codec's full scale. R911 = 2.7 Ω, chosen by the owner,
   puts the tap 85 dB below the antenna line and lowers the K901 leak by the same 19.7 dB: −49 to −45 dBm at the
@@ -574,14 +600,21 @@ v0.3):
   4. U702 clipped: the INA180A2 (gain 50) ends at 0.66 A with R703 = 0.1 Ω, the PA draws up to 0.69 A into 50 Ω and
      1.5 A at SWR 3. The INA180A1 (gain 20, same pins) reads up to ≈ 1.6 A: I_PA = 2 V/A. On v0.3 R703 is 20 mΩ:
      0.4 V/A, full scale 8.25 A.
-- **OSW v0.3 (21 and 22 December 2026):** decided by the owner in 36 numbered points: 25 W in polar inside the
-  board, one EPC2052 with an LMG1020 per band under one heat sink, the networks with their relays at the outputs,
-  the envelope converter as a half bridge, the board at 275 × 150 mm; no clamp at the drain (the firmware and the
-  delay U804 protect the stage); the T106 stays. The first build transmits on 20 m and on 11+10 m
-  ([what changed](#what-changed-from-v02), [HISTORY.md](../../HISTORY.md)). On 22 December the owner approved the 31 points
-  in which the drawn and placed board differs from them (D1–D31 in HISTORY.md).
+- **OSW v0.3 (21 and 22 December 2026):** decided by the owner in 36 numbered points: 25 W in polar inside the board,
+  one EPC2052 with an LMG1020 per band under one heat sink, the networks with their relays at the outputs, the envelope
+  converter as a half bridge, the board at 275 × 150 mm; no clamp at the drain (the firmware and the delay U804 protect
+  the stage); the T106 stays. The first build transmits on 20 m and on 11+10 m ([what changed](#what-changed-from-v02),
+  [HISTORY.md](../../HISTORY.md)). On 22 December the owner approved the 31 points in which the drawn and placed board
+  differs from them (D1–D31 in HISTORY.md).
 - **Accessory port on the bottom (22 December 2026):** decided by the owner: J903 moves to the bottom of the board,
   so that its ribbon goes straight down to the tuner under the radio, and the first build leaves the port out
   ([front and accessory port](#front-and-accessory-port)).
+- **Before the order (28 December 2026),** approved by the owner: 25 W up to 29.7 MHz by the firmware alone, whose
+  ceiling of V_ENV rises to 12.6 V there ([Bands](#bands)); wider copper at the drain bumps of the four stages, 40
+  instead of 60 K above the board at the bottom of 80 m
+  ([layout](LAYOUT.md#tier-1-very-critical-whether-the-transmitter-works-cleanly), item 2); Q101 under its new number;
+  the internal microphone not fitted ([front and accessory port](#front-and-accessory-port)). The transistors and
+  drivers of 80 and 40 m stay unfitted in the first build: should the board have a fault of its own, they would be lost
+  with it.
 
 Licence: [CERN-OHL-P-2.0](../LICENSE), a permissive open hardware licence.

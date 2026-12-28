@@ -32,12 +32,13 @@ has it.
 | Pico supply | the Pico's own converter, which the firmware runs in PWM mode; U202, C201 and C202 not fitted, JP201 and JP202 open |
 | Front rails | the synchronized buck U107 makes +5VF, U106 makes +3V3F; the linear fallback U105 with C118 is not fitted |
 | Display | a 4″ SPI TFT module with resistive touch (ST7796S, MSP4021) in the socket J1005 |
-| Audio | headphones on J1004 and the loudspeaker amplifier U1002, both fed by the codec DAC; the internal electret MK1001 with C1016, in use while no microphone is plugged into J1002 |
+| Audio | headphones on J1004 and the loudspeaker amplifier U1002, both fed by the codec DAC; a microphone at J1002; the internal electret MK1001 with C1016 is not fitted ([options](#options)) |
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
 | Accessory port | not fitted: the box header J903 on the bottom, behind the controls, with U901 and its protection; fit it for an accessory such as the antenna tuner or an external PA ([options](#options)) |
 
-348 of the 409 parts in the [BOM](osw-bom.csv) are fitted in the first build; the other 61 are marked DNP: the
-39 parts of the stages of 80 and 40 m, the accessory port (15), the snubber (2) and the fallbacks (5).
+346 of the 409 parts in the [BOM](osw-bom.csv) are fitted in the first build; the other 63 are marked DNP: the
+39 parts of the stages of 80 and 40 m, the accessory port (15), the internal microphone (2), the snubber (2) and the
+fallbacks (5).
 
 ## Full build
 
@@ -49,8 +50,11 @@ driver and a network behind it; the relay at the output of the network joins it 
 | 80 m | U811, Q811, R811, R812, R815, C811–C814, L811 | C1101–C1108, L1101, K1101 |
 | 40 m | U821, Q821, R821, R822, R825, C821–C824, L821 | C1111–C1115, C1117, C1118, L1111, K1111 |
 
-- **Order:** solder the stage before the heat sink goes on, and check the gap under the heat sink at assembly
+- **Order:** solder the stage before the heat sink goes on (on a finished board take it off first), run `cal stage` on the
+  band ([soldering](../README.md#the-parts-soldered-by-hand), step 8), and check the gap under the heat sink at assembly
   (0.35–0.45 mm of the 0.5 mm pad, [heat path](../../sim/pa/README.md#heat-path-at-25-w)).
+- **Why not at once:** the owner wants to try the board first: should it have a fault of its own, the two transistors and
+  drivers would be lost with it (28 December 2026).
 - **C813 and C823** (47 and 22 nF) are the RF bypass of their chokes and part of the envelope filter: with every
   band fitted the filter sees 89 nF there, in the first build 20 nF. Both are computed ([sim/pa](../../sim/pa/README.md)).
 - **Firmware:** transmitting on 80 and 40 m is enabled in its settings once the stages are fitted; tune each band
@@ -74,6 +78,7 @@ driver and a network behind it; the relay at the output of the network joins it 
 | Use case | Fit | Leave out | Jumpers |
 |---|---|---|---|
 | Accessory port, for the antenna tuner or an external PA | J903 (on the bottom), U901, F901, D904, R912–R917, C912–C916 | – | – |
+| Internal microphone, in use while none is plugged into J1002 | MK1001, C1016 | – | – |
 | Linear front supply, if the buck shows up in the receiver | U105, C118 | U107, L102 | – |
 | Pico on the LDO U202, its own converter off | U202, C201, C202 | – | JP201 and JP202 closed |
 | 11+10 m, when tuning shows more capacitance at the drain than computed | – | C1131 (4.7 pF) | – |
@@ -83,6 +88,9 @@ driver and a network behind it; the relay at the output of the network joins it 
 - **Accessory port:** fit its 15 parts together. J903 goes on the bottom and is soldered from the top; with the plug
   on it the ribbon reaches about 15 mm below the board, so the columns under the board need about 20 mm. Nothing
   else on the board needs these parts ([front and accessory port](README.md#front-and-accessory-port)).
+- **Internal microphone:** without MK1001 and C1016 the radio needs a microphone at J1002. The rest of the microphone
+  amplifier stays, as the jack uses it. Fitted, the electret needs a sound hole in the front of the case, at x ≈ 28.5 mm,
+  just above the board.
 - **Linear front supply:** U105 (L78M05) turns ≈ 9 V times the front current into heat, in its own package, so
   U101 stays as cool as with the buck. Take U107 and L102 off: never both on +5VF.
 - **LDO for the Pico:** fit it only if the Pico's converter still shows up in the receiver in PWM mode.

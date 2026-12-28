@@ -23,7 +23,7 @@
 | AM / FM | later (roadmap); the hardware is designed for them from the start | §7 |
 | Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier. The hybrid parts (QSE, limiter, selector) were an assembly option on v0.1; OSW v0.2 leaves them out (10 December 2026) | less hardware, less winding, quality from software ([02](02-polar-simulation.md) §5); no heat sink at 5 W, one for the four stages at 25 W. Should the Si5351 not carry the phase on the bench, the tag `devboard-v0.1` keeps the hybrid |
 | Operation | **standalone** (display, encoder, speaker, microphone) **and over USB** (audio + CAT) | |
-| Assembly | the small standard parts and the band relays placed by the board house (JLCPCB), 210 parts of either board; the ICs, the capacitors of the RF path, through-hole parts and coils by hand (28 December 2026) | winding coils is fine; the chip-scale EPC2052 and LMG1020 of the 25 W board need reflow |
+| Assembly | the small standard parts and the band relays placed by the board house (JLCPCB), 209 parts of either board; the ICs, the capacitors of the RF path, through-hole parts and coils by hand (28 December 2026) | winding coils is fine; the chip-scale EPC2052 and LMG1020 of the 25 W board need reflow |
 | Power | **5 or 25 W, a board for each** (27 December 2026: both stay and are kept up). 25 W in the radio since 21 December 2026: one class E stage per band, an EPC2052 GaN transistor with an LMG1020, under one heat sink. 5 W: one stage of three BS170 for all bands, no heat sink. The separate PA for 25 W (6 December 2026) is gone; 100 W set aside | §4.5, §5.1. A classic version with a linear transmitter stays an idea in case the GaN stages fail on the bench |
 | Antenna tuner | an **automatic tuner** as a module under the radio (concept, 8 December 2026): L network in binary steps with bistable relays for 25 W, tuned by the radio, supplied from the accessory port | §5.2 |
 | Supply | 9–16 V; the goal is battery operation, recommended 4S LiFePO4 (6 December 2026); the full 25 W need 12.5 V at the input, a power supply of 13.8 V and 5 A; no transmission below 10.5 V or above 16 V | §4.10, §6 |
@@ -35,8 +35,8 @@
 | Band switching | **relays** (G6K-2), one each for the class E network (at 25 W at its output, on the 50 Ω side), the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
 | PA cooling and protection | 25 W: **one heat sink** on the four dies (21 December 2026). The firmware estimates the junction from U803 and the loss and holds it at 125 °C; a trip sets the converter to D = 0; the drive stops only below 0.5 V of V_ENV, and U804 keeps it running through a reset (22 December 2026) | up to SWR 3 the drain stays at 89 V or below, of the rated 100 V: heat sets the limit (§4.5, §4.6). 5 W: no heat sink, the drain peak of the three BS170 ≤ 54 V and the stage loss ≤ 1.5 W (4 December 2026), the same order of drive and supply, U804 since 28 December 2026 |
 | Toroids and layout | **standing toroids**, both winding ends on pads under the core (4 December 2026); at 25 W T68 in the low-pass bank and the series inductors of the networks on T106 lying flat; the 25 W board 275 × 150 mm, the 5 W board 225 × 120 mm | the bank fits behind the stages; the drain node of each stage stays small: on 11+10 m the output capacitance of the transistor is the whole shunt capacitance |
-| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, has the window for the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, an internal electret. Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) with resistive touch through an I²C-SPI bridge, since 11 December 2026 on 17 mm standoffs and an elevated socket: its glass lies above the toroids, the plate is flat | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
-| Accessory port | **2 × 5 box header for a ribbon cable: I²C behind a TCA4307, +5 V and TR, every signal between two ground wires**, on the 25 W board on the bottom behind the controls and not fitted in the first build, on the 5 W board at the front right (14 December 2026; until then an RCA jack for keying and a 4-pin terminal at the rear edge) | one cable to the antenna tuner or an external PA, the RF on its own BNC cable; the band data over I²C is our own (§4.11, §5) |
+| Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, has the window for the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, the place of an internal electret (not fitted since 28 December 2026). Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) with resistive touch through an I²C-SPI bridge, since 11 December 2026 on 17 mm standoffs and an elevated socket: its glass lies above the toroids, the plate is flat | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
+| Accessory port | **2 × 5 box header for a ribbon cable: I²C behind a TCA4307, +5 V and TR, every signal between two ground wires**, on the bottom of both boards: on the 25 W board behind the controls and not fitted in the first build, on the 5 W board at the front right (14 December 2026, on the bottom since 28 December; before, an RCA jack for keying and a 4-pin terminal at the rear edge) | one cable to the antenna tuner or an external PA, the RF on its own BNC cable; the band data over I²C is our own (§4.11, §5) |
 | Part numbers | **standard parts first, Würth where it counts** (28 December 2026): Yageo, Samsung, Murata, TDK and KEMET for resistors and capacitors, the makers' own parts elsewhere; Würth Elektronik first for the antenna and DC jacks, terminals, encoder, heat sink spacers, film capacitors and the inductors the boards have its footprints for. A second source next to it, the LCSC number of what JLCPCB places. Before (5 December 2026): Würth first wherever they make the part, everything else in resistors and capacitors generic | an estimated 60 to 70 € less for each board, about 40 of it the relays from LCSC; in stock everywhere, and the parts list goes to JLCPCB as it is |
 | TCXO | **X301, 3.2 × 2.5 mm: CTS 525L25010ITR**, second source Würth 830410011101 (IQD IQXT-604) (10 December 2026, in this order since 28 December); v0.1 had the 2.0 × 1.6 mm IQXT-602 and the 3.2 × 2.5 mm footprint as an option | Würth's TCXOs come from IQD and have the same data in 2.0 × 1.6, 2.5 × 2.0 and 3.2 × 2.5 mm ([datasheets](../hardware/datasheets/)); IQD gives maximum values only. 3.2 × 2.5 mm is the more common size, with more second sources |
 | Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**. Since 10 December 2026 the board is **OSW v0.2**, the product board: every part fitted, no hybrid path; since 21 December 2026 there is **OSW v0.3 at 25 W** as well, ordered first | 3 and 10 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
@@ -210,8 +210,9 @@ whenever the codec does.
 - **25 W board, one class E stage per band** (21 December 2026): an EPC2052 (EPC, GaN, 100 V, a bumped die of
   1.5 × 1.5 mm) with its own LMG1020 driver, its own RF choke on a T68-2 and its own network (§4.7). The 74AHCT08
   U802 passes the carrier only to the stage whose network relay is on; U805 makes +5VP for the drivers. At
-  V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m, 25–29 W from 26.965 to 28.7 MHz and 19 W at 29.7 MHz, at
-  81–91 % drain efficiency, with the stages as routed ([sim/pa](../sim/pa/README.md#25-w-for-board-v03)).
+  V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m and 25–29 W from 26.965 to 28.7 MHz, at 81–91 % drain efficiency,
+  with the stages as routed ([sim/pa](../sim/pa/README.md#25-w-for-board-v03)). Above 28.7 MHz the firmware lets V_ENV
+  rise to 12.6 V, for 25 W up to 29.7 MHz ([the top of 10 m](../sim/pa/README.md#the-top-of-10-m)).
 - **Kelvin source:** each driver returns on a track of its own to the source bump next to the gate. The gate then
   peaks at 5.25 V as routed (rated 6 V); with the source shared with the drain current it overshot to 7.1 V on 80 m.
 - **Relays on the 50 Ω side:** the relay of each band sits at the output of its network, not at the drain, where
@@ -318,8 +319,9 @@ The table and the curves are those of the 25 W board; the 5 W stage gives 5 W or
 
 Each band has its own stage and network. 40 m and 20 m were searched for the least loss with at least 25 W at
 V_ENV = 11 V from edge to edge; the networks of 80 m and of 11+10 m are weighted to the segments used most, the bottom
-of 80 m with CW and FT8, 11 m and 28.0–28.5 MHz, so 29.0 MHz gives 23 W and 29.7 MHz 19 W
-([where the bands are used](../sim/pa/README.md#where-the-bands-are-used)). The series inductor sets the power and is
+of 80 m with CW and FT8, 11 m and 28.0–28.5 MHz, so 29.0 MHz gives 23 W and 29.7 MHz 19 W at 11 V
+([where the bands are used](../sim/pa/README.md#where-the-bands-are-used)); there V_ENV may rise to 12.6 V, for 25 W up to
+the end of the band (§4.5). The series inductor sets the power and is
 tuned on the bench.
 
 Two-tone IMD3 (ideal phase path, relative to one tone), uncorrected / predistorted, at 25 W: 80 m −44.8 / −62.4 dBc,
@@ -366,10 +368,10 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   amplifier LM4871, class AB with bridged outputs, ≈ 0.56 W into 8 Ω at a gain of 3: a class D amplifier would put
   its switching edges next to the receiver. Plugging in headphones turns it off through the switching contact of the
   jack.
-- Jacks for microphone (electret, with PTT), headphones and key/paddle. An internal electret on the switching
-  contact of the microphone jack: in use while no microphone is plugged in. It sits at the front edge under the
+- Jacks for microphone (electret, with PTT), headphones and key/paddle. The switching contact of the microphone jack has
+  the place of an internal electret, in use while no microphone is plugged in. It would sit at the front edge under the
   display, behind a sound hole in the front of the case.
-- Both boards fit all of it, since 10 December 2026 the internal electret as well
+- Both boards fit all of it but the internal electret, which was fitted from 10 to 28 December 2026
   ([build options](../hardware/osw-25w/BUILD-OPTIONS.md#options)).
 
 ### 4.9 USB
@@ -410,9 +412,10 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   ([hardware](../hardware/osw-25w/README.md#front-and-accessory-port)).
 
 ### 4.11 Accessory port
-On the 25 W board on the bottom, behind the controls (22 December 2026), on the 5 W board on the top at the front right
-(14 December 2026; before that at the rear edge): a 2 × 5 box header for a ribbon cable to the antenna tuner or an
-external PA, on the 25 W board straight down to the module under the radio. The RF goes on its own BNC cable. The first
+On the bottom of both boards, on the 25 W board behind the controls (22 December 2026), on the 5 W board at the front
+right (28 December 2026; on the top from 14 December on, before that at the rear edge): a 2 × 5 box header for a ribbon
+cable to the antenna tuner or an external PA, straight down to the module under the radio. The RF goes on its own BNC
+cable. The first
 build of the 25 W board leaves the port out: it is optional, and nothing else on the board needs it.
 - **Pins:** 1 +5 V, 3 SDA, 5 SCL, 7 TR, 9 free, the even pins ground: every signal wire lies between two ground
   wires. The key of the header lets the plug in one way only.
@@ -543,9 +546,10 @@ and a small controller of its own, as for the PA25 in its own case.
 
 ### 5.3 Jacks at the rear of the stack
 
-> **Since 21 December 2026** there is no PA25: the stack is the radio and the tuner. On the 25 W board J903 sits on the
-> bottom, behind the controls, so that its ribbon goes straight down to the tuner (22 December 2026). That board stands
-> on twelve columns: H1–H7, the front spacers MP804 and MP805 of its heat sink and, since 27 December 2026, H9–H11 at
+> **Since 21 December 2026** there is no PA25: the stack is the radio and the tuner. J903 sits on the bottom, so that its
+> ribbon goes straight down to the tuner: on the 25 W board behind the controls (22 December 2026), on the 5 W board at
+> the front right (28 December 2026). The 25 W board stands on twelve columns: H1–H7, the front spacers MP804 and MP805
+> of its heat sink ([figure](../hardware/osw-25w/README.md#fastening-in-the-case)) and, since 27 December 2026, H9–H11 at
 > the rear; the 5 W board on eight, H1–H7 and, since 28 December 2026, H9 beside the antenna jack
 > ([sim/mech](../sim/mech/README.md)). The table and the list below keep the plan of 8 and 15 December 2026.
 
@@ -602,11 +606,12 @@ alone under the radio. Both modules place their jacks by one rule, so that one s
 | **4S LiFePO4** (18650, 26650 or 32700 LFP) | 10–14.6 V (nominal 12.8 V) | ≈ 20 Wh (18650) to ≈ 75 Wh (32700) | **recommended:** full 5 W over its plateau of ≈ 13 V, made for 13.8 V equipment, a safer chemistry; heavier for the same energy |
 | USB-C PD power bank (15 V) | 15 V | 40–100 Wh depending on the bank | no battery electronics of our own needed |
 
-The PA gets the full power from an input of ≈ 12.5 V up: the envelope converter needs some headroom above the 11 V
-of V_ENV. Below that the power falls with the square of the voltage. At 25 W: the full power on every band from 12.5 V on,
-24.6–25 W at 12.0 V, 20.6–21.9 W at 11 V and 18.8–19.9 W at 10.5 V, below which it does not transmit; a 25 W carrier
-draws 2.1–2.3 A from 13.8 V ([sim/pa](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)). The table above and
-the running times below are those of the 5 W board.
+The PA gets the full power from an input of ≈ 12.5 V up: the envelope converter needs some headroom above the 11 V of
+V_ENV. Below that the power falls with the square of the voltage. At 25 W: the full power on every band from 12.5 V on
+(at the top of 10 m, where V_ENV goes up to 12.6 V, from 12.9 V at 29.0 and 13.7 V at 29.7 MHz), 24.6–25 W at 12.0 V,
+20.6–21.9 W at 11 V and 18.8–19.9 W at 10.5 V, below which it does not transmit; a 25 W carrier draws 2.1–2.3 A from
+13.8 V ([sim/pa](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)). The table above and the running times
+below are those of the 5 W board.
 
 **Rough running time** with ≈ 50 Wh (corrected on 6 December 2026). The receiver draws ≈ 0.2 A at any input voltage,
 because its regulators are linear: ≈ 2.4 W at 12 V without the display and the loudspeaker, ≈ 0.28 A with the

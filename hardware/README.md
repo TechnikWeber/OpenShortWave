@@ -18,9 +18,9 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 | Supply | 9–16 V | 9–16 V, for 25 W 13.8 V and 5 A |
 | Size | 225 × 120 mm | 275 × 150 mm |
 | Surface | HASL lead-free | ENIG |
-| Parts | 345, all but five fitted | 409, of which the first build fits 348 |
-| Soldering | JLCPCB places 210 parts, the band relays among them, 130 are soldered by hand ([ordering](#ordering-with-assembly-at-jlcpcb)); the finest pitch is 0.5 mm, U107 has a pad underneath (hot air) | the first build: 210 parts at JLCPCB, 138 by hand; besides, eight chip-scale parts that need reflow, four of them in the first build |
-| Toroids to wind | 18 ([winding guide](WINDING.md)) | 21, of which the first build needs 17 ([winding guide](WINDING.md)) |
+| Parts | 345, all but seven fitted | 409, of which the first build fits 346 |
+| Soldering | JLCPCB places 209 parts, the band relays among them, 129 are soldered by hand ([ordering](#ordering-with-assembly-at-jlcpcb)); the finest pitch is 0.5 mm, U107 has a pad underneath (hot air) | the first build: 209 parts at JLCPCB, 137 by hand; besides, eight chip-scale parts that need reflow, four of them in the first build |
+| Toroids to wind | 18 ([winding guide](WINDING.md)) | 21, of which the first build needs 17 ([winding guide](WINDING.md)), one of them [with or without a core](WINDING.md#l1131-without-the-t106-17) |
 | Documents | [README](osw-5w/README.md), [layout](osw-5w/LAYOUT.md), [build options](osw-5w/BUILD-OPTIONS.md), [procurement](osw-5w/PROCUREMENT.md) | [README](osw-25w/README.md), [layout](osw-25w/LAYOUT.md), [build options](osw-25w/BUILD-OPTIONS.md), [procurement](osw-25w/PROCUREMENT.md) |
 | Schematic, parts list | [PDF](osw-5w/osw.pdf), [BOM](osw-5w/osw-bom.csv) | [PDF](osw-25w/osw.pdf), [BOM](osw-25w/osw-bom.csv) |
 | Print at 1:1, to put the parts on | [PDF](osw-5w/osw-print-1to1.pdf) | [PDF](osw-25w/osw-print-1to1.pdf) |
@@ -166,7 +166,7 @@ the owner orders five, four are to give away: if you want one,
 
 ### Ordering with assembly at JLCPCB
 
-JLCPCB places the small standard parts and the band relays, 210 parts of either board; the rest is soldered by hand, with
+JLCPCB places the small standard parts and the band relays, 209 parts of either board; the rest is soldered by hand, with
 originals from a distributor. The fields of the symbols say which: "Assembly" who places the part, "LCSC Part #" the
 number JLCPCB knows it by (the columns of the [parts list](osw-25w/README.md#bill-of-materials)). From them `fab.py`
 writes two files for each board:
@@ -196,7 +196,7 @@ To move a part to JLCPCB or away from it, give its line in [`design.py`](tools/s
 `jlc=True`, or take `jlc=True` away; then `redraw.py`, `update.py --apply` (or F8) and `fab.py`.
 
 **Cost,** estimated on 28 December 2026 from JLCPCB's price list of October 2026 and the prices of the parts that day: on
-top of the bare boards two boards with their 210 parts come to about 66 $ (25 W board) or 64 $ (5 W board), of which the
+top of the bare boards two boards with their 209 parts come to about 66 $ (25 W board) or 64 $ (5 W board), of which the
 relays make up 25 to 28 $; five boards to about 128 $. JLCPCB has the other C0G capacitors as well, but each type is
 Extended, at 3 $ a type: placing them all would add 63 to 84 $ to two boards.
 
@@ -241,9 +241,16 @@ stands highest comes last.
    guide](WINDING.md)). The Pico comes without pins: solder it in on two pin headers of 1 × 20, as the 3D view shows it,
    or on two socket strips, if it should come off again; its USB jack then sits 6 mm higher. The posts of the BNC jack
    sit in the ground: a broad tip and heat from below.
-8. **25 W board: the heat sink,** once the stages have passed the ohmmeter: a piece of gap pad of 4 × 4 mm on each die,
-   the heat sink screwed onto its spacers. The spacers must stand 0.35 to 0.45 mm higher than the dies; measure it before
-   ([heat path](../sim/pa/README.md#heat-path-at-25-w)). No transmission without the heat sink.
+8. **The first power on the PA stage,** on the 25 W board while its heat sink is still off: a dummy load at the antenna
+   jack, a band the board transmits on, in the console `tx arm on` and `cal stage`, for each of these bands (step *First
+   power on the PA stage* of the [workshop page](https://technikweber.github.io/OpenShortWave/workshop/)). The radio
+   gives the stage 0.3 V, then at most 1.9 V, less than a watt, and compares the current and the power with the design: it
+   finds a bridge under a die, an open joint and a dead driver before anything can burn
+   ([calibration](../firmware/osw/README.md#calibration)). It does not find a poor joint among several good ones. A
+   thermal camera may, at this step: the two dies and their surroundings should warm alike.
+9. **25 W board: the heat sink,** once every stage has passed that test: a piece of gap pad of 4 × 4 mm on each die, the
+   heat sink screwed onto its spacers. The spacers must stand 0.35 to 0.45 mm higher than the dies; measure it before
+   ([heat path](../sim/pa/README.md#heat-path-at-25-w)). Nothing but `cal stage` transmits without the heat sink.
 
 [`tools/schgen/layers.py`](tools/schgen/layers.py) draws the four copper layers as pictures for a look over the routing
 without KiCad (`images/osw-layer-*.png` and the overview `images/osw-layers.png` of each board).

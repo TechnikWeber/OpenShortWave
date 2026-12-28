@@ -194,8 +194,8 @@ program: [working in KiCad](LAYOUT.md#working-in-kicad).
 
 ### The board as a whole
 
-- [ ] **3D view:** every connector stands at its edge, the display clears the toroids. Turn it over once: no part sits
-  on the bottom.
+- [ ] **3D view:** every connector stands at its edge, the display clears the toroids. Turn it over once: on the bottom
+  sits only the header J903.
 - [ ] **Ground plane:** show In1.Cu alone. It is one piece with holes in it, without a track and without a slot under
   the receiver, the clocks and the stage.
 - [ ] **Design rules check:** Inspect → Design Rules Checker, with "Refill all zones" and "Test for parity": no error,

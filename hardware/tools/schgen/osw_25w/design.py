@@ -39,7 +39,8 @@ power = shared.power(
         Part("Device:Polyfuse", "F101", "5 A hold", "Fuse:Fuse_2920_7451Metric", {"1": "VIN_RAW", "2": "VIN_F"}, rot_=90,
              fields=src("2920L500/16MR", LITTELFUSE, (BOURNS, "MF-LSMF500/16X-2"), "C207091")),
         Part("Transistor_FET:SUD50P04-08", "Q101", "IPD50P04P4L-11", "Package_TO_SOT_SMD:TO-252-3_TabPin2",
-             {"G": "Q101_G", "D": "VIN_F", "S": "+VIN"}, fields=src("IPD50P04P4L11ATMA1", "Infineon", lcsc="C386372")),
+             {"G": "Q101_G", "D": "VIN_F", "S": "+VIN"},
+             fields=src("IPD50P04P4L11ATMA2", "Infineon", lcsc=("C386372", "Infineon IPD50P04P4L11ATMA1"))),   # its old number
         R("R103", "10k", "Q101_G", "GND"),
         Part("Device:D_Zener", "D104", "BZT52C12", "Diode_SMD:D_SOD-123", {"K": "+VIN", "A": "Q101_G"}, rot_=90,
              fields=src("BZT52C12-7-F", DIODES, lcsc=("C19077410", "hongjiacheng BZT52C12"), jlc=True)),
@@ -210,8 +211,9 @@ PA_NOTE = {
     "40": "At least 26.1 W at V_ENV = 11 V across the band. Series C 20 nF instead of the computed 22 nF, which the "
           "turns of L1111 take up when the power is tuned.",
     "20": "At least 25.2 W at V_ENV = 11 V across the band. Tune the power with the turns of L1121.",
-    "10": "Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–29 W up to 28.7 MHz, 19 W at 29.7 MHz. The transistor, "
-          "its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only into a dummy load (JP203).",
+    "10": "Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–29 W at 11 V up to 28.7 MHz; above, V_ENV rises to "
+          "12.6 V at 29.7 MHz for 25 W. The transistor, its tracks and the heat sink give most of the shunt C; C1131 "
+          "trims it. 11 m only into a dummy load (JP203). L1131 without the T106-17: an air coil (WINDING.md).",
 }
 # band: shunt C (each), series C (each), (series L: tuned value and winding, core), output C. The turns of every
 # hand-wound inductor, here and in LPF, are those of sim/toroids: fewer than A_L times turns squared gives.

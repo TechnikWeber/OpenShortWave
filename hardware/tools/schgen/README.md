@@ -41,6 +41,7 @@ or on Windows with the Python of the KiCad installation; `kisch.py` finds kicad-
 | `lpfcoupling.py` | estimates the coupling around the low-pass bank for `layoutcheck.py` |
 | `route.py`, `routeio.py`, `stitch.py` | the [router](#router) and the [ground stitching](#ground-stitching) |
 | `floorplan.py` | draws the floor plan figure of the layout guide (`osw_25w/floorplan25.py`: the proposal of 21 December 2026 for the 25 W board) |
+| `osw_25w/mounting.py` | how the 25 W board is [fastened in the case](../../osw-25w/README.md#fastening-in-the-case) (`images/osw-mounting.png`): its columns from above, and a section through the heat sink; `--german FILE` writes it with German labels |
 | `print1to1.py` | the board at 1:1 on one A4 sheet (`osw-print-1to1.pdf`), to put the parts on before the board is ordered: pads, holes and silkscreen, the parts to check with their numbers, a list to tick off and two scales |
 | `reviewpics.py` | the pictures of the papers for reviewers (`images/osw-review-*.png`): the copper of the places in `REVIEW` of the board's `layout.py`, a colour for each function, the rest grey, with notes and a scale |
 | `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`) |

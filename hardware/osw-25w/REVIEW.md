@@ -13,7 +13,7 @@ of eyes.
 - **How it transmits:** *polar*. The microcontroller, an RP2350 on a Raspberry Pi Pico 2, splits the speech into phase
   and amplitude. The phase goes into the clock generator Si5351, whose square wave switches a GaN transistor (class
   E). The amplitude goes as PWM into a buck converter, the *envelope converter*, which makes the supply of that
-  transistor, V_ENV, from 0 to 11 V. The transmit path has no linear amplifier.
+  transistor, V_ENV, from 0 to 11 V (12.6 V at the top of 10 m). The transmit path has no linear amplifier.
 - **What is asked:** above all the mistakes that cost a new board: a wrong pin or polarity, a return path that does
   not close, a part beyond its rating. Values and firmware can still change after the order, copper cannot.
 - **Little time?** The points 1 to 3 decide whether the transmitter lives.
@@ -44,7 +44,7 @@ of eyes.
 | Key figure | Value |
 |---|---|
 | Supply | 9–16 V, to transmit 10.5–16 V; 2.7 A at 13.8 V with a 25 W carrier |
-| Envelope converter | half bridge at 384 kHz with a filter of 4th order (−3 dB at 42.5 kHz), 0–11 V, up to 3.5 A |
+| Envelope converter | half bridge at 384 kHz with a filter of 4th order (−3 dB at 42.5 kHz), 0–12.6 V, up to 3.5 A |
 | GaN stage | EPC2052 (100 V) with the driver LMG1020; drain 46–64 V into 50 Ω, up to 89 V into SWR 3 |
 | Loss in the transistor | 0.2–3.7 W at a 25 W carrier, most at the lower ends of 80 m and 11 m |
 | Receiver | switching detector without a preamplifier, noise figure 14–17 dB |
@@ -65,8 +65,8 @@ stage.*
 - **Gate:** 5.25 V at the peak, 5.6 V into SWR 3, 6 V allowed. The gate loop has 3.1 nH (10 m: 4.1 nH), the resistors
   are 2.7 to 4.7 Ω. The driver's return runs on copper of its own (green) and meets the ground only inside the
   transistor.
-- **Neck:** the drain leaves between the bumps on 0.3 mm of copper. At the lower end of 80 m it carries about 13 A rms
-  and gets about 60 K warmer than the board, on 20 and 10 m 3 K (an estimate).
+- **Neck:** the drain leaves between the bumps on 0.3 mm of copper and widens right behind them. At the lower end of 80 m
+  it carries about 13 A rms and gets about 40 K warmer than the board, on 20 and 10 m 2 to 3 K (an estimate).
 
 **Questions:** Are the pads and nets of Q841 and U841 right against both data sheets, including the side each drawing
 is seen from? Would you trust the transistor with 122 V for 45 µs? Do you see ringing coming that the model misses?
@@ -76,7 +76,7 @@ is seen from? Would you trust the transistor with 122 V for 45 µs? Do you see r
 *Sheets PA and Envelope; U804 with R805 and C806, U802, R205, R701 and R702.*
 
 - **Why:** an RF choke feeds each stage. If the transistor stops switching while V_ENV is up, the current of the choke
-  charges the drain: 119–205 V from a 25 W carrier, 516–749 V from an open line. Below 0.5 V of V_ENV it is harmless.
+  charges the drain: 119–205 V from a 25 W carrier, 516–802 V from an open line. Below 0.5 V of V_ENV it is harmless.
 - **How:** whatever goes wrong, the converter stops first. V_ENV is below 0.5 V after 0.12 ms, and U804 keeps the
   drive running for 0.38 to 1.9 ms after its enable line PA_EN_N has gone. R205, R701 and R702 do the same without
   firmware, at a reset, a watchdog or while flashing.

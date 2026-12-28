@@ -153,8 +153,8 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 | Power | 25 W or 5 W, a board for each; at 25 W the four stages sit under one heat sink |
 | Antenna tuner | a third module under the radio (concept): L network in binary steps with bistable relays, tuned by the radio, supplied from the accessory port ([computed](#antenna-tuner-concept)) |
 | Control | standalone (4″ TFT with touch, encoder, speaker, microphone) and over USB (audio + CAT); remote operation over USB and a computer at the radio |
-| Supply | 9–16 V; to transmit 25 W a power supply of 13.8 V and 5 A (25 W from 12.5 V on); a battery module (4S LiFePO4) later, the main board is designed for it |
-| Build | 210 small parts of each board, relays included, placed by JLCPCB ([ordering](hardware/README.md#ordering-with-assembly-at-jlcpcb)); ICs, RF capacitors, through-hole parts and toroids by hand |
+| Supply | 9–16 V; to transmit 25 W a power supply of 13.8 V and 5 A (25 W from 12.5 V on, at the top of 10 m from 13.7 V); a battery module (4S LiFePO4) later, the main board is designed for it |
+| Build | 209 small parts of each board, relays included, placed by JLCPCB ([ordering](hardware/README.md#ordering-with-assembly-at-jlcpcb)); ICs, RF capacitors, through-hole parts and toroids by hand |
 | Cost | parts of the 5 W board ≈ 60–80 € with four bands, ≈ 45–65 € with one ([estimate](docs/01-architecture.md#11-cost-updated-rough-estimate-when-buying-from-lcscjlc)); the 25 W board adds its stages, the heat sink and the converter for 3 A, not estimated yet |
 | Licences | CERN-OHL-P-2.0 (hardware), MIT (firmware, tools), CC BY 4.0 (documents) |
 
@@ -410,10 +410,11 @@ there is locked by the solder jumper JP203 and in the firmware.
 - **Kelvin source:** the driver's return runs on a track of its own to the source bump next to the gate, so the gate
   loop shares almost no inductance with the drain current. Without it the gate overshot to 7.1 V on 80 m (rated
   6 V); with it, as routed, the gate peaks at 5.25 V.
-- **Power:** at V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m, 25–29 W from 26.965 to 28.7 MHz and 19 W at
-  29.7 MHz, at 81–91 % drain efficiency. The networks of 80 m and of 11+10 m are weighted to the segments used most:
-  the bottom of 80 m with CW and FT8, 11 m, and 28.0–28.5 MHz
-  ([where the bands are used](sim/pa/README.md#where-the-bands-are-used)).
+- **Power:** at V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m and 25–29 W from 26.965 to 28.7 MHz, at 81–91 % drain
+  efficiency. At the top of 10 m V_ENV may rise to 12.6 V, for 25 W up to 29.7 MHz
+  ([how](sim/pa/README.md#the-top-of-10-m); with 11 V it would be 19 W). The networks of 80 m and of 11+10 m are
+  weighted to the segments used most: the bottom of 80 m with CW and FT8, 11 m, and 28.0–28.5 MHz ([where the bands are
+  used](sim/pa/README.md#where-the-bands-are-used)).
 
 | Band | Output power at 11 V | Drain efficiency | Drain peak, 50 Ω / SWR 3 | IMD3 uncorrected / predistorted |
 |---|---|---|---|---|
@@ -483,11 +484,11 @@ With the stages as routed; IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz, at 28.25 MH
 
 ![Transmission of the four low-pass filters, with the harmonics of each band](sim/filters/results/fig1_tx_lowpass.png)
 
-- **Harmonics:** each band has a 7th-order low-pass with 40–57 dB on the 2nd and 70–89 dB on the 3rd harmonic. With
-  the stage and its network in front of it, the simulated 2nd harmonic at the load lies 72 dB or more below the
-  carrier on every band, the 3rd 86 dB or more. The limit is 50 dB, the project aims at 60 dB. At 25 W the toroids
-  are T68 and the capacitors C0G 200 V: the inductors lose 0.4–0.5 W, and up to 151 V stand on the capacitors into
-  SWR 3. On a real board, the coupling around a filter decides more than the filter itself
+- **Harmonics:** each band has a 7th-order low-pass with 40–57 dB on the 2nd and 70–89 dB on the 3rd harmonic. With the
+  stage and its network in front of it, the simulated 2nd harmonic at the load lies 72 dB or more below the carrier on
+  every band, the 3rd 86 dB or more. The limit is 50 dB, the project aims at 60 dB. At 25 W the toroids are T68 and the
+  capacitors C0G 200 V: the inductors lose 0.4–0.5 W, those of 10 m up to 1 W, and up to 151 V stand on the capacitors
+  into SWR 3. On a real board, the coupling around a filter decides more than the filter itself
   ([sim/filters](sim/filters/README.md)).
 
 ![2nd harmonic at the antenna against the coupling around the low-pass](sim/filters/results/fig3_board_coupling.png)
@@ -532,9 +533,9 @@ and H8.
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw-25w/osw-bom.csv) names a standard part for every line, Würth Elektronik first where it counts (jacks,
 terminals, encoder, inductors), a second source next to it, and the LCSC number of what JLCPCB places. The first build
-fits 348 of the 409 parts in the BOM; the other 61 are the stages of 80 and 40 m (39 parts), the accessory port (15), a
-snubber (2) and two fallbacks (5) ([build options](hardware/osw-25w/BUILD-OPTIONS.md)). The EPC2052 and the LMG1020 are
-chip-scale parts: they need reflow, not an iron.
+fits 346 of the 409 parts in the BOM; the other 63 are the stages of 80 and 40 m (39 parts), the accessory port (15),
+the internal microphone (2), a snubber (2) and two fallbacks (5) ([build options](hardware/osw-25w/BUILD-OPTIONS.md)).
+The EPC2052 and the LMG1020 are chip-scale parts: they need reflow, not an iron.
 
 Since 5 December the board also has what the radio needs to work on its own
 ([details](hardware/osw-25w/README.md#front-and-accessory-port)):
@@ -545,15 +546,15 @@ Since 5 December the board also has what the radio needs to work on its own
   panel board. The touch needs no pin of the Pico: an I²C-SPI bridge on the bus that is already
   there gives it an SPI of its own;
 - the audio from the codec DAC, to the headphones and to a class AB loudspeaker amplifier (≈ 0.56 W), which
-  plugging in headphones switches off, and an internal electret microphone, in use while none is plugged in;
+  plugging in headphones switches off; the place of an internal electret microphone stays empty in the first build;
 - a front supply for the loudspeaker and the display: a synchronous buck that the Pico clocks at 2.1429 MHz, so that
   its harmonics fall between the bands;
 - an accessory port behind the controls for the antenna tuner or an external PA: a 2 × 5 box header for a ribbon
   cable with I²C behind a protecting buffer, 5 V and the transmit line TR, every signal between two ground wires; the
   RF goes on its own BNC cable. The band data is our own and suits the planned antenna tuner; other amplifiers need a
   small adapter;
-- a 25 MHz TCXO in 3.2 × 2.5 mm (IQD IQXT-604, Würth 830410011101, ±0.5 ppm) for the Si5351, with the CTS
-  525L25010ITR as second source on the same pads.
+- a 25 MHz TCXO in 3.2 × 2.5 mm for the Si5351, the CTS 525L25010ITR (±1 ppm), with the IQD IQXT-604 (Würth
+  830410011101, ±0.5 ppm) as second source on the same pads.
 
 A review before the routing of v0.2 checked every IC pin against its net, the states at power-up and the envelope
 stage, and found two faults there, both fixed: the envelope half bridge is off at power-up (today the UCC27282

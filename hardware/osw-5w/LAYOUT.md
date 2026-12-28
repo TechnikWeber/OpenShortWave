@@ -113,6 +113,9 @@ left corner of the board. All of it was laid by explicit geometry; the tracks ar
    about the same length; its pad on ANT keeps 0.65 mm from CPL_V at L901.
 5. **Stitching:** `stitch.py` placed ten ground vias: seven beside signal vias of v0.2 that had none near (a pass of the
    script that is younger than the routing of v0.2), and three in fill that the changes had cut off.
+6. **The accessory header J903** sits on the bottom at its old place, x 217.0 and 219.54, y 95.5–105.7 (the owner's
+   decision of 28 December 2026, as on the 25 W board). Turned over, it has its signals in the right column and its ground
+   pins in the left one, so SDA, SCL and TR run between the ground pins to it, and ACC_5V passes behind the first one.
 
 ## Quick guide: track by track
 
@@ -289,8 +292,8 @@ KiCad's Python and in the workflow hardware.yml on every push, with `--strict` s
     - Watch: beyond the end of the Pico opposite the USB lies the rule area `PICO_W_ANTENNA`: route GP14–GP17 there
       to the sides.
 23. **Jacks:** the RF bypass capacitors C1012–C1015 with short tracks to the tip and ring pads of the microphone and
-    key jacks, each with its own ground via. The internal microphone MK1001 with C1016 on the break contact of J1002
-    (Analog). D904 right at J903, C916 at the TR pin.
+    key jacks, each with its own ground via. The internal microphone MK1001 with C1016 (not fitted) on the break contact
+    of J1002 (Analog). D904 right at J903, C916 at the TR pin.
 
 ### Finally
 
@@ -675,15 +678,16 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   side to J1006 (they carry opposite currents), 0.5 mm. J1006 sits right of the display, ≈ 55 mm from U1002: run the
   pair along the front, below the envelope buck, not through its hot loop. SPK_IN comes from the break contact of
   J1004 as an analog line, away from the envelope buck and the PA.
-- **Internal microphone:** MK1001 sits at the front edge under the display (its capsule at x ≈ 28.5 mm, 5 mm from
-  the edge), C1016 right at it, on the break contact of J1002. The front panel needs a sound hole in front of it,
-  just above the board.
-- **Accessory port (front right since 14 December 2026):** the box header J903 (2 × 5, odd pins signals, even
-  pins ground) with the TVS array D904 right at it, R915/R916 between D904 and the pull-ups R913/R914, U901 left of
-  them. The pull-ups have their +3V3 end towards C912, between the SCL and the SDA way, so that both ways leave
-  U901 on F.Cu without crossing the supply; +3V3 comes on In2 to a via by C912. ACC_5V 0.5 mm from F901 through
-  C915 to D904 and pin 1. SDA and SCL cross once between D904 and J903 (pin 3 SDA lies above pin 5 SCL): one via.
-  TR from U203 through R917, C916 at the header; it is slow and may take any route.
+- **Internal microphone** (not fitted since 28 December 2026): MK1001 sits at the front edge under the display (its
+  capsule at x ≈ 28.5 mm, 5 mm from the edge), C1016 right at it, on the break contact of J1002. Fitted, it needs a sound
+  hole in the front panel, just above the board.
+- **Accessory port (front right since 14 December 2026, J903 on the bottom since 28 December):** the box header J903 (2
+  × 5, odd pins signals, even pins ground) on the bottom, its ribbon straight down to the module under the radio; on the
+  top the TVS array D904 right at it, R915/R916 between D904 and the pull-ups R913/R914, U901 left of them. The pull-ups
+  have their +3V3 end towards C912, between the SCL and the SDA way, so that both ways leave U901 on F.Cu without
+  crossing the supply; +3V3 comes on In2 to a via by C912. ACC_5V 0.5 mm from F901 through C915 to D904 and pin 1. SDA
+  and SCL cross once between D904 and J903 (pin 3 SDA lies above pin 5 SCL): one via. TR from U203 through R917, C916 at
+  the header; it is slow and may take any route.
 - **Front supply:** the buck U107 as in spot 1, U105 and C118 (not fitted) next to it; U106 with C121–C123 and
   C119/C120 on +5VF close by.
 
@@ -716,9 +720,9 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 ## Check before ordering
 
 - **J102:** the wire entry of the screw terminal must face the rear edge. Its footprint marks the entry on F.Fab.
-- **Accessory port:** the key of the box header J903 faces left, towards U901 (pin 1 at the rear). With the plug on it
-  the ribbon rises ≈ 15 mm above the board, below the front plate (22.65 mm); the cable runs inside the case to the
-  rear. The entry of the loudspeaker terminal J1006 faces the front edge.
+- **Accessory port:** the box header J903 sits on the bottom, its key towards the right edge, pin 1 at the rear, the
+  signals in the right column, as seen from above. With the plug on it the ribbon reaches ≈ 15 mm below the board: the
+  columns under the board need about 20 mm. The entry of the loudspeaker terminal J1006 faces the front edge.
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Vertical`, `osw:L_Toroid_T50_Vertical`,
   `osw:L_Toroid_T68_Vertical`, `osw:T_Toroid_FT37_Coupler_Vertical`, the Würth BNC jack, encoder and screw
   terminals and the Samtec socket J1005): print the board at 1:1 ([osw-print-1to1.pdf](osw-print-1to1.pdf), one A4
@@ -760,9 +764,9 @@ most 7 mm high. The front buck keeps 94 mm from the receiver mixer.
 | Left, middle | MCU: the Pico 2 behind the display, its USB at the left edge | short ways to the display, the codec, the synthesizer and the envelope buck; the antenna end of a Pico 2 W free |
 | Middle | Codec, synthesizer, port expander in a row in front of the receiver | short I/Q lines into the codec, CLK_RX ≈ 19 mm to the divider U401, I²S 29–39 mm to the Pico |
 | Middle right | PA, the PA networks right of it, the 2 × 2 relay block at the transistors | a small drain node. The networks next to the low-pass bank, separated by a row of ground vias |
-| Front left, under the display | The display socket J1005 at the left edge with the touch bridge at its end; front supply, loudspeaker amplifier, envelope buck; the internal microphone and the microphone, phones and key jacks at the front edge | short display lines (≈ 30 mm); the front buck far from the receiver and close to what it feeds |
+| Front left, under the display | The display socket J1005 at the left edge with the touch bridge at its end; front supply, loudspeaker amplifier, envelope buck; the place of the internal microphone and the microphone, phones and key jacks at the front edge | short display lines (≈ 30 mm); the front buck far from the receiver and close to what it feeds |
 | Front, right of the display | The loudspeaker terminal J1006, then the controls: encoder and two buttons | beside the display, H6 in front of the encoder |
-| Front right | Accessory port: box header J903 for a ribbon cable to an external PA, U901 and its protection (14 December 2026) | one cable for +5 V, I²C and TR inside the case; the RF on its own BNC cable |
+| Front right | Accessory port: box header J903 on the bottom for a ribbon cable to an accessory under the radio, U901 and its protection on the top (14 December 2026, J903 on the bottom since 28 December) | one cable for +5 V, I²C and TR, straight down; the RF on its own BNC cable |
 
 With the toroids standing, the low-pass bank (about 53 mm high) and the four PA networks (about 32 mm) fit above
 each other in 120 mm: the bank adds 45 mm to the width of the single-band board (180 × 120 mm).

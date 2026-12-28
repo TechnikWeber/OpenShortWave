@@ -95,10 +95,10 @@ RC = {
     (R1206, "4.7"): src("RC1206FR-074R7L", YAGEO, lcsc="C137258"),
     (R1206, "47"): src("RC1206FR-0747RL", YAGEO, lcsc="C137268"),
     (R1206, "2.2k"): src("RC1206FR-072K2L", YAGEO, (WE, "560112132019"), "C114933"),
-    (R2512, "24"): src("RC2512FK-0724RL", YAGEO, lcsc="C877885"),                                       # 1 W
+    (R2512, "24"): src("RC2512FK-0724RL", YAGEO, (BOURNS, "CRM2512-FX-24R0ELF"), "C877885"),             # 1 W
     (R2512, "4.7k"): src("RC2512FK-074K7L", YAGEO, lcsc="C163339"),                                     # 1 W
-    # current shunts: ±100 and ±50 ppm/K
-    (R1206, "0.1 1%"): src("PT1206FR-7W0R1L", YAGEO, lcsc="C3033268"),
+    # current shunts: ±100 and ±50 ppm/K; the second source of the 0.1 Ω has ±600 ppm/K, 2 % over 35 K
+    (R1206, "0.1 1%"): src("PT1206FR-7W0R1L", YAGEO, (YAGEO, "RL1206FR-7W0R1L"), "C3033268"),
     (R2512, "20m 1% 1W"): src("PA2512FKE7W0R02E", YAGEO, lcsc="C375689"),                               # 2 W
     # gate resistors of the 25 W PA: 0.07 W each beside drivers that reach 82 °C, so 0603 types of 0.25 to 0.33 W
     (R0603, "2.7"): src("ESR03EZPF2R70", ROHM, (PANASONIC, "ERJ-PA3J2R7V")),
@@ -754,11 +754,13 @@ CONTROLS = (
         *[Part("Switch:SW_Push", f"SW100{n + 1}", f"BTN{n}", "Button_Switch_THT:SW_PUSH_6mm",
                {"1": f"BTN{n}_N", "2": "GND"}, fields=TACT) for n in (1, 2)],
     ])
+INTERNAL_MIC = False                # the electret on the board, MK1001 with C1016, in the first build: not fitted (the
+                                   # owner, 28 December 2026). The amplifier behind it serves the jack too
 MICROPHONE = (
     "Microphone and PTT, key",
     "Electret with bias; gain ≈ 23 into the Pico ADC (oversampled). Ring = PTT.\n"
     "C1012–C1015 at the jacks short RF picked up by the cables to ground. MK1001: internal electret on the break\n"
-    "contact of J1002, in use while no microphone is plugged in; C1016 right at it.", [
+    "contact of J1002, in use while no microphone is plugged in, with C1016; both not fitted in the first build.", [
         Part(JACK_SW, "J1002", "MIC", "osw:Jack_3.5mm_CUI_SJ1-3524N_Horizontal",
              {"T": "MIC_RAW", "R": "PTT_N", "S": "GND", "TN": "MIC_INT"}, fields=src("SJ1-3524N", "Same Sky")),
         R("R1004", "100", "+3.3VA", "MIC_VCC"), C("C1003", "10µ", "MIC_VCC", "GND", C1206),
@@ -775,8 +777,8 @@ MICROPHONE = (
         C("C1012", "1n C0G", "MIC_RAW", "GND"), C("C1013", "1n C0G", "PTT_N", "GND"),
         C("C1014", "1n C0G", "KEY_N", "GND"), C("C1015", "1n C0G", "KEY2_N", "GND"),
         Part("Device:Microphone_Condenser", "MK1001", "electret", "Sensor_Audio:POM-2244P-C3310-2-R",
-             {"2": "MIC_INT", "1": "GND"}, fields=src("POM-2244P-C3310-2-R", "PUI Audio")),
-        C("C1016", "1n C0G", "MIC_INT", "GND"),
+             {"2": "MIC_INT", "1": "GND"}, dnp=not INTERNAL_MIC, fields=src("POM-2244P-C3310-2-R", "PUI Audio")),
+        C("C1016", "1n C0G", "MIC_INT", "GND", dnp=not INTERNAL_MIC),
     ])
 HEADPHONES = (
     "Headphones",

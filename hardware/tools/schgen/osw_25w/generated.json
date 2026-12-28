@@ -2,7 +2,7 @@
  "bandpass.kicad_sch": "6a3a1ad715ea5981920e049fc74a5c7c7e537cb98157c4a2e06ab0650f8ef28f",
  "codec.kicad_sch": "9064c7cc01cf39824f26efdcd61c1b08a816f45957abd718eea871bab7b5c758",
  "envelope.kicad_sch": "72ef46d37a3863530417f6e79becdd4d8d722e8487840253d64fca2b0168de21",
- "front.kicad_sch": "2917209f7f21ccf3a6359b10e8e69cdbb9222dfa5244227995958e9e1dc8f8fc",
+ "front.kicad_sch": "76bf2bd10d8506bbac2109e8476dab9fa63a29a3a4e7c28f33c51172c34d43f2",
  "lowpass.kicad_sch": "bcb193430ef3e71a7f72db2967f8d735705ab8382b01acb1221cdd1c0c9ef81a",
  "mcu.kicad_sch": "fc7aaf40bfe85553a106bde28f13e6b34fa465adc1c98b9f1093ce21e537acaa",
  "osw.kicad_pcb": "2990319f1a38c21f009a05e9293ab450c4ed98b9dee95ccd71684325f91eab36",
@@ -10,9 +10,9 @@
  "osw.kicad_pro (rules)": "70832073c7522b3dab435f7d67798daf847c70b654684ea162a09fb7d0a3f5e4",
  "osw.kicad_sch": "3c2750052dcfddff9989c9093be0d37130dc45260cc576ee1689db1a3f198acf",
  "pa.kicad_sch": "5f87f8f627c9717bee90b374e8d7c4806ec1f0af5d21639c0085f568fdf04801",
- "pa_net.kicad_sch": "49dfab275701feda257137830afa158c2e4bc2940d5a1c90b265102ee046ceaa",
- "power.kicad_sch": "70b054d03840aa4ef22c68328c4e511781b2978dcf700c54ae8712995df14ed9",
+ "pa_net.kicad_sch": "6b516119d352421f030eb87871f4885334e9b2c135e73b9ebfbf64f06b42c4a3",
+ "power.kicad_sch": "7ddd91382aedfca7d145b12bc95feecdf263186b435355dfbfeaea64adbcc128",
  "receiver.kicad_sch": "14a845c9b4e4352243ece120bc8112aea0e2de00e687563c400a5eed8d446881",
- "rfout.kicad_sch": "476fc8362b59c41c262b7239abd9e01261b278eb1b4e00433277a35974ea6f90",
+ "rfout.kicad_sch": "a75f82ba2e73e7306c6db8f208fed3193408fcf5f24116457aef70d72b6ee7ac",
  "synth.kicad_sch": "9e07bd20f64e8cea0281bc1031e564590274479b25eaf6b658b04876ba30bcc7"
 }

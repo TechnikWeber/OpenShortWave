@@ -864,6 +864,40 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        own guide for assembly by hand.
      - Found on the way: the neck of the drain at the four GaN stages gets warm on 80 m (a proposal in NEXT.md), and both
        READMEs still said that C1231–C1234 have no part number.
+   - z31. **The last changes before the order, 28 December 2026.** The owner answered the five proposals of NEXT.md (four
+     approved, one not) and asked for an alternative to the T106-17, a test of the solder joints of the GaN transistors,
+     the accessory port of the 5 W board on the bottom and both boards without the internal microphone at first.
+     - **25 W up to 29.7 MHz, by the firmware alone** (proposal 1): on the 25 W board the ceiling of V_ENV rises from
+       11 V at 28.33 MHz to 12.6 V at 29.7 MHz, where the stage gave 18.9 W
+       ([sim/pa](sim/pa/README.md#the-top-of-10-m)). The table of the firmware has the two numbers for every band
+       (`limits25.py`, `gen_limits.py`); guard, heat estimate, power setting, calibration and simulator use them. Full
+       power needs 13.7 V at the jack there, less gives what it gave before. The middle coil of the low-pass runs 43
+       instead of 36 K above the air there in a long carrier. The 5 W board stays at 11 V: 4.85 W at 29.7 MHz are
+       0.13 dB less than 5 W.
+     - **Q101 is IPD50P04P4L11ATMA2** in the schematic and the BOM of the 25 W board (proposal 2).
+     - **Wider copper at the drain bumps of the four GaN stages** (proposal 3): 0.3 mm only between the bumps, from
+       0.15 mm behind the outer one 0.5 mm and more to the left. At the bottom of 80 m the copper up to the first
+       capacitor loses 1.1 instead of 1.4 W and gets 40 instead of 60 K warmer than the board, at 7.0 MHz 0.44 instead
+       of 0.55 W and 16 instead of 24 K. The proposal had promised 27 K with copper closer to the gate capacitors than
+       the 0.6 mm of the net class; the first shape broke them in seven places, the DRC found it. 0.03 pF more at the
+       drain.
+     - **The transistors and drivers of 80 and 40 m stay unfitted** in the first build (proposal 4, not approved): should
+       the board have a fault of its own, they would be lost with it.
+     - **Second sources** in the parts lists (proposal 5): F101 and R703 of the 5 W board, R901 and R902 of the 25 W
+       board.
+     - **`cal stage`, the first power on a PA stage before its heat sink goes on:** the current at rest, at 0.3 V and at
+       1.9 V and the forward power tell a good stage from a short, from an open joint of the transistor or its driver and
+       from a fault behind it. A single poor bump among several it cannot see. In the simulator `sim stage` makes the
+       faults, the tests and the workshop page have the step ([firmware](firmware/osw/README.md#calibration)).
+     - **An air coil in place of the T106-17** (L1131 of the 25 W board): three turns of 1.0 mm wire wound on an 11 mm
+       drill stand in the two holes of the core and lose as little, 0.66 W ([winding
+       guide](hardware/WINDING.md#l1131-without-the-t106-17),
+       [sim/pa](sim/pa/README.md#air-core-series-inductors-at-25-w)). So the first coil to be measured is L1121 on a
+       T106-6, which the board needs anyway.
+     - **J903 of the 5 W board on the bottom,** at its old place, as on the 25 W board since 22 December, so that a
+       tuner or a PA can go under the radio.
+     - **The internal microphone MK1001 with C1016 is not fitted** on both boards. So JLCPCB places 209 parts instead of
+       210: C1016 was one of them.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

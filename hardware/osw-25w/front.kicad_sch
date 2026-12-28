@@ -4455,7 +4455,7 @@
 		)
 		(uuid "2e08e1ce-4012-5f91-ab66-017ba0a020f5")
 	)
-	(text "Electret with bias; gain ≈ 23 into the Pico ADC (oversampled). Ring = PTT. C1012–C1015 at the jacks short RF picked up\nby the cables to ground. MK1001: internal electret on the break contact of J1002, in use while no microphone is\nplugged in; C1016 right at it."
+	(text "Electret with bias; gain ≈ 23 into the Pico ADC (oversampled). Ring = PTT. C1012–C1015 at the jacks short RF picked up\nby the cables to ground. MK1001: internal electret on the break contact of J1002, in use while no microphone is\nplugged in, with C1016; both not fitted in the first build."
 		(exclude_from_sim no)
 		(at 15.24 130.81 0)
 		(effects
@@ -14379,7 +14379,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "5d0a30ed-7279-5f29-991e-0238ef08c370")
 		(property "Reference" "C1016"
 			(at 127.635 205.74 0)
@@ -22389,7 +22389,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "cdbd8b86-3736-5bae-8c48-c2873233f925")
 		(property "Reference" "MK1001"
 			(at 110.49 207.01 0)

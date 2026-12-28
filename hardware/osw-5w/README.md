@@ -33,15 +33,14 @@ reviews by others are still to come ([the paper for reviewers](REVIEW.md)), and 
 
 ![3D view of the 5 W board from above with every part, the display left out](images/osw-3d-allbands.png)
 
-The 5 W board with every part, the options that are not fitted included. The 4″ display is left out here so that the
-parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them:
-[osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
-([Front and accessory port](#front-and-accessory-port)). All toroids stand on the board. Every 3D model is in the
-repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
-([library](../lib/README.md)). To turn in the browser, without KiCad: the
-[3D model](https://technikweber.github.io/OpenShortWave/3d/?board=5w) on the web page, with switches for the bare board,
-its parts, the display and the five parts that are not fitted, and buttons for the planned screens and for the other
-board.
+The 5 W board with every part, the options that are not fitted included; the box header of the accessory port sits on
+the bottom. The 4″ display is left out here so that the parts below it show; its four standoffs stand at H3, H5, H7 and
+H8. With the display on them: [osw-3d-display.png](images/osw-3d-display.png); straight from the front:
+[osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)). All toroids stand
+on the board. Every 3D model is in the repository, so the 3D viewer shows the whole board, the display included, from a
+fresh clone ([library](../lib/README.md)). To turn in the browser, without KiCad: the [3D
+model](https://technikweber.github.io/OpenShortWave/3d/?board=5w) on the web page, with switches for the bare board, its
+parts, the display and the seven parts that are not fitted, and buttons for the planned screens and for the other board.
 
 ## What changed from v0.2
 
@@ -68,6 +67,9 @@ E stage, the filters, the connectors and the controls stay.
 - **A ninth mounting hole,** H9 at (153, 4) mm beside the antenna jack: a cable that pulls at the jack with 20 N bends
   the board by 0.02–0.09 mm instead of 1.1–2.0 mm ([sim/mech](../../sim/mech/README.md)). R907 moved to the other side of
   the jack for it.
+- **Accessory port on the bottom,** at its old place, as on the 25 W board: the ribbon goes straight down to a tuner or
+  a PA under the radio ([front and accessory port](#front-and-accessory-port)).
+- **The internal microphone is not fitted** (MK1001 with C1016): the microphone plugs into J1002.
 - **Firmware:** the same image runs on both revisions. P00, P01 and P15 of U203 stay open: that is the board ID of the
   5 W board.
 
@@ -112,7 +114,7 @@ v0.1 was a development board: fitted for 20 and 10 m first, with assembly option
 | Envelope | Envelope modulator: half bridge of two N-channel MOSFETs with the UCC27282 at 384 kHz, 4th-order LC filter, current sense (2 V/A) |
 | PA | 74ACT244 gate drive from the Si5351, the delay of the drive (U804), class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
 | RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: a 2 × 5 box header with I²C behind a TCA4307, +5 V and TR |
-| Front | Encoder, two buttons, microphone with PTT and an internal electret, key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
+| Front | Encoder, two buttons, microphone with PTT, the place of an internal electret (not fitted), key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
 | PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
 | Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
 | Band-pass | Receive band-pass of each band behind its relay K13x1; the 10 m filter also covers 11 m |
@@ -219,9 +221,11 @@ Straight from the front, without perspective: the lines mark the top of the disp
 - **Loudspeaker:** LM4871 (U1002), class AB with bridged outputs, gain 3 (2 × R1020/R1019): ≈ 0.56 W into 8 Ω at
   full volume, from +5VF. A class D amplifier would put its switching edges next to the receiver. Both terminals of
   J1006 carry audio: neither speaker wire may touch ground.
-- **Internal microphone:** an electret MK1001 on the break contact of the microphone jack J1002, used while no
-  microphone is plugged in; fitted since 10 December 2026. It sits at the front edge under the display: the front
-  panel needs a sound hole in front of it, at x ≈ 28.5 mm, just above the board.
+- **Internal microphone, not fitted:** the place of an electret MK1001 with its capacitor C1016 on the break contact of
+  the microphone jack J1002, used while no microphone is plugged in. Left out since 28 December 2026: the radio needs a
+  microphone at J1002; the amplifier and the supply of the microphone stay, as the jack uses them
+  ([build options](BUILD-OPTIONS.md#options)). Fitted, it sits at the front edge under the display, and the front panel
+  needs a sound hole in front of it, at x ≈ 28.5 mm, just above the board.
 - **Front supply:** the synchronous buck U107 (TI LM63610-Q1, fixed 5 V, 1 A) makes +5VF from +VIN, so the
   loudspeaker and the backlight neither load the linear 5 V nor heat U101. U106 (AP7361C) makes +3V3F for the
   display from +5VF. FB103 with C124/C125 keeps the input current of the buck off +VIN.
@@ -234,8 +238,11 @@ Straight from the front, without perspective: the lines mark the top of the disp
     pulses at light load; an internal 100 kΩ holds SYNC/MODE low.
   - **Fallback, not fitted:** the linear U105 (L78M05) with C118 on the same rail, instead of U107 and L102; never
     both. It turns ≈ 9 V times the front current into heat, in its own package.
-- **Accessory port at the front right (14 December 2026):** the box header J903 (2 × 5, 2.54 mm, Würth WR-BHD
-  61201021621) takes a ribbon cable to an external PA; the RF goes on its own BNC cable.
+- **Accessory port at the front right, on the bottom:** the box header J903 (2 × 5, 2.54 mm, Würth WR-BHD
+  61201021621) takes a ribbon cable to an accessory such as the antenna tuner or an external PA; the RF goes on its own
+  BNC cable. It sits on the bottom of the board since 28 December 2026, as on the 25 W board: in the stack the accessory
+  sits under the radio, so the ribbon goes straight down. With the plug on it the ribbon reaches about 15 mm below the
+  board, so the columns under the board need about 20 mm.
   - **Pins:** 1 +5 V, 3 SDA, 5 SCL, 7 TR, 9 free, the even pins ground: every signal wire of the ribbon lies
     between two ground wires. The key of the box header lets the plug in one way only.
   - **I²C:** the TCA4307 (U901) separates the cable from the internal I²C bus: a shorted or stuck cable cannot
@@ -267,9 +274,9 @@ are the fields of the symbols:
   the Amidon name of the core.
 - **LCSC Part #, LCSC MPN:** the number at LCSC, which JLCPCB uses too, and the part behind it: the first source itself
   or another one of the same value, size and rating. A part without a number was not found there in December 2026.
-- **Assembly:** who places the part. `JLCPCB`, 210 of the 340 parts: the resistors in 0805, the X7R and X5R
+- **Assembly:** who places the part. `JLCPCB`, 209 of the 338 parts: the resistors in 0805, the X7R and X5R
   capacitors, five values of C0G, the small diodes and transistors, and the twelve band relays
-  ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 130, 93 of them
+  ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 129, 93 of them
   surface-mount parts: the ICs, as originals from a distributor, the C0G capacitors of the RF path, the
   through-hole parts and the toroids.
 - **Resistors and ceramic capacitors** take their part numbers from one table of the scripts, `RC` in
@@ -380,8 +387,9 @@ Before ordering:
 
 On the board:
 
-1. **Class E stage:** tune L1101, L1111, L1121 and L1131 to the output power and measure AM-AM and AM-PM through
-   the receiver.
+1. **Class E stage:** `cal stage` on every band first, the test of the solder joints of the stage and its driver
+   ([soldering](../README.md#the-parts-soldered-by-hand), step 8). Then tune L1101, L1111, L1121 and L1131 to the output
+   power and measure AM-AM and AM-PM through the receiver.
 2. **Drain strays:** measure the capacitance of the drain node. The 10 m network assumes 7 pF; up to 10 pF are
    taken up by leaving C1131 out.
 3. **Heat:** a long carrier into a dummy load and into SWR 2; compare the temperature at U803 with the computed
@@ -512,5 +520,8 @@ Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entr
 - **OSW v0.3 (28 December 2026):** the 5 W board brought to the state of the 25 W board, approved by the owner on
   27 December ([what changed](#what-changed-from-v02)). The 25 W board has pads for a snubber at the switch node, not
   fitted; here there are none, as only a fifth of the current flows, and TP701 has room to solder one on.
+- **Accessory port on the bottom, internal microphone not fitted (28 December 2026):** decided by the owner: J903 moves
+  to the bottom at its old place, as on the 25 W board, so that a tuner or a PA can go under the radio
+  ([front and accessory port](#front-and-accessory-port)).
 
 Licence: [CERN-OHL-P-2.0](../LICENSE), a permissive open hardware licence.

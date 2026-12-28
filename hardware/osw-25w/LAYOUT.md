@@ -105,22 +105,29 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
      50 Ω and at 5.6 V into SWR 3 at a 5.2 V supply; the gate is rated 6 V at most ([HISTORY.md](../../HISTORY.md), P1).
 2. **Drain node of each band (PA_HV: PA80_D…PA10_D):** from the three drain bumps of the die to the shunt
    capacitors C11x1 and C11x4–C11x6, the series capacitors C11x2 and C11x7, the choke L8x1 and TP8x1.
-   - How (routed): the three drain bumps join on a neck of 0.3 mm, 0.6 mm from the SKb pad of C8x1. It widens left
-     of the gate capacitors to a body of about 1.9 mm and between the two columns of capacitors to a bar of 1.3 mm,
-     down to the third row. Two 0.8/0.4 mm vias in the bar take it to B.Cu, where a 1.2 mm track runs under the
-     capacitor block to the choke's pin 2; TP8x1 hangs on the choke's pad on F.Cu. PA_HV keeps 0.6 mm to every other
-     net outside the die's courtyard. Each node has 40–46 mm² of copper on F.Cu and B.Cu, about 9–10.5 pF over the
-     planes, within the 20 pF of strays of the model. The series node PAb_S runs on F.Cu, 0.6 mm, from the series
-     capacitors between the test point and C11x8 to L11x1 (on 20 m straight up). The series capacitors are a few ohms
-     at the band, so its 3.6–4.7 pF act at the drain as well: 13–15 pF of strays in all.
-   - Watch: into SWR 3 at full V_ENV the drain swings to 77, 89 and 75 V on 80, 40 and 20 m and to 68 V on 11+10 m,
-     of the 100 V of the EPC2052 (48–64 V into 50 Ω). The routed strip puts 1.1 nH between the drain and the first
-     row of shunt capacitors: the neck between the bumps, the strip and the mounted inductance of a 1206. `sim/pa`
-     computes with it (`LAYOUT` in `pa25.py`; with the 0.3 nH assumed before routing it gave 67–69 V,
-     [HISTORY.md](../../HISTORY.md), P3) and allows 20 pF of strays; every 10 mm² of copper over In1 adds ≈ 2 pF. So
-     the shunt capacitors take the row at the die first, and the strip widens as soon as it leaves the die. On 11+10 m the transistor's own capacitance is the whole shunt capacitance (C1131, 4.7 pF, trims): no
-     areas, no detours. Targets of the layout check: 50 mm on 80 and 40 m,
-     40 mm on 20 and 11+10 m (33.3, 33.3, 33.1 and 33.3 mm as routed), and at most 50 mm² of copper.
+   - How (routed): the three drain bumps join on a neck of 0.3 mm, 0.6 mm from the SKb pad of C8x1. 0.15 mm behind the
+     outer bump it widens to 0.5 mm and to the left (since 28 December 2026), then left of the gate capacitors to a body
+     of about 1.9 mm and between the two columns of capacitors to a bar of 1.3 mm, down to the third row. Two 0.8/0.4 mm
+     vias in the bar take it to B.Cu, where a 1.2 mm track runs under the capacitor block to the choke's pin 2; TP8x1
+     hangs on the choke's pad on F.Cu. PA_HV keeps 0.6 mm to every other net outside the die's courtyard. Each node has
+     40–46 mm² of copper on F.Cu and B.Cu, about 9–10.5 pF over the planes, within the 20 pF of strays of the model. The
+     series node PAb_S runs on F.Cu, 0.6 mm, from the series capacitors between the test point and C11x8 to L11x1 (on
+     20 m straight up). The series capacitors are a few ohms at the band, so its 3.6–4.7 pF act at the drain as well:
+     13–15 pF of strays in all.
+   - The neck heats most at the bottom of 80 m, where 12.9 A rms run through it: at a 25 W carrier the copper up to the
+     first capacitor loses 1.1 W and gets 40 K warmer than the board, at 7.0 MHz 0.44 W and 16 K, on the other bands
+     2 to 3 K (an estimate in two dimensions, with the currents of `pa25.py` and the skin effect). With the 0.3 mm going
+     on to the body, as before 28 December 2026, it was 1.4 W and 60 K, 0.55 W and 24 K. More copper at the gate side
+     does not go: the 0.6 mm to C8x1 end there.
+   - Watch: into SWR 3 at full V_ENV the drain swings to 77, 89 and 75 V on 80, 40 and 20 m and to 68 V on 11+10 m, of
+     the 100 V of the EPC2052 (48–64 V into 50 Ω). The routed strip puts 1.1 nH between the drain and the first row of
+     shunt capacitors: the neck between the bumps, the strip and the mounted inductance of a 1206. `sim/pa` computes
+     with it (`LAYOUT` in `pa25.py`; with the 0.3 nH assumed before routing it gave 67–69 V,
+     [HISTORY.md](../../HISTORY.md), P3) and allows 20 pF of strays; every 10 mm² of copper over In1 adds ≈ 2 pF. So the
+     shunt capacitors take the row at the die first, and the strip widens as soon as it leaves the die. On 11+10 m the
+     transistor's own capacitance is the whole shunt capacitance (C1131, 4.7 pF, trims): no areas, no detours. Targets
+     of the layout check: 50 mm on 80 and 40 m, 40 mm on 20 and 11+10 m (33.3, 33.3, 33.1 and 33.3 mm as routed), and at
+     most 50 mm² of copper.
 3. **Switching loop and sources:** drain bumps → shunt capacitors → ground → source bumps 7, 8 and 9 of the die.
    Bump 3 lies between the drain strip, SKb and C8x1, where no ground track reaches it; it belongs to SKb
    ([HISTORY.md](../../HISTORY.md), P2).
@@ -240,8 +247,8 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
     - Watch: beyond the end of the Pico opposite the USB lies the rule area `PICO_W_ANTENNA`: route GP14–GP17 there
       to the sides.
 23. **Jacks:** the RF bypass capacitors C1012–C1015 with short tracks to the tip and ring pads of the microphone and
-    key jacks, each with its own ground via. The internal microphone MK1001 with C1016 on the break contact of J1002
-    (Analog). D904 right at J903, C916 at the TR pin.
+    key jacks, each with its own ground via. The internal microphone MK1001 with C1016 (not fitted) on the break contact
+    of J1002 (Analog). D904 right at J903, C916 at the TR pin.
 
 ### Finally
 
@@ -637,9 +644,9 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   side to J1006 (they carry opposite currents), 0.5 mm. J1006 sits right of the display, ≈ 55 mm from U1002: run the
   pair along the front, below the envelope buck, not through its hot loop. SPK_IN comes from the break contact of
   J1004 as an analog line, away from the envelope buck and the PA.
-- **Internal microphone:** MK1001 sits at the front edge under the display (its capsule at x ≈ 28.5 mm, 5 mm from
-  the edge), C1016 right at it, on the break contact of J1002. The front panel needs a sound hole in front of it,
-  just above the board.
+- **Internal microphone** (not fitted since 28 December 2026): MK1001 sits at the front edge under the display (its
+  capsule at x ≈ 28.5 mm, 5 mm from the edge), C1016 right at it, on the break contact of J1002. Fitted, it needs a sound
+  hole in the front panel, just above the board.
 - **Accessory port (on the bottom behind the controls since 22 December 2026, not fitted in the first build):** the
   box header J903 (2 × 5, odd pins signals, even pins ground) on the bottom, its ribbon straight down to the tuner;
   on the top around it the TVS array D904, R915/R916 between D904 and the pull-ups R913/R914, U901 and F901. ACC_5V

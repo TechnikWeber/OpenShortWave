@@ -12,9 +12,9 @@ hides, and models.json, which lists them. The page has a switch between the two 
 - heatsink.glb.gz, only of the 25 W board: the heat sink of the PA, so that the viewer can show the four stages under
   it;
 - allbands.glb.gz, of the 25 W board: the parts that the first build leaves out (DNP), but the accessory port: the
-  transmitter stages of 80 and 40 m with their networks and relays, and the few fallbacks (U105, U202, the snubber R709
-  and C712), so that the viewer shows the board with every band. The 5 W board is built with every band and leaves out
-  only the fallbacks: they are fallbacks.glb.gz, hidden at the start;
+  transmitter stages of 80 and 40 m with their networks and relays, the internal microphone and the few fallbacks (U105,
+  U202, the snubber R709 and C712), so that the viewer shows the board with every band. The 5 W board is built with every
+  band and leaves out only the microphone and the fallbacks: they are fallbacks.glb.gz, hidden at the start;
 - accessory.glb.gz, only of the 25 W board: the accessory port, J903 on the bottom with its parts, which the first build
   leaves out (ACC_FITTED in design.py): the parts of the sheet RF out that are not fitted. Hidden at the start. Once the
   port is fitted, its parts belong to parts.glb.gz, and this object is left out.

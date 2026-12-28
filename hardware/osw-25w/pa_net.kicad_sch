@@ -1214,7 +1214,7 @@
 		)
 		(uuid "9eede970-a100-5d28-9bad-9e93cb52437b")
 	)
-	(text "From the drain PA10_D (sheet PA) to the relay K1131, whose two contacts in parallel (2 A) join the output to PA_OUT. Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–29 W up to 28.7 MHz, 19 W at 29.7 MHz. The transistor, its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only into a dummy load (JP203)."
+	(text "From the drain PA10_D (sheet PA) to the relay K1131, whose two contacts in parallel (2 A) join the output to PA_OUT. Weighted to 26.965–27.405 MHz and 28.0–28.5 MHz: 25–29 W at 11 V up to 28.7 MHz; above, V_ENV rises to 12.6 V at 29.7 MHz for 25 W. The transistor, its tracks and the heat sink give most of the shunt C; C1131 trims it. 11 m only\ninto a dummy load (JP203). L1131 without the T106-17: an air coil (WINDING.md)."
 		(exclude_from_sim no)
 		(at 15.24 189.23 0)
 		(effects
@@ -1249,7 +1249,7 @@
 		(uuid "f8b299de-b27a-53c3-b7b7-4d0f5e602f07")
 	)
 	(junction
-		(at 186.69 209.55)
+		(at 186.69 210.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "05629c1d-326e-5819-a59e-5bc315d4b30a")
@@ -1273,7 +1273,7 @@
 		(uuid "239c0a94-686d-5957-a567-d29d013ab634")
 	)
 	(junction
-		(at 123.19 209.55)
+		(at 123.19 210.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "27e629bc-f14f-536c-be75-9262ebda6a5e")
@@ -1285,7 +1285,7 @@
 		(uuid "28e1e9a6-a3ba-5dd1-a0fb-fe1c1e2c0b71")
 	)
 	(junction
-		(at 226.06 212.09)
+		(at 226.06 213.36)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "3d8d4802-7c33-550c-9953-8035899451a9")
@@ -1315,7 +1315,7 @@
 		(uuid "641e55e4-45ed-554e-a4b2-15ec708b0538")
 	)
 	(junction
-		(at 205.74 209.55)
+		(at 205.74 210.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "68b61661-a80f-500e-ba21-fc244051974d")
@@ -1345,7 +1345,7 @@
 		(uuid "7d87864d-98b0-59d9-8322-ef45c8026515")
 	)
 	(junction
-		(at 33.02 209.55)
+		(at 33.02 210.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "80cc1cec-646b-5ab4-9690-f499b8558a1e")
@@ -1369,7 +1369,7 @@
 		(uuid "97a286bd-430a-5b22-b51a-4c69185bd9b4")
 	)
 	(junction
-		(at 140.97 209.55)
+		(at 140.97 210.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a2b6ac24-fb42-59b5-80ca-46c411669e0b")
@@ -1381,7 +1381,7 @@
 		(uuid "b2794e9e-48c4-516c-ab11-b4b57317b0c0")
 	)
 	(junction
-		(at 163.83 209.55)
+		(at 163.83 210.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b5ac87dc-4d7a-5aff-bc9b-e8fec9e46e86")
@@ -1451,7 +1451,7 @@
 		(uuid "05f91112-cba7-5266-911e-0590aefd7a73")
 	)
 	(no_connect
-		(at 208.28 204.47)
+		(at 208.28 205.74)
 		(uuid "1a4f9d10-f024-573b-bb40-d33114a4cc42")
 	)
 	(no_connect
@@ -1467,7 +1467,7 @@
 		(uuid "52e56e4b-e408-5ee3-bbbd-46695abd3bc1")
 	)
 	(no_connect
-		(at 208.28 214.63)
+		(at 208.28 215.9)
 		(uuid "5b8f029f-33df-5441-833d-8c27eb0960d0")
 	)
 	(no_connect
@@ -1490,7 +1490,7 @@
 	)
 	(wire
 		(pts
-			(xy 128.27 209.55) (xy 123.19 209.55)
+			(xy 128.27 210.82) (xy 123.19 210.82)
 		)
 		(stroke
 			(width 0)
@@ -1600,7 +1600,7 @@
 	)
 	(wire
 		(pts
-			(xy 205.74 199.39) (xy 205.74 209.55)
+			(xy 205.74 200.66) (xy 205.74 210.82)
 		)
 		(stroke
 			(width 0)
@@ -1610,7 +1610,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 209.55) (xy 25.4 209.55)
+			(xy 33.02 210.82) (xy 25.4 210.82)
 		)
 		(stroke
 			(width 0)
@@ -1640,7 +1640,7 @@
 	)
 	(wire
 		(pts
-			(xy 186.69 209.55) (xy 205.74 209.55)
+			(xy 186.69 210.82) (xy 205.74 210.82)
 		)
 		(stroke
 			(width 0)
@@ -1650,7 +1650,7 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 212.09) (xy 231.14 212.09)
+			(xy 226.06 213.36) (xy 231.14 213.36)
 		)
 		(stroke
 			(width 0)
@@ -1670,7 +1670,7 @@
 	)
 	(wire
 		(pts
-			(xy 135.89 219.71) (xy 140.97 219.71)
+			(xy 135.89 220.98) (xy 140.97 220.98)
 		)
 		(stroke
 			(width 0)
@@ -1700,7 +1700,7 @@
 	)
 	(wire
 		(pts
-			(xy 128.27 219.71) (xy 123.19 219.71)
+			(xy 128.27 220.98) (xy 123.19 220.98)
 		)
 		(stroke
 			(width 0)
@@ -1710,7 +1710,7 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 222.25) (xy 226.06 222.25)
+			(xy 223.52 223.52) (xy 226.06 223.52)
 		)
 		(stroke
 			(width 0)
@@ -1770,7 +1770,7 @@
 	)
 	(wire
 		(pts
-			(xy 123.19 209.55) (xy 33.02 209.55)
+			(xy 123.19 210.82) (xy 33.02 210.82)
 		)
 		(stroke
 			(width 0)
@@ -1810,7 +1810,7 @@
 	)
 	(wire
 		(pts
-			(xy 186.69 217.17) (xy 186.69 219.71)
+			(xy 186.69 218.44) (xy 186.69 220.98)
 		)
 		(stroke
 			(width 0)
@@ -1820,7 +1820,7 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 201.93) (xy 226.06 201.93)
+			(xy 223.52 203.2) (xy 226.06 203.2)
 		)
 		(stroke
 			(width 0)
@@ -1900,7 +1900,7 @@
 	)
 	(wire
 		(pts
-			(xy 208.28 222.25) (xy 205.74 222.25)
+			(xy 208.28 223.52) (xy 205.74 223.52)
 		)
 		(stroke
 			(width 0)
@@ -1950,7 +1950,7 @@
 	)
 	(wire
 		(pts
-			(xy 171.45 209.55) (xy 186.69 209.55)
+			(xy 171.45 210.82) (xy 186.69 210.82)
 		)
 		(stroke
 			(width 0)
@@ -1970,7 +1970,7 @@
 	)
 	(wire
 		(pts
-			(xy 205.74 209.55) (xy 208.28 209.55)
+			(xy 205.74 210.82) (xy 208.28 210.82)
 		)
 		(stroke
 			(width 0)
@@ -1990,7 +1990,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 217.17) (xy 33.02 219.71)
+			(xy 33.02 218.44) (xy 33.02 220.98)
 		)
 		(stroke
 			(width 0)
@@ -2070,7 +2070,7 @@
 	)
 	(wire
 		(pts
-			(xy 123.19 219.71) (xy 123.19 209.55)
+			(xy 123.19 220.98) (xy 123.19 210.82)
 		)
 		(stroke
 			(width 0)
@@ -2130,7 +2130,7 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 201.93) (xy 226.06 212.09)
+			(xy 226.06 203.2) (xy 226.06 213.36)
 		)
 		(stroke
 			(width 0)
@@ -2200,7 +2200,7 @@
 	)
 	(wire
 		(pts
-			(xy 140.97 209.55) (xy 146.05 209.55)
+			(xy 140.97 210.82) (xy 146.05 210.82)
 		)
 		(stroke
 			(width 0)
@@ -2210,7 +2210,7 @@
 	)
 	(wire
 		(pts
-			(xy 163.83 217.17) (xy 163.83 219.71)
+			(xy 163.83 218.44) (xy 163.83 220.98)
 		)
 		(stroke
 			(width 0)
@@ -2350,7 +2350,7 @@
 	)
 	(wire
 		(pts
-			(xy 163.83 209.55) (xy 171.45 209.55)
+			(xy 163.83 210.82) (xy 171.45 210.82)
 		)
 		(stroke
 			(width 0)
@@ -2370,7 +2370,7 @@
 	)
 	(wire
 		(pts
-			(xy 135.89 209.55) (xy 140.97 209.55)
+			(xy 135.89 210.82) (xy 140.97 210.82)
 		)
 		(stroke
 			(width 0)
@@ -2390,7 +2390,7 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 212.09) (xy 226.06 212.09)
+			(xy 223.52 213.36) (xy 226.06 213.36)
 		)
 		(stroke
 			(width 0)
@@ -2400,7 +2400,7 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 209.55) (xy 163.83 209.55)
+			(xy 154.94 210.82) (xy 163.83 210.82)
 		)
 		(stroke
 			(width 0)
@@ -2410,7 +2410,7 @@
 	)
 	(wire
 		(pts
-			(xy 140.97 219.71) (xy 140.97 209.55)
+			(xy 140.97 220.98) (xy 140.97 210.82)
 		)
 		(stroke
 			(width 0)
@@ -2470,7 +2470,7 @@
 	)
 	(wire
 		(pts
-			(xy 146.05 209.55) (xy 147.32 209.55)
+			(xy 146.05 210.82) (xy 147.32 210.82)
 		)
 		(stroke
 			(width 0)
@@ -2490,7 +2490,7 @@
 	)
 	(wire
 		(pts
-			(xy 208.28 199.39) (xy 205.74 199.39)
+			(xy 208.28 200.66) (xy 205.74 200.66)
 		)
 		(stroke
 			(width 0)
@@ -2619,7 +2619,7 @@
 		(uuid "ff7beae5-876c-5a82-ba3b-c2bf0e0b3697")
 	)
 	(label "PA10_S"
-		(at 146.05 209.55 180)
+		(at 146.05 210.82 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2689,7 +2689,7 @@
 		(uuid "902d188f-a04c-57f8-8df4-b454efec0948")
 	)
 	(label "PA10_O"
-		(at 171.45 209.55 0)
+		(at 171.45 210.82 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2700,7 +2700,7 @@
 	)
 	(hierarchical_label "PAN10_N"
 		(shape bidirectional)
-		(at 226.06 222.25 0)
+		(at 226.06 223.52 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2733,7 +2733,7 @@
 	)
 	(hierarchical_label "PA_OUT"
 		(shape bidirectional)
-		(at 231.14 212.09 0)
+		(at 231.14 213.36 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2810,7 +2810,7 @@
 	)
 	(hierarchical_label "PA10_D"
 		(shape bidirectional)
-		(at 25.4 209.55 180)
+		(at 25.4 210.82 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3056,7 +3056,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 163.83 213.36 0)
+		(at 163.83 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3066,7 +3066,7 @@
 		(dnp no)
 		(uuid "06c1f14f-b7b8-5f76-98c0-dd51e9b84ecc")
 		(property "Reference" "C1133"
-			(at 167.005 212.09 0)
+			(at 167.005 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3077,7 +3077,7 @@
 			)
 		)
 		(property "Value" "270p C0G 200V"
-			(at 167.005 214.63 0)
+			(at 167.005 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3088,7 +3088,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 163.83 213.36 0)
+			(at 163.83 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3100,7 +3100,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 163.83 213.36 0)
+			(at 163.83 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3112,7 +3112,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 163.83 213.36 0)
+			(at 163.83 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3124,7 +3124,7 @@
 			)
 		)
 		(property "Manufacturer" "Yageo"
-			(at 163.83 213.36 0)
+			(at 163.83 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3136,7 +3136,7 @@
 			)
 		)
 		(property "MPN" "CC1206JKNPOCBN271"
-			(at 163.83 213.36 0)
+			(at 163.83 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3148,7 +3148,7 @@
 			)
 		)
 		(property "LCSC Part #" "C113874"
-			(at 163.83 213.36 0)
+			(at 163.83 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3160,7 +3160,7 @@
 			)
 		)
 		(property "LCSC MPN" "Yageo CC1206JKNPOCBN271"
-			(at 163.83 213.36 0)
+			(at 163.83 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3172,7 +3172,7 @@
 			)
 		)
 		(property "Assembly" "by hand"
-			(at 163.83 213.36 0)
+			(at 163.83 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3362,7 +3362,7 @@
 	)
 	(symbol
 		(lib_id "Device:L")
-		(at 151.13 209.55 90)
+		(at 151.13 210.82 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3372,7 +3372,7 @@
 		(dnp no)
 		(uuid "0b6b4e5c-129e-5d83-88e3-aba779f4e978")
 		(property "Reference" "L1131"
-			(at 151.13 207.645 270)
+			(at 151.13 208.915 270)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3382,7 +3382,7 @@
 			)
 		)
 		(property "Value" "0.095µ T106-17 2t"
-			(at 151.13 210.82 270)
+			(at 151.13 212.09 270)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3392,7 +3392,7 @@
 			)
 		)
 		(property "Footprint" "osw:L_Toroid_T106_Horizontal"
-			(at 151.13 209.55 0)
+			(at 151.13 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3404,7 +3404,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 151.13 209.55 0)
+			(at 151.13 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3416,7 +3416,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 151.13 209.55 0)
+			(at 151.13 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3428,7 +3428,7 @@
 			)
 		)
 		(property "Manufacturer" "Micrometals"
-			(at 151.13 209.55 0)
+			(at 151.13 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3440,7 +3440,7 @@
 			)
 		)
 		(property "MPN" "T106-17"
-			(at 151.13 209.55 0)
+			(at 151.13 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3452,7 +3452,7 @@
 			)
 		)
 		(property "Assembly" "by hand"
-			(at 151.13 209.55 0)
+			(at 151.13 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3706,7 +3706,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 205.74 222.25 0)
+		(at 205.74 223.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3716,7 +3716,7 @@
 		(dnp no)
 		(uuid "25c8f4df-a440-5c49-862a-ae7b13f2d837")
 		(property "Reference" "#PWR306"
-			(at 205.74 222.25 0)
+			(at 205.74 223.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3728,7 +3728,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 205.74 218.44 0)
+			(at 205.74 219.71 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3738,7 +3738,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 205.74 222.25 0)
+			(at 205.74 223.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3750,7 +3750,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 205.74 222.25 0)
+			(at 205.74 223.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3762,7 +3762,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 205.74 222.25 0)
+			(at 205.74 223.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5057,7 +5057,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 186.69 219.71 0)
+		(at 186.69 220.98 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5067,7 +5067,7 @@
 		(dnp no)
 		(uuid "5c88445b-9749-556a-9240-88db93763641")
 		(property "Reference" "#PWR305"
-			(at 186.69 219.71 0)
+			(at 186.69 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5079,7 +5079,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 186.69 223.52 0)
+			(at 186.69 224.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5090,7 +5090,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 186.69 219.71 0)
+			(at 186.69 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5102,7 +5102,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 186.69 219.71 0)
+			(at 186.69 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5114,7 +5114,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 186.69 219.71 0)
+			(at 186.69 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5305,7 +5305,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 186.69 213.36 0)
+		(at 186.69 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5315,7 +5315,7 @@
 		(dnp no)
 		(uuid "60c43dad-6b46-5aeb-880d-8622e87e2d83")
 		(property "Reference" "C1138"
-			(at 189.865 212.09 0)
+			(at 189.865 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5326,7 +5326,7 @@
 			)
 		)
 		(property "Value" "120p C0G 200V"
-			(at 189.865 214.63 0)
+			(at 189.865 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5337,7 +5337,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 186.69 213.36 0)
+			(at 186.69 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5349,7 +5349,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 186.69 213.36 0)
+			(at 186.69 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5361,7 +5361,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 186.69 213.36 0)
+			(at 186.69 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5373,7 +5373,7 @@
 			)
 		)
 		(property "Manufacturer" "Yageo"
-			(at 186.69 213.36 0)
+			(at 186.69 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5385,7 +5385,7 @@
 			)
 		)
 		(property "MPN" "CC1206JKNPOCBN121"
-			(at 186.69 213.36 0)
+			(at 186.69 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5397,7 +5397,7 @@
 			)
 		)
 		(property "LCSC Part #" "C113873"
-			(at 186.69 213.36 0)
+			(at 186.69 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5409,7 +5409,7 @@
 			)
 		)
 		(property "LCSC MPN" "Yageo CC1206JKNPOCBN121"
-			(at 186.69 213.36 0)
+			(at 186.69 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5421,7 +5421,7 @@
 			)
 		)
 		(property "Assembly" "by hand"
-			(at 186.69 213.36 0)
+			(at 186.69 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6329,7 +6329,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 132.08 219.71 90)
+		(at 132.08 220.98 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6339,7 +6339,7 @@
 		(dnp no)
 		(uuid "871b4fce-31a5-5336-ab11-ae9ddf3e71a8")
 		(property "Reference" "C1137"
-			(at 132.08 216.535 270)
+			(at 132.08 217.805 270)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6349,7 +6349,7 @@
 			)
 		)
 		(property "Value" "2.2n C0G 200V"
-			(at 132.08 222.885 270)
+			(at 132.08 224.155 270)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6359,7 +6359,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 132.08 219.71 0)
+			(at 132.08 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6371,7 +6371,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 132.08 219.71 0)
+			(at 132.08 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6383,7 +6383,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 132.08 219.71 0)
+			(at 132.08 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6395,7 +6395,7 @@
 			)
 		)
 		(property "Manufacturer" "Yageo"
-			(at 132.08 219.71 0)
+			(at 132.08 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6407,7 +6407,7 @@
 			)
 		)
 		(property "MPN" "CC1206JKNPOBBN222"
-			(at 132.08 219.71 0)
+			(at 132.08 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6419,7 +6419,7 @@
 			)
 		)
 		(property "Manufacturer 2" "KEMET"
-			(at 132.08 219.71 0)
+			(at 132.08 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6431,7 +6431,7 @@
 			)
 		)
 		(property "MPN 2" "C1206C222J2GACTU"
-			(at 132.08 219.71 0)
+			(at 132.08 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6443,7 +6443,7 @@
 			)
 		)
 		(property "LCSC Part #" "C527261"
-			(at 132.08 219.71 0)
+			(at 132.08 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6455,7 +6455,7 @@
 			)
 		)
 		(property "LCSC MPN" "Yageo CC1206JKNPOBBN222"
-			(at 132.08 219.71 0)
+			(at 132.08 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6467,7 +6467,7 @@
 			)
 		)
 		(property "Assembly" "by hand"
-			(at 132.08 219.71 0)
+			(at 132.08 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7807,7 +7807,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 33.02 219.71 0)
+		(at 33.02 220.98 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7817,7 +7817,7 @@
 		(dnp no)
 		(uuid "bcb4c79c-d4c2-5125-bace-ac5668b04d7c")
 		(property "Reference" "#PWR303"
-			(at 33.02 219.71 0)
+			(at 33.02 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7829,7 +7829,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 33.02 223.52 0)
+			(at 33.02 224.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7840,7 +7840,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 33.02 219.71 0)
+			(at 33.02 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7852,7 +7852,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 33.02 219.71 0)
+			(at 33.02 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7864,7 +7864,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 33.02 219.71 0)
+			(at 33.02 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8542,7 +8542,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 163.83 219.71 0)
+		(at 163.83 220.98 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8552,7 +8552,7 @@
 		(dnp no)
 		(uuid "e4aef4b0-08aa-555f-aad7-a728dbffe74b")
 		(property "Reference" "#PWR304"
-			(at 163.83 219.71 0)
+			(at 163.83 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8564,7 +8564,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 163.83 223.52 0)
+			(at 163.83 224.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8575,7 +8575,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 163.83 219.71 0)
+			(at 163.83 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8587,7 +8587,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 163.83 219.71 0)
+			(at 163.83 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8599,7 +8599,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 163.83 219.71 0)
+			(at 163.83 220.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8624,7 +8624,7 @@
 	)
 	(symbol
 		(lib_id "Relay:Omron_G6K-2")
-		(at 215.9 212.09 90)
+		(at 215.9 213.36 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8634,7 +8634,7 @@
 		(dnp no)
 		(uuid "e67718f3-1066-5aa3-b282-d3bfdcdf71fa")
 		(property "Reference" "K1131"
-			(at 209.55 231.14 270)
+			(at 209.55 232.41 270)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8645,7 +8645,7 @@
 			)
 		)
 		(property "Value" "G6K-2F-Y 5VDC"
-			(at 209.55 233.68 270)
+			(at 209.55 234.95 270)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8656,7 +8656,7 @@
 			)
 		)
 		(property "Footprint" "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
-			(at 215.9 212.09 0)
+			(at 215.9 213.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8668,7 +8668,7 @@
 			)
 		)
 		(property "Datasheet" "http://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf"
-			(at 215.9 212.09 0)
+			(at 215.9 213.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8680,7 +8680,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 215.9 212.09 0)
+			(at 215.9 213.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8692,7 +8692,7 @@
 			)
 		)
 		(property "Manufacturer" "Omron"
-			(at 215.9 212.09 0)
+			(at 215.9 213.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8704,7 +8704,7 @@
 			)
 		)
 		(property "MPN" "G6K-2F-Y DC5"
-			(at 215.9 212.09 0)
+			(at 215.9 213.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8716,7 +8716,7 @@
 			)
 		)
 		(property "LCSC Part #" "C47190"
-			(at 215.9 212.09 0)
+			(at 215.9 213.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8728,7 +8728,7 @@
 			)
 		)
 		(property "LCSC MPN" "Omron G6K-2F-Y-TR DC5"
-			(at 215.9 212.09 0)
+			(at 215.9 213.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8740,7 +8740,7 @@
 			)
 		)
 		(property "Assembly" "JLCPCB"
-			(at 215.9 212.09 0)
+			(at 215.9 213.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8786,7 +8786,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 132.08 209.55 90)
+		(at 132.08 210.82 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8796,7 +8796,7 @@
 		(dnp no)
 		(uuid "ec7bfb50-ee6a-5d7e-949b-cbd1ceaedd76")
 		(property "Reference" "C1132"
-			(at 132.08 206.375 270)
+			(at 132.08 207.645 270)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8806,7 +8806,7 @@
 			)
 		)
 		(property "Value" "2.2n C0G 200V"
-			(at 132.08 212.725 270)
+			(at 132.08 213.995 270)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8816,7 +8816,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 132.08 209.55 0)
+			(at 132.08 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8828,7 +8828,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 132.08 209.55 0)
+			(at 132.08 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8840,7 +8840,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 132.08 209.55 0)
+			(at 132.08 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8852,7 +8852,7 @@
 			)
 		)
 		(property "Manufacturer" "Yageo"
-			(at 132.08 209.55 0)
+			(at 132.08 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8864,7 +8864,7 @@
 			)
 		)
 		(property "MPN" "CC1206JKNPOBBN222"
-			(at 132.08 209.55 0)
+			(at 132.08 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8876,7 +8876,7 @@
 			)
 		)
 		(property "Manufacturer 2" "KEMET"
-			(at 132.08 209.55 0)
+			(at 132.08 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8888,7 +8888,7 @@
 			)
 		)
 		(property "MPN 2" "C1206C222J2GACTU"
-			(at 132.08 209.55 0)
+			(at 132.08 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8900,7 +8900,7 @@
 			)
 		)
 		(property "LCSC Part #" "C527261"
-			(at 132.08 209.55 0)
+			(at 132.08 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8912,7 +8912,7 @@
 			)
 		)
 		(property "LCSC MPN" "Yageo CC1206JKNPOBBN222"
-			(at 132.08 209.55 0)
+			(at 132.08 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8924,7 +8924,7 @@
 			)
 		)
 		(property "Assembly" "by hand"
-			(at 132.08 209.55 0)
+			(at 132.08 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9278,7 +9278,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 33.02 213.36 0)
+		(at 33.02 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9288,7 +9288,7 @@
 		(dnp no)
 		(uuid "feca0aa2-5387-501f-ba08-ffaaf12d710b")
 		(property "Reference" "C1131"
-			(at 36.195 212.09 0)
+			(at 36.195 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9299,7 +9299,7 @@
 			)
 		)
 		(property "Value" "4.7p C0G 200V"
-			(at 36.195 214.63 0)
+			(at 36.195 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9310,7 +9310,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 33.02 213.36 0)
+			(at 33.02 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9322,7 +9322,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 33.02 213.36 0)
+			(at 33.02 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9334,7 +9334,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 33.02 213.36 0)
+			(at 33.02 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9346,7 +9346,7 @@
 			)
 		)
 		(property "Manufacturer" "KEMET"
-			(at 33.02 213.36 0)
+			(at 33.02 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9358,7 +9358,7 @@
 			)
 		)
 		(property "MPN" "C1206C479C2GACTU"
-			(at 33.02 213.36 0)
+			(at 33.02 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9370,7 +9370,7 @@
 			)
 		)
 		(property "Assembly" "by hand"
-			(at 33.02 213.36 0)
+			(at 33.02 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

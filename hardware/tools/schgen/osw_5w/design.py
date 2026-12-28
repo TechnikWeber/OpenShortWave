@@ -7,8 +7,8 @@ folder above, which also explains how a part is written.
 """
 import design as shared
 from boards import Board
-from design import (BANDS, BOURNS, C1206, C2220, FITTED, FT50, ONSEMI, R0805, R1206, SS34, T37, T37_6, T50_2, T68, T68_6,
-                    TI, TP, WE, C, L, Part, R, Sheet, band_relay, src)
+from design import (BANDS, BOURNS, C1206, C2220, FITTED, FT50, LITTELFUSE, ONSEMI, R0805, R1206, SS34, T37, T37_6, T50_2,
+                    T68, T68_6, TI, TP, WE, C, L, Part, R, Sheet, band_relay, src)
 
 BOARD = Board("5w")
 REV, DATE = "0.3-draft", "2026-12-28"               # title block
@@ -30,7 +30,7 @@ PA_C805 = "6.8p C0G 200V"            # shunt capacitor shared by the class E net
 power = shared.power(
     "Barrel jack or screw terminal. Polyfuse, series Schottky against reverse polarity, TVS.", [
         Part("Device:Polyfuse", "F101", "1.5 A hold", "Fuse:Fuse_1812_4532Metric", {"1": "VIN_RAW", "2": "VIN_F"}, rot_=90,
-             fields=src("MF-MSMF150/24X-2", BOURNS, lcsc="C78695")),
+             fields=src("MF-MSMF150/24X-2", BOURNS, (LITTELFUSE, "1812L150/24MR"), "C78695")),
         Part("Diode:SS34", "D101", "SS34", "Diode_SMD:D_SMA", {"A": "VIN_F", "K": "+VIN"}, fields=SS34),
     ],
     "≈ 1.3 W at 13.8 V, up to ≈ 2.3 W while transmitting:")
@@ -124,9 +124,10 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         "R908 dissipates ≈ 0.11 W at 5 W: 1206.",
         r908=("2.2k", R1206), r909=("51", R0805), r910=("1k", R0805), r911=("2.7", R0805)),
     shared.accessory_port(
-        "Accessory port: external PA",
-        "J903: 2 × 5 box header at the front right, for a ribbon cable to an external PA\n"
-        "(RF stays on its own BNC cable). Every signal wire lies between two ground wires: 1 +5 V, 3 SDA, 5 SCL, 7 TR,\n"
+        "Accessory port",
+        "J903: 2 × 5 box header on the back, at the front right, for a ribbon cable to an accessory\n"
+        "such as the antenna tuner under the board or an external PA (RF on its own BNC cable). Every signal\n"
+        "wire lies between two ground wires: 1 +5 V, 3 SDA, 5 SCL, 7 TR,\n"
         "9 free, the even pins GND. I²C behind U901, which isolates a shorted or stuck cable from the internal bus and\n"
         "frees it with clock pulses. +5 V through F901 (draw ≤ 50 mA: U101 already runs warm). TR is the 3.3 V logic\n"
         "level, high while transmitting, through R917 and C916: the PA keys itself. The firmware raises TR before it\n"

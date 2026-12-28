@@ -6829,6 +6829,30 @@
 				(justify left)
 			)
 		)
+		(property "Manufacturer 2" "Bourns"
+			(at 210.82 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "CRM2512-FX-24R0ELF"
+			(at 210.82 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(property "LCSC Part #" "C877885"
 			(at 210.82 107.95 0)
 			(hide yes)
@@ -12801,6 +12825,30 @@
 			)
 		)
 		(property "MPN" "RC2512FK-0724RL"
+			(at 210.82 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "Bourns"
+			(at 210.82 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "CRM2512-FX-24R0ELF"
 			(at 210.82 92.71 0)
 			(hide yes)
 			(show_name no)

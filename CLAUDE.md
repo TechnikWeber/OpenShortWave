@@ -110,7 +110,9 @@ question needs it.
   layers as pictures: `layers.py --board 25w` (container); the print at 1:1 for putting the parts on
   (`osw-print-1to1.pdf` of the board): `print1to1.py --board 25w` (container), after a change of the placement; the
   pictures of the paper for reviewers (`REVIEW.md` of the board): `reviewpics.py --board 25w` (container, places and
-  notes in `REVIEW` of the board's `layout.py`), after a change of the copper shown there.
+  notes in `REVIEW` of the board's `layout.py`), after a change of the copper shown there; how the 25 W board is fastened
+  in the case: `.venv/bin/python hardware/tools/schgen/osw_25w/mounting.py`, after moving a hole or a spacer of the heat
+  sink (`--german FILE` with German labels, for the owner).
 - The planned screens of the firmware: `.venv/bin/python firmware/osw/tools/ui_mockup.py` (Pillow and matplotlib's
   DejaVu fonts) writes `firmware/osw/docs/ui` (screen1–6.png, 480 × 320, and the overview osw-ui-mockup.png);
   `--blog FILE` also the overview with German captions. After a change: `render3d.py --only osw-3d-display.png` for both
