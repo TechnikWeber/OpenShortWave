@@ -1,9 +1,9 @@
 # Build options
 
-The 5 W board is built with every part fitted. This page lists what is left to choose: two fallbacks, the solder
-jumpers, and the display modules that fit. The development board v0.1 had many more options
-(two bands to add, the hybrid transmitter, a second TCXO footprint, supply options, capacitive touch); its version
-of this page is in the tag `devboard-v0.1`.
+The 5 W board is built with every band fitted. This page lists what is left to choose: the loudspeaker, the internal
+microphone, two fallbacks, the solder jumpers, and the display modules that fit. The development board v0.1 had many
+more options (two bands to add, the hybrid transmitter, a second TCXO footprint, supply options, capacitive touch); its
+version of this page is in the tag `devboard-v0.1`.
 
 <p>
   <a href="#as-it-comes"><b>As it comes</b></a> &nbsp;·&nbsp;
@@ -25,12 +25,12 @@ has it.
 | Pico supply | the Pico's own converter, which the firmware runs in PWM mode; U202, C201 and C202 not fitted, JP201 and JP202 open |
 | Front rails | the synchronized buck U107 makes +5VF, U106 makes +3V3F; the linear fallback U105 with C118 is not fitted |
 | Display | a 4″ SPI TFT module with resistive touch (ST7796S, MSP4021) in the socket J1005 |
-| Audio | headphones on J1004 and the loudspeaker amplifier U1002, both fed by the codec DAC; a microphone at J1002; the internal electret MK1001 with C1016 is not fitted ([options](#options)) |
+| Audio | headphones on J1004, fed by the codec DAC over the buffer U1001; a microphone at J1002. Not fitted: the loudspeaker amplifier U1002 with its terminal J1006, and the internal electret MK1001 with C1016 ([options](#options)) |
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
 | Accessory port | box header J903 at the front right, on the bottom: +5 V, I²C and TR for a ribbon cable to an accessory under the radio, such as the antenna tuner or an external PA |
 
-338 of the 345 parts in the [BOM](osw-bom.csv) are fitted; the other seven are marked DNP: the internal microphone (2) and
-the fallbacks (5).
+328 of the 345 parts in the [BOM](osw-bom.csv) are fitted in the first build; the other 17 are marked DNP: the
+loudspeaker amplifier (10), the internal microphone (2) and the fallbacks (5).
 
 ## Solder jumpers
 
@@ -49,12 +49,16 @@ the fallbacks (5).
 
 | Use case | Fit | Leave out | Jumpers |
 |---|---|---|---|
+| Loudspeaker of 8 Ω, in use while no headphones are plugged into J1004 | U1002, J1006, R1018–R1021, C1017–C1020 | – | – |
 | Internal microphone, in use while none is plugged into J1002 | MK1001, C1016 | – | – |
 | Linear front supply, if the buck shows up in the receiver | U105, C118 | U107, L102 | – |
 | Pico on the LDO U202, its own converter off | U202, C201, C202 | – | JP201 and JP202 closed |
 | 10 m, when the drain node measures up to 10 pF instead of the 7 pF assumed | – | C1131 (3.3 pF) | – |
 | Transmitting on 11 m | – | – | JP203 cut, and 11 m enabled in the firmware settings |
 
+- **Loudspeaker:** fit its ten parts together, once the first board has shown that it works (28 December 2026). The
+  headphones do not need them: their buffer is the second half of U1001, whose first half is the microphone amplifier.
+  Both terminals of J1006 carry audio, so neither speaker wire may touch ground or the case.
 - **Internal microphone:** without MK1001 and C1016 the radio needs a microphone at J1002. The rest of the microphone
   amplifier stays, as the jack uses it. Fitted, the electret needs a sound hole in the front of the case, at x ≈ 28.5 mm,
   just above the board.

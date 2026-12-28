@@ -6,7 +6,7 @@ then: this script would build the board anew, placed and without a single track,
 
 It refuses as well while KiCad has the project open. What it writes into hardware/osw-25w/:
 
-- osw.kicad_pcb: outline 275 x 150 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
+- osw.kicad_pcb: outline 280 x 150 mm, four layers (JLCPCB stack-up JLC04161H-7628), mounting holes,
   ground zones on all copper layers, a rule area (Pico W antenna), the floor plan on User.Drawings, and
   every footprint, linked to its symbol, with the owner's text sizes and the designators of designators.json.
 - osw.kicad_pro: net classes and design rules (the rest of the project file stays as it is).
@@ -62,7 +62,7 @@ BYPASS_Y = JACK_Y - 10.1            # RF bypass capacitors: just above a jack's 
 # The Pico 2 behind the display: pin 1 (USB end, front row) at PICO, the module 21 mm wide from y 34 to 55, its
 # courtyard 1.5 mm from that of H7.
 PICO = (3.7, 53.39)
-HOLES = ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11"]
+HOLES = [f"H{n}" for n in range(1, 15)]
 MCU = ["U201", "SW201", "TP202", "R209", "R210", "R211", "R220", "JP201", "JP202", "U202", "C201", "C202"]
 PORT_EXPANDER = ["U203", "C203", "U204", "C204", "R201", "R202", "R203", "R204", "R205", "R207", "R208", "JP203"]
 MIC = ["J1002", "U1001"] + [f"R{n}" for n in range(1004, 1013)] + [f"C{n}" for n in range(1003, 1008)] + \
@@ -98,7 +98,7 @@ DIE_DX = 9.77                          # the die right of its lane centre, the c
 CHOKE_RIGHT = ("20",)                  # round, its die left of the lane centre (the sink ends at x 272)
 SHUNTS = {"80": "1456", "40": "145", "20": "1", "10": "1"}     # the shunt capacitors C11x1, 4, 5, 6 (design.py, PA_NET)
 # the spacers between the stages and at the front corners of the sink (heat25.py: 4.5 mm inside the rear edge and
-# 5 mm from the side edges); MP804 and MP805 can carry a column of the case (design.py, sheet Mechanical)
+# 5 mm from the side edges)
 SPACERS = {"MP801": (195.7, SINK[1] + 4.5), "MP802": (226.2, SINK[1] + 4.5), "MP803": (262.0, SINK[1] + 4.5),
            "MP804": (SINK[0] + 5.0, SINK[1] + 32.5), "MP805": (SINK[0] + 92.0, SINK[1] + 32.5)}
 
@@ -231,12 +231,13 @@ DISPLAY_HOLE_AT = {h: (DISPLAY_AT[0] + dx, DISPLAY_AT[1] + dy, 0) for h, (dx, dy
 # bottom (signal flow upwards), r270 turns left into top.
 GROUPS = [
     # H1 and H2 in the rear corners, H3, H5, H7 and H8 under the display (H8 only for the display), H6 in front of
-    # the encoder; at the front right the spacer MP805 of the heat sink takes the place of H4; H9 beside the antenna
-    # jack, H10 on the rear edge, H11 between the low-pass bank and the networks (sim/mech, 27 December 2026)
+    # the encoder, H9 beside the antenna jack, H10 on the rear edge, H4 on the right edge, H11 between the low-pass
+    # bank and the networks (sim/mech, 27 December 2026); since 28 December 2026 H12 between the microphone and the
+    # phones jack, H13 left of the heat sink and H14 in the corner right of it
     ("Holes", HOLES, (0, 0, W, H), "", {"H1": (4, 4, 0), "H2": (W - 4, 4, 0), "H4": (W - 4, 50.5, 0),
                                        "H6": (135.5, H - 4, 0), "H9": (178, 4, 0), "H10": (119, 4, 0),
-                                       "H11": (216, 52.5, 0),
-                                        **DISPLAY_HOLE_AT}, None),
+                                       "H11": (216, 52.5, 0), "H12": (51, H - 4, 0), "H13": (171.6, 146.6, 0),
+                                       "H14": (W - 4, H - 4, 0), **DISPLAY_HOLE_AT}, None),
     # the blocks along the rear edge as on v0.2
     ("MCU", MCU, (0, 31, 64, 57), "", {}, (0, 0)),
     # the input fuse and the reverse-polarity P-FET of v0.3 (larger than the fuse and the diode of v0.2) in the free

@@ -164,8 +164,7 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: one EPC2052 per band, one heat sin
      "transistor (sim/pa, heat path). HS801: Fischer SK 04, 37.5 mm, on the four dies over pieces of Würth WE-TGF\n"
      "40115005 (0.5 mm, 4 × 4 mm). MP801–MP805: Würth WA-SMST spacers, 1 mm, 3.3 mm hole; M3 × 6 screws with washers\n"
      "come from below into threads cut in the base, and the washers on the ground rings under the board put the heat\n"
-     "sink at ground. MP804 and MP805, at the front corners, also hold the board on the case (a male-female M3 hex\n"
-     "spacer from below instead of the screw).", [
+     "sink at ground. They hold only the heat sink; the board has its own holes beside it, H13 and H14.", [
         *shared.TEMP_SENSOR,
         Part("Mechanical:Heatsink", "HS801", "SK 04 37.5mm", "osw:Heatsink_Fischer_SK04_37.5mm", {},
              fields=src("SK 04 37,5 SA", "Fischer Elektronik")),
@@ -252,13 +251,13 @@ lowpass = shared.lowpass(
 
 # --------------------------------------------------------------------------- front panel
 front = shared.front(
-    11,
-    "Mounting holes on GND (case ground). H5 and H7 sit under the rear corners of the display, H6 in\n"
-    "front of the encoder; the display stands on H3, H5, H7 and H8, and H8 holds only the display. H4\n"
-    "sits on the right edge between the low-pass bank and the networks (v0.2: the front right corner).\n"
-    "At the front right the spacers MP804 and MP805 of the heat sink (sheet PA) hold the board, with a\n"
-    "male-female M3 hex spacer from below that screws into the heat sink. H9 beside the antenna jack and\n"
-    "H10 at the rear edge, H11 between the low-pass bank and the networks (sim/mech).")
+    14,
+    "Mounting holes on GND (case ground). Ten belong to the board alone: H1 and H2 in the rear corners,\n"
+    "H9 beside the antenna jack, H10 on the rear edge, H4 on the right edge, H11 between the low-pass bank\n"
+    "and the networks; at the front H12 between the microphone and the phones jack, H6 in front of the\n"
+    "encoder, H13 left of the heat sink and H14 in the corner right of it (for H14 the board is 280 mm\n"
+    "wide). H3, H5, H7 and H8 carry the display. The spacers of the heat sink (sheet PA) hold only the\n"
+    "heat sink (sim/mech).", small=(13,))
 
 SHEETS = [power, mcu, shared.SYNTH, shared.RECEIVER, shared.CODEC, envelope, pa, rfout, front, panet, lowpass,
           shared.BANDPASS]

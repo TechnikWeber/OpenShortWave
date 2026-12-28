@@ -127,7 +127,8 @@ def main():
         ax.text(x, y, str(n), fontsize=9, color="white", ha="center", va="center", fontweight="bold", zorder=6)
 
     ax.text(0, h + 4, "Front edge: internal microphone, microphone, phones and key jacks (under the display), "
-            "encoder, buttons, accessory header     ·     the display socket J1005 at the left edge", fontsize=8.5,
+            "encoder, buttons     ·     the display socket J1005 at the left edge     ·     the accessory header J903 on "
+            "the bottom", fontsize=8.5,
             color=MUTED, va="top")
     ax.text(0, -2.5, "Rear edge: DC input, antenna (BNC)     ·     "
             "left edge: USB of the Pico 2", fontsize=8.5, color=MUTED, va="bottom")

@@ -780,7 +780,7 @@ corners of the heat sink.
 |---|---|---|
 | Heat sink | Fischer Elektronik SK 04, 37.5 mm long, black anodised; on the four dies, fins up through the lid | 97 × 25 mm, base 4 mm; 2.8 K/W at 37.5 mm, 2.4 K/W at 50 mm ([Fischer](https://katalog.fischerelektronik.de/web_fischer/en_GB/heatsinks/A01/Standard%20extruded%20heatsinks/PR/SK04_/index.xhtml)) |
 | Pad | Würth WE-TGF 40115005, 0.5 mm, a piece of 4 × 4 mm on each die | 5 W/(m·K), 35 Shore C, 7 kV/mm, −50 to +150 °C; for 10–30 % compression ([data sheet](https://www.we-online.com/components/products/datasheet/40115005.pdf)) |
-| Spacers | five Würth WA-SMST 9774010960R (through-hole, 3.3 mm hole) with M3 × 6 screws from below: three between the stages, two at the front corners (MP804 and MP805 also hold the board on the case) | steel, tin plated; 1.0 mm high, as the SMD version WA-SMSI 9774010360 that the heat path was first computed with ([data sheet of the WA-SMSI](https://www.we-online.com/components/products/datasheet/9774010360RX.pdf)); KiCad's footprint `Mounting_Wuerth_WA-SMST-3.3mm_H1mm_9774010960` |
+| Spacers | five Würth WA-SMST 9774010960R (through-hole, 3.3 mm hole) with M3 × 6 screws from below: three between the stages, two at the front corners | steel, tin plated; 1.0 mm high, as the SMD version WA-SMSI 9774010360 that the heat path was first computed with ([data sheet of the WA-SMSI](https://www.we-online.com/components/products/datasheet/9774010360RX.pdf)); KiCad's footprint `Mounting_Wuerth_WA-SMST-3.3mm_H1mm_9774010960` |
 | Transistor | EPC2052, its top at source potential | R_thJC 2 K/W, R_thJB 15 K/W, 685 µm high ([data sheet](https://epc-co.com/epc/Portals/0/epc/documents/datasheets/EPC2052_datasheet.pdf)) |
 
 | | 80 m | 40 m | 20 m | 11 m and 10 m |
@@ -840,9 +840,9 @@ beside their dies, run 6–8 K warmer.
   [AN012](https://epc-co.com/epc/Portals/0/epc/documents/application-notes/How2AppNote012%20-%20How%20to%20Get%20More%20Power%20Out%20of%20an%20eGaN%20Converter.pdf))
   and loses silicone oil. The base must be flat within about 0.05 mm across the dies: check it with a steel ruler and
   lap it on abrasive paper on glass if needed. The M3 × 6 screws come from below through the spacers into threads
-  cut in the base, with a washer on the ground ring under the board; at MP804 and MP805 a male-female M3 hex spacer
-  takes the place of the screw and stands on the case. The anodising insulates, the threads cut into the base do not:
-  the screws put the heat sink at ground.
+  cut in the base, with a washer on the ground ring under the board. They hold only the heat sink: the board has
+  its own holes beside it ([in the case](../../hardware/osw-25w/README.md#fastening-in-the-case)). The anodising
+  insulates, the threads cut into the base do not: the screws put the heat sink at ground.
 - **Limits:** the contact resistance, the copper cover and the vias, the convection in the case, the factor 1.2 for
   fins pointing up and the weight of the profile are assumptions. The die heats evenly over its area; the hot spots
   of the channel are not in the model. At the first long carrier on 11 m, compare U803 and the heat sink with the

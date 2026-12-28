@@ -173,10 +173,10 @@ lowpass = shared.lowpass(LPF, volts=100)
 
 # --------------------------------------------------------------------------- front panel
 front = shared.front(
-    9,
-    "Mounting holes on GND (case ground). H5 and H7 sit under the rear corners of the display, H6 in\n"
-    "front of the encoder; the display stands on H3, H5, H7 and H8, and H8 holds only the display. H9\n"
-    "beside the antenna jack takes the pull of its cable (sim/mech).")
+    10,
+    "Mounting holes on GND (case ground). Six belong to the board alone: H1, H2 and H4 in three corners,\n"
+    "H9 beside the antenna jack, which takes the pull of its cable, H6 in front of the encoder and H10\n"
+    "between the microphone and the phones jack. H3, H5, H7 and H8 carry the display (sim/mech).")
 
 SHEETS = [power, mcu, shared.SYNTH, shared.RECEIVER, shared.CODEC, envelope, pa, rfout, front, panet, lowpass,
           shared.BANDPASS]

@@ -16,10 +16,10 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 | Envelope converter | a UCC27282 with two IRLML0030 in SOT-23 | a UCC27282 with two PSMN7R5-30YLD |
 | Cooling | none | a heat sink on the four transistors |
 | Supply | 9–16 V | 9–16 V, for 25 W 13.8 V and 5 A |
-| Size | 225 × 120 mm | 275 × 150 mm |
+| Size | 225 × 120 mm | 280 × 150 mm |
 | Surface | HASL lead-free | ENIG |
-| Parts | 345, all but seven fitted | 409, of which the first build fits 346 |
-| Soldering | JLCPCB places 209 parts, the band relays among them, 129 are soldered by hand ([ordering](#ordering-with-assembly-at-jlcpcb)); the finest pitch is 0.5 mm, U107 has a pad underneath (hot air) | the first build: 209 parts at JLCPCB, 137 by hand; besides, eight chip-scale parts that need reflow, four of them in the first build |
+| Parts | 345, of which the first build fits 328 | 409, of which the first build fits 336 |
+| Soldering | JLCPCB places 201 parts, the band relays among them, 127 are soldered by hand ([ordering](#ordering-with-assembly-at-jlcpcb)); the finest pitch is 0.5 mm, U107 has a pad underneath (hot air) | the first build: 201 parts at JLCPCB, 135 by hand; besides, eight chip-scale parts that need reflow, four of them in the first build |
 | Toroids to wind | 18 ([winding guide](WINDING.md)) | 21, of which the first build needs 17 ([winding guide](WINDING.md)), one of them [with or without a core](WINDING.md#l1131-without-the-t106-17) |
 | Documents | [README](osw-5w/README.md), [layout](osw-5w/LAYOUT.md), [build options](osw-5w/BUILD-OPTIONS.md), [procurement](osw-5w/PROCUREMENT.md) | [README](osw-25w/README.md), [layout](osw-25w/LAYOUT.md), [build options](osw-25w/BUILD-OPTIONS.md), [procurement](osw-25w/PROCUREMENT.md) |
 | Schematic, parts list | [PDF](osw-5w/osw.pdf), [BOM](osw-5w/osw-bom.csv) | [PDF](osw-25w/osw.pdf), [BOM](osw-25w/osw-bom.csv) |
@@ -166,9 +166,9 @@ the owner orders five, four are to give away: if you want one,
 
 ### Ordering with assembly at JLCPCB
 
-JLCPCB places the small standard parts and the band relays, 209 parts of either board; the rest is soldered by hand, with
-originals from a distributor. The fields of the symbols say which: "Assembly" who places the part, "LCSC Part #" the
-number JLCPCB knows it by (the columns of the [parts list](osw-25w/README.md#bill-of-materials)). From them `fab.py`
+JLCPCB places the small standard parts and the band relays, 201 parts of either board; the rest is soldered by hand,
+with originals from a distributor. The fields of the symbols say which: "Assembly" who places the part, "LCSC Part #"
+the number JLCPCB knows it by (the columns of the [parts list](osw-25w/README.md#bill-of-materials)). From them `fab.py`
 writes two files for each board:
 
 - `…-jlcpcb-bom.csv`, the parts list, one line for each LCSC number (Comment, Designator, Footprint, JLCPCB Part #);
@@ -196,7 +196,7 @@ To move a part to JLCPCB or away from it, give its line in [`design.py`](tools/s
 `jlc=True`, or take `jlc=True` away; then `redraw.py`, `update.py --apply` (or F8) and `fab.py`.
 
 **Cost,** estimated on 28 December 2026 from JLCPCB's price list of October 2026 and the prices of the parts that day: on
-top of the bare boards two boards with their 209 parts come to about 66 $ (25 W board) or 64 $ (5 W board), of which the
+top of the bare boards two boards with their 201 parts come to about 66 $ (25 W board) or 64 $ (5 W board), of which the
 relays make up 25 to 28 $; five boards to about 128 $. JLCPCB has the other C0G capacitors as well, but each type is
 Extended, at 3 $ a type: placing them all would add 63 to 84 $ to two boards.
 

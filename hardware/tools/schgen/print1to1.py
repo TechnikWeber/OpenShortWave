@@ -214,13 +214,16 @@ class Print:
     def scales(self):
         """100 mm across and 100 mm up, with a tick for every millimetre."""
         x, y = PAGE[0] - LEFT - 100, TOP - 6.5
-        up, foot = LEFT + self.w + 2.5, TOP + self.h - 2
+        # up: right of the board, or left of it when a printer would cut it off there (the last 5 mm of the sheet)
+        foot, right = TOP + self.h - 2, LEFT + self.w + 6.0 <= PAGE[0] - 5.0
+        up, out = (LEFT + self.w + 2.5, 1) if right else (LEFT - 2.5, -1)
         marks = [(i, 3.0 if i % 10 == 0 else 2.2 if i % 5 == 0 else 1.4) for i in range(101)]
         self.s.line([[(x, y), (x + 100, y)]] + [[(x + i, y), (x + i, y - t)] for i, t in marks], INK, 0.1)
-        self.s.line([[(up, foot), (up, foot - 100)]] + [[(up, foot - i), (up + t, foot - i)] for i, t in marks], INK, 0.1)
+        self.s.line([[(up, foot), (up, foot - 100)]] + [[(up, foot - i), (up + out * t, foot - i)] for i, t in marks],
+                    INK, 0.1)
         self.s.text(x, y - 4, "0", 2.4)
         self.s.text(x + 91.8, y - 4, "100 mm", 2.4)
-        self.s.text(up + 3, foot - 103.5, "100 mm", 2.4, turn=True)
+        self.s.text(up + 3 if right else up, foot - 103.5, "100 mm", 2.4, turn=True)
 
     def draw(self):
         s = self.s

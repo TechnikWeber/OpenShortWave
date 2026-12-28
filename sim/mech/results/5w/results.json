@@ -49,6 +49,10 @@
   "H9": [
    153.0,
    4.0
+  ],
+  "H10": [
+   51.0,
+   116.0
   ]
  },
  "loads": {
@@ -105,6 +109,15 @@
    "force_N": 20.0,
    "area_mm": 10.0,
    "name": "antenna jack"
+  },
+  "J1002": {
+   "at": [
+    39.0,
+    115.5
+   ],
+   "force_N": 10.0,
+   "area_mm": 10.0,
+   "name": "microphone jack"
   }
  },
  "cases": {
@@ -126,102 +139,75 @@
     },
     "SW1003": {
      "pinned": 1.0969,
-     "clamped": 0.3929
+     "clamped": 0.3928
     },
     "H7": {
      "pinned": 0.3862,
      "clamped": 0.175
     },
     "H8": {
-     "pinned": 1.8375,
-     "clamped": 0.8091
+     "pinned": 1.8387,
+     "clamped": 0.8099
     },
     "J901": {
      "pinned": 4.7333,
      "clamped": 1.7831
+    },
+    "J1002": {
+     "pinned": 1.2259,
+     "clamped": 0.3579
     }
    }
   },
-  "with H5 under the display": {
-   "holes": [
-    "H1",
-    "H2",
-    "H3",
-    "H4",
-    "H5"
-   ],
-   "deflection_mm": {
-    "SW1001": {
-     "pinned": 0.8086,
-     "clamped": 0.4154
-    },
-    "SW1002": {
-     "pinned": 0.446,
-     "clamped": 0.2333
-    },
-    "SW1003": {
-     "pinned": 0.4178,
-     "clamped": 0.2106
-    },
-    "H7": {
-     "pinned": 0.3771,
-     "clamped": 0.1735
-    },
-    "H8": {
-     "pinned": 0.5952,
-     "clamped": 0.3227
-    },
-    "J901": {
-     "pinned": 2.1256,
-     "clamped": 1.0995
-    }
-   }
-  },
-  "with H5 and H6 in front of the encoder": {
+  "with H5 and H7 under the display": {
    "holes": [
     "H1",
     "H2",
     "H3",
     "H4",
     "H5",
-    "H6"
-   ],
-   "deflection_mm": {
-    "SW1001": {
-     "pinned": 0.0373,
-     "clamped": 0.0071
-    },
-    "SW1002": {
-     "pinned": 0.0558,
-     "clamped": 0.0154
-    },
-    "SW1003": {
-     "pinned": 0.1112,
-     "clamped": 0.0446
-    },
-    "H7": {
-     "pinned": 0.3728,
-     "clamped": 0.173
-    },
-    "H8": {
-     "pinned": 0.1775,
-     "clamped": 0.0843
-    },
-    "J901": {
-     "pinned": 2.0209,
-     "clamped": 1.0923
-    }
-   }
-  },
-  "with H7 under the display as well": {
-   "holes": [
-    "H1",
-    "H2",
-    "H3",
-    "H4",
-    "H5",
-    "H6",
     "H7"
+   ],
+   "deflection_mm": {
+    "SW1001": {
+     "pinned": 0.7988,
+     "clamped": 0.4143
+    },
+    "SW1002": {
+     "pinned": 0.4411,
+     "clamped": 0.2329
+    },
+    "SW1003": {
+     "pinned": 0.4138,
+     "clamped": 0.2103
+    },
+    "H7": {
+     "pinned": 0.0,
+     "clamped": 0.0
+    },
+    "H8": {
+     "pinned": 0.5904,
+     "clamped": 0.322
+    },
+    "J901": {
+     "pinned": 2.1078,
+     "clamped": 1.0979
+    },
+    "J1002": {
+     "pinned": 0.6442,
+     "clamped": 0.2603
+    }
+   }
+  },
+  "with H6 in front of the encoder": {
+   "holes": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H7",
+    "H6"
    ],
    "deflection_mm": {
     "SW1001": {
@@ -241,24 +227,28 @@
      "clamped": 0.0
     },
     "H8": {
-     "pinned": 0.1774,
-     "clamped": 0.084
+     "pinned": 0.1778,
+     "clamped": 0.0843
     },
     "J901": {
      "pinned": 1.9924,
      "clamped": 1.0904
+    },
+    "J1002": {
+     "pinned": 0.5764,
+     "clamped": 0.2427
     }
    }
   },
-  "with H9 at the rear: the stack": {
+  "with H9 at the rear": {
    "holes": [
     "H1",
     "H2",
     "H3",
     "H4",
     "H5",
-    "H6",
     "H7",
+    "H6",
     "H9"
    ],
    "deflection_mm": {
@@ -272,19 +262,106 @@
     },
     "SW1003": {
      "pinned": 0.1087,
-     "clamped": 0.0444
+     "clamped": 0.0443
     },
     "H7": {
      "pinned": 0.0,
      "clamped": 0.0
     },
     "H8": {
-     "pinned": 0.168,
-     "clamped": 0.0839
+     "pinned": 0.1685,
+     "clamped": 0.0841
     },
     "J901": {
      "pinned": 0.0909,
      "clamped": 0.0146
+    },
+    "J1002": {
+     "pinned": 0.557,
+     "clamped": 0.2424
+    }
+   }
+  },
+  "with H10 at the front: all": {
+   "holes": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H7",
+    "H6",
+    "H9",
+    "H10"
+   ],
+   "deflection_mm": {
+    "SW1001": {
+     "pinned": 0.037,
+     "clamped": 0.007
+    },
+    "SW1002": {
+     "pinned": 0.0513,
+     "clamped": 0.0153
+    },
+    "SW1003": {
+     "pinned": 0.1034,
+     "clamped": 0.0443
+    },
+    "H7": {
+     "pinned": 0.0,
+     "clamped": 0.0
+    },
+    "H8": {
+     "pinned": 0.1134,
+     "clamped": 0.0623
+    },
+    "J901": {
+     "pinned": 0.0909,
+     "clamped": 0.0146
+    },
+    "J1002": {
+     "pinned": 0.0518,
+     "clamped": 0.0136
+    }
+   }
+  },
+  "all but the display's H3, H5 and H7": {
+   "holes": [
+    "H1",
+    "H2",
+    "H4",
+    "H6",
+    "H9",
+    "H10"
+   ],
+   "deflection_mm": {
+    "SW1001": {
+     "pinned": 0.0542,
+     "clamped": 0.0082
+    },
+    "SW1002": {
+     "pinned": 0.0534,
+     "clamped": 0.0154
+    },
+    "SW1003": {
+     "pinned": 0.1048,
+     "clamped": 0.0445
+    },
+    "H7": {
+     "pinned": 0.5904,
+     "clamped": 0.281
+    },
+    "H8": {
+     "pinned": 0.1297,
+     "clamped": 0.0646
+    },
+    "J901": {
+     "pinned": 0.0931,
+     "clamped": 0.0146
+    },
+    "J1002": {
+     "pinned": 0.1265,
+     "clamped": 0.0236
     }
    }
   }

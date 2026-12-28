@@ -2,7 +2,7 @@
 
 Which parts of the 5 W board, OSW v0.3 of 28 December 2026, are on hand or on their way. The first parts were ordered on
 8 December 2026 for the whole development board v0.1, DNP lines included; since v0.2 (10 December 2026) nearly every
-part is fitted. The column "On v0.3" counts the fitted parts of the [BOM](osw-bom.csv); the seven DNP parts come on top
+part is fitted. The column "On v0.3" counts the fitted parts of the [BOM](osw-bom.csv); the 17 DNP parts come on top
 if their options are wanted ([build options](BUILD-OPTIONS.md)), "–" marks a part the board no longer has. Update a line
 when parts are ordered or arrive. Notes per part: [ordering notes](README.md#bill-of-materials).
 
@@ -50,7 +50,7 @@ the product pages of DigiKey.de and Reichelt.de, "≈" for an undated search res
 
 **Most of it is on the list of the 25 W board already.** That list orders two sets: when one of them is on a 25 W board,
 the other covers every part both boards have. "On top" says what this board needs beyond that: 29 lines, about 95 €.
-"Alone" is the order for this board by itself: 81 lines, about 200 €. Both have a few spares of the small and the scarce
+"Alone" is the order for this board by itself: 80 lines, about 195 €. Both have a few spares of the small and the scarce
 parts.
 
 ### Order now
@@ -95,7 +95,7 @@ On top of the 25 W list these are 10 lines, about 60 €; alone 32 lines, about 
 ### Order with the board
 
 Everything else that the BOM marks "by hand", from one distributor: on top of the 25 W list 19 lines, about 35 €, alone
-49 lines, about 85 €. Upload the BOM to its BOM tool (Mouser, DigiKey), which shows the stock of each line.
+48 lines, about 85 €. Upload the BOM to its BOM tool (Mouser, DigiKey), which shows the stock of each line.
 
 - **On top, only on this board:** SN74ACT244DWR (U802), TCA4307DGKR (U901, 14,547 at DigiKey), IRLML0030TRPBF (Q701,
   Q702; 4,033), BS170 (Q801–Q803, all three from one lot), MF-NSMF010/30X-2 (F901, 4,062), the resistors R901, R902,
@@ -109,7 +109,10 @@ Everything else that the BOM marks "by hand", from one distributor: on top of th
 - **C0G capacitors in 1206** for 100 V and more (C805, C905, the PA networks and the low-passes; 30 parts), most of them
   of Yageo's 1 kV series: DigiKey had the others that day, between 854 (10 pF) and 69,599 (330 pF).
 
-The 209 parts whose "Assembly" in the BOM says JLCPCB come with the board
+Not in the BOM: four M3 × 6 screws from below for the standoffs of the display, and six M3 screws from above for the
+board in its case, as long as its bosses want them ([in the case](../osw-25w/README.md#fastening-in-the-case)).
+
+The 201 parts whose "Assembly" in the BOM says JLCPCB come with the board
 ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)): the resistors in 0805, the X7R and X5R
 capacitors, five values of C0G, the small diodes and transistors, and the twelve band relays G6K-2F-Y DC5 (Aratas,
 formerly Omron; K1101–K1131, K1201–K1231, K1301–K1331). Check the stock of the relay (LCSC C47190) before the order:
@@ -133,5 +136,5 @@ header J903 from TE Connectivity.
 | Würth number | Part | On v0.3 | Two boards |
 |---|---|---|---|
 | 74438357047 | WE-MAPI 4.7 µH, 4 × 4 mm (L102, front buck) | 1 | 2 |
-| 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102, J1006) | 2 | 4 |
+| 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102; one more for J1006, once a loudspeaker is fitted) | 1 | 2 |
 | 970170321 | WA-SSTII standoff M3 × 17 mm, hex 5.5 mm, female at both ends (the display, at H3, H5, H7 and H8; not in the BOM) | 4 | 8 |

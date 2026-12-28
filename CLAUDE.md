@@ -9,9 +9,10 @@ question needs it.
 
 ## Rules from the owner
 
-- **Ask before changing** the schematic, the board, parts, limits or the firmware's behaviour, unless the owner has
-  approved it, and before tagging. Give proposals and review findings as numbered items; the owner approves them one by
-  one.
+- **Ask before changing** the schematic, the board, parts or limits, unless the owner has approved it, and before
+  tagging. Give proposals and review findings as numbered items; the owner approves them one by one. **The firmware**
+  may be changed without asking (the owner, 28 December 2026), as long as no protection and no limit gets looser; the
+  report says what changed.
 - **Two boards, both kept up:** the 5 W board and the 25 W board. After every change or finding on one of them, check
   whether the other needs it too, and say so in the report.
 - **Languages:** everything in the repository is English: the documentation (README.md, docs/*.md, hardware/*.md,
@@ -112,7 +113,8 @@ question needs it.
   pictures of the paper for reviewers (`REVIEW.md` of the board): `reviewpics.py --board 25w` (container, places and
   notes in `REVIEW` of the board's `layout.py`), after a change of the copper shown there; how the 25 W board is fastened
   in the case: `.venv/bin/python hardware/tools/schgen/osw_25w/mounting.py`, after moving a hole or a spacer of the heat
-  sink (`--german FILE` with German labels, for the owner).
+  sink (`--german FILE` with German labels, for the owner). The board lies flat in the case, screwed down from above at
+  its own holes; the owner wants no hex standoffs from below (28 December 2026).
 - The planned screens of the firmware: `.venv/bin/python firmware/osw/tools/ui_mockup.py` (Pillow and matplotlib's
   DejaVu fonts) writes `firmware/osw/docs/ui` (screen1–6.png, 480 × 320, and the overview osw-ui-mockup.png);
   `--blog FILE` also the overview with German captions. After a change: `render3d.py --only osw-3d-display.png` for both
@@ -188,8 +190,8 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
   the model with formulas and published measurements.
 - `sim/tuner/tuner.py`: the antenna tuner (values, loss and stress at 25 W, the tuning run, the supply from J903);
   about three minutes. It reads `sim/pa/results/thermal_raw.json`, so rerun it after `thermal.py`.
-- `sim/mech/plate.py`: the bending of the board at the controls and the antenna jack on its mounting holes; both boards
-  about a minute, or one with `--board 5w`. It reads the holes and the controls from the `.kicad_pcb`, so rerun it after
-  moving them.
+- `sim/mech/plate.py`: the bending of the board at the controls, the jacks and the heat sink on its mounting holes; both
+  boards about a minute, or one with `--board 5w`. It reads the holes and the controls from the `.kicad_pcb`, so rerun
+  it after moving them.
 - The CI runs `sim/polar/test_polarsim.py`, `sim/polar/study.py --quick`, `sim/pa/classe.py --quick`,
   `sim/pa/polar_check.py` and `sim/toroids/toroids.py --check`.

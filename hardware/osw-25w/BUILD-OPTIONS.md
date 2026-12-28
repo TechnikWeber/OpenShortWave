@@ -2,9 +2,9 @@
 
 The 25 W board comes in two builds, as the owner decided on 21 December 2026: the **first build** receives on every
 band and transmits on 20 m and on 11+10 m; the **full build** adds the transmitter stages of 80 and 40 m. This page
-lists both, what else is left to choose (the accessory port, two fallbacks, a snubber, the solder jumpers) and the
-display modules that fit.
-The 5 W board, with every part fitted, has [its own page](../osw-5w/BUILD-OPTIONS.md); the development board
+lists both, what else is left to choose (the accessory port, the loudspeaker, the internal microphone, two fallbacks, a
+snubber, the solder jumpers) and the display modules that fit.
+The 5 W board has [its own page](../osw-5w/BUILD-OPTIONS.md); the development board
 v0.1 had many more options (two bands to add, the hybrid transmitter, a second TCXO footprint, supply options,
 capacitive touch), and its version of this page is in the tag `devboard-v0.1`.
 
@@ -32,13 +32,13 @@ has it.
 | Pico supply | the Pico's own converter, which the firmware runs in PWM mode; U202, C201 and C202 not fitted, JP201 and JP202 open |
 | Front rails | the synchronized buck U107 makes +5VF, U106 makes +3V3F; the linear fallback U105 with C118 is not fitted |
 | Display | a 4″ SPI TFT module with resistive touch (ST7796S, MSP4021) in the socket J1005 |
-| Audio | headphones on J1004 and the loudspeaker amplifier U1002, both fed by the codec DAC; a microphone at J1002; the internal electret MK1001 with C1016 is not fitted ([options](#options)) |
+| Audio | headphones on J1004, fed by the codec DAC over the buffer U1001; a microphone at J1002. Not fitted: the loudspeaker amplifier U1002 with its terminal J1006, and the internal electret MK1001 with C1016 ([options](#options)) |
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
 | Accessory port | not fitted: the box header J903 on the bottom, behind the controls, with U901 and its protection; fit it for an accessory such as the antenna tuner or an external PA ([options](#options)) |
 
-346 of the 409 parts in the [BOM](osw-bom.csv) are fitted in the first build; the other 63 are marked DNP: the
-39 parts of the stages of 80 and 40 m, the accessory port (15), the internal microphone (2), the snubber (2) and the
-fallbacks (5).
+336 of the 409 parts in the [BOM](osw-bom.csv) are fitted in the first build; the other 73 are marked DNP: the
+39 parts of the stages of 80 and 40 m, the accessory port (15), the loudspeaker amplifier (10), the internal microphone
+(2), the snubber (2) and the fallbacks (5).
 
 ## Full build
 
@@ -78,6 +78,7 @@ driver and a network behind it; the relay at the output of the network joins it 
 | Use case | Fit | Leave out | Jumpers |
 |---|---|---|---|
 | Accessory port, for the antenna tuner or an external PA | J903 (on the bottom), U901, F901, D904, R912–R917, C912–C916 | – | – |
+| Loudspeaker of 8 Ω, in use while no headphones are plugged into J1004 | U1002, J1006, R1018–R1021, C1017–C1020 | – | – |
 | Internal microphone, in use while none is plugged into J1002 | MK1001, C1016 | – | – |
 | Linear front supply, if the buck shows up in the receiver | U105, C118 | U107, L102 | – |
 | Pico on the LDO U202, its own converter off | U202, C201, C202 | – | JP201 and JP202 closed |
@@ -88,6 +89,9 @@ driver and a network behind it; the relay at the output of the network joins it 
 - **Accessory port:** fit its 15 parts together. J903 goes on the bottom and is soldered from the top; with the plug
   on it the ribbon reaches about 15 mm below the board, so the columns under the board need about 20 mm. Nothing
   else on the board needs these parts ([front and accessory port](README.md#front-and-accessory-port)).
+- **Loudspeaker:** fit its ten parts together, once the first board has shown that it works (28 December 2026). The
+  headphones do not need them: their buffer is the second half of U1001, whose first half is the microphone amplifier.
+  Both terminals of J1006 carry audio, so neither speaker wire may touch ground or the case.
 - **Internal microphone:** without MK1001 and C1016 the radio needs a microphone at J1002. The rest of the microphone
   amplifier stays, as the jack uses it. Fitted, the electret needs a sound hole in the front of the case, at x ≈ 28.5 mm,
   just above the board.

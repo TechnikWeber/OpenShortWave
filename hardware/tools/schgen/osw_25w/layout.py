@@ -6,7 +6,7 @@ floorplan.py and route.py run on the host too. All positions are in mm from the 
 import parts3d
 
 BANDS = ("80", "40", "20", "10")    # index of the band in the references: K1101 = 80 m, K1131 = 10 m
-W, H, RAD = 275.0, 150.0, 3.0       # board size and corner radius [mm]
+W, H, RAD = 280.0, 150.0, 3.0       # board size and corner radius [mm]; until 28 December 2026 275 mm, 5 more for H14
 X0, Y0 = 60.0, 45.0                 # rear left corner of the board on the A3 page
 
 # --------------------------------------------------------------------------- display, front plate, heat sink
@@ -14,7 +14,7 @@ X0, Y0 = 60.0, 45.0                 # rear left corner of the board on the A3 pa
 # 102.04 x 54.90 mm apart, 3.00 and 3.42 mm in from the edges. It lies at the front left, turned so that its 14-pin
 # header runs along the left short edge, 2.00 mm in, with pin 1 towards the rear edge (in the drawing's front view
 # pin 1 is the left end of the header, 14.36 mm in). It stands on H3 (front left), H7 and H5 (rear left and right),
-# which carry the stack as well, and H8 (front right), which holds only the display. Its glass lies 22.65 mm above
+# and H8 (front right), which belong to it alone. Its glass lies 22.65 mm above
 # the board, 3.9 mm above the tallest toroids, so that a flat front plate can lie on it (parts3d.STANDOFF_H). Below
 # it only parts up to DISPLAY_MAX_H, as planned for the 11 mm standoffs of before: the parts on its back now reach
 # down to about 14 mm (layoutcheck.py checks the heights).
@@ -99,7 +99,7 @@ SPOTS = [(1, "U107", "tr"), (2, "Q841", "tl"), (3, "Q702", "tl"), (4, "R703", "t
 # legend, the designators, the notes (text, where, the points it means), the bar of the scale [mm]
 REVIEW = {
     "overview": dict(
-        box=(-2.0, -2.0, 277.0, 152.0), px=6, layers=("F.Cu", "B.Cu"), bar=20, ground=False, outline=4.0,
+        box=(-2.0, -2.0, 282.0, 152.0), px=6, layers=("F.Cu", "B.Cu"), bar=20, ground=False, outline=4.0,
         nets=[("dark", "supply and V_ENV", ("VIN_RAW", "VIN_F", "+VIN", "SW_ENV", "ENV1", "VENV_F", "VENV")),
               ("orange", "transmit", ("PA_OUT", "LPF_IN", "LPF_OUT", "ANT",
                                       *(f"PA{b}_{n}" for b in BANDS for n in "DSO"),

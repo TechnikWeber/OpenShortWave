@@ -1,13 +1,13 @@
 # Procurement of the first board
 
-Which parts of OSW v0.3 (25 W) are on hand or on their way. The first parts were ordered on
-8 December 2026 for the whole development board v0.1, DNP lines included; on 10 December 2026 it became OSW v0.2, and
-on 21 December 2026 the owner decided to order the 25 W board first: parts that only the
-[5 W board](../osw-5w/PROCUREMENT.md) needs are not ordered yet. "First build" counts the fitted parts of the
-[BOM](osw-bom.csv) in the first build (the receiver on every band, the transmitter on 20 m and on 11+10 m), "Full build" adds the transmitter stages of 80 and 40 m
-([build options](BUILD-OPTIONS.md)); the accessory port, the fallbacks and the snubber come on top if they are
-wanted, and "–" marks a part v0.3 does not have. Update a line when parts are ordered or arrive. Notes per part:
-[ordering notes](README.md#bill-of-materials).
+Which parts of OSW v0.3 (25 W) are on hand or on their way. The first parts were ordered on 8 December 2026 for the
+whole development board v0.1, DNP lines included; on 10 December 2026 it became OSW v0.2, and on 21 December 2026 the
+owner decided to order the 25 W board first: parts that only the [5 W board](../osw-5w/PROCUREMENT.md) needs are not
+ordered yet. "First build" counts the fitted parts of the [BOM](osw-bom.csv) in the first build (the receiver on every
+band, the transmitter on 20 m and on 11+10 m), "Full build" adds the transmitter stages of 80 and 40 m ([build
+options](BUILD-OPTIONS.md)); the accessory port, the loudspeaker amplifier, the internal microphone, the fallbacks and
+the snubber come on top if they are wanted, and "–" marks a part v0.3 does not have. Update a line when parts are
+ordered or arrive. Notes per part: [ordering notes](README.md#bill-of-materials).
 
 ## Samples from Würth Elektronik
 
@@ -85,6 +85,7 @@ the board is ordered ([what to check](LAYOUT.md#check-before-ordering)). **Coil:
 | Same Sky PP3-002A | the plug of the supply cable, not in the BOM | 1 | 1 | 2 | ≈ 1.40 | ≈ 12,000 | 5.5/2.1 mm, 6 A, 20 V. A common plug, the Lumberg 1633 02, is rated 3 A, and a 25 W carrier draws 2.7 A from 13.8 V, 3.0 A from 12 V |
 | **Reichelt** | | | | | | | |
 | Micrometals T68-2, T68-6, T106-6 (Amidon sells the same cores) | the RF chokes, the low-passes, L1121 | 5, 9, 1 | 7, 9, 2 | 7, 11, 2 | 0.83, 1.18, 3.78 | all in stock | Coil; the first one to be wound is the T106-6 |
+| M3 × 6 screws, a pack of 25, and M3 washers | the heat sink, the display's standoffs, the case | 19 | 19 | 25 | ≈ 3 a pack | | Not in the BOM: five with washers for the heat sink, four for the standoffs of the display, ten for the board in its case, longer ones if its bosses want them |
 | **Others** | | | | | | | |
 | Micrometals T106-17 | L1131 | 1 | 1 | 0 | ≈ 5 | [below](#the-core-t106-17) | Not needed: an [air coil](../WINDING.md#l1131-without-the-t106-17) of the 1.0 mm wire takes its place |
 | Fischer Elektronik SK 04 37,5 SA | HS801 | 1 | 1 | 1 | ≈ 6.75 | RS (189-8842) ≈ 60 | Print. The heat sink, 37.5 mm long; cut M3 threads into its base at the five spacers ([heat path](../../sim/pa/README.md#heat-path-at-25-w)) |
@@ -93,7 +94,7 @@ the board is ordered ([what to check](LAYOUT.md#check-before-ordering)). **Coil:
 | Pin header 1 × 20, 2.54 mm | U201 | 2 | 2 | 4 | ≈ 0.30 | | Print. Not in the BOM: the Pico 2 comes without pins ([how it is fitted](../README.md#the-parts-soldered-by-hand)) |
 | Enamelled copper wire of 0.3, 0.7, 0.8 and 1.0 mm, solderable | the toroids | | | 5–10 m each | ≈ 5 | | Coil. Not in the BOM, with 5 cm of insulated hook-up wire and neutral-cure silicone ([winding guide](../WINDING.md#what-you-need)) |
 
-Together about 215 €. Two sets do for one board of either kind: what the 5 W board needs on top is in [its
+Together about 220 €. Two sets do for one board of either kind: what the 5 W board needs on top is in [its
 list](../osw-5w/PROCUREMENT.md#the-order-list), 29 lines for about 95 €.
 
 ### The core T106-17
@@ -109,7 +110,7 @@ order) lists it, a German dealer had it on eBay for 6 €, and Amidon in the USA
 
 ### Order with the board
 
-Everything else that the BOM marks "by hand": 43 lines, about 90 €, from one distributor. Upload the BOM to its BOM
+Everything else that the BOM marks "by hand": 42 lines, about 85 €, from one distributor. Upload the BOM to its BOM
 tool (Mouser, DigiKey), which shows the stock of each line. Use a BOM of 28 December 2026 or later: D101, U701 (TC4428),
 the BS170 and the FT50-61 of v0.2 are gone, and so is the KEMET C2220 of v0.2's envelope filter (C704 is a film
 capacitor now).
@@ -123,15 +124,14 @@ capacitor now).
 - **R901 and R902 as Bourns CRM2512-FX-24R0ELF** (24 Ω, thick film, 2 W, 6,989 at DigiKey), the second source of the
   BOM: of the first, Yageo's RC2512FK-0724RL, DigiKey had none, 4,000 were overdue since 21 December.
 - Not short: PA2512FKE7W0R02E 680, C3216C0G2J472J085AA 1,285, LQH32CN101K23L 5,337, TBD62083AFWG,EL 1,725,
-  SN74CBT3253CDR 4,050, LM4871MX/NOPB 2,519, SC1631 (Pico 2) 17,793, C1206C479C2GACTU 9,770, the regulators between
-  4,806 and 164,660.
+  SN74CBT3253CDR 4,050, SC1631 (Pico 2) 17,793, C1206C479C2GACTU 9,770, the regulators between 4,806 and 164,660.
 
 Not in the BOM, for the heat sink: one Würth WE-TGF 40115005 gap pad (0.5 mm, 5 W/(m·K)), cut into four pieces of
-4 × 4 mm for the dies; three M3 × 6 screws with washers for MP801–MP803, and for MP804 and MP805, which also hold
-the board on the case, two male-female M3 hex standoffs with a thread of 6 mm, whose length the case sets (not chosen
-yet, [figure](README.md#fastening-in-the-case)).
+4 × 4 mm for the dies, and five M3 × 6 screws with washers for MP801–MP805. For the case: ten M3 screws from above, as
+long as its bosses want them, and four M3 × 6 from below for the standoffs of the display
+([figure](README.md#fastening-in-the-case)).
 
-The 209 parts whose "Assembly" in the BOM says JLCPCB come with the board
+The 201 parts whose "Assembly" in the BOM says JLCPCB come with the board
 ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)): the resistors in 0805, the X7R and X5R
 capacitors, five values of C0G, the small diodes and transistors, and the ten band relays G6K-2F-Y DC5 (Aratas, formerly
 Omron; K1121, K1131, K1201–K1231, K1301–K1331; K1101 and K1111 come in the full build). Check the stock of the relay (LCSC
@@ -150,7 +150,7 @@ board from JLCPCB.
 | 890273326007CS | film capacitor 1.5 µF 250 V, polypropylene, 26.5 × 7 mm (C704, envelope filter) | 1 | 1 | 2 |
 | 890273425001CS | film capacitor 330 nF 250 V, polyester, 18 × 5 mm (C705, envelope filter) | 1 | 1 | 2 |
 | 9774010960R | WA-SMST spacer, 1 mm, 3.3 mm hole, through-hole (MP801–MP805 under the heat sink) | 5 | 5 | 10 |
-| 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102, J1006) | 2 | 2 | 4 |
+| 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102; one more for J1006, once a loudspeaker is fitted) | 1 | 1 | 2 |
 | 74438357047 | WE-MAPI 4.7 µH, 4 × 4 mm (L102, front buck) | 1 | 1 | 2 |
 | 74435582200 | WE-HCI 22 µH, size 2212, about 12 mm high (L701, envelope filter) | 1 | 1 | 2 |
 | 74435571500 | WE-HCI 15 µH, size 1890, about 9 mm high (L702, envelope filter) | 1 | 1 | 2 |

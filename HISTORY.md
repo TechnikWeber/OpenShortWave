@@ -898,6 +898,25 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        tuner or a PA can go under the radio.
      - **The internal microphone MK1001 with C1016 is not fitted** on both boards. So JLCPCB places 209 parts instead of
        210: C1016 was one of them.
+   - z32. **Plain mounting holes, and no loudspeaker at first, 28 December 2026.** The owner did not want hex standoffs
+     from below: the board has to lie flat in a case and be screwed down like any other, without more parts.
+     - **25 W board: three more holes.** H12 at (51, 146) between the microphone and the phones jack, H13 at (171.6,
+       146.6) between SW1003 and the heat sink, with the 5.5 mm ring of KiCad's ISO 14580 hole, as the usual 6.4 mm do
+       not fit there, and H14 at (276, 146) in the front right corner. For H14 there was no place: the heat sink ends
+       3 mm from the right edge, and the relays behind it leave no room to move it back. So the board grew by 5 mm at
+       the right edge, to 280 × 150 mm; H2 and H4 moved along with the edge, thirteen ground vias stand along it, one in
+       the place of H14 is gone. No track moved. The GitHub line at the front edge got smaller and moved right.
+     - **5 W board: H10 at (51, 116),** the same place between the jacks.
+     - **So ten and six holes belong to the board alone;** four carry the display, and MP804 and MP805 hold only the
+       heat sink, with the same screws as the other three spacers. H14 leaves 0.005–0.04 mm where 5 N on the corner of
+       the heat sink bent the board by 1.1–1.4 mm, H12 0.01–0.05 instead of 0.24–0.56 mm at the microphone jack
+       ([sim/mech](sim/mech/README.md), [figure](hardware/osw-25w/README.md#fastening-in-the-case)).
+     - **The loudspeaker amplifier is not fitted** in the first build of both boards: U1002, J1006, R1018–R1021 and
+       C1017–C1020. The headphones do not need it: their buffer is the second half of U1001, whose first half amplifies
+       the microphone. JLCPCB places 201 parts instead of 209; 336 of 409 parts are fitted on the 25 W board, 328 of 345
+       on the 5 W board.
+     - **The rule on the firmware is eased** (CLAUDE.md): it may be changed without asking as long as no protection and
+       no limit gets looser.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

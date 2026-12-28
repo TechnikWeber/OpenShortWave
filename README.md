@@ -38,7 +38,7 @@
 
 | Board | State | Transmitter | Size | Files |
 |---|---|---|---|---|
-| [**25 W**](hardware/osw-25w/README.md) | **v0.3**, routed (23 December 2026), to be ordered first | a GaN stage for each band under one heat sink; the first build transmits on 20 and 10 m | 275 × 150 mm | [schematic](hardware/osw-25w/osw.pdf), [BOM](hardware/osw-25w/osw-bom.csv), [layout](hardware/osw-25w/LAYOUT.md), [layers](hardware/osw-25w/images/osw-layers.png), [3D](https://technikweber.github.io/OpenShortWave/3d/) |
+| [**25 W**](hardware/osw-25w/README.md) | **v0.3**, routed (23 December 2026), to be ordered first | a GaN stage for each band under one heat sink; the first build transmits on 20 and 10 m | 280 × 150 mm | [schematic](hardware/osw-25w/osw.pdf), [BOM](hardware/osw-25w/osw-bom.csv), [layout](hardware/osw-25w/LAYOUT.md), [layers](hardware/osw-25w/images/osw-layers.png), [3D](https://technikweber.github.io/OpenShortWave/3d/) |
 | [**5 W**](hardware/osw-5w/README.md) | **v0.3**, routed (28 December 2026); it corrects [the faults of v0.2](hardware/osw-5w/README.md#what-changed-from-v02), which is not to be ordered | one stage of three BS170 for all bands, no heat sink | 225 × 120 mm | [schematic](hardware/osw-5w/osw.pdf), [BOM](hardware/osw-5w/osw-bom.csv), [layout](hardware/osw-5w/LAYOUT.md), [layers](hardware/osw-5w/images/osw-layers.png), [3D](hardware/osw-5w/images/osw-3d-display.png) |
 
 A classic version with a linear transmitter is only an idea for the case that the GaN stages fail on the bench; nothing
@@ -154,7 +154,7 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 | Antenna tuner | a third module under the radio (concept): L network in binary steps with bistable relays, tuned by the radio, supplied from the accessory port ([computed](#antenna-tuner-concept)) |
 | Control | standalone (4″ TFT with touch, encoder, speaker, microphone) and over USB (audio + CAT); remote operation over USB and a computer at the radio |
 | Supply | 9–16 V; to transmit 25 W a power supply of 13.8 V and 5 A (25 W from 12.5 V on, at the top of 10 m from 13.7 V); a battery module (4S LiFePO4) later, the main board is designed for it |
-| Build | 209 small parts of each board, relays included, placed by JLCPCB ([ordering](hardware/README.md#ordering-with-assembly-at-jlcpcb)); ICs, RF capacitors, through-hole parts and toroids by hand |
+| Build | 201 small parts of each board, relays included, placed by JLCPCB ([ordering](hardware/README.md#ordering-with-assembly-at-jlcpcb)); ICs, RF capacitors, through-hole parts and toroids by hand |
 | Cost | parts of the 5 W board ≈ 60–80 € with four bands, ≈ 45–65 € with one ([estimate](docs/01-architecture.md#11-cost-updated-rough-estimate-when-buying-from-lcscjlc)); the 25 W board adds its stages, the heat sink and the converter for 3 A, not estimated yet |
 | Licences | CERN-OHL-P-2.0 (hardware), MIT (firmware, tools), CC BY 4.0 (documents) |
 
@@ -515,26 +515,24 @@ With the stages as routed; IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz, at 28.25 MH
 
 ### The PCB
 
-275 × 150 mm, four layers (JLC04161H-7628), ENIG for the flat pads of the chip-scale GaN parts; placed on
-22 December 2026 and routed on 23 December 2026. The 443 footprints sit in the floor plan the owner approved on
-21 December 2026: the
-left half as on the 5 W board, with the 4″ display over the front left and only low parts under it, the Pico right behind it
-and the receiver at the rear edge, 114 mm from the front buck; at the front right the four stages under the heat
-sink, their networks in lanes behind it, the low-pass bank at the rear right and the envelope converter between the
-relay driver and the controls. ERC clean, the netlist equal to the design description, DRC without errors, warnings
-and unconnected items, and [`layoutcheck.py`](hardware/tools/schgen/layoutcheck.py) finds every critical way within
-its target, measured on the routed copper. Under the heat sink sit only parts lower than 0.9 mm. Twelve M3 columns
-hold the board: H1–H3 in three corners, H4 on the right edge, H5 and H7 under the rear corners of the display, H6 in
-front of the encoder, H9 beside the antenna jack, H10 on the rear edge, H11 between the low-pass bank and the networks,
-and the front spacers of the heat sink, which stand on the case as well. 10 N on the encoder bend the board by
-0.006–0.032 mm, 20 N at the antenna jack by 0.05–0.16 mm ([sim/mech](sim/mech/)). The display stands on H3, H5, H7
-and H8.
+280 × 150 mm, four layers (JLC04161H-7628), ENIG for the flat pads of the chip-scale GaN parts; placed on 22 December
+2026 and routed on 23 December 2026. The 446 footprints sit in the floor plan the owner approved on 21 December 2026:
+the left half as on the 5 W board, with the 4″ display over the front left and only low parts under it, the Pico right
+behind it and the receiver at the rear edge, 114 mm from the front buck; at the front right the four stages under the
+heat sink, their networks in lanes behind it, the low-pass bank at the rear right and the envelope converter between the
+relay driver and the controls. ERC clean, the netlist equal to the design description, DRC without errors, warnings and
+unconnected items, and [`layoutcheck.py`](hardware/tools/schgen/layoutcheck.py) finds every critical way within its
+target, measured on the routed copper. Under the heat sink sit only parts lower than 0.9 mm. Ten M3 holes belong to the
+board alone: in the corners, along the edges and one in the middle of its right half; it lies flat on bosses of the case
+and is screwed down from above ([how](hardware/osw-25w/README.md#fastening-in-the-case)). Four more carry the display.
+10 N on the encoder bend the board by 0.008–0.052 mm, 20 N at the antenna jack by 0.05–0.16 mm ([sim/mech](sim/mech/)).
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw-25w/osw-bom.csv) names a standard part for every line, Würth Elektronik first where it counts (jacks,
 terminals, encoder, inductors), a second source next to it, and the LCSC number of what JLCPCB places. The first build
-fits 346 of the 409 parts in the BOM; the other 63 are the stages of 80 and 40 m (39 parts), the accessory port (15),
-the internal microphone (2), a snubber (2) and two fallbacks (5) ([build options](hardware/osw-25w/BUILD-OPTIONS.md)).
+fits 336 of the 409 parts in the BOM; the other 73 are the stages of 80 and 40 m (39 parts), the accessory port (15),
+the loudspeaker amplifier (10), the internal microphone (2), a snubber (2) and two fallbacks (5)
+([build options](hardware/osw-25w/BUILD-OPTIONS.md)).
 The EPC2052 and the LMG1020 are chip-scale parts: they need reflow, not an iron.
 
 Since 5 December the board also has what the radio needs to work on its own
@@ -546,7 +544,8 @@ Since 5 December the board also has what the radio needs to work on its own
   panel board. The touch needs no pin of the Pico: an I²C-SPI bridge on the bus that is already
   there gives it an SPI of its own;
 - the audio from the codec DAC, to the headphones and to a class AB loudspeaker amplifier (≈ 0.56 W), which
-  plugging in headphones switches off; the place of an internal electret microphone stays empty in the first build;
+  plugging in headphones switches off; the places of the loudspeaker amplifier and of an internal electret microphone
+  stay empty in the first build;
 - a front supply for the loudspeaker and the display: a synchronous buck that the Pico clocks at 2.1429 MHz, so that
   its harmonics fall between the bands;
 - an accessory port behind the controls for the antenna tuner or an external PA: a 2 × 5 box header for a ribbon

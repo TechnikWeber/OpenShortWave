@@ -2,7 +2,7 @@
 
 **Placed on 22 December 2026 and routed on 23 December 2026** ([routing of
 v0.3](#routing-of-v03-from-22-december-2026), at the end of this page), last changes on 28 December 2026: DRC without
-errors, warnings and unconnected items, parity clean, `layoutcheck.py --strict` passes. The board of 275 × 150 mm
+errors, warnings and unconnected items, parity clean, `layoutcheck.py --strict` passes. The board of 280 × 150 mm
 follows the floor plan the owner approved on 21 December 2026: the four stages under the heat sink at the front right,
 their networks in lanes behind it, the low-pass bank at the rear right, the envelope converter between the relay driver
 and the controls. The left half, with the receiver, the clocks, the Pico and the front under the display, kept the
@@ -261,16 +261,18 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
 
 | Item | State |
 |---|---|
-| Outline | 275 × 150 mm (v0.3), corners r = 3 mm, eleven M3 holes on GND: H1 (4, 4), H2 (271, 4) and H3 (4, 146) in three corners, H4 on the right edge (271, 50.5), H5 (106.04, 91.1) and H7 (4, 91.1) under the rear corners of the display, H6 in front of the encoder (135.5, 146), H8 (106.04, 146) for the display alone, since 27 December 2026 H9 (178, 4) beside the antenna jack, H10 (119, 4) on the rear edge and H11 (216, 52.5) between the low-pass bank and the networks; the spacers MP804 and MP805 at the front corners of the heat sink are columns of the stack as well ([sim/mech](../../sim/mech/README.md)). The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
+| Outline | 280 × 150 mm (v0.3), corners r = 3 mm, fourteen M3 holes on GND. Ten hold the board ([in the case](README.md#fastening-in-the-case)): H1 (4, 4) and H2 (276, 4) in the rear corners, H4 (276, 50.5) on the right edge, H6 (135.5, 146) in front of the encoder; since 27 December 2026 H9 (178, 4) beside the antenna jack, H10 (119, 4) on the rear edge and H11 (216, 52.5) between the low-pass bank and the networks; since 28 December H12 (51, 146) between the microphone and the phones jack, H13 (171.6, 146.6) left of the heat sink, with a ring of 5.5 instead of 6.4 mm, and H14 (276, 146) in the front right corner ([sim/mech](../../sim/mech/README.md)). H3 (4, 146), H5 (106.04, 91.1), H7 (4, 91.1) and H8 (106.04, 146) carry the display. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes besides Default and 3 custom rules (see [Rules](#net-classes-and-rules)) |
-| Placement | 443 footprints (61 parts not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
+| Placement | 446 footprints (73 parts not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 87.7–149.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the layout check finds 5.4 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
 | Checks | v0.3, routed (23 December 2026): DRC without errors, warnings and unconnected items (the last 58 silkscreen warnings, in the gate loops, went on 24 December 2026), parity clean; `layoutcheck.py --strict` passes, and the workflow holds it. v0.2 was routed without errors, warnings and unconnected items (15 December 2026) |
 
-The board grew from the 225 × 120 mm of v0.1 and v0.2 to 275 × 150 mm for the four 25 W stages, their heat sink and
-the converter for 3 A; the tuner of the stack gets the same outline and holes.
+The board grew from the 225 × 120 mm of v0.1 and v0.2 to 275 × 150 mm for the four 25 W stages, their heat sink and the
+converter for 3 A, and by 5 mm more at the right edge on 28 December 2026, for the hole H14 beside the heat sink: the
+new strip is empty but for H2, H4 and H14 on the ground fill and a row of ground vias along the edge. The tuner of the
+stack gets the same outline and holes.
 
 ## Working on the board
 
@@ -694,7 +696,7 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   ([osw-print-1to1.pdf](osw-print-1to1.pdf), one A4 sheet) and put the wound parts, the heat sink and the connectors on
   it, the box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) and K901
   (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`, since 21 December 2026) as well. The sheet numbers them and has a list to
-  tick off. Print it at 100 % and measure first: the outline has 275.0 × 150.0 mm, each scale 100.0 mm. The EPC2052 and
+  tick off. Print it at 100 % and measure first: the outline has 280.0 × 150.0 mm, each scale 100.0 mm. The EPC2052 and
   the LMG1020 are too small for paper: compare their pads with the drawings of the data sheets.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **Display:** measure the first MSP4021 against its drawing: the place of its header (2.00 mm from the short edge,
@@ -776,7 +778,7 @@ towards the front, as in KiCad.
 
 | Block | Where | Note |
 |---|---|---|
-| Heat sink HS801 | x 175–272, y 108–145.5 | Fischer SK 04, 97 × 37.5 mm, 26 mm high, its base on five WA-SMST spacers of 1 mm: MP801–MP803 between the stages (x 195.7, 226.2, 262; y 112.5), MP804 and MP805 at the front corners (x 180 and 267, y 140.5), which also stand on the case. Only parts lower than 0.9 mm under it |
+| Heat sink HS801 | x 175–272, y 108–145.5 | Fischer SK 04, 97 × 37.5 mm, 26 mm high, its base on five WA-SMST spacers of 1 mm: MP801–MP803 between the stages (x 195.7, 226.2, 262; y 112.5), MP804 and MP805 at the front corners (x 180 and 267, y 140.5). Only parts lower than 0.9 mm under it |
 | Four stages | dies at y 110, 2 mm inside the rear edge of the heat sink: 40 m x 177.67, 80 m x 208.17, 11+10 m x 238.67, 20 m x 249.63 | the hot stages of 80 m and 11+10 m in the middle; each LMG1020 2.3 mm right of its die, its gate resistors and supply capacitors around its balls |
 | Clock and drive | U802 (x 158, y 110.5), U804 below it (x 159.4, y 119), U805 in front of them (x 162.5, y 128), all left of the heat sink | CK40 on F.Cu, the other three CK lines on B.Cu under the heat sink at y 117.5–119; +5VP and DRV_DIS to the drivers on B.Cu at y 108.25 and 107.25 |
 | Sensor U803 | x 223.5, y 147.5 | 2 mm in front of the heat sink, in the middle of the row ([heat path](../../sim/pa/README.md#heat-path-at-25-w)) |
@@ -786,7 +788,7 @@ towards the front, as in KiCad.
 | Envelope converter | x 96–152, y 53–108: U701 and the half bridge Q701/Q702 at the top left, L701, C704, L702 and C705 down to R703 and U702 at y 105 | between the relay driver and the controls, next to the networks; V_ENV runs from R703 to the four chokes |
 | Power | rear left as on v0.2; F101, Q101, D104 and R103 right of U101 | VIN_RAW from J102 to F101 on B.Cu, around the U101 copper (routing step 8) |
 | Accessory port | J903 on the bottom behind the controls, x 112–134, y 111–122; U901, F901 and D904 on the top around it | not fitted in the first build; its ribbon goes straight down to the tuner under the radio (22 December 2026) |
-| Holes | H1–H3 in three corners, H4 on the right edge (x 271, y 50.5), H5–H8 as on v0.2; since 27 December 2026 H9 (x 178, y 4), H10 (x 119, y 4) and H11 (x 216, y 52.5) | the bending of the board: [sim/mech](../../sim/mech/README.md) |
+| Holes | H1–H3 in three corners, H4 on the right edge (y 50.5), H5–H8 as on v0.2; since 27 December 2026 H9 (x 178, y 4), H10 (x 119, y 4) and H11 (x 216, y 52.5); since 28 December H12 (x 51, y 146), H13 (x 171.6, y 146.6) and H14 (x 276, y 146), the board 5 mm wider, H2 and H4 at x 276 | the bending of the board: [sim/mech](../../sim/mech/README.md) |
 
 **Lid and case at the heat sink (decided by the owner on 22 December 2026):** the display stays on its 17 mm
 standoffs, its glass flush with the flat plate of the lid at 22.65 mm. The fins go up through a cutout of about

@@ -836,10 +836,10 @@ def front(d):
     d.two("R1031", 391.16, yu - 2.54, top="RTP_CS")                # limits T_CS into the module without supply
     d.two("R1032", 381.0, yu + 20.32, top="LCD_RST_IO", vertical=False)     # the reset from GPIO1, limited as T_CS
 
-    d.block(6, 304.8, 220.98, 100)
-    for i in range(11):                                             # nine holes on the 5 W board, eleven on the other
+    d.block(6, 177.8, 220.98, 100)
+    for i in range(14):                                             # ten holes on the 5 W board, fourteen on the other
         if has(d, f"H{i + 1}"):
-            d.put(f"H{i + 1}", 306.07 + i * 8.89 + (1.27 if i == 10 else 0), 243.84)
+            d.put(f"H{i + 1}", 179.07 + i % 7 * 12.7, 248.92 + i // 7 * 15.24)
 
 
 DRAW = {"mcu.kicad_sch": mcu, "synth.kicad_sch": synth, "codec.kicad_sch": codec, "receiver.kicad_sch": receiver,

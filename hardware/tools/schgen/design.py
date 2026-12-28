@@ -795,21 +795,24 @@ HEADPHONES = (
         Part(JACK_SW, "J1004", "PHONES", "osw:Jack_3.5mm_CUI_SJ1-3524N_Horizontal",
              {"T": "PHONES", "R": "PHONES", "S": "GND", "TN": "SPK_IN"}, fields=src("SJ1-3524N", "Same Sky")),
     ])
+SPEAKER = False                     # the loudspeaker amplifier with its terminal, in the first build: not fitted (the
+                                   # owner, 28 December 2026); the headphones have their own buffer, U1001
 LOUDSPEAKER = (
     "Loudspeaker amplifier",
     "LM4871, class AB with bridged outputs (no switching edges near the receiver), from +5VF.\n"
     "Gain 2 × R1020/R1019 = 3: ≈ 0.56 W into 8 Ω at full volume (2 Vpp at SPK_IN). R1018 holds the input quiet\n"
-    "while headphones are plugged in. J1006: both terminals carry audio, neither may touch ground.", [
-        R("R1018", "10k", "SPK_IN", "GND"), C("C1017", "100n", "SPK_IN", "SPK_AC"),
-        R("R1019", "22k", "SPK_AC", "SPK_N"), R("R1020", "33k", "SPK_N", "SPK_O1"),
+    "while headphones are plugged in. J1006: both terminals carry audio, neither may touch ground.\n"
+    "Not fitted in the first build: all ten parts of this group.", [
+        R("R1018", "10k", "SPK_IN", "GND", dnp=not SPEAKER), C("C1017", "100n", "SPK_IN", "SPK_AC", dnp=not SPEAKER),
+        R("R1019", "22k", "SPK_AC", "SPK_N", dnp=not SPEAKER), R("R1020", "33k", "SPK_N", "SPK_O1", dnp=not SPEAKER),
         Part("osw:LM4871", "U1002", "LM4871", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", {
             "SHUTDOWN": "SPK_SD", "BYPASS": "SPK_BYP", "+": "SPK_BYP", "-": "SPK_N", "VO1": "SPK_O1", "VDD": "+5VF",
-            "GND": "GND", "VO2": "SPK_O2"}, fields=src("LM4871MX/NOPB", TI, lcsc="C7554")),
-        R("R1021", "10k", "SPK_SD", "GND"), C("C1018", "1µ", "SPK_BYP", "GND"),
-        C("C1019", "10µ", "+5VF", "GND", C1206), C("C1020", "100n", "+5VF", "GND"),
+            "GND": "GND", "VO2": "SPK_O2"}, dnp=not SPEAKER, fields=src("LM4871MX/NOPB", TI, lcsc="C7554")),
+        R("R1021", "10k", "SPK_SD", "GND", dnp=not SPEAKER), C("C1018", "1µ", "SPK_BYP", "GND", dnp=not SPEAKER),
+        C("C1019", "10µ", "+5VF", "GND", C1206, dnp=not SPEAKER), C("C1020", "100n", "+5VF", "GND", dnp=not SPEAKER),
         Part("Connector:Screw_Terminal_01x02", "J1006", "SPEAKER",
              "osw:TerminalBlock_Wuerth_691214110002_1x02_P3.50mm_Horizontal", {"1": "SPK_O1", "2": "SPK_O2"},
-             fields=SCREW_TERMINAL),
+             dnp=not SPEAKER, fields=SCREW_TERMINAL),
     ])
 
 
@@ -856,10 +859,12 @@ TOUCH = (
     ])
 
 
-def front(holes, note):
-    """The sheet Front. holes: the number of mounting holes, H1 on; note: what the note on them says."""
+def front(holes, note, small=()):
+    """The sheet Front. holes: the number of mounting holes, H1 on; note: what the note on them says; small: the
+    numbers of those with a ring of 5.5 instead of 6.4 mm, where the place is tight."""
     return Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, loudspeaker amplifier", [
         CONTROLS, MICROPHONE, HEADPHONES, LOUDSPEAKER, DISPLAY, TOUCH,
         ("Mechanical", note, [
-            Part("Mechanical:MountingHole_Pad", f"H{n}", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"})
+            Part("Mechanical:MountingHole_Pad", f"H{n}", "M3",
+                 f"MountingHole:MountingHole_3.2mm_M3_{'ISO14580_' if n in small else ''}Pad", {"1": "GND"})
             for n in range(1, holes + 1)])])

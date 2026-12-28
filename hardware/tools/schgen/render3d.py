@@ -17,7 +17,8 @@
 The views from above leave the display module out, so that the parts below it show; its four standoffs stay. Every
 3D model the board uses is in hardware/lib (kicad-3dmodels, osw.3dshapes), so neither the KiCad 3D library nor
 KICAD10_3DMODEL_DIR is needed. Each image comes from a temporary copy of the board, without DNP marks or without the
-display, saved next to the board so that ${KIPRJMOD} stays the same.
+display, saved next to the board so that ${KIPRJMOD} stays the same. Every image has temporary files of its own, so
+several runs with --only can go side by side.
 
 The front view takes its scale from the board's front edge in the render (the board's width and thickness), the
 heights it marks from the 3D models (layoutcheck.height), and warns if the outline of the render disagrees with
@@ -45,7 +46,6 @@ from screen3d import put_screen
 L = bd.layout               # the numbers of the board
 HW, PCB, IMG = bd.HW, bd.PCB, bd.BOARD.images
 UI = HW.parent / "firmware" / "osw" / "docs" / "ui" / "screen1.png"   # what the display shows
-KEY = "osw-render.key.wrl"  # the display model with the green active area, next to the board while rendering
 WIDTH = 1600                # px of the images in the documents
 TOP = ["--side", "top", "--zoom", "1.1"]
 SLANT = ["--side", "top", "--rotate", "-60,0,20", "--perspective", "--zoom", "1.0"]
@@ -169,7 +169,9 @@ def front(b, pcb, png, blog):
         texts = (t_glass.format(num(glass, 2)), t_tall.format(num(tall, 1)), t_gap.format(num(glass - tall, 1)))
         img = base.copy()
         d = ImageDraw.Draw(img)
-        f = font(34)
+        gap = Y(yt) - Y(yg)                                     # between the two lines: a label has to fit into it
+        fs, head = min(34, int(gap / 1.25)), min(14, round(gap / 3.5))
+        f = font(fs)
         if L.SINK:      # the heat sink, left out of the render: its top over its width, the label above the line
             sx0 = L.X0 + L.SINK[0]
             ys, xs0, xs1 = Y(row(SINK_TOP)), X(col(sx0)), min(X(col(sx0 + L.SINK_SIZE[0])), WIDTH)
@@ -204,8 +206,8 @@ def front(b, pcb, png, blog):
         xa = X(col(tx1 + 2.0))
         d.line([(xa, Y(yg) + 4), (xa, Y(yt) - 4)], fill=RUST, width=4)
         for y0, sign in ((Y(yg) + 2, 1), (Y(yt) - 2, -1)):
-            d.polygon([(xa, y0), (xa - 8, y0 + sign * 14), (xa + 8, y0 + sign * 14)], fill=RUST)
-        fb = font(34, bold=True)
+            d.polygon([(xa, y0), (xa - 8, y0 + sign * head), (xa + 8, y0 + sign * head)], fill=RUST)
+        fb = font(fs, bold=True)
         right = xa + 14 + d.textlength(texts[2], font=fb) <= WIDTH - 6
         d.text((xa + 14 if right else xa - 14, (Y(yg) + Y(yt)) / 2), texts[2], font=fb, fill=RUST,
                anchor="lm" if right else "rm")
@@ -224,11 +226,12 @@ def main():
     ap.add_argument("--blog", type=Path, metavar="FILE", help="also write the front view with German labels to FILE")
     ap.add_argument("--only", choices=list(VIEWS), help="only this image")
     args = ap.parse_args()
-    tmp = PCB.with_name("osw-render.kicad_pcb")
-    try:
-        for name, (every, display, camera) in VIEWS.items():
-            if args.only and name != args.only:
-                continue
+    for name, (every, display, camera) in VIEWS.items():
+        if args.only and name != args.only:
+            continue
+        stem = "osw-render-" + Path(name).stem        # next to the board while rendering, every image its own
+        tmp = PCB.with_name(stem + ".kicad_pcb")
+        try:
             b = pcbnew.LoadBoard(str(PCB))
             for f in b.GetFootprints():
                 if every:
@@ -243,20 +246,21 @@ def main():
             if camera is FRONT:
                 front(b, tmp, IMG / name, args.blog)
             elif display:                             # the same board once more, the screen green
-                (PCB.parent / KEY).write_text("".join(parts3d.display(key=True)), encoding="utf-8", newline="\n")
+                model = PCB.with_name(stem + ".key.wrl")      # the display with the green active area
+                model.write_text("".join(parts3d.display(key=True)), encoding="utf-8", newline="\n")
                 for f in b.GetFootprints():
                     ms = f.Models()
                     for i in range(len(ms)):
                         if ms[i].m_Filename.endswith("/" + parts3d.DISPLAY):
-                            ms[i].m_Filename = "${KIPRJMOD}/" + KEY
-                key = PCB.with_name("osw-render.key.kicad_pcb")
+                            ms[i].m_Filename = "${KIPRJMOD}/" + model.name
+                key = PCB.with_name(stem + ".key.kicad_pcb")
                 pcbnew.SaveBoard(str(key), b)
                 render(tmp, IMG / name, camera, key)
             else:
                 render(tmp, IMG / name, camera)
-    finally:
-        for f in PCB.parent.glob("osw-render.*"):
-            f.unlink()
+        finally:
+            for f in PCB.parent.glob(stem + ".*"):
+                f.unlink()
 
 
 if __name__ == "__main__":

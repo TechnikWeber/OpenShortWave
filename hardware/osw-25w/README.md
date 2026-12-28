@@ -84,13 +84,14 @@ small, C906, the values of the receiver and a hole beside the antenna jack.
 - **Board ID (27 December 2026):** P00 of the port expander U203 lies on ground; on the 5 W board all its free pins are
   open and read high. The firmware tells the two boards apart by it and transmits only with the table of the board it finds.
   P01 and P15 stay free for further boards.
-- **Board:** 275 × 150 mm instead of 225 × 120 mm; the heat sink takes the front right corner, so H4 moves to the
-  right edge, and the front spacers MP804 and MP805 of the heat sink are columns of the stack as well. Three more
-  holes hold the rear (27 December 2026): H9 beside the antenna jack, H10 on the rear edge and H11 between the
-  low-pass bank and the networks; a cable that pulls at the jack bent the board by 3–5 mm before, now by 0.05–0.16 mm
-  ([sim/mech](../../sim/mech/README.md)). The accessory
-  header J903 sits behind the controls, on the bottom: its ribbon goes straight down to the tuner under the radio.
-  The first build leaves the port out (22 December 2026).
+- **Board:** 280 × 150 mm instead of 225 × 120 mm; the heat sink sits at the front right, so H4 moves to the right
+  edge. Six more holes hold the board: at the rear (27 December 2026) H9 beside the antenna jack, H10 on the rear edge
+  and H11 between the low-pass bank and the networks, where a cable that pulls at the jack bent the board by 3–5 mm
+  before, now by 0.05–0.16 mm; at the front (28 December 2026) H12 between the microphone and the phones jack, H13 left
+  of the heat sink and H14 in the corner right of it, for which the board grew by 5 mm to the right
+  ([fastening in the case](#fastening-in-the-case), [sim/mech](../../sim/mech/README.md)).
+- **Accessory header** J903 behind the controls, on the bottom: its ribbon goes straight down to the tuner under the
+  radio. The first build leaves the port out (22 December 2026).
 - **Firmware rules** that the hardware relies on: the drive stops only below 0.5 V of V_ENV, relays switch only at
   V_ENV = 0, no transmission below 10.5 V or above 16 V, a trip sets the converter to D = 0, tuning at 1 W
   ([firmware limits](../../sim/pa/README.md#firmware-limits-at-25-w)).
@@ -264,9 +265,11 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
   U1001. R1015/R1016 halve it to the 2 Vpp the buffer swings on 3.3 V, C1009 takes out the DAC noise above
   ≈ 32 kHz, and C1010 moves it from the codec's VCOM to VMID. Without a plug in the headphone jack J1004 its break
   contact passes the audio on to the loudspeaker amplifier.
-- **Loudspeaker:** LM4871 (U1002), class AB with bridged outputs, gain 3 (2 × R1020/R1019): ≈ 0.56 W into 8 Ω at
-  full volume, from +5VF. A class D amplifier would put its switching edges next to the receiver. Both terminals of
-  J1006 carry audio: neither speaker wire may touch ground.
+- **Loudspeaker, not fitted in the first build:** LM4871 (U1002), class AB with bridged outputs, gain 3
+  (2 × R1020/R1019): ≈ 0.56 W into 8 Ω at full volume, from +5VF. A class D amplifier would put its switching edges next
+  to the receiver. Both terminals of J1006 carry audio: neither speaker wire may touch ground. Its ten parts stay out
+  since 28 December 2026, until the first board has shown that it works; the headphones do not need them
+  ([build options](BUILD-OPTIONS.md#options)).
 - **Internal microphone, not fitted:** the place of an electret MK1001 with its capacitor C1016 on the break contact of
   the microphone jack J1002, used while no microphone is plugged in. Left out since 28 December 2026: the radio needs a
   microphone at J1002; the amplifier and the supply of the microphone stay, as the jack uses them
@@ -311,22 +314,28 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
 
 ### Fastening in the case
 
-The heat sink takes the front right corner, so no hole there belongs to the board alone. Two of the five spacers of the
-heat sink do both:
+The board lies flat on bosses of the case, or on short standoffs screwed to its floor, and is screwed down from above
+(28 December 2026, the owner's wish; before, two of the heat sink's spacers were to carry it over hex standoffs):
 
-- **MP804 and MP805, at the front,** hold the heat sink and the board. In place of a screw a male-female M3 hex standoff
-  goes in from below: its thread runs through the board and the spacer into the base of the heat sink, its body presses
-  against the ground ring under the board, and its other end stands on the floor of the case, held by a screw from
-  outside.
-- **MP801 to MP803** hold only the heat sink: screws M3 × 6 with washers, which end at the board.
-- **H1 to H7 and H9 to H11** get plain M3 standoffs. With the two at the heat sink the board stands on twelve columns
-  ([sim/mech](../../sim/mech/README.md)). H8 only carries the display.
+- **Ten holes belong to the board alone:** H1 and H2 in the rear corners, H9 beside the antenna jack, H10 on the rear
+  edge, H4 on the right edge, H11 between the low-pass bank and the networks; at the front H12 between the microphone
+  and the phones jack, H6 in front of the encoder, H13 left of the heat sink and H14 in the corner right of it. M3
+  screws from above into a thread in the boss, their heads up to 6 mm wide; H13 has no room for a washer beside the heat
+  sink. A boss up to 7 mm wide touches nothing but ground.
+- **H3, H5, H7 and H8 carry the display:** M3 × 6 screws from below hold its 17 mm standoffs. H12 lies under the
+  display: first the standoffs onto the board, then the board into the case, then the display.
+- **MP801 to MP805 hold only the heat sink:** M3 × 6 screws with washers from below into its 4 mm base, before the board
+  goes into the case.
+- **Height of the bosses:** 5 mm or more, so that the heads of the screws from below and the solder joints stay clear of
+  the floor; about 20 mm once the accessory port is fitted, whose ribbon leaves the board at the bottom.
 
-![The board from above with its twelve columns, and a section through the heat sink: a short screw at MP801 to MP803, a hex standoff down to the floor of the case at MP804 and MP805](images/osw-mounting.png)
+![The board from above with its ten own holes, the four of the display and the five screws of the heat sink, and a section along the front edge with the three kinds of screws](images/osw-mounting.png)
 
-The thread of the hex standoff should be 6 mm long: the board and the spacer take 2.6 mm of it, and 3.4 mm go into the
-base of 4 mm. How long its body is follows from the case, or from what stands under the radio; it is not chosen yet
-([`mounting.py`](../tools/schgen/osw_25w/mounting.py) draws the figure).
+So held, the board gives 0.008–0.052 mm under the encoder at 10 N and 0.05–0.16 mm at the antenna jack at 20 N
+([sim/mech](../../sim/mech/README.md)). Only a firm press on the left edge of the touch is felt, 0.4–0.9 mm at 5 N, as
+the standoffs of the display hang free. Bosses with a clearance hole under H3, H5 and H7 as well, the screws of the
+standoffs through them from outside, take that away. [`mounting.py`](../tools/schgen/osw_25w/mounting.py) draws the
+figure.
 
 ## Bill of materials
 
@@ -344,9 +353,9 @@ are the fields of the symbols:
   the Amidon name of the core.
 - **LCSC Part #, LCSC MPN:** the number at LCSC, which JLCPCB uses too, and the part behind it: the first source itself
   or another one of the same value, size and rating. A part without a number was not found there in December 2026.
-- **Assembly:** who places the part. `JLCPCB`, 209 of the 346 parts of the first build: the resistors in 0805, the X7R
+- **Assembly:** who places the part. `JLCPCB`, 201 of the 336 parts of the first build: the resistors in 0805, the X7R
   and X5R capacitors, five values of C0G, the small diodes and transistors, and the ten band relays
-  ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 137, 103 of them
+  ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 135, 102 of them
   surface-mount parts: the ICs, as originals from a distributor, the C0G capacitors of the RF path, the GaN transistors
   with their drivers, the through-hole parts and the toroids.
 - **Resistors and ceramic capacitors** take their part numbers from one table of the scripts, `RC` in
@@ -405,17 +414,16 @@ Export it again after a change, together with the schematic as PDF: `fab.py --bo
 
 ## PCB
 
-Four layers, 275 × 150 mm, net classes and design rules set up (the net class Gate, 0.3 mm, for the gate loops of
-the stages); placed on 22 December 2026 and routed on 23 December 2026 (2939 tracks, 12.3 m, 1370 vias, 840 of
-them ground; [routing](LAYOUT.md#routing-of-v03-from-22-december-2026)). The DRC finds no errors, no warnings and no
+Four layers, 280 × 150 mm, net classes and design rules set up (the net class Gate, 0.3 mm, for the gate loops of the
+stages); placed on 22 December 2026 and routed on 23 December 2026 (now 2954 tracks, 12.3 m, 1384 vias, 852 of them
+ground; [routing](LAYOUT.md#routing-of-v03-from-22-december-2026)). The DRC finds no errors, no warnings and no
 unconnected items (since 24 December 2026, when the silkscreen of the gate loops was cleaned up and the labels of v0.2
-came over), and the schematic parity is clean; `layoutcheck.py --strict` passes, with every
-critical way measured on the routed copper within its target. The parts sit in the floor plan of v0.3: the display over the front left, the
-Pico behind it and the receiver at the rear edge as on v0.2 (114 mm from the front buck), the four stages under the
-heat sink at the front right, their networks behind it and the low-pass bank at the rear right, the envelope
-converter between the relay driver and the controls
-([layout guide, placement of v0.3](LAYOUT.md#placement-of-v03-22-december-2026)). Blocks that v0.3 leaves as they
-were keep their place from the routed v0.2 (`placement-v02.json`).
+came over), and the schematic parity is clean; `layoutcheck.py --strict` passes, with every critical way measured on the
+routed copper within its target. The parts sit in the floor plan of v0.3: the display over the front left, the Pico
+behind it and the receiver at the rear edge as on v0.2 (114 mm from the front buck), the four stages under the heat sink
+at the front right, their networks behind it and the low-pass bank at the rear right, the envelope converter between the
+relay driver and the controls ([layout guide, placement of v0.3](LAYOUT.md#placement-of-v03-22-december-2026)). Blocks
+that v0.3 leaves as they were keep their place from the routed v0.2 (`placement-v02.json`).
 
 The [layer pictures](images/osw-layers.png) show the routed v0.3; its files for the board house come with its release,
 before it is ordered. The
@@ -615,6 +623,8 @@ v0.3):
   ([layout](LAYOUT.md#tier-1-very-critical-whether-the-transmitter-works-cleanly), item 2); Q101 under its new number;
   the internal microphone not fitted ([front and accessory port](#front-and-accessory-port)). The transistors and
   drivers of 80 and 40 m stay unfitted in the first build: should the board have a fault of its own, they would be lost
-  with it.
+  with it. The same evening, by the owner's wish: the loudspeaker amplifier not fitted either, and plain holes instead
+  of hex standoffs under the heat sink, H12 to H14, the board 5 mm wider for the last of them
+  ([fastening in the case](#fastening-in-the-case)).
 
 Licence: [CERN-OHL-P-2.0](../LICENSE), a permissive open hardware licence.

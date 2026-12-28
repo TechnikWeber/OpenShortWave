@@ -49,6 +49,9 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
   copper at the drain bumps, a test of the soldering of the GaN stages, an air coil in place of the scarce T106-17, second
   sources in the parts lists; J903 of the 5 W board on the bottom, the internal microphone of both boards not fitted. The
   transistors and drivers of 80 and 40 m stay unfitted in the first build of the 25 W board.
+- [x] **Plain mounting holes, and no loudspeaker at first** (28 December 2026, z32): both boards lie flat in the case
+  and are screwed down from above, the 25 W board with three more holes and 5 mm wider, the 5 W board with one more; the
+  loudspeaker amplifier stays out until the first board has shown that it works.
 
 ## Before ordering the 25 W board
 
@@ -66,7 +69,8 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] The pad ring of the WA-SMST spacers reaches its 4.4 mm hole, as in KiCad's land pattern: the DFM check of the board
   house (D24).
 - [ ] The texts of the silkscreen placed finely, together with the owner; then `render3d.py`, `layers.py` and
-  `fab.py --docs` once more. To look at again: RF OUT and 50Ω, which made room for the hole H9 (z24).
+  `fab.py --docs` once more. To look at again: RF OUT and 50Ω, which made room for the hole H9 (z24), and the GitHub
+  line at the front edge, which made room for H13 (z32).
 - [ ] The tag `osw-25w-v0.3` when the owner asks: `release.yml` then publishes the fabrication files.
 
 ## Before ordering the 5 W board
@@ -104,6 +108,8 @@ points). With the firmware, in this order:
 - [ ] **Transmitter:** into a dummy load at rising power; the PWM word's latency, `si_lat` and `env_lead` (`tx cfg`)
   against the opposite sideband and the IMD through the tap; core 1's stack while transmitting (estimated 2064 of 4096);
   then every routine of `cal` per band.
+- [ ] **What stayed out:** once the board works, the loudspeaker amplifier (ten parts), and the internal microphone
+  (two) if it is wanted ([build options](hardware/osw-25w/BUILD-OPTIONS.md#options)).
 - [ ] **Stacks:** `stack_free` and `core1_stack_free` of `info` with the display, the touch and FT8 running.
 - [ ] **Analyser:** its readings at 1 W against 50 Ω and 100 Ω, and an antenna analyser of the owner's, if there is one.
 - [ ] **SSTV:** the first pictures into the dummy load, read by QSSTV or MMSSTV on a PC with another receiver: the
@@ -140,9 +146,10 @@ points). With the firmware, in this order:
   the firmware (the sketch in tuner.py misses 4–7 % of the loads; about 1 W, the envelope at zero while the relays
   switch, settings kept per band and frequency range). It takes its 5 V from J903; the IM42CGR keeps its set voltage with
   only 0.03 V to spare in the worst case, so that supply must not sag.
-- **The case**, with the owner, as a new object of the 3D view, parametric from the outline and the holes of the board. To
-  decide first: material, front plate, how the boards stack, ventilation, and with them the length of the two hex
-  spacers that hold the front right corner of the 25 W board at its heat sink (MP804, MP805).
+- **The case**, with the owner, as a new object of the 3D view, parametric from the outline and the holes of the board.
+  To decide first: material, front plate, how the boards stack, ventilation. The board lies on bosses at its own holes,
+  5 mm high or more, about 20 mm once the accessory port is fitted
+  ([fastening](hardware/osw-25w/README.md#fastening-in-the-case)).
 - **TCXO phase noise:** IQD gives maximum values only; typical values or a plot are requested from Würth (8 December
   2026). If the part is clearly worse, another 3.2 × 2.5 mm TCXO fits the same pads (candidates: HISTORY.md, Next, item
   4). At the maximum of −135 dBc/Hz at 1 kHz it has no great consequences.
@@ -171,8 +178,8 @@ points). With the firmware, in this order:
 - **Ordering now** what the [list of the 25 W board](hardware/osw-25w/PROCUREMENT.md#order-now) names: the cores and the
   wire for the first coil, the parts that lie on the 1:1 print, and the ICs that are scarce. The T106-17 is no longer
   needed: [three turns of wire](hardware/WINDING.md#l1131-without-the-t106-17) take its place. From Würth the few parts
-  that the samples do not cover, the four standoffs 970170321 and the two terminals 691214110002 among them. The rest
-  comes with the board.
+  that the samples do not cover, the four standoffs 970170321 and the terminal 691214110002 among them. The rest comes
+  with the board.
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1; measure the first one against its drawing.
 - Front plate, flat: over the display, whose glass lies 22.65 mm above the board; a shaft extension with a knob for the
   encoder, a plunger with a cap for each button. A sound hole at x ≈ 28.5 mm, just above the board, only if the internal

@@ -65,11 +65,16 @@ E stage, the filters, the connectors and the controls stay.
 - **Display:** R1031 (1 kΩ) in T_CS limits the current into the module while USB alone supplies the Pico, and GPIO1 of
   U1003 resets the display through R1032 (1 kΩ).
 - **A ninth mounting hole,** H9 at (153, 4) mm beside the antenna jack: a cable that pulls at the jack with 20 N bends
-  the board by 0.02–0.09 mm instead of 1.1–2.0 mm ([sim/mech](../../sim/mech/README.md)). R907 moved to the other side of
-  the jack for it.
+  the board by 0.02–0.09 mm instead of 1.1–2.0 mm ([sim/mech](../../sim/mech/README.md)). R907 moved to the other side
+  of the jack for it. **A tenth,** H10 at (51, 116) mm between the microphone and the phones jack, holds the front left:
+  six holes, H1, H2, H4, H6, H9 and H10, now belong to the board alone. It lies flat on bosses of the case and is
+  screwed down from above, as the [25 W board](../osw-25w/README.md#fastening-in-the-case); H3, H5, H7 and H8 carry the
+  display.
 - **Accessory port on the bottom,** at its old place, as on the 25 W board: the ribbon goes straight down to a tuner or
   a PA under the radio ([front and accessory port](#front-and-accessory-port)).
-- **The internal microphone is not fitted** (MK1001 with C1016): the microphone plugs into J1002.
+- **The internal microphone and the loudspeaker amplifier are not fitted** in the first build (MK1001 with C1016; U1002
+  with J1006 and eight small parts): the microphone plugs into J1002, headphones into J1004
+  ([build options](BUILD-OPTIONS.md#options)).
 - **Firmware:** the same image runs on both revisions. P00, P01 and P15 of U203 stay open: that is the board ID of the
   5 W board.
 
@@ -218,9 +223,11 @@ Straight from the front, without perspective: the lines mark the top of the disp
   U1001. R1015/R1016 halve it to the 2 Vpp the buffer swings on 3.3 V, C1009 takes out the DAC noise above
   ≈ 32 kHz, and C1010 moves it from the codec's VCOM to VMID. Without a plug in the headphone jack J1004 its break
   contact passes the audio on to the loudspeaker amplifier.
-- **Loudspeaker:** LM4871 (U1002), class AB with bridged outputs, gain 3 (2 × R1020/R1019): ≈ 0.56 W into 8 Ω at
-  full volume, from +5VF. A class D amplifier would put its switching edges next to the receiver. Both terminals of
-  J1006 carry audio: neither speaker wire may touch ground.
+- **Loudspeaker, not fitted in the first build:** LM4871 (U1002), class AB with bridged outputs, gain 3
+  (2 × R1020/R1019): ≈ 0.56 W into 8 Ω at full volume, from +5VF. A class D amplifier would put its switching edges next
+  to the receiver. Both terminals of J1006 carry audio: neither speaker wire may touch ground. Its ten parts stay out
+  since 28 December 2026, until the first board has shown that it works; the headphones do not need them
+  ([build options](BUILD-OPTIONS.md#options)).
 - **Internal microphone, not fitted:** the place of an electret MK1001 with its capacitor C1016 on the break contact of
   the microphone jack J1002, used while no microphone is plugged in. Left out since 28 December 2026: the radio needs a
   microphone at J1002; the amplifier and the supply of the microphone stay, as the jack uses them
@@ -274,11 +281,10 @@ are the fields of the symbols:
   the Amidon name of the core.
 - **LCSC Part #, LCSC MPN:** the number at LCSC, which JLCPCB uses too, and the part behind it: the first source itself
   or another one of the same value, size and rating. A part without a number was not found there in December 2026.
-- **Assembly:** who places the part. `JLCPCB`, 209 of the 338 parts: the resistors in 0805, the X7R and X5R
-  capacitors, five values of C0G, the small diodes and transistors, and the twelve band relays
-  ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 129, 93 of them
-  surface-mount parts: the ICs, as originals from a distributor, the C0G capacitors of the RF path, the
-  through-hole parts and the toroids.
+- **Assembly:** who places the part. `JLCPCB`, 201 of the 328 parts of the first build: the resistors in 0805, the X7R
+  and X5R capacitors, five values of C0G, the small diodes and transistors, and the twelve band relays ([ordering with
+  assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 127, 92 of them surface-mount parts:
+  the ICs, as originals from a distributor, the C0G capacitors of the RF path, the through-hole parts and the toroids.
 - **Resistors and ceramic capacitors** take their part numbers from one table of the scripts, `RC` in
   [design.py](../tools/schgen/design.py). What another part has to keep if it takes their place:
   - Resistors: thick film, 1 %; R703 (0.1 Ω, 1206) is a current shunt.
