@@ -800,7 +800,8 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      - **Found on the way** (point 12): the SRR1260-121M of L701 (5 W) does not exist, the SRR1260-121K does. Of the
        Murata second sources GRM21BR71H104KA01L is discontinued, GRM2165C1H… and GRM32DR71E106KA12L are not for new
        designs. The Vishay CRCW0603 of 2.7 Ω was not to be had anywhere: the gate resistors are ROHM ESR03 now (4.7 Ω
-       Vishay). D904 carries the name of its first source as its value, USBLC6-2SC6.
+       Vishay). KEMET's 1.2, 1.8 and 2.7 nF of 100 and 200 V are hardly in stock: TDK's 630 V types stand there. D904
+       carries the name of its first source as its value, USBLC6-2SC6.
      - **No cheaper jack with the holes of the Würth BNC jack** was found (point 9): Pasternack PE51240 and Fairview
        FMCN44287 have the same pattern in their drawings, with the front 4.45 mm further out. Würth stays for now.
      - **On the boards only fields changed,** of 409 and 345 parts, and the value of D904: no pad, no net, no copper. ERC,

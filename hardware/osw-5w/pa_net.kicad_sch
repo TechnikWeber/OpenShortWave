@@ -3776,7 +3776,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "KEMET"
+		(property "Manufacturer" "TDK"
 			(at 78.74 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -3788,7 +3788,31 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "C1206C272J2GACTU"
+		(property "MPN" "C3216C0G2J272J160AA"
+			(at 78.74 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "KEMET"
+			(at 78.74 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "C1206C272JBGACTU"
 			(at 78.74 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -4001,7 +4025,7 @@
 				(justify left)
 			)
 		)
-		(property "Manufacturer" "KEMET"
+		(property "Manufacturer" "TDK"
 			(at 121.92 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -4013,7 +4037,31 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "C1206C122J1GACTU"
+		(property "MPN" "C3216C0G2J122J085AA"
+			(at 121.92 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer 2" "KEMET"
+			(at 121.92 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN 2" "C1206C122JBGACTU"
 			(at 121.92 52.07 0)
 			(hide yes)
 			(show_name no)
