@@ -1,31 +1,23 @@
-# OSW v0.2, the 5 W board
+# OSW v0.3, the 5 W board
 
-> **State: routed, never built. Do not order this revision.** The work on the [25 W board](../osw-25w/README.md) found
-> faults that this one has too; its next revision corrects them ([NEXT.md](../../NEXT.md#step-6-the-5-w-board), step 6):
->
-> 1. **The drive stops while V_ENV is still up,** at a reset, the watchdog or flashing: the choke L801 then drives its
->    current into the drain, 88–276 V at 11 V of V_ENV in the simulation; the BS170 stands 60 V
->    ([sim/pa](../../sim/pa/README.md#firmware-limits-at-5-w)).
-> 2. **A large surge at the input** passes D102 with up to 26 V, more than U701 (22 V) and the gate of Q701 (±20 V) stand.
-> 3. **The coupler** balances better with 200 pF at C906 than with 180 pF.
-> 4. **The receiver is 10 dB noisier than it needs to be:** 4.7 kΩ and 470 kΩ at the I/Q amplifiers instead of 470 Ω and
->    47 kΩ ([sim/qsd](../../sim/qsd/README.md)).
-> 5. **With USB alone** two lines feed parts without supply: PA_EN_N the 74ACT244 (U802), T_CS the display.
->
-> The files of this revision, Gerbers included, are in the release
+> **State: routed, never built.** This revision of 28 December 2026 brings the 5 W board to the state of the
+> [25 W board](../osw-25w/README.md), whose review had found faults that v0.2 had too
+> ([what changed](#what-changed-from-v02)). Do not order v0.2: it was routed on 15 December 2026 and never built. Its
+> files, Gerbers included, stay in the release
 > [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2). What both boards share is in
 > [hardware/README.md](../README.md).
 
-**OSW v0.2: schematic draft of 10 December 2026, PCB routed on 15 December 2026.** The product board of
-OpenShortWave: every section of the radio is drawn for 80, 40, 20 and 10 m, and every part is fitted: all four
-bands, the display with touch, the loudspeaker amplifier with its own synchronized supply and the accessory port
+**OSW v0.3 at 5 W: schematic and PCB of 28 December 2026.** The product board of OpenShortWave at 5 W: every section of
+the radio is drawn for 80, 40, 20 and 10 m, and every part is fitted: all four bands, the display with touch, the
+loudspeaker amplifier with its own synchronized supply and the accessory port
 ([front and accessory port](#front-and-accessory-port)). The electrical rules check passes. The development board
-v0.1 stays in the history as the tag `devboard-v0.1`; v0.2 leaves out its hybrid transmitter path and its assembly
-options ([what changed](#what-changed-from-v01)). The connections were checked against the design description. The
-class E stage of every band, the band filters and the envelope filter are simulated with their component values
-([sim/pa](../../sim/pa/README.md), [sim/filters](../../sim/filters/README.md)). The parts are placed in the floor plan
-for the 4″ display (10 December 2026) and routed (15 December 2026), and the routing has had its review by hand. The
-values are first cuts, an expert review of the schematic is still to come, and nothing is built or measured yet.
+v0.1 stays in the history as the tag `devboard-v0.1`; its hybrid transmitter path and its assembly options are gone
+since v0.2 ([what changed](#what-changed-from-v01)). The connections were checked against the design description. The
+class E stage of every band, the band filters, the envelope filter and the receive detector are simulated with their
+component values ([sim/pa](../../sim/pa/README.md), [sim/filters](../../sim/filters/README.md),
+[sim/qsd](../../sim/qsd/README.md)). The parts are placed in the floor plan for the 4″ display (10 December 2026) and
+routed (15 December 2026, reviewed by hand; the changes of v0.3 on 28 December). The values are first cuts, an expert
+review of the schematic is still to come, and nothing is built or measured yet.
 
 <p>
   <a href="../README.md"><b>Both boards</b></a> &nbsp;·&nbsp;
@@ -38,19 +30,47 @@ values are first cuts, an expert review of the schematic is still to come, and n
   <a href="#open-points"><b>Open points</b></a>
 </p>
 
-![3D view of OSW v0.2 from above with every part, the display left out](images/osw-3d-allbands.png)
+![3D view of the 5 W board from above with every part, the display left out](images/osw-3d-allbands.png)
 
-OSW v0.2 with every part, the options that are not fitted included. The 4″ display is left out here so that the
+The 5 W board with every part, the options that are not fitted included. The 4″ display is left out here so that the
 parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them:
 [osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
 ([Front and accessory port](#front-and-accessory-port)). All toroids stand on the board. Every 3D model is in the
 repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
 ([library](../lib/README.md)). The 3D model on the web page is that of the 25 W board.
 
+## What changed from v0.2
+
+v0.2 was the 5 W board of 10 December 2026. v0.3 takes over what the work on the 25 W board found for both boards,
+approved by the owner on 27 December 2026 ([HISTORY.md](../../HISTORY.md), z23). The outline, the floor plan, the class
+E stage, the filters, the connectors and the controls stay.
+
+- **Drive that outlasts a reset:** U804 (74LVC1G17 with R805/C806) delays the end of the drive by 0.38–1.9 ms, so at a
+  reset, the watchdog or flashing it runs on until V_ENV has fallen below 0.5 V, which takes at most 0.14 ms. On v0.2 it
+  stopped at once, and the choke L801 then drove its current into the drain: 88–276 V from 5 W into 50 Ω in the
+  simulation, against the 60 V of the BS170 ([sim/pa](../../sim/pa/README.md#firmware-limits-at-5-w)). R806 (1 kΩ) also
+  limits the current into the enable inputs of U802 while USB alone supplies the Pico and +5V is off; before, PA_EN_N
+  fed the unpowered 74ACT244 directly.
+- **Envelope converter:** the half bridge of the 25 W board in small, two N-channel IRLML0030 (Q701, Q702) with the
+  UCC27282, instead of the TC4428 with an IRLML9301 and an IRLML0030. R706 (47 Ω) and D702 (SMAJ15A) supply the driver.
+  A surge, which D102 clamps only at up to 26 V, then reaches neither the driver (the TC4428 stands 22 V) nor a gate
+  (±20 V). The firmware drives it as before.
+- **Coupler:** C906 200 pF instead of 180 pF: a directivity of 27–53 dB instead of 22–28 dB.
+- **Receiver:** 470 Ω and 47 kΩ at the I/Q amplifiers (R403–R410) instead of 4.7 kΩ and 470 kΩ, and 150 pF (C413, C414)
+  instead of 15 pF for the same bandwidth: the noise figure at the antenna falls from 24–27 dB to 14–17 dB
+  ([sim/qsd](../../sim/qsd/README.md)).
+- **Display:** R1031 (1 kΩ) in T_CS limits the current into the module while USB alone supplies the Pico, and GPIO1 of
+  U1003 resets the display through R1032 (1 kΩ).
+- **A ninth mounting hole,** H9 at (153, 4) mm beside the antenna jack: a cable that pulls at the jack with 20 N bends
+  the board by 0.02–0.09 mm instead of 1.1–2.0 mm ([sim/mech](../../sim/mech/README.md)). R907 moved to the other side of
+  the jack for it.
+- **Firmware:** the same image runs on both revisions. P00, P01 and P15 of U203 stay open: that is the board ID of the
+  5 W board.
+
 ## What changed from v0.1
 
 v0.1 was a development board: fitted for 20 and 10 m first, with assembly options to compare. v0.2 (10 December
-2026) is the radio itself:
+2026) was the radio itself, and v0.3 keeps these changes:
 
 - **Everything fitted:** all four bands, the display with resistive touch, the loudspeaker amplifier, the internal
   microphone and the accessory port. Not fitted are only two fallbacks, the linear front supply U105 and the 3.3 V
@@ -85,8 +105,8 @@ v0.1 was a development board: fitted for 20 and 10 m first, with assembly option
 | Synthesizer | Si5351A with the 25 MHz TCXO X301 (3.2 × 2.5 mm) |
 | Receiver | Diode clamp behind the band-pass bank, Tayloe detector with a Johnson-counter divider, I/Q difference amplifiers |
 | Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the audio |
-| Envelope | Envelope modulator: synchronous buck converter, 4th-order LC filter, current sense |
-| PA | 74ACT244 gate drive from the Si5351, class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
+| Envelope | Envelope modulator: half bridge of two N-channel MOSFETs with the UCC27282 at 384 kHz, 4th-order LC filter, current sense (2 V/A) |
+| PA | 74ACT244 gate drive from the Si5351, the delay of the drive (U804), class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
 | RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: a 2 × 5 box header with I²C behind a TCA4307, +5 V and TR |
 | Front | Encoder, two buttons, microphone with PTT and an internal electret, key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
 | PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
@@ -104,9 +124,8 @@ How to read it:
   - `+3V3`: the Pico's own regulator;
   - `+5VF` and `+3V3F`: front rails for the loudspeaker amplifier and the display, from U107 and U106.
 - **Names ending in `_N`** are active low.
-- **Parts that are not fitted** are marked DNP: on v0.2 only two fallbacks. The BOM lists them in rows of their
-  own, marked DNP.
-  [Build options](BUILD-OPTIONS.md) says when to fit them.
+- **Parts that are not fitted** are marked DNP: only two fallbacks. The BOM lists them in rows of their own, marked
+  DNP. [Build options](BUILD-OPTIONS.md) says when to fit them.
 - **Notes on each sheet** explain the choices. The [architecture](../../docs/01-architecture.md) and the
   [simulation report](../../docs/02-polar-simulation.md) give the reasons behind them.
 
@@ -130,11 +149,13 @@ How to read it:
   for 5 V at the input, 2 Ω typical and 3.25 Ω at most), so the coils get ≈ 4.6 V or more from the 4.8–5.2 V of
   U101. A Darlington ULN2803A drops 0.8–1 V: ≈ 4.2 V typical, 3.8 V at worst. Measure it on
   the first board (Open points).
-- **No hot switching:** the firmware switches relays only while PA_EN_N is high, so the PA is off. R205 holds it
-  off from reset until the firmware runs. For transmit: band relays set, K901 and PAN of the band on, wait for the
-  contacts to settle (G6K-2: 3 ms, so 5 ms), then the PA on (PA_EN_N low), and only then the envelope up. Back to
-  receive in the reverse order: envelope to 0, PA_EN_N high, then the relays. Do not flash or reset the Pico while
-  transmitting: the drive would stop at full envelope, and the choke L801 then drives its current into the drain.
+- **No hot switching:** the firmware switches relays only with V_ENV at 0 and the drive off (PA_EN_N high). R205
+  holds PA_EN_N high from reset until the firmware runs. For transmit: band relays set, K901 and PAN of the band on,
+  wait for the contacts to settle (G6K-2: 3 ms, so 5 ms), then PA_EN_N low (the drive starts 0.4–0.8 ms later,
+  through U804), and V_ENV only 1.5 ms after PA_EN_N. Back to receive: V_ENV to 0, PA_EN_N high once V_ENV is below
+  0.5 V, the relays 2 ms after that. At a reset, the watchdog or flashing, R205 pulls PA_EN_N high and R701/R702 stop
+  the converter at once; U804 keeps the drive running for at least 0.38 ms while V_ENV falls below 0.5 V in at most
+  0.14 ms, so the choke L801 never drives its current into a drain that has stopped switching.
 - **11 m transmit lock:** JP203 ties TX11_EN to ground, and the firmware refuses to transmit on 11 m. Where 27 MHz
   is allowed, or for tests into a dummy load: cut JP203 (it can be soldered closed again), and enable 11 m in the
   firmware settings as well. The 10 m network gives 5.8 W there ([sim/pa](../../sim/pa/README.md)).
@@ -166,17 +187,21 @@ Straight from the front, without perspective: the lines mark the top of the disp
   then ends 0.91 mm above the socket, and the pins, 5.84 mm below the plastic, go 4.9 mm deep into it; Samtec allows
   3.68 to 6.35 mm for the ESW. The socket's tails stick out 3.2 mm under the board.
 - **Display socket J1005:** 1 × 14 pins in the order of the common red SPI TFT boards: 1 VCC (+3V3F), 2 GND, 3 CS
-  (tied to GND), 4 RESET (from R1022/C1021), 5 D/C, 6 MOSI, 7 SCK, 8 backlight, 9 MISO (not connected), 10–14 the
-  touch (next item). Planned is the 4″ module with the ST7796S (480 × 320, MSP4021); the 3.5″ module with the
-  ILI9488 (MSP3520) fits the same socket. SPI0 on GP2/GP3, D/C on GP5, the backlight on GP1 through the P-MOSFET
-  Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the ≈ 33 mm to the socket; if
+  (tied to GND), 4 RESET (from R1022/C1021, and from GPIO1 of U1003, next item), 5 D/C, 6 MOSI, 7 SCK, 8 backlight,
+  9 MISO (not connected), 10–14 the touch (next item). Planned is the 4″ module with the ST7796S (480 × 320, MSP4021);
+  the 3.5″ module with the ILI9488 (MSP3520) fits the same socket. SPI0 on GP2/GP3, D/C on GP5, the backlight on GP1
+  through the P-MOSFET Q1001 (low = on, PWM for dimming). R209–R211 (33 Ω) at the Pico damp the edges on the ≈ 33 mm to the socket; if
   the display clock shows up in the receiver, raise them to ≈ 100 Ω. Before buying a module, check its pins 10–14
   and that it runs on 3.3 V at pin 1.
 - **Touch, resistive:** the XPT2046 on the module talks SPI on pins 10–14. The I²C-to-SPI bridge U1003 (NXP
   SC18IS606, at 0x28 on I2C1) makes an SPI of its own at 455 kHz: 10 T_CLK comes through R1028, 12 T_DIN through
-  R1029, 13 T_DO goes to its MISO and 11 T_CS comes from its chip select SS0. The firmware polls the touch, so
-  14 T_IRQ is not needed; R1027 pulls it up. R1030 is the pull-up the data sheet asks for on INT. The display SPI
-  and the Pico pins stay as they are. Modules with capacitive touch (on I²C) are no longer provided for; modules
+  R1029, 13 T_DO goes to its MISO and 11 T_CS comes from its chip select SS0 through R1031 (1 kΩ, since v0.3: SS0 is
+  high from the reset of U1003 on, also while USB alone supplies the Pico and the module has no supply). GPIO1 of U1003
+  (its SS1) resets the display through R1032 (1 kΩ, since v0.3): the controller has no CS, so after a transfer cut
+  short (a reset of the Pico in the middle of one) only a reset brings it back in step. The firmware sets GPIO1 to open
+  drain and pulls it low for 10 ms at every start (0.3 V on RESET against R1022); until then it is high like SS0, and
+  R1032 limits that current as R1031 does. The firmware polls the touch, so 14 T_IRQ is not needed; R1027 pulls it up.
+  R1030 is the pull-up the data sheet asks for on INT. The display SPI and the Pico pins stay as they are. Modules with capacitive touch (on I²C) are no longer provided for; modules
   without touch work.
 - **Pins:** TR and the encoder push sit on P16 and P17 of the port expander U203, which leaves the Pico's pins to
   the display. R207 (10 kΩ) holds TR low against the internal 100 kΩ pull-up until the firmware runs, so neither
@@ -234,8 +259,8 @@ fields of the symbols:
   from their makers, Same Sky jacks.
 - **Manufacturer 2, MPN 2:** next to a Würth part the standard part it stands for (for example the Yageo resistor),
   elsewhere a second source where the part is specific, such as the Amidon name of a core.
-- **Generic, no MPN:** resistors and capacitors without a Würth part, 60 parts: 44 capacitors (43 of them C0G,
-  above all in the band filters and PA networks) and 16 resistors of nine values.
+- **Generic, no MPN:** resistors and capacitors without a Würth part, 66 parts: 45 capacitors (43 of them C0G,
+  above all in the band filters and PA networks) and 21 resistors of ten values.
   - The Value field and the footprint say what they are.
   - Resistors: thick film, 1 %.
   - C0G capacitors: 5 % (3.3 pF ±0.25 pF, 6.8 pF ±0.5 pF), 50 V where the Value field names no voltage.
@@ -268,7 +293,9 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
 - **Relays:** G6K-2F-Y DC5 (twelve, surface mount) and G6K-2P-Y DC5 (K901, through-hole), factory
   lead times up to 32 weeks: order them first. Omron's component business has been Aratas since July 2026, and
   distributors list the same part numbers under Aratas.
-- **U701 TC4428COA:** active, but little stock and long factory lead times: buy two.
+- **New in v0.3 (28 December 2026):** U701 UCC27282DR instead of the TC4428COA, Q701 an IRLML0030TRPBF like Q702
+  instead of the IRLML9301, U804 SN74LVC1G17DBVR, D702 Würth 824500151 (SMAJ15A). A BOM exported before that date is out
+  of date.
 - **Q801–Q803:** onsemi's plain BS170 (Mouser 512-BS170). onsemi discontinued BS170G and the variants -D27Z, -D74Z
   and -D75Z (PD26576XI).
 - **Suffixes that matter:** 1N5711WS-7-F (without -F discontinued), LM4871MX/NOPB or LM4871M/NOPB (the types without
@@ -276,7 +303,7 @@ daily: upload the CSV to the BOM tool of a distributor (Mouser, DigiKey) to see 
 - **Changed on 21 December 2026** (check before ordering, [Resolved](#open-points)): D101, D103 and D701 are SMA parts,
   Vishay SSA34-E3/61T or Diodes B340A-13-F (Vishay's SS34-E3/61T, in the BOM until then, is SMC); U702 is an
   INA180A1IDBVR (gain 20) instead of the INA180A2IDBVR; L901 is new, Würth 74476420 (WE-GF 100 µH, 1210), and the
-  Murata LQH32CN101K23L fits the same pads. A BOM exported before that date is out of date.
+  Murata LQH32CN101K23L fits the same pads.
 
 The toroid cores are not from Würth. Würth has no counterpart for the iron-powder and #61 cores, so T901 stays an
 FT37-43 as well: all cores come from Micrometals/Amidon and Fair-Rite, the sources the winding data refer to.
@@ -286,28 +313,27 @@ Export it again after a change, together with the schematic as PDF: `fab.py --bo
 
 ## PCB
 
-Four layers, 225 × 120 mm, net classes and design rules set up; routed (15 December 2026): every connection, the
-ground stitching, a clean DRC and schematic parity, `layoutcheck.py --strict` passes; the routing reviewed by hand
-on 15 December 2026, the vias out of the SMD pads. On 21 December L901 and the footprint of K901 went in by hand
-(Resolved, check before ordering). The four copper layers as pictures:
+Four layers, 225 × 120 mm, net classes and design rules set up, every connection routed, with its ground stitching.
+Routed on 15 December 2026 and reviewed by hand, the vias out of the SMD pads; on 21 December L901 and the footprint of
+K901 went in by hand (Resolved, check before ordering); on 28 December the changes of v0.3: the half bridge of the
+envelope converter was laid out anew in its place, the delay of the drive went in behind U802 and the hole H9 beside the
+antenna jack ([layout guide](LAYOUT.md#v03-28-december-2026)). The four copper layers as pictures:
 [overview](images/osw-layers.png), [1 F.Cu](images/osw-layer-1-top.png), [2 In1.Cu](images/osw-layer-2-in1.png),
 [3 In2.Cu](images/osw-layer-3-in2.png), [4 B.Cu](images/osw-layer-4-bottom.png). The parts sit in the floor plan for the
 4″ display (10 December 2026): the display over the front left, the Pico behind it, the receiver at the rear edge,
-95 mm from the front buck.
+94 mm from the front buck.
 The [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is
-critical: above all the drain node with the four band relays, the low-pass bank, the envelope buck, the front buck
-and the clock lines.
+critical: above all the drain node with the four band relays, the low-pass bank, the half bridge of the envelope
+converter, the front buck and the clock lines.
 
 How to [open](../README.md#open-it) and [change](../README.md#working-on-a-board) the board, the
 [checks](../README.md#checks), the [fabrication files](../README.md#fabrication-files) and the
-[releases](../README.md#releases) are the same for both boards. The checks of 27 December 2026 with the scripts of today:
-no error and no warning in the ERC and the DRC, no unconnected item, no difference from the schematic, 205 nets as in
-`design.py`, and `layoutcheck.py --strict` passes.
+[releases](../README.md#releases) are the same for both boards. The checks of 28 December 2026: no error and no warning
+in the ERC and the DRC, no unconnected item, no difference from the schematic, 214 nets as in `design.py`, and
+`layoutcheck.py --strict` passes.
 
-The files for the board house of 15 December 2026 (evening) follow the review of the routing by hand: the owner's
-changes, 23 vias moved out of the SMD pads they sat in, two more ground stitching vias, and the owner's labels on the
-silkscreen; those of the [release](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) also have the
-corrections of 21 December.
+The files for the board house come with the release of this revision, before it is ordered; those of the release
+[OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) are of the old one.
 
 ## Open points
 
@@ -357,12 +383,15 @@ On the board:
 6. **Display:** listen for the SPI clock in the receiver, on every band; if it shows up, raise R209–R211.
 7. **Envelope stage:** first without the PA (PA_EN_N high), with a load resistor of 18–22 Ω (≥ 10 W) from VENV
    (TP702) to GND, about the DC load of the class E stage (≈ 18 Ω at 12 V on 20 m, [sim/pa](../../sim/pa/README.md)):
-   the step response and its overshoot, the ripple at 384 kHz, the delay from the PWM at GP14 to V_ENV, and the
-   efficiency. Then with the PA: two-tone IMD3 and IMD5 through the receiver.
+   the step response and its overshoot, the ripple at 384 kHz, the edges at the switch node (TP701; if they ring,
+   solder 4.7 Ω and 1 nF from there to ground), the delay from the PWM at GP14 to V_ENV, and the efficiency. Then with
+   the PA: two-tone IMD3 and IMD5 through the receiver.
 8. **Relay coils:** with a band selected, measure the voltage across an energised coil (A1 to A2): the G6K-2 needs
    4.0 V to operate, and with the TBD62083A ≈ 4.6 V or more are expected ([Bands](#bands)).
+9. **Delay of the drive:** at a reset (SW201) with the PA enabled, DRV_DIS (TP803) must follow PA_EN_N by at least
+   0.38 ms; measure it before the first carrier.
 
-Resolved:
+Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entry says so, and the last entry is v0.3):
 
 - **Würth parts:** Würth Elektronik is the first source wherever they make the part, the part planned before the
   second ([BOM](#bill-of-materials)). The RF choke L801 is an FT50-61 with 15 turns instead of an FT37-43: the #43
@@ -395,7 +424,8 @@ Resolved:
   is fitted; the touch is resistive only, through the I²C-SPI bridge U1003.
 - **Generic passives (5 December 2026):** resistors and capacitors without a Würth part carry no MPN; they are
   chosen when ordering ([BOM](#bill-of-materials)).
-- **Envelope stage at power-up (review of 5 December 2026):** U701 is a TC4428, whose channel A inverts:
+- **Envelope stage at power-up (review of 5 December 2026; v0.3 has the UCC27282 with the same pull-downs R701/R702:
+  both inputs low, both FETs off):** U701 was a TC4428, whose channel A inverts:
   ENV_PWM_H high turns the P-FET on. R701 and R702 (4.7 kΩ) hold both inputs low, so both FETs stay off without
   power, in reset and while the Pico boots. Before, R701 pulled the P-FET input up to +3V3 against the pull-down
   that the RP2350 switches on at reset: 1.1–1.5 V, between the input thresholds, and +3V3 comes up after +VIN. The
@@ -404,17 +434,18 @@ Resolved:
 - **Load lost while transmitting (review of 5 December 2026):** a reset, the watchdog or flashing switches the
   driver and the half bridge off at once. The current in L702 then charges the filter up to ≈ 29 V. D701 (SS34)
   clamps VENV_F to +VIN, to ≈ 14 V; while the stage runs it never conducts (V_ENV ≤ 11 V). C704, C705 and C804 are
-  rated 50 V. R804 holds CLK_TX low while the Si5351 output is off.
+  rated 50 V. R804 holds CLK_TX low while the Si5351 output is off. On v0.3 the drive outlasts V_ENV (U804), so the
+  stage itself takes that current.
 - **Calibration level (review of 6 December 2026):** with R911 = 51 Ω the tap brought −29.7 dBm to the detector at
   5 W, and up to −24.3 dBm on 10 m with K901: 9–13 dB above the codec's full scale. R911 = 2.7 Ω, chosen by the owner,
   puts the tap 85 dB below the antenna line and lowers the K901 leak by the same 19.7 dB: −49 to −44 dBm at the
-  detector, 6.7 dB (10 m) to 11.4 dB (80 m) below full scale
-  ([sim/filters](../../sim/filters/README.md#level-during-the-self-calibration)). 5.6 Ω, the first fix, left only
-  0.8–1.2 dB on 10 m.
+  detector ([sim/filters](../../sim/filters/README.md#level-during-the-self-calibration)), 15.5 dB (10 m) to 18.2 dB
+  (80 m) below full scale with the resistors of v0.3 ([sim/qsd](../../sim/qsd/README.md#the-self-calibration)). 5.6 Ω,
+  the first fix, left 6.3 dB less.
 - **D102 (review of 6 December 2026):** SMBJ16A (Würth 824520161) instead of the SMBJ18CA. The SMBJ18CA conducts
-  1 mA only at 20.0–22.1 V, so a slow overvoltage could pass the 22 V absolute maximum of the TC4428 (U701) and the
-  ±20 V gate limit of Q701, both on +VIN. The SMBJ16A conducts from 17.8–19.7 V and still stands off the 16 V of the
-  input range. Unidirectional, because D101 already blocks a reversed supply; a bidirectional 16 V part from Würth
+  1 mA only at 20.0–22.1 V, so a slow overvoltage could pass the 22 V absolute maximum of the TC4428 (U701 of v0.2) and
+  the ±20 V gate limit of its Q701, both on +VIN. The SMBJ16A conducts from 17.8–19.7 V and still stands off the 16 V of
+  the input range. Unidirectional, because D101 already blocks a reversed supply; a bidirectional 16 V part from Würth
   in SMB was not found. Against a wrong supply it conducts until F101 trips, and it may fail short doing so.
 - **BS170 (6 December 2026):** the thermal limits assume onsemi's BS170 (830 mW at 25 °C, ≈ 150 K/W); other makers
   rate it 350 mW (≈ 357 K/W). Mouser 512-BS170 is onsemi's part (formerly Fairchild).
@@ -465,5 +496,8 @@ Resolved:
      SSA34-E3/61T, second source Diodes B340A-13-F; any 40 V, 3 A Schottky in SMA fits.
   4. U702 clipped: the INA180A2 (gain 50) ends at 0.66 A with R703 = 0.1 Ω, the PA draws up to 0.69 A into 50 Ω and
      1.5 A at SWR 3. The INA180A1 (gain 20, same pins) reads up to ≈ 1.6 A: I_PA = 2 V/A.
+- **OSW v0.3 (28 December 2026):** the 5 W board brought to the state of the 25 W board, approved by the owner on
+  27 December ([what changed](#what-changed-from-v02)). The 25 W board has pads for a snubber at the switch node, not
+  fitted; here there are none, as only a fifth of the current flows, and TP701 has room to solder one on.
 
 Licence: [CERN-OHL-P-2.0](../LICENSE), a permissive open hardware licence.

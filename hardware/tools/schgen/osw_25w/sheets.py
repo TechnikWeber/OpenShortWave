@@ -4,7 +4,7 @@ from functools import partial
 
 import draw
 import sheets as shared
-from sheets import decouple, hang, pull
+from sheets import decouple, drive_delay, hang, pull
 
 
 def protection(d, y):
@@ -23,80 +23,6 @@ def protection(d, y):
     d.wire("#FLG01.1", (83.82, y))
     d.put("D102", 96.52, y + 3.81, 270)
     hang(d, ["C101", "C102", "C103"], 111.76, y, dx=16.51)
-
-
-# --------------------------------------------------------------------------- envelope
-def envelope(d):
-    d.block(0, 15.24, 17.78, 170)
-    d.block(1, 205.74, 17.78, 190)
-    # driver: supply from +VIN through R706 (D702 clamps surges), inputs held low by R701/R702, outputs by label
-    x0, y0, yv = 63.5, 96.52, 71.12
-    d.put("U701", x0, y0, ref_at=(-2.54, -15.24, "right"), val_at=(-2.54, -12.7, "right"))
-    d.two("R706", 50.8, yv, top="+VIN", vertical=False)
-    d.wire(d.end("R706", "left"), (39.37, yv))
-    d.power((39.37, yv), "+VIN")
-    d.wire(d.end("R706", "right"), (96.52, yv))
-    d.wire("U701.VDD", (x0, yv))
-    d.put("#FLG12", 69.85, yv - 5.08)
-    d.wire("#FLG12.1", (69.85, yv))
-    d.put("D702", 76.2, yv + 3.81, 270, ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
-    hang(d, ["C701", "C702"], 83.82, yv, dx=12.7)
-    yh, yl = y0 - 2.54, y0 + 2.54
-    d.wire("U701.HI", (27.94, yh))
-    d.label((27.94, yh), "ENV_PWM_H", (-1, 0))
-    d.two("R701", 35.56, yh + 3.81, top="ENV_PWM_H")
-    d.wire((27.94, yh + 17.78), (45.72, yh + 17.78), (45.72, yl), "U701.LI")
-    d.label((27.94, yh + 17.78), "ENV_PWM_L", (-1, 0))
-    d.two("R702", 33.02, yh + 21.59, top="ENV_PWM_L")
-    # half bridge: gate resistors from HO_ENV/LO_ENV, capacitors on +VIN right at the FETs
-    xq, yq1, yq2, yr, ys = 134.62, 81.28, 101.6, 50.8, 91.44
-    d.put("Q701", xq, yq1)
-    d.put("Q702", xq, yq2)
-    d.wire("Q701.S", "Q702.D")
-    d.two("R707", 114.3, yq1, top="HO_ENV", vertical=False)
-    d.wire(d.end("R707", "right"), "Q701.G")
-    d.two("R708", 114.3, yq2, top="LO_ENV", vertical=False)
-    d.wire(d.end("R708", "right"), "Q702.G")
-    d.wire("Q701.D", (xq + 2.54, yr), (127.0, yr))
-    d.power((127.0, yr), "+VIN")
-    d.wire((xq + 2.54, yr), (205.74, yr))
-    hang(d, ["C713", "C703", "C708", "C709", "C710"], 144.78, yr, dx=15.24)
-    # switch node: test point, bootstrap capacitor (HB_ENV by label), snubber (not fitted), filter
-    X, Y = 111.76, 20.32                                            # the filter as on v0.2, moved
-    d.put("TP701", 147.32, ys)
-    d.put("L701", 127.0 + X, ys, 90)
-    d.wire((xq + 2.54, ys), "TP701.1", "L701.1")
-    d.two("C711", 160.02, ys - 3.81, top="HB_ENV")
-    d.two("R709", 172.72, ys + 3.81, top="SW_ENV")
-    d.two("C712", 172.72, ys + 16.51, top="SNUB_ENV")
-    d.wire(d.end("R709", "bottom"), d.end("C712", "top"))
-    d.label((172.72, ys + 10.16), "SNUB_ENV", (1, 0))
-    d.put("L702", 147.32 + X, ys, 90)
-    d.wire("L701.2", "L702.1")
-    d.two("C704", 134.62 + X, ys + 3.81, top="ENV1", ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
-    d.put("R703", 175.26 + X, ys, 90, val_at=(0, 2.29, None))     # its long value clear of C705
-    d.wire("L702.2", "R703.1")
-    d.two("C705", 156.21 + X, ys + 3.81, top="VENV_F")
-    d.put("D701", 161.29 + X, ys - 3.81, 270, ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
-    # current sense: Kelvin taps at the shunt ends, amplifier above the line
-    xu, yu = 190.5 + X, 53.34 + Y
-    d.put("U702", xu, yu)
-    d.wire("R703.1", (d.xy("R703.1")[0], yu - 2.54), "U702.+")
-    d.wire("R703.2", (d.xy("R703.2")[0], yu + 2.54), "U702.-")
-    d.two("C706", 180.34 + X, 39.37 + Y, top="+3V3", ref_at=(-3.3, -1.27, "right"), val_at=(-3.3, 1.27, "right"))
-    d.wire("U702.V+", (187.96 + X, 35.56 + Y), "C706.1")
-    d.power((187.96 + X, 35.56 + Y), "+3V3")
-    d.wire("U702.1", (213.36 + X, yu))
-    d.label((213.36 + X, yu), "I_PA", (1, 0))
-    d.two("R704", 193.04 + X, ys + 3.81, top="VENV")
-    d.put("TP702", 200.66 + X, ys)
-    d.wire("R703.2", "TP702.1", (213.36 + X, ys))
-    d.label((213.36 + X, ys), "VENV", (1, 0))
-    d.two("R705", 193.04 + X, ys + 15.24, top="VENV_SENSE")
-    d.wire("R704.2", "R705.1")
-    d.two("C707", 203.2 + X, ys + 15.24, top="VENV_SENSE")
-    d.wire("R705.1", "C707.1", (213.36 + X, ys + 11.43))
-    d.label((213.36 + X, ys + 11.43), "VENV_SENSE", (1, 0))
 
 
 # --------------------------------------------------------------------------- PA
@@ -173,21 +99,7 @@ def pa(d):
     hang(d, ["C805", "C803"], 66.04, y1, dx=12.7)
     d.put("TP803", 91.44, y1)
     d.power((106.68, y1), "+5VP")
-    # ---------------------------------------------------------------- delay of the drive
-    d.block(2, 15.24, 160.02, 110)
-    y2 = 200.66
-    d.put("U804", 66.04, y2, ref_at=(11.43, 6.35, "left"), val_at=(11.43, 8.89, "left"))
-    d.two("R805", 33.02, y2, top="PA_EN_N", vertical=False)
-    d.wire(d.end("R805", "left"), (22.86, y2))
-    d.label((22.86, y2), "PA_EN_N", (-1, 0))
-    d.wire(d.end("R805", "right"), "U804.2")
-    d.two("C806", 43.18, y2 + 3.81, top="DRV_RC")
-    decouple(d, "U804.5", ["C807"], rise=7.62, x0=81.28)
-    d.two("R806", 93.98, y2, top="DRV_DLY", vertical=False)
-    d.wire("U804.4", d.end("R806", "left"))
-    d.put("TP802", 106.68, y2)
-    d.wire(d.end("R806", "right"), "TP802.1", (114.3, y2))
-    d.label((114.3, y2), "DRV_DIS", (1, 0))
+    drive_delay(d, 2, "TP802")
     # ---------------------------------------------------------------- the four stages, two by two
     for i in range(4):
         pa_stage(d, i, 138.43 + (i % 2) * 134.62, 17.78 + (i // 2) * 88.9)
@@ -233,5 +145,5 @@ def panet(d):
         d.label((xk + 15.24, yl + 2.54), "PA_OUT", (1, 0))
 
 
-DRAW = {**shared.DRAW, "power.kicad_sch": partial(shared.power, protection=protection), "envelope.kicad_sch": envelope,
-        "pa.kicad_sch": pa, "pa_net.kicad_sch": panet}
+DRAW = {**shared.DRAW, "power.kicad_sch": partial(shared.power, protection=protection), "pa.kicad_sch": pa,
+        "pa_net.kicad_sch": panet}

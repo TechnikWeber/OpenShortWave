@@ -16,8 +16,8 @@ computes what the concept has to hold:
 .venv/bin/python sim/tuner/tuner.py      # about three minutes; figures and results.json go to results/
 ```
 
-Computed on 8 December 2026, for the 5 W stage of v0.2 and for the PA25 planned then. Board v0.3 has the 25 W stage
-inside and no PA25: the values, the loss and the stress at 25 W hold for it unchanged, and the
+Computed on 8 December 2026, for the 5 W board and for the PA25 planned then. The 25 W board has that stage
+inside, and there is no PA25: the values, the loss and the stress at 25 W hold for it unchanged, and the
 [power into the antenna](#power-into-the-antenna) is given for both stages.
 
 ## Model
@@ -33,7 +33,7 @@ capacitors at the input (loads below 50 Ω), side 1 at the output (above).
 | Closed relay contact | 10 nH and 0.1 Ω | assumption, as in sim/filters; IM: < 50 mΩ at DC |
 | Capacitor | C0G, 1 kV, Q 1000, 1.5 nH with its via; switched off it sits in series with the open contact (1 pF) | assumption |
 | Jacks, tracks, side relay | 5 pF at the input and at the output | assumption |
-| Target | SWR ≤ 1.3 at the tuner input: the 5 W stage of v0.2 keeps its full power on every band (40 m up to SWR 1.27, [sim/pa](../pa/README.md#heat-and-the-firmware-limits)). The 25 W stage of v0.3 keeps 25 W PEP in speech up to SWR 3, a long carrier only close to SWR 1 ([firmware limits](../pa/README.md#firmware-limits-at-25-w)); the tuning run goes on to SWR 1.1 | |
+| Target | SWR ≤ 1.3 at the tuner input: the 5 W board keeps its full power on every band (40 m up to SWR 1.27, [sim/pa](../pa/README.md#heat-and-the-firmware-limits)). The 25 W board keeps 25 W PEP in speech up to SWR 3, a long carrier only close to SWR 1 ([firmware limits](../pa/README.md#firmware-limits-at-25-w)); the tuning run goes on to SWR 1.1 | |
 | Coverage | the share of the Smith chart inside SWR 10 (relative to 50 Ω) where the best setting reaches SWR ≤ 1.3 | |
 
 For every load the script takes the best setting of all 2^19 (ATU-100: 2^15): for every coil code the capacitor
@@ -113,7 +113,7 @@ Resistive loads (loss on every band, stress at 25 W):
 
 ![Power into the antenna against the SWR with and without the tuner](results/fig2_power_vs_swr.png)
 
-**v0.2, 5 W** (the figure and the first table). Without the tuner the firmware limits of the 5 W stage apply
+**5 W board** (the figure and the first table). Without the tuner the firmware limits of the 5 W stage apply
 ([sim/pa](../pa/README.md#heat-and-the-firmware-limits),
 runs of `thermal.py`): the drain peak ≤ 54 V (V_ENV from the worst phase and frequency at that SWR, power at the
 worst phase), for a long carrier also the heat (0.5 W per BS170, hot R_on), and above SWR 3 about 1 W. With the
@@ -128,7 +128,7 @@ tuner the stage sees 50 Ω, and the network loses what the last section gives.
 
 At SWR 2 the tuner brings 2–3 dB, at SWR 3 4–5 dB and above 6 dB, at a cost of 0.1 dB into a matched antenna.
 
-**v0.3, 25 W.** Without the tuner speech keeps 25 W PEP up to SWR 3: the drain stays at 89 V or below, and speech
+**25 W board.** Without the tuner speech keeps 25 W PEP up to SWR 3: the drain stays at 89 V or below, and speech
 averages an eighth of the carrier. A long carrier is held by the heat of the transistor; at the worst phase and the
 worst frequency of each band, with the room at 40 °C (`sim/pa/results/limits25.json`,
 [firmware limits](../pa/README.md#firmware-limits-at-25-w)):
@@ -195,7 +195,7 @@ about 2 mA for the logic while tuning (18, 22 and 38 mA for the coils); in betwe
   TQ2-L2 as the fallback.
 - **Logic at 3.3 V:** the accessory bus runs at 3.3 V (pull-ups R913/R914 to +3V3 in the radio). The TCA9555 in the
   tuner need a supply close to it, from a small LDO on ACC_5V; at 5 V their inputs would want 3.5 V.
-- **Under a PA25** (planned before v0.3, dropped with it): the PA25 would have had its own supply and regulator; its
+- **Under a PA25** (planned before the 25 W board, dropped with it): the PA25 would have had its own supply and regulator; its
   second box header would have passed I²C and TR on and fed the tuner's 5 V itself.
 
 ## What the tuner cannot do: the coax

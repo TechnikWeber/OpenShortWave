@@ -1,6 +1,6 @@
 # Build options
 
-OSW v0.2 is built with every part fitted. This page lists what is left to choose: two fallbacks, the solder
+The 5 W board is built with every part fitted. This page lists what is left to choose: two fallbacks, the solder
 jumpers, and the display modules that fit. The development board v0.1 had many more options
 (two bands to add, the hybrid transmitter, a second TCXO footprint, supply options, capacitive touch); its version
 of this page is in the tag `devboard-v0.1`.
@@ -29,7 +29,7 @@ has it.
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
 | Accessory port | box header J903 at the front right: +5 V, I²C and TR for a ribbon cable to an external PA |
 
-327 of the 332 parts in the [BOM](osw-bom.csv) are fitted; the other five are marked DNP.
+340 of the 345 parts in the [BOM](osw-bom.csv) are fitted; the other five are marked DNP.
 
 ## Solder jumpers
 
@@ -74,7 +74,7 @@ The socket J1005 takes the common red SPI TFT modules with 14 pins in this order
 | 3.5″ ILI9488, 480 × 320, resistive touch (MSP3520) | electrically | another outline and other holes: it needs its own front plate |
 | 2.4–3.2″ ILI9341 or ST7789, resistive touch | electrically | the same |
 | Any of them without touch | electrically | pins 10–14 stay unused |
-| Capacitive touch (FT6336 on I²C) | no | v0.2 has no I²C on pins 10–14; v0.1 had it |
+| Capacitive touch (FT6336 on I²C) | no | pins 10–14 carry no I²C since v0.2; v0.1 had it |
 
 Before buying a module, check its pins 10–14 and that it runs on 3.3 V at pin 1: many of these modules carry a
 regulator for a 5 V supply and a jumper (J1) that bypasses it.

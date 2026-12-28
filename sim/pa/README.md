@@ -1,47 +1,48 @@
 # Class E PA and envelope filter
 
-Simulates the transmitter output stage with its component values, in two parts:
+Simulates the transmitter output stages of both boards with their component values:
 
-- **Board v0.3, 25 W (the board of today):** one EPC2052 with an LMG1020 on every band, its parts, the coupler, the
+- **The 25 W board:** one EPC2052 with an LMG1020 on every band, its parts, the coupler, the
   envelope converter and the supply, the heat path to the heat sink and the limits of the firmware. From
   [25 W for board v0.3](#25-w-for-board-v03) on, with `pa25.py` and the scripts after it.
-- **v0.1 and v0.2, 5 W (archived on the tag `osw-v0.2`):** the class E stage with three BS170 in the time domain,
+- **The 5 W board:** the class E stage with three BS170 in the time domain,
   with the network and the low-pass of each band (80, 40, 20 and 10 m), and the envelope filter between the buck
   converter and the PA in the frequency domain; then the simulated PA in the polar model of
   [sim/polar](../polar/README.md), which checks whether the PA assumptions of
   [docs/02-polar-simulation.md](../../docs/02-polar-simulation.md) hold on every band. The sections from
-  [The model in short](#the-model-in-short) to [Limits](#limits), with `classe.py`, `bands_pa.py`, `thermal.py` and
-  `polar_check.py`. Their method carries over to v0.3; their numbers are those of the 5 W stage.
+  [The model in short](#the-model-in-short) to [Limits](#limits), with `classe.py`, `bands_pa.py`, `thermal.py`,
+  `limits5.py` and `polar_check.py`. Their method carries over to 25 W; their numbers are those of the 5 W stage. The
+  stage is the same since v0.1.
 
-Schematic: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
-[hardware/osw-25w](../../hardware/osw-25w/). The band filters themselves are checked in
+Schematics: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
+[hardware/osw-25w](../../hardware/osw-25w/) and [hardware/osw-5w](../../hardware/osw-5w/). The band filters themselves are checked in
 [sim/filters](../filters/README.md).
 
 ## Files
 
 | File | Contents |
 |---|---|
-| `../bands.py` | band plan and the band-dependent values of v0.2 (class E network, low-pass, band-pass), shared with `sim/filters`; v0.3 keeps its low-pass and band-pass values, its networks are `NET` in `pa25.py` |
-| `classe.py` | v0.2 (5 W, three BS170): class E stage (time domain) and envelope filter (frequency domain) on 20 m in detail; writes `fig1`–`fig4` and `results.json` to `results/` |
-| `bands_pa.py` | v0.2: the stage on every band: power, efficiency and drain peak across each band, AM-AM/AM-PM, mismatch; writes `fig5`–`fig7`, `results_bands.json` and the raw runs `bands_raw.json` |
-| `thermal.py` | v0.2: loss in the transistors and drain peak into SWR 1–3 on every band: the voltage and thermal limits of the firmware; writes `fig8`, `thermal.json` and the raw runs `thermal_raw.json` |
-| `limits5.py` | the 5 W board: what the firmware must hold against mismatch, heat and a low supply, in the form of `limits25.py`, and the drain when the drive stops ([below](#firmware-limits-at-5-w)); writes `limits5.json` and the raw runs `limits5_raw.json` |
-| `polar_check.py` | v0.2: feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
-| `pa25.py` | board v0.3: the class E stage for 25 W with one EPC2052 and an LMG1020 on every band, two CSD19538Q3A for comparison, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-board-v03)); writes `fig9`–`fig12` and `pa25.json` |
-| `parts25.py` | board v0.3: current, voltage and loss of the RF choke, the network and the low-pass of every band at 25 W, and the toroids they need ([below](#parts-at-25-w)); after `pa25.py`, writes `fig13` and `parts25.json` |
-| `coupler25.py` | board v0.3: the coupler at 25 W in ngspice, the divider to the ADC, the balance of the bridge and the load on its parts ([below](#coupler-at-25-w)); writes `fig14` and `coupler25.json` |
-| `supply25.py` | board v0.3: the envelope converter and the input path at 25 W with the parts of the board ([below](#envelope-converter-and-supply-at-25-w)); after `parts25.py`, writes `supply25.json` |
-| `heat25.py` | board v0.3: the heat path from each transistor through the pad and the board into the heat sink and the air, over time, and the sensor for the firmware ([below](#heat-path-at-25-w)); after `pa25.py`, writes `fig15` and `heat25.json` |
-| `limits25.py` | board v0.3: what the firmware must hold against mismatch, heat and a low supply, and how fast; the stage into SWR 1.2 and 30, the drain when the drive stops, a trip through the converter ([below](#firmware-limits-at-25-w)); after the four above, writes `fig16`, `limits25.json` and the raw runs `limits25_raw.json` |
-| `aircoil25.py` | board v0.3: air-core coils in place of the T106 as the series inductors of 20 m and of 11 m and 10 m: winding, Q, loss, warming and coupling ([below](#air-core-series-inductors-at-25-w)); after `parts25.py`, writes `aircoil25.json` |
-| `clamp25.py` | board v0.3: a clamp at the drain (a fast diode and a TVS) for when the drive stops while V_ENV is up ([below](#clamp-at-the-drain-at-25-w)); after `limits25.py`, writes `clamp25.json` |
+| `../bands.py` | band plan and the band-dependent values of the 5 W board (class E network, low-pass, band-pass), shared with `sim/filters`; the 25 W board has the same low-pass and band-pass values, its networks are `NET` in `pa25.py` |
+| `classe.py` | 5 W board (three BS170): class E stage (time domain) and envelope filter (frequency domain) on 20 m in detail; writes `fig1`–`fig4` and `results.json` to `results/` |
+| `bands_pa.py` | 5 W board: the stage on every band: power, efficiency and drain peak across each band, AM-AM/AM-PM, mismatch; writes `fig5`–`fig7`, `results_bands.json` and the raw runs `bands_raw.json` |
+| `thermal.py` | 5 W board: loss in the transistors and drain peak into SWR 1–3 on every band: the voltage and thermal limits of the firmware; writes `fig8`, `thermal.json` and the raw runs `thermal_raw.json` |
+| `limits5.py` | 5 W board: what the firmware must hold against mismatch, heat and a low supply, in the form of `limits25.py`, and the drain when the drive stops ([below](#firmware-limits-at-5-w)); writes `limits5.json` and the raw runs `limits5_raw.json` |
+| `polar_check.py` | 5 W board: feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
+| `pa25.py` | 25 W board: the class E stage for 25 W with one EPC2052 and an LMG1020 on every band, two CSD19538Q3A for comparison, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-board-v03)); writes `fig9`–`fig12` and `pa25.json` |
+| `parts25.py` | 25 W board: current, voltage and loss of the RF choke, the network and the low-pass of every band at 25 W, and the toroids they need ([below](#parts-at-25-w)); after `pa25.py`, writes `fig13` and `parts25.json` |
+| `coupler25.py` | 25 W board: the coupler at 25 W in ngspice, the divider to the ADC, the balance of the bridge and the load on its parts ([below](#coupler-at-25-w)); writes `fig14` and `coupler25.json` |
+| `supply25.py` | 25 W board: the envelope converter and the input path at 25 W with the parts of the board ([below](#envelope-converter-and-supply-at-25-w)); after `parts25.py`, writes `supply25.json` |
+| `heat25.py` | 25 W board: the heat path from each transistor through the pad and the board into the heat sink and the air, over time, and the sensor for the firmware ([below](#heat-path-at-25-w)); after `pa25.py`, writes `fig15` and `heat25.json` |
+| `limits25.py` | 25 W board: what the firmware must hold against mismatch, heat and a low supply, and how fast; the stage into SWR 1.2 and 30, the drain when the drive stops, a trip through the converter ([below](#firmware-limits-at-25-w)); after the four above, writes `fig16`, `limits25.json` and the raw runs `limits25_raw.json` |
+| `aircoil25.py` | 25 W board: air-core coils in place of the T106 as the series inductors of 20 m and of 11 m and 10 m: winding, Q, loss, warming and coupling ([below](#air-core-series-inductors-at-25-w)); after `parts25.py`, writes `aircoil25.json` |
+| `clamp25.py` | 25 W board: a clamp at the drain (a fast diode and a TVS) for when the drive stops while V_ENV is up ([below](#clamp-at-the-drain-at-25-w)); after `limits25.py`, writes `clamp25.json` |
 
 ## Running
 
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install numpy matplotlib
-# v0.2, 5 W with three BS170
+# 5 W board, one stage of three BS170
 .venv/bin/python sim/pa/classe.py --quick       # coarser grid, for trying out changes
 .venv/bin/python sim/pa/classe.py               # full run, about 4 minutes
 .venv/bin/python sim/pa/bands_pa.py             # all bands, about 20 minutes on 3 cores
@@ -52,8 +53,8 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/polar_check.py          # after classe.py and bands_pa.py, a few minutes
 .venv/bin/python sim/pa/limits5.py              # firmware limits at 5 W, about 8 minutes on 10 cores (ngspice)
 .venv/bin/python sim/pa/limits5.py --summary    # all again from results/limits5_raw.json, a second
-# board v0.3, 25 W with one EPC2052 per band
-.venv/bin/python sim/pa/pa25.py                 # 25 W for board v0.3, about 4.5 minutes on 10 cores
+# 25 W board, one EPC2052 per band
+.venv/bin/python sim/pa/pa25.py                 # the four stages at 25 W, about 4.5 minutes on 10 cores
 .venv/bin/python sim/pa/pa25.py --plot          # figures again from results/pa25.json
 .venv/bin/python sim/pa/pa25.py --design        # search the 80 m and 11+10 m networks again, about 10 minutes
 .venv/bin/python sim/pa/parts25.py              # after pa25.py: the parts at 25 W, about 7 minutes on 10 cores
@@ -76,7 +77,7 @@ Windows, `libngspice` on Linux (package `libngspice0` or `ngspice`), or the file
 
 ## The model in short
 
-The stage of v0.1 and v0.2 at 5 W; the model of v0.3 is in [Model of the 25 W stage](#model-of-the-25-w-stage).
+The stage of the 5 W board; the model of the 25 W board is in [Model of the 25 W stage](#model-of-the-25-w-stage).
 
 - **Class E stage:** V_ENV → L801 (RF choke) → drain node with three BS170 in parallel → band relay → the network
   of the band → its 7th-order low-pass → 50 Ω.
@@ -153,8 +154,8 @@ At V_ENV = 11 V into 50 Ω, from the lower to the upper band edge:
 
 ## Heat and the firmware limits
 
-The 5 W stage of v0.2, where its limits come from. The numbers the firmware uses are in
-[Firmware limits at 5 W](#firmware-limits-at-5-w), those of v0.3 in
+The stage of the 5 W board, where its limits come from. The numbers the firmware uses are in
+[Firmware limits at 5 W](#firmware-limits-at-5-w), those of the 25 W board in
 [Firmware limits at 25 W](#firmware-limits-at-25-w).
 
 ![Drain peak, loss per BS170 and allowed V_ENV against the SWR](results/fig8_thermal.png)
@@ -218,13 +219,13 @@ the worst phase, and the worst frequency of the band.
   carrier is held at 0.5 W per transistor.
 - **The drive must not stop while V_ENV is up,** here either: from 5 W into 50 Ω the drain would rise to 88–276 V, and
   the BS170 stands 60 V. With D = 0 first V_ENV is below 0.5 V after at most 0.14 ms, whatever the load. On v0.2 a
-  reset of the Pico stops the drive at once, with V_ENV still up; so the next revision gets the delay of the drive of
-  v0.3 (R805, C806, U804: at least 0.38 ms).
+  reset of the Pico stopped the drive at once, with V_ENV still up; since v0.3 (28 December 2026) the board has the
+  delay of the drive of the 25 W board (R805, C806, U804: at least 0.38 ms).
 - **Current:** at the V_ENV the drain allows, the stage draws at most 1.1–1.2 A, whatever the load; the firmware
   takes more than 1.5 A for a fault. The full scale of the sensor is 1.65 A (R703 = 0.1 Ω).
 - **Coupler,** with C906 = 200 pF as on the 25 W board: FWD reads 0.15–0.17 V at 0.25 W, 0.53–0.57 V at 1 W and
   1.58–1.65 V at 5 W; REF/FWD tells SWR 2 from SWR 3 at 0.10, 0.20 and 0.31 there.
-- **Supply,** with the half bridge of v0.3 that the next revision gets: 5 W on every band from 12.5 V on, 4.6–4.9 W
+- **Supply,** with the half bridge of v0.3 (UCC27282, two IRLML0030): 5 W on every band from 12.5 V on, 4.6–4.9 W
   at 12 V and 3.5–3.7 W at 10.5 V. Below 10.5 V the firmware does not transmit.
 - **Limits:** as those of `limits25.py` (one frequency grid, phases 10 to 30° apart, nothing computed between SWR 3 and
   30, the stage as a resistor for the converter's filter). The 10 m network rings long into SWR 30: 700 periods until
@@ -347,9 +348,9 @@ At the centre of every band (`bands_pa.py`), each with the envelope filter loade
 
 ## 25 W for board v0.3
 
-`pa25.py` computes the transmitter of board v0.3: 25 W in polar on all four bands. The question came from
+`pa25.py` computes the transmitter of the 25 W board, polar on all four bands. The question came from
 [HISTORY.md](../../HISTORY.md) (15 December 2026); on 21 December 2026 the owner chose the transistor, the driver and
-the heat sink. Board v0.2 has none of this.
+the heat sink. The 5 W board has none of this.
 
 **Result:** one EPC2052 (EPC, gallium nitride) with one LMG1020 (TI) per band gives at least 25.2 W at V_ENV = 11 V on
 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at 29.7 MHz, at 81–91 % drain efficiency, with the
@@ -364,7 +365,7 @@ transistor itself loses 3.7, 1.1, 0.5 and 3.4 W. It draws 2.1–2.3 A at 13.8 V.
 ### Model of the 25 W stage
 
 - **Stage:** as on the board: V_ENV up to 11 V → RF choke (3 µH) → transistor → network of the band → low-pass of the
-  band with the values of v0.2 → 50 Ω. The 10 m stage also transmits on 11 m (26.965–27.405 MHz, into a dummy load
+  band with the values of the 5 W board → 50 Ω. The 10 m stage also transmits on 11 m (26.965–27.405 MHz, into a dummy load
   once JP203 is cut), so its band runs from 26.965 to 29.7 MHz here.
 - **Transistors:** from the curves of the datasheets instead of a switch: channel current against gate and drain
   voltage, C_oss and C_rss against the drain voltage, gate charge, gate resistance, lead inductances, reverse
@@ -432,7 +433,7 @@ fourth band that of 11 m. At the centre of each band the stage with the EPC2052 
 - **Envelope converter:** 22 µH / 1.5 µF / 15 µH / 330 nF with film capacitors, and the 89 nF of RF bypass at the chokes
   (20 nF in the first build). It reaches 42.5 kHz (−3 dB) and takes 82–83 dB off the 384 kHz (80–81 dB in the first
   build); up to 20 kHz its gain stays between −1.3 and +0.2 dB. It delivers up to 3.5 A and loses 1.1–1.3 W with 30 V
-  transistors of 15 mΩ (an assumption). F101 of v0.2 holds 1.5 A, too little.
+  transistors of 15 mΩ (an assumption). F101 of the 5 W board holds 1.5 A, too little.
 - **Heat path:** with a 25 W carrier the transistor loses up to 3.7 W at the bottom of 80 m and 3.4 W at the lower
   edge of 11 m. To stay at 125 °C in 40 °C of ambient it may have 23 and 25 K/W to the air; EPC gives 74 K/W on 1 in²
   of copper. So the board gets a heat sink on top of the four transistors: 20.7–21.5 K/W, 122 and 118 °C at the
@@ -443,7 +444,7 @@ fourth band that of 11 m. At the centre of each band the stage with the EPC2052 
   and to 5.3–8.8 V at SWR 2
   ([firmware limits](#firmware-limits-at-25-w)).
 - **Tolerances** (one at a time, at 11 V; on the fourth band at the lower edge of 11 m and at the centre, as 29.7 MHz
-  gives 20 W anyway): the series inductor sets the power, as on v0.2, and is tuned on the bench: 5 % more leave
+  gives 20 W anyway): the series inductor sets the power, as at 5 W, and is tuned on the bench: 5 % more leave
   18.7–20.0 W at the upper edge of 80, 40 and 20 m and 24.1 W at the centre of 10 m; 5 % less raise the loss of the
   transistor at the lower edge to 6.9 W on 80 m and 5.8 W on 11 m. C_oss at the maximum of the datasheet (1.5 times)
   leaves the untuned stage 22.9 W at the upper edge of 20 m and raises the loss at the lower edge of 11 m from 3.7 to
@@ -454,7 +455,7 @@ fourth band that of 11 m. At the centre of each band the stage with the EPC2052 
 
 ### The stage with one EPC2052
 
-| Band | Output power at 11 V | Drain efficiency | Drain peak, 50 Ω / SWR 3 | DC load | AM-PM at 1 V | IMD3 uncorrected / predistorted | Predistorted, v0.2 at 5 W |
+| Band | Output power at 11 V | Drain efficiency | Drain peak, 50 Ω / SWR 3 | DC load | AM-PM at 1 V | IMD3 uncorrected / predistorted | Predistorted, 5 W board |
 |---|---|---|---|---|---|---|---|
 | 80 m | 25.9–34.4 W | 80.6–90.1 % | 56.0 / 77.4 V | 3.3 Ω | −0.7° | −44.8 / −62.4 dBc | −62.9 dBc |
 | 40 m | 26.1–28.6 W | 87.9–90.0 % | 63.6 / 88.5 V | 3.9 Ω | −5.8° | −37.4 / −57.3 dBc | −61.0 dBc |
@@ -517,7 +518,7 @@ of the weight. 40 m and 20 m are narrow; their networks of 20 December stay.
   the transistor still switches on before the drain has swung down to zero and loses 3.7 W at a 25 W carrier, more
   than the 3.5 W of a long carrier with the room at 40 °C: there a long carrier keeps 23.3 W (25 W with the room at
   25 °C, and speech is not affected).
-- **At 5 W** (the first tests, and the power of board v0.2) the whole transmitter makes at most 1.7, 1.2, 1.2 and 2.2 W
+- **At 5 W** (the first tests, and the power of the 5 W board) the whole transmitter makes at most 1.7, 1.2, 1.2 and 2.2 W
   of heat on 80, 40, 20 and 11+10 m, of it the transistor at most 0.8 W (lower edge of 11 m). The driver loses as much
   as at 25 W, as it switches the same gate: 0.6 W on 11 m and 10 m. IMD3 after predistortion at 5 W PEP is 3.5–7 dB
   lower than at 25 W: −66 dBc on 80 m, −61 dBc on 40 m, −55 dBc on 20 m, −57 dBc on 11 m and −53 dBc at 28.25 MHz.
@@ -549,13 +550,13 @@ capacitor in 1206 (an assumption).
 
 ![Loss of each inductor and current in each capacitor at a 25 W carrier](results/fig13_parts25.png)
 
-- **Inductors:** every series inductor of the networks carries 154–186 VA and loses 1.0–1.2 W. On the T68 of v0.2 it
+- **Inductors:** every series inductor of the networks carries 154–186 VA and loses 1.0–1.2 W. On the T68 of the 5 W board it
   would rise by 43–50 K; it needs a core the size of a T106 (1.4 W for 25 K). The low-pass inductors carry 56–71 VA and
-  lose 0.38–0.47 W each: the T37 of v0.2 would rise by 46–54 K, to 86–94 °C in 40 °C of air, the T50 of 80 m by
+  lose 0.38–0.47 W each: the T37 of the 5 W board would rise by 46–54 K, to 86–94 °C in 40 °C of air, the T50 of 80 m by
   28–31 K. A T68 keeps them below 25 K. The note's "power rating" for 25 K of core loss agrees (material 2 at 1 MHz:
   26 VA for a T37, 49 for a T50, 88 for a T68, 160 for a T94, 236 for a T106).
 - **Capacitors:** into 50 Ω the low-pass sees up to 65 V, but into SWR 3 at the same V_ENV up to 150 V on C5 of
-  10 m and 128–137 V on C5 of the other bands: the C0G 100 V of v0.2 are too little there, 200 V are needed. (With a
+  10 m and 128–137 V on C5 of the other bands: the C0G 100 V of the 5 W board are too little there, 200 V are needed. (With a
   load of R and C nothing in the model sets the DC level of the network behind the series capacitor, and Newton's
   method left offsets of up to 110 V there; on the board it is 0, and `parts25.py` takes it out since 23 December
   2026. Before, it had given up to 160 V on the output capacitor of 40 m.) The series and output capacitors carry
@@ -565,7 +566,7 @@ capacitor in 1206 (an assumption).
   the transistor sees peaks of 39 and 17 A, within its 74 A for 300 µs pulses. One 1206 would lose 4.8 W on 80 m: the
   four in parallel there lose 0.30 W each, the three of 40 m 0.14 W each.
 - **RF choke:** 2.7–3.1 A of direct current with a 25 W carrier, up to 7.0 A into SWR 3 at the same V_ENV. The
-  FT50-61 of v0.2 (15 turns, made for 0.7 A) would see 19 Oe at 3.1 A, beyond the 15 Oe at which Fair-Rite gives
+  FT50-61 of the 5 W board (15 turns, made for 0.7 A) would see 19 Oe at 3.1 A, beyond the 15 Oe at which Fair-Rite gives
   61 material 2500 G ([data sheet](https://fair-rite.com/61-material-data-sheet/)). Iron powder takes it: carbonyl iron reaches its highest
   permeability at about 3000 G (the note above), and a T68-2 with 23 turns (3.0 µH) carries 480 G of direct flux at
   7 A and 20 G of RF flux on 80 m.
@@ -617,8 +618,8 @@ eight phases. A run lasts 400 µs, by then the detectors have settled within 0.1
 
 | FWD at the ADC into 50 Ω, 3.5–29.7 MHz | 0.1 W | 0.25 W | 0.5 W | 1 W | 5 W | 25 W | 34 W | 3.3 V at |
 |---|---|---|---|---|---|---|---|---|
-| v0.2: R904/R906 4.7 kΩ straight to the ADC | 0.06–0.07 V | 0.17–0.19 V | 0.33–0.36 V | 0.57–0.62 V | 1.68–1.77 V | 4.23–4.40 V | 5.01–5.19 V | 16–17 W |
-| v0.3: R904/R906 10 kΩ, 10 kΩ to ground at the ADC, C906 200 pF | 0.021–0.024 V | 0.069–0.077 V | 0.14–0.15 V | 0.25–0.27 V | 0.77–0.80 V | 1.97–2.02 V | 2.33–2.38 V | 63–65 W |
+| 5 W board until v0.2, C906 180 pF: R904/R906 4.7 kΩ straight to the ADC | 0.06–0.07 V | 0.17–0.19 V | 0.33–0.36 V | 0.57–0.62 V | 1.68–1.77 V | 4.23–4.40 V | 5.01–5.19 V | 16–17 W |
+| 25 W board: R904/R906 10 kΩ, 10 kΩ to ground at the ADC, C906 200 pF | 0.021–0.024 V | 0.069–0.077 V | 0.14–0.15 V | 0.25–0.27 V | 0.77–0.80 V | 1.97–2.02 V | 2.33–2.38 V | 63–65 W |
 
 Below 1 W the diodes' knee takes most of the voltage: a quarter of a watt gives 0.07 V, not the 0.13 V that the
 square root of the power would give from 1 W. The firmware's table (`lim_fwd_w`, `lim_fwd_v`) has these points too,
@@ -626,12 +627,12 @@ for the analyser (0.5 to 1.2 W) and FT8 at low power.
 
 | The bridge at 25 W | 80 m, 3.5 MHz | 40 m, 7.1 MHz | 20 m, 14.175 MHz | 11 m, 27.185 MHz | 10 m, 29.7 MHz |
 |---|---|---|---|---|---|
-| Directivity into 50 Ω, C906 180 pF (v0.2) | 21.7 dB | 26.5 dB | 27.5 dB | 25.6 dB | 25.2 dB |
+| Directivity into 50 Ω, C906 180 pF (the first value) | 21.7 dB | 26.5 dB | 27.5 dB | 25.6 dB | 25.2 dB |
 | Directivity into 50 Ω, C906 200 pF | 29.5 dB | 52.8 dB | 34.7 dB | 28.0 dB | 27.2 dB |
 | REF/FWD into SWR 1.5 (\|Γ\| 0.2), every phase, 180 pF | 0.05–0.27 | 0.08–0.19 | 0.09–0.17 | 0.08–0.18 | 0.07–0.18 |
 | REF/FWD into SWR 1.5, every phase, 200 pF | 0.10–0.21 | 0.12–0.15 | 0.11–0.15 | 0.09–0.17 | 0.09–0.17 |
 
-| Load, v0.3 | REF/FWD at 25 W | REF at the ADC, 1 W | 5 W | 25 W |
+| Load | REF/FWD at 25 W | REF at the ADC, 1 W | 5 W | 25 W |
 |---|---|---|---|---|
 | 50 Ω | 0.003–0.018 | 0–0.2 mV | 0.7–4.0 mV | 6–37 mV |
 | SWR 1.2 | 0.01–0.10 | 0.1–2.0 mV | 1.4–28 mV | 11–196 mV |
@@ -644,18 +645,18 @@ At 25 W over every phase and the five frequencies; at 1 and 5 W at 3.5 and 29.7 
 
 ![FWD at the ADC; REF/FWD into SWR 1.5 with C906 180 and 200 pF; REF at the ADC](results/fig14_coupler25.png)
 
-- **Divider:** with the 4.7 kΩ of v0.2 FWD reaches the 3.3 V of the ADC at 16–17 W; at 25 W it would be 4.2–4.4 V,
+- **Divider:** with the 4.7 kΩ of the 5 W board FWD reaches the 3.3 V of the ADC at 16–17 W; at 25 W it would be 4.2–4.4 V,
   above the supply of the pin. R904/R906 10 kΩ with 10 kΩ to ground at the ADC halve the voltage: 2.0 V at 25 W,
   full scale at 63–65 W, room for the 34 W the stage gives at 11 V and for the forward power into a mismatch. The
   detectors then work into 6.7 kΩ instead of 10 kΩ; with the smaller voltage sample of C906 200 pF their voltage at
   25 W falls from 4.4 to 4.0 V.
 - **Balance:** the bridge is balanced when the voltage sample equals the current sample into 50 Ω:
-  R901/10 = 50 Ω · C905/(C905 + C906), which with C905 10 pF and 24 Ω gives C906 = 198 pF. The 180 pF of v0.2 leave
-  22–28 dB of directivity, 200 pF (E24) give 27–53 dB. L901 (100 µH) takes 1/(ω²L) = 21 pF from C906 at 3.5 MHz, so 80 m stays
+  R901/10 = 50 Ω · C905/(C905 + C906), which with C905 10 pF and 24 Ω gives C906 = 198 pF. The 180 pF of the first design leave
+  22–28 dB of directivity, 200 pF (E24) give 27–53 dB; both boards have them since 28 December 2026. L901 (100 µH) takes 1/(ω²L) = 21 pF from C906 at 3.5 MHz, so 80 m stays
   the weakest band. The firmware's calibration with a dummy load removes the residual into 50 Ω, but not the error
   that depends on the phase of the load: into SWR 1.5 on 80 m the ratio reads 0.10–0.21 instead of 0.05–0.27.
 - **Load on the parts:** R901 and R902 carry the current of the secondary: 0.12 W each at 25 W into 50 Ω, 0.14, 0.17,
-  0.21 and 0.26 W into SWR 1.2, 1.5, 2 and 3. That is too much for the 0805 of v0.2 (0.125 W); a 2512 (1 W) carries
+  0.21 and 0.26 W into SWR 1.2, 1.5, 2 and 3. That is too much for the 0805 of the 5 W board (0.125 W); a 2512 (1 W) carries
   it with room. The line through T901 carries 0.71 A rms into 50 Ω and 1.05 A into SWR 3; the antenna sees 75 V peak
   (C905 is rated 200 V, R907 dissipates 28 mW). The 1N5711 see at most 16 V in reverse at 70 W (rated 70 V).
 - **What the firmware sees:** at 25 W the readings of SWR 1.5 (at most 0.21) and SWR 2 (at least 0.23) do not overlap
@@ -671,12 +672,12 @@ At 25 W over every phase and the five frequencies; at 1 and 5 W at 3.5 and 29.7 
 
 ### Envelope converter and supply at 25 W
 
-The converter of v0.2 is made for 0.5 A: SOT-23 transistors, 1 A inductors, a shunt of 0.1 Ω that the INA180A1 turns
-into 2 V/A (full scale 1.65 A), a 1.5 A fuse and an SS34 against reverse polarity. At a 25 W carrier the stage draws
+The converter of the 5 W board is made for 0.5 A: SOT-23 transistors, 1 A inductors, a shunt of 0.1 Ω that the
+INA180A1 turns into 2 V/A (full scale 1.65 A), a 1.5 A fuse and an SS34 against reverse polarity. At a 25 W carrier the stage draws
 2.7–3.1 A ([parts](#parts-at-25-w), the RF choke), into SWR 3 at the same V_ENV 5.2–7.0 A until the firmware takes
-V_ENV back. `supply25.py` computes the buck with the parts of v0.3, at 12, 13.8 and 16 V of input:
+V_ENV back. `supply25.py` computes the buck with the parts of the 25 W board, at 12, 13.8 and 16 V of input:
 
-| Place | On v0.3 | Data sheet |
+| Place | On the 25 W board | Data sheet |
 |---|---|---|
 | Half-bridge Q701, Q702 | 2 × Nexperia PSMN7R5-30YLD, N-channel, LFPAK56 (with leads) | 30 V, 7.5 mΩ; Q_G 5.5 nC at 4.5 V, 11.3 nC max at 10 V, Q_GD 1.7 nC (distributor listings) |
 | Driver U701 | TI UCC27282, SOIC-8, supply from +VIN through R706 (47 Ω), about 0.5 V below it, with the TVS D702 SMAJ15A (Würth 824500151) against surges (first proposed: 10 Ω and a 15 V Zener) | 5.5–16 V (20 V max), inputs switch at about 2 V and 1 V (3.3 V logic), bootstrap diode on chip, input interlock |
@@ -684,7 +685,7 @@ V_ENV back. `supply25.py` computes the buck with the parts of v0.3, at 12, 13.8 
 | C704, C705 | Würth film capacitors, 1.5 µF PP (890273326007CS) and 330 nF PET (890273425001CS) (first proposed: 1.8 µF and 390 nF) | with the 89 nF at the chokes (20 nF in the first build) the filter stays within −1.7 and +0.1 dB up to 20 kHz and falls by 3 dB at 42.5 kHz and by 80–83 dB at 384 kHz (pa25.py) |
 | R703 | 20 mΩ in 2512 (1 W): 0.4 V/A at I_PA, full scale 8.25 A | |
 | F101 | Bourns MF-LSMF500/16X, 2920 | holds 5.0 A at 23 °C, 4.2 A at 40 °C, 3.3 A at 60 °C; 16 V; trips at 10 A |
-| Q101 (D101 on v0.2) | P-channel MOSFET Infineon IPD50P04P4L-11, DPAK, instead of the SS34; gate to ground through 10 kΩ, a 12 V Zener from gate to source | −40 V, 10.6 mΩ |
+| Q101 (D101 on the 5 W board) | P-channel MOSFET Infineon IPD50P04P4L-11, DPAK, instead of the SS34; gate to ground through 10 kΩ, a 12 V Zener from gate to source | −40 V, 10.6 mΩ |
 
 | At a 25 W carrier | 12 V | 13.8 V | 16 V |
 |---|---|---|---|
@@ -721,7 +722,7 @@ V_ENV back. `supply25.py` computes the buck with the parts of v0.3, at 12, 13.8 
 
 ![Junction against the loss of the transistor, and its rise after a step of the loss](results/fig15_heat25.png)
 
-`heat25.py` follows the heat of each transistor to the air, with the parts of the heat sink of v0.3. Board and heat
+`heat25.py` follows the heat of each transistor to the air, with the parts of the heat sink of the 25 W board. Board and heat
 sink are finite volumes on one grid: the top copper; the inner and bottom copper with the FR4; the base of the heat
 sink, whose fins pass the heat to the room as the maker's thermal resistance says. The pad over each die has a finer
 axisymmetric grid. Each die is a column of silicon from the junction at the bumps to its top (R_thJC 2 K/W), and
@@ -732,7 +733,7 @@ stages of 80 m and 11+10 m sit in the middle), 2 mm inside its rear edge, which 
 2.3 mm to the right of its die. Three spacers stand between the stages (20.7, 51.2 and 87.0 mm), two at the front
 corners of the heat sink.
 
-| Place | On v0.3 | Data sheet |
+| Place | On the board | Data sheet |
 |---|---|---|
 | Heat sink | Fischer Elektronik SK 04, 37.5 mm long, black anodised; on the four dies, fins up through the lid | 97 × 25 mm, base 4 mm; 2.8 K/W at 37.5 mm, 2.4 K/W at 50 mm ([Fischer](https://katalog.fischerelektronik.de/web_fischer/en_GB/heatsinks/A01/Standard%20extruded%20heatsinks/PR/SK04_/index.xhtml)) |
 | Pad | Würth WE-TGF 40115005, 0.5 mm, a piece of 4 × 4 mm on each die | 5 W/(m·K), 35 Shore C, 7 kV/mm, −50 to +150 °C; for 10–30 % compression ([data sheet](https://www.we-online.com/components/products/datasheet/40115005.pdf)) |
@@ -861,7 +862,7 @@ samples a second for all four.
   C910) REF passes 0.38 of FWD (SWR 3 at 25 W) about 26 µs after the line opens; with the sampling and the PWM about 35
   µs. A comparator is not needed.
 - **Reset of the RP2350:** R205 pulls PA_EN_N high at once and stops the drive, while R701 and R702 stop the converter:
-  V_ENV is still up, and from a 25 W carrier the drain reaches 119–203 V. So on v0.3 the drive runs at least 0.38 ms
+  V_ENV is still up, and from a 25 W carrier the drain reaches 119–203 V. So the drive runs at least 0.38 ms
   longer than the converter (0.8 ms typical, 1.9 ms at most): PA_EN_N reaches the drivers through R805, C806 and the
   Schmitt trigger U804. A clamp at the drain (a fast diode and a TVS to V_ENV) would also cover a drive that fails, such
   as the 5 V of the drivers, but only into a matched load ([below](#clamp-at-the-drain-at-25-w)); the owner decided
@@ -957,7 +958,7 @@ With the 55 % that [docs/02](../../docs/02-polar-simulation.md) assumes for a re
 
 - The transistor curves are typical values read from the figures of the datasheets. The reverse conduction of the
   EPC2052 is a knee at 2.05 V with 0.03 Ω; the body diode of the CSD19538Q3A has no reverse recovery.
-- The low-passes have the values of v0.2 and constant Q. Their T37 cores and their 100 V capacitors do not stand 25 W
+- The low-passes have the values of the 5 W board and constant Q. Its T37 cores and 100 V capacitors do not stand 25 W
   ([parts](#parts-at-25-w)); the values stay, the parts grow.
 - Between drain and network the inductance of the routed copper, 1.1 nH (0.3 nH on 11+10 m,
   [above](#transistor-and-driver)), and 20 pF of strays at the drain. Only the 2 mΩ of the model and the transistor damp

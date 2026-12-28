@@ -5,8 +5,8 @@
 > [02-polar-simulation.md](02-polar-simulation.md).
 >
 > **There are two boards, one with 5 W and one with 25 W,** and this document describes what they share and why it is
-> so. Where they differ, the text names the board: v0.2 is the 5 W board, v0.3 the 25 W board, both of December 2026.
-> Parts, numbers and layout of each board are in its own documents
+> so. Where they differ, the text names the board. Both are at v0.3 since 28 December 2026; v0.2 was the 5 W board
+> before that. Parts, numbers and layout of each board are in its own documents
 > ([the two boards compared](../hardware/README.md#the-two-boards)).
 >
 > Sections 2 and 4 describe the blocks, section 1 the decisions with their dates; section 3 is the comparison from
@@ -18,13 +18,13 @@
 
 | Topic | Decision | Reason / remark |
 |---|---|---|
-| Bands | **80, 40, 20 and 10 m** on one board (4 December 2026), all four fitted since OSW v0.2 (10 December 2026); the first build of v0.3 transmits on 20 m and 11+10 m, the stages of 80 and 40 m follow (21 December 2026) | a fixed bank with a class E stage and network, a low-pass and a band-pass per band, switched by relays: no connectors in the RF path and fewer sources of error than plug-in band modules. 11 m receive; transmitting there is locked and opened only for tests into a dummy load (§4.7) |
+| Bands | **80, 40, 20 and 10 m** on one board (4 December 2026), all four fitted since OSW v0.2 (10 December 2026); the first build of the 25 W board transmits on 20 m and 11+10 m, the stages of 80 and 40 m follow (21 December 2026) | a fixed bank with a class E stage and network, a low-pass and a band-pass per band, switched by relays: no connectors in the RF path and fewer sources of error than plug-in band modules. 11 m receive; transmitting there is locked and opened only for tests into a dummy load (§4.7) |
 | Modes v1 | **SSB** required; **CW** and **FT8/digital modes over USB** if they cost no extra effort | all of it firmware |
 | AM / FM | later (roadmap); the hardware is designed for them from the start | §7 |
-| Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier. The hybrid parts (QSE, limiter, selector) were an assembly option on v0.1; OSW v0.2 leaves them out (10 December 2026) | less hardware, less winding, quality from software ([02](02-polar-simulation.md) §5); no heat sink at 5 W, one for the four stages at 25 W (v0.3). Should the Si5351 not carry the phase on the bench, the tag `devboard-v0.1` keeps the hybrid |
+| Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier. The hybrid parts (QSE, limiter, selector) were an assembly option on v0.1; OSW v0.2 leaves them out (10 December 2026) | less hardware, less winding, quality from software ([02](02-polar-simulation.md) §5); no heat sink at 5 W, one for the four stages at 25 W. Should the Si5351 not carry the phase on the bench, the tag `devboard-v0.1` keeps the hybrid |
 | Operation | **standalone** (display, encoder, speaker, microphone) **and over USB** (audio + CAT) | |
-| Assembly | SMD parts assembled by the board house (JLCPCB), through-hole parts and coils by hand | winding coils is fine; the chip-scale EPC2052 and LMG1020 of v0.3 need reflow |
-| Power | **5 or 25 W, a board for each** (27 December 2026: both stay and are kept up). 25 W in the radio since OSW v0.3 (21 December 2026): one class E stage per band, an EPC2052 GaN transistor with an LMG1020, under one heat sink. 5 W: one stage of three BS170 for all bands, no heat sink. The separate PA for 25 W (6 December 2026) is gone; 100 W set aside | §4.5, §5.1. A classic version with a linear transmitter stays an idea in case the GaN stages fail on the bench |
+| Assembly | SMD parts assembled by the board house (JLCPCB), through-hole parts and coils by hand | winding coils is fine; the chip-scale EPC2052 and LMG1020 of the 25 W board need reflow |
+| Power | **5 or 25 W, a board for each** (27 December 2026: both stay and are kept up). 25 W in the radio since 21 December 2026: one class E stage per band, an EPC2052 GaN transistor with an LMG1020, under one heat sink. 5 W: one stage of three BS170 for all bands, no heat sink. The separate PA for 25 W (6 December 2026) is gone; 100 W set aside | §4.5, §5.1. A classic version with a linear transmitter stays an idea in case the GaN stages fail on the bench |
 | Antenna tuner | an **automatic tuner** as a module under the radio (concept, 8 December 2026): L network in binary steps with bistable relays for 25 W, tuned by the radio, supplied from the accessory port | §5.2 |
 | Supply | 9–16 V; the goal is battery operation, recommended 4S LiFePO4 (6 December 2026); the full 25 W need 12.5 V at the input, a power supply of 13.8 V and 5 A; no transmission below 10.5 V or above 16 V | §4.10, §6 |
 | Licences | permissive: **CERN-OHL-P-2.0** (hardware), **MIT** (firmware), **CC BY 4.0** (documentation) | MIT code from uSDX and Pi Pico Rx stays usable; **no GPL code** is taken over |
@@ -32,14 +32,14 @@
 | Documentation language | everything in the repository in **English** (README, documents, code, figures); German only in the [blog post](https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/) | 2 December 2026. The German working versions in `docs/de/`, translated on 3 December 2026, were removed on 15 December 2026 |
 | Repository | **OpenShortWave**, [github.com/TechnikWeber/OpenShortWave](https://github.com/TechnikWeber/OpenShortWave) | 2 December 2026 |
 | Next bands, display, battery, form factor | proposals from §13 accepted: 40 m and 10 m as the next bands (since 4 December 2026: 80, 40, 20 and 10 m on the board), TFT, battery as a later module (main board battery-ready), form factor as in §8 | accepted as a whole on 2 December 2026 |
-| Band switching | **relays** (G6K-2), one each for the class E network (on v0.3 at its output, on the 50 Ω side), the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
-| PA cooling and protection | **one heat sink** on the four dies (v0.3, 21 December 2026). The firmware estimates the junction from U803 and the loss and holds it at 125 °C; a trip sets the converter to D = 0; the drive stops only below 0.5 V of V_ENV, and U804 keeps it running through a reset (22 December 2026) | up to SWR 3 the drain stays at 89 V or below, of the rated 100 V: heat sets the limit (§4.5, §4.6). v0.2 had no heat sink: three BS170 at 5 W, the drain peak ≤ 54 V and the stage loss ≤ 1.5 W (4 December 2026) |
-| Toroids and layout | **standing toroids**, both winding ends on pads under the core (4 December 2026); on v0.3 T68 in the low-pass bank and the series inductors of the networks on T106 lying flat; board 275 × 150 mm (v0.2: 225 × 120 mm) | the bank fits behind the stages; the drain node of each stage stays small: on 11+10 m the output capacitance of the transistor is the whole shunt capacitance |
+| Band switching | **relays** (G6K-2), one each for the class E network (at 25 W at its output, on the 50 Ω side), the low-pass and the band-pass of a band; no solder-bridge pads for single-band builds (4 December 2026) | one relay per low-pass is enough: ≈ 0.09 pF from contact to contact, the four low-pass relays together ≈ 0.35 pF of the ≈ 1 pF the filters tolerate (§4.7) |
+| PA cooling and protection | 25 W: **one heat sink** on the four dies (21 December 2026). The firmware estimates the junction from U803 and the loss and holds it at 125 °C; a trip sets the converter to D = 0; the drive stops only below 0.5 V of V_ENV, and U804 keeps it running through a reset (22 December 2026) | up to SWR 3 the drain stays at 89 V or below, of the rated 100 V: heat sets the limit (§4.5, §4.6). 5 W: no heat sink, the drain peak of the three BS170 ≤ 54 V and the stage loss ≤ 1.5 W (4 December 2026), the same order of drive and supply, U804 since 28 December 2026 |
+| Toroids and layout | **standing toroids**, both winding ends on pads under the core (4 December 2026); at 25 W T68 in the low-pass bank and the series inductors of the networks on T106 lying flat; the 25 W board 275 × 150 mm, the 5 W board 225 × 120 mm | the bank fits behind the stages; the drain node of each stage stays small: on 11+10 m the output capacitance of the transistor is the whole shunt capacitance |
 | Front panel | **no front panel board** (5 December 2026): a plate above the main board, the top of the case, has the window for the display; the encoder and the buttons reach through it. On the main board: a 14-pin socket for SPI TFTs, a class AB loudspeaker amplifier, an internal electret. Since v0.2 (10 December 2026) a 4″ module (ST7796S, 480 × 320) with resistive touch through an I²C-SPI bridge, since 11 December 2026 on 17 mm standoffs and an elevated socket: its glass lies above the toroids, the plate is flat | one board and one ribbon cable less; a class D amplifier would switch next to the receiver (§4.8) |
-| Accessory port | **2 × 5 box header for a ribbon cable: I²C behind a TCA4307, +5 V and TR, every signal between two ground wires**, on the bottom behind the controls on v0.3, not fitted in the first build (at the front right on v0.2, 14 December 2026; until then an RCA jack for keying and a 4-pin terminal at the rear edge) | one cable to the antenna tuner or an external PA, the RF on its own BNC cable; the band data over I²C is our own (§4.11, §5) |
+| Accessory port | **2 × 5 box header for a ribbon cable: I²C behind a TCA4307, +5 V and TR, every signal between two ground wires**, on the 25 W board on the bottom behind the controls and not fitted in the first build, on the 5 W board at the front right (14 December 2026; until then an RCA jack for keying and a 4-pin terminal at the rear edge) | one cable to the antenna tuner or an external PA, the RF on its own BNC cable; the band data over I²C is our own (§4.11, §5) |
 | Part numbers | **Würth first** (5 December 2026): Würth Elektronik wherever they make the part, the standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating); every other part names a standard part | the generic passives are chosen when ordering, from LCSC for an assembly at JLCPCB or from stock |
 | TCXO | **X301, 3.2 × 2.5 mm: Würth 830410011101 (IQD IQXT-604)**, second source CTS 525L25010ITR (10 December 2026); v0.1 had the 2.0 × 1.6 mm IQXT-602 and the 3.2 × 2.5 mm footprint as an option | Würth's TCXOs come from IQD and have the same data in 2.0 × 1.6, 2.5 × 2.0 and 3.2 × 2.5 mm ([datasheets](../hardware/datasheets/)); IQD gives maximum values only. 3.2 × 2.5 mm is the more common size, with more second sources |
-| Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**. Since 10 December 2026 the board is **OSW v0.2**, the product board: every part fitted, no hybrid path; since 21 December 2026 **OSW v0.3** at 25 W, ordered directly | 3 and 10 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
+| Prototype | **Development board v0.1** instead of a breadboard prototype and a transmitter test board: receiver, polar transmitter and hybrid option on one testable board with break points and test points; before that, one evening of **Si5351 quick test**. Since 10 December 2026 the board is **OSW v0.2**, the product board: every part fitted, no hybrid path; since 21 December 2026 there is **OSW v0.3 at 25 W** as well, ordered first | 3 and 10 December 2026; quick test: [firmware/si5351-quicktest](../firmware/si5351-quicktest/) |
 | Audio | **the codec DAC** drives the headphones and the loudspeaker (10 December 2026), instead of PWM from GP20 | the DAC is free once the hybrid is gone; GP4 clocks the front buck (§4.8) |
 | Front supply | **synchronous buck LM63610-Q1** for +5VF, clocked by the Pico at 150 MHz ÷ 70 = 2.1429 MHz (10 December 2026); the linear L78M05 stays as an unfitted fallback | its harmonics fall between the bands; the loudspeaker and the backlight neither load the 5 V of the radio nor heat it (§4.10) |
 
@@ -184,7 +184,7 @@ both PLLs of the RP2350 run from its 12 MHz crystal. The system clock stays at 1
 steps. The ADC of the PCM3060 is the I²S master and drives BCK (64 fs = 6 MHz) and LRCK, the DAC runs as slave on the
 same lines, as in the codec's own hardware mode; the Pico only reads them. The price: the codec's frames and the
 envelope PWM come from two PLLs, equal in frequency but in a phase that is new after every start. The hybrid needed
-that phase (10 µs between envelope and phase already give IMD at −60 dBc, 02 §4.2); in the polar transmitter of v0.2
+that phase (10 µs between envelope and phase already give IMD at −60 dBc, 02 §4.2); in the polar transmitter
 envelope and phase both come from the system clock, and the DAC carries only the audio. The USB PLL must run
 whenever the codec does.
 
@@ -196,8 +196,9 @@ whenever the codec does.
   capacitors (22 µH, 1.5 µF, 15 µH, 330 nF) → V_ENV, the supply of the stages, for up to 3 A. The filter falls by
   3 dB at 42.5 kHz and by 80–83 dB at 384 kHz and stays within −1.7 and +0.1 dB up to 20 kHz; its group delay of
   10–12 µs is compensated by delaying the phase path
-  ([sim/pa](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)). v0.2 had the TC4428 with a pair of SOT-23
-  transistors.
+  ([sim/pa](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)). The 5 W board has the same half bridge with two
+  IRLML0030 in SOT-23 since 28 December 2026 (v0.2: a TC4428 with a pair of SOT-23 transistors) and a filter of its
+  own for ≈ 1 A.
 - **Hybrid, on v0.1 only:** codec DAC (I, Q) → op-amp buffers → QSE (its own 74CBT3253C at CLK1) → limiter
   TLV3501 → selector U801 → the same PA, with V_ENV as in polar. The limiter input needs ≥ 63 dB of isolation from
   the PA at 5 W (02 §4.10). OSW v0.2 leaves it out (10 December 2026); the tag `devboard-v0.1` keeps it, should the
@@ -206,7 +207,7 @@ whenever the codec does.
   the receiver (§9), and the firmware predistorts.
 
 ### 4.5 PA
-- **25 W board, one class E stage per band** (OSW v0.3, 21 December 2026): an EPC2052 (EPC, GaN, 100 V, a bumped die of
+- **25 W board, one class E stage per band** (21 December 2026): an EPC2052 (EPC, GaN, 100 V, a bumped die of
   1.5 × 1.5 mm) with its own LMG1020 driver, its own RF choke on a T68-2 and its own network (§4.7). The 74AHCT08
   U802 passes the carrier only to the stage whose network relay is on; U805 makes +5VP for the drivers. At
   V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at 29.7 MHz, at
@@ -239,11 +240,11 @@ whenever the codec does.
   ≈ 85 dB below the antenna line (R911 = 2.7 Ω instead of 51 Ω): at 5 W the detector sees −49 to −44 dBm
   ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)), 15.5 dB (10 m) to 18.2 dB (80 m) below
   the codec's full scale, where 51 Ω gave 1–2 dB above it
-  ([sim/qsd](../sim/qsd/README.md#the-self-calibration)). On v0.3, at 25 W, R908 (4.7 kΩ in
+  ([sim/qsd](../sim/qsd/README.md#the-self-calibration)). At 25 W, R908 (4.7 kΩ in
   2512), R909 120 Ω and R911 1.2 Ω put it 91.7 dB below the antenna line, and the levels stay within 0.5 dB of those
-  of v0.2 at 5 W ([board v0.3 at 25 W](../sim/filters/README.md#board-v03-at-25-w)).
+  at 5 W ([board v0.3 at 25 W](../sim/filters/README.md#board-v03-at-25-w)).
 - Receiver protection while transmitting (relay and limiter diodes).
-- **Limits at 25 W** (OSW v0.3, 21 and 22 December 2026, [sim/pa](../sim/pa/README.md#firmware-limits-at-25-w)):
+- **Limits at 25 W** (21 and 22 December 2026, [sim/pa](../sim/pa/README.md#firmware-limits-at-25-w)):
   - *Heat:* the firmware estimates the junction as T(U803) plus three low-passes of the loss of the transistor and
     holds it at 125 °C by taking V_ENV back. A long carrier keeps the full power into a matched load (23 W at the
     bottom of 80 m with the room at 40 °C) and, at the worst frequency and phase, 7–18 W at SWR 1.5 and 4–10 W at
@@ -259,29 +260,28 @@ whenever the codec does.
     choke into its drain: 119–203 V from a 25 W carrier. The drive therefore stops only below 0.5 V of V_ENV: at the
     end of every transmission, in a trip, before a relay switches and before the Si5351 is set anew. At a reset of
     the RP2350, U804 (a Schmitt trigger behind R805/C806) keeps the drive running 0.38–1.9 ms longer than the
-    converter.
+    converter. The 5 W board needs the same, 88–276 V from a 5 W carrier otherwise, and has U804 since 28 December
+    2026.
   - *Supply:* 25 W on every band from 12.5 V on; the firmware caps V_ENV by VIN_SENSE and does not transmit below
     10.5 V or above 16 V.
   - *Power-up and faults* (review of 5 December 2026): without power, in reset and while the Pico boots, both FETs
-    of the envelope half bridge stay off (on v0.3 the UCC27282 with both inputs pulled down, on v0.2 the inverting
-    TC4428). If the load drops away while transmitting, the Schottky diode D701 clamps V_ENV to the input voltage.
+    of the envelope half bridge stay off (the UCC27282 with both inputs pulled down). If the load drops away while transmitting, the Schottky diode D701 clamps V_ENV to the input voltage.
     Transmit on: relays, 5 ms, PA_EN_N low, then the envelope; off in the reverse order, the drive only once V_ENV
     is below 0.5 V.
-  - *v0.2 at 5 W* (4 December 2026, [sim/pa](../sim/pa/README.md#heat-and-the-firmware-limits)): the drain peak
-    ≤ 54 V, 90 % of the 60 V of the BS170, by a V_ENV limit per band from the measured SWR, and the stage loss
-    ≤ 1.5 W on average; no heat sink.
+- **Limits at 5 W** (4 December 2026, [sim/pa](../sim/pa/README.md#firmware-limits-at-5-w)): the drain peak
+  ≤ 54 V, 90 % of the 60 V of the BS170, by a V_ENV limit per band from the measured SWR, and the stage loss
+  ≤ 1.5 W on average; no heat sink.
 
 ### 4.7 Band bank (on the board)
 
 Decided on 4 December 2026 instead of plug-in band modules: 80, 40, 20 and 10 m sit on the board, switched by
 relays. There are no connectors in the RF path and no module that can sit badly, and every band can be tested on
-the same board. OSW v0.2 fits all four bands. All toroids stand on
-the board, both winding ends on pads under the core.
+the same board. All toroids stand on the board, both winding ends on pads under the core.
 
-- **Per band:** a class E stage with its network (shunt C, series C, series L on a T106 lying flat, output C; on
-  v0.2 the series L on a T68-6), a 7th-order Chebyshev low-pass (T68 cores and C0G 200 V on v0.3; T37-6 and, on
-  80 m, T50-2 on v0.2) and a receive band-pass (two Würth SMD inductors). Each sits behind its own G6K-2 relay, the
-  network's at its output: twelve relays plus the T/R relay K901. One relay per filter is enough: its contacts couple
+- **Per band:** a class E network (shunt C, series C, series L, output C; the series L at 25 W on a T106 lying flat,
+  at 5 W on a T68-6), at 25 W with a stage of its own, a 7th-order Chebyshev low-pass (T68 cores and C0G 200 V at 25 W;
+  T37-6 and, on 80 m, T50-2 at 5 W) and a receive band-pass (two Würth SMD inductors). Each sits behind its own G6K-2
+  relay, the network's at its output (at 5 W at the common drain): twelve relays plus the T/R relay K901. One relay per filter is enough: its contacts couple
   ≈ 0.09 pF from the filter's input to its output, and the four low-pass relays together take ≈ 0.35 pF of the
   ≈ 1 pF the filters tolerate ([sim/filters](../sim/filters/README.md#coupling-around-the-low-pass)).
 - **Control:** TCA9555 → TBD62083A → relays. The relays are monostable: without power every band is off. The relay
@@ -299,10 +299,13 @@ the board, both winding ends on pads under the core.
   11 m enabled in the settings; the stage of 11+10 m gives 28.0–29.4 W there, its network weighted to 11 m and
   28.0–28.5 MHz.
 - **Harmonics:** the class E network delivers the 2nd harmonic 25–30 dB down, and the low-pass adds 40–53 dB. In
-  the simulation of v0.3 the 2nd harmonic at the load lies 71 dB or more below the carrier on every band and the
+  the simulation at 25 W the 2nd harmonic at the load lies 71 dB or more below the carrier on every band and the
   3rd 79 dB or more (limit 50 dB, goal 60 dB).
 - **Self-test:** the nominal curve of each filter is stored in the firmware (§9), no longer in an EEPROM on a band
   module.
+
+The table and the curves are those of the 25 W board; the 5 W stage gives 5 W or more from edge to edge
+([sim/pa](../sim/pa/README.md#results-on-every-band)).
 
 | Band | Class E network: shunt C, series L | Output at V_ENV = 11 V | Low-pass: cut-off, 2nd / 3rd harmonic | Band-pass: loss, response at 3f |
 |---|---|---|---|---|
@@ -322,7 +325,7 @@ tuned on the bench.
 Two-tone IMD3 (ideal phase path, relative to one tone), uncorrected / predistorted, at 25 W: 80 m −44.3 / −61.2 dBc,
 40 m −37.3 / −57.2 dBc, 20 m −31.1 / −51.1 dBc, 11+10 m −30.7 / −50.4 dBc at 27.185 MHz and −27.4 / −47.4 dBc at
 28.25 MHz; at 5 W 2.5–7 dB lower. The higher the band, the larger the share of the transistor's voltage-dependent
-output capacitance in the network, and with it the AM-PM. On v0.2 (three BS170, 5 W) the predistorted values were
+output capacitance in the network, and with it the AM-PM. On the 5 W board (three BS170) the predistorted values are
 −62.9, −61.0, −52.1 and −47.2 dBc.
 
 ![Transmission of the four low-pass filters, with the harmonics of each band](../sim/filters/results/fig1_tx_lowpass.png)
@@ -366,7 +369,7 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 - Jacks for microphone (electret, with PTT), headphones and key/paddle. An internal electret on the switching
   contact of the microphone jack: in use while no microphone is plugged in. It sits at the front edge under the
   display, behind a sound hole in the front of the case.
-- OSW v0.2 fits all of it, since 10 December 2026 the internal electret as well
+- Both boards fit all of it, since 10 December 2026 the internal electret as well
   ([build options](../hardware/osw-25w/BUILD-OPTIONS.md#options)).
 
 ### 4.9 USB
@@ -383,17 +386,18 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 ### 4.10 Power supply
 - Input 9–16 V: 3S Li-ion, 4S LiFePO4, 12 V battery, 13.8 V power supply or USB-C PD power bank with 12/15 V.
   25 W need 12.5 V or more; a power supply of 13.8 V and 5 A is enough (§6).
-- Reverse-polarity and overcurrent protection: on v0.3 the P-channel MOSFET Q101 (IPD50P04P4L-11; 0.11 W at 3 A,
-  where the SS34 of v0.2 would lose 1.5 W), the polyfuse F101 (5 A, 2920) and the TVS D102 at the input
-  ([supply](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)).
+- Reverse-polarity and overcurrent protection: at 25 W the P-channel MOSFET Q101 (IPD50P04P4L-11; 0.11 W at 3 A,
+  where the Schottky diode of the 5 W board would lose 1.5 W), the polyfuse F101 (5 A, 2920) and the TVS D102 at the
+  input ([supply](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)); at 5 W the SSA34 D101, a polyfuse for
+  1.5 A and the same TVS.
 - 5 V from a linear regulator (U101, L78M05): the harmonics of a free-running buck converter would cover the
   bands. The receiver, the codec and the synthesizer have their own regulators
   (+5VA, +3.3VA), the Pico makes +3V3 for the logic. The envelope converter makes the PA's supply from the input.
-- U101 dissipates ≈ 1.3 W at 13.8 V while receiving (review of 6 December 2026). On v0.3 the gate drivers get a 5 V
+- U101 dissipates ≈ 1.3 W at 13.8 V while receiving (review of 6 December 2026). At 25 W the gate drivers get a 5 V
   rail of their own, +5VP from U805 (L78M05): on 11+10 m they draw ≈ 120 mA, which would take U101 to 3.3 W; U805
-  dissipates ≈ 1.1 W while transmitting there. On v0.2 U101 reached ≈ 2.3 W while transmitting on 10 m, and its tab
-  had 23 thermal vias and 6.59 cm² of local ground copper on the outer layers, including 5.33 cm² on the bottom; v0.3
-  gives it the same ≥ 6 cm² ([LAYOUT.md](../hardware/osw-25w/LAYOUT.md) spot 8).
+  dissipates ≈ 1.1 W while transmitting there. On the 5 W board U101 reaches ≈ 2.3 W while transmitting on 10 m, and its
+  tab has 23 thermal vias and 6.59 cm² of local ground copper on the outer layers, including 5.33 cm² on the bottom; the
+  25 W board gives it the same ≥ 6 cm² ([LAYOUT.md](../hardware/osw-25w/LAYOUT.md) spot 8).
 - Optionally a **USB-C PD trigger IC**: then the radio runs from any common power bank at 15 V.
 - The GPIO count (codec, synthesizer, TFT, encoder, PTT, key, relays, bias, band bank, accessory socket) is tight
   for the Pico 2. Relays, keys and band control therefore go through an I²C port expander. Every GPIO of the Pico
@@ -406,10 +410,10 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
   ([hardware](../hardware/osw-25w/README.md#front-and-accessory-port)).
 
 ### 4.11 Accessory port
-On the bottom of the board, behind the controls, on v0.3 (22 December 2026; at the front right on v0.2 from
-14 December 2026, before that at the rear edge): a 2 × 5 box header for a ribbon cable to the antenna tuner or an
-external PA, straight down to the module under the radio. The RF goes on its own BNC cable. The first build leaves
-the port out: it is optional, and nothing else on the board needs it.
+On the 25 W board on the bottom, behind the controls (22 December 2026), on the 5 W board on the top at the front right
+(14 December 2026; before that at the rear edge): a 2 × 5 box header for a ribbon cable to the antenna tuner or an
+external PA, on the 25 W board straight down to the module under the radio. The RF goes on its own BNC cable. The first
+build of the 25 W board leaves the port out: it is optional, and nothing else on the board needs it.
 - **Pins:** 1 +5 V, 3 SDA, 5 SCL, 7 TR, 9 free, the even pins ground: every signal wire lies between two ground
   wires. The key of the header lets the plug in one way only.
 - **Band data, I²C:** a TCA4307 separates the cable from the I²C bus of the radio: a short or a stuck device on the
@@ -433,14 +437,14 @@ the port out: it is optional, and nothing else on the board needs it.
 
 ## 5. Under the radio: PA25 and antenna tuner
 
-Since OSW v0.3 (21 December 2026) the radio transmits 25 W itself (§4.5): the PA25 module of §5.1 is no longer
+Since 21 December 2026 the radio transmits 25 W itself (§4.5): the PA25 module of §5.1 is no longer
 planned, and §5.1 stays as the concept of 6 December 2026. The automatic antenna tuner (§5.2, concept of
 8 December 2026) stacks under the radio or goes into its own case; §5.3 places its jacks. Where §5.2 and §5.3 still
-name the PA25, they describe the stack as planned before v0.3.
+name the PA25, they describe the stack as planned before that.
 
 ### 5.1 25 W PA "PA25"
 
-> **Superseded on 21 December 2026:** OSW v0.3 puts the 25 W into the radio as a polar transmitter (§4.5), so this
+> **Superseded on 21 December 2026:** the 25 W board puts the 25 W into the radio as a polar transmitter (§4.5), so this
 > module is no longer planned. What follows is the concept of 6 December 2026.
 
 **Basic idea:** the main radio is complete with 5 W. The 25 W PA is a self-contained amplifier with its own
@@ -526,7 +530,7 @@ SWR 1.3. Its QRP version, the ATU-10, has bistable relays that draw current only
 | Part | Concept (computed in [sim/tuner](../sim/tuner/README.md); network, relays and supply decided on 8 December 2026) |
 |---|---|
 | Network | L network in **binary steps**: nine coils of 0.035–8.96 µH (17.9 µH in all, toroids) and nine capacitors of 5–1280 pF (2.56 nF), a relay for the side of the capacitors, 19 relays; with every relay reset the tuner passes straight through. Inside SWR 10 it brings 100 % of the loads to SWR ≤ 1.3 on 80 and 40 m, 99.7 % on 20 m and 94.5 % on 10 m (the ATU-100's values: 97, 98, 97 and 88 %), and end-fed wires of 2–4 kΩ on every band; the ATU-100's 8.5 µH stop at ≈ 930 Ω on 80 m |
-| Rating | **25 W**, the power of the radio since v0.3 (planned first for the PA25). Inside SWR 10 at 25 W: up to 2.4 A through a relay and 177 V peak across an open contact; an end-fed wire of 2.5 kΩ puts 341 V peak on the capacitors and the open contacts, 4 kΩ 428 V. Loss at most 0.8 dB, 4 W at 25 W. Capacitors C0G 1 kV. At 5 W everything is 0.45 times as much |
+| Rating | **25 W**, the power of the 25 W board (planned first for the PA25). Inside SWR 10 at 25 W: up to 2.4 A through a relay and 177 V peak across an open contact; an end-fed wire of 2.5 kΩ puts 341 V peak on the capacitors and the open contacts, 4 kΩ 428 V. Loss at most 0.8 dB, 4 W at 25 W. Capacitors C0G 1 kV. At 5 W everything is 0.45 times as much |
 | Relays | **bistable**, as in the ATU-10: they hold their state without current, make no heat in the stack, and the tuner draws almost nothing from a battery. Chosen: TE Axicom IM42CGR, 4.5 V coil on the 5 V rail, high-dielectric version (1500 V rms across open contacts, ≤ 1 pF, 2 A per contact), both contacts in parallel. It has one coil, so each relay gets two push-pull outputs (74LVC244A at 5 V) behind TCA9555 port expanders. The fallback with two coils is the Panasonic TQ2-L2 on TBD62083A drivers, as in the radio: twice the coil current, 1 A switching current, 750 V rms |
 | Tuning | **by the radio**; the tuner has no processor and no bridge of its own. The radio measures with its own coupler (§4.6), which then sees the tuner's input; a PA25 in the stack stays in bypass, its relay in the receive position. The radio tunes at ≈ 1 W, takes the envelope to zero while relays switch, so that they never switch under RF, and stores the setting per band and frequency range. It knows its frequency, so the tuner needs no counter. A coarse grid and a local search take ≈ 90 steps and ≈ 190 relay pulses of 10 ms, ≈ 3 s; a stored setting is back in 0.19 s |
 | Control and supply | I²C and +5 V from the accessory port (§4.11). **J903 is enough:** one coil at a time draws 20–40 mA for 10 ms, at most 30 mA on average over a tune, against the 70 mA F901 holds at 50 °C; U101 dissipates 0.2–0.35 W more for those seconds and nothing in between. Monostable relays would need up to 0.53 A for as long as a setting holds. The port expanders run at 3.3 V from a small LDO, like the accessory bus. Under a PA25 the PA25 feeds the tuner's 5 V from its own supply (§5.3) |
@@ -539,9 +543,10 @@ and a small controller of its own, as for the PA25 in its own case.
 
 ### 5.3 Jacks at the rear of the stack
 
-> **Since v0.3** there is no PA25: the stack is the radio and the tuner. J903 sits on the bottom, behind the
-> controls, so that its ribbon goes straight down to the tuner (22 December 2026). The radio board stands on twelve
-> columns: H1–H7, the front spacers MP804 and MP805 of its heat sink and, since 27 December 2026, H9–H11 at the rear
+> **Since 21 December 2026** there is no PA25: the stack is the radio and the tuner. On the 25 W board J903 sits on the
+> bottom, behind the controls, so that its ribbon goes straight down to the tuner (22 December 2026). That board stands
+> on twelve columns: H1–H7, the front spacers MP804 and MP805 of its heat sink and, since 27 December 2026, H9–H11 at
+> the rear; the 5 W board on eight, H1–H7 and, since 28 December 2026, H9 beside the antenna jack
 > ([sim/mech](../sim/mech/README.md)). The table and the list below keep the plan of 8 and 15 December 2026.
 
 **Proposal of 8 December 2026.** From the top: radio, PA25, tuner, in the order of the RF path; each module also goes
@@ -598,10 +603,10 @@ alone under the radio. Both modules place their jacks by one rule, so that one s
 | USB-C PD power bank (15 V) | 15 V | 40–100 Wh depending on the bank | no battery electronics of our own needed |
 
 The PA gets the full power from an input of ≈ 12.5 V up: the envelope converter needs some headroom above the 11 V
-of V_ENV. Below that the power falls with the square of the voltage. On v0.3: 25 W on every band from 12.5 V on,
+of V_ENV. Below that the power falls with the square of the voltage. At 25 W: the full power on every band from 12.5 V on,
 24.6–25 W at 12.0 V, 20.6–21.9 W at 11 V and 18.8–19.9 W at 10.5 V, below which it does not transmit; a 25 W carrier
 draws 2.1–2.3 A from 13.8 V ([sim/pa](../sim/pa/README.md#envelope-converter-and-supply-at-25-w)). The table above and
-the running times below are those of v0.2 at 5 W.
+the running times below are those of the 5 W board.
 
 **Rough running time** with ≈ 50 Wh (corrected on 6 December 2026). The receiver draws ≈ 0.2 A at any input voltage,
 because its regulators are linear: ≈ 2.4 W at 12 V without the display and the loudspeaker, ≈ 0.28 A with the
@@ -746,8 +751,8 @@ board cost ≈ 15–20 € more than one; a single-band radio stays near the old
 reach with a group buy, JLC basic parts and a lean front panel (OLED instead of TFT). The chosen polar variant with
 the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simulation.md](02-polar-simulation.md) §5).
 OSW v0.2 leaves the hybrid parts out (10 December 2026); its 4″ display is not yet in these numbers. These are the
-numbers of the 5 W radio: v0.3 adds four GaN stages with their drivers, the heat sink and a converter for 3 A, and
-drops the PA25; it is not estimated yet.
+numbers of the 5 W radio: the 25 W board adds four GaN stages with their drivers, the heat sink and a converter for
+3 A, and drops the PA25; it is not estimated yet.
 
 ---
 
@@ -758,7 +763,7 @@ drops the PA25; it is not estimated yet.
 | **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk): [firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/). Done on the bench on 18–20 December 2026: updates taken at once, IMD3 of the measured phase −50 dBc at 16 000 and ≈ −57 dBc at 24 000 updates/s ([measurements](../measurements/)); to be repeated on the assembled board |
 | **2a** | Development board v0.1: receiver (74LVC74A, 74CBT3253C, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
 | **2b** | in parallel: design and simulate the PA25 (jacks as in §5.3), first build |
-| **3** | OSW v0.2, the product board (schematic of 10 December 2026): every part fitted, the 4″ display on the board; floor plan (placed on 10 December 2026), routed (15 December 2026); not built, kept as the release `osw-v0.2`. OSW v0.3 at 25 W (schematic of 21, placed on 22, routed on 23 December 2026): expert review, first build. Since 27 December 2026 both boards are kept up; the 5 W board gets a new revision |
+| **3** | OSW v0.2, the product board (schematic of 10 December 2026): every part fitted, the 4″ display on the board; floor plan (placed on 10 December 2026), routed (15 December 2026); not built, kept as the release `osw-v0.2`. OSW v0.3 at 25 W (schematic of 21, placed on 22, routed on 23 December 2026): expert review, first build. Since 27 December 2026 both boards are kept up; OSW v0.3 at 5 W (28 December 2026) brings the 5 W board to the same state |
 | **4** | Firmware: SSB, CW and digital over USB, operation, self-test and calibration |
 | **5** | v1.0, test builders, case, battery module, antenna tuner (§5.2) |
 | after that | AM/FM (v1.1/v1.2), possibly the core module (SOM), possibly digital predistortion |
@@ -834,3 +839,7 @@ drops the PA25; it is not estimated yet.
   straight down to the tuner; not fitted in the first build (§4.11, §5.3).
 - **Two boards (27 December 2026):** the 5 W and the 25 W board stand side by side in one repository, with one
   firmware; a change of a circuit they share goes into both ([hardware](../hardware/README.md)).
+- **OSW v0.3 at 5 W (28 December 2026):** the 5 W board takes over what the 25 W board has ahead of it: the drive that
+  outlasts a reset, the half bridge with the UCC27282, the resistors of the receive amplifier, C906 for the coupler and
+  a hole beside the antenna jack; routed and checked, v0.2 is not ordered
+  (§4.4, §4.6, §5.3; [what changed](../hardware/osw-5w/README.md#what-changed-from-v02)).

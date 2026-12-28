@@ -23,16 +23,8 @@ NAMES = ("5w", "25w")
 # Changes of the shared circuits that a board does not have yet: {change: (date, what, the boards without it)}. A
 # change goes into the shared part as soon as it is decided, and into a board with the next revision of that board;
 # until then the board is named here, and design.py draws its sheet as it was. Once no board is left, the entry and
-# the old variant in design.py go.
-CHANGES = {
-    "iq-470": ("27 December 2026", "Receiver: R403, R404, R407, R408 470 Ω, R405, R406, R409, R410 47 kΩ, C413 and "
-               "C414 150 pF: noise figure 14–17 dB instead of 24–27 dB (sim/qsd)", ("5w",)),
-    "touch-cs": ("22 December 2026", "Front: R1031, 1 kΩ in T_CS, keeps the current into the display module small "
-                 "while USB alone supplies the Pico", ("5w",)),
-    "display-reset": ("23 December 2026", "Front: R1032 and GPIO1 of U1003 reset the display", ("5w",)),
-    "board-id": ("27 December 2026", "MCU: note and symbol of the board ID at U203", ("5w",)),
-    "half-bridge": ("22 December 2026", "Envelope: UCC27282 with two N-FETs, ENV_PWM_H not inverted", ("5w",)),
-}
+# the old variant in design.py go. The five changes that the 5 W board lacked came with its v0.3 (28 December 2026).
+CHANGES = {}
 
 
 class Board:

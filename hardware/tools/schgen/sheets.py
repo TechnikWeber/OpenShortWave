@@ -9,7 +9,8 @@ import build as b
 
 
 def has(d, ref):
-    """True if the board has this part: a change of a shared sheet that it lacks (CHANGES in boards.py) leaves it out."""
+    """True if the board has this part: what only one board has on a shared sheet, or what a change of the shared sheet
+    brought that a board still lacks (CHANGES in boards.py)."""
     return (ref, 1) in d.parts
 
 
@@ -227,7 +228,7 @@ def mcu(d):
     for i, r in enumerate(["R201", "R202", "R203", "R204", "R205", "R207"]):
         pull(d, r, 160.02 + i * 12.7, 196.85)
 
-    d.block(3, 228.6, 17.78, 150 if d._part("U203").lib_id == "Interface_Expansion:TCA9555PWR" else 100)
+    d.block(3, 228.6, 17.78, 100)
     d.put("U203", 287.02, 81.28)
     d.wire("U203.A2", (266.7, 96.52), (266.7, 104.14))
     d.wire("U203.A1", (266.7, 99.06))
@@ -394,6 +395,104 @@ def receiver(d):
         d.label((xo + 38.1, yo), d.pin(d.end(cout, "right"))[2], (1, 0))
     d.put("U403", 358.14, 91.44, unit=3)
     decouple(d, "U403.V+", ["C412"])
+
+
+# --------------------------------------------------------------------------- envelope
+def envelope(d):
+    """The snubber (R709, C712) and three of the capacitors at the half bridge are only on the 25 W board."""
+    d.block(0, 15.24, 17.78, 170)
+    d.block(1, 205.74, 17.78, 190)
+    # driver: supply from +VIN through R706 (D702 clamps surges), inputs held low by R701/R702, outputs by label
+    x0, y0, yv = 63.5, 96.52, 71.12
+    d.put("U701", x0, y0, ref_at=(-2.54, -15.24, "right"), val_at=(-2.54, -12.7, "right"))
+    d.two("R706", 50.8, yv, top="+VIN", vertical=False)
+    d.wire(d.end("R706", "left"), (39.37, yv))
+    d.power((39.37, yv), "+VIN")
+    d.wire(d.end("R706", "right"), (96.52, yv))
+    d.wire("U701.VDD", (x0, yv))
+    d.put("#FLG12", 69.85, yv - 5.08)
+    d.wire("#FLG12.1", (69.85, yv))
+    d.put("D702", 76.2, yv + 3.81, 270, ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
+    hang(d, ["C701", "C702"], 83.82, yv, dx=12.7)
+    yh, yl = y0 - 2.54, y0 + 2.54
+    d.wire("U701.HI", (27.94, yh))
+    d.label((27.94, yh), "ENV_PWM_H", (-1, 0))
+    d.two("R701", 35.56, yh + 3.81, top="ENV_PWM_H")
+    d.wire((27.94, yh + 17.78), (45.72, yh + 17.78), (45.72, yl), "U701.LI")
+    d.label((27.94, yh + 17.78), "ENV_PWM_L", (-1, 0))
+    d.two("R702", 33.02, yh + 21.59, top="ENV_PWM_L")
+    # half bridge: gate resistors from HO_ENV/LO_ENV, capacitors on +VIN right at the FETs
+    xq, yq1, yq2, yr, ys = 134.62, 81.28, 101.6, 50.8, 91.44
+    d.put("Q701", xq, yq1)
+    d.put("Q702", xq, yq2)
+    d.wire("Q701.S", "Q702.D")
+    d.two("R707", 114.3, yq1, top="HO_ENV", vertical=False)
+    d.wire(d.end("R707", "right"), "Q701.G")
+    d.two("R708", 114.3, yq2, top="LO_ENV", vertical=False)
+    d.wire(d.end("R708", "right"), "Q702.G")
+    d.wire("Q701.D", (xq + 2.54, yr), (127.0, yr))
+    d.power((127.0, yr), "+VIN")
+    caps = [c for c in ("C713", "C703", "C708", "C709", "C710") if has(d, c)]
+    d.wire((xq + 2.54, yr), (144.78 + 15.24 * (len(caps) - 1), yr))
+    hang(d, caps, 144.78, yr, dx=15.24)
+    # switch node: test point, bootstrap capacitor (HB_ENV by label), snubber (not fitted), filter
+    X, Y = 111.76, 20.32                                            # where the filter begins
+    d.put("TP701", 147.32, ys)
+    d.put("L701", 127.0 + X, ys, 90)
+    d.wire((xq + 2.54, ys), "TP701.1", "L701.1")
+    d.two("C711", 160.02, ys - 3.81, top="HB_ENV")
+    if has(d, "R709"):
+        d.two("R709", 172.72, ys + 3.81, top="SW_ENV")
+        d.two("C712", 172.72, ys + 16.51, top="SNUB_ENV")
+        d.wire(d.end("R709", "bottom"), d.end("C712", "top"))
+        d.label((172.72, ys + 10.16), "SNUB_ENV", (1, 0))
+    d.put("L702", 147.32 + X, ys, 90)
+    d.wire("L701.2", "L702.1")
+    low = 1.27 if len(d._part("L701").value) > 4 else 0             # C704's texts clear of a long value at L701
+    d.two("C704", 134.62 + X, ys + 3.81, top="ENV1", ref_at=(-2.29, low - 1.27, "right"),
+          val_at=(-2.29, low + 1.27, "right"))
+    d.put("R703", 175.26 + X, ys, 90, val_at=(0, 2.29, None))     # its long value clear of C705
+    d.wire("L702.2", "R703.1")
+    d.two("C705", 156.21 + X, ys + 3.81, top="VENV_F")
+    d.put("D701", 161.29 + X, ys - 3.81, 270, ref_at=(-2.29, -1.27, "right"), val_at=(-2.29, 1.27, "right"))
+    # current sense: Kelvin taps at the shunt ends, amplifier above the line
+    xu, yu = 190.5 + X, 53.34 + Y
+    d.put("U702", xu, yu)
+    d.wire("R703.1", (d.xy("R703.1")[0], yu - 2.54), "U702.+")
+    d.wire("R703.2", (d.xy("R703.2")[0], yu + 2.54), "U702.-")
+    d.two("C706", 180.34 + X, 39.37 + Y, top="+3V3", ref_at=(-3.3, -1.27, "right"), val_at=(-3.3, 1.27, "right"))
+    d.wire("U702.V+", (187.96 + X, 35.56 + Y), "C706.1")
+    d.power((187.96 + X, 35.56 + Y), "+3V3")
+    d.wire("U702.1", (213.36 + X, yu))
+    d.label((213.36 + X, yu), "I_PA", (1, 0))
+    d.two("R704", 193.04 + X, ys + 3.81, top="VENV")
+    d.put("TP702", 200.66 + X, ys)
+    d.wire("R703.2", "TP702.1", (213.36 + X, ys))
+    d.label((213.36 + X, ys), "VENV", (1, 0))
+    d.two("R705", 193.04 + X, ys + 15.24, top="VENV_SENSE")
+    d.wire("R704.2", "R705.1")
+    d.two("C707", 203.2 + X, ys + 15.24, top="VENV_SENSE")
+    d.wire("R705.1", "C707.1", (213.36 + X, ys + 11.43))
+    d.label((213.36 + X, ys + 11.43), "VENV_SENSE", (1, 0))
+
+
+# --------------------------------------------------------------------------- PA
+def drive_delay(d, group, tp):
+    """The delay of the drive between PA_EN_N and DRV_DIS, in the lower left of the sheet PA; tp: its test point."""
+    d.block(group, 15.24, 160.02, 110)
+    y = 200.66
+    d.put("U804", 66.04, y, ref_at=(11.43, 6.35, "left"), val_at=(11.43, 8.89, "left"))
+    d.two("R805", 33.02, y, top="PA_EN_N", vertical=False)
+    d.wire(d.end("R805", "left"), (22.86, y))
+    d.label((22.86, y), "PA_EN_N", (-1, 0))
+    d.wire(d.end("R805", "right"), "U804.2")
+    d.two("C806", 43.18, y + 3.81, top="DRV_RC")
+    decouple(d, "U804.5", ["C807"], rise=7.62, x0=81.28)
+    d.two("R806", 93.98, y, top="DRV_DLY", vertical=False)
+    d.wire("U804.4", d.end("R806", "left"))
+    d.put(tp, 106.68, y)
+    d.wire(d.end("R806", "right"), f"{tp}.1", (114.3, y))
+    d.label((114.3, y), "DRV_DIS", (1, 0))
 
 
 # --------------------------------------------------------------------------- RF out
@@ -734,20 +833,15 @@ def front(d):
     pull(d, "R1030", 307.34, yu + 8.89)                             # INT pull-up, the data sheet asks for one
     d.two("R1028", 370.84, yu - 2.54, top="RTP_CLK")               # series resistors towards pins 10 and 12
     d.two("R1029", 381.0, yu - 2.54, top="RTP_MOSI")
-    if has(d, "R1031"):
-        d.two("R1031", 391.16, yu - 2.54, top="RTP_CS")            # limits T_CS into the module without supply
-    if has(d, "R1032"):                                            # the reset from GPIO1, limited as T_CS
-        d.two("R1032", 381.0, yu + 20.32, top="LCD_RST_IO", vertical=False)
+    d.two("R1031", 391.16, yu - 2.54, top="RTP_CS")                # limits T_CS into the module without supply
+    d.two("R1032", 381.0, yu + 20.32, top="LCD_RST_IO", vertical=False)     # the reset from GPIO1, limited as T_CS
 
     d.block(6, 304.8, 220.98, 100)
-    if has(d, "H9"):                                                # up to eleven holes
-        x0, dx, yh = 306.07, 8.89, 243.84
-    else:
-        x0, dx, yh = 314.96, 11.43, 241.3
-    for i in range(11):
+    for i in range(11):                                             # nine holes on the 5 W board, eleven on the other
         if has(d, f"H{i + 1}"):
-            d.put(f"H{i + 1}", x0 + i * dx + (1.27 if i == 10 else 0), yh)
+            d.put(f"H{i + 1}", 306.07 + i * 8.89 + (1.27 if i == 10 else 0), 243.84)
 
 
 DRAW = {"mcu.kicad_sch": mcu, "synth.kicad_sch": synth, "codec.kicad_sch": codec, "receiver.kicad_sch": receiver,
-        "rfout.kicad_sch": rfout, "front.kicad_sch": front, "lowpass.kicad_sch": lowpass, "bandpass.kicad_sch": bandpass}
+        "envelope.kicad_sch": envelope, "rfout.kicad_sch": rfout, "front.kicad_sch": front, "lowpass.kicad_sch": lowpass,
+        "bandpass.kicad_sch": bandpass}

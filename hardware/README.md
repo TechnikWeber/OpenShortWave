@@ -9,16 +9,16 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 
 | | [5 W board](osw-5w/README.md) | [25 W board](osw-25w/README.md) |
 |---|---|---|
-| State | v0.2, routed on 15 December 2026, never built. **Do not order this revision:** it has faults found since ([list](osw-5w/README.md)); the next one corrects them | v0.3, routed on 23 December 2026, last changes on 27 December, not built yet. The first one to be ordered |
+| State | v0.3, routed, with the changes of 28 December 2026, not built yet. **Do not order v0.2** of 15 December: it has faults that v0.3 corrects ([list](osw-5w/README.md#what-changed-from-v02)) | v0.3, routed on 23 December 2026, last changes on 27 December, not built yet. The first one to be ordered |
 | Transmits | on 80, 40, 20 and 10 m | on 80, 40, 20 and 10 m; the first build on 20 and 10 m |
 | Receives | on the same bands and on 11 m | on the same bands and on 11 m |
 | Class E stage | one for all bands: three BS170 behind a 74ACT244; a relay joins the network of the band to the drain | one for each band: an EPC2052 (GaN) with an LMG1020; the relay sits behind the network |
-| Envelope converter | a TC4428 with a pair of transistors in SOT-23 | a UCC27282 with two PSMN7R5-30YLD |
+| Envelope converter | a UCC27282 with two IRLML0030 in SOT-23 | a UCC27282 with two PSMN7R5-30YLD |
 | Cooling | none | a heat sink on the four transistors |
 | Supply | 9–16 V | 9–16 V, for 25 W 13.8 V and 5 A |
 | Size | 225 × 120 mm | 275 × 150 mm |
 | Surface | HASL lead-free | ENIG |
-| Parts | 332, all but five fitted | 409, of which the first build fits 348 |
+| Parts | 345, all but five fitted | 409, of which the first build fits 348 |
 | Soldering | the finest pitch is 0.5 mm; U107 has a pad underneath (hot air) | besides, eight chip-scale parts that need reflow, four of them in the first build |
 | Documents | [README](osw-5w/README.md), [layout](osw-5w/LAYOUT.md), [build options](osw-5w/BUILD-OPTIONS.md), [procurement](osw-5w/PROCUREMENT.md) | [README](osw-25w/README.md), [layout](osw-25w/LAYOUT.md), [build options](osw-25w/BUILD-OPTIONS.md), [procurement](osw-25w/PROCUREMENT.md) |
 | Schematic, parts list | [PDF](osw-5w/osw.pdf), [BOM](osw-5w/osw-bom.csv) | [PDF](osw-25w/osw.pdf), [BOM](osw-25w/osw-bom.csv) |
@@ -56,10 +56,12 @@ it.
 | Synthesizer, Receiver, Codec, Band-pass, MCU, Front | the same circuit |
 | Power | the same regulators and front rails; the fuse and the protection against reverse polarity differ |
 | Low-pass | the same filter values; T37 and T50 cores with 5 W, T68 cores and 200 V capacitors with 25 W |
-| Envelope, PA, PA networks, RF out | circuits of their own |
+| Envelope | the same half bridge with its driver; transistors, filter and current shunt for 1 A or 5 A |
+| PA, PA networks, RF out | circuits of their own; the delay at the end of the drive is the same |
 
 A change of a shared circuit is written there as soon as it is decided, and goes into a board with the next revision
-of that board. Until then [`boards.py`](tools/schgen/boards.py) lists what the board still lacks:
+of that board. Until then [`boards.py`](tools/schgen/boards.py) lists what the board still lacks (since 28 December 2026
+nothing):
 
 ```sh
 python3 hardware/tools/schgen/boards.py

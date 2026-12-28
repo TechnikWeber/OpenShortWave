@@ -6,14 +6,14 @@
 	(paper "A3")
 	(title_block
 		(title "Overview")
-		(date "2026-12-11")
-		(rev "0.2-draft")
+		(date "2026-12-28")
+		(rev "0.3-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
-		(comment 2 "Parts and connections: tools/schgen/design.py; edit in KiCad from now on")
+		(comment 2 "Source: tools/schgen/design.py and sheets.py; do not edit in KiCad")
 	)
 	(lib_symbols)
-	(text "Product board, draft of 10 December 2026, not reviewed and not for ordering. 80, 40, 20 and 10 m (11 m receive only), relay-switched, all bands fitted. Polar transmitter (Si5351 phase path,\nenvelope buck, class E PA), Tayloe receiver and 24-bit codec (its DAC drives the audio) around a Raspberry Pi Pico 2; 4-inch TFT with touch. Sheet pins and the labels\nnext to them connect the sheets; power rails are global. Values are first cuts; the class E stage, the envelope filter and the band filters are simulated (sim/pa, sim/filters)."
+	(text "Product board at 5 W, routed on 28 December 2026, not reviewed by an expert and not for ordering yet. 80, 40, 20 and 10 m, relay-switched, all bands fitted (11 m transmit only with JP203 cut, into a\ndummy load). Polar transmitter (Si5351 phase path, envelope buck, class E PA of three BS170), Tayloe receiver and 24-bit codec (its DAC drives the audio) around a Raspberry Pi Pico 2;\n4-inch TFT with touch. Sheet pins and the labels next to them connect the sheets; power rails are global. Values are first cuts; the class E stage, the envelope filter and the band filters are\nsimulated (sim/pa, sim/filters)."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects
@@ -24,7 +24,7 @@
 		)
 		(uuid "6fbd0b55-4b3d-55c0-90c0-5da167d356b3")
 	)
-	(text "OpenShortWave OSW v0.2"
+	(text "OpenShortWave OSW v0.3, 5 W"
 		(exclude_from_sim no)
 		(at 15.24 15.24 0)
 		(effects

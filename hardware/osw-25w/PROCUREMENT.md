@@ -2,9 +2,9 @@
 
 Which parts of OSW v0.3 (25 W) are on hand or on their way. The first parts were ordered on
 8 December 2026 for the whole development board v0.1, DNP lines included; on 10 December 2026 it became OSW v0.2, and
-on 21 December 2026 the owner decided to order v0.3 directly, without v0.2: parts that only v0.2 needs are not
-ordered. "First build" counts the fitted parts of the [BOM](osw-bom.csv) in the first build (the receiver on
-every band, the transmitter on 20 m and on 11+10 m), "Full build" adds the transmitter stages of 80 and 40 m
+on 21 December 2026 the owner decided to order the 25 W board first: parts that only the
+[5 W board](../osw-5w/PROCUREMENT.md) needs are not ordered yet. "First build" counts the fitted parts of the
+[BOM](osw-bom.csv) in the first build (the receiver on every band, the transmitter on 20 m and on 11+10 m), "Full build" adds the transmitter stages of 80 and 40 m
 ([build options](BUILD-OPTIONS.md)); the accessory port, the fallbacks and the snubber come on top if they are
 wanted, and "–" marks a part v0.3 does not have. Update a line when parts are ordered or arrive. Notes per part:
 [ordering notes](README.md#bill-of-materials).

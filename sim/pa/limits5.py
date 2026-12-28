@@ -13,7 +13,7 @@ each band; the 10 m stage also at 11 m (into a dummy load, JP203 cut). R_on 2.2 
   coupler25.py: R904/R906 4.7 kohm straight to the ADC, C906 200 pF as on the 25 W board;
 - the highest V_ENV the converter gives from a low supply;
 - the drain when the drive stops for good while V_ENV is up, and how fast V_ENV falls once the converter is at D = 0:
-  what the delay of the drive on the next revision has to outlast.
+  what the delay of the drive (U804, since v0.3) has to outlast.
 
 Run:  python3 sim/pa/limits5.py             about 8 minutes on 10 cores (ngspice for the coupler, as coupler25.py);
                                             writes results/limits5.json and the raw runs results/limits5_raw.json
@@ -66,7 +66,7 @@ cp.VARIANTS[VARIANT] = dict(r904="4.7k", rd=None, c906="200p")
 P_FWD = (0.05, 0.1, 0.25, 0.5, 1, 2, 5, 7, 10, 14)
 P_CLASS = (0.25, 1, 5)
 
-# Converter: the half bridge of the 25 W board with small N-channel transistors (the next revision), its filter and
+# Converter: the half bridge of the 25 W board with small N-channel transistors (since v0.3), its filter and
 # input path. R1max of the polyfuse after a trip, the winding resistances at most (data sheets of the parts).
 D_MAX = 0.94                    # the low-side transistor refills the bootstrap capacitor (limits25.py)
 R_FET = 0.04 * 1.5              # IRLML0030 at 4.5 V, hot (assumption for the factor)

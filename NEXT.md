@@ -13,15 +13,15 @@ this list. Every change of one board: check whether it concerns the other one to
   both boards (z20 to z25).
 - [x] 5. One repository for both boards, both always kept up (z21, z26). Only the branch `osw-5w` still stands:
   question 1 below.
-- [ ] 6. [The 5 W board: a new revision](#step-6-the-5-w-board) with everything it lacks, the half bridge of the 25 W
-  board included, and a hole at the rear.
+- [x] 6. The 5 W board: a new revision with everything it lacked, the half bridge of the 25 W board included, and a hole
+  at the rear (z27).
 - [ ] 7. [SSTV in the radio](#step-7-sstv), with the download of pySSTV.
 - [ ] Before ordering, at the very end: place the texts of the silkscreen finely, together with the owner.
 
 ## Questions to the owner
 
 1. **The branch `osw-5w`:** delete it? Its board is in `main` as `hardware/osw-5w`, the tag and the release `osw-v0.2`
-   keep its files, and what its notes ask for (M1 to M3) is in step 6.
+   keep its files, and what its notes ask for (M1 to M3) is done (z27).
 2. **The supply formula of the protection** (`sup_r_input` in txguard.c) subtracts the drop of the fuse and of the
    reverse-polarity part, but VIN_SENSE already sits behind them, on both boards: up to about 0.18 V too careful at full
    power. Take the term out?
@@ -31,36 +31,10 @@ this list. Every change of one board: check whether it concerns the other one to
    permissive licences? Recommended (z16).
 5. **A rule for the 25 W board:** 0.75 mm between the Si5351 clocks and the RF and analog copper, as the 5 W board has it
    in `osw.kicad_dru`. The board keeps the distance already; the rule would hold later changes to it. Take it in?
-6. **The 3D view on the web page** shows the 25 W board only. The 5 W board as well, with a switch, after step 6?
-
-## Step 6: the 5 W board
-
-A new revision that brings the board to the state of the 25 W board. v0.2 was routed on 15 December 2026 and never
-built; it must not be ordered as it is. Compared part by part on 27 December 2026 (z23); the limits of the firmware
-(`sim/pa/limits5.py`) are already computed for the new revision.
-
-- [ ] **Delay of the drive** (R805 10 kΩ, C806 47 nF, U804 74LVC1G17 with C807, R806 1 kΩ) between PA_EN_N and the
-  enable inputs of the 74ACT244. Necessary: if the drive stops at a V_ENV of 11 V, the drain rises to 88–276 V even into
-  50 Ω, and the BS170 stands 60 V. Its 1 kΩ also cures a second fault: with USB alone the Pico drives PA_EN_N high
-  straight into the unpowered 74ACT244 ([data sheet](https://www.ti.com/lit/ds/symlink/sn74act244.pdf): VCC + 0.5 V, or
-  20 mA through the clamp).
-- [ ] **The half bridge of the 25 W board** in small: the UCC27282 behind R706 (47 Ω) and D702 (SMAJ15A), a bootstrap
-  capacitor, and an N-channel FET for Q701 too (the IRLML0030 of Q702). A surge at the input, which D102 clamps only at
-  up to 26 V, then no longer reaches the driver (the TC4428 is rated 22 V) or the gate of Q701 (±20 V).
-- [ ] **C906 200 pF** instead of 180 pF: directivity of the coupler 27–53 dB instead of 22–28 dB.
-- [ ] **The display with USB alone:** R1031 (1 kΩ) in T_CS; and its reset from GPIO1 of U1003 through R1032 (1 kΩ).
-- [ ] **The receiver's I/Q amplifiers:** R403, R404, R407 and R408 470 Ω, R405, R406, R409 and R410 47 kΩ, C413 and C414
-  150 pF C0G: noise figure 14–17 dB instead of 24–27 dB ([sim/qsd](sim/qsd/README.md)).
-- [ ] **A mounting hole at (119, 4) mm** on the rear edge: 20 N on the antenna jack bend the board by 0.17–0.40 mm instead
-  of 1.3–2.3 mm ([sim/mech](sim/mech/README.md)).
-- The board ID stays as it is: P00, P01 and P15 of U203 open mean the 5 W board.
-- The rest of the differences belongs to 25 W: the input's fuse and MOSFET, the converter for 3 A, the PA, the low-pass
-  on T68 and 200 V, the scales of the coupler and the tap.
-
-Then: ERC, DRC with parity, `layoutcheck.py --strict`, the ground stitching, BOM and schematic PDF, the 3D images and
-the layer pictures, the documents of the board, [hardware/README.md](hardware/README.md#the-two-boards) and the README,
-the firmware's PWM polarity (the TC4428 inverted channel A), and the entries in `CHANGES` of
-`hardware/tools/schgen/boards.py` with the old variants in `design.py`.
+6. **The 3D view on the web page** shows the 25 W board only. The 5 W board as well, with a switch?
+7. **The hole H9 of the 5 W board** stands at (153, 4) mm beside the antenna jack, not at (119, 4) mm as approved: the
+   number in the list was wrong, a hole there would have left 0.5–0.9 mm of bending instead of 0.02–0.09 mm. R907 moved
+   to the other side of the jack for it (z27). Right so?
 
 ## Step 7: SSTV
 
@@ -125,6 +99,17 @@ screen. The plan, approved on 27 December 2026 together with the download of pyS
 - [ ] The tag `osw-25w-v0.3` when the owner asks: `release.yml` then publishes the fabrication files.
 - [ ] A winding guide for all toroids (wire, turns, how far spreading or compressing them trims the inductance, mounting
   with neutral-cure silicone), promised before the first build.
+
+## Before ordering the 5 W board
+
+It comes after the 25 W board. Its review, the prints of the footprints and the first display module are the same as
+[above](#before-ordering-the-25-w-board), besides:
+
+- [ ] The owner's own review of the changes of v0.3 in KiCad: the half bridge, the parts behind U802, H9 beside the jack
+  ([LAYOUT.md](hardware/osw-5w/LAYOUT.md#v03-28-december-2026)).
+- [ ] The texts of the silkscreen placed finely, together with the owner, then `render3d.py`, `layers.py` and
+  `fab.py --docs` once more.
+- [ ] The tag `osw-5w-v0.3` when the owner asks.
 
 ## On the first board
 

@@ -587,7 +587,7 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      Pico: when the 13.8 V came after the USB cable, the receiver stayed silent until a reset. Now the firmware waits
      for VIN_SENSE and sets them up each time the supply comes.
    - z23. **What the 5 W board needs to reach the state of v0.3:** compared part by part on 27 December 2026 at the
-     owner's request; the list stands in NEXT.md, step 6.
+     owner's request; the list, and what came of it, stands in z27.
    - z24. **Mounting of the 25 W board, 27 December 2026** (the owner asked for the hole under the heat sink). The front
      right corner has none on purpose: MP804 and MP805 hold the board there, through the heat sink's base. H3, H5 and
      H7 carry the display above and a column below. **The weak spot is the rear edge:** 267 mm from H1 to H2 without a
@@ -599,7 +599,8 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      - H9 took the place of the text RF OUT: RF OUT stands left of the jack now and 50Ω right of the hole, both 1.2 mm
        high instead of 1.5. To look at again in the fine placement of the texts.
      - **5 W board:** (119, 4) mm is free there too and comes with its next revision (z23). Beside its jack parts are in
-       the way; without a hole there 20 N bend it by 1.3–2.3 mm, with one by 0.17–0.40 mm.
+       the way; without a hole there 20 N bend it by 1.3–2.3 mm, with one by 0.17–0.40 mm. (These numbers were wrong:
+       1.1–2.0 mm without and 0.5–0.9 mm with it. The hole stands beside the jack now, z27.)
    - z25. **Step 4 of the list at the top, done on 27 December 2026:** one firmware for both boards, and the start with
      the 13.8 V ([firmware/osw](firmware/osw/README.md#two-boards), the sections Two boards and Without the 13.8 V).
      - **Limits of the 5 W stage:** `sim/pa/limits5.py` ([sim/pa](sim/pa/README.md#firmware-limits-at-5-w)). Two results
@@ -638,9 +639,40 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      - **Documents:** [hardware/README.md](hardware/README.md) compares the boards and holds what is common (open it,
        work on it, checks, fabrication files, releases); the scripts, the router and the library have READMEs of their
        own; the table of the versions at the top of the README; docs/01 for both boards; NEXT.md for what is open and
-       this file for the rest; issue forms that ask for the board, and labels.
+       this file for the rest; issue forms that ask for the board, and the labels `5 W board`, `25 W board`, `firmware`
+       and `simulation` on GitHub (the three open issues concern both boards).
      - **Found on the way:** the 25 W board keeps the 0.75 mm between the Si5351 clocks and the RF and analog copper,
        although its rules, unlike those of the 5 W board, do not ask for it (question to the owner in NEXT.md).
+   - z27. **Step 6 of the list, done on 28 December 2026: the 5 W board v0.3** brings the board to the state of the 25 W
+     board ([what changed](hardware/osw-5w/README.md#what-changed-from-v02),
+     [layout](hardware/osw-5w/LAYOUT.md#v03-28-december-2026)). v0.2 was routed on 15 December 2026, never built, and must
+     not be ordered. What the comparison of 27 December (z23) asked for:
+     - **Delay of the drive** (R805 10 kΩ, C806 47 nF, U804 74LVC1G17 with C807, R806 1 kΩ, test point TP803) between
+       PA_EN_N and the enable inputs of the 74ACT244. Necessary: if the drive stops at a V_ENV of 11 V, the drain rises
+       to 88–276 V even into 50 Ω, and the BS170 stands 60 V. Its 1 kΩ also cures a second fault: with USB alone the
+       Pico drove PA_EN_N high straight into the unpowered 74ACT244
+       ([data sheet](https://www.ti.com/lit/ds/symlink/sn74act244.pdf): VCC + 0.5 V, or 20 mA through the clamp).
+     - **The half bridge of the 25 W board** in small: the UCC27282 behind R706 (47 Ω) and D702 (SMAJ15A), the bootstrap
+       capacitor C711, two IRLML0030 with R707 10 Ω and R708 2.2 Ω at their gates, C713 beside C703. A surge at the
+       input, which D102 clamps only at up to 26 V, no longer reaches the driver (the TC4428 was rated 22 V) or the gate
+       of Q701 (±20 V). No pads for a snubber: TP701 has room for one.
+     - **C906 200 pF** instead of 180 pF: directivity of the coupler 27–53 dB instead of 22–28 dB.
+     - **The display with USB alone:** R1031 (1 kΩ) in T_CS; its reset from GPIO1 of U1003 through R1032 (1 kΩ).
+     - **The receiver's I/Q amplifiers:** 470 Ω, 47 kΩ and 150 pF: noise figure 14–17 dB instead of 24–27 dB.
+     - **The hole at the rear:** the list said (119, 4) mm and 0.17–0.40 mm of bending under 20 N at the jack. Computed
+       again for this board, a hole there leaves 0.5–0.9 mm of the 1.1–2.0 mm. So H9 stands at (153, 4) mm, 9.5 mm beside
+       the jack, which leaves 0.02–0.09 mm; R907, the bleeder of the antenna line, moved to the other side of the jack
+       for it. `sim/mech/plate.py` computes both boards now (`results/25w`, `results/5w`); the numbers of the 25 W board
+       come out as before.
+     - **The board ID** stays: P00, P01 and P15 of U203 open. The firmware needs no change: the UCC27282 takes the two PWM
+       lines with the polarity that the TC4428 and its P-channel transistor took.
+     - **The numbers:** 345 parts instead of 332 (340 fitted), 374 footprints, 214 nets; ERC, DRC with parity and
+       `layoutcheck.py --strict` clean; ten more ground vias, seven of them beside signal vias of v0.2 that had none near.
+       `CHANGES` in `boards.py` is empty and the old variants in `design.py` are gone; the schematic of the 25 W board
+       comes out byte for byte as before.
+     - **The version** is v0.3 as on the 25 W board; the tags will be `osw-5w-v0.3` and `osw-25w-v0.3`. As "v0.2" and
+       "v0.3" no longer name the boards, the documents say 5 W board and 25 W board; older texts in this file keep the
+       names of their day.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

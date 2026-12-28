@@ -4,15 +4,15 @@
 on 27 December 2026.** v0.3 makes the radio a 25 W transceiver: the polar transmitter stays inside the board, with one
 EPC2052 GaN transistor and one LMG1020 driver per band under one heat sink, the class E networks behind it with a relay
 at each output, and an envelope converter for 3 A.
-The clocks, the MCU, the display and the front stay as on v0.2, and so does the receiver except for ten values
-([what changed](#what-changed-from-v02)).
+The clocks, the receiver, the MCU, the display and the front are those of the [5 W board](../osw-5w/README.md)
+([what changed from v0.2](#what-changed-from-v02)).
 The first build receives on every band and transmits on 20 m and on 11+10 m; the stages of 80 and 40 m are drawn and
 placed but not fitted ([build options](BUILD-OPTIONS.md)). The electrical rules check passes, the netlist matches the
 design description, and the DRC finds no errors on the routed board. Stages, networks, filters, coupler, converter, heat
 path and firmware limits are computed at 25 W with their component values
 ([sim/pa](../../sim/pa/README.md#25-w-for-board-v03), [sim/filters](../../sim/filters/README.md#board-v03-at-25-w)). The owner
-decided on 21 December 2026 to order v0.3 directly, without v0.2, the [5 W board](../osw-5w/README.md); both are kept up
-([the two boards](../README.md)). The values of v0.3 are first cuts, an expert review of the schematic is still to come,
+decided on 21 December 2026 to order this board first, before the [5 W board](../osw-5w/README.md); both are kept up
+([the two boards](../README.md)). The values are first cuts, an expert review of the schematic is still to come,
 and nothing is built or measured yet.
 
 <p>
@@ -46,8 +46,10 @@ http://localhost:8000/3d/.
 
 ## What changed from v0.2
 
-v0.2 is the [5 W board](../osw-5w/README.md) of 10 December 2026. v0.3 (21 and 22 December 2026, decided by the owner in
-36 numbered points, [HISTORY.md](../../HISTORY.md)) changes the transmitter and what it needs:
+v0.2 was the 5 W board of 10 December 2026; this board grew out of it (21 and 22 December 2026, decided by the owner in
+36 numbered points, [HISTORY.md](../../HISTORY.md)) with another transmitter and what it needs. The
+[5 W board](../osw-5w/README.md) has taken over since what concerns it too: the delay of the drive, the half bridge in
+small, C906, the values of the receiver and a hole beside the antenna jack.
 
 - **25 W in polar:** four class E stages instead of one: 80 m, 40 m, 20 m and 11+10 m each have an EPC2052 (EPC,
   GaN, 100 V) with its own LMG1020 driver, whose return runs on its own track to the source bump next to the gate
@@ -76,10 +78,9 @@ v0.2 is the [5 W board](../osw-5w/README.md) of 10 December 2026. v0.3 (21 and 2
   3 A); a supply of 13.8 V for 5 A.
 - **Receiver (27 December 2026):** 470 Ω and 47 kΩ at the I/Q amplifiers (R403–R410) instead of 4.7 kΩ and 470 kΩ,
   and 150 pF (C413, C414) instead of 15 pF for the same bandwidth: the noise figure at the antenna falls from
-  24–27 dB to 14–17 dB ([sim/qsd](../../sim/qsd/README.md)). KL7NA had pointed it out. The next revision of the 5 W board
-  gets the same values.
-- **Board ID (27 December 2026):** P00 of the port expander U203 lies on ground; on v0.2 all its free pins are open and
-  read high. The firmware tells the two boards apart by it and transmits only with the table of the board it finds.
+  24–27 dB to 14–17 dB ([sim/qsd](../../sim/qsd/README.md)). KL7NA had pointed it out.
+- **Board ID (27 December 2026):** P00 of the port expander U203 lies on ground; on the 5 W board all its free pins are
+  open and read high. The firmware tells the two boards apart by it and transmits only with the table of the board it finds.
   P01 and P15 stay free for further boards.
 - **Board:** 275 × 150 mm instead of 225 × 120 mm; the heat sink takes the front right corner, so H4 moves to the
   right edge, and the front spacers MP804 and MP805 of the heat sink are columns of the stack as well. Three more

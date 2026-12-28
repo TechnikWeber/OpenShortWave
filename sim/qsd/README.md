@@ -12,11 +12,11 @@ an OPA1612 could replace the LT6231. `qsd.py` computes all three.
 ## Results
 
 - **The first design was less sensitive than assumed.** With 4.7 kΩ and 470 kΩ at the difference amplifiers, as on
-  v0.2 and on v0.3 until 27 December 2026, the noise figure at the antenna comes out at 24–27 dB instead of the
+  v0.2 and on the 25 W board until 27 December 2026, the noise figure at the antenna comes out at 24–27 dB instead of the
   ≈ 20 dB of the review of 6 December 2026.
 - **Eight resistors decide it.** The same circuit with 470 Ω and 47 kΩ (R403–R410, and C413/C414 150 pF instead of
   15 pF for the same bandwidth) gains 10 dB, on the same pads: 14–17 dB. The 25 W board has these values since
-  27 December 2026, and the next revision of the 5 W board gets them as well. A buffer or another op-amp gains
+  27 December 2026, the 5 W board since v0.3 of 28 December. A buffer or another op-amp gains
   nothing at 4.7 kΩ: these resistors make the noise. An instrumentation amplifier, every capacitor at the input of an
   op-amp, gains another 5 dB, but needs more op-amps and a new layout of this corner.
 - **The image does not depend on the unequal load** in this model. I and Q are loaded alike, so ideal parts give no

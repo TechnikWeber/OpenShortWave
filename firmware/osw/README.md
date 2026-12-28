@@ -1,6 +1,6 @@
 # OSW transceiver firmware
 
-The firmware of OSW, for the 25 W board (v0.3) and the 5 W board, on their Raspberry Pi Pico 2 (RP2350): operation,
+The firmware of OSW, for the 25 W and the 5 W board, on their Raspberry Pi Pico 2 (RP2350): operation,
 tests, calibration and diagnosis in one firmware ([Two boards](#two-boards)). Everything the radio can check about
 itself can be started from a computer over USB, so that a test program (or Claude, with the radio on USB and a dummy
 load) can work through the bring-up from the command line.

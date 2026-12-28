@@ -1,4 +1,4 @@
-"""Numbers of the layout of the 5 W board (OSW v0.2) that the scripts here need: where the display lies, the critical
+"""Numbers of the layout of the 5 W board (OSW v0.3) that the scripts here need: where the display lies, the critical
 ways and their targets (layoutcheck.py), the marks of the floor plan (floorplan.py) and the regions that the router
 keeps clear (route.py). hardware/osw-5w/LAYOUT.md explains them. Numbers only, without pcbnew, so that floorplan.py and
 route.py run on the host too. All positions are in mm from the rear left corner of the board.
@@ -57,8 +57,8 @@ SOURCE_VIAS = {"pads": ("3",), "least": 2, "reach": None}
 GATES = [("G1", 0.25), ("G2", 0.25), ("G3", 0.25)]             # on F.Cu, no vias
 # The loop of the input capacitors next to the half bridge of the envelope converter: the capacitors, then of each side
 # the net, the capacitors' pin, the transistor and its pins
-ENVELOPE_CAPS = ("C702", "C703")
-ENVELOPE_LOOP = [("+VIN", "1", "Q701", ("2",)), ("GND", "2", "Q702", ("2",))]
+ENVELOPE_CAPS = ("C713", "C703")
+ENVELOPE_LOOP = [("+VIN", "1", "Q701", ("3",)), ("GND", "2", "Q702", ("2",))]
 # Track widths of the matching networks up to K901, and what their nets may do besides the outer layers
 MATCHING = [(f"PA{b}_{s}", w) for b in BANDS for s, w in (("D", .6), ("S", .6), ("O", .8))] + [("PA_OUT", .8)]
 MATCHING_LAYERS = {"front_only": ("PA_OUT",)}
@@ -75,6 +75,9 @@ SPOTS = [(1, "U107", "tr"), (2, "Q802", "tl"), (3, "Q702", "tl"), (4, "R703", "t
 # regions that unrelated routes avoid on the outer layers, with the nets that belong there; those of the shared
 # circuits are in route.py
 REGIONS = {
-    "pa": (["Q801", "Q802", "Q803", "C805", "L801", "U802"], {"+5V"}),
-    "envelope": (["Q701", "Q702", "C702", "C703", "U701", "L701"], {"+VIN"}),
+    # the three transistors, the driver and the delay of the drive
+    "pa": (["Q801", "Q802", "Q803", "C805", "L801", "U802"], {"+5V", "/PA/DRV_DIS"}),
+    "envelope": (["Q701", "Q702", "C703", "C713", "U701", "L701"],
+                 {"+VIN", "/Envelope/SW_ENV", "/Envelope/GATE_H", "/Envelope/GATE_L", "/Envelope/HO_ENV",
+                  "/Envelope/LO_ENV", "/Envelope/HB_ENV", "/Envelope/VDD_ENV"}),
 }

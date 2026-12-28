@@ -1,5 +1,5 @@
 (version 1)
-# Custom rules of OSW v0.2, on top of the net classes in osw.kicad_pro.
+# Custom rules of the 5 W board (OSW v0.3), on top of the net classes in osw.kicad_pro.
 # Maintained with the routed PCB and explained in hardware/osw-5w/LAYOUT.md.
 
 # In1 is the reference plane of every signal: no tracks on it, only the ground zone.

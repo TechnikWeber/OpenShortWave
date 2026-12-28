@@ -1,5 +1,5 @@
-"""Bending of the radio board when the encoder, a button or the touch of the display is pressed or a cable pulls at
-the antenna jack, the board on standoffs at its mounting holes (docs/01 §5.3).
+"""Bending of the radio board, the 25 W and the 5 W one, when the encoder, a button or the touch of the display is
+pressed or a cable pulls at the antenna jack, the board on standoffs at its mounting holes (docs/01 §5.3).
 
 The board is a Kirchhoff plate of FR4, held at the holes. Finite elements: ACM rectangles (Adini-Clough-Melosh: w,
 dw/dx and dw/dy at each corner, 12 degrees of freedom), solved by a banded Cholesky factorisation in numpy. The
@@ -11,7 +11,9 @@ standoff). The real board lies between, nearer to clamped when the screws are ti
 
 Units: mm, N, MPa. Coordinates as on the board: from the rear-left corner, y towards the front edge.
 
-    .venv/bin/python sim/mech/plate.py              # about 40 s: results/results.json and the two figures
+    .venv/bin/python sim/mech/plate.py              # both boards, about 60 s: results.json and two figures each,
+                                                    # in results/25w and results/5w
+    .venv/bin/python sim/mech/plate.py --board 5w   # one of them
     .venv/bin/python sim/mech/plate.py --mesh 5     # coarser mesh, for the convergence check
 """
 import argparse
@@ -24,7 +26,6 @@ import time
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PCB = ROOT / "hardware/osw-25w/osw.kicad_pcb"
 OUT = pathlib.Path(__file__).resolve().parent / "results"
 
 T = 1.6                                   # board thickness [mm]
@@ -44,26 +45,43 @@ LOADS = {                                 # part: force [N], half width of the a
     "H8": (5.0, FACE / 2, "touch over H8"),
     "J901": (20.0, 5.0, "antenna jack"),   # a stiff coaxial cable, or the hand that plugs it: up or down
 }
-# v0.3 (275 x 150 mm): H4 sits on the right edge between the low-pass bank and the networks, the front right corner
-# lies under the heat sink, whose spacers MP804 and MP805 can carry a column (a male-female hex spacer from below
-# that screws into the heat sink); the heat sink's own stiffness is left out
-CASES = {                                 # holes that carry a standoff column down to the floor of the case
-    "three corners and H4 on the right edge": ["H1", "H2", "H3", "H4"],
-    "with H5 under the display": ["H1", "H2", "H3", "H4", "H5"],
-    "with H5 and H6 in front of the encoder": ["H1", "H2", "H3", "H4", "H5", "H6"],
-    "with H7 under the display as well": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"],
-    "with MP804 and MP805 under the heat sink": ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "MP804", "MP805"],
-    # since 27 December 2026: H9 beside the antenna jack, H10 on the rear edge, H11 between low-pass bank and networks
-    "with H9, H10 and H11 at the rear: the stack": ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "MP804", "MP805", "H9",
-                                                    "H10", "H11"],
+
+
+def steps(*rows):
+    """The columns added step by step: [(name of the case, all its holes, its short name)]."""
+    out, holes = [], []
+    for name, more, short in rows:
+        holes = holes + more
+        out.append((name, holes, short))
+    return out
+
+
+# The holes that carry a standoff column down to the floor of the case; the last case is the stack. H8 holds only the
+# display on both boards.
+CASES = {
+    # 275 x 150 mm: H4 sits on the right edge between the low-pass bank and the networks, the front right corner lies
+    # under the heat sink, whose spacers MP804 and MP805 can carry a column (a male-female hex spacer from below that
+    # screws into the heat sink); the heat sink's own stiffness is left out. Since 27 December 2026 H9 beside the antenna
+    # jack, H10 on the rear edge, H11 between low-pass bank and networks
+    "25w": steps(("three corners and H4 on the right edge", ["H1", "H2", "H3", "H4"], "four holes"),
+                 ("with H5 under the display", ["H5"], "with H5"),
+                 ("with H5 and H6 in front of the encoder", ["H6"], "six holes"),
+                 ("with H7 under the display as well", ["H7"], "seven holes"),
+                 ("with MP804 and MP805 under the heat sink", ["MP804", "MP805"], "nine columns"),
+                 ("with H9, H10 and H11 at the rear: the stack", ["H9", "H10", "H11"], "twelve columns")),
+    # 225 x 120 mm: a hole in every corner; since its revision v0.3 (28 December 2026) H9 on the rear edge
+    "5w": steps(("four corners", ["H1", "H2", "H3", "H4"], "four holes"),
+                ("with H5 under the display", ["H5"], "with H5"),
+                ("with H5 and H6 in front of the encoder", ["H6"], "six holes"),
+                ("with H7 under the display as well", ["H7"], "seven columns"),
+                ("with H9 at the rear: the stack", ["H9"], "eight columns")),
 }
-STACK = "with H9, H10 and H11 at the rear: the stack"              # the twelve columns of the stack
 
 
 # ------------------------------------------------------------------------------------------------------- the board
-def board():
+def board(name):
     """Size of the outline and the positions of all footprints, in board coordinates, from the board file."""
-    s = PCB.read_text()
+    s = (ROOT / f"hardware/osw-{name}/osw.kicad_pcb").read_text(encoding="utf-8")
     ox, oy = map(float, re.search(r"\(aux_axis_origin ([\d.\-]+) ([\d.\-]+)\)", s).groups())
     pts = []
     for blk in re.findall(r"\n\t\(gr_(?:line|arc)\n(.*?)\n\t\)", s, re.S):
@@ -222,9 +240,9 @@ def check(step):
 
 
 # ----------------------------------------------------------------------------------------------------------- main
-def run(step):
-    w, h, parts = board()
-    refs = {r for refs in CASES.values() for r in refs} | {r for r in LOADS if r.startswith("H")}
+def run(name, step):
+    w, h, parts = board(name)
+    refs = set(CASES[name][-1][1]) | {r for r in LOADS if r.startswith("H")}
     holes = {r: parts[r] for r in sorted(refs, key=lambda r: (r[:-3], int(r.lstrip("HMP"))))}
     loads = {r: parts[r] for r in LOADS}
     xs = lines(w, [0, w] + [p[0] + d for p in holes.values() for d in (-FACE / 2, 0, FACE / 2)]
@@ -239,10 +257,10 @@ def run(step):
                   if abs(xs[i] - cx) <= half + 1e-6 and abs(ys[j] - cy) <= half + 1e-6]
         for i, j in inside:                                      # the force shared by the nodes it pushes on
             f[plate.dof(i, j), col] = force / len(inside)
-    print(f"board {w:g} × {h:g} mm, mesh {step:g} mm: {len(xs)} × {len(ys)} nodes, {plate.n} unknowns, "
+    print(f"{name}: board {w:g} × {h:g} mm, mesh {step:g} mm: {len(xs)} × {len(ys)} nodes, {plate.n} unknowns, "
           f"band {plate.band}, smallest element {min(np.diff(xs).min(), np.diff(ys).min()):.2f} mm")
     res, maps = {}, {}
-    for case, refs in CASES.items():
+    for case, refs, _ in CASES[name]:
         res[case] = {}
         for support in ("pinned", "clamped"):
             t0 = time.time()
@@ -266,27 +284,32 @@ def run(step):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--board", choices=list(CASES), help="one board; without it both, one after the other")
     ap.add_argument("--mesh", type=float, default=MESH, help=f"element size in mm (default {MESH})")
     args = ap.parse_args()
     alpha, navier = check(args.mesh)
     print(f"check, simply supported square plate with a point load in the middle: alpha = {alpha:.5f}, "
           f"Navier series {navier:.5f} ({(alpha / navier - 1) * 100:+.2f} %)")
-    w, h, holes, loads, xs, ys, res, maps = run(args.mesh)
-    if args.mesh != MESH:
-        return
-    OUT.mkdir(exist_ok=True)
+    for name in [args.board] if args.board else CASES:
+        result = run(name, args.mesh)
+        if args.mesh == MESH:
+            save(name, alpha, navier, *result)
+
+
+def save(name, alpha, navier, w, h, holes, loads, xs, ys, res, maps):
+    (OUT / name).mkdir(parents=True, exist_ok=True)
     out = {"board_mm": [w, h], "thickness_mm": T, "flexural_modulus_MPa": E, "poisson": NU,
            "flexural_rigidity_Nmm": round(D, 1), "mesh_mm": MESH, "clamped_face_mm": FACE,
            "check": {"alpha_fem": round(alpha, 6), "alpha_navier": round(navier, 6)},
            "holes": holes, "loads": {r: {"at": loads[r], "force_N": LOADS[r][0], "area_mm": 2 * LOADS[r][1],
                                          "name": LOADS[r][2]} for r in LOADS},
-           "cases": {c: {"holes": CASES[c], "deflection_mm": res[c]} for c in CASES}}
-    (OUT / "results.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
-    plot(w, h, holes, loads, xs, ys, res, maps)
+           "cases": {c: {"holes": refs, "deflection_mm": res[c]} for c, refs, _ in CASES[name]}}
+    (OUT / name / "results.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    plot(name, w, h, holes, loads, xs, ys, res, maps)
 
 
 # ---------------------------------------------------------------------------------------------------------- figures
-def plot(w, h, holes, loads, xs, ys, res, maps):
+def plot(name, w, h, holes, loads, xs, ys, res, maps):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -304,14 +327,15 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
         "xtick.color": INK2, "ytick.color": INK2, "legend.frameon": False, "legend.fontsize": 9,
         "legend.labelcolor": INK, "lines.linewidth": 2.0})
     shown = ["SW1001", "H8", "J901"]
+    stack, columns, count = CASES[name][-1]                    # the stack, its columns and their number in words
 
-    # figure 1: where the board bends on the twelve columns of the stack, screws tight: encoder, touch over H8, jack
+    # figure 1: where the board bends on the columns of the stack, screws tight: encoder, touch over H8, jack
     levels = [0.0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 1.5, 2.0]
     cmap = LinearSegmentedColormap.from_list("blue", ["#ffffff", "#cfe2f8", "#257de0", "#0b3a72"])
     norm = BoundaryNorm(levels, cmap.N, extend="both")
     fig, axs = plt.subplots(len(shown), 1, figsize=(8.2, 3.75 * len(shown)), gridspec_kw={"hspace": 0.32})
     for k, (ax, ref) in enumerate(zip(axs, shown)):
-        z = maps[(STACK, "clamped")][list(LOADS).index(ref)]
+        z = maps[(stack, "clamped")][list(LOADS).index(ref)]
         cs = ax.contourf(xs, ys, z, levels=levels, cmap=cmap, norm=norm, extend="both")
         cl = ax.contour(xs, ys, z, levels=[0.02, 0.05, 0.1, 0.2, 0.5, 1.0], colors=INK2, linewidths=0.7)
         rear = loads[ref][1] < 30                          # at the rear edge the arrow comes from below
@@ -321,13 +345,15 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
             t.set_bbox({"facecolor": "white", "edgecolor": "none", "pad": 0.8, "alpha": 0.85})
         ax.add_patch(Rectangle((0, 0), w, h, fill=False, edgecolor=INK2, lw=1.0))
         for r in holes:
-            column = r in CASES[STACK]
+            column = r in columns
             ax.add_patch(Circle(holes[r], 3.2, facecolor=INK if column else "white", edgecolor=INK if not column
                                 else "white", lw=1.2, zorder=4))
-            left = holes[r][0] > w - 30                    # the name beside the hole, inwards at the right edge
+            left = holes[r][0] > w - 30 or any(           # the name beside the hole: inwards at the right edge, away
+                0 < loads[q][0] - half - holes[r][0] < 14 and abs(loads[q][1] - holes[r][1]) < half + 3    # from a part
+                for q, (_, half, _) in LOADS.items() if not q.startswith("H"))
             ax.annotate(r, holes[r], xytext=(-8 if left else 8, 0), textcoords="offset points",
                         ha="right" if left else "left", va="center", fontsize=8.5, color=INK, zorder=5)
-        for r, (force, half, name) in LOADS.items():
+        for r, (force, half, _) in LOADS.items():
             if r.startswith("H"):
                 continue
             ax.add_patch(Rectangle((loads[r][0] - half, loads[r][1] - half), 2 * half, 2 * half,
@@ -337,9 +363,9 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
                     ha="center", va="top" if rear else "bottom", fontsize=9, color=INK, zorder=6,
                     bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.8, "alpha": 0.85},
                     arrowprops={"arrowstyle": "-|>", "color": C[1], "lw": 1.5, "shrinkA": 0, "shrinkB": 9})
-        v = res[STACK][ref]["clamped"]
-        name = LOADS[ref][2]
-        ax.set_title(f"{name[0].upper() + name[1:]}, {LOADS[ref][0]:g} N: {v:.2g} mm there", pad=6)
+        v = res[stack][ref]["clamped"]
+        part = LOADS[ref][2]
+        ax.set_title(f"{part[0].upper() + part[1:]}, {LOADS[ref][0]:g} N: {v:.2g} mm there", pad=6)
         ax.set_xlim(-2, w + 2)
         ax.set_ylim(h + 2, -2)
         ax.set_aspect("equal")
@@ -357,18 +383,17 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
                   columnspacing=1.4)
     bar = fig.colorbar(cs, ax=axs, orientation="horizontal", fraction=0.018, pad=0.065, aspect=60,
                        ticks=levels, spacing="uniform", format=matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
-    bar.set_label("Deflection [mm] on the twelve columns of the stack, standoffs screwed tight (clamped)", color=INK)
+    bar.set_label(f"Deflection [mm] on the {count} of the stack, standoffs screwed tight (clamped)", color=INK)
     bar.outline.set_edgecolor(AXIS)
-    fig.savefig(OUT / "fig1_deflection_map.png", bbox_inches="tight", facecolor="white")
+    fig.savefig(OUT / name / "fig1_deflection_map.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
     # figure 2: deflection under each control, from clamped to pinned
     fig, ax = plt.subplots(figsize=(9.0, 7.2))
-    short = ["four holes", "with H5", "six holes", "seven holes", "nine columns", "twelve columns"]
     names = [f"{LOADS[r][2][0].upper() + LOADS[r][2][1:]} ({LOADS[r][0]:g} N)" for r in LOADS]
-    for k, case in enumerate(CASES):
+    for k, (case, _, short) in enumerate(CASES[name]):
         for i, r in enumerate(LOADS):
-            y = i + (k - (len(CASES) - 1) / 2) * 0.145
+            y = i + (k - (len(CASES[name]) - 1) / 2) * 0.145
             lo, hi = res[case][r]["clamped"], res[case][r]["pinned"]
             if hi <= 1e-6:                                       # the load stands right on a column
                 ax.text(0.0033, y, "0: on a column", va="center", fontsize=7.5, color=C[k])
@@ -377,8 +402,9 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
             ax.plot([lo], [y], "o", ms=7, color=C[k], mec="white", mew=1.5, zorder=4)
             ax.plot([hi], [y], "o", ms=7, color="white", mec=C[k], mew=2.0, zorder=4)
             if i == 0:
-                ax.text(hi * 1.18, y, f"{short[k]}: {lo:#.2g}–{hi:#.2g} mm", va="center", fontsize=8.5, color=INK)
-    handles = [Line2D([], [], color=C[k], lw=2.0, label=case[0].upper() + case[1:]) for k, case in enumerate(CASES)]
+                ax.text(hi * 1.18, y, f"{short}: {lo:#.2g}–{hi:#.2g} mm", va="center", fontsize=8.5, color=INK)
+    handles = [Line2D([], [], color=C[k], lw=2.0, label=case[0].upper() + case[1:])
+               for k, (case, _, _) in enumerate(CASES[name])]
     handles.insert(1, Line2D([], [], ls="", marker="o", ms=8, color=INK2, mec="white",
                              label="filled: screws tight (clamped)"))
     handles.insert(3, Line2D([], [], ls="", marker="o", ms=8, color="white", mec=INK2, mew=2.0,
@@ -395,7 +421,7 @@ def plot(w, h, holes, loads, xs, ys, res, maps):
     ax.set_xlabel("Deflection under the part [mm], log scale")
     ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=3, handlelength=1.6,
               columnspacing=1.4, fontsize=8.5)
-    fig.savefig(OUT / "fig2_deflection_at_controls.png", bbox_inches="tight", facecolor="white")
+    fig.savefig(OUT / name / "fig2_deflection_at_controls.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 

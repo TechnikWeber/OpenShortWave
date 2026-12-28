@@ -49,7 +49,6 @@ power = shared.power(
 
 # --------------------------------------------------------------------------- MCU
 mcu = shared.mcu(
-    BOARD,
     "BANDxx: low-pass and band-pass relay of a band (also in receive). PANxx: the relay at the output\n"
     "of its class E network and the clock of its stage (U802, sheet PA), only while transmitting. After reset the\n"
     "TCA9555 pins are inputs with 100 kΩ pull-ups: R212–R219 hold the inputs of U205 at 0.3 V (off below 0.6 V),\n"
@@ -58,33 +57,15 @@ mcu = shared.mcu(
     p00="GND")
 
 # --------------------------------------------------------------------------- envelope
-LFPAK_SYM, LFPAK56 = "Transistor_FET:PSMN5R2-60YL", "Package_TO_SOT_SMD:LFPAK56"
-PSMN = src("PSMN7R5-30YLDX", "Nexperia")
 envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchronous buck 384 kHz, LC order 4", [
-    ("Half bridge", "Center-aligned PWM from the Pico with dead time. U701 (UCC27282) drives two N-FETs, the high one\n"
-     "from the bootstrap capacitor C711 (diode on chip): ENV_PWM_H high turns Q701 on, ENV_PWM_L high Q702. R701/R702\n"
-     "hold both inputs low, so both FETs stay off without 3.3 V, in reset and while the Pico boots; U701 also refuses\n"
-     "both inputs high. R706 and D702 keep a surge on +VIN (D102 lets 26 V through) below the 20 V that U701 stands.\n"
-     "C703 and C708–C710 right at the half bridge carry its ripple current (1.5 A rms, 3.3 A for moments into SWR 3).\n"
-     "R709/C712: snubber at the switch node, only if its edges ring.", [
-        Part("osw:UCC27282", "U701", "UCC27282", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", {
-            "VDD": "VDD_ENV", "VSS": "GND", "HI": "ENV_PWM_H", "LI": "ENV_PWM_L", "HB": "HB_ENV", "HO": "HO_ENV",
-            "HS": "SW_ENV", "LO": "LO_ENV"}, fields=src("UCC27282DR", TI)),
-        R("R706", "47", "+VIN", "VDD_ENV", R1206),
-        Part("Device:D_Zener", "D702", "SMAJ15A", "Diode_SMD:D_SMA", {"K": "VDD_ENV", "A": "GND"}, rot_=90,
-             fields=src("824500151", alt=("Littelfuse", "SMAJ15A"))),
-        C("C701", "1µ 25V", "VDD_ENV", "GND"), C("C702", "100n", "VDD_ENV", "GND"),
-        Part("power:PWR_FLAG", "#FLG12", "PWR_FLAG", "", {"1": "VDD_ENV"}),
-        C("C711", "100n", "HB_ENV", "SW_ENV"),
-        R("R707", "10", "HO_ENV", "GATE_H"), R("R708", "2.2", "LO_ENV", "GATE_L"),
-        R("R701", "4.7k", "ENV_PWM_H", "GND"), R("R702", "4.7k", "ENV_PWM_L", "GND"),
-        Part(LFPAK_SYM, "Q701", "PSMN7R5-30YLD", LFPAK56, {"G": "GATE_H", "D": "+VIN", "S": "SW_ENV"}, fields=PSMN),
-        Part(LFPAK_SYM, "Q702", "PSMN7R5-30YLD", LFPAK56, {"G": "GATE_L", "D": "SW_ENV", "S": "GND"}, fields=PSMN),
-        *[C(f"C{n}", "10µ 25V", "+VIN", "GND", C1210) for n in (703, 708, 709, 710)],
-        C("C713", "100n", "+VIN", "GND"),
-        R("R709", "4.7", "SW_ENV", "SNUB_ENV", R1206, dnp=True), C("C712", "1n C0G", "SNUB_ENV", "GND", dnp=True),
-        TP("TP701", "SW_ENV"),
-    ]),
+    shared.half_bridge(
+        "C703 and C708–C710 right at the half bridge carry its ripple current (1.5 A rms, 3.3 A for moments into SWR 3).\n"
+        "R709/C712: snubber at the switch node, only if its edges ring.",
+        fet=("Transistor_FET:PSMN5R2-60YL", "PSMN7R5-30YLD", "Package_TO_SOT_SMD:LFPAK56",
+             src("PSMN7R5-30YLDX", "Nexperia")),
+        bulk=[C(f"C{n}", "10µ 25V", "+VIN", "GND", C1210) for n in (703, 708, 709, 710)],
+        snubber=[R("R709", "4.7", "SW_ENV", "SNUB_ENV", R1206, dnp=True),
+                 C("C712", "1n C0G", "SNUB_ENV", "GND", dnp=True)]),
     ("LC low-pass, order 4, 40 kHz", "22 µH / 1.5 µF / 15 µH / 330 nF and the RF bypass capacitors at the chokes of the\n"
      "PA (sheet PA: 89 nF with every band fitted, 20 nF in the first build). Into the 3.1–4.3 Ω of the stage at 25 W it\n"
      "stays within −1.8 and +0.8 dB up to 20 kHz, falls by 3 dB at 42 kHz and by 81–83 dB at 384 kHz (sim/pa). Film\n"
@@ -171,18 +152,11 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: one EPC2052 per band, one heat sin
         C("C804", "330n", "+VIN", "GND"), C("C805", "10µ", "+5VP", "GND", C1206),
         C("C803", "10µ", "+5VP", "GND", C1206), TP("TP803", "+5VP"),
     ]),
-    ("Delay of the drive", "PA_EN_N reaches IN− of the four drivers through R805/C806 and the Schmitt trigger U804\n"
-     "(DRV_DIS, high = drive off). At a reset R205 pulls PA_EN_N high at once and R701/R702 stop the converter: the\n"
-     "drive runs on for at least 0.38 ms (0.8 ms typical, 1.9 ms at most) while V_ENV falls below 0.5 V in 0.12 ms\n"
-     "(sim/pa, firmware limits). Enabling takes 0.4–0.8 ms. Firmware: V_ENV only 1.5 ms after PA_EN_N goes low;\n"
-     "PA_EN_N high only once V_ENV is below 0.5 V; relays 2 ms after that. R806 (1 kΩ) keeps the current into the\n"
-     "drivers below 2.7 mA when USB alone supplies the Pico and +5VP is off; enabled, IN− stays below 0.21 V.", [
-        R("R805", "10k", "PA_EN_N", "DRV_RC"), C("C806", "47n", "DRV_RC", "GND"),
-        Part("74xGxx:74LVC1G17", "U804", "74LVC1G17", "Package_TO_SOT_SMD:SOT-23-5",
-             {"2": "DRV_RC", "4": "DRV_DLY", "3": "GND", "5": "+3V3"}, fields=src("SN74LVC1G17DBVR", TI)),
-        C("C807", "100n", "+3V3", "GND"),
-        R("R806", "1k", "DRV_DLY", "DRV_DIS"), TP("TP802", "DRV_DIS"),
-    ]),
+    shared.drive_delay(
+        "IN− of the four drivers", "0.12",
+        "R806 (1 kΩ) keeps the current into the\n"
+        "drivers below 2.7 mA when USB alone supplies the Pico and +5VP is off; enabled, IN− stays below 0.21 V.",
+        tp="TP802"),
     *[stage(i, b) for i, b in enumerate(BANDS)],
     ("Temperature and heat sink", "U803 sits 2 mm behind the heat sink: the firmware adds 19 K/W times the loss of the\n"
      "transistor (sim/pa, heat path). HS801: Fischer SK 04, 37.5 mm, on the four dies over pieces of Würth WE-TGF\n"
@@ -273,7 +247,7 @@ lowpass = shared.lowpass(
 
 # --------------------------------------------------------------------------- front panel
 front = shared.front(
-    BOARD, 11,
+    11,
     "Mounting holes on GND (case ground). H5 and H7 sit under the rear corners of the display, H6 in\n"
     "front of the encoder; the display stands on H3, H5, H7 and H8, and H8 holds only the display. H4\n"
     "sits on the right edge between the low-pass bank and the networks (v0.2: the front right corner).\n"
@@ -281,5 +255,5 @@ front = shared.front(
     "male-female M3 hex spacer from below that screws into the heat sink. H9 beside the antenna jack and\n"
     "H10 at the rear edge, H11 between the low-pass bank and the networks (sim/mech).")
 
-SHEETS = [power, mcu, shared.SYNTH, shared.receiver(BOARD), shared.CODEC, envelope, pa, rfout, front, panet, lowpass,
+SHEETS = [power, mcu, shared.SYNTH, shared.RECEIVER, shared.CODEC, envelope, pa, rfout, front, panet, lowpass,
           shared.BANDPASS]

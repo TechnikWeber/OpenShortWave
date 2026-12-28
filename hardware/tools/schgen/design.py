@@ -48,12 +48,11 @@ WE_R = {  # WRIS-RSKS thick film, anti-sulfur: 0805 and 1206, 1 %, 0.25 W (330 �
     (R0805, "0"): "560112120002", (R0805, "10"): "560112120008", (R0805, "100"): "560112120020",
     (R0805, "330"): "560112120014", (R0805, "1k"): "560112120027", (R0805, "4.7k"): "560112120030",
     (R0805, "10k"): "560112120004", (R0805, "22k"): "560112120032", (R0805, "47k"): "560112120034",
-    (R0805, "100k"): "560112120013", (R0805, "470k"): "560112120009", (R1206, "2.2k"): "560112132019",
+    (R0805, "100k"): "560112120013", (R1206, "2.2k"): "560112132019",
     (R0805, "2.2"): "560112120018", (R1206, "1.2"): "560112132010", (R0603, "5.6"): "560112116051"}
 WE_C = {  # WCAP-CSGP up to 100 V (NP0 = C0G 50 V, X7R 50 V or 25 V, X5R 16 V or 10 V), WCAP-CSMH 200 V and up,
     # WCAP-FTBP (polypropylene) and WCAP-FTBE (polyester) film
-    (C0805, "15p C0G"): "885012007052", (C0805, "47p C0G"): "885012007055", (C0805, "150p C0G"): "885012007058",
-    (C0805, "220p C0G"): "885012007059",
+    (C0805, "47p C0G"): "885012007055", (C0805, "150p C0G"): "885012007058", (C0805, "220p C0G"): "885012007059",
     (C0805, "1n C0G"): "885012007063", (C0805, "10n"): "885012207092", (C0805, "100n"): "885012207098",
     (C0805, "330n"): "885012207101", (C0805, "1µ"): "885012207078", (C0805, "1µ 25V"): "885012207078",
     (C1206, "10µ"): "885012208069", (C1206, "10µ 25V"): "885012208069", (C1206, "22µ"): "885012108018",
@@ -69,7 +68,7 @@ STD_C = {  # second sources of the Würth capacitors: (footprint, Value field) -
     (C0805, "330n"): (SAM, "CL21B334KBFNNNE"), (C0805, "1µ"): (MU, "GRM21BR71E105KA99L"),
     (C0805, "1µ 25V"): (MU, "GRM21BR71E105KA99L"), (C0805, "1n C0G"): (MU, "GRM2165C1H102JA01D"),
     **{(C0805, f"{v} C0G"): (MU, f"GRM2165C1H{code}JA01D") for v, code in (
-        ("15p", "150"), ("47p", "470"), ("150p", "151"), ("220p", "221"))},
+        ("47p", "470"), ("150p", "151"), ("220p", "221"))},
     (C1206, "10µ"): (MU, "GRM31CR71E106KA12L"), (C1206, "10µ 25V"): (MU, "GRM31CR71E106KA12L"),
     (C1206, "22µ"): (MU, "GRM31CR61C226KE15L"), (C1210, "10µ 25V"): (MU, "GRM32ER71E106KA12L"),
     **{(C1206, f"{v} C0G 100V"): (MU, f"GRM3195C2A{code}JA01D") for v, code in (("220p", "221"), ("330p", "331"))},
@@ -271,15 +270,13 @@ def power(note, protection, u101):
 PICO = "osw:RaspberryPi_Pico_2"
 
 
-def _pico(board):
-    u701 = "U701\ninverts H" if board.lacks("half-bridge") else "HI\nand LI of U701"
-    note = (
-        "GP2/GP3: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP6/GP7: I²C1 for\n"
-        f"the slow parts. GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned, high = FET on ({u701}"
-        "). GP18/GP19: Si5351 bus, timed by the PIO (GP2/GP3 in the quick test); GP20 next to them: CLK_MON\n"
-        "for the PIO counter. GP4: clock of the front buck U107 (PWM, 150 MHz ÷ 70 = 2.1429 MHz). R209–R211 and R220\n"
-        "right at the pins slow the edges.")
-    return ("Pico 2", note, [
+PICO_2 = (
+    "Pico 2",
+    "GP2/GP3: SPI0 to the display (SCK, MOSI), GP5 its D/C, GP1 the backlight (PWM). GP6/GP7: I²C1 for\n"
+    "the slow parts. GP10–13: I²S to the codec (PIO). GP14/15: envelope PWM, center-aligned, high = FET on (HI\n"
+    "and LI of U701). GP18/GP19: Si5351 bus, timed by the PIO (GP2/GP3 in the quick test); GP20 next to them: CLK_MON\n"
+    "for the PIO counter. GP4: clock of the front buck U107 (PWM, 150 MHz ÷ 70 = 2.1429 MHz). R209–R211 and R220\n"
+    "right at the pins slow the edges.", [
         Part(PICO, "U201", "Pico 2", "Module:RaspberryPi_Pico_Common_THT", {
             "GPIO0": "KEY2_N", "GPIO1": "LCD_BL", "GPIO2": "LCD_SCK", "GPIO3": "LCD_MOSI", "GPIO4": "CLK_5VF",
             "GPIO5": "LCD_DC", "GPIO6": "I2C_SDA", "GPIO7": "I2C_SCL", "GPIO8": "PTT_N", "GPIO9": "KEY_N",
@@ -322,18 +319,15 @@ PULL_UPS = (
     ])
 
 
-def _housekeeping(board, p00, p01, p15):
+def _housekeeping(p00, p01, p15):
     """p00, p01, p15: the nets of the three pins that tell the firmware which board it is on."""
-    symbol = "osw:TCA9555PWR_ID"
-    note = (
+    return (
+        "Port expander (0x20) and housekeeping ADC (0x48)",
         "ADS1115: PA current, input voltage, PA temperature, envelope.\n"
         "Board ID at U203, open inputs read high (pull-ups inside): P00 at GND is the 25 W board, all open the 5 W "
         "board;\n"
-        "P01 and P15 stay free for other boards. The firmware transmits only with the table of the board it finds.")
-    if board.lacks("board-id"):
-        symbol, note = "Interface_Expansion:TCA9555PWR", note.split("\n")[0]
-    return ("Port expander (0x20) and housekeeping ADC (0x48)", note, [
-        Part(symbol, "U203", "TCA9555PWR", "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", {
+        "P01 and P15 stay free for other boards. The firmware transmits only with the table of the board it finds.", [
+        Part("osw:TCA9555PWR_ID", "U203", "TCA9555PWR", "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", {
             "VCC": "+3V3", "GND": "GND", "SCL": "I2C_SCL", "SDA": "I2C_SDA", "A0": "GND", "A1": "GND", "A2": "GND",
             "~{INT}": None, "P00": p00, "P01": p01, "P02": "BTN1_N", "P03": "BTN2_N",
             "P04": "BAND80", "P05": "BAND40", "P06": "BAND20", "P07": "BAND10", "P10": "PAN80", "P11": "PAN40",
@@ -376,10 +370,10 @@ TX11_LOCK = (
     ])
 
 
-def mcu(board, relays, p00=None, p01=None, p15=None):
+def mcu(relays, p00=None, p01=None, p15=None):
     """The sheet MCU. relays: the note on the band relays; p00, p01, p15: the board ID at U203 (None: open)."""
     return Sheet("MCU", "mcu.kicad_sch", "Raspberry Pi Pico 2, port expander, housekeeping ADC", [
-        _pico(board), PICO_SUPPLY, PULL_UPS, _housekeeping(board, p00, p01, p15), _band_relays(relays), TX11_LOCK])
+        PICO_2, PICO_SUPPLY, PULL_UPS, _housekeeping(p00, p01, p15), _band_relays(relays), TX11_LOCK])
 
 
 # --------------------------------------------------------------------------- synthesizer
@@ -437,30 +431,22 @@ QSD = (
     ])
 
 
-def _iq_amplifiers(board):
-    note = "I = 0° − 180°, Q = 90° − 270°. AC-coupled into the codec (10 kΩ input)."
-    if board.lacks("iq-470"):
-        rin, rfb, cfb = "4.7k", "470k", "15p C0G"
-    else:
-        rin, rfb, cfb = "470", "47k", "150p C0G"
-        note += (" 470 Ω at the inputs, as their\n"
-                 "noise sets the noise figure of the receiver (sim/qsd: 14–17 dB, 24–27 dB with 4.7 kΩ and 470 kΩ).")
-    return ("I/Q difference amplifiers, gain 100", note, [
+IQ_AMPLIFIERS = (
+    "I/Q difference amplifiers, gain 100",
+    "I = 0° − 180°, Q = 90° − 270°. AC-coupled into the codec (10 kΩ input). 470 Ω at the inputs, as their\n"
+    "noise sets the noise figure of the receiver (sim/qsd: 14–17 dB, 24–27 dB with 4.7 kΩ and 470 kΩ).", [
         *opamp("osw:LT6231", "U403", "LT6231", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
                ("I_P", "I_N", "I_AMP"), ("Q_P", "Q_N", "Q_AMP"), "+5VA", fields=src("LT6231CS8#PBF", "Analog Devices")),
         C("C412", "100n", "+5VA", "GND"),
-        R("R403", rin, "QSD_0", "I_N"), R("R404", rin, "QSD_180", "I_P"),
-        R("R405", rfb, "I_AMP", "I_N"), C("C413", cfb, "I_AMP", "I_N"), R("R406", rfb, "I_P", "VBIAS"),
-        R("R407", rin, "QSD_90", "Q_N"), R("R408", rin, "QSD_270", "Q_P"),
-        R("R409", rfb, "Q_AMP", "Q_N"), C("C414", cfb, "Q_AMP", "Q_N"), R("R410", rfb, "Q_P", "VBIAS"),
+        R("R403", "470", "QSD_0", "I_N"), R("R404", "470", "QSD_180", "I_P"),
+        R("R405", "47k", "I_AMP", "I_N"), C("C413", "150p C0G", "I_AMP", "I_N"), R("R406", "47k", "I_P", "VBIAS"),
+        R("R407", "470", "QSD_90", "Q_N"), R("R408", "470", "QSD_270", "Q_P"),
+        R("R409", "47k", "Q_AMP", "Q_N"), C("C414", "150p C0G", "Q_AMP", "Q_N"), R("R410", "47k", "Q_P", "VBIAS"),
         C("C415", "10µ", "I_AMP", "RX_I", C1206), C("C416", "10µ", "Q_AMP", "RX_Q", C1206),
         TP("TP401", "I_AMP"), TP("TP402", "Q_AMP"),
     ])
-
-
-def receiver(board):
-    return Sheet("Receiver", "receiver.kicad_sch", "Band-pass, Tayloe QSD, I/Q amplifiers", [
-        RX_PROTECTION, RX_DIVIDER, QSD, _iq_amplifiers(board)])
+RECEIVER = Sheet("Receiver", "receiver.kicad_sch", "Band-pass, Tayloe QSD, I/Q amplifiers", [
+    RX_PROTECTION, RX_DIVIDER, QSD, IQ_AMPLIFIERS])
 
 
 # --------------------------------------------------------------------------- codec
@@ -485,7 +471,57 @@ CODEC = Sheet("Codec", "codec.kicad_sch", "PCM3060: 24-bit ADC (RX I/Q) and DAC 
     ]),
 ])
 
+
+# --------------------------------------------------------------------------- envelope
+def half_bridge(note, fet, bulk, snubber=()):
+    """The group Half bridge of the sheet Envelope. note: what its note says of the capacitors and the snubber; fet:
+    symbol, value, footprint and order code of the two N-FETs; bulk: the capacitors of the converter's ripple current;
+    snubber: R709 and C712 at the switch node."""
+    lib, value, fp, fields = fet
+    return (
+        "Half bridge",
+        "Center-aligned PWM from the Pico with dead time. U701 (UCC27282) drives two N-FETs, the high one\n"
+        "from the bootstrap capacitor C711 (diode on chip): ENV_PWM_H high turns Q701 on, ENV_PWM_L high Q702. R701/R702\n"
+        "hold both inputs low, so both FETs stay off without 3.3 V, in reset and while the Pico boots; U701 also refuses\n"
+        "both inputs high. R706 and D702 keep a surge on +VIN (D102 lets 26 V through) below the 20 V that U701 stands.\n"
+        + note, [
+            Part("osw:UCC27282", "U701", "UCC27282", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", {
+                "VDD": "VDD_ENV", "VSS": "GND", "HI": "ENV_PWM_H", "LI": "ENV_PWM_L", "HB": "HB_ENV", "HO": "HO_ENV",
+                "HS": "SW_ENV", "LO": "LO_ENV"}, fields=src("UCC27282DR", TI)),
+            R("R706", "47", "+VIN", "VDD_ENV", R1206),
+            Part("Device:D_Zener", "D702", "SMAJ15A", "Diode_SMD:D_SMA", {"K": "VDD_ENV", "A": "GND"}, rot_=90,
+                 fields=src("824500151", alt=("Littelfuse", "SMAJ15A"))),
+            C("C701", "1µ 25V", "VDD_ENV", "GND"), C("C702", "100n", "VDD_ENV", "GND"),
+            Part("power:PWR_FLAG", "#FLG12", "PWR_FLAG", "", {"1": "VDD_ENV"}),
+            C("C711", "100n", "HB_ENV", "SW_ENV"),
+            R("R707", "10", "HO_ENV", "GATE_H"), R("R708", "2.2", "LO_ENV", "GATE_L"),
+            R("R701", "4.7k", "ENV_PWM_H", "GND"), R("R702", "4.7k", "ENV_PWM_L", "GND"),
+            Part(lib, "Q701", value, fp, {"G": "GATE_H", "D": "+VIN", "S": "SW_ENV"}, fields=fields),
+            Part(lib, "Q702", value, fp, {"G": "GATE_L", "D": "SW_ENV", "S": "GND"}, fields=fields),
+            *bulk, C("C713", "100n", "+VIN", "GND"),
+            *snubber, TP("TP701", "SW_ENV"),
+        ])
+
+
 # --------------------------------------------------------------------------- PA
+def drive_delay(inputs, v_env_ms, note, tp):
+    """The group Delay of the drive of the sheet PA. inputs: which inputs DRV_DIS reaches; v_env_ms: how fast V_ENV falls
+    below 0.5 V; note: what R806 does there; tp: the designator of the test point."""
+    return (
+        "Delay of the drive",
+        f"PA_EN_N reaches {inputs} through R805/C806 and the Schmitt trigger U804\n"
+        "(DRV_DIS, high = drive off). At a reset R205 pulls PA_EN_N high at once and R701/R702 stop the converter: the\n"
+        f"drive runs on for at least 0.38 ms (0.8 ms typical, 1.9 ms at most) while V_ENV falls below 0.5 V in {v_env_ms} ms\n"
+        "(sim/pa, firmware limits). Enabling takes 0.4–0.8 ms. Firmware: V_ENV only 1.5 ms after PA_EN_N goes low;\n"
+        f"PA_EN_N high only once V_ENV is below 0.5 V; relays 2 ms after that. {note}", [
+            R("R805", "10k", "PA_EN_N", "DRV_RC"), C("C806", "47n", "DRV_RC", "GND"),
+            Part("74xGxx:74LVC1G17", "U804", "74LVC1G17", "Package_TO_SOT_SMD:SOT-23-5",
+                 {"2": "DRV_RC", "4": "DRV_DLY", "3": "GND", "5": "+3V3"}, fields=src("SN74LVC1G17DBVR", TI)),
+            C("C807", "100n", "+3V3", "GND"),
+            R("R806", "1k", "DRV_DLY", "DRV_DIS"), TP(tp, "DRV_DIS"),
+        ])
+
+
 TEMP_SENSOR = [
     Part("Sensor_Temperature:MCP9700Ax-ETT", "U803", "MCP9700A", "Package_TO_SOT_SMD:SOT-23",
          {"V_{DD}": "+3V3", "V_{OUT}": "TEMP_PA", "GND": "GND"}, fields=src("MCP9700AT-E/TT", "Microchip")),
@@ -695,21 +731,15 @@ LOUDSPEAKER = (
     ])
 
 
-def _display(board):
-    reset = (
-        ". RESET comes\n"
-        "from R1022/C1021 at power-on and from GPIO1 of U1003 (group Touch): without CS only a reset brings the\n"
-        "controller back in step after a transfer cut short.")
-    if board.lacks("display-reset"):
-        reset = ", RESET comes\nfrom R1022/C1021 (the firmware also sends a soft reset)."
-    note = (
-        "SPI TFT with resistive touch, in the 14-pin order of the common red boards: 4 inch ST7796S\n"
-        f"(MSP4021, planned) or 3.5 inch ILI9488 (MSP3520). CS is tied low (the only device on these lines){reset}"
-        " Q1001 switches the backlight from +3V3F, GP1 low = on,\n"
-        "PWM for dimming; R1024 keeps it off during reset. R209–R211 (sheet MCU) at the Pico damp the edges.\n"
-        "Pins 10–14: the touch controller (XPT2046) on the SPI of U1003; R1027 pulls T_IRQ up.\n"
-        "J1005: elevated socket, 13.59 mm high; the module plugs in and stands on 17 mm standoffs, above the toroids.")
-    return ("Display connector", note, [
+DISPLAY = (
+    "Display connector",
+    "SPI TFT with resistive touch, in the 14-pin order of the common red boards: 4 inch ST7796S\n"
+    "(MSP4021, planned) or 3.5 inch ILI9488 (MSP3520). CS is tied low (the only device on these lines). RESET comes\n"
+    "from R1022/C1021 at power-on and from GPIO1 of U1003 (group Touch): without CS only a reset brings the\n"
+    "controller back in step after a transfer cut short. Q1001 switches the backlight from +3V3F, GP1 low = on,\n"
+    "PWM for dimming; R1024 keeps it off during reset. R209–R211 (sheet MCU) at the Pico damp the edges.\n"
+    "Pins 10–14: the touch controller (XPT2046) on the SPI of U1003; R1027 pulls T_IRQ up.\n"
+    "J1005: elevated socket, 13.59 mm high; the module plugs in and stands on 17 mm standoffs, above the toroids.", [
         Part("Connector_Generic:Conn_01x14", "J1005", "TFT SPI", "osw:Samtec_ESW-114-23-x-S_1x14_P2.54mm_Vertical", {
             "1": "+3V3F", "2": "GND", "3": "GND", "4": "LCD_RST", "5": "DISP_DC", "6": "DISP_MOSI", "7": "DISP_SCK",
             "8": "LCD_LED", "9": None, "10": "T_CLK", "11": "T_CS", "12": "T_DIN", "13": "T_DO", "14": "T_IRQ"},
@@ -723,42 +753,30 @@ def _display(board):
     ])
 
 
-def _touch(board):
-    note = (
-        "XPT2046 on the module. U1003 bridges I2C1 (0x28) to an SPI of its own at 455 kHz, so the\n"
-        "display SPI and the Pico pins stay as they are. The firmware polls the touch; T_IRQ is not needed. "
-        "R1028/R1029\ndamp the edges towards the module; R1030 is the pull-up the data sheet asks for on INT.")
-    ss0, gpio1, resistors = "T_CS", None, []
-    if not board.lacks("touch-cs"):
-        ss0 = "RTP_CS"
-        resistors.append(R("R1031", "1k", "RTP_CS", "T_CS"))
-        note += (
-            " U1003 drives T_CS high\n"
-            "from its reset on: R1031 keeps that current small while USB alone supplies the Pico and the module is "
-            "off.")
-    if not board.lacks("display-reset"):
-        gpio1 = "LCD_RST_IO"
-        resistors.append(R("R1032", "1k", "LCD_RST_IO", "LCD_RST"))
-        note += (
-            "\nGPIO1 resets the display: open drain, low for 10 ms pulls LCD_RST to 0.3 V against R1022. Until the "
-            "firmware\nsets it up it drives high like T_CS, so R1032 limits that current as R1031 does.")
-    return ("Touch, resistive", note, [
+TOUCH = (
+    "Touch, resistive",
+    "XPT2046 on the module. U1003 bridges I2C1 (0x28) to an SPI of its own at 455 kHz, so the\n"
+    "display SPI and the Pico pins stay as they are. The firmware polls the touch; T_IRQ is not needed. R1028/R1029\n"
+    "damp the edges towards the module; R1030 is the pull-up the data sheet asks for on INT. U1003 drives T_CS high\n"
+    "from its reset on: R1031 keeps that current small while USB alone supplies the Pico and the module is off.\n"
+    "GPIO1 resets the display: open drain, low for 10 ms pulls LCD_RST to 0.3 V against R1022. Until the firmware\n"
+    "sets it up it drives high like T_CS, so R1032 limits that current as R1031 does.", [
         Part("Interface_Expansion:SC18IS606PW", "U1003", "SC18IS606PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", {
             "SDA": "I2C_SDA", "SCL": "I2C_SCL", "~{INT}": "RTP_INT", "~{RESET}": "+3V3", "A0": "GND", "A1": "GND",
-            "A2": "GND", "~{SS0}/GPIO0": ss0, "~{SS1}/GPIO1": gpio1, "~{SS2}/GPIO2": None, "MOSI": "RTP_MOSI",
-            "SPICLK": "RTP_CLK", "MISO": "T_DO", "V_{DD}": "+3V3", "VREFP": "+3V3", "V_{SS}": "GND"},
-             fields=src("SC18IS606PWJ", "NXP Semiconductors")),
+            "A2": "GND", "~{SS0}/GPIO0": "RTP_CS", "~{SS1}/GPIO1": "LCD_RST_IO", "~{SS2}/GPIO2": None,
+            "MOSI": "RTP_MOSI", "SPICLK": "RTP_CLK", "MISO": "T_DO", "V_{DD}": "+3V3", "VREFP": "+3V3",
+            "V_{SS}": "GND"}, fields=src("SC18IS606PWJ", "NXP Semiconductors")),
         C("C1024", "100n", "+3V3", "GND"),
         R("R1030", "10k", "+3V3", "RTP_INT"),
         R("R1028", "100", "RTP_CLK", "T_CLK"), R("R1029", "100", "RTP_MOSI", "T_DIN"),
-        *resistors,
+        R("R1031", "1k", "RTP_CS", "T_CS"), R("R1032", "1k", "LCD_RST_IO", "LCD_RST"),
     ])
 
 
-def front(board, holes, note):
+def front(holes, note):
     """The sheet Front. holes: the number of mounting holes, H1 on; note: what the note on them says."""
     return Sheet("Front", "front.kicad_sch", "Controls, audio, display connector, loudspeaker amplifier", [
-        CONTROLS, MICROPHONE, HEADPHONES, LOUDSPEAKER, _display(board), _touch(board),
+        CONTROLS, MICROPHONE, HEADPHONES, LOUDSPEAKER, DISPLAY, TOUCH,
         ("Mechanical", note, [
             Part("Mechanical:MountingHole_Pad", f"H{n}", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad", {"1": "GND"})
             for n in range(1, holes + 1)])])

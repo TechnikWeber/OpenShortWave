@@ -1,10 +1,10 @@
 # Build options
 
-OSW v0.3 (25 W) comes in two builds, as the owner decided on 21 December 2026: the **first build** receives on every
+The 25 W board comes in two builds, as the owner decided on 21 December 2026: the **first build** receives on every
 band and transmits on 20 m and on 11+10 m; the **full build** adds the transmitter stages of 80 and 40 m. This page
 lists both, what else is left to choose (the accessory port, two fallbacks, a snubber, the solder jumpers) and the
 display modules that fit.
-v0.2 (5 W, every part fitted) has its version of this page in its archive, the tag `osw-v0.2`; the development board
+The 5 W board, with every part fitted, has [its own page](../osw-5w/BUILD-OPTIONS.md); the development board
 v0.1 had many more options (two bands to add, the hybrid transmitter, a second TCXO footprint, supply options,
 capacitive touch), and its version of this page is in the tag `devboard-v0.1`.
 
@@ -109,7 +109,7 @@ The socket J1005 takes the common red SPI TFT modules with 14 pins in this order
 | 3.5″ ILI9488, 480 × 320, resistive touch (MSP3520) | electrically | another outline and other holes: it needs its own front plate |
 | 2.4–3.2″ ILI9341 or ST7789, resistive touch | electrically | the same |
 | Any of them without touch | electrically | pins 10–14 stay unused |
-| Capacitive touch (FT6336 on I²C) | no | v0.2 and v0.3 have no I²C on pins 10–14; v0.1 had it |
+| Capacitive touch (FT6336 on I²C) | no | pins 10–14 carry no I²C since v0.2; v0.1 had it |
 
 Before buying a module, check its pins 10–14 and that it runs on 3.3 V at pin 1: many of these modules carry a
 regulator for a 5 V supply and a jumper (J1) that bypasses it.

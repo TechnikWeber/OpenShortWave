@@ -4,7 +4,7 @@ Firmware for the RP2350 (Raspberry Pi Pico 2).
 
 | Folder | What | Status |
 |---|---|---|
-| [osw/](osw/) | the transceiver firmware of OSW v0.3: operation, tests, calibration and diagnosis in one firmware, a console and CAT over USB, the transmit protection, a simulator on the PC | milestone M0 (23 December 2026): everything but the transmitter; runs on the bench Pico 2 with the Si5351 module |
+| [osw/](osw/) | the transceiver firmware of OSW, for the 25 W and the 5 W board: operation, tests, calibration and diagnosis in one firmware, a console and CAT over USB, the transmit protection, a simulator on the PC | milestone M0 (23 December 2026): everything but the transmitter; runs on the bench Pico 2 with the Si5351 module |
 | [si5351-quicktest/](si5351-quicktest/) | bench test of the Si5351 phase path: I²C clock, update behaviour, phase accuracy and the IMD of the measured phase | run on the bench on 18–20 December 2026 with two modules ([reports](../measurements/)); to be repeated on the assembled board |
 
 The transceiver firmware grows with the board in milestones ([osw/README.md](osw/README.md)): M1 the receiver (codec,

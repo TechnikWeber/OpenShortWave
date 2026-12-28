@@ -1,8 +1,8 @@
 // The boards the firmware runs on, and everything of its numbers that differs between them. The pins, the channels of
 // U203 and U204, the dividers of VIN and V_ENV and the envelope's PWM are the same on all of them (board.h).
 //
-//   25 W board: OSW v0.3, a GaN stage per band
-//   5 W board:  OSW v0.2 and its revisions, three BS170 for all bands
+//   25 W board: a GaN stage per band
+//   5 W board:  three BS170 for all bands
 //
 // Three inputs of U203 that no board uses for anything else tell them apart, the board ID: P00 on GND is the 25 W
 // board; P00, P01 and P15 open (the TCA9555 pulls them up) is the 5 W board; anything else is neither. The wrong table

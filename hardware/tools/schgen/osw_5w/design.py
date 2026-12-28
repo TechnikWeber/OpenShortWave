@@ -1,6 +1,6 @@
-"""OSW v0.2, the 5 W board: polar transmitter with three BS170 in class E, the networks of the bands switched at the
-drain, and an envelope converter for 0.5 A; every part fitted except a few options a measurement decides (10 December
-2026).
+"""OSW v0.3, the 5 W board: polar transmitter with three BS170 in class E, the networks of the bands switched at the
+drain, and an envelope converter for 0.5 A; every part fitted except a few options a measurement decides. Since
+28 December 2026 it has the shared circuits of the 25 W board, its half bridge and its delay of the drive included.
 
 Here are the circuits that only this board has and what it sets in the shared ones; those come from design.py in the
 folder above, which also explains how a part is written.
@@ -11,17 +11,18 @@ from design import (BANDS, C1206, C2220, FITTED, FT50, ONSEMI, R0805, R1206, SS3
                     C, L, Part, R, Sheet, band_relay, src)
 
 BOARD = Board("5w")
-REV, DATE = "0.2-draft", "2026-12-11"               # title block
+REV, DATE = "0.3-draft", "2026-12-28"               # title block
 COMMENTS = ["Draft, not reviewed: values are first cuts (hardware/README.md)",
-            "Parts and connections: tools/schgen/design.py; edit in KiCad from now on"]
-TITLE = "OpenShortWave OSW v0.2"                    # on the root sheet, with its note
+            "Source: tools/schgen/design.py and sheets.py; do not edit in KiCad"]
+TITLE = "OpenShortWave OSW v0.3, 5 W"               # on the root sheet, with its note
 NOTE = (
-    "Product board, draft of 10 December 2026, not reviewed and not for ordering. 80, 40, 20 and 10 m (11 m receive "
-    "only), relay-switched, all bands fitted. Polar transmitter (Si5351 phase path,\n"
-    "envelope buck, class E PA), Tayloe receiver and 24-bit codec (its DAC drives the audio) around a Raspberry Pi Pico 2; "
-    "4-inch TFT with touch. Sheet pins and the labels\n"
-    "next to them connect the sheets; power rails are global. Values are first cuts; the class E stage, the envelope "
-    "filter and the band filters are simulated (sim/pa, sim/filters).")
+    "Product board at 5 W, routed on 28 December 2026, not reviewed by an expert and not for ordering yet. 80, 40, 20 "
+    "and 10 m, relay-switched, all bands fitted (11 m transmit only with JP203 cut, into a\n"
+    "dummy load). Polar transmitter (Si5351 phase path, envelope buck, class E PA of three BS170), Tayloe receiver and "
+    "24-bit codec (its DAC drives the audio) around a Raspberry Pi Pico 2;\n"
+    "4-inch TFT with touch. Sheet pins and the labels next to them connect the sheets; power rails are global. Values are "
+    "first cuts; the class E stage, the envelope filter and the band filters are\n"
+    "simulated (sim/pa, sim/filters).")
 BS170 = src("BS170", ONSEMI)
 PA_C805 = "6.8p C0G 200V"            # shunt capacitor shared by the class E networks of all bands (sheet PA)
 
@@ -36,28 +37,18 @@ power = shared.power(
 
 # --------------------------------------------------------------------------- MCU
 mcu = shared.mcu(
-    BOARD,
     "BANDxx: low-pass and band-pass relay of a band (also in receive). PANxx: its class E network,\n"
     "only while transmitting. After reset the TCA9555 pins are inputs with 100 kΩ pull-ups: R212–R219 hold the\n"
     "inputs of U205 at 0.3 V (off below 0.6 V), so every relay stays off; R205 keeps the PA off until the firmware\n"
-    "has set a band. Relays switch only while PA_EN_N is high: G6K contacts must not switch RF power.")
+    "has set a band. Relays switch only with V_ENV at 0 and the drive off: G6K contacts must not switch RF power.")
 
 # --------------------------------------------------------------------------- envelope
 envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchronous buck 384 kHz, LC order 4", [
-    ("Half bridge", "Center-aligned PWM from the Pico with dead time. U701 inverts channel A: ENV_PWM_H high turns\n"
-     "the P-FET on, ENV_PWM_L high the N-FET. R701/R702 hold both inputs low, so both FETs stay off without 3.3 V,\n"
-     "in reset and while the Pico boots. 4.7k also beats the input leakage of RP2350 erratum E9 (≤ 120 µA: < 0.6 V).", [
-        Part("Driver_FET:TC4428xOA", "U701", "TC4428", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", {
-            "V_{DD}": "+VIN", "GND": "GND", "IN_A": "ENV_PWM_H", "IN_B": "ENV_PWM_L", "~{OUT_A}": "GATE_H",
-            "OUT_B": "GATE_L"}, fields=src("TC4428COA", "Microchip")),
-        C("C701", "1µ 25V", "+VIN", "GND"), C("C702", "100n", "+VIN", "GND"),
-        R("R701", "4.7k", "ENV_PWM_H", "GND"), R("R702", "4.7k", "ENV_PWM_L", "GND"),
-        Part("Transistor_FET:IRLML9301", "Q701", "IRLML9301", "Package_TO_SOT_SMD:SOT-23", {"G": "GATE_H", "S": "+VIN", "D": "SW_ENV"},
-             fields=src("IRLML9301TRPBF", "Infineon")),
-        Part("Transistor_FET:IRLML0030", "Q702", "IRLML0030", "Package_TO_SOT_SMD:SOT-23", {"G": "GATE_L", "S": "GND", "D": "SW_ENV"},
-             fields=src("IRLML0030TRPBF", "Infineon")),
-        C("C703", "10µ 25V", "+VIN", "GND", C1206), TP("TP701", "SW_ENV"),
-    ]),
+    shared.half_bridge(
+        "C703 and C713 right at the half bridge carry its ripple current (0.3 A rms, 0.6 A for moments into a mismatch).\n"
+        "R701/R702 at 4.7 kΩ also beat the input leakage of RP2350 erratum E9 (≤ 120 µA: < 0.6 V).",
+        fet=("Transistor_FET:IRLML0030", "IRLML0030", "Package_TO_SOT_SMD:SOT-23", src("IRLML0030TRPBF", "Infineon")),
+        bulk=[C("C703", "10µ 25V", "+VIN", "GND", C1206)]),
     ("LC low-pass, Butterworth order 4, 40 kHz", "Tuned for the DC load of 20 Ω that the class E stage presents (sim/pa).\n"
      "C0G: X7R would add distortion (C704, 330 nF C0G 50 V, comes in 2220). The last capacitor (78 nF) is C705 plus\n"
      "C804 at the PA's RF choke (sheet PA); the choke is part of the last stage. D701 clamps VENV_F to +VIN if the\n"
@@ -81,10 +72,10 @@ envelope = Sheet("Envelope", "envelope.kicad_sch", "Envelope modulator: synchron
 
 # --------------------------------------------------------------------------- PA
 pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170 and their driver", [
-    ("Drive", "Si5351 CLK2 (CLK_TX) drives six buffers of the 74ACT244, two per gate; PA_EN_N high disables them.\n"
+    ("Drive", "Si5351 CLK2 (CLK_TX) drives six buffers of the 74ACT244, two per gate; DRV_DIS high disables them.\n"
      "R804 holds CLK_TX low while the Si5351 output is off (high impedance), so the buffer inputs never float.", [
         Part("74xx:74AHCT244", "U802", "74ACT244", "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm", {
-            "VCC": "+5V", "GND": "GND", "1OE": "PA_EN_N", "2OE": "PA_EN_N",
+            "VCC": "+5V", "GND": "GND", "1OE": "DRV_DIS", "2OE": "DRV_DIS",
             "1A0": "CLK_TX", "1A1": "CLK_TX", "1A2": "CLK_TX", "1A3": "GND",
             "2A0": "CLK_TX", "2A1": "CLK_TX", "2A2": "CLK_TX", "2A3": "GND",
             "1Y0": "G1", "2Y0": "G1", "1Y1": "G2", "2Y1": "G2", "1Y2": "G3", "2Y2": "G3", "1Y3": None, "2Y3": None},
@@ -93,6 +84,11 @@ pa = Sheet("PA", "pa.kicad_sch", "Class E PA: 3 × BS170 and their driver", [
         R("R801", "10k", "G1", "GND"), R("R802", "10k", "G2", "GND"), R("R803", "10k", "G3", "GND"),
         R("R804", "10k", "CLK_TX", "GND"),
     ]),
+    shared.drive_delay(
+        "both enable inputs of U802", "at most 0.14",
+        "R806 (1 kΩ) keeps the current into\n"
+        "U802 below 2.7 mA when USB alone supplies the Pico and +5V is off.",
+        tp="TP803"),
     ("Class E stage", "R_E = 16.6 Ω on every band, so the envelope filter always sees the same load (≈ 20 Ω DC).\n"
      "The output network of each band (sheet PA networks) is switched in at the DRAIN node. C805 is the shunt\n"
      "capacitance they share: with the FETs, the open relay contacts and the tracks it is the whole shunt C of\n"
@@ -119,7 +115,7 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         "T901 FT37-43: the line is the 1-turn primary, 10-turn secondary. Directivity is\n"
         "calibrated in firmware with a dummy load. ≈ 2 V forward at 5 W. L901 is the DC return of both detectors\n"
         "(on every band at least ten times the impedance of C906).",
-        c906="180p C0G", r901=R0805, r904="4.7k"),
+        c906="200p C0G", r901=R0805, r904="4.7k"),
     shared.measurement_tap(
         "≈ −85 dB from the antenna line (5 W: −49 to −44 dBm at the detector, full scale ≈ −38 dBm).\n"
         "R911 also sets the impedance at RX_RF, so it scales the K901 leak alike. Adjust on the bench.\n"
@@ -171,10 +167,10 @@ lowpass = shared.lowpass(LPF, volts=100)
 
 # --------------------------------------------------------------------------- front panel
 front = shared.front(
-    BOARD, 8,
-    "Mounting holes on GND (case ground). H1–H7 carry the stack, as on the PA25 and the tuner: H5 and H7\n"
-    "under the rear corners of the display, H6 in front of the encoder. The display stands on H3, H5, H7 and\n"
-    "H8; H8 holds only the display.")
+    9,
+    "Mounting holes on GND (case ground). H5 and H7 sit under the rear corners of the display, H6 in\n"
+    "front of the encoder; the display stands on H3, H5, H7 and H8, and H8 holds only the display. H9\n"
+    "beside the antenna jack takes the pull of its cable (sim/mech).")
 
-SHEETS = [power, mcu, shared.SYNTH, shared.receiver(BOARD), shared.CODEC, envelope, pa, rfout, front, panet, lowpass,
+SHEETS = [power, mcu, shared.SYNTH, shared.RECEIVER, shared.CODEC, envelope, pa, rfout, front, panet, lowpass,
           shared.BANDPASS]

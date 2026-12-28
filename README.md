@@ -39,7 +39,7 @@
 | Board | State | Transmitter | Size | Files |
 |---|---|---|---|---|
 | [**25 W**](hardware/osw-25w/README.md) | **v0.3**, routed (23 December 2026), to be ordered first | a GaN stage for each band under one heat sink; the first build transmits on 20 and 10 m | 275 × 150 mm | [schematic](hardware/osw-25w/osw.pdf), [BOM](hardware/osw-25w/osw-bom.csv), [layout](hardware/osw-25w/LAYOUT.md), [layers](hardware/osw-25w/images/osw-layers.png), [3D](https://technikweber.github.io/OpenShortWave/3d/) |
-| [**5 W**](hardware/osw-5w/README.md) | **v0.2**, routed (15 December 2026), **not to be ordered:** the next revision corrects [its faults](hardware/osw-5w/README.md) | one stage of three BS170 for all bands, no heat sink | 225 × 120 mm | [schematic](hardware/osw-5w/osw.pdf), [BOM](hardware/osw-5w/osw-bom.csv), [layout](hardware/osw-5w/LAYOUT.md), [layers](hardware/osw-5w/images/osw-layers.png), [release](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) |
+| [**5 W**](hardware/osw-5w/README.md) | **v0.3**, routed (28 December 2026); it corrects [the faults of v0.2](hardware/osw-5w/README.md#what-changed-from-v02), which is not to be ordered | one stage of three BS170 for all bands, no heat sink | 225 × 120 mm | [schematic](hardware/osw-5w/osw.pdf), [BOM](hardware/osw-5w/osw-bom.csv), [layout](hardware/osw-5w/LAYOUT.md), [layers](hardware/osw-5w/images/osw-layers.png), [3D](hardware/osw-5w/images/osw-3d-display.png) |
 
 A classic version with a linear transmitter is only an idea for the case that the GaN stages fail on the bench; nothing
 of it is drawn. The [firmware](firmware/osw/README.md) for both boards receives, transmits, calibrates itself and does
@@ -48,7 +48,7 @@ base has run on a bare Pico 2 so far.
 
 ![The board in 3D with every band fitted and its 4″ display on four standoffs over the front left, showing the planned receive screen](hardware/osw-25w/images/osw-3d-display.png)
 
-*OSW v0.3 with every band fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
+*The 25 W board with every band fitted, with its 4″ display on four 17 mm standoffs over the front left, its glass above the
 toroids for a flat front plate, and the heat sink of the 25 W stages at the front right; routed (23 December
 2026). The first build leaves out the transmitter stages of 80 and 40 m and the accessory port
 ([osw-3d.png](hardware/osw-25w/images/osw-3d.png)). From above, with every part and without the display:
@@ -82,8 +82,8 @@ its own receiver. Most of the quality is in the firmware.
 > [`sim/mech/`](sim/mech/), the noise of the receiver in [`sim/qsd/`](sim/qsd/). Both boards pass every check: ERC, DRC
 > without errors and without unconnected items, the schematic parity, every critical way within its target. The PA of
 > the 25 W board is computed with the inductances of its copper as routed ([the PCB](#the-pcb)). The 5 W board came
-> first, ready to order on 15 December 2026; the owner then chose to build the one with 25 W first, and since
-> 27 December 2026 both are kept up in one repository, with one firmware. The biggest risk of the
+> first; the owner then chose to build the one with 25 W first. Since 28 December 2026 both are at the same state, v0.3,
+> in one repository and with one firmware. The biggest risk of the
 > polar transmitter is checked on the bench: in the [Si5351 quick test](#getting-started-the-si5351-quick-test) a module
 > followed the phase updates on all four bands (18–20 December 2026). The next step is the first board — see [the
 > roadmap](#roadmap).
@@ -146,15 +146,15 @@ AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corre
 
 | Topic | Decision |
 |---|---|
-| Bands | 80, 40, 20 and 10 m on one board, switched by relays; the first build transmits on 20 and 10 m, the stages of 80 and 40 m are fitted later; 11 m receive, transmit only into a dummy load |
+| Bands | 80, 40, 20 and 10 m on one board, switched by relays; the first build with 25 W transmits on 20 and 10 m, the stages of 80 and 40 m are fitted later; 11 m receive, transmit only into a dummy load |
 | Modes | SSB; CW and digital modes (FT8) over USB; AM and FM later, the hardware is prepared for them |
-| Transmitter | polar: a class E stage per band (EPC2052 GaN with an LMG1020), envelope by a synchronous buck, phase from the Si5351 |
-| Power | 25 W in the radio, the four stages under one heat sink (OSW v0.3, 21 December 2026; v0.2 had 5 W) |
+| Transmitter | polar: a class E stage per band at 25 W (EPC2052 GaN with an LMG1020), one for all bands at 5 W (three BS170), envelope by a synchronous buck, phase from the Si5351 |
+| Power | 25 W or 5 W, a board for each; at 25 W the four stages sit under one heat sink |
 | Antenna tuner | a third module under the radio (concept): L network in binary steps with bistable relays, tuned by the radio, supplied from the accessory port ([computed](#antenna-tuner-concept)) |
 | Control | standalone (4″ TFT with touch, encoder, speaker, microphone) and over USB (audio + CAT); remote operation over USB and a computer at the radio |
 | Supply | 9–16 V; to transmit 25 W a power supply of 13.8 V and 5 A (25 W from 12.5 V on); a battery module (4S LiFePO4) later, the main board is designed for it |
 | Build | SMD parts by an assembly service such as JLCPCB, or by hand (the first board); through-hole parts and toroids by hand |
-| Cost | parts of v0.2 (5 W) ≈ 60–80 € with four bands, ≈ 45–65 € with one ([estimate](docs/01-architecture.md#11-cost-updated-rough-estimate-when-buying-from-lcscjlc)); v0.3 adds the 25 W stages, the heat sink and the converter for 3 A, not estimated yet |
+| Cost | parts of the 5 W board ≈ 60–80 € with four bands, ≈ 45–65 € with one ([estimate](docs/01-architecture.md#11-cost-updated-rough-estimate-when-buying-from-lcscjlc)); the 25 W board adds its stages, the heat sink and the converter for 3 A, not estimated yet |
 | Licences | CERN-OHL-P-2.0 (hardware), MIT (firmware, tools), CC BY 4.0 (documents) |
 
 The documents behind these decisions: [research and concept](docs/00-research-and-concept.md) and
@@ -168,8 +168,8 @@ models the Si5351 phase path, the PWM envelope path and a switching PA with AM-A
 checked against limiting cases and a closed-form result. The full report with all tables is
 [docs/02-polar-simulation.md](docs/02-polar-simulation.md).
 
-This research was done for 5 W with three BS170 in class E, the stage of v0.1 and v0.2. The board of today, OSW v0.3,
-keeps its result, polar with the Si5351, and its method, but transmits 25 W with one EPC2052 per band under one heat
+This research was done for 5 W with three BS170 in class E, the stage of the [5 W board](#the-5-w-board). The 25 W board
+keeps its result, polar with the Si5351, and its method, but transmits with one EPC2052 per band under one heat
 sink ([the 25 W board](#the-25-w-board)).
 
 ### Three ways to an SSB signal
@@ -200,7 +200,7 @@ sink ([the 25 W board](#the-25-w-board)).
 | The tricky part | oscillation, heat | the Si5351 updates | I/Q balance, feedback into the limiter |
 
 IMD3 of linear from the research, without predistortion; polar and hybrid simulated with predistortion and assumed PA
-data (S3 and S4 below). All at 5 W: at 25 W the polar stages of v0.3 need a heat sink too, one for the four, for at
+data (S3 and S4 below). All at 5 W: at 25 W the polar stages need a heat sink too, one for the four, for at
 most 7 W of heat at a 25 W carrier; a linear PA at 50 % would make about 25 W.
 
 ### The phase path and its bottleneck
@@ -333,7 +333,7 @@ a linear transmitter, and a battery lasts longer. Instead of a breadboard protot
 board with test points and cut points (3 December 2026), with the hybrid parts as an assembly option. The product board
 OSW v0.2 (10 December 2026) leaves them out: with real speech the calibrated Si5351 path ends up where the hybrid does
 (≈ −42 dB, above), and the DAC is free for the audio. If the Si5351 disappoints on the assembled board, the tag
-`devboard-v0.1` has the hybrid. OSW v0.3 (21 December 2026) takes the transmitter to 25 W, still polar: one GaN
+`devboard-v0.1` has the hybrid. The 25 W board (21 December 2026) takes the transmitter to 25 W, still polar: one GaN
 transistor per band, and now one heat sink for the four ([the 25 W board](#the-25-w-board)).
 
 ## Getting started: the Si5351 quick test
@@ -387,8 +387,8 @@ transmitter's output are still to be measured.
 
 The board carries the receiver, the polar transmitter for 25 W, the bank for 80, 40, 20 and 10 m, the display with
 touch, the loudspeaker amplifier and the accessory port, with test points ([hardware](hardware/osw-25w/README.md)).
-OSW v0.3 (21 and 22 December 2026) takes the 25 W into the radio; the owner decided it in 36 numbered points. The
-receiver, the clocks, the MCU, the display and the front stay as on the [5 W board](#the-5-w-board) of 10 December 2026
+It took the 25 W into the radio on 21 and 22 December 2026; the owner decided it in 36 numbered points. The
+receiver, the clocks, the MCU, the display and the front are those of the [5 W board](#the-5-w-board)
 ([what changed](hardware/osw-25w/README.md#what-changed-from-v02)). Before routing, the stages, networks, filters, the
 coupler, the envelope converter, the heat path and the firmware limits were computed at 25 W with the board's component
 values
@@ -443,7 +443,7 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
 - At a 25 W carrier the stage draws about 3 A, and the converter loses 0.73–0.84 W from 13.8 V
   ([converter](sim/pa/README.md#envelope-converter-and-supply-at-25-w)). The center-aligned PWM of the RP2350 counts
   up and down, so at 150 MHz and 384 kHz it has ≈ 195 steps; first-order noise shaping makes up for it (−80.5 dBc,
-  computed for v0.2).
+  computed for the 5 W board).
 
 ### Heat and the limits of the firmware
 
@@ -494,8 +494,8 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
   to its output, past the filter. Up to about 1 pF the 2nd harmonic stays within 3 dB of the filter alone; at
   2 pF it reaches −62 dBc on 10 m. The four relays bring 0.35 pF (Omron's isolation curve), so one relay per filter
   is enough, and the copper gets the rest of the budget.
-- **Coupling between the toroids:** the two outer toroids of a filter must couple with a factor below 0.015. On v0.2,
-  standing in one plane with the middle toroid crosswise between them, they reached about 10⁻⁴;
+- **Coupling between the toroids:** the two outer toroids of a filter must couple with a factor below 0.015. On the 5 W
+  board, standing in one plane with the middle toroid crosswise between them, they reach about 10⁻⁴;
   `layoutcheck.py --strict` estimates the coupling on the routed board.
 
 ![Receive path of each band: low-pass, band-pass, relays](sim/filters/results/fig2_rx_filters.png)
@@ -504,7 +504,7 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
   band-pass keep its responses at 3f at least 105 dB and at 5f at least 152 dB down; in the band the signal loses
   0.9–1.4 dB. FM broadcast reaches the 10 m detector 124 dB down; the weakest point is medium wave on 80 m, 37 dB.
 - **Measurement tap at 25 W:** R908 (4.7 kΩ in 2512) and R911 (1.2 Ω) put the tap 91.7 dB below the antenna line
-  (v0.2: 85 dB), so the codec gets within 0.5 dB of what v0.2 gave it at 5 W, 15–18 dB below its full scale
+  (on the 5 W board: 85 dB), so the codec gets within 0.5 dB of what it gets at 5 W, 15–18 dB below its full scale
   ([board v0.3 at 25 W](sim/filters/README.md#board-v03-at-25-w)).
 - **Noise figure of the receiver:** 14–17 dB at the antenna, since the resistors at the I/Q amplifiers went from
   4.7 kΩ and 470 kΩ (24–27 dB) to 470 Ω and 47 kΩ on 27 December 2026, a hint by KL7NA
@@ -515,7 +515,7 @@ IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz; at 28.25 MHz −27.4 / −47.4 dBc.
 275 × 150 mm, four layers (JLC04161H-7628), ENIG for the flat pads of the chip-scale GaN parts; placed on
 22 December 2026 and routed on 23 December 2026. The 443 footprints sit in the floor plan the owner approved on
 21 December 2026: the
-left half as on v0.2, with the 4″ display over the front left and only low parts under it, the Pico right behind it
+left half as on the 5 W board, with the 4″ display over the front left and only low parts under it, the Pico right behind it
 and the receiver at the rear edge, 114 mm from the front buck; at the front right the four stages under the heat
 sink, their networks in lanes behind it, the low-pass bank at the rear right and the envelope converter between the
 relay driver and the controls. ERC clean, the netlist equal to the design description, DRC without errors, warnings
@@ -530,7 +530,7 @@ and H8.
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
 [BOM](hardware/osw-25w/osw-bom.csv) names Würth Elektronik as the first source wherever they make the part, with the
 standard part next to it. Resistors and capacitors without a Würth part stay generic (value, size, rating) and are
-chosen when ordering; every other part carries the part number of a standard part. The first build of v0.3 fits 348
+chosen when ordering; every other part carries the part number of a standard part. The first build fits 348
 of the 409 parts in the BOM; the other 61 are the stages of 80 and 40 m (39 parts), the accessory port (15), a snubber
 (2) and two fallbacks (5) ([build options](hardware/osw-25w/BUILD-OPTIONS.md)). The EPC2052 and the LMG1020 are chip-scale
 parts: they need reflow, not an iron.
@@ -555,18 +555,18 @@ Since 5 December the board also has what the radio needs to work on its own
   525L25010ITR as second source on the same pads.
 
 A review before the routing of v0.2 checked every IC pin against its net, the states at power-up and the envelope
-stage, and found two faults there, both fixed: the envelope half bridge is off at power-up (on v0.3 the UCC27282
+stage, and found two faults there, both fixed: the envelope half bridge is off at power-up (today the UCC27282
 with both inputs pulled down), and the Schottky diode D701 catches the filter current if the load drops away while
 transmitting ([open points](hardware/osw-25w/README.md#open-points)). Remote operation goes over USB and a computer at the
 radio; the board takes the Pico 2 without W, and an area behind the Pico stays free of copper for trying a Pico 2 W.
 
 A second review on 6 December went over the whole repository. The measurement tap was too strong for the codec
-at 5 W; v0.2 put it 85 dB below the antenna line, v0.3 91.7 dB
+at 5 W; the 5 W board has it 85 dB below the antenna line, the 25 W board 91.7 dB
 ([level plan](sim/filters/README.md#level-during-the-self-calibration)). The pull-ups of the Si5351 bus moved to the
 Si5351's own supply, so USB alone feeds nothing into it, and the documents got corrected numbers for the 5 V regulator
-while transmitting and for battery operation. The owner decided the open points the same evening: R911 = 2.7 Ω (1.2 Ω on
-v0.3), the codec at 93.75 kS/s from a 24 MHz clock out of the USB PLL, a 16 V TVS at the input, at least 6 cm² of copper
-for the 5 V regulator, 4S LiFePO4 as the battery, C704 in a 2220 package (film capacitors on v0.3) and a TVS at the
+while transmitting and for battery operation. The owner decided the open points the same evening: R911 = 2.7 Ω (1.2 Ω at
+25 W), the codec at 93.75 kS/s from a 24 MHz clock out of the USB PLL, a 16 V TVS at the input, at least 6 cm² of copper
+for the 5 V regulator, 4S LiFePO4 as the battery, C704 in a 2220 package (film capacitors at 25 W) and a TVS at the
 keying output. Still open then: the noise figure of the receiver on 10 m, computed since and lowered by 10 dB with
 other resistors ([sim/qsd](sim/qsd/)); the first board will show it.
 
@@ -578,10 +578,10 @@ The Tayloe detector takes the SN74CBT3253C, TI's pin-for-pin replacement of the 
 4 pF more at the detector input cost 0.02 dB on 10 m. The Si5351A-B-GTR stays as it is; the
 [ordering notes](hardware/osw-25w/README.md#bill-of-materials) list what to watch for the other parts.
 
-![Floor plan of OSW v0.3 with the critical spots](hardware/osw-25w/images/osw-floorplan.png)
+![Floor plan of the 25 W board with the critical spots](hardware/osw-25w/images/osw-floorplan.png)
 
-The floor plan of v0.3 as placed on 22 December 2026; its left half is that of v0.2 for the 4″ display, approved on
-10 December 2026. The dashed boxes are the function groups, dashed outlines the parts that are not fitted, and the
+The floor plan of the 25 W board as placed on 22 December 2026; its left half is that of the 5 W board for the 4″
+display, approved on 10 December 2026. The dashed boxes are the function groups, dashed outlines the parts that are not fitted, and the
 teal frame is the display above the board: the parts under it are 7 mm high at most. The numbers mark the spots
 where the layout decides whether the circuit works as simulated
 ([layout guide](hardware/osw-25w/LAYOUT.md#placement-of-v03-22-december-2026)):
@@ -619,15 +619,20 @@ targets and the heights under the display and the heat sink.
 
 ## The 5 W board
 
-The radio began with 5 W, and the board stays: smaller, without a heat sink and without chip-scale parts
+![The 5 W board in 3D, its 4″ display on four standoffs over the front left](hardware/osw-5w/images/osw-3d-display.png)
+
+The radio began with 5 W, and the board stays: 225 × 120 mm, without a heat sink and without chip-scale parts
 ([hardware](hardware/osw-5w/README.md)). Three BS170 in parallel form one class E stage for all bands; a relay joins the
 network of the band to their drain ([sim/pa](sim/pa/README.md#results-on-every-band)). Everything else is that of
 the 25 W board, and so is the firmware, which brings limits of its own for this stage
 ([computed](sim/pa/README.md#firmware-limits-at-5-w)).
 
-v0.2 (10 to 21 December 2026) was routed and never built. The work on the 25 W board found faults that it has too, so
-**this revision is not to be ordered**; the next one corrects them ([the list](NEXT.md#step-6-the-5-w-board)). The
-development board v0.1 before it is the tag `devboard-v0.1`.
+v0.2 (10 to 21 December 2026) was routed and never built, and the work on the 25 W board found faults that it had too.
+v0.3 of 28 December 2026 corrects them ([what changed](hardware/osw-5w/README.md#what-changed-from-v02)): the drive now
+outlasts a reset of the Pico until the supply of the stage has fallen, the envelope converter has the half bridge of the
+25 W board, which a surge at the input cannot break, the receiver hears 10 dB more, and a ninth mounting hole takes the
+pull of the antenna cable. v0.3 is routed and passes every check; **v0.2 is not to be ordered**. The development board
+v0.1 before it is the tag `devboard-v0.1`.
 
 ## Production data
 
@@ -656,7 +661,7 @@ the accessory port. Computed in [sim/tuner](sim/tuner/), not built.
 ![Power into the antenna against the SWR, with and without the tuner](sim/tuner/results/fig2_power_vs_swr.png)
 
 - **Worth it:** without a tuner the firmware takes the power back as the SWR rises. With the tuner the stage sees
-  50 Ω: computed for the 5 W of v0.2, whose drain peak set the limit, 2–3 dB more power into the antenna at SWR 2,
+  50 Ω: computed for the 5 W board, whose drain peak sets the limit, 2–3 dB more power into the antenna at SWR 2,
   4–5 dB at SWR 3 and more than 6 dB above, for 0.1 dB of loss into a matched antenna. At 25 W the heat of the
   transistor sets the limit from SWR 1.2 on (a long carrier keeps 4–9 W at SWR 2), so the tuner gains more.
 
@@ -677,12 +682,12 @@ the accessory port. Computed in [sim/tuner](sim/tuner/), not built.
 ```
 docs/            research, architecture and simulation report; docs/figures/: the diagrams of this README
 sim/polar/       polar transmitter simulation: model, validation, study, results
-sim/pa/          the transmitter of the board, simulated with its component values: the 25 W stages of v0.3
-                 (pa25.py and the scripts after it) and the 5 W stage of v0.2
-sim/filters/     band filters of the board: low-pass and band-pass of every band
+sim/pa/          the transmitters of the boards, simulated with their component values: the stages of the 25 W board
+                 (pa25.py and the scripts after it) and the stage of the 5 W board
+sim/filters/     band filters of the boards: low-pass and band-pass of every band
 sim/qsd/         receive detector and its amplifiers: noise figure, sensitivity, image
 sim/tuner/       antenna tuner concept: values, loss, stress at 25 W, the tuning run, supply from the accessory port
-sim/mech/        bending of the board at the controls, on standoffs at its mounting holes
+sim/mech/        bending of the boards at the controls and the antenna jack, on standoffs at their mounting holes
 sim/bands.py     band plan and band-dependent values, shared by sim/pa, sim/filters and sim/tuner
 firmware/        RP2350 firmware — MIT; si5351-quicktest/: the bench test of the Si5351 phase path
 tools/           PC programs: quick-test runner and analysis
@@ -702,21 +707,21 @@ python3 -m venv .venv
 .venv/bin/python sim/polar/test_polarsim.py              # validation, about 1 s
 .venv/bin/python sim/polar/study.py                      # all experiments, a few minutes
 .venv/bin/python sim/polar/study.py --voice talk.m4a     # plus your own voice (needs ffmpeg)
-.venv/bin/python sim/pa/pa25.py                          # v0.3: class E stages for 25 W, about 2.5 minutes
-.venv/bin/python sim/pa/parts25.py                       # v0.3: the parts at 25 W, about 3.5 minutes
-.venv/bin/python sim/pa/coupler25.py                     # v0.3: the coupler at 25 W (ngspice), about a minute
-.venv/bin/python sim/pa/supply25.py                      # v0.3: envelope converter and supply at 25 W, a second
-.venv/bin/python sim/pa/heat25.py                        # v0.3: heat path at 25 W, about 15 s
-.venv/bin/python sim/pa/limits25.py                      # v0.3: firmware limits at 25 W, about 15 minutes
-.venv/bin/python sim/pa/classe.py                        # v0.2: class E stage at 5 W on 20 m, about 4 minutes
-.venv/bin/python sim/pa/bands_pa.py                      # v0.2: the 5 W stage on every band, about 20 minutes
+.venv/bin/python sim/pa/pa25.py                          # 25 W board: its class E stages, about 2.5 minutes
+.venv/bin/python sim/pa/parts25.py                       # 25 W board: the parts at full power, about 3.5 minutes
+.venv/bin/python sim/pa/coupler25.py                     # 25 W board: the coupler (ngspice), about a minute
+.venv/bin/python sim/pa/supply25.py                      # 25 W board: envelope converter and supply, a second
+.venv/bin/python sim/pa/heat25.py                        # 25 W board: heat path, about 15 s
+.venv/bin/python sim/pa/limits25.py                      # 25 W board: firmware limits, about 15 minutes
+.venv/bin/python sim/pa/classe.py                        # 5 W board: class E stage on 20 m, about 4 minutes
+.venv/bin/python sim/pa/bands_pa.py                      # 5 W board: the stage on every band, about 20 minutes
 .venv/bin/python sim/pa/limits5.py                       # 5 W board: firmware limits, about 8 minutes (ngspice)
-.venv/bin/python sim/pa/polar_check.py                   # v0.2: the simulated stages in the polar model
-.venv/bin/python sim/pa/thermal.py                       # v0.2: heat and SWR limits at 5 W, about half an hour
-.venv/bin/python sim/filters/filters.py                  # board: band filters and coupling, a few seconds
+.venv/bin/python sim/pa/polar_check.py                   # 5 W board: the simulated stages in the polar model
+.venv/bin/python sim/pa/thermal.py                       # 5 W board: heat and SWR limits, about half an hour
+.venv/bin/python sim/filters/filters.py                  # band filters and coupling, a few seconds
 .venv/bin/python sim/qsd/qsd.py                          # receive detector: noise and image, a few seconds
 .venv/bin/python sim/tuner/tuner.py                      # antenna tuner concept, about three minutes
-.venv/bin/python sim/mech/plate.py                       # bending of the board at the controls, about 20 s
+.venv/bin/python sim/mech/plate.py                       # bending of both boards, about a minute
 ```
 
 Figures, `results.json` and `summary.md` are written to `sim/polar/results/`, the board simulations write to
@@ -758,14 +763,14 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - [x] OSW v0.2: routed, ground stitching, DRC and layout check clean, fabrication files (15 December 2026)
 - [x] OSW v0.2: the routing reviewed by hand, the vias out of the pads, the Gerbers ready to order and the four
       layers as pictures (15 December 2026)
-- [x] OSW v0.3 at 25 W: decided in 36 numbered points, every stage, the converter, the heat path and the firmware
+- [x] The 25 W board, OSW v0.3: decided in 36 numbered points, every stage, the converter, the heat path and the firmware
       limits computed, the board placed (21–22 December 2026); v0.2 archived as the release `osw-v0.2`, not built
-- [x] OSW v0.3: routed, ground stitching, DRC and layout check clean, the PA computed with the inductances of its
+- [x] The 25 W board: routed, ground stitching, DRC and layout check clean, the PA computed with the inductances of its
       copper, the four layers as pictures (23 December 2026)
-- [x] Firmware of v0.3, milestone M0: console and CAT over USB, the transmit protection as tested logic, freely
+- [x] Firmware, milestone M0: console and CAT over USB, the transmit protection as tested logic, freely
       assignable buttons with PTT, settings in flash, a simulator on the PC and a test program
       ([firmware/osw](firmware/osw/), 23 December 2026)
-- [x] Firmware of v0.3, milestones M1 to M3 and part of M4, written and tested on a simulated board: the display,
+- [x] Firmware, milestones M1 to M3 and part of M4, written and tested on a simulated board: the display,
       the receiver with its DSP, the USB sound card, transmitting behind the protection, the calibrations through the
       coupler's tap, the guided self-test, voice memories, memory channels, the CW decoder and SAM; a front panel and
       a workshop in the browser ([firmware/osw](firmware/osw/), 24 December 2026)
@@ -774,9 +779,10 @@ their own `results/` folders. Voice recordings are not part of the repository.
       27 December 2026)
 - [x] One repository for both boards, with one set of scripts that writes the shared circuits once; the CI checks both
       ([hardware](hardware/README.md), 28 December 2026)
-- [ ] 5 W board: a new revision without the faults of v0.2, with the receiver, the converter and the drive delay of the
-      25 W board ([NEXT.md](NEXT.md#step-6-the-5-w-board))
-- [ ] OSW v0.3: expert review, first build (transmitting on 20 m and 11+10 m first)
+- [x] The 5 W board, OSW v0.3: a new revision without the faults of v0.2, with the receiver, the converter and the drive
+      delay of the 25 W board, routed and checked ([what changed](hardware/osw-5w/README.md#what-changed-from-v02),
+      28 December 2026)
+- [ ] The 25 W board: expert review, first build (transmitting on 20 m and 11+10 m first)
 - [ ] Envelope stage on the bench: into a load of about 4 Ω (≥ 50 W) first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board
 - [ ] Receiver on the board: the DSP's load on core 1, SSB reception

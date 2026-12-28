@@ -31,7 +31,7 @@ question needs it.
 
 ## Hardware workflow
 
-- **Two boards, one set of scripts:** `hardware/osw-5w` (5 W, v0.2) and `hardware/osw-25w` (25 W, v0.3) hold the KiCad
+- **Two boards, one set of scripts:** `hardware/osw-5w` and `hardware/osw-25w` (both at v0.3) hold the KiCad
   project of each board with its README, LAYOUT, BUILD-OPTIONS, PROCUREMENT and images; what is common is in
   `hardware/README.md` (comparison, working on a board, checks, fabrication files, releases), `hardware/lib/README.md`
   and `hardware/tools/schgen/README.md` (every script, the router). **Every script takes its board from the command
@@ -149,20 +149,20 @@ versions of the KiCad files, and no script can write the routed board again.
 python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
 ```
 
-- `sim/bands.py` holds the band-dependent values of OSW v0.2 (5 W) used by `sim/pa` and `sim/filters`; it stays
-  at v0.2 (the owner's decision of 22 December 2026). The class E networks of v0.3 are `NET` in
+- `sim/bands.py` holds the band-dependent values of the 5 W board used by `sim/pa` and `sim/filters`; it stays
+  with them (the owner's decision of 22 December 2026). The class E networks of the 25 W board are `NET` in
   `sim/pa/pa25.py`: keep `PA_NET` in `hardware/tools/schgen/osw_25w/design.py` equal to them (the series C of the board,
   30, 20, 9.4 and 4.4 nF from two 1206 each, stand for 33, 22, 10 and 4.7 nF: the turns of the series inductor take
   up the difference). Keep `LPF` of both boards (`osw_5w/design.py`, `osw_25w/design.py`) and `BPF` (`design.py`) equal
-  to `sim/bands.py` (v0.3 winds the low-pass inductors on T68).
-- Board v0.3 at 25 W: `sim/pa/pa25.py`, `parts25.py`, `coupler25.py`, `supply25.py`, `heat25.py`, `limits25.py`,
+  to `sim/bands.py` (the 25 W board winds the low-pass inductors on T68).
+- The 25 W board: `sim/pa/pa25.py`, `parts25.py`, `coupler25.py`, `supply25.py`, `heat25.py`, `limits25.py`,
   `aircoil25.py` and `clamp25.py`, in that order (run times in sim/pa/README.md). `heat25.py` holds the positions of
   the dies, the drivers and the spacers under the heat sink (`DIE_X`, `DRV_DX`, the spacers): update them and rerun
   it, then `limits25.py --summary`, after moving the stages, the heat sink or its spacers.
 - `sim/pa/bands_pa.py`: the class E stage on every band, about 20 minutes on 3 cores; `--only 80m` reruns one band,
   `--plot` redraws the figures. Then `sim/pa/polar_check.py`.
-- `sim/pa/thermal.py`: loss in the BS170 and drain peak into SWR 1–3 on every band, the firmware limits of v0.2 (5 W;
-  v0.3: `limits25.py`); about half an hour on 3 cores, `--plot` redraws the figure.
+- `sim/pa/thermal.py`: loss in the BS170 and drain peak into SWR 1–3 on every band, where the limits of the 5 W board come
+  from; about half an hour on 3 cores, `--plot` redraws the figure.
 - `sim/pa/limits5.py`: the firmware limits of the 5 W board, as `limits25.py` gives those of the 25 W board; about
   8 minutes on 10 cores (ngspice, as `coupler25.py`), `--summary` a second. After either of them
   `python3 firmware/osw/tools/gen_limits.py` writes both boards' limits into `firmware/osw/src/core/limits_tab.c`
@@ -173,7 +173,8 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
   at U403 or of the tap R908–R911, and take its full scale and tap levels over into `firmware/osw/src/app/rx.h`.
 - `sim/tuner/tuner.py`: the antenna tuner (values, loss and stress at 25 W, the tuning run, the supply from J903);
   about three minutes. It reads `sim/pa/results/thermal_raw.json`, so rerun it after `thermal.py`.
-- `sim/mech/plate.py`: the bending of the board at the controls and the antenna jack on its mounting holes; about 40 s.
-  It reads the holes and the controls from the `.kicad_pcb`, so rerun it after moving them.
+- `sim/mech/plate.py`: the bending of the board at the controls and the antenna jack on its mounting holes; both boards
+  about a minute, or one with `--board 5w`. It reads the holes and the controls from the `.kicad_pcb`, so rerun it after
+  moving them.
 - The CI runs `sim/polar/test_polarsim.py`, `sim/polar/study.py --quick`, `sim/pa/classe.py --quick` and
   `sim/pa/polar_check.py`.
