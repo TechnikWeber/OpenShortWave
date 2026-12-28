@@ -844,6 +844,10 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        - The T106-17 of L1131 is sold out or not listed at most dealers; the other cores Reichelt has in stock.
        - Infineon discontinued the number IPD50P04P4L11ATMA1 of Q101 in 2024; the same part is IPD50P04P4L11ATMA2 now. The
          status of 30 other ICs, transistors and connectors was looked up as well: all active.
+     - **The print at 1:1 of both boards,** `osw-print-1to1.pdf`, drawn by `print1to1.py` from the board file: pads, holes
+       in their finished size, the silkscreen, the outline of the display, the bodies of the parts to check with their
+       numbers, a list to tick off and two scales of 100 mm. Laid over KiCad's own export at a scale of 1 it agrees within
+       0.05 mm; the outlines measure 275.0 × 150.0 and 225.0 × 120.0 mm.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

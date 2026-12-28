@@ -35,8 +35,9 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] A. **The order list** in two parts, what to buy now and what with the board, with the stock and the prices of the
   day. The 25 W board has [its list](hardware/osw-25w/PROCUREMENT.md#the-order-list) (28 December 2026); the 5 W board is
   still to do.
-- [ ] B. **A print of the board at 1:1** as a PDF, on one A4 sheet, with a scale to check the print, for putting the parts
-  on.
+- [x] B. **A print of the board at 1:1**, for putting the parts on: `osw-print-1to1.pdf` of the
+  [25 W board](hardware/osw-25w/osw-print-1to1.pdf) and of the [5 W board](hardware/osw-5w/osw-print-1to1.pdf), one A4
+  sheet each, with two scales and a list to tick off (28 December 2026).
 - [ ] C. **The papers for the reviews:** for the owner the important places in KiCad in their order, for the expert a
   short description of the board with the critical points. The owner has asked many people, on LinkedIn and in several
   local clubs (28 December 2026), so the paper must stand on its own for somebody who does not know the project.
@@ -64,8 +65,8 @@ Two proposals of 28 December 2026:
 
 - [ ] The owner's own review of the board in KiCad; after it the board is closed.
 - [ ] The expert review of the schematic and the board.
-- [ ] The own footprints printed at 1:1 and the parts put on them, the heat sink on its spacers, K901 and J903 as well,
-  and the first display module measured against its drawing
+- [ ] The parts put on the [print at 1:1](hardware/osw-25w/osw-print-1to1.pdf), the heat sink on its spacers, K901 and
+  J903 as well, and the first display module measured against its drawing
   ([LAYOUT.md](hardware/osw-25w/LAYOUT.md#check-before-ordering)).
 - [ ] The values of the PSMN7R5-30YLD and the IPD50P04P4L-11 in `sim/pa` against their data sheets: they come from
   distributor listings. The IPD50P04P4L-11 is checked and right (Infineon, Rev. 1.1). For the PSMN7R5-30YLD the listings

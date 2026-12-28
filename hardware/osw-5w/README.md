@@ -358,8 +358,8 @@ Before ordering:
    the PA output reach the receiver 7–8 dB (20 m) to 1.5–2 dB (10 m) below the measurement tap; that is linear, and
    the calibration takes it in ([sim/filters](../../sim/filters/README.md#k901-while-transmitting), spot 9).
 2. **Footprints drawn from datasheets:** the standing toroids (T37, T50/FT50, T68, the FT37 coupler), the Würth
-   BNC jack, encoder and the screw terminals. Print them at 1:1 and put the parts on them. The box header J903 uses
-   KiCad's `IDC-Header_2x05_P2.54mm_Vertical`: check the WR-BHD on that print as well.
+   BNC jack, encoder and the screw terminals. Print the board at 1:1 ([osw-print-1to1.pdf](osw-print-1to1.pdf)) and put
+   the parts on it. The box header J903 uses KiCad's `IDC-Header_2x05_P2.54mm_Vertical`: check it on that print as well.
 3. **Expert review:** a review of everything critical for operation (5 December 2026: every pin against its net,
    the states at power-up, the envelope stage) found two faults in the envelope stage, both fixed (Resolved,
    below). An expert still checks the schematic.

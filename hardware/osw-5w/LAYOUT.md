@@ -721,9 +721,11 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   rear. The entry of the loudspeaker terminal J1006 faces the front edge.
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Vertical`, `osw:L_Toroid_T50_Vertical`,
   `osw:L_Toroid_T68_Vertical`, `osw:T_Toroid_FT37_Coupler_Vertical`, the Würth BNC jack, encoder and screw
-  terminals and the Samtec socket J1005): print them at 1:1 and put the wound parts and the connectors on them, the
-  box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) and K901 (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`,
-  since 21 December 2026) as well.
+  terminals and the Samtec socket J1005): print the board at 1:1 ([osw-print-1to1.pdf](osw-print-1to1.pdf), one A4
+  sheet) and put the wound parts and the connectors on it, the box header J903 (KiCad's
+  `IDC-Header_2x05_P2.54mm_Vertical`) and K901 (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`, since 21 December 2026) as
+  well. The sheet numbers them and has a list to tick off. Print it at 100 % and measure first: the outline has
+  225.0 × 120.0 mm, each scale 100.0 mm.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **Display:** measure the first MSP4021 against its drawing: the place of its header (2.00 mm from the short edge,
   pin 1 towards the rear on this board), its four holes, the height of the parts on its back and how far the pins

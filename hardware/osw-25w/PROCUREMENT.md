@@ -56,8 +56,8 @@ upload the BOM to its BOM tool. "Order" is one board with a set of spares, or a 
 
 ### Order now
 
-A part stands here for one of three reasons. **Print:** it has to lie on the
-[print at 1:1](LAYOUT.md#check-before-ordering) before the board is ordered. **Coil:** the
+A part stands here for one of three reasons. **Print:** it has to lie on the [print at 1:1](osw-print-1to1.pdf) before
+the board is ordered ([what to check](LAYOUT.md#check-before-ordering)). **Coil:** the
 [first coil](../WINDING.md#try-the-numbers-on-one-coil-first) has to be measured before the others are wound.
 **Scarce:** DigiKey had none that day, or the maker quotes half a year and more.
 

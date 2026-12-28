@@ -683,9 +683,12 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   edge.
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T68_Vertical`, `osw:L_Toroid_T106_Horizontal`,
   `osw:T_Toroid_FT37_Coupler_Vertical`, `osw:EPC2052`, the heat sink with its spacers, the Würth BNC jack, encoder
-  and screw terminals and the Samtec socket J1005): print them at 1:1 and put the wound parts, the heat sink and the
-  connectors on them, the box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) and K901
-  (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`, since 21 December 2026) as well.
+  and screw terminals and the Samtec socket J1005): print the board at 1:1
+  ([osw-print-1to1.pdf](osw-print-1to1.pdf), one A4 sheet) and put the wound parts, the heat sink and the connectors on
+  it, the box header J903 (KiCad's `IDC-Header_2x05_P2.54mm_Vertical`) and K901
+  (`osw:Relay_DPDT_Omron_G6K-2P-Y_Pad1.6mm`, since 21 December 2026) as well. The sheet numbers them and has a list to
+  tick off. Print it at 100 % and measure first: the outline has 275.0 × 150.0 mm, each scale 100.0 mm. The EPC2052 and
+  the LMG1020 are too small for paper: compare their pads with the drawings of the data sheets.
 - **Jacks and USB:** fronts flush with the edges, as in the 3D view.
 - **Display:** measure the first MSP4021 against its drawing: the place of its header (2.00 mm from the short edge,
   pin 1 towards the rear on this board), its four holes, the height of the parts on its back and how far the pins
