@@ -1,0 +1,61 @@
+name: Something is wrong
+description: A fault in the schematic, the layout, the firmware, a calculation or a document
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Nothing is built yet, so a fault you find now costs nothing to fix. Thank you for looking.
+  - type: dropdown
+    id: board
+    attributes:
+      label: Which board?
+      description: >-
+        The two boards share the receiver, the controls and the firmware; their transmitters differ. If you are not
+        sure, the [table](https://github.com/TechnikWeber/OpenShortWave/blob/main/hardware/README.md#the-two-boards)
+        compares them.
+      options:
+        - 25 W board (hardware/osw-25w)
+        - 5 W board (hardware/osw-5w)
+        - both
+        - none of them (firmware, simulation, documents, web page)
+        - not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      multiple: true
+      options:
+        - schematic
+        - PCB layout
+        - parts list, procurement
+        - firmware
+        - simulator, front panel or flasher in the browser
+        - calculations (sim/)
+        - documents
+        - case, mechanics
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong, and where?
+      description: >-
+        Name the place: the sheet and the reference (R403), the file and line, the page, or the command you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How do you know?
+      description: >-
+        A calculation, a data sheet with its page, a measurement, or what you expected to happen instead. A link is
+        enough.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: >-
+        The commit or the date of what you looked at. For the firmware, the answer to `info` on the console.

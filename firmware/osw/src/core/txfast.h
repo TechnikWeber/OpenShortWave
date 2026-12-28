@@ -1,6 +1,6 @@
 // The fast checks of the transmitter, one sample of FWD and REF at a time (every 8 us; docs/01-architecture.md, 4.6
-// "Trip"; NEXT.md, rule 36). The RP2350 runs them in the interrupt on core 1 that reads the ADC's ring, the PC in its
-// simulated hardware; on a trip the caller sets the converter to D = 0 at once and tells the protection.
+// "Trip"; HISTORY.md, rule 36). The RP2350 runs them in the interrupt on core 1 that reads the ADC's ring, the PC in
+// its simulated hardware; on a trip the caller sets the converter to D = 0 at once and tells the protection.
 //
 //   REF: above the limit of the FWD sample's bucket (txg_fast_build): the SWR trip, about 35 us after a line opens.
 //   FWD: below half of what the commanded V_ENV gives into 50 ohm, TXF_LOW_N samples in a row, once that is above

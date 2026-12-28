@@ -1,0 +1,48 @@
+name: An idea
+description: A better part, circuit or function, or something that is missing
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: board
+    attributes:
+      label: Which board?
+      description: >-
+        The two boards share the receiver, the controls and the firmware; their transmitters differ. If you are not
+        sure, the [table](https://github.com/TechnikWeber/OpenShortWave/blob/main/hardware/README.md#the-two-boards)
+        compares them.
+      options:
+        - 25 W board (hardware/osw-25w)
+        - 5 W board (hardware/osw-5w)
+        - both
+        - none of them (firmware, simulation, documents, web page)
+        - not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      multiple: true
+      options:
+        - schematic
+        - PCB layout
+        - parts list, procurement
+        - firmware
+        - simulator, front panel or flasher in the browser
+        - calculations (sim/)
+        - documents
+        - case, mechanics
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you change?
+    validations:
+      required: true
+  - type: textarea
+    id: gain
+    attributes:
+      label: What does it bring, and what does it cost?
+      description: >-
+        Decibels, watts, euros, board space, whatever you can name. If you have a source or a calculation, link it.

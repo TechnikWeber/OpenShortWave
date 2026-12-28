@@ -401,8 +401,8 @@ void plat_core1_tick(void) {
 // (as the pico-sdk's stdio_usb does it): the sound card's isochronous endpoints want their next packet within the
 // millisecond, and the main loop takes longer at times (the FT8 decoder's steps of 3 ms, the display's bands, usb
 // status measuring the PC's audio for 3 ms). A packet missed is a millisecond of silence in the PC's recording, or a
-// gap in the audio the radio sends (found on the bench Pico, NEXT.md z10). The main loop calls TinyUSB only with that
-// interrupt held off (usb_lock): TinyUSB's mutexes would wait forever for code the interrupt has stopped, and core 0
+// gap in the audio the radio sends (found on the bench Pico, HISTORY.md z10). The main loop calls TinyUSB only with
+// that interrupt held off (usb_lock): TinyUSB's mutexes would wait forever for code the interrupt has stopped, and core 0
 // holding hal_lock must not stop for it either. Held off, the interrupt stays pending and runs at usb_unlock: that
 // writes the NVIC itself, since irq_set_enabled clears what is pending (the first try lost the PC's request for the
 // configuration, and the PC gave up on the Pico). Should a kick still go missing, the main loop gives one after 2 ms

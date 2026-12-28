@@ -16,7 +16,7 @@
 // look first: ep_free can go (0.19 fixed the fault), and 0.21 calls tud_audio_rx_done_isr instead of
 // tud_audio_rx_done_pre_read_cb, so the PC's audio to the radio would stay silent, and the build would not say so.
 #if TUSB_VERSION_MAJOR != 0 || TUSB_VERSION_MINOR != 18
-#error "TinyUSB is not 0.18: see ep_free and tud_audio_rx_done_pre_read_cb in usb_audio.c (NEXT.md, item y)"
+#error "TinyUSB is not 0.18: see ep_free and tud_audio_rx_done_pre_read_cb in usb_audio.c (HISTORY.md, item y)"
 #endif
 
 #define VOL_MIN (-50 * 256)   // the PC's slider: -50 to 0 dB in steps of 1 dB (1/256 dB units)

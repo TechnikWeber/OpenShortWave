@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: What is open and what comes next
+    url: https://github.com/TechnikWeber/OpenShortWave/blob/main/NEXT.md
+    about: The list of the work ahead. Perhaps your point is on it already.
+  - name: The two boards compared
+    url: https://github.com/TechnikWeber/OpenShortWave/blob/main/hardware/README.md#the-two-boards
+    about: What the 5 W and the 25 W board share and where they differ.

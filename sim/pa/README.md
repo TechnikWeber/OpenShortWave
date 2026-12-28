@@ -347,9 +347,9 @@ At the centre of every band (`bands_pa.py`), each with the envelope filter loade
 
 ## 25 W for board v0.3
 
-`pa25.py` computes the transmitter of board v0.3: 25 W in polar on all four bands. The question
-came from [NEXT.md](../../NEXT.md) (15 December 2026); on 21 December 2026 the owner chose the transistor, the driver
-and the heat sink. Board v0.2 has none of this.
+`pa25.py` computes the transmitter of board v0.3: 25 W in polar on all four bands. The question came from
+[HISTORY.md](../../HISTORY.md) (15 December 2026); on 21 December 2026 the owner chose the transistor, the driver and
+the heat sink. Board v0.2 has none of this.
 
 **Result:** one EPC2052 (EPC, gallium nitride) with one LMG1020 (TI) per band gives at least 25.2 W at V_ENV = 11 V on
 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at 29.7 MHz, at 81–91 % drain efficiency, with the

@@ -102,7 +102,7 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
      copper from SKb to the ground plane, or the drain current's di/dt enters the gate loop. Keep each loop small, over
      solid ground on In1. `sim/pa` computes each stage with its loops as routed (`LAYOUT` in `pa25.py`): with 3.1 nH,
      the 1.1 nH at the drain of item 2 and 4.7 Ω in OUTH and OUTL, the gate of the 80 m stage peaks at 5.25 V into
-     50 Ω and at 5.6 V into SWR 3 at a 5.2 V supply; the gate is rated 6 V at most ([NEXT.md](../../NEXT.md), P1).
+     50 Ω and at 5.6 V into SWR 3 at a 5.2 V supply; the gate is rated 6 V at most ([HISTORY.md](../../HISTORY.md), P1).
 2. **Drain node of each band (PA_HV: PA80_D…PA10_D):** from the three drain bumps of the die to the shunt
    capacitors C11x1 and C11x4–C11x6, the series capacitors C11x2 and C11x7, the choke L8x1 and TP8x1.
    - How (routed): the three drain bumps join on a neck of 0.3 mm, 0.6 mm from the SKb pad of C8x1. It widens left
@@ -117,14 +117,13 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
      of the 100 V of the EPC2052 (48–64 V into 50 Ω). The routed strip puts 1.1 nH between the drain and the first
      row of shunt capacitors: the neck between the bumps, the strip and the mounted inductance of a 1206. `sim/pa`
      computes with it (`LAYOUT` in `pa25.py`; with the 0.3 nH assumed before routing it gave 67–69 V,
-     [NEXT.md](../../NEXT.md), P3) and allows 20 pF of strays; every 10 mm² of copper over In1 adds ≈ 2 pF. So the shunt
-     capacitors take the row at the die first, and the strip widens as soon as it leaves
-     the die. On 11+10 m the transistor's own capacitance is the whole shunt capacitance (C1131, 4.7 pF, trims): no
+     [HISTORY.md](../../HISTORY.md), P3) and allows 20 pF of strays; every 10 mm² of copper over In1 adds ≈ 2 pF. So
+     the shunt capacitors take the row at the die first, and the strip widens as soon as it leaves the die. On 11+10 m the transistor's own capacitance is the whole shunt capacitance (C1131, 4.7 pF, trims): no
      areas, no detours. Targets of the layout check: 50 mm on 80 and 40 m,
      40 mm on 20 and 11+10 m (33.3, 33.3, 33.1 and 33.3 mm as routed), and at most 50 mm² of copper.
 3. **Switching loop and sources:** drain bumps → shunt capacitors → ground → source bumps 7, 8 and 9 of the die.
    Bump 3 lies between the drain strip, SKb and C8x1, where no ground track reaches it; it belongs to SKb
-   ([NEXT.md](../../NEXT.md), P2).
+   ([HISTORY.md](../../HISTORY.md), P2).
    - How: the ground ends of the shunt capacitors next to the die; the source bumps on a solid F.Cu area with a row of
      ground vias right beside the die, down into the plane. Under the heat sink only parts below 0.9 mm.
    - Watch: the drain current, about 3 A on average with peaks of several amperes, closes through this loop; every
@@ -983,10 +982,10 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     fill farther than 10 mm from a ground via (F.Cu 324 mm², B.Cu 323 mm², In2 375 mm²) lies under courtyards that
     keep vias out, above all those of the toroids L1101–L1131 and of the Pico; beside L1121 the board edge has no via
     for more than 10 mm. The board now has 2935 tracks (12.3 m) and 1366 vias, 836 of them ground. DRC without
-    errors and 4 unconnected items, the bump 3 of each EPC2052 (P2 in [NEXT.md](../../NEXT.md), closed in item 14);
-    `layoutcheck.py --strict` passes. The silkscreen warnings of the placement (designators
-    over copper and outlines) are left for the clean-up at the end.
-14. **The owner's decisions P1–P5** (23 December 2026, [NEXT.md](../../NEXT.md)). P1: R811 and R812 4.7 Ω, R821 and
+    errors and 4 unconnected items, the bump 3 of each EPC2052 (P2 in [HISTORY.md](../../HISTORY.md), closed in item
+    14); `layoutcheck.py --strict` passes. The silkscreen warnings of the placement (designators over copper and
+    outlines) are left for the clean-up at the end.
+14. **The owner's decisions P1–P5** (23 December 2026, [HISTORY.md](../../HISTORY.md)). P1: R811 and R812 4.7 Ω, R821 and
     R822 3.9 Ω, values only. P2: bump 3 of each EPC2052 belongs to SKb (`symbols.py`: pin 3 stacked on SK) and joins
     the SK track at C8x1 through a link of 0.25 mm on F.Cu, 0.48 mm long (on 80 m from (208.67, 109.55) to
     (209.15, 109.55); the same on every stage). That closes the last four connections. The turn-on loop computes to
@@ -1014,8 +1013,8 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     there sit 0.15–0.2 mm apart, closer than their silkscreen outlines allow (U8x1, Q8x1, C8x1, C8x2, R8x1–R8x4), and
     the outline of the heat sink HS801 crosses the pads of C8x2. The board house leaves silkscreen off the pads
     anyway.
-16. **The gate loops' outlines and the labels** (24 December 2026, S1 in [NEXT.md](../../NEXT.md), asked by the owner).
-    The parts of the gate loops use copies of their footprints without the silkscreen outlines
+16. **The gate loops' outlines and the labels** (24 December 2026, S1 in [HISTORY.md](../../HISTORY.md), asked by the
+    owner). The parts of the gate loops use copies of their footprints without the silkscreen outlines
     (`footprints.py`, `GATE_LOOP_PARTS`: U8x1, C8x1, C8x2 and R8x1–R8x4, `..._NoOutline` in `lib/osw.pretty`; the
     schematic regenerated with `redraw.py`, only these 22 footprint fields changed). The LMG1020 keeps a pin-1 mark,
     smaller than KiCad's and beside ball A1, where C8x1 leaves room; the EPC2052 keeps its pin-1 corner and the two

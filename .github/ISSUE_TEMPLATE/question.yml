@@ -1,0 +1,26 @@
+name: A question
+description: Something you want to know about the radio, a board or the firmware
+labels: [question]
+body:
+  - type: dropdown
+    id: board
+    attributes:
+      label: Which board?
+      description: >-
+        The two boards share the receiver, the controls and the firmware; their transmitters differ. If you are not
+        sure, the [table](https://github.com/TechnikWeber/OpenShortWave/blob/main/hardware/README.md#the-two-boards)
+        compares them.
+      options:
+        - 25 W board (hardware/osw-25w)
+        - 5 W board (hardware/osw-5w)
+        - both
+        - none of them (firmware, simulation, documents, web page)
+        - not sure
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true

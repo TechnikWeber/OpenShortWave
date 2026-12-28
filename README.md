@@ -17,11 +17,9 @@
   <a href="https://technikweber.github.io/OpenShortWave/flash/"><b>Web flasher</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/OpenShortWave/3d/"><b>3D model</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/OpenShortWave/sim/"><b>Simulator</b></a> &nbsp;·&nbsp;
-  <a href="#the-board-osw-v03"><b>The board</b></a> &nbsp;·&nbsp;
-  <a href="hardware/osw-25w/osw.pdf"><b>Schematic</b></a> &nbsp;·&nbsp;
-  <a href="hardware/osw-25w/osw-bom.csv"><b>BOM</b></a> &nbsp;·&nbsp;
-  <a href="hardware/osw-25w/LAYOUT.md"><b>Layout</b></a> &nbsp;·&nbsp;
-  <a href="hardware/osw-25w/images/osw-layers.png"><b>Layers</b></a> &nbsp;·&nbsp;
+  <a href="hardware/README.md#the-two-boards"><b>The two boards</b></a> &nbsp;·&nbsp;
+  <a href="#the-25-w-board"><b>25 W</b></a> &nbsp;·&nbsp;
+  <a href="#the-5-w-board"><b>5 W</b></a> &nbsp;·&nbsp;
   <a href="#production-data"><b>Production data</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/"><b>Blog post (German)</b></a> &nbsp;·&nbsp;
@@ -34,12 +32,19 @@
 > **Featured on Hackaday:** [An SSB Transceiver Using Polar Modulation](https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/) by Jenny List,
 > 8 December 2026: "perhaps one to watch".
 
-> **OSW v0.3, 23 December 2026: 25 W in the radio, routed; the firmware has begun.** One EPC2052 GaN transistor with
-> an LMG1020 driver per band under one heat sink, an envelope converter for 3 A, a board of 275 × 150 mm
-> ([the board](#the-board-osw-v03)); the firmware is written up to milestone M3 (receiving, transmitting, the
-> calibrations) and tested on a simulated board, and its first milestone runs on a Pico 2
-> ([firmware/osw](firmware/osw/README.md)). v0.2, the 5 W board, was routed but never built; the release
-> [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) keeps its files.
+**Two boards, one radio:** the receiver, the display and the firmware are the same, the transmitter comes with 5 or
+25 W. Both boards are routed, neither is built yet
+([compared in detail](hardware/README.md#the-two-boards)).
+
+| Board | State | Transmitter | Size | Files |
+|---|---|---|---|---|
+| [**25 W**](hardware/osw-25w/README.md) | **v0.3**, routed (23 December 2026), to be ordered first | a GaN stage for each band under one heat sink; the first build transmits on 20 and 10 m | 275 × 150 mm | [schematic](hardware/osw-25w/osw.pdf), [BOM](hardware/osw-25w/osw-bom.csv), [layout](hardware/osw-25w/LAYOUT.md), [layers](hardware/osw-25w/images/osw-layers.png), [3D](https://technikweber.github.io/OpenShortWave/3d/) |
+| [**5 W**](hardware/osw-5w/README.md) | **v0.2**, routed (15 December 2026), **not to be ordered:** the next revision corrects [its faults](hardware/osw-5w/README.md) | one stage of three BS170 for all bands, no heat sink | 225 × 120 mm | [schematic](hardware/osw-5w/osw.pdf), [BOM](hardware/osw-5w/osw-bom.csv), [layout](hardware/osw-5w/LAYOUT.md), [layers](hardware/osw-5w/images/osw-layers.png), [release](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) |
+
+A classic version with a linear transmitter is only an idea for the case that the GaN stages fail on the bench; nothing
+of it is drawn. The [firmware](firmware/osw/README.md) for both boards receives, transmits, calibrates itself and does
+FT8, FT4, CW and WSPR on a [simulated radio](https://technikweber.github.io/OpenShortWave/sim/); on real hardware its
+base has run on a bare Pico 2 so far.
 
 ![The board in 3D with every band fitted and its 4″ display on four standoffs over the front left, showing the planned receive screen](hardware/osw-25w/images/osw-3d-display.png)
 
@@ -58,27 +63,27 @@ the display between the six planned screens; on a phone as well.
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
-OpenShortWave is a 25 W SSB transceiver for 80, 40, 20 and 10 m, built around a Raspberry Pi Pico 2 (RP2350), an
-Si5351 synthesizer and parts that stay available for years: 74-series logic, standard op-amps, a 24-bit audio codec.
-There is no single-chip transceiver in it. It works on its own with a display, a knob and a speaker, and from a
-computer over USB (audio and CAT). Each band has its own transmitter stage, a GaN transistor under a common heat
-sink, and its own filters, all on the board and switched by relays. An automatic antenna tuner is developed
-alongside, in the outline of the radio: it stacks under it.
+OpenShortWave is an SSB transceiver for 80, 40, 20 and 10 m with 5 or 25 W, built around a Raspberry Pi Pico 2
+(RP2350), an Si5351 synthesizer and parts that stay available for years: 74-series logic, standard op-amps, a 24-bit
+audio codec. There is no single-chip transceiver in it. It works on its own with a display, a knob and a speaker, and
+from a computer over USB (audio and CAT). Each band has its own filters on the board, switched by relays; with 25 W it
+also has a transmitter stage of its own, a GaN transistor under a common heat sink. An automatic antenna tuner is
+developed alongside, in the outline of the radio: it stacks under it.
 
 The transmitter is a **polar** transmitter: the firmware splits the SSB signal into an envelope and a phase, a
 switching PA produces the phase and its supply voltage follows the envelope. That is efficient and needs few parts,
 but it only gets clean with careful timing and a self-calibration, so the radio measures its own transmitter through
 its own receiver. Most of the quality is in the firmware.
 
-> **Status: designed and simulated, the phase source measured on the bench; the board is routed, not built yet.** The
+> **Status: designed and simulated, the phase source measured on the bench; the boards are routed, not built yet.** The
 > transmitter principle was chosen by simulation on 2 December 2026. Every curve below is computed and can be re-run: in
 > [`sim/polar/`](sim/polar/) with assumed PA data, in [`sim/pa/`](sim/pa/) and [`sim/filters/`](sim/filters/) with the
-> component values of the board, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
-> [`sim/mech/`](sim/mech/), the noise of the receiver in [`sim/qsd/`](sim/qsd/). The schematic of OSW v0.3 is complete
-> for all four bands at 25 W (ERC clean, 21 December 2026), and the board is placed and routed (22 and 23 December 2026:
-> DRC without errors and without unconnected items, the schematic parity clean, every critical way within its target;
-> [the PCB](#the-pcb)). The PA is computed with the inductances of its copper as routed. v0.2, the 5 W board before it,
-> was routed and ready to order on 15 December 2026, but the owner chose to order v0.3 directly. The biggest risk of the
+> component values of the boards, the antenna tuner in [`sim/tuner/`](sim/tuner/), the bending of the board in
+> [`sim/mech/`](sim/mech/), the noise of the receiver in [`sim/qsd/`](sim/qsd/). Both boards pass every check: ERC, DRC
+> without errors and without unconnected items, the schematic parity, every critical way within its target. The PA of
+> the 25 W board is computed with the inductances of its copper as routed ([the PCB](#the-pcb)). The 5 W board came
+> first, ready to order on 15 December 2026; the owner then chose to build the one with 25 W first, and since
+> 27 December 2026 both are kept up in one repository, with one firmware. The biggest risk of the
 > polar transmitter is checked on the bench: in the [Si5351 quick test](#getting-started-the-si5351-quick-test) a module
 > followed the phase updates on all four bands (18–20 December 2026). The next step is the first board — see [the
 > roadmap](#roadmap).
@@ -165,7 +170,7 @@ checked against limiting cases and a closed-form result. The full report with al
 
 This research was done for 5 W with three BS170 in class E, the stage of v0.1 and v0.2. The board of today, OSW v0.3,
 keeps its result, polar with the Si5351, and its method, but transmits 25 W with one EPC2052 per band under one heat
-sink ([the board](#the-board-osw-v03)).
+sink ([the 25 W board](#the-25-w-board)).
 
 ### Three ways to an SSB signal
 
@@ -329,7 +334,7 @@ board with test points and cut points (3 December 2026), with the hybrid parts a
 OSW v0.2 (10 December 2026) leaves them out: with real speech the calibrated Si5351 path ends up where the hybrid does
 (≈ −42 dB, above), and the DAC is free for the audio. If the Si5351 disappoints on the assembled board, the tag
 `devboard-v0.1` has the hybrid. OSW v0.3 (21 December 2026) takes the transmitter to 25 W, still polar: one GaN
-transistor per band, and now one heat sink for the four ([the board](#the-board-osw-v03)).
+transistor per band, and now one heat sink for the four ([the 25 W board](#the-25-w-board)).
 
 ## Getting started: the Si5351 quick test
 
@@ -378,17 +383,15 @@ answered all four questions:
 The assembled board has to confirm this with its own bus and reference. The envelope stage under load and the
 transmitter's output are still to be measured.
 
-## The board (OSW v0.3)
+## The 25 W board
 
 The board carries the receiver, the polar transmitter for 25 W, the bank for 80, 40, 20 and 10 m, the display with
 touch, the loudspeaker amplifier and the accessory port, with test points ([hardware](hardware/osw-25w/README.md)).
-OSW v0.3 (21 and 22 December 2026) takes the 25 W into the radio; the owner decided it in 36 numbered points and chose to
-order v0.3 directly. The receiver, the clocks, the MCU, the display and the front stay as on v0.2, the 5 W board of
-10 December 2026 ([what changed](hardware/osw-25w/README.md#what-changed-from-v02)). v0.2 was routed and checked but never
-built: the release [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) keeps its
-Gerbers, BOM and 3D model, the branch `osw-5w` its state. The development board v0.1 before it is the tag
-`devboard-v0.1`. Before routing, the stages, networks, filters, the coupler, the envelope converter, the heat path
-and the firmware limits were computed at 25 W with the board's component values
+OSW v0.3 (21 and 22 December 2026) takes the 25 W into the radio; the owner decided it in 36 numbered points. The
+receiver, the clocks, the MCU, the display and the front stay as on the [5 W board](#the-5-w-board) of 10 December 2026
+([what changed](hardware/osw-25w/README.md#what-changed-from-v02)). Before routing, the stages, networks, filters, the
+coupler, the envelope converter, the heat path and the firmware limits were computed at 25 W with the board's component
+values
 ([sim/pa](sim/pa/README.md#25-w-for-board-v03), [sim/filters](sim/filters/README.md#board-v03-at-25-w)).
 
 The first build receives on every band and transmits on 20 m and on 11+10 m; the stages of 80 and 40 m are drawn and
@@ -614,15 +617,27 @@ to ground.
 [`layoutcheck.py`](hardware/tools/schgen/layoutcheck.py) checks the lengths of the critical lines against their
 targets and the heights under the display and the heat sink.
 
-### Production data
+## The 5 W board
 
-v0.3 is routed (23 December 2026; [the four layers](hardware/osw-25w/images/osw-layers.png)). A tag `osw-25w-v0.3`, set
-once the board is ready to order, publishes its Gerbers as a release, with the BOM, the position file, the schematic, the
-assembly drawing and the 3D model ([releases](hardware/README.md#releases)). Until then the
-[schematic](hardware/osw-25w/osw.pdf) and the [BOM](hardware/osw-25w/osw-bom.csv) are in the repository.
+The radio began with 5 W, and the board stays: smaller, without a heat sink and without chip-scale parts
+([hardware](hardware/osw-5w/README.md)). Three BS170 in parallel form one class E stage for all bands; a relay joins the
+network of the band to their drain ([sim/pa](sim/pa/README.md#results-on-every-band)). Everything else is that of
+the 25 W board, and so is the firmware, which brings limits of its own for this stage
+([computed](sim/pa/README.md#firmware-limits-at-5-w)).
+
+v0.2 (10 to 21 December 2026) was routed and never built. The work on the 25 W board found faults that it has too, so
+**this revision is not to be ordered**; the next one corrects them ([the list](NEXT.md#step-6-the-5-w-board)). The
+development board v0.1 before it is the tag `devboard-v0.1`.
+
+## Production data
+
+A board that is ready to order gets a tag, `osw-25w-v0.3` or `osw-5w-v0.3`, which publishes its Gerbers as a release,
+with the BOM, the position file, the schematic, the assembly drawing and the 3D model
+([releases](hardware/README.md#releases)). Until then the schematics and the BOMs are in the repository
+(the table at the top).
 
 <p>
-  <b>OSW v0.2 (5 W, archived, never built):</b> &nbsp;
+  <b>OSW v0.2 (5 W, never built, not to be ordered):</b> &nbsp;
   <a href="https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2"><b>release with all files</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-v0.2/osw-v0.2-gerbers.zip">Gerbers and drill files (zip)</a> &nbsp;·&nbsp;
   <a href="https://github.com/TechnikWeber/OpenShortWave/releases/download/osw-v0.2/osw-v0.2-bom.csv">BOM</a> &nbsp;·&nbsp;
@@ -674,8 +689,9 @@ tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher, the 3D view of the board, the firmware's simulator, the front panel and
                  the workshop (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: osw-25w/ holds OSW v0.3 (schematic, routed PCB, BOM, documents, images), lib/ the
-                 library, tools/ the scripts — CERN-OHL-P-2.0
+hardware/        KiCad 10: osw-25w/ and osw-5w/ hold the boards (schematic, routed PCB, BOM, documents, images),
+                 lib/ the library, tools/ the scripts for both — CERN-OHL-P-2.0
+NEXT.md          what is open, in its order; HISTORY.md: what was done and decided, and why
 ```
 
 ## Running the simulation
@@ -756,6 +772,10 @@ their own `results/` folders. Voice recordings are not part of the repository.
 - [x] One firmware for the 25 W and the 5 W board, each with its own computed limits, found by a board ID; the display,
       the codec and the clocks start with the 13.8 V ([firmware/osw](firmware/osw/README.md#two-boards),
       27 December 2026)
+- [x] One repository for both boards, with one set of scripts that writes the shared circuits once; the CI checks both
+      ([hardware](hardware/README.md), 28 December 2026)
+- [ ] 5 W board: a new revision without the faults of v0.2, with the receiver, the converter and the drive delay of the
+      25 W board ([NEXT.md](NEXT.md#step-6-the-5-w-board))
 - [ ] OSW v0.3: expert review, first build (transmitting on 20 m and 11+10 m first)
 - [ ] Envelope stage on the bench: into a load of about 4 Ω (≥ 50 W) first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board

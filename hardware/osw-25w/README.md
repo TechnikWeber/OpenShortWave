@@ -47,7 +47,7 @@ http://localhost:8000/3d/.
 ## What changed from v0.2
 
 v0.2 is the [5 W board](../osw-5w/README.md) of 10 December 2026. v0.3 (21 and 22 December 2026, decided by the owner in
-36 numbered points, [NEXT.md](../../NEXT.md)) changes the transmitter and what it needs:
+36 numbered points, [HISTORY.md](../../HISTORY.md)) changes the transmitter and what it needs:
 
 - **25 W in polar:** four class E stages instead of one: 80 m, 40 m, 20 m and 11+10 m each have an EPC2052 (EPC,
   GaN, 100 V) with its own LMG1020 driver, whose return runs on its own track to the source bump next to the gate
@@ -564,8 +564,8 @@ v0.3):
   board, one EPC2052 with an LMG1020 per band under one heat sink, the networks with their relays at the outputs,
   the envelope converter as a half bridge, the board at 275 × 150 mm; no clamp at the drain (the firmware and the
   delay U804 protect the stage); the T106 stays. The first build transmits on 20 m and on 11+10 m
-  ([what changed](#what-changed-from-v02), [NEXT.md](../../NEXT.md)). On 22 December the owner approved the 31 points
-  in which the drawn and placed board differs from them (D1–D31 in NEXT.md).
+  ([what changed](#what-changed-from-v02), [HISTORY.md](../../HISTORY.md)). On 22 December the owner approved the 31 points
+  in which the drawn and placed board differs from them (D1–D31 in HISTORY.md).
 - **Accessory port on the bottom (22 December 2026):** decided by the owner: J903 moves to the bottom of the board,
   so that its ribbon goes straight down to the tuner under the radio, and the first build leaves the port out
   ([front and accessory port](#front-and-accessory-port)).

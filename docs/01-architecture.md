@@ -1,39 +1,16 @@
-# OpenShortWave – Architecture v1 (working state)
+# OpenShortWave – Architecture
 
-> As of 22 December 2026 · builds on [00-research-and-concept.md](00-research-and-concept.md).
-> **Changes its recommendation:** the licences become **permissive**.
-> **Transmitter principle decided (2 December 2026): polar**, based on [02-polar-simulation.md](02-polar-simulation.md).
-> **Bands (4 December 2026): 80, 40, 20 and 10 m on the board**, in a relay-switched bank instead of plug-in band
-> modules (§4.7).
-> **Front and accessory port (5 December 2026):** no front panel board; display header, loudspeaker amplifier and
-> an accessory port for an external PA on the main board (§4.8, §4.11).
-> **Review (6 December 2026):** the measurement tap 14 dB lower (§4.6), the Si5351 frequency plan for 10 m (§4.1),
-> the codec clock (§4.3, open), the 5 V regulator while transmitting (§4.10), the battery numbers (§6).
-> **Parts check (7 December 2026):** the relay driver is a TBD62083A instead of the discontinued ULN2803A (§4.7),
-> the QSD and the QSE take the SN74CBT3253C (§4.2), the Si5351A-B-GTR stays (§4.1); ordering notes in
-> [README](../hardware/osw-25w/README.md#bill-of-materials) of the board.
-> **TCXO and first build (8 December 2026):** X302 takes Würth's IQXT-604, C304 is 100 nF (§1); the first board
-> leaves out the hybrid, the display and loudspeaker circuits and the accessory port (§4.4, §4.8, §4.11).
-> **Accessory port (14 December 2026):** a 2 × 5 box header at the front right for a ribbon cable to an external PA
-> (+5 V, I²C, TR); the RCA jack for keying and the terminal at the rear edge are gone (§4.11, §5.1, §5.3).
-> **Antenna tuner (8 December 2026):** an automatic tuner as a third module of the stack, concept in §5.2 and §5.3,
-> computed in [sim/tuner](../sim/tuner/README.md): binary steps, bistable relays, supplied from the accessory port.
-> **OSW v0.2 (10 December 2026):** the product board fits every part. The hybrid path is left out (the tag
-> `devboard-v0.1` keeps it), the codec DAC drives the audio, a synchronous buck clocked by the Pico between the bands
-> feeds the front rails, the display is a 4″ module with resistive touch in a socket, and X301 is the 3.2 × 2.5 mm
-> TCXO (§1, §4.4, §4.8, §4.10).
-> **Routed (15 December 2026):** OSW v0.2 was routed and checked, its Gerbers ready to order; it was never built.
-> Since 22 December 2026 it is archived as the release
-> [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2).
-> **OSW v0.3 (21 and 22 December 2026):** the 25 W of the PA25 (§5.1) move into the radio as a polar transmitter:
-> one EPC2052 with an LMG1020 per band under one heat sink, the networks with a relay at each output, an envelope
-> converter for 3 A, a board of 275 × 150 mm; placed, routing next. The owner decided it in 36 numbered points and
-> orders v0.3 directly (§1, §4.4–§4.7, §4.10, §4.11, §5;
-> [what changed](../hardware/osw-25w/README.md#what-changed-from-v02)).
-> **Accessory port (22 December 2026):** on the bottom of the board, behind the controls, so that its ribbon goes
-> straight down to the tuner; not fitted in the first build (§4.11, §5.3).
-> Sections 2 and 4 describe the blocks as on OSW v0.3 ([hardware/](../hardware/)); section 3 is the comparison from
-> before the simulation. Where a number still belongs to v0.2 at 5 W, the text says so.
+> Builds on [00-research-and-concept.md](00-research-and-concept.md) and changes its recommendation in one point: the
+> licences are **permissive**. The transmitter is **polar**, chosen by the simulation in
+> [02-polar-simulation.md](02-polar-simulation.md).
+>
+> **There are two boards, one with 5 W and one with 25 W,** and this document describes what they share and why it is
+> so. Where they differ, the text names the board: v0.2 is the 5 W board, v0.3 the 25 W board, both of December 2026.
+> Parts, numbers and layout of each board are in its own documents
+> ([the two boards compared](../hardware/README.md#the-two-boards)).
+>
+> Sections 2 and 4 describe the blocks, section 1 the decisions with their dates; section 3 is the comparison from
+> before the simulation. What changed when is listed in section 14.
 
 ---
 
@@ -47,7 +24,7 @@
 | Transmitter principle | **Polar** (2 December 2026): switching PA with an envelope converter. The Si5351 supplies the carrier. The hybrid parts (QSE, limiter, selector) were an assembly option on v0.1; OSW v0.2 leaves them out (10 December 2026) | less hardware, less winding, quality from software ([02](02-polar-simulation.md) §5); no heat sink at 5 W, one for the four stages at 25 W (v0.3). Should the Si5351 not carry the phase on the bench, the tag `devboard-v0.1` keeps the hybrid |
 | Operation | **standalone** (display, encoder, speaker, microphone) **and over USB** (audio + CAT) | |
 | Assembly | SMD parts assembled by the board house (JLCPCB), through-hole parts and coils by hand | winding coils is fine; the chip-scale EPC2052 and LMG1020 of v0.3 need reflow |
-| Power | **25 W in the radio** (OSW v0.3, 21 December 2026): one class E stage per band, an EPC2052 GaN transistor with an LMG1020, under one heat sink. Until then 5 W in the radio and a 25 W PA as a separate module (6 December 2026); 100 W set aside | §4.5, §5.1 |
+| Power | **5 or 25 W, a board for each** (27 December 2026: both stay and are kept up). 25 W in the radio since OSW v0.3 (21 December 2026): one class E stage per band, an EPC2052 GaN transistor with an LMG1020, under one heat sink. 5 W: one stage of three BS170 for all bands, no heat sink. The separate PA for 25 W (6 December 2026) is gone; 100 W set aside | §4.5, §5.1. A classic version with a linear transmitter stays an idea in case the GaN stages fail on the bench |
 | Antenna tuner | an **automatic tuner** as a module under the radio (concept, 8 December 2026): L network in binary steps with bistable relays for 25 W, tuned by the radio, supplied from the accessory port | §5.2 |
 | Supply | 9–16 V; the goal is battery operation, recommended 4S LiFePO4 (6 December 2026); the full 25 W need 12.5 V at the input, a power supply of 13.8 V and 5 A; no transmission below 10.5 V or above 16 V | §4.10, §6 |
 | Licences | permissive: **CERN-OHL-P-2.0** (hardware), **MIT** (firmware), **CC BY 4.0** (documentation) | MIT code from uSDX and Pi Pico Rx stays usable; **no GPL code** is taken over |
@@ -92,8 +69,9 @@ AROUND IT
   Supply         9–16 V: power supply, battery or USB-C PD power bank
 ```
 
-This is the design of OSW v0.3. v0.2 had one class E stage of three BS170 for all bands, driven by a 74ACT244, at
-5 W. Before the simulation the transmitter was linear: codec DAC, QSE, pre-amp, driver and a class AB PA with
+The drawing shows the transmitter of the 25 W board. The 5 W board has one class E stage of three BS170 for all bands,
+driven by a 74ACT244, with the relays between its drain and the networks; everything else is the same. Before the
+simulation the transmitter was linear: codec DAC, QSE, pre-amp, driver and a class AB PA with
 2 × IRF510. Section 3 compares the two, and
 [02-polar-simulation.md](02-polar-simulation.md) explains why polar won.
 
@@ -227,8 +205,8 @@ whenever the codec does.
 - The self-calibration measures AM-AM, AM-PM, drive feedthrough and the delay between envelope and phase through
   the receiver (§9), and the firmware predistorts.
 
-### 4.5 PA 25 W
-- **One class E stage per band** (OSW v0.3, 21 December 2026): an EPC2052 (EPC, GaN, 100 V, a bumped die of
+### 4.5 PA
+- **25 W board, one class E stage per band** (OSW v0.3, 21 December 2026): an EPC2052 (EPC, GaN, 100 V, a bumped die of
   1.5 × 1.5 mm) with its own LMG1020 driver, its own RF choke on a T68-2 and its own network (§4.7). The 74AHCT08
   U802 passes the carrier only to the stage whose network relay is on; U805 makes +5VP for the drivers. At
   V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m, 25–30 W from 26.965 to 29.0 MHz and 19.5 W at 29.7 MHz, at
@@ -244,7 +222,7 @@ whenever the codec does.
   ([heat path](../sim/pa/README.md#heat-path-at-25-w)).
 - **First build:** the stages of 20 m and 11+10 m; those of 80 and 40 m are placed but not fitted
   ([build options](../hardware/osw-25w/BUILD-OPTIONS.md)).
-- **OSW v0.2** had one stage of three BS170 (TO-92) in parallel for all bands, driven by a 74ACT244, behind
+- **5 W board:** one stage of three BS170 (TO-92) in parallel for all bands, driven by a 74ACT244, in front of
   relay-switched networks: ≥ 5 W from band edge to band edge at V_ENV = 11 V, no heat sink. Before the simulation
   this was a linear chain: pre-amp, 2 × BD139 driver and 2 × IRF510 in push-pull class AB with a heat sink and
   auto-bias (§3).
@@ -780,7 +758,7 @@ drops the PA25; it is not estimated yet.
 | **1** | Si5351 quick test (one evening, Pico 2, Si5351 module, breadboard): I²C clock, how multi-byte updates are taken (at once or byte by byte), delay and settling, phase accuracy and IMD of the measured phase (the biggest polar risk): [firmware/si5351-quicktest](../firmware/si5351-quicktest/), [web flasher](https://technikweber.github.io/OpenShortWave/flash/). Done on the bench on 18–20 December 2026: updates taken at once, IMD3 of the measured phase −50 dBc at 16 000 and ≈ −57 dBc at 24 000 updates/s ([measurements](../measurements/)); to be repeated on the assembled board |
 | **2a** | Development board v0.1: receiver (74LVC74A, 74CBT3253C, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
 | **2b** | in parallel: design and simulate the PA25 (jacks as in §5.3), first build |
-| **3** | OSW v0.2, the product board (schematic of 10 December 2026): every part fitted, the 4″ display on the board; floor plan (placed on 10 December 2026), routed (15 December 2026); not built, archived as the release `osw-v0.2` (22 December 2026). OSW v0.3 at 25 W instead (schematic of 21, placed on 22 December 2026): routing, expert review, first build |
+| **3** | OSW v0.2, the product board (schematic of 10 December 2026): every part fitted, the 4″ display on the board; floor plan (placed on 10 December 2026), routed (15 December 2026); not built, kept as the release `osw-v0.2`. OSW v0.3 at 25 W (schematic of 21, placed on 22, routed on 23 December 2026): expert review, first build. Since 27 December 2026 both boards are kept up; the 5 W board gets a new revision |
 | **4** | Firmware: SSB, CW and digital over USB, operation, self-test and calibration |
 | **5** | v1.0, test builders, case, battery module, antenna tuner (§5.2) |
 | after that | AM/FM (v1.1/v1.2), possibly the core module (SOM), possibly digital predistortion |
@@ -807,8 +785,8 @@ drops the PA25; it is not estimated yet.
    prototype and a transmitter test board? Proposal: yes, as a testable development board v0.1 (break points between
    the blocks, test points, hybrid option), preceded by one evening of Si5351 quick test with a Pico 2 and a Si5351
    module; plan a second board round v0.2 from the start.
-10. **Schematic review:** an expert reviews the schematic of v0.3; still open (the board is placed and routed
-    since 23 December 2026; v0.2 went into the archive without one).
+10. **Schematic review:** an expert reviews the schematics, that of the 25 W board first; still open (both boards are
+    routed).
 11. ~~TCXO X301~~ → decided (5 December 2026): X301 in 2.0 × 1.6 mm with Würth 830410004801 (IQD IQXT-602),
     second source Epson TG2016SMN; X302 in 3.2 × 2.5 mm as the not-fitted option, R306/R309 at pin 1. Since
     8 December 2026 X302 is Würth 830410011101 (IQD IQXT-604), second source CTS, and C304 is 100 nF (Si5351
@@ -820,3 +798,39 @@ drops the PA25; it is not estimated yet.
 13. ~~Encoder shaft~~ → decided (11 December 2026): a flat front plate over the display, whose glass lies 22.65 mm
     above the board, above the T68 toroids (≈ 18.8 mm). The encoder gets a shaft extension with a knob (its shaft
     ends 26.6 mm above the board), each button a plunger with a cap (§4.8).
+
+---
+
+## 14. What changed when
+
+- **Transmitter principle decided (2 December 2026): polar**, based on
+  [02-polar-simulation.md](02-polar-simulation.md).
+- **Bands (4 December 2026): 80, 40, 20 and 10 m on the board**, in a relay-switched bank instead of plug-in band
+  modules (§4.7).
+- **Front and accessory port (5 December 2026):** no front panel board; display header, loudspeaker amplifier and an
+  accessory port for an external PA on the main board (§4.8, §4.11).
+- **Review (6 December 2026):** the measurement tap 14 dB lower (§4.6), the Si5351 frequency plan for 10 m (§4.1), the
+  codec clock (§4.3, open), the 5 V regulator while transmitting (§4.10), the battery numbers (§6).
+- **Parts check (7 December 2026):** the relay driver is a TBD62083A instead of the discontinued ULN2803A (§4.7), the
+  QSD and the QSE take the SN74CBT3253C (§4.2), the Si5351A-B-GTR stays (§4.1); ordering notes in
+  [README](../hardware/osw-25w/README.md#bill-of-materials) of the board.
+- **TCXO and first build (8 December 2026):** X302 takes Würth's IQXT-604, C304 is 100 nF (§1); the first board leaves
+  out the hybrid, the display and loudspeaker circuits and the accessory port (§4.4, §4.8, §4.11).
+- **Antenna tuner (8 December 2026):** an automatic tuner as a third module of the stack, concept in §5.2 and §5.3,
+  computed in [sim/tuner](../sim/tuner/README.md): binary steps, bistable relays, supplied from the accessory port.
+- **OSW v0.2 (10 December 2026):** the product board fits every part. The hybrid path is left out (the tag
+  `devboard-v0.1` keeps it), the codec DAC drives the audio, a synchronous buck clocked by the Pico between the bands
+  feeds the front rails, the display is a 4″ module with resistive touch in a socket, and X301 is the 3.2 × 2.5 mm TCXO
+  (§1, §4.4, §4.8, §4.10).
+- **Accessory port (14 December 2026):** a 2 × 5 box header at the front right for a ribbon cable to an external PA
+  (+5 V, I²C, TR); the RCA jack for keying and the terminal at the rear edge are gone (§4.11, §5.1, §5.3).
+- **Routed (15 December 2026):** OSW v0.2 was routed and checked, its Gerbers ready to order; it was never built. The
+  release [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) keeps its files.
+- **OSW v0.3 (21 and 22 December 2026):** the 25 W of the PA25 (§5.1) move into the radio as a polar transmitter: one
+  EPC2052 with an LMG1020 per band under one heat sink, the networks with a relay at each output, an envelope converter
+  for 3 A, a board of 275 × 150 mm; routed on 23 December. The owner decided it in 36 numbered points and orders v0.3
+  first (§1, §4.4–§4.7, §4.10, §4.11, §5; [what changed](../hardware/osw-25w/README.md#what-changed-from-v02)).
+- **Accessory port (22 December 2026):** on the bottom of the board, behind the controls, so that its ribbon goes
+  straight down to the tuner; not fitted in the first build (§4.11, §5.3).
+- **Two boards (27 December 2026):** the 5 W and the 25 W board stand side by side in one repository, with one
+  firmware; a change of a circuit they share goes into both ([hardware](../hardware/README.md)).

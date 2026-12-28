@@ -145,7 +145,7 @@ def epc2052():
     gate at the top left, 2 and 3 source below it (2: the Kelvin source of the symbol), 4-6 drain in the middle
     column, 7-9 source in the right column. Courtyard 0.13 mm around the die. Silkscreen as on KiCad's EPC footprints
     without the left and the bottom side, which crossed the pads of the driver's supply capacitors in the gate loops
-    (the die sits turned by 180°, NEXT.md S1): the pin-1 corner, the top and the right side."""
+    (the die sits turned by 180°, HISTORY.md S1): the pin-1 corner, the top and the right side."""
     f = Fp("EPC2052", "EPC2052 eGaN transistor, die 1.5 x 1.5 mm, 9 solder bumps, land pattern of the EPC data sheet, "
            "https://epc-co.com/epc/Portals/0/epc/documents/datasheets/EPC2052_datasheet.pdf", "EPC GaN BGA-9 EPC2052")
     f.attr = "smd"
@@ -169,7 +169,8 @@ def epc2052():
 
 
 # The back edge of HS801 runs over the 1 µF capacitors C8x2 of the four stages, at these x from its middle
-# (osw_25w/placement.py, pa_stages): the silkscreen leaves SINK_GAP free on either side of each, off their pads (NEXT.md S1).
+# (osw_25w/placement.py, pa_stages): the silkscreen leaves SINK_GAP free on either side of each, off their pads
+# (HISTORY.md S1).
 SINK_C2_X = (-44.37, -13.87, 16.63, 27.59)
 SINK_GAP = 1.05
 
@@ -437,7 +438,7 @@ def edge_part(lib, name, edge_y, notch, own3d):
     (LIB / f"{name}.kicad_mod").write_text(k.dump(out) + "\n", encoding="utf-8", newline="\n")
 
 
-# KiCad footprints of the gate loops, copied without their silkscreen outlines (24 December 2026, NEXT.md S1): the
+# KiCad footprints of the gate loops, copied without their silkscreen outlines (24 December 2026, HISTORY.md S1): the
 # driver, its supply capacitors and its gate resistors sit 0.15-0.2 mm apart (placement.py, pa_stages), closer than their
 # outlines allow, which crossed the pads of their neighbours and each other. The LMG1020 keeps a pin-1 mark, smaller
 # than KiCad's and beside its ball A1 instead of above it, where the capacitor C8x1 leaves room. Everything else is

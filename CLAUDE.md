@@ -3,9 +3,9 @@
 OpenShortWave: an open SSB transceiver (RP2350, Si5351, polar transmitter with a class E PA). The owner writes in
 German; answer in German.
 
-**Start every session by reading [NEXT.md](NEXT.md)** down to "**Routed, 23 December 2026.**", and its sections Before
-ordering, Next and Owner's own tasks: the state of the work, the decisions that are still open and the next tasks. The
-rest is history: search it when a question needs it.
+**Start every session by reading [NEXT.md](NEXT.md)**: the state of the work, the questions that are still open and the
+next tasks. What is done moves from there into [HISTORY.md](HISTORY.md), the newest at the top: search it when a
+question needs it.
 
 ## Rules from the owner
 

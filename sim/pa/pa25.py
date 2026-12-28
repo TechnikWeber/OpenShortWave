@@ -4,7 +4,7 @@ Computes power, efficiency, drain peak and loss of a single-ended class E stage 
 filters of the board (sim/bands.py), its gate driver, the place of the band relays, the envelope converter for
 3.5 A, the heat, and the two-tone IMD with and without predistortion. The 10 m stage also transmits on 11 m
 (26.965-27.405 MHz, into a dummy load once JP203 is cut), so its band runs from 26.965 to 29.7 MHz here. A class AB
-stage with 4 x IRF510 is the comparison. Board v0.2 has none of this; the question came from NEXT.md
+stage with 4 x IRF510 is the comparison. Board v0.2 has none of this; the question came from HISTORY.md
 (15 December 2026), the decisions of 21 December 2026 made it board v0.3.
 
 The stage is solved for its periodic steady state: 18 state variables, one RF period with a linearly implicit method
@@ -90,8 +90,8 @@ EPC2052 = Fet("EPC2052", 87.7, 2.0, 1.92, 0.0081, 455,
               (470, 450, 395, 340, 285, 258, 245, 230, 221, 207, 196, 190, 187, 185),
               (38, 27, 17, 12, 8, 6.2, 5.4, 4.7, 4.1, 3.4, 3.15, 3.1, 3.1, 3.1), 210,
               0.7, 0.15, 0.05, 1.0, 5.0, 3.3, 1, 100, 2.0, v_rev=2.05, r_rev=0.03, tr=1.0e-9, driver="LMG1020")
-# The stages as routed on board v0.3 (23 December 2026, hardware/osw-25w/LAYOUT.md, Tier 1, and NEXT.md, P1-P3): lg the gate
-# loop through the gate resistors, from the copper (3.08 nH turn-on, 3.09 nH turn-off; 11+10 m: the mean of its two
+# The stages as routed on board v0.3 (23 December 2026, hardware/osw-25w/LAYOUT.md, Tier 1, and HISTORY.md, P1-P3): lg
+# the gate loop through the gate resistors, from the copper (3.08 nH turn-on, 3.09 nH turn-off; 11+10 m: the mean of its two
 # branches each way, 3.0/3.8 and 3.8/4.5 nH, without credit for their sharing), lr the drain to the first row of
 # shunt capacitors with their mounted inductance, r_drv the gate resistors in OUTH and in OUTL (R8x1, R8x2; 11+10 m
 # two 5.6 ohm in parallel each way) with the outputs of the LMG1020 (0.5 and 0.36 ohm) and the tracks. 11+10 m has

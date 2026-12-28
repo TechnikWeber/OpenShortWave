@@ -1,8 +1,12 @@
 # Contributing to OpenShortWave
 
-OpenShortWave is designed and its board, OSW v0.3, is placed and routed; nothing is built yet.
+OpenShortWave is designed and its two boards, for 5 and 25 W, are placed and routed; nothing is built yet.
 Comments on the architecture, the simulation, the schematic and the layout are worth more right now than code. Open an
-issue.
+[issue](https://github.com/TechnikWeber/OpenShortWave/issues/new/choose): its form asks which board you mean
+([the two boards compared](hardware/README.md#the-two-boards)). What is open is in [NEXT.md](NEXT.md), what was decided
+and why in [HISTORY.md](HISTORY.md).
+
+A change of a circuit that both boards share goes into both ([shared circuits](hardware/README.md#shared-circuits)).
 
 ## Numbers
 

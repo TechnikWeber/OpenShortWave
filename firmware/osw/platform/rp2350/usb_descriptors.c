@@ -51,7 +51,8 @@ enum { ITF_CON = 0, ITF_CON_DATA, ITF_CAT, ITF_CAT_DATA };
 
 // The two cards (uac.h, UAC_CARD_*) differ in the function's category and the terminal types (USB Audio, Terminal
 // Types 2.0), which decide whether the PC adds voice processing: Windows 11 does to a headset's microphone, nothing to
-// a line input (NEXT.md, z8). USB audio's radio receiver and transmitter (0x0710, 0x0711) Windows names well and hides.
+// a line input (HISTORY.md, z8). USB audio's radio receiver and transmitter (0x0710, 0x0711) Windows names well and
+// hides.
 #define TERM_LINE 0x0603   // external: a line connector
 
 // After TinyUSB's example cdc_uac2 (MIT), one channel and one format each way: func the function's category, rx the

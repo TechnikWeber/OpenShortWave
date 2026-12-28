@@ -1,7 +1,7 @@
 # OSW v0.2, the 5 W board
 
 > **State: routed, never built. Do not order this revision.** The work on the [25 W board](../osw-25w/README.md) found
-> faults that this one has too; its next revision corrects them ([NEXT.md](../../NEXT.md), z23):
+> faults that this one has too; its next revision corrects them ([NEXT.md](../../NEXT.md#step-6-the-5-w-board), step 6):
 >
 > 1. **The drive stops while V_ENV is still up,** at a reset, the watchdog or flashing: the choke L801 then drives its
 >    current into the drain, 88–276 V at 11 V of V_ENV in the simulation; the BS170 stands 60 V
