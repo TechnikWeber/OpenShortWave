@@ -27,7 +27,7 @@ invented band, with the console ([Simulator](#simulator)).
 | M2 | transmitting, safely: envelope PWM, the Si5351 phase path through a PIO, the protection on the hardware, tuning carrier, test transmissions | written 24 December 2026 ([The transmitter](#the-transmitter)): the PC tests transmit end to end on the simulated board, the CI compiles it for the board; the bench test of the PIO's frames and the first transmission on the board come next |
 | M3 | version 1.0: all calibrations, the guided self-test on the radio, the workshop page | written 24 December 2026: the calibrations through the coupler's tap and with meters, the check of the windings ([Calibration](#calibration)), the guided self-test on the radio, the monitor, compressor, equaliser and VOX, four voice memories ([The transmitter](#the-transmitter)), sixteen memory channels with a scan, the settings screen ([The display](#the-display)); the PC tests run all of it on the simulated board; the workshop page and a front panel in the browser ([In the browser](#in-the-browser-the-front-panel-and-the-workshop)), tried on the simulator |
 | M4 | FT8/FT4 in the radio, CW decoder, AM/SAM/FM | the CW decoder and SAM written 24 December 2026 ([The receiver](#the-receiver)); FT8 in the radio written 24 December 2026, receiving and transmitting, with the QSO sequence and the QSO log ([FT8 in the radio](#ft8-in-the-radio)); FT4 the same day ([FT4](#ft4)) |
-| M5 | the ideas list (WSPR, antenna analyser, …) | the WSPR beacon and the antenna analyser written 24 December 2026 ([The WSPR beacon](#the-wspr-beacon), [The antenna analyser](#the-antenna-analyser)); SSTV begun 28 December 2026: the decoder and the tones of the sender ([SSTV in the radio](#sstv-in-the-radio)) |
+| M5 | the ideas list (WSPR, antenna analyser, …) | the WSPR beacon and the antenna analyser written 24 December 2026 ([The WSPR beacon](#the-wspr-beacon), [The antenna analyser](#the-antenna-analyser)); SSTV begun 28 December 2026: the decoder, its screen and the tones of the sender ([SSTV in the radio](#sstv-in-the-radio)) |
 
 Every transmit request (PTT, a button with PTT, the key, CAT, the tuning carrier, a test from the console) goes to
 the transmit protection, which gives its verdict (`tx check` shows it) and owns the sequence; in receive the transmit
@@ -38,11 +38,11 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 | Folder | What |
 |---|---|
 | `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the two boards (`boards.c`) and their limits from `sim/pa` (`limits_tab.c`), the transmit protection and its fast checks per sample (`txguard.c`, `txfast.c`), controls, console, settings, event log, radio state, CAT, the Morse code (`morse.c`) |
-| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the calibrations (`txcal.c`), the voice memories (`vmem.c`), the memory channels and the scan (`mem.c`), the WSPR beacon (`beacon.c`), the antenna analyser (`ana.c`), the FT8 and FT4 decoder (`ft8rx.c`), FT8 and FT4 transmitting and the QSO sequence (`ft8tx.c`), the QSO log (`qlog.c`), the USB sound card without the USB stack (`uac.c`) |
+| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the calibrations (`txcal.c`), the voice memories (`vmem.c`), the memory channels and the scan (`mem.c`), the WSPR beacon (`beacon.c`), the antenna analyser (`ana.c`), the FT8 and FT4 decoder (`ft8rx.c`), FT8 and FT4 transmitting and the QSO sequence (`ft8tx.c`), the QSO log (`qlog.c`), receiving SSTV (`sstvrx.c`), the USB sound card without the USB stack (`uac.c`) |
 | `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`), the transmitter's speech processing (`speech.c`: equaliser, compressor, VOX), IMA ADPCM for the voice memories (`adpcm.c`), the CW decoder (`cwdec.c`), the GFSK of FT8 and FT4 (`gfsk.c`), SSTV (`sstv.c`: its modes, sender and receiver) |
-| `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`, `scr_cal.c`, `scr_set.c`, `scr_ana.c`) and the WSPR sheet (`sh_wspr.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
+| `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`, `scr_cal.c`, `scr_set.c`, `scr_ana.c`, `scr_sstv.c`) and the WSPR sheet (`sh_wspr.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
 | `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the transmitter's PWM, PIO, ADC stream and trip interrupt (`txhw.c`), the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`), the sound card on TinyUSB (`usb_audio.c`) |
-| `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`, with Q1SIM, a station that answers the radio's FT8 and FT4), the transmitter's hardware (the PWM, the PIO's frames into the Si5351, the stage into an antenna, the detectors) |
+| `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`, with Q1SIM, a station that answers the radio's FT8 and FT4, and Q1TV, which sends the SSTV pictures of `simpic.c`), the transmitter's hardware (the PWM, the PIO's frames into the Si5351, the stage into an antenna, the detectors) |
 | `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
 | `lib/lvgl/` | LVGL 9.6.1, the parts OSW uses ([what was left out, and how to update it](lib/lvgl/README.md)) |
 | `lib/ft8_lib/` | ft8_lib 2.0, its folder `ft8` (the FT8 and FT4 protocols; [what OSW takes, and how to update it](lib/ft8_lib/README.md)) |
@@ -253,7 +253,7 @@ test transmissions need.
 |---|---|
 | (top) | `info` (with the board, its ID and the 13.8 V, and with `before_reset` after a watchdog reset: where the cores hung), `licences` (the notices of the libraries and fonts in the firmware), `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
 | `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr [0-3]`, `nb`, `anf` (noise reduction, noise blanker, automatic notch), `sql [off|<dBm>]` (the squelch, the loudspeaker only), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `cw [clear]` (the CW decoder's text, speed and SNR), `sam` (AM through the synchronous detector), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level; between the bands it reads right too), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
-| `gui` | `status`, `screen [receive\|transmit\|ft8\|cw\|selftest\|touchcal\|settings]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
+| `gui` | `status`, `screen [receive\|transmit\|ft8\|ft4\|cw\|selftest\|touchcal\|settings\|analyser\|sstv]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
 | `hk` | `read`: supply, PA current and temperature, V_ENV, detectors, microphone, jacks, buttons, JP203, encoder |
 | `i2c` | `scan [bus=main\|si]`, `read a= r= [n=]`, `write a= r= d=` (not the port expander: its relays belong to the protection) |
@@ -273,6 +273,7 @@ test transmissions need.
 | `wspr` | the WSPR beacon: `status`, `start [band=<name>] [n=<count>] [hz=<1420-1580>]`, `stop` |
 | `ana` | the antenna analyser: `sweep [band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<0.5-1.2>]` (5 W board: 0.25 to 0.8 W), `status`, `points`, `stop` |
 | `ft8` | FT8 and FT4 in the radio, while the FT8 or the FT4 screen runs its decoder: `status` (the decoder: its `mode`, the slot's block, the slots decoded, blocks lost, slots of its own transmissions; and in `tx` the QSO: its step, the other station, the reports, the message, its slots, the tries, the seconds to the next), `decodes` (the last slot's messages: SNR, DT, Hz, text), `cq`, `reply <callsign>` (its CQ, or its message to you, in the last slot), `stop` |
+| `sstv` | SSTV, while its screen runs the decoder: `status` (the picture: its mode, line and time left, how far off tune, the sender's clock, the SNR), `rx <mode>\|stop` (starts a picture without its header: `martin1`, `martin2`, `scottie1`, `scottie2`, `robot36`; or ends one), `tune` (the band's SSTV frequency) |
 | `qso` | the QSO log: `status`, `list [n=<count>]` (the newest first), `adif` (all QSOs as ADIF records, the oldest first, for a logbook program), `clear yes` |
 | `log` | `show` (event log, kept across resets), `clear`, `bb [dump] [release]` (black box) |
 | `cat` | `status`, `send <commands>` (runs CAT commands here and shows the reply) |
@@ -430,6 +431,11 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   vertical scale (SWR 1 at the bottom, 1.5, 2 in amber, 3 and 5), the middle of the window of SWR 2 as a green
   line, and the window in the line above the plot. SWEEP again stops it, BAND picks the band, POINTS 21, 41 or 81.
   Leaving the screen ends a sweep.
+- **SSTV** (`scr_sstv.c`, MENU: SSTV; not in the mockup): the picture at its full size on the left, 253 of its 256
+  lines, line by line as it comes; on the right its mode, the line, the time left, how far the signal is off tune, the
+  sender's clock, the signal over the noise and a spectrum of its tones, with a button for the band's SSTV frequency
+  and one that starts a picture by hand or stops it ([SSTV in the radio](#sstv-in-the-radio)). PAINT, PICTURES, SEND
+  and MODE come next.
 - **WSPR** (`sh_wspr.c`, MENU: WSPR, a sheet): START and STOP the beacon ([The WSPR beacon](#the-wspr-beacon)),
   what it does (the time to its next transmission, the symbol on the air, or how many it sent) and the band it sends on;
   a refusal (no callsign, no clock) comes as a note.
@@ -444,8 +450,8 @@ LVGL's own heap is 64 kB: in the browser, which has 32-bit pointers as the RP235
 37 kB with the band sheet open (`gui status`). A change of screen builds the new one from nothing, so all screens share
 one memory for their pixels and FFTs (`gk_pool`, 181 kB, the receive screen's spectrum and waterfall being the
 largest) and one for their state (`gk_state`, 11 kB: the shown screen's struct lies there, and `GK_STATE` in
-`gui_kit.h` checks when compiling that each fits); the firmware takes 510,272 of the RP2350's 524,288 bytes of RAM
-(97 %, 24 December 2026). The DMA rings, aligned to their size (8 kB at most), lie at the start of RAM, where that
+`gui_kit.h` checks when compiling that each fits); the firmware takes 514,560 of the RP2350's 524,288 bytes of RAM
+(98 %, 28 December 2026). The DMA rings, aligned to their size (8 kB at most), lie at the start of RAM, where that
 costs nothing (`platform/rp2350/ld`; at the start of `.bss` the gap before them grew by up to 8 kB whenever `.data`
 passed a boundary). For the first start of a board, the console has what
 may need setting:
@@ -859,7 +865,8 @@ and checks the dial, the slots and the simulated FT4 stations in its list.
 Slow-scan television: a picture as a tone, 1500 Hz for black and 2300 Hz for white, line by line over half a minute to
 two minutes. Written so far, 28 December 2026: the modes, the sender's tones and the receiver
 ([`src/dsp/sstv.c`](src/dsp/sstv.c), after J. L. Barber (N7CXI), "Proposal for SSTV Mode Specifications", Dayton 2000),
-with their tests. The screen, the painting and the transmitter follow ([NEXT.md](../../NEXT.md#step-7-sstv)).
+and the screen that receives. The painting, the kept pictures and the transmitter follow
+([NEXT.md](../../NEXT.md#step-7-sstv)).
 
 | Mode | Lines | Time with its header | Colours |
 |---|---|---|---|
@@ -871,6 +878,16 @@ with their tests. The screen, the painting and the transmitter follow ([NEXT.md]
 
 The modes are rows of one table, which sender and receiver share: the VIS code that names the mode and the parts of a
 line with their times. A picture has 320 × 256 pixels in RGB565; Robot 36 sends its upper 240 lines.
+
+**The screen** (MENU: SSTV) receives while it is shown: the picture and the decoder take the memory that all screens
+share. It changes from CW, AM or FM to the band's sideband; the dial stays, and a button takes the frequency on which
+the SSTV stations meet (IARU Region 1: 3.735, 7.165, 14.230, 21.340 and 28.680 MHz). A picture begins with its header
+and is drawn line by line. BY HAND starts one whose header was missed, with the mode the operator names; STOP ends one,
+and so do a transmission and a change of the frequency by more than 1 kHz. A smaller turn of the dial is taken out of
+the tones at once, so tuning does not disturb the picture. Meanwhile noise reduction and the automatic notch are off, as
+they would take the tones away, and the filter is at least 2.7 kHz wide; the operator's settings come back when the
+screen is left. The console's `sstv` does the same, and `events on` tells when a picture begins and ends
+([`src/app/sstvrx.c`](src/app/sstvrx.c)).
 
 **The sender** gives the tone of each sample as its mean over the sample's time, so the edges lie where the table has
 them and no error adds up.
@@ -914,6 +931,10 @@ to `test/sstv_ref.h`; the table must have its times, the sender its tones, and t
 colours. With `OSW_WAV_DIR=<folder>` the test also writes a transmission of every mode as a WAV file, for an SSTV program
 on a PC.
 
+`osw_tests sstvrx` receives on the simulated board: Q1TV of the [simulator](#simulator) on 20 m through the detector,
+the filters and the receive DSP onto the display, with the dial turned by 60 Hz in the middle of the picture; by hand
+in the middle of the next; in the lower sideband on 80 m; and it checks that the receiver's settings come back.
+
 ## Calibration
 
 Milestone M3, written 24 December 2026 ([`src/app/txcal.c`](src/app/txcal.c)): the calibrations run as sequences on
@@ -943,9 +964,10 @@ S-meter step from the self-test screen.
 
 The firmware also runs on simulated devices: the same application, console and screens, with a simulated codec whose
 receiver hears an invented band ([`platform/host/simband.c`](platform/host/simband.c)). SSB stations talk in overs,
-CW sends real Morse, FT8 keeps its 15 s slots by the clock (FT4 its 7.5 s on 40 and 20 m), broadcasters fill 41 m in AM, 11 m has FM and AM; the
-call signs (Q…) belong to no country, and the levels on 20 m follow the mockup. What you hear is the firmware's own
-[receiver](#the-receiver).
+CW sends real Morse, FT8 keeps its 15 s slots by the clock (FT4 its 7.5 s on 40 and 20 m), Q1TV sends SSTV pictures on
+80, 40, 20 and 10 m (test pictures in Robot 36, Scottie 1 and Martin 1 in turn, the first one a few seconds after the
+receiver has come to its frequency), broadcasters fill 41 m in AM, 11 m has FM and AM; the call signs (Q…) belong to no
+country, and the levels on 20 m follow the mockup. What you hear is the firmware's own [receiver](#the-receiver).
 
 - **In the browser:** [technikweber.github.io/OpenShortWave/sim](https://technikweber.github.io/OpenShortWave/sim/),
   compiled to WebAssembly by the workflow `web page and release` on every push and published with the 3D view. The

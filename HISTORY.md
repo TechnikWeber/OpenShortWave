@@ -685,6 +685,13 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        of all five modes agree with the table. Where it differs from the Dayton paper: no pulse before Scottie's first
        line, Scottie's pixels 1.1 % shorter, 160 pixels a line in Martin 2, the brightness of Robot 36 from 0 to 255
        instead of 16 to 235. The receiver takes all of it.
+     - **The screen that receives** (`src/app/sstvrx.c`, `src/gui/scr_sstv.c`, the console's group `sstv`): the thirteenth
+       entry of the menu. The dial can be turned during a picture: what it moves is taken out of the tones at once. The
+       band's table has the SSTV frequencies, 15 m too, which the radio only receives. In the simulator Q1TV sends test
+       pictures on 80, 40, 20 and 10 m; the voice that stood on 7.165 MHz moved to 7.168 MHz. `osw_tests sstvrx` takes
+       pictures from the detector to the display.
+     - **The CI runs the groups of `osw_tests` side by side** (`osw_tests --list`), as one after the other they came to
+       3.7 of the 5 minutes at which a hang is stopped.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

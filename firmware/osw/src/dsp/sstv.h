@@ -115,7 +115,7 @@ typedef enum {
 } sstv_state;
 
 typedef struct {
-    uint16_t *img;               // the picture, SSTV_W x SSTV_H, RGB565
+    uint16_t *img;               // the picture, SSTV_W x SSTV_H, RGB565: black when one begins
     uint8_t state;               // sstv_state
     int8_t id;                   // the mode of the picture, -1: none yet
     bool by_hand;                // it was started without its header
@@ -173,3 +173,4 @@ void sstv_rx_init(sstv_rx *r, uint16_t *img);
 void sstv_rx_feed(sstv_rx *r, const float *x, int n);
 void sstv_rx_start(sstv_rx *r, int id);   // by hand, while a picture in this mode is being sent
 void sstv_rx_stop(sstv_rx *r);            // back to listening; the picture stays as it is
+void sstv_rx_shift(sstv_rx *r, float hz); // the dial moved: from now on the tones come so much higher

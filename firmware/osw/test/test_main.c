@@ -31,11 +31,18 @@ static const struct {
     {"ft8", test_ft8},
     {"ft8tx", test_ft8tx},
     {"sstv", test_sstv},
+    {"sstvrx", test_sstvrx},
     {"ft8wf", test_ft8wf, true},
     {"sstvsnr", test_sstvsnr, true},
 };
 
 int main(int argc, char **argv) {
+    if (argc > 1 && !strcmp(argv[1], "--list")) {   // the groups of every run, for running them side by side (the CI)
+        for (unsigned i = 0; i < sizeof k_tests / sizeof k_tests[0]; i++)
+            if (!k_tests[i].on_demand)
+                printf("%s\n", k_tests[i].name);
+        return 0;
+    }
     for (unsigned i = 0; i < sizeof k_tests / sizeof k_tests[0]; i++) {
         if (argc > 1 ? strcmp(argv[1], k_tests[i].name) != 0 : k_tests[i].on_demand)
             continue;
@@ -49,5 +56,7 @@ int main(int argc, char **argv) {
         printf("%-10s %4d checks, %d failed\n", k_tests[i].name, t_checks - c0, t_fails - f0);
     }
     printf("%d checks, %d failed\n", t_checks, t_fails);
-    return t_fails ? 1 : 0;
+    if (!t_checks)
+        fprintf(stderr, "no group \"%s\"\n", argc > 1 ? argv[1] : "");
+    return t_fails || !t_checks ? 1 : 0;
 }

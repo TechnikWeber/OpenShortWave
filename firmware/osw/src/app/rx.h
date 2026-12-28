@@ -43,6 +43,7 @@ typedef enum { RX_IQC_IDLE, RX_IQC_RUN, RX_IQC_DONE, RX_IQC_LOST } rx_iqc_state;
 #define RX_IQC_MIN_HZ 1500        // the I/Q measurement's carrier: this far from the receive LO at least ...
 #define RX_IQC_MAX_HZ 40000       // ... and at most (the codec's filter)
 #define RX_AUDIO_FS RXD_FS
+#define RX_SSTV_W 2700            // the filter's least width while the SSTV decoder runs [Hz]
 
 typedef struct {
     spectrum_t spec;
@@ -59,6 +60,8 @@ typedef struct {
     rx_agc agc;
     uint8_t nr;                // noise reduction: 0 (off) to 3
     bool nb, anf;              // noise blanker, automatic notch
+    bool sstv;                 // the SSTV decoder runs: no noise reduction and no notch, which would take its tones
+                               // away, and SSB at least RX_SSTV_W wide, whatever is set
     bool sam;                  // AM through the synchronous detector
     uint8_t vol;               // volume 0..100: the audio x (vol / 100)^2
     bool mute;

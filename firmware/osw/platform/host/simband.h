@@ -1,9 +1,9 @@
 // Invented signals for the simulator: what the codec would deliver at the receive LO, complex, CODEC_FS_HZ samples
 // per second, in full-scale units (amplitude 1 = 0 dBFS). Stations at fixed frequencies on 80, 40, 20, 11 and 10 m
 // and a few broadcasters: SSB voices (noise shaped by two formants and band-limited, switched by syllables and
-// phrases), CW calls, FT8 in its 15 s slots (FT4 in its 7.5 s slots on 40 and 20 m), AM, FM and carriers, over band
-// noise that rises towards 80 m; through the filters of the bank in use (simband_set_bank), with the receiver's own
-// noise behind them.
+// phrases), CW calls, FT8 in its 15 s slots (FT4 in its 7.5 s slots on 40 and 20 m), SSTV pictures, AM, FM and
+// carriers, over band noise that rises towards 80 m; through the filters of the bank in use (simband_set_bank), with
+// the receiver's own noise behind them.
 // The call signs use Q prefixes, which belong to no country. Only the host build has this file.
 // SPDX-License-Identifier: MIT
 #pragma once
@@ -39,6 +39,12 @@ bool simband_ft8_text(int station, uint32_t n, char *text, size_t len);
 // (slot: UTC of the day / the slot of the protocol; proto FT8RX_FT8 or FT8RX_FT4); it answers in the next slot,
 // 1234 Hz above the band's FT8 or FT4 dial, and calls CQ in every fourth slot when it has nobody to answer.
 void simband_heard(const char *text, long slot, int proto);
+
+// Q1TV, the SSTV station on the image frequencies of 80, 40, 20 and 10 m: the pictures of simpic.h in turn, in
+// Robot 36, Scottie 1 and Martin 1. The mode it sends in now (sstv_id), -1 in its pauses, and the pictures begun so far;
+// and its n-th picture (SSTV_W x SSTV_H, RGB565), from 0.
+int simband_sstv(uint32_t *sent);
+void simband_sstv_picture(uint32_t n, uint16_t *img);
 
 // The detector's I and Q off as a real one's are: Q = A / gain sin(wt + phase) for I = A cos(wt), as rxdsp.c
 // corrects it; 1, 0 for none (simband_init sets none).

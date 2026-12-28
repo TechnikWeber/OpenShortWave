@@ -26,6 +26,8 @@ const char *rx_agc_name(rx_agc a) {
 void rx_passband(osw_mode m, int32_t *lo_hz, int32_t *hi_hz) {
     int32_t w = g_rx.width_hz[(unsigned)m < MODE_COUNT ? m : MODE_USB];
     int32_t lo, hi;
+    if (g_rx.sstv && w < RX_SSTV_W && (m == MODE_USB || m == MODE_LSB || m == MODE_DIGU || m == MODE_DIGL))
+        w = RX_SSTV_W;
     switch (m) {
     case MODE_USB:
         lo = 300, hi = 300 + w;
@@ -177,9 +179,9 @@ static void dsp_config(rxd_config *c, uint32_t lo_hz) {
     c->pitch_hz = (float)(m == MODE_CWR ? -g_rx.pitch_hz : g_rx.pitch_hz);
     c->offset_hz = (float)((int64_t)radio_rx_hz(&g_app.radio) - (int64_t)lo_hz);
     band_iq(g_app.radio.rx_bank, &c->iq_gain, &c->iq_phase_deg);
-    c->nr = g_rx.nr;
+    c->nr = g_rx.sstv ? 0 : g_rx.nr;
     c->nb = g_rx.nb;
-    c->anf = g_rx.anf;
+    c->anf = g_rx.anf && !g_rx.sstv;
     c->sam = g_rx.sam;
     c->agc = (rxd_agc)g_rx.agc;
     // the largest gain lifts a peak at the threshold to the target; with the AGC off, S9 reaches the target

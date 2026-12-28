@@ -529,6 +529,7 @@ void test_gui(void) {
         {{"gui key 5"}, "VOX"},
         {{"gui screen selftest", "gui key 2", "gui key 2", "gui key 2"}, "none"},   // NEXT, to the crystal's step
         {{"gui key 1"}, "STATION"},
+        {{"keys inject enc long", "gui pick 13", "gui tap x=440 y=186"}, "BY HAND: THE MODE BEING SENT"},   // SSTV
     };
     for (unsigned i = 0; i < sizeof k_sheets / sizeof k_sheets[0]; i++) {
         for (int k = 0; k < 4 && k_sheets[i].line[k]; k++)

@@ -15,6 +15,7 @@
 #include "cmds.h"
 #include "hal.h"
 #include "rx.h"
+#include "sstvrx.h"
 #include "tx.h"
 #include "txcal.h"
 #include "mem.h"
@@ -350,6 +351,7 @@ void app_init(bool bench) {
     ana_init(&g_app.con);
     ft8rx_init();
     ft8tx_init(&g_app.con);
+    sstvrx_init(&g_app.con);
     qlog_init(&g_app.con);
 
     g_app.post_fail = app_post(NULL);
@@ -494,6 +496,8 @@ void app_poll(void) {
     ft8rx_poll();
     ft8tx_poll();
     qlog_poll();
+    hal_mark(0, MARK_C0_SSTV);
+    sstvrx_poll();
     hal_mark(0, MARK_C0_CW);
     rx_cw_poll();
     hal_mark(0, MARK_C0_KEYS);

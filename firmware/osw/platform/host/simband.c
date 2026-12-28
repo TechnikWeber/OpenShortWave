@@ -13,6 +13,8 @@
 #include "ft8/message.h"
 #include "ft8rx.h"
 #include "rx.h"
+#include "simpic.h"
+#include "sstv.h"
 
 #define FS ((double)CODEC_FS_HZ)
 #define TWO_PI 6.283185307179586
@@ -21,7 +23,8 @@
 
 typedef struct {
     uint32_t f_hz;      // carrier; SSB: the suppressed carrier; FT8, FT4: the lowest tone
-    char kind;          // U, L: SSB upper, lower sideband; C: CW; F: FT8; G: FT4; A: AM; M: FM; K: a carrier
+    char kind;          // U, L: SSB upper, lower sideband; C: CW; F: FT8; G: FT4; A: AM; M: FM; K: a carrier;
+                        // S: SSTV, in the band's sideband
     int8_t dbm;         // level: the carrier; SSB: the loudest syllables; CW, FT8 and FT4: key down
     uint8_t p;          // SSB, AM, FM: per cent of the time on the air; CW: words per minute;
                         // FT8, FT4: per cent of its slots (| ODD for the odd slots)
@@ -66,7 +69,7 @@ static const st_def k_st[] = {
     {7121000, 'L', -64, 80, NULL},
     {7136000, 'L', -92, 40, NULL},
     {7153000, 'L', -77, 60, NULL},
-    {7165000, 'L', -70, 70, NULL},
+    {7168000, 'L', -70, 70, NULL},
     {7182000, 'L', -88, 50, NULL},
     {7195000, 'L', -82, 40, NULL},
     {7205000, 'A', -55, 100, NULL},
@@ -139,6 +142,11 @@ static const st_def k_st[] = {
     {14081050, 'G', -94, 60 | ODD, NULL},
     {14081720, 'G', -106, 70, NULL},
     {14082290, 'G', -98, 60 | ODD, NULL},
+    // SSTV on the bands' image centres of activity
+    {3735000, 'S', -70, 0, NULL},
+    {7165000, 'S', -74, 0, NULL},
+    {14230000, 'S', -80, 0, NULL},
+    {28680000, 'S', -84, 0, NULL},
 };
 #define NST ((int)(sizeof k_st / sizeof k_st[0]))
 
@@ -172,6 +180,7 @@ typedef struct {
 static st_run g_s[NST];
 static uint32_t g_rng = 1;
 static void resp_init(void);
+static void tv_init(void);
 
 static struct {
     float g, c, s;         // I/Q error: 1 / gain, cos and sin of the phase
@@ -405,6 +414,7 @@ void simband_init(uint32_t seed) {
         s->fade_rate = (float)(TWO_PI / (FS * (6.0 + (i * 37 % 11))));
     }
     resp_init();
+    tv_init();
 }
 
 static void set_rot(st_run *s, double df) {
@@ -689,6 +699,66 @@ static void gen_resp(int proto, double lo_hz, double t_s, cpx *out, int n) {
     }
 }
 
+// ---------------------------------------------------------------- SSTV
+// One station, Q1TV, on the image frequency of the band the receiver is on: the pictures of simpic.c in turn, in
+// Robot 36, Scottie 1 and Martin 1, with a pause of 6 s before each. It stands still while the receiver is elsewhere, so
+// whoever tunes in for the first time sees a picture from its start.
+#define TV_CALL "Q1TV"
+#define TV_PAUSE_S 6.0f
+
+static struct {
+    uint16_t img[SSTV_W * SSTV_H];
+    sstv_tx t;
+    bool on;
+    int32_t pause;      // samples left of it
+    uint32_t sent;      // pictures begun
+    double ph;          // of the tone and the carrier together
+} g_tv;
+
+static void tv_init(void) {
+    g_tv.on = false;
+    g_tv.pause = secs(TV_PAUSE_S);
+    g_tv.sent = 0;
+    g_tv.ph = 0.0;
+}
+
+int simband_sstv(uint32_t *sent) {
+    if (sent)
+        *sent = g_tv.sent;
+    return g_tv.on ? (int)(g_tv.t.m - sstv_get(0)) : -1;
+}
+
+void simband_sstv_picture(uint32_t n, uint16_t *img) {
+    simpic_draw((int)(n % SIMPIC_N), TV_CALL, img);
+}
+
+static void gen_sstv(st_run *s, const st_def *d, double df, cpx *out, int n, float fade) {
+    static const uint8_t mode[3] = {SSTV_R36, SSTV_S1, SSTV_M1};
+    const osw_band *b = bands_get(bands_find(1, d->f_hz));
+    const double sign = b && !b->usb ? -1.0 : 1.0;
+    const float a = s->amp * fade;
+    for (int i = 0; i < n; i++) {
+        if (!g_tv.on) {
+            if (--g_tv.pause > 0)
+                continue;
+            simband_sstv_picture(g_tv.sent, g_tv.img);
+            sstv_tx_init(&g_tv.t, mode[g_tv.sent % 3u], g_tv.img, (uint32_t)(1e9 / FS + 0.5));   // 31 ppm slow
+            g_tv.on = true;
+            g_tv.sent++;
+        }
+        float hz = sstv_tx_hz(&g_tv.t);
+        if (g_tv.t.end) {
+            g_tv.on = false;
+            g_tv.pause = secs(TV_PAUSE_S);
+            continue;
+        }
+        g_tv.ph += TWO_PI * (df + sign * (double)hz) / FS;
+        g_tv.ph -= g_tv.ph > TWO_PI ? TWO_PI : g_tv.ph < -TWO_PI ? -TWO_PI : 0.0;
+        out[i].re += a * (float)cos(g_tv.ph);
+        out[i].im += a * (float)sin(g_tv.ph);
+    }
+}
+
 static void unit(cpx *p) {
     float m = sqrtf(p->re * p->re + p->im * p->im);
     if (m > 1e-6f) {
@@ -729,7 +799,7 @@ void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
         double df = (double)d->f_hz - lo_hz;
         if (fabs(df) > FS / 2.0 + 5000.0)
             continue;
-        if (d->kind != 'F' && d->kind != 'G' && df != s->rot_for)
+        if (d->kind != 'F' && d->kind != 'G' && d->kind != 'S' && df != s->rot_for)
             set_rot(s, df);
         float fade = filt((double)d->f_hz);   // through the filters
         if (d->kind != 'A' && d->kind != 'K') {   // slow fading of the distant stations
@@ -751,6 +821,9 @@ void simband_gen(double lo_hz, double t_s, cpx *out, int n) {
         case 'F':
         case 'G':
             gen_ft8(s, d, lo_hz, t_s, out, n, fade);
+            break;
+        case 'S':
+            gen_sstv(s, d, df, out, n, fade);
             break;
         default: {   // a carrier
             float a = s->amp * fade;

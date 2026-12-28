@@ -18,7 +18,7 @@ uint16_t gk_pool[GK_POOL_PX] __attribute__((aligned(8)));
 uint8_t gk_state[GK_STATE_BYTES] __attribute__((aligned(8)));
 
 static const gk_screen *const k_scr[SCR_COUNT] = {&scr_rx,   &scr_tx,  &scr_ft8, &scr_cw, &scr_test,
-                                                  &scr_cal,  &scr_set, &scr_ana, &scr_ft4};
+                                                  &scr_cal,  &scr_set, &scr_ana, &scr_ft4, &scr_sstv};
 
 static struct {
     bool ready;
@@ -300,8 +300,9 @@ void gk_smeter_build(lv_obj_t *scr, int x0, int x1, int y0) {
     SM.x1 = x1 - x0 + 1 > SM_WMAX ? x0 + SM_WMAX - 1 : x1;
     SM.y0 = y0;
     for (unsigned i = 0; i < sizeof sc / sizeof sc[0]; i++)
-        al_fixed(scr, &osw_font_sans_bold_9, sc[i].v > 54 ? COL(K_AMBER) : COL(K_DIM),
-                 sc[i].v < 94 ? sm_x((float)sc[i].v) : SM.x1, y0 + 4, sc[i].v < 94 ? 'm' : 'r', 'm', sc[i].t);
+        if (sc[i].v != 74 || SM.x1 - SM.x0 >= 160)   // a narrow meter has no room for +20
+            al_fixed(scr, &osw_font_sans_bold_9, sc[i].v > 54 ? COL(K_AMBER) : COL(K_DIM),
+                     sc[i].v < 94 ? sm_x((float)sc[i].v) : SM.x1, y0 + 4, sc[i].v < 94 ? 'm' : 'r', 'm', sc[i].t);
     SM.cv = lv_canvas_create(scr);
     lv_canvas_set_buffer(SM.cv, g_sbuf, SM.x1 - SM.x0 + 1, SM_H, LV_COLOR_FORMAT_RGB565);
     lv_obj_set_pos(SM.cv, SM.x0, y0 + 12);
@@ -876,6 +877,7 @@ static const struct {
     {"Touch", SCR_CAL, NULL},
     {"Analyser", SCR_ANA, NULL},
     {"WSPR", -4, NULL},
+    {"SSTV", SCR_SSTV, NULL},
 };
 
 static int menu_count(void) {
@@ -1022,7 +1024,7 @@ static int c_screen(out_t *o, int argc, char **argv) {
             if (!strcmp(argv[1], k_scr[s]->name))
                 break;
         if (s == SCR_COUNT)
-            return usage(o, "gui screen receive|transmit|ft8|ft4|cw|selftest|touchcal|settings|analyser");
+            return usage(o, "gui screen receive|transmit|ft8|ft4|cw|selftest|touchcal|settings|analyser|sstv");
         gk_show((gk_scr)s);
         out_str(o, "next", k_scr[s]->name);
     }
@@ -1153,7 +1155,7 @@ void gui_shot_end(out_t *o) {
 
 static const cons_cmd k_gui[] = {
     {"status", "", "screen, open sheet, frames", c_status},
-    {"screen", "[receive|transmit|ft8|ft4|cw|selftest|touchcal|settings|analyser]", "show a screen", c_screen},
+    {"screen", "[receive|transmit|ft8|ft4|cw|selftest|touchcal|settings|analyser|sstv]", "show a screen", c_screen},
     {"tap", "x=<x> y=<y>", "touch and let go, as a finger would", c_tap},
     {"touch", "x=<x> y=<y> | up", "hold a touch there, or let go", c_touch},
     {"key", "<1-6>", "a soft key of the screen, from the left", c_key},

@@ -302,6 +302,7 @@ static void begin(sstv_rx *r, int id, double t, bool by_hand) {
     r->odd = by_hand ? 0 : 6;
     r->sync_q = r->snr_db = 0.0f;
     r->pulses = 0;
+    memset(r->img, 0, (size_t)SSTV_W * SSTV_H * sizeof r->img[0]);
     shape(r, m);
 }
 
@@ -872,4 +873,9 @@ void sstv_rx_start(sstv_rx *r, int id) {
 
 void sstv_rx_stop(sstv_rx *r) {
     listen_again(r, SSTV_LISTEN);
+}
+
+void sstv_rx_shift(sstv_rx *r, float hz) {
+    if (r->state == SSTV_PICTURE || r->state == SSTV_FIND)   // else the next leader tells
+        mixer(r, r->off_hz + hz);
 }

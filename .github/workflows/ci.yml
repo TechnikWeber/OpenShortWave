@@ -87,14 +87,18 @@ jobs:
           python3 firmware/osw/tools/gen_rxloss.py
           git diff --exit-code firmware/osw/src/core/limits_tab.c firmware/osw/src/core/rxloss_tab.c
 
-      # The core and the application on simulated devices, with the address and undefined-behaviour sanitizers.
-      # The tests take seconds: a hang ends after five minutes, and the address sanitizer prints where it hung.
+      # The core and the application on simulated devices, with the address and undefined-behaviour sanitizers. The
+      # groups of tests run side by side; a hang ends after five minutes, and the address sanitizer prints where it hung.
       - name: PC tests
         run: |
           cmake -S firmware/osw -B build-host -DOSW_HOST=ON -DOSW_SANITIZE=ON
           cmake --build build-host -j 4
           mkdir -p screens
-          ASAN_OPTIONS=handle_abort=1 OSW_SHOT_DIR=screens timeout -s ABRT 300 build-host/osw_tests
+          export ASAN_OPTIONS=handle_abort=1 OSW_SHOT_DIR=screens
+          build-host/osw_tests --list > groups.txt
+          test "$(wc -l < groups.txt)" -ge 28
+          xargs -P 4 -I{} sh -c 'timeout -s ABRT 300 build-host/osw_tests {} > {}.log 2>&1; r=$?; cat {}.log; exit $r' \
+            < groups.txt
       - name: a study, started by hand
         if: github.event_name == 'workflow_dispatch' && inputs.study != ''
         run: ASAN_OPTIONS=handle_abort=1 timeout -s ABRT 2400 build-host/osw_tests "${{ inputs.study }}"
