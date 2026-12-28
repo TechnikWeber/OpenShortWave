@@ -81,6 +81,7 @@ the board is ordered ([what to check](LAYOUT.md#check-before-ordering)). **Coil:
 | EPC EPC2052 | Q831, Q841; Q811 and Q821 in the full build | 2 | 4 | 10 | 1.54 | 45,025 | Only DigiKey sells it. A chip-scale die with solder bars: reflow only (hot air or oven), no iron. Ten cost 15.39 €, five 12.00 €: enough to practise |
 | CTS 525L25010ITR | X301 | 1 | 1 | 2 | 2.96 | 687 | Scarce. The TCXO, ±1 ppm; the Würth samples, for the same pads, wait for stock |
 | PUI Audio POM-2244P-C3310-2-R | MK1001 | 1 | 1 | 2 | 2.82 | 1,322 | goes along |
+| Yageo CC1206JKNPOCBN821 | C1201, C1204, C1212, C1213 | 4 | 4 | 10 | 0.15 | 201 | Scarce, the series has a lead time of 20 weeks. 820 pF C0G of the low-passes |
 | TI PCM3060PWR and LM63610DQPWPRQ1 | U501; U107 | 1, 1 | 1, 1 | 2, 2 | 6.29, 4.25 | 8,947 and 1,499 | not scarce: they take the order over 50 €, from where DigiKey ships free (18 € below) |
 | Same Sky PP3-002A | the plug of the supply cable, not in the BOM | 1 | 1 | 2 | ≈ 1.40 | ≈ 12,000 | 5.5/2.1 mm, 6 A, 20 V. A common plug, the Lumberg 1633 02, is rated 3 A, and a 25 W carrier draws 2.7 A from 13.8 V, 3.0 A from 12 V |
 | **Reichelt** | | | | | | | |
@@ -90,10 +91,11 @@ the board is ordered ([what to check](LAYOUT.md#check-before-ordering)). **Coil:
 | Fischer Elektronik SK 04 37,5 SA | HS801 | 1 | 1 | 1 | ≈ 6.75 | RS (189-8842) ≈ 60 | Print. The heat sink, 37.5 mm long; cut M3 threads into its base at the five spacers ([heat path](../../sim/pa/README.md#heat-path-at-25-w)) |
 | Samtec ESW-114-23-G-S, elevated socket 1 × 14, 13.59 mm | J1005 | 1 | 1 | 2 | 3.98 $ | Samtec 38 | Print. No Würth socket is that high. Samtec sells single ones and gives samples, DigiKey sells 15 at least; the -T (tin) and -L variants fit the same footprint |
 | 4″ SPI TFT with resistive touch (ST7796S, 480 × 320, for example MSP4021) | J1005 | 1 | 1 | 1 | ≈ 15 | eBay, AliExpress | Print. Not in the BOM: it plugs into the socket. Check pins 10–14 and 3.3 V at pin 1 ([build options](BUILD-OPTIONS.md#display-modules)); measure the first one for the front plate |
+| Pin header 1 × 20, 2.54 mm | U201 | 2 | 2 | 4 | ≈ 0.30 | | Print. Not in the BOM: the Pico 2 comes without pins ([how it is fitted](../README.md#the-parts-soldered-by-hand)) |
 | Enamelled copper wire of 0.3, 0.7, 0.8 and 1.0 mm, solderable | the toroids | | | 5–10 m each | ≈ 5 | | Coil. Not in the BOM, with 5 cm of insulated hook-up wire and neutral-cure silicone ([winding guide](../WINDING.md#what-you-need)) |
 
-Together about 220 €. Of the seven numbers that DigiKey did not have, all but the LMG1020 are on the 5 W board too: two
-sets do for one board of either kind.
+Together about 225 €. Two sets do for one board of either kind: what the 5 W board needs on top is in [its
+list](../osw-5w/PROCUREMENT.md#the-order-list), 29 lines for about 95 €.
 
 ### The core T106-17
 
@@ -104,17 +106,22 @@ transmitter of 11 and 10 m would need the [air-core coil](../../sim/pa/README.md
 
 ### Order with the board
 
-Everything else that the BOM marks "by hand": 45 lines, about 90 €, from one distributor. Upload the BOM to its BOM tool
-(Mouser, DigiKey), which shows the stock of each line. Use a BOM of 28 December 2026 or later: D101, U701 (TC4428), the
-BS170 and the FT50-61 of v0.2 are gone, and so is the KEMET C2220 of v0.2's envelope filter (C704 is a film capacitor
-now).
+Everything else that the BOM marks "by hand": 44 lines, about 100 €, from one distributor. Upload the BOM to its BOM
+tool (Mouser, DigiKey), which shows the stock of each line. Use a BOM of 28 December 2026 or later: D101, U701 (TC4428),
+the BS170 and the FT50-61 of v0.2 are gone, and so is the KEMET C2220 of v0.2's envelope filter (C704 is a film
+capacitor now).
 
 - **Q101 as IPD50P04P4L11ATMA2.** The BOM names IPD50P04P4L11ATMA1. Infineon has discontinued that number (PD_219_24, last
   order 31 December 2024) and sells the same IPD50P04P4L-11 as …ATMA2; DigiKey had 7,864.
 - **C0G capacitors in 1206** for 200 V and more (C905, the PA networks and the low-passes; 27 in the first build, 42 in
-  the full build): the BOM names a part for each, most of them of Yageo's 1 kV series.
-- Nothing else was short at DigiKey that day: ADS1115IDGSR 21,854, TBD62083AFWG,EL 1,725, SN74CBT3253CDR 4,050,
-  LM4871MX/NOPB 2,519, SC1631 (Pico 2) 17,793, C1206C479C2GACTU 9,770, the regulators between 4,806 and 164,660.
+  the full build): the BOM names a part for each, most of them of Yageo's 1 kV series. Those of the first build were all
+  in stock at DigiKey that day, the 820 pF with 201 pieces (above), the others with 854 (10 pF) to 69,599 (330 pF). Ten
+  of a value cost little more than five, 1.40 to 4 €.
+- **R901 and R902,** RC2512FK-0724RL (24 Ω, 1 W, 2512): DigiKey had none, 4,000 were overdue since 21 December. Look at
+  Mouser; the Bourns CRM2512-FX-24R0ELF (thick film, 2 W, 6,989 at DigiKey) would do as well.
+- Not short: PA2512FKE7W0R02E 680, C3216C0G2J472J085AA 1,285, LQH32CN101K23L 5,337, ADS1115IDGSR 21,854, TBD62083AFWG,EL
+  1,725, SN74CBT3253CDR 4,050, LM4871MX/NOPB 2,519, SC1631 (Pico 2) 17,793, C1206C479C2GACTU 9,770, the regulators
+  between 4,806 and 164,660.
 
 Not in the BOM, for the heat sink: one Würth WE-TGF 40115005 gap pad (0.5 mm, 5 W/(m·K)), cut into four pieces of
 4 × 4 mm for the dies; three M3 × 6 screws with washers for MP801–MP803, and for MP804 and MP805, which also hold

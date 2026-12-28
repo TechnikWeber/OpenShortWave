@@ -207,8 +207,9 @@ fiducials.
 
 ### The parts soldered by hand
 
-Without an oven and a stencil: with a rework station that heats from below too, a dispenser for the solder paste and
-an iron. What needs the most heat comes first, what stands highest comes last.
+Without an oven and a stencil: with a rework station that heats from below too, a dispenser for the solder paste and an
+iron. To buy as well: SAC305 paste, flux and flux cleaner, Kapton tape. What needs the most heat comes first, what
+stands highest comes last.
 
 1. **Look and measure.** Under a magnifier: pin 1 of the relays, the SOT-23, the bars of the diodes. Then the ohmmeter
    from +VIN, V_ENV, +5V, +5VA, +3.3VA, +3V3, +5VF and +3V3F to ground: none may be a short circuit. Measure again
@@ -236,8 +237,10 @@ an iron. What needs the most heat comes first, what stands highest comes last.
    its parts, then the next. The [print at 1:1](#the-two-boards) and the 3D view help to find the places.
 6. **A first test** with USB, then with a supply that limits the current, before the tall parts cover the test points.
 7. **Wired parts, the lowest first:** K901, the jacks and terminals, the encoder and the buttons, the film capacitors,
-   the sockets of the Pico and the display, last the toroids, each measured before it goes in ([winding
-   guide](WINDING.md)). The posts of the BNC jack sit in the ground: a broad tip and heat from below.
+   the socket of the display, the Pico 2, last the toroids, each measured before it goes in ([winding
+   guide](WINDING.md)). The Pico comes without pins: solder it in on two pin headers of 1 × 20, as the 3D view shows it,
+   or on two socket strips, if it should come off again; its USB jack then sits 6 mm higher. The posts of the BNC jack
+   sit in the ground: a broad tip and heat from below.
 8. **25 W board: the heat sink,** once the stages have passed the ohmmeter: a piece of gap pad of 4 × 4 mm on each die,
    the heat sink screwed onto its spacers. The spacers must stand 0.35 to 0.45 mm higher than the dies; measure it before
    ([heat path](../sim/pa/README.md#heat-path-at-25-w)). No transmission without the heat sink.

@@ -844,6 +844,13 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        - The T106-17 of L1131 is sold out or not listed at most dealers; the other cores Reichelt has in stock.
        - Infineon discontinued the number IPD50P04P4L11ATMA1 of Q101 in 2024; the same part is IPD50P04P4L11ATMA2 now. The
          status of 30 other ICs, transistors and connectors was looked up as well: all active.
+     - **The order list of the 5 W board** in [its PROCUREMENT.md](hardware/osw-5w/PROCUREMENT.md#the-order-list), with
+       two quantities: for this board alone, and on top of two sets of the 25 W list (29 lines, about 95 €). Compared
+       with the BOM in the same way: 130 parts by hand, 94 numbers.
+       - The stock of every C0G capacitor in 1206 was looked up for both boards. Short: the 3.3 pF (49), the 820 pF
+         (201), the 6.8 pF, the 2.7 nF and the 68 nF of the first source; the second sources are there. Not at DigiKey:
+         F101 and R703 of the 5 W board, R901 and R902 of the 25 W board (a proposal in NEXT.md).
+       - Two pin headers 1 × 20 for the Pico 2 were missing in the list of the 25 W board: it comes without pins.
      - **The print at 1:1 of both boards,** `osw-print-1to1.pdf`, drawn by `print1to1.py` from the board file: pads, holes
        in their finished size, the silkscreen, the outline of the display, the bodies of the parts to check with their
        numbers, a list to tick off and two scales of 100 mm. Laid over KiCad's own export at a scale of 1 it agrees within

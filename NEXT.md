@@ -32,9 +32,9 @@ twelve points, the 10 m low-pass with 120 and 220 pF included; done: z30 of HIST
 
 Then, for the order, A to C first for the 25 W board and then for the 5 W board, D for both:
 
-- [ ] A. **The order list** in two parts, what to buy now and what with the board, with the stock and the prices of the
-  day. The 25 W board has [its list](hardware/osw-25w/PROCUREMENT.md#the-order-list) (28 December 2026); the 5 W board is
-  still to do.
+- [x] A. **The order lists** in two parts, what to buy now and what with the board, with the stock and the prices of
+  28 December 2026: [25 W board](hardware/osw-25w/PROCUREMENT.md#the-order-list), [5 W
+  board](hardware/osw-5w/PROCUREMENT.md#the-order-list). Two sets of the first cover most of the second.
 - [x] B. **A print of the board at 1:1**, for putting the parts on: `osw-print-1to1.pdf` of the
   [25 W board](hardware/osw-25w/osw-print-1to1.pdf) and of the [5 W board](hardware/osw-5w/osw-print-1to1.pdf), one A4
   sheet each, with two scales and a list to tick off (28 December 2026).
@@ -48,7 +48,7 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 
 ## Waiting for the owner's answer
 
-Four proposals of 28 December 2026:
+Five proposals of 28 December 2026:
 
 1. **25 W up to 29.7 MHz, with the firmware alone.** The 25 W board gives 25 W up to 28.75 MHz, then 23.3 W at 29.0 and
    18.9 W at 29.7 MHz: V_ENV ends at 11 V on every band, so that 25 W come from a 12 V battery too, and one fixed network
@@ -71,6 +71,11 @@ Four proposals of 28 December 2026:
    with the small parts of their gate loops. Then nobody has to heat a finished board to 150 °C under its heat sink
    later; the networks, relays and chokes of the two bands can wait. The ten EPC2052 of the order list are enough, the
    LMG1020 would be four instead of two (about 10 €).
+5. **A second source for three parts DigiKey does not have now,** only in the parts list: F101 of the 5 W board (Bourns
+   MF-MSMF150/24X-2, none until 12 March) as Littelfuse 1812L150/24MR, 1.5 A at up to 24 V in the same package too; R703
+   of the 5 W board (Yageo PT1206FR-7W0R1L, none until 8 March) as Yageo RL1206FR-7W0R1L, 0.1 Ω 1 % 0.5 W; R901 and R902
+   of the 25 W board (Yageo RC2512FK-0724RL, overdue) as Bourns CRM2512-FX-24R0ELF, 24 Ω 1 % 2 W, thick film. Each had
+   more than 4,000 in stock.
 
 ## Before ordering the 25 W board
 
