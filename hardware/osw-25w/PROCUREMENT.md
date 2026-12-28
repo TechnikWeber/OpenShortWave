@@ -47,49 +47,92 @@ buttons): when the samples come, nothing has to be bought for them.
 | 430186043716 | WS-TATV tactile switch 6 × 6 mm | SW201, SW1002, SW1003 | 3 | 6 | requested |
 | 482020514001 | WS-ENTV encoder with switch | SW1001 | 1 | 2 | requested |
 
-## Not procured yet
+## The order list
 
-### Check these first
+What to buy for the first build, in two parts: what to order now, and what with the board. Worked out on 28 December 2026
+with the stock and the prices of that day, read on the product pages of DigiKey.de and Reichelt.de. "≈" marks an undated
+search result or an estimate. Prices are in euros without VAT. Mouser does not answer scripts, so its stock is not here:
+upload the BOM to its BOM tool. "Order" is one board with a set of spares, or a second board; of the cores a few spares.
 
-| Part | On the board | First build | Full build | Why |
-|---|---|---|---|---|
-| G6K-2F-Y DC5 (Aratas, formerly Omron), surface mount | K1121, K1131, K1201–K1231, K1301–K1331; K1101 and K1111 in the full build | 10 | 12 | JLCPCB places the ten of the first build (LCSC C47190); check its stock before the order. Elsewhere factory lead times up to 32 weeks; Reichelt lists them (8 December 2026) |
-| G6K-2P-Y DC5 (Aratas, formerly Omron), through-hole | K901 | 1 | 1 | the through-hole version fits only K901; soldered by hand |
-| Skyworks Si5351A-B-GTR | U301 | 1 | 1 | scarce; exactly this part, two or three from an authorised distributor |
-| CTS 525L25010ITR | X301 | 1 | 1 | the TCXO, ±1 ppm; the Würth samples, for the same pads, wait for stock |
-| EPC EPC2052 | Q831, Q841; Q811 and Q821 in the full build | 2 | 4 | the GaN transistor of each stage, a chip-scale die with solder bars: reflow only (hot air or oven), no iron. Buy spares |
-| TI LMG1020YFFR | U831, U841; U811 and U821 in the full build | 2 | 4 | the gate driver of each stage, DSBGA with six balls at 0.4 mm: reflow only. Buy spares |
-| Fischer Elektronik SK 04 37,5 SA | HS801 | 1 | 1 | the heat sink, 37.5 mm long; cut M3 threads into its base at the five spacers ([heat path](../../sim/pa/README.md#heat-path-at-25-w)) |
-| Nexperia PSMN7R5-30YLDX, Infineon IPD50P04P4L11ATMA1 | Q701, Q702; Q101 | 2, 1 | 2, 1 | the MOSFET values come from listings, check them in the data sheets before ordering |
-| TI LM63610DQPWPRQ1 | U107 | 1 | 1 | the front buck, automotive grade, HTSSOP-16 with exposed pad |
-| Toroids: Micrometals T106-2, T106-6, T106-17, T68-2 and T68-6, Fair-Rite 5943000201 (FT37-43) | series inductors, RF chokes, low-passes, T901 | 0, 1, 1, 5, 9, 1 | 1, 2, 1, 7, 9, 1 | from specialist dealers; Amidon sells the same cores |
-| C0G capacitors in 1206 for 200 V and more | C905, the PA networks and the low-passes | 27 | 42 | soldered by hand; the BOM names a part for each, most of them of Yageo's 1 kV series. |
-| 4″ SPI TFT with resistive touch (ST7796S, 480 × 320, for example MSP4021) | J1005 | 1 | 1 | not in the BOM: it plugs into the socket. Check pins 10–14 and 3.3 V at pin 1 ([build options](BUILD-OPTIONS.md#display-modules)); measure the first one for the front plate |
-| Samtec ESW-114-23-G-S, elevated socket 1 × 14, 13.59 mm | J1005 | 1 | 1 | no Würth socket is that high. Samtec had 38 ready to ship on 11 December 2026, DigiKey none; the -T (tin) and -L variants fit the same footprint |
+### Order now
+
+A part stands here for one of three reasons. **Print:** it has to lie on the
+[print at 1:1](LAYOUT.md#check-before-ordering) before the board is ordered. **Coil:** the
+[first coil](../WINDING.md#try-the-numbers-on-one-coil-first) has to be measured before the others are wound.
+**Scarce:** DigiKey had none that day, or the maker quotes half a year and more.
+
+| Part | On the board | First build | Full build | Order | Each | Stock | Why now |
+|---|---|---|---|---|---|---|---|
+| **Mouser** | | | | | | | |
+| TI LMG1020YFFR | U831, U841; U811 and U821 in the full build | 2 | 4 | 4 | 5.22 | DigiKey 0, TI 0 | Scarce. The gate driver of each stage, DSBGA with six balls at 0.4 mm: reflow only (hot air or oven), no iron |
+| Skyworks Si5351A-B-GTR | U301 | 1 | 1 | 2 | 2.26 | DigiKey 0, 2,500 due on 4 January | Scarce. Exactly this part |
+| TI UCC27282DR | U701 | 1 | 1 | 2 | 2.60 | DigiKey 0 until 16 March | Scarce |
+| NXP SC18IS606PWJ | U1003 | 1 | 1 | 2 | 4.89 | DigiKey 0 until 11 February | Scarce. Farnell has it as 3941722 |
+| TI INA180A1IDBVR | U702 | 1 | 1 | 2 | 0.53 | DigiKey 0 until 8 February | Scarce |
+| TI TLV9062IDR | U1001 | 1 | 1 | 2 | 1.29 | DigiKey 0 until 15 February | Scarce |
+| Diodes 1N5711WS-7-F | D902, D903 | 2 | 2 | 5 | 0.25 | DigiKey 0, lead time 52 weeks | Scarce |
+| Analog Devices LT6231CS8#PBF | U403 | 1 | 1 | 2 | 7.26 | DigiKey 1,019 | Lead time 52 weeks |
+| Nexperia PSMN7R5-30YLDX | Q701, Q702 | 2 | 2 | 4 | 1.15 | DigiKey 12,013 | Lead time 99 weeks. Its values in the simulation come from listings: look into the data sheet once |
+| G6K-2P-Y DC5 (Aratas, formerly Omron), through-hole | K901 | 1 | 1 | 2 | ≈ 4 | | Print. The through-hole version fits only K901; soldered by hand |
+| Same Sky SJ1-3524N and SJ1-3523N | J1002, J1004; J1003 | 2, 1 | 2, 1 | 4, 2 | 1.06, 1.10 | DigiKey 7,565 and 229,688 | Print |
+| TE Connectivity 5103308-1 | J903, not fitted | 0 | 0 | 1 | ≈ 1.30 | | Print only; the 5 W board has it fitted |
+| Fair-Rite 5943000201 (FT37-43) | T901 | 1 | 1 | 3 | ≈ 0.25 | Mouser ≈ 100,000 | The core of the coupler, also at box73.de for 1 € |
+| **DigiKey** | | | | | | | |
+| EPC EPC2052 | Q831, Q841; Q811 and Q821 in the full build | 2 | 4 | 10 | 1.54 | 45,025 | Only DigiKey sells it. A chip-scale die with solder bars: reflow only (hot air or oven), no iron. Ten cost 15.39 €, five 12.00 €: enough to practise |
+| CTS 525L25010ITR | X301 | 1 | 1 | 2 | 2.96 | 687 | Scarce. The TCXO, ±1 ppm; the Würth samples, for the same pads, wait for stock |
+| PUI Audio POM-2244P-C3310-2-R | MK1001 | 1 | 1 | 2 | 2.82 | 1,322 | goes along |
+| TI PCM3060PWR and LM63610DQPWPRQ1 | U501; U107 | 1, 1 | 1, 1 | 2, 2 | 6.29, 4.25 | 8,947 and 1,499 | not scarce: they take the order over 50 €, from where DigiKey ships free (18 € below) |
+| Same Sky PP3-002A | the plug of the supply cable, not in the BOM | 1 | 1 | 2 | ≈ 1.40 | ≈ 12,000 | 5.5/2.1 mm, 6 A, 20 V. A common plug, the Lumberg 1633 02, is rated 3 A, and a 25 W carrier draws 2.7 A from 13.8 V, 3.0 A from 12 V |
+| **Reichelt** | | | | | | | |
+| Micrometals T68-2, T68-6, T106-6 (Amidon sells the same cores) | the RF chokes, the low-passes, L1121 | 5, 9, 1 | 7, 9, 2 | 7, 11, 2 | 0.83, 1.18, 3.78 | all in stock | Coil |
+| **Others** | | | | | | | |
+| Micrometals T106-17 | L1131 | 1 | 1 | 3 | ≈ 5 | [below](#the-core-t106-17) | Coil: the first one to be wound |
+| Fischer Elektronik SK 04 37,5 SA | HS801 | 1 | 1 | 1 | ≈ 6.75 | RS (189-8842) ≈ 60 | Print. The heat sink, 37.5 mm long; cut M3 threads into its base at the five spacers ([heat path](../../sim/pa/README.md#heat-path-at-25-w)) |
+| Samtec ESW-114-23-G-S, elevated socket 1 × 14, 13.59 mm | J1005 | 1 | 1 | 2 | 3.98 $ | Samtec 38 | Print. No Würth socket is that high. Samtec sells single ones and gives samples, DigiKey sells 15 at least; the -T (tin) and -L variants fit the same footprint |
+| 4″ SPI TFT with resistive touch (ST7796S, 480 × 320, for example MSP4021) | J1005 | 1 | 1 | 1 | ≈ 15 | eBay, AliExpress | Print. Not in the BOM: it plugs into the socket. Check pins 10–14 and 3.3 V at pin 1 ([build options](BUILD-OPTIONS.md#display-modules)); measure the first one for the front plate |
+| Enamelled copper wire of 0.3, 0.7, 0.8 and 1.0 mm, solderable | the toroids | | | 5–10 m each | ≈ 5 | | Coil. Not in the BOM, with 5 cm of insulated hook-up wire and neutral-cure silicone ([winding guide](../WINDING.md#what-you-need)) |
+
+Together about 220 €. Of the seven numbers that DigiKey did not have, all but the LMG1020 are on the 5 W board too: two
+sets do for one board of either kind.
+
+### The core T106-17
+
+The one core that is hard to find: on 28 December 2026 Reichelt, box73.de and Kits and Parts did not list it, and
+RF-Microwave (Italy) was sold out until 21 May 2027 (4.10 €, minimum order 30 €). Profi-Electronic (amidon.de, Germany, no
+minimum order) lists it, a German dealer had it on eBay for 6 €, and Amidon in the USA sells it for 4.20 $. Without it the
+transmitter of 11 and 10 m would need the [air-core coil](../../sim/pa/README.md#air-core-series-inductors-at-25-w).
+
+### Order with the board
+
+Everything else that the BOM marks "by hand": 45 lines, about 90 €, from one distributor. Upload the BOM to its BOM tool
+(Mouser, DigiKey), which shows the stock of each line. Use a BOM of 28 December 2026 or later: D101, U701 (TC4428), the
+BS170 and the FT50-61 of v0.2 are gone, and so is the KEMET C2220 of v0.2's envelope filter (C704 is a film capacitor
+now).
+
+- **Q101 as IPD50P04P4L11ATMA2.** The BOM names IPD50P04P4L11ATMA1. Infineon has discontinued that number (PD_219_24, last
+  order 31 December 2024) and sells the same IPD50P04P4L-11 as …ATMA2; DigiKey had 7,864.
+- **C0G capacitors in 1206** for 200 V and more (C905, the PA networks and the low-passes; 27 in the first build, 42 in
+  the full build): the BOM names a part for each, most of them of Yageo's 1 kV series.
+- Nothing else was short at DigiKey that day: ADS1115IDGSR 21,854, TBD62083AFWG,EL 1,725, SN74CBT3253CDR 4,050,
+  LM4871MX/NOPB 2,519, SC1631 (Pico 2) 17,793, C1206C479C2GACTU 9,770, the regulators between 4,806 and 164,660.
 
 Not in the BOM, for the heat sink: one Würth WE-TGF 40115005 gap pad (0.5 mm, 5 W/(m·K)), cut into four pieces of
 4 × 4 mm for the dies; three M3 × 6 screws with washers for MP801–MP803, and for MP804 and MP805, which also hold
 the board on the case, two male-female M3 hex spacers whose length the case sets (not chosen yet).
 
-Not in the BOM either, for the supply: a DC plug of 5.5/2.1 mm rated for 5 A or more, for example the Same Sky PP3-002A
-(6 A, 20 V). A common one, the Lumberg 1633 02, is rated 3 A, and a 25 W carrier draws 2.7 A from 13.8 V, 3.0 A from 12 V.
-
-Not in the BOM either, for the toroids: enamelled copper wire of 0.3, 0.7, 0.8 and 1.0 mm, 5 cm of insulated hook-up wire
-and neutral-cure silicone ([winding guide](../WINDING.md#what-you-need)).
-
 The 210 parts whose "Assembly" in the BOM says JLCPCB come with the board
 ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)): the resistors in 0805, the X7R and X5R
-capacitors, five values of C0G, the small diodes and transistors and the relays above. For every other line: upload the
-BOM to the BOM tool of a distributor (Mouser, DigiKey), which shows the stock of each line. Use a BOM of 28 December 2026
-or later: D101, U701 (TC4428), the BS170 and the FT50-61 of v0.2 are gone, and so is the KEMET C2220 of v0.2's envelope
-filter (C704 is a film capacitor now).
+capacitors, five values of C0G, the small diodes and transistors, and the ten band relays G6K-2F-Y DC5 (Aratas, formerly
+Omron; K1121, K1131, K1201–K1231, K1301–K1331; K1101 and K1111 come in the full build). Check the stock of the relay (LCSC
+C47190) before the order: elsewhere it had factory lead times of up to 32 weeks.
 
 ### Würth parts still to order
 
-Every part whose first source is Würth and that the samples do not cover, from the BOM of 28 December 2026. "Two first
-builds" doubles the first build, as the samples did. For a second board add one 744762310A (the samples have no spare).
-Until that day the list was much longer: the resistors, the ceramic capacitors and the TVS diodes come from other makers
-now, most of them with the board from JLCPCB.
+Order these now as well: the terminals, the spacers and the standoffs lie on the print. They are every part whose first
+source is Würth and that the samples do not cover, from the BOM of 28 December 2026. "Two first builds" doubles the first
+build, as the samples did. For a second board add one 744762310A (the samples have no spare). Until that day the list was
+much longer: the resistors, the ceramic capacitors and the TVS diodes come from other makers now, most of them with the
+board from JLCPCB.
 
 | Würth number | Part | First build | Full build | Two first builds |
 |---|---|---|---|---|
@@ -101,3 +144,4 @@ now, most of them with the board from JLCPCB.
 | 74435582200 | WE-HCI 22 µH, size 2212, about 12 mm high (L701, envelope filter) | 1 | 1 | 2 |
 | 74435571500 | WE-HCI 15 µH, size 1890, about 9 mm high (L702, envelope filter) | 1 | 1 | 2 |
 | 970170321 | WA-SSTII standoff M3 × 17 mm, hex 5.5 mm, female at both ends (the display, at H3, H5, H7 and H8; not in the BOM) | 4 | 4 | 8 |
+| 40115005 | WE-TGF gap pad, 0.5 mm (under the heat sink; not in the BOM) | 1 | 1 | 1 |

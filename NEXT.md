@@ -33,7 +33,8 @@ twelve points, the 10 m low-pass with 120 and 220 pF included; done: z30 of HIST
 Then, for the order, A to C first for the 25 W board and then for the 5 W board, D for both:
 
 - [ ] A. **The order list** in two parts, what to buy now and what with the board, with the stock and the prices of the
-  day.
+  day. The 25 W board has [its list](hardware/osw-25w/PROCUREMENT.md#the-order-list) (28 December 2026); the 5 W board is
+  still to do.
 - [ ] B. **A print of the board at 1:1** as a PDF, on one A4 sheet, with a scale to check the print, for putting the parts
   on.
 - [ ] C. **The papers for the reviews:** for the owner the important places in KiCad in their order, for the expert a
@@ -43,6 +44,21 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
   rest comes by dispenser, iron and the hot air of the rework station, without an oven and a stencil. To describe: the GaN
   transistors first, with K1131 and K1121, 17 and 25 mm from the fitted stages, behind Kapton tape. The rework station
   heats from below too.
+
+## Waiting for the owner's answer
+
+Two proposals of 28 December 2026:
+
+1. **25 W up to 29.7 MHz, with the firmware alone.** The 25 W board gives 25 W up to 28.75 MHz, then 23.3 W at 29.0 and
+   18.9 W at 29.7 MHz: V_ENV ends at 11 V on every band, so that 25 W come from a 12 V battery too, and one fixed network
+   covers 26.965 to 29.7 MHz. The transistor has room there (0.16 W of loss at 29.7 MHz, 3.6 W at 26.965 MHz). Computed
+   with `pa25.py`: 25 W need 11.5 V at 29.0, 12.0 V at 29.3 and 12.6 V at 29.7 MHz, and a supply of 12.5, 13.0 and
+   13.65 V at the jack. At 12.6 V and 29.7 MHz an open line brings the drain to about 105 V and 68 W for 45 µs, less than
+   what 11 V allow today (122 V on 40 m, 76 W on 11 m). To do: the ceiling by frequency above 28.7 MHz (`txguard.c`,
+   `paheat.c`, `limits25.py` with its table), the tests, the documents. The 5 W board would need 11.2 V for 5.0 instead of
+   4.85 W at 29.7 MHz.
+2. **Q101 of the 25 W board as IPD50P04P4L11ATMA2** in the schematic and the BOM. Infineon has discontinued the number
+   …ATMA1 (PD_219_24); …ATMA2 is the same part under a new number. The 5 W board has no such part.
 
 ## Before ordering the 25 W board
 
@@ -155,9 +171,10 @@ points). With the firmware, in this order:
   40 m later two G6K-2F-Y DC5. X301 is the CTS 525L25010ITR; two Würth samples each of 830410004801 and 830410011101 were
   requested on 8 December. Keep the procurement lists
   ([25 W](hardware/osw-25w/PROCUREMENT.md), [5 W](hardware/osw-5w/PROCUREMENT.md)) up to date.
-- The Samtec ESW-114-23-G-S for J1005 (Samtec had 38 ready to ship, DigiKey none) and the few parts from Würth that the
-  samples do not cover (procurement lists), the four standoffs 970170321 and the two terminals 691214110002 among them.
-  The rest from the current BOM.
+- **Ordering now** what the [list of the 25 W board](hardware/osw-25w/PROCUREMENT.md#order-now) names: the cores and the
+  wire for the first coil, the T106-17 first of all, the parts that lie on the 1:1 print, and the ICs that are scarce.
+  From Würth the few parts that the samples do not cover, the four standoffs 970170321 and the two terminals
+  691214110002 among them. The rest comes with the board.
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1; measure the first one against its drawing.
 - Front plate, flat: over the display, whose glass lies 22.65 mm above the board; a shaft extension with a knob for the
   encoder, a plunger with a cap for each button; a sound hole for the internal microphone MK1001 at x ≈ 28.5 mm, just

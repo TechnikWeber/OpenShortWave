@@ -60,6 +60,11 @@ buttons, L701 and L702): when the samples come, nothing has to be bought for the
 | 4″ SPI TFT with resistive touch (ST7796S, 480 × 320, for example MSP4021) | J1005 | 1 | not in the BOM: it plugs into the socket. Check pins 10–14 and 3.3 V at pin 1 ([build options](BUILD-OPTIONS.md#display-modules)); measure the first one for the front plate |
 | Samtec ESW-114-23-G-S, elevated socket 1 × 14, 13.59 mm | J1005 | 1 | no Würth socket is that high. Samtec had 38 ready to ship on 11 December 2026, DigiKey none; the -T (tin) and -L variants fit the same footprint |
 
+**Order the shared ICs with those of the 25 W board.** On 28 December 2026 DigiKey had none of the Si5351A-B-GTR, the
+UCC27282DR, the SC18IS606PWJ, the INA180A1IDBVR, the TLV9062IDR and the 1N5711WS-7-F, some of them until March 2027, and
+the LT6231CS8#PBF has a lead time of a year. The [list of the 25 W board](../osw-25w/PROCUREMENT.md#order-now) has them
+with their stock, the TCXO, the jacks, the display and its socket too.
+
 Not in the BOM, for the toroids: enamelled copper wire of 0.3, 0.4, 0.5 and 0.7 mm, 5 cm of insulated hook-up wire and
 neutral-cure silicone ([winding guide](../WINDING.md#what-you-need)).
 

@@ -76,7 +76,7 @@ small, C906, the values of the receiver and a hole beside the antenna jack.
 - **Input:** F101 holds 5 A (2920), the P-channel MOSFET Q101 replaces the diode D101 (0.1 W instead of 1.5 W at
   3 A); a supply of 13.8 V for 5 A. A 25 W carrier draws 2.7 A from 13.8 V and 3.0 A from 12 V: the jack J101 is rated for
   5 A, the terminal J102 for 10 A. The plug on the cable must be rated for 5 A as well; many of 5.5/2.1 mm are for 3 A
-  ([procurement](PROCUREMENT.md#check-these-first)).
+  ([procurement](PROCUREMENT.md#order-now)).
 - **Receiver (27 December 2026):** 470 Ω and 47 kΩ at the I/Q amplifiers (R403–R410) instead of 4.7 kΩ and 470 kΩ,
   and 150 pF (C413, C414) instead of 15 pF for the same bandwidth: the noise figure at the antenna falls from
   24–27 dB to 14–17 dB ([sim/qsd](../../sim/qsd/README.md)). KL7NA had pointed it out.

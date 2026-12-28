@@ -835,6 +835,15 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
          stand for V_ENV = 11.0 instead of 10.63 V: `limits5.py` stops at 11 V, as `limits25.py` does.
        - On the way: the tables of the 25 W stage in README.md and docs/01 had the stage before it was routed; they have
          it as routed now, as sim/pa has.
+     - **The order list of the 25 W board,** in
+       [PROCUREMENT.md](hardware/osw-25w/PROCUREMENT.md#the-order-list): what to order now and what with the board, with
+       the stock and the prices of the day; the owner got it as a spreadsheet, with files for the BOM tools of the
+       distributors. A script compared it with the BOM: the 138 parts that are soldered by hand, 91 numbers, each once.
+       - DigiKey had none of seven numbers: LMG1020YFFR, Si5351A-B-GTR, UCC27282DR, SC18IS606PWJ, INA180A1IDBVR,
+         TLV9062IDR and 1N5711WS-7-F. They are ordered now, not with the board.
+       - The T106-17 of L1131 is sold out or not listed at most dealers; the other cores Reichelt has in stock.
+       - Infineon discontinued the number IPD50P04P4L11ATMA1 of Q101 in 2024; the same part is IPD50P04P4L11ATMA2 now. The
+         status of 30 other ICs, transistors and connectors was looked up as well: all active.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
