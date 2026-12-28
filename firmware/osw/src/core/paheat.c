@@ -49,6 +49,13 @@ float paheat_loss_w(osw_bank bank, float f_mhz, float swr, float venv_ms) {
     return table(b->p_fet_11v, b->f_mhz, f_mhz, swr) * venv_ms / 121.0f;
 }
 
+float paheat_venv_rated(osw_bank bank, float f_mhz) {
+    if (bank < 0 || bank >= OSW_BANK_COUNT)
+        return 0.0f;
+    const lim_band *b = &g_brd->lim->band[bank];
+    return osw_interp(b->f_mhz, b->v_env_rated, LIM_NF, f_mhz);
+}
+
 float paheat_vds_v(osw_bank bank, float f_mhz, float swr, float venv_peak) {
     if (bank < 0 || bank >= OSW_BANK_COUNT || !(venv_peak > 0.0f))
         return 0.0f;

@@ -55,6 +55,8 @@ void sim_set_antenna_res(double f0_hz, double q);
 float sim_antenna_swr(double f_hz);         // the load's SWR at f
 double sim_antenna_res(double *q);          // the resonance of sim_set_antenna_res (and its q), 0: a fixed SWR
 void sim_set_drive_lost(bool lost);        // the stage does not switch: no forward power
+typedef enum { SIM_STAGE_OK = 0, SIM_STAGE_SHORT, SIM_STAGE_NETWORK } sim_stage;
+void sim_set_stage(sim_stage s);           // a transistor shorted from drain to source; a network that is open
 void sim_set_mic(float hz, float amp);     // a tone at the microphone (amp: of the ADC's full scale)
 void sim_stall_core1(uint32_t ms);         // core 1 fills the transmitter's rings not for this long
 

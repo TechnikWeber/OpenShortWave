@@ -8,6 +8,9 @@
 //   cal vin     the input voltage against a multimeter;  cal ipa  the zero of the current sensor (receive)
 //   cal smtap   the S-meter through the tap (no signal generator: the tap is a known attenuator)
 //   cal iqtap   the receiver's I/Q balance on the own carrier through the tap
+//   cal stage   the first power on a band's stage, with V_ENV at 1.9 V at most (0.6 to 0.8 W, on the 5 W board 0.15 W):
+//               a short, an open joint or a driver that does not work shows, and nothing breaks; the heat sink may
+//               still be missing
 //   cal sweep   a band's stage and filters: power and efficiency across the band (the check of the windings, the
 //               helper for tuning a class E stage)
 //
@@ -71,5 +74,6 @@ int txcal_cmd_ipa(out_t *o, int argc, char **argv);
 int txcal_cmd_smtap(out_t *o, int argc, char **argv);
 int txcal_cmd_iqtap(out_t *o, int argc, char **argv);
 int txcal_cmd_sweep(out_t *o, int argc, char **argv);
+int txcal_cmd_stage(out_t *o, int argc, char **argv);
 int txcal_cmd_status(out_t *o, int argc, char **argv);
 int txcal_cmd_stop(out_t *o, int argc, char **argv);

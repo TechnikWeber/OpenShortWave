@@ -25,6 +25,10 @@ float paheat_tj(const paheat *h, float t_sensor_c);
 // line), for the mean of V_ENV^2 [V^2] over the step.
 float paheat_loss_w(osw_bank bank, float f_mhz, float swr, float venv_ms);
 
+// V_ENV [V] for a carrier of the rated power into 50 ohm at f. 11 V at most, but from the middle of 10 m on the 25 W
+// board needs more, up to 12.6 V at 29.7 MHz (sim/pa/README.md, "The top of 10 m"); the ceiling rises with it.
+float paheat_venv_rated(osw_bank bank, float f_mhz);
+
 // Drain peak [V] at the same conditions, for the peak of V_ENV.
 float paheat_vds_v(osw_bank bank, float f_mhz, float swr, float venv_peak);
 

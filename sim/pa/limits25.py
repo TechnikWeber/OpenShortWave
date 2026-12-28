@@ -18,7 +18,10 @@ coupler25.py and the converter of supply25.py:
 - the drain when the drive stops for good while V_ENV is up (at four points of the period, 3 µs after), from a 25 W
   carrier into 50 ohm and from SWR 30 at 11, 2 and 0.5 V;
 - a trip through the converter: V_ENV falling through its filter once the converter is at D = 0, and the junction
-  during the fault against the time the trip needs.
+  during the fault against the time the trip needs;
+- the top of 10 m, where the ceiling of V_ENV rises from 11 V in the middle of the band to 12.6 V at 29.7 MHz (V_TOP of
+  pa25.py): the power on the way, and at 29.7 MHz and 12.6 V all of the above that depends on it.
+
 
 Run:  python3 sim/pa/limits25.py            after pa25.py, heat25.py, coupler25.py and supply25.py; about 15
                                             minutes on 10 cores; writes results/limits25.json, the raw runs
@@ -68,6 +71,7 @@ STOPS = (0.0, 0.25, 0.5, 0.75)  # where in the period the drive stops for good
 TAIL_US = 3.0               # run-on after a stop, and after the run-in of a point that does not settle [µs]
 V_LOW = (2.0, 0.5)          # V_ENV at SWR 30 from which the drive stops besides 11 V [V]
 RUN_IN = 150                # periods of run-in for a point that Newton does not settle
+TOP_F = (28.5e6, 28.75e6, 29.0e6, 29.3e6, 29.7e6)       # the raised ceiling of 10 m: where the power is computed
 T_DETECT_US = (2.0, 10.0, 35.0, 100.0)  # trip: from the fault to the converter at D = 0 [µs]
 DT_TRIP, N_TRIP = 1e-7, 10000           # time grid of the trip: 0.1 µs, 1 ms
 SETTLED = 1e-3              # residual of a periodic steady state
@@ -121,6 +125,11 @@ def jobs(stages):
         for k in range(0, len(ANG), PER_JOB):
             out.append(("check", band, b.lo, 3.0, float(min(pa25.V_MAX, v3)), [int(a) for a in ANG[k:k + PER_JOB]],
                         {}))
+    for band, v in pa25.V_TOP.items():          # the raised ceiling: the power, and the upper edge into a mismatch
+        out += [("top", band, f, 1.0, pa25.v_ceiling(band, f), [0], {}) for f in TOP_F]
+        for swr in (*pa25.SWR, *SWR_NEW):
+            for k in range(0, len(ANG), PER_JOB):
+                out.append(("top", band, pa25.BANDS[band].hi, swr, v, [int(a) for a in ANG[k:k + PER_JOB]], {}))
     cost = {"80m": 8, "40m": 4, "20m": 2, "10m": 1}
     return sorted(out, key=lambda j: -cost[j[1]])
 
@@ -168,14 +177,26 @@ def jobs2(results):
             out.append(("stop", band, pa25.BANDS[band].lo, 1.0, pa25.V_MAX, [0], {"stop": stop}))
             for v in (pa25.V_MAX, *V_LOW):
                 out.append(("stop", band, w["f"], 30.0, v, [w["ang"]], {"stop": stop}))
-    order = {"stop": 0, "fine": 1}
+    for band, v in pa25.V_TOP.items():
+        f, pts = pa25.BANDS[band].hi, points(results, band, 30.0, kinds=("top",))
+        good = [q for q in pts if q["how"] == "settled"]
+        w = max(good, key=lambda q: q["vds"])
+        worst = {max(good, key=lambda q: q["p_fet"])["ang"], w["ang"]}
+        angs = sorted({float((a + d) % 360) for a in worst for d in FINE} - {float(q["ang"]) for q in pts})
+        out += [("topfine", band, f, 30.0, v, angs[k:k + PER_JOB], {}) for k in range(0, len(angs), PER_JOB)]
+        for stop in STOPS:
+            out += [("topstop", band, f, 1.0, v, [0], {"stop": stop}), ("topstop", band, f, 30.0, v, [w["ang"]],
+                                                                       {"stop": stop})]
+    order = {"stop": 0, "topstop": 0, "fine": 1, "topfine": 1}
+
     return sorted(out, key=lambda j: (order[j[0]], -1 / j[2]))
 
 
 def jobs3(results):
     """A long run-in for the points of SWR 30 that Newton does not settle."""
     return [("long", r["band"], r["f"], 30.0, r["v"], [a], {"run_in": RUN_IN}) for r in results
-            if r["kind"] in ("sweep", "fine") and r["swr"] == 30.0 for a, e in zip(r["ang"], r["err"]) if e > SETTLED]
+            if r["kind"] in ("sweep", "fine", "top", "topfine") and r["swr"] == 30.0
+            for a, e in zip(r["ang"], r["err"]) if e > SETTLED]
 
 
 def envelope_decay(r_load, t):
@@ -231,6 +252,39 @@ def trip(results, heat, band, v25, t_j0, p_0):
                undershoot=round(float(v_rel.min()), 3), junction={})
     for t_d in T_DETECT_US:
         out["junction"][f"{t_d:g} us"] = round(t_j0 + trip_rise(heat, band, p_0, pf, v_rel, t_d * 1e-6), 1)
+    return out
+
+
+def above(results, heat, band, p_11, vds_11, t_j0):
+    """The top of a band whose ceiling lies above V_MAX (V_TOP): the power on the way there with the supply it needs, and
+    at the upper edge what the stage does into each SWR beside the values at 11 V scaled as the firmware does (p_11 and
+    vds_11: SWR -> loss and drain there)."""
+    v, k = pa25.V_TOP[band], pa25.V_TOP[band] / pa25.V_MAX
+    r_ser = supply25.FET["r_on"] * supply25.FET["hot"] + supply25.L1["r_dc"] + supply25.L3["r_dc"] + supply25.R_SHUNT
+    out = {"power": {}, "by_swr": {}, "stops": {}}
+    for r in sorted((r for r in results if r["kind"] == "top" and r["swr"] == 1.0), key=lambda r: r["f"]):
+        i, p = r["i_dc"][0], r["p_out"][0]
+        bus = (r["v"] + i * r_ser) / D_MAX                   # behind the input parts, at the highest duty cycle
+        out["power"][f"{r['f'] / 1e6:g} MHz"] = dict(
+            v_env=round(r["v"], 2), p_out=round(p, 1), i_dc=round(i, 2), eff=round(p / (r["v"] * i), 3),
+            v_in=round(bus + ((r["v"] * i + P_CONVERTER) / bus + supply25.I_BASE) * sum(supply25.INPUT.values()), 2))
+    for swr in p_11:
+        pts = points(results, band, swr, kinds=("top", "topfine"))
+        w = max(pts, key=lambda q: q["p_fet"])
+        out["by_swr"][f"{swr:g}"] = dict(p_fet=round(w["p_fet"], 2), vds=round(max(q["vds"] for q in pts), 1),
+                                         p_fet_scaled=round(p_11[swr] * k ** 2, 2), vds_scaled=round(vds_11[swr] * k, 1),
+                                         p_out_least=round(min(q["p_out"] for q in pts), 1),
+                                         phases={h: n for h in ("settled", "run-in", "not periodic", "not settled")
+                                                 if (n := sum(q["how"] == h for q in pts))})
+    for r in results:
+        if r["kind"] == "topstop":
+            c = out["stops"].setdefault(f"SWR {r['swr']:g}", dict(vds_running=r["vds_peak"][0], vds_stop_max=0.0))
+            c["vds_stop_max"] = max(c["vds_stop_max"], r["tail_vds_peak"][0])
+    w = max(points(results, band, 30.0, kinds=("top", "topfine")), key=lambda q: q["p_fet"])
+    t, v_rel = np.arange(N_TRIP) * DT_TRIP, envelope_decay(v / w["i_dc"], np.arange(N_TRIP) * DT_TRIP)
+    vds = out["by_swr"]["30"]["vds"]
+    out["trip"] = {"below 100 V after us": round(float(t[np.argmax(v_rel < 100 / vds)] * 1e6), 1) if vds > 100 else 0.0,
+                   "junction, 35 us": round(t_j0 + trip_rise(heat, band, 0.0, w["p_fet"], v_rel, 35e-6), 1)}
     return out
 
 
@@ -329,11 +383,12 @@ def summarise(results, pa, heat, coupler, sup):
                                      residual=max(q["err"] for q in pts if q["how"] == "settled"))
             worst[f"{swr:g}"]["loss_at"][0] /= 1e6
             worst[f"{swr:g}"]["vds_at"][0] /= 1e6
-        VH = np.minimum(pa25.V_MAX, pa25.V_MAX * np.sqrt(pa25.P_LIMIT / P))
-        VD = np.minimum(pa25.V_MAX, pa25.V_MAX * V_DS_LIMIT / V)
-        VL = np.minimum(VH, VD)
+        top = np.array([pa25.v_ceiling(band, f) for f in f3])           # the ceiling of V_ENV, 11 V but on top of 10 m
+        VH = np.minimum(top[:, None], pa25.V_MAX * np.sqrt(pa25.P_LIMIT / P))
+        VD = np.minimum(top.max(), pa25.V_MAX * V_DS_LIMIT / V)         # the drain alone, up to the highest ceiling
+        VL = np.minimum(np.minimum(VH, VD), top[:, None])
         C = np.minimum(pa25.P_PEP, O * (VL / pa25.V_MAX) ** 2)          # the least carrier there
-        v25 = max(s["at_25W"]["v_env"])
+        v25 = min(pa25.V_MAX, max(s["at_25W"]["v_env"]))
         hot40 = heat["variants"]["proposed"]["at_40"][band]
         t_j0, p_0 = hot40["t_junction"], hot40["p_fet_W"]
         rows = {}
@@ -350,6 +405,7 @@ def summarise(results, pa, heat, coupler, sup):
                                     ms_to_150=None if t is None else round(t * 1e3, 2))
             rows[f"{swr:g}"] = row
         table = dict(f_MHz=[f / 1e6 for f in f3], swr=swrs, p_fet_11V=P.round(2).tolist(), vds_11V=V.round(1).tolist(),
+                     v_env_rated=[round(float(x), 2) if x > pa25.V_MAX else v25 for x in top],      # for 25 W
                      v_env=VL.round(2).tolist(), carrier_W=C.round(1).tolist())
         chk = [r for r in results if r["kind"] == "check" and r["band"] == band]
         check = dict(f_MHz=pa25.BANDS[band].lo / 1e6, v_env=round(chk[0]["v"], 2),
@@ -368,6 +424,10 @@ def summarise(results, pa, heat, coupler, sup):
                                   table=table, check_at_limit=check, tuning=tune)
         if any(r["kind"] == "stop" for r in results):
             res["bands"][band]["trip"] = trip(results, heat, band, v25, t_j0, p_0)
+        if any(r["kind"] == "top" and r["band"] == band for r in results):
+            j = {s: k for k, s in enumerate(swrs) if s > 1}
+            res["bands"][band]["top"] = above(results, heat, band, {s: P[2, k] for s, k in j.items()},
+                                              {s: V[2, k] for s, k in j.items()}, t_j0)
     res["estimate"] = fit_estimate(heat)
     res["estimate"]["r_est"] = heat25.R_EST
     res["fault_ms_per_K"] = {f"{t * 1e3:g} ms": round(float(np.interp(np.log10(t), np.log10(step["t_s"]),
@@ -412,6 +472,14 @@ def report(res):
                       f"running, {c['vds_stop_max']:.1f} V after the stop {c['vds_stop']}")
             print(f"  trip from SWR 30: {tr['p_fet_W']} W, {tr['vds_V']} V, stage {tr['r_load_ohm']} ohm; V_ENV falls "
                   f"{tr['decay_us']} us (undershoot {tr['undershoot']}); junction {tr['junction']}")
+        if "top" in b:
+            top = b["top"]
+            for f, r in top["power"].items():
+                print(f"  {f} at {r['v_env']} V: {r['p_out']} W, {r['i_dc']} A, {100 * r['eff']:.1f} %, from {r['v_in']} V")
+            for k, r in top["by_swr"].items():
+                print(f"  the upper edge at {pa25.V_TOP[band]} V, SWR {k}: {r['p_fet']} W (scaled {r['p_fet_scaled']}), "
+                      f"{r['vds']} V (scaled {r['vds_scaled']}), at least {r['p_out_least']} W out, {r['phases']}")
+            print("  the drive stops there:", top["stops"], " trip:", top["trip"])
     print("estimate:", res["estimate"])
     print("junction after a step [K/W]:", res["fault_ms_per_K"])
     print("coupler:", json.dumps(res["coupler"]))

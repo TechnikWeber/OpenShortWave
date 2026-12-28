@@ -113,6 +113,10 @@ per board ([`src/core/boards.c`](src/core/boards.c)), the limits of the stage am
 | FT8, WSPR by default | 10 W, 37 dBm | 2 W, 30 dBm |
 | Measurement tap below the antenna line, 80 to 10 m | 89.8, 89.4, 87.1, 85.1 dB | 83.4, 82.9, 80.6, 78.7 dB |
 
+V_ENV ends at 11 V, but for the top of 10 m on the 25 W board: there the ceiling rises in a straight line from 11 V at
+28.33 MHz to 12.6 V at 29.7 MHz, for 25 W up to the end of the band (`paheat_venv_rated`; [the top of
+10 m](../../sim/pa/README.md#the-top-of-10-m)). The supply, the SWR and the heat still take it back.
+
 The wrong table would be dangerous: both stages reach full power at a V_ENV of about 11 V, so with the table of the 5 W
 board the 25 W board would send 25 W and read a fifth of its current, and with that of the 25 W board the BS170 would
 get mismatches they do not survive. So three things have to agree before the protection allows a transmission:
@@ -265,7 +269,7 @@ test transmissions need.
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
 | `cal` | `show` (with the I/Q correction and the receive level per band), `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults`; the routines of [Calibration](#calibration): `polar`, `iqtap`, `smtap`, `freq`, `hold` with `pwr` and `venv`, `vin`, `ipa`, `sweep`, `status`, `stop` |
 | `codec` | the board: `status` (peaks of I and Q at the ADC, the load of core 1, overruns), `swap on\|off` (I and Q swapped: the spectrum mirrored), `tone <Hz>\|off` (a test tone to the headphones and the loudspeaker) |
-| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna), `mic [<Hz>\|off] [db=]` (a tone at the microphone), `pa [amam=] [ampm=] [v0=] [ft=] [ftdeg=]\|ideal` (the class E stage's AM-AM, AM-PM and feedthrough), `tx [env=] [si=]` (the delays `cal polar` finds), `xtal [<ppb>]` (the Si5351's crystal off, for `cal freq`), `antenna [swr=] \| [res=<Hz> q=]` (the load: a fixed SWR, or an antenna resonant at `res`, for `ana sweep`), `supply [<V>]` (the 13.8 V; 0: unplugged, the PC's USB alone) |
+| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna), `mic [<Hz>\|off] [db=]` (a tone at the microphone), `pa [amam=] [ampm=] [v0=] [ft=] [ftdeg=]\|ideal` (the class E stage's AM-AM, AM-PM and feedthrough), `stage [ok\|open\|short\|network]` (a joint of the stage, for `cal stage`), `tx [env=] [si=]` (the delays `cal polar` finds), `xtal [<ppb>]` (the Si5351's crystal off, for `cal freq`), `antenna [swr=] \| [res=<Hz> q=]` (the load: a fixed SWR, or an antenna resonant at `res`, for `ana sweep`), `supply [<V>]` (the 13.8 V; 0: unplugged, the PC's USB alone) |
 | `usb` | the board: `status` (both streams, the ring's fill, the PC's clock against the radio's in ppm, the PC's level and strongest tone), `tone <Hz>\|off` (a test tone to the PC), `monitor on\|off` (the PC's audio to the loudspeaker) |
 | `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`, `reset` (the controller's reset through GPIO1 of U1003, its start and the picture again); `set save` keeps the first three |
 | `touch` | the board: `status` (raw values, pressure, the point on the screen), `cal x0= x1= y0= y1= [swap]` (from the raw values at the left, right, top and bottom edge; `cal save` keeps it) |
@@ -358,13 +362,13 @@ address makes the simulated radio the 5 W board.
   are there; then
   1. the checks of `tools/osw.py check`, the same items with the same `report.md` and `results.json`, saved by the
      browser for `measurements/osw-check-<date>/`;
-  2. the [calibrations](#calibration) step by step: the detectors and the current sensor at rest (`cal zero`,
-     `cal ipa`), the supply against a multimeter (`cal vin`), the crystal against WWV, CHU or RWM (`cal freq`, the
-     dial on the station in AM first), and for the band picked the I/Q balance, the S-meter, the polar transmitter,
-     the sweep across the band (the check of the windings, with its table) and a carrier for a wattmeter and a
-     multimeter (`cal hold`, `pwr`, `venv`); the steps that transmit wait for the box "dummy load" and are armed
-     around the routine (`tx arm on`, then off); each shows its progress (`cal status`) and its result in words, and
-     Keep writes the calibration to the flash (`cal save`);
+  2. the [calibrations](#calibration) step by step: the detectors and the current sensor at rest (`cal zero`, `cal
+     ipa`), the supply against a multimeter (`cal vin`), the crystal against WWV, CHU or RWM (`cal freq`, the dial on
+     the station in AM first), and for the band picked the first power on its stage (`cal stage`), the I/Q balance, the
+     S-meter, the polar transmitter, the sweep across the band (the check of the windings, with its table) and a carrier
+     for a wattmeter and a multimeter (`cal hold`, `pwr`, `venv`); the steps that transmit wait for the box "dummy load"
+     and are armed around the routine (`tx arm on`, then off); each shows its progress (`cal status`) and its result in
+     words, and Keep writes the calibration to the flash (`cal save`);
   3. a report of the session: every routine with its result and the calibration per band before and after, for
      `measurements/osw-cal-<date>/`.
 
@@ -1017,14 +1021,19 @@ dummy load, as every test transmission, and gives the heartbeat itself.
 | `cal freq <Hz> [apply]` | the crystal against a carrier of known frequency: WWV on 5, 10 or 15 MHz, CHU on 7.85 MHz, RWM on 9.996 or 14.996 MHz (receive only) |
 | `cal hold [w=]` | a carrier for the meters, up to 60 s; meanwhile `cal pwr <W>` takes a wattmeter's reading for the power reading and `cal venv [<V>]` a multimeter's reading of V_ENV |
 | `cal vin <V>`, `cal ipa` | the input voltage against a multimeter; the zero of the PA's current sensor (receive) |
+| `cal stage` | the first power on a band's stage, before the heat sink goes on: is its transistor soldered well, does its driver work? V_ENV stays at 1.9 V at most (0.6–0.8 W, on the 5 W board 0.15 W), where neither a short nor an open joint breaks anything. The current at rest first, then 0.3 V, where a short draws amperes instead of 0.1 A, then 1.9 V: current and forward power against the design. The verdict: "works as designed", "a short", "the transistor does not switch: an open joint (gate, drain, source), or its driver", or current without power (the network, its relay or the low-pass filter) |
 | `cal sweep [w=] [n=]` | the check of the windings and the helper for tuning a class E stage: power and efficiency at 3 to 15 frequencies across the band, with a verdict ("as designed", or "low somewhere: check the stage's windings and the low-pass filter") |
 
 Each routine reports its end as the event `cal` and in `cal status`; `cal stop` ends it and its transmission, and
 `cal save` keeps the results in the flash. The self-test screen guides through the touch, `iqtap`, `smtap` and
 `polar` per band and `freq` once, saving each good result; `cal show` gives `rx_cal`, the receive calibrations done
 per band. `osw_tests txcal` runs each routine on the simulated board, whose stage has an AM-AM and AM-PM of its own
-and whose Si5351 a latency (`sim pa`, `sim tx`, `sim xtal`), and checks that each finds them; `osw_tests gui` runs the
-S-meter step from the self-test screen.
+and whose Si5351 a latency (`sim pa`, `sim tx`, `sim xtal`), and checks that each finds them; it also gives the stage a
+short, an open joint and an open network (`sim stage`). `osw_tests gui` runs the S-meter step from the self-test screen.
+
+What `cal stage` cannot see is a joint that is only poor: the EPC2052 has several bumps for the drain and for the source,
+and with one of them open or full of voids the stage gives the same power from the same current. Only its transistor
+gets warmer. A thermal camera shows that before the heat sink is on, an X-ray at any time.
 
 ## Simulator
 

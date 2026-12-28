@@ -8,6 +8,8 @@ for the inductors their loss at Q 150 and the toroid that sheds it in free air w
 may be time-averaged, and iron powder held above 80 degC loses Q and inductance for good); for the capacitors the
 loss at an assumed ESR; for the RF choke the direct current and the flux it carries.
 
+At the top of 10 m, where 11 V are too little for 25 W, the V_ENV of the carrier goes up to the firmware's ceiling there.
+
 Run:  python3 sim/pa/parts25.py          after pa25.py (it reads results/pa25.json); about 3.5 minutes on 10 cores
       python3 sim/pa/parts25.py --plot   table and figure again from results/parts25.json
 """
@@ -87,6 +89,14 @@ def parts(band):
         ("C5", pf(c5), "C", c5, lambda w: w["i9"] - w["i10"], lambda w: w["v3"]),
         ("L6", f"{l6 * 1e6:.3g} µH", "L", l6, lambda w: w["i10"], lambda w: w["v3"] - w["vout"]),
         ("C7", pf(c7), "C", c7, lambda w: w["i10"] - w["i_load"], lambda w: w["vout"])]
+
+
+def v_env_25w(stage, band):
+    """V_ENV of a 25 W carrier at every frequency of the table of segments. pa25.py looks for it up to V_MAX: where that
+    is too little, the power goes on rising with its square, up to the firmware's ceiling (pa25.v_ceiling)."""
+    seg = stage["segments"]
+    return [v if v < pa25.V_MAX else round(float(min(pa25.v_ceiling(band, f * 1e6), v * np.sqrt(pa25.P_PEP / p))), 2)
+            for f, v, p in zip(seg["f_MHz"], stage["at_25W"]["v_env"], seg["p_25W"])]
 
 
 def job(args):
@@ -231,7 +241,7 @@ def main():
         return plot(s)
     d = json.loads((OUT / "pa25.json").read_text(encoding="utf-8"))["summary"]["stages"][VARIANT]
     jobs = [(band, f * 1e6, v, k) for band in pa25.BANDS
-            for f, v in zip(d[band]["segments"]["f_MHz"], d[band]["at_25W"]["v_env"])
+            for f, v in zip(d[band]["segments"]["f_MHz"], v_env_25w(d[band], band))
             for k in range(-(-len(LOADS) // CHUNK))]
     order = sorted(range(len(jobs)), key=lambda j: jobs[j][1])      # the long periods first
     with Pool(pa25.NPROC) as pool:

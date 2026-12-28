@@ -2,8 +2,8 @@
 // the predistortion's tables (txd_pd), and every routine against a model with known errors: a stage with AM-AM, AM-PM
 // and feedthrough, the Si5351 115 PIO cycles late (cal polar finds the latency and corrects the stage), the crystal
 // 1.5 ppm fast (cal freq), the detector's I/Q error (cal iqtap), the S-meter through the tap (cal smtap), the meters
-// against a wattmeter and a multimeter (cal hold, pwr, venv, vin, ipa) and a band's sweep. The routines that transmit
-// on both boards, the powers of the 5 W board a fifth (pw).
+// against a wattmeter and a multimeter (cal hold, pwr, venv, vin, ipa), a band's sweep, and a stage that is soldered
+// well or badly (cal stage). The routines that transmit on both boards, the powers of the 5 W board a fifth (pw).
 // SPDX-License-Identifier: MIT
 #include <math.h>
 #include <stdio.h>
@@ -21,6 +21,7 @@
 #include "tx.h"
 #include "txcal.h"
 #include "txdsp.h"
+#include "util.h"
 
 #define PI_D 3.14159265358979323846
 
@@ -339,6 +340,52 @@ static void test_cal_meters(void) {
     simrx_stop();
 }
 
+// The first power on a stage: one that works, and the joints that do not. V_ENV stays below 2 V throughout.
+static void test_cal_stage(void) {
+    static const struct { const char *sim, *want; bool ok; } k[] = {
+        {"sim stage ok", "works as designed", true}, {"sim stage short", "a short", false},
+        {"sim stage open", "does not switch", false}, {"sim stage network", "but no power", false}};
+    static const char *const f[] = {"freq 3.6M", "freq 7.1M", "freq 14.2M", "freq 28.4M", "freq 29.6M"};
+    boot();
+    cmd("mode usb", 0);
+    cmd("freq 14.2M", 50);
+    cmd("cal stage", 0);
+    CHECK(!cal_wait(1000) && has("tx arm"), "cal stage without tx arm: %s", g_con);
+    cmd("tx arm on", 0);
+    for (int i = 0; i < 5; i++) {
+        cmd(f[i], 100);
+        for (int s = 0; s < 4; s++) {
+            if (i != 2 && s)
+                continue;   // the faults on 20 m
+            cmd(k[s].sim, 0);
+            cmd("cal stage", 0);
+            float vmax = 0.0f;
+            txcal_view v;
+            for (int t = 0; t < 300; t++) {
+                txcal_get(&v);
+                if (v.state != TXCAL_RUN)
+                    break;
+                sim_run(10);
+                vmax = osw_maxf(vmax, g_app.txg.meas.venv);
+            }
+            cmd("cal status", 0);
+            CHECK(v.state == (k[s].ok ? TXCAL_DONE : TXCAL_FAIL) && has(k[s].want) && g_app.txg.state == TXS_RX,
+                  "%s board, %s, %s: %s", g_brd->name, f[i], k[s].sim, g_con);
+            CHECK(vmax < (s == 1 ? 0.4f : 1.99f) && g_app.txg.fault == TXR_OK, "V_ENV at most %.2f V, nothing latched",
+                  vmax);
+            if (i == 2 || !s)
+                printf("%s board, %s, %s: %s\n", g_brd->name, f[i], k[s].sim, g_con);
+        }
+    }
+    cmd("sim stage ok", 0);
+    cmd("freq 14.2M", 100);
+    sim_set_antenna(4.0f);
+    cmd("cal stage", 0);
+    CHECK(!cal_wait(3000) && has("dummy load"), "into SWR 4: %s", g_con);
+    sim_set_antenna(1.0f);
+    simrx_stop();
+}
+
 void test_txcal(void) {
     test_tapm();
     test_pd();
@@ -348,6 +395,7 @@ void test_txcal(void) {
         test_cal_polar();
         test_cal_tap();
         test_cal_meters();
+        test_cal_stage();
         CHECK(t_fails == f0, "these failed on the %s board", g_brd->name);
     }
     test_cal_freq();

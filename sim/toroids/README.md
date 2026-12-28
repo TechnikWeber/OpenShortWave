@@ -77,8 +77,8 @@ value by pushing the turns together. "They give" runs from spread evenly to touc
 | 20 m | L1221, L1223 | T37-6 | 670 nH | 15 | 732 nH, +9 % | **14** | −4 % to +19 % | 0.04 + 0.05 W | 131 |
 | 20 m | L1222 | T37-6 | 740 nH | 16 | 830 nH, +12 % | **15** | −1 % to +19 % | 0.04 + 0.05 W | 131 |
 | 10 m | L1131 | T68-6 | 367 nH | 9 | 454 nH, +24 % | **7** | −20 % to +50 % | 0.04 + 0.16 W | 104 |
-| 10 m | L1231, L1233 | T37-6 | 340 nH | 11 | 404 nH, +19 % | **10** | −1 % to +50 % | 0.03 + 0.10 W | 100 |
-| 10 m | L1232 | T37-6 | 380 nH | 11 | 404 nH, +6 % | **10** | −11 % to +34 % | 0.04 + 0.11 W | 102 |
+| 10 m | L1231, L1233 | T37-6 | 340 nH | 11 | 404 nH, +19 % | **10** | −1 % to +50 % | 0.04 + 0.10 W | 100 |
+| 10 m | L1232 | T37-6 | 380 nH | 11 | 404 nH, +6 % | **10** | −11 % to +34 % | 0.05 + 0.14 W | 102 |
 
 **25 W board**
 
@@ -93,9 +93,9 @@ value by pushing the turns together. "They give" runs from spread evenly to touc
 | 20 m | L1121 | T106-6 | 188 nH | 4 | 265 nH, +41 % | **3** | −6 % to +45 % | 0.48 + 0.62 W | 147 |
 | 20 m | L1221, L1223 | T68-6 | 670 nH | 12 | 772 nH, +15 % | **11** | −2 % to +71 % | 0.12 + 0.30 W | 138 |
 | 20 m | L1222 | T68-6 | 740 nH | 13 | 898 nH, +21 % | **11** | −11 % to +55 % | 0.12 + 0.29 W | 141 |
-| 10 m | L1131 | T106-17 | 94.7 nH | 4 | 155 nH, +64 % | **2** | −16 % to +28 % | 0.49 + 0.12 W | 237 |
-| 10 m | L1231, L1233 | T68-6 | 340 nH | 9 | 454 nH, +34 % | **7** | −14 % to +62 % | 0.12 + 0.53 W | 99 |
-| 10 m | L1232 | T68-6 | 380 nH | 9 | 454 nH, +20 % | **8** | −3 % to +85 % | 0.14 + 0.69 W | 96 |
+| 10 m | L1131 | T106-17 | 94.7 nH | 4 | 155 nH, +64 % | **2** | −16 % to +28 % | 0.51 + 0.12 W | 237 |
+| 10 m | L1231, L1233 | T68-6 | 340 nH | 9 | 454 nH, +34 % | **7** | −14 % to +62 % | 0.13 + 0.58 W | 99 |
+| 10 m | L1232 | T68-6 | 380 nH | 9 | 454 nH, +20 % | **8** | −3 % to +85 % | 0.17 + 0.85 W | 95 |
 
 ![Both boards: what the turns of the winding guide can give, against the design, and the least that the turns from A_L give](results/fig2_boards.png)
 
@@ -152,9 +152,10 @@ three turns it is not. Largest coupling factors, as the coils stand on the board
 
 ## Loss
 
-Fewer turns do not heat the cores more: at the same current the field in the core falls with the turns. T68 sheds
-0.53 W and T106 1.38 W for 25 K of rise in free air (`parts25.py`). Every coil stays below that, except those of the
-10 m low-pass of the 25 W board: 0.65–0.83 W, 30–36 K in a carrier of 25 W, an eighth of that power in speech.
+Fewer turns do not heat the cores more: at the same current the field in the core falls with the turns. A T37 sheds
+0.18 W, a T68 0.53 W and a T106 1.38 W for 25 K of rise in free air (`parts25.py`). Every coil stays within that (L1232 of
+the 5 W board comes to 26 K), except those of the 10 m low-pass of the 25 W board: 0.71 and 1.02 W, 32 and 43 K in a long
+carrier of 25 W at 29.7 MHz, an eighth of that power in speech.
 
 The Q of 150 that [sim/pa](../pa/README.md) and [sim/filters](../filters/README.md) assume is about right on 80, 40 and
 20 m (131–176). On 10 m the coils of mix 6 have about 100, which costs the low-pass another 0.1 dB; the formula of the
@@ -162,9 +163,9 @@ core loss may be 1.2 to 1.5 times too high there, going by the data sheets' leas
 
 ## Limits
 
-- Only one published measurement covers a T106, none a mix 17 core with few turns. The first coil will show it: 4 turns
-  of 1 mm wire on a T106-17, spread evenly from pad to pad, should read about 165 nH in the hand. A_L × turns² says
-  82 nH.
+- Only one published measurement covers a T106, none a T106-6 or a mix 17 core with few turns. The first coil will show
+  it, L1121 of the 25 W board: 3 turns of 1 mm wire on a T106-6, spread evenly from pad to pad, should read 182 to
+  193 nH in the hand. A_L × turns² says 104 nH.
 - The permeability is the same everywhere in the core.
 - The winding's own capacitance is left out. With 2 pF a coil of 340 nH reads 2 % more at 28 MHz than at a low
   frequency.

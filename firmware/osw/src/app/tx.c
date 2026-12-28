@@ -321,7 +321,7 @@ static tx_audio pick_audio(const tx_plan *p, txg_source src) {
 }
 
 static void build_checks(int i, float vin, cpl_trip_level level) {
-    txf_build(&X.tab[i], level, X.p.bank, vin, X.p.fwd_gain, X.p.fwd_zero_v);
+    txf_build(&X.tab[i], level, X.p.bank, X.p.f_hz * 1e-6f, vin, X.p.fwd_gain, X.p.fwd_zero_v);
 }
 
 static void start_chain(void) {   // tx_work: the design of the filters takes a few hundred microseconds
@@ -332,6 +332,7 @@ static void start_chain(void) {   // tx_work: the design of the filters takes a 
     txd_rings r = {hal_tx_pwm_ring(), HAL_TX_PWM_N - 1u, hal_tx_pio_ring(), HAL_TX_PIO_N - 1u};
     X.t.d_peak = 0.0f;
     txd_start(&X.t, &c, &X.p.si, &r);   // clears the key
+    X.t.lvl = X.cal_lvl;                // before the first words, which are written ahead of TXS_ON
     X.t.key = X.src == TXSRC_TUNE || (X.src == TXSRC_TEST && X.p.test == TEST_CARRIER);
     int b = X.p.bank;
     if (X.p.pd && b >= 0 && !txd_pd_build(&X.t.pd, g_app.cal.pd_mag[b], g_app.cal.pd_ph[b], CAL_PD_N,
@@ -919,7 +920,7 @@ void tx_tick(txg *g, uint32_t now) {
         float d = g->out.env && vin > 1.0f ? g->out.env_peak_v / vin : 0.0f;
         d = osw_clampf(d, 0.0f, (float)TXD_Q_MAX / (float)TXD_STEPS);
         float s = 0.5f - 0.5f * cosf(3.14159265f * X.ramp);   // a raised cosine
-        X.t.d_rated = X.p.bank >= 0 && vin > 1.0f ? g_brd->lim->band[X.p.bank].v_env_rated / vin : 0.0f;
+        X.t.d_rated = X.p.bank >= 0 && vin > 1.0f ? paheat_venv_rated(X.p.bank, X.p.f_hz * 1e-6f) / vin : 0.0f;
         X.t.d_peak = X.env_off ? 0.0f : d * s;
         X.t.lvl = X.cal_lvl;   // the self-calibration's steps
         if (X.cal_si_lat >= 0)

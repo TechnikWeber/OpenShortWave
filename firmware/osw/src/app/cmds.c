@@ -1252,6 +1252,8 @@ static const cons_cmd k_cal[] = {
     {"ipa", "", "the zero of the PA's current sensor (receive)", txcal_cmd_ipa},
     {"smtap", "[w=<W>]", "the S-meter of the band through the tap (tx arm, dummy load)", txcal_cmd_smtap},
     {"iqtap", "[w=<W>]", "the receiver's I/Q balance on the own carrier (tx arm, dummy load)", txcal_cmd_iqtap},
+    {"stage", "", "the first power on a stage, 1.9 V at most: a short, an open joint, the driver (tx arm)",
+     txcal_cmd_stage},
     {"sweep", "[w=<W>] [n=<3-15>]", "power and efficiency across the band: the stage's windings", txcal_cmd_sweep},
     {"status", "", "the routine under way, or the last one's result", txcal_cmd_status},
     {"stop", "", "end the routine (and its transmission)", txcal_cmd_stop},

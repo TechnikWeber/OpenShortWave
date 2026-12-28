@@ -34,7 +34,7 @@ Schematics: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `supply25.py` | 25 W board: the envelope converter and the input path at 25 W with the parts of the board ([below](#envelope-converter-and-supply-at-25-w)); after `parts25.py`, writes `supply25.json` |
 | `heat25.py` | 25 W board: the heat path from each transistor through the pad and the board into the heat sink and the air, over time, and the sensor for the firmware ([below](#heat-path-at-25-w)); after `pa25.py`, writes `fig15` and `heat25.json` |
 | `limits25.py` | 25 W board: what the firmware must hold against mismatch, heat and a low supply, and how fast; the stage into SWR 1.2 and 30, the drain when the drive stops, a trip through the converter ([below](#firmware-limits-at-25-w)); after the four above, writes `fig16`, `limits25.json` and the raw runs `limits25_raw.json` |
-| `aircoil25.py` | 25 W board: air-core coils in place of the T106 as the series inductors of 20 m and of 11 m and 10 m: winding, Q, loss, warming and coupling ([below](#air-core-series-inductors-at-25-w)); after `parts25.py`, writes `aircoil25.json` |
+| `aircoil25.py` | 25 W board: air-core coils in place of the T106 as the series inductors of 20 m and of 11 m and 10 m: winding, Q, loss, warming and coupling ([below](#air-core-series-inductors-at-25-w)); after `parts25.py`, writes `aircoil25.json` and `fig17_aircoil.png` (`--plot` only the figure) |
 | `clamp25.py` | 25 W board: a clamp at the drain (a fast diode and a TVS) for when the drive stops while V_ENV is up ([below](#clamp-at-the-drain-at-25-w)); after `limits25.py`, writes `clamp25.json` |
 
 ## Running
@@ -63,9 +63,9 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/supply25.py             # after parts25.py: converter and supply at 25 W, a second
 .venv/bin/python sim/pa/heat25.py               # after pa25.py: heat path at 25 W, about 15 s on 6 cores
 .venv/bin/python sim/pa/heat25.py --plot        # figure again from results/heat25.json
-.venv/bin/python sim/pa/limits25.py             # after all of these: firmware limits, about 15 minutes on 10 cores
+.venv/bin/python sim/pa/limits25.py             # after all of these: firmware limits, about 20 minutes on 10 cores
 .venv/bin/python sim/pa/limits25.py --summary   # all again from results/limits25_raw.json, a second
-.venv/bin/python sim/pa/aircoil25.py            # after parts25.py: air-core series inductors, about 20 s
+.venv/bin/python sim/pa/aircoil25.py            # after parts25.py: air-core series inductors, about 40 s
 .venv/bin/python sim/pa/clamp25.py              # after limits25.py: a clamp at the drain, about 9 minutes on 10 cores
 .venv/bin/python sim/pa/clamp25.py --report     # the table again from results/clamp25.json
 ```
@@ -361,20 +361,22 @@ At the centre of every band (`bands_pa.py`), each with the envelope filter loade
 the heat sink. The 5 W board has none of this.
 
 **Result:** one EPC2052 (EPC, gallium nitride) with one LMG1020 (TI) per band gives at least 25.2 W at V_ENV = 11 V on
-80, 40 and 20 m, 25–29 W from 26.965 to 28.7 MHz, 23 W at 29.0 MHz and 19 W at 29.7 MHz, at 81–91 % drain efficiency,
-with the stages as routed ([below](#transistor-and-driver)). The networks of 80 m and of 11 m and 10 m are weighted to the
-segments used most ([below](#where-the-bands-are-used)). With a 25 W carrier the transmitter makes at most 7.4 W of
-heat on 80 m, 4.7 W on 40 m, 4.1 W on 20 m and 7.1 W on 11 m and 10 m, each at the lower edge of the band; of it the
-transistor itself loses 3.7, 1.1, 0.5 and 3.2 W. It draws 2.1–2.3 A at 13.8 V. IMD3 after predistortion: −62, −57,
-−51 and −50 dBc. At 5 W, the power of the first tests, the heat is
-1.2–2.2 W. Two CSD19538Q3A per band, the proposal of 20 December, make more heat on every band (8.4, 5.7, 5.7 and
-9.8 W) and more distortion.
+80, 40 and 20 m and 25–29 W from 26.965 to 28.7 MHz, at 81–91 % drain efficiency, with the stages as routed
+([below](#transistor-and-driver)). Above 28.7 MHz the 11 V are too little (19 W at 29.7 MHz): there the firmware lets
+V_ENV rise to 12.6 V, for 25 W up to the end of the band ([the top of 10 m](#the-top-of-10-m)). The networks of 80 m and
+of 11 m and 10 m are weighted to the segments used most ([below](#where-the-bands-are-used)). With a 25 W carrier the
+transmitter makes at most 7.4 W of heat on 80 m, 4.7 W on 40 m, 4.1 W on 20 m and 7.1 W on 11 m and 10 m, each at the
+lower edge of the band; of it the transistor itself loses 3.7, 1.1, 0.5 and 3.2 W. It draws 2.1–2.3 A at 13.8 V. IMD3
+after predistortion: −62, −57, −51 and −50 dBc. At 5 W, the power of the first tests, the heat is 1.2–2.2 W. Two
+CSD19538Q3A per band, the proposal of 20 December, make more heat on every band (8.4, 5.7, 5.7 and 9.8 W) and more
+distortion.
 
 ### Model of the 25 W stage
 
-- **Stage:** as on the board: V_ENV up to 11 V → RF choke (3 µH) → transistor → network of the band → low-pass of the
-  band with the values of the 5 W board → 50 Ω. The 10 m stage also transmits on 11 m (26.965–27.405 MHz, into a dummy load
-  once JP203 is cut), so its band runs from 26.965 to 29.7 MHz here.
+- **Stage:** as on the board: V_ENV up to 11 V (12.6 V at [the top of 10 m](#the-top-of-10-m)) → RF choke (3 µH) →
+  transistor → network of the band → low-pass of the band with the values of the 5 W board → 50 Ω. The 10 m stage also
+  transmits on 11 m (26.965–27.405 MHz, into a dummy load once JP203 is cut), so its band runs from 26.965 to 29.7 MHz
+  here.
 - **Transistors:** from the curves of the datasheets instead of a switch: channel current against gate and drain
   voltage, C_oss and C_rss against the drain voltage, gate charge, gate resistance, lead inductances, reverse
   conduction (a body diode in the CSD19538Q3A; the EPC2052 has none and conducts backwards from about 2 V on).
@@ -452,7 +454,7 @@ fourth band that of 11 m. At the centre of each band the stage with the EPC2052 
   and to 5.3–8.8 V at SWR 2
   ([firmware limits](#firmware-limits-at-25-w)).
 - **Tolerances** (one at a time, at 11 V; on the fourth band at the lower edge of 11 m and at the centre, as 29.7 MHz
-  gives 19 W anyway): the series inductor sets the power, as at 5 W, and is tuned on the bench: 5 % more leave
+  gives 19 W at 11 V anyway): the series inductor sets the power, as at 5 W, and is tuned on the bench: 5 % more leave
   18.7–20.0 W at the upper edge of 80, 40 and 20 m and 22.7 W at the centre of 10 m; 5 % less raise the loss of the
   transistor at the lower edge to 6.9 W on 80 m and 5.7 W on 11 m (and give 24 W at 29.7 MHz). C_oss at the maximum of
   the datasheet (1.5 times) leaves the untuned stage 22.9 W at the upper edge of 20 m and raises the loss at the lower
@@ -524,8 +526,7 @@ to buy, [sim/filters](../filters/README.md#low-pass-of-each-band-transmit)): 11 
 - **11 m and 10 m:** with a 25 W carrier the transistor loses 3.2 W at the lower edge of 11 m, against 5.7 W with the
   network searched for 25 W from edge to edge; in exchange 29.0 MHz gives 23.3 W at 11 V and 29.7 MHz 18.9 W. The heat
   path allows 3.5 W in a long carrier with the room at 40 °C ([heat path](#heat-path-at-25-w)): 25 W everywhere up
-  to 28.7 MHz, on 11 m as well. Who needs more at the top of 10 m tunes the series inductor lower, at the price of more
-  heat on 11 m ([tolerances](#transistor-and-driver)).
+  to 28.7 MHz, on 11 m as well, and above it with a V_ENV of up to 12.6 V ([the top of 10 m](#the-top-of-10-m)).
 - **80 m:** the network must give 25 W up to 3.8 MHz, so its best point stays near the top of the band. At 3.5 MHz
   the transistor still switches on before the drain has swung down to zero and loses 3.7 W at a 25 W carrier, more
   than the 3.5 W of a long carrier with the room at 40 °C: there a long carrier keeps 23.3 W (25 W with the room at
@@ -537,7 +538,8 @@ to buy, [sim/filters](../filters/README.md#low-pass-of-each-band-transmit)): 11 
 
 ### Parts at 25 W
 
-`parts25.py` takes the waveforms of the stage at the V_ENV of a 25 W carrier at every frequency of the
+`parts25.py` takes the waveforms of the stage at the V_ENV of a 25 W carrier (up to 12.6 V at the
+[top of 10 m](#the-top-of-10-m), since 28 December 2026) at every frequency of the
 [table of segments](#where-the-bands-are-used), into 50 Ω and into SWR 2 and 3 at every phase, with the same V_ENV
 (before the firmware takes it back). A carrier (FT8, CW, tuning) is the hardest case; speech averages an eighth of it.
 The inductors lose I²X/Q with Q 150. A toroid may rise by 25 K in free air, to stay at 65 °C in 40 °C of air in the
@@ -550,28 +552,30 @@ capacitor in 1206 (an assumption).
 | Part, at a 25 W carrier | 80 m | 40 m | 20 m | 11 m and 10 m |
 |---|---|---|---|---|
 | RF choke, 3 µH: direct current, 50 Ω / SWR 3 | 3.1 / 6.6 A | 2.7 / 5.2 A | 2.7 / 5.4 A | 2.9 / 6.8 A |
-| RF choke: flux | 0.91 µVs | 0.49 µVs | 0.24 µVs | 0.11 µVs |
+| RF choke: flux | 0.91 µVs | 0.49 µVs | 0.24 µVs | 0.13 µVs |
 | Shunt C: value, current | 2.7 nF, 12.6 A | 820 pF, 6.5 A | 330 pF, 1.5 A | 4.7 pF, 0.04 A |
-| Shunt C: peak voltage, 50 Ω / SWR 3 | 45 / 61 V | 48 / 63 V | 48 / 64 V | 46 / 64 V |
-| Series C: current, 50 Ω / SWR 3 | 3.4 / 6.9 A | 3.0 / 6.1 A | 3.1 / 6.2 A | 2.8 / 6.7 A |
-| Series L: reactive power, loss | 186 VA, 1.24 W | 158 VA, 1.05 W | 163 VA, 1.09 W | 137 VA, 0.92 W |
+| Shunt C: peak voltage, 50 Ω / SWR 3 | 45 / 61 V | 48 / 63 V | 48 / 64 V | 52 / 69 V |
+| Series C: current, 50 Ω / SWR 3 | 3.4 / 6.9 A | 3.0 / 6.1 A | 3.1 / 6.2 A | 2.9 / 6.7 A |
+| Series L: reactive power, loss | 186 VA, 1.24 W | 158 VA, 1.05 W | 163 VA, 1.09 W | 150 VA, 1.00 W |
 | Output C: value, current 50 Ω / SWR 3 | 3.3 nF, 3.2 / 7.0 A | 1.5 nF, 2.8 / 5.9 A | 820 pF, 3.0 / 6.5 A | 390 pF, 2.7 / 6.6 A |
-| Low-pass L2, L4, L6: reactive power, loss each | 56–64 VA, 0.38–0.42 W | 59–71 VA, 0.39–0.47 W | 58–60 VA, 0.38–0.40 W | 62–78 VA, 0.41–0.52 W |
-| Low-pass C1, C3, C5, C7: current | 0.7–1.6 A | 0.8–1.7 A | 0.7–1.5 A | 0.8–1.8 A |
-| Low-pass and output C: peak voltage, 50 Ω / SWR 3 | 63 / 137 V | 65 / 133 V | 62 / 128 V | 63 / 151 V |
+| Low-pass L2, L4, L6: reactive power, loss each | 56–64 VA, 0.38–0.42 W | 59–71 VA, 0.39–0.47 W | 58–60 VA, 0.38–0.40 W | 70–97 VA, 0.47–0.65 W |
+| Low-pass C1, C3, C5, C7: current | 0.7–1.6 A | 0.8–1.7 A | 0.7–1.5 A | 0.8–2.0 A |
+| Low-pass and output C: peak voltage, 50 Ω / SWR 3 | 63 / 137 V | 65 / 133 V | 62 / 128 V | 68 / 151 V |
 
 ![Loss of each inductor and current in each capacitor at a 25 W carrier](results/fig13_parts25.png)
 
-- **Inductors:** every series inductor of the networks carries 137–186 VA and loses 0.9–1.2 W. On the T68 of the 5 W
-  board it would rise by 39–50 K; it needs a core the size of a T106 (1.4 W for 25 K; on 11+10 m a T94 would do since
-  the change of the low-pass). The low-pass inductors carry 56–78 VA and lose 0.38–0.52 W each: the T37 of the 5 W
-  board would rise by 46–59 K, to 86–99 °C in 40 °C of air, the T50 of 80 m by 28–31 K. A T68 keeps them below 25 K.
+- **Inductors:** every series inductor of the networks carries 150–186 VA and loses 1.0–1.2 W. On the T68 of the 5 W
+  board it would rise by 42–50 K; it needs a core the size of a T106 (1.4 W for 25 K; on 11+10 m a T94 would do since
+  the change of the low-pass). The low-pass inductors carry 56–97 VA and lose 0.38–0.65 W each: the T37 of the 5 W
+  board would rise by 46–71 K, to 86–111 °C in 40 °C of air, the T50 of 80 m by 28–31 K. A T68 keeps them below 25 K,
+  except L1232 at the very top of 10 m (0.65 W, 30 K). With the Q of the real windings, about 100 on 10 m instead of
+  the 150 taken here, the coils there get warmer: up to 1.0 W and 43 K ([sim/toroids](../toroids/README.md#loss)).
   The note's "power rating" for 25 K of core loss agrees (material 2 at 1 MHz: 26 VA for a T37, 49 for a T50, 88 for a
   T68, 160 for a T94, 236 for a T106).
-- **Capacitors:** into 50 Ω the low-pass sees up to 65 V, but into SWR 3 at the same V_ENV up to 151 V on C5 of
-  10 m and 128–137 V on C5 of the other bands: the C0G 100 V of the 5 W board are too little there, 200 V are needed. (With a
-  load of R and C nothing in the model sets the DC level of the network behind the series capacitor, and Newton's
-  method left offsets of up to 110 V there; on the board it is 0, and `parts25.py` takes it out since 23 December
+- **Capacitors:** into 50 Ω the low-pass sees up to 68 V, but into SWR 3 at the same V_ENV up to 151 V on C5 of 10 m and
+  128–137 V on C5 of the other bands: the C0G 100 V of the 5 W board are too little there, 200 V are needed. (With a
+  load of R and C nothing in the model sets the DC level of the network behind the series capacitor, and Newton's method
+  left offsets of up to 110 V there; on the board it is 0, and `parts25.py` takes it out since 23 December
   2026. Before, it had given up to 160 V on the output capacitor of 40 m.) The series and output capacitors carry
   2.7–3.4 A rms (6–7 A into SWR 3), 0.3 W in one 1206: two in parallel. The shunt capacitor of 80 m carries 12.6 A rms
   at the bottom of the band and that of 40 m 6.5 A, from the discharge at turn-on ([above](#where-the-bands-are-used))
@@ -598,16 +602,16 @@ effect times the proximity factor of R. G. Medhurst (H.F. resistance and self-ca
 1947), both as in [VK3CPU's coil calculator](https://miguelvaca.github.io/vk3cpu/inductor.html); the current of a
 25 W carrier from `parts25.py`, the Q at the upper edge of the band.
 
-| At a 25 W carrier | 20 m: 188 nH, 3.1 A | 11 m and 10 m: 94.7 nH, 2.8 A |
+| At a 25 W carrier | 20 m: 188 nH, 3.1 A | 11 m and 10 m: 94.7 nH, 2.9 A |
 |---|---|---|
-| T106 at Q 150 (`parts25.py`) | 1.09 W | 0.92 W |
-| Wire 1.0 mm | 4 turns, 13.5 mm across, 10 mm long: Q 200, 0.82 W | 3 turns, 13 mm, 11 mm: Q 236, 0.61 W |
-| Wire 1.5 mm | 5 turns, 13 mm across, 18 mm long: Q 234, 0.70 W | 3 turns, 13 mm, 11.5 mm: Q 289, 0.50 W |
-| Wire 2.0 mm | 6 turns, 12.5 mm across, 26 mm long: Q 252, 0.65 W | 4 turns, 12.5 mm, 22.5 mm: Q 318, 0.45 W |
-| Wire 1.5 mm: warming in the middle, at the pads | 25 K, 9 K | 17 K, 8 K |
+| T106 at Q 150 (`parts25.py`) | 1.09 W | 1.00 W |
+| Wire 1.0 mm | 4 turns, 13.5 mm across, 10 mm long: Q 200, 0.82 W | 3 turns, 13 mm, 11 mm: Q 236, 0.63 W |
+| Wire 1.5 mm | 5 turns, 13 mm across, 18 mm long: Q 234, 0.70 W | 3 turns, 13 mm, 11.5 mm: Q 289, 0.52 W |
+| Wire 2.0 mm | 6 turns, 12.5 mm across, 26 mm long: Q 252, 0.65 W | 4 turns, 12.5 mm, 22.5 mm: Q 318, 0.47 W |
+| Wire 1.5 mm: warming in the middle, at the pads | 25 K, 9 K | 18 K, 8 K |
 
-- **Loss:** with 1.5 mm wire an air coil loses 0.70 W on 20 m and 0.50 W on 11+10 m instead of the 1.09 and 0.92 W
-  of the T106: 0.4 W less with a carrier, 0.05 W less in speech, which averages an eighth of it. The Q 150 of
+- **Loss:** with 1.5 mm wire an air coil loses 0.70 W on 20 m and 0.52 W on 11+10 m instead of the 1.09 and 1.00 W
+  of the T106: 0.4–0.5 W less with a carrier, 0.05 W less in speech, which averages an eighth of it. The Q 150 of
   the T106 is taken on the safe side; with a few turns of thick wire it may be higher, and the gain smaller.
 - **Warming:** the wire as a fin that makes its loss along its length, with 12 W/m²K to the air and 40 K/W from each
   pad through the board (both assumptions). Copper and its enamel take far more; there is no core to age.
@@ -623,6 +627,28 @@ effect times the proximity factor of R. G. Medhurst (H.F. resistance and self-ca
 - **Decision (the owner, 21 December 2026):** the T106 stays. The air coils would save about 0.4 W of heat per band in
   a carrier and next to nothing in speech, against an open field in a dense layout and a tuning that moves with every
   touch. They stay a fallback if the T106 runs warmer than computed.
+
+**On the pads of the T106.** The T106-17 of L1131 is hard to get ([parts](../../hardware/osw-25w/PROCUREMENT.md)), so
+since 28 December 2026 `aircoil25.py` also looks for a coil that fits the two pads of the T106 as they are, 7.62 mm
+apart, with holes of 1.2 mm that take a wire of 1.0 mm: wound on a drill, the turns spread until the ends stand over the
+pads. Inductance from Neumann's integral over the wire with its leads, the coil 2 mm above the ground plane, which
+counts through its mirror image; for the bare coil it agrees with Nagaoka within 1.4 %. The drill that comes nearest, in
+steps of 0.5 mm:
+
+| Turns | 20 m: 188 nH | 11 m and 10 m: 94.7 nH |
+|---|---|---|
+| 2 | 20 mm, the largest tried: 113 nH, too little | 17.5 mm: 94 nH, Q 259, 0.58 W |
+| 3 | 17.5 mm: 185 nH, Q 217, 0.75 W | **11 mm: 96 nH, Q 228, 0.66 W** |
+| 4 | 12.5 mm: 192 nH, Q 178, 0.92 W | 7.5 mm: 92 nH, Q 194, 0.77 W |
+| 5 | 9.5 mm: 194 nH, Q 139, 1.17 W | 6 mm: 99 nH, Q 147, 1.02 W |
+
+So **3 turns on an 11 mm drill stand in for the T106-17**: at the same loss (0.63 W with 2 turns on the T106-17,
+[sim/toroids](../toroids/README.md#turns)), without a core and without a change of the board. The coil is 8.6 mm long
+and 13 mm across. In the hand it reads 99 nH, on the board 96 nH, between 93 and 101 nH if its turns are spread to
+2.8 mm or pushed to 2.2 mm from middle to middle. 2 turns would lose less, but they stand 20 mm high. How to wind it:
+[winding guide](../../hardware/WINDING.md#l1131-without-the-t106-17). A T68-6 with 3 turns, the core of the low-passes,
+reaches 94 nH too, but at 1.4 W and a Q of 103: for a first try, not for a long carrier. A T106-6 cannot replace it: 2
+turns give at least 110 nH on the board.
 
 ### Coupler at 25 W
 
@@ -827,18 +853,18 @@ beside their dies, run 6–8 K warmer.
 ![Long carrier against SWR, time to 150 °C after a sudden mismatch, the junction during a trip, and the drain when
 the drive stops](results/fig16_limits25.png)
 
-`limits25.py` computes the stage at V_ENV = 11 V into SWR 1.2 and 30 at 12 phases, at the lower edge, the centre and
-the upper edge of each band, and around the worst phases of SWR 30 at phases 7.5° apart; SWR 30 stands for an open
-or a shorted line. SWR 1.5, 2 and 3 come from `pa25.py`, at the same points. It also lets the drive stop for good in
-the steady state and follows the drain for 3 µs. With the [heat path](#heat-path-at-25-w), the
-[coupler](#coupler-at-25-w) and the [converter](#envelope-converter-and-supply-at-25-w) it gives what the firmware
-must hold. The firmware does not know the phase of the load, so every limit takes the worst phase. It reads FWD and
-REF on the ADC of the RP2350, fast; I_PA, VIN_SENSE, TEMP_PA (U803) and VENV_SENSE on the ADS1115, at most 860
-samples a second for all four.
+`limits25.py` computes the stage at V_ENV = 11 V (and the upper edge of 10 m at 12.6 V, [the top of
+10 m](#the-top-of-10-m)) into SWR 1.2 and 30 at 12 phases, at the lower edge, the centre and the upper edge of each
+band, and around the worst phases of SWR 30 at phases 7.5° apart; SWR 30 stands for an open or a shorted line. SWR 1.5,
+2 and 3 come from `pa25.py`, at the same points. It also lets the drive stop for good in the steady state and follows
+the drain for 3 µs. With the [heat path](#heat-path-at-25-w), the [coupler](#coupler-at-25-w) and the
+[converter](#envelope-converter-and-supply-at-25-w) it gives what the firmware must hold. The firmware does not know the
+phase of the load, so every limit takes the worst phase. It reads FWD and REF on the ADC of the RP2350, fast; I_PA,
+VIN_SENSE, TEMP_PA (U803) and VENV_SENSE on the ADS1115, at most 860 samples a second for all four.
 
 | | 80 m | 40 m | 20 m | 11 m and 10 m |
 |---|---|---|---|---|
-| Long carrier at SWR 1 / 1.2 / 1.5 / 2 / 3, worst frequency of the band | 23 / 13 / 7.4 / 3.8 / 1.7 W | 25 / 22.5 / 17 / 7.4 / 2.9 W | 25 / 22 / 18 / 10 / 3.4 W | 18.9 / 16 / 8.6 / 4.3 / 1.9 W |
+| Long carrier at SWR 1 / 1.2 / 1.5 / 2 / 3, worst frequency of the band | 23 / 13 / 7.4 / 3.8 / 1.7 W | 25 / 22.5 / 17 / 7.4 / 2.9 W | 25 / 22 / 18 / 10 / 3.4 W | 25 / 16 / 8.6 / 4.3 / 1.9 W |
 | The same at the centre of the band | 25 / 25 / 22 / 8.4 / 2.9 W | 25 / 24 / 20 / 12 / 4.1 W | 25 / 24 / 19 / 14 / 5.3 W | 25 / 24 / 20 / 9.6 / 3.1 W |
 | Open or shorted line at 11 V: loss, drain peak | 75 W, 118 V | 51 W, 122 V | 51 W, 104 V | 76 W, 115 V |
 | Sudden mismatch in a long 25 W carrier: junction at 150 °C after, at SWR 2 / 3 / 30 | 3.9 / 1.7 / 0.12 ms | 64 / 17 / 2.0 ms | 69 s / 24 / 2.3 ms | 6.2 / 2.6 / 0.17 ms |
@@ -847,13 +873,13 @@ samples a second for all four.
 | The drive stops: drain from 25 W into 50 Ω / from SWR 30 at 11, 2 and 0.5 V | 119 / 542 / 119 / 32 V | 142 / 662 / 122 / 30 V | 159 / 749 / 160 / 47 V | 205 / 516 / 110 / 28 V |
 | Tuning: loss at 1 W into SWR 30, at 5 W into SWR 3 | 2.9 W, 4.5 W | 1.9 W, 2.4 W | 2.0 W, 2.2 W | 4.0 W, 5.4 W |
 
-- **Long carriers:** up to SWR 3 the drain stays at 89 V or below (88.5 V on 40 m, within the 90 V that
-  `limits25.py` allows); the heat sets the limit, and it takes power back as soon as the load is not matched. At the
-  lower edges of 80 m and 11 m, where the stage runs hottest, a long carrier keeps at least 13–16 W at SWR 1.2,
-  7.4–8.6 W at SWR 1.5 and 3.8–4.3 W at SWR 2, at the worst phase; in the middle of the bands 19–22 W at SWR 1.5. At
-  3.5 MHz even a matched load keeps only 23 W with the room at 40 °C ([heat path](#heat-path-at-25-w)). Speech
-  averages an eighth of the carrier and keeps 25 W PEP. 29.7 MHz gives 18.9 W at most anyway. The loss falls with
-  V_ENV to the power 1.9–2.0: at the limit of SWR 3 the transistor loses 3.1–3.8 W instead of 3.5 W.
+- **Long carriers:** up to SWR 3 the drain stays at 89 V or below (88.5 V on 40 m, within the 90 V that `limits25.py`
+  allows); the heat sets the limit, and it takes power back as soon as the load is not matched. At the lower edges of
+  80 m and 11 m, where the stage runs hottest, a long carrier keeps at least 13–16 W at SWR 1.2, 7.4–8.6 W at SWR 1.5
+  and 3.8–4.3 W at SWR 2, at the worst phase; in the middle of the bands 19–22 W at SWR 1.5. At 3.5 MHz even a matched
+  load keeps only 23 W with the room at 40 °C ([heat path](#heat-path-at-25-w)). Speech averages an eighth of the
+  carrier and keeps 25 W PEP. The loss falls with V_ENV to the power 1.9–2.0: at the limit of SWR 3 the transistor loses
+  3.1–3.8 W instead of 3.5 W.
 - **An open or shorted line:** at 11 V the transistor loses 51–76 W at the worst phase, and its drain swings to
   104–122 V (40 m: 122 V at 7.0 MHz, 80 m 118 V, 11 m 115 V), above the 100 V of the data sheet. The EPC2052 allows
   120 V in pulses of up to 5 ms, 10,000 of them at 150 °C: at 11 V the 40 m stage passes that by 2 V, at the V_ENV of
@@ -899,12 +925,12 @@ samples a second for all four.
   and 0.31 at 5 W, 0.05 and 0.18 at 1 W, between them by FWD. Below 0.086 at 25 W the load is better than SWR 1.5.
   FWD reads 0.07 V at 0.25 W, 0.14–0.15 V at 0.5 W, 0.25–0.27 V at 1 W, 0.77–0.80 V at 5 W and 1.97–2.02 V at 25 W;
   full scale at 63–65 W.
-- **Supply:** the converter gives at most 0.94 × (V_in − I_in × 71 mΩ) − I × 49 mΩ (the low-side transistor on for
-  100 ns of each period to refill the bootstrap capacitor, an assumption), with V_in at the DC jack and the 71 mΩ of the
-  jack, the fuse and the reverse-polarity transistor. 25 W on every band from 12.5 V on, 24.6–25 W at 12.0 V,
-  22.6–23.7 W at 11.5 V, 20.6–21.7 W at 11 V and 18.8–19.8 W at 10.5 V. The firmware reads VIN_SENSE while transmitting,
-  which sits behind those 71 mΩ, and caps V_ENV at 0.94 × VIN_SENSE − I × 49 mΩ; below 10.5 V and above 16 V (F101) it
-  does not transmit.
+- **Supply:** the converter gives at most 0.94 × (V_in − I_in × 71 mΩ) − I × 49 mΩ (the low-side transistor on for 100
+  ns of each period to refill the bootstrap capacitor, an assumption), with V_in at the DC jack and the 71 mΩ of the
+  jack, the fuse and the reverse-polarity transistor. 25 W on every band from 12.5 V on (above 28.7 MHz from up to
+  13.7 V on, [the top of 10 m](#the-top-of-10-m)), 24.6–25 W at 12.0 V, 22.6–23.7 W at 11.5 V, 20.6–21.7 W at 11 V and
+  18.8–19.8 W at 10.5 V. The firmware reads VIN_SENSE while transmitting, which sits behind those 71 mΩ, and caps V_ENV
+  at 0.94 × VIN_SENSE − I × 49 mΩ; below 10.5 V and above 16 V (F101) it does not transmit.
 - **Tuning:** at 1 W the transistor loses at most 4.0 W even into an open or a short, with at most 26 V at the
   drain, so the coarse search may meet any load. At 5 W it loses up to 5.4 W into SWR 3 but 10–20 W into SWR 30:
   the fine steps at 5 W only below SWR 3. Before a relay of the tuner switches, V_ENV goes to 0 and then the drive
@@ -914,6 +940,42 @@ samples a second for all four.
   followed for 3 µs after them. The filter of the converter is taken as linear, with the stage as a resistor
   (V_ENV / I_DC at the worst phase of SWR 30: 0.9–1.3 Ω; into 50 Ω, 3.2–3.9 Ω, V_ENV falls faster). The settling
   of the detectors comes from their R and C, not from a simulation.
+
+### The top of 10 m
+
+One fixed network covers 26.965 to 29.7 MHz. At V_ENV = 11 V it gives 25 W up to 28.75 MHz, then 23.3 W at 29.0 and
+18.9 W at 29.7 MHz, where the transistor has room: it loses 0.16 W there and 3.6 W at 26.965 MHz. So the ceiling of
+V_ENV rises at the top of the band (approved by the owner on 28 December 2026; `V_TOP` in `pa25.py`): 11 V up to the
+middle of the band at 28.33 MHz, from there in a straight line to 12.6 V at 29.7 MHz. Only the firmware changes, no part
+and no copper. `limits25.py` computes the stage there:
+
+| MHz | V_ENV at most | Carrier | From the converter | Drain efficiency | At the DC jack it needs |
+|---|---|---|---|---|---|
+| 28.5 | 11.2 V | 27.6 W | 2.75 A | 89.6 % | 12.3 V |
+| 28.75 | 11.5 V | 27.4 W | 2.66 A | 89.9 % | 12.6 V |
+| 29.0 | 11.8 V | 27.0 W | 2.55 A | 89.9 % | 12.9 V |
+| 29.3 | 12.1 V | 26.2 W | 2.41 A | 89.8 % | 13.2 V |
+| 29.7 | 12.6 V | 25.2 W | 2.24 A | 89.6 % | 13.7 V |
+
+- **Supply:** with less at the jack the converter sets the limit, as on every band: at 29.7 MHz 22.7 W from 13.0 V,
+  21.0 W from 12.5 V and 19.3 W from 12.0 V, no less than before.
+- **Mismatch:** at 29.7 MHz and 12.6 V the transistor loses at most 0.6, 1.1, 2.8 and 6.9 W into SWR 1.2, 1.5, 2 and 3,
+  its drain reaches 57, 60, 64 and 69 V. That is less than the stage takes today at the lower edge of 11 m (5.4 to
+  20.5 W) and on 40 m (89 V). In a long carrier V_ENV goes back to 8.9 V at SWR 3.
+- **An open or shorted line:** 68 W and 104 V at most, against 76 W on 11 m and 122 V on 40 m at 11 V. With D = 0 after
+  35 µs the junction reaches 131 °C, and the drain falls below 100 V 4.8 µs later.
+- **The drive must not stop** here either: 172 V from the carrier into 50 Ω (205 V on 11 m), and 802 V from an open or
+  shorted line (749 V on 20 m), if the drive went while V_ENV is up. U804 and the order of the firmware prevent it as on
+  every band.
+- **The firmware** scales the loss at 11 V with the square of V_ENV and the drain voltage with V_ENV. Against the stage
+  computed at 12.6 V the drain voltage is right within 2 %; the loss comes out 1 to 8 % too high from SWR 1.5 on, the safe
+  side, and 0.12 W too low at SWR 1.2.
+- **Settling:** of the 66 points at 12.6 V, 7 settle only to 1–7 × 10⁻³, and 3 into SWR 30 not into the period of the
+  drive.
+- **The low-pass** gets the full 25 W up to its corner: its middle coil L1232 carries 1.17 instead of 1.06 A at 29.7 MHz
+  and loses 1.0 instead of 0.8 W, 43 instead of 36 K above the air in a long carrier
+  ([sim/toroids](../toroids/README.md#loss)).
+- **The 5 W board** stays at 11 V: it gives 4.85 W at 29.7 MHz, and the missing 0.13 dB is not worth a second ceiling.
 
 ### Clamp at the drain at 25 W
 

@@ -54,7 +54,7 @@ def table(w, name, src, rated, cls, nfwd):
         w("            .p_fet_11v = {" + ", ".join(row(r) for r in t["p_fet_11V"]) + "},")
         w("            .vds_11v = {" + ", ".join(row(r) for r in t["vds_11V"]) + "},")
         w(f"            .v_env_drain = {row([v['by_swr'][s]['v_env_drain'] for s in SWR])},")
-        w(f"            .v_env_rated = {f(sup[f'v_env_{rated}W'])},")
+        w(f"            .v_env_rated = {row(t.get('v_env_rated', [sup[f'v_env_{rated}W']] * 3))},")
         w(f"            .r_dc = {f(sup['r_dc'])},")
         w("        },")
     w("    },")

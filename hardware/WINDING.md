@@ -108,7 +108,7 @@ read 3 to 12 % more in the hand than on the board, over whose ground plane they 
 | 80 m | L1101 | T106-2 | **6** | 1.0 mm, 32 cm | **711 nH** | 567 to 616 nH | 214° (195–235°) |
 | 40 m | L1111 | T106-6 | **5** | 1.0 mm, 26 cm | **401 nH** | 372 to 402 nH | 301° (272–330°) |
 | 20 m | L1121 | T106-6 | **3** | 1.0 mm, 20 cm | **201 nH** | 182 to 193 nH | 279° (258–301°) |
-| 10 m | L1131 | T106-17 | **2** | 1.0 mm, 17 cm | **106 nH** | 88 to 91 nH | 222° (212–232°) |
+| 10 m | L1131 | T106-17, or [without a core](#l1131-without-the-t106-17) | **2** | 1.0 mm, 17 cm | **106 nH** | 88 to 91 nH | 222° (212–232°) |
 
 1. Wind the coil, trim it to its reading and solder it in. The T68 of the 5 W board stand; the T106 of the 25 W board
    lie flat on their turns, both ends straight down from the outer rim into the pads.
@@ -129,12 +129,35 @@ read 3 to 12 % more in the hand than on the board, over whose ground plane they 
 | 5 W board, as designed | 0.0 / +0.4 / +0.4 | +0.8 / +0.5 / 0.0 | +0.3 / +0.2 / 0.0 | +0.9 / +0.6 / −0.1 |
 | 5 W board, 3 % too little | 0.0 / +0.4 / +0.7 | +1.0 / +0.9 / +0.5 | +0.6 / +0.6 / +0.5 | +1.0 / +0.9 / +0.3 |
 | 5 W board, 3 % too much | 0.0 / +0.3 / 0.0 | +0.4 / 0.0 / −0.6 | 0.0 / −0.2 / −0.7 | +0.7 / +0.3 / −0.6 |
-| 25 W board, as designed | +0.5 / +1.2 / 0.0 | +0.4 / +0.3 / 0.0 | +0.6 / +0.4 / 0.0 | +0.6 / −0.1 / −1.2 |
-| 25 W board, 3 % too little | +0.3 / +1.4 / +0.8 | +0.5 / +0.5 / +0.5 | +0.9 / +0.9 / +0.7 | +0.9 / +0.4 / −0.6 |
-| 25 W board, 3 % too much | +0.6 / +0.9 / −0.9 | +0.2 / −0.1 / −0.7 | +0.2 / −0.2 / −0.7 | +0.3 / −0.7 / −1.9 |
+| 25 W board, as designed | +0.5 / +1.2 / 0.0 | +0.4 / +0.3 / 0.0 | +0.6 / +0.4 / 0.0 | +0.6 / +0.4 / 0.0 |
+| 25 W board, 3 % too little | +0.3 / +1.4 / +0.8 | +0.5 / +0.5 / +0.5 | +0.9 / +0.9 / +0.7 | +0.9 / +0.9 / +0.6 |
+| 25 W board, 3 % too much | +0.6 / +0.9 / −0.9 | +0.2 / −0.1 / −0.7 | +0.2 / −0.2 / −0.7 | +0.3 / −0.2 / −0.7 |
 
 The column is only as good as the radio's power reading (`cal pwr` against a wattmeter sets it). Without a wattmeter go
 by the difference between the two edges of the band: it hardly depends on the reading.
+
+### L1131 without the T106-17
+
+The blue-and-yellow T106-17 is hard to get. **Three turns of the 1.0 mm wire without a core do its work,** in the same two
+holes and with the same loss: 0.66 W at 25 W, against 0.63 W with the core
+([sim/pa](../sim/pa/README.md#air-core-series-inductors-at-25-w)).
+
+![The air coil in the two holes of L1131, to scale: from the side and along its axis](../sim/pa/results/fig17_aircoil.png)
+
+*To scale, in mm.*
+
+1. Cut 17 cm and wind three turns, close together, on the shank of an 11 mm drill. If the wire springs open to more than
+   11 mm inside, take a drill half a millimetre thinner.
+2. Pull the turns apart, 2.5 mm from one to the next: the two ends then stand 7.6 mm apart, as far as the holes. Bend
+   both ends straight down.
+3. Measured right at the coil it reads **98 nH**, on the board 95 nH. Half a millimetre more or less across changes that
+   by 6 nH, 0.1 mm more or less from turn to turn by 1.3 nH.
+4. Solder it in with 1.5 mm of air under the turns; a strip of cardboard 1.5 mm thick holds it there. C1133 and C1138 lie
+   under its front side and fit below it.
+5. Trim it with `cal sweep` as the others: pull the turns apart when the power is low, push them together when it is high
+   and the efficiency falls. `tx arm off` and the plug out before you touch it.
+6. Then a dab of silicone across the turns at the bottom. The coil has nothing else that keeps it in shape, and a touch
+   changes its value.
 
 ## RF chokes
 
@@ -171,11 +194,12 @@ smells of vinegar sets acetic acid free, which attacks the copper. Let it cure f
 
 ## Try the numbers on one coil first
 
-The turns above rest on a computation that agrees with published measurements on T37-6 and T106-2 cores, but none was
-found for the blue T106-17. One coil shows whether to trust it:
+The turns above rest on a computation that agrees with published measurements on T37-6 and T106-2 cores. None was found
+for a few turns on a T106-6. One coil shows whether to trust it, and it is one the 25 W board needs anyway:
 
-- 4 turns of 1 mm wire on a T106-17, spread evenly from pad to pad: about 165 nH in the hand (161–170). A_L × turns²
-  says 82 nH.
-- 9 turns of 0.7 mm wire on a T68-6: about 454 nH (435–474), not 381 nH.
+- **L1121: 3 turns of 1.0 mm wire on a T106-6.** Spread evenly from pad to pad it should read 182–193 nH in the hand,
+  pushed together to 279° its 201 nH. A_L × turns² says 104 nH.
+- 9 turns of 0.7 mm wire on a T68-6, for the 5 W board or as a second check: about 454 nH (435–474), not 381 nH.
+- If you have a T106-17: 4 turns of 1.0 mm wire, spread evenly, about 165 nH (161–170), not 82 nH.
 
 The readings of the first coils, and photographs of how they are wound, follow here once they are measured.

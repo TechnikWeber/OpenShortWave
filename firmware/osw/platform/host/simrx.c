@@ -169,6 +169,25 @@ static void out_model(out_t *o) {
     out_float(o, "xtal_ppb", m.xtal_ppb, 0);
 }
 
+static int c_stage(out_t *o, int argc, char **argv) {
+    static const char *const n[] = {"ok", "short", "network", "open"};
+    static int at;
+    for (int k = 0; argc > 1; k++) {
+        if (k == 4) {
+            out_errorf(o, "usage: sim stage ok | open | short | network");
+            return 1;
+        }
+        if (!strcmp(argv[1], n[k])) {
+            at = k;
+            break;
+        }
+    }
+    sim_set_stage(at == 1 ? SIM_STAGE_SHORT : at == 2 ? SIM_STAGE_NETWORK : SIM_STAGE_OK);
+    sim_set_drive_lost(at == 3);
+    out_str(o, "stage", n[at]);
+    return 0;
+}
+
 static int c_pa(out_t *o, int argc, char **argv) {
     static const char u[] = "sim pa [amam=<0..0.5>] [ampm=<deg>] [v0=<0.02..2>] [ft=<dB>] [ftdeg=<deg>] | ideal";
     sim_model m;
@@ -293,6 +312,7 @@ static const cons_cmd k_sim[] = {
     {"carrier", "[<Hz>|off] [dbm=]", "a steady carrier at the antenna, as from a signal generator", c_carrier},
     {"mic", "[<Hz>|off] [db=]", "a tone at the microphone (VOX, the compressor, the transmitter)", c_mic},
     {"pa", "[amam=] [ampm=] [v0=] [ft=] [ftdeg=] | ideal", "the class E stage: AM-AM, AM-PM and feedthrough", c_pa},
+    {"stage", "[ok|open|short|network]", "a joint of the stage: cal stage finds it", c_stage},
     {"tx", "[env=] [si=]", "the delays of the envelope and of the Si5351 that cal polar finds", c_txtime},
     {"xtal", "[<ppb>]", "the Si5351's crystal off by this much (cal freq finds it)", c_xtal},
     {"antenna", "[swr=] | [res=<Hz> q=]", "the load: a fixed SWR, or an antenna resonant at res (ana sweep)", c_antenna},

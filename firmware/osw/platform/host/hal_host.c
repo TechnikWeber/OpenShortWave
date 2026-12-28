@@ -84,6 +84,7 @@ static struct {
     float gamma2, swr;          // |reflection|^2 of the antenna, and its SWR
     double ant_f0, ant_q;       // ... from a series resonance at the carrier (sim_set_antenna_res), f0 0: fixed
     bool drive_lost;
+    sim_stage stage;            // a fault of the stage (sim_set_stage)
     uint32_t stall_until;
     float mic_hz, mic_amp, mic_ph, mic_acc;
     float mic[256];
@@ -330,6 +331,10 @@ void sim_set_drive_lost(bool lost) {
     T.drive_lost = lost;
 }
 
+void sim_set_stage(sim_stage s) {
+    T.stage = s;
+}
+
 void sim_set_mic(float hz, float amp) {
     T.mic_hz = hz;
     T.mic_amp = amp;
@@ -470,7 +475,11 @@ static uint16_t tca_inputs(void) {
 
 static float ads_volts(int ch) {
     // the PA's current: the stage turns about 80 % of its input into RF (the mean V_ENV of the last millisecond)
-    float venv = sqrtf(T.venv_ms), ipa = 0.05f + (venv > 0.5f ? T.fwd_w / (0.8f * venv) : 0.0f);
+    float venv = sqrtf(T.venv_ms), ipa = 0.05f + (venv > 0.1f ? T.fwd_w / (0.8f * venv) : 0.0f);
+    if (T.stage == SIM_STAGE_SHORT)
+        ipa += venv * hw()->ipa_a_per_v / 0.2f;   // converter, shunt and choke: 0.08 ohm, 0.4 on the 5 W board
+    else if (T.stage == SIM_STAGE_NETWORK && T.drive)
+        ipa += 0.5f * venv * hw()->lim->p_rated_w / 100.0f;
     switch (ch) {
     case ADS_CH_IPA: return ipa / hw()->ipa_a_per_v;
     case ADS_CH_VIN: return S.vin / VIN_PER_V;
@@ -819,7 +828,9 @@ static void tx_hw_ms(void) {
     uint32_t k0 = T.k, k1 = (T.ms + 1u) * 5000u / 13u;   // 5000 PWM periods in 13 ms
     int bank = pan_bank();
     const osw_board *b = hw();
-    float rated = b->lim->p_rated_w, v_rated = bank >= 0 ? b->lim->band[bank].v_env_rated : 1.0f, gain = 1.0f;
+    float rated = b->lim->p_rated_w, gain = 1.0f;
+    const lim_band *lb = &b->lim->band[bank >= 0 ? bank : 0];
+    float v_rated = osw_interp(lb->f_mhz, lb->v_env_rated, LIM_NF, (float)(si_out_hz(2) * 1e-6));
     float dbm = 10.0f * log10f(rated * 1000.0f);
     float a_tap = bank >= 0 ? powf(10.0f, (dbm - b->tap_db[bank] - k_rx_fs[bank]) / 20.0f) : 0.0f;
     bool clk2 = !(S.si[SI_REG_OE] & 0x04u);
@@ -883,7 +894,7 @@ static void tx_hw_ms(void) {
         }
         // the RF: the stage on its band, driven while CLK2 runs
         cpx y = {0.0f, 0.0f};
-        if (T.run && T.drive && !T.drive_lost && bank >= 0 && clk2) {
+        if (T.run && T.drive && !T.drive_lost && T.stage == SIM_STAGE_OK && bank >= 0 && clk2) {
             cpx c = stage(v / v_rated);
             p = rated * (c.re * c.re + c.im * c.im);
             float cs = (float)cos(T.ph), sn = (float)sin(T.ph);

@@ -18,8 +18,11 @@ static void test_drain(void) {
     CHECK(worst > 0.98f * l->vds_limit && worst < 1.015f * l->vds_limit,
           "%s board: the drain's peak at most %.1f V, limit %.0f V", g_brd->name, worst, l->vds_limit);
     for (int b = 0; b < OSW_BANK_COUNT; b++)
-        CHECK(l->band[b].v_env_rated <= paheat_venv_drain((osw_bank)b, 1.0f),
-              "%s board: full power into 50 ohm needs %.2f V, allowed", g_brd->name, l->band[b].v_env_rated);
+        for (int k = 0; k < LIM_NF; k++) {
+            float f = l->band[b].f_mhz[k], v = paheat_venv_rated((osw_bank)b, f);
+            CHECK(v <= paheat_venv_drain((osw_bank)b, 1.0f),
+                  "%s board: full power into 50 ohm at %.3f MHz needs %.2f V, allowed", g_brd->name, f, v);
+        }
 }
 
 static void test_25w(void) {
@@ -50,10 +53,22 @@ static void test_25w(void) {
           "drain limit of V_ENV");
     CHECK(NEAR(paheat_vds_v(OSW_BANK_40, 7.0f, 3.0f, 11.0f), 88.5, 1e-3), "drain peak at SWR 3 on 40 m");
 
+    // the ceiling rises at the top of 10 m, for 25 W up to 29.7 MHz, and nowhere else
+    CHECK(paheat_venv_rated(OSW_BANK_10, 26.965f) == 11.0f && NEAR(paheat_venv_rated(OSW_BANK_10, 28.3f), 11.0, 1e-3) &&
+              NEAR(paheat_venv_rated(OSW_BANK_10, 29.0f), 11.782, 1e-3) &&
+              NEAR(paheat_venv_rated(OSW_BANK_10, 29.7f), 12.6, 1e-4) &&
+              NEAR(paheat_venv_rated(OSW_BANK_10, 30.0f), 12.6, 1e-4),
+          "10 m: 11 V up to the middle, %.2f V at 29.0 MHz, 12.6 V at 29.7 MHz", paheat_venv_rated(OSW_BANK_10, 29.0f));
+    for (int b = 0; b < OSW_BANK_10; b++)
+        CHECK(paheat_venv_rated((osw_bank)b, 2.0f) <= 11.0f && paheat_venv_rated((osw_bank)b, 2.0f) ==
+                                                                   paheat_venv_rated((osw_bank)b, 50.0f),
+              "bank %d: one V_ENV over the band, 11 V at most", b);
+    CHECK(paheat_venv_rated(OSW_BANK_NONE, 14.0f) == 0.0f, "no bank, no V_ENV");
+
     // a long 25 W carrier at the bottom of 80 m with the room at 40 C: U803 about 15 K above the room plus
     // the heat sink; the estimate with the table (an upper bound) must exceed 125 C there, which is why the
     // firmware holds the carrier below 25 W (sim/pa/README.md)
-    float v = lim_25w.band[OSW_BANK_80].v_env_rated;
+    float v = paheat_venv_rated(OSW_BANK_80, 3.5f);
     float p = paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, v * v);
     CHECK(p > lim_25w.p_limit_w, "a 25 W carrier at 3.5 MHz loses more than %.1f W (%.2f)", lim_25w.p_limit_w, p);
 }
@@ -73,9 +88,10 @@ static void test_5w(void) {
     CHECK(NEAR(paheat_venv_drain(OSW_BANK_10, 3.0f), 8.32, 1e-4) &&
               NEAR(paheat_venv_drain(OSW_BANK_10, 30.0f), 4.41, 1e-4),
           "5 W board: the drain limit of V_ENV on 10 m");
+    CHECK(paheat_venv_rated(OSW_BANK_10, 29.7f) == 11.0f, "5 W board: 11 V up to 29.7 MHz, 4.85 W there");
     // the analyser's carrier may run into an open line: its V_ENV below the drain's limit there, on every band
     for (int b = 0; b < OSW_BANK_COUNT; b++) {
-        float v = lim_5w.band[b].v_env_rated * sqrtf(g_brd->tune_off_w / lim_5w.p_rated_w);
+        float v = lim_5w.band[b].v_env_rated[0] * sqrtf(g_brd->tune_off_w / lim_5w.p_rated_w);
         CHECK(v <= 1.005f * paheat_venv_drain((osw_bank)b, 30.0f), "5 W board, bank %d: %.1f W needs %.2f V, allowed "
               "into an open line %.2f V", b, g_brd->tune_off_w, v, paheat_venv_drain((osw_bank)b, 30.0f));
     }

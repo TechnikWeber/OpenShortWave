@@ -571,15 +571,18 @@ def power(pool, res):
             b, l_nh = BANDS[p["band"]], [p["target"] * x for x in (1, 0.97, 1.03)] + [p["al_even"][1]]
             f = [b.lo, (b.lo + b.hi) / 2, b.hi]
             lim = json.loads((ROOT / "sim" / "pa" / "results" / f"limits{rated}.json").read_text(encoding="utf-8"))
+            v = lim["supply"]["bands"][p["band"]][f"v_env_{rated}W"]    # but for the top of 10 m on the 25 W board
+            t = lim["bands"][p["band"]]["table"]
+            v = [round(float(np.interp(x / 1e6, t["f_MHz"], t.get("v_env_rated", [v] * 3))), 2) for x in f]
             out.append(dict(board=p["board"], band=p["band"], MHz=[round(x / 1e6, 2) for x in f], rated_W=rated,
-                            v_rated=lim["supply"]["bands"][p["band"]][f"v_env_{rated}W"]))
+                            v_rated=v))
             todo += [(p["board"], p["band"], x, l_nh) for x in ([f] if rated == 25 else [[x] for x in f])]
     # the long runs first: 80 m of the 25 W board, then the 5 W board from the highest frequency down
     order = sorted(range(len(todo)), key=lambda i: (todo[i][:2] != ("25w", "80m"), todo[i][0] == "25w", -todo[i][2][0]))
     got = dict(zip(order, pool.map(_stage, [todo[i] for i in order], chunksize=1)))
     for o in out:
         x = np.concatenate([got[i] for i, j in enumerate(todo) if j[:2] == (o["board"], o["band"])], axis=1)
-        db = 10 * np.log10(x[0] / o["rated_W"] * (o["v_rated"] / 11) ** 2)
+        db = 10 * np.log10(x[0] / o["rated_W"] * (np.array(o["v_rated"])[:, None] / 11) ** 2)
         o["cases"] = {c: dict(W=np.round(x[0, :, i], 1).tolist(), dB=np.round(db[:, i], 1).tolist(),
                               percent=np.round(100 * x[1, :, i]).astype(int).tolist()) for i, c in enumerate(CASES)}
     return out

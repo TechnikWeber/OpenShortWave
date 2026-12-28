@@ -18,7 +18,7 @@
 #define T_STALE_MS 50        // readings older than this do not count
 #define T_VIN_LOW_MS 100     // the supply may sag below the limit this long while transmitting
 #define V_ENV_SAFE 0.5f      // the drive may stop below this
-#define V_ENV_MAX 11.0f      // the stages are computed up to 11 V
+#define V_ENV_MAX 11.0f      // the ceiling, but where the rated power needs more (the top of 10 m, 25 W board)
 #define TRIP_WINDOW_MS 10000u
 #define HEAT_MARGIN_K 2.0f   // the regulator aims this far below tj_max
 #define HEAT_REFUSE_K 5.0f   // a new transmission needs this much room
@@ -232,7 +232,7 @@ bool txg_relays_free(const txg *g) {
 float txg_fwd_expected_v(const txg *g, float venv) {
     if (g->bank < 0 || g->bank >= OSW_BANK_COUNT)
         return 0.0f;
-    float k = venv / g_brd->lim->band[g->bank].v_env_rated;
+    float k = venv / paheat_venv_rated(g->bank, g->f_hz * 1e-6f);
     return coupler_fwd_v(board_rated_w() * k * k);
 }
 
@@ -251,7 +251,8 @@ static float peak_limit(txg *g) {
         w = cap;
         why = TXL_SOURCE;
     }
-    float v = osw_minf(l->band[g->bank].v_env_rated * sqrtf(w / l->p_rated_w), V_ENV_MAX);
+    float rated = paheat_venv_rated(g->bank, g->f_hz * 1e-6f);
+    float v = osw_minf(rated * sqrtf(w / l->p_rated_w), osw_maxf(rated, V_ENV_MAX));
     // VIN_SENSE sits behind the fuse and the reverse-polarity part: what they drop is missing in it already
     float vs = l->sup_d_max * g->meas.vin - g->meas.ipa * l->sup_r_series;
     if (vs < v) {

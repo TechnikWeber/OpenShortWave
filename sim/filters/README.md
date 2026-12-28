@@ -56,8 +56,8 @@ aims at 60 dB.
 Until 28 December 2026 the 10 m filter had 110 and 200 pF and its cut-off at 33 MHz. As C0G in 1206 for 100 V and more
 hardly anybody sells these two, 120 and 220 pF everybody does. With the same coils the harmonics come out 3.5 dB lower,
 the loss stays the same, and the stage before it gives a little less at the top of 10 m
-([sim/pa](../pa/README.md)): 4.85 instead of 5.4 W on the 5 W board and 18.9 instead of 19.5 W on the 25 W board, both
-at 29.7 MHz.
+([sim/pa](../pa/README.md)), at 29.7 MHz and 11 V 4.85 instead of 5.4 W on the 5 W board and 18.9 instead of 19.5 W on
+the 25 W board, which goes up to 12.6 V there and so keeps its 25 W.
 
 80 m uses mix 2 (T50-2): at 3.5 MHz the flux in a T37 would be too high, and mix 2 has the better Q there. The other
 bands use mix 6 on T37 cores. These cores and turns are those of the 5 W board (`sim/bands.py`). The 25 W board has the same

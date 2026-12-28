@@ -13,7 +13,8 @@ typedef struct {
     float p_fet_11v[LIM_NF][LIM_NSWR];   // loss of one transistor at V_ENV = 11 V, worst phase [W]
     float vds_11v[LIM_NF][LIM_NSWR];     // drain peak at 11 V, worst phase [V]
     float v_env_drain[LIM_NSWR];         // highest V_ENV that keeps the drain within vds_limit [V]
-    float v_env_rated;                   // V_ENV for a carrier of the rated power into 50 ohm [V]
+    float v_env_rated[LIM_NF];           // V_ENV for a carrier of the rated power into 50 ohm [V]: 11 V at most, but at
+                                         // the top of 10 m on the 25 W board (paheat_venv_rated)
     float r_dc;                          // V_ENV / I_DC of the stage into 50 ohm [ohm]
 } lim_band;
 

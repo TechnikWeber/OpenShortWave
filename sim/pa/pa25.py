@@ -40,6 +40,8 @@ BANDS = {**_BANDS, "10m": dc.replace(_BANDS["10m"], lo=RX_ONLY["11m"][0])}   # o
 
 OUT = HERE / "results"
 V_MAX = 11.0                # ceiling of V_ENV, as on v0.2: the buck keeps it down to a 12 V battery
+V_TOP = {"10m": 12.6}       # above it at the top of a band (28 December 2026): from V_MAX in the middle of the band in a
+                            # straight line to this at its upper edge, for 25 W up to 29.7 MHz from 13.65 V at the jack
 P_PEP = 25.0
 V_SUPPLY = 13.8
 P_LIMIT = 3.5               # loss of the transistor in a long carrier [W] that keeps the junction at 125 degC with the
@@ -104,6 +106,13 @@ LAYOUT = {"80m": dict(lg=3.1, lr=1.1e-9, r_drv=4.7 + 0.6), "40m": dict(lg=3.1, l
 HOT = 1.6                   # R_DS(on) of a warm channel (about 100 degC) over 25 degC
 VARIANTS = {"1 x EPC2052": (EPC2052, 1), "2 x CSD19538Q3A": (CSD, 2)}
 BEST = "1 x EPC2052"
+
+
+def v_ceiling(band, f):
+    """The firmware's ceiling of V_ENV on a band at f (V_MAX and V_TOP)."""
+    b = BANDS[band]
+    mid = (b.lo + b.hi) / 2
+    return V_MAX + (V_TOP.get(band, V_MAX) - V_MAX) * float(np.clip((f - mid) / (b.hi - mid), 0.0, 1.0))
 
 
 def layout(variant, band):

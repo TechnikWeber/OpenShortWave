@@ -48,12 +48,17 @@
 #define FQ_NC 16
 #define FQ_GROUPS 16       // windows of the search at most (TAPM_BINS bins each)
 #define SWEEP_MAX 15
+#define STAGE_V 1.9f       // cal stage: V_ENV, below the 2 V from which the protection checks the forward power ...
+#define STAGE_LOW 0.16f    // ... and what it begins with, as a share of that: 0.3 V
+#define STAGE_SHORT 5.0f   // there this many times the stage's current and 0.1 A more is a short
+#define STAGE_ETA 0.85f    // the efficiency of a stage that works, of both boards (sim/pa: 80-91 %)
 #define W_LEAST 0.02f      // shares of the board's rated power: the least a routine transmits (0.5 W, 0.1 W) ...
 #define W_METER 1.6f       // ... and the most a wattmeter can have read (40 W, 8 W)
 
-typedef enum { K_NONE = 0, K_POLAR, K_FREQ, K_HOLD, K_PWR, K_VENV, K_VIN, K_IPA, K_SMTAP, K_IQTAP, K_SWEEP } kind_t;
+typedef enum { K_NONE = 0, K_POLAR, K_FREQ, K_HOLD, K_PWR, K_VENV, K_VIN, K_IPA, K_SMTAP, K_IQTAP, K_SWEEP,
+               K_STAGE } kind_t;
 static const char *const k_name[] = {"none", "polar", "freq", "hold", "pwr", "venv", "vin", "ipa", "smtap", "iqtap",
-                                     "sweep"};
+                                     "sweep", "stage"};
 
 // The two-tone's bins [Hz from its carrier, upper sideband]: the tones, IMD3, IMD5, IMD7 and the carrier.
 static const float k_tt_hz[] = {700, 1900, -500, 3100, -1700, 4300, -2900, 5500, 0};
@@ -132,6 +137,10 @@ static struct {
     float sp_w[SWEEP_MAX], sp_eta[SWEEP_MAX], sp_db[SWEEP_MAX], sp_swr[SWEEP_MAX], sp_venv[SWEEP_MAX];
     double a_fwd, a_vin, a_ipa, a_venv, a_vm, a_swr;
     int a_n;
+    // ---- stage
+    float z_rest, z_i, z_v, z_w, z_wx, z_ix, z_swr;   // the current at rest; measured; as the design (x)
+    int z_n;
+    const char *z_ok;        // the verdict on a stage that works
     // ---- smtap, iqtap
     float sm_dbm, sm_new, sm_fwd;
     iqcal_result iq;
@@ -198,7 +207,7 @@ static void end_with(txcal_state s) {
     tx_cal_view v;
     tx_cal_get(&v);
     if (v.state != TXS_RX && (C.hold || C.kind == K_POLAR || C.kind == K_SMTAP || C.kind == K_IQTAP ||
-                              C.kind == K_SWEEP || C.kind == K_HOLD))
+                              C.kind == K_SWEEP || C.kind == K_STAGE || C.kind == K_HOLD))
         tx_cal_stop();
 }
 
@@ -1228,7 +1237,7 @@ static void run_sweep(void) {
         int i = C.sp_i;
         double n = C.a_n > 0 ? C.a_n : 1;
         float p = (float)(C.a_fwd / n), ipa = (float)(C.a_ipa / n), vm = (float)(C.a_vm / n);
-        float venv = (float)(C.a_venv / n), v = venv / g_brd->lim->band[C.bank].v_env_rated;
+        float venv = (float)(C.a_venv / n), v = venv / paheat_venv_rated(C.bank, C.sp_f[i] * 1e-6f);
         float pexp = board_rated_w() * v * v;   // as the design: the rated power at its V_ENV
         float vdc = vm > 0.5f ? vm : venv;      // the stage's supply: measured, or as commanded
         C.sp_w[i] = p;
@@ -1243,6 +1252,130 @@ static void run_sweep(void) {
             return;
         }
         finish();
+        return;
+    }
+    }
+}
+
+// ---------------------------------------------------------------- cal stage
+// The first power on a stage, as it is soldered. V_ENV stays below 2 V, where neither a short nor an open joint breaks
+// anything and the heat sink may still be missing: first 0.3 V, where a short draws amperes instead of a tenth of one,
+// then 1.9 V, where the forward power can be read. The current counts from the sensor's reading at rest.
+enum { Z_REST, Z_ON, Z_LOW, Z_MEAS, Z_OFF };
+
+static void stage_short(float i, float v) {
+    fail("a short: %.1f A at %.1f V. Look for a bridge at the transistor, from drain to source", (double)i, (double)v);
+}
+
+static bool stage_on(void) {
+    tx_cal_get(&C.v);
+    if (C.v.on)
+        return true;
+    txg_reason r = last_reason();
+    if (r == TXR_IPA_HIGH)
+        stage_short(C.v.ipa - C.z_rest, C.v.venv_v);
+    else
+        fail("the transmitter went off: %s", txg_reason_text(r));
+    return false;
+}
+
+static void run_stage(void) {
+    switch (C.step) {
+    case Z_REST:
+        C.what = "the current at rest";
+        if (ads_fresh(ADS_CH_IPA)) {
+            C.a_ipa += g_app.hk.ipa;
+            C.a_n++;
+        }
+        if (hal_ms() - C.t_begin < 100u)
+            return;
+        if (C.a_n < 3) {
+            fail("no readings (the ADS1115?)");
+            return;
+        }
+        C.z_rest = (float)(C.a_ipa / C.a_n);
+        C.percent = 20;
+        next(Z_ON);
+        return;
+    case Z_ON: {
+        C.what = "0.3 V at the stage";
+        bool first = C.sub == 0;
+        if (!tx_up(false, false)) {
+            if (first && C.state == TXCAL_RUN && !C.ending)
+                tx_cal_set(STAGE_LOW, -1);   // the relays have yet to switch: long before the envelope
+            return;
+        }
+        C.z_ix = C.w / (STAGE_ETA * STAGE_V);
+        C.a_n = 0;
+        C.z_n = 0;
+        C.t_sub = hal_ms();
+        C.percent = 40;
+        next(Z_LOW);
+        return;
+    }
+    case Z_LOW:
+        if (!stage_on())
+            return;
+        if (ads_fresh(ADS_CH_IPA)) {
+            float i = C.v.ipa - C.z_rest;
+            C.a_n++;
+            C.z_n = i > STAGE_SHORT * STAGE_LOW * C.z_ix + 0.1f ? C.z_n + 1 : 0;
+            if (C.z_n >= 2) {
+                stage_short(i, C.v.venv_v);
+                return;
+            }
+        }
+        if (hal_ms() - C.t_sub < 100u || C.a_n < 4)
+            return;
+        tx_cal_set(1.0f, -1);
+        C.a_fwd = C.a_ipa = C.a_venv = C.a_vm = C.a_swr = 0.0;
+        C.a_n = 0;
+        C.t_sub = hal_ms();
+        C.percent = 60;
+        next(Z_MEAS);
+        return;
+    case Z_MEAS:
+        C.what = "1.9 V at the stage";
+        if (!stage_on())
+            return;
+        if (ads_fresh(ADS_CH_IPA) && hal_ms() - C.t_sub >= 100u) {   // the current and the detectors have settled
+            tx_meter m;
+            tx_meter_get(&m);
+            C.a_fwd += C.v.fwd_w;
+            C.a_ipa += C.v.ipa;
+            C.a_venv += C.v.venv_v;
+            C.a_vm += C.v.venv;
+            C.a_swr += m.swr;
+            C.a_n++;
+        }
+        if (hal_ms() - C.t_sub < 300u)
+            return;
+        next(Z_OFF);
+        return;
+    default: {
+        if (!tx_down())
+            return;
+        double n = C.a_n > 0 ? C.a_n : 1;
+        float vm = (float)(C.a_vm / n), vr = paheat_venv_rated(C.bank, C.v.f_hz * 1e-6f);
+        C.z_v = vm > 0.5f ? vm : (float)(C.a_venv / n);
+        C.z_i = (float)(C.a_ipa / n) - C.z_rest;
+        C.z_w = (float)(C.a_fwd / n);
+        C.z_swr = (float)(C.a_swr / n);
+        C.z_wx = board_rated_w() * (C.z_v / vr) * (C.z_v / vr);
+        C.z_ix = C.z_wx / (STAGE_ETA * C.z_v);
+        float eta = C.z_i > 0.0f ? C.z_w / (C.z_v * C.z_i) : 0.0f;
+        if (C.z_w < 0.2f * C.z_wx && C.z_i < 0.3f * C.z_ix)
+            fail("the transistor does not switch: an open joint (gate, drain, source), or its driver");
+        else if (C.z_w < 0.2f * C.z_wx)
+            fail("%.2f A, but no power: the network, its relay or the low-pass filter", (double)C.z_i);
+        else if (C.z_swr > 2.0f)
+            fail("SWR %.1f: is the dummy load at the antenna jack?", (double)C.z_swr);
+        else {
+            bool good = C.z_w > 0.6f * C.z_wx && C.z_w < 1.6f * C.z_wx && eta > 0.6f;
+            C.z_ok = good ? "works as designed"
+                          : "works, but not as designed: check the values of the network, then cal sweep";
+            finish();
+        }
         return;
     }
     }
@@ -1275,6 +1408,7 @@ void txcal_poll(void) {
     case K_SMTAP: run_smtap(); break;
     case K_IQTAP: run_iqtap(); break;
     case K_SWEEP: run_sweep(); break;
+    case K_STAGE: run_stage(); break;
     default: finish(); break;
     }
 }
@@ -1557,6 +1691,23 @@ int txcal_cmd_sweep(out_t *o, int argc, char **argv) {
     return started(o);
 }
 
+int txcal_cmd_stage(out_t *o, int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+    if (busy(o) || !in_rx(o))
+        return 1;
+    osw_bank b = dial_bank();
+    if (b < 0) {
+        out_errorf(o, "the dial is not in a transmit band");
+        return 1;
+    }
+    float v = STAGE_V / paheat_venv_rated(b, radio_tx_hz(&g_app.radio) * 1e-6f);
+    begin(K_STAGE, board_rated_w() * v * v);
+    C.bank = b;
+    next(Z_REST);
+    return started(o);
+}
+
 static void out_tt(out_t *o, const char *key, const tt_meas *m) {
     out_obj(o, key);
     out_float(o, "imd3_dbc", m->imd3_dbc, 1);
@@ -1688,6 +1839,19 @@ static void out_result(out_t *o) {
             out_str(o, "verdict", low ? "low somewhere: check the stage's windings and the low-pass filter"
                                       : "as designed");
         }
+        break;
+    case K_STAGE:
+        out_str(o, "bank", bank_name(C.bank));
+        if (C.z_wx > 0.0f) {
+            out_float(o, "v_env", C.z_v, 2);
+            out_float(o, "a", C.z_i, 3);
+            out_float(o, "a_design", C.z_ix, 3);
+            out_float(o, "w", C.z_w, 2);
+            out_float(o, "w_design", C.z_wx, 2);
+            out_float(o, "swr", C.z_swr, 2);
+        }
+        if (ok)
+            out_str(o, "verdict", C.z_ok);
         break;
     default: break;
     }

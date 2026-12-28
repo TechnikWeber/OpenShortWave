@@ -35,9 +35,10 @@ typedef struct {
     uint32_t tripped;            // TXF_TRIP_* since the reset
 } txf_state;
 
-// The table for a bank at an input voltage. fwd_gain: the calibration of the power reading on this band (1 = as
+// The table for a bank at f and an input voltage. fwd_gain: the calibration of the power reading on this band (1 = as
 // coupler25.py computed), fwd_zero_v: the detector's offset at the ADC.
-void txf_build(txf_table *t, cpl_trip_level level, osw_bank bank, float vin, float fwd_gain, float fwd_zero_v);
+void txf_build(txf_table *t, cpl_trip_level level, osw_bank bank, float f_mhz, float vin, float fwd_gain,
+               float fwd_zero_v);
 void txf_reset(txf_state *s, const txf_table *t);
 
 // One pair of samples (12-bit codes); q: the high-side level of the PWM word the converter carries now.

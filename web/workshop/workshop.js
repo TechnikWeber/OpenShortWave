@@ -308,6 +308,8 @@ const polarText = d => [
   d.vtop ? `the stage: AM-PM ${d.ampm_deg}° over the supply, feedthrough ${d.feedthrough_db} dB` : '',
 ].filter(Boolean).join('\n');
 
+const stageText = d => `${d.verdict || d.why || ''}\n${d.v_env ? `at ${d.v_env} V: ${d.a} A (as designed ${d.a_design}), ` +
+  `${d.w} W (${d.w_design})` : ''}`.trim();
 const sweepRows = d => (d.f_w_eta_db_swr_venv || []).map(([f, w, eta, db, swr, venv]) => ({f, w, eta, db, swr, venv}));
 const sweepText = d => (d.verdict ? `verdict: ${d.verdict}` : '');
 
@@ -330,6 +332,10 @@ const STEPS = [
     stations: true, run: hz => freqRoutine(hz),
     show: d => `crystal ${d.xtal_ppb_before} → ${d.xtal_ppb} ppb (the carrier ${d.error_hz} Hz off, ` +
       `phase ${d.phase_rms_deg}° rms)`},
+  {id: 'stage', title: 'First power on the PA stage', tags: ['transmits 0.6–0.8 W, the 5 W board 0.15 W'], band: true,
+    text: 'Is the band\'s transistor soldered well, and does its driver work? The stage gets 0.3 V, then 1.9 V, where ' +
+      'nothing breaks: a short, an open joint or a network without a way out shows in its current and its power. ' +
+      'Before the heat sink goes on is the best time.', run: () => routine('cal stage', true), show: stageText},
   {id: 'iqtap', title: 'Receiver I/Q balance', tags: ['transmits 1 W, the 5 W board 0.2 W'], band: true,
     text: 'The balance of the receiver\'s I and Q on the own carrier through the tap: it takes the mirror images of ' +
       'strong stations away.', run: () => routine('cal iqtap', true),
@@ -488,8 +494,9 @@ async function runStep(s) {
     const d = await s.run(arg);
     entry.result = d;
     entry.ok = d.state === 'done';
-    entry.text = entry.ok ? s.show(d).replace(/\n/g, '; ') : (d.why || d.state);
-    s.ui.res.textContent = entry.ok ? s.show(d) : 'failed: ' + (d.why || d.state);
+    const said = entry.ok || (s.id === 'stage' && d.why) ? s.show(d) : (d.why || d.state);
+    entry.text = said.replace(/\n/g, '; ');
+    s.ui.res.textContent = entry.ok ? said : 'failed: ' + said;
     s.ui.res.className = 'res ' + (entry.ok ? 'good' : 'bad');
     if (entry.ok && s.table) showTable(s, s.table(d));
     if (entry.ok) $('calSave').disabled = false;

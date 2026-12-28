@@ -15,6 +15,7 @@
 #define FIT_20_10 ((1u << OSW_BANK_20) | (1u << OSW_BANK_10))
 #define FULL board_rated_w()                                // 25 W or 5 W
 #define L20 (&g_brd->lim->band[OSW_BANK_20])                // 20 m of the board under test
+#define V20 paheat_venv_rated(OSW_BANK_20, 14.074f)         // its V_ENV for full power
 
 typedef struct {
     txg g;
@@ -66,7 +67,7 @@ static void env_step(env_t *e) {
     e->m.ipa = e->venv / lb->r_dc;
     e->m.t_ms = e->now;
     if (e->rf_auto) {
-        float k = e->venv / lb->v_env_rated;
+        float k = e->venv / paheat_venv_rated(e->g.bank >= 0 ? e->g.bank : OSW_BANK_80, e->g.f_hz * 1e-6f);
         float fwd = coupler_fwd_v(FULL * k * k);
         txg_rf(&e->g, fwd, e->ref_ratio * fwd, e->venv * e->venv);
     }
@@ -117,8 +118,8 @@ static void test_sequence(void) {
     CHECK(e.now - t_drive >= 2, "envelope at least 1.5 ms after the drive (%u ms)", e.now - t_drive);
     CHECK(e.now - t0 < 20, "on the air within 20 ms (%u ms)", e.now - t0);
     run(&e, 20);
-    CHECK(NEAR(e.g.out.env_peak_v, L20->v_env_rated, 0.01) && e.g.limit == TXL_NONE,
-          "%s asks %.2f V, no limit (%.2f, %s)", g_brd->name, L20->v_env_rated, e.g.out.env_peak_v,
+    CHECK(NEAR(e.g.out.env_peak_v, V20, 0.01) && e.g.limit == TXL_NONE,
+          "%s asks %.2f V, no limit (%.2f, %s)", g_brd->name, V20, e.g.out.env_peak_v,
           txg_limit_text(e.g.limit));
     CHECK(e.g.swr < 1.3f && e.g.swr > 0.9f, "matched load seen (%.2f)", e.g.swr);
     txg_release(&e.g, TXSRC_CAT);
@@ -330,7 +331,7 @@ static void test_limits(void) {
     txg_request(&e.g, TXSRC_PTT, 14074000, FULL);
     run_until(&e, TXS_ON, 50);
     run(&e, 5);
-    CHECK(NEAR(e.g.out.env_peak_v, L20->v_env_rated * sqrtf(0.4f), 0.01) && e.g.limit == TXL_SETTING,
+    CHECK(NEAR(e.g.out.env_peak_v, V20 * sqrtf(0.4f), 0.01) && e.g.limit == TXL_SETTING,
           "band limit %.0f W: %.2f V (%s)", 0.4f * FULL, e.g.out.env_peak_v, txg_limit_text(e.g.limit));
     txg_release(&e.g, TXSRC_PTT);
     run_until(&e, TXS_RX, 100);
@@ -412,6 +413,46 @@ static void test_limits(void) {
     run_until(&e, TXS_RX, 50);
 }
 
+// The top of 10 m: the 25 W board goes above 11 V for full power there, as far as the supply, the drain and the heat
+// let it; the 5 W board stays at 11 V.
+static void test_top(void) {
+    env_t e;
+    env_init(&e, FIT_20_10);
+    bool big = g_brd->id == BOARD_25W;
+    static const struct { uint32_t f; float v; } at[] = {{28000000, 11.0f}, {29000000, 11.78f}, {29690000, 12.59f}};
+    for (int i = 0; i < 3; i++) {
+        float want = big ? at[i].v : 11.0f;
+        CHECK(txg_request(&e.g, TXSRC_PTT, at[i].f, FULL) == TXR_OK, "PTT on %.2f MHz", at[i].f * 1e-6);
+        run_until(&e, TXS_ON, 50);
+        run(&e, 50);
+        CHECK(e.g.state == TXS_ON && e.g.limit == TXL_NONE && NEAR(e.g.out.env_peak_v, want, 0.01),
+              "%s board, %.2f MHz: %.2f V for full power (%.2f, %s)", g_brd->name, at[i].f * 1e-6, want,
+              e.g.out.env_peak_v, txg_limit_text(e.g.limit));
+        CHECK(NEAR(e.g.fwd_v, txg_fwd_expected_v(&e.g, e.venv), 0.01), "FWD as full power there");
+        txg_release(&e.g, TXSRC_PTT);
+        run_until(&e, TXS_RX, 100);
+    }
+    // 12 V behind the fuse: the converter ends below the ceiling, and that is the limit
+    e.m.vin = 12.0f;
+    run(&e, 1);
+    txg_request(&e.g, TXSRC_PTT, 29690000, FULL);
+    run_until(&e, TXS_ON, 50);
+    run(&e, 20);
+    const lim_tab *l = g_brd->lim;
+    float vs = l->sup_d_max * 12.0f - e.m.ipa * l->sup_r_series;
+    CHECK(big ? e.g.limit == TXL_SUPPLY && NEAR(e.g.out.env_peak_v, vs, 0.01) : NEAR(e.g.out.env_peak_v, 11.0, 0.01),
+          "%s board from 12 V: %.2f V (%s)", g_brd->name, e.g.out.env_peak_v, txg_limit_text(e.g.limit));
+    e.m.vin = 13.8f;
+    // an open line there: down to the drain's limit, as on every band
+    e.ref_ratio = 0.9f;
+    run(&e, 1);
+    CHECK(e.g.out.env_peak_v <= l->band[OSW_BANK_10].v_env_drain[LIM_NSWR - 1] + 1e-3f,
+          "%s board, open line at 29.69 MHz: %.2f V", g_brd->name, e.g.out.env_peak_v);
+    txg_release(&e.g, TXSRC_PTT);
+    run_until(&e, TXS_RX, 100);
+    CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+}
+
 static void test_fast(void) {
     txg_fast f;
     txg_fast_build(&f, CPL_TRIP_NORMAL);
@@ -439,6 +480,7 @@ void test_txguard(void) {
         test_refusals();
         test_stops();
         test_limits();
+        test_top();
         test_fast();
         CHECK(t_fails == f0, "these failed on the %s board", g_brd->name);
     }
