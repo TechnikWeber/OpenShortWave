@@ -211,7 +211,8 @@ for 25 W up to the end of the band; that takes 13.7 V at the DC jack ([the top o
 
 ## Front and accessory port
 
-Added on 5 December 2026, fitted since v0.2.
+Added on 5 December 2026. Some of it the first build leaves out: the accessory port, the loudspeaker amplifier and the
+internal microphone ([build options](BUILD-OPTIONS.md#as-it-comes)).
 
 ![The board straight from the front, the display glass above the tallest toroid](images/osw-3d-front.png)
 

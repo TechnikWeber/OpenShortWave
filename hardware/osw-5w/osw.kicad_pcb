@@ -1363,7 +1363,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/6c4de1db-61c2-5f9f-b5e9-10f833eb204f")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.227064 -0.735)
@@ -8239,7 +8239,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/958ac855-d2ff-5464-bcfb-eb60107004a1")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -18166,7 +18166,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/5a6411b4-c2bf-5dc8-ab63-5cbe5b4ca4de")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.227064 -0.735)
@@ -34076,7 +34076,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/bd329787-2f82-5890-8223-59143d3a5d74")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.227064 -0.735)
@@ -38095,7 +38095,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/dd12d093-2e5d-5e9c-a763-a859a436c8e9")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 0.91 1.56)
@@ -41486,7 +41486,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/0da19739-fb5d-57e2-8968-d9e14c85f7b8")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.227064 0.735)
@@ -42491,7 +42491,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/becfc538-b08f-5b47-b9a6-d98d8874a06b")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -44919,7 +44919,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/447a044a-82ac-51f9-aeba-d86d60c7c99e")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -50029,7 +50029,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/58b609f9-6c72-580c-9d6b-2fb7f3c9324c")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.227064 -0.735)
@@ -50238,7 +50238,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/26646cc6-3459-5b48-ae50-d7d5384dba1d")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.602064 -0.91)
@@ -56406,7 +56406,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/e1e88fc1-d916-57df-a7e8-b3da044068f6")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.227064 -0.735)
@@ -64004,7 +64004,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/b42daf97-cd09-5522-8989-bf72379a66b1")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.61 1.61)
@@ -67622,7 +67622,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/0764acff-ff0d-5cfb-b068-96733efeeb1f")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 0.735)
@@ -71146,7 +71146,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/e66b5b4c-d78e-522f-8934-24b9cf63507b")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 0.735)
@@ -95655,7 +95655,7 @@
 		(path "/7a74dbe6-ebf9-5400-b02c-13b2cf063caa/1d50a2b6-81d7-5d67-9538-71491c1c75d5")
 		(sheetname "RF out")
 		(sheetfile "rfout.kicad_sch")
-		(attr through_hole)
+		(attr through_hole dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 5.83 5.21)

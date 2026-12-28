@@ -18,8 +18,8 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 | Supply | 9–16 V | 9–16 V, for 25 W 13.8 V and 5 A |
 | Size | 225 × 120 mm | 280 × 150 mm |
 | Surface | HASL lead-free | ENIG |
-| Parts | 345, of which the first build fits 328 | 409, of which the first build fits 336 |
-| Soldering | JLCPCB places 201 parts, the band relays among them, 127 are soldered by hand ([ordering](#ordering-with-assembly-at-jlcpcb)); the finest pitch is 0.5 mm, U107 has a pad underneath (hot air) | the first build: 201 parts at JLCPCB, 135 by hand; besides, eight chip-scale parts that need reflow, four of them in the first build |
+| Parts | 345, of which the first build fits 313 | 409, of which the first build fits 336 |
+| Soldering | JLCPCB places 190 parts, the band relays among them, 123 are soldered by hand ([ordering](#ordering-with-assembly-at-jlcpcb)); the finest pitch is 0.5 mm, U107 has a pad underneath (hot air) | the first build: 201 parts at JLCPCB, 135 by hand; besides, eight chip-scale parts that need reflow, four of them in the first build |
 | Toroids to wind | 18 ([winding guide](WINDING.md)) | 21, of which the first build needs 17 ([winding guide](WINDING.md)), one of them [with or without a core](WINDING.md#l1131-without-the-t106-17) |
 | Documents | [README](osw-5w/README.md), [layout](osw-5w/LAYOUT.md), [build options](osw-5w/BUILD-OPTIONS.md), [procurement](osw-5w/PROCUREMENT.md) | [README](osw-25w/README.md), [layout](osw-25w/LAYOUT.md), [build options](osw-25w/BUILD-OPTIONS.md), [procurement](osw-25w/PROCUREMENT.md) |
 | Schematic, parts list | [PDF](osw-5w/osw.pdf), [BOM](osw-5w/osw-bom.csv) | [PDF](osw-25w/osw.pdf), [BOM](osw-25w/osw-bom.csv) |
@@ -159,17 +159,17 @@ To order a board, upload its zip and choose, at JLCPCB for example:
   all in JLCPCB's standard range;
 - the assembly: [the next section](#ordering-with-assembly-at-jlcpcb), or none.
 
-**Cost:** five bare boards of the 5 W version cost 41 $ at JLCPCB in December 2026, plus 12 $ shipping with Global
-Standard Direct Line and 15 $ customs for a delivery to Germany, 68 $ in all. The 25 W board is larger and has ENIG. If
-the owner orders five, four are to give away: if you want one,
-[open an issue](https://github.com/TechnikWeber/OpenShortWave/issues).
+**Cost:** five bare boards of the 5 W version, the smallest order, cost 41 $ at JLCPCB in December 2026, plus 12 $
+shipping with Global Standard Direct Line and 15 $ customs for a delivery to Germany, 68 $ in all. The 25 W board is
+larger and has ENIG. If the owner orders five, four are to give away: if you want one, [open an
+issue](https://github.com/TechnikWeber/OpenShortWave/issues).
 
 ### Ordering with assembly at JLCPCB
 
-JLCPCB places the small standard parts and the band relays, 201 parts of either board; the rest is soldered by hand,
-with originals from a distributor. The fields of the symbols say which: "Assembly" who places the part, "LCSC Part #"
-the number JLCPCB knows it by (the columns of the [parts list](osw-25w/README.md#bill-of-materials)). From them `fab.py`
-writes two files for each board:
+JLCPCB places the small standard parts and the band relays, 201 parts of the 25 W board and 190 of the 5 W board; the
+rest is soldered by hand, with originals from a distributor. The fields of the symbols say which: "Assembly" who places
+the part, "LCSC Part #" the number JLCPCB knows it by (the columns of the [parts
+list](osw-25w/README.md#bill-of-materials)). From them `fab.py` writes two files for each board:
 
 - `…-jlcpcb-bom.csv`, the parts list, one line for each LCSC number (Comment, Designator, Footprint, JLCPCB Part #);
 - `…-jlcpcb-cpl.csv`, the positions (Designator, Mid X, Mid Y, Layer, Rotation). JLCPCB counts the rotation of some
@@ -196,7 +196,7 @@ To move a part to JLCPCB or away from it, give its line in [`design.py`](tools/s
 `jlc=True`, or take `jlc=True` away; then `redraw.py`, `update.py --apply` (or F8) and `fab.py`.
 
 **Cost,** estimated on 28 December 2026 from JLCPCB's price list of October 2026 and the prices of the parts that day: on
-top of the bare boards two boards with their 201 parts come to about 66 $ (25 W board) or 64 $ (5 W board), of which the
+top of the bare boards two boards with their parts come to about 66 $ (25 W board) or 64 $ (5 W board), of which the
 relays make up 25 to 28 $; five boards to about 128 $. JLCPCB has the other C0G capacitors as well, but each type is
 Extended, at 3 $ a type: placing them all would add 63 to 84 $ to two boards.
 
@@ -227,7 +227,8 @@ stands highest comes last.
      below no longer than needed. So clean the flux off with flux cleaner once the board is cold, and do not cure it
      for 30 minutes at 150 °C, the other way EPC gives.
    - Then under the magnifier: the die lies flat, the bumps are round, nothing is left between them. Drain to source
-     and gate to source are no short circuit. Practise on a spare die and a piece of an old board first.
+     and gate to source are no short circuit. Practise on spare dies first, on one of the boards that JLCPCB sends
+     without parts (it makes at least five and assembles two of them, if you want no more).
 3. **Parts on large copper:** U107 with its pad underneath, U101 (25 W board: Q101, U805, Q701, Q702 and the spacers
    MP801 to MP805 as well) and the inductors L701 and L702. Paste from the dispenser, heat from below, hot air from
    above.

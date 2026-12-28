@@ -13,9 +13,11 @@ ground plane under the coil takes: inductance, and a loss of R_s ∫|K|² dA fro
 warming: the wire as a fin that makes its loss along its length, sheds H_AIR to the air and ends in two pads of
 R_PAD each to the air (both assumptions). Last, a coil that stands in the two pads of the T106 without a change of the
 board: wire of 1.0 mm, which their holes take, wound on a drill and spread to the distance of the pads (option for a
-T106-17 that nobody has in stock, 28 December 2026).
+T106-17 that nobody has in stock, 28 December 2026). And for whoever winds such a coil without a meter: the stage with
+the series inductor up to 15 % off its value (pa25.py), at the V_ENV of 5 W, the power of `cal sweep`, and of 25 W.
 """
 import json
+import multiprocessing as mp
 import pathlib
 import sys
 
@@ -37,6 +39,8 @@ BANDS = {"20m": (14.0e6, 14.35e6), "10m": (26.965e6, 29.7e6)}
 PADS, PAD_WIRE = 7.62e-3, 1.0e-3    # the pads of the T106 footprint, the wire that their holes of 1.2 mm take
 ENAMEL = 0.068e-3           # its enamel, both sides together
 DRILLS = np.arange(6e-3, 20.1e-3, 0.5e-3)
+OFF = (0.85, 0.90, 0.95, 1.0, 1.05, 1.10, 1.15)     # L1131 before it is trimmed, over its value
+SWEEP = (28.0e6, 28.85e6, 29.7e6)                   # where `cal sweep` measures 10 m: its edges and the middle
 K_CU = 400.0                # thermal conductivity of copper [W/m K]
 H_AIR = 12.0                # convection and radiation of an enamelled wire in a coil [W/m² K], an assumption
 R_PAD = 40.0                # from one pad through the board to the air [K/W], an assumption
@@ -188,6 +192,37 @@ def on_pads(n, dia, lift=2e-3, seg=60, step=12):
     return MU0 / (4 * np.pi) * hand, MU0 / (4 * np.pi) * (hand + image)
 
 
+def off_value(f, band="10m"):
+    """The stage of 10 m with L1131 off by OFF, at the V_ENV that gives 5 W and 25 W at f with the right one."""
+    import pa25
+    st, ls = pa25.steps(pa25.BEST), pa25.NET[pa25.BEST][band][2] * 1e-9
+    p11 = pa25.solve(pa25.BEST, band, [dict(f=f, v=pa25.V_MAX)], **st)["p_out"][0]
+    v25 = min(pa25.v_ceiling(band, f), pa25.V_MAX * np.sqrt(pa25.P_PEP / p11))
+    out = dict(f_MHz=f / 1e6)
+    for p in (pa25.P_LOW, pa25.P_PEP):
+        r = pa25.solve(pa25.BEST, band, [dict(f=f, v=v25 * np.sqrt(p / pa25.P_PEP), ls=ls * k) for k in OFF], **st)
+        assert r["err"].max() < 1e-3
+        out[f"{p:g}W"] = dict(db=(10 * np.log10(r["p_out"] / r["p_out"][OFF.index(1.0)])).round(2).tolist(),
+                              eff_pct=(100 * r["eff"]).round(1).tolist(), p_fet_W=r["p_fet"].round(2).tolist(),
+                              v_drain_peak=r["vds_peak"].round(1).tolist())
+    return out
+
+
+def off_values():
+    """off_value() at both edges and in the middle of the band, and a table of it."""
+    with mp.Pool(3) as pool:
+        rows = pool.map(off_value, SWEEP, chunksize=1)
+    print("L1131 off its value: dB against the right one at the lower edge / in the middle / at the upper edge, the\n"
+          "efficiency there, the most the transistor loses, the highest drain peak")
+    for p in ("5W", "25W"):
+        for k, x in enumerate(OFF):
+            at = lambda key: [r[p][key][k] for r in rows]       # noqa: E731
+            print(f"  {p:>3s} {100 * x - 100:+4.0f} %: " + " / ".join(f"{v:+.1f}" for v in at("db")) + " dB, "
+                  + " / ".join(f"{v:.0f}" for v in at("eff_pct"))
+                  + f" %, {max(at('p_fet_W')):.1f} W, {max(at('v_drain_peak')):.0f} V")
+    return dict(off=list(OFF), at=rows)
+
+
 def plot():
     """The air coil in the pads of the T106-17 of L1131, to scale: from the side and along its axis, sizes in mm."""
     import matplotlib
@@ -287,6 +322,7 @@ def main():
         for p in pads:
             print(f"  on the pads of the T106, wire 1.0 mm: {p['turns']} turns on {p['drill_mm']:g} mm: {p['hand_nH']:.0f} "
                   f"nH in the hand, {p['board_nH']:.1f} nH on the board, Q {p['q']:.0f}, {p['loss_W']:.2f} W")
+    res["10m"]["l1131_off"] = off_values()
     (OUT / "aircoil25.json").write_text(json.dumps(res, indent=2), encoding="utf-8", newline="\n")
     print("wrote", OUT / "aircoil25.json")
     plot()

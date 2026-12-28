@@ -681,13 +681,13 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **Internal microphone** (not fitted since 28 December 2026): MK1001 sits at the front edge under the display (its
   capsule at x ≈ 28.5 mm, 5 mm from the edge), C1016 right at it, on the break contact of J1002. Fitted, it needs a sound
   hole in the front panel, just above the board.
-- **Accessory port (front right since 14 December 2026, J903 on the bottom since 28 December):** the box header J903 (2
-  × 5, odd pins signals, even pins ground) on the bottom, its ribbon straight down to the module under the radio; on the
-  top the TVS array D904 right at it, R915/R916 between D904 and the pull-ups R913/R914, U901 left of them. The pull-ups
-  have their +3V3 end towards C912, between the SCL and the SDA way, so that both ways leave U901 on F.Cu without
-  crossing the supply; +3V3 comes on In2 to a via by C912. ACC_5V 0.5 mm from F901 through C915 to D904 and pin 1. SDA
-  and SCL cross once between D904 and J903 (pin 3 SDA lies above pin 5 SCL): one via. TR from U203 through R917, C916 at
-  the header; it is slow and may take any route.
+- **Accessory port (front right since 14 December 2026, J903 on the bottom since 28 December, not fitted in the first
+  build):** the box header J903 (2 × 5, odd pins signals, even pins ground) on the bottom, its ribbon straight down to
+  the module under the radio; on the top the TVS array D904 right at it, R915/R916 between D904 and the pull-ups
+  R913/R914, U901 left of them. The pull-ups have their +3V3 end towards C912, between the SCL and the SDA way, so that
+  both ways leave U901 on F.Cu without crossing the supply; +3V3 comes on In2 to a via by C912. ACC_5V 0.5 mm from F901
+  through C915 to D904 and pin 1. SDA and SCL cross once between D904 and J903 (pin 3 SDA lies above pin 5 SCL): one
+  via. TR from U203 through R917, C916 at the header; it is slow and may take any route.
 - **Front supply:** the buck U107 as in spot 1, U105 and C118 (not fitted) next to it; U106 with C121–C123 and
   C119/C120 on +5VF close by.
 
@@ -720,9 +720,10 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 ## Check before ordering
 
 - **J102:** the wire entry of the screw terminal must face the rear edge. Its footprint marks the entry on F.Fab.
-- **Accessory port:** the box header J903 sits on the bottom, its key towards the right edge, pin 1 at the rear, the
-  signals in the right column, as seen from above. With the plug on it the ribbon reaches ≈ 15 mm below the board: the
-  columns under the board need about 20 mm. The entry of the loudspeaker terminal J1006 faces the front edge.
+- **Accessory port:** the box header J903 sits on the bottom (not fitted in the first build), its key towards the right
+  edge, pin 1 at the rear, the signals in the right column, as seen from above. With the plug on it the ribbon reaches ≈
+  15 mm below the board: the columns under the board need about 20 mm. The entry of the loudspeaker terminal J1006 faces
+  the front edge.
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Vertical`, `osw:L_Toroid_T50_Vertical`,
   `osw:L_Toroid_T68_Vertical`, `osw:T_Toroid_FT37_Coupler_Vertical`, the Würth BNC jack, encoder and screw
   terminals and the Samtec socket J1005): print the board at 1:1 ([osw-print-1to1.pdf](osw-print-1to1.pdf), one A4

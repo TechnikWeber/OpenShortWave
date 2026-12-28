@@ -27,8 +27,6 @@ NOTE = (
     "filter and the band filters are simulated (sim/pa, sim/filters).")
 TX_FITTED = ("20", "10")           # transmitter stages, networks and their relays fitted in the first build (the
                                    # owner, 21 December 2026); the others DNP. All four: BANDS.
-ACC_FITTED = False                 # the accessory port J903 and its parts in the first build: not fitted, it is
-                                   # optional (the owner, 22 December 2026)
 
 # --------------------------------------------------------------------------- power
 power = shared.power(
@@ -196,8 +194,7 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         "9 free, the even pins GND. I²C behind U901, which isolates a shorted or stuck cable from the internal bus and\n"
         "frees it with clock pulses. +5 V through F901 (draw ≤ 50 mA: U101 already runs warm). TR is the 3.3 V logic\n"
         "level, high while transmitting, through R917 and C916: the PA keys itself. The firmware raises TR before it\n"
-        "drives the PA and drops it after. Not fitted in the first build (DNP): nothing else hangs on these parts.",
-        fitted=ACC_FITTED),
+        "drives the PA and drops it after."),
 ])
 
 # --------------------------------------------------------------------------- band filters

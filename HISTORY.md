@@ -917,6 +917,28 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        on the 5 W board.
      - **The rule on the firmware is eased** (CLAUDE.md): it may be changed without asking as long as no protection and
        no limit gets looser.
+   - z33. **The accessory port out on both boards, and one board to build, 28 December 2026.**
+     - **The accessory port is not fitted on the 5 W board either** in the first build (J903, U901, F901, D904,
+       R912–R917, C912–C916), approved by the owner. One flag for both boards, `ACC_PORT` in `design.py`, takes the
+       place of `ACC_FITTED`. On the board only the DNP marks of the 15 footprints changed; ERC, DRC, the netlist and
+       the layout check find nothing. The 5 W board has 313 of 345 parts fitted now, 190 of them by JLCPCB; the 25 W
+       board had it so since 22 December. The 3D view of the 5 W board shows the port as an object of its own, hidden at
+       the start, as that of the 25 W board.
+     - **The owner builds the 25 W board only, and one of it;** the samples from Würth are meant for two. The order list
+       is for one board now, with a few spares: about 150 € now and 80 € with the board, instead of 304 € for two sets.
+       The shipping decided how it is split: Mouser delivers free from 75 € since April 2026 (below it 25 €), DigiKey
+       from 50 € (18 €). Six common ICs take the Mouser order over its limit, and all that comes from DigiKey is one
+       order with the board. The list of the 5 W board stays, for whoever builds one.
+     - **Wire of 0.75 mm for the 0.7 and the 0.8 mm,** which Reichelt does not have: every coil on a T68 of both boards
+       meets its value at the same angle, within 1°, and the RF chokes read the same and lose 0.14 instead of 0.12 W in
+       the copper at 2.7 A ([winding guide](hardware/WINDING.md#what-you-need)). Würth's screws M3 × 6 turned out to be
+       nylon: steel ones come from a hardware shop.
+     - **The air coil L1131 needs no meter,** the owner's question: wound on its drill it is right within about 10 %,
+       and even 15 % off the stage loses 1.6 W at most in the first `cal sweep` at 5 W; 5 % of inductance are about 1 dB
+       of power, which the radio sees ([sim/pa](sim/pa/README.md#air-core-series-inductors-at-25-w), `aircoil25.py`).
+       A meter is for the low-pass coils, whose three must match.
+     - **JLCPCB makes five boards at least and assembles two of them at least:** so there is a spare with parts, and
+       bare ones to practise the soldering of the EPC2052 on.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

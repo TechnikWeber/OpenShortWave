@@ -12,12 +12,12 @@ hides, and models.json, which lists them. The page has a switch between the two 
 - heatsink.glb.gz, only of the 25 W board: the heat sink of the PA, so that the viewer can show the four stages under
   it;
 - allbands.glb.gz, of the 25 W board: the parts that the first build leaves out (DNP), but the accessory port: the
-  transmitter stages of 80 and 40 m with their networks and relays, the internal microphone and the few fallbacks (U105,
-  U202, the snubber R709 and C712), so that the viewer shows the board with every band. The 5 W board is built with every
-  band and leaves out only the microphone and the fallbacks: they are fallbacks.glb.gz, hidden at the start;
-- accessory.glb.gz, only of the 25 W board: the accessory port, J903 on the bottom with its parts, which the first build
-  leaves out (ACC_FITTED in design.py): the parts of the sheet RF out that are not fitted. Hidden at the start. Once the
-  port is fitted, its parts belong to parts.glb.gz, and this object is left out.
+  transmitter stages of 80 and 40 m with their networks and relays, the loudspeaker amplifier, the internal microphone
+  and the few fallbacks (U105, U202, the snubber R709 and C712), so that the viewer shows the board with every band. The
+  5 W board is built with every band: what else it leaves out is fallbacks.glb.gz, hidden at the start;
+- accessory.glb.gz: the accessory port, J903 on the bottom with its parts, which the first build leaves out (ACC_PORT in
+  design.py): the parts of the sheet RF out that are not fitted. Hidden at the start. Once the port is fitted, its parts
+  belong to parts.glb.gz, and this object is left out.
 
 kicad-cli exports each object from a temporary copy of the board in which only its 3D models are shown (a model hidden
 in KiCad, such as the variants of the Pico's model, stays hidden), saved next to the board so that ${KIPRJMOD} stays the
@@ -361,7 +361,7 @@ def main():
                     ms[i].m_Show = ms[i].m_Show and show(f, ms[i].m_Filename)    # hidden in KiCad: stays hidden
                     models += ms[i].m_Show
             if not models and "--no-board-body" in options:
-                print(f"{file}: no 3D model, left out")    # the 5 W board has no heat sink and no accessory port
+                print(f"{file}: no 3D model, left out")    # the 5 W board has no heat sink
                 continue
             pcbnew.SaveBoard(str(tmp), b)
             run = subprocess.run([k.KICAD_CLI, "pcb", "export", "glb", "-f", *options, "-o", str(raw), str(tmp)],

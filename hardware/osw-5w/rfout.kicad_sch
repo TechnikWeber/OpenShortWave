@@ -3976,7 +3976,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "J903: 2 × 5 box header on the back, at the front right, for a ribbon cable to an accessory such as the antenna tuner under the board or an external PA (RF on its own BNC cable). Every signal wire lies between two ground wires: 1 +5 V, 3 SDA, 5 SCL, 7 TR,\n9 free, the even pins GND. I²C behind U901, which isolates a shorted or stuck cable from the internal bus and frees it with clock pulses. +5 V through F901 (draw ≤ 50 mA: U101 already runs warm). TR is the 3.3 V logic level, high while transmitting,\nthrough R917 and C916: the PA keys itself. The firmware raises TR before it drives the PA and drops it after."
+	(text "J903: 2 × 5 box header on the back, at the front right, for a ribbon cable to an accessory such as the antenna tuner under the board or an external PA (RF on its own BNC cable). Every signal wire lies between two ground wires: 1 +5 V, 3 SDA, 5 SCL, 7 TR,\n9 free, the even pins GND. I²C behind U901, which isolates a shorted or stuck cable from the internal bus and frees it with clock pulses. +5 V through F901 (draw ≤ 50 mA: U101 already runs warm). TR is the 3.3 V logic level, high while transmitting,\nthrough R917 and C916: the PA keys itself. The firmware raises TR before it drives the PA and drops it after. Not fitted in the first build (DNP): nothing else hangs on these parts."
 		(exclude_from_sim no)
 		(at 15.24 186.69 0)
 		(effects
@@ -5877,7 +5877,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "0764acff-ff0d-5cfb-b068-96733efeeb1f")
 		(property "Reference" "C916"
 			(at 61.595 215.9 0)
@@ -6045,7 +6045,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "0da19739-fb5d-57e2-8968-d9e14c85f7b8")
 		(property "Reference" "R913"
 			(at 182.88 203.2 0)
@@ -7082,7 +7082,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "1d50a2b6-81d7-5d67-9538-71491c1c75d5")
 		(property "Reference" "J903"
 			(at 318.77 208.28 0)
@@ -7772,7 +7772,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "26646cc6-3459-5b48-ae50-d7d5384dba1d")
 		(property "Reference" "F901"
 			(at 193.04 241.3 270)
@@ -8656,7 +8656,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "447a044a-82ac-51f9-aeba-d86d60c7c99e")
 		(property "Reference" "C914"
 			(at 213.995 231.14 0)
@@ -9112,7 +9112,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "58b609f9-6c72-580c-9d6b-2fb7f3c9324c")
 		(property "Reference" "R916"
 			(at 193.04 226.06 270)
@@ -9359,7 +9359,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "5a6411b4-c2bf-5dc8-ab63-5cbe5b4ca4de")
 		(property "Reference" "R915"
 			(at 193.04 205.74 270)
@@ -10395,7 +10395,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "6c4de1db-61c2-5f9f-b5e9-10f833eb204f")
 		(property "Reference" "R912"
 			(at 160.02 218.44 0)
@@ -11455,7 +11455,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "958ac855-d2ff-5464-bcfb-eb60107004a1")
 		(property "Reference" "C912"
 			(at 147.955 203.2 0)
@@ -12815,7 +12815,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "b42daf97-cd09-5522-8989-bf72379a66b1")
 		(property "Reference" "U901"
 			(at 116.84 233.68 0)
@@ -12977,7 +12977,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "bd329787-2f82-5890-8223-59143d3a5d74")
 		(property "Reference" "R917"
 			(at 45.72 210.82 270)
@@ -13143,7 +13143,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "becfc538-b08f-5b47-b9a6-d98d8874a06b")
 		(property "Reference" "C915"
 			(at 213.995 246.38 0)
@@ -13963,7 +13963,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "dd12d093-2e5d-5e9c-a763-a859a436c8e9")
 		(property "Reference" "D904"
 			(at 261.62 217.17 270)
@@ -14143,7 +14143,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "e1e88fc1-d916-57df-a7e8-b3da044068f6")
 		(property "Reference" "R914"
 			(at 182.88 223.52 0)
@@ -14393,7 +14393,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "e66b5b4c-d78e-522f-8934-24b9cf63507b")
 		(property "Reference" "C913"
 			(at 213.995 210.82 0)

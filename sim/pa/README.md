@@ -34,7 +34,7 @@ Schematics: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `supply25.py` | 25 W board: the envelope converter and the input path at 25 W with the parts of the board ([below](#envelope-converter-and-supply-at-25-w)); after `parts25.py`, writes `supply25.json` |
 | `heat25.py` | 25 W board: the heat path from each transistor through the pad and the board into the heat sink and the air, over time, and the sensor for the firmware ([below](#heat-path-at-25-w)); after `pa25.py`, writes `fig15` and `heat25.json` |
 | `limits25.py` | 25 W board: what the firmware must hold against mismatch, heat and a low supply, and how fast; the stage into SWR 1.2 and 30, the drain when the drive stops, a trip through the converter ([below](#firmware-limits-at-25-w)); after the four above, writes `fig16`, `limits25.json` and the raw runs `limits25_raw.json` |
-| `aircoil25.py` | 25 W board: air-core coils in place of the T106 as the series inductors of 20 m and of 11 m and 10 m: winding, Q, loss, warming and coupling ([below](#air-core-series-inductors-at-25-w)); after `parts25.py`, writes `aircoil25.json` and `fig17_aircoil.png` (`--plot` only the figure) |
+| `aircoil25.py` | 25 W board: air-core coils in place of the T106 as the series inductors of 20 m and of 11 m and 10 m: winding, Q, loss, warming and coupling, and what the stage does while the coil is not trimmed yet ([below](#air-core-series-inductors-at-25-w)); after `parts25.py`, writes `aircoil25.json` and `fig17_aircoil.png` (`--plot` only the figure) |
 | `clamp25.py` | 25 W board: a clamp at the drain (a fast diode and a TVS) for when the drive stops while V_ENV is up ([below](#clamp-at-the-drain-at-25-w)); after `limits25.py`, writes `clamp25.json` |
 
 ## Running
@@ -65,7 +65,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/heat25.py --plot        # figure again from results/heat25.json
 .venv/bin/python sim/pa/limits25.py             # after all of these: firmware limits, about 20 minutes on 10 cores
 .venv/bin/python sim/pa/limits25.py --summary   # all again from results/limits25_raw.json, a second
-.venv/bin/python sim/pa/aircoil25.py            # after parts25.py: air-core series inductors, about 40 s
+.venv/bin/python sim/pa/aircoil25.py            # after parts25.py: air-core series inductors, about 25 s on 3 cores
 .venv/bin/python sim/pa/clamp25.py              # after limits25.py: a clamp at the drain, about 9 minutes on 10 cores
 .venv/bin/python sim/pa/clamp25.py --report     # the table again from results/clamp25.json
 ```
@@ -649,6 +649,23 @@ and 13 mm across. In the hand it reads 99 nH, on the board 96 nH, between 93 and
 [winding guide](../../hardware/WINDING.md#l1131-without-the-t106-17). A T68-6 with 3 turns, the core of the low-passes,
 reaches 94 nH too, but at 1.4 W and a Q of 103: for a first try, not for a long carrier. A T106-6 cannot replace it: 2
 turns give at least 110 nH on the board.
+
+**Wound without a meter,** L1131 comes out within about 10 %: half a millimetre across is 6 nH, 0.3 mm from turn to turn
+4 nH. What the first `cal sweep` then finds, computed with the stage of `pa25.py` at the V_ENV that gives 5 W with the
+right coil:
+
+| L1131 | Power at 28.0 / 28.85 / 29.7 MHz against the right coil | Efficiency there | The transistor loses at most | Drain peak at most |
+|---|---|---|---|---|
+| 15 % too little | +0.6 / +1.8 / +2.7 dB | 72 / 80 / 84 % | 1.6 W | 18 V |
+| 5 % too little | +0.5 / +0.9 / +1.1 dB | 84 / 88 / 88 % | 0.5 W | 20 V |
+| right | | 87 / 89 / 88 % | 0.3 W | 20 V |
+| 5 % too much | −0.8 / −1.1 / −1.1 dB | 89 / 89 / 88 % | 0.1 W | 20 V |
+| 15 % too much | −2.8 / −3.3 / −3.3 dB | 88 / 86 / 82 % | 0.2 W | 18 V |
+
+So nothing breaks, the protection stays quiet (it trips 6 dB below the design), and 5 % are about 1 dB, which the radio
+sees clearly: the coil is trimmed in the radio, without a meter. Too much inductance only costs power, too little heats
+the transistor, at 25 W with 7 W if 15 % are missing: begin with the turns a little too close, and with the sweep at
+5 W.
 
 ### Coupler at 25 W
 

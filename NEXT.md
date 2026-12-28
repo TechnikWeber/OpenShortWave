@@ -34,7 +34,9 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 
 - [x] A. **The order lists** in two parts, what to buy now and what with the board, with the stock and the prices of
   28 December 2026: [25 W board](hardware/osw-25w/PROCUREMENT.md#the-order-list), [5 W
-  board](hardware/osw-5w/PROCUREMENT.md#the-order-list). Two sets of the first cover most of the second.
+  board](hardware/osw-5w/PROCUREMENT.md#the-order-list), each for one board. The owner builds one 25 W board; the same
+  list in German, with the files for the dealers and for JLCPCB, lies outside the repository, in the folder
+  `OpenShortWave-Bestellung` next to it.
 - [x] B. **A print of the board at 1:1**, for putting the parts on: `osw-print-1to1.pdf` of the
   [25 W board](hardware/osw-25w/osw-print-1to1.pdf) and of the [5 W board](hardware/osw-5w/osw-print-1to1.pdf), one A4
   sheet each, with two scales and a list to tick off (28 December 2026).
@@ -52,6 +54,8 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [x] **Plain mounting holes, and no loudspeaker at first** (28 December 2026, z32): both boards lie flat in the case
   and are screwed down from above, the 25 W board with three more holes and 5 mm wider, the 5 W board with one more; the
   loudspeaker amplifier stays out until the first board has shown that it works.
+- [x] **The accessory port not fitted on the 5 W board either, and one board to build** (28 December 2026, z33): the
+  order list is for one 25 W board now, with its shipping limits, and the air coil L1131 needs no meter.
 
 ## Before ordering the 25 W board
 
@@ -71,15 +75,16 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] The texts of the silkscreen placed finely, together with the owner; then `render3d.py`, `layers.py` and
   `fab.py --docs` once more. To look at again: RF OUT and 50Ω, which made room for the hole H9 (z24), and the GitHub
   line at the front edge, which made room for H13 (z32).
-- [ ] The tag `osw-25w-v0.3` when the owner asks: `release.yml` then publishes the fabrication files.
+- [ ] The tag `osw-25w-v0.3` when the owner asks: `release.yml` then publishes the fabrication files. After the last
+  change of the board `fab.py` writes the files for JLCPCB anew, also those in the owner's folder. JLCPCB makes five
+  boards at least and assembles two of them at least.
 
 ## Before ordering the 5 W board
 
-It comes after the 25 W board. Its review, the prints of the footprints and the first display module are the same as
+The owner builds the 25 W board only (28 December 2026); this one is kept up all the same, and nobody has built it yet.
+Before somebody orders it: the review, the prints of the footprints and the first display module as
 [above](#before-ordering-the-25-w-board), besides:
 
-- [ ] **A proposal that waits for the owner:** the accessory port (J903, U901, F901, D904 and eleven small parts, about
-  6 €) not fitted in the first build, as on the 25 W board.
 - [ ] The owner's own review of the changes of v0.3 in KiCad: the half bridge, the parts behind U802, H9 beside the
   jack, H10 between the jacks at the front ([LAYOUT.md](hardware/osw-5w/LAYOUT.md#v03-28-december-2026)).
 - [ ] The texts of the silkscreen placed finely, together with the owner, then `render3d.py`, `layers.py` and
@@ -110,8 +115,9 @@ points). With the firmware, in this order:
 - [ ] **Transmitter:** into a dummy load at rising power; the PWM word's latency, `si_lat` and `env_lead` (`tx cfg`)
   against the opposite sideband and the IMD through the tap; core 1's stack while transmitting (estimated 2064 of 4096);
   then every routine of `cal` per band.
-- [ ] **What stayed out:** once the board works, the loudspeaker amplifier (ten parts), and the internal microphone
-  (two) if it is wanted ([build options](hardware/osw-25w/BUILD-OPTIONS.md#options)).
+- [ ] **What stayed out:** once the board works, the loudspeaker amplifier (ten parts), the internal microphone (two) if
+  it is wanted, and the accessory port (15) with the antenna tuner
+  ([build options](hardware/osw-25w/BUILD-OPTIONS.md#options)).
 - [ ] **Stacks:** `stack_free` and `core1_stack_free` of `info` with the display, the touch and FT8 running.
 - [ ] **Analyser:** its readings at 1 W against 50 Ω and 100 Ω, and an antenna analyser of the owner's, if there is one.
 - [ ] **SSTV:** the first pictures into the dummy load, read by QSSTV or MMSSTV on a PC with another receiver: the

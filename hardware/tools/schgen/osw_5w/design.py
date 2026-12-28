@@ -131,8 +131,7 @@ rfout = Sheet("RF out", "rfout.kicad_sch", "T/R relay, coupler, measurement tap,
         "9 free, the even pins GND. I²C behind U901, which isolates a shorted or stuck cable from the internal bus and\n"
         "frees it with clock pulses. +5 V through F901 (draw ≤ 50 mA: U101 already runs warm). TR is the 3.3 V logic\n"
         "level, high while transmitting, through R917 and C916: the PA keys itself. The firmware raises TR before it\n"
-        "drives the PA and drops it after.",
-        fitted=True),
+        "drives the PA and drops it after."),
 ])
 
 # --------------------------------------------------------------------------- band filters

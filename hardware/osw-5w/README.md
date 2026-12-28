@@ -8,8 +8,8 @@
 > [hardware/README.md](../README.md).
 
 **OSW v0.3 at 5 W: schematic and PCB of 28 December 2026.** The product board of OpenShortWave at 5 W: every section of
-the radio is drawn for 80, 40, 20 and 10 m, and every part is fitted: all four bands, the display with touch, the
-loudspeaker amplifier with its own synchronized supply and the accessory port
+the radio is drawn for 80, 40, 20 and 10 m, and the first build fits all four bands and the display with touch; the
+loudspeaker amplifier and the accessory port have their places on the board and stay out at first
 ([front and accessory port](#front-and-accessory-port)). The electrical rules check passes. The development board
 v0.1 stays in the history as the tag `devboard-v0.1`; its hybrid transmitter path and its assembly options are gone
 since v0.2 ([what changed](#what-changed-from-v01)). The connections were checked against the design description. The
@@ -40,7 +40,8 @@ H8. With the display on them: [osw-3d-display.png](images/osw-3d-display.png); s
 on the board. Every 3D model is in the repository, so the 3D viewer shows the whole board, the display included, from a
 fresh clone ([library](../lib/README.md)). To turn in the browser, without KiCad: the [3D
 model](https://technikweber.github.io/OpenShortWave/3d/?board=5w) on the web page, with switches for the bare board, its
-parts, the display and the seven parts that are not fitted, and buttons for the planned screens and for the other board.
+parts, the display, the accessory port and the other parts that are not fitted, and buttons for the planned screens and
+for the other board.
 
 ## What changed from v0.2
 
@@ -72,9 +73,9 @@ E stage, the filters, the connectors and the controls stay.
   display.
 - **Accessory port on the bottom,** at its old place, as on the 25 W board: the ribbon goes straight down to a tuner or
   a PA under the radio ([front and accessory port](#front-and-accessory-port)).
-- **The internal microphone and the loudspeaker amplifier are not fitted** in the first build (MK1001 with C1016; U1002
-  with J1006 and eight small parts): the microphone plugs into J1002, headphones into J1004
-  ([build options](BUILD-OPTIONS.md#options)).
+- **The accessory port, the loudspeaker amplifier and the internal microphone are not fitted** in the first build (J903
+  with U901 and 13 small parts; U1002 with J1006 and eight small parts; MK1001 with C1016): the microphone plugs into
+  J1002, headphones into J1004 ([build options](BUILD-OPTIONS.md#options)).
 - **Firmware:** the same image runs on both revisions. P00, P01 and P15 of U203 stay open: that is the board ID of the
   5 W board.
 
@@ -118,7 +119,7 @@ v0.1 was a development board: fitted for 20 and 10 m first, with assembly option
 | Codec | PCM3060: 24-bit ADC for receive I/Q, DAC for the audio |
 | Envelope | Envelope modulator: half bridge of two N-channel MOSFETs with the UCC27282 at 384 kHz, 4th-order LC filter, current sense (2 V/A) |
 | PA | 74ACT244 gate drive from the Si5351, the delay of the drive (U804), class E stage with 3 × BS170 and the shunt capacitor C805 shared by all bands, temperature sensor |
-| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port for an external PA: a 2 × 5 box header with I²C behind a TCA4307, +5 V and TR |
+| RF out | T/R relay, Bruene coupler, measurement tap for the self-calibration. Accessory port, not fitted, for the antenna tuner or an external PA: a 2 × 5 box header with I²C behind a TCA4307, +5 V and TR |
 | Front | Encoder, two buttons, microphone with PTT, the place of an internal electret (not fitted), key jack, headphones, the socket for a 4″ SPI TFT with resistive touch (through the I²C-SPI bridge U1003), loudspeaker amplifier |
 | PA networks | Class E network of each band behind its relay K11x1: shunt C, series C, series L on a T68-6, output C |
 | Low-pass | 7th-order Chebyshev low-pass of each band behind its relay K12x1, in the transmit and the receive path |
@@ -180,7 +181,8 @@ How to read it:
 
 ## Front and accessory port
 
-Added on 5 December 2026, fitted since v0.2.
+Added on 5 December 2026. Some of it the first build leaves out: the accessory port, the loudspeaker amplifier and the
+internal microphone ([build options](BUILD-OPTIONS.md#as-it-comes)).
 
 ![The board straight from the front, the display glass above the tallest toroid](images/osw-3d-front.png)
 
@@ -250,6 +252,9 @@ Straight from the front, without perspective: the lines mark the top of the disp
   BNC cable. It sits on the bottom of the board since 28 December 2026, as on the 25 W board: in the stack the accessory
   sits under the radio, so the ribbon goes straight down. With the plug on it the ribbon reaches about 15 mm below the
   board, so the columns under the board need about 20 mm.
+  - **Not fitted in the first build** (28 December 2026, as on the 25 W board): J903, U901, F901, D904, R912–R917 and
+    C912–C916 are DNP. Nothing else on the board needs them; fit them all together when an accessory comes
+    ([build options](BUILD-OPTIONS.md#options)).
   - **Pins:** 1 +5 V, 3 SDA, 5 SCL, 7 TR, 9 free, the even pins ground: every signal wire of the ribbon lies
     between two ground wires. The key of the box header lets the plug in one way only.
   - **I²C:** the TCA4307 (U901) separates the cable from the internal I²C bus: a shorted or stuck cable cannot
@@ -281,9 +286,9 @@ are the fields of the symbols:
   the Amidon name of the core.
 - **LCSC Part #, LCSC MPN:** the number at LCSC, which JLCPCB uses too, and the part behind it: the first source itself
   or another one of the same value, size and rating. A part without a number was not found there in December 2026.
-- **Assembly:** who places the part. `JLCPCB`, 201 of the 328 parts of the first build: the resistors in 0805, the X7R
+- **Assembly:** who places the part. `JLCPCB`, 190 of the 313 parts of the first build: the resistors in 0805, the X7R
   and X5R capacitors, five values of C0G, the small diodes and transistors, and the twelve band relays ([ordering with
-  assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 127, 92 of them surface-mount parts:
+  assembly](../README.md#ordering-with-assembly-at-jlcpcb)). `by hand`, the other 123, 89 of them surface-mount parts:
   the ICs, as originals from a distributor, the C0G capacitors of the RF path, the through-hole parts and the toroids.
 - **Resistors and ceramic capacitors** take their part numbers from one table of the scripts, `RC` in
   [design.py](../tools/schgen/design.py). What another part has to keep if it takes their place:
@@ -528,6 +533,7 @@ Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entr
   fitted; here there are none, as only a fifth of the current flows, and TP701 has room to solder one on.
 - **Accessory port on the bottom, internal microphone not fitted (28 December 2026):** decided by the owner: J903 moves
   to the bottom at its old place, as on the 25 W board, so that a tuner or a PA can go under the radio
-  ([front and accessory port](#front-and-accessory-port)).
+  ([front and accessory port](#front-and-accessory-port)). The same evening: the loudspeaker amplifier and the accessory
+  port not fitted in the first build either, as on the 25 W board.
 
 Licence: [CERN-OHL-P-2.0](../LICENSE), a permissive open hardware licence.

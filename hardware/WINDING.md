@@ -38,11 +38,14 @@ of the core under the winding. Right: T901.*
   | 0.8 mm | | RF chokes: 1.1 m, in the full build 2.1 m |
   | 1.0 mm | | L1121, L1131: 0.4 m, in the full build 1 m |
 
+  **Wire of 0.75 mm does for both the 0.7 and the 0.8 mm:** every coil on a T68 meets its value at the same angle,
+  within 1°, and the RF chokes read the same (3.1–3.4 µH) and lose 0.02 W more. So two reels do for the 25 W board, one
+  of 0.75 and one of 1.0 mm, and for T901 a leftover of any enamelled wire of 0.2 to 0.4 mm.
 - **Insulated hook-up wire,** 5 cm with a conductor of 0.5–0.8 mm, for the line through T901.
 - **An LC meter** that shows 1 nH (LC100-A, for example) or a NanoVNA. LC meter: short its leads, set it to zero, then
   hold the coil right at its terminals, because 1 cm of lead is about 10 nH. NanoVNA: calibrate where the coil will sit
   and read the inductance in the middle of the coil's band. The low-pass coils have 60–70 Ω there, where it measures
-  best.
+  best. The meter is for them, as the three coils of a band must match; the series inductors the radio measures itself.
 - **Neutral-cure silicone.**
 - The cores: [5 W board](osw-5w/PROCUREMENT.md), [25 W board](osw-25w/PROCUREMENT.md). Take the three cores of a
   low-pass from one lot.
@@ -89,8 +92,9 @@ reads right, for a core with the nominal A_L, in brackets for −5 % and +5 %.*
 
 ## Series inductors of the class E stages
 
-They set the output power, and the radio itself measures it. The meter only gives the start: the T106 of the 25 W board
-read 3 to 12 % more in the hand than on the board, over whose ground plane they lie. The table allows for that.
+They set the output power, and the radio itself measures it. The meter only gives the start; without one, spread the
+turns over the angle of the last column. The T106 of the 25 W board read 3 to 12 % more in the hand than on the board,
+over whose ground plane they lie. The table allows for that.
 
 **5 W board**
 
@@ -151,11 +155,15 @@ holes and with the same loss: 0.66 W at 25 W, against 0.63 W with the core
 2. Pull the turns apart, 2.5 mm from one to the next: the two ends then stand 7.6 mm apart, as far as the holes. Bend
    both ends straight down.
 3. Measured right at the coil it reads **98 nH**, on the board 95 nH. Half a millimetre more or less across changes that
-   by 6 nH, 0.1 mm more or less from turn to turn by 1.3 nH.
+   by 6 nH, 0.1 mm more or less from turn to turn by 1.3 nH. **It goes without a meter as well:** wound like this the
+   coil is right within about 10 %, and the first `cal sweep`, at 5 W, does the stage no harm even if it is 15 % off
+   (1.6 W in the transistor, 20 V at its drain, [sim/pa](../sim/pa/README.md#air-core-series-inductors-at-25-w)). Then
+   begin with the turns a little closer, 2.2 mm from one to the next: too much inductance only costs power, too little
+   heats the transistor.
 4. Solder it in with 1.5 mm of air under the turns; a strip of cardboard 1.5 mm thick holds it there. C1133 and C1138 lie
    under its front side and fit below it.
-5. Trim it with `cal sweep` as the others: pull the turns apart when the power is low, push them together when it is high
-   and the efficiency falls. `tx arm off` and the plug out before you touch it.
+5. Trim it with `cal sweep` as the others: pull the turns apart when the power is low, push them together when it is
+   high and the efficiency falls. 5 % of inductance are about 1 dB. `tx arm off` and the plug out before you touch it.
 6. Then a dab of silicone across the turns at the bottom. The coil has nothing else that keeps it in shape, and a touch
    changes its value.
 
@@ -166,7 +174,8 @@ holes and with the same loss: 0.66 W at 25 W, against 0.63 W with the core
 | 5 W | L801 | FT50-61 | 15 | 0.5 mm, 29 cm | 12–19 µH |
 | 25 W | L811 (80 m), L821 (40 m), L831 (20 m), L841 (10 m) | T68-2 | 23 | 0.8 mm, 53 cm | 3.1–3.4 µH |
 
-Spread evenly, nothing to trim. The 23 turns of 0.8 mm almost touch in the hole. The first build has L831 and L841.
+Spread evenly, nothing to trim. The 23 turns of 0.8 mm almost touch in the hole; with 0.75 mm wire they have a little
+more room. The first build has L831 and L841.
 
 ## The coupler T901
 

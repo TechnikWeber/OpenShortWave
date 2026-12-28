@@ -1,9 +1,9 @@
 # Build options
 
-The 5 W board is built with every band fitted. This page lists what is left to choose: the loudspeaker, the internal
-microphone, two fallbacks, the solder jumpers, and the display modules that fit. The development board v0.1 had many
-more options (two bands to add, the hybrid transmitter, a second TCXO footprint, supply options, capacitive touch); its
-version of this page is in the tag `devboard-v0.1`.
+The 5 W board is built with every band fitted. This page lists what is left to choose: the accessory port, the
+loudspeaker, the internal microphone, two fallbacks, the solder jumpers, and the display modules that fit. The
+development board v0.1 had many more options (two bands to add, the hybrid transmitter, a second TCXO footprint, supply
+options, capacitive touch); its version of this page is in the tag `devboard-v0.1`.
 
 <p>
   <a href="#as-it-comes"><b>As it comes</b></a> &nbsp;·&nbsp;
@@ -27,10 +27,10 @@ has it.
 | Display | a 4″ SPI TFT module with resistive touch (ST7796S, MSP4021) in the socket J1005 |
 | Audio | headphones on J1004, fed by the codec DAC over the buffer U1001; a microphone at J1002. Not fitted: the loudspeaker amplifier U1002 with its terminal J1006, and the internal electret MK1001 with C1016 ([options](#options)) |
 | Reference | the TCXO X301, 3.2 × 2.5 mm |
-| Accessory port | box header J903 at the front right, on the bottom: +5 V, I²C and TR for a ribbon cable to an accessory under the radio, such as the antenna tuner or an external PA |
+| Accessory port | not fitted: the box header J903 on the bottom, at the front right, with U901 and its protection; fit it for an accessory such as the antenna tuner or an external PA ([options](#options)) |
 
-328 of the 345 parts in the [BOM](osw-bom.csv) are fitted in the first build; the other 17 are marked DNP: the
-loudspeaker amplifier (10), the internal microphone (2) and the fallbacks (5).
+313 of the 345 parts in the [BOM](osw-bom.csv) are fitted in the first build; the other 32 are marked DNP: the
+accessory port (15), the loudspeaker amplifier (10), the internal microphone (2) and the fallbacks (5).
 
 ## Solder jumpers
 
@@ -49,6 +49,7 @@ loudspeaker amplifier (10), the internal microphone (2) and the fallbacks (5).
 
 | Use case | Fit | Leave out | Jumpers |
 |---|---|---|---|
+| Accessory port, for the antenna tuner or an external PA | J903 (on the bottom), U901, F901, D904, R912–R917, C912–C916 | – | – |
 | Loudspeaker of 8 Ω, in use while no headphones are plugged into J1004 | U1002, J1006, R1018–R1021, C1017–C1020 | – | – |
 | Internal microphone, in use while none is plugged into J1002 | MK1001, C1016 | – | – |
 | Linear front supply, if the buck shows up in the receiver | U105, C118 | U107, L102 | – |
@@ -56,14 +57,15 @@ loudspeaker amplifier (10), the internal microphone (2) and the fallbacks (5).
 | 10 m, when the drain node measures up to 10 pF instead of the 7 pF assumed | – | C1131 (3.3 pF) | – |
 | Transmitting on 11 m | – | – | JP203 cut, and 11 m enabled in the firmware settings |
 
+- **Accessory port:** fit its 15 parts together. J903 goes on the bottom and is soldered from the top; with the plug
+  on it the ribbon reaches about 15 mm below the board, so the columns under the board need about 20 mm. Nothing
+  else on the board needs these parts ([front and accessory port](README.md#front-and-accessory-port)).
 - **Loudspeaker:** fit its ten parts together, once the first board has shown that it works (28 December 2026). The
   headphones do not need them: their buffer is the second half of U1001, whose first half is the microphone amplifier.
   Both terminals of J1006 carry audio, so neither speaker wire may touch ground or the case.
 - **Internal microphone:** without MK1001 and C1016 the radio needs a microphone at J1002. The rest of the microphone
   amplifier stays, as the jack uses it. Fitted, the electret needs a sound hole in the front of the case, at x ≈ 28.5 mm,
   just above the board.
-- **Accessory port:** J903 goes on the bottom and is soldered from the top; with the plug on it the ribbon reaches about
-  15 mm below the board, so the columns under the board need about 20 mm.
 - **Linear front supply:** U105 (L78M05) turns ≈ 9 V times the front current into heat, in its own package, so
   U101 stays as cool as with the buck. Take U107 and L102 off: never both on +5VF.
 - **LDO for the Pico:** fit it only if the Pico's converter still shows up in the receiver in PWM mode.

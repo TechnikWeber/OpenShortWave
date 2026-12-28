@@ -656,9 +656,15 @@ def measurement_tap(note, r908, r909, r910, r911):
     ])
 
 
-def accessory_port(title, note, fitted):
+ACC_PORT = False                    # the accessory port, J903 with its parts, in the first build: not fitted (the
+                                    # owner, 22 December 2026 for the 25 W board, 28 December for both)
+
+
+def accessory_port(title, note):
     """The header J903 for the antenna tuner or an external PA."""
-    x = not fitted
+    x = not ACC_PORT
+    if x:
+        note += " Not fitted in the first build (DNP): nothing else hangs on these parts."
     return (title, note, [
         R("R917", "1k", "TR", "ACC_TR", dnp=x), C("C916", "1n C0G", "ACC_TR", "GND", dnp=x),
         Part("osw:TCA4307", "U901", "TCA4307", "Package_SO:VSSOP-8_3x3mm_P0.65mm", {
@@ -755,7 +761,7 @@ CONTROLS = (
                {"1": f"BTN{n}_N", "2": "GND"}, fields=TACT) for n in (1, 2)],
     ])
 INTERNAL_MIC = False                # the electret on the board, MK1001 with C1016, in the first build: not fitted (the
-                                   # owner, 28 December 2026). The amplifier behind it serves the jack too
+                                    # owner, 28 December 2026). The amplifier behind it serves the jack too
 MICROPHONE = (
     "Microphone and PTT, key",
     "Electret with bias; gain ≈ 23 into the Pico ADC (oversampled). Ring = PTT.\n"
@@ -796,7 +802,7 @@ HEADPHONES = (
              {"T": "PHONES", "R": "PHONES", "S": "GND", "TN": "SPK_IN"}, fields=src("SJ1-3524N", "Same Sky")),
     ])
 SPEAKER = False                     # the loudspeaker amplifier with its terminal, in the first build: not fitted (the
-                                   # owner, 28 December 2026); the headphones have their own buffer, U1001
+                                    # owner, 28 December 2026); the headphones have their own buffer, U1001
 LOUDSPEAKER = (
     "Loudspeaker amplifier",
     "LM4871, class AB with bridged outputs (no switching edges near the receiver), from +5VF.\n"
