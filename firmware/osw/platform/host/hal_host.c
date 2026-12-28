@@ -19,6 +19,7 @@
 
 static struct {
     uint32_t now;
+    uint32_t us;                // the microseconds since: sim_advance_us
     uint32_t core1;
     bool board;
     osw_board_id id;            // which board: its ID at U203, its stages and sensors
@@ -36,6 +37,10 @@ static struct {
     // ADS1115
     uint16_t ads_cfg;
     uint8_t ads_ptr;
+    uint64_t ads_us;            // when the running conversion began
+    bool ads_busy;
+    int16_t ads_code;           // the last result: the register holds it until the next conversion has ended
+    int ads_nack;               // so many starts of a conversion get no acknowledge
     float vin, t_pa;
     bool supply;                // hal_supply: the clocks run
     // encoder
@@ -392,12 +397,20 @@ uint32_t hal_ms(void) {
 }
 
 uint64_t hal_us(void) {
-    return (uint64_t)S.now * 1000u;
+    return (uint64_t)S.now * 1000u + S.us;
 }
 
 void hal_delay_ms(uint32_t ms) {
     for (uint32_t i = 0; i < ms; i++)
         tick();
+}
+
+void sim_advance_us(uint32_t us) {
+    S.us += us;
+    while (S.us >= 1000u) {
+        S.us -= 1000u;
+        hal_delay_ms(1);
+    }
 }
 
 // ---------------------------------------------------------------- Si5351
@@ -466,6 +479,21 @@ static float ads_volts(int ch) {
     }
 }
 
+// A conversion of the ADS1115 at 860 samples/s takes up to 1.32 ms: the rate is good to 10 %, and it wakes up first.
+#define ADS_US 1320u
+
+static void ads_end(void) {
+    if (!S.ads_busy || hal_us() - S.ads_us < ADS_US)
+        return;
+    int ch = ((S.ads_cfg >> 12) & 7) - 4;
+    S.ads_code = (int16_t)(ads_volts(ch < 0 ? 0 : ch) / 4.096f * 32768.0f);
+    S.ads_busy = false;
+}
+
+void sim_ads_nack(int n) {
+    S.ads_nack = n;
+}
+
 static bool present(uint8_t addr) {
     if (!S.board)
         return false;
@@ -484,9 +512,17 @@ bool hal_i2c_write(uint8_t addr, const uint8_t *d, int n) {
                 S.tca[r] = d[i];
         }
     } else if (addr == I2C_ADDR_ADS1115) {
+        if ((d[0] & 3) == 1 && n >= 3 && S.ads_nack > 0) {
+            S.ads_nack--;
+            return false;
+        }
         S.ads_ptr = d[0] & 3;
-        if (S.ads_ptr == 1 && n >= 3)
+        if (S.ads_ptr == 1 && n >= 3) {
+            ads_end();
             S.ads_cfg = (uint16_t)((d[1] << 8) | d[2]);
+            S.ads_us = hal_us();
+            S.ads_busy = (d[1] & 0x80) != 0;   // OS: start a conversion
+        }
     }
     return true;
 }
@@ -501,9 +537,8 @@ bool hal_i2c_write_read(uint8_t addr, const uint8_t *w, int wn, uint8_t *r, int 
             r[i] = reg < 2 ? (uint8_t)(reg ? in >> 8 : in & 0xFF) : S.tca[reg];
         }
     } else if (addr == I2C_ADDR_ADS1115) {
-        int ch = ((S.ads_cfg >> 12) & 7) - 4;
-        int16_t code = (int16_t)(ads_volts(ch < 0 ? 0 : ch) / 4.096f * 32768.0f);
-        uint16_t v = S.ads_ptr == 0 ? (uint16_t)code : S.ads_cfg;
+        ads_end();
+        uint16_t v = S.ads_ptr == 0 ? (uint16_t)S.ads_code : S.ads_cfg;
         for (int i = 0; i < rn; i++)
             r[i] = (uint8_t)(i == 0 ? v >> 8 : v & 0xFF);
     } else {

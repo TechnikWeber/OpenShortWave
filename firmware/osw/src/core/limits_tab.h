@@ -37,10 +37,9 @@ typedef struct {
     float cls_max[3][4];       // largest REF/FWD of SWR 1.2, 1.5, 2 and 3
     float cls_thr23[3];        // threshold between SWR 2 and SWR 3
 
-    // Envelope converter: V_ENV <= d_max x (V_in - I_in x r_input) - I x r_series.
+    // Envelope converter: V_ENV <= d_max x V_in - I x r_series, with V_in at VIN_SENSE.
     float sup_d_max;
     float sup_r_series;
-    float sup_r_input;
 } lim_tab;
 
 extern const float lim_swr[LIM_NSWR];

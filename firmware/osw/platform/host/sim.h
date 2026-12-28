@@ -41,6 +41,8 @@ void sim_set_vin(float v);
 float sim_vin(void);
 bool sim_codec_on(void);                   // the codec has its supply and its clock (hal_supply): there are samples
 void sim_set_pa_temp(float c);
+void sim_ads_nack(int n);          // the next n starts of a conversion of the housekeeping ADC get no acknowledge
+void sim_advance_us(uint32_t us);  // the clock goes on by less than a millisecond (hal_us), a full one with its tick
 void sim_set_jp203_cut(bool cut);
 void sim_set_si_status(uint8_t status);
 void sim_set_si_lock_ms(int ms);   // a reset PLL shows LOL so long (-1: for ever; 0: locks at once, the default)

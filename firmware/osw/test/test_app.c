@@ -6,6 +6,7 @@
 
 #include "app.h"
 #include "board.h"
+#include "hal.h"
 #include "notices.h"
 #include "sim.h"
 #include "test.h"
@@ -245,9 +246,42 @@ static void test_supply(void) {
     sim_erase_flash();
 }
 
+// The housekeeping ADC converts one channel after the other, and its register keeps the last result until the next one
+// is there. A reading must not count for another channel: neither when the start of its conversion got no acknowledge,
+// nor when the loop comes back before the conversion has ended.
+static void test_hk_adc(void) {
+    boot(true);
+    static hk_t h;
+    hk_init(&h);
+    uint32_t rnd = 1, last[4] = {0}, errors = 0;
+    int read[4] = {0}, wrong = 0;
+    for (int i = 0; i < 6000; i++) {
+        rnd = rnd * 1103515245u + 12345u;
+        sim_advance_us(100u + (i % 4 ? 0u : (rnd >> 16) % 2500u));   // short rounds of the loop, at times a long one
+        if (i >= 3000 && (rnd >> 20) % 16 == 0) {                    // and later a bus that loses a byte now and then
+            sim_ads_nack(1);
+            errors++;
+        }
+        hk_poll(&h, NULL, hal_ms());
+        for (int ch = 0; ch < 4; ch++) {
+            if (h.t_ads[ch] == last[ch])
+                continue;
+            last[ch] = h.t_ads[ch];
+            read[ch]++;
+            float want = ch == ADS_CH_IPA ? 0.05f : ch == ADS_CH_VIN ? 13.8f : ch == ADS_CH_TEMP ? 25.0f : 0.0f;
+            float got = ch == ADS_CH_IPA ? h.ipa : ch == ADS_CH_VIN ? h.vin : ch == ADS_CH_TEMP ? h.t_pa : h.venv;
+            wrong += fabsf(got - want) > 0.1f;
+        }
+    }
+    CHECK(wrong == 0, "%d readings of the housekeeping ADC counted for the wrong channel", wrong);
+    CHECK(read[0] > 150 && read[1] > 150 && read[2] > 150 && read[3] > 150 && h.i2c_errors > errors / 4,
+          "readings %d %d %d %d, %u starts lost", read[0], read[1], read[2], read[3], (unsigned)h.i2c_errors);
+}
+
 void test_app(void) {
     test_board();
     test_supply();
+    test_hk_adc();
     boot(true);
     CHECK(g_app.post_fail == 0, "POST passes on the simulated board (0x%04X)", g_app.post_fail);
     CHECK(g_app.set_loaded == STORE_DEFAULTS, "erased flash: default settings");

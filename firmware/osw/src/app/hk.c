@@ -13,7 +13,7 @@
 #define ADS_REG_CONV 0x00
 #define ADS_REG_CFG 0x01
 #define ADS_FS_V 4.096f       // PGA +-4.096 V: every input stays below 2.5 V
-#define ADS_CONV_MS 2u        // 860 samples/s: 1.16 ms, with margin
+#define ADS_CONV_US 2000u     // 860 samples/s: up to 1.32 ms with the wake-up, the rate 10 % low; with margin
 #define TCA_PERIOD_MS 10u
 
 static bool tca_write(hk_t *h, uint8_t reg, uint16_t v) {
@@ -76,8 +76,8 @@ void hk_init(hk_t *h) {
         inputs_read(h);   // the board ID at once: the limits depend on it
     }
     if (h->ads)
-        ads_start(h, 0);
-    h->ads_t0 = hal_ms();
+        h->ads_on = ads_start(h, 0);
+    h->ads_t0 = hal_us();
 }
 
 static float ads_phys(int ch, float v) {
@@ -95,10 +95,13 @@ void hk_poll(hk_t *h, const osw_cal *cal, uint32_t now) {
         inputs_read(h);
         h->t_inputs = now;
     }
-    if (h->ads && now - h->ads_t0 >= ADS_CONV_MS) {
+    // The register of the ADS1115 keeps the last result until the next conversion has ended. So a result counts for its
+    // channel only when the start was acknowledged and the conversion has had its time, in microseconds: two ticks of
+    // the millisecond counter may be hardly more than one millisecond apart. A start that failed is tried again.
+    if (h->ads && hal_us() - h->ads_t0 >= ADS_CONV_US) {
         int16_t raw;
         int ch = h->ads_ch;
-        if (ads_result(h, &raw)) {
+        if (h->ads_on && ads_result(h, &raw)) {
             float v = raw * (ADS_FS_V / 32768.0f);
             if (cal)
                 v = v * (cal->ads_gain[ch] != 0.0f ? cal->ads_gain[ch] : 1.0f) + cal->ads_offset[ch];
@@ -113,9 +116,10 @@ void hk_poll(hk_t *h, const osw_cal *cal, uint32_t now) {
             }
             h->t_ads[ch] = now;
         }
-        h->ads_ch = (ch + 1) & 3;
-        ads_start(h, h->ads_ch);
-        h->ads_t0 = now;
+        if (h->ads_on)
+            h->ads_ch = (ch + 1) & 3;
+        h->ads_on = ads_start(h, h->ads_ch);
+        h->ads_t0 = hal_us();
     }
     h->fwd_v = hal_adc_v(ADC_CH_FWD) - (cal ? cal->fwd_zero_v : 0.0f);
     h->ref_v = hal_adc_v(ADC_CH_REF) - (cal ? cal->ref_zero_v : 0.0f);

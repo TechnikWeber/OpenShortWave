@@ -24,7 +24,8 @@ typedef struct {
     float ipa, vin, t_pa, venv;
     uint32_t t_ads[4];    // when each channel was last converted
     int ads_ch;           // channel being converted
-    uint32_t ads_t0;      // when that conversion started
+    bool ads_on;          // the start of that conversion was acknowledged
+    uint64_t ads_t0;      // when it was started [us]
     // RP2350 ADC
     float fwd_v, ref_v, mic_v, chip_c;
     // health
@@ -32,7 +33,7 @@ typedef struct {
 } hk_t;
 
 void hk_init(hk_t *h);
-// Call often; reads the port expander every 10 ms and one ADS1115 channel every 1.3 ms.
+// Call often; reads the port expander every 10 ms and one ADS1115 channel every 2 ms.
 void hk_poll(hk_t *h, const osw_cal *cal, uint32_t now_ms);
 bool hk_set_relays(hk_t *h, uint16_t bits);   // only TCA_RELAYS bits
 bool hk_pressed(const hk_t *h, uint16_t bit); // button input is low

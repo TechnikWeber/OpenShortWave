@@ -755,6 +755,15 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
          `osw.kicad_dru` too. The copper kept it already; the closest place has 0.79 mm (CLK_TX to I_PA).
        - 11. **The CI** runs `sim/toroids/toroids.py --check`: the model against formulas and measurements, and the turns
          of both schematics against its results.
+       - 2. **The supply formula of the protection** takes VIN_SENSE as it is: V_ENV stays below 0.94 × VIN_SENSE −
+         I × 49 mΩ (5 W board: 475 mΩ). The drop of the jack, the fuse and the reverse-polarity part no longer comes off
+         twice, which gives up to 0.2 V more V_ENV on both boards when the supply is low.
+       - 3. **The ADS1115:** a result counts for its channel only when the start of its conversion was acknowledged; a
+         start that failed is tried again for the same channel. The test showed a second way to the wrong channel: the
+         firmware waited two ticks of the millisecond counter for the conversion, which may be hardly more than one
+         millisecond, and the ADS1115 needs up to 1.32 ms. Now it waits 2 ms by the microsecond counter. The simulated
+         ADC takes its time for a conversion too, and `osw_tests app` tries both, with a loop of uneven length and a bus
+         that loses a start now and then: 160 of 1056 readings went to the wrong channel before, none now.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

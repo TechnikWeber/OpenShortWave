@@ -252,9 +252,8 @@ static float peak_limit(txg *g) {
         why = TXL_SOURCE;
     }
     float v = osw_minf(l->band[g->bank].v_env_rated * sqrtf(w / l->p_rated_w), V_ENV_MAX);
-    float vin = g->meas.vin, ipa = g->meas.ipa;
-    float iin = 0.4f + (vin > 1.0f ? ipa * g->meas.venv / (0.95f * vin) : 0.0f);
-    float vs = l->sup_d_max * (vin - iin * l->sup_r_input) - ipa * l->sup_r_series;
+    // VIN_SENSE sits behind the fuse and the reverse-polarity part: what they drop is missing in it already
+    float vs = l->sup_d_max * g->meas.vin - g->meas.ipa * l->sup_r_series;
     if (vs < v) {
         v = vs;
         why = TXL_SUPPLY;

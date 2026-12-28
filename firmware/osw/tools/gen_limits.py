@@ -77,7 +77,6 @@ def table(w, name, src, rated, cls, nfwd):
     s = d["supply"]
     w(f"    .sup_d_max = {f(s['d_max'])},")
     w(f"    .sup_r_series = {f(s['r_series_ohm'])},")
-    w(f"    .sup_r_input = {f(s['r_input_ohm'])},")
     w("};")
 
 

@@ -24,9 +24,7 @@ The twelve questions that stood here, all approved by the owner that day, with c
 every checked step. What came of each goes into z29 of HISTORY.md:
 
 - [x] 8., 9., 10., 5. and 11. The turns, T901, the second sources, the rule for the clocks, the check in the CI.
-- [ ] 2. **The supply formula of the protection** without the drop of the fuse and the reverse-polarity part
-  (`sup_r_input` in txguard.c), as VIN_SENSE sits behind them on both boards.
-- [ ] 3. **The ADS1115** (`hk_poll` in hk.c): a result counts only after a start that was acknowledged.
+- [x] 2. and 3. The supply formula of the protection, the results of the ADS1115.
 - [ ] 6. **The 5 W board in the 3D view** of the web page, with a switch.
 - [ ] 1. **The branch `osw-5w`** goes; the tag and the release `osw-v0.2` stay.
 - [ ] 4. **FreeDV** (codec2, LGPL 2.1), once it comes: a build variant of its own.

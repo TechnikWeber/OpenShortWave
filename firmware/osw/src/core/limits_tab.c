@@ -54,7 +54,6 @@ const lim_tab lim_25w = {   // sim/pa/results/limits25.json
     .cls_thr23 = {0.184f, 0.314f, 0.384f},
     .sup_d_max = 0.94f,
     .sup_r_series = 0.0487f,
-    .sup_r_input = 0.0709f,
 };
 
 const lim_tab lim_5w = {   // sim/pa/results/limits5.json
@@ -106,5 +105,4 @@ const lim_tab lim_5w = {   // sim/pa/results/limits5.json
     .cls_thr23 = {0.103f, 0.195f, 0.31f},
     .sup_d_max = 0.94f,
     .sup_r_series = 0.475f,
-    .sup_r_input = 0.2f,
 };

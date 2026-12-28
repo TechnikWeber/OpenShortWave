@@ -885,9 +885,11 @@ samples a second for all four.
   FWD reads 0.07 V at 0.25 W, 0.14–0.15 V at 0.5 W, 0.25–0.27 V at 1 W, 0.77–0.80 V at 5 W and 1.97–2.02 V at 25 W;
   full scale at 63–65 W.
 - **Supply:** the converter gives at most 0.94 × (V_in − I_in × 71 mΩ) − I × 49 mΩ (the low-side transistor on for
-  100 ns of each period to refill the bootstrap capacitor, an assumption). 25 W on every band from 12.5 V on,
-  24.6–25 W at 12.0 V, 22.6–23.7 W at 11.5 V, 20.6–21.7 W at 11 V and 18.8–19.8 W at 10.5 V. The firmware reads
-  VIN_SENSE while transmitting and caps V_ENV by it; below 10.5 V and above 16 V (F101) it does not transmit.
+  100 ns of each period to refill the bootstrap capacitor, an assumption), with V_in at the DC jack and the 71 mΩ of the
+  jack, the fuse and the reverse-polarity transistor. 25 W on every band from 12.5 V on, 24.6–25 W at 12.0 V,
+  22.6–23.7 W at 11.5 V, 20.6–21.7 W at 11 V and 18.8–19.8 W at 10.5 V. The firmware reads VIN_SENSE while transmitting,
+  which sits behind those 71 mΩ, and caps V_ENV at 0.94 × VIN_SENSE − I × 49 mΩ; below 10.5 V and above 16 V (F101) it
+  does not transmit.
 - **Tuning:** at 1 W the transistor loses at most 3.9 W even into an open or a short, with at most 26 V at the
   drain, so the coarse search may meet any load. At 5 W it loses up to 5.2 W into SWR 3 but 11–20 W into SWR 30:
   the fine steps at 5 W only below SWR 3. Before a relay of the tuner switches, V_ENV goes to 0 and then the drive

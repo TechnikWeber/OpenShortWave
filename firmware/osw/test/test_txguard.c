@@ -341,8 +341,12 @@ static void test_limits(void) {
     txg_request(&e.g, TXSRC_PTT, 14074000, FULL);
     run_until(&e, TXS_ON, 50);
     run(&e, 20);
-    CHECK(e.g.limit == TXL_SUPPLY && e.g.out.env_peak_v < 10.4f, "11 V supply limits V_ENV to %.2f V",
-          e.g.out.env_peak_v);
+    // 11 V as VIN_SENSE reads them, behind the fuse and the reverse-polarity part: only the converter's own losses
+    // come off
+    const lim_tab *l = g_brd->lim;
+    float want = l->sup_d_max * 11.0f - e.m.ipa * l->sup_r_series;
+    CHECK(e.g.limit == TXL_SUPPLY && NEAR(e.g.out.env_peak_v, want, 0.01) && want < 10.4f,
+          "11 V supply limits V_ENV to %.2f V (%.2f)", e.g.out.env_peak_v, want);
     txg_release(&e.g, TXSRC_PTT);
     run_until(&e, TXS_RX, 100);
     e.m.vin = 13.8f;
