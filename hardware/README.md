@@ -9,7 +9,7 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 
 | | [5 W board](osw-5w/README.md) | [25 W board](osw-25w/README.md) |
 |---|---|---|
-| State | v0.3, routed, with the changes of 28 December 2026, not built yet. **Do not order v0.2** of 15 December: it has faults that v0.3 corrects ([list](osw-5w/README.md#what-changed-from-v02)) | v0.3, routed on 23 December 2026, last changes on 27 December, not built yet. The first one to be ordered |
+| State | v0.3, routed, with the changes of 28 December 2026, not built yet. **Do not order v0.2** of 15 December: it has faults that v0.3 corrects ([list](osw-5w/README.md#what-changed-from-v02)) | v0.3, routed on 23 December 2026, last changes on 28 December, not built yet. The first one to be ordered |
 | Transmits | on 80, 40, 20 and 10 m | on 80, 40, 20 and 10 m; the first build on 20 and 10 m |
 | Receives | on the same bands and on 11 m | on the same bands and on 11 m |
 | Class E stage | one for all bands: three BS170 behind a 74ACT244; a relay joins the network of the band to the drain | one for each band: an EPC2052 (GaN) with an LMG1020; the relay sits behind the network |

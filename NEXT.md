@@ -20,16 +20,10 @@ this list. Every change of one board: check whether it concerns the other one to
 
 ## The list of 28 December 2026
 
-The twelve questions that stood here, all approved by the owner that day, with committing and pushing to `main` after
-every checked step. What came of each goes into z29 of HISTORY.md:
+Twelve questions, all approved by the owner that day. Eleven are done (z29 of HISTORY.md), one waits for the first coil:
 
-- [x] 8., 9., 10., 5. and 11. The turns, T901, the second sources, the rule for the clocks, the check in the CI.
-- [x] 2. and 3. The supply formula of the protection, the results of the ADS1115.
-- [x] 6. The 5 W board in the 3D view of the web page, with a switch.
-- [ ] 1. **The branch `osw-5w`** goes; the tag and the release `osw-v0.2` stay.
-- [ ] 4. **FreeDV** (codec2, LGPL 2.1), once it comes: a build variant of its own.
-- [ ] 7. **The hole H9 of the 5 W board** stays at (153, 4) mm.
-- [ ] 12. **The blog post:** a paragraph on the turns, once the first coil is measured.
+- [ ] 12. **The blog post:** a paragraph on the turns of the toroids, once the first coil is measured
+  ([Owner's own tasks](#owners-own-tasks)).
 
 ## Before ordering the 25 W board
 
@@ -120,6 +114,8 @@ points). With the firmware, in this order:
 - **TCXO phase noise:** IQD gives maximum values only; typical values or a plot are requested from Würth (8 December
   2026). If the part is clearly worse, another 3.2 × 2.5 mm TCXO fits the same pads (candidates: HISTORY.md, Next, item
   4). At the maximum of −135 dBc/Hz at 1 kHz it has no great consequences.
+- **FreeDV,** if it comes: as a build variant of its own, since codec2 is under the LGPL 2.1, so that the normal firmware
+  keeps to permissive licences (the owner's decision of 28 December 2026; what it needs: z16 in HISTORY.md).
 - **A badge for the parts cost**, once a complete BOM with prices exists. The badge of the bare board's price is kept by
   hand together with the paragraph on the cost.
 - **The blog post:** its links into `hardware/osw` broke with the move to two folders; the owner may rework it as a whole

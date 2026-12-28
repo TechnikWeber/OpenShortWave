@@ -771,6 +771,12 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
          5 W board has no heat sink and no "all bands" there, as it is built with every band; its five fallbacks are an
          object of their own. Tried in Chrome in the size of a desktop and of a phone, in English and German, also with
          switching to and fro while the models load.
+       - 1. **The branch `osw-5w`** is deleted. Its last commit, 963f597, is that of the tag `osw-v0.2`, which stays with
+         its release.
+       - 4. **FreeDV,** if it comes, becomes a build variant of its own, because codec2 is under the LGPL 2.1.
+       - 7. **The hole H9 of the 5 W board** stays at (153, 4) mm.
+       - 12. **The blog post** gets a paragraph on the turns once the first coil is measured. The owner has no core yet;
+         the measuring, in the lab with a calibrated meter, and photographs of the wound cores stand in NEXT.md.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

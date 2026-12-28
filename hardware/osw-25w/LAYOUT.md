@@ -1,7 +1,7 @@
 # Layout of OSW v0.3, the 25 W board
 
 **Placed on 22 December 2026 and routed on 23 December 2026** ([routing of
-v0.3](#routing-of-v03-from-22-december-2026), at the end of this page), last changes on 27 December 2026: DRC without
+v0.3](#routing-of-v03-from-22-december-2026), at the end of this page), last changes on 28 December 2026: DRC without
 errors, warnings and unconnected items, parity clean, `layoutcheck.py --strict` passes. The board of 275 × 150 mm
 follows the floor plan the owner approved on 21 December 2026: the four stages under the heat sink at the front right,
 their networks in lanes behind it, the low-pass bank at the rear right, the envelope converter between the relay driver

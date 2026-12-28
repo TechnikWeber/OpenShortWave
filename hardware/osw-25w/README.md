@@ -1,7 +1,7 @@
 # OSW v0.3, the 25 W board
 
 **OSW v0.3: schematic of 21 December 2026, PCB placed on 22 December 2026 and routed on 23 December 2026, last changes
-on 27 December 2026.** v0.3 makes the radio a 25 W transceiver: the polar transmitter stays inside the board, with one
+on 28 December 2026.** v0.3 makes the radio a 25 W transceiver: the polar transmitter stays inside the board, with one
 EPC2052 GaN transistor and one LMG1020 driver per band under one heat sink, the class E networks behind it with a relay
 at each output, and an envelope converter for 3 A.
 The clocks, the receiver, the MCU, the display and the front are those of the [5 W board](../osw-5w/README.md)
@@ -387,7 +387,7 @@ and the clock lines.
 
 How to [open](../README.md#open-it) and [change](../README.md#working-on-a-board) the board, the
 [checks](../README.md#checks), the [fabrication files](../README.md#fabrication-files) and the
-[releases](../README.md#releases) are the same for both boards. The checks of 27 December 2026: no error and no warning
+[releases](../README.md#releases) are the same for both boards. The checks of 28 December 2026: no error and no warning
 in the ERC and the DRC, no unconnected item, no difference from the schematic, 237 nets as in `design.py`, and
 `layoutcheck.py --strict` passes.
 

@@ -124,8 +124,8 @@ question needs it.
 - Releases: each board has its own version. A board that is ready gets an annotated tag `osw-5w-vX.Y` or
   `osw-25w-vX.Y` (first line the title, one line per paragraph, as GitHub keeps line breaks), matching its revision
   `X.Y` or `X.Y-…`; the workflow release.yml then checks it and publishes the Gerbers, BOM, positions, schematic and
-  assembly PDFs, STEP and GLB. Tag only when the owner asks. The 5 W board of December 2026 is also kept as the branch
-  `osw-5w` and the tag and release `osw-v0.2`; change nothing there.
+  assembly PDFs, STEP and GLB. Tag only when the owner asks. The first 5 W board of December 2026 (v0.2, never
+  built) is kept as the tag and release `osw-v0.2`; change nothing there.
 
 ## Two machines: Windows and Linux
 
