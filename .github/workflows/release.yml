@@ -2,10 +2,12 @@ name: board release
 
 # A tag osw-5w-vX.Y or osw-25w-vX.Y publishes that board (hardware/README.md) as a GitHub release, with the files KiCad
 # makes from the tag: the Gerbers and drill files for the board house, the BOM, the position file, the two files for an
-# order with assembly at JLCPCB, the schematic, the assembly drawing and the 3D model. The first line of the annotated
-# tag's message is the title of the release, the rest of it the text (one line per paragraph: GitHub keeps the line
-# breaks of a release); the workflow adds the list of files and the documents. Versions 0.x are pre-releases, as for the
-# firmware. The tags si5351-quicktest-v* of the firmware belong to flasher.yml.
+# order with assembly at JLCPCB, the schematic, the assembly drawing and the 3D model, and with the printed case out of
+# the repository. X.Y is the revision of the board; a tag vX.Y.Z releases the same board again, with a new case, say.
+# The first line of the annotated tag's message is the title of the release, the rest of it the text (one line per
+# paragraph: GitHub keeps the line breaks of a release); the workflow adds the pictures, the list of files and the
+# documents. Versions 0.x are pre-releases, as for the firmware. The tags si5351-quicktest-v* of the firmware belong to
+# flasher.yml.
 #
 #   git tag -a osw-25w-v0.3 -F notes.txt && git push origin osw-25w-v0.3
 #
@@ -18,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag osw-5w-vX.Y or osw-25w-vX.Y whose release is built again"
+        description: "Tag osw-5w-vX.Y or osw-25w-vX.Y (or vX.Y.Z) whose release is built again"
         required: true
 
 permissions:
@@ -55,16 +57,16 @@ jobs:
               board=${TAG%-v*}
               prj=hardware/$board docs=$prj args="--board ${board#osw-}" ;;
             osw-v*) prj=hardware/osw docs=hardware args= ;;        # before 27 December 2026
-            *) echo "not a tag osw-5w-vX.Y or osw-25w-vX.Y: $TAG"; exit 1 ;;
+            *) echo "not a tag osw-5w-vX.Y or osw-25w-vX.Y (or vX.Y.Z): $TAG"; exit 1 ;;
           esac
           printf '%s\n' "PRJ=$prj" "DOCS=$docs" "BOARD_ARGS=$args" | tee -a "$GITHUB_ENV"
 
       # Only a finished board: the tag names the revision in the title block of the board (0.3 or 0.3-draft for
-      # osw-25w-v0.3), the ERC finds nothing, and the DRC finds no error, no unconnected item and no difference from
-      # the schematic.
+      # osw-25w-v0.3 and osw-25w-v0.3.1), the ERC finds nothing, and the DRC finds no error, no unconnected item and no
+      # difference from the schematic.
       - name: checks
         run: |
-          v=${TAG##*-v}
+          v=$(cut -d. -f1,2 <<< "${TAG##*-v}")
           rev=$(sed -n 's/.*(rev "\([^"]*\)").*/\1/p' "$PRJ/osw.kicad_pcb" | head -n 1)
           case "$rev" in
             "$v" | "$v"-*) echo "tag $TAG, board revision $rev" ;;
@@ -118,6 +120,18 @@ jobs:
           kicad-cli pcb export step --no-dnp --subst-models -f -o "$out/$TAG-board.step" "$pcb" > step.log 2>&1 ||
             [ -s "$out/$TAG-board.step" ] || { cat step.log; exit 1; }
           kicad-cli pcb export glb --no-dnp --subst-models -f -o "$out/$TAG-board.glb" "$pcb"
+          repo="https://github.com/$GITHUB_REPOSITORY"
+          at="$repo/blob/$TAG"
+          boxed=no                                     # since 29 December 2026: the STL and STEP files of the case
+          if [ -f "$PRJ/case/README.md" ]; then
+            boxed=yes
+            mkdir -p "out/$TAG-case"
+            (cd "$PRJ/case" && cp -r -- *.stl *.step optional-halves "$OLDPWD/out/$TAG-case/")
+            sed -e "s#](\.\./images/#]($repo/raw/$TAG/$DOCS/images/#g" -e "s#](\.\./\.\./#]($at/hardware/#g" \
+              "$PRJ/case/README.md" > "out/$TAG-case/README.md"
+            cp hardware/LICENSE "out/$TAG-case/LICENSE"
+            (cd out && python3 -m zipfile -c "files/$TAG-case.zip" "$TAG-case")
+          fi
           (cd "$out" && sha256sum -- * > SHA256SUMS)
           ls -l "$out"
           # the models the STEP lacks: those of the fitted parts that exist as VRML only
@@ -136,12 +150,22 @@ jobs:
           print(", ".join(f"`{name}`" for name in sorted(names)))
           EOF
           )
-          repo="https://github.com/$GITHUB_REPOSITORY"
-          at="$repo/blob/$TAG"
           row() { echo "| $1 | $2 |"; }
+          pic() { echo "![$1]($repo/raw/$TAG/$DOCS/images/$2)"; }
           {
             echo
-            echo "![The board of $TAG as fitted]($repo/raw/$TAG/$DOCS/images/osw-3d.png)"
+            if [ $boxed = yes ]; then                   # the board in its case and bare
+              row "In the printed case" "Pulled apart"
+              row --- ---
+              row "$(pic "The board of $TAG in its case" osw-3d-case.png)" \
+                "$(pic "The case pulled apart" osw-3d-case-open.png)"
+              echo
+              row "The board with every part and the display" "The board as fitted, without the display"
+              row --- ---
+              row "$(pic "The board with its display" osw-3d-display.png)" "$(pic "The board as fitted" osw-3d.png)"
+            else
+              pic "The board of $TAG as fitted" osw-3d.png
+            fi
             echo
             echo "## Files"
             echo
@@ -154,7 +178,8 @@ jobs:
             row "$TAG-positions.csv" "The positions of the fitted parts for assembly, in mm, without the DNP parts."
             if [ $jlcpcb = yes ]; then
               row "$TAG-jlcpcb-bom.csv, $TAG-jlcpcb-cpl.csv" "For an order with assembly at JLCPCB: the parts list and\
-                the positions of the parts it places ([ordering]($at/hardware/README.md#ordering-with-assembly-at-jlcpcb))."
+                the positions of the parts it places\
+                ([ordering]($at/hardware/README.md#ordering-with-assembly-at-jlcpcb))."
             fi
             row "$TAG-schematic.pdf" "The schematic."
             row "$TAG-assembly.pdf" "The assembly drawing of the top side: outlines, pads, designators and values;\
@@ -165,6 +190,11 @@ jobs:
             row "$TAG-board.step" "The board as fitted, for CAD (an enclosure, say), without the models that exist\
               as VRML only: ${vrml:-none}."
             row "$TAG-board.glb" "The board as fitted with every model, for 3D viewers and Blender."
+            if [ $boxed = yes ]; then
+              row "$TAG-case.zip" "The case for a 3D printer, a first draft: the STL files as they are printed, the\
+                bottom and the lid also in halves for a short bed, and a STEP file ([printing it and putting it\
+                together]($at/hardware/CASE.md))."
+            fi
             row SHA256SUMS "The checksums of these files."
             row "Source code" "The repository at this tag: the KiCad project, the documents, the simulations and\
               the firmware."
@@ -172,8 +202,9 @@ jobs:
             # one line: GitHub breaks the lines of a release where its text breaks them
             line="Documents at this tag: [README]($at/README.md), [the board]($at/$DOCS/README.md),"
             line+=" [build options]($at/$DOCS/BUILD-OPTIONS.md), [procurement]($at/$DOCS/PROCUREMENT.md),"
-            line+=" [layout]($at/$DOCS/LAYOUT.md) and [architecture]($at/docs/01-architecture.md)."
-            echo "$line"
+            line+=" [layout]($at/$DOCS/LAYOUT.md)"
+            if [ $boxed = yes ]; then line+=", [case]($at/hardware/CASE.md)"; fi
+            echo "$line and [architecture]($at/docs/01-architecture.md)."
           } > out/notes.md
           cat out/notes.md
 
