@@ -16,6 +16,7 @@
 #include "sstv.h"
 #include "tx.h"
 #include "txcal.h"
+#include "txfollow.h"
 #include "wspr.h"
 
 
@@ -38,6 +39,7 @@ static void out_radio(out_t *o) {
     out_bool(o, "split", r->split);
     out_int(o, "rit_hz", r->rit_on ? r->rit_hz : 0);
     out_uint(o, "step_hz", r->step_hz);
+    out_int(o, "channel", cb_channel(r->vfo[r->cur]));   // of CB on 11 m, else 0
     out_str(o, "bank", bank_name(r->rx_bank));
     int b = bands_find(r->region, radio_tx_hz(r));
     out_str(o, "band", b >= 0 ? bands_get(b)->name : "none");
@@ -192,6 +194,18 @@ static int c_freq(out_t *o, int argc, char **argv) {
             out_errorf(o, "outside the receive range %.1f-%.1f MHz", OSW_RX_MIN_HZ * 1e-6, OSW_RX_MAX_HZ * 1e-6);
             return -1;
         }
+    }
+    out_radio(o);
+    return 0;
+}
+
+static int c_channel(out_t *o, int argc, char **argv) {
+    osw_radio *r = &g_app.radio;
+    if (argc > 1) {
+        long ch;
+        if (!parse_long(argv[1], &ch) || !cb_channel_hz((int)ch))
+            return usage(o, "channel [<1-80>]   a CB channel on 11 m; the knob steps through them there (set cb_knob)");
+        radio_set_vfo(r, r->cur, cb_channel_hz((int)ch));
     }
     out_radio(o);
     return 0;
@@ -356,6 +370,7 @@ static const cons_cmd k_top[] = {
     {"post", "", "run the power-on self-test again", c_post},
     {"reboot", "[bootsel]", "restart, or restart into the USB boot loader", c_reboot},
     {"freq", "[<f>] [vfo=a|b]", "dial frequency, e.g. freq 7.074M", c_freq},
+    {"channel", "[<1-80>]", "the CB channel on 11 m, or tune to one", c_channel},
     {"mode", "[<mode>]", "lsb usb cw cwr am fm digu digl", c_mode},
     {"band", "[up|down|<name>]", "change band or list the bands", c_band},
     {"vfo", "[a|b|swap|equal]", "VFO A/B", c_vfo},
@@ -726,7 +741,8 @@ static int cmd_keys_show(out_t *o, int argc, char **argv) {
         out_bool(o, key_ctrl_name((key_ctrl)c), g_app.keys.s[c].stable);
     out_close(o);
     out_int(o, "encoder", hal_enc_count());
-    out_str(o, "knob", app_knob_name(g_app.knob));
+    out_str(o, "knob", app_cb_knob() && g_app.knob == KNOB_FREQ ? "channel" : app_knob_name(g_app.knob));
+    out_bool(o, "quiet", app_knob_quiet());   // the display is touched: the knob does nothing
     return 0;
 }
 
@@ -865,6 +881,9 @@ static const field k_fields[] = {
     FLD("sstv_mode", F_U8, sstv_mode, 0, 0, SSTV_MODES - 1, "SSTV: sent in 0 Martin 1, 1 Martin 2, 2 Scottie 1, 3 Scottie "
         "2, 4 Robot 36"),
     FLD("sstv_keep", F_U8, sstv_keep, 0, 0, 1, "SSTV: 1 keeps every picture received (the oldest without a mark goes)"),
+    FLD("follow", F_U8, follow, 0, 0, 1, "1: the transmitter's calibration follows the antenna while you speak"),
+    FLD("cb_knob", F_U8, cb_knob, 0, 0, 1, "on 11 m the knob steps through 1: the CB channels 1-80, 0: the frequency"),
+    FLD("knob_quiet", F_U8, knob_quiet, 0, 0, 1, "1: the knob rests while the display is touched, and just after"),
     FLD("wspr_dbm", F_U8, wspr_dbm, 0, 0, MAX_WSPR, "WSPR beacon: its power, dBm ending in 0, 3 or 7 (37: 5 W)"),
     FLD("wspr_pct", F_U8, wspr_pct, 0, 1, 100, "WSPR beacon: per cent of the two-minute slots it sends in"),
 };
@@ -1119,7 +1138,7 @@ static const cons_cmd k_set[] = {
     SETFLD("monitor"), SETFLD("comp"), SETFLD("eq_low"), SETFLD("eq_mid"), SETFLD("eq_high"), SETFLD("vox"),
     SETFLD("vox_level"), SETFLD("anti_vox"), SETFLD("vox_hang"), SETFLD("ft8_w"), SETFLD("ft8_hz"),
     SETFLD("ft8_auto"), SETFLD("sstv_w"), SETFLD("sstv_mode"), SETFLD("sstv_keep"), SETFLD("wspr_dbm"),
-    SETFLD("wspr_pct"), SETFLD("usb_card"),
+    SETFLD("wspr_pct"), SETFLD("usb_card"), SETFLD("follow"), SETFLD("cb_knob"), SETFLD("knob_quiet"),
 };
 static const cons_group g_set = {"set", "settings (set <name> <value>, then set save)", k_set,
                                  (int)(sizeof k_set / sizeof k_set[0])};
@@ -1244,6 +1263,8 @@ static const cons_cmd k_cal[] = {
     {"defaults", "", "the default calibration (not saved)", cmd_cal_defaults},
     {"polar", "[w=<W>]", "the polar transmitter through the tap: characteristic and latency (tx arm, dummy load)",
      txcal_cmd_polar},
+    {"follow", "[on|off|forget]", "that calibration follows the antenna while you speak: what it has learnt",
+     follow_cmd},
     {"freq", "<carrier Hz> [apply]", "the crystal against a carrier of known frequency (WWV, CHU, RWM)", txcal_cmd_freq},
     {"hold", "[w=<W>]", "a carrier for the meters, up to 60 s (tx arm, dummy load)", txcal_cmd_hold},
     {"pwr", "<W>", "the wattmeter's reading during a carrier: the power reading", txcal_cmd_pwr},

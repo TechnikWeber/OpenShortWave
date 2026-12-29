@@ -165,8 +165,8 @@ bool codec_work(void) {
     C.t_last = t0;
     if (n == 0)
         return false;
-    if (n > CHUNK)
-        n = CHUNK;
+    uint32_t behind = n > CHUNK ? n - CHUNK : 0u;   // frames there already that wait for the next call
+    n -= behind;
     bool swap = C.swap_iq;
     for (uint32_t i = 0; i < n; i++) {
         uint32_t f = (C.rd + i) & (FRAMES - 1);
@@ -182,7 +182,7 @@ bool codec_work(void) {
     C.frames += n;
     if (tx_active()) {
         uint32_t lo = app_rx_lo_hz();
-        rx_iq_tx(g_iq, (int)n, lo);
+        rx_iq_tx(g_iq, (int)n, lo, (int)behind);
         float mg = rx_tx_listening() && !tx_sidetone_mode() ? rx_monitor_gain() : 0.0f;
         if (mg > 0.0f) {
             monitor_out(OUT_GAIN * mg);

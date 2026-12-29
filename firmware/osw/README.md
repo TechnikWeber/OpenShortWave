@@ -38,16 +38,17 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 | Folder | What |
 |---|---|
 | `src/core/` | everything without hardware, tested on the PC: Si5351 plans, bands, the two boards (`boards.c`) and their limits from `sim/pa` (`limits_tab.c`), the transmit protection and its fast checks per sample (`txguard.c`, `txfast.c`), controls, console, settings, event log, radio state, CAT, the Morse code (`morse.c`) |
-| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the calibrations (`txcal.c`), the voice memories (`vmem.c`), the memory channels and the scan (`mem.c`), the WSPR beacon (`beacon.c`), the antenna analyser (`ana.c`), the FT8 and FT4 decoder (`ft8rx.c`), FT8 and FT4 transmitting and the QSO sequence (`ft8tx.c`), the QSO log (`qlog.c`), SSTV: receiving (`sstvrx.c`), sending (`sstvtx.c`), the kept pictures (`pics.c`) and the console (`sstvcmd.c`), the USB sound card without the USB stack (`uac.c`) |
-| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`), the transmitter's speech processing (`speech.c`: equaliser, compressor, VOX), IMA ADPCM for the voice memories (`adpcm.c`), the CW decoder (`cwdec.c`), the GFSK of FT8 and FT4 (`gfsk.c`), SSTV (`sstv.c`: its modes, sender and receiver) |
+| `src/app/` | the application on top of a hardware interface (`hal.h`): synthesizer, port expander and housekeeping ADC, flash store, self-test, the commands, the receiver's spectrum, S-meter and audio (`rx.c`), the transmitter (`tx.c`: the chain's sources, the keyer, the bus of the Si5351, the PTT watchdog), the calibrations (`txcal.c`) and the one that follows the antenna (`txfollow.c`), the voice memories (`vmem.c`), the memory channels and the scan (`mem.c`), the WSPR beacon (`beacon.c`), the antenna analyser (`ana.c`), the FT8 and FT4 decoder (`ft8rx.c`), FT8 and FT4 transmitting and the QSO sequence (`ft8tx.c`), the QSO log (`qlog.c`), SSTV: receiving (`sstvrx.c`), sending (`sstvtx.c`), the kept pictures (`pics.c`) and the console (`sstvcmd.c`), the USB sound card without the USB stack (`uac.c`) |
+| `src/dsp/` | signal processing without hardware, the same on core 1 and on the PC: FFT and spectrum, the receive DSP (`rxdsp.c`), the transmit chain (`txdsp.c`) and the PIO program that writes the Si5351 for it (`sipio.h`), the stage's characteristic learnt from speech (`pdtrack.c`), the rate converters of the USB sound card (`resamp.c`), level and tone of a stretch of audio (`meter.c`), the transmitter's speech processing (`speech.c`: equaliser, compressor, VOX), IMA ADPCM for the voice memories (`adpcm.c`), the CW decoder (`cwdec.c`), the GFSK of FT8 and FT4 (`gfsk.c`), SSTV (`sstv.c`: its modes, sender and receiver) |
 | `src/gui/` | the display (LVGL): `gui.c` switches the screens and holds what they share (`gui_kit.h`: status line, keys, frequency, S-meter, sheets, the band tiles, the keypad, the menu), one file per screen (`scr_rx.c`, `scr_tx.c`, `scr_ft8.c`, `scr_cw.c`, `scr_test.c`, `scr_cal.c`, `scr_set.c`, `scr_ana.c`, `scr_sstv.c` with its views `sstv_paint.c`, `sstv_pics.c` and `sstv_send.c`) and the WSPR sheet (`sh_wspr.c`), the painter of SSTV pictures (`paint.c`), the on-screen keyboard (`keyboard.c`), the spectrum and waterfall OSW draws itself (`wfall.c`), the fonts, `lv_conf.h` (the settings of LVGL) |
 | `platform/rp2350/` | `hal.h` on the Pico 2: USB, I²C, ADC, flash, both cores; the transmitter's PWM, PIO, ADC stream and trip interrupt (`txhw.c`), the codec (`codec.c`, `i2s.pio`), the display (`lcd.c`) and its touch (`touch.c`), LVGL on the board (`gui_rp2350.c`), the sound card on TinyUSB (`usb_audio.c`) |
-| `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`, with Q1SIM, a station that answers the radio's FT8 and FT4, and Q1TV, which sends the SSTV pictures of `simpic.c` and sends back those it hears), the transmitter's hardware (the PWM, the PIO's frames into the Si5351, the stage into an antenna, the detectors) |
+| `platform/host/` | `hal.h` with simulated devices: the tests, the simulator `osw_sim`, the display in a frame buffer, the invented band of the receiver (`simband.c`, with Q1SIM, a station that answers the radio's FT8 and FT4, and Q1TV, which sends the SSTV pictures of `simpic.c` and sends back those it hears), the transmitter's hardware (the PWM, the PIO's frames into the Si5351, the stage into an antenna, the detectors; with `sim pa real` the stages as [sim/pa](../../sim/pa/README.md#the-calibration-and-the-antenna) computes them, `simpa.c`) |
 | `platform/web/` | the simulator in the browser (Emscripten); its page is [`web/sim`](../../web/sim) |
 | `lib/lvgl/` | LVGL 9.6.1, the parts OSW uses ([what was left out, and how to update it](lib/lvgl/README.md)) |
 | `lib/ft8_lib/` | ft8_lib 2.0, its folder `ft8` (the FT8 and FT4 protocols; [what OSW takes, and how to update it](lib/ft8_lib/README.md)) |
 | `test/` | the PC tests; `web_smoke.mjs` uses the simulator of the browser as its page does, with Node |
 | `tools/gen_limits.py` | writes `src/core/limits_tab.c`, the limits of both boards, from `limits25.json` and `limits5.json` in `sim/pa/results`; the CI checks that it is current |
+| `tools/gen_simpa.py` | writes `platform/host/simpa_tab.c`, the computed class E stages of both boards at 17 loads per band for the simulator, from `sim/pa/results/antenna_curves.json`; the CI checks that it is current |
 | `tools/gen_sstv_ref.py` | writes `test/sstv_ref.h`: what pySSTV, another encoder, sends in each SSTV mode, for the tests ([SSTV in the radio](#sstv-in-the-radio)) |
 | `tools/ui_tour.py` | the pictures of every screen in `docs/ui`, taken from the simulator, their overview and the animation; the CI checks that they are current ([The display](#the-display)) |
 | `tools/ui_mockup.py` | the mockup the screens were planned with (`docs/ui/osw-ui-mockup.png`) |
@@ -259,7 +260,7 @@ test transmissions need.
 
 | Group | Commands |
 |---|---|
-| (top) | `info` (with the board, its ID and the 13.8 V, and with `before_reset` after a watchdog reset: where the cores hung), `licences` (the notices of the libraries and fonts in the firmware), `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
+| (top) | `info` (with the board, its ID and the 13.8 V, and with `before_reset` after a watchdog reset: where the cores hung), `licences` (the notices of the libraries and fonts in the firmware), `status`, `post` (self-test), `reboot [bootsel]`, `freq`, `mode`, `band`, `channel [<1-80>]` (the CB channel on 11 m, or tune to one), `vfo`, `split`, `step`, `rit`, `lock`, `time` (UTC, for FT8 and the clock), `events` |
 | `rx` | `status` (S-meter in dBm, filter, DSP, the AGC's gain, the IF), `filter [<Hz>]`, `agc`, `nr [0-3]`, `nb`, `anf` (noise reduction, noise blanker, automatic notch), `sql [off|<dBm>]` (the squelch, the loudspeaker only), `vol [<0-100>]`, `mute`, `pitch [<Hz>]` (CW), `cw [clear]` (the CW decoder's text, speed and SNR), `sam` (AM through the synchronous detector), `iq [gain=] [phase=]` (the I/Q correction of the band in use), `iqcal [f=<Hz>] [apply]` (measure it on a steady carrier, [The receiver](#the-receiver)), `smcal <dBm> [f=<Hz>]` (the S-meter of the band on a carrier of known level; between the bands it reads right too), `audio [ms=]` (the audio's level and its strongest tone), `avg [<n>]`, `spec [n=] [span=]` (the spectrum around the receive frequency, with its peak) |
 | `gui` | `status`, `screen [receive\|transmit\|ft8\|ft4\|cw\|selftest\|touchcal\|settings\|analyser\|sstv]`, `tap x= y=`, `touch x= y=\|up`, `key <1-6>` (a soft key of the screen), `pick <n>` (an item of the open sheet), `close`, `shot [file=] [stream]` (screenshot: the board sends it in JSON, the simulator writes a PNG or with `stream` sends it as the board does) |
 | `si` | `status`, `init`, `rx <f>` (LO, CLK0 = 4 × f), `tx <f>` (plans CLK2), `clk2 on\|off`, `reg r= [v=]`, `offset` |
@@ -268,9 +269,9 @@ test transmissions need.
 | `relay` | `show`, `test` (clicks every relay once with readback, receive only) |
 | `keys` | `show`, `map <control> <gesture> <action>`, `actions`, `inject`, `turn` (the knob, for what it does), `defaults` |
 | `set` | `show`, `<name> [<value>]` for each setting, `save`, `load`, `defaults` |
-| `cal` | `show` (with the I/Q correction and the receive level per band), `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults`; the routines of [Calibration](#calibration): `polar`, `iqtap`, `smtap`, `freq`, `hold` with `pwr` and `venv`, `vin`, `ipa`, `sweep`, `status`, `stop` |
+| `cal` | `show` (with the I/Q correction and the receive level per band), `xtal <ppb>`, `zero` (detector offsets), `save`, `defaults`; the routines of [Calibration](#calibration): `polar`, `follow` ([that follows the antenna](#the-calibration-follows-the-antenna)), `iqtap`, `smtap`, `freq`, `hold` with `pwr` and `venv`, `vin`, `ipa`, `sweep`, `status`, `stop` |
 | `codec` | the board: `status` (peaks of I and Q at the ADC, the load of core 1, overruns), `swap on\|off` (I and Q swapped: the spectrum mirrored), `tone <Hz>\|off` (a test tone to the headphones and the loudspeaker) |
-| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna), `mic [<Hz>\|off] [db=]` (a tone at the microphone), `pa [amam=] [ampm=] [v0=] [ft=] [ftdeg=]\|ideal` (the class E stage's AM-AM, AM-PM and feedthrough), `stage [ok\|open\|short\|network]` (a joint of the stage, for `cal stage`), `tx [env=] [si=]` (the delays `cal polar` finds), `xtal [<ppb>]` (the Si5351's crystal off, for `cal freq`), `antenna [swr=] \| [res=<Hz> q=]` (the load: a fixed SWR, or an antenna resonant at `res`, for `ana sweep`), `supply [<V>]` (the 13.8 V; 0: unplugged, the PC's USB alone) |
+| `sim` | the simulator only: `iq [gain=] [phase=]` (the detector's I/Q error), `carrier [<Hz>\|off] [dbm=]` (a steady carrier at the antenna), `mic [<Hz>\|off] [db=]` (a tone at the microphone), `pa [amam=] [ampm=] [v0=] [ft=] [ftdeg=]\|ideal\|real` (the class E stage's AM-AM, AM-PM and feedthrough; `real`: as computed, into any antenna), `stage [ok\|open\|short\|network]` (a joint of the stage, for `cal stage`), `tx [env=] [si=]` (the delays `cal polar` finds), `xtal [<ppb>]` (the Si5351's crystal off, for `cal freq`), `antenna [swr=] [deg=] \| [res=<Hz> q=]` (the load: a fixed SWR, with `deg` the angle of its reflection for `pa real`, or an antenna resonant at `res`, for `ana sweep`), `supply [<V>]` (the 13.8 V; 0: unplugged, the PC's USB alone) |
 | `usb` | the board: `status` (both streams, the ring's fill, the PC's clock against the radio's in ppm, the PC's level and strongest tone), `tone <Hz>\|off` (a test tone to the PC), `monitor on\|off` (the PC's audio to the loudspeaker) |
 | `lcd` | the board: `status`, `turn on\|off` (the picture by 180°), `rgb on\|off` (red and blue swapped), `invert on\|off`, `clock <MHz>` (SPI), `light <0-100>`, `reset` (the controller's reset through GPIO1 of U1003, its start and the picture again); `set save` keeps the first three |
 | `touch` | the board: `status` (raw values, pressure, the point on the screen), `cal x0= x1= y0= y1= [swap]` (from the raw values at the left, right, top and bottom edge; `cal save` keeps it) |
@@ -378,7 +379,7 @@ address makes the simulated radio the 5 W board.
 The 4″ display (480 × 320, ST7796S on SPI, the resistive touch through the XPT2046 on the module) gets its screens
 from LVGL; the spectrum and the waterfall OSW draws itself, pixel by pixel. All of them, as the firmware draws them:
 
-![Every screen of the radio: receive, bands, frequency, memory, DSP, transmit, voice, CW, FT8, FT4, WSPR, four of SSTV, the antenna analyser, the menu, the settings, the self-test and the touch calibration](docs/ui/osw-ui.png)
+![Every screen of the radio: receive, bands, frequency, CB channels, memory, DSP, transmit, voice, CW, FT8, WSPR, four of SSTV, the antenna analyser, the menu, the settings, the self-test and the touch calibration](docs/ui/osw-ui.png)
 
 *The 25 W radio in the [simulator](#simulator); the band, its stations and their call signs are invented. One after the
 other and moving: [osw-ui.gif](docs/ui/osw-ui.gif); each one at its real size, 480 × 320: [25 W](docs/ui/25w),
@@ -396,7 +397,8 @@ The screens, one by one:
   spectrum and waterfall over 48 kHz with the band plan and the passband, where a tap tunes to the signal and a drag
   moves the band under the finger; the keys BAND, MODE, FILTER and DSP (NR, NB, notch, AGC, SQL, SAM), whose sheets
   slide in from below, TX (the transmit screen) and MENU. While a scan runs, the line under the frequency says what
-  it does.
+  it does. On 11 m the channel stands large before its frequency while the knob steps through the
+  [CB channels](#cb-channels); the box CH beside it switches between the channels and the frequency.
 - **Bands** (the key BAND, a button, or the menu): a tile per band and one for the broadcast bands (SWL), each with
   where a tap goes and what the band allows: receive only, the stage not fitted, 11 m locked by JP203, or the power.
   ENTER opens a keypad for any frequency from 2.5 to 33 MHz. MEMORY opens the sixteen memory channels: a channel
@@ -552,7 +554,8 @@ minutes. `rx cw` gives the text, the speed and the SNR, `rx cw clear` starts afr
 **Memory channels and the scan** (`src/app/mem.c`): sixteen channels in the settings, each a frequency and a mode
 (`mem store 3`, `mem recall 3`, `mem clear 3`; `set save` keeps them; MEMORY on the band screen). `mem scan` steps
 through the channels that are set, `mem scan band` through the band of the dial from the dial up, in steps of the mode
-(1 kHz in SSB and the data modes, 500 Hz in CW, 5 kHz in AM, 10 kHz in FM). Each frequency is measured for two
+(1 kHz in SSB and the data modes, 500 Hz in CW, 5 kHz in AM, 10 kHz in FM), on 11 m through the
+[CB channels](#cb-channels) while the knob steps through them. Each frequency is measured for two
 spectrum lines after the tuning (about 130 ms), and the scan stops on a signal: above the squelch when it is set, else
 above S5 (−97 dBm in the passband); it goes on once the signal has been gone for 3 s. Tuning by hand, a transmission or
 `mem stop` ends it, and the event `scan` reports where it stopped.
@@ -622,7 +625,9 @@ PLL B every 64 µs, or centred on the envelope's nulls, and a PIO writes them on
 ([`src/dsp/sipio.h`](src/dsp/sipio.h); the synthesizer plans the carrier so that the numerator stays in a window of at
 least ±8 kHz where only these four registers change). Its magnitude, projected on the phase the Si5351 really runs,
 drives the envelope converter: a PWM word every period of 2.6 µs (384.6 kHz, 195 levels, noise-shaped, 20 ns of dead
-time at each edge). Words and frames go into two rings, 1.66 ms ahead of the hardware.
+time at each edge). Words and frames go into two rings, 1.66 ms ahead of the hardware. Before that the band's
+calibration takes the stage's own curves off, AM-AM from the supply and AM-PM from the phase, and
+[follows the antenna](#the-calibration-follows-the-antenna) while somebody speaks.
 
 **The hardware** (txhw.c): PWM7 on GP14 and GP15 takes its word from a DMA ring of 1024 every period; the PIO takes
 the frames' words in batches of what is written; the ADC samples the microphone, FWD and REF in turn at 375 kS/s; an
@@ -1033,6 +1038,56 @@ per band. `osw_tests txcal` runs each routine on the simulated board, whose stag
 and whose Si5351 a latency (`sim pa`, `sim tx`, `sim xtal`), and checks that each finds them; it also gives the stage a
 short, an open joint and an open network (`sim stage`). `osw_tests gui` runs the S-meter step from the self-test screen.
 
+### The calibration follows the antenna
+
+`cal polar` is made into a dummy load, and into an antenna that is not 50 Ω the stage bends the phase otherwise: into
+SWR 2 the intermodulation of −43 to −50 dBc comes to −29 to −40 dBc at the worst angle
+([the calculation](../../sim/pa/README.md#the-calibration-and-the-antenna)). So the calibration follows the antenna
+while the radio transmits SSB (29 December 2026; [`src/dsp/pdtrack.c`](src/dsp/pdtrack.c) has the method,
+[`src/app/txfollow.c`](src/app/txfollow.c) is its place in the radio). It needs no tone, no pause and no button:
+
+1. Core 1 records 5.4 ms of what it sends, the supply asked for and the phase the Si5351 runs, and what the receiver
+   hears of it at the tap.
+2. Core 0 finds how much later the tap comes, takes off the 12 kHz between the carrier and the receive LO, and fits the
+   stage's characteristic, its output over its supply in 16 points, to the last 40 of these stretches, about a second of
+   speech. This is the stage itself, not what the correction in use leaves over: a wrong table does not lead it astray.
+   Points that the voice has not reached follow their neighbours.
+3. Every third stretch the transmitter gets the predistortion that fits, and the delay of the envelope against the
+   phase, which the antenna shifts by some microseconds through the envelope's filter.
+4. When the known characteristic suddenly explains less, the antenna is another one: what was learnt before is forgotten
+   at once.
+
+In the simulator, with the stages as computed (`sim pa real`) and a voice at the microphone, the third-order
+intermodulation of two tones in dBc, at the worst of eight angles (`osw_tests followswr`):
+
+| Board, band | Dummy load | SWR 1.5, calibrated into 50 Ω | ... after 2 s of speech | SWR 2, calibrated into 50 Ω | ... after 2 s of speech |
+|---|---|---|---|---|---|
+| 25 W, 80 m | −48 | −36 | −47 | −32 | −45 |
+| 25 W, 40 m | −49 | −37 | −48 | −33 | −47 |
+| 25 W, 20 m | −49 | −42 | −48 | −36 | −47 |
+| 25 W, 10 m | −48 | −38 | −47 | −34 | −45 |
+| 5 W, 80 m | −47 | −38 | −46 | −35 | −46 |
+| 5 W, 40 m | −45 | −38 | −45 | −37 | −44 |
+| 5 W, 20 m | −46 | −40 | −45 | −36 | −44 |
+| 5 W, 10 m | −44 | −36 | −43 | −33 | −42 |
+
+- **What it learns from:** speech from the microphone, the PC or a voice memory in USB, LSB and the data modes, and the
+  two-tone. Silence, a whisper, a steady tone (FT8, CW, a carrier), AM and FM teach it nothing and change nothing; nor
+  does a stretch that the receiver heard clipped, or one in which it hears something else than the own signal.
+- **What stays as it is:** the power and every limit. At full scale the transmitter asks for the supply that the
+  protection allows and never for more, whatever has been learnt.
+- **How long it is kept:** in RAM, for each band, until the radio is switched off. It starts from the band's
+  `cal polar`, and a new one takes its place; without one it starts from an ideal stage and is at −40 dBc or better
+  after a second.
+- **The console:** `cal follow` says what it has learnt: the stretches used and dropped, what the characteristic leaves
+  unexplained of the tap's signal, the tap's delay, and how far the phase and the gain lie off the calibration; `cal
+  follow forget` goes back to the calibration, `set follow 0` switches it off.
+
+`osw_tests follow` tries the method on a stage known exactly, then the radio on both boards: at the antenna, with
+silence, tones, AM and FM in between, with an antenna that changes while somebody speaks, after a calibration, and
+without one. What the simulator cannot tell is how the tap sounds on the board while it transmits; two tones into 75 and
+100 Ω will show it there.
+
 What `cal stage` cannot see is a joint that is only poor: the EPC2052 has several bumps for the drain and for the source,
 and with one of them open or full of voids the stage gives the same power from the same current. Only its transistor
 gets warmer. A thermal camera shows that before the heat sink is on, an X-ray at any time.
@@ -1058,6 +1113,9 @@ country, and the levels on 20 m follow the mockup. What you hear is the firmware
 - **Either board:** the 25 W board, or with `--board 5w`, in the browser with `?board=5w` behind the address, the 5 W
   board: its ID, its stage with its limits, its sensors and its tap. `sim supply 0` pulls the plug of the 13.8 V,
   `sim supply 13.8` puts it back.
+- **The antenna:** `sim antenna swr=2 deg=180` hangs one of SWR 2 with that angle of its reflection on the radio, and
+  `sim pa real` puts the class E stages in as [sim/pa](../../sim/pa/README.md#the-calibration-and-the-antenna) computes
+  them for it, up to SWR 2, with the filter of the envelope. Without it the stage is ideal, whatever hangs on it.
 - **In the tests:** `osw_tests gui` draws the screen and checks it pixel by pixel, tunes by tapping and dragging and
   works through the sheets; the CI keeps the screenshots (artifact `osw-sim-report`, folder `screens`). The workflow that
   publishes the page runs its WebAssembly first ([`test/web_smoke.mjs`](test/web_smoke.mjs), for both boards): the
@@ -1084,6 +1142,33 @@ line under the frequency says it while it is not the frequency. As the encoder p
 press acts 300 ms after the release (a second push within that is the double press); a radio with saved settings from
 before keeps its old map until `keys defaults` and `set save`.
 
+**The knob rests while the display is touched** (the owner's wish of 29 December 2026): the hand that paints a picture
+for SSTV or taps lies over the knob, which is sunk into the lid beside the display. From the touch until half a second
+after it, turning and pushing do nothing, and nothing comes after; the mark under the tuning step turns grey, and the
+line under the frequency says so when somebody turns all the same. The two buttons keep working, and so does everything
+that ends a transmission: a push during a transmission counts, and letting go of a PTT on the knob always ends it. A
+touch longer than 10 s is no finger (a panel out of order, something that lies on it), and the knob works again. `set
+knob_quiet 0` switches it off.
+
+### CB channels
+
+On 11 m, and only there, the knob steps through the CB channels (the owner's wish of 29 December 2026): 1 to 40 on
+26.965 to 27.405 MHz, in their own order (channel 23 is 27.255, 24 is 27.235, 25 is 27.245 MHz), then the further German
+channels 41 to 80 on 26.565 to 26.955 MHz, and from 80 to 1 again. The channel stands large before its frequency.
+
+- **To the frequency and back:** the box CH switches between the two, a tap on the channel goes to the frequency, and so
+  does the push of the knob, which picks the tuning step: on 11 m the channels come after the largest step. The choice
+  is a setting (`cb_knob`), kept with `set save`; the channels are the standard.
+- **Beside a channel** the display shows the frequency, and the first detent goes to the nearest channel.
+- **A tap or a drag in the spectrum** ends on the nearest channel, and the scan of the band goes from channel to
+  channel.
+- **The console:** `channel` says on which one the dial is, `channel 19` tunes to one; `freq` and the front panel in the
+  browser give it as well.
+- **Transmitting** stays as it was: on 1 to 40 only with JP203 cut and `set tx11 1`; 41 to 80 lie below the band of the
+  firmware's table, and the radio only receives there, whatever is set.
+
+`osw_tests knob` tries both, the knob at rest and the channels, on the simulated radio.
+
 ## Settings
 
 `set show` lists them: callsign, locator, language, ITU region, theme, backlight, the board (`board`, 25w or 5w: no
@@ -1096,8 +1181,9 @@ hang (`cw_hang`, ms), the sidetone (`sidetone`, percent of the volume), the moni
 volume), the compressor (`comp`, dB), the equaliser (`eq_low`, `eq_mid`, `eq_high`, dB) and VOX (`vox`, `vox_level`,
 `anti_vox`, `vox_hang`), the WSPR beacon (`wspr_dbm`, `wspr_pct`) and FT8 and FT4 (`ft8_w`, the power in W; `ft8_hz`,
 the audio frequency; `ft8_auto`, the automatic sequence), SSTV (`sstv_w`, the power in W; `sstv_mode`, the mode of a
-picture that is sent; `sstv_keep`, the received ones kept by themselves); the CW memories with `cw mem`, the memory channels with
-`mem store`. The settings screen
+picture that is sent; `sstv_keep`, the received ones kept by themselves), the calibration that follows the antenna
+(`follow`), the CB channels on the knob (`cb_knob`) and the knob at rest while the display is touched (`knob_quiet`);
+the CW memories with `cw mem`, the memory channels with `mem store`. The settings screen
 (MENU: Settings) shows the same list.
 The VFOs, the mode and the memory channels are kept with `set save` too. The calibration is kept apart: `set
 defaults` leaves it alone.

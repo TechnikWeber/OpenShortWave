@@ -207,13 +207,18 @@ static inline void gk_keys_value(gk_keys *k, int i, const char *v) {
 
 // ---------------------------------------------------------------- the frequency
 typedef struct {
-    alabel vfo, big, small, info;
-    lv_obj_t *ul, *hit;
-    int y;   // the baseline
+    alabel vfo, big, small, info, ch;
+    lv_obj_t *ul, *hit, *cap, *chb;
+    alabel chb_l;
+    int y;                  // the baseline
+    int8_t ch_on, quiet;    // how the box CH and the underline are drawn, -1: not yet
+    bool channel;           // the channel stands there instead of the frequency
 } gk_freq;
 
 // The VFO box, the digits (large: 44/26 px as on the receive screen, else 34/20 px), the underlined step digit
-// and the info line under it. A tap on a digit makes it the tuning step.
+// and the info line under it. A tap on a digit makes it the tuning step. On 11 m, while the knob steps through the CB
+// channels, the channel stands there large and its frequency after it; a tap on it goes to the frequency, one on the
+// box CH beside it back to the channels.
 void gk_freq_build(lv_obj_t *scr, gk_freq *f, int y_base, bool large, bool info);
 void gk_freq_update(gk_freq *f, const osw_radio *r);
 
@@ -291,7 +296,9 @@ static inline osw_radio *gk_radio(void) {
     return &g_app.radio;
 }
 int gk_band_now(void);                                  // the band of the dial, -1 between the bands
+int gk_band_shown(void);                                // ... for its name: 11 m on the CB channels 41 to 80 too
 void gk_band_label(int i, char *buf, size_t n);         // "20 m", or an en dash
+bool gk_band_locked(int i);                             // 11 m, while JP203 or the setting tx11 keeps it silent
 void gk_upper(char *dst, const char *src, size_t n);
 void gk_mode_text(osw_mode m, char *buf, size_t n);   // the mode in capitals; AM through the synchronous detector: SAM
 void gk_width_text(int hz, char *buf, size_t n, bool unit_k);   // "2.7 kHz", or "2.7k"

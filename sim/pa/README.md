@@ -72,11 +72,13 @@ python3 -m venv .venv
 # both boards
 .venv/bin/python sim/pa/antenna.py              # the calibration and the antenna, about 6 minutes on 8 cores
 .venv/bin/python sim/pa/antenna.py --plot       # table and figure again from results/antenna.json
+.venv/bin/python sim/pa/antenna.py --curves     # the stages at every load for the firmware's simulator, 4 minutes
 ```
 
 `--quick` writes to `results/` too. Run the full version before committing results. After `limits25.py` or `limits5.py`
 run `firmware/osw/tools/gen_limits.py`: it writes both boards' limits into the firmware, and the CI checks that they
-are current. `coupler25.py` and `limits5.py` load ngspice as a shared library: the `ngspice.dll` of KiCad 10 on
+are current. The same goes for `antenna.py --curves` and `firmware/osw/tools/gen_simpa.py`, which gives the simulator
+the stages. `coupler25.py` and `limits5.py` load ngspice as a shared library: the `ngspice.dll` of KiCad 10 on
 Windows, `libngspice` on Linux (package `libngspice0` or `ngspice`), or the file that `NGSPICE_LIB` names.
 
 ## The model in short
@@ -374,9 +376,11 @@ Every point is one angle.
   moves as well, since the stage draws another current: by up to 8 µs, which alone would still give −65 dBc.
 - **Calibrated at the antenna the transmitter is clean again,** within 5 dB of the dummy load: −43 dBc or better on the
   25 W board, −41 dBc on the 5 W board.
-- **So the calibration has to follow the antenna.** The boards have what it takes: while transmitting, the receiver
-  hears the own signal through the tap. The firmware does not do it yet ([NEXT.md](../../NEXT.md#firmware-open)). An
-  antenna tuner helps too, since it keeps the stage near 50 Ω.
+- **So the calibration follows the antenna.** The boards have what it takes: while transmitting, the receiver hears the
+  own signal through the tap. Since 29 December 2026 the firmware learns the stage from the speech itself
+  ([how](../../firmware/osw/README.md#the-calibration-follows-the-antenna)). In the simulator, which takes its stages
+  from this calculation, two seconds of speech bring the worst angle of SWR 2 back to −45 dBc or better on the 25 W
+  board and to −42 dBc on the 5 W board. An antenna tuner helps too, since it keeps the stage near 50 Ω.
 - CW, FT8, FT4, WSPR, FM and SSTV have a constant envelope; none of this concerns them.
 - **The model:** one frequency per band (3.7, 7.1, 14.175 and 28.25 MHz) and fixed loads; that the firmware may lower
   V_ENV into a mismatch is left out. On the 25 W board 100 Ω across the 1.1 nH between the drain and the network damp

@@ -11,6 +11,9 @@ antenna itself. Either calibration is wrong by 10 %, as everywhere in sim/polar.
 Run:  python3 sim/pa/antenna.py                       both boards, about 6 minutes on 8 cores, then plot
       python3 sim/pa/antenna.py --only 25w:20m,5w:10m these again, merged into results/antenna.json
       python3 sim/pa/antenna.py --plot                table and figure again from results/antenna.json
+      python3 sim/pa/antenna.py --curves              only the characteristics, into results/antenna_curves.json: what
+                                                      the firmware's simulator takes its stages from
+                                                      (firmware/osw/tools/gen_simpa.py), 4 minutes
 """
 import dataclasses as dc
 import json
@@ -121,12 +124,25 @@ def chain(job):
     return out
 
 
+def stage_jobs(want):
+    jobs = [("5w", band, loads()) for b, band in want if b == "5w"]
+    return jobs + [("25w", band, [z]) for b, band in want if b == "25w" for z in loads()]
+
+
+def curves():
+    want = [(b, band) for b in ("25w", "5w") for band in FREQ]
+    with Pool(7) as pool:
+        xs = [x for part in pool.map(stage, stage_jobs(want), chunksize=1) for x in part]
+    xs.sort(key=lambda r: (r["board"], list(FREQ).index(r["band"]), r["swr"], r["ang"]))
+    short = lambda x: [float(f"{y:.5g}") for y in x] if isinstance(x, list) else x
+    (OUT / "antenna_curves.json").write_text(
+        "[\n" + ",\n".join(json.dumps({k: short(y) for k, y in x.items()}) for x in xs) + "\n]\n")
+
+
 def simulate(only=None):
     want = [(b, band) for b in ("25w", "5w") for band in FREQ if only is None or (b, band) in only]
-    jobs = [("5w", band, loads()) for b, band in want if b == "5w"]
-    jobs += [("25w", band, [z]) for b, band in want if b == "25w" for z in loads()]
     with Pool(7) as pool:
-        xs = [x for part in pool.map(stage, jobs, chunksize=1) for x in part]
+        xs = [x for part in pool.map(stage, stage_jobs(want), chunksize=1) for x in part]
         ref = {(x["board"], x["band"]): x for x in xs if x["swr"] == 1.0}
         new = pool.map(chain, [(ref[x["board"], x["band"]], x) for x in xs], chunksize=1)
     old = json.loads((OUT / "antenna.json").read_text()) if only is not None else []
@@ -181,6 +197,9 @@ def plot(res):
 
 
 def main():
+    if "--curves" in sys.argv:
+        curves()
+        return
     if "--plot" in sys.argv:
         res = json.loads((OUT / "antenna.json").read_text())
     else:

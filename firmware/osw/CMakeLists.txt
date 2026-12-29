@@ -79,6 +79,7 @@ set(OSW_DSP_SRC
     src/dsp/spectrum.c
     src/dsp/speech.c
     src/dsp/sstv.c
+    src/dsp/pdtrack.c
     src/dsp/tapm.c
     src/dsp/txdsp.c
 )
@@ -100,6 +101,7 @@ set(OSW_APP_SRC
     src/app/synth.c
     src/app/tx.c
     src/app/txcal.c
+    src/app/txfollow.c
     src/app/mem.c
     src/app/qlog.c
     src/app/uac.c
@@ -195,7 +197,7 @@ if(OSW_HOST)
 
     # the application on simulated devices, with the invented band of the receiver
     add_library(osw_app STATIC ${OSW_APP_SRC} platform/host/hal_host.c platform/host/simband.c
-                platform/host/simpic.c)
+                platform/host/simpa.c platform/host/simpa_tab.c platform/host/simpic.c)
     target_include_directories(osw_app PUBLIC src/app platform/host)
     target_compile_options(osw_app PRIVATE -Wall -Wextra -Werror -Wshadow)
     target_link_libraries(osw_app PUBLIC osw_core osw_ft8lib)
@@ -237,6 +239,8 @@ if(OSW_HOST)
         test/test_txdsp.c
         test/test_tx.c
         test/test_txcal.c
+        test/test_follow.c
+        test/test_knob.c
         test/test_speech.c
         test/test_mem.c
         test/test_cwdec.c

@@ -265,7 +265,8 @@ function showRadio(r) {
   if (st.target == null) drawFreq(R.dial);
   $('vfo').textContent = (R.vfo || 'a').toUpperCase();
   $('mode').textContent = modeLabel(R.mode, st.rx && st.rx.sam);
-  $('band').textContent = !R.band || R.band === 'none' ? 'general coverage' : R.band.replace('m', ' m');
+  $('band').textContent = R.channel ? `11 m, channel ${R.channel}`
+    : !R.band || R.band === 'none' ? 'general coverage' : R.band.replace('m', ' m');
   $('rit').textContent = R.rit_hz ? `RIT ${R.rit_hz > 0 ? '+' : ''}${R.rit_hz} Hz` : '';
   $('split').textContent = R.split ? 'split' : '';
   $('txf').textContent = R.split ? `transmits on ${fmtHz(R.tx_hz)} Hz` : '';

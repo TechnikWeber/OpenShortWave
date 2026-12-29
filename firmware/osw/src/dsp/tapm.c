@@ -5,29 +5,16 @@
 #include <math.h>
 #include <string.h>
 
+#include "turn.h"
+
 #define STRETCH 32   // samples between two exact phases of the bins and of the window
 
 static inline void fence(void) {
     __atomic_thread_fence(__ATOMIC_SEQ_CST);
 }
 
-// sin and cos of 2 pi x, x in turns, within 3e-7 (no double arithmetic: core 1 has no double FPU)
-static cpx turn(float x) {
-    x -= floorf(x + 0.5f);                       // -0.5..0.5
-    float qf = floorf(x * 4.0f + 0.5f);          // quadrant
-    float r = (x - 0.25f * qf) * 6.28318531f, r2 = r * r;
-    float s = r * (1.0f + r2 * (-1.6666667e-1f + r2 * (8.3333333e-3f + r2 * -1.9841270e-4f)));
-    float c = 1.0f + r2 * (-0.5f + r2 * (4.1666667e-2f + r2 * (-1.3888889e-3f + r2 * 2.4801587e-5f)));
-    switch ((int)qf & 3) {
-    case 0: return (cpx){c, s};
-    case 1: return (cpx){-s, c};
-    case 2: return (cpx){-c, -s};
-    default: return (cpx){s, -c};
-    }
-}
-
 static cpx phasor(uint64_t ph) {   // e^(j 2 pi ph / 2^64)
-    return turn((float)(uint32_t)(ph >> 40) * (1.0f / 16777216.0f));
+    return turn_cpx((float)(uint32_t)(ph >> 40) * (1.0f / 16777216.0f));
 }
 
 void tapm_start(tapm_t *m, const double *f_hz, int nbins, double fs) {
@@ -128,7 +115,7 @@ static void feed(tapm_t *m, const cpx *iq, int n) {
                 m->res.t0 = m->t;
             float wv[STRETCH], pw = 0.0f, pk = m->peak, dn = 1.0f / (float)m->cur_n;
             for (int i = 0; i < c; i++) {   // the Hann window 0.5 - 0.5 cos(2 pi i / n)
-                wv[i] = 0.5f - 0.5f * turn((float)(m->i + (uint32_t)i) * dn).re;
+                wv[i] = 0.5f - 0.5f * turn_cpx((float)(m->i + (uint32_t)i) * dn).re;
                 const cpx x = iq[j + i];
                 pw += x.re * x.re + x.im * x.im;
                 float ax = fabsf(x.re), ay = fabsf(x.im);

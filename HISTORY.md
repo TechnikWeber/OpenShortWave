@@ -1091,6 +1091,40 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        adds none any more where one stands as close as the nearest free spot. Now it asks for none, on neither board.
      - **The two wishes of the owner for the firmware** (the knob quiet while the display is touched, CB channels on
        11 m) are kept for later (NEXT.md).
+   - z42. **The calibration follows the antenna, CB channels on the knob, the knob at rest under the hand, 29 December
+     2026.** The owner approved the proposal of z41 and both wishes, with the channels 41 to 80. All of it is firmware,
+     so both boards have it.
+     - **First the simulator:** its stage was ideal and did not care for the antenna. `antenna.py --curves` writes what
+       the class E stages of both boards put out at 17 loads per band, `gen_simpa.py` takes it into the simulator (`sim
+       pa real`, `sim antenna swr= deg=`), with the filter of the envelope. The simulated codec took its samples of the
+       tap at uneven times; now it averages evenly.
+     - **Two faults of the predistortion** came to light with it. Between the points of the calibration magnitude and
+       phase ran straight instead of the phasor, which is wrong near V = 0, where the phase turns by up to 90° and
+       hardly anything comes out. And below the calibration's power the largest envelopes were cut off, because full
+       scale was worth the supply and not the output there.
+     - **The method** (`pdtrack.c`, `txfollow.c`; [the firmware's
+       README](firmware/osw/README.md#the-calibration-follows-the-antenna)): stretches of 5 ms of what is sent and what
+       the tap hears, a least-squares fit of the stage itself to the last 40 of them, every third one a new table for
+       the transmitter. The stage and not the error that is left, so nothing can build up. Smooth from point to point,
+       so that a low voice does not bend the top; how smooth follows from what stays unexplained.
+     - **What was missing at first:** at a few angles the calibration into 50 Ω, which happened to fit there, was
+       better. The antenna also shifts the delay of the envelope's filter, by a few microseconds. That is measured where
+       the envelope rises and falls, and corrected through the latency of the Si5351: up to 3 dB at the worst angle.
+     - **Result** in the simulator, at the worst of eight angles of SWR 2, after two seconds of speech: −45 to −47 dBc
+       on the 25 W board instead of −32 to −36 dBc, −42 to −46 dBc on the 5 W board instead of −33 to −37 dBc. With a
+       receiver that has a DC offset, an image at −26 dB, noise at −50 dB and a crystal 0.8 Hz off, −42 dBc or better.
+       Silence, a whisper, steady tones, AM and FM teach it nothing; an antenna that changes while somebody speaks is
+       learnt within a second. The power stays the same, and no limit has changed.
+     - **CB channels:** 1 to 80 on the knob, the channel large on the display. 41 to 80 lie below the band in `bands.c`
+       and stay receive only; that table has not changed. The scan of the band searched 11 m in FM between the channels,
+       in steps of 10 kHz from 26.970 MHz; now it goes from channel to channel.
+     - **The knob rests** from the touch until half a second after it. Whatever ends a transmission still works, and a
+       touch of more than 10 s does not count.
+     - **Shown:** the CB channels are a new picture in the tour of the screens, in the animation and in the 3D view; FT8
+       and FT4, which look alike, share one in the overview.
+     - **Found on the way, not changed,** as both concern the protection or the power: the SWR trip can be a false alarm
+       on a falling envelope, and into a mismatch the stage gives another power than the one set
+       ([NEXT.md](NEXT.md#firmware-open)).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

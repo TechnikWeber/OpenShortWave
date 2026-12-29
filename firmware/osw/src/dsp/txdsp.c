@@ -275,80 +275,94 @@ float txd_pd_th(const txd_pd *pd, float v) {
     return tab(pd->th_of_v, v / pd->v_max);
 }
 
+float txd_pd_a(const txd_pd *pd, float v) {   // v_of_a the other way round
+    int lo = 0, hi = TXD_PD_N - 1;
+    if (v >= pd->v_of_a[hi])
+        return pd->a_max + (v - pd->v_of_a[hi]);
+    while (hi - lo > 1) {
+        int m = (lo + hi) / 2;
+        if (pd->v_of_a[m] > v)
+            hi = m;
+        else
+            lo = m;
+    }
+    float d = pd->v_of_a[hi] - pd->v_of_a[lo], f = d > 0.0f ? (v - pd->v_of_a[lo]) / d : 1.0f;
+    return pd->a_max * ((float)lo + (f > 0.0f ? f : 0.0f)) / (float)(TXD_PD_N - 1);
+}
+
 bool txd_pd_build(txd_pd *pd, const float *mag, const float *ph, int n, float vtop) {
     memset(pd, 0, sizeof *pd);
     if (n < 4 || n > 64 || !(vtop > 0.05f && vtop <= 1.5f))
         return false;
-    // the measured points and above them the ideal stage, as far as 1.3 of V_ENV for the rated power
-    enum { M = 72 };
-    float vm[M], am[M], pm[M];
-    int m = 0;
-    for (int k = 0; k < n; k++, m++) {
-        vm[m] = vtop * (float)k / (float)(n - 1);
-        am[m] = mag[k];
-        pm[m] = ph[k];
-        if (!(am[m] >= 0.0f && am[m] < 3.0f && fabsf(pm[m]) < 3.2f))
+    for (int k = 0; k < n; k++)
+        if (!(mag[k] >= 0.0f && mag[k] < 3.0f && fabsf(ph[k]) < 3.2f))
             return false;
-    }
-    float step = vtop / (float)(n - 1);
-    while (vm[m - 1] < 1.3f && m < M) {
-        vm[m] = vm[m - 1] + step;
-        am[m] = am[m - 1] + step * (am[n - 1] / vtop);   // the top's gain
-        pm[m] = pm[n - 1];
-        m++;
+    // The characteristic at the supplies of the phase's table, from the top down. Between the points measured the
+    // phasor runs straight, not its magnitude and phase: near V = 0 the phase turns by up to 90 degrees from the
+    // feedthrough's to the stage's, and by far the most of that where hardly anything comes out. Above the points the
+    // ideal stage, as far as 1.3 of V_ENV for the rated power.
+    float am[TXD_PD_N];
+    pd->v_max = vtop > 1.3f ? vtop : 1.3f;
+    float step = pd->v_max / (float)(TXD_PD_N - 1), th = ph[n - 1];
+    for (int i = TXD_PD_N - 1; i >= 0; i--) {
+        float v = step * (float)i, x = (i ? v : 0.5f * step) / vtop * (float)(n - 1);   // at 0 the phase of half a step
+        if (v >= vtop) {
+            am[i] = mag[n - 1] * v / vtop;
+        } else {
+            int k = (int)x > n - 2 ? n - 2 : (int)x;
+            float f = x - (float)k, s0, c0, s1, c1;
+            fsincos(ph[k], &s0, &c0);
+            fsincos(ph[k + 1], &s1, &c1);
+            float g0 = (1.0f - f) * mag[k], g1 = f * mag[k + 1], re = g0 * c0 + g1 * c1, im = g0 * s0 + g1 * s1;
+            am[i] = i ? sqrtf(re * re + im * im) : mag[0];
+            th += wrapf(fatan2(im, re) - th);
+        }
+        pd->th_of_v[i] = th;
     }
     // AM-AM: rising from its least value on (polarsim.Predistorter), then inverted
     int i0 = 0;
-    for (int k = 1; k < m; k++)
-        if (am[k] < am[i0])
-            i0 = k;
-    for (int k = i0 + 1; k < m; k++)
-        if (am[k] <= am[k - 1])
-            am[k] = am[k - 1] + 1e-6f;
-    pd->a_max = am[m - 1];
-    pd->v_max = vm[m - 1];
+    for (int i = 1; i < TXD_PD_N; i++)
+        if (am[i] < am[i0])
+            i0 = i;
+    for (int i = i0 + 1; i < TXD_PD_N; i++)
+        if (am[i] <= am[i - 1])
+            am[i] = am[i - 1] + 1e-6f;
+    pd->a_max = am[TXD_PD_N - 1];
     if (!(pd->a_max > 0.1f))
         return false;
-    int k = i0;
-    for (int i = 0; i < TXD_PD_N; i++) {
+    for (int i = 0, k = i0; i < TXD_PD_N; i++) {
         float a = pd->a_max * (float)i / (float)(TXD_PD_N - 1);
-        if (a <= am[i0]) {
-            pd->v_of_a[i] = vm[i0];
-            continue;
-        }
-        while (k + 1 < m - 1 && am[k + 1] < a)
+        while (k + 2 < TXD_PD_N && am[k + 1] < a)
             k++;
         float f = (a - am[k]) / (am[k + 1] - am[k]);
-        f = f < 0.0f ? 0.0f : f > 1.0f ? 1.0f : f;
-        pd->v_of_a[i] = vm[k] + f * (vm[k + 1] - vm[k]);
-    }
-    k = 0;
-    for (int i = 0; i < TXD_PD_N; i++) {   // AM-PM over the supply
-        float v = pd->v_max * (float)i / (float)(TXD_PD_N - 1);
-        while (k + 1 < m - 1 && vm[k + 1] < v)
-            k++;
-        float f = (v - vm[k]) / (vm[k + 1] - vm[k]);
-        f = f < 0.0f ? 0.0f : f > 1.0f ? 1.0f : f;
-        pd->th_of_v[i] = pm[k] + f * (pm[k + 1] - pm[k]);
+        pd->v_of_a[i] = step * ((float)k + (f < 0.0f ? 0.0f : f > 1.0f ? 1.0f : f));
     }
     pd->on = true;
     return true;
 }
 
-void txd_set_pd(txd_t *t, const txd_pd *pd) {
-    if (pd && pd->on)
-        t->pd = *pd;
-    else
-        t->pd.on = false;
+bool txd_set_table(txd_t *t, const float *mag, const float *ph, int n, float vtop) {
+    t->pd_vpk = -1.0f;
+    return txd_pd_build(&t->pd, mag, ph, n, vtop);
 }
 
-// The stage's phase for an envelope of magnitude m (of full scale) now, and with it the supply's scale.
-static float pd_phase(const txd_t *t, float m) {
-    float d_rated = t->d_rated;
-    if (!t->pd.on || d_rated < 1e-4f)
+// The supply at full scale now, of V_ENV for the rated power, and in t->pd_apk what the stage puts out there: the
+// largest envelope is worth that much, so that it takes all of the supply and no more, whatever the power is.
+static float pd_top(txd_t *t) {
+    float vpk = t->d_peak / t->d_rated;
+    if (vpk != t->pd_vpk) {
+        t->pd_vpk = vpk;
+        t->pd_apk = txd_pd_a(&t->pd, vpk);
+    }
+    return vpk;
+}
+
+// The stage's phase for an envelope of magnitude m (of full scale) now.
+static float pd_phase(txd_t *t, float m) {
+    if (!t->pd.on || t->d_rated < 1e-4f)
         return 0.0f;
-    float apk = t->d_peak / d_rated;
-    return txd_pd_th(&t->pd, txd_pd_v(&t->pd, m * apk));
+    pd_top(t);
+    return txd_pd_th(&t->pd, txd_pd_v(&t->pd, m * t->pd_apk));
 }
 
 // ---------------------------------------------------------------- the phase
@@ -448,7 +462,7 @@ static void envelope(txd_t *t) {
         if (t->ej + 1 >= t->zj)
             return;
         cpx z = zat(t, t->ej);
-        float e;
+        float e, run = 0.0f;
         if (!has_phase(t)) {
             e = z.re > 0.0f ? z.re : 0.0f;
         } else {
@@ -457,12 +471,13 @@ static void envelope(txd_t *t) {
                 return;   // the interval around a is not planned yet
             while (t->qe + 1 < t->qn && (int32_t)(t->q[(t->qe + 1) & (TXD_QN - 1)].t * TXD_TK_PWM - a) <= 0)
                 t->qe++;
+            const txd_upd *u = &t->q[t->qe & (TXD_QN - 1)];
+            float da = (float)(int32_t)(a - u->t * TXD_TK_PWM) * (1.0f / TXD_TK_PWM);   // PWM periods since u
+            run = u->ph + TWO_PI_F * u->f_hz * da * T_PWM;   // the phase the Si5351 runs
             if (t->cfg.project) {
-                const txd_upd *u = &t->q[t->qe & (TXD_QN - 1)];
-                float da = (float)(int32_t)(a - u->t * TXD_TK_PWM) * (1.0f / TXD_TK_PWM);   // PWM periods since u
                 float th = pd_phase(t, sqrtf(z.re * z.re + z.im * z.im));
                 float s, c;
-                fsincos(u->ph + TWO_PI_F * u->f_hz * da * T_PWM + th, &s, &c);
+                fsincos(run + th, &s, &c);
                 e = z.re * c + z.im * s;   // the part of z along the phase the stage puts out
                 e = e > 0.0f ? e : 0.0f;
             } else {
@@ -470,11 +485,16 @@ static void envelope(txd_t *t) {
             }
         }
         e = e > 1.0f ? 1.0f : e;
-        float d_rated = t->d_rated, dp = t->d_peak;
-        if (t->pd.on && d_rated > 1e-4f && dp > 0.02f * d_rated) {   // AM-AM: the supply for e, not in the fades
-            float apk = dp / d_rated;
-            float v = txd_pd_v(&t->pd, e * apk) / apk;
+        if (t->pd.on && t->d_rated > 1e-4f && t->d_peak > 0.02f * t->d_rated) {   // AM-AM, not in the fades
+            float vpk = pd_top(t), v = txd_pd_v(&t->pd, e * t->pd_apk) / vpk;   // the supply for e
             e = v < 1.0f ? v : 1.0f;   // never above d_peak: the protection's limit of V_ENV
+        }
+        if (t->rec_n > 0) {
+            float v = t->d_rated > 1e-4f ? e * t->d_peak / t->d_rated * TXD_REF_V : 0.0f;
+            t->rec->v = (uint16_t)(v < 65535.0f ? v : 65535.0f);
+            t->rec->th = (uint16_t)(int32_t)lroundf(run * (65536.0f / TWO_PI_F));
+            t->rec++;
+            t->rec_n--;
         }
         t->pk_e = e > t->pk_e ? e : t->pk_e;
         t->e_last = e;
@@ -539,4 +559,10 @@ int txd_finish(txd_t *t) {
 
 uint32_t txd_lag(const txd_t *t) {
     return (uint32_t)lag(t);
+}
+
+uint32_t txd_record(txd_t *t, txd_ref *ref, int n) {
+    t->rec = ref;
+    t->rec_n = ref ? n : 0;
+    return t->ej;
 }

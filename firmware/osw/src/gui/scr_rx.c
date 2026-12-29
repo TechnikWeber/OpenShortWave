@@ -149,6 +149,8 @@ static void tune_to(int64_t f, int64_t round_hz) {
     if (g_app.locked || f <= 0)
         return;
     f = (f + round_hz / 2) / round_hz * round_hz;
+    if (app_cb_knob())   // the CB channel under the finger
+        f = cb_channel_hz(cb_nearest((uint32_t)f));
     radio_set_vfo(r, r->cur, (uint32_t)f);
 }
 
@@ -211,7 +213,7 @@ static void update_status(void) {
     char t[32];
     osw_radio *r = gk_radio();
     set_text(R.rx_l, "RX");
-    int b = gk_band_now();
+    int b = gk_band_shown();
     gk_band_label(b, t, sizeof t);
     set_text(R.band, b >= 0 ? t : "");
     gk_mode_text(r->mode, t, sizeof t);
@@ -231,8 +233,12 @@ static void update_status(void) {
 
 static void update_info(void) {
     osw_radio *r = gk_radio();
-    char t[96], st[16], rit[24];
+    char t[96], st[16], stp[24], rit[24];
     step_text(r->step_hz, st, sizeof st);
+    if (app_cb_knob())
+        snprintf(stp, sizeof stp, "knob: channels");
+    else
+        snprintf(stp, sizeof stp, "step %s", st);
     if (r->rit_on)
         snprintf(rit, sizeof rit, "RIT %+.2f", r->rit_hz / 1000.0);
     else
@@ -252,14 +258,16 @@ static void update_info(void) {
         if (r->mode == MODE_AM && g_rx.sam) {   // instead of the split: the synchronous detector
             float hz = rxd_sam_hz(&g_rx.dsp);
             if (rxd_sam_lock(&g_rx.dsp) > 0.5f)
-                snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   SAM locked %+.0f Hz", rit, st, (double)hz);
+                snprintf(t, sizeof t, "%s   \xc2\xb7   %s   \xc2\xb7   SAM locked %+.0f Hz", rit, stp, (double)hz);
             else
-                snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   SAM searching", rit, st);
+                snprintf(t, sizeof t, "%s   \xc2\xb7   %s   \xc2\xb7   SAM searching", rit, stp);
         } else {
-            snprintf(t, sizeof t, "%s   \xc2\xb7   step %s   \xc2\xb7   split %s", rit, st, r->split ? "on" : "off");
+            snprintf(t, sizeof t, "%s   \xc2\xb7   %s   \xc2\xb7   split %s", rit, stp, r->split ? "on" : "off");
         }
         break;
     }
+    if (app_knob_ignored())
+        snprintf(t, sizeof t, "the knob rests while the display is touched");
     scan_view v;
     scan_get(&v);
     if (v.kind != SCAN_OFF) {   // the scan instead: what it does
@@ -276,7 +284,7 @@ static void update_keys(void) {
     char t[32];
     osw_radio *r = gk_radio();
     int b = gk_band_now();
-    gk_band_label(b, t, sizeof t);
+    gk_band_label(gk_band_shown(), t, sizeof t);
     gk_keys_value(&R.k, 0, t);
     gk_mode_text(r->mode, t, sizeof t);
     gk_keys_value(&R.k, 1, t);
@@ -304,7 +312,9 @@ static void update_keys(void) {
     gk_keys_value(&R.k, 3, t[0] ? t : "off");
     gk_keys_style(&R.k, 3, t[0] ? KEY_ON : KEY_PLAIN);
     const osw_band *ob = bands_get(b);
-    if (ob && ob->tx_bank >= 0) {
+    if (gk_band_locked(b)) {
+        gk_keys_value(&R.k, 4, "locked");
+    } else if (ob && ob->tx_bank >= 0) {
         int k = (ob->flags & BAND_F_CB) ? OSW_BANK_COUNT : ob->tx_bank;
         char w[8];
         snprintf(t, sizeof t, "%s W", board_watts(w, sizeof w, g_app.set.max_pep_dw[k]));

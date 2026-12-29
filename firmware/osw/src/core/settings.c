@@ -55,6 +55,9 @@ void settings_default(osw_settings *s) {
     s->ft8_auto = 1;
     s->sstv_mode = 0;   // Martin 1
     s->sstv_keep = 1;
+    s->follow = 1;
+    s->cb_knob = 1;
+    s->knob_quiet = 1;
 }
 
 void settings_powers(osw_settings *s, const osw_board *b) {

@@ -221,7 +221,9 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
 - `sim/pa/antenna.py`: what the predistortion is worth when the antenna is not the dummy load it was calibrated into,
   both boards; about 6 minutes on 8 cores, `--only 25w:20m` one band again, `--plot` the table and the figure. Rerun
   it after a change of a class E network, of a low-pass or of the envelope filter, and take its table over into
-  sim/pa/README.md.
+  sim/pa/README.md. Then `--curves` (4 minutes) and `python3 firmware/osw/tools/gen_simpa.py`, which writes the stages
+  of the firmware's simulator (`sim pa real`; the CI checks that they are current), and `osw_tests followswr` (half a
+  minute) for the table in firmware/osw/README.md, The calibration follows the antenna.
 - `sim/pa/classe.py` (20 m in detail) and `sim/filters/filters.py` (band filters and the coupling around them).
 - `sim/qsd/qsd.py`: noise figure, full scale and image of the receive detector with its amplifiers, and the level of
   the self-calibration; a few seconds. Rerun it after a change of `BPF` or `LPF`, of the sampling capacitors, of the

@@ -81,3 +81,6 @@ and why is in [HISTORY.md](../HISTORY.md).
       with the case ([releases](../hardware/README.md#releases), 29 December 2026)
 - [x] Both boards released as v0.4, the encoder in the middle between the display and the first button, a larger knob
       sunk into the lid of the case ([releases](../hardware/README.md#releases), 29 December 2026)
+- [x] Firmware: the calibration follows the antenna while somebody speaks
+      ([how](../firmware/osw/README.md#the-calibration-follows-the-antenna)), CB channels on the knob on 11 m, the knob
+      at rest while the display is touched ([the controls](../firmware/osw/README.md#the-controls), 29 December 2026)

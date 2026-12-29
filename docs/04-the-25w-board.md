@@ -51,8 +51,9 @@ With the stages as routed; IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz, at 28.25 MH
 - **Linearity:** the lower bands are the more linear ones. The output capacitance of the transistor changes with the
   drain voltage, and the higher the band, the larger its share of the network. At 5 W IMD3 after predistortion is
   2.5–7 dB lower than at 25 W. All this holds for the load the radio was calibrated into: an antenna with SWR 2 takes
-  it to −29 to −35 dBc at the worst angle until it is calibrated there ([the calibration and the
-  antenna](../sim/pa/README.md#the-calibration-and-the-antenna)).
+  it to −29 to −35 dBc at the worst angle ([the calibration and the
+  antenna](../sim/pa/README.md#the-calibration-and-the-antenna)), until the firmware has
+  [followed it](../firmware/osw/README.md#the-calibration-follows-the-antenna), which takes about a second of speech.
 - **Heat:** with a 25 W carrier the whole transmitter (transistor, driver, network with low-pass, envelope converter)
   makes at most 7.4 W on 80 m and 7.1 W on 11+10 m, each at the lower edge, and 4.7 and 4.1 W on 40 and 20 m; of it
   the transistor loses 3.7, 3.2, 1.1 and 0.5 W.

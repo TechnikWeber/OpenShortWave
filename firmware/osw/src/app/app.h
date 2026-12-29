@@ -55,6 +55,10 @@ typedef struct {
     bool locked;          // tuning locked
     bool ptt_toggled;
     uint8_t knob;         // app_knob
+    // the knob rests while the display is touched (app_touch)
+    bool touched, touch_seen;   // now; ever
+    bool enc_mute;        // the push held now began then: it does nothing
+    uint32_t t_touch0, t_touch, t_ignored;   // the touch's start and its last moment, and when the knob did nothing
     void (*ui_action)(key_action a);   // the display takes the actions of menus and sheets (gui.c)
     const char *(*ui_sstv_send)(int place);   // the SSTV screen sends this kept picture (-1: the one in memory); NULL,
                                               // or why not (scr_sstv.c)
@@ -114,6 +118,17 @@ void app_power_step(int d);            // its power by d steps (1 W; 0.5 W on th
 bool app_band_select(int band);        // a band of bands.h, on its usual frequency for the mode
 // The knob turned by d detents, for what it does now; accel: the encoder's acceleration when it tunes.
 void app_knob_turn(int d, uint32_t now, bool accel);
+// The knob in the lid is turned or pushed easily by the hand that taps the display (the owner's wish of 29 December
+// 2026): from the touch until half a second after it the knob does nothing (set knob_quiet 0: it always works). A push
+// that has begun before goes on, and one while transmitting works, so that a PTT on the knob always ends. A touch of
+// more than ten seconds is none: something lies on the display, or the panel is broken.
+void app_touch(bool down);             // the display's touch, at every gui_poll
+bool app_knob_quiet(void);             // the knob does nothing now
+bool app_knob_ignored(void);           // ... and has been turned or pushed in the last second
+// On 11 m the knob steps through the CB channels (set cb_knob; its push, or a tap on the display, goes to the frequency
+// and back).
+bool app_cb_knob(void);                // it does now
+void app_cb_toggle(void);              // channels, or the frequency
 const char *app_knob_name(int k);      // "frequency", "volume", "filter", "rit", "power"
 // The clock: the PC (time command), the simulator or, later, FT8 set it; false while it is unknown.
 bool app_utc_ms(int64_t *ms);

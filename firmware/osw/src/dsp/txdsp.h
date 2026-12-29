@@ -25,7 +25,9 @@
 // output phasor for a unit drive; ideal c = V). The envelope asks for an output a, so the supply becomes the V with
 // |c(V)| = a (AM-AM, the feedthrough's floor included), and the Si5351's phase at each update leaves out arg c(V) (AM-PM;
 // the projection then counts it in), as sim/polar/polarsim.py Predistorter does. V and a count in V_ENV and amplitude
-// of the rated power: d_rated is the duty of that V_ENV now (over V_IN), d_peak / d_rated the output at full scale.
+// of the rated power: d_rated is the duty of that V_ENV now (over V_IN), d_peak / d_rated the supply at full scale, and
+// full scale is worth the output there, |c| of it: at a power below the calibration's too the largest envelope takes
+// the whole supply, and is not clipped.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>
@@ -91,6 +93,12 @@ typedef struct {   // the stage's characteristic, inverted (txd_pd_build)
     float th_of_v[TXD_PD_N];  // the stage's phase at the supply v_max i / (N - 1) [rad]
 } txd_pd;
 
+typedef struct {   // one sample of the record of what the stage gets (txd_record)
+    uint16_t v;               // V_ENV asked for [1 / TXD_REF_V of V_ENV for the rated power]
+    uint16_t th;              // the phase the Si5351 runs [1 / 65536 turn]
+} txd_ref;
+#define TXD_REF_V 32768.0f    // V_ENV up to twice that of the rated power
+
 typedef struct {   // where the words go; the caller makes room for TXD_PWM_MAX PWM words and 2 frames each call
     uint32_t *pwm;         // CC of the PWM: the low side's level << 16 | the high side's (its output inverted)
     uint32_t pwm_mask;     // ring size - 1, a power of two
@@ -113,7 +121,8 @@ typedef struct {
     volatile float d_rated;    // duty of V_ENV for the rated power now (the predistortion's scale)
     volatile float lvl;        // the carrier's level, 0..1 (the self-calibration's steps; 1 from txd_start)
     volatile bool key;         // CW: key down
-    txd_pd pd;                 // the predistortion (txd_set_pd after txd_start)
+    txd_pd pd;                 // the predistortion (txd_set_table after txd_start)
+    float pd_vpk, pd_apk;      // ... the supply at full scale, of that for the rated power, and the output there
     // modulator at 15.625 kHz
     float sb_re[TXD_SSB_HALF], sb_im[TXD_SSB_HALF];   // the complex bandpass (AM and FM: a lowpass), first half
     int sb_n;
@@ -151,6 +160,9 @@ typedef struct {
     uint32_t start_last;       // START of the last frame [PIO cycles]
     bool framed;
     int32_t df_sent;
+    // the record of what is sent
+    txd_ref *rec;
+    int rec_n;                 // samples still to come (0: it is full, or there is none)
     // for the console
     uint32_t frames, clamps, late;
     float pk_e, pk_in, alc_gmin;
@@ -176,6 +188,10 @@ uint32_t txd_pwm_word(float d, float *err);
 // PWM periods from an air time to the hardware (the air time A leaves the stage at PWM period A + lag).
 uint32_t txd_lag(const txd_t *t);
 
+// Record the next n samples of z of an SSB transmission as they go to the stage (NULL: stop). Returns the number of the
+// first: sample j has the air time 64 j / 13 PWM periods. rec_n counts down to 0.
+uint32_t txd_record(txd_t *t, txd_ref *ref, int n);
+
 // The registers 38..41 of PLL B for a numerator offset (for tests).
 void txd_si_regs(const txd_si *s, int32_t df, uint8_t r[4]);
 
@@ -183,6 +199,8 @@ void txd_si_regs(const txd_si *s, int32_t df, uint8_t r[4]);
 // power], the output's magnitude mag [of the amplitude there] and phase ph [rad]. Above vtop the stage counts as ideal
 // (c(vtop) = vtop, as the calibration scales it). false (and pd off) if the table makes no sense.
 bool txd_pd_build(txd_pd *pd, const float *mag, const float *ph, int n, float vtop);
-void txd_set_pd(txd_t *t, const txd_pd *pd);   // after txd_start; NULL: none
+// The same for the chain: after txd_start, or while it runs, between two calls of txd_push.
+bool txd_set_table(txd_t *t, const float *mag, const float *ph, int n, float vtop);
 float txd_pd_v(const txd_pd *pd, float a);     // the supply for output a
+float txd_pd_a(const txd_pd *pd, float v);     // the output at supply v
 float txd_pd_th(const txd_pd *pd, float v);    // the stage's phase at supply v

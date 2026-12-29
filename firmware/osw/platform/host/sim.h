@@ -50,6 +50,7 @@ void sim_set_si_lock_ms(int ms);   // a reset PLL shows LOL so long (-1: for eve
 void sim_set_ptt(bool on);                 // the microphone's PTT
 void sim_set_key(int n, bool on);          // the key jack: 0 tip (dit), 1 ring (dah)
 void sim_set_antenna(float swr);           // the load: 1 matched; 99 an open or shorted line
+void sim_set_antenna_deg(float swr, float deg);   // ... with the angle of its reflection (sim_set_pa_real)
 // A resonant antenna instead: SWR 1 at f0, 2 where q (f/f0 - f0/f) is 0.707 (a dipole: q about 10 to 15)
 void sim_set_antenna_res(double f0_hz, double q);
 float sim_antenna_swr(double f_hz);         // the load's SWR at f
@@ -67,11 +68,15 @@ void sim_stall_core1(uint32_t ms);         // core 1 fills the transmitter's rin
 // (sim/polar/polarsim.py).
 void sim_set_tx_timing(float env_periods, int si_cycles);   // the converter's delay, the Si5351's take after START
 void sim_set_pa(float amam, float ampm_deg, float ampm_v0, float ft_db, float ft_deg);
+// The computed stage instead (sim/pa/antenna.py, simpa.h), into the antenna there is up to SWR 2, behind the
+// converter's filter, and the codec's delay of the tap.
+void sim_set_pa_real(bool on);
 void sim_set_xtal_ppb(double ppb);         // the Si5351's crystal is this far off
 typedef struct {
     float env_true;
     int si_true;
     float amam, ampm_deg, ampm_v0, ft_db, ft_deg;
+    bool real;
     double xtal_ppb;
 } sim_model;
 void sim_get_model(sim_model *m);

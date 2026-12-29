@@ -95,6 +95,9 @@ typedef struct {
     uint16_t sstv_dw;     // SSTV: its power [0.1 W], ...
     uint8_t sstv_mode;    // ... the mode it sends in (sstv.h, sstv_id), ...
     uint8_t sstv_keep;    // ... and 1: every picture received is kept
+    uint8_t follow;       // 1: the calibration of the polar transmitter follows the antenna (src/app/txfollow.h)
+    uint8_t cb_knob;      // on 11 m the knob steps through 1: the CB channels, 0: the frequency as everywhere
+    uint8_t knob_quiet;   // 1: the knob does nothing while the display is touched, and just after (app.c)
 } osw_settings;
 
 typedef struct {

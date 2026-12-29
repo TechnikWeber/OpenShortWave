@@ -21,6 +21,7 @@
 #include "sstvtx.h"
 #include "tx.h"
 #include "txcal.h"
+#include "txfollow.h"
 #include "mem.h"
 #include "qlog.h"
 #include "vmem.h"
@@ -346,6 +347,7 @@ void app_init(bool bench) {
     cons_on_line(&g_app.con, on_line, NULL);
     cmds_register(&g_app.con);
     rx_init();
+    follow_init();
     tx_init(&g_app.con);
     txcal_init();
     vmem_init(&g_app.con);
@@ -406,10 +408,63 @@ void app_knob_turn(int d, uint32_t now, bool accel) {
         app_power_step(d);
         break;
     default:
-        if (!g_app.locked)
+        if (g_app.locked)
+            break;
+        if (app_cb_knob())
+            radio_set_vfo(r, r->cur, cb_channel_hz(cb_step(r->vfo[r->cur], d)));
+        else
             radio_tune(r, accel ? keys_accel_apply(&g_app.accel, d, now, 10) : d);
         break;
     }
+}
+
+bool app_cb_knob(void) {
+    return g_app.set.cb_knob && cb_range(g_app.radio.vfo[g_app.radio.cur]);
+}
+
+void app_cb_toggle(void) {
+    g_app.set.cb_knob = !g_app.set.cb_knob;
+}
+
+// ---------------------------------------------------------------- the knob rests while the display is touched
+#define TOUCH_QUIET_MS 500u
+#define TOUCH_STUCK_MS 10000u
+
+void app_touch(bool down) {
+    uint32_t now = hal_ms();
+    if (down) {
+        if (!g_app.touched)
+            g_app.t_touch0 = now;
+        g_app.t_touch = now;
+        g_app.touch_seen = true;
+    }
+    g_app.touched = down;
+}
+
+bool app_knob_quiet(void) {
+    uint32_t now = hal_ms();
+    return g_app.set.knob_quiet && g_app.touch_seen && now - g_app.t_touch < TOUCH_QUIET_MS &&
+           now - g_app.t_touch0 < TOUCH_STUCK_MS;
+}
+
+bool app_knob_ignored(void) {
+    return g_app.t_ignored && hal_ms() - g_app.t_ignored < 1000u;
+}
+
+static void ignored(uint32_t now) {
+    g_app.t_ignored = now ? now : 1u;
+}
+
+// The knob's push, without one that began while the display was touched.
+static bool enc_push(uint32_t now) {
+    bool down = hk_pressed(&g_app.hk, TCA_ENC_SW_N);
+    if (!down) {
+        g_app.enc_mute = false;
+    } else if (!g_app.keys.s[KEY_ENC].raw && !g_app.enc_mute && app_knob_quiet() && !app_transmitting()) {
+        g_app.enc_mute = true;
+        ignored(now);
+    }
+    return down && !g_app.enc_mute;
 }
 
 static void encoder(uint32_t now) {
@@ -419,6 +474,10 @@ static void encoder(uint32_t now) {
     if (!d)
         return;
     g_app.enc_used += d * div;
+    if (app_knob_quiet()) {
+        ignored(now);
+        return;
+    }
     app_knob_turn((int)d * (g_app.set.enc_dir < 0 ? -1 : 1), now, true);
 }
 
@@ -431,6 +490,7 @@ void app_event_radio(void) {
     out_str(o, "mode", mode_name(g_app.radio.mode));
     out_str(o, "vfo", g_app.radio.cur ? "b" : "a");
     out_bool(o, "split", g_app.radio.split);
+    out_int(o, "channel", cb_channel(g_app.radio.vfo[g_app.radio.cur]));
     out_str(o, "bank", bank_name(g_app.radio.rx_bank));
     out_end(o, 0);
 }
@@ -490,6 +550,8 @@ void app_poll(void) {
     tx_poll(&out, st);
     hal_mark(0, MARK_C0_TXCAL);
     txcal_poll();
+    hal_mark(0, MARK_C0_FOLLOW);
+    follow_poll();
     hal_mark(0, MARK_C0_VMEM);
     vmem_poll();
     hal_mark(0, MARK_C0_MEM);
@@ -513,7 +575,7 @@ void app_poll(void) {
         g_app.t_keys = g_app.hk.t_inputs;
         keys_sample(&g_app.keys, KEY_BTN1, hk_pressed(&g_app.hk, TCA_BTN1_N), now);
         keys_sample(&g_app.keys, KEY_BTN2, hk_pressed(&g_app.hk, TCA_BTN2_N), now);
-        keys_sample(&g_app.keys, KEY_ENC, hk_pressed(&g_app.hk, TCA_ENC_SW_N), now);
+        keys_sample(&g_app.keys, KEY_ENC, enc_push(now), now);
     }
     keys_tick(&g_app.keys, now);
     hal_mark(0, MARK_C0_ENC);
@@ -639,11 +701,19 @@ void app_key_action(key_ctrl c, key_action a, bool down) {
     case ACT_MODE_NEXT:
         radio_set_mode(r, (osw_mode)((r->mode + 1) % MODE_COUNT));
         break;
-    case ACT_STEP: {
+    case ACT_STEP: {   // on 11 m the channels are one of the steps, after the largest
         int n = (int)(sizeof k_steps / sizeof k_steps[0]), i = 0;
+        if (app_cb_knob()) {
+            app_cb_toggle();
+            r->step_hz = k_steps[0];
+            break;
+        }
         while (i < n && k_steps[i] != r->step_hz)
             i++;
-        r->step_hz = k_steps[(i + 1) % n];
+        if (i == n - 1 && cb_range(r->vfo[r->cur]))
+            app_cb_toggle();
+        else
+            r->step_hz = k_steps[(i + 1) % n];
         break;
     }
     case ACT_VFO_AB:
@@ -714,7 +784,7 @@ bool app_band_step(int dir) {
     osw_radio *r = &g_app.radio;
     int n = bands_count(), reg = (r->region >= 1 && r->region <= 3) ? r->region - 1 : 0;
     uint32_t f = r->vfo[r->cur];
-    int i = bands_find(r->region, f), next = -1;
+    int i = bands_shown(r->region, f), next = -1;
     if (i >= 0) {
         next = (i + (dir > 0 ? 1 : n - 1)) % n;
     } else if (dir > 0) {   // between bands: the next one above, or the lowest

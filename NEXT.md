@@ -81,8 +81,8 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] **The first print:** a button and the knob first, then the lid and the bottom
   ([what it has to show](hardware/CASE.md#what-is-open)); the material and the loudspeakers Visaton K 64 WP (25 W) and
   K 50 WP (5 W) are proposals until then.
-- [ ] Two wishes of the owner for the firmware: the knob quiet while the display is touched, and CB channels on 11 m
-  ([below](#firmware-open)).
+- [x] **The calibration follows the antenna, CB channels on the knob, the knob at rest while the display is touched**
+  (z42): written and tried in the simulator, both boards.
 
 ## Before ordering the 25 W board
 
@@ -144,6 +144,10 @@ points). With the firmware, in this order:
 - [ ] **Transmitter:** into a dummy load at rising power; the PWM word's latency, `si_lat` and `env_lead` (`tx cfg`)
   against the opposite sideband and the IMD through the tap; core 1's stack while transmitting (estimated 2064 of 4096);
   then every routine of `cal` per band.
+- [ ] **The calibration that follows the antenna** (z42): two tones into 75 and 100 Ω with the calibration from 50 Ω,
+  first with `set follow 0`, then after some speech with `set follow 1`. While somebody speaks `cal follow` should say
+  `left_db` −30 or lower: what the tap brings besides the own signal, how clean the receiver hears it, is the one thing
+  the simulator cannot tell.
 - [ ] **What stayed out:** once the board works, the loudspeaker amplifier (ten parts), the internal microphone (two) if
   it is wanted, and the accessory port (15) with the antenna tuner
   ([build options](hardware/osw-25w/BUILD-OPTIONS.md#options)).
@@ -162,23 +166,20 @@ points). With the firmware, in this order:
 
 ## Firmware, open
 
-- [ ] **The knob quiet while the display is touched** (the owner's wish of 29 December 2026, kept for later): whoever
-  paints a picture for SSTV or taps has the hand over the knob. From the first touch until about half a second after
-  the last one its turns and its push do nothing. Only letting go of a push that is held still counts, so that a PTT
-  assigned to it always ends. The two buttons keep working. A setting for it, on as the standard, and a small sign on
-  the screen while it is on.
-- [ ] **CB channels on 11 m** (the owner's wish of 29 December 2026, kept for later), and only there: the knob steps
-  through the classic 40 channels, 26.965 to 27.405 MHz in their own order (channel 23 is 27.255, 24 is 27.235, 25 is
-  27.245 MHz), as the standard, with the number of the channel on the screen; a tap goes back to the frequency as on
-  every other band. To decide with it: the 40 further German channels (41 to 80, 26.565 to 26.955 MHz, FM), which lie
-  below the band in `bands.c`. Transmitting on 11 m stays locked as it is (JP203 and the setting).
-- [ ] **The calibration follows the antenna** (a finding of 29 December 2026, z41; a proposal): `cal polar` is made into
-  a dummy load and fits only there. Into SWR 2 it leaves −29 to −35 dBc at the worst angle on the 25 W board, instead of
-  −45 to −50 dBc ([the calculation](sim/pa/README.md#the-calibration-and-the-antenna)). While transmitting, the receiver
-  hears the own signal through the tap: the firmware can compare it with what it meant to send and correct the band's
-  table slowly, without a transmission for it. A first step is `cal polar` at the antenna, on a free frequency. Both can
-  be tried in the simulator, whose stage `sim pa` changes. No change of a board, and no protection is touched. On the
-  first board: two tones into 75 and 100 Ω with the calibration from 50 Ω.
+- [ ] **A false alarm of the SWR trip** (found in the simulator on 29 December 2026, z42; a proposal, and the owner
+  decides, since it concerns the protection). Loud speech into SWR 2 trips the 25 W board at some angles of the
+  reflection, on every band, after 0.05 to 3.4 s; the 5 W board, whose REF limit has a higher floor, does not. When the
+  envelope falls fast, FWD and REF still fall behind their RC of 50 µs and keep the ratio they had at the peak, but the
+  limit for REF belongs to the smaller FWD of that moment and is tighter there. Proposal: the check of every sample
+  takes the limit for the largest FWD of the last 100 µs. An open or shorted line trips as fast as now, for there REF
+  rises while FWD stays; only while the envelope falls may a trip come up to 100 µs later (`txg_fast_build` in
+  `txguard.c`, `txfast.h`, both boards).
+- [ ] **The power set, into a mismatch** (z42; a proposal): V_ENV is set for the power into 50 Ω, whatever the antenna
+  is. Into SWR 2 the 25 W board sends 15 to 48 W forward with 25 W set (13 to 43 W into the antenna), the 5 W board 3.3
+  to 8.5 W with 5 W set, depending on the angle (`sim/pa/results/antenna_curves.json`). The heat and the drain stay
+  within their limits, which count the SWR in; but whoever sets 10 W because the licence says so may send 17 W. The
+  firmware measures the forward power: it could take V_ENV back until the peak is the power set. It would only ever
+  lower it.
 - [ ] On the bench Pico or on Linux: `tools/osw.py audio` with arecord and aplay (written, never run); WSJT-X itself
   through the sound card and CAT; the PIO's frames on the Si5351 module (with the owner's yes for the image).
 - [ ] The front panel and the workshop in the browser with a real radio: which port Web Serial offers first on Windows and

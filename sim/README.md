@@ -11,7 +11,7 @@ waits for the first board.
 | Does the 5 W board make 5 W on every band? | yes, 5.0–6.1 W; 4.85 W at the very top of 10 m | [`pa`](pa/README.md#results-on-every-band) |
 | How warm do the transistors get? | at most 122 °C with a long 25 W carrier in a room of 40 °C; the firmware holds them at 125 °C | [`pa`](pa/README.md#heat-path-at-25-w) |
 | What if the antenna is bad, or falls off? | speech keeps its 25 W PEP, a long carrier is taken back as the SWR rises; an open line trips the transmitter in about 35 µs | [`pa`](pa/README.md#firmware-limits-at-25-w), [5 W](pa/README.md#firmware-limits-at-5-w) |
-| Does the calibration made into a dummy load fit the antenna? | not by itself: the 25 W board is left with −29 to −35 dBc at the worst angle of SWR 2; calibrated at the antenna it gives −43 dBc or better | [`pa`](pa/README.md#the-calibration-and-the-antenna) |
+| Does the calibration made into a dummy load fit the antenna? | not by itself: the 25 W board is left with −29 to −35 dBc at the worst angle of SWR 2; so the firmware [follows the antenna](../firmware/osw/README.md#the-calibration-follows-the-antenna) while somebody speaks, back to −42 dBc or better | [`pa`](pa/README.md#the-calibration-and-the-antenna) |
 | Are the harmonics low enough? | yes: the 2nd, the strongest, lies at least 72 dB below the carrier on the 25 W board and 67 dB on the 5 W board; the limit is 50 dB | [`filters`](filters/README.md) |
 | How sensitive is the receiver? | noise figure 14–17 dB at the antenna | [`qsd`](qsd/README.md) |
 | How many turns do the toroids need? | one or two fewer than the usual formula gives; every coil has its number | [`toroids`](toroids/README.md), [winding guide](../hardware/WINDING.md) |

@@ -12,6 +12,7 @@
 #include "hal.h"
 #include "meter.h"
 #include "tx.h"
+#include "txfollow.h"
 #include "vmem.h"
 
 rx_t g_rx;
@@ -245,8 +246,9 @@ bool rx_tx_listening(void) {
     return g_rx.tx_listen != 0 || g_rx.iqc_state == RX_IQC_RUN;
 }
 
-void rx_iq_tx(const cpx *iq, int n, uint32_t lo_hz) {
+void rx_iq_tx(const cpx *iq, int n, uint32_t lo_hz, int behind) {
     tapm_feed(&g_tapm, iq, n);
+    follow_tap(iq, n, lo_hz, behind);
     if (!rx_tx_listening())
         return;
     if (!g_rx.in_tx) {

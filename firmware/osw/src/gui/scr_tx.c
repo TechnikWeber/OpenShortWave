@@ -449,9 +449,9 @@ static void update(void) {
         outline(T.st.bar, tx ? COL(K_RED) : COL(K_BORDER), tx ? 2 : 1);
     }
     set_text(T.txrx_l, tx ? "TX" : "RX");
-    int b = gk_band_now();
-    gk_band_label(b, t, sizeof t);
-    set_text(T.band, b >= 0 ? t : "");
+    int b = gk_band_now(), bs = gk_band_shown();
+    gk_band_label(bs, t, sizeof t);
+    set_text(T.band, bs >= 0 ? t : "");
     gk_upper(t, mode_name(r->mode), sizeof t);
     set_text(T.mode_l, t);
     gk_width_text(g_rx.width_hz[r->mode], t, sizeof t, true);

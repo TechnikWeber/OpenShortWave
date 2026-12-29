@@ -15,6 +15,11 @@
   "de": "Frequenz"
  },
  {
+  "file": "cb.png",
+  "en": "CB channels",
+  "de": "CB-Kanäle"
+ },
+ {
   "file": "memory.png",
   "en": "Memory",
   "de": "Speicher"

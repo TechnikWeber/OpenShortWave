@@ -51,6 +51,55 @@ int bands_by_name(const char *name) {
     return -1;
 }
 
+// 1 to 40 skip the five frequencies between them that belong to model control, and 23 lies above 24 and 25.
+static const uint16_t k_cb[40] = {   // [5 kHz]
+    5393, 5395, 5397, 5401, 5403, 5405, 5407, 5411, 5413, 5415, 5417, 5421, 5423, 5425, 5427, 5431, 5433, 5435, 5437,
+    5441, 5443, 5445, 5451, 5447, 5449, 5453, 5455, 5457, 5459, 5461, 5463, 5465, 5467, 5469, 5471, 5473, 5475, 5477,
+    5479, 5481,
+};
+#define CB41_HZ 26565000u   // 41 to 80 lie 10 kHz apart
+
+uint32_t cb_channel_hz(int ch) {
+    if (ch < 1 || ch > CB_CHANNELS)
+        return 0;
+    return ch <= 40 ? k_cb[ch - 1] * 5000u : CB41_HZ + (uint32_t)(ch - 41) * 10000u;
+}
+
+int cb_nearest(uint32_t f_hz) {
+    int best = 1;
+    uint32_t d_best = UINT32_MAX;
+    for (int ch = 1; ch <= CB_CHANNELS; ch++) {
+        uint32_t c = cb_channel_hz(ch), d = c > f_hz ? c - f_hz : f_hz - c;
+        if (d < d_best) {
+            d_best = d;
+            best = ch;
+        }
+    }
+    return best;
+}
+
+int cb_channel(uint32_t f_hz) {
+    int ch = cb_nearest(f_hz);
+    return cb_channel_hz(ch) == f_hz ? ch : 0;
+}
+
+bool cb_range(uint32_t f_hz) {
+    return f_hz >= cb_channel_hz(41) && f_hz <= cb_channel_hz(40);
+}
+
+int bands_shown(int region, uint32_t f_hz) {
+    int b = bands_find(region, f_hz);
+    return b < 0 && cb_range(f_hz) ? bands_find(region, cb_channel_hz(1)) : b;
+}
+
+int cb_step(uint32_t f_hz, int d) {
+    int ch = cb_nearest(f_hz);
+    if (cb_channel_hz(ch) != f_hz && d)
+        d -= d > 0 ? 1 : -1;
+    d = (ch - 1 + d) % CB_CHANNELS;
+    return (d < 0 ? d + CB_CHANNELS : d) + 1;
+}
+
 // The limits are where the losses of two neighbouring banks, low-pass and band-pass together, cross (sim/filters,
 // rx_coverage): 10.1, 12.0 and 9.4 dB there. The lower bank's low-pass cuts off below each limit (at 4.45, 8.1 and
 // 17 MHz), but the band-pass above it falls off faster; and the low-pass still keeps 3f out, by 130 dB and more.

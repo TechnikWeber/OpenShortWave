@@ -107,7 +107,8 @@ float rx_cw_wpm(void);
 float rx_cw_snr_db(void);
 bool rx_cw_tone(void);   // the decoder hears the tone now
 void rx_iq(const cpx *iq, int n, uint32_t lo_hz);     // codec samples, the receive LO at lo_hz
-void rx_iq_tx(const cpx *iq, int n, uint32_t lo_hz);  // the same while transmitting: the measurement tap
+// The same while transmitting: the measurement tap. behind: the samples the codec has already taken after these.
+void rx_iq_tx(const cpx *iq, int n, uint32_t lo_hz, int behind);
 bool rx_tx_listening(void);                           // the whole receiver runs on the tap now
 float rx_monitor_gain(void);                          // the monitor's gain for the headphones (0: off)
 

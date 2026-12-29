@@ -18,7 +18,7 @@ static struct {
     uint32_t hz;            // the frequency the scan tuned to
     uint32_t lines;         // g_rx.lines then
     uint32_t lo_hz, hi_hz;  // SCAN_BAND: the band's edges
-    uint32_t step;
+    uint32_t step;          // ... and the step; 0: the CB channels
     uint32_t t_sig;         // holding: when the signal was last there
     uint32_t steps;
 } N;
@@ -108,8 +108,8 @@ static bool next(void) {
         }
         return false;
     }
-    uint32_t f = N.hz + N.step;
-    tune(f > N.hi_hz ? N.lo_hz : f, -1);
+    uint32_t f = N.step ? N.hz + N.step : cb_channel_hz(cb_step(N.hz, 1));
+    tune(N.step && f > N.hi_hz ? N.lo_hz : f, -1);
     return true;
 }
 
@@ -128,6 +128,11 @@ const char *scan_start(scan_kind k) {
         N.ch = mem_find(r->vfo[r->cur], r->mode);   // from the channel on the dial, else from the first
         if (N.ch < 0)
             N.ch = OSW_MEMS - 1;
+    } else if (k == SCAN_BAND && app_cb_knob()) {
+        N.kind = SCAN_BAND;
+        N.step = 0;
+        N.ch = -1;
+        N.hz = r->vfo[r->cur];
     } else if (k == SCAN_BAND) {
         const osw_band *b = bands_get(bands_find(r->region, r->vfo[r->cur]));
         if (!b)

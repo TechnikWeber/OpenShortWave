@@ -37,6 +37,11 @@ int gk_band_now(void) {
     return bands_find(r->region, r->vfo[r->cur]);
 }
 
+int gk_band_shown(void) {
+    const osw_radio *r = gk_radio();
+    return bands_shown(r->region, r->vfo[r->cur]);
+}
+
 void gk_band_label(int i, char *buf, size_t n) {
     const osw_band *b = bands_get(i);
     if (!b) {
@@ -45,6 +50,11 @@ void gk_band_label(int i, char *buf, size_t n) {
     }
     size_t k = strcspn(b->name, "m");   // "20m" -> "20 m"
     snprintf(buf, n, "%.*s m", (int)k, b->name);
+}
+
+bool gk_band_locked(int i) {
+    const osw_band *b = bands_get(i);
+    return b && (b->flags & BAND_F_CB) && !(g_app.set.tx11_enabled && hk_tx11_cut(&g_app.hk));
 }
 
 void gk_mode_text(osw_mode m, char *buf, size_t n) {
@@ -215,6 +225,10 @@ static void on_freq_tap(lv_event_t *e) {
     (void)e;
     if (!g_freq_tapped)
         return;
+    if (g_freq_tapped->channel) {
+        app_cb_toggle();
+        return;
+    }
     lv_point_t p;
     lv_indev_get_point(lv_indev_active(), &p);
     uint32_t step = digit_at(g_freq_tapped, p.x);
@@ -222,15 +236,27 @@ static void on_freq_tap(lv_event_t *e) {
         gk_radio()->step_hz = step > 1000000u ? 1000000u : step;
 }
 
+static void on_ch_tap(lv_event_t *e) {
+    (void)e;
+    app_cb_toggle();
+}
+
+#define FREQ_X 34
+
 void gk_freq_build(lv_obj_t *scr, gk_freq *f, int y, bool large, bool info) {
     memset(f, 0, sizeof *f);
     f->y = y;
+    f->ch_on = f->quiet = -1;
     lv_obj_t *vb = box(scr, 6, y - 30, 21, 18, COL(K_PANEL2), 4);
     outline(vb, COL(K_BORDER), 1);
     al_init(&f->vfo, scr, &osw_font_sans_bold_11, COL(K_CYAN), 16, y - 21, 'm', 'm', "A");
-    al_fixed(scr, &osw_font_sans_7, COL(K_DIM), 16, y - 4, 'm', 'm', "VFO");
-    al_init(&f->big, scr, large ? &osw_font_freq_44 : &osw_font_freq_34, COL(K_TEXT), 34, y, 'l', 's', "");
-    al_init(&f->small, scr, large ? &osw_font_freq_26 : &osw_font_freq_20, COL(K_TEXT), 34, y, 'l', 's', "");
+    alabel cap;
+    al_init(&cap, scr, &osw_font_sans_7, COL(K_DIM), 16, y - 4, 'm', 'm', "VFO");
+    f->cap = cap.o;
+    al_init(&f->ch, scr, &osw_font_sans_bold_15, COL(K_CYAN), FREQ_X, y, 'l', 's', "CH");
+    show(f->ch.o, false);
+    al_init(&f->big, scr, large ? &osw_font_freq_44 : &osw_font_freq_34, COL(K_TEXT), FREQ_X, y, 'l', 's', "");
+    al_init(&f->small, scr, large ? &osw_font_freq_26 : &osw_font_freq_20, COL(K_TEXT), FREQ_X, y, 'l', 's', "");
     f->ul = box(scr, 0, y + 3, 10, 2, COL(K_CYAN), 0);
     if (info)
         al_init(&f->info, scr, &osw_font_sans_10, COL(K_DIM), 34, y + 15, 'l', 's', "");
@@ -240,18 +266,53 @@ void gk_freq_build(lv_obj_t *scr, gk_freq *f, int y, bool large, bool info) {
     lv_obj_set_size(f->hit, 260, large ? 48 : 38);
     lv_obj_set_clickable(f->hit, true);
     lv_obj_add_event_cb(f->hit, on_freq_tap, LV_EVENT_CLICKED, NULL);
+    f->chb = button(scr, 6, y - 9, 21, 18, on_ch_tap, 0);   // on 11 m, instead of the word under the VFO's box
+    lv_obj_set_style_radius(f->chb, 4, 0);
+    lv_obj_set_ext_click_area(f->chb, 8);
+    al_init(&f->chb_l, f->chb, &osw_font_sans_bold_9, COL(K_DIM), 9, 8, 'm', 'm', "CH");
+    show(f->chb, false);
     g_freq_tapped = f;
+}
+
+// 11 m: the box CH, and whether the knob rests (the underline of the step then grey).
+static void freq_marks(gk_freq *f, bool cb, bool knob, bool quiet) {
+    show(f->cap, !cb);
+    show(f->chb, cb);
+    if (f->ch_on != (int8_t)knob) {
+        f->ch_on = (int8_t)knob;
+        lv_obj_set_style_bg_color(f->chb, knob ? COL(K_ON_BG) : COL(K_PANEL2), 0);
+        lv_obj_set_style_border_color(f->chb, knob ? COL(K_CYAN) : COL(K_BORDER), 0);
+        set_color(f->chb_l.o, knob ? COL(K_CYAN) : COL(K_DIM));
+    }
+    if (f->quiet != (int8_t)quiet) {
+        f->quiet = (int8_t)quiet;
+        lv_obj_set_style_bg_color(f->ul, quiet ? COL(K_FAINT) : COL(K_CYAN), 0);
+        set_color(f->ch.o, quiet ? COL(K_FAINT) : COL(K_CYAN));
+    }
 }
 
 void gk_freq_update(gk_freq *f, const osw_radio *r) {
     uint32_t hz = r->vfo[r->cur];
-    char big[16], small[8], pre[16];
+    bool knob = app_cb_knob();   // on 11 m, and the knob steps through the channels
+    int ch = knob ? cb_channel(hz) : 0;
+    char big[16], small[16], pre[16];
+    freq_marks(f, cb_range(hz), knob, app_knob_quiet());
     snprintf(big, sizeof big, "%lu.%03lu", (unsigned long)(hz / 1000000u), (unsigned long)(hz / 1000u % 1000u));
     snprintf(small, sizeof small, ".%03lu", (unsigned long)(hz % 1000u));
+    if (ch) {
+        memcpy(small, big, sizeof small);
+        snprintf(big, sizeof big, "%d", ch);
+    }
+    f->channel = ch != 0;
     al_set(&f->vfo, r->cur ? "B" : "A");
+    show(f->ch.o, ch != 0);
+    al_move(&f->big, ch ? FREQ_X + text_w(f->ch.f, "CH") + 5 : FREQ_X);
     al_set(&f->big, big);
-    al_move(&f->small, f->big.x + text_w(f->big.f, big));
+    al_move(&f->small, f->big.x + text_w(f->big.f, big) + (ch ? 14 : 0));
     al_set(&f->small, small);
+    show(f->ul, !knob);
+    if (knob)
+        return;
     // the underline: the digit of the largest power of ten in the step
     uint32_t p = 1;
     while (p * 10 <= r->step_hz && p < 1000000u)
@@ -544,7 +605,7 @@ static void bt_state(int i, char *buf, size_t n, lv_color_t *c) {
     if (b->tx_bank < 0) {
         snprintf(buf, n, "receive only");
         *c = COL(K_DIM);
-    } else if ((b->flags & BAND_F_CB) && !(g_app.set.tx11_enabled && hk_tx11_cut(&g_app.hk))) {
+    } else if (gk_band_locked(i)) {
         snprintf(buf, n, "TX locked (JP203)");
         *c = COL(K_AMBER);
     } else if (!(g_app.set.stages_fitted & (1u << b->tx_bank))) {
@@ -568,7 +629,7 @@ static void bt_freq(int i, char *buf, size_t n) {
     if (!b) {
         f = BT.swl_hz;
         m = "AM";
-    } else if (i == gk_band_now()) {
+    } else if (i == gk_band_shown()) {
         f = r->vfo[r->cur];
         gk_mode_text(r->mode, mu, sizeof mu);
         m = mu;
@@ -583,7 +644,11 @@ static void bt_freq(int i, char *buf, size_t n) {
             m = mu;
         }
     }
-    snprintf(buf, n, "%lu.%03lu  %s", (unsigned long)(f / 1000000u), (unsigned long)(f / 1000u % 1000u), m);
+    int ch = b && (b->flags & BAND_F_CB) && g_app.set.cb_knob ? cb_channel(f) : 0;
+    if (ch)
+        snprintf(buf, n, "CH %d  %s", ch, m);
+    else
+        snprintf(buf, n, "%lu.%03lu  %s", (unsigned long)(f / 1000000u), (unsigned long)(f / 1000u % 1000u), m);
 }
 
 static void bt_pick(int i) {
@@ -604,7 +669,7 @@ static void on_tile(lv_event_t *e) {
 }
 
 static void bt_refresh(void) {
-    int now = gk_band_now();
+    int now = gk_band_shown();
     const osw_radio *r = gk_radio();
     if (now < 0 && bands_rx_ok(r->vfo[r->cur]))
         BT.swl_hz = r->vfo[r->cur];
@@ -1192,6 +1257,8 @@ void gui_poll(void) {
         show(G.toast, false);
         G.toast_until = 0;
     }
+    lv_indev_t *touch = lv_indev_get_next(NULL);
+    app_touch(touch && lv_indev_get_state(touch) == LV_INDEV_STATE_PRESSED);   // the knob rests meanwhile
     if (now - G.t_upd >= 20u) {
         G.t_upd = now;
         k_scr[G.cur]->update();

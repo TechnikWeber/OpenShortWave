@@ -2,10 +2,10 @@
 //
 // OSW_MEMS channels in the settings (set save keeps them), each a frequency and a mode. The scan steps through the
 // channels that are set (mem scan), or through the band of the dial (mem scan band) in steps of the mode: 1 kHz in
-// SSB and the data modes, 500 Hz in CW, 5 kHz in AM and 10 kHz in FM. It measures each frequency for two spectrum lines
-// after the tuning (about 130 ms) and stops on a signal: above the squelch when the squelch is set, else above S5
-// (-97 dBm in the passband). It goes on once the signal has been gone for 3 s. Tuning by hand, a transmission or
-// mem stop ends it.
+// SSB and the data modes, 500 Hz in CW, 5 kHz in AM and 10 kHz in FM; on 11 m through the CB channels, where the knob
+// does so too (set cb_knob). It measures each frequency for two spectrum lines after the tuning (about 130 ms) and
+// stops on a signal: above the squelch when the squelch is set, else above S5 (-97 dBm in the passband). It goes on
+// once the signal has been gone for 3 s. Tuning by hand, a transmission or mem stop ends it.
 // SPDX-License-Identifier: MIT
 #pragma once
 #include <stdbool.h>

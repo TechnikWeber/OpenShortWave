@@ -52,6 +52,7 @@ SCREENS = (                         # in the order of the overview, the animatio
     ("receive", "Receive", "Empfang", "48 kHz of the band, the S-meter in dBm; a tap tunes"),
     ("bands", "Bands", "Bänder", "what each band allows, and its last frequency"),
     ("frequency", "Frequency", "Frequenz", "any frequency from 2.5 to 33 MHz"),
+    ("cb", "CB channels", "CB-Kanäle", "on 11 m the knob steps through the channels, 1 to 80"),
     ("memory", "Memory", "Speicher", "sixteen channels, and a scan through them"),
     ("dsp", "DSP", "DSP", "noise reduction, blanker, notch, AGC, squelch"),
     ("transmit", "Transmit", "Senden", "your own signal, as the tap at the antenna sees it"),
@@ -75,6 +76,7 @@ MENU = {                            # the entries of the firmware's menu (k_menu
     "Band": "bands", "Frequency": "frequency", "Settings": "settings", "Touch": "touch", "Analyser": "analyser",
     "WSPR": "wspr", "SSTV": "sstv-receive",
 }
+ALIKE = {"ft4": "ft8"}              # the overview shows only the second of the two, which look the same
 METER = (290, 22, 480, 82)          # the S-meter, or the three bars while transmitting
 PICTURE = (0, 21, 320, 274)
 SIGNALS = {                         # what a screen shows of the invented band and of the values measured, as
@@ -82,6 +84,7 @@ SIGNALS = {                         # what a screen shows of the invented band a
     "receive": [METER, (0, 84, 480, 270)],
     "bands": [METER],
     "frequency": [METER, (0, 84, 480, 130)],
+    "cb": [METER, (0, 84, 480, 270)],
     "memory": [METER, (0, 84, 480, 114)],
     "dsp": [METER, (0, 84, 480, 202)],
     "transmit": [METER, (0, 84, 480, 196), (70, 214, 480, 234)],
@@ -196,6 +199,18 @@ def scene_receive(r):
     r.still("memory")
 
 
+def scene_cb(r):
+    r.say("mode fm", "channel 13")
+    r.wait(3000)
+    for _ in range(6):                                          # up to channel 19
+        r.frame("cb", 300)
+        r.say("keys turn 1")
+        r.wait(400)
+    r.wait(2400)
+    r.film("cb", 3, 260)
+    r.still("cb")
+
+
 def scene_transmit(r):
     r.say("freq 14.2M", "mode usb", "gui screen transmit", "set vox 1", "set anti_vox 0", "set comp 10",
           "sim mic voice db=-2")
@@ -222,6 +237,7 @@ def scene_cw(r):
     r.film("cw", 9, 1300, 260)
     for x in (60, 121):                                         # the keys CQ and 599
         r.tap(x, 299)
+    r.wait(600)                                                 # until the knob works again
     r.still("cw")
 
 
@@ -367,8 +383,8 @@ def scene_service(r):
     r.still("self-test")
 
 
-SCENES = {"receive": scene_receive, "transmit": scene_transmit, "cw": scene_cw, "ft8": scene_ft8, "ft4": scene_ft4,
-          "sstv": scene_sstv, "service": scene_service}
+SCENES = {"receive": scene_receive, "cb": scene_cb, "transmit": scene_transmit, "cw": scene_cw, "ft8": scene_ft8,
+          "ft4": scene_ft4, "sstv": scene_sstv, "service": scene_service}
 
 
 def tour(sim, names, boards):
@@ -401,13 +417,16 @@ def font(size, bold=False):
 
 def overview(stills, columns=4):
     gap, cap, head = 30, 46, 104
-    rows = -(-len(SCREENS) // columns)
+    names = {key: name for key, name, _, _ in SCREENS}
+    shown = [(key, " and ".join([name] + [names[k] for k, other in ALIKE.items() if other == key]))
+             for key, name in names.items() if key not in ALIKE]
+    rows = -(-len(shown) // columns)
     sheet = Image.new("RGB", (gap + columns * (W + gap), head + rows * (cap + H + gap) + 12), GROUND)
     d = ImageDraw.Draw(sheet)
     d.text((gap, 46), "Every screen of the radio", font=font(38, True), fill=INK, anchor="lm")
     d.text((sheet.width - gap, 48), "as the firmware draws them, 480 × 320 pixels · the stations are invented",
            font=font(22), fill=SOFT, anchor="rm")
-    for i, (key, name, _, _) in enumerate(SCREENS):
+    for i, (key, name) in enumerate(shown):
         x, y = gap + i % columns * (W + gap), head + i // columns * (cap + H + gap)
         d.text((x, y + cap / 2 - 5), name, font=font(28, True), fill=INK, anchor="lm")
         d.rounded_rectangle((x - 7, y + cap - 7, x + W + 6, y + cap + H + 6), radius=11, fill=EDGE)

@@ -56,7 +56,7 @@ static void core1(void) {
         simband_gen(lo_true > 1e5 ? lo_true : (double)lo, t, buf, n);
     }
     if (tx_active())   // as codec.c decides it
-        rx_iq_tx(buf, n, lo);
+        rx_iq_tx(buf, n, lo, 0);
     else
         rx_iq(buf, n, lo);
 }
@@ -164,6 +164,7 @@ static int kv(out_t *o, int argc, char **argv, const char *key, double lo, doubl
 static void out_model(out_t *o) {
     sim_model m;
     sim_get_model(&m);
+    out_bool(o, "real", m.real);
     out_float(o, "env_periods", m.env_true, 2);
     out_int(o, "si_cycles", m.si_true);
     out_float(o, "amam", m.amam, 3);
@@ -194,16 +195,18 @@ static int c_stage(out_t *o, int argc, char **argv) {
 }
 
 static int c_pa(out_t *o, int argc, char **argv) {
-    static const char u[] = "sim pa [amam=<0..0.5>] [ampm=<deg>] [v0=<0.02..2>] [ft=<dB>] [ftdeg=<deg>] | ideal";
+    static const char u[] = "sim pa [amam=<0..0.5>] [ampm=<deg>] [v0=<0.02..2>] [ft=<dB>] [ftdeg=<deg>] | ideal | real";
     sim_model m;
     sim_get_model(&m);
     double v;
     int e;
-    if (arg_flag(argc, argv, "ideal")) {
+    bool ideal = arg_flag(argc, argv, "ideal"), real = arg_flag(argc, argv, "real");
+    if (ideal || real) {
         m.amam = m.ampm_deg = 0.0f;
         m.ampm_v0 = 0.2f;
         m.ft_db = -200.0f;
         m.ft_deg = 0.0f;
+        sim_set_pa_real(real);
     }
     if ((e = kv(o, argc, argv, "amam", 0.0, 0.5, &v, u)) < 0)
         return 1;
@@ -262,17 +265,19 @@ static int c_xtal(out_t *o, int argc, char **argv) {
     return 0;
 }
 
-// The load on the coupler: a fixed SWR, or an antenna resonant at a frequency (50 ohm there; q sets how fast its
-// reactance grows, so how wide its window of SWR 2 is: about f / (0.71 q)), for the antenna analyser.
+// The load on the coupler: a fixed SWR (with the angle of its reflection, which counts for the stage of sim pa real),
+// or an antenna resonant at a frequency (50 ohm there; q sets how fast its reactance grows, so how wide its window of
+// SWR 2 is: about f / (0.71 q)), for the antenna analyser.
 static int c_antenna(out_t *o, int argc, char **argv) {
-    static const char u[] = "sim antenna [swr=<1..99>] | [res=<Hz> q=<2..400>]";
-    double v, q = 40.0;
+    static const char u[] = "sim antenna [swr=<1..99> [deg=<-180..360>]] | [res=<Hz> q=<2..400>]";
+    double v, q = 40.0, deg = 0.0;
     int e;
     const char *r = arg_kv(argc, argv, "res");
-    if ((e = kv(o, argc, argv, "swr", 1.0, 99.0, &v, u)) < 0)
+    if ((e = kv(o, argc, argv, "deg", -180.0, 360.0, &deg, u)) < 0 ||
+        (e = kv(o, argc, argv, "swr", 1.0, 99.0, &v, u)) < 0)
         return 1;
     if (e)
-        sim_set_antenna((float)v);
+        sim_set_antenna_deg((float)v, (float)deg);
     if ((e = kv(o, argc, argv, "q", 2.0, 400.0, &q, u)) < 0)
         return 1;
     if (r) {
@@ -316,11 +321,13 @@ static const cons_cmd k_sim[] = {
     {"iq", "[gain=] [phase=]", "the detector's I/Q error (Q = A / gain sin(wt + phase))", c_iq},
     {"carrier", "[<Hz>|off] [dbm=]", "a steady carrier at the antenna, as from a signal generator", c_carrier},
     {"mic", "[<Hz>|voice|off] [db=]", "a tone or a voice at the microphone (VOX, the transmitter)", c_mic},
-    {"pa", "[amam=] [ampm=] [v0=] [ft=] [ftdeg=] | ideal", "the class E stage: AM-AM, AM-PM and feedthrough", c_pa},
+    {"pa", "[amam=] [ampm=] [v0=] [ft=] [ftdeg=] | ideal | real", "the class E stage: AM-AM, AM-PM and feedthrough; "
+     "real: as computed for the board, the band and the antenna, with the envelope's filter", c_pa},
     {"stage", "[ok|open|short|network]", "a joint of the stage: cal stage finds it", c_stage},
     {"tx", "[env=] [si=]", "the delays of the envelope and of the Si5351 that cal polar finds", c_txtime},
     {"xtal", "[<ppb>]", "the Si5351's crystal off by this much (cal freq finds it)", c_xtal},
-    {"antenna", "[swr=] | [res=<Hz> q=]", "the load: a fixed SWR, or an antenna resonant at res (ana sweep)", c_antenna},
+    {"antenna", "[swr= [deg=]] | [res=<Hz> q=]", "the load: a fixed SWR, or an antenna resonant at res (ana sweep)",
+     c_antenna},
     {"supply", "[<V>]", "the 13.8 V; 0: unplugged, the PC's USB alone", c_supply},
 };
 static const cons_group g_sim = {"sim", "the simulated band (host only)", k_sim,

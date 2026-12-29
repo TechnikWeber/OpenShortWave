@@ -14,6 +14,7 @@
 #include "morse.h"
 #include "rx.h"
 #include "speech.h"
+#include "txfollow.h"
 #include "uac.h"
 #include "util.h"
 #include "vmem.h"
@@ -64,7 +65,8 @@ typedef struct {   // what core 0 hands core 1 for the next transmission (under 
     float mic_gain;
     float sidetone;            // 0..1 of the volume
     float fwd_gain, fwd_zero_v, ref_zero_v;
-    bool pd;                   // the predistortion of the band's calibration (not while cal polar measures it)
+    bool pd;                   // the predistortion of the band's calibration (not while cal polar measures it) ...
+    bool follow;               // ... and it follows the antenna (txfollow.h)
     // the voice modes
     bool vox;                  // speech at the microphone keys the transmitter ...
     float vox_db;              // ... above this level [dBFS of the microphone]
@@ -258,6 +260,7 @@ static void make_plan(tx_plan *p) {
         if (!X.cfg_si_lat && sl > 0 && sl <= 1000)
             p->cfg.si_lat = sl;
         p->pd = !X.pd_off && g_app.cal.pd_valid[p->bank];
+        p->follow = follow_ready(p->bank) && !X.pd_off;
     }
     p->vox = s->vox != 0;
     p->vox_db = -(float)(s->vox_db >= 5 && s->vox_db <= 60 ? s->vox_db : 30);
@@ -334,10 +337,7 @@ static void start_chain(void) {   // tx_work: the design of the filters takes a 
     txd_start(&X.t, &c, &X.p.si, &r);   // clears the key
     X.t.lvl = X.cal_lvl;                // before the first words, which are written ahead of TXS_ON
     X.t.key = X.src == TXSRC_TUNE || (X.src == TXSRC_TEST && X.p.test == TEST_CARRIER);
-    int b = X.p.bank;
-    if (X.p.pd && b >= 0 && !txd_pd_build(&X.t.pd, g_app.cal.pd_mag[b], g_app.cal.pd_ph[b], CAL_PD_N,
-                                           g_app.cal.pd_vtop[b]))
-        X.t.pd.on = false;
+    follow_start(&X.t, X.p.bank, X.p.pd, X.p.follow);   // the band's predistortion
     X.mic_r = X.mic_w = 0;
     X.mic_live = false;
     X.proc = voice_mode(X.p.mode) && (X.audio == TXA_MIC || X.audio == TXA_USB || X.audio == TXA_VMEM);
@@ -494,6 +494,12 @@ static float next_audio(void) {
     }
 }
 
+// SSB at its full level, neither rising nor fading: the calibration may learn from it (txfollow.h).
+static bool steady(void) {
+    return X.p.follow && X.kind == TXD_SSB && X.t.cfg.project && X.hw && X.last == TXS_ON && X.ramp >= 1.0f &&
+           !X.fading && !X.env_off && X.t.d_rated > 1e-4f && X.t.d_peak > 0.02f * X.t.d_rated;
+}
+
 bool tx_work(void) {
     if (X.start_req) {
         X.start_req = false;
@@ -509,8 +515,10 @@ bool tx_work(void) {
         txd_push(&X.t, next_audio());
         n++;
     }
-    if (n)
+    if (n) {
         hal_tx_written(X.t.n_out, X.t.pio_w);
+        follow_send(&X.t, steady());
+    }
     if (X.prefill && X.t.n_out >= TX_LEAD) {
         X.prefill = false;
         X.hw = true;
@@ -1224,6 +1232,8 @@ void tx_cal_get(tx_cal_view *v) {
     v->on = v->state == TXS_ON && X.hw && X.ramp >= 1.0f && !X.fading && !X.env_off;
     v->f_hz = X.p.f_hz;
     v->bank = X.p.bank;
+    v->kind = X.kind;
+    v->follow = X.p.follow;
     v->usb = !(X.p.mode == MODE_LSB || X.p.mode == MODE_CWR || X.p.mode == MODE_DIGL);
     v->vtop = X.t.d_rated > 1e-4f ? X.t.d_peak / X.t.d_rated : 0.0f;
     v->si_lat = X.t.cfg.si_lat;

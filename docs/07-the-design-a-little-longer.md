@@ -37,13 +37,14 @@ It is polar: the RP2350 splits the SSB signal into envelope and phase.
 ## Bands
 
 A fixed bank on the board. Each band has its own class E network (at 25 W a stage of its own), a 7th-order low-pass and
-a band-pass, each behind a relay. 11 m is received through the 10 m filters; transmitting there is locked, and
-opened only for tests into a dummy load.
+a band-pass, each behind a relay. 11 m is received through the 10 m filters, with the CB channels on the knob;
+transmitting there is locked, and opened only for tests into a dummy load.
 
 ## Self-test and calibration
 
 A resistive tap from the antenna output feeds the receiver. The radio measures delay,
-AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corrects them in firmware.
+AM-AM, AM-PM, drive feedthrough and I/Q balance of its own transmitter and corrects them in firmware. While somebody
+speaks it goes on measuring and [follows the antenna](../firmware/osw/README.md#the-calibration-follows-the-antenna).
 
 ## The decisions
 

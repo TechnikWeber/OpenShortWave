@@ -135,6 +135,8 @@ typedef struct {
     txg_state state;
     uint32_t f_hz;             // the carrier
     osw_bank bank;
+    txd_kind kind;
+    bool follow;               // the calibration follows the antenna in this transmission (txfollow.h)
     bool usb;                  // the two-tone's side
     float vtop;                // V_ENV at full scale now, of V_ENV for the rated power
     int si_lat;                // the latency the chain uses

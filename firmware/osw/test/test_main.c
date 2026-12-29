@@ -22,7 +22,7 @@ static const struct {
     {"radio", test_radio},       {"app", test_app}, {"dsp", test_dsp},
     {"rxdsp", test_rxdsp},       {"gui", test_gui},         {"touchcal", test_touchcal},
     {"uac", test_uac},           {"txdsp", test_txdsp},     {"tx", test_tx},
-    {"txcal", test_txcal},
+    {"txcal", test_txcal},       {"follow", test_follow},   {"knob", test_knob},
     {"speech", test_speech},
     {"mem", test_mem},
     {"cwdec", test_cwdec},
@@ -37,6 +37,7 @@ static const struct {
     {"paint", test_paint},
     {"ft8wf", test_ft8wf, true},
     {"sstvsnr", test_sstvsnr, true},
+    {"followswr", test_followswr, true},
 };
 
 int main(int argc, char **argv) {

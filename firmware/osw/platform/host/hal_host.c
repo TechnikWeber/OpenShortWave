@@ -13,6 +13,7 @@
 #include "si5351.h"
 #include "sim.h"
 #include "simband.h"
+#include "simpa.h"
 #include "sipio.h"
 #include "tx.h"
 #include "util.h"
@@ -58,6 +59,7 @@ static struct {
 #define TXS_SAMPLES 125   // pairs of FWD and REF a millisecond: every 8 us
 #define FQ_N 8            // frames the PIO has begun whose registers the Si5351 has not yet taken
 #define TAP_N 1024        // the measurement tap at the codec's rate, for the receiver (simrx.c): 11 ms
+#define CODEC_LATE 17     // the codec's filter delays it by so many of its samples (sim pa real): 0.18 ms
 #define DEG 0.017453293f
 static struct {
     uint32_t pwm[HAL_TX_PWM_N], pio[HAL_TX_PIO_N];
@@ -81,7 +83,8 @@ static struct {
     float det_f, det_r;         // the detectors behind their RC [V]
     float venv_ms, venv_last, fwd_w, ref_w, pep_w;
     uint32_t q_max;
-    float gamma2, swr;          // |reflection|^2 of the antenna, and its SWR
+    cpx gamma;                  // the reflection of the antenna ...
+    float gamma2, swr;          // ... its |reflection|^2, and its SWR
     double ant_f0, ant_q;       // ... from a series resonance at the carrier (sim_set_antenna_res), f0 0: fixed
     bool drive_lost;
     sim_stage stage;            // a fault of the stage (sim_set_stage)
@@ -95,8 +98,10 @@ static struct {
     double f_off;               // CLK2 - the receive LO [Hz], from the Si5351's registers
     cpx tap[TAP_N];
     uint32_t tap_w, tap_r;
+    cpx late[CODEC_LATE];
+    int late_i;
     double acc_re, acc_im;
-    int acc_n, acc_f;
+    int acc_f;                  // of the codec's sample under way: its time so far, in 1/160
 } T;
 
 static struct {   // the voice at the microphone (voice_sample)
@@ -113,6 +118,8 @@ static struct {
     float env_true;             // PWM periods from a PWM word to V_ENV at the stage (the converter's filter)
     int si_true;                // PIO cycles from a frame's START until PLL B runs its frequency
     float amam, ampm_deg, ampm_v0, ft_db, ft_deg;   // the stage, as sim/polar/polarsim.py PA
+    bool real;                  // the computed one instead, into the antenna there is, with the converter's filter and
+                                // the codec's delay (simpa.h): env_true, amam and ampm count no more
     double xtal_ppb;            // the crystal's real error
     cpx ft;                     // the feedthrough as a phasor
 } M;
@@ -136,6 +143,7 @@ static void m_default(void) {
     M.ampm_v0 = 0.2f;
     M.ft_db = -300.0f;
     M.ft_deg = 90.0f;
+    M.real = false;
     M.xtal_ppb = 0.0;
     M.ft = (cpx){0.0f, 0.0f};
 }
@@ -306,18 +314,28 @@ static float swr_of(float gamma2) {
     return g < 0.999f ? (1.0f + g) / (1.0f - g) : 999.0f;
 }
 
-void sim_set_antenna(float swr) {
-    float g = swr <= 1.0f ? 0.0f : (swr - 1.0f) / (swr + 1.0f);
-    T.gamma2 = g * g;
+static float gamma_set(cpx g) {
+    T.gamma = g;
+    T.gamma2 = g.re * g.re + g.im * g.im;
     T.swr = swr_of(T.gamma2);
+    return T.swr;
+}
+
+void sim_set_antenna_deg(float swr, float deg) {
+    float g = swr <= 1.0f ? 0.0f : (swr - 1.0f) / (swr + 1.0f);
+    gamma_set((cpx){g * cosf(deg * DEG), g * sinf(deg * DEG)});
     T.ant_f0 = 0.0;
 }
 
-// A resonant antenna: 50 ohm in series with a reactance of q (f/f0 - f0/f) times 50 ohm, so |reflection|^2 is
-// x^2 / (4 + x^2) with x = q (f/f0 - f0/f): SWR 1 at f0, SWR 2 where x is 0.707.
-static float ant_gamma2(double f_hz) {
-    double x = T.ant_q * (f_hz / T.ant_f0 - T.ant_f0 / f_hz);
-    return (float)(x * x / (4.0 + x * x));
+void sim_set_antenna(float swr) {
+    sim_set_antenna_deg(swr, 0.0f);
+}
+
+// A resonant antenna: 50 ohm in series with a reactance of q (f/f0 - f0/f) times 50 ohm, so the reflection is
+// j x / (2 + j x) with x = q (f/f0 - f0/f): SWR 1 at f0, SWR 2 where x is 0.707.
+static cpx ant_gamma(double f_hz) {
+    double x = T.ant_q * (f_hz / T.ant_f0 - T.ant_f0 / f_hz), d = 4.0 + x * x;
+    return (cpx){(float)(x * x / d), (float)(2.0 * x / d)};
 }
 
 void sim_set_antenna_res(double f0_hz, double q) {
@@ -332,7 +350,8 @@ double sim_antenna_res(double *q) {
 }
 
 float sim_antenna_swr(double f_hz) {
-    return swr_of(T.ant_f0 > 0.0 ? ant_gamma2(f_hz) : T.gamma2);
+    cpx g = T.ant_f0 > 0.0 ? ant_gamma(f_hz) : T.gamma;
+    return swr_of(g.re * g.re + g.im * g.im);
 }
 
 void sim_set_drive_lost(bool lost) {
@@ -365,6 +384,10 @@ void sim_set_pa(float amam, float ampm_deg, float ampm_v0, float ft_db, float ft
     M.ft = (cpx){a * cosf(ft_deg * DEG), a * sinf(ft_deg * DEG)};
 }
 
+void sim_set_pa_real(bool on) {
+    M.real = on;
+}
+
 void sim_set_xtal_ppb(double ppb) {
     M.xtal_ppb = ppb;
     f_update();
@@ -378,6 +401,7 @@ void sim_get_model(sim_model *m) {
     m->ampm_v0 = M.ampm_v0;
     m->ft_db = M.ft_db;
     m->ft_deg = M.ft_deg;
+    m->real = M.real;
     m->xtal_ppb = M.xtal_ppb;
 }
 
@@ -629,7 +653,8 @@ void hal_tx_start(const txf_table *checks, bool pio, int env_lead) {
     T.ph = 0.0;
     T.tap_w = T.tap_r = 0;
     T.acc_re = T.acc_im = 0.0;
-    T.acc_n = T.acc_f = 0;
+    T.acc_f = 0;
+    simpa_env_reset();
     txf_reset(&T.fs, checks);
 }
 
@@ -775,27 +800,33 @@ static cpx stage(float v) {
     return (cpx){g * cosf(th) + M.ft.re, g * sinf(th) + M.ft.im};
 }
 
-// One PWM period of the RF into the codec's samples: 39 every 160 periods (93.75 kHz against 384.6 kHz).
+// One PWM period of the RF into the codec's samples, each the mean over its time: 39 every 160 periods (93.75 kHz
+// against 384.6 kHz). A period across the border of two samples belongs to both, in parts: whole periods would make
+// the samples come unevenly, and the carrier, 12 kHz from the receive LO, jitter by 3 degrees.
 static void tap_push(cpx y) {
-    T.acc_re += y.re;
-    T.acc_im += y.im;
-    T.acc_n++;
-    T.acc_f += 39;
-    if (T.acc_f >= 160) {
-        T.acc_f -= 160;
+    int part = 160 - T.acc_f < 39 ? 160 - T.acc_f : 39;
+    T.acc_re += part * (double)y.re;
+    T.acc_im += part * (double)y.im;
+    T.acc_f += part;
+    if (T.acc_f == 160) {
         if (T.tap_w - T.tap_r < TAP_N) {
-            T.tap[T.tap_w & (TAP_N - 1u)] = (cpx){(float)(T.acc_re / T.acc_n), (float)(T.acc_im / T.acc_n)};
+            T.tap[T.tap_w & (TAP_N - 1u)] = (cpx){(float)(T.acc_re / 160.0), (float)(T.acc_im / 160.0)};
             T.tap_w++;
         }
-        T.acc_re = T.acc_im = 0.0;
-        T.acc_n = 0;
+        T.acc_f = 39 - part;
+        T.acc_re = T.acc_f * (double)y.re;
+        T.acc_im = T.acc_f * (double)y.im;
     }
 }
 
 int sim_tap_take(cpx *out, int max) {
     int n = 0;
-    while (n < max && T.tap_r != T.tap_w)
-        out[n++] = T.tap[T.tap_r++ & (TAP_N - 1u)];
+    while (n < max && T.tap_r != T.tap_w) {
+        cpx x = T.tap[T.tap_r++ & (TAP_N - 1u)];
+        out[n++] = M.real ? T.late[T.late_i] : x;
+        T.late[T.late_i] = x;
+        T.late_i = (T.late_i + 1) % CODEC_LATE;
+    }
     return n;
 }
 
@@ -844,9 +875,11 @@ static void tx_hw_ms(void) {
     float dbm = 10.0f * log10f(rated * 1000.0f);
     float a_tap = bank >= 0 ? powf(10.0f, (dbm - b->tap_db[bank] - k_rx_fs[bank]) / 20.0f) : 0.0f;
     bool clk2 = !(S.si[SI_REG_OE] & 0x04u);
-    if (T.ant_f0 > 0.0) {
-        T.gamma2 = ant_gamma2(si_out_hz(2));
-        T.swr = swr_of(T.gamma2);
+    if (T.ant_f0 > 0.0)
+        gamma_set(ant_gamma(si_out_hz(2)));
+    if (M.real && bank >= 0) {
+        simpa_load(b->id == BOARD_5W, bank, T.gamma);
+        a_tap *= hypotf(1.0f + T.gamma.re, T.gamma.im);   // the tap hears the voltage on the antenna's line
     }
     double dph = 6.283185307179586 * T.f_off * (390.0 / 150e6);
     double s_venv2 = 0.0, s_fwd = 0.0, s_ref = 0.0;
@@ -899,13 +932,18 @@ static void tx_hw_ms(void) {
                 }
             }
             v = q / (float)(ENV_PWM_TOP + 1u) * S.vin;
+            if (M.real) {
+                v = simpa_env((float)q_out / (float)(ENV_PWM_TOP + 1u) * S.vin);
+                v = v > 0.0f ? v : 0.0f;
+                q = v / S.vin * (float)(ENV_PWM_TOP + 1u);
+            }
             T.sum_d2 += (double)q_out * q_out / ((double)(ENV_PWM_TOP + 1u) * (ENV_PWM_TOP + 1u));
             T.n_d2++;
         }
         // the RF: the stage on its band, driven while CLK2 runs
         cpx y = {0.0f, 0.0f};
         if (T.run && T.drive && !T.drive_lost && T.stage == SIM_STAGE_OK && bank >= 0 && clk2) {
-            cpx c = stage(v / v_rated);
+            cpx c = M.real ? simpa_c(v / v_rated) : stage(v / v_rated);
             p = rated * (c.re * c.re + c.im * c.im);
             float cs = (float)cos(T.ph), sn = (float)sin(T.ph);
             y = (cpx){a_tap * (c.re * cs - c.im * sn), a_tap * (c.re * sn + c.im * cs)};

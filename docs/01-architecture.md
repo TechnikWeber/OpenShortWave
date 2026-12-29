@@ -298,7 +298,8 @@ the same board. All toroids stand on the board, both winding ends on pads under 
 - **11 m** is received through the 10 m filters (0.86 dB loss). Transmitting there is locked: JP203 ties TX11_EN to
   ground, and the firmware refuses. For tests into a dummy load JP203 is cut (it can be soldered closed again) and
   11 m enabled in the settings; the stage of 11+10 m gives 28.1–29.3 W there, its network weighted to 11 m and
-  28.0–28.5 MHz.
+  28.0–28.5 MHz. The knob steps through the [CB channels](../firmware/osw/README.md#cb-channels), 1 to 80; 41 to 80 lie
+  below the band and are receive only in any case.
 - **Harmonics:** the class E network delivers the 2nd harmonic 25–30 dB down, and the low-pass adds 40–57 dB. In
   the simulation at 25 W the 2nd harmonic at the load lies 72 dB or more below the carrier on every band and the
   3rd 86 dB or more (limit 50 dB, goal 60 dB).
@@ -712,7 +713,9 @@ receiver listens through the tap (§4.6), with its own LO on the other PLL of th
 | later, optional | digital predistortion (the "PureSignal" principle), not needed for the basic function |
 
 With the polar transmitter the self-calibration also measures AM-AM, AM-PM, feedthrough and the delay between
-envelope and phase ([02-polar-simulation.md](02-polar-simulation.md) §4).
+envelope and phase ([02-polar-simulation.md](02-polar-simulation.md) §4). Made into a dummy load it fits only there, so
+since 29 December 2026 it [follows the antenna](../firmware/osw/README.md#the-calibration-follows-the-antenna) while the
+radio sends speech.
 
 ---
 
