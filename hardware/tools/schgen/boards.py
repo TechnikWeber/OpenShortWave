@@ -1,6 +1,7 @@
 """The boards of OpenShortWave: which one a script works on, where its files are, and which changes it still lacks.
 
-    python3 boards.py            # every board with its revision and the changes of the shared sheets it still lacks
+    python3 boards.py            # every board with its revision and the changes of the shared sheets it still lacks;
+                                 # fails if a title block or a text names another version than the revision
 
 Every other script here takes its board from the command line, --board 5w or --board 25w, and works on the KiCad
 project in hardware/osw-5w or hardware/osw-25w. There is no default: the two projects have the same file names, and
@@ -72,7 +73,19 @@ def this(name=None):
     return _this
 
 
+def other_versions(b, rev):
+    """The title blocks and texts of its board and its schematic that name another version than the revision rev."""
+    version, found = rev.split("-")[0], []
+    for path in (b.pcb, *sorted(b.prj.glob("*.kicad_sch"))):
+        source = path.read_text(encoding="utf-8")
+        for key, text in re.findall(r'\((rev|comment \d|gr_text|text) "((?:[^"\\]|\\.)*)"', source):
+            named = [text.split("-")[0]] if key == "rev" else re.findall(r"\b(?:OSW|Draft) v(\d+\.\d+)", text)
+            found += [f"{path.name}: {key} \"{text}\"" for v in named if v != version]
+    return found
+
+
 def main():
+    wrong = 0
     for name in NAMES:
         b = Board(name)
         head = b.pcb.read_text(encoding="utf-8")[:4000]
@@ -83,7 +96,11 @@ def main():
             print(f"  lacks  {when}: {what}")
         if not missing:
             print("  has every change of the shared circuits")
+        for where in other_versions(b, rev):
+            print(f"  names another version than its revision: {where}")
+            wrong = 1
+    return wrong
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -23,7 +23,7 @@ of the simulations (numpy, matplotlib, Pillow); `case.py` also needs DRAWEXE of 
 
 | File | What it does |
 |---|---|
-| `boards.py` | the two boards: their folders, and the changes of the shared circuits that a board still lacks; called alone it lists them |
+| `boards.py` | the two boards: their folders, and the changes of the shared circuits that a board still lacks; called alone it lists them, and fails if a title block or a text of a board names another version than its revision |
 | `design.py` | plain-text list of the parts and connections that both boards share, with the notes of each sheet and the source of every part (`src()`, for resistors and capacitors the table `RC` by footprint and value); `osw_5w/design.py` and `osw_25w/design.py` hold the circuits of one board and its list of sheets |
 | `sheets.py` | where each part and wire goes on its sheet; the sheets of one board in `osw_5w/sheets.py` and `osw_25w/sheets.py` |
 | `redraw.py` | draws the sheets from both; `--lint` lists estimated overlaps. It refuses to overwrite edits made in KiCad (it keeps stamps of its files in `generated.json` of the board) |

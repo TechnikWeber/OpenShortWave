@@ -11,7 +11,7 @@
 		(title "OpenShortWave OSW")
 		(date "2026-12-29")
 		(rev "0.4-draft")
-		(comment 1 "Draft v0.3 (25 W): routed, not yet built (hardware/osw-25w/LAYOUT.md)")
+		(comment 1 "Draft v0.4 (25 W): routed, not yet built (hardware/osw-25w/LAYOUT.md)")
 		(comment 2 "Stack-up JLC04161H-7628, 1.6 mm, 4 layers: F.Cu, In1 = GND, In2, B.Cu")
 		(comment 3 "CERN-OHL-P-2.0")
 	)

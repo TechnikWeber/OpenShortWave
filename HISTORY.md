@@ -1058,6 +1058,9 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        parts beside the encoder stand elsewhere than in v0.3.1 (C1001, C1002, R1001, R1002).
      - The note at the controls in both schematics names the lid of the case now, no longer a front plate with a shaft
        extension.
+     - **Found after the release:** the assembly drawings in it have the right revision in their title block, but a line
+       below it still says "Draft v0.3". The files for the order are not concerned. It is corrected on `main`, and
+       `boards.py`, which the CI runs, now fails if a title block or a text names another version than the revision.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
