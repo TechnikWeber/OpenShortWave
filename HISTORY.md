@@ -952,6 +952,24 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      files for JLCPCB that belong together): the tags `osw-25w-v0.3` and `osw-5w-v0.3`, from the same commit, built by
      `release.yml` as pre-releases. They come before the reviews are in and before anyone has built a board, and their
      text says so; from now on a change of a board raises its version.
+   - z36. **A case for a 3D printer for both boards, a first draft, 29 December 2026** (the owner's wish: bottom and
+     lid, a place for the loudspeaker, a wedge down to the display, slots, extensions for the buttons, a knob with a
+     hollow for the finger, a hole for RESET, and all of it to be shown and hidden in the 3D view):
+     [hardware/CASE.md](hardware/CASE.md). `case.py` builds it from the board file with Open CASCADE, so it follows a
+     moved hole or jack; `case.py --check` looks at the files, in the CI too.
+     - The lid ends 0.5 mm above the glass of the display and opens with a wedge of 45°. The lid has all four walls and
+       comes down over the jacks; tongues of the bottom close the walls under them. The screws sit at the sides and at
+       the rear, ridges hold the front edge.
+     - The first button stands 18.4 mm from the axis of the encoder, too close for a cap beside a knob of 28 mm. So both
+       caps sit 4.9 mm further forward and 1 mm further right, each on a foot that reaches back onto its switch.
+     - The bottom has bosses with heat-set inserts under the holes of the board, and rings under the four standoffs of
+       the display, so that a press on the touch does not bend the board.
+     - On the 25 W board one could reach through the wide gap between the fins of the heat sink to the choke behind it,
+       which carries RF: a small wall of the lid closes the gap at the rear. Over the cutout there is still no grille
+       (22 December 2026).
+     - The one-piece 25 W case needs a bed of 300 × 300 mm; so bottom and lid come in halves as well, for 180 × 180 mm.
+     - Checked: every part one closed body, no supports, at least 0.4 mm to every part of the board, 1 mm round the heat
+       sink. Neither board needed a change. Not printed yet.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

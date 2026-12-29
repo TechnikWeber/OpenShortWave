@@ -91,7 +91,8 @@ driver and a network behind it; the relay at the output of the network joins it 
   else on the board needs these parts ([front and accessory port](README.md#front-and-accessory-port)).
 - **Loudspeaker:** fit its ten parts together, once the first board has shown that it works (28 December 2026). The
   headphones do not need them: their buffer is the second half of U1001, whose first half is the microphone amplifier.
-  Both terminals of J1006 carry audio, so neither speaker wire may touch ground or the case.
+  Both terminals of J1006 carry audio, so neither speaker wire may touch ground or the case. The lid of the
+  [printed case](../CASE.md) has the place for a Visaton K 64 WP, 8 Ω.
 - **Internal microphone:** without MK1001 and C1016 the radio needs a microphone at J1002. The rest of the microphone
   amplifier stays, as the jack uses it. Fitted, the electret needs a sound hole in the front of the case, at x ≈ 28.5 mm,
   just above the board.

@@ -17,7 +17,11 @@ hides, and models.json, which lists them. The page has a switch between the two 
   5 W board is built with every band: what else it leaves out is fallbacks.glb.gz, hidden at the start;
 - accessory.glb.gz: the accessory port, J903 on the bottom with its parts, which the first build leaves out (ACC_PORT in
   design.py): the parts of the sheet RF out that are not fitted. Hidden at the start. Once the port is fitted, its parts
-  belong to parts.glb.gz, and this object is left out.
+  belong to parts.glb.gz, and this object is left out;
+- case-bottom.glb.gz, case-lid.glb.gz, case-buttons.glb.gz, case-knob.glb.gz (with the coupler to the encoder) and
+  case-speaker.glb.gz: the printed case (case.py, hardware/CASE.md), from the STL files in the folder case of the board,
+  which case3d.py reads. They have "set": "case" in models.json: the viewer gives them a row of their own, hidden at
+  the start.
 
 kicad-cli exports each object from a temporary copy of the board in which only its 3D models are shown (a model hidden
 in KiCad, such as the variants of the Pico's model, stays hidden), saved next to the board so that ${KIPRJMOD} stays the
@@ -47,6 +51,7 @@ import sys
 import time
 
 import boards
+import case3d
 import kisch as k
 import parts3d
 import pcbnew
@@ -82,6 +87,13 @@ OBJECTS = (                 # file, name in English and German, shown at the sta
     + (lambda f, model: f.IsDNP() and not accessory(f) and not model.endswith(DISPLAY), ["--no-board-body"]),
     ("accessory.glb.gz", "Accessory port", "Zubehörbuchse", False, lambda f, model: accessory(f),
      ["--no-board-body"]),
+)
+CASE = (                    # the objects of the case: file, name in English and German, the parts of case.py in it
+    ("case-bottom.glb.gz", "Bottom", "Unterteil", ("bottom",)),
+    ("case-lid.glb.gz", "Lid", "Deckel", ("lid",)),
+    ("case-buttons.glb.gz", "Buttons", "Taster", ("button",)),
+    ("case-knob.glb.gz", "Knob", "Drehknopf", ("knob", "coupler")),
+    ("case-speaker.glb.gz", "Loudspeaker", "Lautsprecher", ("speaker",)),
 )
 ROUGHNESS = 0.6             # of the plastic materials
 CHUNK = 65535               # points in one piece of a mesh: its indices fit in 16 bits and stay below 65 535,
@@ -242,6 +254,30 @@ def merge(gltf, binary, centre, refs):
     return {col: [p for p in pieces if p.index] for col, pieces in colours.items()}
 
 
+def case_pieces(parts, names):
+    """The parts of the case with these names by colour, as merge() gives those of the board."""
+    layout, colours = boards.this().part("layout"), {}
+    for name, colour, tris in parts:
+        if name not in names:
+            continue
+        # the frame of the board (y to the front, z up) turned into that of the models (y up, z to the front)
+        points, normals, faces = case3d.smooth([[((x - layout.W / 2) / 1000, z / 1000, (y - layout.H / 2) / 1000)
+                                                 for x, y, z in t] for t in tris])
+        pieces = colours.setdefault((*(round(linear(c), 4) for c in colour), 1.0), [Piece()])
+        for face in faces:
+            piece = pieces[-1]
+            if len(piece.index) + sum((name, i) not in piece.index for i in face) > CHUNK:
+                piece = Piece()
+                pieces.append(piece)
+            for i in face:
+                if (name, i) not in piece.index:
+                    piece.index[name, i] = len(piece.index)
+                    piece.points.extend(points[i])
+                    piece.normals.extend(normals[i])
+                piece.indices.append(piece.index[name, i])
+    return colours
+
+
 def screen_corners(colours):
     """The face of the display's active area in the frame of the board, its corners from the back left clockwise
     (seen from above), as the screen is read from the front edge: the colour whose extent is that of the active area
@@ -389,6 +425,14 @@ def main():
         for f in PCB.parent.glob("osw-export.*"):
             f.unlink()
         raw.unlink(missing_ok=True)
+    parts = case3d.parts(boards.this())
+    for file, en, de, names in CASE if parts else ():
+        triangles, unpacked = write_glb(OUT / file, file.split(".")[0], case_pieces(parts, names))
+        size = (OUT / file).stat().st_size
+        print(f"{(OUT / file).relative_to(HW.parent)}: {size / 1e6:.2f} MB ({unpacked / 1e6:.1f} MB unpacked), "
+              f"{triangles} triangles")
+        listed.append({"file": file, "en": en, "de": de, "shown": False, "set": "case", "bytes": size,
+                       "triangles": triangles})
     tb = board.GetTitleBlock()
     (OUT / "models.json").write_text(json.dumps(
         {"board": tb.GetTitle(), "revision": tb.GetRevision(), "date": time.strftime("%Y-%m-%d"),

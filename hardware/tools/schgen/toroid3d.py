@@ -192,14 +192,14 @@ def wire_size(core, turns):
 
 
 # --------------------------------------------------------------------------- VRML
-def shape(v, faces, colour, spec=0.2, shine=0.3):
+def shape(v, faces, colour, spec=0.2, shine=0.3, crease=0.9):
     pts = ",".join(f"{x / UNIT:.3f} {y / UNIT:.3f} {z / UNIT:.3f}" for x, y, z in v)
     idx = ",".join(" ".join(str(i) for i in f) + " -1" for f in faces)
     r, g, b = colour
     return ("Shape {\n appearance Appearance { material Material { diffuseColor %.3f %.3f %.3f "
-            "specularColor %.2f %.2f %.2f shininess %.2f } }\n geometry IndexedFaceSet { creaseAngle 0.9\n"
+            "specularColor %.2f %.2f %.2f shininess %.2f } }\n geometry IndexedFaceSet { creaseAngle %.1f\n"
             "  coord Coordinate { point [%s] }\n  coordIndex [%s] }\n}\n"
-            % (r, g, b, spec, spec, spec, shine, pts, idx))
+            % (r, g, b, spec, spec, spec, shine, crease, pts, idx))
 
 
 def merge(parts):

@@ -1,9 +1,9 @@
 # The scripts of the boards
 
-They draw the schematics of both boards, check the boards, help with the routing and write the figures, the 3D views
-and the fabrication files. Every one of them takes its board from the command line, `--board 5w` or `--board 25w`;
-there is no default, because both projects have the same file names and the wrong one would go unnoticed. How they fit
-into the work on a board: [hardware/README.md](../../README.md#working-on-a-board).
+They draw the schematics of both boards, check the boards, help with the routing, build the printed case and write the
+figures, the 3D views and the fabrication files. Every one of them takes its board from the command line, `--board 5w`
+or `--board 25w`; there is no default, because both projects have the same file names and the wrong one would go
+unnoticed. How they fit into the work on a board: [hardware/README.md](../../README.md#working-on-a-board).
 
 They run with KiCad's Python, in the KiCad container from the root of the repository
 
@@ -18,8 +18,8 @@ or on Windows with the Python of the KiCad installation; `kisch.py` finds kicad-
 & "C:\Program Files\KiCad\10.0\bin\python.exe" -X utf8 layoutcheck.py --board 25w
 ```
 
-`route.py`, `stitch.py` and the two floor plans run with an ordinary Python and the packages of the simulations
-(numpy, matplotlib, Pillow).
+`route.py`, `stitch.py`, `case.py` and the two floor plans run with an ordinary Python and the packages of the
+simulations (numpy, matplotlib, Pillow); `case.py` also needs DRAWEXE of Open CASCADE to build a case.
 
 | File | What it does |
 |---|---|
@@ -32,9 +32,9 @@ or on Windows with the Python of the KiCad installation; `kisch.py` finds kicad-
 | `symbols.py` | adds the symbols that KiCad does not have to the project library |
 | `footprints.py` | draws the footprints of the project library from their datasheets, and writes the 3D models of `toroid3d.py` and `parts3d.py` |
 | `toroid3d.py` | 3D model of every toroid with its own number of turns |
-| `parts3d.py` | 3D models of the parts that the KiCad library has none for: the fuses, the TCXOs, the DSBGA of the LMG1020, the EPC2052, the heat sink, the WR-TBL terminal, the display socket, the 4″ display module (after its drawing) and its standoffs |
+| `parts3d.py` | 3D models of the parts that the KiCad library has none for: the fuses, the TCXOs, the DSBGA of the LMG1020, the EPC2052, the heat sink, the WR-TBL terminal, the display socket, the 4″ display module (after its drawing) and its standoffs, and the loudspeakers of the cases |
 | `board.py` | what the scripts for the PCB share: the netlist as a new footprint needs it, the 3D model of each part, the text sizes |
-| `osw_5w/layout.py`, `osw_25w/layout.py` | the numbers of each layout: outline, display, heat sink, the critical ways and their targets, the regions the router keeps clear |
+| `osw_5w/layout.py`, `osw_25w/layout.py` | the numbers of each layout: outline, display, heat sink, the critical ways and their targets, the regions the router keeps clear, and what each printed case has of its own (`CASE`) |
 | `update.py` | takes the changes of the schematic onto the routed board, as F8 does in the PCB editor: values, fields, marks, nets, new and removed parts, and the 3D model of a toroid whose turns changed, which F8 leaves as it was; without `--apply` it only shows them |
 | `osw_25w/placement.py` | placed the parts of the 25 W board before it was routed: outline, stack-up, net classes, rules, zones, placement. **Not to be run again:** it would build the board without its routing |
 | `layoutcheck.py` | checks a board against its layout guide: the critical ways against their targets, the distance from the front buck to the receiver mixer, the heights under the display, the front plate and the heat sink |
@@ -45,9 +45,12 @@ or on Windows with the Python of the KiCad installation; `kisch.py` finds kicad-
 | `print1to1.py` | the board at 1:1 on one A4 sheet (`osw-print-1to1.pdf`), to put the parts on before the board is ordered: pads, holes and silkscreen, the parts to check with their numbers, a list to tick off and two scales |
 | `reviewpics.py` | the pictures of the papers for reviewers (`images/osw-review-*.png`): the copper of the places in `REVIEW` of the board's `layout.py`, a colour for each function, the rest grey, with notes and a scale |
 | `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`) |
-| `render3d.py` | the four 3D images: from above as fitted and with every part fitted, both without the display, with every part and the display from the front left, the planned receive screen on it, and the right part as fitted straight from the front with the heights of the display glass, the tallest toroid and the heat sink |
+| `case.py` | the [printed case](../../CASE.md) of a board, built from the places on the board and the numbers at the top of the script: STL files as they are printed, a STEP file and `case.json` in the folder `case` of the board; `--check` looks at these files with `casecheck.py`: one closed body each, no supports, room to every part of the board |
+| `occt.py` | the solids for `case.py`: commands for DRAWEXE, the command line of Open CASCADE, run in one go |
+| `case3d.py` | the case for `render3d.py` and `export3d.py`: it reads the STL files and puts the parts in their places |
+| `render3d.py` | the 3D images: from above as fitted and with every part fitted, both without the display, with every part and the display from the front left, the planned receive screen on it, the right part as fitted straight from the front with the heights of the display glass, the tallest toroid and the heat sink, and the board in its case, closed and pulled apart |
 | `screen3d.py` | the screen on the display for `render3d.py`: a second render of the view, with the active area of the display pure green, shows where it is; the picture goes into its four corners through a homography |
-| `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`), which has a switch between the boards: the bare board, its parts as fitted, the display module, the accessory port and the other parts that are not fitted (on the 25 W board "all bands", as the stages of 80 and 40 m are among them), on the 25 W board the heat sink too, each a GLB file of its own that the viewer shows or hides; with the display go the corners of its active area and the six planned screens of the firmware, which the viewer lays onto it. It merges the parts of KiCad's export into one mesh per colour and compresses it, 2 MB for the parts and 1 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of a board or of the planned screens; they are not in the repository |
+| `export3d.py` | the models of the [3D view](https://technikweber.github.io/OpenShortWave/3d/) on the web page (`web/3d`), which has a switch between the boards: the bare board, its parts as fitted, the display module, the accessory port and the other parts that are not fitted (on the 25 W board "all bands", as the stages of 80 and 40 m are among them), on the 25 W board the heat sink too, each a GLB file of its own that the viewer shows or hides; with the display go the corners of its active area and the six planned screens of the firmware, which the viewer lays onto it. The printed case comes in five more files, its bottom, lid, buttons, knob and loudspeaker. It merges the parts of KiCad's export into one mesh per colour and compresses it, 2 MB for the parts and 1 MB for the board. The workflow `flasher.yml` exports and publishes them on every change of a board, of a case or of the planned screens; they are not in the repository |
 | `fab.py` | the files for the board house ([fabrication files](../../README.md#fabrication-files)), with the parts list and the positions for [JLCPCB's assembly](../../README.md#ordering-with-assembly-at-jlcpcb) (`JLCPCB_TURN`: the rotations it counts otherwise than KiCad); with `--docs` only the BOM and the schematic as PDF |
 
 The scripts came with the first draft of December 2026: they created the project and the library, drew the schematic

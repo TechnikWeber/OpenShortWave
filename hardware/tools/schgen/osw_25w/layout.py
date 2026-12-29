@@ -31,6 +31,30 @@ THROUGH_PLATE = {"HS801", "SW1001"}
 SINK = (175.0, 108.0)                         # its rear left corner
 SINK_SIZE, SINK_GAP = parts3d.SK04_SIZE[:2], parts3d.SINK_Z    # Fischer SK 04 cut to 37.5 mm, its base on the spacers
 
+# --------------------------------------------------------------------------- the case (case.py, hardware/CASE.md)
+# speaker: its type (SPEAKERS in parts3d.py) and its middle; screws: the wall and the place along it; snaps: the ridges at
+# the front edge; top_slots and floor_slots: fields (x0, x1, y0, y1); wall_slots: wall, from, to along it, lower and
+# upper end above the underside of the board; ribs under the top: across x or y at a place, from, to, lower edge; texts:
+# the face, the text, its middle there, its size; the last two only for the case in halves
+CASE = {
+    "speaker": ("K 64 WP", (77.0, 50.0)),
+    "screws": [("left", 27.0), ("left", 70.0), ("right", 27.0), ("right", 80.0), ("right", 126.0), ("rear", 70.0),
+               ("rear", 225.0)],
+    "snaps": [18.0, 108.0, 185.0, 250.0],
+    "top_slots": [(8, 50, 6, 22), (126, 274, 8, 47), (126, 274, 58, 99)],
+    # those in the front wall feed the fins of the heat sink with room air
+    "wall_slots": [("left", 8, 32, 3, 18), ("rear", 36, 57, 3, 18), ("rear", 176, 274, 3, 20), ("right", 10, 47, 3, 20),
+                   ("right", 57, 134, 3, 20), ("front", 176, 273, 3, 20)],
+    "feet": [(12.0, 12.0), (268.0, 12.0), (12.0, 138.0), (268.0, 138.0)],
+    "floor_slots": [(170, 270, 24, 46), (155, 270, 60, 96), (176, 270, 106, 134), (24, 66, 96, 134)],
+    "ribs": [("x", 115.0, -1.5, 151.5, 17.5), ("y", 52.5, 114.0, 281.5, 21.9)],
+    "texts": [("front", "OpenShortWave  25 W", (133, 10), 7.0), ("front", "MIC", (39, 12.6), 4.6),
+              ("front", "PHONES", (63, 12.6), 4.6), ("front", "KEY", (84, 12.6), 4.6), ("top", "RESET", (26.75, 35.5), 4.6),
+              ("top", "1", (154.25, 134.5), 4.6), ("top", "2", (166.25, 134.5), 4.6), ("rear", "13.8 V", (15, 21.6), 4.6),
+              ("rear", "CENTRE +", (15, 17), 4.0), ("rear", "ANT", (162.5, 16.6), 4.6), ("left", "USB", (44.5, 14.6), 4.6)],
+    "flange_screws": {"lid": (12.0, 52.0, 97.0, 138.0), "bottom": (12.0, 54.0, 96.0, 138.0)},
+}
+
 # --------------------------------------------------------------------------- the board file (update.py)
 SOLID_GND = []                      # through-hole pads whose ground connection must not use thermal spokes
 

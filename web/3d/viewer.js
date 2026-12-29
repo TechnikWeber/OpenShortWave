@@ -6,6 +6,8 @@
 // The page opens with the 25 W board, with ?board=5w in its address with the 5 W board. A board is loaded when it is
 // first shown and stays in the memory. After a switch one of the three views shows the whole of the other board; a view
 // that the user has turned stays, for comparing the two.
+// The parts of the printed case have a row of their own: a button shows or hides all of them, a check box one. They are
+// hidden at the start, with ?case in the address shown.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -19,7 +21,7 @@ const FIRST = '25w';
 const TEXT = DE ? {
   views: { slanted: 'Schräg', top: 'Oben', front: 'Vorn' }, view: 'Ansicht', canvas: '3D-Ansicht der Platine',
   board: 'Platine', page: (name) => `OpenShortWave in 3D: ${name}`,
-  screen: 'Bildschirm (Entwurf)', off: 'Aus',
+  screen: 'Bildschirm (Entwurf)', off: 'Aus', case: 'Gehäuse (Entwurf)',
   hint: 'Ziehen dreht, Spreizen oder das Mausrad zoomt, zwei Finger oder die rechte Maustaste verschieben.',
   loading: (name, pct) => `Lade ${name} … ${pct} %`, start: 'Lade …',
   webgl: 'Dieser Browser kann keine 3D-Grafik zeigen (WebGL 2 fehlt).',
@@ -28,7 +30,7 @@ const TEXT = DE ? {
 } : {
   views: { slanted: 'Slanted', top: 'Top', front: 'Front' }, view: 'View', canvas: '3D view of the board',
   board: 'Board', page: (name) => `OpenShortWave in 3D: ${name}`,
-  screen: 'Screen (planned)', off: 'Off',
+  screen: 'Screen (planned)', off: 'Off', case: 'Case (draft)',
   hint: 'Drag to turn, pinch or scroll to zoom, drag with two fingers or the right button to move.',
   loading: (name, pct) => `Loading ${name} … ${pct} %`, start: 'Loading …',
   webgl: 'This browser cannot show 3D graphics (no WebGL 2).',
@@ -291,18 +293,59 @@ async function open(b) {
   for (const o of list.objects) {
     o.board = b;
     o.version = list.commit || list.date;
+    if (o.set === 'case' && query.has('case')) o.shown = true;
     const label = document.createElement('label');
     o.box = document.createElement('input');
     o.box.type = 'checkbox';
     label.append(o.box, document.createTextNode(o[DE ? 'de' : 'en']));
-    b.row.append(label);
-    o.box.addEventListener('change', () => {
-      chosen.set(o.file, o.box.checked);
-      if (o.group) follow(o);
-      else if (o.box.checked) load(o).then(() => { if (b === shown) say(''); }).catch(() => {});
-    });
+    if (o.set === 'case') (b.caseRow ??= caseRow(b)).append(label);
+    else b.row.append(label);
+    o.box.addEventListener('change', () => { choose(o).catch(() => {}); });
     b.objects.push(o);
   }
+}
+
+// a check box was changed: show or hide the object, load it if it is new
+async function choose(o) {
+  chosen.set(o.file, o.box.checked);
+  if (o.group) follow(o);
+  else if (o.box.checked) {
+    await load(o);
+    if (o.board === shown) say('');
+  }
+  pressCase(o.board);
+}
+
+// the row of the case with its button, which shows all its parts, or hides them if all are shown
+function caseRow(b) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  b.caseButton = document.createElement('button');
+  b.caseButton.textContent = TEXT.case;
+  b.caseButton.addEventListener('click', async () => {
+    const parts = b.objects.filter((o) => o.set === 'case');
+    const on = !parts.every((o) => o.box.checked);
+    for (const o of parts) o.box.checked = on;
+    pressCase(b);
+    const address = new URL(location.href);             // so that a link shows the case too
+    if (on) address.searchParams.set('case', ''); else address.searchParams.delete('case');
+    history.replaceState(null, '', address);
+    try {
+      for (const o of parts) await choose(o);
+    } catch {
+      return;
+    }
+    const view = document.querySelector('[data-view][aria-pressed=true]');       // it is larger than the board
+    if (view && b === shown) show(view.dataset.view);
+  });
+  row.append(b.caseButton);
+  b.rows.append(row);
+  return row;
+}
+
+function pressCase(b) {
+  const parts = b.objects.filter((o) => o.set === 'case');
+  b.caseButton?.setAttribute('aria-pressed', parts.every((o) => o.box.checked));
 }
 
 function follow(o) {
@@ -313,9 +356,11 @@ function follow(o) {
 
 async function showBoard(key) {
   if (!boards.has(key)) {
-    const b = { key, path: `models/${key}`, objects: [], root: new THREE.Group(), row: document.createElement('div') };
+    const b = { key, path: `models/${key}`, objects: [], root: new THREE.Group(), rows: document.createElement('div'),
+                row: document.createElement('div') };
     b.row.className = 'row';
-    $('objects').append(b.row);
+    b.rows.append(b.row);
+    $('objects').append(b.rows);
     scene.add(b.root);
     boards.set(key, b);
   }
@@ -324,7 +369,7 @@ async function showBoard(key) {
   for (const button of $('boards').children) button.setAttribute('aria-pressed', button.dataset.board === key);
   for (const other of boards.values()) {
     other.root.visible = other === b;
-    other.row.hidden = other !== b;
+    other.rows.hidden = other !== b;
     for (const o of other.objects) if (other !== b) o.follow?.();
   }
   document.title = TEXT.page(BOARDS[key]);
@@ -345,6 +390,7 @@ async function showBoard(key) {
     o.box.checked = chosen.get(o.file) ?? o.shown;
     follow(o);
   }
+  pressCase(b);
   // the objects shown at the start, one after the other, so that the progress makes sense
   try {
     for (const o of objects) {

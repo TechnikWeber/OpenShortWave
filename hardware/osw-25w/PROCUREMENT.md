@@ -90,7 +90,7 @@ and more.
 | MPE 087-1-020, pin header 1 × 20, 2.54 mm | U201 | 2 | 2 | 2 | 0.28 | in stock | Print. Not in the BOM: the Pico 2 comes without pins ([how it is fitted](../README.md#the-parts-soldered-by-hand)) |
 | Cimco 192600, M3 washers, a pack of 100 | the heat sink | 5 | 5 | 1 pack | 1.84 | in stock | Not in the BOM |
 | **Others** | | | | | | | |
-| M3 × 6 screws of steel, a pack of 25 | the heat sink, the display's standoffs, the case | 19 | 19 | 1 pack | ≈ 3 | a hardware shop | Not in the BOM: five for the heat sink, four for the standoffs of the display, ten for the board in its case, longer ones if its bosses want them. Würth's M3 screws are nylon |
+| M3 × 6 screws of steel, a pack of 25 | the heat sink, the display's standoffs, the case | 19 | 19 | 1 pack | ≈ 3 | a hardware shop | Not in the BOM: five for the heat sink, four for the standoffs of the display, ten for the board in its [printed case](../CASE.md#what-else-it-needs), whose loudspeaker takes four more. Würth's M3 screws are nylon |
 | Micrometals T106-17 | L1131 | 1 | 1 | 0 | ≈ 5 | [below](#the-core-t106-17) | Not needed: an [air coil](../WINDING.md#l1131-without-the-t106-17) of the 1.0 mm wire takes its place |
 | Fischer Elektronik SK 04 37,5 SA | HS801 | 1 | 1 | 1 | ≈ 6.75 | RS (189-8842) ≈ 60 | Print. The heat sink, 37.5 mm long; cut M3 threads into its base at the five spacers ([heat path](../../sim/pa/README.md#heat-path-at-25-w)) |
 | Samtec ESW-114-23-G-S, elevated socket 1 × 14, 13.59 mm | J1005 | 1 | 1 | 1 | 3.98 $ | Samtec 38 | Print. No Würth socket is that high. Samtec sells single ones and gives samples, DigiKey sells 15 at least; the -T (tin) and -L variants fit the same footprint |
@@ -138,9 +138,10 @@ film capacitor now).
   C1206C479C2GACTU 9,770, the regulators between 4,806 and 164,660.
 
 Not in the BOM, for the heat sink: one Würth WE-TGF 40115005 gap pad (0.5 mm, 5 W/(m·K)), cut into four pieces of
-4 × 4 mm for the dies, and five M3 × 6 screws with washers for MP801–MP805. For the case: ten M3 screws from above, as
-long as its bosses want them, and four M3 × 6 from below for the standoffs of the display
-([figure](README.md#fastening-in-the-case)).
+4 × 4 mm for the dies, and five M3 × 6 screws with washers for MP801–MP805. For the case: ten M3 screws from above and
+four M3 × 6 from below for the standoffs of the display ([figure](README.md#fastening-in-the-case)). The
+[printed case](../CASE.md#what-else-it-needs) takes M3 × 6 for the ten, and needs heat-set inserts, seven countersunk
+screws, four feet and later a loudspeaker besides.
 
 The 201 parts whose "Assembly" in the BOM says JLCPCB come with the board ([ordering with
 assembly](../README.md#ordering-with-assembly-at-jlcpcb)): the resistors in 0805, the X7R and X5R capacitors, five

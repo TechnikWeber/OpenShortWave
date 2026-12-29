@@ -108,7 +108,9 @@ Everything else that the BOM marks "by hand": 46 lines, about 80 €, from one d
   of Yageo's 1 kV series: DigiKey had the others that day, between 854 (10 pF) and 69,599 (330 pF).
 
 Not in the BOM: four M3 × 6 screws from below for the standoffs of the display, and six M3 screws from above for the
-board in its case, as long as its bosses want them ([in the case](../osw-25w/README.md#fastening-in-the-case)).
+board in its case ([in the case](../osw-25w/README.md#fastening-in-the-case)). The
+[printed case](../CASE.md#what-else-it-needs) takes M3 × 6 for the six, and needs heat-set inserts, five countersunk
+screws, four feet and later a loudspeaker besides.
 
 The 190 parts whose "Assembly" in the BOM says JLCPCB come with the board
 ([ordering with assembly](../README.md#ordering-with-assembly-at-jlcpcb)): the resistors in 0805, the X7R and X5R

@@ -74,9 +74,9 @@ jobs:
           sys.exit(1 if errors or report["schematic_parity"] or (routed and report["unconnected_items"]) else 0)
           EOF
 
-      # --strict estimates the coupling around the low-pass bank (lpfcoupling.py), which needs numpy; the KiCad
-      # image has none.
-      - name: numpy for the layout check
+      # --strict estimates the coupling around the low-pass bank (lpfcoupling.py), which needs numpy, and so does the
+      # check of the case; the KiCad image has none.
+      - name: numpy for the layout check and the case
         if: always()
         run: apt-get update -qq && apt-get install -y -qq --no-install-recommends python3-numpy
 
@@ -90,6 +90,15 @@ jobs:
         run: |
           if [ "$ROUTED" = true ]; then strict=--strict; else strict=; fi
           python3 layoutcheck.py --board "$BOARD" $strict
+
+      # The printed case (hardware/CASE.md): its files belong to the board as it is, every part is one closed body that
+      # prints without supports, and nothing of it touches a part of the board, whose models export3d.py writes first.
+      - name: case
+        if: always()
+        working-directory: hardware/tools/schgen
+        run: |
+          python3 export3d.py --board "$BOARD"
+          python3 case.py --board "$BOARD" --check
 
       # The schematic as PDF, for reading without KiCad.
       - name: schematic PDF

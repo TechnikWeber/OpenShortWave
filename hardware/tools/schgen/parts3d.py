@@ -31,9 +31,12 @@ toroid3d.py).
 - Standoff_M3_Hex5.5_L17mm.wrl: an M3 hex standoff, female at both ends, 5.5 mm across flats, 17 mm long
   (STANDOFF_H; Würth WA-SSTII 970170321, steel with a gloss zinc finish), at each of the four holes of the display.
 
-Typical sizes of the packages, not of one part number, except the display, the socket, the terminals, the dies and the
-heat sink, which follow their drawings. board.py gives the fuses, the TCXO and the LMG1020 their models, the display to
-J1005 and the standoffs to H3, H5, H7 and H8 (MOUNTED3D); the others are named in their footprints (footprints.py).
+speaker() gives the loudspeaker of the case (case.py) to case3d.py; no footprint has it.
+
+Typical sizes of the packages, not of one part number, except the loudspeaker, the display, the socket, the terminals,
+the dies and the heat sink, which follow their drawings. board.py gives the fuses, the TCXO and the LMG1020 their models,
+the display to J1005 and the standoffs to H3, H5, H7 and H8 (MOUNTED3D); the others are named in their footprints
+(footprints.py).
 """
 import math
 
@@ -58,6 +61,9 @@ STANDOFF = "Standoff_M3_Hex5.5_L17mm.wrl"
 # rests on the socket (ESW_H): 16.09 mm. The 0.91 mm left leave its pins 4.9 mm deep in the socket, inside the 3.68 to
 # 6.35 mm Samtec gives for the ESW; the glass then lies 22.65 mm above the board, 3.9 mm above the tallest toroids.
 STANDOFF_H = 17.0
+# the loudspeakers for the cases, Visaton, 8 ohms (data sheets): diameter, thickness of the rim, depth over all, width of
+# the square magnet [mm]
+SPEAKERS = {"K 50 WP": (50.0, 2.5, 18.0, 31.5), "K 64 WP": (64.0, 3.0, 19.3, 31.0)}
 ESW_H, ESW_TAIL, ESW_SIZE = 13.59, 4.83, (2.41, 36.07)     # Samtec ESW-114-23: body height, tails, width x length
 # WR-TBL terminal blocks with the cable entry parallel to the board, after their Würth datasheets, in mm: series, pins,
 # pitch, length L of the body (centred on the pins), its depth ahead of the pins (cable entry) and behind them, height,
@@ -72,6 +78,7 @@ CERAMIC = (0.86, 0.84, 0.78)
 LID = (0.74, 0.74, 0.76)
 TBL_GREEN = (0.16, 0.50, 0.28)
 DARK = (0.10, 0.10, 0.10)
+CONE = (0.20, 0.20, 0.21)   # of the loudspeaker
 METAL = (0.78, 0.78, 0.80)
 RED_PCB = (0.62, 0.08, 0.07)            # the common red display modules
 BACKLIGHT = (0.84, 0.84, 0.84)
@@ -266,6 +273,19 @@ def standoff():
     return ["#VRML V2.0 utf8\n", f"# M3 hex standoff 5.5 mm, {STANDOFF_H:g} mm long (hardware/tools/schgen/parts3d.py)\n",
             t3.shape(*lathe(0.0, 0.0, [(r, 0.0), (r, STANDOFF_H)], 6), ZINC, spec=0.5, shine=0.5),
             t3.shape(*lathe(0.0, 0.0, [(1.25, STANDOFF_H), (1.25, STANDOFF_H + 0.05)], 24), DARK, spec=0.1, shine=0.1)]
+
+
+def speaker(kind):
+    """The loudspeaker of SPEAKERS that hangs in the lid of the case, as (points, faces, colour) of each of its bodies:
+    the origin in the middle of its front, which looks up."""
+    size, rim, deep, magnet = SPEAKERS[kind]
+    m = magnet / 2
+    return [(*lathe(0.0, 0.0, [(size / 2 - 6.0, -rim - 5.5), (size / 2 - 2.5, -rim), (size / 2, -rim), (size / 2, -0.4)],
+                    72), METAL),
+            (*lathe(0.0, 0.0, [(size / 2, -0.4), (size / 2, 0.0)], 72), DARK),
+            (*lathe(0.0, 0.0, [(size / 2 - 4.0, 0.0), (size / 2 - 5.0, 0.1)], 72), CONE),
+            (*lathe(0.0, 0.0, [(size / 6, 0.1), (size / 7, 0.4)], 48), DARK),
+            (*box(-m, m, -m, m, -deep, -rim - 5.5), STEEL)]
 
 
 def write():

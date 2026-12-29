@@ -17,7 +17,10 @@ on:
       - "hardware/osw-25w/osw.kicad_pcb"
       - "hardware/osw-5w/osw.kicad_pcb"
       - "hardware/lib/**"
+      - "hardware/osw-*/case/**"           # the printed cases, parts of the 3D view too
       - "hardware/tools/schgen/export3d.py"
+      - "hardware/tools/schgen/case3d.py"
+      - "hardware/tools/schgen/parts3d.py"
       - "firmware/osw/docs/ui/**"          # the planned screens on the display of the 3D view
       - "firmware/osw/**"                  # the simulator
       - ".github/workflows/flasher.yml"

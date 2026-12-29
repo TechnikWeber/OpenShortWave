@@ -36,13 +36,14 @@ their lying T106 inductors and standing T68 chokes, at the rear right the low-pa
 here so that the parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them, showing
 the planned receive screen (a mockup, [firmware](../../firmware/osw/README.md#the-display)):
 [osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
-([Front and accessory port](#front-and-accessory-port)). Every 3D model is in the repository, so the 3D viewer shows
+([Front and accessory port](#front-and-accessory-port)); in its [printed case](../CASE.md), a first draft:
+[osw-3d-case.png](images/osw-3d-case.png). Every 3D model is in the repository, so the 3D viewer shows
 the whole board, the display included, from a fresh clone ([library](../lib/README.md)). To turn in the browser, without
 KiCad: the [3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with switches for the
 bare board, its parts, the display, the heat sink (to see the four stages under it), the parts the first build leaves
-out and the accessory port (hidden at the start), and buttons that put one of the six planned screens on the display or
-show the 5 W board. It is published from `main`; to see a change before it is merged, run `export3d.py --board 25w` and
-`python3 -m http.server -d web`, then open http://localhost:8000/3d/.
+out, the accessory port and the parts of the printed case (both hidden at the start), and buttons that put one of the
+six planned screens on the display or show the 5 W board. It is published from `main`; to see a change before it is
+merged, run `export3d.py --board 25w` and `python3 -m http.server -d web`, then open http://localhost:8000/3d/.
 
 ## What changed from v0.2
 
@@ -231,7 +232,10 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
   has a window for it; a 2 mm plate that holds the display flush in its window still leaves 1.9 mm over the
   toroids. The encoder and the two buttons sit lower and reach through it: the encoder with a shaft extension and a
   knob (its shaft ends 26.6 mm above the board), the buttons with a plunger and a cap each. The jacks stay at the
-  front edge. The mechanics are planned from the module's drawing and get checked on the first module.
+  front edge. The mechanics are planned from the module's drawing and get checked on the first module. The
+  [printed case](../CASE.md) has the knob, its coupler and the buttons; its top is 3 mm thick and ends 0.5 mm above the
+  glass, with a wedge down to the opening, so that it does not press on the touch. The fins of the heat sink end flush
+  with it.
   `layoutcheck.py` checks the heights against the plate: every part outside the display and the heat sink stays
   1 mm below its underside, 19.65 mm under a 2 mm plate; the tallest are the T68 toroids at 18.8 mm. The film
   capacitors C704 and C705 stand 16.5 and 11 mm high, as Würth's parts do; `board.py` scales the KiCad models of
@@ -332,11 +336,14 @@ The board lies flat on bosses of the case, or on short standoffs screwed to its 
 
 ![The board from above with its ten own holes, the four of the display and the five screws of the heat sink, and a section along the front edge with the three kinds of screws](images/osw-mounting.png)
 
+The [printed case](../CASE.md) is made for these holes: bosses of 8 mm with heat-set inserts under the ten of the board,
+and under the four of the display a ring that carries the board beside the screw head.
+
 So held, the board gives 0.008–0.052 mm under the encoder at 10 N and 0.05–0.16 mm at the antenna jack at 20 N
 ([sim/mech](../../sim/mech/README.md)). Only a firm press on the left edge of the touch is felt, 0.4–0.9 mm at 5 N, as
 the standoffs of the display hang free. Bosses with a clearance hole under H3, H5 and H7 as well, the screws of the
-standoffs through them from outside, take that away. [`mounting.py`](../tools/schgen/osw_25w/mounting.py) draws the
-figure.
+standoffs through them from outside, take that away, and so do the rings of the printed case.
+[`mounting.py`](../tools/schgen/osw_25w/mounting.py) draws the figure.
 
 ## Bill of materials
 

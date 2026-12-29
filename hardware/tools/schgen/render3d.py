@@ -8,7 +8,9 @@
 - osw-3d-front.png: as fitted, with the display, the right part of the board straight from the front and without
   perspective; two lines mark the top of the display glass and of the tallest toroid, under the flat front plate.
   The heat sink of the PA of the 25 W board is left out of this view, so that the parts behind it show; a third line
-  marks its top, which goes up through the cutout in the lid.
+  marks its top, which goes up through the cutout in the lid;
+- osw-3d-case.png and osw-3d-case-open.png: the board with every part in its printed case (case.py, hardware/CASE.md),
+  closed, and with its parts pulled apart, from the front left. case3d.py reads the case from its STL files.
 
     python3 render3d.py --board 25w                     # or 5w; in the KiCad container
     python3 render3d.py --board 25w --blog FILE.jpg     # also the front view with German labels, for the blog post
@@ -28,7 +30,8 @@ The screen on the display: KiCad cannot put a picture on a 3D model, so the disp
 second time with the active area of the module pure green (parts3d.display(key=True)). Where the green appears, the
 screen is seen; the four edges of that area, fitted as straight lines, give its corners, and a homography maps the
 480 x 320 pixels of the screen into them. The screen glows by itself; the highlights of the glass from the first
-render stay on it.
+render stay on it. The lid of the case hides a little of that area, so there the corners come from a third render,
+without the case.
 """
 import argparse
 import subprocess
@@ -36,11 +39,12 @@ import tempfile
 from pathlib import Path
 
 import board as bd
+import case3d
 import kisch as k
 import layoutcheck as lc
 import parts3d
 import pcbnew
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 from screen3d import put_screen
 
 L = bd.layout               # the numbers of the board
@@ -50,11 +54,18 @@ WIDTH = 1600                # px of the images in the documents
 TOP = ["--side", "top", "--zoom", "1.1"]
 SLANT = ["--side", "top", "--rotate", "-60,0,20", "--perspective", "--zoom", "1.0"]
 FRONT = ["--side", "front", "--zoom", "1.85"]
-VIEWS = {                   # image: (every part fitted, the display shown, camera)
-    "osw-3d.png": (False, False, TOP),
-    "osw-3d-allbands.png": (True, False, TOP),
-    "osw-3d-display.png": (True, True, SLANT),
-    "osw-3d-front.png": (False, True, FRONT),
+CASE = ["--side", "top", "--rotate", "-52,0,24", "--perspective", "--zoom", "0.82"]
+APART = ["--side", "top", "--rotate", "-60,0,24", "--perspective", "--zoom", f"{0.0021 * L.W:.3f}",
+         "--light-camera", "0.45", "--light-side", "0.55"]
+VIEWS = {                   # image: (every part fitted, the display shown, camera, how far each part of the case is
+    #                         lifted [mm], None without the case)
+    "osw-3d.png": (False, False, TOP, None),
+    "osw-3d-allbands.png": (True, False, TOP, None),
+    "osw-3d-display.png": (True, True, SLANT, None),
+    "osw-3d-front.png": (False, True, FRONT, None),
+    "osw-3d-case.png": (True, True, CASE, {}),
+    "osw-3d-case-open.png": (True, True, APART, {"bottom": -50.0, "speaker": 58.0, "button": 62.0, "lid": 140.0,
+                                                 "coupler": 170.0, "knob": 186.0}),
 }
 SHOWN = 34.0                # mm of the display in the front view, left of its right edge
 INK, RUST = (66, 66, 66), (179, 84, 30)
@@ -78,17 +89,25 @@ def kicad_render(pcb, camera, size):
             return im.convert("RGBA")
 
 
-def render(pcb, png, camera, key=None):
+def render(pcb, png, camera, key=None, bare=None):
     """Cropped to the board with its soft shadow (± 8 px) and scaled to WIDTH; with key (the board with the green
-    active area) the display shows UI."""
-    im = kicad_render(pcb, camera, (2600, 1500))
+    active area) the display shows UI; bare is key without the case. The case pulled apart needs a higher frame, and
+    goes without its shadow on the floor: the parts would throw one each."""
+    size, width = ((2200, 1900), 1200) if camera is APART else ((2600, 1500), WIDTH)
+    im = kicad_render(pcb, camera, size)
     if key is not None:
-        im = put_screen(im, kicad_render(key, camera, (2600, 1500)), Image.open(UI))
-    x0, y0, x1, y1 = im.getchannel("A").point(lambda a: 255 if a > 6 else 0).getbbox()
+        im = put_screen(im, kicad_render(key, camera, size), Image.open(UI),
+                        kicad_render(bare, camera, size) if bare else None)
+    alpha = im.getchannel("A")
+    if camera is APART:         # only what is solid, with the pixel beside it for a smooth edge
+        solid = alpha.point(lambda a: 255 if a >= 250 else 0).filter(ImageFilter.MaxFilter(3))
+        alpha = ImageChops.darker(alpha, solid)
+        im.putalpha(alpha)
+    x0, y0, x1, y1 = alpha.point(lambda a: 255 if a > 6 else 0).getbbox()
     if x0 == 0 or y0 == 0 or x1 == im.width or y1 == im.height:
-        print("warning: the shadow touches the frame, lower --zoom")
+        print("warning: the picture touches the frame, lower --zoom")
     im = im.crop((max(x0 - 8, 0), max(y0 - 8, 0), min(x1 + 8, im.width), min(y1 + 8, im.height)))
-    im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
+    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     im.save(png)
     print(f"{png.relative_to(HW.parent)}: {im.width} x {im.height}")
 
@@ -221,13 +240,24 @@ def front(b, pcb, png, blog):
         print(f"{blog}: the same with German labels")
 
 
+def put_case(b, model, lift):
+    """Hang the case onto the first mounting hole of the board."""
+    hole = b.FindFootprintByReference("H1")
+    x, y = (pcbnew.ToMM(v) for v in hole.GetPosition())
+    model.write_text(case3d.wrl(bd.BOARD, (x - L.X0, y - L.Y0), pcbnew.ToMM(b.GetDesignSettings().GetBoardThickness()),
+                                lift), encoding="utf-8", newline="\n")
+    m = pcbnew.FP_3DMODEL()
+    m.m_Filename = "${KIPRJMOD}/" + model.name
+    hole.Models().push_back(m)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--blog", type=Path, metavar="FILE", help="also write the front view with German labels to FILE")
     ap.add_argument("--only", choices=list(VIEWS), help="only this image")
     args = ap.parse_args()
-    for name, (every, display, camera) in VIEWS.items():
-        if args.only and name != args.only:
+    for name, (every, display, camera, lift) in VIEWS.items():
+        if args.only and name != args.only or lift is not None and not (bd.BOARD.prj / "case").exists():
             continue
         stem = "osw-render-" + Path(name).stem        # next to the board while rendering, every image its own
         tmp = PCB.with_name(stem + ".kicad_pcb")
@@ -242,6 +272,8 @@ def main():
                         ms[i].m_Show = display
                     if camera is FRONT and ms[i].m_Filename.endswith("/" + parts3d.SK04):
                         ms[i].m_Show = False
+            if lift is not None:
+                put_case(b, PCB.with_name(stem + ".case.wrl"), lift)
             pcbnew.SaveBoard(str(tmp), b)
             if camera is FRONT:
                 front(b, tmp, IMG / name, args.blog)
@@ -253,9 +285,13 @@ def main():
                     for i in range(len(ms)):
                         if ms[i].m_Filename.endswith("/" + parts3d.DISPLAY):
                             ms[i].m_Filename = "${KIPRJMOD}/" + model.name
-                key = PCB.with_name(stem + ".key.kicad_pcb")
+                key, bare = PCB.with_name(stem + ".key.kicad_pcb"), None
                 pcbnew.SaveBoard(str(key), b)
-                render(tmp, IMG / name, camera, key)
+                if lift is not None:                  # and without the case, which hides a little of the screen
+                    b.FindFootprintByReference("H1").Models().pop()
+                    bare = PCB.with_name(stem + ".bare.kicad_pcb")
+                    pcbnew.SaveBoard(str(bare), b)
+                render(tmp, IMG / name, camera, key, bare)
             else:
                 render(tmp, IMG / name, camera)
         finally:

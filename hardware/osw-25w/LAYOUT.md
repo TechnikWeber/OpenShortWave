@@ -798,7 +798,10 @@ it; no cover and no grille over the cutout. The front wall of the case gets vent
 sink (x 175–272), at the height of the fins, about 5–20 mm above the board. The fins run from the front to the rear:
 room air flows in at the front, warms up in the fin channels and leaves upwards through the cutout, like a chimney.
 The heat path assumes the fins in the room air ([sim/pa](../../sim/pa/README.md#heat-path-at-25-w)); without the slots
-the channels would draw the warm air of the case, and a closed case makes the junction 11 K hotter.
+the channels would draw the warm air of the case, and a closed case makes the junction 11 K hotter. The
+[printed case](../CASE.md) of 29 December 2026 follows this with a lid that is 3 mm thick and ends 0.5 mm above the
+glass: the fins end flush with its top, the cutout leaves 1.5 mm around them, and a small wall of the lid closes the
+wide gap between the fins at the rear, so that no finger reaches the chokes behind the heat sink.
 
 **When routing:**
 

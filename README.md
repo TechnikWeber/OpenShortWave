@@ -21,6 +21,7 @@
   <a href="#the-25-w-board"><b>25 W</b></a> &nbsp;·&nbsp;
   <a href="#the-5-w-board"><b>5 W</b></a> &nbsp;·&nbsp;
   <a href="#production-data"><b>Production data</b></a> &nbsp;·&nbsp;
+  <a href="hardware/CASE.md"><b>Case</b></a> &nbsp;·&nbsp;
   <a href="#roadmap"><b>Roadmap</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/"><b>Blog post (German)</b></a> &nbsp;·&nbsp;
   <a href="#prior-art"><b>Prior art</b></a> &nbsp;·&nbsp;
@@ -61,6 +62,13 @@ toroids for a flat front plate, and the heat sink of the 25 W stages at the fron
 the bare board, its parts, the display, the heat sink over the four stages, the parts the first build leaves out (above
 all the stages of 80 and 40 m) and the accessory port, which is hidden at the start, and switch the display between the
 six planned screens; on a phone as well.
+
+Each board also has a **[case for a 3D printer](hardware/CASE.md)**, a first draft: bottom, lid, buttons, knob and
+loudspeaker can be shown and hidden one by one on the same page
+([25 W](https://technikweber.github.io/OpenShortWave/3d/?case),
+[5 W](https://technikweber.github.io/OpenShortWave/3d/?board=5w&case)).
+
+![The 25 W board in its printed case, a first draft](hardware/osw-25w/images/osw-3d-case.png)
 
 **A shortwave SSB transceiver you can build, understand and repair: open hardware, open firmware, discrete parts.**
 
@@ -718,8 +726,9 @@ tools/           PC programs: quick-test runner and analysis
 measurements/    reports of bench measurements
 web/             GitHub Pages: the web flasher, the 3D view of both boards, the firmware's simulator, the front panel
                  and the workshop (published by .github/workflows/flasher.yml)
-hardware/        KiCad 10: osw-25w/ and osw-5w/ hold the boards (schematic, routed PCB, BOM, documents, images),
-                 lib/ the library, tools/ the scripts for both, WINDING.md how to wind the toroids — CERN-OHL-P-2.0
+hardware/        KiCad 10: osw-25w/ and osw-5w/ hold the boards (schematic, routed PCB, BOM, documents, images, the
+                 case for a 3D printer), lib/ the library, tools/ the scripts for both, WINDING.md how to wind the
+                 toroids, CASE.md how to print and to put together the case — CERN-OHL-P-2.0
 NEXT.md          what is open, in its order; HISTORY.md: what was done and decided, and why
 ```
 
@@ -814,13 +823,15 @@ their own `results/` folders. Voice recordings are not part of the repository.
       and tested on a simulated board ([firmware/osw](firmware/osw/README.md#sstv-in-the-radio), 28 December 2026)
 - [x] Both boards released as v0.3, with the parts list and the positions for an order with assembly at JLCPCB
       ([production data](#production-data), 29 December 2026)
+- [x] A case for a 3D printer for each of the two boards, a first draft, not printed yet
+      ([hardware/CASE.md](hardware/CASE.md), 29 December 2026)
 - [ ] The 25 W board: expert review, first build (transmitting on 20 m and 11+10 m first)
 - [ ] Envelope stage on the bench: into a load of about 4 Ω (≥ 50 W) first, then the two-tone test with the PA
 - [ ] Tune all four bands on the first board
 - [ ] Receiver on the board: the DSP's load on core 1, SSB reception
 - [ ] Transmitter on the board: PA measurements, the self-calibration
 - [ ] Firmware: everything that so far ran on the simulated board tried on the real one
-- [ ] v1.0: test builders, case, battery module, antenna tuner
+- [ ] v1.0: test builders, the case printed and tried, battery module, antenna tuner
 - [ ] Later: a core module others can build on
 
 ## Prior art

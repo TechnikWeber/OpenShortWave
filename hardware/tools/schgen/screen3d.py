@@ -68,8 +68,9 @@ def homography(src, dst):
     return np.linalg.svd(np.array(rows))[2][-1].reshape(3, 3)
 
 
-def put_screen(base, keyed, ui):
-    """base with the picture ui on the display, where keyed (the same view, the active area green) shows it."""
+def put_screen(base, keyed, ui, whole=None):
+    """base with the picture ui on the display, where keyed (the same view, the active area green) shows it. whole: the
+    view that gives the corners of the active area, if something hides a part of it in keyed."""
     b = np.asarray(base, dtype=np.float32) / 255
     k = np.asarray(keyed, dtype=np.float32) / 255
     green = lambda im: im[..., 1] - np.maximum(im[..., 0], im[..., 2])
@@ -86,7 +87,14 @@ def put_screen(base, keyed, ui):
         core = dilate(core) & inside
     inside = core
     m = m * dilate(dilate(core))
-    quad = corners(inside)
+    if whole is not None:
+        put = np.asarray(whole, dtype=np.float32) / 255
+        core = (green(put) > 0.6) & (put[..., 3] > 0)
+        for _ in range(5):
+            core = erode(core)
+        for _ in range(5):
+            core = dilate(core)
+    quad = corners(core)
     uw, uh = ui.size
     h = homography(quad, [(0, 0), (uw, 0), (uw, uh), (0, uh)])     # image -> screen pixels
     ys, xs = np.nonzero(m > 0)

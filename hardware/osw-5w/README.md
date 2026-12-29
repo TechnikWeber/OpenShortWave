@@ -36,12 +36,13 @@ reviews by others are still to come ([the paper for reviewers](REVIEW.md)), and 
 The 5 W board with every part, the options that are not fitted included; the box header of the accessory port sits on
 the bottom. The 4″ display is left out here so that the parts below it show; its four standoffs stand at H3, H5, H7 and
 H8. With the display on them: [osw-3d-display.png](images/osw-3d-display.png); straight from the front:
-[osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)). All toroids stand
-on the board. Every 3D model is in the repository, so the 3D viewer shows the whole board, the display included, from a
-fresh clone ([library](../lib/README.md)). To turn in the browser, without KiCad: the [3D
+[osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)); in its
+[printed case](../CASE.md), a first draft: [osw-3d-case.png](images/osw-3d-case.png). All toroids stand on the board.
+Every 3D model is in the repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
+([library](../lib/README.md)). To turn in the browser, without KiCad: the [3D
 model](https://technikweber.github.io/OpenShortWave/3d/?board=5w) on the web page, with switches for the bare board, its
-parts, the display, the accessory port and the other parts that are not fitted, and buttons for the planned screens and
-for the other board.
+parts, the display, the accessory port, the other parts that are not fitted and the parts of the printed case, and
+buttons for the planned screens and for the other board.
 
 ## What changed from v0.2
 
@@ -70,7 +71,7 @@ E stage, the filters, the connectors and the controls stay.
   of the jack for it. **A tenth,** H10 at (51, 116) mm between the microphone and the phones jack, holds the front left:
   six holes, H1, H2, H4, H6, H9 and H10, now belong to the board alone. It lies flat on bosses of the case and is
   screwed down from above, as the [25 W board](../osw-25w/README.md#fastening-in-the-case); H3, H5, H7 and H8 carry the
-  display.
+  display. The [printed case](../CASE.md) is made for these holes.
 - **Accessory port on the bottom,** at its old place, as on the 25 W board: the ribbon goes straight down to a tuner or
   a PA under the radio ([front and accessory port](#front-and-accessory-port)).
 - **The accessory port, the loudspeaker amplifier and the internal microphone are not fitted** in the first build (J903
@@ -196,7 +197,9 @@ Straight from the front, without perspective: the lines mark the top of the disp
   has a window for it; a 2 mm plate that holds the display flush in its window still leaves 1.9 mm over the
   toroids. The encoder and the two buttons sit lower and reach through it: the encoder with a shaft extension and a
   knob (its shaft ends 26.6 mm above the board), the buttons with a plunger and a cap each. The jacks stay at the
-  front edge. The mechanics are planned from the module's drawing and get checked on the first module.
+  front edge. The mechanics are planned from the module's drawing and get checked on the first module. The
+  [printed case](../CASE.md) has the knob, its coupler and the buttons; its top is 3 mm thick and ends 0.5 mm above the
+  glass, with a wedge down to the opening, so that it does not press on the touch.
 - **Socket and standoffs:** the module board lies on the standoffs at 17 mm. The plastic of its header (2.5 mm)
   then ends 0.91 mm above the socket, and the pins, 5.84 mm below the plastic, go 4.9 mm deep into it; Samtec allows
   3.68 to 6.35 mm for the ESW. The socket's tails stick out 3.2 mm under the board.

@@ -25,6 +25,7 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 | Schematic, parts list | [PDF](osw-5w/osw.pdf), [BOM](osw-5w/osw-bom.csv) | [PDF](osw-25w/osw.pdf), [BOM](osw-25w/osw-bom.csv) |
 | Print at 1:1, to put the parts on | [PDF](osw-5w/osw-print-1to1.pdf) | [PDF](osw-25w/osw-print-1to1.pdf) |
 | For reviewers: what the board is, its critical points, a walk through it in KiCad | [REVIEW](osw-5w/REVIEW.md) | [REVIEW](osw-25w/REVIEW.md) |
+| [Case for a 3D printer](CASE.md), a first draft | [files](osw-5w/case/), [picture](osw-5w/images/osw-3d-case.png) | [files](osw-25w/case/), [picture](osw-25w/images/osw-3d-case.png) |
 | Pictures | [3D](osw-5w/images/osw-3d-display.png), [layers](osw-5w/images/osw-layers.png), [3D model in the browser](https://technikweber.github.io/OpenShortWave/3d/?board=5w) | [3D](osw-25w/images/osw-3d-display.png), [layers](osw-25w/images/osw-layers.png), [3D model in the browser](https://technikweber.github.io/OpenShortWave/3d/) |
 
 The firmware tells the boards apart by a board ID at the port expander U203 and brings the table and the limits of
@@ -115,12 +116,14 @@ In the repository, `BOARD` standing for `osw-5w` or `osw-25w`:
 
 - **Schematic against the scripts:** `redraw.py` draws the sheets exactly as they are in the repository, and
   `check.py` compares the netlist that KiCad exports with `design.py`.
+- **The printed case** against the board, `case.py --check` ([what it looks at](CASE.md#changing-it)): a moved hole,
+  jack or button needs a new case.
 
 The workflow [`hardware.yml`](../.github/workflows/hardware.yml) runs all of them for both boards on every push that
 touches `hardware/`. ERC errors and warnings fail it, and so do DRC errors, parity differences, a schematic that
-differs from the scripts, the distance from the front buck to the receiver mixer and the heights. For a routed board
-(`routed: "true"` in the workflow) unconnected items and a critical way over its target fail it as well. The PDF of
-each schematic comes out as an artifact.
+differs from the scripts, the distance from the front buck to the receiver mixer, the heights and a case that no longer
+fits. For a routed board (`routed: "true"` in the workflow) unconnected items and a critical way over its target fail it
+as well. The PDF of each schematic comes out as an artifact.
 
 ## Fabrication files
 

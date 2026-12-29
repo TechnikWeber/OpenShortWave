@@ -87,26 +87,36 @@ question needs it.
   `C:\Program Files\KiCad\10.0\share\kicad\3dmodels`; the `kicad/kicad` container image has no 3D models) into
   `kicad-3dmodels`, and set the path of the model in its footprint to `${KIPRJMOD}/../lib/kicad-3dmodels/…`.
 - 3D images: `python3 render3d.py --board 25w` in the container (with `HOME=/tmp/home`), or with KiCad's Python on
-  Windows, writes into the `images` of the board `osw-3d.png` (as fitted; KiCad leaves DNP parts out) and `osw-3d-allbands.png` (a temporary
-  copy without DNP marks), both from above without the display module, `osw-3d-display.png` (with every part, as
-  `osw-3d-allbands.png`, and the display on its standoffs, from the front left; the picture at the top of the README;
-  the display shows screen 1 of the planned GUI, `firmware/osw/docs/ui/screen1.png`: `screen3d.py` finds the screen in
-  a second render with the active area pure green, `parts3d.display(key=True)`; `--only NAME` renders one image)
-  and `osw-3d-front.png` (as fitted, the right part straight from the front without perspective, with lines at the top
-  of the display glass and of the tallest toroid). `--blog FILE` also writes the front view with German labels, for the
-  blog post (its 08-platine-3d-von-vorn.jpg). KiCad's raytracer is not deterministic: every run changes the pixels of
-  every image a little, so commit only the images whose view has changed. The module and its standoffs are models of
+  Windows, writes into the `images` of the board `osw-3d.png` (as fitted; KiCad leaves DNP parts out) and
+  `osw-3d-allbands.png` (a temporary copy without DNP marks), both from above without the display module,
+  `osw-3d-display.png` (with every part, as `osw-3d-allbands.png`, and the display on its standoffs, from the front
+  left; the picture at the top of the README; the display shows screen 1 of the planned GUI,
+  `firmware/osw/docs/ui/screen1.png`: `screen3d.py` finds the screen in a second render with the active area pure green,
+  `parts3d.display(key=True)`; `--only NAME` renders one image) and `osw-3d-front.png` (as fitted, the right part
+  straight from the front without perspective, with lines at the top of the display glass and of the tallest toroid),
+  `osw-3d-case.png` and `osw-3d-case-open.png` (every part and the display in the printed case, closed and pulled apart;
+  about 4 minutes each, three can run side by side). `--blog FILE` also writes the front view with German labels, for
+  the blog post (its 08-platine-3d-von-vorn.jpg). KiCad's raytracer is not deterministic: every run changes the pixels
+  of every image a little, so commit only the images whose view has changed. The module and its standoffs are models of
   `parts3d.py` that `board.py` stands on J1005 and on H3, H5, H7 and H8 (`MOUNTED3D`).
+- The printed case of each board (`hardware/CASE.md`, a first draft of 29 December 2026, not printed yet):
+  `.venv/bin/python hardware/tools/schgen/case.py --board 25w` builds the STL files, the STEP file and `case.json` in
+  the folder `case` of the board, half a minute, with DRAWEXE of Open CASCADE (Fedora: `opencascade-draw`; so far only
+  under Linux). It takes the outline, the holes and the places of the jacks, the display, the encoder and the buttons
+  from the board file, the rest from the numbers at its top and from `CASE` in the board's `layout.py`. Run it after
+  moving one of them, then `export3d.py` and `case.py --board 25w --check` (numpy only; hardware.yml runs it), then the
+  two pictures. The case follows the board: if it needs a change of the board, ask the owner.
 - 3D view on the web page (https://technikweber.github.io/OpenShortWave/3d/, `web/3d`, three.js 0.187.0 in
   `web/3d/lib/three`, no CDN) shows both boards, the 25 W board first, with a switch, `?board=5w` in the address for the
-  5 W board: `python3 export3d.py --board 25w` and `--board 5w`, run like `render3d.py`, write the models to
-  `web/3d/models/25w` and `web/3d/models/5w` (gzip-compressed GLB files, one per object, and `models.json`; not in the
-  repository). `models.json` also gives the corners of the display's active area and the six planned screens (copied from
-  `firmware/osw/docs/ui` to `web/3d/models/ui`), which the viewer lays onto the display, with buttons to switch them. The
-  workflow flasher.yml exports and publishes them on every push to main that changes a board, `hardware/lib`, `web/` or
-  `firmware/osw` (it also builds the simulator, below); such runs keep the firmware of the latest release in the web
-  flasher. To look at the page locally: `python3 -m http.server -d web`, then http://localhost:8000/3d/. A new object
-  (the enclosure, say) is a new entry in `OBJECTS` of `export3d.py`, in the frame of the board.
+  5 W board, `?case` for the printed case, whose parts have a row of their own: `python3 export3d.py --board 25w` and
+  `--board 5w`, run like `render3d.py`, write the models to `web/3d/models/25w` and `web/3d/models/5w` (gzip-compressed
+  GLB files, one per object, and `models.json`; not in the repository). `models.json` also gives the corners of the
+  display's active area and the six planned screens (copied from `firmware/osw/docs/ui` to `web/3d/models/ui`), which
+  the viewer lays onto the display, with buttons to switch them. The workflow flasher.yml exports and publishes them on
+  every push to main that changes a board, a case, `hardware/lib`, `web/` or `firmware/osw` (it also builds the
+  simulator, below); such runs keep the firmware of the latest release in the web flasher. To look at the page locally:
+  `python3 -m http.server -d web`, then http://localhost:8000/3d/. A new object (the antenna tuner, say) is a new entry
+  in `OBJECTS` of `export3d.py`, in the frame of the board.
 - Floor plan: `.venv/bin/python hardware/tools/schgen/floorplan.py --board 25w` (matplotlib, no container); the four
   layers as pictures: `layers.py --board 25w` (container); the print at 1:1 for putting the parts on
   (`osw-print-1to1.pdf` of the board): `print1to1.py --board 25w` (container), after a change of the placement; the
@@ -130,9 +140,9 @@ question needs it.
   CI keeps them in the artifact `osw-sim-report`.
 - Layout check: `python3 layoutcheck.py --board 25w --strict` in `hardware/tools/schgen` (container or KiCad's Python on
   Windows; `--strict` needs numpy, which the container image lacks), after every change of a board. The workflow
-  hardware.yml runs ERC, DRC, the comparison of the schematic with the scripts and the layout check for both boards and
-  fails on unconnected items (`routed: "true"` of the board; `"false"` is for a board that is placed but not routed
-  yet).
+  hardware.yml runs ERC, DRC, the comparison of the schematic with the scripts, the layout check and the check of the
+  printed case for both boards and fails on unconnected items (`routed: "true"` of the board; `"false"` is for a board
+  that is placed but not routed yet).
 - Releases: each board has its own version. A board that is ready gets an annotated tag `osw-5w-vX.Y` or
   `osw-25w-vX.Y` (first line the title, one line per paragraph, as GitHub keeps line breaks), matching its revision
   `X.Y` or `X.Y-…`; the workflow release.yml then checks it and publishes the Gerbers, BOM, positions, schematic and

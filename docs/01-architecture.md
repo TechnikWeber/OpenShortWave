@@ -850,3 +850,6 @@ numbers of the 5 W radio: the 25 W board adds four GaN stages with their drivers
   outlasts a reset, the half bridge with the UCC27282, the resistors of the receive amplifier, C906 for the coupler and
   a hole beside the antenna jack; routed and checked, v0.2 is not ordered
   (§4.4, §4.6, §5.3; [what changed](../hardware/osw-5w/README.md#what-changed-from-v02)).
+- **Case (29 December 2026):** a first draft for a 3D printer for both boards, built by a script from the places on the
+  board: bottom, lid, buttons, the knob with its coupler to the encoder and a place for the loudspeaker (§4.8;
+  [hardware/CASE.md](../hardware/CASE.md)).

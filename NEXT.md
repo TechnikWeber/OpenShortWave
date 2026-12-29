@@ -62,7 +62,13 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 
 - [x] **Both boards released as v0.3** (z35), so that everyone has the BOM and the files for JLCPCB that belong
   together.
-- [ ] **The case** of both boards, a first draft for a 3D printer ([Later](#later) has what was open).
+- [x] **A first draft of the case** for a 3D printer for both boards (z36): [hardware/CASE.md](hardware/CASE.md), with
+  the files, the pictures and the 3D view ([25 W](https://technikweber.github.io/OpenShortWave/3d/?case),
+  [5 W](https://technikweber.github.io/OpenShortWave/3d/?board=5w&case)). Neither board needed a change for it.
+- [ ] **The owner's word on the draft:** the bed of the printer (one piece or halves), the material, the loudspeakers
+  Visaton K 64 WP (25 W) and K 50 WP (5 W), look and texts, whether BOOTSEL and the internal microphone get a hole, feet
+  that tilt it. Then the first print: a button, the knob and the coupler first
+  ([what it has to show](hardware/CASE.md#what-is-open)).
 
 ## Before ordering the 25 W board
 
@@ -163,10 +169,9 @@ points). With the firmware, in this order:
   the firmware (the sketch in tuner.py misses 4–7 % of the loads; about 1 W, the envelope at zero while the relays
   switch, settings kept per band and frequency range). It takes its 5 V from J903; the IM42CGR keeps its set voltage with
   only 0.03 V to spare in the worst case, so that supply must not sag.
-- **The case**, with the owner, as a new object of the 3D view, parametric from the outline and the holes of the board.
-  To decide first: material, front plate, how the boards stack, ventilation. The board lies on bosses at its own holes,
-  5 mm high or more, about 20 mm once the accessory port is fitted
-  ([fastening](hardware/osw-25w/README.md#fastening-in-the-case)).
+- **The case and what goes under it:** how the box of the antenna tuner or of a PA joins the case from below. The floor
+  has an opening for the ribbon of the accessory port, to be cut out, whose plug ends about 4 mm below it
+  ([hardware/CASE.md](hardware/CASE.md#what-is-where)).
 - **TCXO phase noise:** IQD gives maximum values only; typical values or a plot are requested from Würth (8 December
   2026). If the part is clearly worse, another 3.2 × 2.5 mm TCXO fits the same pads (candidates: HISTORY.md, Next, item
   4). At the maximum of −135 dBc/Hz at 1 kHz it has no great consequences.
@@ -198,9 +203,8 @@ points). With the firmware, in this order:
   that the samples do not cover, the four standoffs 970170321 and the terminal 691214110002 among them. The rest comes
   with the board.
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1; measure the first one against its drawing.
-- Front plate, flat: over the display, whose glass lies 22.65 mm above the board; a shaft extension with a knob for the
-  encoder, a plunger with a cap for each button. A sound hole at x ≈ 28.5 mm, just above the board, only if the internal
-  microphone MK1001 is fitted later.
+- The [printed case](hardware/CASE.md): print the small parts first and try their play. A sound hole at x ≈ 28.5 mm,
+  just above the board, only if the internal microphone MK1001 is fitted later.
 - Envelope stage measurement ([README of the board](hardware/osw-25w/README.md#open-points), On the board, point 7): check
   in the lab which oscilloscope is there (bandwidth, channels, FFT) and whether there is a load resistor of about 4 Ω
   (≥ 50 W) or an electronic load. Then we settle the method and the test firmware.
