@@ -76,9 +76,9 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] **Perhaps, as the very last step before ordering** (the owner, 29 December 2026), only on the owner's word: the
   encoder a little to the left and the loudspeaker terminal J1006, which stands between it and the display, somewhere
   else, so that the knob has more room or can be larger. Now the knob has 28 mm, and the first button stands 18.4 mm from
-  its axis; the front of the case lies 17.9 mm in front of the axis, the wedge of the display's opening 32.7 mm left of it.
-  So about 8 mm to the left there is room for a knob of 34 mm on both boards (a first estimate from the lids). It changes
-  the copper of both boards, the cases, the pictures and 3D models, and the version of the boards.
+  its axis. The front of the case lies 17.9 mm in front of the axis, the wedge of the display's opening 32.7 mm to the
+  left. So about 8 mm to the left there is room for a knob of 34 mm on both boards (a first estimate from the lids). It
+  changes the copper of both boards, the cases, the pictures and 3D models, and the version of the boards.
 - [ ] **The first print:** a button, the knob and the coupler first, then the lid and the bottom
   ([what it has to show](hardware/CASE.md#what-is-open)); the material and the loudspeakers Visaton K 64 WP (25 W) and
   K 50 WP (5 W) are proposals until then.
