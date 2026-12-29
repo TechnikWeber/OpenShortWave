@@ -194,7 +194,7 @@ def inside(german=False):
         x, y = c.L.SINK
         lid += [("window for the heat sink", "Fenster für den Kühlkörper", (x + c.L.SINK_SIZE[0], y + 24.0, z), "left"),
                 ("wall behind the wide gap in\nthe fins, against fingers",
-                 "Wand hinter der Lücke der\nKühlrippen, gegen Finger", (x + 34.0, y + 0.5, z - 8.0), "left")]
+                 "Wand hinter der Lücke der\nKühlrippen, gegen Finger", (x + 40.0, y + 0.5, z - 14.0), "left")]
     under = min(c.L.DISPLAY_HOLES, key=lambda r: c.AT[r][0] + abs(c.AT[r][1] - d / 2) / 9)
     port = c.place("J903", (c.HEADER[0] + c.HEADER[1]) / 2, c.HEADER[3])
     block = max(u for side, u in c.C["screws"] if side == "right")

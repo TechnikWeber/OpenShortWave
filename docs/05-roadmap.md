@@ -75,7 +75,7 @@ and why is in [HISTORY.md](../HISTORY.md).
       28 December 2026)
 - [x] Firmware, SSTV in the radio: pictures received, painted on the touch screen, kept and sent, in five modes, written
       and tested on a simulated board ([firmware/osw](../firmware/osw/README.md#sstv-in-the-radio), 28 December 2026)
-- [x] Both boards released as v0.3, with the parts list and the positions for an order with assembly at JLCPCB
-      ([releases](../hardware/README.md#releases), 29 December 2026)
 - [x] A case for a 3D printer for each of the two boards, a first draft, not printed yet, in one piece or in halves
       ([hardware/CASE.md](../hardware/CASE.md), 29 December 2026)
+- [x] Both boards released as v0.3.1, with the parts list and the positions for an order with assembly at JLCPCB and
+      with the case ([releases](../hardware/README.md#releases), 29 December 2026)
