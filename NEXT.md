@@ -4,6 +4,23 @@ What is open, in the order in which it is done. What is finished, with its reaso
 [HISTORY.md](HISTORY.md); z8, P1 and so on name its items. A point that is done leaves this file: its result goes into
 the document it belongs to, the story of it into HISTORY.md.
 
+## Next session: Sunday, 3 January 2027
+
+- [ ] **Cutting JP203 alone unlocks transmitting on 11 m** (the owner, 29 December 2026; decided, nothing of it is
+  written yet). Until now the setting `tx11` is needed as well (`set tx11 1`); it goes. With JP203 cut the radio then
+  transmits on the CB channels 1 to 80, with JP203 closed, as delivered, on none; it receives on all of them either way.
+  One firmware, so both boards; neither board changes, their schematics speak of the jumper only.
+  - **Firmware:** the reason `TXR_11M_SETTING` in `txg_check` (`txguard.c`), the lock on the display (`gk_band_locked`
+    in `gui.c`) and the setting itself (`cmds.c`). Its byte in the settings stays, reserved: fields are only appended
+    (`settings.h`).
+  - **The lock kept safe:** the setting was the second safety as well. After it a single reading of the port expander
+    decides (`inputs_read` in `hk.c`, every 10 ms). So JP203 counts as cut only after several readings in a row, and as
+    closed at once.
+  - **What shows it:** the help of `sim jp203`, the tests `knob` and `txguard`, the pictures of the settings screen,
+    where `tx11` stands (`ui_tour.py`, then the copies in the blog post), and the documents that name the setting:
+    firmware/osw/README.md, docs/01 and docs/04, README and BUILD-OPTIONS of both boards, `sim/bands.py`, `sim/filters`
+    and `sim/pa`. `git grep -n -i "tx11\|JP203"` finds them.
+
 ## The list of 27 December 2026
 
 Approved by the owner, in this order. The owner allowed committing and pushing to `main` after every checked step of
@@ -91,7 +108,7 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] The owner's own review of the board in KiCad, along the
   [walk through the board](hardware/osw-25w/REVIEW.md#a-walk-through-the-board-in-kicad); after it the board is closed.
 - [ ] The reviews by others, with the [paper for them](hardware/osw-25w/REVIEW.md); every answer goes point by point to
-  the owner.
+  the owner. Offered and not decided: the paper as a German PDF for the local clubs, outside the repository.
 - [ ] The parts put on the [print at 1:1](hardware/osw-25w/osw-print-1to1.pdf), the heat sink on its spacers, K901 and
   J903 as well, and the first display module measured against its drawing
   ([LAYOUT.md](hardware/osw-25w/LAYOUT.md#check-before-ordering)).
@@ -144,7 +161,7 @@ points). With the firmware, in this order:
   the EPC2052 and its driver from a fault behind them ([order of the
   parts](hardware/README.md#the-parts-soldered-by-hand), step 8).
 - [ ] **Transmitter:** into a dummy load at rising power; the PWM word's latency, `si_lat` and `env_lead` (`tx cfg`)
-  against the opposite sideband and the IMD through the tap; core 1's stack while transmitting (estimated 2064 of 4096);
+  against the opposite sideband and the IMD through the tap; core 1's stack while transmitting (estimated 2072 of 4096);
   then every routine of `cal` per band.
 - [ ] **The calibration that follows the antenna** (z42): two tones into 75 and 100 Ω with the calibration from 50 Ω,
   first with `set follow 0`, then after some speech with `set follow 1`. While somebody speaks `cal follow` should say
@@ -218,6 +235,9 @@ points). With the firmware, in this order:
   GRM31CR71E106KA12L and the GRM31C5C1H683JA01L are on its list has to be looked up by hand; both have a second source.
 - **A badge for the parts cost**, once a complete BOM with prices exists. The badge of the bare board's price is kept by
   hand together with the paragraph on the cost.
+- **Ideas,** offered on 29 December 2026 and not decided: a table of what is computed against what is measured, which
+  fills line by line with the first board, with photographs; the simulator live on the display of the 3D model; a short
+  English version of the blog post.
 - **A classic linear version** stays an idea: one line in the README, no folder (M7 of z21).
 - **The three GitHub issues** stay open until the first board is measured (z20).
 
