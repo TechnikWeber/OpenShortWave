@@ -85,7 +85,7 @@ The first estimate counts every chain the code allows, the second leaves out wha
 layers, arcs, lines, rotated images and letters, and the callbacks of LVGL's widgets they never make). On 25 December
 2026, when a walk still counted once, the second gave core 0 4512 bytes at worst (a screenshot through the console's
 `keys`, with both USB interrupts on top), more than the 4 kB it had then: so core 0 got both scratch banks, and core 1's
-stack, of which it needs 2064 bytes, moved to main RAM (4 kB of RAM; 9.6 kB stay free). The bench Pico then measured
+stack, of which it needs 2072 bytes, moved to main RAM (4 kB of RAM; 9.6 kB stay free). The bench Pico then measured
 core 0 (commit 483cbfc, measurements/osw-screens-20261225-1806): 3932 bytes within 4 s of its start, 4516 after a band
 change (on the console or through CAT, as WSJT-X makes it), 4744 with a screenshot of the transmit screen: 4 kB would
 have overflowed, 3448 of the 8 kB stayed free. The estimate lay below that, by the levels of nesting it did not count
@@ -475,7 +475,7 @@ LVGL's own heap is 64 kB: in the browser, which has 32-bit pointers as the RP235
 37 kB with the band sheet open (`gui status`). A change of screen builds the new one from nothing, so all screens share
 one memory for their pixels and FFTs (`gk_pool`, 181 kB, the receive screen's spectrum and waterfall being the
 largest) and one for their state (`gk_state`, 11 kB: the shown screen's struct lies there, and `GK_STATE` in
-`gui_kit.h` checks when compiling that each fits); the firmware takes 518,968 of the RP2350's 524,288 bytes of RAM
+`gui_kit.h` checks when compiling that each fits); the firmware takes 519,016 of the RP2350's 524,288 bytes of RAM
 (99 %, 29 December 2026; 5.4 kB are left). The DMA rings, aligned to their size (8 kB at most), lie at the start of RAM,
 where that costs nothing (`platform/rp2350/ld`; at the start of `.bss` the gap before them grew by up to 8 kB whenever
 `.data` passed a boundary). For the first start of a board, the console has what may need setting:
