@@ -95,7 +95,7 @@ driver and a network behind it; the relay at the output of the network joins it 
   [printed case](../CASE.md) has the place for a Visaton K 64 WP, 8 Ω.
 - **Internal microphone:** without MK1001 and C1016 the radio needs a microphone at J1002. The rest of the microphone
   amplifier stays, as the jack uses it. Fitted, the electret needs a sound hole in the front of the case, at x ≈ 28.5 mm,
-  just above the board.
+  just above the board; the [printed case](../CASE.md) has seven small ones there.
 - **Linear front supply:** U105 (L78M05) turns ≈ 9 V times the front current into heat, in its own package, so
   U101 stays as cool as with the buck. Take U107 and L102 off: never both on +5VF.
 - **LDO for the Pico:** fit it only if the Pico's converter still shows up in the receiver in PWM mode.

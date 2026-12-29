@@ -18,8 +18,8 @@ or on Windows with the Python of the KiCad installation; `kisch.py` finds kicad-
 & "C:\Program Files\KiCad\10.0\bin\python.exe" -X utf8 layoutcheck.py --board 25w
 ```
 
-`route.py`, `stitch.py`, `case.py` and the two floor plans run with an ordinary Python and the packages of the
-simulations (numpy, matplotlib, Pillow); `case.py` also needs DRAWEXE of Open CASCADE to build a case.
+`route.py`, `stitch.py`, `case.py`, `casepics.py` and the two floor plans run with an ordinary Python and the packages
+of the simulations (numpy, matplotlib, Pillow); `case.py` also needs DRAWEXE of Open CASCADE to build a case.
 
 | File | What it does |
 |---|---|
@@ -45,8 +45,9 @@ simulations (numpy, matplotlib, Pillow); `case.py` also needs DRAWEXE of Open CA
 | `print1to1.py` | the board at 1:1 on one A4 sheet (`osw-print-1to1.pdf`), to put the parts on before the board is ordered: pads, holes and silkscreen, the parts to check with their numbers, a list to tick off and two scales |
 | `reviewpics.py` | the pictures of the papers for reviewers (`images/osw-review-*.png`): the copper of the places in `REVIEW` of the board's `layout.py`, a colour for each function, the rest grey, with notes and a scale |
 | `layers.py` | the four copper layers as pictures (`images/osw-layer-*.png` and the overview `osw-layers.png`) |
-| `case.py` | the [printed case](../../CASE.md) of a board, built from the places on the board and the numbers at the top of the script: STL files as they are printed, a STEP file and `case.json` in the folder `case` of the board; `--check` looks at these files with `casecheck.py`: one closed body each, no supports, room to every part of the board |
+| `case.py` | the [printed case](../../CASE.md) of a board, built from the places on the board and the numbers at the top of the script: STL files as they are printed, the bottom and the lid also in halves for a short bed (`optional-halves`), a STEP file, a list of the files and `case.json` in the folder `case` of the board; `--check` looks at these files with `casecheck.py`: one closed body each, no supports, room to every part of the board |
 | `occt.py` | the solids for `case.py`: commands for DRAWEXE, the command line of Open CASCADE, run in one go |
+| `casepics.py` | the pictures of the case with labels: what is inside, and how the halves come together (`images/osw-case-inside.png` and `osw-case-halves.png`); `--blog FILE` writes the first one with German labels |
 | `case3d.py` | the case for `render3d.py` and `export3d.py`: it reads the STL files and puts the parts in their places |
 | `render3d.py` | the 3D images: from above as fitted and with every part fitted, both without the display, with every part and the display from the front left, the planned receive screen on it, the right part as fitted straight from the front with the heights of the display glass, the tallest toroid and the heat sink, and the board in its case, closed and pulled apart |
 | `screen3d.py` | the screen on the display for `render3d.py`: a second render of the view, with the active area of the display pure green, shows where it is; the picture goes into its four corners through a homography |

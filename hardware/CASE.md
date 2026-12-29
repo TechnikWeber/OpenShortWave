@@ -18,17 +18,18 @@ In the browser every part can be shown and hidden on its own: the case of the
 
 | | 5 W board | 25 W board |
 |---|---|---|
-| Files | [`osw-5w/case`](osw-5w/case/), [STEP](osw-5w/case/osw-5w-case.step) | [`osw-25w/case`](osw-25w/case/), [STEP](osw-25w/case/osw-25w-case.step) |
+| Files | [`osw-5w/case`](osw-5w/case/README.md), [STEP](osw-5w/case/osw-5w-case.step) | [`osw-25w/case`](osw-25w/case/README.md), [STEP](osw-25w/case/osw-25w-case.step) |
 | Outside | 231.8 × 126.8 × 38.8 mm, 52.8 mm high with the knob | 286.8 × 156.8 × 38.8 mm, 52.8 mm high with the knob |
-| Printer bed, in one piece | 235 × 235, 250 × 210 or 256 × 256 mm | 300 × 300 mm; too long for 256 × 256, across the corners as well |
-| Printer bed, in halves | 180 × 180 mm | 180 × 180 mm |
+| Printer bed, bottom and lid in one piece | 235 × 235, 250 × 210 or 256 × 256 mm | 300 × 300 mm; too long for 256 × 256, across the corners as well |
+| Printer bed, [in halves](#in-halves-for-a-short-bed) (optional) | 180 × 180 mm | 180 × 180 mm |
 | Plastic, all parts | 221 cm³, about 280 g of PETG | 301 cm³, about 320 g of ASA or 380 g of PETG |
 | Loudspeaker | Visaton K 50 WP, 8 Ω | Visaton K 64 WP, 8 Ω |
 
 ## Printing
 
 Every file lies as it is printed, and **no part needs supports**: the lid stands on its top, so that its outside gets
-the surface of the bed; the longest bridge is 12.5 mm.
+the surface of the bed; the longest bridge is 12.5 mm. The five files, with their sizes, are in the folder `case` of
+each board ([25 W](osw-25w/case/README.md), [5 W](osw-5w/case/README.md)) and in its [release](README.md#releases):
 
 | File | Pieces | Notes |
 |---|---|---|
@@ -37,8 +38,6 @@ the surface of the bed; the longest bridge is 12.5 mm.
 | `…-case-button.stl` | 2 | the cap up; a colour of its own looks good |
 | `…-case-knob.stl` | 1 | hollow up |
 | `…-case-coupler.stl` | 1 | joins the knob to the shaft of the encoder |
-| `…-bottom-left.stl`, `…-bottom-right.stl` | 1 each | in place of the bottom, for a short bed |
-| `…-lid-left.stl`, `…-lid-right.stl` | 1 each | in place of the lid, for a short bed |
 
 - **Material:** PETG for the 5 W board. For the 25 W board rather ASA or ABS: beside the drivers of its GaN stages the
   board reaches 81 °C in a long carrier in a room of 40 °C ([sim/pa](../sim/pa/README.md#heat-path-at-25-w)), and PETG
@@ -47,6 +46,22 @@ the surface of the bed; the longest bridge is 12.5 mm.
   brim helps the corners of the long parts to stay down.
 - **First** a button, the knob and the coupler, about 10 cm³ together. They show whether the play fits your printer:
   0.25 mm on each side at the buttons, 0.1 mm between shaft, coupler and knob.
+
+### In halves, for a short bed
+
+Only if the bed is too short for the bottom and the lid: `optional-halves` in the same folder has both in two halves,
+which fit on 180 × 180 mm and are printed lying like the whole parts, without supports as well.
+
+![The halves of the lid and of the bottom of the 25 W board, pulled apart](osw-25w/images/osw-case-halves.png)
+
+Each half has a flange inside; four M3 × 10 screws with nuts pull the two together, and two cones bring them in line.
+The seam of the lid runs between the display and the knob, a fine groove outside makes a line of it, and the bottom is
+cut at another place, so that no gap goes through the whole case
+([the 5 W board](osw-5w/images/osw-case-halves.png)).
+
+Printing the lid standing instead would fit the 25 W board on 256 × 256 mm, across the corners. But then a long wall
+hangs free over the bed at a height of 157 mm: that takes a lot of support, leaves rough faces, and the layers run
+across the thin top, where it breaks most easily. Two flat halves print better.
 
 ## What else it needs
 
@@ -84,16 +99,24 @@ To open it: the knob and the coupler off, the screws out, and lift the lid at th
 
 ## What is where
 
+![The lid of the 25 W board from inside and its bottom from above, with labels](osw-25w/images/osw-case-inside.png)
+
+The same picture of the [5 W board](osw-5w/images/osw-case-inside.png).
+
 - **Display:** the opening is the active area and 0.8 mm around it, with an upright edge of 0.6 mm; from there a wedge
   of 45° rises to the top. The lid ends 0.5 mm above the glass, so that it never presses on the touch.
 - **Buttons and knob:** each button is one part, a cap with a hollow and a foot that reaches back onto the switch, as
   the switches sit close to the knob. The knob is 28 mm wide and has a hollow for the finger tip, to turn it with one
   finger; under it are 1 mm of room, as the encoder can be pressed.
-- **RESET** is a hole of 4.5 mm in the top with a tube behind it: a thin screwdriver goes straight onto the button.
-  BOOTSEL of the Pico has no hole: `reboot bootsel` on the [console](../firmware/osw/README.md) does the same, and a new
-  Pico starts in it by itself. Only for a firmware that no longer answers the lid has to come off.
+- **RESET and BOOTSEL** are holes of 4.5 mm in the top, each with a tube behind it: a thin screwdriver goes straight
+  onto the button. To load a firmware onto a radio that no longer answers, hold BOOTSEL, press RESET, let go of RESET
+  and then of BOOTSEL; the Pico shows up on the PC as a drive. Otherwise `reboot bootsel` on the
+  [console](../firmware/osw/README.md) does the same.
 - **Jacks:** microphone, headphones and key at the front, USB at the left, 13.8 V and the antenna at the rear. The
   terminal J102 lies behind a skin of 0.8 mm at the rear: cut it out if the supply comes there.
+- **Internal microphone:** seven holes of 1.6 mm in the front wall, left of the microphone jack, stand before the
+  electret capsule MK1001. The first build leaves it out; the holes are there for when it comes
+  ([build options](osw-25w/BUILD-OPTIONS.md#options)).
 - **Accessory port:** a groove in the floor marks its opening. Cut it out once J903 is fitted. The plug then reaches
   about 4 mm below the floor, so the case needs higher feet, 8 mm or more, or the tuner under it.
 - **Air:** slots of 2.4 mm over the transmitter, in the floor below it and in the walls. On the 25 W board the fins of
@@ -113,14 +136,15 @@ of Open CASCADE (Fedora: `opencascade-draw`, Debian and Ubuntu: `occt-draw`), ha
 ```sh
 .venv/bin/python hardware/tools/schgen/case.py --board 25w            # writes the files in osw-25w/case
 .venv/bin/python hardware/tools/schgen/case.py --board 25w --check    # looks at them, without a CAD program
+.venv/bin/python hardware/tools/schgen/casepics.py --board 25w        # the two pictures with labels
 ```
 
 The check looks at the files themselves: that they belong to the board as it is, that every part is one closed body,
 lies on the bed and has no bridge over 13.5 mm, and that the lid, the buttons, the loudspeaker and the bottom have at
 least 0.3 mm to every part of the board, also while the lid comes down. For the last one it needs the models that
 [`export3d.py`](tools/schgen/README.md) writes. The workflow [`hardware.yml`](../.github/workflows/hardware.yml) runs it
-for both boards. After a change: the pictures (`render3d.py --only osw-3d-case.png` and `osw-3d-case-open.png`); the web
-page exports its models itself.
+for both boards. After a change also the 3D pictures (`render3d.py --only osw-3d-case.png` and `osw-3d-case-open.png`);
+the web page exports its models itself.
 
 To change the case by hand, open the STEP file in a CAD program.
 
@@ -132,7 +156,6 @@ To change the case by hand, open the STEP file in a CAD program.
 - **Warmth:** how warm the inside of the 25 W board gets in a long carrier. The board measures itself (U803 at the heat
   sink); the computation takes 15 K above the room.
 - **Shielding:** plastic has none. If the first board needs it, copper foil inside, joined to the ground of the board.
-- **Left out on purpose:** a hole for the internal microphone, which the first build leaves out (at x = 28.5 mm in the
-  front), feet that tilt the case, a hole for BOOTSEL.
+- **Left out on purpose:** feet that tilt the case; it stands flat on its rubber feet.
 
 Licence: [CERN-OHL-P-2.0](LICENSE), as the boards.

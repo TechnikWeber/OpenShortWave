@@ -1,8 +1,9 @@
 """Mockup of the planned display of the OSW firmware: six screens at the real 480 x 320 of the 4" display, drawn
 with Pillow and DejaVu Sans (the fonts matplotlib brings). The signals, call signs and values are invented.
 
-    python firmware/osw/tools/ui_mockup.py               # firmware/osw/docs/ui: screen1.png ... screen6.png and
-                                                         # osw-ui-mockup.png, the six side by side, shown 2x
+    python firmware/osw/tools/ui_mockup.py               # firmware/osw/docs/ui: screen1.png ... screen6.png,
+                                                         # osw-ui-mockup.png, the six side by side, shown 2x, and
+                                                         # screen1-5w.png, the first one of the 5 W radio
     python firmware/osw/tools/ui_mockup.py --blog F.jpg  # also the overview with German captions, for the blog
 
 The screens feed the 3D images (hardware/tools/schgen/render3d.py puts screen 1 onto the display) and the 3D view on
@@ -303,7 +304,7 @@ def scale_strip(img, y, labels, ticks, center_x=None):
 ROWS = band_rows()
 
 
-def main_screen(tx_overlay=False):
+def main_screen(power="25 W"):
     img, d = screen()
     status_bar(img, [("pill", "RX", GREEN), ("txt", "20 m"), ("pill", "USB", CYAN), ("txt", "2.7k"),
                      ("dim", "AGC M"), ("dim", "NR 2"), ("off", "NB")],
@@ -331,7 +332,7 @@ def main_screen(tx_overlay=False):
     # band plan strip under the waterfall: 20 m all-mode segment (IARU Region 1)
     d.rectangle((0, 270, W, 272), fill=(36, 120, 70))
     softkeys(img, [("BAND", "20 m"), ("MODE", "USB"), ("FILTER", "2.7 kHz"), ("DSP", "NR · notch", "on"),
-                   ("TX", "25 W"), ("MENU", "≡")])
+                   ("TX", power), ("MENU", "≡")])
     return img
 
 
@@ -656,9 +657,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for i, img in enumerate(screens):
         img.convert("RGB").save(OUT / f"screen{i + 1}.png", optimize=True)
+    main_screen("5 W").convert("RGB").save(OUT / "screen1-5w.png", optimize=True)
     sheet = sheet_of(screens, "en")
     sheet.save(OUT / "osw-ui-mockup.png", optimize=True)
-    print(f"{OUT}: screen1-6.png, osw-ui-mockup.png {sheet.size[0]} x {sheet.size[1]}")
+    print(f"{OUT}: screen1-6.png, screen1-5w.png, osw-ui-mockup.png {sheet.size[0]} x {sheet.size[1]}")
     if args.blog:
         sheet_of(screens, "de").save(args.blog, quality=85)
         print(f"{args.blog}: the overview with German captions")

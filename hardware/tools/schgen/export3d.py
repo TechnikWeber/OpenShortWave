@@ -61,7 +61,8 @@ MODELS = HW.parent / "web" / "3d" / "models"
 OUT = MODELS / boards.this().name
 DISPLAY = "/" + parts3d.DISPLAY
 UI = HW.parent / "firmware" / "osw" / "docs" / "ui"
-SCREENS = (("screen1.png", "Receive", "Empfang"), ("screen2.png", "Transmit", "Senden"), ("screen3.png", "FT8", "FT8"),
+FIRST = "screen1-5w.png" if boards.this().name == "5w" else "screen1.png"       # it shows the power of the radio
+SCREENS = ((FIRST, "Receive", "Empfang"), ("screen2.png", "Transmit", "Senden"), ("screen3.png", "FT8", "FT8"),
            ("screen4.png", "CW", "CW"), ("screen5.png", "Bands", "Bänder"), ("screen6.png", "Self-test", "Selbsttest"))
 HEATSINK = "/" + parts3d.SK04
 ACCESSORY = "rfout.kicad_sch"   # the sheet of the accessory port; the parts it leaves out there are the port's

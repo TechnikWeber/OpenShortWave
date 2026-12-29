@@ -13,10 +13,12 @@ of the board that export3d.py writes to web/3d/models.
 In hardware/osw-25w/case:
 
 - one STL file for each printed part, lying as it is printed, without supports: osw-25w-case-bottom.stl, -lid.stl,
-  -button.stl (two of them), -knob.stl and -coupler.stl, which joins the knob to the shaft of the encoder; and the
-  bottom and the lid in two halves each (-bottom-left.stl and so on) for a printer whose bed is too short for them;
+  -button.stl (two of them), -knob.stl and -coupler.stl, which joins the knob to the shaft of the encoder;
+- optional-halves: the bottom and the lid in two halves each (-bottom-left.stl and so on), for a printer whose bed is
+  too short for them;
 - osw-25w-case.step, all parts in their places, for a CAD program;
-- case.json, which tells export3d.py and render3d.py the names, the colours and the places of the parts.
+- README.md, the list of these files; case.json, which tells export3d.py and render3d.py the names, the colours and the
+  places of the parts.
 
 All numbers are in mm in the frame of the board: x to the right from its rear left corner, y towards its front edge, z
 up from its underside. The bottom is a tray: a floor with a boss under every hole of the board, a rim that guides the
@@ -32,6 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import boards                                                       # noqa: E402
+import case3d                                                       # noqa: E402
 import kisch as k                                                   # noqa: E402
 import parts3d                                                      # noqa: E402
 
@@ -76,7 +79,8 @@ CAP, CAP_R, CAP_UP = (8.0, 9.0), 2.0, 2.0       # a button: width and depth, its
 CAP_AT = (1.0, 4.9)             # it sits this much further right and forward than the switch: room for the knob
 FOOT = 2.2                      # thickness of its foot, which reaches back onto the switch
 GUIDE = 1.6                     # wall round the guides of the buttons
-RESET = (2.25, 3.6)             # the hole to the reset button: inner and outer radius of its tube
+RESET = (2.25, 3.6)             # the holes to the buttons RESET and BOOTSEL: inner and outer radius of their tubes
+BOOTSEL = (5.41, 10.63, 7.7)    # the button of the Pico 2: its middle from pin 1 (data sheet, figure 3), and its top
 KNOB = (14.0, 13.0, 1.0)        # the knob: radius, height, gap over the lid (the encoder is pressed by 0.5 mm)
 DIMPLE = (7.0, 5.5, 2.2)        # the hollow for the finger: distance from the axis, radius and depth
 SHAFT = (3.0, 1.5, 18.25, 28.2) # shaft of the encoder: radius, its flat from the axis, where the flat starts, its top
@@ -93,6 +97,8 @@ VIN = (1.75, 8.0, 2.0, 6.6, 0.8)        # the terminal J102: its middle from pin
 #                                         opening; the skin that closes it, to be cut out
 USB = (-8.89, 13.0, 9.0, 6.4)   # the USB jack of the Pico: its middle from pin 1 of the Pico; width, height and middle
 #                                 of the opening, for the body of the plug
+MIC = (0.95, 8.0, 3.0, 0.8)     # the holes for the electret microphone MK1001: the middle of its capsule from pin 1; their
+#                                 middle above the board's underside, just over the capsule; their distance and radius
 SINK_AIR = 1.5                  # round the heat sink
 GUARD = (1.0, 0.5, 2.0)         # the wall in the wide gap between its fins, so that no finger reaches the chokes
 #                                 behind it: room to the fins and the base, how far behind the rear edge it begins,
@@ -108,9 +114,12 @@ SLOT, PITCH = 2.4, 5.0          # of the ventilation, and from one to the next
 GRILLE = 4.6                    # the same for the loudspeaker
 
 # ----------------------------------------------------------------------------------------------------------- in halves
+HALVES = "optional-halves"      # their folder
 SPLIT_LID, SPLIT_BOTTOM = 115.0, 144.0          # where the lid and the bottom are cut for a short bed
 FLANGE = (4.0, 10.0, 6.0)       # the flanges inside that screw the halves together, each 4 mm thick: their height in
 #                                 the lid and on the floor; M3 x 10 with a nut in a pocket
+SEAM = 0.5                      # depth of the groove along the seam outside
+CONE = (2.2, 1.6, 0.2)          # two cones on the left flange centre the right one: radius, height, play
 
 COLOURS = {"bottom": (0.20, 0.22, 0.25), "lid": (0.60, 0.63, 0.65), "button": (0.80, 0.30, 0.08),
            "knob": (0.16, 0.17, 0.19), "coupler": (0.55, 0.57, 0.60)}
@@ -157,7 +166,7 @@ def stamp():
     """What the case is built from, in short: the places on the board and the numbers above and in layout.py."""
     own = {n: v for n, v in globals().items()
            if re.fullmatch(r"[A-Z][A-Z_]*", n) and isinstance(v, (int, float, tuple))}
-    used = {r: p for r, p in AT.items() if re.fullmatch(r"H\d+|SW\d+|J101|J102|J90[13]|J100[234]|U201", r)}
+    used = {r: p for r, p in AT.items() if re.fullmatch(r"H\d+|SW\d+|J101|J102|J90[13]|J100[234]|MK1001|U201", r)}
     text = json.dumps([own, used, sorted(PADS), C, L.DISPLAY_AT, L.SINK, parts3d.LCM_AA], sort_keys=True, default=str)
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
@@ -251,11 +260,11 @@ def lid(m, halves=False):
                         H + ROOM + 0.5, 1.0))
     cut += [m.rprism("z", z_guide - 1.0, Z_TOP + 1.0, x - w, x + w, cy - d, cy + d, CAP_R + FIT) for x, _ in caps]
 
-    # reset: a tube that leads a thin screwdriver onto the button
-    rx, ry = place("SW201", *SWITCH[:2])
-    add.append(m.cyl(rx, ry, SWITCH[2] + 2.5, Z_IN + 0.5, RESET[1]))
-    cut += [m.cyl(rx, ry, SWITCH[2], Z_TOP + 1.0, RESET[0]), m.cyl(rx, ry, Z_TOP - 1.35, Z_TOP + 0.05, RESET[0],
-                                                                  RESET[0] + 1.4)]
+    # RESET and BOOTSEL: a tube that leads a thin screwdriver onto each of the buttons
+    r, r_out = RESET
+    for (x, y), top in ((place("SW201", *SWITCH[:2]), SWITCH[2]), (place("U201", *BOOTSEL[:2]), BOOTSEL[2])):
+        add.append(m.cyl(x, y, top + 2.5, Z_IN + 0.5, r_out))
+        cut += [m.cyl(x, y, top, Z_TOP + 1.0, r), m.cyl(x, y, Z_TOP - 1.35, Z_TOP + 0.05, r, r + 1.4)]
 
     # the loudspeaker: a collar round its rim, four posts whose screws hold it with a washer, the grille
     sx, sy = SPEAKER_AT
@@ -316,6 +325,10 @@ def lid(m, halves=False):
     mid, width, height, z = USB
     y = AT["U201"][1] + mid
     cut.append(through(m, "left", y - width / 2, y + width / 2, z - height / 2, z + height / 2, 2.0))
+    mid, z, apart, r = MIC
+    x = place("MK1001", mid)[0]
+    cut += [bore(m, "front", x + u, z + v, r, ROOM - 1.0, OUTER + 1.0) for u, v in
+            [(0.0, 0.0)] + [(apart * math.cos(a), apart * math.sin(a)) for a in (math.radians(60 * i) for i in range(6))]]
 
     # the screws at the sides and at the rear, the grooves for the ridges at the front
     for side, u in C["screws"]:
@@ -340,6 +353,7 @@ def lid(m, halves=False):
             z = Z_IN - high + 4.2
             cut += [m.cylx(SPLIT_LID - thick - 1.0, SPLIT_LID + thick + 1.0, y, z, CLEAR),
                     m.prism(hexagon(y, z, 5.7), "x", SPLIT_LID - thick - 1.0, SPLIT_LID - thick + 1.6)]
+        cut.append(seam(m, SPLIT_LID, Z_TOP, -1, EDGE, Z_FLOOR - 1.0))
 
     for side, text, at, size in C["texts"]:
         u, v = at
@@ -354,6 +368,31 @@ def hexagon(u, v, flats):
     """Corners of a hexagon, two of its flats at the left and the right."""
     r = flats / math.sqrt(3)
     return [(u + r * math.cos(a), v + r * math.sin(a)) for a in (math.radians(30 + 60 * i) for i in range(6))]
+
+
+def seam(m, x, z, up, edge, end):
+    """The groove along the outside of the seam at x, to cut away: from the face at the height z over its chamfer edge
+    and down the walls to the height end; up: the way into the part. The first layers of a print spread a little, and
+    without the groove they would keep the halves apart; it also makes the seam look like a line that belongs there."""
+    def inside(d):                                          # the outline of the part, that much smaller
+        q = (math.sqrt(2) - 1) * d
+        half = [(-OUTER + d, end), (-OUTER + d, z + up * (edge + q)), (-OUTER + edge + q, z + up * d)]
+        return half + [(H - y, v) for y, v in reversed(half)]
+    more = 0.2                                              # the slopes begin outside, so that the cut is clean
+    return m.cut(m.box(x - SEAM, x + SEAM, -OUTER - 1.0, H + OUTER + 1.0, *sorted((z - up, end - up))),
+                 m.loft(inside(-more), inside(SEAM), "x", x - SEAM - more, x),
+                 m.loft(inside(SEAM), inside(-more), "x", x, x + SEAM + more))
+
+
+def halves(m, solid, x, z, ys):
+    """The left and the right half of a part whose seam is at x. Cones between its flange screws ys, at the height z,
+    bring them in line."""
+    far = 1000.0
+    r, high, play = CONE
+    mid = [(a + b) / 2 for a, b in ((ys[0], ys[1]), (ys[-2], ys[-1]))]
+    cone = lambda y, more: m.cylx(x - 0.5, x + high + more, y, z, r + 0.5 + more, r - high)              # noqa: E731
+    return (m.clean(m.fuse(m.cut(solid, m.box(x - 0.05, far, -far, far, -far, far)), *(cone(y, 0.0) for y in mid))),
+            m.clean(m.cut(solid, m.box(-far, x + 0.05, -far, far, -far, far), *(cone(y, play) for y in mid))))
 
 
 # ------------------------------------------------------------------------------------------------------------- bottom
@@ -446,6 +485,7 @@ def bottom(m, halves=False):
         for y in C["flange_screws"]["bottom"]:
             holes += [m.cylx(x - thick - 1.0, x + thick + 1.0, y, z, CLEAR),
                       m.box(x - thick - 1.0, x - thick + 1.6, y - 2.85, y + 2.85, z - 2.9, 1.0)]
+        holes.append(seam(m, x, Z_BASE, 1, 1.0, Z_FLOOR + 2.0))
     inside = solid_between(m, Z_FLOOR - 1.0, 1.0, ROOM - FIT)           # the lid's walls slide down round all this
     body = m.cut(m.fuse(plate, m.common(m.fuse(rim, *add), inside), *ridges), *cut)
     return m.clean(m.cut(m.fuse(body, m.common(m.fuse(*late), inside), *tongues), *holes))
@@ -521,12 +561,47 @@ def print_pose(m, solid, how, x, y, z):
     return m.turned(m.moved(solid, -x, -y, -z), "x", 180)
 
 
+def readme(parts, got):
+    """README.md in the folder of the files: what each of them is."""
+    bed = " × ".join(str(5 * math.ceil((v + 2) / 5)) for v in parts[0]["size"][:2])
+    images = "../images/osw-3d-case"
+
+    def table(half):
+        rows = ["| File | Pieces | Size as printed | Plastic |", "|---|---|---|---|"]
+        for p in (p for p in parts if p["half"] == half):
+            rows.append(f"| [`{Path(p['file']).name}`]({p['file']}) | {len(p['places'])} | "
+                        + " × ".join(f"{v:.0f}" for v in p["size"]) + f" mm | {got[p['name']]['volume'] / 1000:.0f} cm³ |")
+        return "\n".join(rows)
+
+    return f"""# The printed case of the {BOARD.name.upper().replace("W", " W")} board
+
+A first draft, not printed yet. How to print it, what else it needs and how to put it together:
+[hardware/CASE.md](../../CASE.md). [`case.py`](../../tools/schgen/case.py) writes these files, this one too.
+
+![The board in its case]({images}.png)
+
+## The case
+
+Every file lies as it is printed and needs no supports. The bottom and the lid need a bed of {bed} mm.
+
+{table(False)}
+
+For a CAD program, all parts in their places: [`{NAME}.step`]({NAME}.step).
+
+## Optional: bottom and lid in halves
+
+Only for a printer whose bed is too short: they fit on 180 × 180 mm and replace the bottom and the lid above. Screws
+hold the halves together inside ([CASE.md](../../CASE.md#printing)).
+
+{table(True)}
+"""
+
+
 def build():
     import occt
-    OUT.mkdir(exist_ok=True)
+    (OUT / HALVES).mkdir(parents=True, exist_ok=True)
     m = occt.Model()
     middle = (W / 2, H / 2)
-    x1, x2 = BUTTONS[0][0], BUTTONS[1][0]
     parts = []
 
     def part(name, how, at, solid, places=None, half=False):
@@ -543,20 +618,19 @@ def build():
     apart = [("lid", "bottom"), ("lid", "button"), ("lid", "coupler"), ("lid", "knob"), ("knob", "coupler"),
              ("knob", "button")]
 
-    # the halves
-    far = 1000.0
-    for name, solid, how, x, z in (("bottom", bottom(m, True), FLAT, SPLIT_BOTTOM, Z_BASE),
-                                   ("lid", lid(m, True), OVER, SPLIT_LID, Z_TOP)):
-        whole[name + " in halves"] = solid
-        left = m.cut(solid, m.box(x - 0.05, far, -far, far, -far, far))
-        right = m.cut(solid, m.box(-far, x + 0.05, -far, far, -far, far))
+    for name, solid, how, x, z, mid in (
+            ("bottom", bottom(m, True), FLAT, SPLIT_BOTTOM, Z_BASE, Z_FLOOR + FLANGE[2] / 2),
+            ("lid", lid(m, True), OVER, SPLIT_LID, Z_TOP, Z_IN - FLANGE[1] / 2)):
+        left, right = halves(m, solid, x, mid, C["flange_screws"][name])
+        whole |= {name + " in halves": solid, name + "-left": left, name + "-right": right}
         part(name + "-left", how, ((x - OUTER) / 2, H / 2, z), left, half=True)
         part(name + "-right", how, ((x + W + OUTER) / 2, H / 2, z), right, half=True)
+        apart.append((name + "-left", name + "-right"))
     apart.append(("lid in halves", "bottom in halves"))
 
     for p in parts:
         m.ask(p["solid"], p["name"])
-        p["file"] = f"{NAME}-{p['name']}.stl"
+        p["file"] = f"{HALVES}/" * p["half"] + f"{NAME}-{p['name']}.stl"
         m.stl(print_pose(m, p["solid"], p["how"], *p["at"]), OUT / p["file"])
     step = {}
     for p in parts:
@@ -577,9 +651,10 @@ def build():
     lines = []
     for p in parts:
         g = got[p["name"]]
-        x = g["box"]
-        print(f"{p['file']}: {x[3] - x[0]:.1f} x {x[4] - x[1]:.1f} x {x[5] - x[2]:.1f} mm, "
-              f"{g['volume'] / 1000:.1f} cm³, {(OUT / p['file']).stat().st_size / 1e6:.2f} MB")
+        points = [q for t in case3d.read_stl(OUT / p["file"]) for q in t]
+        p["size"] = [max(q[i] for q in points) - min(q[i] for q in points) for i in range(3)]
+        print(f"{p['file']}: " + " x ".join(f"{v:.1f}" for v in p["size"])
+              + f" mm, {g['volume'] / 1000:.1f} cm³, {(OUT / p['file']).stat().st_size / 1e6:.2f} MB")
         lines.append(json.dumps({"name": p["name"], "file": p["file"], "colour": p["colour"],
                                  "volume_cm3": round(g["volume"] / 1000, 1),
                                  "places": [place_matrix(p["how"], *at) for at in p["places"]]}))
@@ -587,6 +662,7 @@ def build():
         f'{{"stamp": "{stamp()}",\n "engraved": {ENGRAVED},\n "speaker": '
         + json.dumps({"type": C["speaker"][0], "at": [*SPEAKER_AT, Z_IN]})
         + ',\n "parts": [\n  ' + ",\n  ".join(lines) + "\n ]}\n", encoding="utf-8")
+    (OUT / "README.md").write_text(readme(parts, got), encoding="utf-8", newline="\n")
     return bad
 
 

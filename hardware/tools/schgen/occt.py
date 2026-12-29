@@ -112,13 +112,22 @@ class Model:
         self.do("thrusections", "-N", s, 1, 1, w0, w1)
         return s
 
+    def _polygon(self, points, axis, at):
+        """A closed line across the axis at the given place: its points in the other two axes, in the order x, y, z."""
+        wire = self.new()
+        turned = [{"x": (at, -p[0], p[1]), "y": (p[0], -at, p[1]), "z": (p[0], -p[1], at)}[axis] for p in points]
+        self.do("polyline", wire, *(c for p in [*turned, turned[0]] for c in p))
+        return wire
+
+    def loft(self, points0, points1, axis, a, b):
+        """A solid with flat sides between two polygons of as many points, across the axis at a and at b."""
+        w0, w1, s = self._polygon(points0, axis, a), self._polygon(points1, axis, b), self.new()
+        self.do("thrusections", "-N", s, 1, 1, w0, w1)
+        return s
+
     def prism(self, points, axis, a, b):
         """A prism on a polygon: its points in the other two axes, in the order x, y, z."""
-        def at(p):
-            q = {"x": (a, *p), "y": (p[0], a, p[1]), "z": (*p, a)}[axis]
-            return q[0], -q[1], q[2]
-        wire, face, s = self.new(), self.new(), self.new()
-        self.do("polyline", wire, *(c for p in [*points, points[0]] for c in at(p)))
+        wire, face, s = self._polygon(points, axis, a), self.new(), self.new()
         self.do("mkplane", face, wire)
         d = b - a
         self.do("prism", s, face, *((d, 0, 0) if axis == "x" else (0, -d, 0) if axis == "y" else (0, 0, d)))
