@@ -5,7 +5,7 @@
 > [02-polar-simulation.md](02-polar-simulation.md).
 >
 > **There are two boards, one with 5 W and one with 25 W,** and this document describes what they share and why it is
-> so. Where they differ, the text names the board. Both are at v0.3 since 28 December 2026; v0.2 was the 5 W board
+> so. Where they differ, the text names the board. Both are at v0.4 since 29 December 2026; v0.2 was the 5 W board
 > before that. Parts, numbers and layout of each board are in its own documents
 > ([the two boards compared](../hardware/README.md#the-two-boards)).
 >
@@ -859,7 +859,7 @@ from [JLCPCB](../hardware/README.md#ordering-with-assembly-at-jlcpcb).
   (§4.4, §4.6, §5.3; [what changed](../hardware/osw-5w/README.md#what-changed-from-v02)).
 - **Case (29 December 2026):** a first draft for a 3D printer for both boards, built by a script from the places on the
   board: bottom, lid, buttons, the knob and a place for the loudspeaker (§4.8; [hardware/CASE.md](../hardware/CASE.md)).
-- **A larger knob, sunk into the lid (29 December 2026):** the encoder 9 mm to the left and 4 mm to the rear on both
-  boards, the terminal of the loudspeaker out of its way behind or beside the display
-  ([25 W](../hardware/osw-25w/README.md#since-the-release-v031),
-  [5 W](../hardware/osw-5w/README.md#since-the-release-v031)).
+- **OSW v0.4, a larger knob sunk into the lid (29 December 2026):** the encoder 9 mm to the left and 4 mm to the rear
+  on both boards, the terminal of the loudspeaker out of its way behind or beside the display; no part changed
+  ([25 W](../hardware/osw-25w/README.md#what-changed-from-v03),
+  [5 W](../hardware/osw-5w/README.md#what-changed-from-v03)).

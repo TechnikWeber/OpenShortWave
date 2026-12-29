@@ -1,9 +1,9 @@
 # Procurement of the first board
 
-Which parts of the 5 W board, OSW v0.3 of 28 December 2026, are on hand or on their way. **The owner builds the 25 W
+Which parts of the 5 W board, OSW v0.4 of 29 December 2026, are on hand or on their way. **The owner builds the 25 W
 board, one of it (28 December 2026):** for this board nothing is ordered beyond the samples below, and the
 [order list](#the-order-list) is for whoever builds one. The first parts were ordered on 8 December 2026 for the whole
-development board v0.1, DNP lines included. The column "On v0.3" counts the fitted parts of the [BOM](osw-bom.csv); the
+development board v0.1, DNP lines included. The column "On v0.4" counts the fitted parts of the [BOM](osw-bom.csv); the
 32 DNP parts come on top if their options are wanted ([build options](BUILD-OPTIONS.md)), "–" marks a part the board no
 longer has. Update a line when parts are ordered or arrive. Notes per part:
 [ordering notes](README.md#bill-of-materials).
@@ -12,12 +12,12 @@ longer has. Update a line when parts are ordered or arrive. Notes per part:
 
 Requested in December 2026, for the whole board v0.1, mostly two of each (one board and a spare, or two boards);
 744762310A has no spare. Six of them are no longer on the board ("–"): the shield frame and cover, the 2.0 × 1.6 mm
-TCXO, the SMA jack and the two 5.08 mm terminals. Checked against the BOM of v0.3 on 28 December 2026: every other line
-and its count matches; D904 is on the board but not fitted, as the accessory port is optional. Since 28 December 2026
+TCXO, the SMA jack and the two 5.08 mm terminals. Checked against the BOM of v0.3 on 28 December 2026 (v0.4 has the same
+parts): every other line and its count matches; D904 is on the board but not fitted, as the accessory port is optional. Since 28 December 2026
 Würth is the second source of some of these lines (C101, C1011, D904, the ferrite beads, X301, the buttons, L701 and
 L702): when the samples come, nothing has to be bought for them.
 
-| Würth number | Part | On the board | On v0.3 | Samples | Status |
+| Würth number | Part | On the board | On v0.4 | Samples | Status |
 |---|---|---|---|---|---|
 | 865060453007 | WCAP-ASLL 220 µF 25 V | C101 | 1 | 2 | requested |
 | 865060343004 | WCAP-ASLL 47 µF 16 V | C1011 | 1 | 2 | requested |
@@ -59,7 +59,7 @@ check](LAYOUT.md#check-before-ordering)). **Coil:** the [first coil](../WINDING.
 has to be measured before the others are wound. **Scarce:** DigiKey had none or few that day, and the maker quotes
 months.
 
-| Part | On the board | On v0.3 | Order | Each | Stock | Why now |
+| Part | On the board | On v0.4 | Order | Each | Stock | Why now |
 |---|---|---|---|---|---|---|
 | **Mouser** | | | | | | |
 | Si5351A-B-GTR, UCC27282DR, INA180A1IDBVR, TLV9062IDR | U301, U701, U702, U1001 | 1 each | 2 each | 0.53 to 2.60 | DigiKey 0 | Scarce ([25 W list](../osw-25w/PROCUREMENT.md#order-now)) |
@@ -126,12 +126,12 @@ Diodes B340A-13-F, both SMA), U702 is an INA180A1IDBVR, and L901 (Murata LQH32CN
 ### Würth parts still to order
 
 Order these now as well: the terminals and the standoffs lie on the print. They are every part whose first source is
-Würth and that the samples do not cover, from the BOM of 28 December 2026. "On v0.3" counts the fitted parts of one
+Würth and that the samples do not cover, from the BOM of 28 December 2026. "On v0.4" counts the fitted parts of one
 board, "Two boards" doubles it, as the samples did. For a second board add one 744762310A (L1331): the samples have
 only one of it. Until that day the list was much longer: the resistors, the ceramic capacitors and the TVS diodes come
 from other makers now, most of them with the board from JLCPCB, and the box header J903 from TE Connectivity.
 
-| Würth number | Part | On v0.3 | Two boards |
+| Würth number | Part | On v0.4 | Two boards |
 |---|---|---|---|
 | 74438357047 | WE-MAPI 4.7 µH, 4 × 4 mm (L102, front buck) | 1 | 2 |
 | 691214110002 | WR-TBL terminal, 2 pins, 3.50 mm, 8.5 mm high (J102; one more for J1006, once a loudspeaker is fitted) | 1 | 2 |

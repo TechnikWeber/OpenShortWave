@@ -7,7 +7,7 @@
 - gerbers/: the Gerbers of the four copper layers, solder mask, paste, silkscreen and outline (X2, with the job
   file), the drill files with plated and non-plated holes apart, and the drill map;
 - osw-25w-vX.Y-gerbers.zip: the same files for the board house (order the stack-up JLC04161H-7628, LAYOUT.md of the
-  board), named after the board and the version in its revision: (rev "0.3-draft") gives osw-25w-v0.3-gerbers.zip;
+  board), named after the board and the version in its revision: (rev "0.4-draft") gives osw-25w-v0.4-gerbers.zip;
 - osw-pos.csv: the position file of the fitted parts (mm, both sides, without the DNP parts);
 - osw-25w-vX.Y-jlcpcb-bom.csv and osw-25w-vX.Y-jlcpcb-cpl.csv: the parts list and the positions for an order with
   assembly at JLCPCB, uploaded after the zip of the Gerbers. They hold the fitted parts whose field Assembly says

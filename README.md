@@ -17,8 +17,8 @@
   <a href="https://technikweber.github.io/OpenShortWave/flash/"><b>Web flasher</b></a>
   <br>
   <b>Build it:</b> &nbsp;
-  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3.1"><b>Production data 25 W</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3.1"><b>Production data 5 W</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.4"><b>Production data 25 W</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.4"><b>Production data 5 W</b></a> &nbsp;·&nbsp;
   <a href="hardware/CASE.md"><b>Case for a 3D printer</b></a>
   <br>
   <b>Read on:</b> &nbsp;
@@ -57,7 +57,7 @@ the difference:
 | Soldering | JLCPCB places 201 small parts; the GaN parts need hot air | JLCPCB places 190 small parts; the easier one to build |
 | Parts to buy for one, without VAT | about 230 €, plus the boards from JLCPCB ([list](hardware/osw-25w/PROCUREMENT.md#the-order-list)) | about 195 €, plus the boards from JLCPCB ([list](hardware/osw-5w/PROCUREMENT.md#the-order-list)) |
 | Look inside | [schematic](hardware/osw-25w/osw.pdf), [BOM](hardware/osw-25w/osw-bom.csv), [layout](hardware/osw-25w/LAYOUT.md), [explained](docs/04-the-25w-board.md) | [schematic](hardware/osw-5w/osw.pdf), [BOM](hardware/osw-5w/osw-bom.csv), [layout](hardware/osw-5w/LAYOUT.md) |
-| **Production data** | [**release v0.3.1**](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3.1) | [**release v0.3.1**](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3.1) |
+| **Production data** | [**release v0.4**](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.4) | [**release v0.4**](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.4) |
 
 A release holds everything for one radio: Gerbers, parts list, the two files for an
 [order at JLCPCB](hardware/README.md#ordering-with-assembly-at-jlcpcb), schematic, 3D model and the case. Nothing of it

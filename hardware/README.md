@@ -19,7 +19,7 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 
 | | [5 W board](osw-5w/README.md) | [25 W board](osw-25w/README.md) |
 |---|---|---|
-| State | v0.3, routed, with the changes of 28 December 2026, not built yet. **Do not order v0.2** of 15 December: it has faults that v0.3 corrects ([list](osw-5w/README.md#what-changed-from-v02)) | v0.3, routed on 23 December 2026, last changes on 28 December, not built yet. The first one to be ordered |
+| State | v0.4 of 29 December 2026, routed, not built yet. **Do not order v0.2** of 15 December: it has faults that v0.3 corrected ([list](osw-5w/README.md#what-changed-from-v02)) | v0.4 of 29 December 2026, routed, not built yet. The first one to be ordered |
 | Transmits | on 80, 40, 20 and 10 m | on 80, 40, 20 and 10 m; the first build on 20 and 10 m |
 | Receives | on the same bands and on 11 m | on the same bands and on 11 m |
 | Class E stage | one for all bands: three BS170 behind a 74ACT244; a relay joins the network of the band to the drain | one for each band: an EPC2052 (GaN) with an LMG1020; the relay sits behind the network |
@@ -147,11 +147,11 @@ python3 fab.py --board 25w --docs   # only the BOM and the schematic as PDF, aft
 
 - `fab/gerbers/`: the Gerbers of the four copper layers, solder mask, paste, silkscreen and outline (X2, with the
   job file), the drill files (plated and non-plated holes apart) and the drill map;
-- `fab/osw-25w-v0.3-gerbers.zip`: the same files in one zip, for the upload, named after the board and the version in
-  its revision (`0.3-draft` gives `v0.3`); `fab.py` removes the zip of an earlier revision;
+- `fab/osw-25w-v0.4-gerbers.zip`: the same files in one zip, for the upload, named after the board and the version in
+  its revision (`0.4-draft` gives `v0.4`); `fab.py` removes the zip of an earlier revision;
 - `fab/osw-pos.csv`: the position file of the fitted parts (mm, both sides, without the DNP parts);
 - the parts list `osw-bom.csv`, exported again;
-- `fab/osw-25w-v0.3-jlcpcb-bom.csv` and `fab/osw-25w-v0.3-jlcpcb-cpl.csv`: the parts JLCPCB places and their positions,
+- `fab/osw-25w-v0.4-jlcpcb-bom.csv` and `fab/osw-25w-v0.4-jlcpcb-cpl.csv`: the parts JLCPCB places and their positions,
   [below](#ordering-with-assembly-at-jlcpcb).
 
 kicad-cli runs in English there, whatever the language of the KiCad installed (a temporary KiCad configuration that
@@ -289,15 +289,15 @@ A released board stays as it is: the next change of it raises the version, in th
 third number, as in v0.3.1, releases the same board again, with a new case or other files around it: whoever has the
 board of v0.3 has the board of v0.3.1.
 
-**The boards in this repository are ahead of these releases** since 29 December 2026: the encoder and the terminal of
-the loudspeaker stand elsewhere, for a larger knob ([25 W](osw-25w/README.md#since-the-release-v031),
-[5 W](osw-5w/README.md#since-the-release-v031)). They get their new version with the next release. The case follows the
-board, so take both out of the same release.
+**The case follows the board,** so take both out of the same release: on v0.4 the encoder and the terminal of the
+loudspeaker stand elsewhere than on v0.3, for a larger knob ([25 W](osw-25w/README.md#what-changed-from-v03),
+[5 W](osw-5w/README.md#what-changed-from-v03)), and the case of the one does not fit the other.
 
 | Release or tag | Board |
 |---|---|
-| [**`osw-25w-v0.3.1`**](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3.1) | the 25 W board with its printed case, 29 December 2026: routed and checked, not built yet |
-| [**`osw-5w-v0.3.1`**](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3.1) | the 5 W board with its printed case, 29 December 2026: routed and checked, not built yet |
-| [`osw-25w-v0.3`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3), [`osw-5w-v0.3`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3) | the same two boards without the case, 29 December 2026 |
+| [**`osw-25w-v0.4`**](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.4) | the 25 W board with its printed case and the larger knob, 29 December 2026: routed and checked, not built yet |
+| [**`osw-5w-v0.4`**](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.4) | the 5 W board with its printed case and the larger knob, 29 December 2026: routed and checked, not built yet |
+| [`osw-25w-v0.3.1`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3.1), [`osw-5w-v0.3.1`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3.1) | the boards v0.3 with the first draft of their case, 29 December 2026 |
+| [`osw-25w-v0.3`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3), [`osw-5w-v0.3`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3) | the boards v0.3 without the case, 29 December 2026 |
 | [`osw-v0.2`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) | the 5 W board of December 2026, from before the boards had folders of their own; never built |
 | `devboard-v0.1` (tag) | the development board before it, with the hybrid path (last state of 10 December 2026); placed, never routed |

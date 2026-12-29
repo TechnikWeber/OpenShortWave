@@ -1046,6 +1046,18 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        would pack the raised knob into the zip of the case as well.
      - **Found beside it:** `stitch.py` would add three ground vias on the 25 W board that were missing before; for the
        owner to decide (NEXT.md). Two wishes for the firmware stand there too.
+   - z40. **Both boards released as v0.4, 29 December 2026.**
+     - The owner's yes to the two open points of z39: `osw-25w-v0.4` and `osw-5w-v0.4`, with the version in the title
+       blocks of schematic and board and on the silkscreen. The releases hold the case that fits these boards, the
+       halves and the raised knob in folders of their own; v0.3 and v0.3.1 stay as they are, with the case that fits
+       them.
+     - **Three more ground vias on the 25 W board:** the way back beside a via of ENV_PWM_L, and two at PA_OUT.
+       `stitch.py` asks for no other one now, on neither board. ERC, DRC, parity, the netlist and the layout check find
+       nothing, the last one with the same figures as before.
+     - **The parts are the same,** so the parts lists stay as they are; in the positions for JLCPCB only the four small
+       parts beside the encoder stand elsewhere than in v0.3.1 (C1001, C1002, R1001, R1002).
+     - The note at the controls in both schematics names the lid of the case now, no longer a front plate with a shaft
+       extension.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

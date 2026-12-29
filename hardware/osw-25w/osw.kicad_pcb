@@ -9,8 +9,8 @@
 	(paper "A3")
 	(title_block
 		(title "OpenShortWave OSW")
-		(date "2026-12-28")
-		(rev "0.3-draft")
+		(date "2026-12-29")
+		(rev "0.4-draft")
 		(comment 1 "Draft v0.3 (25 W): routed, not yet built (hardware/osw-25w/LAYOUT.md)")
 		(comment 2 "Stack-up JLC04161H-7628, 1.6 mm, 4 layers: F.Cu, In1 = GND, In2, B.Cu")
 		(comment 3 "CERN-OHL-P-2.0")
@@ -113032,6 +113032,17 @@
 		(uuid "914cd707-19d7-4dee-a2d0-e38cf46106fe")
 	)
 	(gr_rect
+		(start 126.3 114.3)
+		(end 154.3 127.3)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "Dwgs.User")
+		(uuid "763029f7-395d-42cf-a508-10e0e71d833f")
+	)
+	(gr_rect
 		(start 132.3 45.3)
 		(end 181.7 77.7)
 		(stroke
@@ -113087,17 +113098,6 @@
 		(uuid "3d01d5aa-8a5c-4ac2-bab9-34d5d386fc5c")
 	)
 	(gr_rect
-		(start 126.3 114.3)
-		(end 154.3 127.3)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(fill no)
-		(layer "Dwgs.User")
-		(uuid "763029f7-395d-42cf-a508-10e0e71d833f")
-	)
-	(gr_rect
 		(start 170.3 153.3)
 		(end 212 167.5)
 		(stroke
@@ -113107,6 +113107,17 @@
 		(fill no)
 		(layer "Dwgs.User")
 		(uuid "938f5f92-806a-4369-93ee-a7e71915bea1")
+	)
+	(gr_rect
+		(start 172.3 167.3)
+		(end 231.7 194.7)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "Dwgs.User")
+		(uuid "306fd6b3-9d83-49cb-8aec-f29eb417895a")
 	)
 	(gr_rect
 		(start 182.3 45.3)
@@ -113129,17 +113140,6 @@
 		(fill no)
 		(layer "Dwgs.User")
 		(uuid "82beb056-dafa-477f-8b31-4d8cda86136b")
-	)
-	(gr_rect
-		(start 172.3 167.3)
-		(end 231.7 194.7)
-		(stroke
-			(width 0.1)
-			(type default)
-		)
-		(fill no)
-		(layer "Dwgs.User")
-		(uuid "306fd6b3-9d83-49cb-8aec-f29eb417895a")
 	)
 	(gr_rect
 		(start 210.3 45.3)
@@ -113859,7 +113859,7 @@
 			)
 		)
 	)
-	(gr_text "OpenShortWave · OSW v0.3\n25 W HF transceiver 80/40/20/10 m\n\nSSB · CW · AM · FM · FT8\nTechnikWeber · DL4PW · 2026"
+	(gr_text "OpenShortWave · OSW v0.4\n25 W HF transceiver 80/40/20/10 m\n\nSSB · CW · AM · FM · FT8\nTechnikWeber · DL4PW · 2026"
 		(at 88 120.267507 0)
 		(layer "F.SilkS")
 		(uuid "25dbd418-a370-4ed0-abbb-ea44ce091ca7")
@@ -114355,6 +114355,18 @@
 			(justify left top)
 		)
 	)
+	(gr_text "Speaker terminal"
+		(at 126.8 114.8 0)
+		(layer "Dwgs.User")
+		(uuid "b7d93b8a-d14f-4976-95c9-6ad760d8b0dd")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.15)
+			)
+			(justify left top)
+		)
+	)
 	(gr_text "Receiver"
 		(at 132.8 45.8 0)
 		(layer "Dwgs.User")
@@ -114415,10 +114427,10 @@
 			(justify left top)
 		)
 	)
-	(gr_text "Speaker terminal"
-		(at 126.8 114.8 0)
+	(gr_text "Accessory"
+		(at 170.8 153.8 0)
 		(layer "Dwgs.User")
-		(uuid "b7d93b8a-d14f-4976-95c9-6ad760d8b0dd")
+		(uuid "70397641-8c37-463c-9b9e-2a6ce73eac6e")
 		(effects
 			(font
 				(size 1.2 1.2)
@@ -114427,10 +114439,10 @@
 			(justify left top)
 		)
 	)
-	(gr_text "Accessory"
-		(at 170.8 153.8 0)
+	(gr_text "Controls"
+		(at 172.8 167.8 0)
 		(layer "Dwgs.User")
-		(uuid "70397641-8c37-463c-9b9e-2a6ce73eac6e")
+		(uuid "07195780-7d75-4149-9b56-9bd0ac5e4c12")
 		(effects
 			(font
 				(size 1.2 1.2)
@@ -114455,18 +114467,6 @@
 		(at 182.8 85.8 0)
 		(layer "Dwgs.User")
 		(uuid "d9873bcc-0982-4a21-a3d9-4d121cd6254c")
-		(effects
-			(font
-				(size 1.2 1.2)
-				(thickness 0.15)
-			)
-			(justify left top)
-		)
-	)
-	(gr_text "Controls"
-		(at 172.8 167.8 0)
-		(layer "Dwgs.User")
-		(uuid "07195780-7d75-4149-9b56-9bd0ac5e4c12")
 		(effects
 			(font
 				(size 1.2 1.2)
@@ -117012,6 +117012,14 @@
 		(uuid "099499b5-a6ee-439b-b719-1df89d4b7138")
 	)
 	(via
+		(at 334.95 137.35)
+		(size 0.6)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(net "GND")
+		(uuid "09d08db4-6166-4537-99fe-351bfe8ffd04")
+	)
+	(via
 		(at 158.55 79.18)
 		(size 0.6)
 		(drill 0.3)
@@ -117346,6 +117354,14 @@
 		(layers "F.Cu" "B.Cu")
 		(net "GND")
 		(uuid "13f0d2ed-2501-42ab-9131-8676f130b820")
+	)
+	(via
+		(at 228.95 101.65)
+		(size 0.6)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(net "GND")
+		(uuid "141ab688-1b4d-455f-bf46-61c6f37aa1a0")
 	)
 	(via
 		(at 266.87 154.75)
@@ -123114,6 +123130,14 @@
 		(layers "F.Cu" "B.Cu")
 		(net "GND")
 		(uuid "ef19291d-1a8b-4bd6-89d6-392b4fd5e55a")
+	)
+	(via
+		(at 163.15 110.75)
+		(size 0.6)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(net "GND")
+		(uuid "ef91d68c-9e3a-48f7-97d8-e6f70894d3ed")
 	)
 	(via
 		(at 225.95 86.25)

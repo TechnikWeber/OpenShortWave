@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "Controls, audio, display connector, loudspeaker amplifier")
-		(date "2026-12-28")
-		(rev "0.3-draft")
+		(date "2026-12-29")
+		(rev "0.4-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
 		(comment 2 "Source: tools/schgen/design.py and sheets.py; do not edit in KiCad")
@@ -4513,7 +4513,7 @@
 		)
 		(uuid "74d55124-4bcc-5787-a9dd-f60b73c21a80")
 	)
-	(text "Encoder and two buttons. No front PCB: the display stands on 17 mm standoffs on the board, the encoder and the buttons\nreach through the flat front plate above it (shaft extension, plungers with caps)."
+	(text "Encoder and two buttons. No front PCB: the display stands on 17 mm standoffs on the board, the knob on the encoder and\nthe two buttons of the case reach through its lid (hardware/CASE.md)."
 		(exclude_from_sim no)
 		(at 15.24 21.59 0)
 		(effects

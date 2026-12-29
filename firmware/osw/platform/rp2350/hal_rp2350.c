@@ -1,4 +1,4 @@
-// hal.h on the RP2350 (OSW v0.3, or the bench Pico 2 with OSW_BENCH).
+// hal.h on the RP2350 (OSW v0.4, or the bench Pico 2 with OSW_BENCH).
 //
 //   Si5351 bus   bit-banged on GP18/GP19 (bench: GP2/GP3); the board's pull-ups R201/R202, the module's on the bench.
 //                Both pin pairs belong to I2C1, as do GP6/GP7, so the hardware block serves only the main bus.

@@ -1,4 +1,4 @@
-# OpenShortWave transceiver firmware (OSW v0.3).
+# OpenShortWave transceiver firmware (OSW v0.4).
 #
 # Firmware for the Pico 2 (RP2350):
 #   cmake -S firmware/osw -B build/osw -G Ninja -DPICO_SDK_PATH=/path/to/pico-sdk

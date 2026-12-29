@@ -9,8 +9,8 @@
 	(paper "A3")
 	(title_block
 		(title "OpenShortWave OSW")
-		(date "2026-12-28")
-		(rev "0.3-draft")
+		(date "2026-12-29")
+		(rev "0.4-draft")
 		(comment 1 "Draft v0.3 (5 W): routed, not built (hardware/osw-5w/LAYOUT.md)")
 		(comment 2 "Stack-up JLC04161H-7628, 1.6 mm, 4 layers: F.Cu, In1 = GND, In2, B.Cu")
 		(comment 3 "CERN-OHL-P-2.0")
@@ -96838,7 +96838,7 @@
 			)
 		)
 	)
-	(gr_text "OpenShortWave · OSW v0.3\n5 W HF transceiver 80/40/20/10 m\n\nSSB · CW · AM · FM · FT8\nTechnikWeber · DL4PW · 2026"
+	(gr_text "OpenShortWave · OSW v0.4\n5 W HF transceiver 80/40/20/10 m\n\nSSB · CW · AM · FM · FT8\nTechnikWeber · DL4PW · 2026"
 		(at 106 63.75 0)
 		(layer "F.SilkS")
 		(uuid "a7a25585-0f3b-4de7-8e83-246a35d8d5c3")

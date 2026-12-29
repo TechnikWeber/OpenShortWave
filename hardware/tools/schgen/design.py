@@ -750,8 +750,8 @@ BANDPASS = Sheet("Band-pass", "bandpass.kicad_sch", "Receive band-pass of each b
 JACK_SW = "Connector_Audio:AudioJack3_SwitchT"           # tip with a break contact (TN): SJ1-3524N
 CONTROLS = (
     "Controls",
-    "Encoder and two buttons. No front PCB: the display stands on 17 mm standoffs on the board, the\n"
-    "encoder and the buttons reach through the flat front plate above it (shaft extension, plungers with caps).", [
+    "Encoder and two buttons. No front PCB: the display stands on 17 mm standoffs on the board, the knob\n"
+    "on the encoder and the two buttons of the case reach through its lid (hardware/CASE.md).", [
         Part("Device:RotaryEncoder_Switch", "SW1001", "WS-ENTV",
              "osw:RotaryEncoder_Wurth_WS-ENTV-Switch_Vertical_H20mm",
              {"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "ENC_SW", "S2": "GND"}, fields=src("482020514001")),

@@ -1,4 +1,4 @@
-"""Numbers of the layout of the 5 W board (OSW v0.3) that the scripts here need: where the display lies, the critical
+"""Numbers of the layout of the 5 W board (OSW v0.4) that the scripts here need: where the display lies, the critical
 ways and their targets (layoutcheck.py), the marks of the floor plan (floorplan.py) and the regions that the router
 keeps clear (route.py). hardware/osw-5w/LAYOUT.md explains them. Numbers only, without pcbnew, so that floorplan.py and
 route.py run on the host too. All positions are in mm from the rear left corner of the board.

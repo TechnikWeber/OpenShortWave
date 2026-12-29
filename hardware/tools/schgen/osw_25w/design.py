@@ -1,4 +1,4 @@
-"""OSW v0.3, the 25 W board: polar transmitter with one EPC2052 per band, each with its own LMG1020 driver, network and
+"""OSW v0.4, the 25 W board: polar transmitter with one EPC2052 per band, each with its own LMG1020 driver, network and
 relay, under one heat sink, and an envelope converter for 3.5 A (since 21 December 2026). The first build fits the
 transmitter of 20 m and of 11+10 m (TX_FITTED); the receiver has every band.
 
@@ -12,10 +12,10 @@ from design import (BANDS, BOURNS, C0402, C0402_NO, C1206, C1210, DIODES, FILM_L
                     Part, R, Sheet, band_relay, src)
 
 BOARD = Board("25w")
-REV, DATE = "0.3-draft", "2026-12-28"               # title block
+REV, DATE = "0.4-draft", "2026-12-29"               # title block
 COMMENTS = ["Draft, not reviewed: values are first cuts (hardware/README.md)",
             "Source: tools/schgen/design.py and sheets.py; do not edit in KiCad"]
-TITLE = "OpenShortWave OSW v0.3"                    # on the root sheet, with its note
+TITLE = "OpenShortWave OSW v0.4"                    # on the root sheet, with its note
 NOTE = (
     "Product board at 25 W, routed on 23 December 2026, not reviewed by an expert and not for ordering yet. 80, 40, 20 "
     "and 10 m, relay-switched (11 m transmit only with JP203 cut, into a dummy\n"

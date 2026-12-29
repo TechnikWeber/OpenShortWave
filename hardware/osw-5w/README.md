@@ -1,13 +1,14 @@
-# OSW v0.3, the 5 W board
+# OSW v0.4, the 5 W board
 
-> **State: routed, never built.** This revision of 28 December 2026 brings the 5 W board to the state of the
+> **State: routed, never built.** v0.4 of 29 December 2026 makes room for a larger knob
+> ([what changed](#what-changed-from-v03)). v0.3 of the day before brought the 5 W board to the state of the
 > [25 W board](../osw-25w/README.md), whose review had found faults that v0.2 had too
 > ([what changed](#what-changed-from-v02)). Do not order v0.2: it was routed on 15 December 2026 and never built. Its
 > files, Gerbers included, stay in the release
 > [OSW v0.2](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2). What both boards share is in
 > [hardware/README.md](../README.md).
 
-**OSW v0.3 at 5 W: schematic and PCB of 28 December 2026.** The product board of OpenShortWave at 5 W: every section of
+**OSW v0.4 at 5 W: schematic and PCB of 29 December 2026.** The product board of OpenShortWave at 5 W: every section of
 the radio is drawn for 80, 40, 20 and 10 m, and the first build fits all four bands and the display with touch; the
 loudspeaker amplifier and the accessory port have their places on the board and stay out at first
 ([front and accessory port](#front-and-accessory-port)). The electrical rules check passes. The development board
@@ -16,8 +17,9 @@ since v0.2 ([what changed](#what-changed-from-v01)). The connections were checke
 class E stage of every band, the band filters, the envelope filter and the receive detector are simulated with their
 component values ([sim/pa](../../sim/pa/README.md), [sim/filters](../../sim/filters/README.md),
 [sim/qsd](../../sim/qsd/README.md)). The parts are placed in the floor plan for the 4″ display (10 December 2026) and
-routed (15 December 2026, reviewed by hand; the changes of v0.3 on 28 December). The values are first cuts, the
-reviews by others are still to come ([the paper for reviewers](REVIEW.md)), and nothing is built or measured yet.
+routed (15 December 2026, reviewed by hand; the changes of v0.3 and v0.4 on 28 and 29 December). The values are
+first cuts, the reviews by others are still to come ([the paper for reviewers](REVIEW.md)), and nothing is built or
+measured yet.
 
 <p>
   <a href="../README.md"><b>Both boards</b></a> &nbsp;·&nbsp;
@@ -48,10 +50,10 @@ model](https://technikweber.github.io/OpenShortWave/3d/?board=5w) on the web pag
 ("Full") or as the first build fits it ("Light"), bare, in its printed case or in one half of it, and any screen of the
 [firmware](../../firmware/osw/README.md#the-display) on the display.
 
-## Since the release v0.3.1
+## What changed from v0.3
 
-Changed on 29 December 2026, after the [release v0.3.1](../README.md#releases), for a larger knob (the owner's wish).
-It is not in a release yet; the board gets its new version with the next one:
+v0.4 of 29 December 2026 makes room for a larger knob (the owner's wish). Its files are in its
+[release](../README.md#releases), v0.3 stays in the releases v0.3 and v0.3.1:
 
 - **The encoder** SW1001 stands 9 mm farther to the left and 4 mm farther to the rear, at (126.5, 101.5) mm, in the
   middle between the display and the first button. H6 in front of it moved 9 mm to the left with it, to (126.5, 116),
@@ -64,6 +66,7 @@ It is not in a release yet; the board gets its new version with the next one:
   touched, the ground plane In1 is as before, In2 has 0.6 cm² more copper, and `layoutcheck.py --strict` finds the same
   figures as before.
 - **The [printed case](../CASE.md)** follows: its knob is 34 instead of 28 mm wide, sunk into the lid and flush with it.
+  The case of the release v0.3.1 fits v0.3 only.
 
 ## What changed from v0.2
 
@@ -372,7 +375,8 @@ Four layers, 225 × 120 mm, net classes and design rules set up, every connectio
 Routed on 15 December 2026 and reviewed by hand, the vias out of the SMD pads; on 21 December L901 and the footprint of
 K901 went in by hand (Resolved, check before ordering); on 28 December the changes of v0.3: the half bridge of the
 envelope converter was laid out anew in its place, the delay of the drive went in behind U802 and the hole H9 beside the
-antenna jack ([layout guide](LAYOUT.md#v03-28-december-2026)). The four copper layers as pictures:
+antenna jack ([layout guide](LAYOUT.md#v03-28-december-2026)); on 29 December the encoder and the terminal of the
+loudspeaker moved ([layout guide](LAYOUT.md#v04-29-december-2026)). The four copper layers as pictures:
 [overview](images/osw-layers.png), [1 F.Cu](images/osw-layer-1-top.png), [2 In1.Cu](images/osw-layer-2-in1.png),
 [3 In2.Cu](images/osw-layer-3-in2.png), [4 B.Cu](images/osw-layer-4-bottom.png). The parts sit in the floor plan for the
 4″ display (10 December 2026): the display over the front left, the Pico behind it, the receiver at the rear edge,
@@ -447,7 +451,8 @@ On the board:
 9. **Delay of the drive:** at a reset (SW201) with the PA enabled, DRV_DIS (TP803) must follow PA_EN_N by at least
    0.38 ms; measure it before the first carrier.
 
-Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entry says so, and the last entry is v0.3):
+Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entry says so, and the last entries are v0.3
+and v0.4):
 
 - **Würth parts:** until 28 December 2026 Würth Elektronik was the first source wherever they make the part, since then
   where the part is worth it ([BOM](#bill-of-materials)). The RF choke L801 is an FT50-61 with 15 turns instead of an
@@ -559,5 +564,7 @@ Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entr
   to the bottom at its old place, as on the 25 W board, so that a tuner or a PA can go under the radio
   ([front and accessory port](#front-and-accessory-port)). The same evening: the loudspeaker amplifier and the accessory
   port not fitted in the first build either, as on the 25 W board.
+- **OSW v0.4 (29 December 2026):** the encoder and the terminal of the loudspeaker in new places for a larger knob, as
+  on the 25 W board, approved by the owner ([what changed](#what-changed-from-v03)).
 
 Licence: [CERN-OHL-P-2.0](../LICENSE), a permissive open hardware licence.

@@ -1,4 +1,4 @@
-"""OSW v0.3, the 5 W board: polar transmitter with three BS170 in class E, the networks of the bands switched at the
+"""OSW v0.4, the 5 W board: polar transmitter with three BS170 in class E, the networks of the bands switched at the
 drain, and an envelope converter for 0.5 A; every part fitted except a few options a measurement decides. Since
 28 December 2026 it has the shared circuits of the 25 W board, its half bridge and its delay of the drive included.
 
@@ -11,10 +11,10 @@ from design import (BANDS, BOURNS, C1206, C2220, FITTED, FT50, LITTELFUSE, ONSEM
                     T68, T68_6, TI, TP, WE, C, L, Part, R, Sheet, band_relay, src)
 
 BOARD = Board("5w")
-REV, DATE = "0.3-draft", "2026-12-28"               # title block
+REV, DATE = "0.4-draft", "2026-12-29"               # title block
 COMMENTS = ["Draft, not reviewed: values are first cuts (hardware/README.md)",
             "Source: tools/schgen/design.py and sheets.py; do not edit in KiCad"]
-TITLE = "OpenShortWave OSW v0.3, 5 W"               # on the root sheet, with its note
+TITLE = "OpenShortWave OSW v0.4, 5 W"               # on the root sheet, with its note
 NOTE = (
     "Product board at 5 W, routed on 28 December 2026, not reviewed by an expert and not for ordering yet. 80, 40, 20 "
     "and 10 m, relay-switched, all bands fitted (11 m transmit only with JP203 cut, into a\n"

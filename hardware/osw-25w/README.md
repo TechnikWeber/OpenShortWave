@@ -1,7 +1,8 @@
-# OSW v0.3, the 25 W board
+# OSW v0.4, the 25 W board
 
-**OSW v0.3: schematic of 21 December 2026, PCB placed on 22 December 2026 and routed on 23 December 2026, last changes
-on 28 December 2026.** v0.3 makes the radio a 25 W transceiver: the polar transmitter stays inside the board, with one
+**OSW v0.4 of 29 December 2026: placed on 22 December 2026, routed on 23 December 2026, the encoder in a new place
+since v0.4 ([what changed](#what-changed-from-v03)).**
+Since v0.3 the radio is a 25 W transceiver: the polar transmitter stays inside the board, with one
 EPC2052 GaN transistor and one LMG1020 driver per band under one heat sink, the class E networks behind it with a relay
 at each output, and an envelope converter for 3 A.
 The clocks, the receiver, the MCU, the display and the front are those of the [5 W board](../osw-5w/README.md)
@@ -31,9 +32,9 @@ decided on 21 December 2026 to order this board first, before the [5 W board](..
 |---|---|
 | ![The 25 W board in its case](images/osw-3d-case.png) | ![The 25 W board with its display](images/osw-3d-display.png) |
 
-![3D view of OSW v0.3 from above with every part, the display left out](images/osw-3d-allbands.png)
+![3D view of OSW v0.4 from above with every part, the display left out](images/osw-3d-allbands.png)
 
-OSW v0.3 with every part, the stages of 80 and 40 m and the parts of the accessory port included, which the first
+OSW v0.4 with every part, the stages of 80 and 40 m and the parts of the accessory port included, which the first
 build leaves out ([osw-3d.png](images/osw-3d.png) shows the first build); the box header of the port sits on the
 bottom. At the front right the heat sink lies on the four transistors, its fins up; behind it the four networks with
 their lying T106 inductors and standing T68 chokes, at the rear right the low-pass bank. The 4″ display is left out
@@ -47,10 +48,10 @@ every part ("Full") or as the first build fits it ("Light"), bare, in its printe
 screen of the firmware on the display. It is published from `main`; to see a change before it is merged, run
 `export3d.py --board 25w` and `python3 -m http.server -d web`, then open http://localhost:8000/3d/.
 
-## Since the release v0.3.1
+## What changed from v0.3
 
-Changed on 29 December 2026, after the [release v0.3.1](../README.md#releases), for a larger knob (the owner's wish).
-It is not in a release yet; the board gets its new version with the next one:
+v0.4 of 29 December 2026 makes room for a larger knob (the owner's wish). Its files are in its
+[release](../README.md#releases), v0.3 stays in the releases v0.3 and v0.3.1:
 
 - **The encoder** SW1001 stands 9 mm farther to the left and 4 mm farther to the rear, at (126.5, 131.5) mm, in the
   middle between the display and the first button. H6 in front of it moved 9 mm to the left with it, to (126.5, 146),
@@ -58,10 +59,13 @@ It is not in a release yet; the board gets its new version with the next one:
 - **The terminal of the loudspeaker** J1006 stood between the display and the encoder. Now it is behind the display, at
   (71.5, 75.5) mm, right below the loudspeaker in the lid, its wire entry towards the right. The two lines from the
   amplifier became shorter, 45 and 32 instead of 116 and 79 mm, and run on F.Cu alone.
+- **Three more ground vias,** which `stitch.py` had asked for before: beside ENV_PWM_L at (103.2, 65.8) and beside
+  PA_OUT at (168.9, 56.7) and (274.9, 92.4) mm.
 - **Nothing else:** no part and no value changed, and besides ground only six nets were routed again, the three of the
   encoder, the two of the loudspeaker and +3V3. No RF, clock, PA or envelope line was touched, the ground plane In1 is
   as before, In2 has 1.2 cm² more copper, and `layoutcheck.py --strict` finds the same figures as before.
 - **The [printed case](../CASE.md)** follows: its knob is 34 instead of 28 mm wide, sunk into the lid and flush with it.
+  The case of the release v0.3.1 fits v0.3 only.
 
 ## What changed from v0.2
 
@@ -440,7 +444,7 @@ Export it again after a change, together with the schematic as PDF: `fab.py --bo
 ## PCB
 
 Four layers, 280 × 150 mm, net classes and design rules set up (the net class Gate, 0.3 mm, for the gate loops of the
-stages); placed on 22 December 2026 and routed on 23 December 2026 (now 2954 tracks, 12.3 m, 1384 vias, 852 of them
+stages); placed on 22 December 2026 and routed on 23 December 2026 (now 2915 tracks, 12.2 m, 1377 vias, 858 of them
 ground; [routing](LAYOUT.md#routing-of-v03-from-22-december-2026)). The DRC finds no errors, no warnings and no
 unconnected items (since 24 December 2026, when the silkscreen of the gate loops was cleaned up and the labels of v0.2
 came over), and the schematic parity is clean; `layoutcheck.py --strict` passes, with every critical way measured on the
@@ -450,8 +454,8 @@ at the front right, their networks behind it and the low-pass bank at the rear r
 relay driver and the controls ([layout guide, placement of v0.3](LAYOUT.md#placement-of-v03-22-december-2026)). Blocks
 that v0.3 leaves as they were keep their place from the routed v0.2 (`placement-v02.json`).
 
-The [layer pictures](images/osw-layers.png) show the routed v0.3; its files for the board house come with its release,
-before it is ordered. The
+The [layer pictures](images/osw-layers.png) show the routed v0.4; its files for the board house are in its
+[release](../README.md#releases). The
 [layout guide](LAYOUT.md) explains the floor plan, the stack-up and the rules, and where the layout is critical: above
 all the four drain nodes and gate loops, the low-pass bank, the half bridge of the envelope converter, the front buck
 and the clock lines.
@@ -527,8 +531,8 @@ On the board:
 9. **Delay of the drive:** at a reset (SW201) with the PA enabled, DRV_DIS (TP802) must follow PA_EN_N by at least
    0.38 ms; measure it before the first carrier.
 
-Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entry says so, and the last entry is
-v0.3):
+Resolved (up to 21 December 2026 for v0.1 and v0.2; where v0.3 differs, the entry says so, and the last entries are
+v0.3 and v0.4):
 
 - **Würth parts:** until 28 December 2026 Würth Elektronik was the first source wherever they make the part, since then
   where the part is worth it ([BOM](#bill-of-materials)). The RF choke L801 is an FT50-61 with 15 turns instead of an
@@ -651,5 +655,7 @@ v0.3):
   with it. The same evening, by the owner's wish: the loudspeaker amplifier not fitted either, and plain holes instead
   of hex standoffs under the heat sink, H12 to H14, the board 5 mm wider for the last of them
   ([fastening in the case](#fastening-in-the-case)).
+- **OSW v0.4 (29 December 2026):** the encoder and the terminal of the loudspeaker in new places for a larger knob, and
+  three more ground vias, approved by the owner ([what changed](#what-changed-from-v03)).
 
 Licence: [CERN-OHL-P-2.0](../LICENSE), a permissive open hardware licence.

@@ -4,9 +4,9 @@ A case for a 3D printer, for each of the two boards: a bottom, a lid, two button
 a first draft of 29 December 2026. **Nothing of it has been printed yet:** it is computed and checked against the 3D
 models of the boards, so print the small parts first and look at [what the first print has to show](#what-is-open).
 
-**It belongs to the boards as they are here.** On 29 December 2026, after the releases v0.3.1, their encoder moved, for
-a larger knob ([25 W](osw-25w/README.md#since-the-release-v031), [5 W](osw-5w/README.md#since-the-release-v031)). A
-board out of these releases needs the case out of the same [release](README.md#releases).
+**It belongs to the boards v0.4.** Their encoder stands in another place than on v0.3, for a larger knob
+([25 W](osw-25w/README.md#what-changed-from-v03), [5 W](osw-5w/README.md#what-changed-from-v03)). A board v0.3 needs
+the case out of its [release](README.md#releases) v0.3.1.
 
 ![The 25 W board in its case, from the front left](osw-25w/images/osw-3d-case.png)
 

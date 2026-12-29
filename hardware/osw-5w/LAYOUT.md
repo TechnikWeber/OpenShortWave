@@ -1,9 +1,10 @@
-# Layout of OSW v0.3, the 5 W board
+# Layout of OSW v0.4, the 5 W board
 
-**Routed: v0.2 on 15 December 2026, the changes of v0.3 on 28 December 2026.** Every connection is routed; the DRC finds
-no error, no warning and no unconnected item, the parity is clean and `layoutcheck.py --strict` passes. Nothing is built
-yet. What v0.3 changes in the layout stands in [its own section](#v03-28-december-2026); everything else is as it was
-routed on v0.2, and the next paragraphs tell how.
+**Routed: v0.2 on 15 December 2026, the changes of v0.3 and v0.4 on 28 and 29 December 2026.** Every connection is
+routed; the DRC finds no error, no warning and no unconnected item, the parity is clean and `layoutcheck.py --strict`
+passes. Nothing is built yet. What the two change in the layout stands in sections of their own
+([v0.4](#v04-29-december-2026), [v0.3](#v03-28-december-2026)); everything else is as it was routed on v0.2, and the
+next paragraphs tell how.
 
 **v0.2, 15 December 2026.** The owner went over the routing by hand in KiCad (small
 changes on DISP_DC, DISP_MOSI, FWD and I2C_SCL). A review for the board house followed: 23 vias had their hole in an
@@ -86,9 +87,22 @@ repository ([lib/kicad-3dmodels](../lib/kicad-3dmodels/README.md),
 [lib/osw.3dshapes](../lib/osw.3dshapes/README.md)), and [`tools/schgen/render3d.py`](../tools/schgen/render3d.py) draws
 the images.*
 
+## v0.4 (29 December 2026)
+
+What the new version changes in the layout ([README](README.md#what-changed-from-v03)): the encoder and the terminal of
+the loudspeaker moved, the owner's wish, for a larger knob. SW1001 went from (135.5, 105.5) to (126.5, 101.5), H6 from
+(135.5, 116) to (126.5, 116), C1001 and C1002, R1001 and R1002 with them; J1006 went from the front edge between the
+display and the encoder to (115.2, 69) beside the rear right corner of the display, its wire entry to the right. SPK_O1
+and SPK_O2 run from U1002 to the rear and then side by side to the right, between the Pico and the envelope converter,
+81.2 and 63.4 mm (before 116 and 79 mm), a part of it on B.Cu under +3V3. The three lines of the encoder end earlier,
+I2C_SDA makes way for them with a short piece on In2, and +3V3 passes round J1006. `stitch.py` put three ground vias
+into fill that this had cut off. In1 has 249.6 cm² of ground as before, In2 231.0 instead of 230.4 cm² in 17 instead of
+19 pieces, and 138 instead of 146 B.Cu tracks cross a slot in it, none of them an RF, clock, PA or envelope line. DRC,
+parity, the netlist and the layout check find nothing, the latter with the same figures as before.
+
 ## v0.3 (28 December 2026)
 
-What the new revision changes in the layout ([README](README.md#what-changed-from-v02)). Positions in mm from the rear
+What this revision changed in the layout ([README](README.md#what-changed-from-v02)). Positions in mm from the rear
 left corner of the board. All of it was laid by explicit geometry; the tracks are not locked.
 
 1. **The half bridge** (Tier 1, item 4; [spot 3](#3-envelope-buck)) is laid out anew in its old place, x 65–90, y 67–88.
@@ -125,16 +139,6 @@ left corner of the board. All of it was laid by explicit geometry; the tracks ar
    room for it. "Low-pass" moved to the right edge, beside the bands. No text lies on a pad, under a part or closer than
    0.2 mm to another one, and no letter crosses the hole of a via. In front, the display covers those below it once it
    is mounted.
-8. **The encoder and the terminal of the loudspeaker moved** (29 December 2026, the owner's wish, for a larger knob;
-   [README](README.md#since-the-release-v031)). SW1001 went from (135.5, 105.5) to (126.5, 101.5), H6 from (135.5, 116)
-   to (126.5, 116), C1001 and C1002, R1001 and R1002 with them; J1006 went from the front edge between the display and
-   the encoder to (115.2, 69) beside the rear right corner of the display, its wire entry to the right. SPK_O1 and
-   SPK_O2 run from U1002 to the rear and then side by side to the right, between the Pico and the envelope converter,
-   81.2 and 63.4 mm (before 116 and 79 mm), a part of it on B.Cu under +3V3. The three lines of the encoder end earlier,
-   I2C_SDA makes way for them with a short piece on In2, and +3V3 passes round J1006. `stitch.py` put three ground vias
-   into fill that this had cut off. In1 has 249.6 cm² of ground as before, In2 231.0 instead of 230.4 cm² in 17 instead
-   of 19 pieces, and 138 instead of 146 B.Cu tracks cross a slot in it, none of them an RF, clock, PA or envelope line.
-   DRC, parity, the netlist and the layout check find nothing, the latter with the same figures as before.
 
 ## Quick guide: track by track
 
@@ -331,7 +335,7 @@ KiCad's Python and in the workflow hardware.yml on every push, with `--strict` s
 | Placement | 375 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 57.7–119.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the tallest are L701 and L702 with 6.0 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads, except the class E sources). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | DRC without errors and warnings, no unconnected items, clean schematic parity (28 December 2026). DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 34.6 mm of 1.2 mm track on F.Cu, 27 mm of them the way back to U701. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
+| Checks | DRC without errors and warnings, no unconnected items, clean schematic parity (29 December 2026). DRAIN uses 50.4 mm and 36.62 mm² of top copper after drilling. SW_ENV uses 34.6 mm of 1.2 mm track on F.Cu, 27 mm of them the way back to U701. Each R703 sense track is 3.17 mm long. Run `layoutcheck.py --strict` to check the critical signal paths, including the display, PWM and envelope ADC feedback. |
 
 The board keeps the size of v0.1, 225 × 120 mm: room for the 4″ display above it, for test points and probes, and
 the outline and holes the other boards of the stack share.

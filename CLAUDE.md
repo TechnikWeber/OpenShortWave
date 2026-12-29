@@ -51,7 +51,7 @@ question needs it.
 
 ## Hardware workflow
 
-- **Two boards, one set of scripts:** `hardware/osw-5w` and `hardware/osw-25w` (both at v0.3) hold the KiCad
+- **Two boards, one set of scripts:** `hardware/osw-5w` and `hardware/osw-25w` (both at v0.4) hold the KiCad
   project of each board with its README, LAYOUT, BUILD-OPTIONS, PROCUREMENT and images; what is common is in
   `hardware/README.md` (comparison, working on a board, checks, fabrication files, releases), `hardware/lib/README.md`
   and `hardware/tools/schgen/README.md` (every script, the router). **Every script takes its board from the command

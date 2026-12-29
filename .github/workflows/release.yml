@@ -9,7 +9,7 @@ name: board release
 # documents. Versions 0.x are pre-releases, as for the firmware. The tags si5351-quicktest-v* of the firmware belong to
 # flasher.yml.
 #
-#   git tag -a osw-25w-v0.3 -F notes.txt && git push origin osw-25w-v0.3
+#   git tag -a osw-25w-v0.4 -F notes.txt && git push origin osw-25w-v0.4
 #
 # Run by hand with the name of a tag, the workflow builds the release of that tag again and replaces its files. That
 # also works for osw-v0.2, the 5 W board of 22 December 2026, from before the boards had folders of their own.
@@ -61,8 +61,8 @@ jobs:
           esac
           printf '%s\n' "PRJ=$prj" "DOCS=$docs" "BOARD_ARGS=$args" | tee -a "$GITHUB_ENV"
 
-      # Only a finished board: the tag names the revision in the title block of the board (0.3 or 0.3-draft for
-      # osw-25w-v0.3 and osw-25w-v0.3.1), the ERC finds nothing, and the DRC finds no error, no unconnected item and no
+      # Only a finished board: the tag names the revision in the title block of the board (0.4 or 0.4-draft for
+      # osw-25w-v0.4 and osw-25w-v0.4.1), the ERC finds nothing, and the DRC finds no error, no unconnected item and no
       # difference from the schematic.
       - name: checks
         run: |

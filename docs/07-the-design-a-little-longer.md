@@ -79,7 +79,8 @@ the pull of the antenna cable. v0.3 is routed and passes every check; **v0.2 is 
 board v0.1 before it is the tag `devboard-v0.1`.
 
 The [25 W board](04-the-25w-board.md) followed on 21 December 2026, and the owner chose to build it first. Since 28
-December 2026 both boards are at the same state, v0.3, in one repository and with one firmware. A classic version with a
+December 2026 both boards are at the same state, in one repository and with one firmware; v0.4 of the next day has the
+encoder in another place, for a larger knob. A classic version with a
 linear transmitter is only an idea for the case that the GaN stages fail on the bench; nothing of it is drawn.
 
 ## Why this exists

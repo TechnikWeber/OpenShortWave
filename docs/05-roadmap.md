@@ -79,3 +79,5 @@ and why is in [HISTORY.md](../HISTORY.md).
       ([hardware/CASE.md](../hardware/CASE.md), 29 December 2026)
 - [x] Both boards released as v0.3.1, with the parts list and the positions for an order with assembly at JLCPCB and
       with the case ([releases](../hardware/README.md#releases), 29 December 2026)
+- [x] Both boards released as v0.4, the encoder in the middle between the display and the first button, a larger knob
+      sunk into the lid of the case ([releases](../hardware/README.md#releases), 29 December 2026)

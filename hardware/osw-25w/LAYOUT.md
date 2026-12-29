@@ -1,12 +1,12 @@
-# Layout of OSW v0.3, the 25 W board
+# Layout of OSW v0.4, the 25 W board
 
 **Placed on 22 December 2026 and routed on 23 December 2026** ([routing of
-v0.3](#routing-of-v03-from-22-december-2026), at the end of this page), last changes on 28 December 2026: DRC without
-errors, warnings and unconnected items, parity clean, `layoutcheck.py --strict` passes. The board of 280 × 150 mm
-follows the floor plan the owner approved on 21 December 2026: the four stages under the heat sink at the front right,
-their networks in lanes behind it, the low-pass bank at the rear right, the envelope converter between the relay driver
-and the controls. The left half, with the receiver, the clocks, the Pico and the front under the display, kept the
-places and most of the copper of v0.2; how that was routed is in the
+v0.3](#routing-of-v03-from-22-december-2026)), changed on 29 December 2026 for [v0.4](#v04-29-december-2026), both at the
+end of this page: DRC without errors, warnings and unconnected items, parity clean, `layoutcheck.py --strict` passes.
+The board of 280 × 150 mm follows the floor plan the owner approved on 21 December 2026: the four stages under the heat
+sink at the front right, their networks in lanes behind it, the low-pass bank at the rear right, the envelope converter
+between the relay driver and the controls. The left half, with the receiver, the clocks, the Pico and the front under
+the display, kept the places and most of the copper of v0.2; how that was routed is in the
 [layout of the 5 W board](../osw-5w/LAYOUT.md).
 
 This page explains what is prepared, the rules behind it, and where the layout decides whether the radio works. What
@@ -23,7 +23,7 @@ the [critical spots](#the-critical-spots); spot 2 is the 11+10 m stage.*
 
 ![3D view with every part fitted](images/osw-3d-allbands.png)
 
-*v0.3 with every part, the stages of 80 and 40 m and the fallbacks that the first build leaves out included: the
+*v0.4 with every part, the stages of 80 and 40 m and the fallbacks that the first build leaves out included: the
 heat sink over the four stages at the front right, the networks behind it with their T106 inductors lying flat and
 their T68 chokes standing, thirteen relays. The display is left out so that the parts below it show; its four standoffs stand at
 H3, H5, H7 and H8 ([with the display](images/osw-3d-display.png),
@@ -261,13 +261,13 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
 
 | Item | State |
 |---|---|
-| Outline | 280 × 150 mm (v0.3), corners r = 3 mm, fourteen M3 holes on GND. Ten hold the board ([in the case](README.md#fastening-in-the-case)): H1 (4, 4) and H2 (276, 4) in the rear corners, H4 (276, 50.5) on the right edge, H6 (126.5, 146; until 29 December 2026 135.5, 146) in front of the encoder; since 27 December 2026 H9 (178, 4) beside the antenna jack, H10 (119, 4) on the rear edge and H11 (216, 52.5) between the low-pass bank and the networks; since 28 December H12 (51, 146) between the microphone and the phones jack, H13 (171.6, 146.6) left of the heat sink, with a ring of 5.5 instead of 6.4 mm, and H14 (276, 146) in the front right corner ([sim/mech](../../sim/mech/README.md)). H3 (4, 146), H5 (106.04, 91.1), H7 (4, 91.1) and H8 (106.04, 146) carry the display. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
+| Outline | 280 × 150 mm, corners r = 3 mm, fourteen M3 holes on GND. Ten hold the board ([in the case](README.md#fastening-in-the-case)): H1 (4, 4) and H2 (276, 4) in the rear corners, H4 (276, 50.5) on the right edge, H6 (126.5, 146; until 29 December 2026 135.5, 146) in front of the encoder; since 27 December 2026 H9 (178, 4) beside the antenna jack, H10 (119, 4) on the rear edge and H11 (216, 52.5) between the low-pass bank and the networks; since 28 December H12 (51, 146) between the microphone and the phones jack, H13 (171.6, 146.6) left of the heat sink, with a ring of 5.5 instead of 6.4 mm, and H14 (276, 146) in the front right corner ([sim/mech](../../sim/mech/README.md)). H3 (4, 146), H5 (106.04, 91.1), H7 (4, 91.1) and H8 (106.04, 146) carry the display. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes besides Default and 3 custom rules (see [Rules](#net-classes-and-rules)) |
 | Placement | 446 footprints (73 parts not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
 | Display | The outline of the 4″ module MSP4021 on User.Comments, 108.0 × 61.7 mm over the front left (x 1.0–109.0 mm, y 87.7–149.4 mm), from the module's drawing. Every part below it is 7 mm high at most: the layout check finds 5.4 mm ([display](#display-loudspeaker-and-accessory-port)) |
 | Zones | GND on all four layers (clearance 0.3 mm, solid to SMD pads, thermal spokes to through-hole pads). Rule area `PICO_W_ANTENNA` beyond the antenna end of the Pico |
-| Checks | v0.3, routed (23 December 2026): DRC without errors, warnings and unconnected items (the last 58 silkscreen warnings, in the gate loops, went on 24 December 2026), parity clean; `layoutcheck.py --strict` passes, and the workflow holds it. v0.2 was routed without errors, warnings and unconnected items (15 December 2026) |
+| Checks | v0.4 (29 December 2026): DRC without errors, warnings and unconnected items (the last 58 silkscreen warnings, in the gate loops, went on 24 December 2026), parity clean; `layoutcheck.py --strict` passes, and the workflow holds it. v0.2 was routed without errors, warnings and unconnected items (15 December 2026) |
 
 The board grew from the 225 × 120 mm of v0.1 and v0.2 to 275 × 150 mm for the four 25 W stages, their heat sink and the
 converter for 3 A, and by 5 mm more at the right edge on 28 December 2026, for the hole H14 beside the heat sink: the
@@ -1057,14 +1057,22 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     the 5 W board, with +5VP at TP803; TP811 to TP841 keep the band of their stage, and only TP105 has no room. "PA
     control" stands at U802, "Relay driver" right of U205. The designator of R910 moved to the right of its resistor.
     The old single "Low-pass" is gone. DRC, parity, the netlist and the layout check find nothing.
-18. **The encoder and the terminal of the loudspeaker moved** (29 December 2026, the owner's wish, for a larger knob;
-    [README](README.md#since-the-release-v031)). SW1001 went from (135.5, 135.5) to (126.5, 131.5), H6 from (135.5, 146)
-    to (126.5, 146), C1001 and C1002 to its left, R1001 and R1002 to its right; J1006 went from the front edge between
-    the display and the encoder to (71.5, 75.5) behind the display, its wire entry to the right. SPK_O1 and SPK_O2 run
-    under the display on F.Cu, 45.1 and 32.3 mm without a via (before, 116 mm with eight and 79 mm with four vias).
-    ENC_A and ENC_B come on In2 as before and end 9 mm earlier, ENC_SW reaches its old via with 9 mm on B.Cu, and +3V3
-    has a short piece on F.Cu to the two resistors. No other net but ground was touched. `stitch.py` put three ground
-    vias into fill that this had cut off. In1 has 395.6 cm² of ground as before, In2 362.0 instead of 360.8 cm² in 37
-    instead of 40 pieces, and as many B.Cu tracks as before cross a slot in it, none of them an RF, clock, PA or
-    envelope line. DRC, parity, the netlist and the layout check find nothing, the latter with the same figures as
-    before.
+
+## v0.4 (29 December 2026)
+
+What the new version changes in the layout ([README](README.md#what-changed-from-v03)):
+
+1. **The encoder and the terminal of the loudspeaker moved** (the owner's wish, for a larger knob). SW1001 went from
+   (135.5, 135.5) to (126.5, 131.5), H6 from (135.5, 146) to (126.5, 146), C1001 and C1002 to its left, R1001 and R1002
+   to its right; J1006 went from the front edge between the display and the encoder to (71.5, 75.5) behind the display,
+   its wire entry to the right. SPK_O1 and SPK_O2 run under the display on F.Cu, 45.1 and 32.3 mm without a via (before,
+   116 mm with eight and 79 mm with four vias). ENC_A and ENC_B come on In2 as before and end 9 mm earlier, ENC_SW
+   reaches its old via with 9 mm on B.Cu, and +3V3 has a short piece on F.Cu to the two resistors. No other net but
+   ground was touched. `stitch.py` put three ground vias into fill that this had cut off. In1 has 395.6 cm² of ground as
+   before, In2 362.0 instead of 360.8 cm² in 37 instead of 40 pieces, and as many B.Cu tracks as before cross a slot in
+   it, none of them an RF, clock, PA or envelope line.
+2. **Three more ground vias** (0.6/0.3 mm), which `stitch.py` had asked for since before: at (103.15, 65.75) as the way
+   back beside a via of ENV_PWM_L, at (168.95, 56.65) beside a via of PA_OUT and at (274.95, 92.35) along its track. It
+   asks for no other one now.
+
+DRC, parity, the netlist and the layout check find nothing, the latter with the same figures as before.

@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "Overview")
-		(date "2026-12-28")
-		(rev "0.3-draft")
+		(date "2026-12-29")
+		(rev "0.4-draft")
 		(company "OpenShortWave OSW · CERN-OHL-P-2.0")
 		(comment 1 "Draft, not reviewed: values are first cuts (hardware/README.md)")
 		(comment 2 "Source: tools/schgen/design.py and sheets.py; do not edit in KiCad")
@@ -24,7 +24,7 @@
 		)
 		(uuid "6fbd0b55-4b3d-55c0-90c0-5da167d356b3")
 	)
-	(text "OpenShortWave OSW v0.3, 5 W"
+	(text "OpenShortWave OSW v0.4, 5 W"
 		(exclude_from_sim no)
 		(at 15.24 15.24 0)
 		(effects

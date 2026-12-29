@@ -1,4 +1,4 @@
-// The pins and devices of OSW v0.3 as hardware/tools/schgen/design.py defines them, the same on both boards; what
+// The pins and devices of OSW v0.4 as hardware/tools/schgen/design.py defines them, the same on both boards; what
 // differs between the two is in boards.h. Only constants, so the tests on the PC can use them as well.
 // SPDX-License-Identifier: MIT
 #pragma once

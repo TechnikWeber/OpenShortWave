@@ -76,9 +76,8 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [x] **The encoder moved, a larger knob, sunk into the lid** (z39): the encoder in the middle between the display and
   the first button, the terminal of the loudspeaker behind or beside the display, on both boards; a raised knob in two
   heights with a lid of its own as an option.
-- [ ] **A new version of both boards, with a release** (asked on 29 December 2026, the owner's word is still open):
-  the boards here differ from v0.3.1 by the encoder and the terminal, but still carry v0.3 in the title block and on
-  the silkscreen. The case here fits only them, the one in the releases v0.3.1 only the boards released there.
+- [x] **Both boards released as v0.4** (z40), with the case that fits them; the case of the releases v0.3.1 fits only
+  the boards v0.3. Three more ground vias on the 25 W board.
 - [ ] **The first print:** a button and the knob first, then the lid and the bottom
   ([what it has to show](hardware/CASE.md#what-is-open)); the material and the loudspeakers Visaton K 64 WP (25 W) and
   K 50 WP (5 W) are proposals until then.
@@ -103,14 +102,10 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] The texts of the silkscreen placed finely, together with the owner; then `render3d.py`, `layers.py` and
   `fab.py --docs` once more. To look at again: RF OUT and 50Ω, which made room for the hole H9 (z24), and the GitHub
   line at the front edge, which made room for H13 (z32), and the labels of the areas and bands (z34).
-- [ ] **Three ground vias** that `stitch.py` would add, a finding of 29 December 2026 (z39) that waits for the owner's
-  yes: at (103.2, 65.8) beside ENV_PWM, (168.9, 56.7) and (274.9, 92.4) mm. They were missing before the encoder
-  moved.
-- [ ] **A change after the release** `osw-25w-v0.3.1` (29 December 2026, z37): there is one, the encoder and the
-  terminal of the loudspeaker (z39), and more may come out of the reviews or the fine placement of the texts. The
-  board gets a new version (the title block of the schematic and of the board, the silkscreen), its tag when the owner
-  asks, and `fab.py` writes the files for JLCPCB anew, also those in the owner's folder. The order goes out with the
-  files of the last release. JLCPCB makes five boards at least and assembles two of them at least.
+- [ ] **A change after the release** `osw-25w-v0.4` (29 December 2026, z40), out of the reviews or the fine placement of
+  the texts: the board gets a new version (the title block of the schematic and of the board, the silkscreen), its tag
+  when the owner asks, and `fab.py` writes the files for JLCPCB anew, also those in the owner's folder. The order goes
+  out with the files of the last release. JLCPCB makes five boards at least and assembles two of them at least.
 
 ## Before ordering the 5 W board
 
@@ -122,8 +117,7 @@ Before somebody orders it: the review, the prints of the footprints and the firs
   jack, H10 between the jacks at the front ([LAYOUT.md](hardware/osw-5w/LAYOUT.md#v03-28-december-2026)).
 - [ ] The texts of the silkscreen placed finely, together with the owner, then `render3d.py`, `layers.py` and
   `fab.py --docs` once more.
-- [ ] The change after the release `osw-5w-v0.3.1` (29 December 2026, z37), the encoder and the terminal of the
-  loudspeaker (z39), makes a new version, as with the 25 W board.
+- [ ] A change after the release `osw-5w-v0.4` (29 December 2026, z40) makes a new version, as with the 25 W board.
 
 ## On the first board
 

@@ -1,26 +1,26 @@
 # Procurement of the first board
 
-Which parts of OSW v0.3 (25 W) are on hand or on their way. The first parts were ordered on 8 December 2026 for the
+Which parts of OSW v0.4 (25 W) are on hand or on their way. The first parts were ordered on 8 December 2026 for the
 whole development board v0.1, DNP lines included; on 10 December 2026 it became OSW v0.2, and on 21 December 2026 the
 owner decided to order the 25 W board first. **It is the board that gets built, and one of it** (28 December 2026): only
 the samples from Würth Elektronik are meant for two, and parts that only the [5 W board](../osw-5w/PROCUREMENT.md) needs
 are not ordered. "First build" counts the fitted parts of the [BOM](osw-bom.csv) in the first build (the receiver on
 every band, the transmitter on 20 m and on 11+10 m), "Full build" adds the transmitter stages of 80 and 40 m ([build
 options](BUILD-OPTIONS.md)); the accessory port, the loudspeaker amplifier, the internal microphone, the fallbacks and
-the snubber come on top if they are wanted, and "–" marks a part v0.3 does not have. Update a line when parts are
+the snubber come on top if they are wanted, and "–" marks a part the board does not have. Update a line when parts are
 ordered or arrive. Notes per part: [ordering notes](README.md#bill-of-materials).
 
 ## Samples from Würth Elektronik
 
 Requested in December 2026, for the whole board v0.1, mostly two of each (one board and a spare, or two boards);
-744762310A has no spare. Eight of them are not on v0.3 ("–"): the shield frame and cover, the 2.0 × 1.6 mm TCXO, the SMA
-jack and the two 5.08 mm terminals, which went with v0.2, and the two WE-PD inductors of the envelope filter of v0.1 and
-v0.2 (v0.3 has WE-HCI for 25 W). Checked against the BOM of v0.3 on 22 December 2026: every other line and its count
-matches, the same in both builds; D904 is on the board but not fitted, as the accessory port is optional (22 December
+744762310A has no spare. Eight of them are not on the board ("–"): the shield frame and cover, the 2.0 × 1.6 mm TCXO,
+the SMA jack and the two 5.08 mm terminals, which went with v0.2, and the two WE-PD inductors of the envelope filter of
+v0.1 and v0.2 (since v0.3 WE-HCI for 25 W). Checked against the BOM of v0.3 on 22 December 2026 (v0.4 has the same
+parts): every other line and its count matches, the same in both builds; D904 is on the board but not fitted, as the accessory port is optional (22 December
 2026). Since 28 December 2026 Würth is the second source of some of these lines (C101, C1011, D904, the ferrite beads,
 X301, the buttons): when the samples come, nothing has to be bought for them.
 
-| Würth number | Part | On the board | On v0.3 | Samples | Status |
+| Würth number | Part | On the board | On v0.4 | Samples | Status |
 |---|---|---|---|---|---|
 | 865060453007 | WCAP-ASLL 220 µF 25 V | C101 | 1 | 2 | requested |
 | 865060343004 | WCAP-ASLL 47 µF 16 V | C1011 | 1 | 2 | requested |
