@@ -348,8 +348,9 @@ Details: [sim/filters](../sim/filters/README.md) and [sim/pa](../sim/pa/README.m
 - **No front panel board** (5 December 2026). The display stands on standoffs on the main board; a plate above it,
   the top of the case, has its window. Since 11 December 2026 the plate is flat: the display stands so high that its
   glass lies above the tallest toroids (below). The encoder and the two buttons sit lower and reach through the
-  plate, the encoder with a shaft extension and a knob, each button with a plunger and a cap. The jacks stay in the
-  front edge of the main board. Standoffs at H5 and H7 under the rear corners of the display and H6 in front of the
+  plate, each button with a plunger and a cap. The knob sits on the shaft of the encoder, since 29 December 2026 sunk
+  into the plate and flush with it, so that a hand on the touch does not turn it. The jacks stay in the front edge of
+  the main board. Standoffs at H5 and H7 under the rear corners of the display and H6 in front of the
   encoder (§5.3) keep the board from bending when the controls or the touch are pressed.
 - Display: SPI TFT with spectrum and waterfall, since v0.2 a 4″ module (ST7796S, 480 × 320, MSP4021) that plugs
   into a 14-pin socket in the pin order of the common red modules and stands on standoffs at H3, H5, H7 and H8,
@@ -586,14 +587,14 @@ alone under the radio. Both modules place their jacks by one rule, so that one s
 - **Mounting holes:** every board of the stack has the same seven M3 holes on GND (8 December 2026, H7 since
   10 December): H1–H4 in the corners, 4 mm from both edges, H5 at x = 106 mm, 61.1 mm from the rear edge, under the
   rear right corner of the display (until 10 December 2026 at x = 112.5 mm, 50 mm from the rear edge), H6 at
-  x = 135.5 mm, 4 mm from the front edge, in front of the encoder, and H7 at x = 4 mm, 61.1 mm from the rear edge,
-  under the rear left corner of the display. The standoffs at all seven go down as columns to the floor of the
-  case. H5 and H6 carry the radio board when the encoder or a button is pressed: 10 N on the encoder bend it by
-  1.2–3.0 mm on the corner holes alone (screws tight to loose), by 0.42–0.81 mm with H5 and by 0.007–0.04 mm with
-  H5 and H6 ([sim/mech](../sim/mech/README.md)). H7 carries a press on the touch over the rear left corner of the
-  display, which bends the board by 0.17–0.37 mm without it. The radio board has one more hole, H8, which holds
-  only the display; nothing stands under it, and 5 N on the touch over H8 bend the board by 0.08–0.18 mm. The
-  modules keep the place of every hole free for the standoff.
+  x = 135.5 mm (since 29 December 2026 126.5 mm), 4 mm from the front edge, in front of the encoder, and H7 at
+  x = 4 mm, 61.1 mm from the rear edge, under the rear left corner of the display. The standoffs at all seven go
+  down as columns to the floor of the case. H5 and H6 carry the radio board when the encoder or a button is pressed:
+  10 N on the encoder bend it by 1.2–3.1 mm on the corner holes alone (screws tight to loose), by 0.33–0.66 mm with
+  H5 and H7 and by 0.016–0.053 mm with H6 as well ([sim/mech](../sim/mech/README.md)). H7 carries a press on the
+  touch over the rear left corner of the display, which bends the board by 0.17–0.39 mm without it. The radio board has
+  one more hole, H8, which holds only the display; nothing stands under it, and 5 N on the touch over H8 bend the
+  board by 0.03–0.07 mm. The modules keep the place of every hole free for the standoff.
 
 ---
 
@@ -813,7 +814,8 @@ from [JLCPCB](../hardware/README.md#ordering-with-assembly-at-jlcpcb).
     bridge, no pin of the Pico (§4.8). Since v0.2 resistive only, through the bridge.
 13. ~~Encoder shaft~~ → decided (11 December 2026): a flat front plate over the display, whose glass lies 22.65 mm
     above the board, above the T68 toroids (≈ 18.8 mm). The encoder gets a shaft extension with a knob (its shaft
-    ends 26.6 mm above the board), each button a plunger with a cap (§4.8).
+    ends 26.6 mm above the board), each button a plunger with a cap (§4.8). Since 29 December 2026 the knob sits on
+    the shaft itself, sunk into the lid of the [case](../hardware/CASE.md#the-knob-sunk-or-raised).
 
 ---
 
@@ -856,5 +858,8 @@ from [JLCPCB](../hardware/README.md#ordering-with-assembly-at-jlcpcb).
   a hole beside the antenna jack; routed and checked, v0.2 is not ordered
   (§4.4, §4.6, §5.3; [what changed](../hardware/osw-5w/README.md#what-changed-from-v02)).
 - **Case (29 December 2026):** a first draft for a 3D printer for both boards, built by a script from the places on the
-  board: bottom, lid, buttons, the knob with its coupler to the encoder and a place for the loudspeaker (§4.8;
-  [hardware/CASE.md](../hardware/CASE.md)).
+  board: bottom, lid, buttons, the knob and a place for the loudspeaker (§4.8; [hardware/CASE.md](../hardware/CASE.md)).
+- **A larger knob, sunk into the lid (29 December 2026):** the encoder 9 mm to the left and 4 mm to the rear on both
+  boards, the terminal of the loudspeaker out of its way behind or beside the display
+  ([25 W](../hardware/osw-25w/README.md#since-the-release-v031),
+  [5 W](../hardware/osw-5w/README.md#since-the-release-v031)).

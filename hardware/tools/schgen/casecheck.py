@@ -4,10 +4,11 @@ that made them, and needs numpy but no CAD program:
 - they belong to the board as it is: case.json keeps the places and the numbers they were built from;
 - every printed part is one closed body, so that a slicer takes it as it is;
 - no part needs supports: every face that hangs over more than 45° is a bridge short enough to print in the air;
-- the bottom, the lid, the buttons and the loudspeaker have room to every part of the board, on the way of the lid down
-  over the board too: at each point, the lowest place of the lid is above the highest of the parts under it, and the
-  parts are above the bottom. The parts come from web/3d/models, where export3d.py writes them (hardware/README.md);
-  without them this step is left out, and the check says so.
+- the bottom, the lid, the buttons, the knob and the loudspeaker have room to every part of the board, on the way of the
+  lid down over the board too: at each point, the lowest place of the lid is above the highest of the parts under it,
+  and the parts are above the bottom. The knob is compared without the encoder that it sits on. The parts come from
+  web/3d/models, where export3d.py writes them (hardware/README.md); without them this step is left out, and the check
+  says so.
 """
 import gzip
 import json
@@ -23,6 +24,7 @@ AIR = 0.3                       # least room between the case and a part [mm]
 STEEP = math.sin(math.radians(47.0))        # a face over this hangs: 45° and what the facets add
 BRIDGE = 13.5                   # the widest bridge that is let through [mm]
 SMALL = 1.6                     # a ledge up to here prints without a bridge [mm]
+ENCODER = 7.5                   # radius round its axis in which the knob touches it [mm]
 DTYPE = {5120: "<i1", 5121: "<u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 
 
@@ -149,6 +151,9 @@ def main(board, models, w, h, stamp):
     wrong = []
     if listed["stamp"] != stamp:
         wrong.append("the board or the numbers of the case have changed since these files were written: run case.py")
+    there = {f.relative_to(case).as_posix() for f in case.rglob("*.stl")}
+    wrong += [f"{f}: left over from an earlier case, delete it" for f in
+              sorted(there - {part["file"] for part in listed["parts"]})]
     bodies = {}
     for part in listed["parts"]:
         tris = read_stl(case / part["file"])
@@ -175,17 +180,21 @@ def main(board, models, w, h, stamp):
         grid = Map(w, h)
         every = {f.name.split(".")[0]: read_model(f)[:, :, [0, 2, 1]] * 1000 + (w / 2, h / 2, 0.0) for f in files
                  if not f.name.startswith("case")}
-        above = grid.highest(np.concatenate(list(every.values())))
+        parts = np.concatenate(list(every.values()))
+        above = grid.highest(parts)
+        away = np.linalg.norm(parts[:, :, :2] - np.array(listed["encoder"]), axis=2).max(1) > ENCODER
+        beside = grid.highest(parts[away])                  # the parts without the encoder
         # the bosses touch the board, and the accessory port goes through the floor, once it is fitted
         under = [t for n, t in every.items() if n not in ("board", "accessory")]
         under = grid.highest(np.concatenate(under) * (1, 1, -1))
         for name, tris in bodies.items():
-            if name in ("knob", "coupler"):                 # they sit on the encoder
+            if name == "coupler":                           # inside the opening, on the shaft
                 continue
             low = name.startswith("bottom")
-            gap = -grid.highest(tris * (1, 1, 1 if low else -1)) - (under if low else above)
+            other = under if low else beside if name == "knob" else above
+            gap = -grid.highest(tris * (1, 1, 1 if low else -1)) - other
             gap[~np.isfinite(gap)] = np.inf
-            places = closest(gap, -under if low else above)
+            places = closest(gap, -under if low else other)
             places = [(round(g, 2) + 0.0, *at) for g, *at in places]        # + 0.0 turns -0.0 into 0.0
             print(f"{name}: " + (", ".join(f"{g:.2f} mm at x {x:.0f} y {y:.0f} z {z:.1f}" for g, x, y, z in places)
                                  or "over no part"))

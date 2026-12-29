@@ -16,6 +16,12 @@ The [printed case](../hardware/CASE.md), a first draft: closed, pulled apart, an
 | ![The 25 W case pulled apart](../hardware/osw-25w/images/osw-3d-case-open.png) | ![The 5 W case pulled apart](../hardware/osw-5w/images/osw-3d-case-open.png) |
 | ![The 25 W case from inside](../hardware/osw-25w/images/osw-case-inside.png) | ![The 5 W case from inside](../hardware/osw-5w/images/osw-case-inside.png) |
 
+The knob is sunk into the lid; a raised one is [an option](../hardware/CASE.md#the-knob-sunk-or-raised):
+
+| 25 W | 5 W |
+|---|---|
+| ![The knobs of the 25 W case to choose from](../hardware/osw-25w/images/osw-case-knobs.png) | ![The knobs of the 5 W case to choose from](../hardware/osw-5w/images/osw-case-knobs.png) |
+
 For a short printer bed the bottom and the lid also come [in halves](../hardware/CASE.md#in-halves-for-a-short-bed):
 
 | 25 W | 5 W |

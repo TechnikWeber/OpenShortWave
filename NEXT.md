@@ -73,15 +73,17 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
   and its halves, every screen), both output stages in the drawing of the transmitter (z38).
 - [x] **The blog post written anew** (z38): the complete radio and the links at the top, then the project day by day
   ([the post](https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/), in German).
-- [ ] **Perhaps, as the very last step before ordering** (the owner, 29 December 2026), only on the owner's word: the
-  encoder a little to the left and the loudspeaker terminal J1006, which stands between it and the display, somewhere
-  else, so that the knob has more room or can be larger. Now the knob has 28 mm, and the first button stands 18.4 mm from
-  its axis. The front of the case lies 17.9 mm in front of the axis, the wedge of the display's opening 32.7 mm to the
-  left. So about 8 mm to the left there is room for a knob of 34 mm on both boards (a first estimate from the lids). It
-  changes the copper of both boards, the cases, the pictures and 3D models, and the version of the boards.
-- [ ] **The first print:** a button, the knob and the coupler first, then the lid and the bottom
+- [x] **The encoder moved, a larger knob, sunk into the lid** (z39): the encoder in the middle between the display and
+  the first button, the terminal of the loudspeaker behind or beside the display, on both boards; a raised knob in two
+  heights with a lid of its own as an option.
+- [ ] **A new version of both boards, with a release** (asked on 29 December 2026, the owner's word is still open):
+  the boards here differ from v0.3.1 by the encoder and the terminal, but still carry v0.3 in the title block and on
+  the silkscreen. The case here fits only them, the one in the releases v0.3.1 only the boards released there.
+- [ ] **The first print:** a button and the knob first, then the lid and the bottom
   ([what it has to show](hardware/CASE.md#what-is-open)); the material and the loudspeakers Visaton K 64 WP (25 W) and
   K 50 WP (5 W) are proposals until then.
+- [ ] Two wishes of the owner for the firmware: the knob quiet while the display is touched, and CB channels on 11 m
+  ([below](#firmware-open)).
 
 ## Before ordering the 25 W board
 
@@ -101,11 +103,14 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] The texts of the silkscreen placed finely, together with the owner; then `render3d.py`, `layers.py` and
   `fab.py --docs` once more. To look at again: RF OUT and 50Ω, which made room for the hole H9 (z24), and the GitHub
   line at the front edge, which made room for H13 (z32), and the labels of the areas and bands (z34).
-- [ ] **A change after the release** `osw-25w-v0.3.1` (29 December 2026, z37), out of the reviews, say, or the fine
-  placement of the texts: the board gets a new version (the title block of the schematic and of the board, the
-  silkscreen), its tag when the owner asks, and `fab.py` writes the files for JLCPCB anew, also those in the owner's
-  folder. The order goes out with the files of the last release. JLCPCB makes five boards at least and assembles two of
-  them at least.
+- [ ] **Three ground vias** that `stitch.py` would add, a finding of 29 December 2026 (z39) that waits for the owner's
+  yes: at (103.2, 65.8) beside ENV_PWM, (168.9, 56.7) and (274.9, 92.4) mm. They were missing before the encoder
+  moved.
+- [ ] **A change after the release** `osw-25w-v0.3.1` (29 December 2026, z37): there is one, the encoder and the
+  terminal of the loudspeaker (z39), and more may come out of the reviews or the fine placement of the texts. The
+  board gets a new version (the title block of the schematic and of the board, the silkscreen), its tag when the owner
+  asks, and `fab.py` writes the files for JLCPCB anew, also those in the owner's folder. The order goes out with the
+  files of the last release. JLCPCB makes five boards at least and assembles two of them at least.
 
 ## Before ordering the 5 W board
 
@@ -117,7 +122,8 @@ Before somebody orders it: the review, the prints of the footprints and the firs
   jack, H10 between the jacks at the front ([LAYOUT.md](hardware/osw-5w/LAYOUT.md#v03-28-december-2026)).
 - [ ] The texts of the silkscreen placed finely, together with the owner, then `render3d.py`, `layers.py` and
   `fab.py --docs` once more.
-- [ ] A change after the release `osw-5w-v0.3.1` (29 December 2026, z37) makes a new version, as with the 25 W board.
+- [ ] The change after the release `osw-5w-v0.3.1` (29 December 2026, z37), the encoder and the terminal of the
+  loudspeaker (z39), makes a new version, as with the 25 W board.
 
 ## On the first board
 
@@ -161,6 +167,16 @@ points). With the firmware, in this order:
 
 ## Firmware, open
 
+- [ ] **The knob quiet while the display is touched** (the owner's wish of 29 December 2026): whoever paints a picture
+  for SSTV or taps has the hand over the knob. From the first touch until about half a second after the last one its
+  turns and its push do nothing. Only letting go of a push that is held still counts, so that a PTT assigned to it
+  always ends. The two buttons keep working. A setting for it, on as the standard, and a small sign on the screen
+  while it is on.
+- [ ] **CB channels on 11 m** (the owner's wish of 29 December 2026), and only there: the knob steps through the
+  classic 40 channels, 26.965 to 27.405 MHz in their own order (channel 23 is 27.255, 24 is 27.235, 25 is 27.245 MHz),
+  as the standard, with the number of the channel on the screen; a tap goes back to the frequency as on every other
+  band. To decide with it: the 40 further German channels (41 to 80, 26.565 to 26.955 MHz, FM), which lie below the
+  band in `bands.c`. Transmitting on 11 m stays locked as it is (JP203 and the setting).
 - [ ] On the bench Pico or on Linux: `tools/osw.py audio` with arecord and aplay (written, never run); WSJT-X itself
   through the sound card and CAT; the PIO's frames on the Si5351 module (with the owner's yes for the image).
 - [ ] The front panel and the workshop in the browser with a real radio: which port Web Serial offers first on Windows and

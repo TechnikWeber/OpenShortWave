@@ -117,14 +117,17 @@ question needs it.
   `parts3d.py` that `board.py` stands on J1005 and on H3, H5, H7 and H8 (`MOUNTED3D`).
 - The printed case of each board (`hardware/CASE.md`, a first draft of 29 December 2026, not printed yet; the owner
   likes its look): `.venv/bin/python hardware/tools/schgen/case.py --board 25w` builds the STL files, the STEP file, a
-  README and `case.json` in the folder `case` of the board, half a minute, with DRAWEXE of Open CASCADE (Fedora:
+  README and `case.json` in the folder `case` of the board, a minute, with DRAWEXE of Open CASCADE (Fedora:
   `opencascade-draw`; so far only under Linux). The bottom and the lid are in one piece; in halves for a short bed they
-  are an option, in `case/optional-halves` (the owner, 29 December 2026). It takes the outline, the holes and the places
-  of the jacks, the display, the encoder, the buttons and the microphone from the board file, the rest from the numbers
-  at its top and from `CASE` in the board's `layout.py`. Run it after moving one of them, then `export3d.py` and
+  are an option, in `case/optional-halves` (the owner, 29 December 2026). The knob is sunk into the lid and flush with
+  it, so that a hand on the touch does not turn it; a raised one in two heights, with a lid with a small opening, is an
+  option in `case/optional-raised-knob` (the owner, 29 December 2026). It takes the outline, the holes and the places of
+  the jacks, the display, the encoder, the buttons and the microphone from the board file, the rest from the numbers at
+  its top and from `CASE` in the board's `layout.py`. Run it after moving one of them, then `export3d.py` and
   `case.py --board 25w --check` (numpy only; hardware.yml runs it), then the two pictures and
-  `casepics.py --board 25w` (numpy and Pillow, seconds: the case from inside and the halves, with labels; `--blog FILE`
-  the inside with German ones). The case follows the board: if it needs a change of the board, ask the owner.
+  `casepics.py --board 25w` (numpy and Pillow, seconds: the case from inside, the halves and the knobs, with labels;
+  `--blog FILE` the inside with German ones). The case follows the board: if it needs a change of the board, ask the
+  owner.
 - 3D view on the web page (https://technikweber.github.io/OpenShortWave/3d/, `web/3d`, three.js 0.187.0 in
   `web/3d/lib/three`, no CDN) has few controls, as the owner wants it (29 December 2026): four buttons, 25 W and 5 W,
   each "Full" (every part) or "Light" (the first build); three checkboxes, the case, its bottom, its lid (with buttons,

@@ -48,6 +48,23 @@ model](https://technikweber.github.io/OpenShortWave/3d/?board=5w) on the web pag
 ("Full") or as the first build fits it ("Light"), bare, in its printed case or in one half of it, and any screen of the
 [firmware](../../firmware/osw/README.md#the-display) on the display.
 
+## Since the release v0.3.1
+
+Changed on 29 December 2026, after the [release v0.3.1](../README.md#releases), for a larger knob (the owner's wish).
+It is not in a release yet; the board gets its new version with the next one:
+
+- **The encoder** SW1001 stands 9 mm farther to the left and 4 mm farther to the rear, at (126.5, 101.5) mm, in the
+  middle between the display and the first button. H6 in front of it moved 9 mm to the left with it, to (126.5, 116),
+  and so did the four small parts beside it (C1001, C1002, R1001, R1002).
+- **The terminal of the loudspeaker** J1006 stood between the display and the encoder. Now it is beside the rear right
+  corner of the display, at (115.2, 69) mm, its wire entry towards the right. The two lines from the amplifier measure
+  81 and 63 instead of 116 and 79 mm.
+- **Nothing else:** no part and no value changed, and besides ground only seven nets were routed again, the three of the
+  encoder, the two of the loudspeaker, +3V3 and, for a short piece, I2C_SDA. No RF, clock, PA or envelope line was
+  touched, the ground plane In1 is as before, In2 has 0.6 cm² more copper, and `layoutcheck.py --strict` finds the same
+  figures as before.
+- **The [printed case](../CASE.md)** follows: its knob is 34 instead of 28 mm wide, sunk into the lid and flush with it.
+
 ## What changed from v0.2
 
 v0.2 was the 5 W board of 10 December 2026. v0.3 takes over what the work on the 25 W board found for both boards,
@@ -199,11 +216,11 @@ Straight from the front, without perspective: the lines mark the top of the disp
   glass lies 22.65 mm above the board: 3.9 mm above the tallest parts, the T68 toroids of the low-pass bank
   (≈ 18.8 mm with their winding), so that the top of the case is one flat plate. The plate lies on the display and
   has a window for it; a 2 mm plate that holds the display flush in its window still leaves 1.9 mm over the
-  toroids. The encoder and the two buttons sit lower and reach through it: the encoder with a shaft extension and a
-  knob (its shaft ends 26.6 mm above the board), the buttons with a plunger and a cap each. The jacks stay at the
-  front edge. The mechanics are planned from the module's drawing and get checked on the first module. The
-  [printed case](../CASE.md) has the knob, its coupler and the buttons; its top is 3 mm thick and ends 0.5 mm above the
-  glass, with a wedge down to the opening, so that it does not press on the touch.
+  toroids. The encoder and the two buttons sit lower and reach through it: the encoder with a knob on its shaft, which
+  ends 26.6 mm above the board, the buttons with a plunger and a cap each. The jacks stay at the front edge. The
+  mechanics are planned from the module's drawing and get checked on the first module. The [printed case](../CASE.md)
+  has the knob, sunk into its lid, and the buttons; its top is 3.6 mm thick and ends 1 mm above the glass, with a wedge
+  down to the opening, so that it does not press on the touch.
 - **Socket and standoffs:** the module board lies on the standoffs at 17 mm. The plastic of its header (2.5 mm)
   then ends 0.91 mm above the socket, and the pins, 5.84 mm below the plastic, go 4.9 mm deep into it; Samtec allows
   3.68 to 6.35 mm for the ESW. The socket's tails stick out 3.2 mm under the board.

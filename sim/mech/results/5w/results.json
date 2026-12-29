@@ -35,7 +35,7 @@
    61.1
   ],
   "H6": [
-   135.5,
+   126.5,
    116.0
   ],
   "H7": [
@@ -58,8 +58,8 @@
  "loads": {
   "SW1001": {
    "at": [
-    135.5,
-    105.5
+    126.5,
+    101.5
    ],
    "force_N": 10.0,
    "area_mm": 12.0,
@@ -130,16 +130,16 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 3.0158,
-     "clamped": 1.1934
+     "pinned": 3.0704,
+     "clamped": 1.2083
     },
     "SW1002": {
-     "pinned": 1.3334,
-     "clamped": 0.5112
+     "pinned": 1.3322,
+     "clamped": 0.5104
     },
     "SW1003": {
-     "pinned": 1.0969,
-     "clamped": 0.3928
+     "pinned": 1.0959,
+     "clamped": 0.3922
     },
     "H7": {
      "pinned": 0.3862,
@@ -147,7 +147,7 @@
     },
     "H8": {
      "pinned": 1.8387,
-     "clamped": 0.8099
+     "clamped": 0.81
     },
     "J901": {
      "pinned": 4.7333,
@@ -170,16 +170,16 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 0.7988,
-     "clamped": 0.4143
+     "pinned": 0.6595,
+     "clamped": 0.3263
     },
     "SW1002": {
-     "pinned": 0.4411,
-     "clamped": 0.2329
+     "pinned": 0.4398,
+     "clamped": 0.2321
     },
     "SW1003": {
-     "pinned": 0.4138,
-     "clamped": 0.2103
+     "pinned": 0.4127,
+     "clamped": 0.2097
     },
     "H7": {
      "pinned": 0.0,
@@ -211,32 +211,32 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 0.0373,
-     "clamped": 0.0071
+     "pinned": 0.0531,
+     "clamped": 0.0158
     },
     "SW1002": {
-     "pinned": 0.0558,
-     "clamped": 0.0154
+     "pinned": 0.104,
+     "clamped": 0.0396
     },
     "SW1003": {
-     "pinned": 0.1111,
-     "clamped": 0.0446
+     "pinned": 0.1601,
+     "clamped": 0.0725
     },
     "H7": {
      "pinned": 0.0,
      "clamped": 0.0
     },
     "H8": {
-     "pinned": 0.1778,
-     "clamped": 0.0843
+     "pinned": 0.1057,
+     "clamped": 0.0396
     },
     "J901": {
-     "pinned": 1.9924,
-     "clamped": 1.0904
+     "pinned": 1.9604,
+     "clamped": 1.0899
     },
     "J1002": {
-     "pinned": 0.5764,
-     "clamped": 0.2427
+     "pinned": 0.5501,
+     "clamped": 0.234
     }
    }
   },
@@ -253,32 +253,32 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 0.0373,
-     "clamped": 0.007
+     "pinned": 0.0531,
+     "clamped": 0.0158
     },
     "SW1002": {
-     "pinned": 0.0545,
-     "clamped": 0.0153
+     "pinned": 0.1022,
+     "clamped": 0.0394
     },
     "SW1003": {
-     "pinned": 0.1087,
-     "clamped": 0.0443
+     "pinned": 0.1573,
+     "clamped": 0.072
     },
     "H7": {
      "pinned": 0.0,
      "clamped": 0.0
     },
     "H8": {
-     "pinned": 0.1685,
-     "clamped": 0.0841
+     "pinned": 0.102,
+     "clamped": 0.0396
     },
     "J901": {
-     "pinned": 0.0909,
+     "pinned": 0.091,
      "clamped": 0.0146
     },
     "J1002": {
-     "pinned": 0.557,
-     "clamped": 0.2424
+     "pinned": 0.5361,
+     "clamped": 0.2338
     }
    }
   },
@@ -296,31 +296,31 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 0.037,
-     "clamped": 0.007
+     "pinned": 0.0528,
+     "clamped": 0.0158
     },
     "SW1002": {
-     "pinned": 0.0513,
-     "clamped": 0.0153
+     "pinned": 0.0952,
+     "clamped": 0.0393
     },
     "SW1003": {
-     "pinned": 0.1034,
-     "clamped": 0.0443
+     "pinned": 0.1488,
+     "clamped": 0.0719
     },
     "H7": {
      "pinned": 0.0,
      "clamped": 0.0
     },
     "H8": {
-     "pinned": 0.1134,
-     "clamped": 0.0623
+     "pinned": 0.0712,
+     "clamped": 0.0313
     },
     "J901": {
-     "pinned": 0.0909,
+     "pinned": 0.091,
      "clamped": 0.0146
     },
     "J1002": {
-     "pinned": 0.0518,
+     "pinned": 0.0513,
      "clamped": 0.0136
     }
    }
@@ -336,31 +336,31 @@
    ],
    "deflection_mm": {
     "SW1001": {
-     "pinned": 0.0542,
-     "clamped": 0.0082
+     "pinned": 0.0905,
+     "clamped": 0.0205
     },
     "SW1002": {
-     "pinned": 0.0534,
-     "clamped": 0.0154
+     "pinned": 0.0983,
+     "clamped": 0.0399
     },
     "SW1003": {
-     "pinned": 0.1048,
-     "clamped": 0.0445
+     "pinned": 0.1513,
+     "clamped": 0.0726
     },
     "H7": {
-     "pinned": 0.5904,
-     "clamped": 0.281
+     "pinned": 0.5859,
+     "clamped": 0.2808
     },
     "H8": {
-     "pinned": 0.1297,
-     "clamped": 0.0646
+     "pinned": 0.0779,
+     "clamped": 0.0318
     },
     "J901": {
-     "pinned": 0.0931,
+     "pinned": 0.0932,
      "clamped": 0.0146
     },
     "J1002": {
-     "pinned": 0.1265,
+     "pinned": 0.1226,
      "clamped": 0.0236
     }
    }

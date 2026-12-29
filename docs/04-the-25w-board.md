@@ -146,7 +146,7 @@ unconnected items, and [`layoutcheck.py`](../hardware/tools/schgen/layoutcheck.p
 target, measured on the routed copper. Under the heat sink sit only parts lower than 0.9 mm. Ten M3 holes belong to the
 board alone: in the corners, along the edges and one in the middle of its right half; it lies flat on bosses of the case
 and is screwed down from above ([how](../hardware/osw-25w/README.md#fastening-in-the-case)). Four more carry the
-display. 10 N on the encoder bend the board by 0.008–0.052 mm, 20 N at the antenna jack by 0.05–0.16 mm
+display. 10 N on the encoder bend the board by 0.02–0.09 mm, 20 N at the antenna jack by 0.05–0.16 mm
 ([sim/mech](../sim/mech/)).
 
 Every 3D model is in the repository, so KiCad's 3D viewer shows the whole board from a fresh clone. The
@@ -162,7 +162,7 @@ Since 5 December the board also has what the radio needs to work on its own
 
 - a socket for a 4″ SPI TFT (ST7796S, 480 × 320) with resistive touch, which stands on 17 mm standoffs above the
   board, its glass 3.9 mm above the tallest toroids. A flat plate above it, the top of the case, has its window,
-  and the encoder (with a shaft extension) and the buttons (with plungers) reach through it; there is no front
+  and the encoder (with a knob sunk into it) and the buttons (with plungers) reach through it; there is no front
   panel board. The touch needs no pin of the Pico: an I²C-SPI bridge on the bus that is already
   there gives it an SPI of its own;
 - the audio from the codec DAC, to the headphones and to a class AB loudspeaker amplifier (≈ 0.56 W), which

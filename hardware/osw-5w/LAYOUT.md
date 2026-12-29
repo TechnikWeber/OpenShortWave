@@ -125,6 +125,16 @@ left corner of the board. All of it was laid by explicit geometry; the tracks ar
    room for it. "Low-pass" moved to the right edge, beside the bands. No text lies on a pad, under a part or closer than
    0.2 mm to another one, and no letter crosses the hole of a via. In front, the display covers those below it once it
    is mounted.
+8. **The encoder and the terminal of the loudspeaker moved** (29 December 2026, the owner's wish, for a larger knob;
+   [README](README.md#since-the-release-v031)). SW1001 went from (135.5, 105.5) to (126.5, 101.5), H6 from (135.5, 116)
+   to (126.5, 116), C1001 and C1002, R1001 and R1002 with them; J1006 went from the front edge between the display and
+   the encoder to (115.2, 69) beside the rear right corner of the display, its wire entry to the right. SPK_O1 and
+   SPK_O2 run from U1002 to the rear and then side by side to the right, between the Pico and the envelope converter,
+   81.2 and 63.4 mm (before 116 and 79 mm), a part of it on B.Cu under +3V3. The three lines of the encoder end earlier,
+   I2C_SDA makes way for them with a short piece on In2, and +3V3 passes round J1006. `stitch.py` put three ground vias
+   into fill that this had cut off. In1 has 249.6 cm² of ground as before, In2 231.0 instead of 230.4 cm² in 17 instead
+   of 19 pieces, and 138 instead of 146 B.Cu tracks cross a slot in it, none of them an RF, clock, PA or envelope line.
+   DRC, parity, the netlist and the layout check find nothing, the latter with the same figures as before.
 
 ## Quick guide: track by track
 
@@ -315,7 +325,7 @@ KiCad's Python and in the workflow hardware.yml on every push, with `--strict` s
 
 | Item | State |
 |---|---|
-| Outline | 225 × 120 mm, corners r = 3 mm, ten M3 holes on GND. Six belong to the board alone, H1, H2, H4, H6, H9 and H10, and hold it on the case; H3, H5, H7 and H8 carry the display. H1–H4 in the corners, 4 mm from both edges; H5 under the rear right corner of the display at x 106 mm, y 61.1 mm; H6 in front of the encoder at x 135.5 mm, y 116 mm, 0.55 mm from the courtyard of SW1001; H7 under the rear left corner of the display at x 4 mm, y 61.1 mm; since 28 December 2026 H9 beside the antenna jack at x 153 mm, y 4 mm, and H10 between the microphone and the phones jack at x 51 mm, y 116 mm. H5 and H6 carry the board when the encoder or a button is pressed: 0.007–0.04 mm under the encoder instead of 1.2–3.0 mm on the corner holes alone; H7 carries a press on the touch over that corner, 0.17–0.37 mm without it; H9 takes the pull of the antenna cable, 0.02–0.09 mm under 20 N instead of 1.1–2.0 mm ([sim/mech](../../sim/mech/README.md)). The other boards of the stack get the same holes. H8 (x 106 mm, y 116 mm) holds only the display. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
+| Outline | 225 × 120 mm, corners r = 3 mm, ten M3 holes on GND. Six belong to the board alone, H1, H2, H4, H6, H9 and H10, and hold it on the case; H3, H5, H7 and H8 carry the display. H1–H4 in the corners, 4 mm from both edges; H5 under the rear right corner of the display at x 106 mm, y 61.1 mm; H6 in front of the encoder at x 126.5 mm, y 116 mm (until 29 December 2026 at x 135.5 mm); H7 under the rear left corner of the display at x 4 mm, y 61.1 mm; since 28 December 2026 H9 beside the antenna jack at x 153 mm, y 4 mm, and H10 between the microphone and the phones jack at x 51 mm, y 116 mm. H5 and H6 carry the board when the encoder or a button is pressed: 0.016–0.053 mm under the encoder instead of 1.2–3.1 mm on the corner holes alone; H7 carries a press on the touch over that corner, 0.17–0.39 mm without it; H9 takes the pull of the antenna cable, 0.02–0.09 mm under 20 N instead of 1.1–2.0 mm ([sim/mech](../../sim/mech/README.md)). The other boards of the stack get the same holes. H8 (x 106 mm, y 116 mm) holds only the display. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 8 net classes and 4 custom rules (see [Rules](#net-classes-and-rules)) |
 | Placement | 375 footprints in 23 groups, no overlapping courtyards, in the floor plan for the 4″ display (approved on 10 December 2026). The large RF, PA and connector parts, the clock parts and the resistors at the Pico pins are placed one by one, the rest follows the layout of their sheet. All toroids stand on the board, both winding ends on pads under the core |
@@ -344,7 +354,7 @@ A suggested order:
 7. Check the 3D view: jack fronts, the USB connector of the Pico, nothing under the display higher than 7 mm, and
    the heights for the flat front plate: the glass of the display lies 22.65 mm above the board, nothing else may
    reach that high (the T68 toroids stand ≈ 18.8 mm high, the terminals 8.5 mm); only the encoder shaft does, which
-   ends 26.6 mm above the board and gets an extension.
+   ends 26.6 mm above the board and carries the knob.
 
 ## Stack-up and layers
 
@@ -684,9 +694,9 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   LCD_RST_IO, from GPIO1 of U1003, runs on In2 to R1032 next to C1021, whose other end joins LCD_RST, the reset of the
   display. Default width.
 - **Loudspeaker amplifier:** C1019 and C1020 at the VDD pin of U1002, C1018 at BYPASS. SPK_O1 and SPK_O2 side by
-  side to J1006 (they carry opposite currents), 0.5 mm. J1006 sits right of the display, ≈ 55 mm from U1002: run the
-  pair along the front, below the envelope buck, not through its hot loop. SPK_IN comes from the break contact of
-  J1004 as an analog line, away from the envelope buck and the PA.
+  side to J1006 (they carry opposite currents), 0.5 mm. J1006 stands beside the rear right corner of the display since
+  29 December 2026 (before, at the front edge): the pair runs behind the envelope buck, 81 and 63 mm, not through its
+  hot loop. SPK_IN comes from the break contact of J1004 as an analog line, away from the envelope buck and the PA.
 - **Internal microphone** (not fitted since 28 December 2026): MK1001 sits at the front edge under the display (its
   capsule at x ≈ 28.5 mm, 5 mm from the edge), C1016 right at it, on the break contact of J1002. Fitted, it needs a sound
   hole in the front panel, just above the board, which the [printed case](../CASE.md) has.
@@ -731,8 +741,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **J102:** the wire entry of the screw terminal must face the rear edge. Its footprint marks the entry on F.Fab.
 - **Accessory port:** the box header J903 sits on the bottom (not fitted in the first build), its key towards the right
   edge, pin 1 at the rear, the signals in the right column, as seen from above. With the plug on it the ribbon reaches ≈
-  15 mm below the board: the columns under the board need about 20 mm. The entry of the loudspeaker terminal J1006 faces
-  the front edge.
+  15 mm below the board: the columns under the board need about 20 mm. The entry of the loudspeaker terminal J1006,
+  beside the display, faces right.
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T37_Vertical`, `osw:L_Toroid_T50_Vertical`,
   `osw:L_Toroid_T68_Vertical`, `osw:T_Toroid_FT37_Coupler_Vertical`, the Würth BNC jack, encoder and screw
   terminals and the Samtec socket J1005): print the board at 1:1 ([osw-print-1to1.pdf](osw-print-1to1.pdf), one A4
@@ -776,7 +786,7 @@ most 7 mm high. The front buck keeps 94 mm from the receiver mixer.
 | Middle | Codec, synthesizer, port expander in a row in front of the receiver | short I/Q lines into the codec, CLK_RX ≈ 19 mm to the divider U401, I²S 29–39 mm to the Pico |
 | Middle right | PA, the PA networks right of it, the 2 × 2 relay block at the transistors | a small drain node. The networks next to the low-pass bank, separated by a row of ground vias |
 | Front left, under the display | The display socket J1005 at the left edge with the touch bridge at its end; front supply, loudspeaker amplifier, envelope buck; the place of the internal microphone and the microphone, phones and key jacks at the front edge | short display lines (≈ 30 mm); the front buck far from the receiver and close to what it feeds |
-| Front, right of the display | The loudspeaker terminal J1006, then the controls: encoder and two buttons | beside the display, H6 in front of the encoder |
+| Front, right of the display | The controls: encoder and two buttons; until 29 December 2026 also the loudspeaker terminal J1006, now behind them beside the display | beside the display, H6 in front of the encoder; without the terminal a larger knob fits |
 | Front right | Accessory port: box header J903 on the bottom for a ribbon cable to an accessory under the radio, U901 and its protection on the top (14 December 2026, J903 on the bottom since 28 December) | one cable for +5 V, I²C and TR, straight down; the RF on its own BNC cable |
 
 With the toroids standing, the low-pass bank (about 53 mm high) and the four PA networks (about 32 mm) fit above

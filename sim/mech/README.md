@@ -54,18 +54,23 @@ deflections on all holes and on the board's own ones change by 7 % at most, near
 
 | Deflection, clamped – pinned | Encoder, 10 N | Button SW1002, 5 N | Button SW1003, 5 N | Touch over H7, 5 N | Touch over H8, 5 N | Antenna jack, 20 N | Microphone jack, 10 N | Heat sink, front right, 5 N |
 |---|---|---|---|---|---|---|---|---|
-| three corners and H4 on the right edge | 3.1–6.4 mm | 1.7–3.4 mm | 1.8–3.4 mm | 0.27–0.59 mm | 1.4–3.0 mm | 4.6–11 mm | 0.40–1.5 mm | 2.1–3.0 mm |
-| with H5 and H7 under the display | 0.68–1.3 mm | 0.51–0.90 mm | 0.63–1.1 mm | 0 | 0.36–0.73 mm | 3.1–5.8 mm | 0.26–0.65 mm | 1.9–2.7 mm |
-| with H6 in front of the encoder | 0.007–0.038 mm | 0.019–0.079 mm | 0.078–0.20 mm | 0 | 0.084–0.19 mm | 3.0–4.9 mm | 0.24–0.58 mm | 1.5–2.0 mm |
-| with H9, H10 and H11 at the rear | 0.007–0.035 mm | 0.018–0.068 mm | 0.071–0.17 mm | 0 | 0.084–0.18 mm | 0.052–0.16 mm | 0.24–0.56 mm | 1.4–1.9 mm |
-| with H12 and H13 at the front | 0.007–0.034 mm | 0.007–0.024 mm | 0.005–0.021 mm | 0 | 0.062–0.10 mm | 0.052–0.16 mm | 0.013–0.051 mm | 1.1–1.4 mm |
-| **with H14 in the front right corner: all** | 0.007–0.034 mm | 0.007–0.023 mm | 0.005–0.021 mm | 0 | 0.062–0.10 mm | 0.052–0.16 mm | 0.013–0.051 mm | 0.005–0.040 mm |
-| all but the display's H3, H5 and H7 | 0.008–0.052 mm | 0.007–0.026 mm | 0.005–0.023 mm | 0.45–0.88 mm | 0.064–0.12 mm | 0.052–0.16 mm | 0.024–0.13 mm | 0.005–0.040 mm |
+| three corners and H4 on the right edge | 2.7–5.9 mm | 1.7–3.4 mm | 1.8–3.4 mm | 0.27–0.59 mm | 1.4–3.0 mm | 4.6–11 mm | 0.40–1.5 mm | 2.1–3.0 mm |
+| with H5 and H7 under the display | 0.46–0.99 mm | 0.51–0.90 mm | 0.63–1.1 mm | 0 | 0.36–0.73 mm | 3.1–5.8 mm | 0.26–0.65 mm | 1.9–2.7 mm |
+| with H6 in front of the encoder | 0.016–0.054 mm | 0.058–0.16 mm | 0.15–0.31 mm | 0 | 0.039–0.12 mm | 3.0–4.8 mm | 0.23–0.56 mm | 1.6–2.1 mm |
+| with H9, H10 and H11 at the rear | 0.016–0.051 mm | 0.053–0.14 mm | 0.13–0.26 mm | 0 | 0.039–0.11 mm | 0.052–0.16 mm | 0.23–0.54 mm | 1.5–2.0 mm |
+| with H12 and H13 at the front | 0.015–0.049 mm | 0.013–0.035 mm | 0.006–0.024 mm | 0 | 0.031–0.065 mm | 0.052–0.16 mm | 0.013–0.050 mm | 1.1–1.4 mm |
+| **with H14 in the front right corner: all** | 0.015–0.049 mm | 0.013–0.034 mm | 0.006–0.024 mm | 0 | 0.031–0.065 mm | 0.052–0.16 mm | 0.013–0.050 mm | 0.005–0.041 mm |
+| all but the display's H3, H5 and H7 | 0.020–0.090 mm | 0.014–0.037 mm | 0.006–0.026 mm | 0.45–0.88 mm | 0.032–0.070 mm | 0.052–0.16 mm | 0.023–0.12 mm | 0.005–0.041 mm |
 
 On H1–H4 alone the board gives 3–6 mm under the encoder: clearly felt at the knob, and every press bends the solder
 joints around it. H4 sits on the right edge (y 50.5 mm), between the low-pass bank and the networks. H5 and H7 under the
-display cut the bending by about a factor of 4; H6, 10.5 mm in front of the encoder, brings it down to a few hundredths
+display cut the bending by about a factor of 6; H6, 14.5 mm in front of the encoder, brings it down to a few hundredths
 of a millimetre.
+
+On 29 December 2026 the encoder moved 9 mm to the left and 4 mm to the rear on both boards, for a larger knob, and H6
+9 mm to the left with it. Its axis then lies 14.5 instead of 10.5 mm behind H6, and 10 N bend the board there by
+0.015–0.049 instead of 0.007–0.034 mm, which nobody feels. The touch over H8 gains, as H6 came closer: 0.031–0.065
+instead of 0.062–0.10 mm.
 
 The rear: until 27 December 2026 nothing held the board between H1 and H2, 272 mm apart, and the antenna jack sits in
 the middle between them. A cable that pulls with 20 N, 2 kg, bent the board there by 3–5 mm, close to the low-pass
@@ -78,14 +83,14 @@ standoffs from below. The owner wanted plain holes instead, so that the board li
 under it:
 
 - H12, 12 mm beside the microphone jack, takes the push of a plug or a pull at its cable: 0.01–0.05 instead of
-  0.24–0.56 mm.
-- H13, 13 mm beside the button SW1003, takes both buttons down to 0.005–0.024 mm.
+  0.23–0.54 mm.
+- H13, 13 mm beside the button SW1003, takes both buttons down to 0.006–0.035 mm.
 - H14 holds the corner with the heat sink, which weighs most: without it 5 N there bend the board by 1.1–1.4 mm, with it
   by 0.005–0.04 mm. It needs the 5 mm by which the board grew at its right edge.
 
 The touch: a firm press right over a corner of the display goes down its standoff into the board. When H3, H5 and H7
 stand on the case, it goes straight down; when the display's standoffs hang free, the board gives 0.45–0.88 mm over
-H7, in the middle of the left edge, which is felt but harms nothing. Over H8, between H12 and H6, it gives 0.06–0.12 mm
+H7, in the middle of the left edge, which is felt but harms nothing. Over H8, between H12 and H6, it gives 0.03–0.07 mm
 either way. The encoder, the buttons and the jacks hardly care.
 
 ![Deflection of the 25 W board on all thirteen holes, screws tight: encoder, touch over H8, antenna jack](results/25w/fig1_deflection_map.png)
@@ -96,12 +101,12 @@ either way. The encoder, the buttons and the jacks hardly care.
 
 | Deflection, clamped – pinned | Encoder, 10 N | Button SW1002, 5 N | Button SW1003, 5 N | Touch over H7, 5 N | Touch over H8, 5 N | Antenna jack, 20 N | Microphone jack, 10 N |
 |---|---|---|---|---|---|---|---|
-| four corners | 1.2–3.0 mm | 0.51–1.3 mm | 0.39–1.1 mm | 0.17–0.39 mm | 0.81–1.8 mm | 1.8–4.7 mm | 0.36–1.2 mm |
-| with H5 and H7 under the display | 0.41–0.80 mm | 0.23–0.44 mm | 0.21–0.41 mm | 0 | 0.32–0.59 mm | 1.1–2.1 mm | 0.26–0.64 mm |
-| with H6 in front of the encoder | 0.007–0.037 mm | 0.015–0.056 mm | 0.045–0.11 mm | 0 | 0.084–0.18 mm | 1.1–2.0 mm | 0.24–0.58 mm |
-| with H9 at the rear | 0.007–0.037 mm | 0.015–0.054 mm | 0.044–0.11 mm | 0 | 0.084–0.17 mm | 0.015–0.091 mm | 0.24–0.56 mm |
-| **with H10 at the front: all** | 0.007–0.037 mm | 0.015–0.051 mm | 0.044–0.10 mm | 0 | 0.062–0.11 mm | 0.015–0.091 mm | 0.014–0.052 mm |
-| all but the display's H3, H5 and H7 | 0.008–0.054 mm | 0.015–0.053 mm | 0.044–0.10 mm | 0.28–0.59 mm | 0.065–0.13 mm | 0.015–0.093 mm | 0.024–0.13 mm |
+| four corners | 1.2–3.1 mm | 0.51–1.3 mm | 0.39–1.1 mm | 0.17–0.39 mm | 0.81–1.8 mm | 1.8–4.7 mm | 0.36–1.2 mm |
+| with H5 and H7 under the display | 0.33–0.66 mm | 0.23–0.44 mm | 0.21–0.41 mm | 0 | 0.32–0.59 mm | 1.1–2.1 mm | 0.26–0.64 mm |
+| with H6 in front of the encoder | 0.016–0.053 mm | 0.040–0.10 mm | 0.072–0.16 mm | 0 | 0.040–0.11 mm | 1.1–2.0 mm | 0.23–0.55 mm |
+| with H9 at the rear | 0.016–0.053 mm | 0.039–0.10 mm | 0.072–0.16 mm | 0 | 0.040–0.10 mm | 0.015–0.091 mm | 0.23–0.54 mm |
+| **with H10 at the front: all** | 0.016–0.053 mm | 0.039–0.095 mm | 0.072–0.15 mm | 0 | 0.031–0.071 mm | 0.015–0.091 mm | 0.014–0.051 mm |
+| all but the display's H3, H5 and H7 | 0.021–0.090 mm | 0.040–0.098 mm | 0.073–0.15 mm | 0.28–0.59 mm | 0.032–0.078 mm | 0.015–0.093 mm | 0.024–0.12 mm |
 
 The board is smaller and has a hole in each corner, so it gives less way; H5, H6 and H7 do the same as on the 25 W
 board. At the rear, H1 and H2 stand 217 mm apart with the antenna jack between them, and 20 N at the cable bend the
@@ -126,7 +131,7 @@ resistor R907 moved to the other side of the jack. H10 does for the microphone j
 |---|---|---|---|
 | H1, H2 | 4, 4; 276, 4 | 4, 4; 221, 4 | rear corners |
 | H4 | 276, 50.5 | 221, 116 | right edge; front right corner |
-| H6 | 135.5, 146 | 135.5, 116 | in front of the encoder |
+| H6 | 126.5, 146 | 126.5, 116 | in front of the encoder |
 | H9 | 178, 4 | 153, 4 | beside the antenna jack |
 | H10 (25 W) | 119, 4 | – | rear edge |
 | H11 (25 W) | 216, 52.5 | – | between the low-pass bank and the networks |

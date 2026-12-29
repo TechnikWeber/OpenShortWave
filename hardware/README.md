@@ -35,7 +35,7 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 | Schematic, parts list | [PDF](osw-5w/osw.pdf), [BOM](osw-5w/osw-bom.csv) | [PDF](osw-25w/osw.pdf), [BOM](osw-25w/osw-bom.csv) |
 | Print at 1:1, to put the parts on | [PDF](osw-5w/osw-print-1to1.pdf) | [PDF](osw-25w/osw-print-1to1.pdf) |
 | For reviewers: what the board is, its critical points, a walk through it in KiCad | [REVIEW](osw-5w/REVIEW.md) | [REVIEW](osw-25w/REVIEW.md) |
-| [Case for a 3D printer](CASE.md), a first draft | [files](osw-5w/case/README.md), [pulled apart](osw-5w/images/osw-3d-case-open.png), [inside](osw-5w/images/osw-case-inside.png) | [files](osw-25w/case/README.md), [pulled apart](osw-25w/images/osw-3d-case-open.png), [inside](osw-25w/images/osw-case-inside.png) |
+| [Case for a 3D printer](CASE.md), a first draft | [files](osw-5w/case/README.md), [pulled apart](osw-5w/images/osw-3d-case-open.png), [inside](osw-5w/images/osw-case-inside.png), [the knobs](osw-5w/images/osw-case-knobs.png) | [files](osw-25w/case/README.md), [pulled apart](osw-25w/images/osw-3d-case-open.png), [inside](osw-25w/images/osw-case-inside.png), [the knobs](osw-25w/images/osw-case-knobs.png) |
 | Pictures | [3D](osw-5w/images/osw-3d-display.png), [layers](osw-5w/images/osw-layers.png), [3D model in the browser](https://technikweber.github.io/OpenShortWave/3d/?board=5w) | [3D](osw-25w/images/osw-3d-display.png), [layers](osw-25w/images/osw-layers.png), [3D model in the browser](https://technikweber.github.io/OpenShortWave/3d/) |
 
 The firmware tells the boards apart by a board ID at the port expander U203 and brings the table and the limits of
@@ -288,6 +288,11 @@ the schematic and the assembly drawing as PDFs, the 3D model as STEP and GLB, th
 A released board stays as it is: the next change of it raises the version, in the title block and on the silkscreen. A
 third number, as in v0.3.1, releases the same board again, with a new case or other files around it: whoever has the
 board of v0.3 has the board of v0.3.1.
+
+**The boards in this repository are ahead of these releases** since 29 December 2026: the encoder and the terminal of
+the loudspeaker stand elsewhere, for a larger knob ([25 W](osw-25w/README.md#since-the-release-v031),
+[5 W](osw-5w/README.md#since-the-release-v031)). They get their new version with the next release. The case follows the
+board, so take both out of the same release.
 
 | Release or tag | Board |
 |---|---|

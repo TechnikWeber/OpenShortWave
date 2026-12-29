@@ -31,7 +31,7 @@ CHECK = (
     (("U201",), "Pico 2: pins, the USB jack at the left edge"),
     (("J1002", "J1003", "J1004"), "audio jacks: fronts flush with the front edge"),
     (("SW1001",), "encoder: five pins and both tabs"),
-    (("J1006",), "loudspeaker terminal, its wire entry at the front edge"),
+    (("J1006",), "loudspeaker terminal, its wire entry to the right"),
     (("J1005",), "socket 1 × 14, and the display in it: holes over H3, H5, H7, H8"),
     (("HS801",), "heat sink on its spacers MP801–MP805, inside the board"),
     (("K901",), "antenna relay G6K-2P-Y: eight pins"),

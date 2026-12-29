@@ -13,7 +13,7 @@ import struct
 import parts3d
 import toroid3d as t3
 
-WHOLE = ("bottom", "lid", "button", "knob", "coupler")      # without the halves for a short print bed
+WHOLE = ("bottom", "lid", "button", "knob")     # without what is optional: the halves, the raised knob
 INK = (0.13, 0.14, 0.16)                # of the letters in the lid, as if they were filled with paint
 CREASE = math.cos(math.radians(30))     # faces that meet at less than this angle belong to one round surface
 

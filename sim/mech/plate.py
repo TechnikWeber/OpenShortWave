@@ -356,9 +356,10 @@ def plot(name, w, h, holes, loads, xs, ys, res, maps):
             ax.add_patch(Circle(holes[r], 3.2, facecolor=INK if r in held else "white", edgecolor="white" if r in held
                                 else INK, lw=1.2, zorder=4))
             edge = holes[r][0] > w - 30                   # the name beside the hole: outside at the right edge, away
-            left = not edge and any(                      # from a part
+            left = not edge and (any(                     # from a part and from the next hole
                 0 < loads[q][0] - LOADS[q][1] - holes[r][0] < 14 and abs(loads[q][1] - holes[r][1]) < LOADS[q][1] + 3
                 for q in loads if not q.startswith("H"))
+                or any(0 < x - holes[r][0] < 24 and abs(y - holes[r][1]) < 3 for x, y in holes.values()))
             ax.annotate(r, holes[r], xytext=(-8 if left else 8, 0), textcoords="offset points",
                         ha="right" if left else "left", va="center", fontsize=8.5, color=INK, zorder=5)
         for r in loads:

@@ -97,8 +97,8 @@ def main():
                                    linewidth=0.8, linestyle=(0, (4, 2))))
         elif e[0] == "gr_text":
             at = k.first(e, "at")
-            ax.text(float(at[1]) - ox, float(at[2]) - oy, str(e[1]), fontsize=8.5, color=INK, va="top",
-                    ha="left", fontweight="bold", linespacing=1.25)
+            ax.text(float(at[1]) - ox, float(at[2]) - oy, str(e[1]).replace("\\n", "\n"), fontsize=8.5, color=INK,
+                    va="top", ha="left", fontweight="bold", linespacing=1.25)
     for e in t:                       # the display above the board
         if isinstance(e, list) and e and layer(e) == "Cmts.User" and e[0] == "gr_rect":
             (x0, y0), (x1, y1) = points(e)[:2]

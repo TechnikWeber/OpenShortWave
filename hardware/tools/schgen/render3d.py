@@ -65,7 +65,7 @@ VIEWS = {                   # image: (every part fitted, the display shown, came
     "osw-3d-front.png": (False, True, FRONT, None),
     "osw-3d-case.png": (True, True, CASE, {}),
     "osw-3d-case-open.png": (True, True, APART, {"bottom": -50.0, "speaker": 58.0, "button": 62.0, "lid": 140.0,
-                                                 "coupler": 170.0, "knob": 186.0}),
+                                                 "knob": 186.0}),
 }
 SHOWN = 34.0                # mm of the display in the front view, left of its right edge
 INK, RUST = (66, 66, 66), (179, 84, 30)

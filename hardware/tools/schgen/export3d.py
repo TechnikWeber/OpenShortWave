@@ -13,8 +13,8 @@ hides, and models.json, which lists them. The page has a switch between the two 
   few fallbacks, and on the 25 W board the transmitter stages of 80 and 40 m with their networks and relays;
 - accessory.glb.gz: the accessory port, J903 on the bottom with its parts, which the first build leaves out too: a model
   of its own, as the check of the case (casecheck.py) lets nothing else through the floor;
-- case-bottom.glb.gz, case-lid.glb.gz (with the buttons, the knob and its coupler) and case-speaker.glb.gz: the printed
-  case (case.py, hardware/CASE.md), from the STL files in the folder case of the board, which case3d.py reads.
+- case-bottom.glb.gz, case-lid.glb.gz (with the buttons and the knob) and case-speaker.glb.gz: the printed case
+  (case.py, hardware/CASE.md), from the STL files in the folder case of the board, which case3d.py reads.
 
 The viewer shows a board as it is first built ("light") or with every part ("full"), bare, or in its case or a half of
 it. In models.json "build": "full" marks what only the full board has, and "case" the half of the case with which an
@@ -82,7 +82,7 @@ OBJECTS = (                 # file, name in English and German, whether only the
 CASE = (                    # the objects of the case: file, name in English and German, the half of the case they are
                             # shown with, whether only the full board has it, the parts of case.py in it
     ("case-bottom.glb.gz", "the bottom", "Unterteil", "bottom", False, ("bottom",)),
-    ("case-lid.glb.gz", "the lid", "Deckel", "lid", False, ("lid", "button", "knob", "coupler")),
+    ("case-lid.glb.gz", "the lid", "Deckel", "lid", False, ("lid", "button", "knob")),
     ("case-speaker.glb.gz", "the loudspeaker", "Lautsprecher", "lid", True, ("speaker",)),
 )
 ROUGHNESS = 0.6             # of the plastic materials

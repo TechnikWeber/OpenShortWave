@@ -47,6 +47,22 @@ every part ("Full") or as the first build fits it ("Light"), bare, in its printe
 screen of the firmware on the display. It is published from `main`; to see a change before it is merged, run
 `export3d.py --board 25w` and `python3 -m http.server -d web`, then open http://localhost:8000/3d/.
 
+## Since the release v0.3.1
+
+Changed on 29 December 2026, after the [release v0.3.1](../README.md#releases), for a larger knob (the owner's wish).
+It is not in a release yet; the board gets its new version with the next one:
+
+- **The encoder** SW1001 stands 9 mm farther to the left and 4 mm farther to the rear, at (126.5, 131.5) mm, in the
+  middle between the display and the first button. H6 in front of it moved 9 mm to the left with it, to (126.5, 146),
+  and so did the four small parts beside it (C1001, C1002, R1001, R1002).
+- **The terminal of the loudspeaker** J1006 stood between the display and the encoder. Now it is behind the display, at
+  (71.5, 75.5) mm, right below the loudspeaker in the lid, its wire entry towards the right. The two lines from the
+  amplifier became shorter, 45 and 32 instead of 116 and 79 mm, and run on F.Cu alone.
+- **Nothing else:** no part and no value changed, and besides ground only six nets were routed again, the three of the
+  encoder, the two of the loudspeaker and +3V3. No RF, clock, PA or envelope line was touched, the ground plane In1 is
+  as before, In2 has 1.2 cm² more copper, and `layoutcheck.py --strict` finds the same figures as before.
+- **The [printed case](../CASE.md)** follows: its knob is 34 instead of 28 mm wide, sunk into the lid and flush with it.
+
 ## What changed from v0.2
 
 v0.2 was the 5 W board of 10 December 2026; this board grew out of it (21 and 22 December 2026, decided by the owner in
@@ -232,12 +248,11 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
   the low-pass bank and of the RF chokes (≈ 18.8 mm with their winding), so that the top of the case is one flat
   plate; only the heat sink goes through it. The plate lies on the display and
   has a window for it; a 2 mm plate that holds the display flush in its window still leaves 1.9 mm over the
-  toroids. The encoder and the two buttons sit lower and reach through it: the encoder with a shaft extension and a
-  knob (its shaft ends 26.6 mm above the board), the buttons with a plunger and a cap each. The jacks stay at the
-  front edge. The mechanics are planned from the module's drawing and get checked on the first module. The
-  [printed case](../CASE.md) has the knob, its coupler and the buttons; its top is 3 mm thick and ends 0.5 mm above the
-  glass, with a wedge down to the opening, so that it does not press on the touch. The fins of the heat sink end flush
-  with it.
+  toroids. The encoder and the two buttons sit lower and reach through it: the encoder with a knob on its shaft, which
+  ends 26.6 mm above the board, the buttons with a plunger and a cap each. The jacks stay at the front edge. The
+  mechanics are planned from the module's drawing and get checked on the first module. The [printed case](../CASE.md)
+  has the knob, sunk into its lid, and the buttons; its top is 3.6 mm thick and ends 1 mm above the glass, with a wedge
+  down to the opening, so that it does not press on the touch. The fins of the heat sink end 1.2 mm below it.
   `layoutcheck.py` checks the heights against the plate: every part outside the display and the heat sink stays
   1 mm below its underside, 19.65 mm under a 2 mm plate; the tallest are the T68 toroids at 18.8 mm. The film
   capacitors C704 and C705 stand 16.5 and 11 mm high, as Würth's parts do; `board.py` scales the KiCad models of
@@ -341,7 +356,7 @@ The board lies flat on bosses of the case, or on short standoffs screwed to its 
 The [printed case](../CASE.md) is made for these holes: bosses of 8 mm with heat-set inserts under the ten of the board,
 and under the four of the display a ring that carries the board beside the screw head.
 
-So held, the board gives 0.008–0.052 mm under the encoder at 10 N and 0.05–0.16 mm at the antenna jack at 20 N
+So held, the board gives 0.02–0.09 mm under the encoder at 10 N and 0.05–0.16 mm at the antenna jack at 20 N
 ([sim/mech](../../sim/mech/README.md)). Only a firm press on the left edge of the touch is felt, 0.4–0.9 mm at 5 N, as
 the standoffs of the display hang free. Bosses with a clearance hole under H3, H5 and H7 as well, the screws of the
 standoffs through them from outside, take that away, and so do the rings of the printed case.

@@ -1,14 +1,19 @@
-{"stamp": "cebc5236cc58",
+{"stamp": "41e70c653a8e",
  "engraved": 0.6,
- "speaker": {"type": "K 64 WP", "at": [77.0, 50.0, 24.75]},
+ "encoder": [126.5, 131.5],
+ "speaker": {"type": "K 64 WP", "at": [77.0, 50.0, 25.25]},
  "parts": [
   {"name": "bottom", "file": "osw-25w-case-bottom.stl", "colour": [0.2, 0.22, 0.25], "volume_cm3": 137.9, "places": [[[1, 0, 0, 140.0], [0, -1, 0, 75.0], [0, 0, 1, -11.0]]]},
-  {"name": "lid", "file": "osw-25w-case-lid.stl", "colour": [0.6, 0.63, 0.65], "volume_cm3": 152.1, "places": [[[1, 0, 0, 140.0], [0, 1, 0, 75.0], [0, 0, -1, 27.75]]]},
+  {"name": "lid", "file": "osw-25w-case-lid.stl", "colour": [0.6, 0.63, 0.65], "volume_cm3": 166.8, "places": [[[1, 0, 0, 140.0], [0, 1, 0, 75.0], [0, 0, -1, 28.85]]]},
   {"name": "button", "file": "osw-25w-case-button.stl", "colour": [0.8, 0.3, 0.08], "volume_cm3": 1.7, "places": [[[1, 0, 0, 153.25], [0, -1, 0, 140.25], [0, 0, 1, 5.9]], [[1, 0, 0, 165.25], [0, -1, 0, 140.25], [0, 0, 1, 5.9]]]},
-  {"name": "knob", "file": "osw-25w-case-knob.stl", "colour": [0.16, 0.17, 0.19], "volume_cm3": 6.9, "places": [[[1, 0, 0, 135.5], [0, -1, 0, 135.5], [0, 0, 1, 28.75]]]},
-  {"name": "coupler", "file": "osw-25w-case-coupler.stl", "colour": [0.55, 0.57, 0.6], "volume_cm3": 1.2, "places": [[[1, 0, 0, 135.5], [0, 1, 0, 135.5], [0, 0, -1, 37.35]]]},
+  {"name": "knob", "file": "osw-25w-case-knob.stl", "colour": [0.16, 0.17, 0.19], "volume_cm3": 9.9, "places": [[[1, 0, 0, 126.5], [0, -1, 0, 131.5], [0, 0, 1, 16.25]]]},
+  {"name": "lid-small-opening", "file": "optional-raised-knob/osw-25w-case-lid-small-opening.stl", "colour": [0.6, 0.63, 0.65], "volume_cm3": 170.0, "places": [[[1, 0, 0, 140.0], [0, 1, 0, 75.0], [0, 0, -1, 28.85]]]},
+  {"name": "coupler", "file": "optional-raised-knob/osw-25w-case-coupler.stl", "colour": [0.55, 0.57, 0.6], "volume_cm3": 1.1, "places": [[[1, 0, 0, 126.5], [0, 1, 0, 131.5], [0, 0, -1, 35.85]]]},
+  {"name": "knob-raised", "file": "optional-raised-knob/osw-25w-case-knob-raised.stl", "colour": [0.16, 0.17, 0.19], "volume_cm3": 12.2, "places": [[[1, 0, 0, 126.5], [0, -1, 0, 131.5], [0, 0, 1, 29.85]]]},
+  {"name": "knob-raised-low", "file": "optional-raised-knob/osw-25w-case-knob-raised-low.stl", "colour": [0.16, 0.17, 0.19], "volume_cm3": 7.3, "places": [[[1, 0, 0, 126.5], [0, -1, 0, 131.5], [0, 0, 1, 29.85]]]},
+  {"name": "ring", "file": "optional-raised-knob/osw-25w-case-ring.stl", "colour": [0.6, 0.63, 0.65], "volume_cm3": 4.6, "places": [[[1, 0, 0, 126.5], [0, 1, 0, 131.5], [0, 0, -1, 28.85]]]},
   {"name": "bottom-left", "file": "optional-halves/osw-25w-case-bottom-left.stl", "colour": [0.2, 0.22, 0.25], "volume_cm3": 79.8, "places": [[[1, 0, 0, 70.3], [0, -1, 0, 75.0], [0, 0, 1, -11.0]]]},
   {"name": "bottom-right", "file": "optional-halves/osw-25w-case-bottom-right.stl", "colour": [0.2, 0.22, 0.25], "volume_cm3": 64.5, "places": [[[1, 0, 0, 213.7], [0, -1, 0, 75.0], [0, 0, 1, -11.0]]]},
-  {"name": "lid-left", "file": "optional-halves/osw-25w-case-lid-left.stl", "colour": [0.6, 0.63, 0.65], "volume_cm3": 70.4, "places": [[[1, 0, 0, 55.8], [0, 1, 0, 75.0], [0, 0, -1, 27.75]]]},
-  {"name": "lid-right", "file": "optional-halves/osw-25w-case-lid-right.stl", "colour": [0.6, 0.63, 0.65], "volume_cm3": 90.5, "places": [[[1, 0, 0, 199.2], [0, 1, 0, 75.0], [0, 0, -1, 27.75]]]}
+  {"name": "lid-left", "file": "optional-halves/osw-25w-case-lid-left.stl", "colour": [0.6, 0.63, 0.65], "volume_cm3": 76.8, "places": [[[1, 0, 0, 55.8], [0, 1, 0, 75.0], [0, 0, -1, 28.85]]]},
+  {"name": "lid-right", "file": "optional-halves/osw-25w-case-lid-right.stl", "colour": [0.6, 0.63, 0.65], "volume_cm3": 97.6, "places": [[[1, 0, 0, 199.2], [0, 1, 0, 75.0], [0, 0, -1, 28.85]]]}
  ]}

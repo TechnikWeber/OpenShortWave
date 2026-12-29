@@ -1,12 +1,13 @@
-"""Labelled pictures of the case of a board, for hardware/CASE.md: what is inside, and how the halves come together.
+"""Labelled pictures of the case of a board, for hardware/CASE.md: what is inside, how the halves come together, and
+the knobs to choose from.
 
     .venv/bin/python hardware/tools/schgen/casepics.py --board 25w               # or 5w
     .venv/bin/python hardware/tools/schgen/casepics.py --board 25w --blog FILE   # the inside with German labels
 
-Writes images/osw-case-inside.png and images/osw-case-halves.png of the board from the STL files that case.py wrote, in
-about ten seconds, with numpy, Pillow and the fonts of matplotlib. It draws them itself, without a CAD program: the
-triangles into a buffer of depths, seen without perspective, shaded by their direction, with a dark line where the depth
-or the direction jumps.
+Writes images/osw-case-inside.png, osw-case-halves.png and osw-case-knobs.png of the board from the STL files that
+case.py wrote, in about a quarter of a minute, with numpy, Pillow and the fonts of matplotlib. It draws them itself,
+without a CAD program: the triangles into a buffer of depths, seen without perspective, shaded by their direction, with
+a dark line where the depth or the direction jumps.
 """
 import itertools
 import math
@@ -29,7 +30,8 @@ FONTS = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
 FROM_ABOVE, FROM_BELOW = (-0.35, -1.0, 0.85), (-0.30, 0.80, -1.0)
 SEAM_ABOVE, SEAM_BELOW = (0.55, -1.0, 0.85), (0.50, 0.80, -1.0)
 COLOURS = {"bottom": (0.47, 0.52, 0.58), "lid": (0.76, 0.79, 0.81), "button": (0.90, 0.42, 0.12),
-           "coupler": (0.42, 0.45, 0.50)}
+           "knob": (0.33, 0.35, 0.39), "coupler": (0.85, 0.60, 0.25)}
+GLASS, METAL, GREEN = (0.10, 0.13, 0.18), (0.62, 0.66, 0.72), (0.12, 0.36, 0.24)    # of the display, encoder, board
 
 
 def triangles(name, shift=0.0):
@@ -187,7 +189,8 @@ def inside(german=False):
         ("holes for the\nelectret microphone", "Löcher für das\nElektretmikrofon",
          (c.place("MK1001", c.MIC[0])[0], d + c.ROOM, c.MIC[1]), "right"),
         ("guides of the buttons", "Führung der Taster", (c.BUTTONS[1][0] + 6.5, c.BUTTONS[1][1] + 6.0, 10.0), "left"),
-        ("coupler from the encoder\nto the knob", "Kupplung vom Encoder\nzum Drehknopf", (*c.ENCODER, 17.0), "left"),
+        ("knob, sunk into the lid,\na collar round its opening", "Drehknopf, im Deckel ver-\nsenkt, mit Kragen ringsum",
+         (c.ENCODER[0] - 13.0, c.ENCODER[1] + 4.0, c.KNOB[1]), "left"),
         ("ribs keep the top stiff", "Rippen halten den\nDeckel steif", (w - 45.0, rib, height), "left"),
     ]
     if c.L.SINK:
@@ -213,7 +216,7 @@ def inside(german=False):
     ]
     say = [[(row[1 if german else 0], *row[2:]) for row in rows] for rows in (lid, bottom)]
     names = ("Deckel von innen", "Unterteil von oben") if german else ("the lid from inside", "the bottom from above")
-    whole = [("lid", 0.0), ("button", 0.0), ("coupler", 0.0)]
+    whole = [("lid", 0.0), ("button", 0.0), ("knob", 0.0)]
     return stack(scene(f"{RADIO}: {names[0]}", FROM_BELOW, whole, say[0]),
                  scene(f"{RADIO}: {names[1]}", FROM_ABOVE, [("bottom", 0.0)], say[1]))
 
@@ -243,6 +246,91 @@ def halves():
                  scene(f"{RADIO}: the bottom in halves", SEAM_ABOVE, pair("bottom"), bottom))
 
 
+def cut(name, xs, zs):
+    """Which points of a grid lie inside a part where a plane across y through the axis of the encoder cuts it: a line
+    from the left has crossed its outline an odd number of times before them."""
+    tris = triangles(name)
+    side = tris[:, :, 1] + c.ENCODER[1] + 0.003             # beside the points that lie on the axis
+    on = (side.min(1) < 0) & (side.max(1) > 0)
+    crossed = np.zeros((len(zs), len(xs)), int)
+    for t, s in zip(tris[on], side[on]):
+        (x0, z0), (x1, z1) = sorted(((t[i] + (t[j] - t[i]) * s[i] / (s[i] - s[j]))[[0, 2]]
+                                     for i, j in ((0, 1), (1, 2), (2, 0)) if (s[i] < 0) != (s[j] < 0)),
+                                    key=lambda p: p[1])
+        rows = np.flatnonzero((zs >= z0) & (zs < z1))
+        if len(rows):
+            crossed[rows] += xs > (x0 + (zs[rows] - z0) * (x1 - x0) / (z1 - z0))[:, None]
+    return crossed % 2 == 1
+
+
+def knobs():
+    """The knobs to choose from: the sunk one and the two that stand on the lid, each from the front left and cut
+    through its axis."""
+    (ex, ey), wide, look, below = c.ENCODER, WIDTH // 3, 400, 400
+    dx, dy = c.L.DISPLAY_AT
+    left, right, rear, front = c.parts3d.LCM_AA
+    long, _, thick = c.parts3d.LCM
+    back = c.GLASS - thick - c.parts3d.LCM_TAPE - c.parts3d.LCM_RTP_LCD         # the underside of the display's board
+
+    def flat(x0, x1, y0, y1, z):
+        a, b, e, f = (x0, -y0, z), (x1, -y0, z), (x1, -y1, z), (x0, -y1, z)
+        return np.array([(f, e, b), (f, b, a)], float)
+
+    r, flat_x, flat_z, top = c.SHAFT
+    lcd, glass = c.parts3d.LCM_BL, c.parts3d.LCM_RTP
+    face = back + thick + c.parts3d.LCM_TAPE
+    solid = [                                               # what the knob sits between: x and z of boxes, the colour
+        (0.0, c.W, 0.0, c.PCB, GREEN), (ex - 6.7, ex + 6.7, c.PCB, 7.8, METAL), (ex - 3.5, ex + 3.5, 7.8, 15.2, METAL),
+        (ex - r, ex + r, 15.2, flat_z, METAL), (ex - r, ex + flat_x, flat_z, top, METAL),
+        (dx, dx + long, back, back + thick, (0.62, 0.20, 0.16)),
+        (dx + lcd[0], dx + lcd[1], face, face + c.parts3d.LCM_LCD, METAL),
+        (dx + glass[0], dx + glass[1], face + c.parts3d.LCM_LCD, c.GLASS, GLASS)]
+    _, high, low, _ = c.RAISED_KNOB
+    size = f"{2 * c.RAISED_KNOB[0]:.0f} mm wide, {{:.0f}} mm high, on a coupler"
+    small = "lid-small-opening"
+    rows = (("The case as it is: sunk into the lid", f"{2 * c.KNOB[0]:.0f} mm wide, flush with the lid",
+             ("lid", "button", "knob")),
+            ("Optional: on the lid, low", size.format(low), (small, "button", "knob-raised-low", "coupler")),
+            ("Optional: on the lid, high", size.format(high), (small, "button", "knob-raised", "coupler")))
+    out = Image.new("RGB", (WIDTH, 62 + look + below), "white")
+    pen = ImageDraw.Draw(out)
+    scale = (wide - 20) / 62.0 * FINE                       # of the cuts [px/mm]
+    xs = ex + (np.arange(wide * FINE) + 0.5 - wide * FINE / 2) / scale
+    zs = 44.0 - (np.arange(below * FINE) + 0.5) / scale
+    colour = lambda name: next(v for part, v in COLOURS.items() if name.startswith(part))                # noqa: E731
+    for i, (title, note, parts) in enumerate(rows):
+        x = i * wide
+        view = View(FROM_ABOVE, (ex + 1.0, -(ey + 1.0), c.Z_TOP), 6.4, (wide - 16, look))
+        view.draw(flat(dx + left - 3, dx + right + 2, dy + rear - 3, dy + front + 2, c.GLASS), GLASS)
+        view.draw(flat(0.0, c.W, 0.0, c.H, c.PCB), GREEN)
+        for name in parts:
+            view.draw(triangles(name), colour(name))
+        out.paste(view.picture(), (x + 8, 62))
+        pen.text((x + 14, 8), title, INK, font(19, bold=True))
+        pen.text((x + 14, 34), note, INK, font(16))
+        paint, edge = np.ones((len(zs), len(xs), 3)), np.zeros((len(zs), len(xs)), bool)
+        shapes = [((xs > x0) & (xs < x1) & (zs[:, None] > z0) & (zs[:, None] < z1), shade)
+                  for x0, x1, z0, z1, shade in solid]
+        shapes += [(cut(name, xs, zs), colour(name)) for name in parts if name != "button"]
+        for inside, shade in shapes:
+            paint[inside] = shade
+            for axis in (0, 1):
+                step = np.diff(inside, axis=axis)
+                edge[:-1] |= step if axis == 0 else False
+                edge[:, :-1] |= step if axis == 1 else False
+        paint[edge] *= 0.35
+        im = Image.fromarray((np.clip(paint, 0, 1) * 255).astype(np.uint8)).resize((wide, below), Image.LANCZOS)
+        out.paste(im, (x, 62 + look))
+    at = lambda x, z: ((x - ex) * scale / FINE + wide / 2, 62 + look + (44.0 - z) * scale / FINE)       # noqa: E731
+    for text, x, z in (("display", ex - 25.0, 14.5), ("encoder", ex + 12.5, 4.6), ("lid", ex + 26.0, 33.0),
+                       (f"{c.KNOB[2]} mm of\nroom all round", ex + 23.0, 14.0)):
+        pen.multiline_text(at(x, z), text, INK, font(15), anchor="mm", align="center", spacing=3)
+    pen.line([at(ex + 21.0, 16.6), at(ex + c.KNOB[0] + c.KNOB[2] / 2, 23.0)], LINE, 2)
+    for i in (1, 2):
+        pen.line([(i * wide, 14), (i * wide, out.height - 14)], (205, 210, 214), 2)
+    return out
+
+
 def stack(*pictures):
     out = Image.new("RGB", (WIDTH, sum(p.height for p in pictures)), "white")
     y = 0
@@ -261,7 +349,8 @@ if __name__ == "__main__":
         inside(german=True).save(path, quality=88)
         print(path)
     else:
-        for file, draw in (("osw-case-inside.png", inside), ("osw-case-halves.png", halves)):
+        for file, draw in (("osw-case-inside.png", inside), ("osw-case-halves.png", halves),
+                           ("osw-case-knobs.png", knobs)):
             path = c.BOARD.prj / "images" / file
             draw().save(path, optimize=True)
             print(f"{path.relative_to(c.boards.HW.parent)}: {path.stat().st_size // 1024} kB")

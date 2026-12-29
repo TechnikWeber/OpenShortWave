@@ -13,7 +13,9 @@ of the board that export3d.py writes to web/3d/models.
 In hardware/osw-25w/case:
 
 - one STL file for each printed part, lying as it is printed, without supports: osw-25w-case-bottom.stl, -lid.stl,
-  -button.stl (two of them), -knob.stl and -coupler.stl, which joins the knob to the shaft of the encoder;
+  -button.stl (two of them) and -knob.stl, which sits on the shaft of the encoder, sunk into the lid and flush with it;
+- optional-raised-knob: for a knob that stands on the lid instead, a high one or a low one: a lid with a small opening,
+  the coupler between the shaft of the encoder and the knob, and a ring that makes the opening of the other lid small;
 - optional-halves: the bottom and the lid in two halves each (-bottom-left.stl and so on), for a printer whose bed is
   too short for them;
 - osw-25w-case.step, all parts in their places, for a CAD program;
@@ -49,9 +51,10 @@ WEB = boards.HW.parent / "web" / "3d" / "models" / BOARD.name
 # ------------------------------------------------------------------------------------------- heights and walls [mm]
 PCB = 1.6                       # thickness of the board: its upper side
 UNDER = 8.0                     # from the floor to the board: the screws from below, the solder joints, the inserts
-FLOOR, TOP, WALL = 3.0, 3.0, 2.4        # the walls are six lines of a 0.4 mm nozzle
+FLOOR, TOP, WALL = 3.0, 3.6, 2.4        # the walls are six lines of a 0.4 mm nozzle; the top ends 0.65 mm above the
+#                                         shaft of the encoder, so that a knob flush with it still covers the shaft
 GAP = 1.0                       # between the edge of the board and the walls
-GLASS_AIR = 0.5                 # between the glass of the display and the lid: the lid must not press on the touch
+GLASS_AIR = 1.0                 # between the glass of the display and the lid: the lid must not press on the touch
 GLASS = PCB + parts3d.STANDOFF_H + sum(parts3d.LCM[2:]) + parts3d.LCM_TAPE + parts3d.LCM_RTP_LCD
 Z_FLOOR, Z_BASE = -UNDER, -UNDER - FLOOR
 Z_IN = round(GLASS + GLASS_AIR, 3)      # the inner face of the lid
@@ -81,11 +84,19 @@ FOOT = 2.2                      # thickness of its foot, which reaches back onto
 GUIDE = 1.6                     # wall round the guides of the buttons
 RESET = (2.25, 3.6)             # the holes to the buttons RESET and BOOTSEL: inner and outer radius of their tubes
 BOOTSEL = (5.41, 10.63, 7.7)    # the button of the Pico 2: its middle from pin 1 (data sheet, figure 3), and its top
-KNOB = (14.0, 13.0, 1.0)        # the knob: radius, height, gap over the lid (the encoder is pressed by 0.5 mm)
-DIMPLE = (7.0, 5.5, 2.2)        # the hollow for the finger: distance from the axis, radius and depth
-SHAFT = (3.0, 1.5, 18.25, 28.2) # shaft of the encoder: radius, its flat from the axis, where the flat starts, its top
-HEX = 9.0                       # the coupler between shaft and knob: a hexagon, across flats
-SHAFT_HOLE = 6.0                # radius of the hole in the lid
+SHAFT = (3.0, 1.5, 18.25, 28.2) # shaft of the encoder: radius, its flat from the axis, where the flat starts, its top;
+#                                 the bushing under it ends at 15.2, and the shaft goes down by 0.5 when it is pressed
+KNOB = (17.0, 16.25, 1.25)      # the knob, its top flush with the lid: radius, its underside, the room round it
+KNOB_FOOT = (15.0, 21.25)       # it is narrower up to here: beside the board of the display
+WELL = (1.6, 22.0, 0.6)         # its opening in the lid: a collar inside, how thick and down to where; the chamfer
+WELL_AIR = 3.0                  # from the opening to the slots, whose ends make a bow round it
+DIMPLE = (9.4, 6.0, 2.4)        # the hollow for the finger: distance from the axis, radius and depth
+RAISED_KNOB = (18.0, 13.0, 8.0, 1.0)    # the two knobs that stand on the lid: radius, their heights, the gap under them
+RAISED_DIMPLE = (10.4, 6.0, 2.4)
+RING = (0.15, 5.0)              # the ring that makes the opening small for them: its play, its height
+SHAFT_HOLE = 6.0                # radius of the hole in the ring
+HEX = 9.0                       # the coupler between the shaft and such a knob: a hexagon, across flats
+HEX_DEEP = 6.0                  # how far it reaches into the knob
 
 # --------------------------------------------------------------------------------------------------- jacks and openings
 FRONT_JACK = (4.1, 3.5, 5.6, 1.1)       # height of the axis; radius round the collar (6 mm); the recess for the plug:
@@ -114,15 +125,18 @@ SLOT, PITCH = 2.4, 5.0          # of the ventilation, and from one to the next
 GRILLE = 4.6                    # the same for the loudspeaker
 
 # ----------------------------------------------------------------------------------------------------------- in halves
-HALVES = "optional-halves"      # their folder
+HALVES, RAISED = "optional-halves", "optional-raised-knob"      # the folders of what is optional
 SPLIT_LID, SPLIT_BOTTOM = 115.0, 144.0          # where the lid and the bottom are cut for a short bed
 FLANGE = (4.0, 10.0, 6.0)       # the flanges inside that screw the halves together, each 4 mm thick: their height in
 #                                 the lid and on the floor; M3 x 10 with a nut in a pocket
+LUG = (4.0, 10.2, 4.6)          # the opening for the knob takes the lid's flange away at the front; the last screw sits
+#                                 in a lug at the front wall, under the knob: how far from the wall, its height, the
+#                                 plastic round it
 SEAM = 0.5                      # depth of the groove along the seam outside
 CONE = (2.2, 1.6, 0.2)          # two cones on the left flange centre the right one: radius, height, play
 
 COLOURS = {"bottom": (0.20, 0.22, 0.25), "lid": (0.60, 0.63, 0.65), "button": (0.80, 0.30, 0.08),
-           "knob": (0.16, 0.17, 0.19), "coupler": (0.55, 0.57, 0.60)}
+           "knob": (0.16, 0.17, 0.19), "ring": (0.60, 0.63, 0.65), "coupler": (0.55, 0.57, 0.60)}
 
 
 # ----------------------------------------------------------------------------------------------------------- the board
@@ -209,16 +223,19 @@ def bore(m, side, u, z, r, inner, outer, r1=None):
 
 
 # --------------------------------------------------------------------------------------------------------------- slots
-def slots(field, keep=(), pitch=PITCH):
+def slots(field, keep=(), pitch=PITCH, bow=None):
     """The slots of a field (x0, x1, y0, y1), along y, spread evenly over it: [(x, y0, y1)]. keep: rectangles they stay
-    clear of."""
+    clear of; bow: a circle (x, y, radius) that their round ends follow."""
     x0, x1, y0, y1 = field
     n = int((x1 - x0 - SLOT) // pitch) + 1
     out = []
     for i in range(n):
         x = (x0 + x1) / 2 + (i - (n - 1) / 2) * pitch
-        free = [(y0, y1)]
-        for a, b, c, d in keep:
+        free, near = [(y0, y1)], list(keep)
+        if bow and abs(x - bow[0]) < bow[2] + SLOT / 2:
+            half = math.sqrt((bow[2] + SLOT / 2) ** 2 - (x - bow[0]) ** 2) - SLOT / 2
+            near.append((x, x, bow[1] - half, bow[1] + half))
+        for a, b, c, d in near:
             if a < x + SLOT / 2 and b > x - SLOT / 2:
                 free = [p for f0, f1 in free for p in ((f0, min(f1, c)), (max(f0, d), f1)) if p[1] - p[0] > 0]
         out += [(x, a, b) for a, b in free if b - a >= 4 * SLOT]
@@ -230,8 +247,9 @@ def round_keep(x, y, r):
 
 
 # ---------------------------------------------------------------------------------------------------------------- lid
-def lid(m, halves=False):
-    """The lid in its place. halves: with the flanges that screw its two halves together."""
+def lid(m, halves=False, sunk=True):
+    """The lid in its place. halves: with the flanges that screw its two halves together. sunk: with the opening for the
+    knob, otherwise with the small one under a knob that stands on the lid."""
     shell = m.cut(m.fuse(solid_between(m, Z_FLOOR + 0.1, Z_TOP - EDGE, OUTER),
                          solid_between(m, Z_TOP - EDGE, Z_TOP, OUTER, OUTER - EDGE)),
                   m.fuse(solid_between(m, Z_FLOOR - 1.0, Z_IN - EDGE, ROOM),
@@ -249,10 +267,17 @@ def lid(m, halves=False):
     cut += [m.rprism("z", Z_IN - 1.0, Z_IN + up, *view, 1.0),
             m.taper(Z_IN + up, Z_TOP + 0.5, view, 1.0, grow(out), 1.0 + out)]
 
-    # the encoder, and the guides of the two buttons in one block at the front wall
+    # the opening for the knob, with a collar that stiffens its edge and hides the inside; it goes through a rib. Beside
+    # it the guides of the two buttons in one block at the front wall
     ex, ey = ENCODER
-    cut += [m.cyl(ex, ey, Z_IN - 1.0, Z_TOP + 1.0, SHAFT_HOLE), m.cyl(ex, ey, Z_TOP - 0.6, Z_TOP + 0.2, SHAFT_HOLE,
-                                                                     SHAFT_HOLE + 0.8)]
+    thick, low, slope = WELL
+    r = KNOB[0] + KNOB[2]
+    if sunk:
+        add.append(m.cyl(ex, ey, low, Z_IN + 0.5, r + thick))
+        cut += [m.cyl(ex, ey, KNOB[1] - 2.0, Z_TOP + 1.0, r),
+                m.cyl(ex, ey, Z_TOP - slope, Z_TOP + 0.2, r, r + slope + 0.2)]
+    else:
+        cut += small_opening(m)
     w, d, z_guide = CAP[0] / 2 + FIT, CAP[1] / 2 + FIT, SWITCH[2] + FOOT + 0.5
     caps = [(x + CAP_AT[0], y + CAP_AT[1]) for x, y in BUTTONS]
     cy = caps[0][1]
@@ -290,7 +315,7 @@ def lid(m, halves=False):
     # ventilation in the top and in the walls, the cutout for the heat sink
     for field in C["top_slots"]:
         cut += [m.rprism("z", Z_IN - 1.0, Z_TOP + 1.0, x - SLOT / 2, x + SLOT / 2, a, b, SLOT / 2)
-                for x, a, b in slots(field)]
+                for x, a, b in slots(field, bow=(ex, ey, KNOB[0] + KNOB[2] + slope + WELL_AIR))]
     for side, u0, u1, z0, z1 in C["wall_slots"]:
         cut += [through(m, side, u - SLOT / 2, u + SLOT / 2, a, b, SLOT / 2) for u, a, b in slots((u0, u1, z0, z1))]
     if L.SINK:
@@ -348,9 +373,12 @@ def lid(m, halves=False):
                    m.box(u0, u1, at - 1.2, at + 1.2, z, Z_IN + 0.5))
     if halves:
         thick, high, _ = FLANGE
-        add.append(m.box(SPLIT_LID - thick, SPLIT_LID + thick, -ROOM - 0.5, H + ROOM + 0.5, Z_IN - high, Z_IN + 0.5))
-        for y in C["flange_screws"]["lid"]:
-            z = Z_IN - high + 4.2
+        wall_y, (away, z_lug, size) = H + ROOM, LUG
+        y0, y1 = wall_y - away - size, wall_y + 0.5
+        add += [m.box(SPLIT_LID - thick, SPLIT_LID + thick, -ROOM - 0.5, y1, Z_IN - high, Z_IN + 0.5),
+                m.prism([(y1, z_lug - size), (y0, z_lug - size), (y0, z_lug + size / 2),
+                         (y1, z_lug + size / 2 + y1 - y0)], "x", SPLIT_LID - thick, SPLIT_LID + thick)]
+        for y, z in [(y, Z_IN - high + 4.2) for y in C["flange_screws"]["lid"]] + [(wall_y - away, z_lug)]:
             cut += [m.cylx(SPLIT_LID - thick - 1.0, SPLIT_LID + thick + 1.0, y, z, CLEAR),
                     m.prism(hexagon(y, z, 5.7), "x", SPLIT_LID - thick - 1.0, SPLIT_LID - thick + 1.6)]
         cut.append(seam(m, SPLIT_LID, Z_TOP, -1, EDGE, Z_FLOOR - 1.0))
@@ -503,31 +531,77 @@ def button(m, x, y):
     return m.clean(m.cut(body, m.ball(cx, cy, z1 - 0.6 + 12.0, 12.0)))
 
 
-def coupler(m):
-    """Between the shaft and the knob: a hexagon with the bore for the shaft, round first and then with the flat."""
+def small_opening(m):
+    """What the coupler to a raised knob goes through, to cut away."""
+    return m.cyl(*ENCODER, Z_IN - 5.0, Z_TOP + 1.0, SHAFT_HOLE), m.cyl(*ENCODER, Z_TOP - 0.6, Z_TOP + 0.2, SHAFT_HOLE,
+                                                                       SHAFT_HOLE + 0.8)
+
+
+def shaft_bore(m, low, end):
+    """What the shaft takes up, to cut away from low to end: round first and then with the flat, 0.1 mm larger."""
     x, y = ENCODER
-    r, flat, z_flat, z_top = SHAFT
-    z0, z1 = z_flat - 2.2, Z_TOP + KNOB[2] + 8.6
+    r, flat, z_flat, _ = SHAFT
     r, flat = r + 0.1, flat + 0.1
-    bore_d = m.cut(m.cyl(x, y, z0 - 1.0, z_top + 0.4, r), m.box(x + flat, x + r + 1.0, y - r - 1.0, y + r + 1.0,
-                                                                z_flat + 0.1, z_top + 1.0))
-    return m.clean(m.cut(m.prism(hexagon(x, y, HEX), "z", z0, z1), bore_d))
+    return m.cut(m.cyl(x, y, low - 1.0, end, r), m.box(x + flat, x + r + 1.0, y - r - 1.0, y + r + 1.0, z_flat + 0.1,
+                                                       end + 1.0))
+
+
+def grip(m, r, low, high):
+    """Grooves for the fingers round a knob of the radius r."""
+    x, y = ENCODER
+    n = round(2 * math.pi * r / 2.7)
+    turns = (2 * math.pi * i / n for i in range(n))
+    return [m.cyl(x + (r + 0.35) * math.cos(a), y + (r + 0.35) * math.sin(a), low, high, 0.9) for a in turns]
+
+
+def hollow(m, top, away, wide, deep):
+    """The hollow in the top of a knob, to turn it with one finger."""
+    ball = (wide * wide + deep * deep) / (2 * deep)
+    return m.ball(ENCODER[0], ENCODER[1] + away, top - deep + ball, ball)
 
 
 def knob(m):
-    """The knob with grooves for the fingers round it and a hollow on top, to turn it with one finger."""
+    """The knob, sunk into the lid and flush with it, so that a hand on the display does not lie on it. It sits on the
+    shaft itself, whose end carries it, and is lower than the coupler and a raised knob together. The lid goes over
+    it."""
     x, y = ENCODER
-    r, high, gap = KNOB
-    z0 = Z_TOP + gap
-    z1 = z0 + high
-    body = m.fuse(m.cyl(x, y, z0 + 0.6, z1 - 1.2, r), m.cyl(x, y, z1 - 1.2, z1, r, r - 1.2),
-                  m.cyl(x, y, z0, z0 + 0.6, r - 0.6, r))
-    grooves = [m.cyl(x + (r + 0.35) * math.cos(a), y + (r + 0.35) * math.sin(a), z0 - 1.0, z1 - 2.4, 0.9)
-               for a in (math.radians(10 * i) for i in range(36))]
-    away, wide, deep = DIMPLE
-    ball = (wide * wide + deep * deep) / (2 * deep)
-    return m.clean(m.cut(body, *grooves, m.ball(x, y + away, z1 - deep + ball, ball),
-                         m.prism(hexagon(x, y, HEX + 0.2), "z", z0 - 1.0, z0 + 8.9)))
+    (r, low, _), (foot, up), end = KNOB, KNOB_FOOT, SHAFT[3]
+    body = m.fuse(m.cyl(x, y, low, low + 0.6, foot - 0.6, foot), m.cyl(x, y, low + 0.6, up - r + foot, foot),
+                  m.cyl(x, y, up - r + foot, up, foot, r), m.cyl(x, y, up, Z_TOP - 1.0, r),
+                  m.cyl(x, y, Z_TOP - 1.0, Z_TOP, r, r - 1.0))
+    return m.clean(m.cut(body, *grip(m, r, low - 1.0, Z_TOP + 1.0), hollow(m, Z_TOP, *DIMPLE),
+                         shaft_bore(m, low, end + 0.05)))
+
+
+def ring(m):
+    """The ring that makes the opening for the knob small again: it hangs in the chamfer of the opening, flush with the
+    lid, and small ribs hold it there."""
+    x, y = ENCODER
+    play, high = RING
+    r, low, slope = KNOB[0] + KNOB[2] - play, Z_TOP - high, WELL[2] + play - 0.05        # 0.05 below the lid
+    ribs = [m.cyl(x + (r - 0.6) * math.cos(a), y + (r - 0.6) * math.sin(a), low + 0.6, Z_TOP - slope, 0.8)
+            for a in (math.radians(60 * i + 30) for i in range(6))]
+    body = m.fuse(m.cyl(x, y, low, low + 0.6, r - 0.6, r), m.cyl(x, y, low + 0.6, Z_TOP - slope, r),
+                  m.cyl(x, y, Z_TOP - slope, Z_TOP, r, r + slope), *ribs)
+    return m.clean(m.cut(body, *small_opening(m)))
+
+
+def coupler(m):
+    """Between the shaft and a raised knob: a hexagon with the bore for the shaft."""
+    low = SHAFT[2] - 2.2
+    return m.clean(m.cut(m.prism(hexagon(*ENCODER, HEX), "z", low, Z_TOP + RAISED_KNOB[3] + HEX_DEEP),
+                         shaft_bore(m, low, SHAFT[3] + 0.4)))
+
+
+def raised_knob(m, high):
+    """A knob that stands on the lid, on the coupler."""
+    x, y = ENCODER
+    r, low = RAISED_KNOB[0], Z_TOP + RAISED_KNOB[3]
+    top = low + high
+    body = m.fuse(m.cyl(x, y, low + 0.6, top - 1.2, r), m.cyl(x, y, top - 1.2, top, r, r - 1.2),
+                  m.cyl(x, y, low, low + 0.6, r - 0.6, r))
+    return m.clean(m.cut(body, *grip(m, r, low - 1.0, top - 2.4), hollow(m, top, *RAISED_DIMPLE),
+                         m.prism(hexagon(x, y, HEX + 0.2), "z", low - 1.0, low + HEX_DEEP + 0.3)))
 
 
 def speaker(m):
@@ -566,9 +640,9 @@ def readme(parts, got):
     bed = " × ".join(str(5 * math.ceil((v + 2) / 5)) for v in parts[0]["size"][:2])
     images = "../images/osw-3d-case"
 
-    def table(half):
+    def table(group):
         rows = ["| File | Pieces | Size as printed | Plastic |", "|---|---|---|---|"]
-        for p in (p for p in parts if p["half"] == half):
+        for p in (p for p in parts if p["group"] == group):
             rows.append(f"| [`{Path(p['file']).name}`]({p['file']}) | {len(p['places'])} | "
                         + " × ".join(f"{v:.0f}" for v in p["size"]) + f" mm | {got[p['name']]['volume'] / 1000:.0f} cm³ |")
         return "\n".join(rows)
@@ -584,57 +658,73 @@ A first draft, not printed yet. How to print it, what else it needs and how to p
 
 Every file lies as it is printed and needs no supports. The bottom and the lid need a bed of {bed} mm.
 
-{table(False)}
+{table("")}
 
 For a CAD program, all parts in their places: [`{NAME}.step`]({NAME}.step).
+
+## Optional: a knob that stands on the lid
+
+The knob above is sunk into the lid. Here is the lid with a small opening instead, over which a knob of 36 mm stands,
+the high or the low one, on the coupler to the encoder. If the lid above is printed already, or comes in halves, the
+ring makes its opening small ([CASE.md](../../CASE.md#the-knob-sunk-or-raised)).
+
+{table(RAISED)}
 
 ## Optional: bottom and lid in halves
 
 Only for a printer whose bed is too short: they fit on 180 × 180 mm and replace the bottom and the lid above. Screws
 hold the halves together inside ([CASE.md](../../CASE.md#printing)).
 
-{table(True)}
+{table(HALVES)}
 """
 
 
 def build():
     import occt
-    (OUT / HALVES).mkdir(parents=True, exist_ok=True)
+    for group in (HALVES, RAISED):
+        (OUT / group).mkdir(parents=True, exist_ok=True)
     m = occt.Model()
     middle = (W / 2, H / 2)
     parts = []
 
-    def part(name, how, at, solid, places=None, half=False):
+    def part(name, how, at, solid, places=None, group=""):
         parts.append({"name": name, "colour": COLOURS[name.split("-")[0]], "how": how, "at": at, "solid": solid,
-                      "places": places or [at], "half": half})
+                      "places": places or [at], "group": group})
 
     part("bottom", FLAT, (*middle, Z_BASE), bottom(m))
     part("lid", OVER, (*middle, Z_TOP), lid(m))
     places = [(x, y, SWITCH[2]) for x, y in BUTTONS]
     part("button", FLAT, places[0], button(m, *BUTTONS[0]), places)
-    part("knob", FLAT, (*ENCODER, Z_TOP + KNOB[2]), knob(m))
-    part("coupler", OVER, (*ENCODER, Z_TOP + KNOB[2] + 8.6), coupler(m))
+    part("knob", FLAT, (*ENCODER, KNOB[1]), knob(m))
+    high, low, gap = RAISED_KNOB[1:]
+    small = "lid-small-opening"
+    part(small, OVER, (*middle, Z_TOP), lid(m, sunk=False), group=RAISED)
+    part("coupler", OVER, (*ENCODER, Z_TOP + gap + HEX_DEEP), coupler(m), group=RAISED)
+    part("knob-raised", FLAT, (*ENCODER, Z_TOP + gap), raised_knob(m, high), group=RAISED)
+    part("knob-raised-low", FLAT, (*ENCODER, Z_TOP + gap), raised_knob(m, low), group=RAISED)
+    part("ring", OVER, (*ENCODER, Z_TOP), ring(m), group=RAISED)
     whole = {p["name"]: p["solid"] for p in parts}
-    apart = [("lid", "bottom"), ("lid", "button"), ("lid", "coupler"), ("lid", "knob"), ("knob", "coupler"),
-             ("knob", "button")]
+    apart = [("lid", "bottom"), ("lid", "button"), ("lid", "knob"), ("knob", "button"), (small, "bottom"),
+             (small, "button"), (small, "coupler"), (small, "knob-raised"), ("knob-raised", "coupler"),
+             ("knob-raised", "button"), ("knob-raised-low", "coupler"), ("ring", "coupler"), ("ring", "knob-raised")]
 
     for name, solid, how, x, z, mid in (
             ("bottom", bottom(m, True), FLAT, SPLIT_BOTTOM, Z_BASE, Z_FLOOR + FLANGE[2] / 2),
             ("lid", lid(m, True), OVER, SPLIT_LID, Z_TOP, Z_IN - FLANGE[1] / 2)):
         left, right = halves(m, solid, x, mid, C["flange_screws"][name])
         whole |= {name + " in halves": solid, name + "-left": left, name + "-right": right}
-        part(name + "-left", how, ((x - OUTER) / 2, H / 2, z), left, half=True)
-        part(name + "-right", how, ((x + W + OUTER) / 2, H / 2, z), right, half=True)
+        part(name + "-left", how, ((x - OUTER) / 2, H / 2, z), left, group=HALVES)
+        part(name + "-right", how, ((x + W + OUTER) / 2, H / 2, z), right, group=HALVES)
         apart.append((name + "-left", name + "-right"))
     apart.append(("lid in halves", "bottom in halves"))
 
     for p in parts:
         m.ask(p["solid"], p["name"])
-        p["file"] = f"{HALVES}/" * p["half"] + f"{NAME}-{p['name']}.stl"
+        p["file"] = f"{p['group']}/" * bool(p["group"]) + f"{NAME}-{p['name']}.stl"
         m.stl(print_pose(m, p["solid"], p["how"], *p["at"]), OUT / p["file"])
     step = {}
     for p in parts:
-        if not p["half"]:
+        if not p["group"]:
             for i, at in enumerate(p["places"]):
                 name = p["name"].capitalize() + (f" {i + 1}" if len(p["places"]) > 1 else "")
                 step[name] = (p["solid"] if i == 0 else m.moved(p["solid"], *(a - b for a, b in zip(at, p["at"]))),
@@ -659,7 +749,7 @@ def build():
                                  "volume_cm3": round(g["volume"] / 1000, 1),
                                  "places": [place_matrix(p["how"], *at) for at in p["places"]]}))
     (OUT / "case.json").write_text(
-        f'{{"stamp": "{stamp()}",\n "engraved": {ENGRAVED},\n "speaker": '
+        f'{{"stamp": "{stamp()}",\n "engraved": {ENGRAVED},\n "encoder": {json.dumps(ENCODER)},\n "speaker": '
         + json.dumps({"type": C["speaker"][0], "at": [*SPEAKER_AT, Z_IN]})
         + ',\n "parts": [\n  ' + ",\n  ".join(lines) + "\n ]}\n", encoding="utf-8")
     (OUT / "README.md").write_text(readme(parts, got), encoding="utf-8", newline="\n")

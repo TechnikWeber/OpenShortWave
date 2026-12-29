@@ -1021,6 +1021,31 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        pictures are the English originals; `docs/blog_pictures.py` copies them again after a change. The post of
        6 December with its updates is deleted, as the owner asked; the history of its repository keeps it.
      - The owner's rule from now on: whatever is added, everything that shows it is updated in the same go.
+   - z39. **The encoder moved, a larger knob, sunk into the lid, 29 December 2026.**
+     - **The places** (the owner's wish, approved from a proposal with pictures): the encoder in the middle between the
+       display and the first button, 9 mm to the left and 4 mm to the rear on both boards, H6 and four small parts with
+       it. The terminal of the loudspeaker, which stood in between, is behind the display on the 25 W board, right below
+       the loudspeaker, and beside the rear right corner of the display on the 5 W board.
+     - **The copper:** besides ground six nets were routed again on the 25 W board and seven on the 5 W board, those of
+       the encoder and of the loudspeaker, +3V3 and a short piece of I2C_SDA; no RF, clock, PA or envelope line. The
+       lines to the loudspeaker are shorter, 45 and 32 (25 W) or 81 and 63 (5 W) instead of 116 and 79 mm. The ground
+       planes have as much copper as before or a little more (In2 +1.2 and +0.6 cm²). ERC, DRC, parity, the netlist and
+       the layout check find nothing, the last one with the same figures as before.
+     - **The board bends as little as before** at the encoder, at most 0.09 mm at 10 N, since H6 moved with it
+       (`sim/mech/plate.py` again).
+     - **The knob** has 34 instead of 28 mm. The owner had noticed that a hand which paints for SSTV or taps on the
+       display lies right on it: so it is sunk into the lid now, flush with it, with 1.25 mm of room all round, and sits
+       on the shaft without a coupler. For its grip the lid became 3.6 mm thick and lies 1 mm above the glass; the case
+       is 39.9 instead of 38.8 mm high. At the 5 W case three slots of the vents end in a bow round it.
+     - **As an option** a raised knob of 36 mm, 13 or 8 mm high, on its coupler, with a lid that has a small opening; a
+       ring makes the opening of the standard lid small, also of the one in halves, which got a screw under the knob,
+       since the opening cuts its edge.
+     - **Shown anew:** the 3D view, the 3D pictures, the pictures of the case with a third one of the knobs, the floor
+       plans, the layers, the prints at 1:1, the pictures for reviewers, how the board is fastened, the blog post.
+     - **Not in a release yet:** the new version of the boards waits for the owner's word. The workflow `release.yml`
+       would pack the raised knob into the zip of the case as well.
+     - **Found beside it:** `stitch.py` would add three ground vias on the 25 W board that were missing before; for the
+       owner to decide (NEXT.md). Two wishes for the firmware stand there too.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

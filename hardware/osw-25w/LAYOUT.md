@@ -261,7 +261,7 @@ sink and under the front plate. It runs with KiCad's Python and in the workflow 
 
 | Item | State |
 |---|---|
-| Outline | 280 × 150 mm (v0.3), corners r = 3 mm, fourteen M3 holes on GND. Ten hold the board ([in the case](README.md#fastening-in-the-case)): H1 (4, 4) and H2 (276, 4) in the rear corners, H4 (276, 50.5) on the right edge, H6 (135.5, 146) in front of the encoder; since 27 December 2026 H9 (178, 4) beside the antenna jack, H10 (119, 4) on the rear edge and H11 (216, 52.5) between the low-pass bank and the networks; since 28 December H12 (51, 146) between the microphone and the phones jack, H13 (171.6, 146.6) left of the heat sink, with a ring of 5.5 instead of 6.4 mm, and H14 (276, 146) in the front right corner ([sim/mech](../../sim/mech/README.md)). H3 (4, 146), H5 (106.04, 91.1), H7 (4, 91.1) and H8 (106.04, 146) carry the display. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
+| Outline | 280 × 150 mm (v0.3), corners r = 3 mm, fourteen M3 holes on GND. Ten hold the board ([in the case](README.md#fastening-in-the-case)): H1 (4, 4) and H2 (276, 4) in the rear corners, H4 (276, 50.5) on the right edge, H6 (126.5, 146; until 29 December 2026 135.5, 146) in front of the encoder; since 27 December 2026 H9 (178, 4) beside the antenna jack, H10 (119, 4) on the rear edge and H11 (216, 52.5) between the low-pass bank and the networks; since 28 December H12 (51, 146) between the microphone and the phones jack, H13 (171.6, 146.6) left of the heat sink, with a ring of 5.5 instead of 6.4 mm, and H14 (276, 146) in the front right corner ([sim/mech](../../sim/mech/README.md)). H3 (4, 146), H5 (106.04, 91.1), H7 (4, 91.1) and H8 (106.04, 146) carry the display. The three jacks sit in the front edge, and their footprints close the outline there: moving a jack away from the edge opens the outline |
 | Stack-up | 4 layers, 1.6 mm, JLCPCB JLC04161H-7628 (see [Stack-up](#stack-up-and-layers)) |
 | Net classes and rules | 9 net classes besides Default and 3 custom rules (see [Rules](#net-classes-and-rules)) |
 | Placement | 446 footprints (73 parts not fitted in the first build), no overlapping courtyards, in the floor plan approved on 21 December 2026 ([placement of v0.3](#placement-of-v03-22-december-2026)). The low-pass toroids and the RF chokes stand on the board, both winding ends on pads under the core; the series inductors of the networks (T106) lie flat |
@@ -292,7 +292,7 @@ A suggested order:
 7. Check the 3D view: jack fronts, the USB connector of the Pico, nothing under the display higher than 7 mm, and
    the heights for the flat front plate: the glass of the display lies 22.65 mm above the board, nothing else may
    reach that high (the T68 toroids stand ≈ 18.8 mm high, the terminals 8.5 mm); only the encoder shaft does, which
-   ends 26.6 mm above the board and gets an extension, and the heat sink (26 mm), whose fins go up through the
+   ends 26.6 mm above the board and carries the knob, and the heat sink (26 mm), whose fins go up through the
    cutout of the plate.
 
 ## Stack-up and layers
@@ -643,9 +643,10 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   about 21 mm with two vias, to R1032 next to C1021, whose other end joins LCD_RST (the display's reset under the
   firmware's control).
 - **Loudspeaker amplifier:** C1019 and C1020 at the VDD pin of U1002, C1018 at BYPASS. SPK_O1 and SPK_O2 side by
-  side to J1006 (they carry opposite currents), 0.5 mm. J1006 sits right of the display, ≈ 55 mm from U1002: run the
-  pair along the front, below the envelope buck, not through its hot loop. SPK_IN comes from the break contact of
-  J1004 as an analog line, away from the envelope buck and the PA.
+  side to J1006 (they carry opposite currents), 0.5 mm. J1006 stands behind the display since 29 December 2026 (before,
+  right of it at the front edge): the pair runs to it under the display on F.Cu, 45 and 32 mm without a via, far from
+  the envelope buck. SPK_IN comes from the break contact of J1004 as an analog line, away from the envelope buck and the
+  PA.
 - **Internal microphone** (not fitted since 28 December 2026): MK1001 sits at the front edge under the display (its
   capsule at x ≈ 28.5 mm, 5 mm from the edge), C1016 right at it, on the break contact of J1002. Fitted, it needs a sound
   hole in the front panel, just above the board, which the [printed case](../CASE.md) has.
@@ -688,8 +689,8 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
 - **J102:** the wire entry of the screw terminal must face the rear edge. Its footprint marks the entry on F.Fab.
 - **Accessory port:** the box header J903 sits on the bottom (not fitted in the first build), its key towards the
   front edge, pin 1 at its right end seen from above. With the plug on it the ribbon reaches ≈ 15 mm below the
-  board: the columns under the board need about 20 mm. The entry of the loudspeaker terminal J1006 faces the front
-  edge.
+  board: the columns under the board need about 20 mm. The entry of the loudspeaker terminal J1006, behind the
+  display, faces right.
 - **Footprints drawn from datasheets** (`osw:L_Toroid_T68_Vertical`, `osw:L_Toroid_T106_Horizontal`,
   `osw:T_Toroid_FT37_Coupler_Vertical`, `osw:EPC2052`, the heat sink with its spacers, the Würth BNC jack, encoder
   and screw terminals and the Samtec socket J1005): print the board at 1:1
@@ -744,7 +745,7 @@ parts below, to be checked with the footprints.
 | Power | as on v0.2, DC input at the rear edge; a P-MOSFET instead of D101, F101 for 5 A | 46 × 31 mm | [converter and supply](../../sim/pa/README.md#envelope-converter-and-supply-at-25-w) |
 | Free | between the MCU row and the display, under nothing and of any height | 122 × 30 mm | a reserve for what the schematic of v0.3 adds; test points |
 | Under the display | front supply, audio, display socket and the jacks move to the front with it; where the converter of v0.2 sat, 37 × 32 mm stay free | 108 × 62 mm | as approved on 10 December |
-| Front | controls (encoder, two buttons) right of the speaker terminal, 48 mm as on v0.2; the accessory header J903 behind them, its ribbon to the rear inside the case as on v0.2 | | the front right corner of v0.2 now holds the heat sink |
+| Front | controls (encoder, two buttons) right of the speaker terminal, which moved behind the display on 29 December 2026, 48 mm as on v0.2; the accessory header J903 behind them, its ribbon to the rear inside the case as on v0.2 | | the front right corner of v0.2 now holds the heat sink |
 
 The relays in the transmit path (K11x1, K901, K12x1) carry 0.71 A at a 25 W carrier into 50 Ω, more for the
 milliseconds into a mismatch before the firmware takes V_ENV back. Omron rates the G6K for 2 A of carry current, 1 A of
@@ -799,8 +800,8 @@ sink (x 175–272), at the height of the fins, about 5–20 mm above the board. 
 room air flows in at the front, warms up in the fin channels and leaves upwards through the cutout, like a chimney.
 The heat path assumes the fins in the room air ([sim/pa](../../sim/pa/README.md#heat-path-at-25-w)); without the slots
 the channels would draw the warm air of the case, and a closed case makes the junction 11 K hotter. The
-[printed case](../CASE.md) of 29 December 2026 follows this with a lid that is 3 mm thick and ends 0.5 mm above the
-glass: the fins end flush with its top, the cutout leaves 1.5 mm around them, and a small wall of the lid closes the
+[printed case](../CASE.md) of 29 December 2026 follows this with a lid that is 3.6 mm thick and ends 1 mm above the
+glass: the fins end 1.2 mm below its top, the cutout leaves 1.5 mm around them, and a small wall of the lid closes the
 wide gap between the fins at the rear, so that no finger reaches the chokes behind the heat sink.
 
 **When routing:**
@@ -1056,3 +1057,14 @@ be moved in KiCad. Coordinates as in the placement above (board corner at 0, 0).
     the 5 W board, with +5VP at TP803; TP811 to TP841 keep the band of their stage, and only TP105 has no room. "PA
     control" stands at U802, "Relay driver" right of U205. The designator of R910 moved to the right of its resistor.
     The old single "Low-pass" is gone. DRC, parity, the netlist and the layout check find nothing.
+18. **The encoder and the terminal of the loudspeaker moved** (29 December 2026, the owner's wish, for a larger knob;
+    [README](README.md#since-the-release-v031)). SW1001 went from (135.5, 135.5) to (126.5, 131.5), H6 from (135.5, 146)
+    to (126.5, 146), C1001 and C1002 to its left, R1001 and R1002 to its right; J1006 went from the front edge between
+    the display and the encoder to (71.5, 75.5) behind the display, its wire entry to the right. SPK_O1 and SPK_O2 run
+    under the display on F.Cu, 45.1 and 32.3 mm without a via (before, 116 mm with eight and 79 mm with four vias).
+    ENC_A and ENC_B come on In2 as before and end 9 mm earlier, ENC_SW reaches its old via with 9 mm on B.Cu, and +3V3
+    has a short piece on F.Cu to the two resistors. No other net but ground was touched. `stitch.py` put three ground
+    vias into fill that this had cut off. In1 has 395.6 cm² of ground as before, In2 362.0 instead of 360.8 cm² in 37
+    instead of 40 pieces, and as many B.Cu tracks as before cross a slot in it, none of them an RF, clock, PA or
+    envelope line. DRC, parity, the netlist and the layout check find nothing, the latter with the same figures as
+    before.

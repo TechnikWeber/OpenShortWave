@@ -126,7 +126,7 @@ jobs:
           if [ -f "$PRJ/case/README.md" ]; then
             boxed=yes
             mkdir -p "out/$TAG-case"
-            (cd "$PRJ/case" && cp -r -- *.stl *.step optional-halves "$OLDPWD/out/$TAG-case/")
+            (cd "$PRJ/case" && cp -r -- *.stl *.step optional-* "$OLDPWD/out/$TAG-case/")
             sed -e "s#](\.\./images/#]($repo/raw/$TAG/$DOCS/images/#g" -e "s#](\.\./\.\./#]($at/hardware/#g" \
               "$PRJ/case/README.md" > "out/$TAG-case/README.md"
             cp hardware/LICENSE "out/$TAG-case/LICENSE"
@@ -192,8 +192,8 @@ jobs:
             row "$TAG-board.glb" "The board as fitted with every model, for 3D viewers and Blender."
             if [ $boxed = yes ]; then
               row "$TAG-case.zip" "The case for a 3D printer, a first draft: the STL files as they are printed, the\
-                bottom and the lid also in halves for a short bed, and a STEP file ([printing it and putting it\
-                together]($at/hardware/CASE.md))."
+                bottom and the lid also in halves for a short bed, a raised knob as an option, and a STEP file\
+                ([printing it and putting it together]($at/hardware/CASE.md))."
             fi
             row SHA256SUMS "The checksums of these files."
             row "Source code" "The repository at this tag: the KiCad project, the documents, the simulations and\
