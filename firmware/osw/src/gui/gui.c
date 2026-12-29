@@ -637,12 +637,8 @@ static void bt_freq(int i, char *buf, size_t n) {
         bool cw = r->mode == MODE_CW || r->mode == MODE_CWR, dig = r->mode == MODE_DIGU || r->mode == MODE_DIGL;
         int reg = (r->region >= 1 && r->region <= 3) ? r->region - 1 : 0;
         f = cw && b->cw_hz ? b->cw_hz : dig && b->ft8_hz ? b->ft8_hz : b->ssb_hz ? b->ssb_hz : b->lo_hz[reg];
-        if (r->mode == MODE_LSB || r->mode == MODE_USB)
-            m = b->usb ? "USB" : "LSB";
-        else {
-            gk_upper(mu, mode_name(r->mode), sizeof mu);
-            m = mu;
-        }
+        gk_upper(mu, mode_name(app_band_mode(i)), sizeof mu);
+        m = mu;
     }
     int ch = b && (b->flags & BAND_F_CB) && g_app.set.cb_knob ? cb_channel(f) : 0;
     if (ch)

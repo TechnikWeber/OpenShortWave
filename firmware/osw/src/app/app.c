@@ -803,6 +803,18 @@ bool app_band_step(int dir) {
     return app_band_select(next);
 }
 
+osw_mode app_band_mode(int band) {
+    const osw_radio *r = &g_app.radio;
+    const osw_band *b = bands_get(band);
+    bool cb = b && (b->flags & BAND_F_CB) && g_app.set.cb_knob;
+    bool ssb = r->mode == MODE_LSB || r->mode == MODE_USB;
+    if (!cb && app_cb_knob() && (r->mode == MODE_FM || r->mode == MODE_AM))
+        ssb = true;
+    if (!b || !ssb)
+        return r->mode;
+    return cb ? MODE_FM : b->usb ? MODE_USB : MODE_LSB;
+}
+
 bool app_band_select(int band) {
     osw_radio *r = &g_app.radio;
     int reg = (r->region >= 1 && r->region <= 3) ? r->region - 1 : 0;
@@ -816,10 +828,11 @@ bool app_band_select(int band) {
         nf = b->ft8_hz;
     if (!nf)
         nf = b->lo_hz[reg];
+    osw_mode m = app_band_mode(band);   // it depends on the band before
     if (!radio_set_vfo(r, r->cur, nf))
         return false;
-    if (r->mode == MODE_LSB || r->mode == MODE_USB)
-        radio_set_mode(r, b->usb ? MODE_USB : MODE_LSB);
+    if (m != r->mode)
+        radio_set_mode(r, m);
     return true;
 }
 

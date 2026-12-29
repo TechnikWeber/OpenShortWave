@@ -223,7 +223,6 @@ static int c_mode(out_t *o, int argc, char **argv) {
 }
 
 static int c_band(out_t *o, int argc, char **argv) {
-    osw_radio *r = &g_app.radio;
     if (argc > 1) {
         if (!strcmp(argv[1], "up") || !strcmp(argv[1], "down")) {
             app_band_step(argv[1][0] == 'u' ? 1 : -1);
@@ -231,10 +230,7 @@ static int c_band(out_t *o, int argc, char **argv) {
             int i = bands_by_name(argv[1]);
             if (i < 0)
                 return usage(o, "band up|down|<name>   e.g. band 40m");
-            const osw_band *b = bands_get(i);
-            radio_set_vfo(r, r->cur, b->ssb_hz ? b->ssb_hz : b->lo_hz[0]);
-            if (r->mode == MODE_LSB || r->mode == MODE_USB)
-                radio_set_mode(r, b->usb ? MODE_USB : MODE_LSB);
+            app_band_select(i);   // as a tap on the display does
         }
     }
     if (argc <= 1) {

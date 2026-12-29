@@ -116,6 +116,9 @@ bool app_band_step(int dir);
 int app_power_index(void);             // max_pep_dw of the transmit frequency's band (11 m: OSW_BANK_COUNT), -1 none
 void app_power_step(int d);            // its power by d steps (1 W; 0.5 W on the 5 W board); a transmission follows
 bool app_band_select(int band);        // a band of bands.h, on its usual frequency for the mode
+// The mode it begins with: SSB on the band's usual side, FM on 11 m while the knob steps through the CB channels, and
+// any other mode stays. FM and AM from those channels do not: another band begins with its SSB.
+osw_mode app_band_mode(int band);
 // The knob turned by d detents, for what it does now; accel: the encoder's acceleration when it tunes.
 void app_knob_turn(int d, uint32_t now, bool accel);
 // The knob in the lid is turned or pushed easily by the hand that taps the display (the owner's wish of 29 December

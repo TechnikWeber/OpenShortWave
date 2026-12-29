@@ -473,11 +473,10 @@ LVGL's own heap is 64 kB: in the browser, which has 32-bit pointers as the RP235
 37 kB with the band sheet open (`gui status`). A change of screen builds the new one from nothing, so all screens share
 one memory for their pixels and FFTs (`gk_pool`, 181 kB, the receive screen's spectrum and waterfall being the
 largest) and one for their state (`gk_state`, 11 kB: the shown screen's struct lies there, and `GK_STATE` in
-`gui_kit.h` checks when compiling that each fits); the firmware takes 518,888 of the RP2350's 524,288 bytes of RAM (99
-%, 29 December 2026; 5.4 kB are left, and nothing takes more while it runs). The DMA rings, aligned to their size (8 kB
-at most), lie at the start of RAM, where that costs nothing (`platform/rp2350/ld`; at the start of `.bss` the gap before
-them grew by up to 8 kB whenever `.data` passed a boundary). For the first start of a board, the console has what may
-need setting:
+`gui_kit.h` checks when compiling that each fits); the firmware takes 518,888 of the RP2350's 524,288 bytes of RAM
+(99 %, 29 December 2026; 5.4 kB are left). The DMA rings, aligned to their size (8 kB at most), lie at the start of RAM,
+where that costs nothing (`platform/rp2350/ld`; at the start of `.bss` the gap before them grew by up to 8 kB whenever
+`.data` passed a boundary). For the first start of a board, the console has what may need setting:
 
 - `lcd turn on`, `lcd rgb on`, `lcd invert on` if the picture is upside down, red and blue are swapped or the colours
   are negative; `lcd clock 25` if the picture shows errors (the data sheet's limit is 15 MHz); then `set save`.
@@ -1159,6 +1158,8 @@ channels 41 to 80 on 26.565 to 26.955 MHz, and from 80 to 1 again. The channel s
 - **To the frequency and back:** the box CH switches between the two, a tap on the channel goes to the frequency, and so
   does the push of the knob, which picks the tuning step: on 11 m the channels come after the largest step. The choice
   is a setting (`cb_knob`), kept with `set save`; the channels are the standard.
+- **The mode:** from SSB the band begins in FM, which most stations use there; AM, CW and the data modes stay. From the
+  channels to another band FM and AM go, and its usual sideband comes back.
 - **Beside a channel** the display shows the frequency, and the first detent goes to the nearest channel.
 - **A tap or a drag in the spectrum** ends on the nearest channel, and the scan of the band goes from channel to
   channel.

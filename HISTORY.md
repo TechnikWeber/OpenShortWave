@@ -1117,7 +1117,8 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        learnt within a second. The power stays the same, and no limit has changed.
      - **CB channels:** 1 to 80 on the knob, the channel large on the display. 41 to 80 lie below the band in `bands.c`
        and stay receive only; that table has not changed. The scan of the band searched 11 m in FM between the channels,
-       in steps of 10 kHz from 26.970 MHz; now it goes from channel to channel.
+       in steps of 10 kHz from 26.970 MHz; now it goes from channel to channel. From SSB the band begins in FM, and the
+       next band in its usual sideband again.
      - **The knob rests** from the touch until half a second after it. Whatever ends a transmission still works, and a
        touch of more than 10 s does not count.
      - **Shown:** the CB channels are a new picture in the tour of the screens, in the animation and in the 3D view; FT8

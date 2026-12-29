@@ -99,6 +99,42 @@ static void test_channels(void) {
         CHECK(bands_find(1, cb_channel_hz(ch)) < 0, "channel %d is in no band: receive only", ch);
 }
 
+static osw_mode mode(void) {
+    return g_app.radio.mode;
+}
+
+static void test_cb_mode(void) {   // 11 m begins in FM, and the bands after it in SSB again
+    run("freq 14.2M", 0);
+    run("mode usb", 0);
+    run("band 11m", 100);
+    CHECK(dial() == 27185000 && mode() == MODE_FM, "from USB to 11 m: channel 19 in FM (%s)", mode_name(mode()));
+    run("band 11m", 20);
+    CHECK(mode() == MODE_FM, "11 m again: FM (%s)", mode_name(mode()));
+    run("band 40m", 100);
+    CHECK(mode() == MODE_LSB, "from there to 40 m: LSB (%s)", mode_name(mode()));
+    run("freq 24.95M", 20);
+    run("mode usb", 20);
+    run("band up", 100);
+    CHECK(dial() == 27185000 && mode() == MODE_FM, "a band up from 12 m: FM (%s)", mode_name(mode()));
+    run("mode am", 20);
+    run("band up", 100);
+    CHECK(dial() == 28400000 && mode() == MODE_USB, "from AM on a channel to 10 m: USB (%s)", mode_name(mode()));
+    run("mode fm", 20);
+    run("band 20m", 100);
+    CHECK(mode() == MODE_FM, "FM that was chosen on 10 m stays (%s)", mode_name(mode()));
+    run("mode cw", 20);
+    run("band 11m", 100);
+    CHECK(mode() == MODE_CW, "CW stays on 11 m (%s)", mode_name(mode()));
+    run("set cb_knob 0", 0);
+    run("mode usb", 20);
+    run("band 11m", 100);
+    CHECK(mode() == MODE_USB, "without the channels 11 m is a band as every other (%s)", mode_name(mode()));
+    run("mode fm", 20);
+    run("band 20m", 100);
+    CHECK(mode() == MODE_FM, "... and FM stays (%s)", mode_name(mode()));
+    run("set cb_knob 1", 0);
+}
+
 static void test_cb_knob(void) {
     run("set knob_quiet 1", 0);
     run("mode fm", 0);
@@ -343,6 +379,7 @@ void test_knob(void) {
     cons_exec(&g_app.con, "json on");
     simrx_start(true);
     run("rx status", 300);
+    test_cb_mode();
     test_cb_knob();
     test_cb_scan();
     test_cb_screen();
