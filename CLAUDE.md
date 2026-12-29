@@ -19,7 +19,7 @@ question needs it.
   sim/*/README.md), code, comments and figures. German is only in the owner's blog post (repository
   TechnikWeber/TechnikWeber.github.io, `_posts/2026-12-06-openshortwave-erst-gerechnet-dann-gebaut.md`; read its
   CLAUDE.md first). New results go into the English documents and, where they matter for the story, into the blog
-  post. Never add German documents to the repository. Not documents: the German labels of the 3D view for German
+  post. It links into `main` here: after moving a file or renaming a heading, correct its links. Never add German documents to the repository. Not documents: the German labels of the 3D view for German
   browsers, and the images with German labels that `--blog` writes for the blog post.
 - **Documents** of the project are Markdown files in the repository, not Claude Docs or Word files.
 - **The README stays short** (29 December 2026): it is the first look for visitors and must not deter them. It presents

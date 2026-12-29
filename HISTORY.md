@@ -988,7 +988,10 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        (`screen1-5w.png`).
      - **The releases** `osw-25w-v0.3.1` and `osw-5w-v0.3.1`: the same boards as v0.3, with the case as a zip and
        pictures of the board in its case and bare. The owner's rule from now on: wherever a board is shown, it is shown
-       in its case as well.
+       in its case as well. The Gerbers of both are those of v0.3, but for their date; the parts lists and positions are
+       identical.
+     - **The blog post** has an update with both boards and the case. Five of its links, dead since the folders moved on
+       27 December, lead to their files again: after moving a file, look at the links of the blog post too.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and
