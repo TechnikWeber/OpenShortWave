@@ -9,9 +9,10 @@ hides, and models.json, which lists them. The page has a switch between the two 
 - display.glb.gz: the 4" display module; models.json gives the corners of its active area and every screen of the
   firmware as this board shows it (firmware/osw/docs/ui, from firmware/osw/tools/ui_tour.py, with their names in
   screens.json), which this script copies to the folder ui beside the models, and the viewer shows on the display;
-- full.glb.gz: the parts that the first build leaves out (DNP): the loudspeaker amplifier, the internal microphone, the
-  accessory port on the bottom, a few fallbacks, and on the 25 W board the transmitter stages of 80 and 40 m with their
-  networks and relays;
+- full.glb.gz: the parts that the first build leaves out (DNP): the loudspeaker amplifier, the internal microphone, a
+  few fallbacks, and on the 25 W board the transmitter stages of 80 and 40 m with their networks and relays;
+- accessory.glb.gz: the accessory port, J903 on the bottom with its parts, which the first build leaves out too: a model
+  of its own, as the check of the case (casecheck.py) lets nothing else through the floor;
 - case-bottom.glb.gz, case-lid.glb.gz (with the buttons, the knob and its coupler) and case-speaker.glb.gz: the printed
   case (case.py, hardware/CASE.md), from the STL files in the folder case of the board, which case3d.py reads.
 
@@ -56,7 +57,15 @@ HW, PCB = boards.HW, boards.this().pcb
 MODELS = HW.parent / "web" / "3d" / "models"
 OUT = MODELS / boards.this().name
 DISPLAY = "/" + parts3d.DISPLAY
+ACCESSORY = "rfout.kicad_sch"   # the sheet of the accessory port; the parts it leaves out there are the port's
 UI = HW.parent / "firmware" / "osw" / "docs" / "ui"     # screens.json, and the screens of each board in its folder
+
+
+def accessory(f):
+    """A part of the accessory port that the first build leaves out."""
+    return f.IsDNP() and f.GetSheetfile() == ACCESSORY
+
+
 OBJECTS = (                 # file, name in English and German, whether only the full board has it, the 3D models it
                             # takes (footprint, model file), kicad-cli options; in this order they are loaded
     ("board.glb.gz", "the board", "Platine", False, lambda f, model: False,
@@ -66,7 +75,9 @@ OBJECTS = (                 # file, name in English and German, whether only the
     ("display.glb.gz", "the display", "Display", False, lambda f, model: model.endswith(DISPLAY),
      ["--no-dnp", "--no-board-body"]),
     ("full.glb.gz", "the other parts", "die übrigen Bauteile", True,
-     lambda f, model: f.IsDNP() and not model.endswith(DISPLAY), ["--no-board-body"]),
+     lambda f, model: f.IsDNP() and not accessory(f) and not model.endswith(DISPLAY), ["--no-board-body"]),
+    ("accessory.glb.gz", "the accessory port", "Zubehörbuchse", True, lambda f, model: accessory(f),
+     ["--no-board-body"]),
 )
 CASE = (                    # the objects of the case: file, name in English and German, the half of the case they are
                             # shown with, whether only the full board has it, the parts of case.py in it

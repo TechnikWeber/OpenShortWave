@@ -2,7 +2,8 @@
 
     cmake -S firmware/osw -B build/osw-host -G Ninja -DOSW_HOST=ON && cmake --build build/osw-host
     .venv/bin/python firmware/osw/tools/ui_tour.py                  # about a minute; writes firmware/osw/docs/ui
-    .venv/bin/python firmware/osw/tools/ui_tour.py --check          # ... compares them with it instead (the CI)
+    .venv/bin/python firmware/osw/tools/ui_tour.py --check          # ... compares them with it instead (the CI);
+                                                                    # with --out DIR it keeps what it has drawn
     .venv/bin/python firmware/osw/tools/ui_tour.py --only ft8 --out DIR     # one scene, to look at it
 
 It writes, all from the same run:
@@ -430,7 +431,12 @@ def difference(a, b):
     return d.max(), (int(x) * 16, int(y) * 16)
 
 
-def check(result):
+def check(result, keep=None):
+    if keep:                                                    # to look at what differs
+        for board, (stills, _) in result.items():
+            (keep / board).mkdir(parents=True, exist_ok=True)
+            for key, picture in stills.items():
+                picture.save(keep / board / f"{key}.png")
     bad = []
     source = (FW / "src" / "gui" / "gui.c").read_text(encoding="utf-8")
     entries = re.findall(r'\{"([^"]+)", ', re.search(r"\} k_menu\[\] = \{(.*?)\n\};", source, re.S).group(1))
@@ -468,7 +474,7 @@ def main():
     boards = args.board or BOARDS
     result = tour(args.sim.resolve(), args.only or SCENES, boards)
     if args.check:
-        check(result)
+        check(result, None if args.out == OUT else args.out)
         return
     size = 0
     for board, (stills, films) in result.items():

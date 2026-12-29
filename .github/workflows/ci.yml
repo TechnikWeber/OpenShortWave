@@ -145,7 +145,10 @@ jobs:
         run: |
           cmake -S firmware/osw -B build-sim -DOSW_HOST=ON
           cmake --build build-sim -j 4 --target osw_sim
-          python3 firmware/osw/tools/ui_tour.py --check --sim build-sim/osw_sim
+          python3 firmware/osw/tools/ui_tour.py --check --sim build-sim/osw_sim --out build-sim/ui
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: osw-screens, path: build-sim/ui }
 
   transceiver-pico:
     runs-on: ubuntu-latest
