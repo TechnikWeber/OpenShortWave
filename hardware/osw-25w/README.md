@@ -38,15 +38,14 @@ build leaves out ([osw-3d.png](images/osw-3d.png) shows the first build); the bo
 bottom. At the front right the heat sink lies on the four transistors, its fins up; behind it the four networks with
 their lying T106 inductors and standing T68 chokes, at the rear right the low-pass bank. The 4″ display is left out
 here so that the parts below it show; its four standoffs stand at H3, H5, H7 and H8. In the pictures above it shows the
-planned receive screen (a mockup, [firmware](../../firmware/osw/README.md#the-display)). Straight from the front:
-[osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)); the case pulled
-apart: [osw-3d-case-open.png](images/osw-3d-case-open.png). Every 3D model is in the repository, so the 3D viewer shows
-the whole board, the display included, from a fresh clone ([library](../lib/README.md)). To turn in the browser, without
-KiCad: the [3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with switches for the
-bare board, its parts, the display, the heat sink (to see the four stages under it), the parts the first build leaves
-out, the accessory port and the parts of the printed case (both hidden at the start), and buttons that put one of the
-six planned screens on the display or show the 5 W board. It is published from `main`; to see a change before it is
-merged, run `export3d.py --board 25w` and `python3 -m http.server -d web`, then open http://localhost:8000/3d/.
+receive screen as the firmware draws it ([every screen](../../firmware/osw/README.md#the-display)). Straight from the
+front: [osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)); the case
+pulled apart: [osw-3d-case-open.png](images/osw-3d-case-open.png). Every 3D model is in the repository, so the 3D viewer
+shows the whole board, the display included, from a fresh clone ([library](../lib/README.md)). To turn in the browser,
+without KiCad: the [3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page shows the board with
+every part ("Full") or as the first build fits it ("Light"), bare, in its printed case or in one half of it, and any
+screen of the firmware on the display. It is published from `main`; to see a change before it is merged, run
+`export3d.py --board 25w` and `python3 -m http.server -d web`, then open http://localhost:8000/3d/.
 
 ## What changed from v0.2
 

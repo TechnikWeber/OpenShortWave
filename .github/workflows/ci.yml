@@ -131,6 +131,22 @@ jobs:
             sim-report-bench
             screens
 
+  # The pictures of the screens in the documents, on the display of the 3D view and in the animation of the main page
+  # against what the firmware draws now, for both boards.
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: pip install numpy pillow
+      - name: every screen of the radio is shown as the firmware draws it
+        run: |
+          cmake -S firmware/osw -B build-sim -DOSW_HOST=ON
+          cmake --build build-sim -j 4 --target osw_sim
+          python3 firmware/osw/tools/ui_tour.py --check --sim build-sim/osw_sim
+
   transceiver-pico:
     runs-on: ubuntu-latest
     timeout-minutes: 30

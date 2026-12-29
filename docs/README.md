@@ -28,7 +28,7 @@ The [main page](../README.md) says in a few minutes what OpenShortWave is. Every
 
 | Document | What is in it |
 |---|---|
-| [The boards in pictures](06-pictures.md) | in the case and bare, floor plans, all layers |
+| [The boards in pictures](06-pictures.md) | in the case and bare, floor plans, all layers, every screen |
 | [Hardware](../hardware/README.md) | both boards compared, ordering at JLCPCB, soldering, checks, releases |
 | [Winding guide](../hardware/WINDING.md) | the toroids, one by one |
 | [The case](../hardware/CASE.md) | printing it and putting it together |
@@ -38,7 +38,7 @@ The [main page](../README.md) says in a few minutes what OpenShortWave is. Every
 
 | Document | What is in it |
 |---|---|
-| [Firmware](../firmware/osw/README.md) | what it does, the display, the calibrations, the console, the simulator |
+| [Firmware](../firmware/osw/README.md) | what it does, every screen, the calibrations, the console, the simulator |
 | [Si5351 quick test](../firmware/si5351-quicktest/README.md) | the measurement you can repeat with a breadboard in one evening |
 | [Measurements](../measurements/README.md) | the reports of every run on the bench |
 | [Antenna tuner](../sim/tuner/README.md) | the concept of the tuner that goes under the radio, computed |

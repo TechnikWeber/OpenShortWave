@@ -49,7 +49,8 @@ outputs stay in their safe state (PA_EN_N high, both inputs of the envelope half
 | `test/` | the PC tests; `web_smoke.mjs` uses the simulator of the browser as its page does, with Node |
 | `tools/gen_limits.py` | writes `src/core/limits_tab.c`, the limits of both boards, from `limits25.json` and `limits5.json` in `sim/pa/results`; the CI checks that it is current |
 | `tools/gen_sstv_ref.py` | writes `test/sstv_ref.h`: what pySSTV, another encoder, sends in each SSTV mode, for the tests ([SSTV in the radio](#sstv-in-the-radio)) |
-| `tools/ui_mockup.py` | the mockup of the planned screens in `docs/ui` ([The display](#the-display)) |
+| `tools/ui_tour.py` | the pictures of every screen in `docs/ui`, taken from the simulator, their overview and the animation; the CI checks that they are current ([The display](#the-display)) |
+| `tools/ui_mockup.py` | the mockup the screens were planned with (`docs/ui/osw-ui-mockup.png`) |
 | `tools/gen_fonts.py` | writes `src/gui/fonts.c` from the DejaVu fonts of matplotlib (Pillow): the sizes and characters the screens use; `--only <font> …` draws only these anew, as another version of Pillow draws every letter a little differently |
 
 Core 0 runs the console, CAT, the housekeeping, the settings and the display, and USB in an interrupt of the lowest
@@ -375,13 +376,21 @@ address makes the simulated radio the 5 W board.
 ## The display
 
 The 4″ display (480 × 320, ST7796S on SPI, the resistive touch through the XPT2046 on the module) gets its screens
-from LVGL; the spectrum and the waterfall OSW draws itself, pixel by pixel. The plan is the mockup the owner approved
-on 23 December 2026: six screens at the real size, drawn by [`tools/ui_mockup.py`](tools/ui_mockup.py) into
-[`docs/ui`](docs/ui) (Pillow and the DejaVu fonts of matplotlib; the signals, call signs and values are invented).
-The 3D image at the top of the [README](../../README.md) shows the first of them on the display, and the
-[3D view](https://technikweber.github.io/OpenShortWave/3d/) switches between all six.
+from LVGL; the spectrum and the waterfall OSW draws itself, pixel by pixel. All of them, as the firmware draws them:
 
-The six screens exist in the firmware (23 December 2026), as in the mockup, with what milestone M0 has behind them:
+![Every screen of the radio: receive, bands, frequency, memory, DSP, transmit, voice, CW, FT8, FT4, WSPR, four of SSTV, the antenna analyser, the menu, the settings, the self-test and the touch calibration](docs/ui/osw-ui.png)
+
+*The 25 W radio in the [simulator](#simulator); the band, its stations and their call signs are invented. One after the
+other and moving: [osw-ui.gif](docs/ui/osw-ui.gif); each one at its real size, 480 × 320: [25 W](docs/ui/25w),
+[5 W](docs/ui/5w).*
+
+[`tools/ui_tour.py`](tools/ui_tour.py) uses the simulated radio of either board and takes these pictures, in about a
+minute. The CI takes them again on every push and compares (`--check`): a changed screen, or a new entry in the menu,
+needs its picture. The 3D pictures show the receive screen on the display, the
+[3D view](https://technikweber.github.io/OpenShortWave/3d/) all of them. The plan was a
+[mockup](docs/ui/osw-ui-mockup.png) of six screens, which the owner approved on 23 December 2026.
+
+The screens, one by one:
 
 - **Receive** (`scr_rx.c`): the status line; the frequency (a tap on a digit makes it the tuning step); the S-meter;
   spectrum and waterfall over 48 kHz with the band plan and the passband, where a tap tunes to the signal and a drag
@@ -394,17 +403,18 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   tunes to it, STORE and then a channel puts the dial into it, SCAN goes through the channels that are set and stops
   on a signal. The band screen's SCAN, and a control given the action `scan`, scan the channels, or the band when no
   channel is set; again ends it ([The receiver](#the-receiver)).
-- **Transmit** (`scr_tx.c`): the transmit frequency; meters for power, SWR and the limiter (the compressor's gain
-  instead when it is on) while transmitting, the microphone's level while receiving (amber above VOX's level, for
-  setting the gain and VOX); the monitor of the own signal through the coupler's tap (12.5 Hz a pixel, from 1.5 kHz
-  under the carrier to 4.5 kHz above it); the readings of the PA and the protection's verdict on the dial (as `tx check`), or the transmission and
-  what limits its power. MIC picks the transmit audio and opens the voice memories (play, record), COMP the
-  compressor (off, 6 to 20 dB), EQ the equaliser's presets (flat, clear, DX, warm), PWR the power limit of the band,
-  VOX its level (off, 20 to 50 dB below full scale).
+- **Transmit** (`scr_tx.c`): the transmit frequency; meters for the peak envelope power and the SWR (each held for a
+  second, as speech has gaps) and for the limiter (the compressor's gain instead when it is on) while transmitting, the
+  microphone's level while receiving (amber above VOX's level, for setting the gain and VOX); the monitor of the own
+  signal through the coupler's tap (12.5 Hz a pixel, from 1.5 kHz under the carrier to 4.5 kHz above it); the readings
+  of the PA and the protection's verdict on the dial (as `tx check`), or the transmission and what limits its power. MIC
+  picks the transmit audio and opens the voice memories (play, record), COMP the compressor (off, 6 to 20 dB), EQ the
+  equaliser's presets (flat, clear, DX, warm), PWR the power limit of the band, VOX its level (off, 20 to 50 dB below
+  full scale).
 - **FT8** (`scr_ft8.c`): puts the radio in DIGU on the band's FT8 frequency and runs the decoder
   ([FT8 in the radio](#ft8-in-the-radio)); the slot of 15 s by the UTC clock, a waterfall of 0 to 3 kHz from the
   decoder's spectra (a row a second, a dotted line where a slot begins; the own signal while transmitting), where a
-  tap sets the transmit offset (`ft8_hz`), and the last slot's messages as in the mockup (UTC, SNR, DT, audio
+  tap sets the transmit offset (`ft8_hz`), and the last slot's messages (UTC, SNR, DT, audio
   frequency, text; CQ on green, the own callsign on amber), calls to the radio first, then the QSO's station, the
   CQs and the rest, each strongest first, with the radio's own message on top in red while a QSO runs. A tap on a
   message answers it; the line under the list shows the QSO. CQ calls CQ (again: stops), REPLY answers the first call
@@ -436,12 +446,12 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   the chosen one; a tap or the arrows choose, − and + change a number by its unit at once (as `set` does), SAVE
   writes the settings and with them the memory channels, BACK goes back. The callsign and the locator are text and
   stay with the console's `set`.
-- **Analyser** (`scr_ana.c`, MENU: Analyser; not in the mockup): SWEEP measures the SWR over the band of the dial at
+- **Analyser** (`scr_ana.c`, MENU: Analyser): SWEEP measures the SWR over the band of the dial at
   1 W ([The antenna analyser](#the-antenna-analyser)) and draws it as the points come: the reflection as the
   vertical scale (SWR 1 at the bottom, 1.5, 2 in amber, 3 and 5), the middle of the window of SWR 2 as a green
   line, and the window in the line above the plot. SWEEP again stops it, BAND picks the band, POINTS 21, 41 or 81.
   Leaving the screen ends a sweep.
-- **SSTV** (`scr_sstv.c`, MENU: SSTV; not in the mockup): the picture at its full size on the left, 253 of its 256
+- **SSTV** (`scr_sstv.c`, MENU: SSTV): the picture at its full size on the left, 253 of its 256
   lines, line by line as it comes; on the right its mode, the line, the time left, how far the signal is off tune, the
   sender's clock, the signal over the noise and a spectrum of its tones, with a button for the band's SSTV frequency
   and one that starts a picture by hand or stops it. PAINT paints a picture with the finger: twelve colours, three
@@ -453,8 +463,7 @@ The six screens exist in the firmware (23 December 2026), as in the mockup, with
   a refusal (no callsign, no clock) comes as a note.
 
 MENU (also the knob's long press) switches between them. A key whose function comes later says what and when, for
-2.5 s. `gui screen <name>` shows one, and the CI keeps a screenshot of each from the [simulator](#simulator)
-(artifact `osw-sim-report`).
+2.5 s. `gui screen <name>` shows one.
 
 On the board LVGL draws into two bands of 20 rows, which DMA sends to the ST7796S on SPI0 at 37.5 MHz (16-bit frames,
 the high byte first) while the next one is drawn; the touch (XPT2046 behind the SC18IS606) is read 30 times a second.
@@ -477,13 +486,6 @@ may need setting:
   the firmware resets it at every start, through GPIO1 of the touch bridge U1003 (open drain, 10 ms low, then
   120 ms for the controller), and lets each transfer finish before it reboots itself. `lcd reset` does it again
   and redraws the screen.
-
-![The receive screen as the firmware draws it, in the simulator in the browser: 14.200 MHz at S9, spectrum and waterfall with SSB stations, a CW station and a carrier](docs/ui/sim-receive.png)
-
-*The receive screen as the firmware draws it, at its real size: a screenshot of the
-[simulator in the browser](https://technikweber.github.io/OpenShortWave/sim/) on the invented 20 m band.*
-
-![Six planned screens of the firmware: receive, transmit, FT8, CW, bands and the self-test](docs/ui/osw-ui-mockup.png)
 
 Each screen has a status line at the top and six soft keys of 44 px at the bottom (CW: the keyboard); everything works
 with the knob and the two buttons as well. A dark theme: green marks receive and red transmit, cyan the spectrum, the passband and
@@ -880,7 +882,7 @@ two minutes. Written 28 December 2026 and tried in the simulator: the modes, the
 ([`src/dsp/sstv.c`](src/dsp/sstv.c), after J. L. Barber (N7CXI), "Proposal for SSTV Mode Specifications", Dayton 2000),
 receiving, painting, the kept pictures and sending.
 
-![Three screens of the radio: a painted antenna mast with the text CQ SSTV and the painter's colours; the same picture on the air, with the time left and STOP; and the picture coming back from the station Q1TV, line 187 of 256](docs/ui/sim-sstv.png)
+![Three screens of the radio: a painted antenna mast with the text CQ SSTV and the painter's colours; the same picture on the air, with the time left and STOP; and the picture coming back from the station Q1TV](docs/ui/osw-ui-sstv.png)
 
 *Painted, sent and come back, in the simulator: Q1TV of its invented band sends back the pictures it hears.*
 
@@ -1050,7 +1052,9 @@ country, and the levels on 20 m follow the mockup. What you hear is the firmware
   screen, and a console takes every command. The button Sound plays the receiver through the PC's loudspeakers
   (WebAudio, 15.625 kHz), with the radio's volume next to it.
 - **On the PC:** `osw_sim --gui`, then for example `gui tap x=340 y=200` (tunes 10 kHz up), `gui key 1` and
-  `gui pick 3` (40 m), `gui shot file=screen.png`.
+  `gui pick 3` (40 m), `gui shot file=screen.png`. An empty line lets 20 ms pass, as every line does, and `--utc <s>`
+  sets the clock at the start (Unix seconds): two runs then give the same pictures. `sim mic voice` puts somebody at
+  the microphone, `sim mic 1000` a tone.
 - **Either board:** the 25 W board, or with `--board 5w`, in the browser with `?board=5w` behind the address, the 5 W
   board: its ID, its stage with its limits, its sensors and its tap. `sim supply 0` pulls the plug of the 13.8 V,
   `sim supply 13.8` puts it back.

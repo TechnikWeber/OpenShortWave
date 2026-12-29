@@ -180,6 +180,8 @@ if(OSW_HOST)
     if(OSW_SANITIZE)
         add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g)
         add_link_options(-fsanitize=address,undefined)
+    elseif(NOT CMAKE_BUILD_TYPE AND NOT MSVC)   # the radio runs in simulated time: twice as fast, asserts stay
+        add_compile_options(-O2)
     endif()
     osw_add_lvgl()
     osw_add_ft8lib()

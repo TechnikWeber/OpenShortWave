@@ -1,4 +1,4 @@
-// The CW screen (docs/ui/screen4.png): the frequency and the S-meter, a spectrum of ±1.5 kHz around the dial with
+// The CW screen (docs/ui/25w/cw.png): the frequency and the S-meter, a spectrum of ±1.5 kHz around the dial with
 // the filter on it (from the receiver's decimated I/Q, so a station sits where its tone would be heard), the
 // decoder's text (rx_cw_text: its speed and the tone's SNR in its title), the text to send and a keyboard with the
 // usual texts. Showing it puts the receiver in CW. SEND keys the text (tx_cw_send: the transmitter comes on with the

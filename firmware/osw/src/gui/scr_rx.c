@@ -1,4 +1,4 @@
-// The receive screen (docs/ui/screen1.png): status line, the frequency with the tuning step underlined, the
+// The receive screen (docs/ui/25w/receive.png): status line, the frequency with the tuning step underlined, the
 // S-meter, spectrum and waterfall (wfall.c), six keys whose sheets slide in from below. Tap or drag in the spectrum
 // or the waterfall to tune, tap a digit of the frequency to make it the tuning step.
 // SPDX-License-Identifier: MIT

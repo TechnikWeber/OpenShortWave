@@ -3,8 +3,8 @@
 - osw-3d.png: as fitted, from above (KiCad leaves DNP parts out);
 - osw-3d-allbands.png: with every part, the options that are not fitted included, from above;
 - osw-3d-display.png: with every part, as osw-3d-allbands.png, and the 4" display on its standoffs, from the front left
-  (the picture at the top of the README); the display shows screen 1 of the planned GUI
-  (firmware/osw/docs/ui/screen1.png, for the 5 W board screen1-5w.png, from firmware/osw/tools/ui_mockup.py);
+  (the picture at the top of the README); the display shows the receive screen as the firmware draws it on this board
+  (receive.png in firmware/osw/docs/ui/25w or 5w, from firmware/osw/tools/ui_tour.py);
 - osw-3d-front.png: as fitted, with the display, the right part of the board straight from the front and without
   perspective; two lines mark the top of the display glass and of the tallest toroid, under the flat front plate.
   The heat sink of the PA of the 25 W board is left out of this view, so that the parts behind it show; a third line
@@ -49,7 +49,7 @@ from screen3d import put_screen
 
 L = bd.layout               # the numbers of the board
 HW, PCB, IMG = bd.HW, bd.PCB, bd.BOARD.images
-UI = HW.parent / "firmware" / "osw" / "docs" / "ui" / ("screen1-5w.png" if bd.BOARD.name == "5w" else "screen1.png")
+UI = HW.parent / "firmware" / "osw" / "docs" / "ui" / bd.BOARD.name / "receive.png"
 WIDTH = 1600                # px of the images in the documents
 TOP = ["--side", "top", "--zoom", "1.1"]
 SLANT = ["--side", "top", "--rotate", "-60,0,20", "--perspective", "--zoom", "1.0"]

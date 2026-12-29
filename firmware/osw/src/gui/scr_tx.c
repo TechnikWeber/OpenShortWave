@@ -1,4 +1,4 @@
-// The transmit screen (docs/ui/screen2.png): the transmit frequency, meters for power, SWR and the limiter (ALC),
+// The transmit screen (docs/ui/25w/transmit.png): the transmit frequency, meters for power, SWR and the limiter (ALC),
 // the monitor of the own signal through the coupler's tap, the PA panel with its readings and the protection's
 // verdict, keys for the microphone, compression, equaliser, power and VOX. While transmitting the meters show the
 // coupler's readings (tx.h), the monitor the spectrum of the own signal (the receiver on the tap) and the verdict
@@ -24,8 +24,9 @@
 #define MON_H 112
 #define MON_X0 120   // the carrier on the monitor: 6 kHz over 480 px, 12.5 Hz per pixel
 #define MB_N 3       // meters
-#define MB_W 100     // their bars
+#define MB_W 92      // their bars: 25.0 W has room beside them
 #define MON_DB 84.0f // the monitor's range under its top
+#define HOLD_MS 1000 // the power's peak and the SWR stay this long: speech has gaps
 typedef struct {
     gk_status st;
     lv_obj_t *txrx, *txrx_l, *band, *mode_l, *filt;
@@ -34,6 +35,8 @@ typedef struct {
     lv_obj_t *mb_cv[MB_N];
     alabel mb_n[MB_N], mb_v[MB_N];
     int mb_shown[MB_N];
+    float pep_w, swr;            // the readings held (0: none)
+    uint32_t pep_t, swr_t;
     lv_obj_t *comp_l, *eq_l;
     lv_obj_t *mon_cv, *mon_note;
     alabel mon_scale[5];
@@ -473,20 +476,32 @@ static void update(void) {
         snprintf(t, sizeof t, "TX = RX   \xc2\xb7   split off   \xc2\xb7   %s", vx);
     al_set(&T.f.info, t);
 
-    // the meters: the coupler while transmitting (the bar of power to the rated one, of SWR to 3, of the compressor to
-    // 20 dB or of the limiter to 12 dB); receiving, the microphone (for its gain and VOX's level) from -60 dBFS
+    // the meters: the coupler while transmitting (the peak envelope power, its bar to the rated one, the bar of the SWR
+    // to 3, of the compressor to 20 dB or of the limiter to 12 dB); receiving, the microphone (for its gain and VOX's
+    // level) from -60 dBFS
     bool comp = g_app.set.comp_db > 0 && (r->mode == MODE_USB || r->mode == MODE_LSB || r->mode == MODE_AM ||
                                           r->mode == MODE_FM);
     al_set(&T.mb_n[0], tx ? "PWR" : "MIC");
     al_set(&T.mb_n[2], comp ? "COMP" : "ALC");
     if (tx && m.running) {
-        bool enough = m.fwd_w > g_brd->ana_min_w;   // the coupler's diodes need so much to tell an SWR
-        draw_bar(0, osw_clampf(m.fwd_w / board_rated_w(), 0.0f, 1.0f), COL(K_RED));
-        snprintf(t, sizeof t, "%.1f W", (double)m.fwd_w);
+        uint32_t now = hal_ms();
+        float pep = m.pep_w > m.fwd_w ? m.pep_w : m.fwd_w;
+        if (pep >= T.pep_w || now - T.pep_t > HOLD_MS) {
+            T.pep_w = pep;
+            T.pep_t = now;
+        }
+        if (m.fwd_w > g_brd->ana_min_w) {   // the coupler's diodes need so much to tell an SWR
+            T.swr = m.swr;
+            T.swr_t = now;
+        } else if (now - T.swr_t > HOLD_MS) {
+            T.swr = 0.0f;
+        }
+        draw_bar(0, osw_clampf(T.pep_w / board_rated_w(), 0.0f, 1.0f), COL(K_RED));
+        snprintf(t, sizeof t, "%.1f W", (double)T.pep_w);
         al_set(&T.mb_v[0], t);
-        draw_bar(1, enough ? osw_clampf((m.swr - 1.0f) / 2.0f, 0.0f, 1.0f) : 0.0f, COL(K_AMBER));
-        if (enough)
-            snprintf(t, sizeof t, "%.1f", (double)m.swr);
+        draw_bar(1, osw_clampf((T.swr - 1.0f) / 2.0f, 0.0f, 1.0f), COL(K_AMBER));
+        if (T.swr >= 1.0f)
+            snprintf(t, sizeof t, "%.1f", (double)T.swr);
         else
             snprintf(t, sizeof t, "\xe2\x80\x93");
         al_set(&T.mb_v[1], t);
@@ -495,6 +510,7 @@ static void update(void) {
         snprintf(t, sizeof t, "%.0f dB", (double)g);
         al_set(&T.mb_v[2], t);
     } else if (!tx) {
+        T.pep_w = T.swr = 0.0f;
         bool loud = g_app.set.vox && m.mic_dbfs > -(float)g_app.set.vox_db;
         draw_bar(0, osw_clampf((m.mic_dbfs + 60.0f) / 60.0f, 0.0f, 1.0f), loud ? COL(K_AMBER) : COL(K_GREEN));
         if (m.mic_dbfs > -99.0f)

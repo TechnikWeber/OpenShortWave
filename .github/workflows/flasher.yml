@@ -21,7 +21,7 @@ on:
       - "hardware/tools/schgen/export3d.py"
       - "hardware/tools/schgen/case3d.py"
       - "hardware/tools/schgen/parts3d.py"
-      - "firmware/osw/docs/ui/**"          # the planned screens on the display of the 3D view
+      - "firmware/osw/docs/ui/**"          # the screens on the display of the 3D view
       - "firmware/osw/**"                  # the simulator
       - ".github/workflows/flasher.yml"
   workflow_dispatch:

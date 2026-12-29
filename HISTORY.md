@@ -992,6 +992,23 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        identical.
      - **The blog post** has an update with both boards and the case. Five of its links, dead since the folders moved on
        27 December, lead to their files again: after moving a file, look at the links of the blog post too.
+   - z38. **Every screen on the main page, a tidier 3D view, both output stages in the drawing, 29 December 2026.**
+     - **The drawing of the transmitter** on the main page showed the 25 W stages alone, since the one of the 5 W board
+       had given way to it. It shows both now, one or the other behind the same phase and envelope.
+     - **The screens:** `firmware/osw/tools/ui_tour.py` uses the simulated radio of either board as somebody would
+       (tunes, talks, makes a contact in FT8, paints an SSTV picture, sends it and gets it back) and takes 20 screens,
+       their overview and an animation of 44 s. They are on the main page, in the firmware's README and on the display
+       of the 3D pictures and of the 3D view, where the mockup of 23 December stood until now. The CI takes them again
+       on every push and fails if one is out of date or the menu has an entry without a picture.
+     - **What the tour found in the firmware:** the power meter of the transmit screen jumped with every syllable, and
+       "24.9 W" touched its bar. It shows the peak envelope power now and holds it for a second, as the SWR; the bars
+       are a little shorter. No limit and no protection has changed. The simulator has somebody at the microphone
+       (`sim mic voice`) and a clock that can start at a given second (`--utc`), and its host build is optimised, which
+       halves the time of the tests.
+     - **The 3D view,** as the owner wants it: 25 W or 5 W, "Full" with every part or "Light" as the first build, no
+       more checkboxes for the parts of the board; the case, its bottom, its lid; every screen. The buttons, the knob
+       and the loudspeaker belong to the lid.
+     - The owner's rule from now on: whatever is added, everything that shows it is updated in the same go.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

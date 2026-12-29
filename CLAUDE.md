@@ -29,6 +29,10 @@ question needs it.
   every calculation with its result and its diagram. A new document, picture or calculation gets its line there.
 - **Pictures of a board** (29 December 2026): wherever a board is shown (README, documents, releases, blog post), it is
   also shown in its printed case: once in the case and once bare, or the case pulled apart (`osw-3d-case-open.png`).
+- **Keep what is shown current** (29 December 2026): whenever something is added or changed, a screen, a part, the case,
+  update everything that shows it in the same go: the 3D view and its models, the 3D pictures, the overview and the
+  animation of the screens, the pictures in the documents and on the main page. Where a check can tell, it does:
+  `ui_tour.py --check`, `case.py --check`, `layoutcheck.py`.
 - **Parts** (28 December 2026): a standard part first, well stocked and cheap (Murata, Yageo, Samsung, TDK, KEMET for
   resistors and capacitors), Würth Elektronik first where it counts: antenna jack, DC jack, terminals, encoder, spacers,
   film capacitors and the inductors the boards have its footprints for. Every part has its number, resistors and
@@ -97,8 +101,8 @@ question needs it.
   Windows, writes into the `images` of the board `osw-3d.png` (as fitted; KiCad leaves DNP parts out) and
   `osw-3d-allbands.png` (a temporary copy without DNP marks), both from above without the display module,
   `osw-3d-display.png` (with every part, as `osw-3d-allbands.png`, and the display on its standoffs, from the front
-  left; one of the pictures at the top of the README; the display shows screen 1 of the planned GUI,
-  `firmware/osw/docs/ui/screen1.png`, on the 5 W board `screen1-5w.png`: `screen3d.py` finds the screen in a second
+  left; one of the pictures at the top of the README; the display shows the firmware's receive screen,
+  `receive.png` in `firmware/osw/docs/ui/25w` or `5w`: `screen3d.py` finds the screen in a second
   render with the active area pure green, `parts3d.display(key=True)`; `--only NAME` renders one image) and
   `osw-3d-front.png` (as fitted, the right part
   straight from the front without perspective, with lines at the top of the display glass and of the tallest toroid),
@@ -118,12 +122,14 @@ question needs it.
   `casepics.py --board 25w` (numpy and Pillow, seconds: the case from inside and the halves, with labels; `--blog FILE`
   the inside with German ones). The case follows the board: if it needs a change of the board, ask the owner.
 - 3D view on the web page (https://technikweber.github.io/OpenShortWave/3d/, `web/3d`, three.js 0.187.0 in
-  `web/3d/lib/three`, no CDN) shows both boards, the 25 W board first, with a switch, `?board=5w` in the address for the
-  5 W board, `?case` for the printed case, whose parts have a row of their own: `python3 export3d.py --board 25w` and
-  `--board 5w`, run like `render3d.py`, write the models to `web/3d/models/25w` and `web/3d/models/5w` (gzip-compressed
-  GLB files, one per object, and `models.json`; not in the repository). `models.json` also gives the corners of the
-  display's active area and the six planned screens (copied from `firmware/osw/docs/ui` to `web/3d/models/ui`), which
-  the viewer lays onto the display, with buttons to switch them. The workflow flasher.yml exports and publishes them on
+  `web/3d/lib/three`, no CDN) has few controls, as the owner wants it (29 December 2026): four buttons, 25 W and 5 W,
+  each "Full" (every part) or "Light" (the first build); three checkboxes, the case, its bottom, its lid (with buttons,
+  knob and loudspeaker); the view; and a button for every screen of the firmware. The address says what is shown:
+  `?board=5w`, `&build=light`, `&case` (or `case=bottom`, `case=lid`), `&screen=ft8`, `&lang=de`. `python3 export3d.py
+  --board 25w` and `--board 5w`, run like `render3d.py`, write the models to `web/3d/models/25w` and `web/3d/models/5w`
+  (gzip-compressed GLB files, one per object, and `models.json`; not in the repository). `models.json` also gives the
+  corners of the display's active area and the screens of the board (copied from `firmware/osw/docs/ui`, named in its
+  `screens.json`), which the viewer lays onto the display. The workflow flasher.yml exports and publishes them on
   every push to main that changes a board, a case, `hardware/lib`, `web/` or `firmware/osw` (it also builds the
   simulator, below); such runs keep the firmware of the latest release in the web flasher. To look at the page locally:
   `python3 -m http.server -d web`, then http://localhost:8000/3d/. A new object (the antenna tuner, say) is a new entry
@@ -136,11 +142,14 @@ question needs it.
   in the case: `.venv/bin/python hardware/tools/schgen/osw_25w/mounting.py`, after moving a hole or a spacer of the heat
   sink (`--german FILE` with German labels, for the owner). The board lies flat in the case, screwed down from above at
   its own holes; the owner wants no hex standoffs from below (28 December 2026).
-- The planned screens of the firmware: `.venv/bin/python firmware/osw/tools/ui_mockup.py` (Pillow and matplotlib's
-  DejaVu fonts) writes `firmware/osw/docs/ui` (screen1–6.png, 480 × 320, screen1-5w.png for the 5 W board, and the
-  overview osw-ui-mockup.png); `--blog FILE` also the overview with German captions. Another version of Pillow smooths
-  the letters differently: commit only the screens whose content has changed. After a change:
-  `render3d.py --only osw-3d-display.png` for both boards.
+- The screens of the firmware: `.venv/bin/python firmware/osw/tools/ui_tour.py` (the host build of the simulator, numpy
+  and Pillow; a minute) uses the simulated radio of both boards and writes `firmware/osw/docs/ui`: every screen in `25w`
+  and `5w`, `screens.json`, the overview `osw-ui.png`, the animation `osw-ui.gif` (both on the main page and in the blog
+  post) and `osw-ui-sstv.png`. Run it after every change of a screen; a new screen is a line in its `SCREENS` and its
+  steps in a scene. The CI runs it with `--check` and fails if a picture is out of date or an entry of the menu is
+  missing. If the receive screen has changed visibly, render the three pictures with the display again
+  (`render3d.py --only`: `osw-3d-display.png`, `osw-3d-case.png`, `osw-3d-case-open.png`, both boards).
+  `ui_mockup.py` draws the plan of 23 December 2026 (`osw-ui-mockup.png`), a record.
 - The fonts of the firmware's display: `.venv/bin/python firmware/osw/tools/gen_fonts.py` (the same fonts) writes
   `firmware/osw/src/gui/fonts.c` and `fonts.h`; rerun it after adding a size or a character to it.
 - One firmware for both boards: all that differs between them is in `firmware/osw/src/core/boards.c` and

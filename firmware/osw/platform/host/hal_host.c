@@ -99,6 +99,14 @@ static struct {
     int acc_n, acc_f;
 } T;
 
+static struct {   // the voice at the microphone (voice_sample)
+    uint32_t rng;
+    int phrase, syl;            // samples left
+    bool in_phrase, in_syl;
+    float level, pitch, env, ph, c[3], y1[3], y2[3];
+} V;
+static void voice_start(void);
+
 // What the real hardware does, against which the firmware calibrates itself (the console's sim pa, sim tx, sim
 // xtal). The defaults: what the chain assumes (txdsp.c), an ideal stage and an exact crystal.
 static struct {
@@ -336,6 +344,8 @@ void sim_set_stage(sim_stage s) {
 }
 
 void sim_set_mic(float hz, float amp) {
+    if (hz < 0.0f && T.mic_hz >= 0.0f)
+        voice_start();
     T.mic_hz = hz;
     T.mic_amp = amp;
 }
@@ -947,14 +957,67 @@ static void tx_hw_ms(void) {
     T.pep_w = T.fwd_w > T.pep_w ? T.fwd_w : T.pep_w;
 }
 
+// Somebody at the microphone (sim_set_mic with SIM_MIC_VOICE): the pulses of the vocal cords and some breath through
+// three formants that move from syllable to syllable, in phrases of one to three seconds. It always says the same.
+static float voice_uni(void) {
+    V.rng = V.rng * 1664525u + 1013904223u;
+    return (float)(V.rng >> 8) / 16777216.0f;
+}
+
+static void voice_start(void) {
+    memset(&V, 0, sizeof V);
+    V.rng = 7u;
+}
+
+static float voice_sample(void) {   // about 1 at the peaks of the loudest syllables
+    static const float fc[3] = {550.0f, 1350.0f, 2350.0f}, spread[3] = {250.0f, 500.0f, 350.0f};
+    static const float r[3] = {0.972f, 0.962f, 0.955f}, w[3] = {0.030f, 0.050f, 0.065f};
+    if (--V.phrase <= 0) {
+        V.in_phrase = !V.in_phrase;
+        V.phrase = (int)(15625.0f * (V.in_phrase ? 1.4f + 1.6f * voice_uni() : 0.12f + 0.25f * voice_uni()));
+        V.syl = 0;
+    }
+    if (--V.syl <= 0) {
+        V.in_syl = V.in_phrase && !V.in_syl;
+        V.syl = (int)(15625.0f * (V.in_syl ? 0.08f + 0.14f * voice_uni() : 0.02f + 0.05f * voice_uni()));
+        if (V.in_syl) {
+            V.level = 0.4f + 0.6f * voice_uni();
+            V.pitch = 105.0f + 45.0f * voice_uni();
+            for (int k = 0; k < 3; k++)
+                V.c[k] = 2.0f * r[k] * cosf(6.2831853f / 15625.0f * (fc[k] + spread[k] * (voice_uni() - 0.5f)));
+        }
+    }
+    V.env += ((V.in_syl ? V.level : 0.0f) - V.env) * 0.004f;   // 16 ms
+    V.ph += V.pitch / 15625.0f;
+    float x = 0.35f * (voice_uni() - 0.5f);
+    if (V.ph >= 1.0f) {
+        V.ph -= 1.0f;
+        x += 6.0f;
+    }
+    float y = 0.0f;
+    for (int k = 0; k < 3; k++) {
+        float n = x + V.c[k] * V.y1[k] - r[k] * r[k] * V.y2[k];
+        V.y2[k] = V.y1[k];
+        V.y1[k] = n;
+        y += w[k] * n;
+    }
+    return osw_clampf(y * V.env, -1.0f, 1.0f);
+}
+
 // The microphone, 15.625 samples a millisecond, while receiving too.
 static void mic_ms(void) {
     for (T.mic_acc += 15.625f; T.mic_acc >= 1.0f; T.mic_acc -= 1.0f) {
-        T.mic_ph += 6.2831853f * T.mic_hz / 15625.0f;
-        if (T.mic_ph > 6.2831853f)
-            T.mic_ph -= 6.2831853f;
+        float x;
+        if (T.mic_hz < 0.0f) {
+            x = voice_sample();
+        } else {
+            T.mic_ph += 6.2831853f * T.mic_hz / 15625.0f;
+            if (T.mic_ph > 6.2831853f)
+                T.mic_ph -= 6.2831853f;
+            x = sinf(T.mic_ph);
+        }
         if (T.mic_w - T.mic_r < 256u)
-            T.mic[T.mic_w++ & 255u] = T.mic_amp * sinf(T.mic_ph);
+            T.mic[T.mic_w++ & 255u] = T.mic_amp * x;
     }
 }
 

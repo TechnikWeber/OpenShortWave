@@ -63,6 +63,17 @@ A release holds everything for one radio: Gerbers, parts list, the two files for
 [order at JLCPCB](hardware/README.md#ordering-with-assembly-at-jlcpcb), schematic, 3D model and the case. Nothing of it
 has been built yet: order a board to build and test along, not as a finished radio.
 
+## On the display
+
+![The screens of the radio, one after the other: receive, transmit, CW, FT8, a picture painted, sent and received in SSTV, the antenna analyser and more](firmware/osw/docs/ui/osw-ui.gif)
+
+Everything works on the radio itself, with the finger or with the knob and the two buttons: SSB and CW, FT8 without a
+PC, even SSTV pictures that you paint on the display. The
+[simulator](https://technikweber.github.io/OpenShortWave/sim/) runs the same firmware in the browser, and
+[the firmware's page](firmware/osw/README.md#the-display) explains every screen:
+
+![All 20 screens of the radio on one page](firmware/osw/docs/ui/osw-ui.png)
+
 ## Design in one page
 
 **Receiver:** antenna → low-pass → relay → band-pass → Tayloe detector → low-noise op-amps → 24-bit codec → Pico 2.
@@ -78,8 +89,10 @@ the Si5351, whose square wave switches an efficient class E stage; the envelope 
 ![Polar transmitter: the receiver measures the radio's own transmitter](docs/figures/polar-block-diagram.svg)
 
 That needs few parts and little power, but it only gets clean with exact timing and a calibration. So a tap at the
-antenna jack leads back into the receiver, and the radio measures and corrects its own transmitter. No lab needed. (The
-drawing shows the 25 W board; the 5 W board has one stage for all bands.)
+antenna jack leads back into the receiver, and the radio measures and corrects its own transmitter. No lab needed.
+
+Only the output stage differs: the 25 W board has a GaN stage for each band, the 5 W board one stage of three BS170 for
+all of them.
 
 - **Bands:** each has its own filters on the board, switched by relays. 11 m is receive only.
 - **Modes:** SSB and CW, AM and FM to listen; FT8, FT4, WSPR and SSTV in the radio, without a PC. So far all of it runs

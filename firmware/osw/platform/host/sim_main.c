@@ -4,9 +4,11 @@
 //   --bench          only the Si5351, as on the bench Pico 2
 //   --quiet          no prompt and no echo (for programs such as tools/osw.py --sim)
 //   --gui            the display as well: gui commands, screenshots with gui shot
-// The board's receiver hears the invented band of simband.c; the clock is the PC's.
+//   --utc <s>        the clock at the start, Unix seconds (the PC's without it): the same every time
+// The board's receiver hears the invented band of simband.c. An empty line lets 20 ms pass, as every line does.
 // SPDX-License-Identifier: MIT
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
@@ -29,6 +31,7 @@ static void cat_out(const char *s, size_t n) {
 int main(int argc, char **argv) {
     bool bench = false, quiet = false, gui = false;
     osw_board_id board = BOARD_25W;
+    long long utc = (long long)time(NULL);
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--bench"))
             bench = true;
@@ -36,10 +39,12 @@ int main(int argc, char **argv) {
             quiet = true;
         else if (!strcmp(argv[i], "--gui"))
             gui = true;
+        else if (!strcmp(argv[i], "--utc") && i + 1 < argc)
+            utc = strtoll(argv[++i], NULL, 10);
         else if (!strcmp(argv[i], "--board") && i + 1 < argc && board_by_key(argv[i + 1]))
             board = board_by_key(argv[++i]);
         else {
-            fprintf(stderr, "usage: %s [--board 5w|25w] [--bench] [--quiet] [--gui]\n", argv[0]);
+            fprintf(stderr, "usage: %s [--board 5w|25w] [--bench] [--quiet] [--gui] [--utc <s>]\n", argv[0]);
             return 2;
         }
     }
@@ -48,7 +53,7 @@ int main(int argc, char **argv) {
     sim_set_board(board);
     sim_set_sinks(con_out, cat_out);
     app_init(bench);
-    app_set_utc_ms((int64_t)time(NULL) * 1000);
+    app_set_utc_ms((int64_t)utc * 1000);
     if (!bench || gui)   // the bench has no codec
         simrx_start(gui);
     sim_run(20);

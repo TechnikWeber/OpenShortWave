@@ -3,7 +3,8 @@
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OpenShortWave in 3D</title>
-<meta name=description content="The two boards of the OpenShortWave transceiver, 25 W and 5 W, in 3D: turn them, zoom in, hide the display, switch between the planned screens, put them into their printed case.">
+<meta name=description content="The two boards of the OpenShortWave transceiver, 25 W and 5 W, in 3D: as first built or with every part, bare or in their printed case, with every screen of the firmware on the display.">
+<link rel=icon href="data:,">
 <style>
 :root{color-scheme:light dark;--ink:#222;--paper:#fffd;--edge:#8885;--accent:#b3541e;
   --bg:radial-gradient(circle at 50% 35%,#fdfdfb 0,#e4e4e0 100%)}
@@ -13,17 +14,23 @@ body{font:15px/1.4 system-ui,-apple-system,sans-serif;color:var(--ink);backgroun
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .box{position:fixed;background:var(--paper);border:1px solid var(--edge);border-radius:8px;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#panel{top:max(.6rem,env(safe-area-inset-top));left:max(.6rem,env(safe-area-inset-left));padding:.55rem .75rem;
-  max-width:calc(100% - 2.6rem)}
-h1{font-size:1.05rem;margin:0 0 .35rem}
+#panel{top:max(.6rem,env(safe-area-inset-top));left:max(.6rem,env(safe-area-inset-left));padding:.55rem .75rem .65rem;
+  box-sizing:border-box;width:23.5rem;max-width:calc(100% - 1.2rem);max-height:calc(100% - 1.2rem);overflow-y:auto}
+h1{font-size:1.05rem;margin:0 0 .45rem}
 h1 a{color:inherit;text-decoration:none}
-.row{display:flex;flex-wrap:wrap;gap:.3rem .9rem;align-items:center;margin:.3rem 0 0}
+.row{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin:.5rem 0 0}
+.row:empty{display:none}
+#boards{margin:0;display:grid;grid-template-columns:repeat(4,1fr)}
+#boards button{font-size:.85rem;padding:.3rem 0}
+#about{margin:.35rem 0 0;font-size:.8rem;opacity:.75}
+#case{gap:.3rem 1.1rem}
+#screens{gap:.25rem}
+#screens span{margin-right:.2rem}
+#screens button{font-size:.82rem;padding:.15rem .5rem;min-height:1.75rem}
 label{display:inline-flex;gap:.35rem;align-items:center;cursor:pointer;min-height:1.9rem}
 input[type=checkbox]{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--accent)}
-.row[hidden]{display:none}
-.views{display:flex;gap:.3rem}
-button{font:inherit;font-size:.9rem;padding:.3rem .75rem;min-height:2rem;border-radius:6px;cursor:pointer;
-  border:1px solid var(--edge);background:transparent;color:inherit}
+button{font:inherit;font-size:.9rem;padding:.3rem .7rem;min-height:2rem;border-radius:6px;cursor:pointer;
+  border:1px solid var(--edge);background:transparent;color:inherit;white-space:nowrap}
 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 #status{left:50%;top:50%;transform:translate(-50%,-50%);padding:.75rem 1rem;max-width:min(26rem,80vw);text-align:center}
 #status:empty{display:none}
@@ -31,21 +38,23 @@ button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);co
 #foot{right:max(.6rem,env(safe-area-inset-right));bottom:max(.6rem,env(safe-area-inset-bottom));
   padding:.35rem .6rem;font-size:.75rem;opacity:.85;max-width:calc(100% - 2.6rem)}
 #foot a{color:inherit}
-@media (max-width:30rem){#foot .hint{display:none}}
+@media (max-width:40rem) and (orientation:portrait){          /* a phone: the panel across the top, the screens in a line */
+  #panel{width:auto;right:max(.6rem,env(safe-area-inset-right))}
+  #screens{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-.75rem;padding-right:.75rem}
+  #foot .hint{display:none}
+}
+@media (max-height:32rem){#foot .hint{display:none}}          /* a phone lying down */
 </style>
 
 <canvas id=view aria-label="3D view of the board"></canvas>
 
 <div id=panel class=box>
   <h1><a href="https://github.com/TechnikWeber/OpenShortWave">OpenShortWave</a> <span id=title></span></h1>
-  <div class="row views" id=boards role=group aria-label=Board></div>
-  <div id=objects></div>
-  <div class="row views" id=views role=group aria-label=View>
-    <button data-view=slanted aria-pressed=true>Slanted</button>
-    <button data-view=top aria-pressed=false>Top</button>
-    <button data-view=front aria-pressed=false>Front</button>
-  </div>
-  <div id=screens></div>
+  <div class=row id=boards role=group aria-label=Board></div>
+  <p id=about></p>
+  <div class=row id=case role=group aria-label=Case></div>
+  <div class=row id=views role=group aria-label=View></div>
+  <div class=row id=screens role=group aria-label=Screen></div>
 </div>
 
 <div id=status class=box role=status>Loading …</div>

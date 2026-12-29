@@ -23,8 +23,9 @@ the Si5351 through a 74LVC74A) → low-noise op-amps → 24-bit codec → DSP on
 
 It is polar: the RP2350 splits the SSB signal into envelope and phase.
 
-- **Phase:** Si5351 frequency updates over I²C, timed by the PIO → clock gate → the class E stage of the band: an
-  EPC2052 GaN transistor with its LMG1020 driver and its own network.
+- **Phase:** Si5351 frequency updates over I²C, timed by the PIO → clock gate → a class E stage. The 25 W board has one
+  for each band, an EPC2052 GaN transistor with its LMG1020 driver and its network, all under one heat sink; the 5 W
+  board has one for all bands, three BS170 behind a 74ACT244, and a relay picks the network of the band.
 - **Envelope:** center-aligned PWM at 384 kHz → synchronous buck (a half bridge for 3 A) → LC low-pass of order 4 →
   PA supply.
 - **Hybrid** (codec DAC → QSE → limiter as the phase source): an assembly option on dev board v0.1, left out since
@@ -35,7 +36,7 @@ It is polar: the RP2350 splits the SSB signal into envelope and phase.
 
 ## Bands
 
-A fixed bank on the board. Each band has its own class E stage with its network, a 7th-order low-pass and
+A fixed bank on the board. Each band has its own class E network (at 25 W a stage of its own), a 7th-order low-pass and
 a band-pass, each behind a relay. 11 m is received through the 10 m filters; transmitting there is locked, and
 opened only for tests into a dummy load.
 

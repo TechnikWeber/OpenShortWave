@@ -44,9 +44,9 @@ H8. Straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
 [osw-3d-case-open.png](images/osw-3d-case-open.png). All toroids stand on the board.
 Every 3D model is in the repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
 ([library](../lib/README.md)). To turn in the browser, without KiCad: the [3D
-model](https://technikweber.github.io/OpenShortWave/3d/?board=5w) on the web page, with switches for the bare board, its
-parts, the display, the accessory port, the other parts that are not fitted and the parts of the printed case, and
-buttons for the planned screens and for the other board.
+model](https://technikweber.github.io/OpenShortWave/3d/?board=5w) on the web page shows the board with every part
+("Full") or as the first build fits it ("Light"), bare, in its printed case or in one half of it, and any screen of the
+[firmware](../../firmware/osw/README.md#the-display) on the display.
 
 ## What changed from v0.2
 

@@ -5,23 +5,19 @@ hides, and models.json, which lists them. The page has a switch between the two 
     python3 export3d.py --board 5w          # ... and web/3d/models/5w/
 
 - board.glb.gz: the bare board with solder mask and silkscreen, without any part;
-- parts.glb.gz: the parts of the first build, but the display module and the heat sink;
-- display.glb.gz: the 4" display module; models.json gives the corners of its active area and the six screens of the
-  planned GUI (firmware/osw/docs/ui, from firmware/osw/tools/ui_mockup.py), which this script copies to
-  web/3d/models/ui, as both boards share them, and the viewer shows on the display;
-- heatsink.glb.gz, only of the 25 W board: the heat sink of the PA, so that the viewer can show the four stages under
-  it;
-- allbands.glb.gz, of the 25 W board: the parts that the first build leaves out (DNP), but the accessory port: the
-  transmitter stages of 80 and 40 m with their networks and relays, the loudspeaker amplifier, the internal microphone
-  and the few fallbacks (U105, U202, the snubber R709 and C712), so that the viewer shows the board with every band. The
-  5 W board is built with every band: what else it leaves out is fallbacks.glb.gz, hidden at the start;
-- accessory.glb.gz: the accessory port, J903 on the bottom with its parts, which the first build leaves out (ACC_PORT in
-  design.py): the parts of the sheet RF out that are not fitted. Hidden at the start. Once the port is fitted, its parts
-  belong to parts.glb.gz, and this object is left out;
-- case-bottom.glb.gz, case-lid.glb.gz, case-buttons.glb.gz, case-knob.glb.gz (with the coupler to the encoder) and
-  case-speaker.glb.gz: the printed case (case.py, hardware/CASE.md), from the STL files in the folder case of the board,
-  which case3d.py reads. They have "set": "case" in models.json: the viewer gives them a row of their own, hidden at
-  the start.
+- parts.glb.gz: the parts of the first build, but the display module;
+- display.glb.gz: the 4" display module; models.json gives the corners of its active area and every screen of the
+  firmware as this board shows it (firmware/osw/docs/ui, from firmware/osw/tools/ui_tour.py, with their names in
+  screens.json), which this script copies to the folder ui beside the models, and the viewer shows on the display;
+- full.glb.gz: the parts that the first build leaves out (DNP): the loudspeaker amplifier, the internal microphone, the
+  accessory port on the bottom, a few fallbacks, and on the 25 W board the transmitter stages of 80 and 40 m with their
+  networks and relays;
+- case-bottom.glb.gz, case-lid.glb.gz (with the buttons, the knob and its coupler) and case-speaker.glb.gz: the printed
+  case (case.py, hardware/CASE.md), from the STL files in the folder case of the board, which case3d.py reads.
+
+The viewer shows a board as it is first built ("light") or with every part ("full"), bare, or in its case or a half of
+it. In models.json "build": "full" marks what only the full board has, and "case" the half of the case with which an
+object is shown.
 
 kicad-cli exports each object from a temporary copy of the board in which only its 3D models are shown (a model hidden
 in KiCad, such as the variants of the Pico's model, stays hidden), saved next to the board so that ${KIPRJMOD} stays the
@@ -60,41 +56,23 @@ HW, PCB = boards.HW, boards.this().pcb
 MODELS = HW.parent / "web" / "3d" / "models"
 OUT = MODELS / boards.this().name
 DISPLAY = "/" + parts3d.DISPLAY
-UI = HW.parent / "firmware" / "osw" / "docs" / "ui"
-FIRST = "screen1-5w.png" if boards.this().name == "5w" else "screen1.png"       # it shows the power of the radio
-SCREENS = ((FIRST, "Receive", "Empfang"), ("screen2.png", "Transmit", "Senden"), ("screen3.png", "FT8", "FT8"),
-           ("screen4.png", "CW", "CW"), ("screen5.png", "Bands", "Bänder"), ("screen6.png", "Self-test", "Selbsttest"))
-HEATSINK = "/" + parts3d.SK04
-ACCESSORY = "rfout.kicad_sch"   # the sheet of the accessory port; the parts it leaves out there are the port's
-
-
-def accessory(f):
-    """A part of the accessory port that the first build leaves out."""
-    return f.IsDNP() and f.GetSheetfile() == ACCESSORY
-
-
-OBJECTS = (                 # file, name in English and German, shown at the start, the 3D models it takes
-                            # (footprint, model file), kicad-cli options; in this order in the viewer
-    ("board.glb.gz", "Board", "Platine", True, lambda f, model: False,
+UI = HW.parent / "firmware" / "osw" / "docs" / "ui"     # screens.json, and the screens of each board in its folder
+OBJECTS = (                 # file, name in English and German, whether only the full board has it, the 3D models it
+                            # takes (footprint, model file), kicad-cli options; in this order they are loaded
+    ("board.glb.gz", "the board", "Platine", False, lambda f, model: False,
      ["--no-components", "--include-soldermask", "--include-silkscreen"]),
-    ("parts.glb.gz", "Parts", "Bauteile", True, lambda f, model: not model.endswith((DISPLAY, HEATSINK)),
+    ("parts.glb.gz", "its parts", "Bauteile", False, lambda f, model: not model.endswith(DISPLAY),
      ["--no-dnp", "--no-board-body"]),
-    ("display.glb.gz", "Display", "Display", True, lambda f, model: model.endswith(DISPLAY),
+    ("display.glb.gz", "the display", "Display", False, lambda f, model: model.endswith(DISPLAY),
      ["--no-dnp", "--no-board-body"]),
-    ("heatsink.glb.gz", "Heat sink", "Kühlkörper", True, lambda f, model: model.endswith(HEATSINK),
-     ["--no-dnp", "--no-board-body"]),
-    (("fallbacks.glb.gz", "Not fitted", "Unbestückt", False) if boards.this().name == "5w" else
-     ("allbands.glb.gz", "All bands", "Alle Bänder", True))
-    + (lambda f, model: f.IsDNP() and not accessory(f) and not model.endswith(DISPLAY), ["--no-board-body"]),
-    ("accessory.glb.gz", "Accessory port", "Zubehörbuchse", False, lambda f, model: accessory(f),
-     ["--no-board-body"]),
+    ("full.glb.gz", "the other parts", "die übrigen Bauteile", True,
+     lambda f, model: f.IsDNP() and not model.endswith(DISPLAY), ["--no-board-body"]),
 )
-CASE = (                    # the objects of the case: file, name in English and German, the parts of case.py in it
-    ("case-bottom.glb.gz", "Bottom", "Unterteil", ("bottom",)),
-    ("case-lid.glb.gz", "Lid", "Deckel", ("lid",)),
-    ("case-buttons.glb.gz", "Buttons", "Taster", ("button",)),
-    ("case-knob.glb.gz", "Knob", "Drehknopf", ("knob", "coupler")),
-    ("case-speaker.glb.gz", "Loudspeaker", "Lautsprecher", ("speaker",)),
+CASE = (                    # the objects of the case: file, name in English and German, the half of the case they are
+                            # shown with, whether only the full board has it, the parts of case.py in it
+    ("case-bottom.glb.gz", "the bottom", "Unterteil", "bottom", False, ("bottom",)),
+    ("case-lid.glb.gz", "the lid", "Deckel", "lid", False, ("lid", "button", "knob", "coupler")),
+    ("case-speaker.glb.gz", "the loudspeaker", "Lautsprecher", "lid", True, ("speaker",)),
 )
 ROUGHNESS = 0.6             # of the plastic materials
 CHUNK = 65535               # points in one piece of a mesh: its indices fit in 16 bits and stay below 65 535,
@@ -389,7 +367,7 @@ def main():
     refs = {f.GetReference() for f in board.GetFootprints()}
     listed = []
     try:
-        for file, en, de, shown, show, options in OBJECTS:
+        for file, en, de, full, show, options in OBJECTS:
             b = pcbnew.LoadBoard(str(PCB))
             models = 0
             for f in b.GetFootprints():
@@ -398,7 +376,7 @@ def main():
                     ms[i].m_Show = ms[i].m_Show and show(f, ms[i].m_Filename)    # hidden in KiCad: stays hidden
                     models += ms[i].m_Show
             if not models and "--no-board-body" in options:
-                print(f"{file}: no 3D model, left out")    # the 5 W board has no heat sink
+                print(f"{file}: no 3D model, left out")
                 continue
             pcbnew.SaveBoard(str(tmp), b)
             run = subprocess.run([k.KICAD_CLI, "pcb", "export", "glb", "-f", *options, "-o", str(raw), str(tmp)],
@@ -413,27 +391,29 @@ def main():
                   f"{triangles} triangles in {sum(len(p) for p in colours.values())} pieces of {len(colours)} "
                   f"colours (kicad-cli: {raw.stat().st_size / 1e6:.1f} MB, "
                   f"{sum(len(m['primitives']) for m in gltf['meshes'])} parts)")
-            entry = {"file": file, "en": en, "de": de, "shown": shown, "bytes": size, "triangles": triangles}
-            if file == "display.glb.gz":            # the planned screens on its active area
-                (MODELS / "ui").mkdir(exist_ok=True)
-                for png, _, _ in SCREENS:
-                    shutil.copyfile(UI / png, MODELS / "ui" / png)
+            entry = {"file": file, "en": en, "de": de, "bytes": size, "triangles": triangles}
+            if full:
+                entry["build"] = "full"
+            if file == "display.glb.gz":            # the screens of the firmware on its active area
+                (OUT / "ui").mkdir(exist_ok=True)
+                screens = json.loads((UI / "screens.json").read_text(encoding="utf-8"))
+                for screen in screens:
+                    shutil.copyfile(UI / boards.this().name / screen["file"], OUT / "ui" / screen["file"])
                 entry["screen"] = {"corners": screen_corners(colours),
-                                   "images": [{"file": "../ui/" + png, "en": s_en, "de": s_de}
-                                              for png, s_en, s_de in SCREENS]}
+                                   "images": [{**screen, "file": "ui/" + screen["file"]} for screen in screens]}
             listed.append(entry)
     finally:
         for f in PCB.parent.glob("osw-export.*"):
             f.unlink()
         raw.unlink(missing_ok=True)
     parts = case3d.parts(boards.this())
-    for file, en, de, names in CASE if parts else ():
+    for file, en, de, half, full, names in CASE if parts else ():
         triangles, unpacked = write_glb(OUT / file, file.split(".")[0], case_pieces(parts, names))
         size = (OUT / file).stat().st_size
         print(f"{(OUT / file).relative_to(HW.parent)}: {size / 1e6:.2f} MB ({unpacked / 1e6:.1f} MB unpacked), "
               f"{triangles} triangles")
-        listed.append({"file": file, "en": en, "de": de, "shown": False, "set": "case", "bytes": size,
-                       "triangles": triangles})
+        listed.append({"file": file, "en": en, "de": de, "case": half, **({"build": "full"} if full else {}),
+                       "bytes": size, "triangles": triangles})
     tb = board.GetTitleBlock()
     (OUT / "models.json").write_text(json.dumps(
         {"board": tb.GetTitle(), "revision": tb.GetRevision(), "date": time.strftime("%Y-%m-%d"),

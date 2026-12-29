@@ -1,4 +1,4 @@
-// The FT8 screen (docs/ui/screen3.png): the slot of 15 s by the UTC clock, a waterfall of 0 to 3 kHz of the
+// The FT8 screen (docs/ui/25w/ft8.png): the slot of 15 s by the UTC clock, a waterfall of 0 to 3 kHz of the
 // receiver's audio (one row a second, the newest at the top, a dotted line where a slot begins; while the radio
 // transmits, its own signal), the list of the messages the decoder (ft8rx.h) found in the last slot with ours on top in
 // red, the QSO under way, and the keys: CQ, REPLY (answer the first call to us, else the strongest CQ; during a QSO it

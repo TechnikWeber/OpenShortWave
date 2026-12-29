@@ -2,8 +2,8 @@
 
 Every picture of the boards and of their cases, the 25 W board on the left, the 5 W board on the right. A click shows it
 in full size. All of them are drawn from the files of the boards by scripts
-([which one](../hardware/tools/schgen/README.md)); nothing is built yet, so there are no photos. To turn a board in the
-browser: [25 W](https://technikweber.github.io/OpenShortWave/3d/),
+([which one](../hardware/tools/schgen/README.md)), the screens by the firmware; nothing is built yet, so there are no
+photos. To turn a board in the browser: [25 W](https://technikweber.github.io/OpenShortWave/3d/),
 [5 W](https://technikweber.github.io/OpenShortWave/3d/?board=5w).
 
 ## In the case
@@ -74,15 +74,20 @@ How the 25 W board is [fastened](../hardware/osw-25w/README.md#fastening-in-the-
 
 ## The screens of the radio
 
-The [planned screens](../firmware/osw/README.md#the-display), one at a time:
-[receive](../firmware/osw/docs/ui/screen1.png), [transmit](../firmware/osw/docs/ui/screen2.png),
-[FT8](../firmware/osw/docs/ui/screen3.png), [CW](../firmware/osw/docs/ui/screen4.png),
-[bands](../firmware/osw/docs/ui/screen5.png), [self-test](../firmware/osw/docs/ui/screen6.png); on the 5 W radio the
-first one offers [5 W](../firmware/osw/docs/ui/screen1-5w.png). The firmware already draws its own in the
-[simulator](https://technikweber.github.io/OpenShortWave/sim/):
+As the firmware draws them, on the simulated radio ([every one explained](../firmware/osw/README.md#the-display); to use
+them: the [simulator](https://technikweber.github.io/OpenShortWave/sim/)). One after the other, with what moves on them:
 
-| | |
-|---|---|
-| ![The six planned screens](../firmware/osw/docs/ui/osw-ui-mockup.png) | ![The receive screen as the firmware draws it](../firmware/osw/docs/ui/sim-receive.png) |
+![The screens of the radio, one after the other](../firmware/osw/docs/ui/osw-ui.gif)
+
+All on one page, and one by one for the [25 W](../firmware/osw/docs/ui/25w) and the
+[5 W radio](../firmware/osw/docs/ui/5w):
+
+![Every screen of the radio](../firmware/osw/docs/ui/osw-ui.png)
+
+An SSTV picture painted with the finger, sent, and sent back by another station:
+
+![A picture painted, sent and come back](../firmware/osw/docs/ui/osw-ui-sstv.png)
+
+The [plan](../firmware/osw/docs/ui/osw-ui-mockup.png) they were built from, a mockup of 23 December 2026.
 
 The diagrams of the calculations are in [sim](../sim/README.md#in-pictures).

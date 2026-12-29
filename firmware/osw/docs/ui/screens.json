@@ -1,0 +1,102 @@
+[
+ {
+  "file": "receive.png",
+  "en": "Receive",
+  "de": "Empfang"
+ },
+ {
+  "file": "bands.png",
+  "en": "Bands",
+  "de": "Bänder"
+ },
+ {
+  "file": "frequency.png",
+  "en": "Frequency",
+  "de": "Frequenz"
+ },
+ {
+  "file": "memory.png",
+  "en": "Memory",
+  "de": "Speicher"
+ },
+ {
+  "file": "dsp.png",
+  "en": "DSP",
+  "de": "DSP"
+ },
+ {
+  "file": "transmit.png",
+  "en": "Transmit",
+  "de": "Senden"
+ },
+ {
+  "file": "voice.png",
+  "en": "Voice",
+  "de": "Sprache"
+ },
+ {
+  "file": "cw.png",
+  "en": "CW",
+  "de": "CW"
+ },
+ {
+  "file": "ft8.png",
+  "en": "FT8",
+  "de": "FT8"
+ },
+ {
+  "file": "ft4.png",
+  "en": "FT4",
+  "de": "FT4"
+ },
+ {
+  "file": "wspr.png",
+  "en": "WSPR",
+  "de": "WSPR"
+ },
+ {
+  "file": "sstv-paint.png",
+  "en": "SSTV: paint",
+  "de": "SSTV: malen"
+ },
+ {
+  "file": "sstv-send.png",
+  "en": "SSTV: send",
+  "de": "SSTV: senden"
+ },
+ {
+  "file": "sstv-receive.png",
+  "en": "SSTV: receive",
+  "de": "SSTV: Empfang"
+ },
+ {
+  "file": "sstv-pictures.png",
+  "en": "SSTV: pictures",
+  "de": "SSTV: Bilder"
+ },
+ {
+  "file": "analyser.png",
+  "en": "Antenna",
+  "de": "Antenne"
+ },
+ {
+  "file": "menu.png",
+  "en": "Menu",
+  "de": "Menü"
+ },
+ {
+  "file": "settings.png",
+  "en": "Settings",
+  "de": "Einstellungen"
+ },
+ {
+  "file": "self-test.png",
+  "en": "Self-test",
+  "de": "Selbsttest"
+ },
+ {
+  "file": "touch.png",
+  "en": "Touch",
+  "de": "Touch"
+ }
+]

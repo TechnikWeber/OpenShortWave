@@ -115,9 +115,9 @@ static int c_carrier(out_t *o, int argc, char **argv) {
     return 0;
 }
 
-// A tone at the microphone, as speech for VOX, the compressor and the transmitter.
+// A tone or a voice at the microphone, for VOX, the compressor and the transmitter.
 static int c_mic(out_t *o, int argc, char **argv) {
-    static const char u[] = "usage: sim mic [<Hz>|off] [db=<-80..0 dBFS>]";
+    static const char u[] = "usage: sim mic [<Hz>|voice|off] [db=<-80..0 dBFS>]";
     static float hz = 1000.0f, db = -20.0f;
     bool on = true;
     for (int i = 1; i < argc; i++) {
@@ -130,6 +130,8 @@ static int c_mic(out_t *o, int argc, char **argv) {
             db = (float)v;
         } else if (!strcmp(argv[i], "off")) {
             on = false;
+        } else if (!strcmp(argv[i], "voice")) {
+            hz = SIM_MIC_VOICE;
         } else if (parse_double(argv[i], &v) && v >= 50.0 && v <= 7000.0) {
             hz = (float)v;
         } else {
@@ -139,7 +141,10 @@ static int c_mic(out_t *o, int argc, char **argv) {
     }
     sim_set_mic(on ? hz : 0.0f, on ? powf(10.0f, db / 20.0f) : 0.0f);
     out_bool(o, "on", on);
-    out_float(o, "hz", hz, 0);
+    if (hz < 0.0f)
+        out_str(o, "sound", "a voice");
+    else
+        out_float(o, "hz", hz, 0);
     out_float(o, "dbfs", db, 1);
     return 0;
 }
@@ -310,7 +315,7 @@ static int c_supply(out_t *o, int argc, char **argv) {
 static const cons_cmd k_sim[] = {
     {"iq", "[gain=] [phase=]", "the detector's I/Q error (Q = A / gain sin(wt + phase))", c_iq},
     {"carrier", "[<Hz>|off] [dbm=]", "a steady carrier at the antenna, as from a signal generator", c_carrier},
-    {"mic", "[<Hz>|off] [db=]", "a tone at the microphone (VOX, the compressor, the transmitter)", c_mic},
+    {"mic", "[<Hz>|voice|off] [db=]", "a tone or a voice at the microphone (VOX, the transmitter)", c_mic},
     {"pa", "[amam=] [ampm=] [v0=] [ft=] [ftdeg=] | ideal", "the class E stage: AM-AM, AM-PM and feedthrough", c_pa},
     {"stage", "[ok|open|short|network]", "a joint of the stage: cal stage finds it", c_stage},
     {"tx", "[env=] [si=]", "the delays of the envelope and of the Si5351 that cal polar finds", c_txtime},

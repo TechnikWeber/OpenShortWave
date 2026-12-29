@@ -1,17 +1,12 @@
-"""Mockup of the planned display of the OSW firmware: six screens at the real 480 x 320 of the 4" display, drawn
-with Pillow and DejaVu Sans (the fonts matplotlib brings). The signals, call signs and values are invented.
+"""The mockup the display of the OSW firmware was planned with: six screens at the real 480 x 320 of the 4" display,
+drawn with Pillow and DejaVu Sans (the fonts matplotlib brings). The signals, call signs and values are invented.
 
-    python firmware/osw/tools/ui_mockup.py               # firmware/osw/docs/ui: screen1.png ... screen6.png,
-                                                         # osw-ui-mockup.png, the six side by side, shown 2x, and
-                                                         # screen1-5w.png, the first one of the 5 W radio
-    python firmware/osw/tools/ui_mockup.py --blog F.jpg  # also the overview with German captions, for the blog
+    python firmware/osw/tools/ui_mockup.py               # firmware/osw/docs/ui/osw-ui-mockup.png, the six on one page
 
-The screens feed the 3D images (hardware/tools/schgen/render3d.py puts screen 1 onto the display) and the 3D view on
-the web page (export3d.py copies them, the viewer switches between them). The firmware draws its own screens with
-LVGL; until they exist, these show the plan that the owner approved on 23 December 2026.
+The owner approved this plan on 23 December 2026. The firmware has drawn its own screens since then: ui_tour.py takes
+their pictures for the documents, the 3D images and the 3D view.
 SPDX-License-Identifier: MIT
 """
-import argparse
 import os
 from pathlib import Path
 
@@ -304,7 +299,7 @@ def scale_strip(img, y, labels, ticks, center_x=None):
 ROWS = band_rows()
 
 
-def main_screen(power="25 W"):
+def main_screen():
     img, d = screen()
     status_bar(img, [("pill", "RX", GREEN), ("txt", "20 m"), ("pill", "USB", CYAN), ("txt", "2.7k"),
                      ("dim", "AGC M"), ("dim", "NR 2"), ("off", "NB")],
@@ -332,7 +327,7 @@ def main_screen(power="25 W"):
     # band plan strip under the waterfall: 20 m all-mode segment (IARU Region 1)
     d.rectangle((0, 270, W, 272), fill=(36, 120, 70))
     softkeys(img, [("BAND", "20 m"), ("MODE", "USB"), ("FILTER", "2.7 kHz"), ("DSP", "NR · notch", "on"),
-                   ("TX", power), ("MENU", "≡")])
+                   ("TX", "25 W"), ("MENU", "≡")])
     return img
 
 
@@ -599,71 +594,45 @@ def test_screen():
 
 # ------------------------------------------------------------------ sheet
 SC = 2
-CAPTIONS = {
-    "en": ("OpenShortWave · the planned display",
-           "4″ display, 480 × 320 pixels, shown twice the size (each pixel of the display = 2 × 2 pixels)",
-           ("1 · Receive SSB, the main screen: spectrum, waterfall, passband, S-meter in dBm",
+TITLE = "OpenShortWave · the planned display"
+SUBTITLE = "4″ display, 480 × 320 pixels, shown twice the size (each pixel of the display = 2 × 2 pixels)"
+CAPTIONS = ("1 · Receive SSB, the main screen: spectrum, waterfall, passband, S-meter in dBm",
             "2 · Transmit: the own signal through the tap, power, SWR, the reason for a limit",
             "3 · FT8 without a PC: tap a line to answer, the QSO runs by itself",
             "4 · CW: decoder, transmit buffer, keyboard on the screen (the knob sets the speed)",
             "5 · Bands: the last frequency of each band, what is fitted and what is locked",
-            "6 · Service: the guided self-test with instructions"),
-           "Mockup: the signals, call signs (Q prefixes belong to no country, N0CALL stands for one) and every value "
-           "are invented.",
-           "Font DejaVu Sans (free licence). Soft keys 44 px high, keyboard keys 46 × 30 px (resistive touch); "
-           "everything also works with the knob and the two buttons."),
-    "de": ("OpenShortWave · Entwurf der Bedienoberfläche",
-           "4″-Display 480 × 320 Pixel, hier zweifach vergrößert (jeder Pixel des Displays = 2 × 2 Pixel)",
-           ("1 · Empfang SSB, Startbildschirm: Spektrum, Wasserfall, Durchlassbereich, S-Meter in dBm",
-            "2 · Senden: das eigene Signal über den Messabgriff, Leistung, SWR, Grund der Begrenzung",
-            "3 · FT8 ohne PC: Zeile antippen zum Antworten, automatischer QSO-Ablauf",
-            "4 · CW: Decoder, Sendepuffer, Bildschirmtastatur (Drehgeber = Tempo)",
-            "5 · Bandwahl: letzte Frequenz je Band, Bestückung und Sperren sichtbar",
-            "6 · Service: geführter Selbsttest mit Anweisungen"),
-           "Mockup: Signale, Rufzeichen (Q-Präfixe sind keinem Land zugeteilt, N0CALL ist ein Platzhalter) und alle "
-           "Messwerte sind erfunden.",
-           "Schrift DejaVu Sans (freie Lizenz). Softkeys 44 px hoch, Tastaturtasten 46 × 30 px (resistiver Touch); "
-           "alles auch mit Drehgeber und zwei Tasten bedienbar."),
-}
+            "6 · Service: the guided self-test with instructions")
+NOTES = ("Mockup: the signals, call signs (Q prefixes belong to no country, N0CALL stands for one) and every value "
+         "are invented.",
+         "Font DejaVu Sans (free licence). Soft keys 44 px high, keyboard keys 46 × 30 px (resistive touch); "
+         "everything also works with the knob and the two buttons.")
 
 
-def sheet_of(screens, lang):
-    title, sub, caps, note1, note2 = CAPTIONS[lang]
+def sheet_of(screens):
     M, G, TH = 44, 44, 40
     cw_, ch_ = W * SC, H * SC
     sheet_w = M * 2 + cw_ * 2 + G
     sheet_h = M + 70 + 3 * (TH + ch_) + 2 * G + 90
     sheet = Image.new("RGB", (sheet_w, sheet_h), (26, 29, 34))
     sd = ImageDraw.Draw(sheet)
-    sd.text((M, M + 14), title, font=F(30, True), fill=(240, 240, 240), anchor="lm")
-    sd.text((M, M + 50), sub, font=F(17), fill=(170, 176, 186), anchor="lm")
-    for i, (img, cap) in enumerate(zip(screens, caps)):
+    sd.text((M, M + 14), TITLE, font=F(30, True), fill=(240, 240, 240), anchor="lm")
+    sd.text((M, M + 50), SUBTITLE, font=F(17), fill=(170, 176, 186), anchor="lm")
+    for i, (img, cap) in enumerate(zip(screens, CAPTIONS)):
         cx, cy = i % 2, i // 2
         x0 = M + cx * (cw_ + G)
         y0 = M + 70 + cy * (TH + ch_ + G)
         sd.text((x0, y0 + TH / 2 - 2), cap, font=F(17, True), fill=(225, 228, 232), anchor="lm")
         sd.rounded_rectangle((x0 - 8, y0 + TH - 8, x0 + cw_ + 8, y0 + TH + ch_ + 8), radius=14, fill=(4, 5, 7))
         sheet.paste(img.convert("RGB").resize((cw_, ch_), Image.NEAREST), (x0, y0 + TH))
-    sd.text((M, sheet_h - 50), note1, font=F(16), fill=(170, 176, 186), anchor="lm")
-    sd.text((M, sheet_h - 24), note2, font=F(16), fill=(170, 176, 186), anchor="lm")
+    sd.text((M, sheet_h - 50), NOTES[0], font=F(16), fill=(170, 176, 186), anchor="lm")
+    sd.text((M, sheet_h - 24), NOTES[1], font=F(16), fill=(170, 176, 186), anchor="lm")
     return sheet
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--blog", type=Path, metavar="FILE", help="also the overview with German captions (JPEG)")
-    args = ap.parse_args()
-    screens = [main_screen(), tx_screen(), ft8_screen(), cw_screen(), band_screen(), test_screen()]
-    OUT.mkdir(parents=True, exist_ok=True)
-    for i, img in enumerate(screens):
-        img.convert("RGB").save(OUT / f"screen{i + 1}.png", optimize=True)
-    main_screen("5 W").convert("RGB").save(OUT / "screen1-5w.png", optimize=True)
-    sheet = sheet_of(screens, "en")
+    sheet = sheet_of([main_screen(), tx_screen(), ft8_screen(), cw_screen(), band_screen(), test_screen()])
     sheet.save(OUT / "osw-ui-mockup.png", optimize=True)
-    print(f"{OUT}: screen1-6.png, screen1-5w.png, osw-ui-mockup.png {sheet.size[0]} x {sheet.size[1]}")
-    if args.blog:
-        sheet_of(screens, "de").save(args.blog, quality=85)
-        print(f"{args.blog}: the overview with German captions")
+    print(f"{OUT / 'osw-ui-mockup.png'}: {sheet.size[0]} x {sheet.size[1]}")
 
 
 if __name__ == "__main__":

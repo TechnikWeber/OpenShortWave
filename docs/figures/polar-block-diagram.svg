@@ -1,59 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 292" role="img"
-     aria-label="Block diagram of OSW v0.3: the Pico 2 keeps writing new frequencies to the Si5351 over I²C; its clock drives the class E stage of the band, one EPC2052 GaN transistor with an LMG1020 driver for each band, the four under one heat sink. Through a PWM the Pico controls the envelope converter, which supplies the stage. Behind the low-pass is the antenna; a coupler feeds a small part of the transmit signal into the receiver, with which the Pico measures its own transmitter.">
-  <rect width="580" height="292" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 322" role="img"
+     aria-label="Block diagram of the polar transmitter of both boards: the Pico 2 keeps writing new frequencies to the Si5351 over I²C, whose clock drives the output stage; through a PWM the Pico controls the envelope converter, which supplies that stage. The output stage is one or the other. The 25 W board has four class E stages, one per band, each an EPC2052 GaN transistor with an LMG1020 driver, a network and a relay, all under one heat sink. The 5 W board has one class E stage for all bands, three BS170 behind a 74ACT244; a relay joins the network of the band, and it needs no heat sink. Behind the low-pass is the antenna; a coupler feeds a small part of the transmit signal into the receiver, with which the Pico measures its own transmitter.">
+  <rect width="640" height="322" fill="#fff"/>
   <g font-family="system-ui, sans-serif" font-size="12" fill="#555">
-    <text x="391.0" y="29.5" text-anchor="middle" font-size="11">×4: one stage per band,</text>
-    <text x="391.0" y="43.5" text-anchor="middle" font-size="11">all under one heat sink</text>
-    <rect x="10" y="22" width="110" height="196" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
-    <text x="65.0" y="86.5" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Pico 2</text>
-    <text x="65.0" y="101.5" text-anchor="middle">RP2350</text>
-    <text x="65.0" y="131.5" text-anchor="middle">DSP,</text>
-    <text x="65.0" y="146.5" text-anchor="middle">calibration,</text>
-    <text x="65.0" y="161.5" text-anchor="middle">USB, controls</text>
-    <rect x="172" y="80" width="90" height="46" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
-    <text x="217.0" y="99.5" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Si5351</text>
-    <text x="217.0" y="114.5" text-anchor="middle">phase as a clock</text>
-    <path d="M120.0 103.0L172.0 103.0" fill="none" stroke="#333" stroke-width="1.6"/>
-    <path d="M172.0 103.0L164.0 99.0L164.0 107.0Z" fill="#333"/>
-    <text x="146.0" y="96.0" text-anchor="middle" font-size="11">I²C</text>
-    <rect x="172" y="150" width="90" height="46" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
-    <text x="217.0" y="169.5" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Envelope</text>
-    <text x="217.0" y="184.5" text-anchor="middle" font-size="13" font-weight="600" fill="#333">converter</text>
-    <path d="M120.0 173.0L172.0 173.0" fill="none" stroke="#333" stroke-width="1.6"/>
-    <path d="M172.0 173.0L164.0 169.0L164.0 177.0Z" fill="#333"/>
-    <text x="146.0" y="166.0" text-anchor="middle" font-size="11">PWM</text>
-    <rect x="342" y="56" width="110" height="128" rx="5" fill="#fff" stroke="#8a8a85" stroke-width="1.2"/>
-    <rect x="336" y="65" width="110" height="128" rx="5" fill="#fff" stroke="#8a8a85" stroke-width="1.2"/>
-    <rect x="330" y="74" width="110" height="128" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
-    <text x="385.0" y="104.0" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Class E stage</text>
-    <text x="385.0" y="119.0" text-anchor="middle" font-size="13" font-weight="600" fill="#333">of the band</text>
-    <text x="385.0" y="149.0" text-anchor="middle">EPC2052 GaN</text>
-    <text x="385.0" y="164.0" text-anchor="middle">LMG1020 driver</text>
-    <text x="385.0" y="179.0" text-anchor="middle">network, relay</text>
-    <path d="M262.0 103.0L330.0 103.0" fill="none" stroke="#333" stroke-width="1.6"/>
-    <path d="M330.0 103.0L322.0 99.0L322.0 107.0Z" fill="#333"/>
-    <path d="M262.0 173.0L330.0 173.0" fill="none" stroke="#333" stroke-width="1.6"/>
-    <path d="M330.0 173.0L322.0 169.0L322.0 177.0Z" fill="#333"/>
-    <text x="296.0" y="96.0" text-anchor="middle" font-size="11">clock</text>
-    <text x="296.0" y="166.0" text-anchor="middle" font-size="11">supply</text>
-    <rect x="470" y="115" width="64" height="46" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
-    <text x="502.0" y="134.5" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Low-</text>
-    <text x="502.0" y="149.5" text-anchor="middle" font-size="13" font-weight="600" fill="#333">pass</text>
-    <path d="M440.0 138.0L470.0 138.0" fill="none" stroke="#333" stroke-width="1.6"/>
-    <path d="M470.0 138.0L462.0 134.0L462.0 142.0Z" fill="#333"/>
-    <line x1="534.0" y1="138.0" x2="556.0" y2="138.0" stroke="#333" stroke-width="1.6"/>
-    <line x1="556.0" y1="138.0" x2="556.0" y2="96.0" stroke="#333" stroke-width="1.6"/>
-    <path d="M546 96L566 96L556 112Z" fill="none" stroke="#333" stroke-width="1.6"/>
-    <text x="556.0" y="86.0" text-anchor="middle" font-size="11">Antenna</text>
-    <circle cx="548" cy="138" r="2.5" fill="#333"/>
-    <path d="M548.0 138.0L548.0 255.0L442.0 255.0" fill="none" stroke="#b3541e" stroke-width="1.6"/>
-    <path d="M442.0 255.0L450.0 259.0L450.0 251.0Z" fill="#b3541e"/>
-    <rect x="260" y="234" width="182" height="42" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
-    <text x="351.0" y="251.5" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Receiver</text>
-    <text x="351.0" y="266.5" text-anchor="middle">QSD, op-amps, codec</text>
-    <path d="M260.0 255.0L65.0 255.0L65.0 218.0" fill="none" stroke="#b3541e" stroke-width="1.6"/>
-    <path d="M65.0 218.0L61.0 226.0L69.0 226.0Z" fill="#b3541e"/>
-    <text x="162.0" y="249.0" text-anchor="middle" font-size="11" fill="#b3541e">measures its own transmitter</text>
-    <text x="543.0" y="200.0" text-anchor="end" font-size="11" fill="#b3541e">coupler</text>
+    <rect x="10" y="30" width="106" height="206" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="63" y="103" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Pico 2</text>
+    <text x="63" y="118" text-anchor="middle">RP2350</text>
+    <text x="63" y="148" text-anchor="middle">DSP,</text>
+    <text x="63" y="163" text-anchor="middle">calibration,</text>
+    <text x="63" y="178" text-anchor="middle">USB, controls</text>
+    <rect x="160" y="65" width="104" height="46" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="212" y="85" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Si5351</text>
+    <text x="212" y="100" text-anchor="middle" font-size="11.5">phase as a clock</text>
+    <rect x="160" y="155" width="104" height="46" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="212" y="175" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Envelope</text>
+    <text x="212" y="190" text-anchor="middle" font-size="13" font-weight="600" fill="#333">converter</text>
+    <path d="M116 88 L160 88" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M160 88L152 84L152 92Z" fill="#333"/>
+    <text x="137" y="81" text-anchor="middle" font-size="11">I²C</text>
+    <path d="M116 178 L160 178" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M160 178L152 174L152 182Z" fill="#333"/>
+    <text x="137" y="171" text-anchor="middle" font-size="11">PWM</text>
+    <rect x="306" y="10" width="214" height="250" rx="5" fill="#fafaf8" stroke="#8a8a85" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="413" y="26" text-anchor="middle" font-size="11">output stage: one or the other</text>
+    <path d="M264 88 L306 88" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M306 88L298 84L298 92Z" fill="#333"/>
+    <text x="284" y="81" text-anchor="middle" font-size="11">clock</text>
+    <path d="M264 178 L306 178" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M306 178L298 174L298 182Z" fill="#333"/>
+    <text x="284" y="171" text-anchor="middle" font-size="11">supply</text>
+    <rect x="328" y="34" width="182" height="96" rx="5" fill="#fff" stroke="#8a8a85" stroke-width="1.1"/>
+    <rect x="324" y="38" width="182" height="96" rx="5" fill="#fff" stroke="#8a8a85" stroke-width="1.1"/>
+    <rect x="320" y="42" width="182" height="96" rx="5" fill="#fff" stroke="#8a8a85" stroke-width="1.1"/>
+    <rect x="316" y="46" width="182" height="96" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="407" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5f8b">25 W board</text>
+    <text x="407" y="82" text-anchor="middle" font-size="11.5">4 class E stages, one per band:</text>
+    <text x="407" y="97" text-anchor="middle" font-size="11.5">EPC2052 GaN, LMG1020 driver,</text>
+    <text x="407" y="112" text-anchor="middle" font-size="11.5">network and relay;</text>
+    <text x="407" y="127" text-anchor="middle" font-size="11.5">all under one heat sink</text>
+    <rect x="316" y="154" width="182" height="96" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="407" y="173" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5f8b">5 W board</text>
+    <text x="407" y="190" text-anchor="middle" font-size="11.5">1 class E stage for all bands:</text>
+    <text x="407" y="205" text-anchor="middle" font-size="11.5">3 × BS170, 74ACT244 driver;</text>
+    <text x="407" y="220" text-anchor="middle" font-size="11.5">a relay picks the network;</text>
+    <text x="407" y="235" text-anchor="middle" font-size="11.5">no heat sink</text>
+    <path d="M520 133 L544 133" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M544 133L536 129L536 137Z" fill="#333"/>
+    <rect x="544" y="110" width="54" height="46" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="571" y="130" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Low-</text>
+    <text x="571" y="145" text-anchor="middle" font-size="13" font-weight="600" fill="#333">pass</text>
+    <path d="M598 133 L622 133 L622 91" fill="none" stroke="#333" stroke-width="1.6"/>
+    <path d="M612 91L632 91L622 107Z" fill="none" stroke="#333" stroke-width="1.6"/>
+    <text x="636" y="81" text-anchor="end" font-size="11">Antenna</text>
+    <circle cx="612" cy="133" r="2.5" fill="#333"/>
+    <path d="M612 133 L612 292 L500 292" fill="none" stroke="#b3541e" stroke-width="1.6"/>
+    <path d="M500 292L508 296L508 288Z" fill="#b3541e"/>
+    <text x="606" y="212" text-anchor="end" font-size="11" fill="#b3541e">coupler</text>
+    <rect x="314" y="271" width="186" height="42" rx="5" fill="#fff" stroke="#333" stroke-width="1.4"/>
+    <text x="407" y="289" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Receiver</text>
+    <text x="407" y="304" text-anchor="middle">QSD, op-amps, codec</text>
+    <path d="M314 292 L63 292 L63 236" fill="none" stroke="#b3541e" stroke-width="1.6"/>
+    <path d="M63 236L67 244L59 244Z" fill="#b3541e"/>
+    <text x="188" y="286" text-anchor="middle" font-size="11" fill="#b3541e">measures its own transmitter</text>
   </g>
 </svg>

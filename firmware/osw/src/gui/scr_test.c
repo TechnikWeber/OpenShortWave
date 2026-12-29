@@ -1,4 +1,4 @@
-// The self-test screen (docs/ui/screen6.png): the checks the radio runs when it starts (the console's post), each
+// The self-test screen (docs/ui/25w/self-test.png): the checks the radio runs when it starts (the console's post), each
 // with its reading, and the guided steps after assembly. REPEAT runs the checks again.
 //
 // The guided steps: the touch (CALIB.), then for the band of the dial the receiver's I/Q balance, the S-meter and the
