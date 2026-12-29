@@ -72,7 +72,7 @@ PC, even SSTV pictures that you paint on the display. The
 [simulator](https://technikweber.github.io/OpenShortWave/sim/) runs the same firmware in the browser, and
 [the firmware's page](firmware/osw/README.md#the-display) explains every screen:
 
-![All 20 screens of the radio on one page](firmware/osw/docs/ui/osw-ui.png)
+![Every screen of the radio on one page](firmware/osw/docs/ui/osw-ui.png)
 
 ## Design in one page
 
