@@ -4,6 +4,11 @@ Reports of bench measurements, one folder per run. `tools/osw_quicktest.py` writ
 `results.json` with every number, and `raw.npz` with the raw captures and their schedules, so a later analysis can
 start from the same data. Demo runs (`--demo`) are not measurements and stay out of the repository.
 
+The phase path through the Si5351, computed and measured; `phase_path.py` draws it from `rate-sweep-20261219-195511`
+and `four-band-20261220`:
+
+![IMD3 of the phase over the update rate, computed and measured, and on all four bands](phase-path.png)
+
 `osw-check-*` folders come from `tools/osw.py check`, the bring-up checks of the transceiver firmware
 ([firmware/osw](../firmware/osw/README.md)): `report.md` and `results.json` with every command and its answer.
 

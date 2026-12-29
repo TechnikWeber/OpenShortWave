@@ -20,6 +20,10 @@ waits for the first board.
 
 ## In pictures
 
+What is measured so far, the phase through the Si5351, lies on the computed curve:
+
+[![IMD3 of the phase over the update rate, computed and measured, and on all four bands](../measurements/phase-path.png)](../firmware/si5351-quicktest/README.md#the-result)
+
 A picture leads to its calculation.
 
 | | |

@@ -46,7 +46,9 @@ It would not have ended polar, as the firmware can take the intermediate steps i
 ## The result
 
 Measured on 18 to 20 December 2026 ([reports](../../measurements/)). The first module did not lock its PLL. The second
-one answered all the questions:
+one answered all the questions, and its phase does what was computed:
+
+![IMD3 of the phase over the update rate, computed and measured, and on all four bands](../../measurements/phase-path.png)
 
 - **I²C clock:** every update read back correctly up to 3.75 MHz, none at 4.286 MHz. The transmitter needs about 1 MHz;
   the datasheet allows 400 kHz.

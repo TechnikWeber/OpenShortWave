@@ -17,11 +17,15 @@ question needs it.
   whether the other needs it too, and say so in the report.
 - **Languages:** everything in the repository is English: the documentation (README.md, docs/*.md, hardware/*.md,
   sim/*/README.md), code, comments and figures. German is only in the owner's blog post (repository
-  TechnikWeber/TechnikWeber.github.io, `_posts/2026-12-06-openshortwave-erst-gerechnet-dann-gebaut.md`; read its
+  TechnikWeber/TechnikWeber.github.io, `_posts/2026-12-29-openshortwave-erst-gerechnet-dann-gebaut.md`; read its
   CLAUDE.md first). New results go into the English documents and, where they matter for the story, into the blog
   post. It links into `main` here: after moving a file or renaming a heading, correct its links. Never add German
-  documents to the repository. Not documents: the German labels of the 3D view for German browsers, and the images
-  with German labels that `--blog` writes for the blog post.
+  documents to the repository. Not documents: the German labels of the 3D view for German browsers.
+- **The blog post** (written anew on 29 December 2026) shows the complete radio with the links at the top, then the
+  project day by day, and the state, the next steps and the links at the end. Its pictures are copies of the English
+  originals from here, as the owner wants it: after a change of one of them,
+  `python3 docs/blog_pictures.py ../../TechnikWeber.github.io` copies it again (`--check` only lists them), then commit
+  and push there.
 - **Documents** of the project are Markdown files in the repository, not Claude Docs or Word files.
 - **The README stays short** (29 December 2026): it is the first look for visitors and must not deter them. It presents
   both boards, the design in one page and where to start; everything longer goes into a document behind a link, and
@@ -31,8 +35,8 @@ question needs it.
   also shown in its printed case: once in the case and once bare, or the case pulled apart (`osw-3d-case-open.png`).
 - **Keep what is shown current** (29 December 2026): whenever something is added or changed, a screen, a part, the case,
   update everything that shows it in the same go: the 3D view and its models, the 3D pictures, the overview and the
-  animation of the screens, the pictures in the documents and on the main page. Where a check can tell, it does:
-  `ui_tour.py --check`, `case.py --check`, `layoutcheck.py`.
+  animation of the screens, the pictures in the documents, on the main page and in the blog post. Where a check can
+  tell, it does: `ui_tour.py --check`, `case.py --check`, `layoutcheck.py`, `blog_pictures.py --check`.
 - **Parts** (28 December 2026): a standard part first, well stocked and cheap (Murata, Yageo, Samsung, TDK, KEMET for
   resistors and capacitors), Würth Elektronik first where it counts: antenna jack, DC jack, terminals, encoder, spacers,
   film capacitors and the inductors the boards have its footprints for. Every part has its number, resistors and
@@ -107,9 +111,9 @@ question needs it.
   `osw-3d-front.png` (as fitted, the right part
   straight from the front without perspective, with lines at the top of the display glass and of the tallest toroid),
   `osw-3d-case.png` and `osw-3d-case-open.png` (every part and the display in the printed case, closed and pulled apart;
-  about 4 minutes each, three can run side by side). `--blog FILE` also writes the front view with German labels, for
-  the blog post (its 08-platine-3d-von-vorn.jpg). KiCad's raytracer is not deterministic: every run changes the pixels
-  of every image a little, so commit only the images whose view has changed. The module and its standoffs are models of
+  about 4 minutes each, three can run side by side). `--blog FILE` also writes the front view with German labels (the
+  blog post no longer needs it). KiCad's raytracer is not deterministic: every run changes the pixels of every image a
+  little, so commit only the images whose view has changed. The module and its standoffs are models of
   `parts3d.py` that `board.py` stands on J1005 and on H3, H5, H7 and H8 (`MOUNTED3D`).
 - The printed case of each board (`hardware/CASE.md`, a first draft of 29 December 2026, not printed yet; the owner
   likes its look): `.venv/bin/python hardware/tools/schgen/case.py --board 25w` builds the STL files, the STEP file, a

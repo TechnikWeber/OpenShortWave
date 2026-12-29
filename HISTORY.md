@@ -1008,6 +1008,18 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      - **The 3D view,** as the owner wants it: 25 W or 5 W, "Full" with every part or "Light" as the first build, no
        more checkboxes for the parts of the board; the case, its bottom, its lid; every screen. The buttons, the knob
        and the loudspeaker belong to the lid.
+     - **Two findings of the CI.** The check of the case failed, since the accessory port had become part of the full
+       board in the 3D view and stood in the floor of the case: it is a model of its own again. And Ubuntu's C library
+       rounds its sines a little differently, which moves the peak of a spectrum, the order of two FT8 lines and the
+       noise of a picture: `ui_tour.py --check` compares the interface closely and the invented signals roughly now,
+       and the CI keeps what it drew when the check fails.
+     - **Measured beside computed:** `measurements/phase_path.py` draws the phase path of the Si5351, measured on 19 and
+       20 December, over the line of `sim/polar`. The figure stands in the quick test, in the comparison of the three
+       ways, with the measurements and with the calculations.
+     - **The blog post** is new, dated 29 December, at the same address: the complete radio and the links at the top,
+       then the project day by day with its research, calculations and measurements, and the links again at the end. Its
+       pictures are the English originals; `docs/blog_pictures.py` copies them again after a change. The post of
+       6 December with its updates is deleted, as the owner asked; the history of its repository keeps it.
      - The owner's rule from now on: whatever is added, everything that shows it is updated in the same go.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in

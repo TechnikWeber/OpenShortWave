@@ -71,6 +71,8 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
   ([all documents](docs/README.md), [all pictures](docs/06-pictures.md), [all calculations](sim/README.md)).
 - [x] **Every screen of the radio on the main page,** with an animation, the 3D view tidied up (Full or Light, the case
   and its halves, every screen), both output stages in the drawing of the transmitter (z38).
+- [x] **The blog post written anew** (z38): the complete radio and the links at the top, then the project day by day
+  ([the post](https://technikweber.github.io/2026/openshortwave-erst-gerechnet-dann-gebaut/), in German).
 - [ ] **Perhaps, as the very last step before ordering** (the owner, 29 December 2026), only on the owner's word: the
   encoder a little to the left and the loudspeaker terminal J1006, which stands between it and the display, somewhere
   else, so that the knob has more room or can be larger. Now the knob has 28 mm, and the first button stands 18.4 mm from
@@ -190,8 +192,6 @@ points). With the firmware, in this order:
   GRM31CR71E106KA12L and the GRM31C5C1H683JA01L are on its list has to be looked up by hand; both have a second source.
 - **A badge for the parts cost**, once a complete BOM with prices exists. The badge of the bare board's price is kept by
   hand together with the paragraph on the cost.
-- **The blog post:** its links into `hardware/osw` broke with the move to two folders; the owner may rework it as a whole
-  at the end, so they are no constraint.
 - **A classic linear version** stays an idea: one line in the README, no folder (M7 of z21).
 - **The three GitHub issues** stay open until the first board is measured (z20).
 

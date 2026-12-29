@@ -177,3 +177,5 @@ transistor per band, and now one heat sink for the four ([the 25 W board, explai
 
 What happened next: the Si5351 followed the updates on the bench on 18 to 20 December 2026
 ([the quick test](../firmware/si5351-quicktest/README.md#the-result)).
+
+![IMD3 of the phase over the update rate, computed and measured, and on all four bands](../measurements/phase-path.png)
