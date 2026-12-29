@@ -16,7 +16,9 @@ It writes, all from the same run:
 
 A new screen of the firmware is a line in SCREENS and its steps in a scene below: everything else follows. --check
 fails when a screen in the repository no longer shows what the firmware draws, or when the menu has an entry that the
-tour leaves out. It allows for the rounding of another compiler in the noise (LIMIT).
+tour leaves out. The signals come out a little different with another C library, whose sines round differently: a peak
+of the spectrum, the order of two decoded stations. So the check looks closely at everything but them (SIGNALS), and at
+the screen as a whole only roughly.
 
 The simulator's clock starts at the same second every time, so that every run gives the same pictures. The band, its
 stations and their call signs (Q...: no country has them) are invented (platform/host/simband.c).
@@ -41,8 +43,9 @@ SIM = FW.parents[1] / "build" / "osw-host" / "osw_sim"
 BOARDS = ("25w", "5w")
 UTC = 1798036327                    # 23 December 2026, 14:32:07
 W, H = 480, 320
-LIMIT = 0.6                         # --check: the mean colour of 16 x 16 pixels, of 255; another compiler: below 0.1,
-                                    # a label moved by 3 pixels: 3
+LIMIT, ROUGH = 0.6, 5.0             # --check: how far the mean colour of 16 x 16 pixels may be off, of 255, without
+                                    # the signals (a label moved by 3 pixels: 3), and that of 80 x 80 pixels with them
+                                    # (another C library: 3)
 
 SCREENS = (                         # in the order of the overview, the animation and the 3D view: the file, its name
                                     # in English and German, and the line under the animation
@@ -71,6 +74,28 @@ MENU = {                            # the entries of the firmware's menu (k_menu
     "Receive": "receive", "Transmit": "transmit", "FT8": "ft8", "FT4": "ft4", "CW": "cw", "Self-test": "self-test",
     "Band": "bands", "Frequency": "frequency", "Settings": "settings", "Touch": "touch", "Analyser": "analyser",
     "WSPR": "wspr", "SSTV": "sstv-receive",
+}
+METER = (290, 22, 480, 82)          # the S-meter, or the three bars while transmitting
+PICTURE = (0, 21, 320, 274)
+SIGNALS = {                         # what a screen shows of the invented band and of the values measured, as
+                                    # (x0, y0, x1, y1); under a sheet, down to its edge
+    "receive": [METER, (0, 84, 480, 270)],
+    "bands": [METER],
+    "frequency": [METER, (0, 84, 480, 130)],
+    "memory": [METER, (0, 84, 480, 114)],
+    "dsp": [METER, (0, 84, 480, 202)],
+    "transmit": [METER, (0, 84, 480, 196), (70, 214, 480, 234)],
+    "voice": [METER],
+    "cw": [METER, (0, 62, 480, 160)],
+    "ft8": [(0, 22, 480, 256)],
+    "ft4": [(0, 22, 480, 256)],
+    "wspr": [METER, (0, 84, 480, 202)],
+    "sstv-paint": [PICTURE],
+    "sstv-send": [PICTURE, (400, 52, 480, 100)],
+    "sstv-receive": [PICTURE, (400, 52, 480, 100), (322, 100, 480, 158), (322, 190, 480, 236)],
+    "sstv-pictures": [PICTURE],
+    "analyser": [(0, 22, 480, 234)],
+    "menu": [METER, (0, 84, 480, 150)],
 }
 STILL = 1500                        # ms: how long the animation shows a screen on which nothing moves
 
@@ -423,12 +448,22 @@ def side_by_side(pictures, gap=20):
 
 
 # ------------------------------------------------------------------------------------------------------- the check
-def difference(a, b):
-    """The largest difference of the mean colour of 16 x 16 pixels, and where it is."""
-    d = (np.asarray(a, float) - np.asarray(b, float)).reshape(H // 16, 16, W // 16, 16, 3).mean(axis=(1, 3))
-    d = np.abs(d).max(axis=2)
+def largest(d, size):
+    """The largest difference of the mean colour of size x size pixels, and where it is."""
+    d = np.abs(d.reshape(H // size, size, W // size, size, 3).mean(axis=(1, 3))).max(axis=2)
     y, x = np.unravel_index(d.argmax(), d.shape)
-    return d.max(), (int(x) * 16, int(y) * 16)
+    return float(d.max()), (int(x) * size, int(y) * size)
+
+
+def compare(key, drawn, kept):
+    """The two differences of a screen, without the signals and with them, and what is wrong with it."""
+    d = np.asarray(drawn, float) - np.asarray(kept, float)
+    rough, there = largest(d, 80)
+    for x0, y0, x1, y1 in SIGNALS.get(key, []):
+        d[y0:y1, x0:x1] = 0
+    close, here = largest(d, 16)
+    return close, rough, (f"off by {close:.1f} at {here[0]}, {here[1]}" if close > LIMIT else
+                          f"its signals off by {rough:.0f} at {there[0]}, {there[1]}" if rough > ROUGH else None)
 
 
 def check(result, keep=None):
@@ -450,10 +485,10 @@ def check(result, keep=None):
             if not path.exists():
                 bad.append(f"{board}/{key}.png is missing")
                 continue
-            off, (x, y) = difference(stills[key], Image.open(path).convert("RGB"))
-            print(f"  {board}/{key}.png: {off:.2f}")
-            if off > LIMIT:
-                bad.append(f"{board}/{key}.png no longer shows what the firmware draws (off by {off:.1f} at {x}, {y})")
+            close, rough, wrong = compare(key, stills[key], Image.open(path).convert("RGB"))
+            print(f"  {board}/{key}.png: {close:.2f}, with the signals {rough:.1f}")
+            if wrong:
+                bad.append(f"{board}/{key}.png no longer shows what the firmware draws ({wrong})")
     if bad:
         sys.exit("ui_tour: " + "\n         ".join(bad) + "\nWrite them again: python firmware/osw/tools/ui_tour.py")
     print(f"ui_tour: the {len(SCREENS)} screens of {' and '.join(result)} are as the firmware draws them")
