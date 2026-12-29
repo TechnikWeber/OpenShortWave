@@ -279,6 +279,10 @@ void sim_set_jp203_cut(bool cut) {
     S.jp203_cut = cut;
 }
 
+bool sim_jp203_cut(void) {
+    return S.jp203_cut;
+}
+
 void sim_set_si_status(uint8_t status) {
     S.si_status = status;
 }

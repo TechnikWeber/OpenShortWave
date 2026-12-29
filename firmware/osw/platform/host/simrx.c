@@ -317,6 +317,20 @@ static int c_supply(out_t *o, int argc, char **argv) {
     return 0;
 }
 
+// The solder jumper JP203: closed, as on a new board, it locks transmitting on 11 m.
+static int c_jp203(out_t *o, int argc, char **argv) {
+    if (argc >= 2) {
+        bool cut = !strcmp(argv[1], "cut");
+        if (!cut && strcmp(argv[1], "closed")) {
+            out_errorf(o, "usage: sim jp203 [cut|closed]   cut, and set tx11 1: 11 m transmits");
+            return 1;
+        }
+        sim_set_jp203_cut(cut);
+    }
+    out_bool(o, "cut", sim_jp203_cut());
+    return 0;
+}
+
 static const cons_cmd k_sim[] = {
     {"iq", "[gain=] [phase=]", "the detector's I/Q error (Q = A / gain sin(wt + phase))", c_iq},
     {"carrier", "[<Hz>|off] [dbm=]", "a steady carrier at the antenna, as from a signal generator", c_carrier},
@@ -329,6 +343,7 @@ static const cons_cmd k_sim[] = {
     {"antenna", "[swr= [deg=]] | [res=<Hz> q=]", "the load: a fixed SWR, or an antenna resonant at res (ana sweep)",
      c_antenna},
     {"supply", "[<V>]", "the 13.8 V; 0: unplugged, the PC's USB alone", c_supply},
+    {"jp203", "[cut|closed]", "the solder jumper that locks transmitting on 11 m (set tx11 as well)", c_jp203},
 };
 static const cons_group g_sim = {"sim", "the simulated band (host only)", k_sim,
                                  (int)(sizeof k_sim / sizeof k_sim[0])};

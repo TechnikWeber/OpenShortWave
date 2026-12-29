@@ -205,6 +205,9 @@ static int c_channel(out_t *o, int argc, char **argv) {
         long ch;
         if (!parse_long(argv[1], &ch) || !cb_channel_hz((int)ch))
             return usage(o, "channel [<1-80>]   a CB channel on 11 m; the knob steps through them there (set cb_knob)");
+        int b = bands_by_name("11m");
+        if (bands_find(r->region, r->vfo[r->cur]) != b)
+            app_band_select(b);   // from another band in the mode 11 m begins with: FM
         radio_set_vfo(r, r->cur, cb_channel_hz((int)ch));
     }
     out_radio(o);

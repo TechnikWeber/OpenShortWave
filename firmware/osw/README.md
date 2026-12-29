@@ -1210,7 +1210,7 @@ channels 41 to 80 on 26.565 to 26.955 MHz, and from 80 to 1 again. The channel s
 - **The console:** `channel` says on which one the dial is, `channel 19` tunes to one; `freq` and the front panel in the
   browser give it as well.
 - **Receiving** works on all 80 channels, always. **Transmitting** has one lock for all of them: with JP203 cut and
-  `set tx11 1` the radio transmits on 1 to 80, without both on none.
+  `set tx11 1` the radio transmits on 1 to 80, without both on none. In the simulator `sim jp203 cut` cuts the jumper.
 
 `osw_tests knob` tries both, the knob at rest and the channels, on the simulated radio.
 

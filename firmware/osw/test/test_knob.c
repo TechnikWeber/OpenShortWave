@@ -125,6 +125,14 @@ static void test_cb_mode(void) {   // 11 m begins in FM, and the bands after it 
     run("mode fm", 20);
     run("band 20m", 100);
     CHECK(mode() == MODE_FM, "FM that was chosen on 10 m stays (%s)", mode_name(mode()));
+    run("mode lsb", 20);
+    run("band 40m", 100);
+    run("channel 9", 100);
+    CHECK(dial() == 27065000 && mode() == MODE_FM, "channel 9 from 40 m: FM (%s)", mode_name(mode()));
+    run("mode usb", 20);
+    run("channel 15", 100);
+    CHECK(dial() == 27135000 && mode() == MODE_USB, "USB chosen on a channel stays on the next (%s)",
+          mode_name(mode()));
     run("mode cw", 20);
     run("band 11m", 100);
     CHECK(mode() == MODE_CW, "CW stays on 11 m (%s)", mode_name(mode()));
@@ -166,7 +174,8 @@ static void test_cb_knob(void) {
     run("set stages 15", 0);
     for (int k = 0; k < 4; k++) {
         bool cut = k & 1, on = k & 2;
-        sim_set_jp203_cut(cut);
+        run(cut ? "sim jp203 cut" : "sim jp203 closed", 0);
+        CHECK(has(cut ? "\"cut\":true" : "\"cut\":false"), "sim jp203: %s", g_con);
         run(on ? "set tx11 1" : "set tx11 0", 100);
         int open = 0;
         for (int ch = 1; ch <= CB_CHANNELS; ch++) {

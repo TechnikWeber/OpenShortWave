@@ -1162,6 +1162,8 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
        The check of every sample would take the limit for the largest FWD of the last 100 µs. An open or shorted line
        would trip as fast as now, for there REF rises while FWD stays; only while the envelope falls would a trip come
        up to 100 µs later (`txg_fast_build` in `txguard.c`, `txfast.h`).
+     - **To try the lock without a board:** `sim jp203 cut` cuts the jumper in the simulator. And `channel 19` from
+       another band now begins in FM, as the band itself does; it had stayed in SSB.
      - **Kept for later,** as the owner wishes: what the power into a mismatch is to be in detail
        ([NEXT.md](NEXT.md#firmware-open)).
 
