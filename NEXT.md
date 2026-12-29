@@ -162,16 +162,23 @@ points). With the firmware, in this order:
 
 ## Firmware, open
 
-- [ ] **The knob quiet while the display is touched** (the owner's wish of 29 December 2026): whoever paints a picture
-  for SSTV or taps has the hand over the knob. From the first touch until about half a second after the last one its
-  turns and its push do nothing. Only letting go of a push that is held still counts, so that a PTT assigned to it
-  always ends. The two buttons keep working. A setting for it, on as the standard, and a small sign on the screen
-  while it is on.
-- [ ] **CB channels on 11 m** (the owner's wish of 29 December 2026), and only there: the knob steps through the
-  classic 40 channels, 26.965 to 27.405 MHz in their own order (channel 23 is 27.255, 24 is 27.235, 25 is 27.245 MHz),
-  as the standard, with the number of the channel on the screen; a tap goes back to the frequency as on every other
-  band. To decide with it: the 40 further German channels (41 to 80, 26.565 to 26.955 MHz, FM), which lie below the
-  band in `bands.c`. Transmitting on 11 m stays locked as it is (JP203 and the setting).
+- [ ] **The knob quiet while the display is touched** (the owner's wish of 29 December 2026, kept for later): whoever
+  paints a picture for SSTV or taps has the hand over the knob. From the first touch until about half a second after
+  the last one its turns and its push do nothing. Only letting go of a push that is held still counts, so that a PTT
+  assigned to it always ends. The two buttons keep working. A setting for it, on as the standard, and a small sign on
+  the screen while it is on.
+- [ ] **CB channels on 11 m** (the owner's wish of 29 December 2026, kept for later), and only there: the knob steps
+  through the classic 40 channels, 26.965 to 27.405 MHz in their own order (channel 23 is 27.255, 24 is 27.235, 25 is
+  27.245 MHz), as the standard, with the number of the channel on the screen; a tap goes back to the frequency as on
+  every other band. To decide with it: the 40 further German channels (41 to 80, 26.565 to 26.955 MHz, FM), which lie
+  below the band in `bands.c`. Transmitting on 11 m stays locked as it is (JP203 and the setting).
+- [ ] **The calibration follows the antenna** (a finding of 29 December 2026, z41; a proposal): `cal polar` is made into
+  a dummy load and fits only there. Into SWR 2 it leaves −29 to −35 dBc at the worst angle on the 25 W board, instead of
+  −45 to −50 dBc ([the calculation](sim/pa/README.md#the-calibration-and-the-antenna)). While transmitting, the receiver
+  hears the own signal through the tap: the firmware can compare it with what it meant to send and correct the band's
+  table slowly, without a transmission for it. A first step is `cal polar` at the antenna, on a free frequency. Both can
+  be tried in the simulator, whose stage `sim pa` changes. No change of a board, and no protection is touched. On the
+  first board: two tones into 75 and 100 Ω with the calibration from 50 Ω.
 - [ ] On the bench Pico or on Linux: `tools/osw.py audio` with arecord and aplay (written, never run); WSJT-X itself
   through the sound card and CAT; the PIO's frames on the Si5351 module (with the owner's yes for the image).
 - [ ] The front panel and the workshop in the browser with a real radio: which port Web Serial offers first on Windows and

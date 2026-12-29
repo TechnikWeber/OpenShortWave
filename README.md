@@ -108,7 +108,7 @@ all of them.
 
 | Question | Answer |
 |---|---|
-| How clean is the signal? | two-tone IMD3 of −43 dBc; the QMX measures −34 dBc |
+| How clean is the signal? | two-tone IMD3 of −43 dBc into the load it was [calibrated with](sim/pa/README.md#the-calibration-and-the-antenna); the QMX measures −34 dBc |
 | How strong? | 25 W on every band, at 81–91 % drain efficiency; 5 W with the small board |
 | How sensitive is the receiver? | noise figure 14–17 dB at the antenna |
 | What if the antenna falls off? | the firmware switches off after about 35 µs, before the transistor gets too hot |

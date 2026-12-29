@@ -1061,6 +1061,36 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      - **Found after the release:** the assembly drawings in it have the right revision in their title block, but a line
        below it still says "Draft v0.3". The files for the order are not concerned. It is corrected on `main`, and
        `boards.py`, which the CI runs, now fails if a title block or a text names another version than the revision.
+   - z41. **Is polar SSB above 5 W out of reach? The objections checked, 29 December 2026.**
+     - The owner showed a text that says so, for five reasons, and asked whether we can manage it all the same. Point
+       by point, with our own model and with what others have built:
+     - **The phase path is the bottleneck,** as the text says, but it is the part that is measured: −50 dBc at 16,000
+       updates a second, −57 dBc at 24,000. The Si5351 need not jump by 180°: 7.8 kHz beside the carrier for 64 µs do
+       it, placed around the null of the envelope.
+     - **A delay of 10 to 100 ns does not spoil speech.** That holds for signals about 1 MHz wide. With two tones 1.2 kHz
+       apart 100 ns give −141 dBc and 10 µs −61 dBc. The QMX sets its delay in steps of 3 µs ([Bringing SSB to
+       QMX](https://qrp-labs.com/images/qmx/fdim/G0UPL.pdf)).
+     - **The converter need not switch at 500 kHz to 1 MHz:** 384 kHz here, for 0 to 11 V at 3 A, with 0.8 W of loss.
+       The Polar Explorer of K1LI and K1KP made 55 W on 40 m with 124 kHz in 2017
+       ([QEX](https://www.arrl.org/files/file/QEX_Next_Issue/Mar-Apr2017/MBF.pdf)), 39 dB below PEP after its
+       correction. What stays to be measured are the harmonics of the 384 kHz.
+     - **Not only research does it:** the FlexRadio Aurora transmits 500 W with polar modulation, with a predistortion
+       that adapts and a tuner built in, as it is "more sensitive to impedance mismatches than a linear amplifier"
+       ([FAQ](https://www.flexradio.com/faq/)).
+     - **The AM-PM of the stage is where the text is right,** and there a question was open here too (docs/02 §6, 4):
+       what is the calibration from the dummy load worth at an antenna? `sim/pa/antenna.py`, new, gives the answer for
+       both boards: −29 to −35 dBc at the worst angle of SWR 2 on the 25 W board, instead of −45 to −50 dBc;
+       calibrated at the antenna −43 dBc or better. The firmware can do that without a change of a board (NEXT.md, a
+       proposal).
+     - On the way: the ringing between drain and network, which `pa25.py` hardly damps, puts ripples on the phase into
+       a mismatch that belong to the model. `steady()` has an option for it now (`rp_lr`, off by default, so that the
+       results of the other scripts stay as they are), and `polarsim.PA` takes a calibration made elsewhere
+       (`cal_table`).
+     - **`stitch.py`** asked for a fourth ground via on the 25 W board after the three of z40, at (170.05, 59.45),
+       against what z40 says: it did not count a ground via that it had itself put a little beyond its distance. It
+       adds none any more where one stands as close as the nearest free spot. Now it asks for none, on neither board.
+     - **The two wishes of the owner for the firmware** (the knob quiet while the display is touched, CB channels on
+       11 m) are kept for later (NEXT.md).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

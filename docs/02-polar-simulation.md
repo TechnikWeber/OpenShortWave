@@ -451,6 +451,10 @@ the Si5351 disappoint, the development board v0.1, tag `devboard-v0.1`, has them
    and load.
 3. **Limiter in the hybrid:** amplitude-dependent delay at 14 MHz.
 4. **Stability of the calibration** over temperature, battery voltage and antenna: how often must it be repeated?
+   For the antenna it is computed since 29 December 2026
+   ([sim/pa](../sim/pa/README.md#the-calibration-and-the-antenna)): made into the dummy load, it leaves the 25 W board
+   with −29 to −35 dBc at the worst angle of SWR 2, so it has to follow the antenna. Temperature and battery voltage
+   are open.
 5. **Accuracy of the self-test:** does the receive path measure −50 to −60 dBc reliably? The coupler and the
    attenuator must be linear enough for that.
 6. ~~Real speech instead of noise~~ → done with a real voice recording (§4.8).

@@ -17,7 +17,7 @@ Four passes, each counting the vias of the ones before (--passes picks some of t
    ground fill of In2. A via with a larger clearance gets it within its radius, the clearance, the radius of the
    ground via and 0.7 mm, if that is more (2 mm for the 0.8 mm vias of RF_PWR). These vias may stand inside a
    courtyard (tented, under the body of a part, never in a pad). A via without a legal spot within that distance
-   plus 0.5 mm is listed.
+   plus 0.5 mm is listed. Where a ground via already stands as close as the nearest legal spot, none is added.
 1. The board edge: a via about every EDGE mm, 1 to 2.5 mm inside the edge, where no ground via is near yet.
 2. Clock and RF tracks (the reference nets of layoutcheck.py named as clock or RF lines, KEYS): a ground via within
    TRACK mm of every point of the track, in the ground fill of its layer.
@@ -176,7 +176,8 @@ def main(argv):
             continue
         x, y = it['via'][:2]
         rv = max(RET, it['via'][2] / 2 + R.clearance('GND', B.cls('GND'), it['net'], B.cls(it['net'])) + VD / 2 + 0.7)
-        if any(math.hypot(x - ax, y - ay) <= rv for ax, ay in anchors + [(a, b) for a, b, _ in new]):
+        nearest = min((math.hypot(x - ax, y - ay) for ax, ay in anchors + [(a, b) for a, b, _ in new]), default=1e9)
+        if nearest <= rv:
             continue
         i, j = Ra.cell(x, y)
         sl, dm = disk(i, j, rv + 0.5)
@@ -187,6 +188,8 @@ def main(argv):
         ii, jj = np.nonzero(cand)
         ii += sl[0].start; jj += sl[1].start
         best = np.argmin((ii - i) ** 2 + (jj - j) ** 2)
+        if math.hypot(ii[best] - i, jj[best] - j) * r > nearest - r:
+            continue                 # a ground via stands as close already (an earlier run put it beyond RET)
         place(ii[best], jj[best], 'return ' + it['net'].split('/')[-1])
         ret += 1
     print(f'(0) signal vias: {ret} return vias; no spot near {len(ret_far)}', ret_far)

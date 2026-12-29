@@ -96,6 +96,8 @@ class PA:
     table: object = None              # optional (V, c): complex characteristic from a circuit simulation
                                       #   (sim/pa), c(1) = 1; replaces the formula above
     cal_err: float = 0.0              # the calibrated model has impairments x (1 + cal_err)
+    cal_table: object = None          # optional (V, c): the characteristic at the calibration, where it was another
+                                      #   one than now (another antenna, sim/pa/antenna.py); needs table
 
 
 @dc.dataclass
@@ -248,6 +250,8 @@ class Predistorter:
 
     def __init__(self, pa, fb=None):
         self.mode = pa.predist
+        if pa.cal_table is not None:
+            pa = dc.replace(pa, table=pa.cal_table)
         V = np.linspace(0.0, 1.3, 13001)
         c = pa_char(V, pa, 1.0 + pa.cal_err)
         if fb is not None:

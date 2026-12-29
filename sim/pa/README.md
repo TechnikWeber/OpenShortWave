@@ -28,6 +28,7 @@ Schematics: sheets *PA*, *PA networks*, *Low-pass*, *Envelope* and *RF out* in
 | `thermal.py` | 5 W board: loss in the transistors and drain peak into SWR 1–3 on every band: the voltage and thermal limits of the firmware; writes `fig8`, `thermal.json` and the raw runs `thermal_raw.json` |
 | `limits5.py` | 5 W board: what the firmware must hold against mismatch, heat and a low supply, in the form of `limits25.py`, and the drain when the drive stops ([below](#firmware-limits-at-5-w)); writes `limits5.json` and the raw runs `limits5_raw.json` |
 | `polar_check.py` | 5 W board: feeds the simulated AM-AM/AM-PM curves into `sim/polar` and compares two-tone IMD, for the 20 m run of `classe.py` and for the centre of every band; writes `results/polar_check.json` |
+| `antenna.py` | both boards: what the predistortion is worth when the antenna is not the 50 Ω it was calibrated into: the stage into SWR 1.5 and 2, then two tones through the complete chain ([below](#the-calibration-and-the-antenna)); writes `antenna.json` and `fig18_antenna.png` |
 | `pa25.py` | 25 W board: the class E stage for 25 W with one EPC2052 and an LMG1020 on every band, two CSD19538Q3A for comparison, with its driver, envelope converter, heat, mismatch and IMD, and a class AB stage for comparison ([below](#25-w-for-board-v03)); writes `fig9`–`fig12` and `pa25.json` |
 | `parts25.py` | 25 W board: current, voltage and loss of the RF choke, the network and the low-pass of every band at 25 W, and the toroids they need ([below](#parts-at-25-w)); after `pa25.py`, writes `fig13` and `parts25.json` |
 | `coupler25.py` | 25 W board: the coupler at 25 W in ngspice, the divider to the ADC, the balance of the bridge and the load on its parts ([below](#coupler-at-25-w)); writes `fig14` and `coupler25.json` |
@@ -68,6 +69,9 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/aircoil25.py            # after parts25.py: air-core series inductors, about 25 s on 3 cores
 .venv/bin/python sim/pa/clamp25.py              # after limits25.py: a clamp at the drain, about 9 minutes on 10 cores
 .venv/bin/python sim/pa/clamp25.py --report     # the table again from results/clamp25.json
+# both boards
+.venv/bin/python sim/pa/antenna.py              # the calibration and the antenna, about 6 minutes on 8 cores
+.venv/bin/python sim/pa/antenna.py --plot       # table and figure again from results/antenna.json
 ```
 
 `--quick` writes to `results/` too. Run the full version before committing results. After `limits25.py` or `limits5.py`
@@ -338,6 +342,47 @@ At the centre of every band (`bands_pa.py`), each with the envelope filter loade
   is the AM-PM of the transistors, not the envelope filter. On 10 m the filter loaded with 20 Ω gives −47.4 dBc,
   the ideal Butterworth −47.3 dBc, and the same stage without its AM-PM −60.8 dBc.
 - A more accurate calibration helps most here: the residual after predistortion scales with the model error.
+
+## The calibration and the antenna
+
+The self-calibration measures AM-AM and AM-PM into a dummy load. `antenna.py` computes, for both boards, what its
+predistortion is worth when the antenna is not 50 Ω. The stage runs into SWR 1.5 and 2 at eight angles of the
+reflection, with the V_ENV that gives 25 W into 50 Ω (5 W board: 11 V). Two tones then go through the complete chain,
+with the Si5351 at 16 000 null-synchronous updates per second (S3 of docs/02). Every calibration is wrong by 10 %. IMD3
+in dBc, from the best angle to the worst:
+
+| Board, band | Dummy load | SWR 1.5 | SWR 2 | Calibrated at the antenna, SWR 1.5 | SWR 2 |
+|---|---|---|---|---|---|
+| 25 W, 80 m | −49 | −50 to −37 | −49 to −35 | −51 to −47 | −52 to −45 |
+| 25 W, 40 m | −50 | −48 to −35 | −45 to −34 | −51 to −47 | −50 to −46 |
+| 25 W, 20 m | −48 | −52 to −35 | −49 to −33 | −49 to −47 | −49 to −46 |
+| 25 W, 10 m | −45 | −46 to −33 | −45 to −29 | −47 to −44 | −48 to −43 |
+| 5 W, 80 m | −49 | −50 to −42 | −49 to −40 | −50 to −47 | −50 to −46 |
+| 5 W, 40 m | −48 | −48 to −41 | −48 to −38 | −50 to −46 | −50 to −46 |
+| 5 W, 20 m | −46 | −48 to −38 | −50 to −36 | −47 to −45 | −47 to −44 |
+| 5 W, 10 m | −43 | −46 to −34 | −46 to −31 | −45 to −42 | −46 to −41 |
+
+![IMD3 on every band into the dummy load, into SWR 1.5 and 2, and calibrated again at the antenna](results/fig18_antenna.png)
+
+Every point is one angle.
+
+- **A calibration made into the dummy load fits only there.** At the worst angle the 25 W board is left with −33 to
+  −37 dBc into SWR 1.5 and −29 to −35 dBc into SWR 2, instead of −45 to −50 dBc. That is about what ordinary
+  transceivers do (an Elecraft KX2 −36 dBc, a QMX −34 dBc), and not what this radio is after.
+- **Why:** the antenna bends the phase of the stage. On 28.25 MHz it turns by 6 to 20° between the peak and
+  V_ENV = 1 V, instead of 15°, and the firmware takes off the 15° of the dummy load. The delay of the envelope filter
+  moves as well, since the stage draws another current: by up to 8 µs, which alone would still give −65 dBc.
+- **Calibrated at the antenna the transmitter is clean again,** within 5 dB of the dummy load: −43 dBc or better on the
+  25 W board, −41 dBc on the 5 W board.
+- **So the calibration has to follow the antenna.** The boards have what it takes: while transmitting, the receiver
+  hears the own signal through the tap. The firmware does not do it yet ([NEXT.md](../../NEXT.md#firmware-open)). An
+  antenna tuner helps too, since it keeps the stage near 50 Ω.
+- CW, FT8, FT4, WSPR, FM and SSTV have a constant envelope; none of this concerns them.
+- **The model:** one frequency per band (3.7, 7.1, 14.175 and 28.25 MHz) and fixed loads; that the firmware may lower
+  V_ENV into a mismatch is left out. On the 25 W board 100 Ω across the 1.1 nH between the drain and the network damp
+  their ringing, as about 40 mΩ in series would at 300 MHz. With the 2 mΩ of `pa25.py`, chosen for an upper estimate of
+  the drain peaks, it hardly dies away and puts ripples of several degrees on the phase; power and efficiency are the
+  same either way.
 
 ## Limits
 

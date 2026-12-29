@@ -229,6 +229,7 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
     default. Its current follows (softplus(v_D - clamp_v) - clamp_r i) / clamp_l, as the branch does while it
     conducts; below the knee it dies away with clamp_l / clamp_r, slower than through the diode."""
     d = dict(lr=0.3e-9, rr=0.002, c_drain=20e-12,       # connection to the network, strays at the drain
+             rp_lr=np.inf,                              # across lr: damps its ringing only (antenna.py)
              l_rfc=3e-6, r_rfc=0.01, rp_rfc=6e3,        # RF choke with its core loss
              ql=150.0, z=50.0 + 0j, tr=fet.tr,          # Q of the inductors, load, edge of the drive
              hot=HOT, vg=fet.v_drive, vth=fet.vth, coss=1.0, r_drv=fet.r_drv,
@@ -261,7 +262,8 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
     b[:, IC] = v / P["l_rfc"]
     cd = P["c_drain"] + P["clamp_c"]
     A[:, VD, IC], A[:, VD, ID], A[:, VD, IR] = 1 / cd, -1 / cd, -1 / cd
-    A[:, VD, VD] = -1 / P["rp_rfc"] / cd
+    A[:, VD, VD] = -(1 / P["rp_rfc"] + 1 / P["rp_lr"]) / cd
+    A[:, VD, VB] = 1 / P["rp_lr"] / cd
     b[:, VD] = v / P["rp_rfc"] / cd
     if has_clamp:
         A[:, VD, ICL], A[:, ICL, ICL] = -1 / cd, -cl_r / cl_l
@@ -271,6 +273,7 @@ def steady(fet, n, lpf, p, frac, newton=12, warm=2, tol=1e-5, wave=False, tail=N
         A[:, r, IG] += -li[row, 1] * rg
     A[:, IR, VD], A[:, IR, VB], A[:, IR, IR] = 1 / P["lr"], -1 / P["lr"], -P["rr"] / P["lr"]
     A[:, VB, IR], A[:, VB, IS] = 1 / P["csh"], -1 / P["csh"]
+    A[:, VB, VD], A[:, VB, VB] = 1 / P["rp_lr"] / P["csh"], -1 / P["rp_lr"] / P["csh"]
     A[:, IS, VB], A[:, IS, VCS], A[:, IS, VO] = 1 / P["ls"], -1 / P["ls"], -1 / P["ls"]
     A[:, IS, IS] = -w / P["ql"]
     A[:, VCS, IS] = 1 / P["cs"]
@@ -446,9 +449,9 @@ def solve(variant, band, pts, net=None, fine=0.1e-9, coarse=0.2e-9, wave=False, 
     base = dict(f=(b.lo + b.hi) / 2, v=V_MAX, csh=net[0] * 1e-9, cs=net[1] * 1e-9, ls=net[2] * 1e-9, cp=net[3] * 1e-9,
                 **{k: lay[k] for k in ("lr", "r_drv") if k in lay})    # in base: steady() gets them for every point
     keys = {k for p in pts for k in p}
-    default = {**dict(lr=0.3e-9, rr=0.002, c_drain=20e-12, ql=150.0, z=50.0 + 0j, tr=fet.tr, hot=HOT, coss=1.0,
-                      vg=fet.v_drive, vth=fet.vth, r_drv=fet.r_drv, clamp_v=np.inf, clamp_r=1.0, clamp_l=5e-9,
-                      clamp_c=0.0), **base}
+    default = {**dict(lr=0.3e-9, rr=0.002, rp_lr=np.inf, c_drain=20e-12, ql=150.0, z=50.0 + 0j, tr=fet.tr, hot=HOT,
+                      coss=1.0, vg=fet.v_drive, vth=fet.vth, r_drv=fet.r_drv, clamp_v=np.inf, clamp_r=1.0,
+                      clamp_l=5e-9, clamp_c=0.0), **base}
     col = {k: np.array([p.get(k, default[k]) for p in pts]) for k in sorted(keys | set(base))}
     grid = time_grid((b.lo + b.hi) / 2, fine, coarse)
     r = steady(fet, n, b.lpf, col, grid, wave=wave, tail=tail, **kw)

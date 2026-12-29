@@ -11,6 +11,7 @@ waits for the first board.
 | Does the 5 W board make 5 W on every band? | yes, 5.0–6.1 W; 4.85 W at the very top of 10 m | [`pa`](pa/README.md#results-on-every-band) |
 | How warm do the transistors get? | at most 122 °C with a long 25 W carrier in a room of 40 °C; the firmware holds them at 125 °C | [`pa`](pa/README.md#heat-path-at-25-w) |
 | What if the antenna is bad, or falls off? | speech keeps its 25 W PEP, a long carrier is taken back as the SWR rises; an open line trips the transmitter in about 35 µs | [`pa`](pa/README.md#firmware-limits-at-25-w), [5 W](pa/README.md#firmware-limits-at-5-w) |
+| Does the calibration made into a dummy load fit the antenna? | not by itself: the 25 W board is left with −29 to −35 dBc at the worst angle of SWR 2; calibrated at the antenna it gives −43 dBc or better | [`pa`](pa/README.md#the-calibration-and-the-antenna) |
 | Are the harmonics low enough? | yes: the 2nd, the strongest, lies at least 72 dB below the carrier on the 25 W board and 67 dB on the 5 W board; the limit is 50 dB | [`filters`](filters/README.md) |
 | How sensitive is the receiver? | noise figure 14–17 dB at the antenna | [`qsd`](qsd/README.md) |
 | How many turns do the toroids need? | one or two fewer than the usual formula gives; every coil has its number | [`toroids`](toroids/README.md), [winding guide](../hardware/WINDING.md) |
@@ -33,6 +34,7 @@ A picture leads to its calculation.
 | [![Transmission of the four low-pass filters](filters/results/fig1_tx_lowpass.png)](filters/README.md#low-pass-of-each-band-transmit) **Harmonics:** the four low-pass filters | [![Receive path of each band](filters/results/fig2_rx_filters.png)](filters/README.md#receive-path-low-pass-and-band-pass) **Receiver:** low-pass and band-pass of each band |
 | [![Turns and trimming of the coils](toroids/results/fig2_boards.png)](toroids/README.md) **Toroids:** the coils of both boards against their design values | [![Air-core inductors](pa/results/fig17_aircoil.png)](pa/README.md#air-core-series-inductors-at-25-w) **Air coil:** three turns in place of a scarce core |
 | [![Bending of the 25 W board](mech/results/25w/fig1_deflection_map.png)](mech/README.md) **Mechanics:** how far the board gives way at the knob, the jacks and the heat sink | [![Power into the antenna against the SWR with and without the tuner](tuner/results/fig2_power_vs_swr.png)](tuner/README.md#power-into-the-antenna) **Antenna tuner:** what it would bring |
+| [![IMD3 of both boards into antennas of SWR 1.5 and 2](pa/results/fig18_antenna.png)](pa/README.md#the-calibration-and-the-antenna) **Calibration:** what it is worth when the antenna is not 50 Ω | |
 
 ## Running them
 
@@ -54,6 +56,7 @@ python3 -m venv .venv
 .venv/bin/python sim/pa/bands_pa.py                      # 5 W board: the stage on every band, about 20 minutes
 .venv/bin/python sim/pa/limits5.py                       # 5 W board: firmware limits, about 8 minutes (ngspice)
 .venv/bin/python sim/pa/polar_check.py                   # 5 W board: the simulated stages in the polar model
+.venv/bin/python sim/pa/antenna.py                       # both boards: calibration and antenna, about 6 minutes
 .venv/bin/python sim/pa/thermal.py                       # 5 W board: heat and SWR limits, about half an hour
 .venv/bin/python sim/filters/filters.py                  # band filters and coupling, a few seconds
 .venv/bin/python sim/qsd/qsd.py                          # receive detector: noise and image, a few seconds

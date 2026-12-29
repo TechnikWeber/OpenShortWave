@@ -91,6 +91,9 @@ two tones of equal level, here 700 and 1900 Hz.
 - AM-PM of the PA is the largest single error in the two-tone test: 20° give −39 dBc uncorrected and −58 dBc with a
   PA model that is right to 10 %.
 - The radio therefore measures its own PA through the receiver and predistorts. Without that, polar is not clean.
+- The result fits only the antenna it was measured with. A calibration made into the dummy load leaves the 25 W board
+  with −29 to −35 dBc at the worst angle of SWR 2, one made at the antenna with −43 dBc or better
+  ([the calculation](../sim/pa/README.md#the-calibration-and-the-antenna)).
 
 ## What the hybrid needs
 
