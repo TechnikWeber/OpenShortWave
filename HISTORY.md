@@ -970,6 +970,25 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      - The one-piece 25 W case needs a bed of 300 × 300 mm; so bottom and lid come in halves as well, for 180 × 180 mm.
      - Checked: every part one closed body, no supports, at least 0.4 mm to every part of the board, 1 mm round the heat
        sink. Neither board needed a change. Not printed yet.
+   - z37. **The case after the owner's word, a short main page, and the releases v0.3.1, 29 December 2026.**
+     - **The case:** its look, colours, texts and flat feet stay. New on both: seven holes of 1.6 mm in the front before
+       the internal microphone MK1001, and a hole with a tube for BOOTSEL beside the one for RESET. Bottom and lid in
+       one piece are the case; the halves are an option in a folder of their own, `case/optional-halves`. Halves and
+       not the whole lid standing: that of the 25 W board would fit onto a bed of 256 × 256 mm only across the corners,
+       one long wall would hang free at a height of 157 mm, and the layers would run across its thin top. Two cones now
+       centre the halves, and a fine groove makes a line of the seam. `casepics.py` draws the case from inside and the
+       halves, with labels.
+     - **The main page:** 1 400 words instead of 10 500, as the owner feared that it scares people off. Nothing went
+       lost: the research in short, the story of the 25 W board, the roadmap, the longer design and a page with every
+       picture are documents 03 to 07 in [docs](docs/README.md), which has an index now, and
+       [sim/README.md](sim/README.md) shows every calculation with its answer and the diagrams.
+     - **What a radio costs** stood there as 60–80 €, the estimate for the parts of a small series. The order lists for
+       a single one say about 195 € (5 W) and 230 € (25 W) without VAT and boards, and so does the main page now.
+     - **The first screen of the 5 W radio** offers 5 W, no longer 25 W, in the pictures and in the 3D view
+       (`screen1-5w.png`).
+     - **The releases** `osw-25w-v0.3.1` and `osw-5w-v0.3.1`: the same boards as v0.3, with the case as a zip and
+       pictures of the board in its case and bare. The owner's rule from now on: wherever a board is shown, it is shown
+       in its case as well.
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

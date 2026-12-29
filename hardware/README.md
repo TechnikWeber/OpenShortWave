@@ -5,6 +5,16 @@ codec, the controls, the display and the [firmware](../firmware/osw/README.md#tw
 transmitter behind them differs. Both are kept up: a change of a shared circuit goes into each board with its next
 revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 
+| 25 W | 5 W |
+|---|---|
+| ![The 25 W board in its printed case](osw-25w/images/osw-3d-case.png) | ![The 5 W board in its printed case](osw-5w/images/osw-3d-case.png) |
+| ![The bare 25 W board with its display](osw-25w/images/osw-3d-display.png) | ![The bare 5 W board with its display](osw-5w/images/osw-3d-display.png) |
+
+*Both boards in their [printed case](CASE.md) and bare; [more pictures](../docs/06-pictures.md).*
+
+**To build one,** take the files of a [release](#releases): Gerbers, parts lists, the files for
+[JLCPCB](#ordering-with-assembly-at-jlcpcb), schematic and case, all of the same board.
+
 ## The two boards
 
 | | [5 W board](osw-5w/README.md) | [25 W board](osw-25w/README.md) |
@@ -25,7 +35,7 @@ revision. CERN-OHL-P-2.0 ([LICENSE](LICENSE)).
 | Schematic, parts list | [PDF](osw-5w/osw.pdf), [BOM](osw-5w/osw-bom.csv) | [PDF](osw-25w/osw.pdf), [BOM](osw-25w/osw-bom.csv) |
 | Print at 1:1, to put the parts on | [PDF](osw-5w/osw-print-1to1.pdf) | [PDF](osw-25w/osw-print-1to1.pdf) |
 | For reviewers: what the board is, its critical points, a walk through it in KiCad | [REVIEW](osw-5w/REVIEW.md) | [REVIEW](osw-25w/REVIEW.md) |
-| [Case for a 3D printer](CASE.md), a first draft | [files](osw-5w/case/), [picture](osw-5w/images/osw-3d-case.png) | [files](osw-25w/case/), [picture](osw-25w/images/osw-3d-case.png) |
+| [Case for a 3D printer](CASE.md), a first draft | [files](osw-5w/case/README.md), [pulled apart](osw-5w/images/osw-3d-case-open.png), [inside](osw-5w/images/osw-case-inside.png) | [files](osw-25w/case/README.md), [pulled apart](osw-25w/images/osw-3d-case-open.png), [inside](osw-25w/images/osw-case-inside.png) |
 | Pictures | [3D](osw-5w/images/osw-3d-display.png), [layers](osw-5w/images/osw-layers.png), [3D model in the browser](https://technikweber.github.io/OpenShortWave/3d/?board=5w) | [3D](osw-25w/images/osw-3d-display.png), [layers](osw-25w/images/osw-layers.png), [3D model in the browser](https://technikweber.github.io/OpenShortWave/3d/) |
 
 The firmware tells the boards apart by a board ID at the port expander U203 and brings the table and the limits of
@@ -265,19 +275,24 @@ without KiCad (`images/osw-layer-*.png` and the overview `images/osw-layers.png`
 
 ## Releases
 
+Everything for one radio in one place: take the files of one board from the same release, they belong together.
+
 Each board has its own version. A board that is ready is tagged `osw-5w-vX.Y` or `osw-25w-vX.Y` (an annotated tag; its
 first line is the title of the release, the rest its text). The workflow
 [`release.yml`](../.github/workflows/release.yml) then builds the release from the tagged files in the KiCad container:
 it checks that the tag matches the revision of the board and that the ERC and the DRC pass with every item connected,
 runs `fab.py`, and attaches the Gerbers as a zip, the BOM, the position file, the two files for the assembly at JLCPCB,
-the schematic and the assembly drawing as PDFs, the 3D model as STEP and GLB, and `SHA256SUMS`. Versions 0.x come out as
-pre-releases.
+the schematic and the assembly drawing as PDFs, the 3D model as STEP and GLB, the [printed case](CASE.md) as a zip, and
+`SHA256SUMS`. Versions 0.x come out as pre-releases.
 
-A released board stays as it is: the next change of it raises the version, in the title block and on the silkscreen.
+A released board stays as it is: the next change of it raises the version, in the title block and on the silkscreen. A
+third number, as in v0.3.1, releases the same board again, with a new case or other files around it: whoever has the
+board of v0.3 has the board of v0.3.1.
 
 | Release or tag | Board |
 |---|---|
-| [`osw-25w-v0.3`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3) | the 25 W board, 29 December 2026: routed and checked, not built yet |
-| [`osw-5w-v0.3`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3) | the 5 W board, 29 December 2026: routed and checked, not built yet |
+| [**`osw-25w-v0.3.1`**](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3.1) | the 25 W board with its printed case, 29 December 2026: routed and checked, not built yet |
+| [**`osw-5w-v0.3.1`**](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3.1) | the 5 W board with its printed case, 29 December 2026: routed and checked, not built yet |
+| [`osw-25w-v0.3`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-25w-v0.3), [`osw-5w-v0.3`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-5w-v0.3) | the same two boards without the case, 29 December 2026 |
 | [`osw-v0.2`](https://github.com/TechnikWeber/OpenShortWave/releases/tag/osw-v0.2) | the 5 W board of December 2026, from before the boards had folders of their own; never built |
 | `devboard-v0.1` (tag) | the development board before it, with the hybrid path (last state of 10 December 2026); placed, never routed |

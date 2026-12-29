@@ -31,13 +31,17 @@ reviews by others are still to come ([the paper for reviewers](REVIEW.md)), and 
   <a href="#open-points"><b>Open points</b></a>
 </p>
 
+| In its [printed case](../CASE.md), a first draft | Bare, with every part and the display |
+|---|---|
+| ![The 5 W board in its case](images/osw-3d-case.png) | ![The 5 W board with its display](images/osw-3d-display.png) |
+
 ![3D view of the 5 W board from above with every part, the display left out](images/osw-3d-allbands.png)
 
 The 5 W board with every part, the options that are not fitted included; the box header of the accessory port sits on
 the bottom. The 4″ display is left out here so that the parts below it show; its four standoffs stand at H3, H5, H7 and
-H8. With the display on them: [osw-3d-display.png](images/osw-3d-display.png); straight from the front:
-[osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)); in its
-[printed case](../CASE.md), a first draft: [osw-3d-case.png](images/osw-3d-case.png). All toroids stand on the board.
+H8. Straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
+([Front and accessory port](#front-and-accessory-port)); the case pulled apart:
+[osw-3d-case-open.png](images/osw-3d-case-open.png). All toroids stand on the board.
 Every 3D model is in the repository, so the 3D viewer shows the whole board, the display included, from a fresh clone
 ([library](../lib/README.md)). To turn in the browser, without KiCad: the [3D
 model](https://technikweber.github.io/OpenShortWave/3d/?board=5w) on the web page, with switches for the bare board, its
@@ -237,7 +241,7 @@ Straight from the front, without perspective: the lines mark the top of the disp
   the microphone jack J1002, used while no microphone is plugged in. Left out since 28 December 2026: the radio needs a
   microphone at J1002; the amplifier and the supply of the microphone stay, as the jack uses them
   ([build options](BUILD-OPTIONS.md#options)). Fitted, it sits at the front edge under the display, and the front panel
-  needs a sound hole in front of it, at x ≈ 28.5 mm, just above the board.
+  needs a sound hole in front of it, at x ≈ 28.5 mm, just above the board, which the [printed case](../CASE.md) has.
 - **Front supply:** the synchronous buck U107 (TI LM63610-Q1, fixed 5 V, 1 A) makes +5VF from +VIN, so the
   loudspeaker and the backlight neither load the linear 5 V nor heat U101. U106 (AP7361C) makes +3V3F for the
   display from +5VF. FB103 with C124/C125 keeps the input current of the buck off +VIN.

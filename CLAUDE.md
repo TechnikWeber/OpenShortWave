@@ -22,6 +22,12 @@ question needs it.
   post. Never add German documents to the repository. Not documents: the German labels of the 3D view for German
   browsers, and the images with German labels that `--blog` writes for the blog post.
 - **Documents** of the project are Markdown files in the repository, not Claude Docs or Word files.
+- **The README stays short** (29 December 2026): it is the first look for visitors and must not deter them. It presents
+  both boards, the design in one page and where to start; everything longer goes into a document behind a link, and
+  nothing is lost: `docs/README.md` lists all documents, `docs/06-pictures.md` shows every picture, `sim/README.md`
+  every calculation with its result and its diagram. A new document, picture or calculation gets its line there.
+- **Pictures of a board** (29 December 2026): wherever a board is shown (README, documents, releases, blog post), it is
+  also shown in its printed case: once in the case and once bare, or the case pulled apart (`osw-3d-case-open.png`).
 - **Parts** (28 December 2026): a standard part first, well stocked and cheap (Murata, Yageo, Samsung, TDK, KEMET for
   resistors and capacitors), Würth Elektronik first where it counts: antenna jack, DC jack, terminals, encoder, spacers,
   film capacitors and the inductors the boards have its footprints for. Every part has its number, resistors and
@@ -90,22 +96,26 @@ question needs it.
   Windows, writes into the `images` of the board `osw-3d.png` (as fitted; KiCad leaves DNP parts out) and
   `osw-3d-allbands.png` (a temporary copy without DNP marks), both from above without the display module,
   `osw-3d-display.png` (with every part, as `osw-3d-allbands.png`, and the display on its standoffs, from the front
-  left; the picture at the top of the README; the display shows screen 1 of the planned GUI,
-  `firmware/osw/docs/ui/screen1.png`: `screen3d.py` finds the screen in a second render with the active area pure green,
-  `parts3d.display(key=True)`; `--only NAME` renders one image) and `osw-3d-front.png` (as fitted, the right part
+  left; one of the pictures at the top of the README; the display shows screen 1 of the planned GUI,
+  `firmware/osw/docs/ui/screen1.png`, on the 5 W board `screen1-5w.png`: `screen3d.py` finds the screen in a second
+  render with the active area pure green, `parts3d.display(key=True)`; `--only NAME` renders one image) and
+  `osw-3d-front.png` (as fitted, the right part
   straight from the front without perspective, with lines at the top of the display glass and of the tallest toroid),
   `osw-3d-case.png` and `osw-3d-case-open.png` (every part and the display in the printed case, closed and pulled apart;
   about 4 minutes each, three can run side by side). `--blog FILE` also writes the front view with German labels, for
   the blog post (its 08-platine-3d-von-vorn.jpg). KiCad's raytracer is not deterministic: every run changes the pixels
   of every image a little, so commit only the images whose view has changed. The module and its standoffs are models of
   `parts3d.py` that `board.py` stands on J1005 and on H3, H5, H7 and H8 (`MOUNTED3D`).
-- The printed case of each board (`hardware/CASE.md`, a first draft of 29 December 2026, not printed yet):
-  `.venv/bin/python hardware/tools/schgen/case.py --board 25w` builds the STL files, the STEP file and `case.json` in
-  the folder `case` of the board, half a minute, with DRAWEXE of Open CASCADE (Fedora: `opencascade-draw`; so far only
-  under Linux). It takes the outline, the holes and the places of the jacks, the display, the encoder and the buttons
-  from the board file, the rest from the numbers at its top and from `CASE` in the board's `layout.py`. Run it after
-  moving one of them, then `export3d.py` and `case.py --board 25w --check` (numpy only; hardware.yml runs it), then the
-  two pictures. The case follows the board: if it needs a change of the board, ask the owner.
+- The printed case of each board (`hardware/CASE.md`, a first draft of 29 December 2026, not printed yet; the owner
+  likes its look): `.venv/bin/python hardware/tools/schgen/case.py --board 25w` builds the STL files, the STEP file, a
+  README and `case.json` in the folder `case` of the board, half a minute, with DRAWEXE of Open CASCADE (Fedora:
+  `opencascade-draw`; so far only under Linux). The bottom and the lid are in one piece; in halves for a short bed they
+  are an option, in `case/optional-halves` (the owner, 29 December 2026). It takes the outline, the holes and the places
+  of the jacks, the display, the encoder, the buttons and the microphone from the board file, the rest from the numbers
+  at its top and from `CASE` in the board's `layout.py`. Run it after moving one of them, then `export3d.py` and
+  `case.py --board 25w --check` (numpy only; hardware.yml runs it), then the two pictures and
+  `casepics.py --board 25w` (numpy and Pillow, seconds: the case from inside and the halves, with labels; `--blog FILE`
+  the inside with German ones). The case follows the board: if it needs a change of the board, ask the owner.
 - 3D view on the web page (https://technikweber.github.io/OpenShortWave/3d/, `web/3d`, three.js 0.187.0 in
   `web/3d/lib/three`, no CDN) shows both boards, the 25 W board first, with a switch, `?board=5w` in the address for the
   5 W board, `?case` for the printed case, whose parts have a row of their own: `python3 export3d.py --board 25w` and
@@ -126,9 +136,10 @@ question needs it.
   sink (`--german FILE` with German labels, for the owner). The board lies flat in the case, screwed down from above at
   its own holes; the owner wants no hex standoffs from below (28 December 2026).
 - The planned screens of the firmware: `.venv/bin/python firmware/osw/tools/ui_mockup.py` (Pillow and matplotlib's
-  DejaVu fonts) writes `firmware/osw/docs/ui` (screen1–6.png, 480 × 320, and the overview osw-ui-mockup.png);
-  `--blog FILE` also the overview with German captions. After a change: `render3d.py --only osw-3d-display.png` for both
-  boards.
+  DejaVu fonts) writes `firmware/osw/docs/ui` (screen1–6.png, 480 × 320, screen1-5w.png for the 5 W board, and the
+  overview osw-ui-mockup.png); `--blog FILE` also the overview with German captions. Another version of Pillow smooths
+  the letters differently: commit only the screens whose content has changed. After a change:
+  `render3d.py --only osw-3d-display.png` for both boards.
 - The fonts of the firmware's display: `.venv/bin/python firmware/osw/tools/gen_fonts.py` (the same fonts) writes
   `firmware/osw/src/gui/fonts.c` and `fonts.h`; rerun it after adding a size or a character to it.
 - One firmware for both boards: all that differs between them is in `firmware/osw/src/core/boards.c` and
@@ -146,8 +157,10 @@ question needs it.
 - Releases: each board has its own version. A board that is ready gets an annotated tag `osw-5w-vX.Y` or
   `osw-25w-vX.Y` (first line the title, one line per paragraph, as GitHub keeps line breaks), matching its revision
   `X.Y` or `X.Y-…`; the workflow release.yml then checks it and publishes the Gerbers, BOM, positions, schematic and
-  assembly PDFs, STEP and GLB. Tag only when the owner asks. The first 5 W board of December 2026 (v0.2, never
-  built) is kept as the tag and release `osw-v0.2`; change nothing there.
+  assembly PDFs, STEP and GLB, the printed case as a zip, and the pictures in the case and bare. A third number, as in
+  v0.3.1, releases the same board again with something new around it, the case, say; then the links on the main page and
+  the table in hardware/README.md move to it. Tag only when the owner asks. The first 5 W board of December 2026 (v0.2,
+  never built) is kept as the tag and release `osw-v0.2`; change nothing there.
 
 ## Two machines: Windows and Linux
 

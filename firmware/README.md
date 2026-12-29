@@ -10,6 +10,6 @@ Firmware for the RP2350 (Raspberry Pi Pico 2).
 The transceiver firmware grows with the board in milestones ([osw/README.md](osw/README.md)): M1 the receiver (codec,
 I/Q DSP, display and touch, USB audio), M2 the polar transmitter (Si5351 updates timed by the PIO, envelope PWM,
 predistortion) with its protection on the hardware, M3 version 1.0 with all calibrations, M4 FT8/FT4, CW decoder and
-AM/FM in the radio (see the [roadmap](../README.md#roadmap)).
+AM/FM in the radio (see the [roadmap](../docs/05-roadmap.md)).
 
 Licence: [MIT](../LICENSE). Code from GPL projects is not taken over.

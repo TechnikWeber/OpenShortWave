@@ -65,10 +65,13 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [x] **A first draft of the case** for a 3D printer for both boards (z36): [hardware/CASE.md](hardware/CASE.md), with
   the files, the pictures and the 3D view ([25 W](https://technikweber.github.io/OpenShortWave/3d/?case),
   [5 W](https://technikweber.github.io/OpenShortWave/3d/?board=5w&case)). Neither board needed a change for it.
-- [ ] **The owner's word on the draft:** the bed of the printer (one piece or halves), the material, the loudspeakers
-  Visaton K 64 WP (25 W) and K 50 WP (5 W), look and texts, whether BOOTSEL and the internal microphone get a hole, feet
-  that tilt it. Then the first print: a button, the knob and the coupler first
-  ([what it has to show](hardware/CASE.md#what-is-open)).
+- [x] **The owner's word on the draft** (z37): the look, the colours and the texts stay, bottom and lid in one piece
+  with the halves as an option, a hole each for BOOTSEL and the internal microphone, flat rubber feet.
+- [x] **The documents tidied up and the releases v0.3.1 with the case** (z37): a short main page, the rest behind links
+  ([all documents](docs/README.md), [all pictures](docs/06-pictures.md), [all calculations](sim/README.md)).
+- [ ] **The first print:** a button, the knob and the coupler first, then the lid and the bottom
+  ([what it has to show](hardware/CASE.md#what-is-open)); the material and the loudspeakers Visaton K 64 WP (25 W) and
+  K 50 WP (5 W) are proposals until then.
 
 ## Before ordering the 25 W board
 
@@ -88,7 +91,7 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
 - [ ] The texts of the silkscreen placed finely, together with the owner; then `render3d.py`, `layers.py` and
   `fab.py --docs` once more. To look at again: RF OUT and 50Ω, which made room for the hole H9 (z24), and the GitHub
   line at the front edge, which made room for H13 (z32), and the labels of the areas and bands (z34).
-- [ ] **A change after the release** `osw-25w-v0.3` (29 December 2026, z35), out of the reviews, say, or the fine
+- [ ] **A change after the release** `osw-25w-v0.3.1` (29 December 2026, z37), out of the reviews, say, or the fine
   placement of the texts: the board gets a new version (the title block of the schematic and of the board, the
   silkscreen), its tag when the owner asks, and `fab.py` writes the files for JLCPCB anew, also those in the owner's
   folder. The order goes out with the files of the last release. JLCPCB makes five boards at least and assembles two of
@@ -104,7 +107,7 @@ Before somebody orders it: the review, the prints of the footprints and the firs
   jack, H10 between the jacks at the front ([LAYOUT.md](hardware/osw-5w/LAYOUT.md#v03-28-december-2026)).
 - [ ] The texts of the silkscreen placed finely, together with the owner, then `render3d.py`, `layers.py` and
   `fab.py --docs` once more.
-- [ ] A change after the release `osw-5w-v0.3` (29 December 2026, z35) makes a new version, as with the 25 W board.
+- [ ] A change after the release `osw-5w-v0.3.1` (29 December 2026, z37) makes a new version, as with the 25 W board.
 
 ## On the first board
 
@@ -203,8 +206,8 @@ points). With the firmware, in this order:
   that the samples do not cover, the four standoffs 970170321 and the terminal 691214110002 among them. The rest comes
   with the board.
 - Display module: check its pins 10–14 and that it runs on 3.3 V at pin 1; measure the first one against its drawing.
-- The [printed case](hardware/CASE.md): print the small parts first and try their play. A sound hole at x ≈ 28.5 mm,
-  just above the board, only if the internal microphone MK1001 is fitted later.
+- The [printed case](hardware/CASE.md): print the small parts first and try their play. It has the holes for the
+  internal microphone MK1001 already, should that be fitted later.
 - Envelope stage measurement ([README of the board](hardware/osw-25w/README.md#open-points), On the board, point 7): check
   in the lab which oscilloscope is there (bandwidth, channels, FFT) and whether there is a load resistor of about 4 Ω
   (≥ 50 W) or an electronic load. Then we settle the method and the test firmware.

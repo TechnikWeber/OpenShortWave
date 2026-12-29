@@ -757,7 +757,12 @@ reach with a group buy, JLC basic parts and a lean front panel (OLED instead of 
 the hybrid option comes to ≈ 43–58 € for the whole radio ([02-polar-simulation.md](02-polar-simulation.md) §5).
 OSW v0.2 leaves the hybrid parts out (10 December 2026); its 4″ display is not yet in these numbers. These are the
 numbers of the 5 W radio: the 25 W board adds four GaN stages with their drivers, the heat sink and a converter for
-3 A, and drops the PA25; it is not estimated yet.
+3 A, and drops the PA25.
+
+A single radio costs more than one of a small series. The order lists of 28 December 2026, at distributor prices with
+spares and without VAT, come to about 195 € for the [5 W board](../hardware/osw-5w/PROCUREMENT.md#the-order-list) and
+230 € for the [25 W board](../hardware/osw-25w/PROCUREMENT.md#the-order-list), plus the boards with their small parts
+from [JLCPCB](../hardware/README.md#ordering-with-assembly-at-jlcpcb).
 
 ---
 

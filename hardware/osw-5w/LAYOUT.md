@@ -81,8 +81,8 @@ dashed parts are not fitted. The teal frame is the 4″ display above the board 
 *The board with every part, the two fallbacks that are not fitted included: thirteen relays, eight band networks and
 filters on standing toroids. The display is left out so that the parts below it show; its four standoffs stand at
 H3, H5, H7 and H8 ([with the display](images/osw-3d-display.png),
-[straight from the front](images/osw-3d-front.png)). Every 3D model is in the repository
-([lib/kicad-3dmodels](../lib/kicad-3dmodels/README.md),
+[straight from the front](images/osw-3d-front.png), [in its case](images/osw-3d-case.png)). Every 3D model is in the
+repository ([lib/kicad-3dmodels](../lib/kicad-3dmodels/README.md),
 [lib/osw.3dshapes](../lib/osw.3dshapes/README.md)), and [`tools/schgen/render3d.py`](../tools/schgen/render3d.py) draws
 the images.*
 
@@ -689,7 +689,7 @@ Added on 5 December 2026 (README, [front and accessory port](README.md#front-and
   J1004 as an analog line, away from the envelope buck and the PA.
 - **Internal microphone** (not fitted since 28 December 2026): MK1001 sits at the front edge under the display (its
   capsule at x ≈ 28.5 mm, 5 mm from the edge), C1016 right at it, on the break contact of J1002. Fitted, it needs a sound
-  hole in the front panel, just above the board.
+  hole in the front panel, just above the board, which the [printed case](../CASE.md) has.
 - **Accessory port (front right since 14 December 2026, J903 on the bottom since 28 December, not fitted in the first
   build):** the box header J903 (2 × 5, odd pins signals, even pins ground) on the bottom, its ribbon straight down to
   the module under the radio; on the top the TVS array D904 right at it, R915/R916 between D904 and the pull-ups

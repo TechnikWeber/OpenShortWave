@@ -4,12 +4,13 @@ Can an Si5351 follow the phase updates of the polar transmitter? This firmware f
 PC program answer that in one evening, with an Si5351 module, a breadboard and a few resistors. The Pico measures
 everything itself: no oscilloscope or spectrum analyser is needed.
 
-> **Bench status (20 December 2026).** The replacement 25 MHz breakout passed two full Pico 2 runs with firmware
-> `0.1.0-diag-i2c1`. Reinitializing I²C1 after PIO releases the pins restored immediate register readback.
-> At 16,000 updates/s, IMD3 derived from the measured phase reached about −50 dBc with null-synchronous timing
-> and envelope projection. [First run](../../measurements/quicktest-20261219-154715/report.md) ·
-> [Repeat after a Pico restart](../../measurements/quicktest-20261219-194731/report.md). At 24,000 updates/s it
-> reached about −57 dBc on [all four bands](../../measurements/four-band-20261220/report.md).
+> **Result (20 December 2026): it can** ([the numbers](#the-result)). The replacement 25 MHz breakout passed two full
+> Pico 2 runs with firmware `0.1.0-diag-i2c1`. Reinitializing I²C1 after PIO releases the pins restored immediate
+> register readback. At 16,000 updates/s, IMD3 derived from the measured phase reached about −50 dBc with
+> null-synchronous timing and envelope projection.
+> [First run](../../measurements/quicktest-20261219-154715/report.md) ·
+> [Repeat after a Pico restart](../../measurements/quicktest-20261219-194731/report.md). At 24,000 updates/s it reached
+> about −57 dBc on [all four bands](../../measurements/four-band-20261220/report.md).
 
 ## What it answers
 
@@ -36,6 +37,26 @@ everything itself: no oscilloscope or spectrum analyser is needed.
   boundary. If the Si5351 applies each byte as it arrives, the step across the boundary overshoots by 1–2 kHz
   for one byte time. The fit then sees an update about 20 µs early. If it applies the update all at once, both steps
   give the same delay.
+
+![Computed, not measured: a step across a P1 boundary at 1 MHz I²C](../../docs/figures/quicktest-p1-step.svg)
+
+The figure shows why this matters: with P1 changed first, the frequency would lie 2.3 kHz off for the length of a byte.
+It would not have ended polar, as the firmware can take the intermediate steps into account.
+
+## The result
+
+Measured on 18 to 20 December 2026 ([reports](../../measurements/)). The first module did not lock its PLL. The second
+one answered all the questions:
+
+- **I²C clock:** every update read back correctly up to 3.75 MHz, none at 4.286 MHz. The transmitter needs about 1 MHz;
+  the datasheet allows 400 kHz.
+- **Update:** the chip applies it at once, across a P1 boundary as well.
+- **Speed:** the output settles in under 2 µs.
+- **IMD3 of the measured phase**, with the envelope from the model: −50.0 dBc at 16 000 updates/s, as simulated, and
+  ≈ −57 dBc at 24 000/s on all four bands.
+
+The assembled board has to confirm this with its own bus and reference. The envelope stage under load and the
+transmitter's output are still to be measured.
 
 ## Parts
 
@@ -66,6 +87,8 @@ wire instead of a breadboard.*
 | 4 (GP2) | SDA | SDA | 2.2 kΩ from SDA to 3.3 V |
 | 5 (GP3) | SCL | SCL | 2.2 kΩ from SCL to 3.3 V |
 | 6 (GP4) | CLK0 input | CLK0 | 100 Ω in series, right at the CLK0 pin of the module; at GP4, 4.7 kΩ to 3.3 V and 4.7 kΩ to GND |
+
+![Wiring of the Si5351 quick test on a breadboard](../../docs/figures/quicktest-wiring.svg)
 
 - Power the module from the Pico's 3.3 V, not from 5 V.
 - **Ordinary wires are enough**, no coax: jumper wires with pins, or solid wire of 0.5–0.6 mm. At 14.2 MHz a wire

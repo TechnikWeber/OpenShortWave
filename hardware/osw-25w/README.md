@@ -27,17 +27,20 @@ decided on 21 December 2026 to order this board first, before the [5 W board](..
   <a href="#open-points"><b>Open points</b></a>
 </p>
 
+| In its [printed case](../CASE.md), a first draft | Bare, with every part and the display |
+|---|---|
+| ![The 25 W board in its case](images/osw-3d-case.png) | ![The 25 W board with its display](images/osw-3d-display.png) |
+
 ![3D view of OSW v0.3 from above with every part, the display left out](images/osw-3d-allbands.png)
 
 OSW v0.3 with every part, the stages of 80 and 40 m and the parts of the accessory port included, which the first
 build leaves out ([osw-3d.png](images/osw-3d.png) shows the first build); the box header of the port sits on the
 bottom. At the front right the heat sink lies on the four transistors, its fins up; behind it the four networks with
 their lying T106 inductors and standing T68 chokes, at the rear right the low-pass bank. The 4″ display is left out
-here so that the parts below it show; its four standoffs stand at H3, H5, H7 and H8. With the display on them, showing
-the planned receive screen (a mockup, [firmware](../../firmware/osw/README.md#the-display)):
-[osw-3d-display.png](images/osw-3d-display.png); straight from the front: [osw-3d-front.png](images/osw-3d-front.png)
-([Front and accessory port](#front-and-accessory-port)); in its [printed case](../CASE.md), a first draft:
-[osw-3d-case.png](images/osw-3d-case.png). Every 3D model is in the repository, so the 3D viewer shows
+here so that the parts below it show; its four standoffs stand at H3, H5, H7 and H8. In the pictures above it shows the
+planned receive screen (a mockup, [firmware](../../firmware/osw/README.md#the-display)). Straight from the front:
+[osw-3d-front.png](images/osw-3d-front.png) ([Front and accessory port](#front-and-accessory-port)); the case pulled
+apart: [osw-3d-case-open.png](images/osw-3d-case-open.png). Every 3D model is in the repository, so the 3D viewer shows
 the whole board, the display included, from a fresh clone ([library](../lib/README.md)). To turn in the browser, without
 KiCad: the [3D model](https://technikweber.github.io/OpenShortWave/3d/) on the web page, with switches for the
 bare board, its parts, the display, the heat sink (to see the four stages under it), the parts the first build leaves
@@ -279,7 +282,7 @@ plate, without a cover, and vent slots in the front wall of the case right in fr
   the microphone jack J1002, used while no microphone is plugged in. Left out since 28 December 2026: the radio needs a
   microphone at J1002; the amplifier and the supply of the microphone stay, as the jack uses them
   ([build options](BUILD-OPTIONS.md#options)). Fitted, it sits at the front edge under the display, and the front panel
-  needs a sound hole in front of it, at x ≈ 28.5 mm, just above the board.
+  needs a sound hole in front of it, at x ≈ 28.5 mm, just above the board, which the [printed case](../CASE.md) has.
 - **Front supply:** the synchronous buck U107 (TI LM63610-Q1, fixed 5 V, 1 A) makes +5VF from +VIN, so the
   loudspeaker and the backlight neither load the linear 5 V nor heat U101. U106 (AP7361C) makes +3V3F for the
   display from +5VF. FB103 with C124/C125 keeps the input current of the buck off +VIN.
