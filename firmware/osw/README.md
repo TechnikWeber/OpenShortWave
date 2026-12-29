@@ -1037,6 +1037,10 @@ per band. `osw_tests txcal` runs each routine on the simulated board, whose stag
 and whose Si5351 a latency (`sim pa`, `sim tx`, `sim xtal`), and checks that each finds them; it also gives the stage a
 short, an open joint and an open network (`sim stage`). `osw_tests gui` runs the S-meter step from the self-test screen.
 
+What `cal stage` cannot see is a joint that is only poor: the EPC2052 has several bumps for the drain and for the source,
+and with one of them open or full of voids the stage gives the same power from the same current. Only its transistor
+gets warmer. A thermal camera shows that before the heat sink is on, an X-ray at any time.
+
 ### The calibration follows the antenna
 
 `cal polar` is made into a dummy load, and into an antenna that is not 50 Ω the stage bends the phase otherwise: into
@@ -1086,10 +1090,6 @@ intermodulation of two tones in dBc, at the worst of eight angles (`osw_tests fo
 silence, tones, AM and FM in between, with an antenna that changes while somebody speaks, after a calibration, and
 without one. What the simulator cannot tell is how the tap sounds on the board while it transmits; two tones into 75 and
 100 Ω will show it there.
-
-What `cal stage` cannot see is a joint that is only poor: the EPC2052 has several bumps for the drain and for the source,
-and with one of them open or full of voids the stage gives the same power from the same current. Only its transistor
-gets warmer. A thermal camera shows that before the heat sink is on, an X-ray at any time.
 
 ## Simulator
 
