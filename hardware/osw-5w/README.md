@@ -174,7 +174,7 @@ How to read it:
 | 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | f0 7.15 MHz, L1111 15 turns | 8.1 MHz, T37-6 |
 | 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | f0 14.26 MHz, L1121 12 turns | 17 MHz, T37-6 |
 | 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | f0 29.7 MHz, L1131 7 turns | 31.5 MHz, T37-6 |
-| 11 m (26.965–27.405 MHz), receive only | those of 10 m | 10 m network, transmit locked | 10 m filters |
+| 11 m (26.565–27.405 MHz, CB channels 1 to 80) | those of 10 m | the 10 m network; transmit locked (JP203) | 10 m filters |
 
 - **Switching:** the TCA9555 drives a TBD62083A (U205, eight DMOS low-side switches), which switches monostable
   G6K-2 relays. BAND80…BAND10 select the low-pass and the band-pass of a band, in transmit and receive. PAN80…PAN10
@@ -195,7 +195,8 @@ How to read it:
   0.14 ms, so the choke L801 never drives its current into a drain that has stopped switching.
 - **11 m transmit lock:** JP203 ties TX11_EN to ground, and the firmware refuses to transmit on 11 m. Where 27 MHz
   is allowed, or for tests into a dummy load: cut JP203 (it can be soldered closed again), and enable 11 m in the
-  firmware settings as well. The 10 m network gives 5.8–6.0 W there ([sim/pa](../../sim/pa/README.md)).
+  firmware settings as well: then the radio transmits on all 80 CB channels. The 10 m network gives 5.6–6.0 W there
+  ([sim/pa](../../sim/pa/README.md#results-on-every-band)).
 - **SWR and heat:** the firmware keeps V_ENV ≤ 11 V and the drain peak ≤ 54 V, 90 % of the 60 V of the BS170.
   Full power goes into an SWR of up to 2.0 on 80 m, 1.8 on 20 m, 1.5 on 10 m and 1.3 on 40 m; above that V_ENV
   goes down in proportion, above SWR 3 to ≈ 1 W. A second limit holds the measured stage loss (supply power minus

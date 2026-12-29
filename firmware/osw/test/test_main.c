@@ -23,6 +23,7 @@ static const struct {
     {"rxdsp", test_rxdsp},       {"gui", test_gui},         {"touchcal", test_touchcal},
     {"uac", test_uac},           {"txdsp", test_txdsp},     {"tx", test_tx},
     {"txcal", test_txcal},       {"follow", test_follow},   {"knob", test_knob},
+    {"hold", test_hold},
     {"speech", test_speech},
     {"mem", test_mem},
     {"cwdec", test_cwdec},
@@ -38,6 +39,7 @@ static const struct {
     {"ft8wf", test_ft8wf, true},
     {"sstvsnr", test_sstvsnr, true},
     {"followswr", test_followswr, true},
+    {"holdswr", test_holdswr, true},
 };
 
 int main(int argc, char **argv) {

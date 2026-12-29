@@ -1126,6 +1126,44 @@ with `--board`. "NEXT.md" in an older text means this file. The list called Next
      - **Found on the way, not changed,** as both concern the protection or the power: the SWR trip can be a false alarm
        on a falling envelope, and into a mismatch the stage gives another power than the one set
        ([NEXT.md](NEXT.md#firmware-open)).
+   - z43. **CB channels 41 to 80 transmit like 1 to 40, and the power into a mismatch is held, 29 December 2026.** Two
+     decisions of the owner on z42. All of it is firmware, so both boards have it.
+     - **One lock for all 80 channels.** That 41 to 80 only received was the caution of z42, not the wish of the owner.
+       The band 11 m in `bands.c` now begins at channel 41, on 26.565 MHz: with JP203 cut and `set tx11 1` the radio
+       transmits on 1 to 80, without both on none. It receives on all of them, always.
+     - **Computed first,** on both boards, from channel 41 instead of channel 1 on
+       ([sim/pa](sim/pa/README.md#cb-channels-41-to-80)). No part changes. With 25 W on channel 41 the transistor loses
+       4.3 instead of 3.2 W: speech keeps its 25 W, a long carrier comes down to 21 W when the room is at 40 °C. After
+       an open line the trip leaves the junction at 142 °C at most, against 138 °C on 80 m (rated 150 °C). The 5 W board
+       gives 5.6 W there, and into SWR 3 its V_ENV goes down to 8.0 instead of 8.3 V for the drain.
+     - **A straight line that lay too low.** The firmware takes the loss of the transistor from three frequencies a band
+       and draws straight lines between them. On the way from 11 m to the middle of 10 m the loss bends above such a
+       line: up to 7 % at SWR 3 with the first point at channel 41, and up to 5 % already before, unnoticed, with the
+       first point at channel 1. So both scripts now also compute the loss at five frequencies in between, and the table
+       begins as much higher as the line needs to lie above all of them. No limit is looser than before, on no
+       frequency; one is tighter: on the 5 W board the tuning carrier that does not trip goes up to 0.75 instead of 0.8
+       W, so that its drain stays below 54 V on channel 41 as well.
+     - **The power held,** for the moment ([how](firmware/osw/README.md#the-power-towards-the-antenna)): the firmware
+       compares FWD with what V_ENV gives into 50 Ω, and takes V_ENV back until no more than the power set goes towards
+       the antenna. A carrier into SWR 2 at the worst of eight angles, in the simulator with the stages as computed: 25
+       instead of up to 43 W on the 25 W board, 5 instead of up to 7.8 W on the 5 W board. In loud speech V_ENV is there
+       after about 8 ms and rests from then on.
+     - **Two weaknesses found by the tests:** another antenna in the middle of a transmission was learnt only within
+       half a second, as the mean still held the old one; now a millisecond more than 15 % off begins a new mean, and
+       V_ENV is there after about 10 ms. And an SWR trip threw away what it had just seen; now the next transmission
+       begins with it.
+     - **What it costs:** with less V_ENV the calibration that follows the antenna leaves up to 1 dB more, −41 instead
+       of −42 dBc at the worst angle of SWR 2 (the 5 W board on 10 m).
+     - **The false alarm of the SWR trip** (z42) is as good as gone with it: in the loudest speech into SWR 2 none of 16
+       angles trips any more, on no band, where 4 to 6 did on the 25 W board. What is left is a first word into an
+       antenna not known yet, 4 of 384 of them, on 80 and 40 m. So the trip stays as it is. Should the board need it all
+       the same, the proposal of z42 was this: when the envelope falls fast, FWD and REF still fall behind their RC of
+       50 µs and keep their ratio, but the limit for REF belongs to the smaller FWD of that moment and is tighter there.
+       The check of every sample would take the limit for the largest FWD of the last 100 µs. An open or shorted line
+       would trip as fast as now, for there REF rises while FWD stays; only while the envelope falls would a trip come
+       up to 100 µs later (`txg_fast_build` in `txguard.c`, `txfast.h`).
+     - **Kept for later,** as the owner wishes: what the power into a mismatch is to be in detail
+       ([NEXT.md](NEXT.md#firmware-open)).
 
    The approved plan, for reference (30 points in the chat and the mockup of six screens at 480 × 320, now in
    `firmware/osw/docs/ui`): one firmware for operation, tests, calibration and

@@ -95,8 +95,8 @@ while you speak. No lab needed.
 Only the output stage differs: the 25 W board has a GaN stage for each band, the 5 W board one stage of three BS170 for
 all of them.
 
-- **Bands:** each has its own filters on the board, switched by relays. 11 m is receive only, with the CB channels on
-  the knob.
+- **Bands:** each has its own filters on the board, switched by relays. 11 m is there to listen, with the CB channels 1
+  to 80 on the knob; transmitting there is locked by a solder jumper.
 - **Modes:** SSB and CW, AM and FM to listen; FT8, FT4, WSPR and SSTV in the radio, without a PC. So far all of it runs
   on the [simulated radio](https://technikweber.github.io/OpenShortWave/sim/).
 - **Control:** a 4″ touch display, a knob and two buttons, or over USB, as a sound card with CAT.
@@ -110,8 +110,8 @@ all of them.
 
 | Question | Answer |
 |---|---|
-| How clean is the signal? | two-tone IMD3 of −43 dBc into 50 Ω and −42 dBc into SWR 2, where the radio [follows the antenna](firmware/osw/README.md#the-calibration-follows-the-antenna); the QMX measures −34 dBc |
-| How strong? | 25 W on every band, at 81–91 % drain efficiency; 5 W with the small board |
+| How clean is the signal? | two-tone IMD3 of −43 dBc into 50 Ω and −41 dBc into SWR 2, where the radio [follows the antenna](firmware/osw/README.md#the-calibration-follows-the-antenna); the QMX measures −34 dBc |
+| How strong? | 25 W on every band, at 80–91 % drain efficiency; 5 W with the small board |
 | How sensitive is the receiver? | noise figure 14–17 dB at the antenna |
 | What if the antenna falls off? | the firmware switches off after about 35 µs, before the transistor gets too hot |
 

@@ -109,9 +109,9 @@ per board ([`src/core/boards.c`](src/core/boards.c)), the limits of the stage am
 | Drain at most, junction estimate held at | 90 V, 125 °C | 54 V, 125 °C |
 | PA current: scale, fault above | 2.5 A/V, 6 A | 0.5 A/V, 1.5 A |
 | Power per band at most and by default | 25 W | 5 W |
-| Tuning carrier: default, at most; no trip on REF up to | 5 W, 10 W; 1.2 W | 1 W, 2 W; 0.8 W |
+| Tuning carrier: default, at most; no trip on REF up to | 5 W, 10 W; 1.2 W | 1 W, 2 W; 0.75 W |
 | Test transmissions at most | 5 W | 1 W |
-| Antenna analyser: carrier, range | 1 W, 0.5–1.2 W | 0.5 W, 0.25–0.8 W |
+| Antenna analyser: carrier, range | 1 W, 0.5–1.2 W | 0.5 W, 0.25–0.75 W |
 | FT8, WSPR by default | 10 W, 37 dBm | 2 W, 30 dBm |
 | Measurement tap below the antenna line, 80 to 10 m | 89.8, 89.4, 87.1, 85.1 dB | 83.4, 82.9, 80.6, 78.7 dB |
 
@@ -280,7 +280,7 @@ test transmissions need.
 | `vmem` | the voice memories: `status`, `rec <1-4>`, `play <1-4> [repeat=<s>]`, `listen <1-4>`, `stop`, `erase <1-4>` |
 | `mem` | the memory channels: `list`, `store <1-16>`, `recall <1-16>`, `clear <1-16>`, `scan [band]`, `stop` |
 | `wspr` | the WSPR beacon: `status`, `start [band=<name>] [n=<count>] [hz=<1420-1580>]`, `stop` |
-| `ana` | the antenna analyser: `sweep [band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<0.5-1.2>]` (5 W board: 0.25 to 0.8 W), `status`, `points`, `stop` |
+| `ana` | the antenna analyser: `sweep [band=<name>] [from=<f>] [to=<f>] [n=<3-101>] [w=<0.5-1.2>]` (5 W board: 0.25 to 0.75 W), `status`, `points`, `stop` |
 | `ft8` | FT8 and FT4 in the radio, while the FT8 or the FT4 screen runs its decoder: `status` (the decoder: its `mode`, the slot's block, the slots decoded, blocks lost, slots of its own transmissions; and in `tx` the QSO: its step, the other station, the reports, the message, its slots, the tries, the seconds to the next), `decodes` (the last slot's messages: SNR, DT, Hz, text), `cq`, `reply <callsign>` (its CQ, or its message to you, in the last slot), `stop` |
 | `sstv` | SSTV, while its screen runs the decoder: `status` (the picture: its mode, line and time left, how far off tune, the sender's clock, the SNR), `rx <mode>\|stop` (starts a picture without its header: `martin1`, `martin2`, `scottie1`, `scottie2`, `robot36`; or ends one), `tune` (the band's SSTV frequency), `tx [<1-9>] [mode=]` (sends a kept picture, or the one in memory) and `stop`; the kept pictures, 1 to 8, 9 the painting under way, 0 the one in the screen's memory: `list`, `keep`, `mark <1-8> [on\|off]`, `delete <1-9>`, `get <0-9>` and `put` (to the PC and from it, with `tools/osw.py sstv`) |
 | `qso` | the QSO log: `status`, `list [n=<count>]` (the newest first), `adif` (all QSOs as ADIF records, the oldest first, for a logbook program), `clear yes` |
@@ -688,11 +688,52 @@ the hardware's counters (the interrupt's longest run in cycles). `tx cfg` sets t
 si_lat (PIO cycles from a frame's START until the Si5351 takes it), env_lead (PWM periods the envelope leads the
 phase: the converter's filter), interval, nullsync, project, alc, null_thr, edge_ms.
 
-**To do on the bench and the board:** the PIO's frames on the bench Pico with the Si5351 module (PLL B follows them,
-the I²C at 923 kHz within the Si5351's margin; the receiver or a counter sees the carrier move); on the board the PWM
-word's latency (one period or two), si_lat and env_lead against the opposite sideband and the IMD of two tones
-through the tap (`cal polar`, [Calibration](#calibration)), the load of core 1 with the chain and the interrupt, then
-the first transmissions into a dummy load at rising power.
+### The power towards the antenna
+
+The power set is the most that goes towards the antenna (the owner, 29 December 2026; `txg_match` in
+[`src/core/txguard.c`](src/core/txguard.c)). V_ENV is computed for 50 Ω, and from the same V_ENV an antenna of SWR 2
+takes 0.6 to 1.9 times the power, as the angle of its reflection has it. So the firmware takes V_ENV back:
+
+1. The interrupt that checks every sample of FWD already knows what V_ENV gives into 50 Ω, behind the same RC as the
+   detector. It sums both, weighted with the expectation, so that the peaks of speech count.
+2. Every millisecond the protection takes their ratio, and the mean of the last loud ones. A millisecond more than 15 %
+   off it is another antenna, and the mean begins anew.
+3. V_ENV is divided by that, down by 4 % and up by 0.5 % a millisecond, and rests while the ratio stays within 2 %: it
+   must not modulate the signal.
+
+It only ever lowers V_ENV. An antenna that takes less than 50 Ω gets less, as before, and the limits of the supply, the
+drain and the heat hold as before. The first loud milliseconds into an antenna not known yet go out as they did; the
+next transmission within 1 % of the frequency begins with the value known, also after an SWR trip. `tx status` gives it
+as `held_db`. The self-calibration, `cal hold` and the antenna analyser keep the V_ENV of the table. In the simulator,
+with the stages as computed, the power towards the antenna in watts, the least to the most of eight angles, the other
+limits included (`osw_tests holdswr`):
+
+| Carrier, full power set | SWR 1.5, not held | held | SWR 2, not held | held |
+|---|---|---|---|---|
+| 25 W board, 80 m | 18–35 | 18–25 | 11–34 | 11–25 |
+| 40 m | 19–34 | 19–25 | 16–40 | 16–25 |
+| 20 m | 18–34 | 18–25 | 15–43 | 15–25 |
+| 10 m | 18–36 | 18–26 | 12–42 | 12–25 |
+| 5 W board, 80 m | 3.8–6.5 | 3.8–5.0 | 3.0–7.2 | 3.0–5.0 |
+| 40 m | 3.3–5.7 | 3.3–5.0 | 2.6–6.1 | 2.6–5.0 |
+| 20 m | 3.9–6.6 | 3.9–5.0 | 3.0–7.8 | 3.0–5.0 |
+| 10 m | 3.3–6.4 | 3.3–5.0 | 2.3–6.4 | 2.3–4.9 |
+
+The peaks of loud speech come to the same, 27 W at most on 10 m. As FWD now decides on the power, into 50 Ω as well, its
+calibration with a wattmeter counts (`cal pwr`, per band). Below 1.5 W, 0.6 W on the 5 W board, the detector's diode is
+too inaccurate, and V_ENV stays that of the table. What is still to be cleared up stands in
+[NEXT.md](../../NEXT.md#firmware-open).
+
+`osw_tests hold` tries the measurement alone, then the radio on both boards: a carrier, the first word and the next
+transmission, an antenna that changes in the middle of a word, the calibration and the analyser.
+
+### To do on the bench and the board
+
+The PIO's frames on the bench Pico with the Si5351 module (PLL B follows them, the I²C at 923 kHz within the Si5351's
+margin; the receiver or a counter sees the carrier move); on the board the PWM word's latency (one period or two),
+si_lat and env_lead against the opposite sideband and the IMD of two tones through the tap (`cal polar`,
+[Calibration](#calibration)), the load of core 1 with the chain and the interrupt, then the first transmissions into a
+dummy load at rising power.
 
 ## The WSPR beacon
 
@@ -728,8 +769,8 @@ without a transmission, and it sends in that one.
 ## The antenna analyser
 
 `ana sweep` (`src/app/ana.c`) measures the SWR of the antenna over a band the radio transmits on, point by point: each
-point is a short carrier of the tuning source at 1 W (`w=`, 0.5 to 1.2 W; on the 5 W board 0.5 W, 0.25 to 0.8 W). At
-1.2 W (0.8 W) or less the protection does not trip on REF at all (`CPL_TRIP_OFF`: even an open or shorted line is safe
+point is a short carrier of the tuning source at 1 W (`w=`, 0.5 to 1.2 W; on the 5 W board 0.5 W, 0.25 to 0.75 W). At
+1.2 W (0.75 W) or less the protection does not trip on REF at all (`CPL_TRIP_OFF`: even an open or shorted line is safe
 there, sim/pa), so the sweep runs into any antenna, also far from its resonance. Per point the relays switch, the
 carrier runs 16 ms, FWD and REF are averaged over its last 10 ms and the relays switch back: about 50 ms a point, two
 seconds for the default 41 points over the band (1 kHz inside its edges; `from=`, `to=` and `n=` choose others within
@@ -1065,14 +1106,17 @@ intermodulation of two tones in dBc, at the worst of eight angles (`osw_tests fo
 
 | Board, band | Dummy load | SWR 1.5, calibrated into 50 Ω | ... after 2 s of speech | SWR 2, calibrated into 50 Ω | ... after 2 s of speech |
 |---|---|---|---|---|---|
-| 25 W, 80 m | −48 | −36 | −47 | −32 | −45 |
-| 25 W, 40 m | −49 | −37 | −48 | −33 | −47 |
-| 25 W, 20 m | −49 | −42 | −48 | −36 | −47 |
-| 25 W, 10 m | −48 | −38 | −47 | −34 | −45 |
-| 5 W, 80 m | −47 | −38 | −46 | −35 | −46 |
-| 5 W, 40 m | −45 | −38 | −45 | −37 | −44 |
-| 5 W, 20 m | −46 | −40 | −45 | −36 | −44 |
-| 5 W, 10 m | −44 | −36 | −43 | −33 | −42 |
+| 25 W, 80 m | −48 | −36 | −47 | −31 | −46 |
+| 25 W, 40 m | −49 | −37 | −47 | −32 | −47 |
+| 25 W, 20 m | −49 | −42 | −47 | −36 | −46 |
+| 25 W, 10 m | −48 | −38 | −46 | −34 | −44 |
+| 5 W, 80 m | −47 | −37 | −46 | −34 | −46 |
+| 5 W, 40 m | −45 | −38 | −45 | −36 | −44 |
+| 5 W, 20 m | −46 | −40 | −44 | −36 | −43 |
+| 5 W, 10 m | −44 | −36 | −42 | −33 | −41 |
+
+The [power is held](#the-power-towards-the-antenna) meanwhile. With the V_ENV of the table, and up to 1.9 times the
+power, the last column would be up to 1 dB better.
 
 - **What it learns from:** speech from the microphone, the PC or a voice memory in USB, LSB and the data modes, and the
   two-tone. Silence, a whisper, a steady tone (FT8, CW, a carrier), AM and FM teach it nothing and change nothing; nor
@@ -1165,8 +1209,8 @@ channels 41 to 80 on 26.565 to 26.955 MHz, and from 80 to 1 again. The channel s
   channel.
 - **The console:** `channel` says on which one the dial is, `channel 19` tunes to one; `freq` and the front panel in the
   browser give it as well.
-- **Transmitting** stays as it was: on 1 to 40 only with JP203 cut and `set tx11 1`; 41 to 80 lie below the band of the
-  firmware's table, and the radio only receives there, whatever is set.
+- **Receiving** works on all 80 channels, always. **Transmitting** has one lock for all of them: with JP203 cut and
+  `set tx11 1` the radio transmits on 1 to 80, without both on none.
 
 `osw_tests knob` tries both, the knob at rest and the channels, on the simulated radio.
 

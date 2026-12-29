@@ -97,6 +97,7 @@ typedef struct {
     uint32_t pwm_taken, pio_frames, pio_stalls;
     float venv_v, fwd_w, ref_w;   // the last millisecond: V_ENV, forward and reflected power
     float pep_w;                  // the largest forward power of a millisecond since sim_tx_clear
+    float top_w;                  // ... and of any PWM period, as the stage puts it out
     uint32_t q_max;               // the largest high-side level since sim_tx_clear
 } sim_tx_state;
 void sim_tx_get(sim_tx_state *s);

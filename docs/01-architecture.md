@@ -210,7 +210,7 @@ whenever the codec does.
 - **25 W board, one class E stage per band** (21 December 2026): an EPC2052 (EPC, GaN, 100 V, a bumped die of
   1.5 × 1.5 mm) with its own LMG1020 driver, its own RF choke on a T68-2 and its own network (§4.7). The 74AHCT08
   U802 passes the carrier only to the stage whose network relay is on; U805 makes +5VP for the drivers. At
-  V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m and 25–29 W from 26.965 to 28.7 MHz, at 81–91 % drain efficiency,
+  V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m and 25–29 W from 26.565 to 28.7 MHz, at 80–91 % drain efficiency,
   with the stages as routed ([sim/pa](../sim/pa/README.md#25-w-for-board-v03)). Above 28.7 MHz the firmware lets V_ENV
   rise to 12.6 V, for 25 W up to 29.7 MHz ([the top of 10 m](../sim/pa/README.md#the-top-of-10-m)).
 - **Kelvin source:** each driver returns on a track of its own to the source bump next to the gate. The gate then
@@ -219,8 +219,8 @@ whenever the codec does.
   12.9 A rms flow at the bottom of 80 m; there it would raise the drain peak from 56 to 69 V.
 - **Heat sink:** a Fischer SK 04, 37.5 mm long, on the four dies over Würth WE-TGF gap pads, on five WA-SMST
   spacers of 1 mm; its fins go up through the lid. 20.7–21.5 K/W from the junction to the air: with a 25 W carrier
-  at 40 °C the junction reaches 122 °C on 80 m and 115 °C on 11 m, at the lower edges, where the transistor loses
-  3.7 and 3.2 W; at 3.5 MHz the firmware therefore holds a long carrier at 23 W when the room is that warm
+  at 40 °C the junction reaches 122 °C at 3.5 MHz and 115 °C on CB channel 1, where the transistor loses 3.7 and
+  3.2 W; when the room is that warm, the firmware holds a long carrier at 23 W at 3.5 MHz and at 21 W on CB channel 41
   ([heat path](../sim/pa/README.md#heat-path-at-25-w)).
 - **First build:** the stages of 20 m and 11+10 m; those of 80 and 40 m are placed but not fitted
   ([build options](../hardware/osw-25w/BUILD-OPTIONS.md)).
@@ -242,20 +242,22 @@ whenever the codec does.
   ([sim/filters](../sim/filters/README.md#level-during-the-self-calibration)), 16.5 dB (10 m) to 18.2 dB (80 m) below
   the codec's full scale, where 51 Ω gave 1–2 dB above it
   ([sim/qsd](../sim/qsd/README.md#the-self-calibration)). At 25 W, R908 (4.7 kΩ in
-  2512), R909 120 Ω and R911 1.2 Ω put it 91.7 dB below the antenna line, and the levels stay within 0.8 dB of those
+  2512), R909 120 Ω and R911 1.2 Ω put it 91.7 dB below the antenna line, and the levels stay within 1 dB of those
   at 5 W ([board v0.3 at 25 W](../sim/filters/README.md#board-v03-at-25-w)).
 - Receiver protection while transmitting (relay and limiter diodes).
+- **Power** (29 December 2026): V_ENV is computed for 50 Ω, and an antenna of SWR 2 takes 0.6 to 1.9 times that power.
+  The firmware compares FWD with what V_ENV gives into 50 Ω and takes V_ENV back until no more than the power set goes
+  towards the antenna ([how](../firmware/osw/README.md#the-power-towards-the-antenna)); it never raises it.
 - **Limits at 25 W** (21 and 22 December 2026, [sim/pa](../sim/pa/README.md#firmware-limits-at-25-w)):
   - *Heat:* the firmware estimates the junction as T(U803) plus three low-passes of the loss of the transistor and
-    holds it at 125 °C by taking V_ENV back. A long carrier keeps the full power into a matched load (23 W at the
-    bottom of 80 m with the room at 40 °C) and, at the worst frequency and phase, 7–18 W at SWR 1.5 and 4–10 W at
-    SWR 2. Speech averages an eighth of the carrier and keeps
-    25 W PEP.
+    holds it at 125 °C by taking V_ENV back. A long carrier keeps the full power into a matched load (with the room at
+    40 °C 23 W at the bottom of 80 m and 21 W on CB channel 41) and, at the worst frequency and phase, 7–18 W at
+    SWR 1.5 and 4–10 W at SWR 2. Speech averages an eighth of the carrier and keeps 25 W PEP.
   - *Voltage:* up to SWR 3 the drain stays at 89 V or below, of the rated 100 V. An open or shorted line at 11 V
     drives it to 104–122 V, about the 120 V the EPC2052 allows in pulses (upper estimates: the model hardly damps the
-    ringing at the drain), while the transistor loses 51–76 W.
+    ringing at the drain), while the transistor loses 51–77 W.
   - *Trip:* the firmware checks every sample of REF; about 35 µs after a line opens it sets the converter to D = 0,
-    V_ENV falls to half in 16–28 µs, and the junction stays at 138 °C at most. If FWD falls below half of what V_ENV
+    V_ENV falls to half in 16–30 µs, and the junction stays at 142 °C at most. If FWD falls below half of what V_ENV
     gives into 50 Ω (a lost drive, a shorted transistor), it trips as well.
   - *The drive and V_ENV:* GaN has no avalanche, and a transistor that stops switching takes the current of the RF
     choke into its drain: 119–205 V from a 25 W carrier. The drive therefore stops only below 0.5 V of V_ENV: at the
@@ -297,9 +299,9 @@ the same board. All toroids stand on the board, both winding ends on pads under 
   from reset).
 - **11 m** is received through the 10 m filters (0.86 dB loss). Transmitting there is locked: JP203 ties TX11_EN to
   ground, and the firmware refuses. For tests into a dummy load JP203 is cut (it can be soldered closed again) and
-  11 m enabled in the settings; the stage of 11+10 m gives 28.1–29.3 W there, its network weighted to 11 m and
-  28.0–28.5 MHz. The knob steps through the [CB channels](../firmware/osw/README.md#cb-channels), 1 to 80; 41 to 80 lie
-  below the band and are receive only in any case.
+  11 m enabled in the settings; the stage of 11+10 m gives 26.6–29.3 W there, its network weighted to 11 m and
+  28.0–28.5 MHz. The knob steps through the [CB channels](../firmware/osw/README.md#cb-channels), 1 to 80, from 26.565
+  to 27.405 MHz: all are received, and the one lock holds for all of them.
 - **Harmonics:** the class E network delivers the 2nd harmonic 25–30 dB down, and the low-pass adds 40–57 dB. In
   the simulation at 25 W the 2nd harmonic at the load lies 72 dB or more below the carrier on every band and the
   3rd 86 dB or more (limit 50 dB, goal 60 dB).

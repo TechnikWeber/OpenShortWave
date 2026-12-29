@@ -41,6 +41,8 @@ void test_txcal(void);
 void test_follow(void);
 void test_followswr(void);   // on demand only
 void test_knob(void);
+void test_hold(void);
+void test_holdswr(void);     // on demand only
 void test_speech(void);
 void test_mem(void);
 void test_cwdec(void);

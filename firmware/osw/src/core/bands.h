@@ -49,7 +49,7 @@ int bands_find(int region, uint32_t f_hz);
 int bands_by_name(const char *name);
 
 // The CB channels on 11 m, 10 kHz apart and more: 1 to 40, and the German 41 to 80 below them. The band 11 m of the
-// table begins at channel 1, and only a band's frequencies may transmit: on 41 to 80 the radio receives only.
+// table reaches from channel 41 to channel 40: one lock (JP203 and the setting tx11) for all of them.
 #define CB_CHANNELS 80
 uint32_t cb_channel_hz(int ch);      // 1..80; 0 for any other
 int cb_channel(uint32_t f_hz);       // the channel on exactly this frequency, 0: none
@@ -58,8 +58,6 @@ bool cb_range(uint32_t f_hz);        // from channel 41, the lowest, to channel 
 // d channels on from f_hz, by their numbers and round from 80 to 1; between two channels the first step goes to the
 // nearest one.
 int cb_step(uint32_t f_hz, int d);
-// As bands_find, and the band 11 m for the channels 41 to 80 as well: what the operator calls the band.
-int bands_shown(int region, uint32_t f_hz);
 
 // Bank whose filters receive f best: below 5.244 MHz 80 m, below 9.651 MHz 40 m, below 19.803 MHz 20 m, then 10 m.
 osw_bank bands_rx_bank(uint32_t f_hz);

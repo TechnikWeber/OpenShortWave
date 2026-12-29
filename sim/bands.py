@@ -12,9 +12,9 @@ at 3.5 MHz; C1101 = 470p, 13 % more shunt C than nominal, lifts the lower band e
 peak by 4 V, at a slightly lower power at the top of the band (search over E12 values, 4 December 2026).
 
 The values are the ones on the schematic of the 5 W board (hardware/tools/schgen: osw_5w/design.py for the sheets PA
-networks and Low-pass; design.py for the Band-pass, the same on both boards). 11 m is receive only: it uses the 10 m
-low-pass and band-pass; transmitting there needs the jumper JP203 cut and the firmware setting (README.md of the
-board).
+networks and Low-pass; design.py for the Band-pass, the same on both boards). 11 m, the CB channels 41 to 80 and 1 to
+40, is receive only: it uses the 10 m low-pass and band-pass; transmitting there needs the jumper JP203 cut and the
+firmware setting (README.md of the board).
 """
 from dataclasses import dataclass
 
@@ -61,7 +61,8 @@ _add(Band("20m", 14.0e6, 14.35e6, 14.2625e6, 68e-12, 270e-12, 0.893e-6, 330e-12,
 _add(Band("10m", 28.0e6, 29.7e6, 29.7e6, 3.3e-12, 180e-12, 0.367e-6, 150e-12, "T68-6 7t",
           (120e-12, 0.34e-6, 220e-12, 0.38e-6, 220e-12, 0.34e-6, 120e-12), ("T37-6 10t", "T37-6 10t"),
           (1.0e-6, 33e-12, 100e-9, 330e-12), ("744762310A", "744762210A")))
-RX_ONLY = {"11m": (26.965e6, 27.405e6, "10m")}     # CB band: receive through the 10 m filters
+RX_ONLY = {"11m": (26.565e6, 27.405e6, "10m")}     # CB band, from channel 41 to channel 40: through the 10 m filters
+MID_10M = 28.3325e6         # the middle one of the three frequencies at which the limits of the 10 m stage are computed
 
 
 def x_net(b, f=None):

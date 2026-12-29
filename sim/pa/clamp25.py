@@ -81,8 +81,7 @@ def worst_phase(limits, band, name):
     """Frequency and phase of a stop in limits25.json; the frequency there is rounded, the run took the edge or the
     centre of the band."""
     s = limits["bands"][band]["trip"]["stops"][name]
-    b = pa25.BANDS[band]
-    f = min((b.lo, (b.lo + b.hi) / 2, b.hi), key=lambda x: abs(x - s["f_MHz"] * 1e6))
+    f = min(pa25.edges(band), key=lambda x: abs(x - s["f_MHz"] * 1e6))
     return f, s["ang"], s
 
 
@@ -105,7 +104,7 @@ def job(args):
             out[name] = {key: [float(f"{x:.5g}") for x in r[key][s]]
                          for key in ("p_out", "eff", "p_fet", "vds_peak", "err")}
     elif kind == "swr3":
-        f = (b.lo, (b.lo + b.hi) / 2, b.hi)[extra]
+        f = pa25.edges(band)[extra]
         pts = [point(band, f, z, pa25.V_MAX, CLAMPS["TVS in SMB, 824520581"], V_BR[0], True)
                for z in lim.loads(3.0, lim.ANG)]
         r = pa25.solve(VARIANT, band, pts, net=net_with(band, True), **kw)

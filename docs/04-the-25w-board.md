@@ -31,7 +31,7 @@ transmitting there is locked by the solder jumper JP203 and in the firmware.
 - **Kelvin source:** the driver's return runs on a track of its own to the source bump next to the gate, so the gate
   loop shares almost no inductance with the drain current. Without it the gate overshot to 7.1 V on 80 m (rated
   6 V); with it, as routed, the gate peaks at 5.25 V.
-- **Power:** at V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m and 25–29 W from 26.965 to 28.7 MHz, at 81–91 % drain
+- **Power:** at V_ENV = 11 V at least 25.2 W on 80, 40 and 20 m and 25–29 W from 26.565 to 28.7 MHz, at 80–91 % drain
   efficiency. At the top of 10 m V_ENV may rise to 12.6 V, for 25 W up to 29.7 MHz
   ([how](../sim/pa/README.md#the-top-of-10-m); with 11 V it would be 19 W). The networks of 80 m and of 11+10 m are
   weighted to the segments used most: the bottom of 80 m with CW and FT8, 11 m, and 28.0–28.5 MHz ([where the bands are
@@ -42,7 +42,7 @@ transmitting there is locked by the solder jumper JP203 and in the firmware.
 | 80 m | 25.9–34.4 W | 80.6–90.1 % | 56.0 / 77.4 V | −44.8 / −62.4 dBc |
 | 40 m | 26.1–28.6 W | 87.9–90.0 % | 63.6 / 88.5 V | −37.4 / −57.3 dBc |
 | 20 m | 25.2–28.9 W | 90.3–90.7 % | 50.8 / 74.5 V | −31.0 / −51.0 dBc |
-| 11 m and 10 m | 18.9–29.3 W | 82.7–89.9 % | 45.9 / 67.0 V | −30.1 / −49.8 dBc |
+| 11 m and 10 m | 18.9–29.3 W | 80.2–89.9 % | 45.9 / 70.3 V | −30.1 / −49.8 dBc |
 
 With the stages as routed; IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz, at 28.25 MHz −26.9 / −47.1 dBc.
 
@@ -56,7 +56,8 @@ With the stages as routed; IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz, at 28.25 MH
   [followed it](../firmware/osw/README.md#the-calibration-follows-the-antenna), which takes about a second of speech.
 - **Heat:** with a 25 W carrier the whole transmitter (transistor, driver, network with low-pass, envelope converter)
   makes at most 7.4 W on 80 m and 7.1 W on 11+10 m, each at the lower edge, and 4.7 and 4.1 W on 40 and 20 m; of it
-  the transistor loses 3.7, 3.2, 1.1 and 0.5 W.
+  the transistor loses 3.7, 3.2, 1.1 and 0.5 W. The [CB channels 41 to 80](../sim/pa/README.md#cb-channels-41-to-80)
+  lie below that edge: up to 8.1 W, of it 4.3 W in the transistor.
 
 ## The envelope converter
 
@@ -78,23 +79,23 @@ With the stages as routed; IMD3 at 3.55, 7.1, 14.175 and 27.185 MHz, at 28.25 MH
 - **Heat sink:** a Fischer SK 04, 37.5 mm long, lies on the four dies over pieces of Würth WE-TGF gap pad, on five
   Würth WA-SMST spacers of 1 mm; its fins go up through a cutout in the lid. On a square inch of copper alone EPC
   gives 74 K/W; the stage may have 23–26 K/W, and with the heat sink the board reaches 20.7–21.5 K/W. With a 25 W
-  carrier and the room at 40 °C the junction would reach 122 °C at the bottom of 80 m, so the firmware holds a long
-  carrier there at 23 W; at the lower edge of 11 m it reaches 115 °C, on 40 and 20 m 69 and 57 °C
+  carrier and the room at 40 °C the transistor would lose more than its 3.5 W at the bottom of 80 m and on the CB
+  channels from 41 on, so the firmware holds a long carrier there, at 23 W and at 21 W; on CB channel 1 the junction
+  reaches 115 °C, on 40 and 20 m 69 and 57 °C
   ([heat path](../sim/pa/README.md#heat-path-at-25-w)).
 - **Mismatch:** heat is the limit, not voltage. Up to SWR 3 the drain stays at 89 V or below, of the rated 100 V,
   but the transistor loses more. The firmware estimates the junction from the sensor U803 in front of the heat sink
-  and from the loss, and holds it at 125 °C by taking V_ENV back: a long carrier keeps 25 W into a matched load (23 W
-  at the bottom of 80 m with the room at 40 °C) and, at the worst frequency and phase, 7–18 W at SWR 1.5 and 4–10 W
-  at SWR 2. Speech averages an eighth of the carrier and
-  keeps 25 W PEP.
+  and from the loss, and holds it at 125 °C by taking V_ENV back: a long carrier keeps 25 W into a matched load (but
+  for those two places) and, at the worst frequency and phase, 7–18 W at SWR 1.5 and 4–10 W at SWR 2. Speech averages
+  an eighth of the carrier and keeps 25 W PEP.
 
 ![Long carrier against SWR, time to 150 °C after a sudden mismatch, the junction during a trip, and the drain when the drive stops](../sim/pa/results/fig16_limits25.png)
 
-- **An open or shorted antenna line:** at full drive the transistor would lose 51–76 W, and from a long 25 W carrier
-  its junction reaches 150 °C after 0.12 ms on 80 m and 0.17 ms on 11 m. So the firmware checks every sample of the
-  reflected power and trips through the converter: about 35 µs after the line opens it sets D = 0, V_ENV falls to
-  half in 16–28 µs, and the junction stays at 138 °C at most. A comparator is not needed
-  ([firmware limits](../sim/pa/README.md#firmware-limits-at-25-w)).
+- **An open or shorted antenna line:** at full drive the transistor would lose 51–77 W, and from a long 25 W carrier its
+  junction reaches 150 °C after 0.12 ms on 80 m and 0.08 ms on CB channel 41. So the firmware checks every sample of the
+  reflected power and trips through the converter: about 35 µs after the line opens it sets D = 0, V_ENV falls to half
+  in 16–30 µs, and the junction stays at 142 °C at most. A comparator is not needed ([firmware
+  limits](../sim/pa/README.md#firmware-limits-at-25-w)).
 - **The drive must not stop while V_ENV is up:** GaN has no avalanche, and the RF choke drives its current on into a
   transistor that stays off: 119–205 V at the drain from a 25 W carrier, against the rated 100 V. So the drive stops
   only below 0.5 V of V_ENV, and at a reset of the RP2350 the delay U804 keeps it running for at least 0.38 ms while

@@ -82,5 +82,7 @@ and why is in [HISTORY.md](../HISTORY.md).
 - [x] Both boards released as v0.4, the encoder in the middle between the display and the first button, a larger knob
       sunk into the lid of the case ([releases](../hardware/README.md#releases), 29 December 2026)
 - [x] Firmware: the calibration follows the antenna while somebody speaks
-      ([how](../firmware/osw/README.md#the-calibration-follows-the-antenna)), CB channels on the knob on 11 m, the knob
-      at rest while the display is touched ([the controls](../firmware/osw/README.md#the-controls), 29 December 2026)
+      ([how](../firmware/osw/README.md#the-calibration-follows-the-antenna)), the power towards an antenna that is not
+      50 Ω stays at the power set ([how](../firmware/osw/README.md#the-power-towards-the-antenna)), CB channels on the
+      knob on 11 m, the knob at rest while the display is touched
+      ([the controls](../firmware/osw/README.md#the-controls), 29 December 2026)

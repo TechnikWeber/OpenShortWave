@@ -455,7 +455,7 @@ the Si5351 disappoint, the development board v0.1, tag `devboard-v0.1`, has them
    ([sim/pa](../sim/pa/README.md#the-calibration-and-the-antenna)): made into the dummy load, it leaves the 25 W board
    with −29 to −35 dBc at the worst angle of SWR 2. So the firmware
    [follows the antenna](../firmware/osw/README.md#the-calibration-follows-the-antenna) while the radio sends speech, in
-   the simulator back to −42 dBc or better. What temperature and battery voltage change it follows in the same way; how
+   the simulator back to −41 dBc or better. What temperature and battery voltage change it follows in the same way; how
    much that is, the first board will tell.
 5. **Accuracy of the self-test:** does the receive path measure −50 to −60 dBc reliably? The coupler and the
    attenuator must be linear enough for that.

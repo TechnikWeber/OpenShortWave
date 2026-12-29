@@ -210,20 +210,25 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib
   `aircoil25.py` and `clamp25.py`, in that order (run times in sim/pa/README.md). `heat25.py` holds the positions of
   the dies, the drivers and the spacers under the heat sink (`DIE_X`, `DRV_DX`, the spacers): update them and rerun
   it, then `limits25.py --summary`, after moving the stages, the heat sink or its spacers.
+- The 10 m stage of both boards is computed from CB channel 41 (26.565 MHz) on: `RX_ONLY` in `sim/bands.py`, as the
+  firmware transmits on all 80 channels with one lock. The network is still weighted to channel 1 and up (`SEGMENTS`
+  in `pa25.py`). The firmware draws straight lines between the three frequencies of its table, so both limit scripts
+  also compute the loss at `LINE_F` in between.
 - `sim/pa/bands_pa.py`: the class E stage on every band, about 20 minutes on 3 cores; `--only 80m` reruns one band,
   `--plot` redraws the figures. Then `sim/pa/polar_check.py`.
 - `sim/pa/thermal.py`: loss in the BS170 and drain peak into SWR 1–3 on every band, where the limits of the 5 W board come
   from; about half an hour on 3 cores, `--plot` redraws the figure.
 - `sim/pa/limits5.py`: the firmware limits of the 5 W board, as `limits25.py` gives those of the 25 W board; about
-  8 minutes on 10 cores (ngspice, as `coupler25.py`), `--summary` a second. After either of them
+  15 minutes on 10 cores (ngspice, as `coupler25.py`), `--summary` a second. After either of them
   `python3 firmware/osw/tools/gen_limits.py` writes both boards' limits into `firmware/osw/src/core/limits_tab.c`
   (the CI checks that it is current).
 - `sim/pa/antenna.py`: what the predistortion is worth when the antenna is not the dummy load it was calibrated into,
   both boards; about 6 minutes on 8 cores, `--only 25w:20m` one band again, `--plot` the table and the figure. Rerun
   it after a change of a class E network, of a low-pass or of the envelope filter, and take its table over into
   sim/pa/README.md. Then `--curves` (4 minutes) and `python3 firmware/osw/tools/gen_simpa.py`, which writes the stages
-  of the firmware's simulator (`sim pa real`; the CI checks that they are current), and `osw_tests followswr` (half a
-  minute) for the table in firmware/osw/README.md, The calibration follows the antenna.
+  of the firmware's simulator (`sim pa real`; the CI checks that they are current), and `osw_tests followswr` and
+  `osw_tests holdswr` (half a minute each) for the tables in firmware/osw/README.md, The calibration follows the
+  antenna and The power towards the antenna.
 - `sim/pa/classe.py` (20 m in detail) and `sim/filters/filters.py` (band filters and the coupling around them).
 - `sim/qsd/qsd.py`: noise figure, full scale and image of the receive detector with its amplifiers, and the level of
   the self-calibration; a few seconds. Rerun it after a change of `BPF` or `LPF`, of the sampling capacitors, of the

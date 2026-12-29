@@ -285,7 +285,7 @@ static void show_decoded(void) {
 static void update(void) {
     char t[64];
     osw_radio *r = gk_radio();
-    int b = gk_band_shown();
+    int b = gk_band_now();
     gk_band_label(b, t, sizeof t);
     set_text(C.band, b >= 0 ? t : "");
     gk_upper(t, mode_name(r->mode), sizeof t);

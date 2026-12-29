@@ -522,59 +522,59 @@
   },
   "10m": {
    "50 ohm, 12 V": {
-    "v_env_V": 10.3,
+    "v_env_V": 10.33,
     "i_dc_A": 2.92,
     "loss_W": {
-     "high-side FET, conduction": 0.082,
-     "low-side FET, conduction": 0.014,
+     "high-side FET, conduction": 0.083,
+     "low-side FET, conduction": 0.013,
      "switching (edges)": 0.067,
      "output charge and recovery": 0.092,
      "dead time (body diode)": 0.036,
      "gate drive (driver)": 0.115,
-     "inductors (DC resistance)": 0.148,
-     "current shunt": 0.17
+     "inductors (DC resistance)": 0.149,
+     "current shunt": 0.171
     },
-    "converter_W": 0.72,
-    "i_in_A": 2.97,
+    "converter_W": 0.73,
+    "i_in_A": 2.98,
     "input_path_W": {
-     "F101 2920L500/16MR (Littelfuse)": 0.22,
-     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.14,
-     "DC jack 694106301002 (Würth), contact": 0.264
+     "F101 2920L500/16MR (Littelfuse)": 0.222,
+     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.141,
+     "DC jack 694106301002 (Würth), contact": 0.266
     },
-    "ss34_W": 1.48,
-    "duty": 0.859,
-    "ripple_L1_App": 0.172,
-    "c2_ripple_Arms": 0.05,
-    "input_cap_Arms": 1.017
+    "ss34_W": 1.49,
+    "duty": 0.86,
+    "ripple_L1_App": 0.171,
+    "c2_ripple_Arms": 0.049,
+    "input_cap_Arms": 1.014
    },
    "50 ohm, 13.8 V": {
-    "v_env_V": 10.3,
+    "v_env_V": 10.33,
     "i_dc_A": 2.92,
     "loss_W": {
      "high-side FET, conduction": 0.072,
      "low-side FET, conduction": 0.024,
-     "switching (edges)": 0.077,
+     "switching (edges)": 0.078,
      "output charge and recovery": 0.106,
      "dead time (body diode)": 0.036,
      "gate drive (driver)": 0.154,
-     "inductors (DC resistance)": 0.148,
-     "current shunt": 0.17
+     "inductors (DC resistance)": 0.149,
+     "current shunt": 0.171
     },
     "converter_W": 0.79,
-    "i_in_A": 2.64,
+    "i_in_A": 2.65,
     "input_path_W": {
-     "F101 2920L500/16MR (Littelfuse)": 0.174,
+     "F101 2920L500/16MR (Littelfuse)": 0.175,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.111,
-     "DC jack 694106301002 (Würth), contact": 0.209
+     "DC jack 694106301002 (Würth), contact": 0.21
     },
     "ss34_W": 1.32,
-    "duty": 0.747,
-    "ripple_L1_App": 0.309,
+    "duty": 0.748,
+    "ripple_L1_App": 0.308,
     "c2_ripple_Arms": 0.089,
     "input_cap_Arms": 1.27
    },
    "50 ohm, 16 V": {
-    "v_env_V": 10.3,
+    "v_env_V": 10.33,
     "i_dc_A": 2.92,
     "loss_W": {
      "high-side FET, conduction": 0.062,
@@ -583,28 +583,28 @@
      "output charge and recovery": 0.123,
      "dead time (body diode)": 0.036,
      "gate drive (driver)": 0.208,
-     "inductors (DC resistance)": 0.148,
-     "current shunt": 0.17
+     "inductors (DC resistance)": 0.149,
+     "current shunt": 0.171
     },
     "converter_W": 0.87,
-    "i_in_A": 2.33,
+    "i_in_A": 2.34,
     "input_path_W": {
-     "F101 2920L500/16MR (Littelfuse)": 0.136,
+     "F101 2920L500/16MR (Littelfuse)": 0.137,
      "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.087,
-     "DC jack 694106301002 (Würth), contact": 0.163
+     "DC jack 694106301002 (Würth), contact": 0.165
     },
     "ss34_W": 1.17,
-    "duty": 0.644,
-    "ripple_L1_App": 0.434,
+    "duty": 0.645,
+    "ripple_L1_App": 0.433,
     "c2_ripple_Arms": 0.125,
-    "input_cap_Arms": 1.398
+    "input_cap_Arms": 1.399
    },
    "SWR 3, 12 V": {
-    "v_env_V": 10.3,
+    "v_env_V": 10.33,
     "i_dc_A": 6.83,
     "loss_W": {
-     "high-side FET, conduction": 0.451,
-     "low-side FET, conduction": 0.074,
+     "high-side FET, conduction": 0.452,
+     "low-side FET, conduction": 0.073,
      "switching (edges)": 0.157,
      "output charge and recovery": 0.092,
      "dead time (body diode)": 0.084,
@@ -613,24 +613,24 @@
      "current shunt": 0.934
     },
     "converter_W": 2.72,
-    "i_in_A": 6.49,
+    "i_in_A": 6.51,
     "input_path_W": {
-     "F101 2920L500/16MR (Littelfuse)": 1.054,
-     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.671,
-     "DC jack 694106301002 (Würth), contact": 1.265
+     "F101 2920L500/16MR (Littelfuse)": 1.058,
+     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.673,
+     "DC jack 694106301002 (Würth), contact": 1.27
     },
     "ss34_W": 3.25,
-    "duty": 0.859,
-    "ripple_L1_App": 0.172,
-    "c2_ripple_Arms": 0.05,
-    "input_cap_Arms": 2.38
+    "duty": 0.86,
+    "ripple_L1_App": 0.171,
+    "c2_ripple_Arms": 0.049,
+    "input_cap_Arms": 2.368
    },
    "SWR 3, 13.8 V": {
-    "v_env_V": 10.3,
+    "v_env_V": 10.33,
     "i_dc_A": 6.83,
     "loss_W": {
-     "high-side FET, conduction": 0.392,
-     "low-side FET, conduction": 0.133,
+     "high-side FET, conduction": 0.393,
+     "low-side FET, conduction": 0.132,
      "switching (edges)": 0.181,
      "output charge and recovery": 0.106,
      "dead time (body diode)": 0.084,
@@ -639,24 +639,24 @@
      "current shunt": 0.934
     },
     "converter_W": 2.8,
-    "i_in_A": 5.7,
+    "i_in_A": 5.72,
     "input_path_W": {
-     "F101 2920L500/16MR (Littelfuse)": 0.814,
-     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.517,
-     "DC jack 694106301002 (Würth), contact": 0.976
+     "F101 2920L500/16MR (Littelfuse)": 0.817,
+     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.519,
+     "DC jack 694106301002 (Würth), contact": 0.98
     },
-    "ss34_W": 2.85,
-    "duty": 0.747,
-    "ripple_L1_App": 0.309,
+    "ss34_W": 2.86,
+    "duty": 0.748,
+    "ripple_L1_App": 0.308,
     "c2_ripple_Arms": 0.089,
-    "input_cap_Arms": 2.972
+    "input_cap_Arms": 2.966
    },
    "SWR 3, 16 V": {
-    "v_env_V": 10.3,
+    "v_env_V": 10.33,
     "i_dc_A": 6.83,
     "loss_W": {
-     "high-side FET, conduction": 0.338,
-     "low-side FET, conduction": 0.187,
+     "high-side FET, conduction": 0.339,
+     "low-side FET, conduction": 0.186,
      "switching (edges)": 0.21,
      "output charge and recovery": 0.123,
      "dead time (body diode)": 0.084,
@@ -665,17 +665,17 @@
      "current shunt": 0.934
     },
     "converter_W": 2.9,
-    "i_in_A": 4.98,
+    "i_in_A": 4.99,
     "input_path_W": {
-     "F101 2920L500/16MR (Littelfuse)": 0.62,
-     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.395,
-     "DC jack 694106301002 (Würth), contact": 0.744
+     "F101 2920L500/16MR (Littelfuse)": 0.623,
+     "reverse-polarity P-FET IPD50P04P4L-11 (Infineon), hot": 0.396,
+     "DC jack 694106301002 (Würth), contact": 0.747
     },
-    "ss34_W": 2.49,
-    "duty": 0.644,
-    "ripple_L1_App": 0.434,
+    "ss34_W": 2.5,
+    "duty": 0.645,
+    "ripple_L1_App": 0.433,
     "c2_ripple_Arms": 0.125,
-    "input_cap_Arms": 3.272
+    "input_cap_Arms": 3.269
    }
   }
  },
@@ -703,21 +703,21 @@
   },
   "SWR 3, 12 V": {
    "converter_W": 2.72,
-   "i_in_A": 6.49,
+   "i_in_A": 6.51,
    "i_dc_A": 6.83,
    "input_cap_Arms": 2.41,
    "c2_ripple_Arms": 0.05
   },
   "SWR 3, 13.8 V": {
    "converter_W": 2.8,
-   "i_in_A": 5.7,
+   "i_in_A": 5.72,
    "i_dc_A": 6.83,
    "input_cap_Arms": 2.97,
    "c2_ripple_Arms": 0.09
   },
   "SWR 3, 16 V": {
    "converter_W": 2.9,
-   "i_in_A": 4.98,
+   "i_in_A": 4.99,
    "i_dc_A": 6.83,
    "input_cap_Arms": 3.27,
    "c2_ripple_Arms": 0.13

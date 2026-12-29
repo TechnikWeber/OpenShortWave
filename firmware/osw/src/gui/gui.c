@@ -37,11 +37,6 @@ int gk_band_now(void) {
     return bands_find(r->region, r->vfo[r->cur]);
 }
 
-int gk_band_shown(void) {
-    const osw_radio *r = gk_radio();
-    return bands_shown(r->region, r->vfo[r->cur]);
-}
-
 void gk_band_label(int i, char *buf, size_t n) {
     const osw_band *b = bands_get(i);
     if (!b) {
@@ -629,7 +624,7 @@ static void bt_freq(int i, char *buf, size_t n) {
     if (!b) {
         f = BT.swl_hz;
         m = "AM";
-    } else if (i == gk_band_shown()) {
+    } else if (i == gk_band_now()) {
         f = r->vfo[r->cur];
         gk_mode_text(r->mode, mu, sizeof mu);
         m = mu;
@@ -665,7 +660,7 @@ static void on_tile(lv_event_t *e) {
 }
 
 static void bt_refresh(void) {
-    int now = gk_band_shown();
+    int now = gk_band_now();
     const osw_radio *r = gk_radio();
     if (now < 0 && bands_rx_ok(r->vfo[r->cur]))
         BT.swl_hz = r->vfo[r->cur];

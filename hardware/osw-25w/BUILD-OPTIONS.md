@@ -104,7 +104,7 @@ driver and a network behind it; the relay at the output of the network joins it 
   ([sim/pa](../../sim/pa/README.md#model-of-the-25-w-stage)).
 - **Snubber:** 4.7 Ω and 1 nF from SW_ENV to GND damp a ringing edge of the half bridge at the cost of some loss.
   Look at TP701 first; fit them only if the edges ring.
-- **11 m:** the 10 m network gives 28–29 W there. The owner transmits on 11 m only into a dummy load.
+- **11 m:** the 10 m network gives 27–29 W there. The owner transmits on 11 m only into a dummy load.
 - **Pico 2 W:** it fits the same socket, as an experiment: WLAN in the radio, next to the receiver. Remote
   operation goes over USB and a computer at the radio ([architecture](../../docs/01-architecture.md#49-usb)). On the
   W, GPIO23 switches the radio chip, not the converter: the firmware sets the converter's mode through the radio

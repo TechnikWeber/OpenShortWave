@@ -553,6 +553,14 @@ bool hal_tx_rf(float *fwd_v, float *ref_v, float *d2) {
     return true;
 }
 
+bool hal_tx_match(float *fwd_v, float *exp_v) {
+    uint32_t s = irq_off();
+    txf_sums t = H.fs.sum;
+    H.fs.sum = (txf_sums){0, 0, 0};
+    irq_on(s);
+    return txf_means(&t, fwd_v, exp_v);
+}
+
 int hal_tx_mic(float *out, int max) {
     int n = 0;
     uint32_t w = H.mic_w, r = H.mic_r;

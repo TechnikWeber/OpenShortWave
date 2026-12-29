@@ -22,6 +22,17 @@
 #define TRIP_WINDOW_MS 10000u
 #define HEAT_MARGIN_K 2.0f   // the regulator aims this far below tj_max
 #define HEAT_REFUSE_K 5.0f   // a new transmission needs this much room
+// the forward power held at the power asked for (txg_match)
+#define HOLD_FWD_V 0.35f     // measured where FWD should be above this: 1.5 W, on the 5 W board 0.6 W
+#define HOLD_LOUD 0.35f      // ... and above this part of what the peak gives (a carrier in AM is)
+#define HOLD_MEAN 32.0f      // the mean is that of the last loud milliseconds, so many at full power
+#define HOLD_FIRST 0.5f      // ... and acts from this weight on: a millisecond or three
+#define HOLD_JUMP 0.15f      // a millisecond this far off it: another antenna, and the mean begins anew. How loud it
+                             // is makes less than 9 % (the stages as computed, SWR up to 2)
+#define HOLD_REST 0.02f      // V_ENV rests while the mean is no further off: it must not modulate the signal
+#define HOLD_DOWN 0.04f      // else it falls by this in a millisecond
+#define HOLD_UP 0.005f       // ... and rises by this
+#define HOLD_NEAR 0.01f      // the next transmission begins with it within this part of the frequency
 
 void txg_default_config(txg_config *c) {
     memset(c, 0, sizeof *c);
@@ -62,6 +73,9 @@ void txg_init(txg *g, const txg_config *cfg) {
     g->rx_bank = OSW_BANK_NONE;
     g->bank = OSW_BANK_NONE;
     g->p_allow = 1e9f;
+    g->hold = true;
+    g->over = 1.0f;
+    g->over_bank = OSW_BANK_NONE;
     paheat_reset(&g->heat);
     receive_outputs(g);
     enter(g, TXS_RX);
@@ -141,6 +155,11 @@ txg_reason txg_request(txg *g, txg_source src, uint32_t f_hz, float pep_w) {
     g->t_vin_low = 0;
     g->started = false;
     g->swr = 0.0f;
+    g->hold = true;
+    g->over_w = 0.0f;
+    g->over_move = false;
+    if (g->over_bank != g->bank || fabsf((float)f_hz - (float)g->over_f) > HOLD_NEAR * (float)f_hz)
+        g->over = 1.0f;   // another band or another part of it
     g->out.relays = bands_relays_tx(g->bank);
     g->out.clk2 = true;
     g->out.drive = false;
@@ -201,6 +220,8 @@ void txg_trip(txg *g, txg_reason why) {
     g->trips[0] = g->trips[1];
     g->trips[1] = g->trips[2];
     g->trips[2] = g->now | 1u;   // never 0, so an empty slot stays recognisable
+    if (g->hold && g->over_w > 0.0f && g->over_m > g->over)
+        g->over = g->over_m;   // too much power into this antenna: the next transmission begins with less
     begin_off(g, why);
     if (why == TXR_RELAY || why == TXR_IPA_HIGH)
         latch(g, why);
@@ -212,6 +233,39 @@ void txg_rf(txg *g, float fwd_v, float ref_v, float venv_ms) {
     g->fwd_v = fwd_v;
     g->ref_v = ref_v;
     g->venv_ms = venv_ms > 0.0f ? venv_ms : 0.0f;
+}
+
+void txg_hold(txg *g, bool on) {
+    g->hold = on;
+}
+
+void txg_match(txg *g, float fwd_v, float exp_v) {
+    if (!g->hold || g->state != TXS_ON || !(exp_v > HOLD_FWD_V))
+        return;
+    float loud = exp_v / txg_fwd_expected_v(g, g->out.env_peak_v);
+    if (!(loud > HOLD_LOUD))
+        return;
+    float r = sqrtf(coupler_power_w(fwd_v) / coupler_power_w(exp_v)), w = osw_minf(loud * loud, 1.0f);
+    if (fabsf(r - g->over_m) > HOLD_JUMP * g->over_m)
+        g->over_w = 0.0f;
+    g->over_w = osw_minf(g->over_w + w, HOLD_MEAN);
+    g->over_m += (r - g->over_m) * w / g->over_w;   // the first one: r itself
+    g->over_bank = g->bank;
+    g->over_f = g->f_hz;
+}
+
+// V_ENV follows the mean, a millisecond on.
+static void hold_step(txg *g) {
+    if (!g->hold || g->over_w < HOLD_FIRST)
+        return;
+    float d = osw_maxf(g->over_m, 1.0f) - g->over;
+    if (fabsf(d) > HOLD_REST * g->over)
+        g->over_move = true;
+    if (!g->over_move)
+        return;
+    float s = osw_clampf(d, -HOLD_UP, HOLD_DOWN);
+    g->over += s;
+    g->over_move = s != d;
 }
 
 void txg_clear_fault(txg *g) {
@@ -252,7 +306,7 @@ static float peak_limit(txg *g) {
         why = TXL_SOURCE;
     }
     float rated = paheat_venv_rated(g->bank, g->f_hz * 1e-6f);
-    float v = osw_minf(rated * sqrtf(w / l->p_rated_w), osw_maxf(rated, V_ENV_MAX));
+    float v = osw_minf(rated * sqrtf(w / l->p_rated_w) / (g->hold ? g->over : 1.0f), osw_maxf(rated, V_ENV_MAX));
     // VIN_SENSE sits behind the fuse and the reverse-polarity part: what they drop is missing in it already
     float vs = l->sup_d_max * g->meas.vin - g->meas.ipa * l->sup_r_series;
     if (vs < v) {
@@ -399,8 +453,10 @@ void txg_tick(txg *g, const txg_meas *m, uint32_t now_ms) {
         break;
     case TXS_ON:
         on_checks(g);
-        if (g->state == TXS_ON)
+        if (g->state == TXS_ON) {
+            hold_step(g);
             g->out.env_peak_v = peak_limit(g);
+        }
         break;
     case TXS_RAMPDOWN:
         if ((uint32_t)(g->now - g->t_state) > T_RAMP_MIN_MS && fresh(g) &&

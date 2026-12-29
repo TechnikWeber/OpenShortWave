@@ -83,6 +83,8 @@ Then, for the order, A to C first for the 25 W board and then for the 5 W board,
   K 50 WP (5 W) are proposals until then.
 - [x] **The calibration follows the antenna, CB channels on the knob, the knob at rest while the display is touched**
   (z42): written and tried in the simulator, both boards.
+- [x] **CB channels 41 to 80 under the lock of 1 to 40, the power into a mismatch held at the power set** (z43): both
+  boards, computed from channel 41 on and tried in the simulator.
 
 ## Before ordering the 25 W board
 
@@ -166,20 +168,23 @@ points). With the firmware, in this order:
 
 ## Firmware, open
 
-- [ ] **A false alarm of the SWR trip** (found in the simulator on 29 December 2026, z42; a proposal, and the owner
-  decides, since it concerns the protection). Loud speech into SWR 2 trips the 25 W board at some angles of the
-  reflection, on every band, after 0.05 to 3.4 s; the 5 W board, whose REF limit has a higher floor, does not. When the
-  envelope falls fast, FWD and REF still fall behind their RC of 50 µs and keep the ratio they had at the peak, but the
-  limit for REF belongs to the smaller FWD of that moment and is tighter there. Proposal: the check of every sample
-  takes the limit for the largest FWD of the last 100 µs. An open or shorted line trips as fast as now, for there REF
-  rises while FWD stays; only while the envelope falls may a trip come up to 100 µs later (`txg_fast_build` in
-  `txguard.c`, `txfast.h`, both boards).
-- [ ] **The power set, into a mismatch** (z42; a proposal): V_ENV is set for the power into 50 Ω, whatever the antenna
-  is. Into SWR 2 the 25 W board sends 15 to 48 W forward with 25 W set (13 to 43 W into the antenna), the 5 W board 3.3
-  to 8.5 W with 5 W set, depending on the angle (`sim/pa/results/antenna_curves.json`). The heat and the drain stay
-  within their limits, which count the SWR in; but whoever sets 10 W because the licence says so may send 17 W. The
-  firmware measures the forward power: it could take V_ENV back until the peak is the power set. It would only ever
-  lower it.
+- [ ] **The power into a mismatch, to be cleared up in more detail** (the owner, 29 December 2026). For the moment the
+  firmware holds the power towards the antenna at the power set
+  ([how](firmware/osw/README.md#the-power-towards-the-antenna), z43). Open:
+  - **Which power is meant.** Now it is the forward power. What stays in the antenna is that less the reflected power,
+    11 % less at SWR 2.
+  - **Whether V_ENV may rise** into an antenna that takes less than 50 Ω. Now it does not, and into SWR 2 the 25 W
+    board then gives 11 to 25 W, the 5 W board 2.3 to 5 W. The drain, the heat and the supply would have to allow it.
+  - **How right FWD is** on the real board. In the model of the coupler the angle of an SWR of 2 moves it by ±1.6 %,
+    that is 3 % of the power; the parts of the coupler and its calibration (`cal pwr`, per band, into 50 Ω) come on
+    top. To be measured with a wattmeter at 25, 50 and 100 Ω.
+  - **The first word** into an antenna not known yet goes out with up to 1.9 times the power for some milliseconds. A
+    transmission that begins with less V_ENV would avoid that, but its first word would be softer.
+  - **With the antenna tuner:** the coupler then sees the input of the tuner.
+- [ ] **The SWR trip on the first board:** does loud speech into SWR 2 set it off? In the simulator it did at some
+  angles (z42). Since the power is held it no longer does, except for a few first words into an antenna not known yet,
+  on 80 and 40 m at the worst angle (z43); the next transmission begins with less. So the check of every sample stays
+  as it is. A proposal in case the board needs it stands in z43.
 - [ ] On the bench Pico or on Linux: `tools/osw.py audio` with arecord and aplay (written, never run); WSJT-X itself
   through the sound card and CAT; the PIO's frames on the Si5351 module (with the owner's yes for the image).
 - [ ] The front panel and the workshop in the browser with a real radio: which port Web Serial offers first on Windows and

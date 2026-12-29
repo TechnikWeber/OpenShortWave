@@ -191,10 +191,10 @@ How to read it:
 | 40 m (7.0–7.2 MHz) | K1111, K1211, K1311 | 810 pF, 20 nF, 0.39 µH (L1111, 5 turns on T106-6), 1.5 nF; not fitted in the first build | 8.1 MHz, T68-6 |
 | 20 m (14.0–14.35 MHz) | K1121, K1221, K1321 | 330 pF, 9.4 nF, 0.19 µH (L1121, 3 turns on T106-6), 830 pF | 17 MHz, T68-6 |
 | 10 m (28.0–29.7 MHz) | K1131, K1231, K1331 | 4.7 pF, 4.4 nF, 0.095 µH (L1131, 2 turns on T106-17 or an [air coil](../WINDING.md#l1131-without-the-t106-17)), 390 pF | 31.5 MHz, T68-6 |
-| 11 m (26.965–27.405 MHz) | those of 10 m | the 10 m network; transmit locked (JP203), only into a dummy load | 10 m filters |
+| 11 m (26.565–27.405 MHz, CB channels 1 to 80) | those of 10 m | the 10 m network; transmit locked (JP203), only into a dummy load | 10 m filters |
 
 The networks are weighted to the segments used most: the bottom of 80 m, 11 m and 28.0–28.5 MHz. At V_ENV = 11 V they
-give at least 25.2 W on 80, 40 and 20 m and 25–29 W from 26.965 to 28.7 MHz
+give at least 25.2 W on 80, 40 and 20 m and 25–29 W from 26.565 to 28.7 MHz
 ([sim/pa](../../sim/pa/README.md#where-the-bands-are-used)). Above, the firmware lets V_ENV rise to 12.6 V at 29.7 MHz,
 for 25 W up to the end of the band; that takes 13.7 V at the DC jack ([the top of
 10 m](../../sim/pa/README.md#the-top-of-10-m)).
@@ -219,12 +219,13 @@ for 25 W up to the end of the band; that takes 13.7 V at the DC jack ([the top o
   so the chokes never drive their current into a drain that has stopped switching.
 - **11 m transmit lock:** JP203 ties TX11_EN to ground, and the firmware refuses to transmit on 11 m. Where 27 MHz
   is allowed, or for tests into a dummy load: cut JP203 (it can be soldered closed again), and enable 11 m in the
-  firmware settings as well. The 10 m network gives 28–29 W there ([sim/pa](../../sim/pa/README.md)); the owner
+  firmware settings as well: then the radio transmits on all 80 CB channels. The 10 m network gives 27–29 W there
+  ([sim/pa](../../sim/pa/README.md#cb-channels-41-to-80)); the owner
   transmits on 11 m only into a dummy load.
 - **SWR and heat:** up to SWR 3 the heat sets the limit, not the drain: at V_ENV = 11 V the drain stays at 89 V or
   below, against the 100 V of the EPC2052. The firmware estimates the junction as T(U803) + 19 K/W × the loss of the
-  transistor and holds it at 125 °C in a long carrier: at the lower edges of 80 m and 11 m that leaves at least 13–16 W
-  at SWR 1.2, 7–9 W at SWR 1.5 and 4 W at SWR 2, in the middle of the bands 19–22 W at SWR 1.5. SSB never reaches it. A
+  transistor and holds it at 125 °C in a long carrier: at the lower edges of 80 m and 11 m that leaves at least 12–13 W
+  at SWR 1.2, 7 W at SWR 1.5 and 4 W at SWR 2, in the middle of the bands 19–22 W at SWR 1.5. SSB never reaches it. A
   trip sets the converter to D = 0 (within about 35 µs) and keeps the drive running until V_ENV is below 0.5 V; FWD
   below half of what V_ENV gives into 50 Ω trips as well (a failed transistor or a lost drive). No transmission below
   10.5 V or above 16 V ([firmware limits](../../sim/pa/README.md#firmware-limits-at-25-w)).

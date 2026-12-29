@@ -23,7 +23,7 @@ static const osw_band k_bands[] = {
     {"15m", R3(21000000), R3(21450000), OSW_BANK_NONE, 0, 21074000, 21140000, 21030000, 21250000, true, 0,
      21340000},
     {"12m", R3(24890000), R3(24990000), OSW_BANK_NONE, 0, 24915000, 24919000, 24906000, 24950000, true, 0, 0},
-    {"11m", R3(26965000), R3(27405000), OSW_BANK_10, BAND_F_CB, 27265000, 27045000, 0, 27185000, true, 0, 0},
+    {"11m", R3(26565000), R3(27405000), OSW_BANK_10, BAND_F_CB, 27265000, 27045000, 0, 27185000, true, 0, 0},
     {"10m", R3(28000000), R3(29700000), OSW_BANK_10, 0, 28074000, 28180000, 28030000, 28400000, true, 28124600,
      28680000},
 };
@@ -85,11 +85,6 @@ int cb_channel(uint32_t f_hz) {
 
 bool cb_range(uint32_t f_hz) {
     return f_hz >= cb_channel_hz(41) && f_hz <= cb_channel_hz(40);
-}
-
-int bands_shown(int region, uint32_t f_hz) {
-    int b = bands_find(region, f_hz);
-    return b < 0 && cb_range(f_hz) ? bands_find(region, cb_channel_hz(1)) : b;
 }
 
 int cb_step(uint32_t f_hz, int d) {

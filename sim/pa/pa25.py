@@ -3,9 +3,9 @@
 Computes power, efficiency, drain peak and loss of a single-ended class E stage at V_ENV <= 11 V with the low-pass
 filters of the board (sim/bands.py), its gate driver, the place of the band relays, the envelope converter for
 3.5 A, the heat, and the two-tone IMD with and without predistortion. The 10 m stage also transmits on 11 m
-(26.965-27.405 MHz, into a dummy load once JP203 is cut), so its band runs from 26.965 to 29.7 MHz here. A class AB
-stage with 4 x IRF510 is the comparison. Board v0.2 has none of this; the question came from HISTORY.md
-(15 December 2026), the decisions of 21 December 2026 made it board v0.3.
+(26.565-27.405 MHz, the CB channels 41 to 80 and 1 to 40, into a dummy load once JP203 is cut), so its band runs
+from 26.565 to 29.7 MHz here. A class AB stage with 4 x IRF510 is the comparison. Board v0.2 has none of this; the
+question came from HISTORY.md (15 December 2026), the decisions of 21 December 2026 made it board v0.3.
 
 The stage is solved for its periodic steady state: 18 state variables, one RF period with a linearly implicit method
 of 2nd order (ROS2, L-stable) with fine steps at the edges of the drive, and Newton's method on the state at the
@@ -34,7 +34,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "polar"))
 sys.path.insert(0, str(HERE))
 import classe as ce                                     # noqa: E402
-from bands import BANDS as _BANDS, RX_ONLY              # noqa: E402
+from bands import BANDS as _BANDS, MID_10M, RX_ONLY     # noqa: E402
 
 BANDS = {**_BANDS, "10m": dc.replace(_BANDS["10m"], lo=RX_ONLY["11m"][0])}   # one network for 10 m and 11 m
 
@@ -108,10 +108,15 @@ VARIANTS = {"1 x EPC2052": (EPC2052, 1), "2 x CSD19538Q3A": (CSD, 2)}
 BEST = "1 x EPC2052"
 
 
+def edges(band):
+    """The lower edge, the middle and the upper edge of a band: the points of the firmware's table of limits."""
+    b = BANDS[band]
+    return [b.lo, MID_10M if band == "10m" else (b.lo + b.hi) / 2, b.hi]
+
+
 def v_ceiling(band, f):
     """The firmware's ceiling of V_ENV on a band at f (V_MAX and V_TOP)."""
-    b = BANDS[band]
-    mid = (b.lo + b.hi) / 2
+    b, mid = BANDS[band], edges(band)[1]
     return V_MAX + (V_TOP.get(band, V_MAX) - V_MAX) * float(np.clip((f - mid) / (b.hi - mid), 0.0, 1.0))
 
 
@@ -140,13 +145,14 @@ NET = {
 
 # The networks are weighted to the segments used most (decision 6 of 21 December 2026): frequency [MHz], weight, and
 # whether the stage must give 25 W there at V_ENV = 11 V. 40 m and 20 m are narrow and used across; their networks
-# were found with the worst of both edges and the centre and stay.
+# were found with the worst of both edges and the centre and stay. A weight of 0 is a point that is computed and shown,
+# but neither the search nor the worst point of a band counts it: channel 41, the lowest of the CB channels.
 SEGMENTS = {
     "80m": ((3.5, 2, True), (3.55, 3, True), (3.6, 2, True), (3.65, 1, True), (3.7, 1, True), (3.8, 1, True)),
     "40m": ((7.0, 1, True), (7.1, 1, True), (7.2, 1, True)),
     "20m": ((14.0, 1, True), (14.175, 1, True), (14.35, 1, True)),
-    "10m": ((26.965, 2, True), (27.185, 2, True), (27.405, 2, True), (28.0, 2, True), (28.25, 2, True),
-            (28.5, 2, True), (29.0, 0.5, False), (29.7, 0.5, False))}
+    "10m": ((26.565, 0, False), (26.965, 2, True), (27.185, 2, True), (27.405, 2, True), (28.0, 2, True),
+            (28.25, 2, True), (28.5, 2, True), (29.0, 0.5, False), (29.7, 0.5, False))}
 REDESIGN = ("80m", "10m")   # the bands whose networks --design searches again
 CHAR_F = {"80m": (3.55, 3.7), "40m": (7.1,), "20m": (14.175,), "10m": (27.185, 28.25)}  # AM-AM, AM-PM, IMD [MHz]
 
@@ -590,7 +596,7 @@ def sweep(job):
     the drain, "main" all others."""
     variant, band, part = job
     b, (fet, n), t0 = BANDS[band], VARIANTS[variant], time.time()
-    f3 = [b.lo, (b.lo + b.hi) / 2, b.hi]
+    f3 = edges(band)
     if part.startswith("chars"):
         f = CHAR_F[band][int(part[5:])] * 1e6
         r = solve(variant, band, [dict(f=f, v=v) for v in V_CHAR], **steps(variant))
@@ -635,7 +641,7 @@ def sweep(job):
         print(f"{variant:16s} {band} SWR {time.time() - t0:4.0f} s, residual {max(swr['err_max']):.0e}", flush=True)
         return dict(variant=variant, band=band, swr=swr)
     seg = (np.array([x[0] for x in SEGMENTS[band]]) * 1e6).round()
-    fs = np.unique(np.concatenate([np.linspace(b.lo, b.hi, 7).round(), seg]))
+    fs = np.unique(np.concatenate([np.linspace(b.lo, b.hi, 7).round(), seg, f3]))
     pts = [dict(f=f) for f in fs] + [dict(f=f, hot=1.0) for f in f3]
     r = solve(variant, band, pts, **steps(variant))
     nf = len(fs)
@@ -826,7 +832,7 @@ def summarise(runs, amp, imds):
 
     def worst(a, h, seg):
         t = sum(h.values())
-        k = int(np.argmax(t))
+        k = int(np.argmax([y if x[1] else 0.0 for x, y in zip(seg, t)]))
         return {"worst_point_MHz": seg[k][0], "heat_W": {x: round(float(y[k]), 2) for x, y in h.items()},
                 "total_W": round(float(t[k]), 1), "i_supply_A": round(float((a["p_out"][k] + t[k]) / V_SUPPLY), 2)}
     for r in runs:
@@ -840,6 +846,7 @@ def summarise(runs, amp, imds):
         i11, i1 = int(np.argmin(np.abs(np.array(ch["v"]) - V_MAX))), int(np.argmin(np.abs(np.array(ch["v"]) - 1.0)))
         c11 = ch["re"][i11] + 1j * ch["im"][i11]
         vpk = r["swr"]["vds_peak_max"]
+        fet25 = max(p for x, p in zip(seg, a25["p_fet"]) if x[1])
         s = {"net_nF_nH": NET[variant][band], "p_out_W": [min(r["hot"]["p_out"]), max(r["hot"]["p_out"])],
              "eff": [min(r["hot"]["eff"]), max(r["hot"]["eff"])], "r_dc": round(V_MAX / ch["i_dc"][i11], 2),
              "i_dc_A": max(r["hot"]["i_dc"]), "vds_peak_V": max(r["hot"]["vds_peak"]),
@@ -851,8 +858,8 @@ def summarise(runs, amp, imds):
                           "p_25W": a25["p_out"], "fet_25W": a25["p_fet"], "heat_25W": sum(h25.values()).tolist(),
                           "fet_5W": a5["p_fet"], "heat_5W": sum(h5.values()).tolist(), "eff_5W": a5["eff"],
                           "p_heat_W": r["heat_limited"]},
-             "at_25W": {"v_env": a25["v"], **worst(a25, h25, seg), "per_fet_W": round(max(a25["p_fet"]) / n, 2),
-                        "rth_ja_max_K_per_W": round((125 - 40) / (max(a25["p_fet"]) / n), 0)},
+             "at_25W": {"v_env": a25["v"], **worst(a25, h25, seg), "per_fet_W": round(fet25 / n, 2),
+                        "rth_ja_max_K_per_W": round((125 - 40) / (fet25 / n), 0)},
              "at_5W": {"v_env": a5["v"], **worst(a5, h5, seg)},
              "swr": {"swr": list(SWR), "vds_peak_V": vpk,
                      "v_env_drain_limit": [round(min(V_MAX, V_MAX * 0.9 * fet.vds_max / v), 1) for v in vpk],
@@ -933,7 +940,7 @@ def plot(d):
     title = lambda b: "11 m and 10 m" if b == "10m" else b.replace("m", " m")
 
     # power and efficiency across each band, with the segments the networks are weighted to
-    used = {"80m": [(3.5, 3.6, "CW, FT8")], "10m": [(26.965, 27.405, "11 m"), (28.0, 28.5, "28.0–28.5")]}
+    used = {"80m": [(3.5, 3.6, "CW, FT8")], "10m": [(26.565, 27.405, "11 m"), (28.0, 28.5, "28.0–28.5")]}
     fig, axs = plt.subplots(2, 4, figsize=(14, 6), sharey="row")
     for k, band in enumerate(BANDS):
         for lo, hi, name in used.get(band, []):
@@ -1051,7 +1058,7 @@ def plot(d):
     ax.text(10.3, P_LIMIT + 0.1, f"continuous, room at 40 °C: {P_LIMIT:g} W", color=INK2, fontsize=9,
             ha="right", va="bottom")
     ax.set(title="Loss of the transistor at a 25 W carrier", xlabel="% above the lower edge of the band",
-           ylabel="W", ylim=(0, P_LIMIT + 0.8))
+           ylabel="W", ylim=(0, P_LIMIT + 1.1))
     ax.legend(loc="center right")
     fig.tight_layout()
     fig.savefig(OUT / "fig12_pa25_segments.png")

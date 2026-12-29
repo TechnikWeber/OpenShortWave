@@ -3,6 +3,7 @@
 // drive never stops while V_ENV is up, relays switch only with the drive off and V_ENV down, and the envelope
 // runs only with the drive on and the transmit relays read back. All of it on both boards.
 // SPDX-License-Identifier: MIT
+#include <math.h>
 #include <string.h>
 
 #include "board.h"
@@ -27,6 +28,7 @@ typedef struct {
     bool no_clk2;       // CLK2 does not come (the Si5351's bus is not handed over)
     bool rf_auto;       // feed FWD and REF of a matched load
     float ref_ratio;
+    float takes;        // the antenna takes this times the amplitude 50 ohm would
     bool prev_drive;
     uint16_t prev_relays;
     int violations;
@@ -48,6 +50,7 @@ static void env_init(env_t *e, uint8_t fitted) {
     e->m.t_ms = e->now;
     e->rf_auto = true;
     e->ref_ratio = 0.003f;
+    e->takes = 1.0f;
     txg_set_rx_bank(&e->g, OSW_BANK_20);
     txg_tick(&e->g, &e->m, e->now);
     e->prev_relays = e->g.out.relays;
@@ -68,7 +71,8 @@ static void env_step(env_t *e) {
     e->m.t_ms = e->now;
     if (e->rf_auto) {
         float k = e->venv / paheat_venv_rated(e->g.bank >= 0 ? e->g.bank : OSW_BANK_80, e->g.f_hz * 1e-6f);
-        float fwd = coupler_fwd_v(FULL * k * k);
+        float fwd = coupler_fwd_v(FULL * k * k * e->takes * e->takes);
+        txg_match(&e->g, fwd, coupler_fwd_v(FULL * k * k));
         txg_rf(&e->g, fwd, e->ref_ratio * fwd, e->venv * e->venv);
     }
     txg_tick(&e->g, &e->m, e->now);
@@ -453,6 +457,133 @@ static void test_top(void) {
     CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
 }
 
+// An antenna that takes more than 50 ohm would, or less: the forward power held at the power asked for.
+static void on_air(env_t *e, uint32_t f_hz, float w) {
+    CHECK(txg_request(&e->g, TXSRC_PTT, f_hz, w) == TXR_OK, "%s: %.3f MHz accepted", g_brd->name, f_hz * 1e-6);
+    run_until(e, TXS_ON, 50);
+}
+
+static void off_air(env_t *e) {
+    txg_release(&e->g, TXSRC_PTT);
+    run_until(e, TXS_RX, 100);
+}
+
+static void test_held(void) {
+    env_t e;
+    txg *g = &e.g;
+    env_init(&e, FIT_20_10);
+    // one that takes 1.3 times the amplitude, 1.69 times the power
+    e.takes = 1.3f;
+    on_air(&e, 14074000, FULL);
+    float v = 0.0f, fall = 0.0f;
+    CHECK(g->over == 1.0f, "%s: the first transmission begins with the V_ENV for 50 ohm (%.3f)", g_brd->name, g->over);
+    for (int i = 0; i < 20; i++) {
+        float was = g->over;
+        env_step(&e);
+        fall = osw_maxf(fall, 1.0f - was / g->over);
+        v = g->out.env_peak_v;
+    }
+    CHECK(NEAR(v, V20 / 1.3, 0.02) && fall < 0.041f, "%s: V_ENV down to %.2f V, by %.1f %% a millisecond at most",
+          g_brd->name, v, 100.0f * fall);
+    CHECK(NEAR(coupler_power_w(g->fwd_v), FULL, 0.04 * FULL) && g->limit == TXL_NONE && g->over > 1.0f,
+          "%s: %.2f W towards the antenna, no limit (%s)", g_brd->name, coupler_power_w(g->fwd_v),
+          txg_limit_text(g->limit));
+    int moves = 0;
+    for (int i = 0; i < 400; i++) {   // readings that wobble by 1.5 %, and quiet milliseconds
+        e.takes = 1.3f * (1.0f + 0.015f * (float)(i % 3 - 1));
+        env_step(&e);
+        moves += g->out.env_peak_v != v;
+        v = g->out.env_peak_v;
+    }
+    CHECK(moves == 0, "%s: V_ENV rests (%d moves)", g_brd->name, moves);
+    // the next one begins with it, up to 1 % away; further away and on another band as if nothing were known
+    off_air(&e);
+    e.takes = 1.3f;
+    on_air(&e, 14200000, FULL);
+    CHECK(NEAR(g->over, 1.3, 0.02) && g->out.env_peak_v < V20 / 1.27f, "%s: 14.200 MHz begins with V_ENV over %.3f",
+          g_brd->name, g->over);
+    off_air(&e);
+    on_air(&e, 14349000, FULL);
+    CHECK(g->over == 1.0f, "%s: 14.349 MHz begins with V_ENV over %.3f", g_brd->name, g->over);
+    run(&e, 20);
+    off_air(&e);
+    on_air(&e, 28500000, FULL);
+    CHECK(g->over == 1.0f, "%s: 10 m begins with V_ENV over %.3f", g_brd->name, g->over);
+    off_air(&e);
+
+    // one that takes less gets no more V_ENV than 50 ohm
+    e.takes = 0.75f;
+    on_air(&e, 14074000, FULL);
+    float top = 0.0f;
+    for (int i = 0; i < 300; i++) {
+        env_step(&e);
+        top = osw_maxf(top, g->out.env_peak_v);
+    }
+    CHECK(top <= V20 * 1.0001f && NEAR(g->out.env_peak_v, V20, 1e-4), "%s: an antenna that takes less: %.3f V at most, "
+          "%.3f V for 50 ohm", g_brd->name, top, V20);
+    // and another one all at once: known after a millisecond
+    e.takes = 1.3f;
+    run(&e, 12);
+    CHECK(NEAR(g->out.env_peak_v, V20 / 1.3, 0.02), "%s: another antenna: %.2f V within 12 ms", g_brd->name,
+          g->out.env_peak_v);
+    e.takes = 1.0f;
+    run(&e, 100);
+    CHECK(NEAR(g->out.env_peak_v, V20, 0.02), "%s: 50 ohm again: %.2f V within 100 ms", g_brd->name, g->out.env_peak_v);
+    off_air(&e);
+
+    // the other limits stay what they are: V_ENV is the least of all
+    const lim_tab *l = g_brd->lim;
+    e.takes = 1.3f;
+    e.ref_ratio = 0.9f;
+    on_air(&e, 14074000, FULL);
+    run(&e, 30);
+    float drain = l->band[OSW_BANK_20].v_env_drain[LIM_NSWR - 1];
+    CHECK(g->out.env_peak_v <= osw_minf(drain, V20 / 1.27f), "%s: into an open line %.2f V, the drain allows %.2f V",
+          g_brd->name, g->out.env_peak_v, drain);
+    e.ref_ratio = 0.003f;
+    off_air(&e);
+
+    // too little power to measure, and a transmission that is not to be held (the self-calibration)
+    g->over = 1.0f;
+    float w = 0.04f * FULL;   // 1 W, and 0.2 W
+    on_air(&e, 14074000, w);
+    run(&e, 50);
+    CHECK(NEAR(g->out.env_peak_v, V20 * sqrtf(0.04f), 1e-3) && g->over_w == 0.0f, "%s: %.1f W: %.2f V, not measured",
+          g_brd->name, w, g->out.env_peak_v);
+    off_air(&e);
+    on_air(&e, 14074000, FULL);
+    run(&e, 20);
+    off_air(&e);
+    on_air(&e, 14074000, FULL);
+    txg_hold(g, false);
+    float over = g->over;
+    e.takes = 1.1f;
+    run(&e, 50);
+    CHECK(NEAR(g->out.env_peak_v, V20, 1e-4) && over > 1.27f && g->over == over, "%s: not to be held: %.2f V, and "
+          "nothing learnt (%.3f)", g_brd->name, g->out.env_peak_v, g->over);
+    off_air(&e);
+    e.takes = over;
+    on_air(&e, 14074000, FULL);
+    run(&e, 5);
+    CHECK(g->hold && NEAR(g->out.env_peak_v, V20 / over, 1e-3), "%s: the next one is: %.2f V", g_brd->name,
+          g->out.env_peak_v);
+    off_air(&e);
+
+    // the SWR trip in the first loud millisecond: the next transmission begins with what it saw
+    g->over = 1.0f;
+    e.takes = 1.35f;
+    on_air(&e, 14074000, FULL);
+    for (int i = 0; i < 50 && g->over_w == 0.0f; i++)
+        env_step(&e);
+    txg_trip(g, TXR_SWR);
+    run_until(&e, TXS_RX, 100);
+    on_air(&e, 14074000, FULL);
+    CHECK(NEAR(g->over, 1.35, 0.01) && g->out.env_peak_v <= V20 / 1.33f, "%s: after a trip: V_ENV over %.3f, %.2f V",
+          g_brd->name, g->over, g->out.env_peak_v);
+    off_air(&e);
+    CHECK(e.violations == 0, "no invariant violated (%d)", e.violations);
+}
+
 static void test_fast(void) {
     txg_fast f;
     txg_fast_build(&f, CPL_TRIP_NORMAL);
@@ -481,6 +612,7 @@ void test_txguard(void) {
         test_stops();
         test_limits();
         test_top();
+        test_held();
         test_fast();
         CHECK(t_fails == f0, "these failed on the %s board", g_brd->name);
     }

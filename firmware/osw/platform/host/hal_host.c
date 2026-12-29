@@ -81,7 +81,7 @@ static struct {
     double sum_fwd, sum_ref, sum_d2;
     uint32_t n_rf, n_d2;
     float det_f, det_r;         // the detectors behind their RC [V]
-    float venv_ms, venv_last, fwd_w, ref_w, pep_w;
+    float venv_ms, venv_last, fwd_w, ref_w, pep_w, top_w;
     uint32_t q_max;
     cpx gamma;                  // the reflection of the antenna ...
     float gamma2, swr;          // ... its |reflection|^2, and its SWR
@@ -422,11 +422,12 @@ void sim_tx_get(sim_tx_state *s) {
     s->fwd_w = T.fwd_w;
     s->ref_w = T.ref_w;
     s->pep_w = T.pep_w;
+    s->top_w = T.top_w;
     s->q_max = T.q_max;
 }
 
 void sim_tx_clear(void) {
-    T.pep_w = 0.0f;
+    T.pep_w = T.top_w = 0.0f;
     T.q_max = 0;
 }
 
@@ -710,6 +711,12 @@ bool hal_tx_rf(float *fwd_v, float *ref_v, float *d2) {
     return true;
 }
 
+bool hal_tx_match(float *fwd_v, float *exp_v) {
+    txf_sums t = T.fs.sum;
+    T.fs.sum = (txf_sums){0, 0, 0};
+    return txf_means(&t, fwd_v, exp_v);
+}
+
 int hal_tx_mic(float *out, int max) {
     int n = 0;
     while (n < max && T.mic_r != T.mic_w)
@@ -945,6 +952,7 @@ static void tx_hw_ms(void) {
         if (T.run && T.drive && !T.drive_lost && T.stage == SIM_STAGE_OK && bank >= 0 && clk2) {
             cpx c = M.real ? simpa_c(v / v_rated) : stage(v / v_rated);
             p = rated * (c.re * c.re + c.im * c.im);
+            T.top_w = p > T.top_w ? p : T.top_w;
             float cs = (float)cos(T.ph), sn = (float)sin(T.ph);
             y = (cpx){a_tap * (c.re * cs - c.im * sn), a_tap * (c.re * sn + c.im * cs)};
         }

@@ -66,7 +66,7 @@ static void test_5w(void) {
     run("set stages 15");
     sim_set_antenna_res(28.5e6, 20.0);
     run("ana sweep band=10m w=1");
-    CHECK(has("0.25 to 0.80 W"), "5 W board: 1 W: refused: %s", g_con);
+    CHECK(has("0.25 to 0.75 W"), "5 W board: 1 W: refused: %s", g_con);
     run("ana sweep band=10m from=28.0M to=29.0M n=11");
     CHECK(wait_done(3000), "5 W board: done within 3 s");
     ana_status s;

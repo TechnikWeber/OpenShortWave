@@ -37,10 +37,10 @@ void test_si5351(void) {
 
     // receive LO (4 x f) across the receive range, transmit carrier on every transmit band
     const double rx[] = {2.5e6, 3.5e6, 3.8e6, 4.0e6, 7.0e6, 7.3e6, 10.1e6, 14.0e6, 14.35e6, 18.1e6,
-                         21.2e6, 24.9e6, 26.965e6, 27.405e6, 28.0e6, 29.7e6, 33e6};
+                         21.2e6, 24.9e6, 26.565e6, 27.405e6, 28.0e6, 29.7e6, 33e6};
     for (unsigned i = 0; i < sizeof rx / sizeof rx[0]; i++)
         check_plan(4.0 * rx[i], 0);
-    const double tx[] = {3.5e6, 3.8e6, 7.0e6, 7.2e6, 14.0e6, 14.35e6, 26.965e6, 27.405e6, 28.0e6, 29.7e6};
+    const double tx[] = {3.5e6, 3.8e6, 7.0e6, 7.2e6, 14.0e6, 14.35e6, 26.565e6, 27.405e6, 28.0e6, 29.7e6};
     for (unsigned i = 0; i < sizeof tx / sizeof tx[0]; i++)
         check_plan(tx[i], 0);
 
@@ -52,7 +52,7 @@ void test_si5351(void) {
 
     // tuning across a whole band keeps the output divider: no PLL reset, no mute
     const double band[][3] = {{3.65e6, 3.5e6, 4.0e6},   {7.1e6, 7.0e6, 7.3e6},   {14.175e6, 14.0e6, 14.35e6},
-                              {28.85e6, 26.965e6, 29.7e6}};
+                              {28.85e6, 26.565e6, 29.7e6}};
     for (int b = 0; b < 4; b++) {
         si_clk k = {0};
         si_clk_plan(&k, SI_XTAL_HZ, 4 * band[b][0], 0);
@@ -69,7 +69,7 @@ void test_si5351(void) {
     CHECK(si_clk_plan(&k, SI_XTAL_HZ, 200e6, 0) != 0, "no plan above the VCO range with MultiSynth 6");
 
     // the transmit plan leaves the phase path its window on every transmit band (80, 40, 20, 11 and 10 m)
-    const double txb[][2] = {{3.5e6, 3.8e6}, {7.0e6, 7.2e6}, {14.0e6, 14.35e6}, {26.965e6, 27.405e6}, {28.0e6, 29.7e6}};
+    const double txb[][2] = {{3.5e6, 3.8e6}, {7.0e6, 7.2e6}, {14.0e6, 14.35e6}, {26.565e6, 27.405e6}, {28.0e6, 29.7e6}};
     int tx_bad = 0, tx_n = 0, tx_moved = 0;
     double tx_min = 1e9;
     for (int b = 0; b < 5; b++) {

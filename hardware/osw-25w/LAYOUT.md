@@ -407,8 +407,8 @@ stage runs at a time: U802 passes the clock only to the band whose relay is on.
 ### 3. Envelope buck
 
 The half bridge switches the input voltage at 384 kHz with edges of a few nanoseconds. Its 37th harmonic,
-14.208 MHz, falls inside the 20 m band, its 73rd to 77th inside 10 m and its 71st, 27.264 MHz, inside 11 m. 80 and
-40 m are free of them.
+14.208 MHz, falls inside the 20 m band, its 73rd to 77th inside 10 m and its 70th and 71st, 26.880 and 27.264 MHz,
+inside 11 m. 80 and 40 m are free of them.
 
 - **The hot loop:** C703, C708–C710 and C713 → Q701 → Q702 → ground → back to the capacitors. All on F.Cu, as
   small as possible, with ground vias at the sources of Q702 and at the ground ends of the capacitors.

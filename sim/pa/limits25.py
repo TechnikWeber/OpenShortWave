@@ -20,10 +20,11 @@ coupler25.py and the converter of supply25.py:
 - a trip through the converter: V_ENV falling through its filter once the converter is at D = 0, and the junction
   during the fault against the time the trip needs;
 - the top of 10 m, where the ceiling of V_ENV rises from 11 V in the middle of the band to 12.6 V at 29.7 MHz (V_TOP of
-  pa25.py): the power on the way, and at 29.7 MHz and 12.6 V all of the above that depends on it.
+  pa25.py): the power on the way, and at 29.7 MHz and 12.6 V all of the above that depends on it;
+- the loss between CB channel 41 and the middle of 10 m, so that the straight line of the firmware's table lies nowhere
+  below it (LINE_F).
 
-
-Run:  python3 sim/pa/limits25.py            after pa25.py, heat25.py, coupler25.py and supply25.py; about 15
+Run:  python3 sim/pa/limits25.py            after pa25.py, heat25.py, coupler25.py and supply25.py; about 25
                                             minutes on 10 cores; writes results/limits25.json, the raw runs
                                             results/limits25_raw.json and fig16_limits25.png
       python3 sim/pa/limits25.py --resume   the same, taking over the raw runs that still fit
@@ -72,6 +73,10 @@ TAIL_US = 3.0               # run-on after a stop, and after the run-in of a poi
 V_LOW = (2.0, 0.5)          # V_ENV at SWR 30 from which the drive stops besides 11 V [V]
 RUN_IN = 150                # periods of run-in for a point that Newton does not settle
 TOP_F = (28.5e6, 28.75e6, 29.0e6, 29.3e6, 29.7e6)       # the raised ceiling of 10 m: where the power is computed
+# The firmware takes the loss from a table with three frequencies a band and straight lines between them. From channel
+# 41 to the middle of 10 m the worst phase moves and the loss bends above that line: it is computed there as well, and
+# the table begins as much higher as the line needs to lie above all of it.
+LINE_F = {"10m": (26.965e6, 27.185e6, 27.405e6, 27.7e6, 28.0e6)}
 T_DETECT_US = (2.0, 10.0, 35.0, 100.0)  # trip: from the fault to the converter at D = 0 [µs]
 DT_TRIP, N_TRIP = 1e-7, 10000           # time grid of the trip: 0.1 µs, 1 ms
 SETTLED = 1e-3              # residual of a periodic steady state
@@ -113,12 +118,14 @@ def key_of(r):
 
 
 def jobs(stages):
-    """The sweep beyond SWR 3 at 11 V, and the check at the limit of SWR 3; the slow bands first."""
+    """The sweep beyond SWR 3 at 11 V, every SWR at LINE_F, and the check at the limit of SWR 3; the slow bands
+    first."""
     out = []
     for band in BANDS:
         b = pa25.BANDS[band]
-        for f in (b.lo, (b.lo + b.hi) / 2, b.hi):
-            for swr in SWR_NEW:
+        at = [(f, SWR_NEW) for f in pa25.edges(band)]
+        for f, swrs in at + [(f, (*pa25.SWR, *SWR_NEW)) for f in LINE_F.get(band, ())]:
+            for swr in swrs:
                 for k in range(0, len(ANG), PER_JOB):
                     out.append(("sweep", band, f, swr, pa25.V_MAX, [int(a) for a in ANG[k:k + PER_JOB]], {}))
         v3 = pa25.V_MAX * np.sqrt(pa25.P_LIMIT / stages[band]["swr"]["p_fet_W"][2])
@@ -353,8 +360,7 @@ def summarise(results, pa, heat, coupler, sup):
     for band in BANDS:
         s, run = stages[band], runs[band]
         hot, sw = run["hot"], run["swr"]
-        b = pa25.BANDS[band]
-        f3 = [b.lo, (b.lo + b.hi) / 2, b.hi]
+        f3 = pa25.edges(band)
         swrs = sorted([1.0, *pa25.SWR, *SWR_NEW])
         # at each of the three frequencies and each SWR, the worst phase at 11 V: loss, drain peak, least power
         P, V, O = (np.zeros((3, len(swrs))) for _ in range(3))
@@ -391,6 +397,20 @@ def summarise(results, pa, heat, coupler, sup):
         v25 = min(pa25.V_MAX, max(s["at_25W"]["v_env"]))
         hot40 = heat["variants"]["proposed"]["at_40"][band]
         t_j0, p_0 = hot40["t_junction"], hot40["p_fet_W"]
+        # On CB channel 41, the lower edge of the 10 m stage, it loses more at 25 W than at the points of heat25.py.
+        # A long carrier starts from there, but no hotter than the firmware lets it become.
+        p_lo = s["segments"]["fet_25W"][0]
+        if p_lo > 1.02 * p_0:
+            t_j0 = min(heat25.T_J_MAX, t_j0 + (p_lo - p_0) * heat25.R_EST)
+            p_0 = min(p_lo, pa25.P_LIMIT)
+        line = P.copy()                                                 # the loss in the firmware's table
+        for j, swr in enumerate(swrs):
+            at = [(q["f"], q["p_fet"]) for q in points(results, band, swr)] if swr > 1 else zip(run["f"], hot["p_fet"])
+            at = list(at)
+            for f in LINE_F.get(band, ()):
+                x = (f - f3[0]) / (f3[1] - f3[0])
+                p = max((p for g, p in at if abs(g - f) < 1e-3 * f), default=0.0)
+                line[0, j] = max(line[0, j], (p - x * P[1, j]) / (1 - x))
         rows = {}
         for j, swr in enumerate(swrs):
             row = dict(p_fet=round(float(P[:, j].max()), 2), vds=round(float(V[:, j].max()), 1),
@@ -404,7 +424,8 @@ def summarise(results, pa, heat, coupler, sup):
                                     vds_V=round(float(V[:, j].max() * v25 / pa25.V_MAX), 1),
                                     ms_to_150=None if t is None else round(t * 1e3, 2))
             rows[f"{swr:g}"] = row
-        table = dict(f_MHz=[f / 1e6 for f in f3], swr=swrs, p_fet_11V=P.round(2).tolist(), vds_11V=V.round(1).tolist(),
+        table = dict(f_MHz=[f / 1e6 for f in f3], swr=swrs, p_fet_11V=(np.ceil(line * 100 - 1e-6) / 100).tolist(),
+                     vds_11V=V.round(1).tolist(),
                      v_env_rated=[round(float(x), 2) if x > pa25.V_MAX else v25 for x in top],      # for 25 W
                      v_env=VL.round(2).tolist(), carrier_W=C.round(1).tolist())
         chk = [r for r in results if r["kind"] == "check" and r["band"] == band]
@@ -546,9 +567,6 @@ def plot(res):
         ax.set_xticks([2, 5, 10, 20, 35, 100])
         ax.set_xticklabels(["2", "5", "10", "20", "35", "100"])
         ax.minorticks_off()
-        top = res["bands"]["10m"]["trip"]["junction"]
-        ax.annotate("80 m and 11 m lie on one another", (35, list(top.values())[2]), xytext=(4.5, 141),
-                    color=INK2, fontsize=9, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8))
         ax.set(title="Trip through the converter: highest junction",
                xlabel="µs from an open or shorted line to the converter at D = 0",
                ylabel="°C, from a long 25 W carrier at 40 °C of room", ylim=(50, 160))

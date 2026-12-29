@@ -39,14 +39,14 @@ static void test_25w(void) {
         paheat_step(&h, 0.0f, 1e-3f);
     CHECK(paheat_rise(&h) < 0.2f, "cools down again");
 
-    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, 121.0f), 4.41, 1e-3), "80 m, 3.5 MHz, SWR 1 at 11 V");
-    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.575f, 1.0f, 121.0f), 2.705, 1e-3), "between two frequencies");
-    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.1f, 121.0f), 5.47, 1e-3), "between two SWR rows");
+    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, 121.0f), 4.42, 1e-3), "80 m, 3.5 MHz, SWR 1 at 11 V");
+    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.575f, 1.0f, 121.0f), 2.715, 1e-3), "between two frequencies");
+    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.1f, 121.0f), 5.48, 1e-3), "between two SWR rows");
     CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 5.0f, 121.0f), 75.18, 1e-3), "above SWR 3: an open line");
-    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, 60.5f), 2.205, 1e-3), "loss with V_ENV squared");
-    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.0f, 1.0f, 121.0f), 4.41, 1e-3), "below the band: its lower edge");
+    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, 60.5f), 2.21, 1e-3), "loss with V_ENV squared");
+    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.0f, 1.0f, 121.0f), 4.42, 1e-3), "below the band: its lower edge");
     CHECK(paheat_loss_w(OSW_BANK_NONE, 14.0f, 1.0f, 121.0f) == 0.0f, "no bank, no loss");
-    CHECK(NEAR(paheat_loss_w(OSW_BANK_10, 27.0f, 1.0f, 121.0f), 3.6 + (0.69 - 3.6) * (0.04 / 1.37), 1e-3),
+    CHECK(NEAR(paheat_loss_w(OSW_BANK_10, 27.0f, 1.0f, 121.0f), 4.53 + (0.7 - 4.53) * (0.43 / 1.76), 1e-3),
           "11 m on the 10 m table");
     CHECK(NEAR(paheat_venv_drain(OSW_BANK_80, 2.0f), 11.0, 1e-4) &&
               NEAR(paheat_venv_drain(OSW_BANK_80, 30.0f), 8.42, 1e-4),
@@ -54,7 +54,7 @@ static void test_25w(void) {
     CHECK(NEAR(paheat_vds_v(OSW_BANK_40, 7.0f, 3.0f, 11.0f), 88.5, 1e-3), "drain peak at SWR 3 on 40 m");
 
     // the ceiling rises at the top of 10 m, for 25 W up to 29.7 MHz, and nowhere else
-    CHECK(paheat_venv_rated(OSW_BANK_10, 26.965f) == 11.0f && NEAR(paheat_venv_rated(OSW_BANK_10, 28.3f), 11.0, 1e-3) &&
+    CHECK(paheat_venv_rated(OSW_BANK_10, 26.565f) == 11.0f && NEAR(paheat_venv_rated(OSW_BANK_10, 28.3f), 11.0, 1e-3) &&
               NEAR(paheat_venv_rated(OSW_BANK_10, 29.0f), 11.782, 1e-3) &&
               NEAR(paheat_venv_rated(OSW_BANK_10, 29.7f), 12.6, 1e-4) &&
               NEAR(paheat_venv_rated(OSW_BANK_10, 30.0f), 12.6, 1e-4),
@@ -82,17 +82,17 @@ static void test_5w(void) {
     for (int i = 0; i < 30000; i++)
         paheat_step(&h, 1.0f, 1e-2f);
     CHECK(NEAR(paheat_rise(&h), 150.0, 0.5), "a BS170: 150 K/W in the steady state (%.2f)", paheat_rise(&h));
-    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, 121.0f), 0.348, 1e-3) &&
+    CHECK(NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 1.0f, 121.0f), 0.349, 1e-4) &&
               NEAR(paheat_loss_w(OSW_BANK_80, 3.5f, 8.0f, 121.0f), 4.726, 1e-3),
           "5 W board: the loss of one BS170 on 80 m, matched and into an open line");
-    CHECK(NEAR(paheat_venv_drain(OSW_BANK_10, 3.0f), 8.32, 1e-4) &&
-              NEAR(paheat_venv_drain(OSW_BANK_10, 30.0f), 4.41, 1e-4),
+    CHECK(NEAR(paheat_venv_drain(OSW_BANK_10, 3.0f), 8.01, 1e-4) &&
+              NEAR(paheat_venv_drain(OSW_BANK_10, 30.0f), 4.36, 1e-4),
           "5 W board: the drain limit of V_ENV on 10 m");
     CHECK(paheat_venv_rated(OSW_BANK_10, 29.7f) == 11.0f, "5 W board: 11 V up to 29.7 MHz, 4.85 W there");
     // the analyser's carrier may run into an open line: its V_ENV below the drain's limit there, on every band
     for (int b = 0; b < OSW_BANK_COUNT; b++) {
         float v = lim_5w.band[b].v_env_rated[0] * sqrtf(g_brd->tune_off_w / lim_5w.p_rated_w);
-        CHECK(v <= 1.005f * paheat_venv_drain((osw_bank)b, 30.0f), "5 W board, bank %d: %.1f W needs %.2f V, allowed "
+        CHECK(v <= 1.005f * paheat_venv_drain((osw_bank)b, 30.0f), "5 W board, bank %d: %.2f W needs %.2f V, allowed "
               "into an open line %.2f V", b, g_brd->tune_off_w, v, paheat_venv_drain((osw_bank)b, 30.0f));
     }
 }

@@ -784,7 +784,7 @@ bool app_band_step(int dir) {
     osw_radio *r = &g_app.radio;
     int n = bands_count(), reg = (r->region >= 1 && r->region <= 3) ? r->region - 1 : 0;
     uint32_t f = r->vfo[r->cur];
-    int i = bands_shown(r->region, f), next = -1;
+    int i = bands_find(r->region, f), next = -1;
     if (i >= 0) {
         next = (i + (dir > 0 ? 1 : n - 1)) % n;
     } else if (dir > 0) {   // between bands: the next one above, or the lowest

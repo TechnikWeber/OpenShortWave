@@ -65,6 +65,8 @@ typedef struct {   // what core 0 hands core 1 for the next transmission (under 
     float mic_gain;
     float sidetone;            // 0..1 of the volume
     float fwd_gain, fwd_zero_v, ref_zero_v;
+    bool hold;                 // no more towards the antenna than the power asked for (txg_match); not in the
+                               // self-calibration and the analyser, which want V_ENV as the table has it
     bool pd;                   // the predistortion of the band's calibration (not while cal polar measures it) ...
     bool follow;               // ... and it follows the antenna (txfollow.h)
     // the voice modes
@@ -101,6 +103,7 @@ static struct {
     txd_config cfg;            // the console's chain settings
     bool cfg_si_lat;           // tx cfg set si_lat: it overrides the band's calibration
     bool pd_off;               // the self-calibration measures the stage as it is
+    bool cal_run;              // its transmission (tx_cal_start)
     bool park_forced;
     uint32_t park_forced_n;
     // ---- both, under hal_lock
@@ -252,6 +255,7 @@ static void make_plan(tx_plan *p) {
     } else {
         p->fwd_gain = 1.0f;
     }
+    p->hold = !X.cal_run && !(X.tune_w > 0.0f);
     p->fwd_zero_v = g_app.cal.fwd_zero_v;
     p->ref_zero_v = g_app.cal.ref_zero_v;
     // the band's calibration of the polar transmitter: the Si5351's latency and the stage's characteristic
@@ -809,6 +813,9 @@ static bool chain_key(const txg *g, uint32_t now) {
 void tx_feed(txg *g) {
     if (!X.hw)
         return;
+    float fwd, ref, d2, exp;
+    if (hal_tx_match(&fwd, &exp))   // before a trip ends the transmission: it counts for the next one
+        txg_match(g, fwd - X.p.fwd_zero_v, exp - X.p.fwd_zero_v);
     uint32_t why = hal_tx_tripped();
     if (why) {
         X.trips++;
@@ -817,7 +824,6 @@ void tx_feed(txg *g) {
         evq_push(g->now, EV_TRIP, (uint16_t)r, (int32_t)(sqrtf(g->venv_ms) * 1000.0f));
         txg_trip(g, r);
     }
-    float fwd, ref, d2;
     if (hal_tx_rf(&fwd, &ref, &d2)) {
         fwd -= X.p.fwd_zero_v;
         ref -= X.p.ref_zero_v;
@@ -877,6 +883,7 @@ void tx_tick(txg *g, uint32_t now) {
         if (X.last == TXS_RX) {   // RX -> RELAYS: this transmission's plan
             X.p = X.plan;
             X.src = g->src;
+            txg_hold(g, X.p.hold);
             X.t_start = now;
             X.meter.starts++;
             X.key_delay = 0;
@@ -1200,6 +1207,7 @@ txg_reason tx_cal_start(bool twotone, float w, bool pd) {
     X.test_hz = 1000.0f;
     X.test_w = w;
     X.pd_off = !pd;
+    X.cal_run = true;
     X.cal_lvl = 1.0f;
     X.cal_si_lat = -1;
     app_set_test_cap(w);   // the band's power, not the console's limit: the stage is measured where it works
@@ -1221,7 +1229,7 @@ void tx_cal_set(float lvl, int si_lat) {
 void tx_cal_reset(void) {
     X.cal_lvl = 1.0f;
     X.cal_si_lat = -1;
-    X.pd_off = false;
+    X.pd_off = X.cal_run = false;
     X.test = TEST_NONE;
     app_set_test_cap(0.0f);
 }
@@ -1277,6 +1285,7 @@ void tx_out_status(out_t *o) {
     out_str(o, "limit", txg_limit_text(g.limit));
     out_float(o, "tj_c", g.tj, 1);
     out_float(o, "swr", g.swr, 2);
+    out_float(o, "held_db", g.hold ? 20.0f * log10f(g.over) : 0.0f, 1);
     out_bool(o, "armed", g.armed);
     out_obj(o, "out");
     out_hex(o, "relays", g.out.relays, 4);

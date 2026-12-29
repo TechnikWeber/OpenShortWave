@@ -76,6 +76,8 @@ bool hal_tx_running(void);          // between hal_tx_start and hal_tx_stop: the
 uint32_t hal_tx_tripped(void);      // HAL_TRIP_* since the last call
 // Since the last call: the means of FWD and REF at the ADC [V], and of D^2 of the PWM words out; false: no samples.
 bool hal_tx_rf(float *fwd_v, float *ref_v, float *d2);
+// ... FWD, and what the V_ENV commanded gives into 50 ohm there, both weighted with the latter (txf_means).
+bool hal_tx_match(float *fwd_v, float *exp_v);
 // The microphone at 15.625 kHz (full scale +-1 about the middle of the ADC): up to max of the samples since the last
 // call.
 int hal_tx_mic(float *out, int max);

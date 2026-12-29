@@ -7,6 +7,7 @@
 
 #include "app.h"
 #include "bands.h"
+#include "boards.h"
 #include "gui.h"
 #include "gui_host.h"
 #include "mem.h"
@@ -89,14 +90,16 @@ static void test_channels(void) {
     CHECK(cb_step(27187000, 1) == 19 && cb_step(27187000, -1) == 19 && cb_step(27187000, 2) == 20 &&
               cb_step(27187000, 0) == 19,
           "from between two channels to the nearest one first");
-    CHECK(bands_shown(1, 26755000) == bands_by_name("11m") && bands_shown(1, 27185000) == bands_by_name("11m") &&
-              bands_shown(1, 14200000) == bands_by_name("20m") && bands_shown(1, 26500000) < 0,
-          "they are called 11 m, 41 to 80 as well");
-    // the band in which the radio may transmit on 11 m, and with it every limit there, begins at channel 1
-    const osw_band *b = bands_get(bands_find(1, cb_channel_hz(1)));
-    CHECK(b && (b->flags & BAND_F_CB) && bands_find(1, cb_channel_hz(1) - 1) < 0, "the band 11 m begins at channel 1");
-    for (int ch = 41; ch <= CB_CHANNELS; ch++)
-        CHECK(bands_find(1, cb_channel_hz(ch)) < 0, "channel %d is in no band: receive only", ch);
+    // one band, and with it one lock: from channel 41 to channel 40, in every region
+    int b11 = bands_by_name("11m"), in = 0;
+    for (int reg = 1; reg <= 3; reg++)
+        for (int ch = 1; ch <= CB_CHANNELS; ch++)
+            in += bands_find(reg, cb_channel_hz(ch)) == b11;
+    CHECK(in == 3 * CB_CHANNELS && (bands_get(b11)->flags & BAND_F_CB), "all 80 lie in the band 11 m (%d)", in);
+    CHECK(bands_find(1, 26564999) < 0 && bands_find(1, 27405001) < 0, "and nothing beside them");
+    // the limits of the 10 m stage are computed from channel 41 on: below its first point a table only holds its end
+    CHECK(g_brd->lim->band[OSW_BANK_10].f_mhz[0] < 26.571f, "the limits begin at channel 41: %.3f MHz",
+          (double)g_brd->lim->band[OSW_BANK_10].f_mhz[0]);
 }
 
 static osw_mode mode(void) {
@@ -152,30 +155,35 @@ static void test_cb_knob(void) {
     run("freq", 0);
     CHECK(has("\"channel\":1") && has("\"band\":\"11m\""), "the console: %s", g_con);
     run("channel 41", 20);
-    CHECK(dial() == 26565000 && has("\"channel\":41") && has("\"band\":\"none\""), "channel 41: %s", g_con);
+    CHECK(dial() == 26565000 && has("\"channel\":41") && has("\"band\":\"11m\""), "channel 41: %s", g_con);
     run("channel 81", 20);
     CHECK(dial() == 26565000 && has("\"ok\":false"), "no channel 81: %s", g_con);
     run("keys show", 0);
     CHECK(has("\"knob\":\"channel\""), "keys show: %s", g_con);
 
-    // nothing transmits on 41 to 80, whatever is set and cut; on 1 to 40 as before
+    // one lock for all 80: transmitting needs JP203 cut and the setting, receiving neither
     run("set board 25w", 0);
     run("set stages 15", 0);
-    run("set tx11 1", 0);
-    sim_set_jp203_cut(true);
-    sim_run(100);
-    run("tx check", 0);
-    CHECK(has("\"allowed\":false") && has("receive only"), "no transmission on channel 41: %s", g_con);
-    run("channel 80", 20);
-    run("tx check", 0);
-    CHECK(has("\"allowed\":false") && has("receive only"), "none on channel 80: %s", g_con);
-    run("channel 1", 20);
-    run("tx check", 0);
-    CHECK(has("\"allowed\":true"), "channel 1, JP203 cut and allowed: %s", g_con);
+    for (int k = 0; k < 4; k++) {
+        bool cut = k & 1, on = k & 2;
+        sim_set_jp203_cut(cut);
+        run(on ? "set tx11 1" : "set tx11 0", 100);
+        int open = 0;
+        for (int ch = 1; ch <= CB_CHANNELS; ch++) {
+            char l[32];
+            snprintf(l, sizeof l, "channel %d", ch);
+            run(l, 2);
+            run("tx check", 0);
+            open += has("\"allowed\":true");
+            if (!open)
+                CHECK(has(cut ? "not enabled" : "JP203"), "channel %d: %s", ch, g_con);
+            CHECK(dial() == cb_channel_hz(ch), "channel %d is received", ch);
+        }
+        CHECK(open == (cut && on ? CB_CHANNELS : 0), "JP203 %s, tx11 %d: %d channels transmit",
+              cut ? "cut" : "closed", on, open);
+    }
     sim_set_jp203_cut(false);
     run("set tx11 0", 100);
-    run("tx check", 0);
-    CHECK(has("\"allowed\":false"), "11 m is locked again: %s", g_con);
 
     // its push: from the channels through the steps and back
     run("channel 19", 20);
@@ -237,9 +245,10 @@ static void test_cb_scan(void) {
     CHECK(v.kind == SCAN_BAND && v.hz % 10000 == 0, "without the channels by the mode's step (%lu Hz)",
           (unsigned long)v.hz);
     run("mem stop", 0);
-    run("channel 60", 100);
+    run("freq 26.5M", 100);
     run("mem scan band", 0);
     CHECK(has("\"ok\":false"), "... and only in the band: %s", g_con);
+    run("channel 60", 100);
     run("set cb_knob 1", 0);
 
     // the bands' keys: from any channel 11 m is the band the dial is in
@@ -277,7 +286,7 @@ static void test_cb_screen(void) {
     CHECK(has("\"frequency\":\"6026.755\""), "channel 60: %s", g_con);
     run("gui screen transmit", 300);
     run("gui status", 0);
-    CHECK(has("\"frequency\":\"6026.755\"") && has("receive only"), "the transmit screen: %s", g_con);
+    CHECK(has("\"frequency\":\"6026.755\"") && has("JP203"), "the transmit screen: %s", g_con);
     run("gui screen receive", 300);
     run("freq 14.2M", 300);
     run("gui tap x=16 y=64", 300);   // where the box CH is on 11 m

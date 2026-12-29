@@ -14,7 +14,7 @@ between LPF_IN and LPF_OUT), tx_coupled() mutual inductances between its toroids
 that reach the antenna, with the harmonics at the output of the class E network taken from sim/pa. k901_leak()
 compares what the T/R relay lets through from the PA into the receiver with the measurement tap, cal_level() gives
 the level the Tayloe detector sees during the self-calibration at 5 W, against the codec's full scale; and the same
-for the tap proposed for board v0.3 at 25 W (TAP_V03), on 10 m from 26.965 MHz, as 11 m transmits there.
+for the tap proposed for board v0.3 at 25 W (TAP_V03), on 10 m from 26.565 MHz, as 11 m transmits there.
 rx_coverage() gives the bank that receives each frequency between the bands best, and with it the firmware's bank
 limits; rx_extra() the loss each bank adds there over the middle of its band, which the firmware's S-meter puts back.
 
@@ -247,7 +247,7 @@ R_RX = 50.0                          # input of the receiver path, taken as 50 o
 P_CAL = 5.0                          # transmit power during the self-calibration [W]
 TAP_V03 = (4700.0, 120.0, 1000.0, 1.2)  # board v0.3 at 25 W: R908 4.7k in 2512, R909 120, R911 1.2
 P_CAL_V03 = 25.0
-LO_V03 = {"10m": 26.965e6}              # v0.3 transmits on 11 m (into a dummy load) through the 10 m filters
+LO_V03 = {"10m": 26.565e6}              # v0.3 transmits on 11 m (into a dummy load) through the 10 m filters
 # how far these levels stay below the codec's full scale: tap_level() in sim/qsd, which has the detector's input
 
 
@@ -391,7 +391,7 @@ def main():
                 ax.plot([h * b.lo / 1e6, h * b.hi / 1e6], [-fn(b, h * b.lo)[0]] * 2, color=C[i], lw=4,
                         solid_capstyle="butt", alpha=0.55)
         if att == "rx":
-            ax.axvspan(26.965, 27.405, color=AXIS, alpha=0.35, lw=0)
+            ax.axvspan(26.565, 27.405, color=AXIS, alpha=0.35, lw=0)
             ax.axvspan(87.5, 108, color=AXIS, alpha=0.25, lw=0)
             ax.text(93, -12, "FM\nbroadcast", color=INK2, fontsize=8)
             ax.text(23.5, -12, "11 m", color=INK2, fontsize=8)

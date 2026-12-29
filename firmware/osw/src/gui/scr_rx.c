@@ -213,7 +213,7 @@ static void update_status(void) {
     char t[32];
     osw_radio *r = gk_radio();
     set_text(R.rx_l, "RX");
-    int b = gk_band_shown();
+    int b = gk_band_now();
     gk_band_label(b, t, sizeof t);
     set_text(R.band, b >= 0 ? t : "");
     gk_mode_text(r->mode, t, sizeof t);
@@ -284,7 +284,7 @@ static void update_keys(void) {
     char t[32];
     osw_radio *r = gk_radio();
     int b = gk_band_now();
-    gk_band_label(gk_band_shown(), t, sizeof t);
+    gk_band_label(b, t, sizeof t);
     gk_keys_value(&R.k, 0, t);
     gk_mode_text(r->mode, t, sizeof t);
     gk_keys_value(&R.k, 1, t);

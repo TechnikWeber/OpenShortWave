@@ -26,7 +26,7 @@ void txf_build(txf_table *t, cpl_trip_level level, osw_bank bank, float f_mhz, f
                float fwd_zero_v) {
     txg_fast_build(&t->ref, level);
     float g = fwd_gain > 0.05f ? fwd_gain : 1.0f;
-    for (int i = 0; i < TXF_NQ; i++) {
+    for (int i = 0; i <= TXF_NQ; i++) {
         float d = (float)(4 * i) / (float)(ENV_PWM_TOP + 1u);   // the lower edge of the bucket: expects less
         t->fwd_exp[i] = code_of(fwd_of(bank, f_mhz, d * vin, g, fwd_zero_v));
     }
@@ -36,4 +36,13 @@ void txf_build(txf_table *t, cpl_trip_level level, osw_bank bank, float f_mhz, f
 void txf_reset(txf_state *s, const txf_table *t) {
     memset(s, 0, sizeof *s);
     s->tab = t;
+}
+
+bool txf_means(const txf_sums *s, float *fwd_v, float *exp_v) {
+    if (!s->m)
+        return false;
+    float k = 16.0f / (float)s->m * (ADC_VREF / ADC_CODES);
+    *fwd_v = (float)s->fm * k;
+    *exp_v = (float)s->mm * k;
+    return true;
 }

@@ -241,6 +241,7 @@ if(OSW_HOST)
         test/test_txcal.c
         test/test_follow.c
         test/test_knob.c
+        test/test_hold.c
         test/test_speech.c
         test/test_mem.c
         test/test_cwdec.c

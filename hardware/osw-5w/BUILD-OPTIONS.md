@@ -70,7 +70,7 @@ accessory port (15), the loudspeaker amplifier (10), the internal microphone (2)
 - **Linear front supply:** U105 (L78M05) turns ≈ 9 V times the front current into heat, in its own package, so
   U101 stays as cool as with the buck. Take U107 and L102 off: never both on +5VF.
 - **LDO for the Pico:** fit it only if the Pico's converter still shows up in the receiver in PWM mode.
-- **11 m:** the 10 m network gives 5.8 W there. Only where 27 MHz is allowed, or into a dummy load.
+- **11 m:** the 10 m network gives 5.6–6.0 W there. Only where 27 MHz is allowed, or into a dummy load.
 - **Pico 2 W:** it fits the same socket, as an experiment: WLAN in the radio, next to the receiver. Remote
   operation goes over USB and a computer at the radio ([architecture](../../docs/01-architecture.md#49-usb)). On the
   W, GPIO23 switches the radio chip, not the converter: the firmware sets the converter's mode through the radio

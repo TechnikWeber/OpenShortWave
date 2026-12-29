@@ -9,6 +9,11 @@
 // Heat: the junction estimate (paheat.h) is held at tj_max - 2 K by allowing each millisecond only the loss
 // that keeps the estimate of the next millisecond there; with the model of heat25.py it cannot overshoot.
 //
+// Power: V_ENV is that of the power asked for into 50 ohm. From the same V_ENV an antenna of SWR 2 takes 0.6 to 1.9
+// times that power, as its angle has it (sim/pa/antenna.py), and the stage itself may give more than computed. So
+// V_ENV comes down by as much as FWD shows above its expectation (txg_match), and no more goes towards the antenna
+// than was asked for. It never goes above the V_ENV for 50 ohm: an antenna that takes less gets less.
+//
 // The drive never stops while V_ENV is up: the RF choke drives its current into the drain of a transistor that stops
 // switching (119-205 V from a 25 W carrier, and GaN has no avalanche; 88-283 V on the 5 W board, whose BS170 take
 // 60 V). Relays and the Si5351 change only in receive. Nothing transmits before the settings name the board, and only
@@ -151,6 +156,13 @@ typedef struct {
     float swr;             // worst SWR the coupler allows, held and decaying
     float venv_ms;         // mean V_ENV^2 of the last millisecond
     float fwd_v, ref_v;    // mean FWD and REF of the last millisecond
+    // the forward power held at the power asked for
+    bool hold;             // off: V_ENV as the table has it (the self-calibration, the analyser)
+    float over;            // V_ENV is divided by this: 1, or what the antenna takes more than 50 ohm [amplitude]
+    float over_m, over_w;  // that as measured, a mean, and the weight in it
+    bool over_move;        // V_ENV is on its way there
+    osw_bank over_bank;    // measured on this band
+    uint32_t over_f;       // and at this frequency
 } txg;
 
 void txg_default_config(txg_config *c);   // of the board in use
@@ -180,6 +192,12 @@ void txg_trip(txg *g, txg_reason why);
 
 // Means of the last millisecond from core 1: FWD and REF at the ADC [V], V_ENV^2 as commanded [V^2].
 void txg_rf(txg *g, float fwd_v, float ref_v, float venv_ms);
+
+// FWD and what the V_ENV commanded gives into 50 ohm at the ADC [V], the means of the last millisecond (txf_means).
+void txg_match(txg *g, float fwd_v, float exp_v);
+
+// Hold the forward power in this transmission (from its request on it is) or leave V_ENV as the table has it.
+void txg_hold(txg *g, bool on);
 
 // Run the sequence; call every millisecond. m may be NULL when there is no new reading.
 void txg_tick(txg *g, const txg_meas *m, uint32_t now_ms);

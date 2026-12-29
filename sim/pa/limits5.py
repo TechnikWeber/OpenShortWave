@@ -3,8 +3,8 @@ the one firmware protects both boards by the same rules.
 
 The stage of classe.py with the network and the low-pass of each band at V_ENV = 11 V, into 50 ohm, SWR 1.2, 1.5, 2
 and 3 at 12 phases and SWR 30 (an open or a shorted line) at 36, at the lower edge, the centre and the upper edge of
-each band; the 10 m stage also at 11 m (into a dummy load, JP203 cut). R_on 2.2 ohm and 3.3 ohm (a junction near
-100 degC), the worse of the two. From these:
+each band; the 10 m stage from CB channel 41 on (11 m, into a dummy load, JP203 cut). R_on 2.2 ohm and 3.3 ohm (a
+junction near 100 degC), the worse of the two. From these:
 - the loss of one BS170 and the drain peak at each SWR, the V_ENV that keeps the drain at 54 V, the V_ENV of 5 W into
   50 ohm and the current of the stage;
 - the junction above the sensor U803: three low-passes of the loss that follow the curve of the data sheet for a
@@ -15,7 +15,7 @@ each band; the 10 m stage also at 11 m (into a dummy load, JP203 cut). R_on 2.2 
 - the drain when the drive stops for good while V_ENV is up, and how fast V_ENV falls once the converter is at D = 0:
   what the delay of the drive (U804, since v0.3) has to outlast.
 
-Run:  python3 sim/pa/limits5.py             about 8 minutes on 10 cores (ngspice for the coupler, as coupler25.py);
+Run:  python3 sim/pa/limits5.py             about 15 minutes on 10 cores (ngspice for the coupler, as coupler25.py);
                                             writes results/limits5.json and the raw runs results/limits5_raw.json
       python3 sim/pa/limits5.py --summary   all again from the raw runs, a second
 """
@@ -36,7 +36,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import classe as ce                                     # noqa: E402
 import coupler25 as cp                                  # noqa: E402
-from bands import BANDS, RX_ONLY                        # noqa: E402
+from bands import BANDS, MID_10M, RX_ONLY               # noqa: E402
 
 OUT = HERE / "results"
 NPROC = max(1, min(10, (os.cpu_count() or 4) - 2))
@@ -86,8 +86,12 @@ def cycles(f, swr=1.0):
 
 def edges(name):
     b = BANDS[name]
-    lo = RX_ONLY["11m"][0] if name == "10m" else b.lo
-    return (lo, (lo + b.hi) / 2, b.hi)
+    return (RX_ONLY["11m"][0], MID_10M, b.hi) if name == "10m" else (b.lo, (b.lo + b.hi) / 2, b.hi)
+
+
+# From channel 41 to the middle of 10 m, where the firmware's table has a straight line: the loss there as well, as in
+# limits25.py
+LINE_F = {"10m": (26.965e6, 27.185e6, 27.405e6, 27.7e6, 28.0e6)}
 
 
 def loads(swr, step):
@@ -145,7 +149,7 @@ def run(job):
 
 
 def jobs():
-    out = [("sweep", n, float(f), ron, part) for n in BANDS for f in edges(n) for ron in RON
+    out = [("sweep", n, float(f), ron, part) for n in BANDS for f in (*edges(n), *LINE_F.get(n, ())) for ron in RON
            for part in ("open", "matched")]
     out.sort(key=lambda j: -cycles(j[2], 30.0 if j[4] == "open" else 1.0))
     out += [("coupler", f, float(p), 1.0, 0.0) for f in cp.FREQS for p in P_FWD]
@@ -214,12 +218,18 @@ def summarise(raw):
         fs = edges(n)
         p, v, o = (np.array([[worst(raw, n, f, s, k, b) for s in SWRS] for f in fs])
                    for k, b in (("p_fet", max), ("vds", max), ("p_out", min)))
+        line = p.copy()                                                      # the loss in the firmware's table
+        for f in LINE_F.get(n, ()):
+            x = (f - fs[0]) / (fs[1] - fs[0])
+            q = np.array([worst(raw, n, f, s, "p_fet") for s in SWRS])
+            line[0] = np.maximum(line[0], (q - x * p[1]) / (1 - x))
         i = [max(worst(raw, n, f, s, "i_dc") for f in fs) for s in SWRS]
         vd = np.minimum(V_MAX, V_MAX * V_DS_LIMIT / v)                       # keeps the drain at its limit
         vh = np.minimum(V_MAX, V_MAX * np.sqrt(P_LIMIT / p))                 # a long carrier
         cool = [r for r in raw if r["kind"] == "sweep" and r["band"] == n and r["ron"] == RON[0]]
-        p50 = [q for r in cool for s, q in zip(r["swr"], r["p_out"]) if s == 1.0 and r["f"] >= BANDS[n].lo - 1]
-        i50 = [q for r in cool for s, q in zip(r["swr"], r["i_dc"]) if s == 1.0 and r["f"] >= BANDS[n].lo - 1]
+        cool = [r for r in cool if r["f"] in fs and r["f"] >= BANDS[n].lo - 1]
+        p50 = [q for r in cool for s, q in zip(r["swr"], r["p_out"]) if s == 1.0]
+        i50 = [q for r in cool for s, q in zip(r["swr"], r["i_dc"]) if s == 1.0]
         v5 = min(V_MAX, V_MAX * np.sqrt(P_RATED / min(p50)))                 # the top of 10 m stays below 5 W
         r_dc = V_MAX / np.mean(i50)
         rows = {}
@@ -231,7 +241,8 @@ def summarise(raw):
                                                         .min()), 2),
                                   at_1W=dict(p_fet=round(float(p[:, k].max() / min(p50)), 2),
                                              vds=round(float(v[:, k].max() / np.sqrt(min(p50))), 1)))
-        band = dict(table=dict(f_MHz=[f / 1e6 for f in fs], swr=list(SWRS), p_fet_11V=p.round(3).tolist(),
+        band = dict(table=dict(f_MHz=[f / 1e6 for f in fs], swr=list(SWRS),
+                               p_fet_11V=(np.ceil(line * 1000 - 1e-6) / 1000).tolist(),
                                vds_11V=v.round(1).tolist()), by_swr=rows)
         st = [r for r in raw if r["kind"] == "stop" and r["band"] == n]
         if st:
@@ -300,7 +311,7 @@ def main():
         raw = json.loads(json.dumps(raw), parse_float=lambda x: float(f"{float(x):.5g}"))
         for r in raw:                                   # the exact frequencies, so that the summary finds them again
             if r["kind"] != "coupler":
-                r["f"] = min(edges(r["band"]), key=lambda f, g=r["f"]: abs(f - g))
+                r["f"] = min((*edges(r["band"]), *LINE_F.get(r["band"], ())), key=lambda f, g=r["f"]: abs(f - g))
         OUT.mkdir(exist_ok=True)
         (OUT / "limits5_raw.json").write_text(json.dumps(raw, separators=(",", ":")) + "\n", encoding="utf-8",
                                               newline="\n")

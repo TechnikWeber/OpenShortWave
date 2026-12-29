@@ -46,7 +46,7 @@ of eyes.
 | Supply | 9–16 V, to transmit 10.5–16 V; 2.7 A at 13.8 V with a 25 W carrier |
 | Envelope converter | half bridge at 384 kHz with a filter of 4th order (−3 dB at 42.5 kHz), 0–12.6 V, up to 3.5 A |
 | GaN stage | EPC2052 (100 V) with the driver LMG1020; drain 46–64 V into 50 Ω, up to 89 V into SWR 3 |
-| Loss in the transistor | 0.2–3.7 W at a 25 W carrier, most at the lower ends of 80 m and 11 m |
+| Loss in the transistor | 0.2–4.3 W at a 25 W carrier, most at the lower ends of 80 m and 11 m |
 | Receiver | switching detector without a preamplifier, noise figure 14–17 dB |
 | Stack-up | JLC04161H-7628: outer copper 35 µm, inner 15 µm, 0.21 mm from the top to the solid ground plane In1 |
 
@@ -76,7 +76,7 @@ is seen from? Would you trust the transistor with 122 V for 45 µs? Do you see r
 *Sheets PA and Envelope; U804 with R805 and C806, U802, R205, R701 and R702.*
 
 - **Why:** an RF choke feeds each stage. If the transistor stops switching while V_ENV is up, the current of the choke
-  charges the drain: 119–205 V from a 25 W carrier, 516–802 V from an open line. Below 0.5 V of V_ENV it is harmless.
+  charges the drain: 119–205 V from a 25 W carrier, 542–802 V from an open line. Below 0.5 V of V_ENV it is harmless.
 - **How:** whatever goes wrong, the converter stops first. V_ENV is below 0.5 V after 0.12 ms, and U804 keeps the
   drive running for 0.38 to 1.9 ms after its enable line PA_EN_N has gone. R205, R701 and R702 do the same without
   firmware, at a reset, a watchdog or while flashing.
@@ -124,7 +124,7 @@ Is a polyfuse of this size the right choice at 3 A of steady current?
   than 0.9 mm.
 - **Numbers:** 21 K/W from the junction to the room. With a 25 W carrier in a room of 40 °C the junction reaches at
   most 122 °C on 80 m, 115 °C on 11 m, 70 °C on 10 m, 69 °C on 40 m and 57 °C on 20 m. The firmware estimates the
-  junction from U803 and holds it at 125 °C.
+  junction from U803 and holds it at 125 °C; on CB channel 41, the lowest frequency of 11 m, that leaves 21 W.
 
 **Questions:** Is a bare die of 1.5 × 1.5 mm under a screwed heat sink a good idea at all, or does it crack? What
 would you do against uneven pressure?

@@ -296,7 +296,6 @@ static inline osw_radio *gk_radio(void) {
     return &g_app.radio;
 }
 int gk_band_now(void);                                  // the band of the dial, -1 between the bands
-int gk_band_shown(void);                                // ... for its name: 11 m on the CB channels 41 to 80 too
 void gk_band_label(int i, char *buf, size_t n);         // "20 m", or an en dash
 bool gk_band_locked(int i);                             // 11 m, while JP203 or the setting tx11 keeps it silent
 void gk_upper(char *dst, const char *src, size_t n);

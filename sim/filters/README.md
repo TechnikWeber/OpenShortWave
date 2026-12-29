@@ -142,15 +142,15 @@ At 25 W the tap of the 5 W board brings 7 dB more: −37.9 dBm on 10 m, 9.5 dB b
 (`TAP_V03`): R908 4.7 kΩ in 2512 (1 W), R909 120 Ω, R910 1 kΩ as before, R911 1.2 Ω. R911 lowers the tap and the
 relay's leak alike, by 7 dB; R908 and R909 together keep the division at TAP1 and halve the load on R908. The tap lies
 91.7 dB below the antenna line (5 W board: 85.2 dB), and 11 m, transmitted into a dummy load through the 10 m filters,
-is computed from 26.965 MHz:
+is computed from 26.565 MHz, CB channel 41:
 
 | R911 = 1.2 Ω, 25 W | 80 m | 40 m | 20 m | 11 m and 10 m |
 |---|---|---|---|---|
-| Level at the detector, tap and relay | −48.3…−48.6 dBm | −48.0…−48.2 dBm | −46.5…−46.6 dBm | −44.1…−45.9 dBm |
+| Level at the detector, tap and relay | −48.3…−48.6 dBm | −48.0…−48.2 dBm | −46.5…−46.6 dBm | −43.9…−45.9 dBm |
 | Below full scale (sim/qsd, middle of the band) | 17.7 dB | 17.7 dB | 16.2 dB | 16.0 dB |
-| K901 leak below the tap | 19.0–20.4 dB | 13.6–13.9 dB | 7.7–8.1 dB | 2.1–2.8 dB |
+| K901 leak below the tap | 19.0–20.4 dB | 13.6–13.9 dB | 7.7–8.1 dB | 2.1–3.0 dB |
 
-The levels lie within 0.8 dB of those of the 5 W board, the leak as far below the tap. R908 dissipates 0.26 W into 50 Ω,
+The levels lie within 1 dB of those of the 5 W board, the leak as far below the tap. R908 dissipates 0.26 W into 50 Ω,
 0.46 W into SWR 2 and 0.58 W into SWR 3 (2.2 kΩ: 0.56, 0.99 and 1.25 W) and sees 75 V peak. At 5 W on the 25 W board the
 calibration runs 7 dB lower, still more than 70 dB above the noise.
 
@@ -171,7 +171,7 @@ the band-pass clamps anything above ±0.7 V, and the firmware keeps the envelope
 
 - A Tayloe detector also mixes at the odd harmonics of its LO: it hears 3f and 5f. The low-pass in front of the
   band-pass takes care of that; the band-pass is broad and only has to clean up below the band.
-- 11 m (26.965–27.405 MHz) passes the 10 m filters with 0.86 dB loss. Transmitting there is locked (JP203 and a
+- 11 m (26.565–27.405 MHz) passes the 10 m filters with 0.86 dB loss. Transmitting there is locked (JP203 and a
   firmware setting, [README of the board](../../hardware/osw-25w/README.md)).
 - FM broadcast (87.5–108 MHz) arrives at the 10 m detector 127 dB or more down.
 - The weakest point is medium wave on 80 m (37 dB). The detector's own response there is weak, and a strong local
