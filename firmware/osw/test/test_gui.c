@@ -461,6 +461,36 @@ void test_gui(void) {
     run("set vox 0", 1200);
     CHECK(!txg_transmitting(&g_app.txg), "VOX off: receive");
 
+    // the receive and the CW screen on the air: a red TX, and the power and the SWR where the S-meter stands
+    static const char *const on_air[2][2] = {{"receive", "mode fm"}, {"cw", "mode cw"}};
+    for (int i = 0; i < 2; i++) {
+        char l[40];
+        snprintf(l, sizeof l, "gui screen %s", on_air[i][0]);
+        run(on_air[i][1], 0);
+        run(l, 400);
+        run("gui status", 0);
+        CHECK(has("\"pill\":\"RX\"") && has("\"s_meter\":\"S"), "the %s screen: RX and the S-meter: %s", on_air[i][0],
+              g_con);
+        lv_refr_now(NULL);
+        uint16_t green = px(9, 10);
+        run("tx arm on", 0);
+        run("tx carrier w=5", 400);
+        run("gui status", 0);
+        lv_refr_now(NULL);
+        CHECK(txg_transmitting(&g_app.txg) && has("\"pill\":\"TX\"") && has(" W\"") && !has("\"s_meter\":\"0.0"),
+              "a carrier: TX and its power: %s", g_con);
+        CHECK(px(9, 10) != green, "the pill is red (0x%04X, receiving 0x%04X)", px(9, 10), green);
+        snprintf(l, sizeof l, "gui-%s-on.png", on_air[i][0]);
+        shot(l);
+        run("tx stop", 1200);
+        run("gui status", 0);
+        CHECK(has("\"pill\":\"RX\"") && has("\"s_meter\":\"S"), "receiving again: %s", g_con);
+        lv_refr_now(NULL);
+        CHECK(px(9, 10) == green, "the pill is green again (0x%04X)", px(9, 10));
+    }
+    run("mode usb", 0);
+    run("gui screen transmit", 300);
+
     // the settings: from the menu; the last one (wspr_pct) up by its unit, then saved
     run("keys inject enc long", 300);
     run("gui pick 9", 300);   // Settings

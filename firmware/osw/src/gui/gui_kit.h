@@ -222,11 +222,19 @@ typedef struct {
 void gk_freq_build(lv_obj_t *scr, gk_freq *f, int y_base, bool large, bool info);
 void gk_freq_update(gk_freq *f, const osw_radio *r);
 
+// ---------------------------------------------------------------- transmitting
+// The pill RX of the status line, by its text: a red TX while the radio transmits. *shown: -1 at first.
+void gk_pill_tx(lv_obj_t *text, int *shown);
+// The peak envelope power and the SWR (0: too little power to tell), each held for a second, as speech has gaps; false
+// and both 0 while receiving.
+bool gk_tx_meter(float *pep_w, float *swr);
+
 // ---------------------------------------------------------------- the S-meter
-// x0..x1 wide, the scale at y0; one at a time (its canvas buffer is shared).
+// x0..x1 wide, the scale at y0; one at a time (its canvas buffer is shared). While the radio transmits it shows the
+// power, its bar to the rated one, and the SWR.
 void gk_smeter_build(lv_obj_t *scr, int x0, int x1, int y0);
 void gk_smeter_update(void);
-const char *gk_smeter_text(void);   // "S7", as shown
+const char *gk_smeter_text(void);   // "S7", or "24.8 W", as shown
 
 // ---------------------------------------------------------------- sheets that slide in from below
 typedef struct gk_sheet {

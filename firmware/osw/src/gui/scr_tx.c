@@ -26,17 +26,14 @@
 #define MB_N 3       // meters
 #define MB_W 92      // their bars: 25.0 W has room beside them
 #define MON_DB 84.0f // the monitor's range under its top
-#define HOLD_MS 1000 // the power's peak and the SWR stay this long: speech has gaps
 typedef struct {
     gk_status st;
-    lv_obj_t *txrx, *txrx_l, *band, *mode_l, *filt;
+    lv_obj_t *txrx_l, *band, *mode_l, *filt;
     gk_freq f;
     gk_keys k;
     lv_obj_t *mb_cv[MB_N];
     alabel mb_n[MB_N], mb_v[MB_N];
     int mb_shown[MB_N];
-    float pep_w, swr;            // the readings held (0: none)
-    uint32_t pep_t, swr_t;
     lv_obj_t *comp_l, *eq_l;
     lv_obj_t *mon_cv, *mon_note;
     alabel mon_scale[5];
@@ -419,7 +416,7 @@ static void build(lv_obj_t *scr) {
     memset(&T, 0, sizeof T);
     T.tx_shown = -1;
     gk_status_build(scr, &T.st, false);
-    T.txrx = pill(T.st.left, COL(K_GREEN), &T.txrx_l);
+    pill(T.st.left, COL(K_GREEN), &T.txrx_l);
     T.band = bar_text(T.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
     pill(T.st.left, COL(K_CYAN), &T.mode_l);
     T.filt = bar_text(T.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
@@ -442,13 +439,10 @@ static void update(void) {
     osw_radio *r = gk_radio();
     char t[96];
     bool tx = txg_transmitting(&g_app.txg);
-    if ((int)tx != T.tx_shown) {
-        T.tx_shown = tx;
-        lv_obj_set_style_bg_color(T.txrx, tx ? COL(K_RED) : COL(K_GREEN), 0);
-        set_color(T.txrx_l, tx ? lv_color_white() : COL(K_DARK));
-        outline(T.st.bar, tx ? COL(K_RED) : COL(K_BORDER), tx ? 2 : 1);
-    }
-    set_text(T.txrx_l, tx ? "TX" : "RX");
+    int shown = T.tx_shown;
+    gk_pill_tx(T.txrx_l, &T.tx_shown);
+    if (T.tx_shown != shown)
+        outline(T.st.bar, T.tx_shown ? COL(K_RED) : COL(K_BORDER), T.tx_shown ? 2 : 1);
     int b = gk_band_now();
     gk_band_label(b, t, sizeof t);
     set_text(T.band, b >= 0 ? t : "");
@@ -483,25 +477,15 @@ static void update(void) {
                                           r->mode == MODE_FM);
     al_set(&T.mb_n[0], tx ? "PWR" : "MIC");
     al_set(&T.mb_n[2], comp ? "COMP" : "ALC");
+    float pep, swr;
+    gk_tx_meter(&pep, &swr);
     if (tx && m.running) {
-        uint32_t now = hal_ms();
-        float pep = m.pep_w > m.fwd_w ? m.pep_w : m.fwd_w;
-        if (pep >= T.pep_w || now - T.pep_t > HOLD_MS) {
-            T.pep_w = pep;
-            T.pep_t = now;
-        }
-        if (m.fwd_w > g_brd->ana_min_w) {   // the coupler's diodes need so much to tell an SWR
-            T.swr = m.swr;
-            T.swr_t = now;
-        } else if (now - T.swr_t > HOLD_MS) {
-            T.swr = 0.0f;
-        }
-        draw_bar(0, osw_clampf(T.pep_w / board_rated_w(), 0.0f, 1.0f), COL(K_RED));
-        snprintf(t, sizeof t, "%.1f W", (double)T.pep_w);
+        draw_bar(0, osw_clampf(pep / board_rated_w(), 0.0f, 1.0f), COL(K_RED));
+        snprintf(t, sizeof t, "%.1f W", (double)pep);
         al_set(&T.mb_v[0], t);
-        draw_bar(1, osw_clampf((T.swr - 1.0f) / 2.0f, 0.0f, 1.0f), COL(K_AMBER));
-        if (T.swr >= 1.0f)
-            snprintf(t, sizeof t, "%.1f", (double)T.swr);
+        draw_bar(1, osw_clampf((swr - 1.0f) / 2.0f, 0.0f, 1.0f), COL(K_AMBER));
+        if (swr >= 1.0f)
+            snprintf(t, sizeof t, "%.1f", (double)swr);
         else
             snprintf(t, sizeof t, "\xe2\x80\x93");
         al_set(&T.mb_v[1], t);
@@ -510,7 +494,6 @@ static void update(void) {
         snprintf(t, sizeof t, "%.0f dB", (double)g);
         al_set(&T.mb_v[2], t);
     } else if (!tx) {
-        T.pep_w = T.swr = 0.0f;
         bool loud = g_app.set.vox && m.mic_dbfs > -(float)g_app.set.vox_db;
         draw_bar(0, osw_clampf((m.mic_dbfs + 60.0f) / 60.0f, 0.0f, 1.0f), loud ? COL(K_AMBER) : COL(K_GREEN));
         if (m.mic_dbfs > -99.0f)

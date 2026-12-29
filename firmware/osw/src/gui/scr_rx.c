@@ -17,6 +17,7 @@
 typedef struct {
     gk_status st;
     lv_obj_t *rx_l, *band, *mode_l, *filt, *agc, *nr, *nb;
+    int tx_shown;   // the pill: 1 TX, 0 RX
     gk_freq f;
     gk_keys k;
     int drag_x0;
@@ -185,6 +186,7 @@ static void touchable(lv_obj_t *o) {   // for its own events only: tools/stack_u
 // ---------------------------------------------------------------- the screen
 static void build(lv_obj_t *scr) {
     memset(&R, 0, sizeof R);
+    R.tx_shown = -1;
     gk_status_build(scr, &R.st, false);
     pill(R.st.left, COL(K_GREEN), &R.rx_l);
     R.band = bar_text(R.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
@@ -212,7 +214,7 @@ static void step_text(uint32_t hz, char *buf, size_t n) {
 static void update_status(void) {
     char t[32];
     osw_radio *r = gk_radio();
-    set_text(R.rx_l, "RX");
+    gk_pill_tx(R.rx_l, &R.tx_shown);
     int b = gk_band_now();
     gk_band_label(b, t, sizeof t);
     set_text(R.band, b >= 0 ? t : "");
@@ -340,8 +342,9 @@ static void update(void) {
 static void status(out_t *o) {
     char f[sizeof R.f.big.text + sizeof R.f.small.text];
     snprintf(f, sizeof f, "%.63s%.63s", R.f.big.text, R.f.small.text);   // bounded: the state is in gk_state
+    out_str(o, "pill", lv_label_get_text(R.rx_l));
     out_str(o, "frequency", f);
-    out_str(o, "s_meter", gk_smeter_text());
+    out_str(o, "s_meter", gk_smeter_text());   // the power while the radio transmits
 }
 
 const gk_screen scr_rx = {"receive", build, update, key, status, NULL, NULL};

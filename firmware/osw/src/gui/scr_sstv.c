@@ -792,8 +792,7 @@ static void build(lv_obj_t *scr) {
     }
 
     gk_status_build(scr, &S.st, false);
-    S.rx_p = pill(S.st.left, COL(K_GREEN), &S.rx_l);
-    lv_label_set_text(S.rx_l, "RX");
+    pill(S.st.left, COL(K_GREEN), &S.rx_l);
     S.band = bar_text(S.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
     lv_obj_t *m;
     pill(S.st.left, COL(K_PURPLE), &m);
@@ -890,13 +889,7 @@ static void frame(void) {   // the status line
     gk_mode_text(r->mode, t, sizeof t);
     set_text(S.side, t);
     gk_status_update(&S.st);
-    bool tx = tx_active();
-    if ((int)tx != S.tx_shown) {
-        S.tx_shown = tx;
-        lv_obj_set_style_bg_color(S.rx_p, tx ? COL(K_RED) : COL(K_GREEN), 0);
-        set_color(S.rx_l, tx ? lv_color_white() : COL(K_DARK));
-        set_text(S.rx_l, tx ? "TX" : "RX");
-    }
+    gk_pill_tx(S.rx_l, &S.tx_shown);
 }
 
 static void key_texts(void) {

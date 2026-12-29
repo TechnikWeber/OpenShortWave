@@ -28,6 +28,7 @@
 typedef struct {
     gk_status st;
     lv_obj_t *rx_l, *band, *mode_l, *filt, *pitch;
+    int tx_shown;        // the pill: 1 TX, 0 RX
     gk_freq f;
     lv_obj_t *cv;
     alabel sp_info, dec_title, tx_text;
@@ -229,13 +230,13 @@ static void build_keyboard(lv_obj_t *scr) {
 
 static void build(lv_obj_t *scr) {
     memset(&C, 0, sizeof C);
+    C.tx_shown = -1;
     osw_radio *r = gk_radio();
     if (r->mode != MODE_CW && r->mode != MODE_CWR)
         radio_set_mode(r, MODE_CW);
 
     gk_status_build(scr, &C.st, false);
     pill(C.st.left, COL(K_GREEN), &C.rx_l);
-    lv_label_set_text(C.rx_l, "RX");
     C.band = bar_text(C.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
     pill(C.st.left, COL(K_AMBER), &C.mode_l);
     C.filt = bar_text(C.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
@@ -294,6 +295,7 @@ static void update(void) {
     set_text(C.filt, t);
     snprintf(t, sizeof t, "pitch %d Hz", g_rx.pitch_hz);
     set_text(C.pitch, t);
+    gk_pill_tx(C.rx_l, &C.tx_shown);
     gk_status_update(&C.st);
     gk_freq_update(&C.f, r);
     gk_smeter_update();
@@ -320,8 +322,9 @@ static void update(void) {
 static void status(out_t *o) {
     char f[sizeof C.f.big.text + sizeof C.f.small.text];
     snprintf(f, sizeof f, "%.63s%.63s", C.f.big.text, C.f.small.text);   // bounded: the state is in gk_state
+    out_str(o, "pill", lv_label_get_text(C.rx_l));
     out_str(o, "frequency", f);
-    out_str(o, "s_meter", gk_smeter_text());
+    out_str(o, "s_meter", gk_smeter_text());   // the power while the radio transmits
     out_str(o, "to_send", C.txt);
     char d[DEC_COLS + 1];
     rx_cw_text(d, sizeof d);

@@ -37,7 +37,7 @@ typedef struct {
     int proto;          // FT8RX_FT8, FT8RX_FT4
     int slot_ms;
     gk_status st;
-    lv_obj_t *rx_p, *rx_l, *band, *dial, *slot;
+    lv_obj_t *rx_l, *band, *dial, *slot;
     lv_obj_t *bar, *cv, *txm;
     alabel txm_l;
     gk_keys k;
@@ -397,8 +397,7 @@ static void build_proto(lv_obj_t *scr, int proto) {
         radio_set_vfo(r, r->cur, dial);
 
     gk_status_build(scr, &F.st, false);
-    F.rx_p = pill(F.st.left, COL(K_GREEN), &F.rx_l);
-    lv_label_set_text(F.rx_l, "RX");
+    pill(F.st.left, COL(K_GREEN), &F.rx_l);
     F.band = bar_text(F.st.left, &osw_font_sans_bold_11, COL(K_TEXT), 9);
     lv_obj_t *m;
     pill(F.st.left, COL(K_PURPLE), &m);
@@ -501,12 +500,7 @@ static void update(void) {
     set_text(F.dial, t);
     gk_status_update(&F.st);
     bool tx = tx_active();
-    if ((int)tx != F.tx_shown) {
-        F.tx_shown = tx;
-        lv_obj_set_style_bg_color(F.rx_p, tx ? COL(K_RED) : COL(K_GREEN), 0);
-        set_color(F.rx_l, tx ? lv_color_white() : COL(K_DARK));
-        set_text(F.rx_l, tx ? "TX" : "RX");
-    }
+    gk_pill_tx(F.rx_l, &F.tx_shown);
     F.tx_sec = F.tx_sec || tx;
 
     take_spectrum();

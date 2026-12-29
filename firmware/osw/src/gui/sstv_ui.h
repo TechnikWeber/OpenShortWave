@@ -83,7 +83,7 @@ enum { FIRST_NONE = 0, FIRST_KEEP, FIRST_DROP };                     // ... and 
 
 typedef struct {
     gk_status st;
-    lv_obj_t *rx_p, *rx_l, *band, *dial, *side;
+    lv_obj_t *rx_l, *band, *dial, *side;
     lv_obj_t *area, *cv;         // the picture's part of the screen; the picture
     lv_obj_t *over, *right;      // what the view lays over it, and the view's right side: cleaned at a change
     gk_keys k;

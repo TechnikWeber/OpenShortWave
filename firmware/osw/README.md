@@ -398,7 +398,9 @@ The screens, one by one:
   moves the band under the finger; the keys BAND, MODE, FILTER and DSP (NR, NB, notch, AGC, SQL, SAM), whose sheets
   slide in from below, TX (the transmit screen) and MENU. While a scan runs, the line under the frequency says what
   it does. On 11 m the channel stands large before its frequency while the knob steps through the
-  [CB channels](#cb-channels); the box CH beside it switches between the channels and the frequency.
+  [CB channels](#cb-channels); the box CH beside it switches between the channels and the frequency. While the radio
+  transmits, the green RX at the top left is a red TX, and in the place of the S-meter stand the peak envelope power
+  and the SWR; on the CW screen as well.
 - **Bands** (the key BAND, a button, or the menu): a tile per band and one for the broadcast bands (SWL), each with
   where a tap goes and what the band allows: receive only, the stage not fitted, 11 m locked by JP203, or the power.
   ENTER opens a keypad for any frequency from 2.5 to 33 MHz. MEMORY opens the sixteen memory channels: a channel
@@ -473,7 +475,7 @@ LVGL's own heap is 64 kB: in the browser, which has 32-bit pointers as the RP235
 37 kB with the band sheet open (`gui status`). A change of screen builds the new one from nothing, so all screens share
 one memory for their pixels and FFTs (`gk_pool`, 181 kB, the receive screen's spectrum and waterfall being the
 largest) and one for their state (`gk_state`, 11 kB: the shown screen's struct lies there, and `GK_STATE` in
-`gui_kit.h` checks when compiling that each fits); the firmware takes 518,888 of the RP2350's 524,288 bytes of RAM
+`gui_kit.h` checks when compiling that each fits); the firmware takes 518,968 of the RP2350's 524,288 bytes of RAM
 (99 %, 29 December 2026; 5.4 kB are left). The DMA rings, aligned to their size (8 kB at most), lie at the start of RAM,
 where that costs nothing (`platform/rp2350/ld`; at the start of `.bss` the gap before them grew by up to 8 kB whenever
 `.data` passed a boundary). For the first start of a board, the console has what may need setting:

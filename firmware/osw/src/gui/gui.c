@@ -7,10 +7,12 @@
 #include <string.h>
 
 #include "bands.h"
+#include "boards.h"
 #include "gui_kit.h"
 #include "hal.h"
 #include "mem.h"
 #include "rx.h"
+#include "tx.h"
 #include "util.h"
 #include "vmem.h"
 #include "wfall.h"
@@ -328,15 +330,57 @@ void gk_freq_update(gk_freq *f, const osw_radio *r) {
     lv_obj_set_width(f->ul, wd - 1);
 }
 
+// ---------------------------------------------------------------- transmitting
+#define TX_HOLD_MS 1000u
+
+void gk_pill_tx(lv_obj_t *text, int *shown) {
+    bool tx = tx_active();
+    if ((int)tx == *shown)
+        return;
+    *shown = tx;
+    lv_obj_set_style_bg_color(lv_obj_get_parent(text), tx ? COL(K_RED) : COL(K_GREEN), 0);
+    set_color(text, tx ? lv_color_white() : COL(K_DARK));
+    set_text(text, tx ? "TX" : "RX");
+}
+
+bool gk_tx_meter(float *pep_w, float *swr) {
+    static float pep, s;
+    static uint32_t pep_t, s_t;
+    bool tx = tx_active();
+    tx_meter m;
+    tx_meter_get(&m);
+    uint32_t now = hal_ms();
+    if (!tx) {
+        pep = s = 0.0f;
+    } else if (m.running) {
+        float p = m.pep_w > m.fwd_w ? m.pep_w : m.fwd_w;
+        if (p >= pep || now - pep_t > TX_HOLD_MS) {
+            pep = p;
+            pep_t = now;
+        }
+        if (m.fwd_w > g_brd->ana_min_w) {   // the coupler's diodes need so much to tell an SWR
+            s = m.swr;
+            s_t = now;
+        } else if (now - s_t > TX_HOLD_MS) {
+            s = 0.0f;
+        }
+    }
+    *pep_w = pep;
+    *swr = s;
+    return tx;
+}
+
 // ---------------------------------------------------------------- the S-meter
 #define SM_H 10
 #define SM_WMAX 200
+#define SM_SCALE 7
 
 static struct {
     int x0, x1, y0;
-    lv_obj_t *cv;
+    lv_obj_t *cv, *scale[SM_SCALE];
     alabel text, dbm;
-    int shown, peak_shown;   // what the bar shows, in half dB
+    int shown, peak_shown;   // what the bar shows, in half dB; transmitting, its length in pixels
+    bool tx;
 } SM;
 static uint16_t g_sbuf[SM_WMAX * SM_H];
 
@@ -351,15 +395,18 @@ void gk_smeter_build(lv_obj_t *scr, int x0, int x1, int y0) {
     static const struct {
         int v;
         const char *t;
-    } sc[] = {{6, "1"}, {18, "3"}, {30, "5"}, {42, "7"}, {54, "9"}, {74, "+20"}, {94, "+40"}};
+    } sc[SM_SCALE] = {{6, "1"}, {18, "3"}, {30, "5"}, {42, "7"}, {54, "9"}, {74, "+20"}, {94, "+40"}};
     memset(&SM, 0, sizeof SM);
     SM.x0 = x0;
     SM.x1 = x1 - x0 + 1 > SM_WMAX ? x0 + SM_WMAX - 1 : x1;
     SM.y0 = y0;
-    for (unsigned i = 0; i < sizeof sc / sizeof sc[0]; i++)
-        if (sc[i].v != 74 || SM.x1 - SM.x0 >= 160)   // a narrow meter has no room for +20
-            al_fixed(scr, &osw_font_sans_bold_9, sc[i].v > 54 ? COL(K_AMBER) : COL(K_DIM),
-                     sc[i].v < 94 ? sm_x((float)sc[i].v) : SM.x1, y0 + 4, sc[i].v < 94 ? 'm' : 'r', 'm', sc[i].t);
+    for (int i = 0; i < SM_SCALE; i++)
+        if (sc[i].v != 74 || SM.x1 - SM.x0 >= 160) {   // a narrow meter has no room for +20
+            alabel a;
+            al_init(&a, scr, &osw_font_sans_bold_9, sc[i].v > 54 ? COL(K_AMBER) : COL(K_DIM),
+                    sc[i].v < 94 ? sm_x((float)sc[i].v) : SM.x1, y0 + 4, sc[i].v < 94 ? 'm' : 'r', 'm', sc[i].t);
+            SM.scale[i] = a.o;
+        }
     SM.cv = lv_canvas_create(scr);
     lv_canvas_set_buffer(SM.cv, g_sbuf, SM.x1 - SM.x0 + 1, SM_H, LV_COLOR_FORMAT_RGB565);
     lv_obj_set_pos(SM.cv, SM.x0, y0 + 12);
@@ -393,8 +440,41 @@ static void draw_smeter(int s2, int pk2) {   // in half dB above S0
     lv_obj_invalidate(SM.cv);
 }
 
+static void draw_power(int n) {   // a bar of n pixels
+    const int w = SM.x1 - SM.x0 + 1;
+    for (int i = 0; i < w * SM_H; i++)
+        g_sbuf[i] = RGB565(K_PANEL2);
+    for (int x = 0; x < n && x < w - 3; x += 4)
+        for (int y = 1; y <= 8; y++)
+            for (int k = 0; k < 3; k++)
+                g_sbuf[y * w + x + k] = RGB565(K_RED);
+    lv_obj_invalidate(SM.cv);
+}
+
 void gk_smeter_update(void) {
     const float s0 = RX_S9_DBM - 54.0f;
+    float pep, swr;
+    bool tx = gk_tx_meter(&pep, &swr);
+    if (tx != SM.tx) {
+        SM.tx = tx;
+        SM.shown = SM.peak_shown = -100000;
+        for (int i = 0; i < SM_SCALE; i++)   // the S-units are no watts
+            if (SM.scale[i])
+                show(SM.scale[i], !tx);
+    }
+    if (tx) {
+        char t[24];
+        int n = (int)lroundf(osw_clampf(pep / board_rated_w(), 0.0f, 1.0f) * (float)(SM.x1 - SM.x0));
+        if (n != SM.shown) {
+            SM.shown = n;
+            draw_power(n);
+        }
+        snprintf(t, sizeof t, "%.1f W", (double)pep);
+        al_set(&SM.text, t);
+        snprintf(t, sizeof t, "SWR %.1f", (double)swr);
+        al_set(&SM.dbm, swr >= 1.0f ? t : "SWR \xe2\x80\x93");
+        return;
+    }
     int s2 = (int)lroundf((g_rx.s_dbm - s0) * 2.0f), pk2 = (int)lroundf((g_rx.s_peak - s0) * 2.0f);
     s2 = s2 < 0 ? 0 : s2;
     pk2 = pk2 < 0 ? 0 : pk2;
