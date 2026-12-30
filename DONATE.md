@@ -2,7 +2,7 @@
 
 [![Support OpenShortWave on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy_me_a_coffee-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/technikweber)
 
-I'm Philipp, DL4PW. I'm building an open SSB transceiver so other radio amateurs
+I'm Philipp, DL4PW. I'm building an open-source all-mode HF transceiver so other radio amateurs
 can study the circuit, change the firmware and build their own version.
 
 A coffee helps cover prototype PCBs, components and parts for testing.

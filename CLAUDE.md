@@ -1,6 +1,6 @@
 # Notes for Claude Code
 
-OpenShortWave: an open SSB transceiver (RP2350, Si5351, polar transmitter with a class E PA). The owner writes in
+OpenShortWave: an open-source all-mode HF transceiver (RP2350, Si5351, polar transmitter with a class E PA). The owner writes in
 German; answer in German.
 
 **Start every session by reading [NEXT.md](NEXT.md)**: the state of the work, the questions that are still open and the

@@ -9,7 +9,7 @@ the design rules check and the comparison of the netlist with the design descrip
 a wrong idea, a misread data sheet or a current that takes another way than planned. For that it takes a second pair
 of eyes.
 
-- **What it is:** an open SSB transceiver with a display, 5 W on 80, 40, 20 and 10 m, on one board of 225 × 120 mm
+- **What it is:** an open-source all-mode HF transceiver with a display, 5 W on 80, 40, 20 and 10 m, on one board of 225 × 120 mm
   with four layers. Every band is fitted.
 - **How it transmits:** *polar*. The microcontroller, an RP2350 on a Raspberry Pi Pico 2, splits the speech into phase
   and amplitude. The phase goes into the clock generator Si5351, whose square wave switches three small MOSFETs in

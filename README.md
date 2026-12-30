@@ -1,4 +1,6 @@
-# OpenShortWave — open SSB transceiver, 5 W or 25 W
+# OpenShortWave — Open-Source All-Mode HF Transceiver, 5 W or 25 W
+
+<a name="openshortwave--open-ssb-transceiver-5-w-or-25-w"></a>
 
 <p>
   <img alt="Status: PCB routed, not built yet" src="https://img.shields.io/badge/status-PCB%20routed%2C%20not%20built-orange">
@@ -6,6 +8,7 @@
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/hardware.yml"><img alt="ERC and DRC" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/hardware.yml?branch=main&label=ERC%20%2B%20DRC"></a>
   <img alt="Platform: RP2350 (Pico 2)" src="https://img.shields.io/badge/platform-RP2350%20%28Pico%202%29-blue">
   <img alt="Bands: 80, 40, 20, 10 m" src="https://img.shields.io/badge/bands-80%20%7C%2040%20%7C%2020%20%7C%2010%20m-blue">
+  <img alt="Modes: SSB, CW, AM, FM, FT8, FT4, WSPR, SSTV" src="https://img.shields.io/badge/modes-SSB%20%7C%20CW%20%7C%20AM%20%7C%20FM%20%7C%20FT8%20%7C%20FT4%20%7C%20WSPR%20%7C%20SSTV-blue">
   <a href="#license"><img alt="License: CERN-OHL-P / MIT / CC BY" src="https://img.shields.io/badge/license-CERN--OHL--P%20%2F%20MIT%20%2F%20CC%20BY-green"></a>
   <a href="https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/"><img alt="Featured on Hackaday" src="https://img.shields.io/badge/featured%20on-Hackaday-black"></a>
   <a href="https://ko-fi.com/technikweber"><img alt="Support OpenShortWave on Ko-fi" src="https://img.shields.io/badge/Ko--fi-Support_OpenShortWave-FF5E5B?logo=kofi&logoColor=white"></a>
@@ -28,7 +31,7 @@
   <a href="https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/"><b>Hackaday article</b></a>
 </p>
 
-**A shortwave SSB transceiver for 80, 40, 20 and 10 m that you can build, understand and repair: open hardware, open
+**An open-source all-mode HF transceiver for 80, 40, 20 and 10 m that you can build, understand and repair: open hardware, open
 firmware, discrete parts.** It is built around a Raspberry Pi Pico 2 and an Si5351 synthesizer, without a single-chip
 transceiver. It works on its own, with a display, a knob and a loudspeaker, or from a computer over USB.
 
@@ -68,8 +71,8 @@ has been built yet: order a board to build and test along, not as a finished rad
 
 ![The screens of the radio, one after the other: receive, transmit, CW, FT8, a picture painted, sent and received in SSTV, the antenna analyser and more](firmware/osw/docs/ui/osw-ui.gif)
 
-Everything works on the radio itself, with the finger or with the knob and the two buttons: SSB and CW, FT8 without a
-PC, even SSTV pictures that you paint on the display. The
+Use the touchscreen or the knob and two buttons to switch between SSB, CW, AM and FM.
+You can also work FT8 without a PC or draw an SSTV picture on the display and send it. The
 [simulator](https://technikweber.github.io/OpenShortWave/sim/) runs the same firmware in the browser, and
 [the firmware's page](firmware/osw/README.md#the-display) explains every screen:
 
@@ -98,8 +101,9 @@ all of them.
 
 - **Bands:** each has its own filters on the board, switched by relays. 11 m is there to listen, with the CB channels 1
   to 80 on the knob; transmitting there is locked by a solder jumper.
-- **Modes:** SSB and CW, AM and FM to listen; FT8, FT4, WSPR and SSTV in the radio, without a PC. So far all of it runs
-  on the [simulated radio](https://technikweber.github.io/OpenShortWave/sim/).
+- **Modes:** The firmware supports SSB (USB/LSB), CW, AM and FM for both transmit and receive, plus synchronous
+  AM reception (SAM). FT8, FT4, WSPR beaconing and SSTV run without a PC. USB audio and CAT let you use
+  additional modes with a computer. Try the firmware on the [simulated radio](https://technikweber.github.io/OpenShortWave/sim/).
 - **Control:** a 4″ touch display, a knob and two buttons, or over USB, as a sound card with CAT.
 - **Parts:** 74-series logic, standard op-amps, second sources; only the GaN transistor comes from a single maker.
 

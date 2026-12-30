@@ -51,7 +51,7 @@ speaks it goes on measuring and [follows the antenna](../firmware/osw/README.md#
 | Topic | Decision |
 |---|---|
 | Bands | 80, 40, 20 and 10 m on one board, switched by relays; the first build with 25 W transmits on 20 and 10 m, the stages of 80 and 40 m are fitted later; 11 m receive, transmit only into a dummy load |
-| Modes | SSB; CW and digital modes (FT8) over USB; AM and FM later, the hardware is prepared for them |
+| Modes | SSB (USB/LSB), CW, AM and FM for transmit and receive, SAM for receive, built-in FT8, FT4, WSPR beacon and SSTV, plus USB audio and CAT |
 | Transmitter | polar: a class E stage per band at 25 W (EPC2052 GaN with an LMG1020), one for all bands at 5 W (three BS170), envelope by a synchronous buck, phase from the Si5351 |
 | Power | 25 W or 5 W, a board for each; at 25 W the four stages sit under one heat sink |
 | Antenna tuner | a third module under the radio (concept): L network in binary steps with bistable relays, tuned by the radio, supplied from the accessory port ([computed](../sim/tuner/README.md)) |

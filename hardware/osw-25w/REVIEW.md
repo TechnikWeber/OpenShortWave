@@ -7,7 +7,7 @@ the design rules check and the comparison of the netlist with the design descrip
 a wrong idea, a misread data sheet or a current that takes another way than planned. For that it takes a second pair
 of eyes.
 
-- **What it is:** an open SSB transceiver with a display, 25 W on 80, 40, 20 and 10 m, on one board of 280 × 150 mm
+- **What it is:** an open-source all-mode HF transceiver with a display, 25 W on 80, 40, 20 and 10 m, on one board of 280 × 150 mm
   with four layers. The first build transmits on 20 and 10 m. The stages of 80 and 40 m are the same circuit with
   other values; they are placed and stay empty for now.
 - **How it transmits:** *polar*. The microcontroller, an RP2350 on a Raspberry Pi Pico 2, splits the speech into phase

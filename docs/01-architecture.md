@@ -653,6 +653,10 @@ speech.
 
 ## 7. AM and FM (roadmap)
 
+**Implementation status:** The firmware now demodulates and transmits both AM and FM.
+The receiver also supports synchronous AM. The host tests exercise both signal paths.
+Measurements on the assembled boards are still pending. The table below describes the design targets.
+
 **Make the hardware fit from the start** (costs next to nothing):
 - sample rate 48/96 kS/s and a baseband of at least ±20 kHz;
 - design the PA and cooling for continuous carrier (FT8 needs that anyway);
@@ -669,7 +673,7 @@ modulator (transmit). New modes are new modules, without touching the rest.
 **Where it makes sense:** on shortwave, FM is common practically only on 10 m (29.5–29.7 MHz, repeaters and simplex),
 AM mainly on 80 and 40 m. On 20 m neither plays a real role.
 
-**Proposal:**
+**Original rollout proposal (superseded by the firmware implementation above)**
 
 | Version | Content |
 |---|---|
@@ -780,9 +784,9 @@ from [JLCPCB](../hardware/README.md#ordering-with-assembly-at-jlcpcb).
 | **2a** | Development board v0.1: receiver (74LVC74A, 74CBT3253C, op-amps, codec), polar transmitter (switching PA 3 × BS170, envelope converter) and hybrid option, with break points and test points. Codec comparison, DSP skeleton (SSB receive). Measurements: AM-AM, AM-PM, feedthrough, IMD after calibration, harmonics |
 | **2b** | in parallel: design and simulate the PA25 (jacks as in §5.3), first build |
 | **3** | OSW v0.2, the product board (schematic of 10 December 2026): every part fitted, the 4″ display on the board; floor plan (placed on 10 December 2026), routed (15 December 2026); not built, kept as the release `osw-v0.2`. OSW v0.3 at 25 W (schematic of 21, placed on 22, routed on 23 December 2026): expert review, first build. Since 27 December 2026 both boards are kept up; OSW v0.3 at 5 W (28 December 2026) brings the 5 W board to the same state |
-| **4** | Firmware: SSB, CW and digital over USB, operation, self-test and calibration |
+| **4** | Firmware: SSB, CW, AM, FM, built-in digital modes and USB audio, operation, self-test and calibration |
 | **5** | v1.0, test builders, case, battery module, antenna tuner (§5.2) |
-| after that | AM/FM (v1.1/v1.2), possibly the core module (SOM), possibly digital predistortion |
+| after that | possibly the core module (SOM), possibly digital predistortion |
 
 ---
 
