@@ -4,6 +4,8 @@
 
 <p>
   <img alt="Status: PCB routed, not built yet" src="https://img.shields.io/badge/status-PCB%20routed%2C%20not%20built-orange">
+  <a href="https://github.com/TechnikWeber/OpenShortWave/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/TechnikWeber/OpenShortWave/total?color=blue"></a>
+  <a href="https://github.com/TechnikWeber/OpenShortWave/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/TechnikWeber/OpenShortWave?style=flat&color=yellow"></a>
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/ci.yml?branch=main&label=tests"></a>
   <a href="https://github.com/TechnikWeber/OpenShortWave/actions/workflows/hardware.yml"><img alt="ERC and DRC" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/OpenShortWave/hardware.yml?branch=main&label=ERC%20%2B%20DRC"></a>
   <img alt="Platform: RP2350 (Pico 2)" src="https://img.shields.io/badge/platform-RP2350%20%28Pico%202%29-blue">
