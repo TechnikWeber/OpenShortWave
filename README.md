@@ -3,7 +3,7 @@
 > I’m looking for people to review the design, build and test the boards, or [help cover PCB and component costs](https://ko-fi.com/technikweber).
 > [Get in touch](https://github.com/TechnikWeber/OpenShortWave/discussions) · [How to contribute](CONTRIBUTING.md)
 
-# OpenShortWave — Open-Source All-Mode HF Transceiver, 5 W or 25 W
+# OpenShortWave — Open-Source All-Mode HF Transceiver (5 W and 25 W Versions)
 
 <a name="openshortwave--open-ssb-transceiver-5-w-or-25-w"></a>
 
