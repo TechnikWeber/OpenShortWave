@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **Help build the first OpenShortWave prototypes**<br>
+> I’m looking for people to review the design, build and test the boards, or [help cover PCB and component costs](https://ko-fi.com/technikweber).
+> [Get in touch](https://github.com/TechnikWeber/OpenShortWave/discussions) · [How to contribute](CONTRIBUTING.md)
+
 # OpenShortWave — Open-Source All-Mode HF Transceiver, 5 W or 25 W
 
 <a name="openshortwave--open-ssb-transceiver-5-w-or-25-w"></a>
@@ -33,9 +38,9 @@
   <a href="https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/"><b>Hackaday article</b></a>
 </p>
 
-**An open-source all-mode HF transceiver for 80, 40, 20 and 10 m that you can build, understand and repair: open hardware, open
-firmware, discrete parts.** It is built around a Raspberry Pi Pico 2 and an Si5351 synthesizer, without a single-chip
-transceiver. It works on its own, with a display, a knob and a loudspeaker, or from a computer over USB.
+**OpenShortWave is a radio you can build, understand and repair.** Both versions cover 80, 40, 20 and 10 m
+and use a Raspberry Pi Pico 2 and an Si5351 synthesizer. The hardware and firmware are open.
+Use the radio on its own or over USB.
 
 | 25 W | 5 W |
 |---|---|
