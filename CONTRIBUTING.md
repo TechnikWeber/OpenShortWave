@@ -3,8 +3,13 @@
 ## Help build the first prototypes
 
 I’m Philipp, DL4PW. Both PCB layouts are ready, and I plan to build the 25 W version first.
-If you’d like to join in, [say hello in GitHub Discussions](https://github.com/TechnikWeber/OpenShortWave/discussions).
+If you’d like to join in, [join the OpenShortWave chat on Discord](https://discord.gg/3g5RCQpu8F)
+or [say hello in GitHub Discussions](https://github.com/TechnikWeber/OpenShortWave/discussions).
 Tell me which board interests you and what you’d like to try.
+
+We’re also looking for donors to help pay for the first prototype PCBs and components.
+If you’d like to help, you can [donate on Ko-fi](https://ko-fi.com/technikweber).
+Donations are voluntary and don’t reserve a radio or kit. [How donations are used](DONATE.md)
 
 - **Review a circuit.** Pick one section of the [25 W](hardware/osw-25w/REVIEW.md) or
   [5 W](hardware/osw-5w/REVIEW.md) design and check the schematic, layout or simulation.
@@ -12,9 +17,6 @@ Tell me which board interests you and what you’d like to try.
   with the board version and component references.
 - **Build and test.** If you can help assemble a board or measure a filter response, let me know
   what equipment you have so we can plan the first tests together.
-- **Help fund the prototypes.** [Contributions on Ko-fi](https://ko-fi.com/technikweber) help pay for
-  prototype PCBs and components. Support is voluntary and doesn’t reserve a radio or kit.
-  [More about funding](DONATE.md).
 
 See [NEXT.md](NEXT.md) for open tasks, [HISTORY.md](HISTORY.md) for past decisions and
 [the board comparison](hardware/README.md#the-two-boards) for differences between versions.

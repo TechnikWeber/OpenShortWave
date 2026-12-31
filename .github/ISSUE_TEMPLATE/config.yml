@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Chat about OpenShortWave on Discord
+    url: https://discord.gg/3g5RCQpu8F
+    about: Ask a quick question or find others building the same board. Please report reproducible bugs on GitHub.
   - name: What is open and what comes next
     url: https://github.com/TechnikWeber/OpenShortWave/blob/main/NEXT.md
     about: The list of the work ahead. Perhaps your point is on it already.
