@@ -19,7 +19,7 @@
   <a href="#license"><img alt="License: CERN-OHL-P / MIT / CC BY" src="https://img.shields.io/badge/license-CERN--OHL--P%20%2F%20MIT%20%2F%20CC%20BY-green"></a>
   <a href="https://hackaday.com/2026/12/08/an-ssb-transceiver-using-polar-modulation/"><img alt="Featured on Hackaday" src="https://img.shields.io/badge/featured%20on-Hackaday-black"></a>
   <a href="https://ko-fi.com/technikweber"><img alt="Support OpenShortWave on Ko-fi" src="https://img.shields.io/badge/Ko--fi-Support_OpenShortWave-FF5E5B?logo=kofi&logoColor=white"></a>
-  <a href="https://discord.gg/3g5RCQpu8F"><img alt="Join TechnikWeber on Discord" src="https://img.shields.io/badge/Discord-TechnikWeber-5865F2?logo=discord&amp;logoColor=white"></a>
+  <a href="https://discord.gg/M7bQbTjmQw"><img alt="Join TechnikWeber on Discord" src="https://img.shields.io/badge/Discord-TechnikWeber-5865F2?logo=discord&amp;logoColor=white"></a>
 </p>
 
 <p>
